@@ -250969,7 +250969,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4716-uncertain-call-shown-at-reopen",
-      "spec_path": "specs/4716-mg-4716-uncertain-call-shown-at-reopen",
+      "spec_path": "specs/4716-mg-4716-open-paid-calls-shown-on-reopen",
       "scope": "An uncertain paid API call left by a crash is never shown at studio reopen: openCalls() (api_verb_route.cpp:117) has only test callers; checkArmsNotPooled (:94) has only test callers; the budget journal is one file for all projects (:333) against FR-012 per project, with migration and the old journal kept (MG-3655). Family of MG-4667; check overlap with MG-4666",
       "acceptance": "AC-1: a planted open call record shows a notice at reopen and zero sends | AC-2: readers check that arms are not pooled | AC-3: the journal follows the owner's choice of per project or all together",
       "state": "pending",
@@ -251000,7 +251000,8 @@
         "Lead 2026-12-26: 9798072504 code repaired; not ready only for the spec pass (FR-002, edge cases, data model; one MG-4776 scenario). Owner text: \"The spending record holds amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude account.\"",
         "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9.",
         "Ruling 450 (lead, 2026-12-26): a paid request sent with no stored song is marked and named at every opening until settled, never resent by itself.",
-        "Lead 2026-12-26: two low naming gaps from the second outside reading (points B and C) go to MG-5224; the cost limit and the refusals are not affected."
+        "Lead 2026-12-26: two low naming gaps from the second outside reading (points B and C) go to MG-5224; the cost limit and the refusals are not affected.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4716-mg-4716-uncertain-call-shown-at-reopen to specs/4716-mg-4716-open-paid-calls-shown-on-reopen)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251383,7 +251384,7 @@
         "MG-1836"
       ],
       "slug": "mg-4730-worktree-remove-keeps-songs",
-      "spec_path": "specs/4730-mg-4730-worktree-remove-keeps-songs",
+      "spec_path": "specs/4730-mg-4730-unindexed-songs-block-worktree-removal",
       "scope": "Removing a worktree refuses when it holds songs that are in no index and not in the backup (worktree_cleanup.cmake:34-47, song_backup_guard.cpp:158-181). Widened: also the unguarded worktree remove --force in tools/evidence/cleanroom.cpp:301, equiv_run.cpp:28, scripts/experiments/evidence.py:1748, scripts/experiments/e26/analysis.py, and cmake/idle_builds.cmake deleting build folders",
       "acceptance": "AC-1: a worktree holding an unindexed, unbacked song is not removed and the song is named [planted] | AC-2: each listed remove path takes the same guard",
       "state": "pending",
@@ -251401,7 +251402,8 @@
         "Lead 2026-12-26: 855d99028e adds .mgarchive; all 29 checklist items met by an outside reader; plants not shown red yet; in gate 8. Song folders with a database: MG-5208.",
         "Lead 2026-12-26: its checklists are closed by the ticks in 011bfd732c; not recorded before its plant log.",
         "Ledger 2026-12-26: its spec folder on main is specs/4730-mg-4730-unindexed-songs-block-worktree-removal; spec_path still names the old slug (mg_ledger has no command that sets it).",
-        "Lead 2026-12-26: the outside reader's last look says YES for songs only: finished work folders may be removed only through cmake/worktree_cleanup.cmake with the backup folder; it doesn't guard other ignored files (run logs, AI answers, song databases), so look with git status --ignored first. All 35 faults of the spec's table are red."
+        "Lead 2026-12-26: the outside reader's last look says YES for songs only: finished work folders may be removed only through cmake/worktree_cleanup.cmake with the backup folder; it doesn't guard other ignored files (run logs, AI answers, song databases), so look with git status --ignored first. All 35 faults of the spec's table are red.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4730-mg-4730-worktree-remove-keeps-songs to specs/4730-mg-4730-unindexed-songs-block-worktree-removal)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251529,7 +251531,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4735-one-spend-count-every-route",
-      "spec_path": "specs/4735-mg-4735-one-spend-count-every-route",
+      "spec_path": "specs/4735-mg-4735-composer-spend-limits",
       "scope": "Composer session runs, resumed ones included, keep the derived spending limits (MG-588) and share one per-window count with the AI song flow (mainwindow.cpp:651, :654; ai_connection.cpp:344-349). Widened: one count per window for every paid route (AI song and selection edits, verb chain, composer session, Generate > Compose, Test connection, and the status check with batch), booked before each send; parts allowed; the limit text is true for all. Ruling 282 (reversible): a role refused by a limit may go offline but it is announced (the log names role and limit; before approval the result says how many roles were done offline and why; nothing is asked again). MG-494 renewSession is decided here",
       "acceptance": "AC-1: sends on two routes in one window count against one limit [planted: separate counts] | AC-2: a resumed composer run keeps the derived limits | AC-3: a role done offline because of a limit is announced as ruled",
       "state": "pending",
@@ -251553,7 +251555,8 @@
         "Order 2026-12-25 (research): MG-4735, MG-4069",
         "Order 2026-12-26 (research): MG-3506 after MG-4735 and MG-4707",
         "Order 2026-12-26 (research): MG-3342 after MG-4735 and MG-4002",
-        "Lead 2026-12-26: the gate 8 check at 8cc55738f6 was red: 8 crashes in test_mg4735_one_count, requests are never sent while the window is busy, and the pause is not stored. Out of gate 8 until repaired."
+        "Lead 2026-12-26: the gate 8 check at 8cc55738f6 was red: 8 crashes in test_mg4735_one_count, requests are never sent while the window is busy, and the pause is not stored. Out of gate 8 until repaired.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4735-mg-4735-one-spend-count-every-route to specs/4735-mg-4735-composer-spend-limits)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251930,7 +251933,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4749-run-controls-stop-composer",
-      "spec_path": "specs/4749-mg-4749-run-controls-stop-composer",
+      "spec_path": "specs/4749-mg-4749-cancel-stops-sends",
       "scope": "Cancel run, Pause and Save and close in Run controls don't stop the paid composer run: SessionControls' signal_ and the composer's runSignal_ and coordinator flag are separate (session_controls_bar.cpp ~203, session_controls.cpp ~258, composer_session.cpp ~500/~755, coordinator.cpp ~480). Near MG-4486 and MG-459",
       "acceptance": "AC-1: each of the three controls stops the composer run before its next send [planted]",
       "state": "pending",
@@ -251956,7 +251959,8 @@
         "Lead 2026-12-26: the gate 8 check at 8cc55738f6 was red: 8 crashes in test_mg4735_one_count, requests are never sent while the window is busy, and the pause is not stored. Out of gate 8 until repaired. Earlier: run_send_gate_check.cpp had its own main (repair c157d236ec).",
         "Lead 2026-12-26: 1c3d036991 repairs A to D written, building; don't join yet.",
         "Lead 2026-12-26: MG-5220 (save points by stage keep the drafts) comes after it.",
-        "Lead 2026-12-26: found with the lock fix 22d16d1dea: when the song refuses to store a lock that is only shown and the program dies before the next save, the session record no longer lists changes it listed before. Repair under MG-5225."
+        "Lead 2026-12-26: found with the lock fix 22d16d1dea: when the song refuses to store a lock that is only shown and the program dies before the next save, the session record no longer lists changes it listed before. Repair under MG-5225.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4749-mg-4749-run-controls-stop-composer to specs/4749-mg-4749-cancel-stops-sends)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252372,7 +252376,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4765-resumed-loop-keeps-model",
-      "spec_path": "specs/4765-mg-4765-resumed-loop-keeps-model",
+      "spec_path": "specs/4765-mg-4765-resume-same-model",
       "scope": "A resumed tool loop can go on with another model silently: coordinator.cpp:488 passes config_.model, empty for the composer session, and llm.cpp:680 then takes the configured model. Ruling 285 (reversible): a resumed run uses the model it started with; if that is not available or the person chose another, both are named and the person is asked before a send; the model is in the run's record. Found by reading only; the builder shows it red first",
       "acceptance": "AC-1: a resumed run sends to the model it started with [planted: configured model taken] | AC-2: with that model unavailable, both are named and the person is asked before a send | AC-3: the run's record holds the model",
       "state": "pending",
@@ -252394,7 +252398,8 @@
         "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412).",
         "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it.",
         "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often).",
-        "Lead 2026-12-26: two small gaps after a Resume refused late over an ended run (the plan line until the next refresh; the ended run's reasons not kept, so 'may be charged' can be missing) go to MG-5227."
+        "Lead 2026-12-26: two small gaps after a Resume refused late over an ended run (the plan line until the next refresh; the ended run's reasons not kept, so 'may be charged' can be missing) go to MG-5227.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4765-mg-4765-resumed-loop-keeps-model to specs/4765-mg-4765-resume-same-model)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252627,7 +252632,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4774-shared-log-append-atomic",
-      "spec_path": "specs/4774-mg-4774-shared-log-append-atomic",
+      "spec_path": "specs/4774-mg-4774-shared-log-append",
       "scope": "appendDurable on Windows appends atomically (platform_windows.cpp:397-418), plus one helper that locks, starts on a fresh line, checks and appends (CallIdentityLog's way); first for the consent record send-rights.jsonl. Sweep H points 6 and 7 go in if they fit",
       "acceptance": "AC-1: two writers appending at once keep both lines [planted] | AC-2: an append after a half-written line starts on a fresh line",
       "state": "pending",
@@ -252650,7 +252655,8 @@
         "Order 2026-12-25 (research): MG-4774 only with MG-4776",
         "Order 2026-12-25 (research): MG-4774, MG-4716, MG-4776, MG-4803, MG-4666",
         "Ruling 368 (research 2026-12-26, reversible): a 2 s wait in the window thread, 10 s outside.",
-        "Judge 2026-12-26: ready."
+        "Judge 2026-12-26: ready.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4774-mg-4774-shared-log-append-atomic to specs/4774-mg-4774-shared-log-append)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252663,7 +252669,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4775-proof-budget-locked-append",
-      "spec_path": "specs/4775-mg-4775-proof-budget-locked-append",
+      "spec_path": "specs/4775-mg-4775-proof-budget-one-step",
       "scope": "A half-written line blocks proof sends for good, and check and append are separate steps (proof_budget.cpp)",
       "acceptance": "AC-1: after a planted half-written line proof sends work again | AC-2: check and append are one locked step",
       "state": "pending",
@@ -252677,7 +252683,8 @@
       "divergence": null,
       "notes": [
         "research sweep H, reserved 2026-12-25; money",
-        "Judge 2026-12-26: ready."
+        "Judge 2026-12-26: ready.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4775-mg-4775-proof-budget-locked-append to specs/4775-mg-4775-proof-budget-one-step)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252690,7 +252697,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4776-api-calls-log-damaged-line",
-      "spec_path": "specs/4776-mg-4776-api-calls-log-damaged-line",
+      "spec_path": "specs/4776-mg-4776-damaged-call-record",
       "scope": "The API calls.jsonl reader skips a damaged line silently (api_verb_route.cpp:35-46); the person is told that a call may be missing",
       "acceptance": "AC-1: a planted damaged line gives the notice that a call may be missing",
       "state": "pending",
@@ -252717,7 +252724,8 @@
         "Judge 2026-12-26: 7da99f00b0 not ready; a break inside a comment (api_verb_route.cpp:429) tells a charged request it ended without a charge; advice after a missing record; older spec sentences; boxes to reopen. Merge its next sha before any join (MG-4833 holds 7da99f00b0).",
         "Lead 2026-12-26: 4392e86dcd has one spec line to take into MG-4716's joint branch.",
         "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9.",
-        "Ruling 451 (lead, 2026-12-26): FR-016 stays: no send while the call record is empty or missing and its cost record has a damaged line."
+        "Ruling 451 (lead, 2026-12-26): FR-016 stays: no send while the call record is empty or missing and its cost record has a damaged line.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4776-mg-4776-api-calls-log-damaged-line to specs/4776-mg-4776-damaged-call-record)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252730,7 +252738,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4777-factory-delivery-index-kept",
-      "spec_path": "specs/4777-mg-4777-factory-delivery-index-kept",
+      "spec_path": "specs/4777-mg-4777-delivery-stores",
       "scope": "Two factory deliveries at once, or a crash before the index is written, lose the index row or the print (factory_post.cpp:1178-1193, 1222-1327). Reader's trace",
       "acceptance": "AC-1: two planted concurrent deliveries both keep their index row and print | AC-2: a crash before the index write leaves a recoverable state",
       "state": "pending",
@@ -252744,7 +252752,8 @@
       "divergence": null,
       "notes": [
         "research sweep H, reserved 2026-12-25",
-        "Judge 2026-12-26: ready."
+        "Judge 2026-12-26: ready.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4777-mg-4777-factory-delivery-index-kept to specs/4777-mg-4777-delivery-stores)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252895,7 +252904,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4783-crash-notice-names-sends",
-      "spec_path": "specs/4783-mg-4783-crash-notice-names-sends",
+      "spec_path": "specs/4783-mg-4783-crash-says-what-was-sent",
       "scope": "After a crash the studio says 'nothing was sent' (composer_session.cpp:1418-1420) even when the run sent; a run with tools saves no session while it runs. It says so only when the run's own send records hold no send; otherwise it names the answered turns and those that may have been charged",
       "acceptance": "AC-1: a kill before the first send says nothing was sent | AC-2: a kill after a send, and after an answer, names those turns",
       "state": "pending",
@@ -252916,7 +252925,8 @@
         "Lead 2026-12-26: specs 45c7070172 (code 2dd52686ca). Its spec_path already names its folder (checked 2026-12-26).",
         "Research 2026-12-26: 2dd52686ca not ready, most urgent: settings A-B-A pays twice (ruling 412).",
         "Lead 2026-12-26: 36be6fb038 (ruling 412 repaired; replaces 2dd52686ca; unbuilt; research reads). check/g7-d holds the older 51957e22b7; nothing joins from it before 36be6fb038 is merged into it.",
-        "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often)."
+        "Research 2026-12-26: 36be6fb038 not ready (the run limit counts only roles already gone through); af6aec71f2 replaces it (36be6fb038 doesn't link). Owner wording: four new lines in MG-4765's contracts (no calls left; Retry line; Not resumed; settings changed too often).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4783-mg-4783-crash-notice-names-sends to specs/4783-mg-4783-crash-says-what-was-sent)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253188,7 +253198,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4793-cli-route-file-unreadable",
-      "spec_path": "specs/4793-mg-4793-cli-route-file-unreadable",
+      "spec_path": "specs/4793-mg-4793-unreadable-cli-route-kept",
       "scope": "While cli-route.json can't be read, Claude Code can't be turned on and the file is named; the cap and the call count are never reset silently (ai_connection_wiring.cpp:195; sweep K-4). With MG-4321",
       "acceptance": "AC-1: a planted unreadable file blocks turning Claude Code on and names the file | AC-2: cap and count are unchanged",
       "state": "pending",
@@ -253201,7 +253211,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "sweep K-4, reserved 2026-12-25; money"
+        "sweep K-4, reserved 2026-12-25; money",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4793-mg-4793-cli-route-file-unreadable to specs/4793-mg-4793-unreadable-cli-route-kept)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254304,7 +254315,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4833-guard-file-shared-reader",
-      "spec_path": "specs/4833-mg-4833-guard-file-shared-reader",
+      "spec_path": "specs/4833-mg-4833-guard-files",
       "scope": "One shared reader for files that guard money, consent or approval (ruling 294): a file that can't be read, or is missing while other records show it existed, stops paid sends, is named, is never written over, and the program goes on only after the person's recorded decision; a file never there on a first start means nothing spent. Users: the API route's budget-journal.jsonl (S-1, MG-4304), the person's model limits (S-2, MG-4379), cli-route.json (S-3, MG-4793), model-resolved.json and its ignored failed saves (S-4, MG-3909), the record factory rerun reads (S-5, MG-4409); also damaged cost lines are named (S-6) and \"can't tell\" is never \"no\" (S-7). Research R287 rows 1 to 8 and its five additions are the test table",
       "acceptance": "AC-1: for each user, an unreadable or vanished file stops paid sends, is named and is not overwritten [planted per user] | AC-2: sends resume only after the person's recorded decision | AC-3: a first start without the file spends nothing and is not refused | AC-4: the R287 rows pass",
       "state": "pending",
@@ -254325,7 +254336,8 @@
         "Lead 2026-12-26: 7339970ee9 has both money repairs and 37 plants; it holds MG-4716 at 7da99f00b0, which still has the break fault; goes to research.",
         "Lead 2026-12-26: fd6b8c51db then 2f9eea9305 (holds MG-4716 at 9798072504); spec_path should be specs/4833-mg-4833-guard-files. Research 05:30: not ready (test lost_while_sending and two texts).",
         "Lead 2026-12-26: 176dbfe73e (has 3bebf7da63; needs neither MG-4749 nor MG-4735; unbuilt; unread since fd6b8c51db); spec_path open (mg_ledger can't set it); record only with MG-4916 and MG-4776.",
-        "Lead 2026-12-26: a failed look at runner.lock ends the start with an exception text instead of a named refusal (nothing is sent): MG-5226, low. From the outside reading: code, tests and plants converged; T018 (owner texts W1 to W6 and W8 to W16) stays open, so it is not recorded from gate 9."
+        "Lead 2026-12-26: a failed look at runner.lock ends the start with an exception text instead of a named refusal (nothing is sent): MG-5226, low. From the outside reading: code, tests and plants converged; T018 (owner texts W1 to W6 and W8 to W16) stays open, so it is not recorded from gate 9.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4833-mg-4833-guard-file-shared-reader to specs/4833-mg-4833-guard-files)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254424,7 +254436,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4837-examples-true-chords-cadences",
-      "spec_path": "specs/4837-mg-4837-examples-true-chords-cadences",
+      "spec_path": "specs/4837-mg-4837-examples-and-guides-are-true",
       "scope": "Shipped examples and guides: last chords that never sound (ruling 286), cadences not realised (roman_harmony, grammar.md:214-215), the VOICING sentence (grammar.md:601); lint names a cadence that isn't realised (R282 items 4, 5)",
       "acceptance": "AC-1: each example's last chord sounds and each named cadence is realised, or the text is corrected | AC-2: lint names an unrealised cadence [planted]",
       "state": "pending",
@@ -254440,7 +254452,8 @@
         "research R282 items 4 and 5, ruling 286, reserved 2026-12-25",
         "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8.",
         "Lead 2026-12-26: T011 moved to MG-4867.",
-        "Ledger 2026-12-26: its spec folder on main is specs/4837-mg-4837-examples-and-guides-are-true; spec_path still names the old slug (mg_ledger has no command that sets it)."
+        "Ledger 2026-12-26: its spec folder on main is specs/4837-mg-4837-examples-and-guides-are-true; spec_path still names the old slug (mg_ledger has no command that sets it).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4837-mg-4837-examples-true-chords-cadences to specs/4837-mg-4837-examples-and-guides-are-true)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254479,7 +254492,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4839-articulations-heard-or-named",
-      "spec_path": "specs/4839-mg-4839-articulations-heard-or-named",
+      "spec_path": "specs/4839-mg-4839-marks-are-for-the-score",
       "scope": "STACCATO, ACCENT and MARCATO may not be heard in the MIDI, and the 108 templates all use I IV V I (R282 item 6; code not read yet)",
       "acceptance": "AC-1: each articulation changes the MIDI or is named as without effect | AC-2: the templates don't all use I IV V I",
       "state": "pending",
@@ -254495,7 +254508,8 @@
         "research R282 item 6, reserved 2026-12-25; code not read yet",
         "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
         "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8.",
-        "Ledger 2026-12-26: its spec folder on main is specs/4839-mg-4839-marks-are-for-the-score; spec_path still names the old slug (mg_ledger has no command that sets it)."
+        "Ledger 2026-12-26: its spec folder on main is specs/4839-mg-4839-marks-are-for-the-score; spec_path still names the old slug (mg_ledger has no command that sets it).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4839-mg-4839-articulations-heard-or-named to specs/4839-mg-4839-marks-are-for-the-score)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254692,7 +254706,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4847-lanes-found-by-code",
-      "spec_path": "specs/4847-mg-4847-lanes-found-by-code",
+      "spec_path": "specs/4847-mg-4847-keymap-lanes-by-number",
       "scope": "studio sound check and factory post --keymap find lanes by words, so GTR is missed (found with MG-4576); they find lanes by code, exact name or number",
       "acceptance": "AC-1: a lane named GTR is found by code, exact name and number [planted]",
       "state": "pending",
@@ -254708,7 +254722,8 @@
         "found with MG-4576, reserved 2026-12-25",
         "Owner sentence 2026-12-26: \"this song was checked before MG-4847 ...\"; joins with MG-4837 and MG-4839.",
         "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8.",
-        "Ledger 2026-12-26: its spec folder on main is specs/4847-mg-4847-keymap-lanes-by-number; spec_path still names the old slug (mg_ledger has no command that sets it)."
+        "Ledger 2026-12-26: its spec folder on main is specs/4847-mg-4847-keymap-lanes-by-number; spec_path still names the old slug (mg_ledger has no command that sets it).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4847-mg-4847-lanes-found-by-code to specs/4847-mg-4847-keymap-lanes-by-number)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256326,7 +256341,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4906-build-token-fifo",
-      "spec_path": "specs/4906-mg-4906-build-token-fifo",
+      "spec_path": "specs/4906-mg-4906-token-queue",
       "scope": "The build token queue doesn't serve waiters in order of arrival (build session's proposal 12-25)",
       "acceptance": "AC-1: waiters get tokens in arrival order, checked by a test",
       "state": "pending",
@@ -256342,7 +256357,8 @@
         "build session's proposal, reserved 2026-12-25",
         "Judge 2026-12-26: may join gate 8. Lead decision (reversible): CHK010, CHK016 and CHK017 become plain notes \"replaced by\", not ticks.",
         "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
-        "Ledger 2026-12-26: its spec folder on main is specs/4906-mg-4906-token-queue; spec_path still names the old slug (mg_ledger has no command that sets it)."
+        "Ledger 2026-12-26: its spec folder on main is specs/4906-mg-4906-token-queue; spec_path still names the old slug (mg_ledger has no command that sets it).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4906-mg-4906-build-token-fifo to specs/4906-mg-4906-token-queue)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265014,7 +265030,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T06:37:12+00:00",
+  "updated_utc": "2026-12-27T06:50:20+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
