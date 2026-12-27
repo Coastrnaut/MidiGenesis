@@ -1110,6 +1110,69 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 10:35 EST, macOS: **`a604e00315` compiles on macOS, core and full tree, with five small changes in four files:** the one of 10:30 (`platform_posix.cpp`, core) and the ones below (windows, full tree only). No further error. Without them it does not compile. The suites are running.
+  - `context_action_dialog.cpp:158`: a lambda captures `this` and does not use it.
+  - `factory_run_page.cpp:538`: "misleading indentation" after `else`. The code is right; `emit` is an empty macro, so the next statement stands in the same column. Braces.
+  - `mainwindow.cpp:3828` and `:3833`: two lambdas capture `once`, a constant, which needs no capture. I made it `static constexpr`, so that MSVC does not ask for the capture either (not tried with MSVC).
+  - All are warnings that count as errors with Clang. The program does the same as before.
+
+  ```diff
+  diff --git a/src/gui/context_action_dialog.cpp b/src/gui/context_action_dialog.cpp
+  index 8422a27b8b..bfff3f4eb1 100644
+  --- a/src/gui/context_action_dialog.cpp
+  +++ b/src/gui/context_action_dialog.cpp
+  @@ -155,7 +155,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
+       tick_ = new QTimer(this);
+       tick_->setInterval(1000);
+       connect(tick_, &QTimer::timeout, this, &ContextActionDialog::showElapsed);
+  -    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [this](int seconds) {
+  +    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [](int seconds) {
+           return tr("Waiting %1 s before asking the model: its provider asked for this pause after too many requests. This request has not "
+                     "been sent yet; Cancel now adds no cost.")
+               .arg(seconds);
+  diff --git a/src/gui/factory_run_page.cpp b/src/gui/factory_run_page.cpp
+  index b1cf3d58ca..77b2229d4e 100644
+  --- a/src/gui/factory_run_page.cpp
+  +++ b/src/gui/factory_run_page.cpp
+  @@ -533,8 +533,11 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
+       }
+       refresh();
+       // MG-4852: last, so that a folder chosen meanwhile doesn't replace what became of this run
+  -    if (r.ok()) setState(result_);
+  -    else refuse(r.error().code, r.error().message);
+  +    if (r.ok()) {
+  +        setState(result_);
+  +    } else {
+  +        refuse(r.error().code, r.error().message);
+  +    }
+       emit finished();
+   }
+
+  diff --git a/src/gui/mainwindow.cpp b/src/gui/mainwindow.cpp
+  index 7fef07edbf..4606bcdb7e 100644
+  --- a/src/gui/mainwindow.cpp
+  +++ b/src/gui/mainwindow.cpp
+  @@ -3821,16 +3821,16 @@ struct MainWindow::StudioBatch {
+   };
+
+   std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
+  -    const auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
+  +    static constexpr auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
+       std::vector<StudioBatch> out;
+       if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
+           out.push_back({v, v->runDir(), v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); }, [v] { v->holdPause(); },
+  -                       [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
+  +                       [this, v](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
+                          [v](QObject* by, std::function<void()> f) { connect(v, &FactoryAskView::batchChanged, by, std::move(f)); }, [v] { return v->askedNote(); }});
+       for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
+           if (p->running())
+               out.push_back({p, p->runFolder(), p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); }, [p] { p->holdPause(); },
+  -                           [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
+  +                           [this, p](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
+                              [p](QObject* by, std::function<void()> f) { connect(p, &FactoryRunPage::batchChanged, by, std::move(f)); }, [p] { return p->askedNote(); }});
+       return out;
+   }
+  ```
 - 2026-12-27 10:30 EST, macOS: **`a604e00315` does not compile on macOS: one line, core and full tree alike.** Patch below.
   - `src/platform/platform_posix.cpp:858`: `error: expected unqualified-id`. `sigemptyset` is a macro on macOS, so `::` in front of it breaks. Without the `::` it is the same call on Linux. With it the file and `mg_core` compile here; the rest of both trees builds now, and "compiles" or the next errors follow.
   - All four compile fixes and the test patches (`cli.factory_deliver`, and `cli.mg1618_reimport_rest_only_part` with 200 tries) are in it. None is missing.
