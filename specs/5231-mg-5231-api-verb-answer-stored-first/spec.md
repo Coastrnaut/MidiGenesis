@@ -62,6 +62,18 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
   names answered calls at opening. This feature writes no new kind of record line; it adds only the answer's fingerprint to the
   closing line so that the file of a call can be found.
 
+### Session 2026-12-27 (clarify)
+
+Autonomous run, careful defaults (lead decision, reversible).
+
+- Q: Does saving the answer as a file somewhere else, hiding it or copying it count as using it? → A: No. Only applying its
+  song or edit, or keeping it as a candidate of the song, marks it used; the person can still delete it.
+- Q: Where does the opening's sentence about brought-back answers go when MG-4716's notice or its status line is there too? →
+  A: After them, never in their place: the notice box comes first, then the answer area is filled; in a window that asks no
+  questions the sentence is added to the status line after what is there (as MG-4716 does).
+- Q: Is an answer brought back at opening marked used when the person applies it then? → A: Yes, by the same rule as a fresh
+  answer: the panel knows its file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A paid answer is on disk before the person sees it (Priority: P1)
@@ -153,11 +165,13 @@ song is opened again in a new studio.
 - **FR-004**: The answer area MUST name the file of a stored answer and MUST NOT ask about losing an answer that is in its file.
 - **FR-005**: When the file can't be written, the answer MUST be shown as today, the answer area MUST say that it is only in this
   window, and closing or a new send MUST ask first. The booking of the call MUST NOT change because of it.
-- **FR-006**: When the answer's song or edit is applied or kept as a candidate of the song, its file MUST be marked used by
-  renaming. A rename that fails changes nothing else.
+- **FR-006**: When the answer's song or edit is applied or kept as a candidate of the song (also for an answer brought back
+  at opening), its file MUST be marked used by renaming. Saving it elsewhere, hiding or copying it does not mark it. A rename
+  that fails changes nothing else.
 - **FR-007**: When a song opens (every song-opening step that shows MG-4716's notice, writable or read-only), the newest stored
   answer of that song not marked used MUST be put in the answer area as an answer that wasn't used, with its file named; with
-  more than one, the status line MUST say how many and name the folder. Opening MUST NOT send, book, settle, close, rename or
+  more than one, the status line MUST say how many and name the folder, after MG-4716's notice and status text, never in their
+  place. Opening MUST NOT send, book, settle, close, rename or
   write anything.
 - **FR-008**: Nothing in this feature may send or resend a request.
 - **FR-009**: Delete in the answer area MUST delete the stored file after a question; deleting the song's records of AI
