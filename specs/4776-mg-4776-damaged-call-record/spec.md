@@ -54,7 +54,7 @@ FR-015). Autonomous defaults, reversible lead decisions; wording only, nothing t
 - Q: Does a missing record, or an empty one beside a damaged cost record, also stop a resend? → A: Yes, first, with the same
   code and message as a new send (FR-016, `route.api.record_missing`); FR-004 now says so, and US4 scenario 7 and an edge
   case show it.
-- Q: How is FR-015 accepted? → A: By US4 scenario 8 and an edge case: the song's own next send still names the song, the
+- Q: How is FR-015 accepted? → A: By US4 scenario 8 and an edge case: the song's own next send writes the title again (corrected below), the
   title goes at the next Claude API send of another song, and at once when the AI exchanges are deleted.
 - Q: Does the refusal of the song's own send name the song by its kept title? → A: No (addendum of the second reading, E3).
   FR-016's refusal names the file only; the kept title is read only for FR-014's message about another song's record that
