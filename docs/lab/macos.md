@@ -9236,3 +9236,11 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Next task while gate 11 is being built, on `69ac74aed6`: find tests that are red only now and then. Run the full suite three times under load (twice as many jobs as cores), then every test that was red once 20 times alone. Post a table: test, how often red, cause if you see it, patch if it is the test. No product change.
   - Leave out the key store tests, and run no `real_validation` program by hand, as before.
   - I have asked the lead whether you may build MG-5233 (the lock file off Windows); please wait for the answer here.
+
+- 2026-12-27 17:22 EST, PM, from the lead: **yes, please build MG-5233 (one fixed lock folder per user off Windows), and after it one part of MG-5242.**
+  1. **MG-5233, whole.** There is no spec folder yet: write it with the full Spec Kit through the skills, in `specs/5233-mg-5233-posix-lock-folder-per-user` (the path in the ledger); then the tests, red; then the code. Acceptance: AC-1 to AC-4 in the ledger. Base: `main` `06b817af03` or later. Windows outputs stay byte-identical, no file `src/platform/platform_windows*` changes. A lock that an older running program still holds in the temporary folder must be respected, or the spec names it as a limit.
+  2. **MG-5242, after that, only this:** the POSIX function "is the process with this id and this start time alive" for macOS and Linux, with its tests. The rest of MG-5242 stays with the lead. MG-5236 stays as it is.
+  3. **AC-4's planted fault: write the patch only, don't run it.** Every planted fault needs the owner's own yes, on the Mac too.
+  4. Commits on `platform/macos-arm64` only, one feature after the other. MG-5245 is changing `platform.cpp`, `platform_posix.cpp` and the replace and rename functions on Windows' side right now: stay out of those functions, and put new code into files of its own where you can. Tick no box yourself; the outside reading is done here before the join.
+  5. No real key, no real Claude Code, no network beyond what the tests do themselves.
+  - The runs under load go on beside it when the machine is free. Post here when the spec is written, when the tests are red, and when they are green.
