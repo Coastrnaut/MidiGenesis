@@ -95,7 +95,7 @@ SEES      the list with the time, the model, the key's label and "0.0420 USD"; a
 STORED    one more line in the song's record of Claude API requests; budget journals byte for byte the same
 KILL      stopped after the question and before the line: the notice comes again; stopped after the line: it doesn't
 NOT       "Leave as it is": record byte for byte the same, and the notice comes again
-TEST      gui.uncertain_request_choice (new), gate tier
+TEST      test_uncertain_request_choice (new), gate tier
 ```
 ```
 PATH      the same list > "Ask again…" > confirm > AI panel: wish, Prepare, Send
@@ -104,7 +104,7 @@ SEES      the panel's line about the earlier request; after the answer the norma
 STORED    link line, new open line that names the old request, its closing line; both amounts booked
 KILL      stopped after the send: the new request is listed, the old one isn't; nothing goes out at the next start
 NOT       without "Ask again" the same request names no earlier one
-TEST      gui.uncertain_request_choice (new), gate tier
+TEST      test_uncertain_request_choice (new), gate tier
 ```
 
 ### Edge Cases
@@ -147,12 +147,12 @@ TEST      gui.uncertain_request_choice (new), gate tier
 
 | Req | Test (where it runs) | Planted fault |
 |-----|------|------|
-| FR-001, FR-002 | `ai.api_verb_route` (extended): each group, a closed one with no known outcome, a decided one | A: closed requests with no known outcome are left out |
-| FR-004, FR-005 | the same: journals byte for byte, amount before and after; `gui.uncertain_request_choice` | B: closing settles the amount as not sent |
-| FR-006, FR-009 | `gui.uncertain_request_choice`: Enter and Esc in each box; sends counted | C: "Ask again" is the default button |
+| FR-001, FR-002 | `core.api_verb_route` (extended): each group, a closed one with no known outcome, a decided one | A: closed requests with no known outcome are left out |
+| FR-004, FR-005 | the same: journals byte for byte, amount before and after; `test_uncertain_request_choice` | B: closing settles the amount as not sent |
+| FR-006, FR-009 | `test_uncertain_request_choice`: Enter and Esc in each box; sends counted | C: "Ask again" is the default button |
 | FR-007, FR-008 | the same: sent once, linked; refused at the cost limit | D: the panel sends an ordinary request; E: the old one is decided before the send |
 | FR-010 | the same: broken connection, server error, Cancel; rate limit as the counter-case | F: the message is missing |
-| FR-011 | `ai.api_verb_route` (extended): answered meanwhile, decided twice, file not writable | G: the check under the file's lock is missing |
+| FR-011 | `core.api_verb_route` (extended): answered meanwhile, decided twice, file not writable | G: the check under the file's lock is missing |
 | FR-012 | the same: the line's fields | none: compared with the contract |
 
 ### Key Entities

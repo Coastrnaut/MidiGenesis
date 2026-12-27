@@ -32,7 +32,7 @@ No budget journal is written by a decision.
 
 **Storage**: the song's `claude-api/projects/<key>/calls.jsonl` in the studio's data folder: one new event, `decision`
 
-**Testing**: CTest: `core.api_verb_route` (extended), `gui.uncertain_request_choice` (new, offscreen, scripted provider), the AI panel's and notice's own tests
+**Testing**: CTest: `core.api_verb_route` (extended), `test_uncertain_request_choice` (new, offscreen, scripted provider), the AI panel's and notice's own tests
 
 **Target Platform**: Windows x64 of record; Linux and macOS build the same code
 
