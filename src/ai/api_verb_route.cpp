@@ -1310,12 +1310,17 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     out.reply = r.text.empty() ? r.refusedText : r.text;
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
+    std::optional<std::int64_t> booked;  // what is booked as spent; empty: the reservation stays
     if (r.usage.reported) {
         // MG-4969: the name in the answer decides, whether a model was pinned or not. Without a price for that model, or without a
         // name (only a mock need not give one), the cost is unknown and the reservation stays.
         const bool unnamed = r.model.empty() && (!provider_->isMock() || answeredByOtherModel(r));
         const CostEstimate c = estimateCost(r.usage, o_.prices, unnamed ? std::string() : billedModel(o_.prices, o_.model, r.model));
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
+        // Not known: the reservation counts, or the usage at the price asked for when that is more.
+        const CostEstimate asked = estimateCost(r.usage, o_.prices, o_.model);
+        if (!out.costMicros && asked.known && ceilMicros(asked.amount) > pv.value().worstMicros) booked = ceilMicros(asked.amount);
+        else booked = out.costMicros;
     }
     // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
     // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
@@ -1349,16 +1354,16 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         out.outcome = "failed";
         out.failureCode = "route.api.reply_cut_off";
         out.failureText = "the AI reply was cut at the output limit and was not used; nothing was sent again";
-        if (out.costMicros) {
+        if (booked) {
             settle = SettleOutcome::Charged;
-            charge = *out.costMicros;
+            charge = *booked;
         }
     } else if (r.ok) {
         out.ok = true;
         out.outcome = "ok";
-        if (out.costMicros) {
+        if (booked) {
             settle = SettleOutcome::Charged;
-            charge = *out.costMicros;
+            charge = *booked;
         }
     } else {
         out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
@@ -1367,9 +1372,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
         // charged when its cost is known, not as uncertain.
         // MG-4969: and so was the answer of another model.
-        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed" || answeredByOtherModel(r)) && out.costMicros) {
+        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed" || answeredByOtherModel(r)) && booked) {
             settle = SettleOutcome::Charged;
-            charge = *out.costMicros;
+            charge = *booked;
         }
         // MG-4260 FR-032 (converge T065): a setting retired the route with its reason (Offline, Local only, a host taken off
         // the list), and the call then ended as a failure of its own, for example MG-4227's watch aborting it
@@ -1407,7 +1412,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     close["usage_reported"] = r.usage.reported;
     close["input_tokens"] = Json(r.usage.inputTokens);
     close["output_tokens"] = Json(r.usage.outputTokens);
-    close["cost_micros"] = out.costMicros ? Json(*out.costMicros) : Json();
+    const bool more = booked && !out.costMicros && settle == SettleOutcome::Charged;  // MG-4969: at least this much; the cost isn't known
+    close["cost_micros"] = out.costMicros ? Json(*out.costMicros) : more ? Json(*booked) : Json();
+    if (more) close["cost_unknown"] = true;
     close["request_id"] = r.requestId;
     close["at"] = Json(nowMs());
     RecordAppendOptions ao;

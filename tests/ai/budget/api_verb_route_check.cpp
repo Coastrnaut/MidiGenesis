@@ -282,6 +282,37 @@ void costByTheNameCase() {
     }
 }
 
+// Ruling 455: the cost isn't known, and the reported usage costs more than the reservation even at the price asked for.
+void costAboveTheReservationCase() {
+    for (const char* code : {"", "provider.malformed"}) {
+        for (const char* served : {"claude-without-a-price", ""}) {
+            const fs::path d = freshDir("cost_above_reservation");
+            auto p = std::make_shared<ScriptProvider>();
+            p->mock = false;
+            auto reply = okReply("CHART v1 ...");
+            if (*code) {
+                reply.ok = false;
+                reply.failure = makeFailure(FailureKind::MalformedResponse, code, "mock failure", 200);
+            }
+            reply.model = served;
+            reply.usage.outputTokens = 2000;  // the reservation holds 1000
+            p->script = {reply};
+            auto r = make(p, options(d));
+            EXPECT(r->grantConsent(kProject).ok());
+            const auto worst = r->preview(kText).value().worstMicros;
+            const SendOutcome out = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+            const auto close = lines(d / "projects" / projectKey(kProject) / "calls.jsonl").back();
+            EXPECT(worst < 101000 && j.ok() && !out.costMicros);
+            if (!j.ok()) continue;
+            const auto read = j.value().readOut();
+            if (read.ok()) std::printf("verb route, above the reservation %s: settled %lld, expected 101000\n", code, static_cast<long long>(read.value().pots.at("create").settled));
+            EXPECT(read.ok() && read.value().pots.at("create").settled == 101000 && read.value().pots.at("create").held == 0);
+            EXPECT(close["cost_micros"].asInt() == 101000 && close["cost_unknown"].asBool(false));
+        }
+    }
+}
+
 void consentCase() {
     const fs::path d = freshDir("consent");
     auto p = std::make_shared<ScriptProvider>();
@@ -2022,6 +2053,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         sendCase();
         otherModelCase();
     costByTheNameCase();
+    costAboveTheReservationCase();
         consentCase();
         consentTextCase();
         refusalCases();

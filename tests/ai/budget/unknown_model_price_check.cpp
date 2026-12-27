@@ -136,6 +136,27 @@ void songLayer() {
     }
 }
 
+// Ruling 455: the cost isn't known, and the reported usage costs more than the reservation even at the price asked for.
+void songLayerMoreThanReserved() {
+    for (const std::string served : {"strange-model", ""}) {
+        const std::string what = "song, more than reserved: " + (served.empty() ? std::string("no name") : served);
+        ws::MemoryWorkspaceStore store;
+        if (!ws::WorkspaceService::create(store, "price").ok()) return check(false, "an in-memory song");
+        ws::ProviderBudgetLedger ledger(store);
+        check(ledger.openSession("s", ws::BudgetLimitValues{}).ok(), "a session");
+        ws::DirectBudgetPort port(store);
+        auto reply = okReply(20, 5000);
+        reply.model = served;
+        ai::ScriptedModelProvider mock("mock", caps(), {reply});
+        ws::PersistentBudgetProvider p(mock, port, ws::BudgetBinding{"s", "critic", "prof_test", ""}, twoPrices());
+        p.expectNamedModel(true);
+        check(p.send(request("critic", 1000)).ok, what + ": the answer arrives");
+        const auto held = p.reservationFor(request("critic", 1000)).costMicros;
+        std::printf("%s: counted %lld, expected 75060\n", what.c_str(), static_cast<long long>(ledger.usage("s")->knownCostMicros));
+        check(held && *held < 75060 && ledger.usage("s")->knownCostMicros == 75060, what + ": the higher amount counts");
+    }
+}
+
 // The limit of a Claude key (the key ring): a real connection must name the model of its answer, a mock need not.
 void keyLayer() {
     class Answers : public ai::ModelProvider {
@@ -226,6 +247,7 @@ void batchRoute() {
 MG_TEST_MAIN(unknown_model_price_check) {
     sessionLayer();
     songLayer();
+    songLayerMoreThanReserved();
     keyLayer();
     batchRoute();
     if (failures == 0) std::printf("unknown_model_price_check: OK\n");
