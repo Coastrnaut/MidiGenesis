@@ -198,8 +198,9 @@ the person's is read or written.
 - Test programs that build a studio window inside the test (they already have a store of their own), and the computer's key
   store in those tests: MG-4831.
 - The command-line programs (`midigenesis`, `midigenesis_ws`, the MCP servers). They get no `--profile`.
-- Things that belong to other programs and that the studio only reads: the sign-in of the Claude Code program, the server
-  settings of LM Studio, and the computer's settings for motion and colours. An own profile doesn't change them.
+- Things that belong to other programs: the sign-in of the Claude Code program, the server
+  settings of LM Studio, the computer's settings for motion and colours, and the window toolkit's own memory of the last
+  folders used in a file dialog. An own profile doesn't change them.
 
 ## Assumptions
 
