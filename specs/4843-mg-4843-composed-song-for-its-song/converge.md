@@ -7,7 +7,7 @@ Copied from outside readings; no result of the recorder's own. Each reader built
 | closeout/g10-compose/MG-4843.md | outside reader, 2026-12-27 | 047640570a (full copy) | NOT READY, 0 blocking in the code, 3 formal points |
 | closeout/judge-compose-repairs.md | outside reader, 2026-12-27 | 7fda87e47a (repairs 047640570a..7fda87e47a) | the small point of 4843 settled; still lacking: planted faults, logs named in the papers, the owner's yes for the texts |
 | closeout/judge-g10-join.md, part 4 | outside reader, 2026-12-27 | the gate 10 join | the readings above confirmed again |
-| closeout/judge-faults-34a.md | outside reader, 2026-12-27 | 69ac74aed6 | faults 1-4843-place-not-compared and 3-4843-opened-again-not-named caught by their expected text; boxes that may be ticked listed in its part 3 |
+| closeout/judge-faults-34a.md | outside reader, 2026-12-27 | 69ac74aed6 | 33 of 34 faults caught by their expected text, for 4843 place-not-compared and place-never-asked; boxes that may be ticked listed in its part 3 |
 
 The builder's own paper on the repairs is closeout/g10-compose/repairs-1227.md (not an outside reading).
 
