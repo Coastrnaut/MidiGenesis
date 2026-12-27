@@ -26,6 +26,10 @@ Unattended run. "Lead" marks the lead's order of this day; the others are the re
 - Q: The runner was asleep (computer in standby) and wakes after more than 120 seconds. → A: It first renews its lock, with the same exclusion that a takeover uses, so that never both succeed. If the lock then names another runner, it stops as today.
 - Q: The ledger's AC-4 asks that the studio's own readers open files with sharing. → A: They do so already, but the measurement shows that sharing doesn't let a file be replaced. What helps is the longer wait, and that the studio's readers close a file at once after reading. No reader is changed.
 - Q: Which folder renames wait? → A: The copy made before an upgrade, the backups, and the restore of a backup, which works in the same way.
+- Q: Does a song that waits for the lock hold up the others? → A: No. Songs already running end, are saved and are shown meanwhile.
+- Q: What does the person see while a song waits for the lock? → A: After 5 seconds one line, once per wait: which file is held and that no song starts until it is free.
+- Q: A song passes the check, and then its program needs seconds to start. → A: The same rule is asked once more directly before the start. A song that is stopped there was not sent and is made at the next Start, as today.
+- Q: The first runner has a song under way when the second one takes the folder. → A: As today: the second runner marks it as uncertain and never sends it by itself.
 - Q: Linux and macOS? → A: There an open file doesn't stop a replacement or a rename. Nothing waits there; the rules of the lock (FR-005 to FR-009) hold on every system.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -121,14 +125,15 @@ A person works in the studio while OneDrive holds a file that the window itself 
 - **FR-003**: When the wait is over, the text of the save MUST name the file and say that another program has it open.
 - **FR-004**: When a record, status, consent or lock file of a run can't be opened for reading because another program holds it, the reading MUST be tried again within the limits of FR-001. A missing or damaged file MUST be answered at once. The same MUST hold for adding a line to the run's log and for removing the runner's own lock.
 - **FR-005**: One failed renewal or reading of the runner's lock MUST NOT count as a takeover. A takeover MUST be reported only when the lock can be read and names another runner.
-- **FR-006**: A runner MUST start a song only when it has just read its own name in the lock and its last renewal is less than 90 seconds old. Otherwise the song MUST wait; it MUST look again at least once per second and obey Stop and Pause meanwhile.
+- **FR-006**: A runner MUST start a song only when it has just read its own name in the lock and its last renewal is less than 90 seconds old. Otherwise the song MUST wait; it MUST look again at least once per second and obey Stop and Pause meanwhile. The rule MUST be asked when the song is booked and once more directly before its program starts. A waiting song MUST NOT delay the saving of the songs that are under way.
 - **FR-007**: A lock that names another runner MUST be noticed before the next song starts, also when the song waits.
 - **FR-008**: When the lock couldn't be renewed for more than 120 seconds, the runner MUST start no further song, MUST let the running ones end and be saved, and MUST end with a text that names the lock file and how long it was held. It MUST NOT speak of another runner unless one is named there.
 - **FR-009**: A renewal that comes 90 seconds or more after the last one MUST exclude a takeover at the same moment: of two programs exactly one has the lock afterwards.
 - **FR-010**: After a failed renewal the runner MUST try again after at most 5 seconds.
 - **FR-011**: When a song's last record can't be saved within the limit, the batch MUST stop, name the file, keep the reply, and take it from the disk at the next Start without a new send.
 - **FR-012**: The final rename of a backup, of the copy before an upgrade and of a restore MUST wait as in FR-001. When it fails, the text MUST name the file that is held, if it can be found, and else the folder.
-- **FR-013**: The command `factory` and the window MUST follow the same rules, because they use the same runner.
+- **FR-013**: When a song has waited for the lock for 5 seconds, one line MUST say so and name the lock file, once per wait.
+- **FR-014**: The command `factory` and the window MUST follow the same rules, because they use the same runner.
 
 ### Key Entities
 
