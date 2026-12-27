@@ -695,17 +695,24 @@ MG_TEST_MAIN(factory_drills_check) {
             RunOptions first = one;
             first.onlyCell = 1;
             check(d.go(arm, pool(4), first).ok() && d.planted.sends == 1, "one song is sent first, a runner at work");
-            const std::string record = readFile(recordOf(d, 1));
             check(takeRunnerLock(d.run, d.clock).ok(), "a runner holds the folder");
-            std::atomic<bool> stop{false};
-            std::thread writer([&] {
-                while (!stop) (void)platform::saveAtomic(recordOf(d, 1), record);
-            });
-            int lost = 0;
-            for (int i = 0; i < 2000; ++i) lost += lostRecords(d.run).empty() ? 0 : 1;
-            stop = true;
-            writer.join();
-            check(lost == 0, "a record that is just being written is not lost: " + std::to_string(lost) + " of 2000");
+            // The record is away at the first look and back 30 ms later, as while a runner writes it. A machine under load may be too slow
+            // for one try, so 3 of at most 20 tries must find it; one look alone finds it in none.
+            const fs::path away = d.run / "record.away";
+            int found = 0, tries = 0;
+            for (; found < 3 && tries < 20; ++tries) {
+                fs::rename(recordOf(d, 1), away);
+                std::atomic<bool> looking{false};
+                std::thread writer([&] {
+                    while (!looking) std::this_thread::yield();
+                    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+                    fs::rename(away, recordOf(d, 1));
+                });
+                looking = true;
+                found += lostRecords(d.run).empty() ? 1 : 0;
+                writer.join();
+            }
+            check(found == 3, "a record that is just being written is not lost: found in " + std::to_string(found) + " of " + std::to_string(tries) + " tries");
             fs::remove(recordOf(d, 1));  // lost for good, but the runner is alive
             RunOptions again = one;
             again.rerunCell = 1;
@@ -713,6 +720,17 @@ MG_TEST_MAIN(factory_drills_check) {
             check(refused(d.go(arm, pool(4), again), d, 1, "factory.runner_busy", "holds this run"), "also a rerun");
             releaseRunnerLock(d.run);
             check(refused(d.go(arm, pool(4), one), d, 1, "factory.record_unreadable", "record.json"), "after the runner the lost record is named");
+            // The lock of a runner that was killed hides nothing: on this computer at once, on another one when its last sign is too old.
+            check(takeRunnerLock(d.run, d.clock).ok(), "a runner holds the folder again");
+            Json lock = readJson(d.run / "runner.lock");
+            lock["pid"] = Json(999999991);
+            writeFile(d.run / "runner.lock", lock.dump());
+            check(refused(d.go(arm, pool(4), one), d, 1, "factory.record_unreadable", "record.json"), "a killed runner's lock hides no lost record");
+            lock["host"] = Json("another-host");
+            writeFile(d.run / "runner.lock", lock.dump());
+            check(refused(d.go(arm, pool(4), one), d, 1, "factory.runner_busy", "another-host"), "a runner on another computer may be alive");
+            d.clock += 3600;
+            check(refused(d.go(arm, pool(4), one), d, 1, "factory.record_unreadable", "record.json"), "without a sign of it for an hour the lost record is named");
         }
 
         // MG-4833 B1: the folder of all songs, or of one song, is gone; events.log still says that a song was sent

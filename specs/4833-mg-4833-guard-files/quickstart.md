@@ -53,7 +53,7 @@ Expected: all pass. No provider is contacted; every file lies in a temporary fol
 | G35 | an unreadable cost record is deleted, not kept | `core.api_verb_route`, `cost_record` cases, ".unreadable-1" |
 | G36 | the needs-a-person list leaves out the lost records | `core.factory_drills`, "the needs-a-person list names it" |
 | G37 | the needs-a-person list leaves out the unreadable release | `core.factory_drills`, "the needs-a-person list names the release" |
-| G38 | one look decides that a record is lost, also while a runner writes it | `core.factory_drills`, "a record that is just being written is not lost" |
+| G38 | one look decides that a record is lost, also while a runner writes it | `core.factory_drills`, "a record that is just being written is not lost: found in 0 of 20 tries" |
 | G39 | a second start asks about lost records while a runner is alive | `core.factory_drills`, "a second start is refused as one too many" |
 | G13 | new settings drop the lines about a proof run | `newSettingsKeepTheProofLines` |
 

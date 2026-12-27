@@ -23,14 +23,14 @@
 ## Requirement Consistency
 
 - [x] CHK009 Do FR-009 and the edge case about a torn last line agree? [Consistency, Spec §FR-009, §Edge Cases]
-- [ ] CHK010 Do FR-019 and FR-020 agree about a start line whose song has no folder and about a lost `events.log`? [Consistency, Spec §FR-019, §FR-020]
+- [x] CHK010 Do FR-019 and FR-020 agree about a start line whose song has no folder and about a lost `events.log`? [Consistency, Spec §FR-019, §FR-020]
 - [x] CHK011 Does FR-005 agree with MG-4793, where renaming the file was a way to start anew? [Consistency, Spec §FR-005, §Owner texts W1]
 - [x] CHK012 Do FR-013 and FR-014 agree about what a new approval covers? [Consistency, Spec §FR-013, §FR-014]
 
 ## Acceptance Criteria Quality
 
 - [x] CHK013 Can SC-001 and SC-002 be measured without knowing the code? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK014 Is a plant named for each rule that guards money or an approval? [Measurability, Spec §FR-001 to §FR-021]
+- [x] CHK014 Is a plant named for each rule that guards money or an approval? [Measurability, Spec §FR-001 to §FR-021]
 
 ## Scenario and Edge Case Coverage
 
@@ -47,4 +47,5 @@
 
 - `/speckit-implement` reads the state of this list but does not change it.
 - 2026-12-26: 17 ticks come from the outside reading C:/GIT/MidiGenesis-tmp/judge-4833-g9.md, section 4, of c374a0c594. After it only
-  plant names came into the requirements that these items ask about. Open: CHK010 (new wording) and CHK014 (plants G33 to G37 are new).
+  plant names came into the requirements that these items ask about. CHK010 (new wording) and CHK014 (new plants) are
+  ticked from the second reading in the same report ("Second reading", section 4), of 277d3cae60.
