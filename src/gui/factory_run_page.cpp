@@ -520,9 +520,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
 void FactoryRunPage::done(const Result<fac::RunResult>& r) {
     if (worker_.joinable() && worker_.get_id() != std::this_thread::get_id()) worker_.join();
     setRunning(false);
-    if (!r.ok()) {
-        refuse(r.error().code, r.error().message);
-    } else {
+    if (r.ok()) {
         const auto& v = r.value();
         lastCode_ = qs(v.code);
         result_ = tr("run %1%2%3 (sends %4)").arg(qs(v.state), v.code.empty() ? QString() : QStringLiteral(" ") + qs(v.code),
@@ -534,7 +532,9 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
         post(result_, !v.code.empty());
     }
     refresh();
-    if (r.ok()) setState(result_);  // MG-4852: last, so that a folder chosen meanwhile doesn't replace what became of this run
+    // MG-4852: last, so that a folder chosen meanwhile doesn't replace what became of this run
+    if (r.ok()) setState(result_);
+    else refuse(r.error().code, r.error().message);
     emit finished();
 }
 
