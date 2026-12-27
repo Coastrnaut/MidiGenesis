@@ -13,6 +13,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QLabel>
+#include <QListWidget>
 #include <QMap>
 #include <QNetworkAccessManager>
 #include <QPlainTextEdit>
@@ -148,7 +149,10 @@ void TestOfflineJourneyWindow::walk() {
         {"open_provider_studio", [&] {
              for (QWidget* f = focus(); f; f = f->parentWidget())
                  if (f == w.providerStudio()) return spokenName(f);
-             return QStringLiteral("the focus is on ") + where();
+             const auto* found = w.findChild<QListWidget*>(QStringLiteral("commandPaletteResults"));
+             const auto* palette = w.findChild<QLabel*>(QStringLiteral("commandPaletteStatus"));
+             return QStringLiteral("the focus is on %1; the palette: %2, %3").arg(where(), found && found->currentItem() ? found->currentItem()->text() : QString(),
+                                                                                  palette ? palette->text() : QString());
          }},
         {"provider_offline_status", [&] { return spokenName(w.providerStudio()->findChild<QLabel*>(QStringLiteral("studioStatus"))); }},
         {"new_song", [&] { return focus() == page->promptEdit() ? spokenName(page->stateLabel()) : QStringLiteral("the focus is on ") + where(); }},
