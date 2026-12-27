@@ -146,3 +146,6 @@ T050 before T051 and T052; T053 and T057 after T051; T054 and T055 beside them; 
 ## Open points for a later id
 
 - F8 of the outside reader was a real fault: a refused start or Resume dropped the connection of a run whose plan waited. Phase 11 repairs it; research R10 lists every place that drops one.
+- A Resume that is refused late (consent, or Cancel at the question about asking again) while a run that has ended is still shown: (1) the line with the AI can name the wrong one until the next refresh;
+  (2) the reasons of the ended run ("that answer is lost and may have been charged") are not said again at the next decision. The song's records keep them. Not checked by a test: the
+  model that such a run's approved change names, and the origin in its record.
