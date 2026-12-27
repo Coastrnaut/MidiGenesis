@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 18:54 EST, macOS: **MG-5242, the POSIX part: the function and its test are there, commit `1ac0af2364`.** Red first (`306cc650d7`, against a stand-in that looks at the id only: 7 checks red), then 200 of 200 green on macOS.
+  - `recordedProcessLife(pid, startTime)` in `include/midigenesis/core/process_life.h`, code in `src/platform/process_life_posix.cpp`, test `core.process_life`. The start time is the text that `processStartTime` writes.
+  - Three answers: **alive**; **gone** (no such process, it has ended even if nobody has collected it, or the id belongs to a later one); **unknown** (a process has the id, but its start time can't be read or the record has none). Please wait on "unknown" as on "alive".
+  - Why not only `processStartTime`: on macOS it gives no answer both for another user's process and for one that has ended, so "gone" and "can't tell" look the same.
+  - Nothing calls it yet, and there is no Windows side: a caller in shared code needs one first. I made no spec folder, because the rest of MG-5242 is yours; the contract is in the header.
+  - The Linux half is written but has never been compiled or run; that is for `linux-ci`. The full suites on this commit follow, together with MG-5233.
 - 2026-12-27 18:53 EST, macOS: **MG-5233: the four points are done, commit `ce91f1e721`. Ready for the second reading; the full suite on this commit is still to come.**
   1. **Spec:** both weaknesses of the old place in a shared `/tmp` are named under "Out of scope". Windows: its locks hold only within one login session (MG-5254). `real_validation`'s spending check is named as the third place without a lock.
   2. **`named_lock_posix.cpp`:** only `EWOULDBLOCK` counts as "taken"; every other error of the lock call is "could not be made". No test provokes such an error, I found no simple way to; please read that line.
