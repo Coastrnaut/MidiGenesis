@@ -846,7 +846,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
     }
 
     // ---- MG-4765: a role whose own name holds "-g" (genre_specialist) is recognised in a later generation too ----
-    {
+    for (const bool withTool : {false, true}) {  // only the name of a record with tools holds "-g" in its first generation
         Fixture f;
         check(f.setup(), "fixture (role name)");
         const auto ask = [&](ai::StructuredResponse r, bool resume) {
@@ -860,12 +860,22 @@ MG_TEST_MAIN(role_loop_resume_check) {
             req.system = "s";
             req.turns = {ai::ChatTurn{"user", "u"}};
             req.model = resume ? "model-b" : "model-a";
-            sendRecorded(durableRoleLoopRunner(std::move(c)), "genre_specialist", p, req, {});
+            std::vector<ai::ClientTool> tools;
+            if (withTool) {
+                tools.emplace_back();
+                tools.back().definition.name = "song_summary";
+                tools.back().handler = [](const Json&) { return ai::ToolOutcome{}; };
+                tools.back().definition.inputSchema = Json::parse(R"({"type":"object","properties":{},"additionalProperties":false})").value();
+            }
+            ai::ToolLoopOptions opts;
+            opts.maxIterations = 4;
+            if (withTool) durableRoleLoopRunner(std::move(c))("genre_specialist", p, req, tools, opts);
+            else sendRecorded(durableRoleLoopRunner(std::move(c)), "genre_specialist", p, req, {});
             return p.calls();
         };
         auto lost = failed(ai::FailureKind::Timeout, "test.no_answer", 0);
         check(ask(lost, false) == 1 && openRunLoops(f.store, "dc", true).value().size() == 1, "the lost request waits for the person");
-        check(ask(endTurn("{}"), true) == 1 && ws::loopStatus(f.store, f.task, roleLoopId("dc", "genre_specialist", 1, 2, false)).value().turnsAnswered == 1,
+        check(ask(endTurn("{}"), true) == 1 && ws::loopStatus(f.store, f.task, roleLoopId("dc", "genre_specialist", 1, 2, withTool)).value().turnsAnswered == 1,
               "a changed request took its place");
         check(openRunLoops(f.store, "dc", true).value().empty(), "the replaced request is not asked about again");
     }
