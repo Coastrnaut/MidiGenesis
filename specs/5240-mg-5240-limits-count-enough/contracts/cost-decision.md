@@ -13,6 +13,7 @@ One rule for the window limit, the verb limit, the key limit and the cost record
 
 Rules:
 
+0. When two rows fit, the worst case wins; only the batch row goes before the others.
 1. A failure kind the rule doesn't know is a compile error (existing guard), and at run time the worst case.
 2. Reported usage always wins over this table.
 3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked.

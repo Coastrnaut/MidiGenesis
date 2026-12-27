@@ -26,7 +26,7 @@ provider, no key store, no paid test client.
 
 ### Tests for User Story 1
 
-- [ ] T004 [US1] Write the case `endings` in `tests/core_standalone/cost_counts_enough_check.cpp`: every row of FR-002 for the statuses 400, 401, 402, 403, 404, 408, 409, 413, 422, 429, 499, 500, 502, 503, 504, 520 and 529, a rate and a spend error with a status of 500, a timed-out error with 400, an error without a status, lost, cancelled, unreadable and cut off, and stopped before sending. For each, compare the window limit, the key limit and the cost record with one table written in the test (SC-001); reported usage with an error is booked (FR-003); the `errored` item of a batch stays 0
+- [ ] T004 [US1] Write the case `endings` in `tests/core_standalone/cost_counts_enough_check.cpp`: every row of FR-002 for the statuses 400, 401, 402, 403, 404, 408, 409, 413, 422, 429, 499, 500, 502, 503, 504, 520 and 529, a rate and a spend error with a status of 500, a timed-out and an overloaded error with 400 (the worst case wins), an error without a status, lost, cancelled, unreadable and cut off, and stopped before sending. For each, compare the window limit, the key limit and the cost record with one table written in the test (SC-001); reported usage with an error is booked (FR-003); the `errored` item of a batch stays 0
 - [ ] T005 [US1] Write the case `limits` in `tests/core_standalone/cost_counts_enough_check.cpp`: a cost limit with room for one worst case; after a 529 the next request is refused before sending, after a 429 it is sent (SC-002); the token limits count the worst case too; the number of requests sent with 429, 500 and 529 stays that of today (FR-011)
 - [ ] T006 [P] [US1] Add the statuses 499, 408 and 500 with refusal kinds to the table in `tests/ai/multikey/multikey_check.cpp`, and a spend refusal with status 500 that stores no confirmed carry-over
 - [ ] T007 [P] [US1] Add to `tests/ai/budget/api_verb_route_check.cpp`: a rate and a billing error without a status inside a started answer keep the worst case in the journal; the same with 429 and 402 book 0; the key ring's own refusal before sending books 0; the words and the stop after a spend error are those of today (FR-012)
@@ -62,14 +62,14 @@ provider, no key store, no paid test client.
 
 ### Tests for User Story 3
 
-- [ ] T016 [US3] Write the case `estimate` in `tests/core_standalone/cost_counts_enough_check.cpp`: answers with empty thinking text that reported 100, 20,000 and 60,000 output tokens (SC-004, the sum computed in the test); a long signature with a small reported number (the bytes count); hidden thinking of an unknown block type; two earlier answers, both counted; an answer without usage counts the request's output limit; requests without returned thinking, with tool calls, tool results and a schema, give the numbers written in the test, taken from the code before the change (SC-005)
+- [ ] T016 [US3] Write the case `estimate` in `tests/core_standalone/cost_counts_enough_check.cpp` (FR-007, FR-008): answers with empty thinking text that reported 100, 20,000 and 60,000 output tokens (SC-004, the sum computed in the test); a long signature with a small reported number (the bytes count); hidden thinking of an unknown block type; two earlier answers, both counted; an answer without usage counts the request's output limit; requests without returned thinking, with tool calls, tool results and a schema, give the numbers written in the test, taken from the code before the change (SC-005)
 - [ ] T017 [US3] Add to the same case a tool loop with a stand-in model and a cost limit with room for the next step only without the thinking: the step is refused before sending and the staged notes are kept; the reserve of the song's record, the cost record's worst case and the window limit agree (FR-009)
 - [ ] T018 [P] [US3] Add to `tests/qt/test_api_thinking_roundtrip.cpp`: the second step's body, its request fingerprint and the audit record are the same with and without `answerTokens` (FR-010, SC-007), and the estimate of the second step isn't below the first answer's output tokens
 
 ### Implementation for User Story 3
 
-- [ ] T019 [US3] Set `answerTokens` beside `contentBlocks` at both places in `src/ai/provider/toolloop.cpp`: "the reported output tokens, or the request's output limit when none were reported"
-- [ ] T020 [US3] In `estimateInputTokensUpperBound` in `src/ai/keys/budget.cpp`, add for each turn with kept blocks the missing part up to "the larger of `answerTokens` and the byte estimate with the thinking blocks"; every kept block except `text` and `tool_use` counts
+- [ ] T019 [US3] Set `answerTokens` beside `contentBlocks` at both places in `src/ai/provider/toolloop.cpp` (FR-007): "the reported output tokens, or the request's output limit when none were reported"
+- [ ] T020 [US3] In `estimateInputTokensUpperBound` in `src/ai/keys/budget.cpp`, add for each turn with kept blocks the missing part up to "the larger of `answerTokens` and the byte estimate with the thinking blocks"; every kept block except `text` and `tool_use` counts (FR-007); a request without kept blocks keeps its number (FR-008)
 
 ## Phase 6: Polish
 

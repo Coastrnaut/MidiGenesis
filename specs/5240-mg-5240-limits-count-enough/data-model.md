@@ -26,6 +26,7 @@ Input: the failure's kind, code and HTTP status. New condition: a refusal is `Re
 
 The words the person reads are chosen by the failure, not by the outcome, so they stay; the route also stops after a spend limit as today. One difference: after a spend limit
 inside a started answer the journal doesn't mark the key as refused. After a restart the next request can go out, and the service then refuses it with a status.
+The call appears in the existing list of calls without a known outcome, with that list's words; the person can close it there as today.
 
 ## Usage (existing: `TokenUsage`)
 

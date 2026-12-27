@@ -131,7 +131,8 @@ that the first answer reported.
 
 - **FR-001**: When a request that left the computer ends without usage figures, the window limit, the verb limit, the key limit and the request's
   cost record MUST use one shared decision between "costs nothing" and "the worst case stays".
-- **FR-002**: That decision MUST follow this table, and an ending that isn't in it MUST keep the worst case:
+- **FR-002**: That decision MUST follow this table. An ending that isn't in it MUST keep the worst case, and so MUST one that fits both a "nothing" row and a "worst case" row
+  (the batch row alone goes before the others):
 
   | Ending without usage | Decision |
   |---|---|
