@@ -7,13 +7,13 @@ passing test; each planted fault (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4
 | Item | Entry point | Test (exact ctest name) | State |
 |---|---|---|---|
 | FR-001 | src/ai/factory/factory_run.cpp:1302 (`stopUnsavedNow`, called :1314 after the stream store) | `core.factory_run`, `cli.factory_unsaved_two_jobs` | passes; red with planted-4562-late-stop |
-| FR-002 | factory_run.cpp:1302 (the stop is set under the lock before the after-send reading); the gate stops at its first line | `cli.factory_unsaved_two_jobs` (2 sends, no cells/003/attempt-1), `core.factory_run` (jobs 2, held reading) | passes; red with late-stop |
+| FR-002 | factory_run.cpp:1302 (the stop is set under the lock before the after-send reading); since the join with MG-5223 the gate's second look and the last look see it | `core.factory_run` (jobs 2, held reading: 2 sends, no cells/003/attempt-1), `cli.factory_unsaved_two_jobs` (no start after the stop) | passes; red with late-stop |
 | FR-003 | unchanged (the going send ends and is stored) | `core.factory_run` (cell 2 replied), `cli.factory_unsaved_two_jobs` | passes |
 | FR-004 | factory_run.cpp:1306 (`reply_unsaved` event in the same locked block) | `core.factory_run` (event before the reading ends and before the end line) | passes; red with planted-4562-event-after-read |
 | FR-005 | factory_run.cpp:1649 (`unsavedOwn`), :1702 (only weekly, credit, login replace the early code) | `core.factory_run` (weekly, credit, login keep their code; session limit and model limit leave reply_unsaved; another job's weekly stop kept) | passes; red with planted-4562-weekly-hidden |
 | FR-006 | as FR-004 (one more events.log line) | `core.factory_run` (the MG-3930 one-job cases) | passes |
 | FR-007 | factory_run.cpp:1609 (second call after reply.txt and the reply files) | `core.factory_run` (reply.txt blocked; held cell settled) | passes; red with planted-4562-stream-only |
-| SC-001 | as FR-002 | `cli.factory_unsaved_two_jobs` | passes |
+| SC-001 | as FR-002 | `core.factory_run` (the exact count), `cli.factory_unsaved_two_jobs` (no start after the stop) | passes |
 | SC-002 | as FR-004 | `core.factory_run` | passes |
 | SC-003 | as FR-006 | `core.factory_run` | passes |
 

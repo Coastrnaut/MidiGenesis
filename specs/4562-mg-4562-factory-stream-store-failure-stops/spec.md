@@ -164,7 +164,7 @@ TEST      cli.factory_hold_before_start (extended), gate tier, runs the midigene
 | FR-008, SC-004 (usage reading) | `core.factory_run` (stream, reply, weekly limit, unsettled reading; STOP, PAUSE, Offline, consent), `core.factory_model_alias` (model) | no look before the go |
 | FR-008, SC-004 (reset wait) | `core.factory_reset_wait` (STOP, PAUSE, consent, Offline; right after the wait and during the next reading), `core.factory_model_alias` | no look after the wait |
 | FR-008, FR-009, SC-004 (check of the program) | `core.factory_run`, `core.factory_model_alias`, `cli.factory_hold_before_start` | no last look before the start; no PAUSE look |
-| SC-001 | `cli.factory_unsaved_two_jobs`: 2 sends, no cell 3 | as FR-002 |
+| SC-001 | `core.factory_run` (cell 2's send held under way): 2 sends, no cell 3; `cli.factory_unsaved_two_jobs`: no start after the `reply_unsaved` line | as FR-002 |
 | SC-002 | `core.factory_run` (extended): event order | as FR-004 |
 | SC-003 | existing `core.factory_run` one-job cases | as FR-006 |
 
@@ -174,7 +174,7 @@ TEST      cli.factory_hold_before_start (extended), gate tier, runs the midigene
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the planted two-job run, 0 sends start after the store failure (2 sends in all, cell 3 never started; test `cli.factory_unsaved_two_jobs`).
+- **SC-001**: In the planted two-job run, 0 sends start after the store failure. With cell 2's send held under way there are 2 sends in all and cell 3 is never started (test `core.factory_run`). With the real command no start follows the `reply_unsaved` line; cell 2 is sent at most once and may not start at all, because of MG-5223's second look (test `cli.factory_unsaved_two_jobs`).
 - **SC-002**: The stop event comes before the end of cell 1's after-send read in 1 of 1 runs (test `core.factory_run`).
 - **SC-003**: One-job runs: the existing MG-3930 cases pass unchanged (test `core.factory_run`).
 - **SC-004**: For each wait of FR-008 and each reason to stop, 0 sends follow the reason (tests as in the table above).

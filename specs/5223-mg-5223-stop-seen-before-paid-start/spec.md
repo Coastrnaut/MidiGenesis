@@ -176,7 +176,7 @@ The stops that forbid a new paid start, with the code that each has today. "Anot
 | FR-004 | `core.factory_run` (extended): song 2 already booked when song 1 is refused: song 2 is stored as replied | the existing MG-4562 case |
 | FR-010 | `core.factory_run` (extended), with a shorter limit set by the test: one line for one wait; no line without a wait | G: the line is left out |
 | FR-011 | `core.factory_run` (extended): a hold at the first reading, song 1 being closed, no hold at the second: song 2 is sent | F: the hold that was found is kept |
-| FR-005 | existing `core.factory_run`, `cli.factory_auto_usage` and `cli.factory_unsaved_two_jobs` cases stay unchanged | a changed code or text |
+| FR-005 | existing `core.factory_run`, `cli.factory_auto_usage` and `cli.factory_unsaved_two_jobs` cases stay unchanged, except the two counts explained under SC-005 | a changed code or text |
 | FR-009 | `core.factory_run` (extended): the mock route with two jobs; song 1's record cannot be rewritten; no song starts while it is being closed | D |
 | FR-008 | every new case: no attempt folder for the song that was kept back | as A |
 
@@ -220,7 +220,7 @@ Every new test waits for a signal of the other side, never for a time. A time li
 - The stand-in programs of the tests are used throughout: no model, no network, no spend.
 - Same place, other ids: MG-4573 (headroom), MG-4574 (command line hash), MG-4462 (the hold right before the start), MG-3910 (wait for the reset).
 - Page: docs/cli/README.md ("A reply that cannot be stored": "The run stops before the next send") already promises this. The paragraph
-  "Before each send it checks, in order ..." gets one sentence: "For the CLI route these checks are made again after the usage reading, and no song starts while another
+  "Before each send it checks, in order ..." gets two sentences: "For the CLI route these checks are made again after the usage reading. On every route no song starts while another
   one's reply has come but its record isn't finished."
 - Two runs in two folders with the same login don't see each other's stops; this stays as it is.
 - `cli.factory_unsaved_two_jobs` (tests-only repair e907c7ba4a) names MG-5223 as not seen there. When this feature joins, that comment is brought up to date.
