@@ -41,7 +41,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
   new time limit: the reading's own limit ends it, and then the run pauses as today. With `--auto-usage` a start already waits for a reading that is running, because
   readings are taken one at a time; new is the wait for the rest of the closing.
 - Q: Does the person learn of a long wait? → A: Yes. When a start has waited 60 s, the command prints one line, once for each wait: "cell N: the reply has come; the next
-  song waits until the usage after it has been read." The studio's page shows no new line, as with the other lines of the command.
+  song waits until the usage after it has been read." On a route that reads no usage its end is "until its record is finished." The studio's page shows no new line, as with the other lines of the command.
 - Q: Does the person see anything else new? → A: No. The other texts, the codes, exit codes, event kinds and records stay as they are; there is only one song less.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -160,7 +160,7 @@ The stops that forbid a new paid start, with the code that each has today. "Anot
 - **FR-007**: A batch without a stop MUST send every song exactly once, with any number of jobs, also with the wait for a reset.
 - **FR-008**: Nothing is sent twice: a song that was kept from starting MUST have no attempt, so the next run can send it.
 - **FR-009**: FR-001, FR-002 and FR-004 MUST hold on every route, also on one that reads no usage.
-- **FR-010**: When a start has waited 60 s for another song to close, the command MUST print the line of the Clarifications, once for each wait.
+- **FR-010**: When a start has waited 60 s for another song to close, the command MUST print the line of the Clarifications for its route, once for each wait.
 - **FR-011**: What the first reading found for a song (a usage hold, figures) MUST NOT be used after a wait; only the last reading counts.
 
 ### Tests and planted faults

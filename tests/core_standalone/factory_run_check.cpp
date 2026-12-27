@@ -590,6 +590,31 @@ void noStop(const fs::path& root, const Arm& arm) {
         c.allOnce(c.run());
         check(printed() == 1, "MG-5223 line: printed once for one wait (" + std::to_string(printed()) + ")");
     }
+    {  // on a route that reads no usage the line speaks of the record: song 1 is held after its reply until the line was printed
+        StopRig c(root, "line-no-reading", arm);
+        c.approve();
+        c.r.planted.subscription = false;
+        c.r.planted.gather = 2;
+        c.o.closingLineMs = 1;
+        const std::string line = "cell 1: the reply has come; the next song waits until its record is finished.";
+        const auto printed = [&c](const std::string& text) {
+            std::lock_guard<std::mutex> lock(c.r.m);
+            return static_cast<int>(std::count_if(c.r.lines.begin(), c.r.lines.end(), [&text](const std::string& l) { return l.find(text) != std::string::npos; }));
+        };
+        c.r.planted.answer = [&c](int n) {
+            if (n == 2) c.signal([&c] { return c.replyCame.load(); });
+            return StopRig::good();
+        };
+        c.o.onStep = [&](const char* step, int cell) {
+            if (std::string(step) == "waits") ++c.waits;
+            else if (cell == 1) {
+                c.replyCame = true;
+                c.signal([&] { return printed(line) > 0; });
+            }
+        };
+        c.allOnce(c.run());
+        check(printed(line) == 1 && printed("until the usage after it") == 0, "MG-5223 " + c.name + ": the line says record, not usage");
+    }
 }
 
 }  // namespace

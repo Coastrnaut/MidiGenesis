@@ -6,7 +6,8 @@ For `midigenesis_ws factory run`, the factory page of the studio and every other
 2. The look comes after the usage reading. A look before the reading is made too, so that no reading is made for nothing.
 3. A song that is booked ends and is stored, whatever stop comes later.
 4. A song that is kept back has no attempt folder and no start line. The next run can send it.
-5. After 60 s of waiting the command prints once: `cell N: the reply has come; the next song waits until the usage after it has been read.` N is the lowest number of the
+5. After 60 s of waiting the command prints once: `cell N: the reply has come; the next song waits until the usage after it has been read.` On a route
+   that reads no usage: `cell N: the reply has come; the next song waits until its record is finished.` N is the lowest number of the
    songs being closed. Other codes, texts, exit codes, event kinds and the rank of the stops are those of today.
 6. A usage hold or figures found before a wait are forgotten; the reading after the wait decides.
 7. Order in `events.log` with several jobs: after the `end` line of a song that stops the run there is no `start` line.

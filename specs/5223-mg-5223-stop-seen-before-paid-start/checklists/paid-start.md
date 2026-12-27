@@ -45,4 +45,4 @@ code. The boxes are ticked from the reader's report, and that report is named in
 
 - First outside reading: judge-5223.md (26 Dec 2026, at d42f41ed26): CHK001, 006, 008, 012, 013 not met; its five points were worked in at 9c9ee030fd.
 - Ticks: from the same reader's "Second look, at 9c9ee030fd", box by box. CHK015 was met there only with the changed sentence of SC-001; that change is b8d0778282.
-- CHK013: the reader names one exception. The case of the dropped usage hold is green without the repair and red only under planted fault F.
+- CHK013: no exception. The case of the dropped usage hold is red without the repair too (reading 2 finds the hold and song 2 is refused); with the repair it guards fault F.

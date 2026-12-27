@@ -63,7 +63,7 @@ another job holds the start lock during its reading, and most stops are set only
 | STOP set while a start waits (one good reply, two jobs) | `onStep("waits", ..)` writes the file; the reading after song 1 returns then or when a second song was sent | song 2 is sent every time |
 | QUIET set by the reading | the test removes QUIET when `events.log` has `quiet_wait` or a `start` line | the `start` line comes before `quiet_wait` |
 | good reply; 2 and 3 jobs | as the first row; the reading after song 1 returns when `onStep("waits", ..)` or a second send came | green before and after: 4 sends, one each |
-| a usage hold at song 2's first reading, none at the second; song 1 is fine | as the first row | not red without the repair (the song is refused by today's rule); it guards fault F |
+| a usage hold at song 2's first reading, none at the second; song 1 is fine | as the first row | red without the repair (the song is refused by today's rule); with the repair it guards fault F |
 | the line after the limit (`closingLineMs` 1) | the reading after song 1 returns when the line was printed | no line, so red by the limit |
 | song 2 already booked when song 1 is refused | the existing MG-4562 barrier | green before and after |
 | `cli.factory_stop_during_usage` | the count file shows the reading has begun; the test writes STOP, then the wait file | song 1 is sent every time |

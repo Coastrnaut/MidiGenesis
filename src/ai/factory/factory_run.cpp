@@ -1417,7 +1417,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!closed.wait_for(lock, std::chrono::milliseconds(opt.closingLineMs), noneClosing)) {
                         if (opt.print)
                             opt.print("cell " + std::to_string(firstClosing()) +
-                                      ": the reply has come; the next song waits until the usage after it has been read.");
+                                      (rt.usesSubscriptionGuard() ? ": the reply has come; the next song waits until the usage after it has been read."
+                                                                  : ": the reply has come; the next song waits until its record is finished."));
                         closed.wait(lock, noneClosing);
                     }
                 }
