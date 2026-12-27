@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the four ways of losing the plan and the merge distance to MG-4441 (research R1, R4) in src/gui/mainwindow.cpp
+- [ ] T001 Confirm the four ways of losing the plan and the merge distance to MG-4441 (research R1, R4) in src/gui/mainwindow.cpp. Merge distance, measured on 2026-12-27: MG-4441 is on feat/mg-4434-close-keeps-the-song (0b9648ae67) and not in this branch. The common commit is 16b7b6c742; that branch is 36 commits ahead of it. A merge conflicts in 8 files, among them src/gui/mainwindow.cpp in 10 places: both ways of Compose take the new stop of MG-4441 beside `received` of this feature.
 
 ## Phase 2: Foundational
 

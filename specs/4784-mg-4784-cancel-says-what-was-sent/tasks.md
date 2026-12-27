@@ -38,7 +38,7 @@
 ## Phase 6: Polish
 
 - [ ] T011 Register the tests in tests/qt/CMakeLists.txt
-- [ ] T012 Build; run the tests of quickstart.md
+- [ ] T012 Build; run the tests of quickstart.md. Logs (C:/GIT/MidiGenesis-tmp/w-4749/logs): test-green454.log, test-join3.log.
 - [ ] T013 The planted faults of quickstart.md, each red, then restored (SC-003)
 
 ## Dependencies & Execution Order

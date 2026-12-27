@@ -40,7 +40,7 @@
 ## Phase 6: Polish
 
 - [ ] T013 Register the tests in tests/qt/CMakeLists.txt and tests/ai_actions.cmake
-- [ ] T014 Build; run the tests of quickstart.md and the area tests of the touched folders
+- [ ] T014 Build; run the tests of quickstart.md and the area tests of the touched folders. Logs (C:/GIT/MidiGenesis-tmp/w-4749/logs): test-green454.log, test-join3.log.
 - [ ] T015 The planted faults of quickstart.md, each red, then restored
 - [ ] T016 Price of the model that answered, in src/ai/api_verb_route.cpp; a dearer model, one without a price and no name in tests/ai/budget/api_verb_route_check.cpp; too long a plan in src/orchestration/llm_song_plan.cpp and tests/gui/test_mg4806_ai_plan_in_history.cpp
 

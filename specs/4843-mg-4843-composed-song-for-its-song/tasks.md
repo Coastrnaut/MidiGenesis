@@ -38,7 +38,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Register the tests in tests/qt/CMakeLists.txt; the guide line in docs/guides/troubleshooting.md
+- [ ] T010 Register the tests in tests/qt/CMakeLists.txt; the guide line in docs/guides/troubleshooting.md. Merge distance, measured on 2026-12-27: MG-4441 is on feat/mg-4434-close-keeps-the-song (0b9648ae67) and not in this branch. The common commit is 16b7b6c742; that branch is 36 commits ahead of it. A merge conflicts in 8 files, among them src/gui/mainwindow.cpp in 10 places: the calls of `startProviderComposeJob` differ in one argument; the place where the song is put in is not touched by both.
 - [x] T013 [US2] The text for the same song that was opened again, in src/gui/mainwindow.cpp; test same_song_opened_again
 - [x] T011 Build; run `^backlog\.mg_4843\.`, test_song_not_replaced, test_save_keeps_the_song and the area tests
 - [ ] T012 Planted fault of quickstart.md, red, then restored
