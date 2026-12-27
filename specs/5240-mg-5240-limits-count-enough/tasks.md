@@ -16,7 +16,7 @@ provider, no key store, no paid test client.
 ## Phase 2: Foundational
 
 - [ ] T002 Add the field `answerTokens` (last field, `std::int64_t`, default 0, "in memory only: not sent, not hashed, not logged, not stored") to `ChatTurn` in `include/midigenesis/ai/provider.h`, unused, so that the tests build
-- [ ] T003 Register the new Qt-free program `cost_counts_enough_check` as `core.mg5240_endings`, `core.mg5240_limits` and `core.mg5240_estimate` in `tests/core/CMakeLists.txt`, and the new studio test `test_mg5240_failed_request_counts` in `tests/gui/CMakeLists.txt`
+- [ ] T003 Register the new Qt-free program `cost_counts_enough_check` as `core.mg5240_endings`, `core.mg5240_limits` and `core.mg5240_estimate` in `tests/core/CMakeLists.txt`, and the new studio test `test_mg5240_failed_request_counts` in `tests/qt/CMakeLists.txt`
 
 ## Phase 3: User Story 1 - A failed paid request counts in every limit (Priority: P1)
 
@@ -47,7 +47,7 @@ provider, no key store, no paid test client.
 
 ### Tests for User Story 2
 
-- [ ] T013 [US2] Add to `tests/qt/test_local_compatible.cpp`: each broken usage of FR-004 (no input count, no output count, empty object, only the total, input 0, negative, fraction, text, null) from a stand-in on a priced paid address set up with the test's own resolver, as the existing cases do; the answer's text is kept, the usage isn't given, the window limit and the song's record keep the worst case (SC-003). Good counts and output 0 are booked as today
+- [ ] T013 [US2] Add to `tests/qt/test_local_compatible.cpp`: each broken usage of FR-004 (no input count, no output count, empty object, only the total, input 0, negative, fraction, text, null) from a stand-in on this computer whose model has a price in the test's table (the price makes it cost; the reading of the usage is the same for every address); the answer's text is kept, the usage isn't given, the window limit and the song's record keep the worst case (SC-003). Good counts and output 0 are booked as today
 - [ ] T014 [US2] Add to `tests/qt/test_local_compatible.cpp`: a broken reasoning breakdown leaves the usage given and the breakdown not given (FR-005); a local server without a price adds no known cost with a usage without counts and with status 500, and the next request goes out (FR-006)
 
 ### Implementation for User Story 2
