@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 450,
+    "schema": 451,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -5827,6 +5827,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1233-mg-1233-groove-descriptors-with-a-shuffled-pairing-baseline",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.guard_decision/1",
+      "owner": "MG-4833",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4833-mg-4833-guard-file-shared-reader",
       "support": "supported"
     },
     {
