@@ -103,7 +103,7 @@
 - [x] T026 Checks that a change of an earlier answer keeps its model, also for an answer stored without a name, and that a change of this part isn't given to the earlier one (FR-012), in tests/core_standalone/role_loop_resume_check.cpp
 - [x] T027 `model` and `provider` ("the kind of provider, as in the resume record") with each stored answer, carried to the change and its approval, in src/workspace/durable_tool_loop.cpp, src/ai/provider/toolloop.cpp, src/orchestration/roles/role.cpp, src/orchestration/roles/role_tool_session.cpp and src/orchestration/coordinator.cpp
 - [x] T028 [P] docs/guides/ai-composer.md: when a resumed run asks again, and that it stops at a usage limit and can be resumed
-- [ ] T029 The plants of C:/GIT/MidiGenesis-tmp/w-4783/plants-4765/README.txt: each turns its named test red (log), then green again without it
+- [x] T029 The plants of C:/GIT/MidiGenesis-tmp/w-4783/plants-4765/README.txt: each turns its named test red (log), then green again without it
 - [x] T030 Area tests of quickstart.md green with the new behaviour of a resumed run
 
 ## Dependencies
