@@ -252015,7 +252015,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4741-no-live-calls-credential-store",
-      "spec_path": "specs/4741-mg-4741-no-live-calls-credential-store",
+      "spec_path": "specs/4741-mg-4741-credential-store-test-guard",
       "scope": "With MG_NO_LIVE_CALLS=1 the platform credential store refuses read, write and delete of every non-test target (src/qt/credentials.cpp, makePlatformCredentialStore, all platforms)",
       "acceptance": "AC-1: read, write and delete of a non-test target are refused under the variable on each platform | AC-2: test targets work as today",
       "state": "pending",
@@ -252028,7 +252028,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweeps A and B, reserved 2026-12-25; privacy"
+        "research sweeps A and B, reserved 2026-12-25; privacy",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4741-mg-4741-no-live-calls-credential-store to specs/4741-mg-4741-credential-store-test-guard)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252041,7 +252042,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4742-live-call-guard-outside-ctest",
-      "spec_path": "specs/4742-mg-4742-live-call-guard-outside-ctest",
+      "spec_path": "specs/4742-mg-4742-direct-test-start-guard",
       "scope": "The live-call guard also holds for test programs started outside CTest: mg_headless.h sets it when unset, two windows-ci steps set it, and the guard's own check reads ENVIRONMENT_MODIFICATION",
       "acceptance": "AC-1: a test program started outside CTest has the guard on | AC-2: the guard's check reads ENVIRONMENT_MODIFICATION",
       "state": "pending",
@@ -252054,7 +252055,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweeps A and B, reserved 2026-12-25; money and privacy"
+        "research sweeps A and B, reserved 2026-12-25; money and privacy",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4742-mg-4742-live-call-guard-outside-ctest to specs/4742-mg-4742-direct-test-start-guard)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254431,7 +254433,7 @@
         "MG-1363"
       ],
       "slug": "mg-4822-mg1363-product-caller",
-      "spec_path": "specs/4822-mg-4822-mg1363-product-caller",
+      "spec_path": "specs/4822-mg-4822-call-limit-verdict-in-use",
       "scope": "Product code calls MG-1363's verdict and hold; today only tests do. MG-1363 is not recorded before that",
       "acceptance": "AC-1: a product path calls the verdict and the hold, with a gate-tier test through it",
       "state": "pending",
@@ -254445,7 +254447,8 @@
       "divergence": null,
       "notes": [
         "the caller for MG-1363, reserved 2026-12-25",
-        "Lead 2026-12-26: 4c871be73e doesn't build (needs 3a20b45e8d of MG-4749)."
+        "Lead 2026-12-26: 4c871be73e doesn't build (needs 3a20b45e8d of MG-4749).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4822-mg-4822-mg1363-product-caller to specs/4822-mg-4822-call-limit-verdict-in-use)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265977,7 +265980,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T21:20:18+00:00",
+  "updated_utc": "2026-12-27T21:20:40+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
