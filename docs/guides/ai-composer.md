@@ -1207,6 +1207,11 @@ side by side. It spends the owner's tokens: run it once, only inside an approval
 
 Hard limits, enforced in code and covered by `test_provider_smoke` on loopback mocks:
 
+- Approval: `--authorization FILE` names an approval record (`mg.auth/1`) for the command `provider-smoke`, the model used and
+  the share given with `--share`, with a cap of at least 0.50 USD. A record is good for one start: the tool writes
+  `<authorization_id>.used` into the folder `used-approvals` of the user's MidiGenesis Studio data and refuses the record, or a
+  copy of it, the next time. Without a fitting record the tool stops with exit code 3
+  before it reads the key file, and nothing is sent.
 - Claude endpoint: HTTPS, exactly `api.anthropic.com`, port 443, approved-remote network mode with only that
   host allowlisted. Anything else is refused before any connection.
 - Key: the first account of the key file given with `--key-file`, loaded only through the app's key-file
@@ -1214,7 +1219,7 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
   addresses never reach the console, logs or evidence (the evidence says "account 1").
 - Requests: one model listing (`GET /v1/models?limit=100`), then at most two plan requests (the plan and
   one repair turn), each capped at 2048 output tokens with reasoning effort `low`. Nothing is sent after
-  that. Only `claude-opus-5-5` (or a dated snapshot of it) is accepted; if it is not listed, the run stops
+  that. Only `claude-opus-5-5`, the model of the approval record, is used; if it is not listed, the run stops
   before any plan request.
 - Consent is granted for this session only, for exactly that host, provider and model. The budget has no
   automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
@@ -1222,7 +1227,8 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
 - Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
 
 ```powershell
-build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --key-file C:\path\to\claude-api.txt `
+build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --authorization C:\path\to\approval.json --share engineering `
+  --key-file C:\path\to\claude-api.txt `
   --out-root .autonomy\evidence\MG-181\real-smoke --revision (git rev-parse HEAD)
 ```
 
@@ -1231,7 +1237,7 @@ the response model, request ids, usage (input, output, cache write and read, rea
 timings, outcome (accepted, repaired or fallback), plan and MIDI SHA-256, and the cost. The cost reads
 "price not configured" unless prices were entered. The run directory also holds conformance next to the
 algorithmic baseline, the owner approvals, a plain audit per provider (no transcript) with an offline replay
-check, and the key-material scan result. Exit codes: 0 completed, 3 a section blocked, 4 tool error.
+check, and the key-material scan result. Exit codes: 0 completed, 3 no fitting approval or a section blocked, 4 tool error.
 
 ### Privacy and retention (MG-179)
 

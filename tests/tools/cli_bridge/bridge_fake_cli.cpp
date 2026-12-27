@@ -27,6 +27,7 @@
 #include <vector>
 
 #include "bridge_protocol.h"
+#include "claude_stand_in.h"
 
 using namespace mg;
 using namespace mg::clibridge;
@@ -138,6 +139,7 @@ Json resultEvent(const std::string& subtype, bool isError, const std::string& te
 }  // namespace
 
 MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
+    if (mg::clibridge::printsStandInMark(argc, argv)) return 0;
     std::unique_ptr<QCoreApplication> app;
     if (!QCoreApplication::instance()) app = std::make_unique<QCoreApplication>(argc, argv);
     const Json script = readJsonFile(QProcessEnvironment::systemEnvironment().value(QStringLiteral("MG_FAKE_CLAUDE_SCRIPT")));

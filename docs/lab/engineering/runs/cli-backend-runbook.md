@@ -96,6 +96,12 @@ mg_evidence backend-check --cells CELLS.jsonl --analysis UNITS.json --out CHECK.
 `pooled` means one analysis unit mixes API and CLI cells; `arm_shared` means one arm name covers both backends. Both
 fail the analysis.
 
+## Closed lane O: do not start its scripts
+
+`docs/lab/engineering/runs/o-wrap.sh` and `o-run.sh` belong to lane O, which ended on 2026-12-12. They are kept byte for byte,
+because the lane's records name their hashes, so they carry no warning of their own. `o-run.sh` started paid runs. Do not run or
+copy either of them.
+
 ## Keeping the code honest
 
 The repository check fails when CLI backend code passes `--bare`, reads or copies an API-key variable, or opens Claude

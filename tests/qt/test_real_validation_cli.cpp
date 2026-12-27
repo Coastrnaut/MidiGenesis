@@ -16,8 +16,10 @@
 #include <system_error>
 #include <thread>
 
+#include "../support/counting_key_store.h"
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
 
 using namespace mg;
@@ -88,8 +90,11 @@ class TestRealValidationCli : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
+    void cleanupTestCase();
     void dryPlansNameTheBackend();
     void optionRefusals();
+    void mockRunStartsOnlyTheStandIn();
+    void cliRunRefusesAMisspelledSwitch();
     void apiKeyVariableRefuses();
     void toolBridgeArguments();
     void planOnlyRunsOnTheSingleTurnFake();
@@ -108,15 +113,26 @@ private slots:
 
 private:
     QTemporaryDir dir_;
+    std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
     QString path(const QString& n) const { return dir_.filePath(n); }
     int run(const QString& cmd, const QStringList& args) { return mgrv::run(QStringList{"real_validation", cmd} + args); }
 };
 
 void TestRealValidationCli::initTestCase() {
+    QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
     QVERIFY(dir_.isValid());
+    mgrv::testing::setCredentialStore(keys_);
+    mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
     // The auth preflight refuses API-key variables; a developer machine may have one set. This test process never sends.
     for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"})
         qunsetenv(k);
+}
+
+void TestRealValidationCli::cleanupTestCase() {
+    QCOMPARE(mgrv::testing::realRunsStopped(), 0);  // none got that far
+    QCOMPARE(keys_->reads, 0);                      // and nobody asked for a stored key
+    mgrv::testing::setRealRunBarrier(false);
+    mgrv::testing::setCredentialStore(nullptr);
 }
 
 // MG-1215 acceptance: dry plans with each value name the backend in the record; no value means api.
@@ -164,6 +180,48 @@ void TestRealValidationCli::optionRefusals() {
     QCOMPARE(run("aisong", base + QStringList{"--loop-turn-budget", "9", "--out", path("r11")}), 2);
     const auto spy = mgrv::transportSpy();
     QCOMPARE(spy.chainBuilds, std::int64_t(0));
+}
+
+// MG-4538: a mock run needs no approval, so it never starts a program that is not the project's stand-in. The file here has
+// the real program's name and no stand-in mark; it is not a program, so nothing could start even without the check.
+void TestRealValidationCli::mockRunStartsOnlyTheStandIn() {
+    const QString other = path("claude.exe");
+    QFile f(other);
+    QVERIFY(f.open(QIODevice::WriteOnly) && f.write("not the stand-in") > 0);
+    f.close();
+    const QStringList base = {"--provider", "claude", "--mock", "yes", "--backend", "cli", "--cli-version", "0.0.0-fake (test)"};
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString single = path(QString("real-single-%1").arg(cmd)), loop = path(QString("real-loop-%1").arg(cmd));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", other, "--out", single, "--work", single + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(single));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM),
+                                             "--cli-loop-program", other, "--out", loop, "--work", loop + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(loop));
+        const QString bridge = path(QString("real-bridge-%1").arg(cmd));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM),
+                                             "--cli-bridge-program", other, "--out", bridge, "--work", bridge + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(bridge));
+    }
+    // A dry run starts nothing, so it may name the real program.
+    QCOMPARE(run("aisong", base + QStringList{"--dry-run", "yes", "--cli-program", other, "--out", path("real-dry")}), 0);
+}
+
+void TestRealValidationCli::cliRunRefusesAMisspelledSwitch() {
+    // With --cli-program too, only the exact word counts. Stand-in program; no row has an approval, so none could start it.
+    int n = 0;
+    for (const char* cmd : {"fullsong", "aisong"})
+        for (const char* option : {"dry-run", "mock", "preflight", "variant"})
+            for (const char* word : {"yes", "Yes", "YES", "true", "1", "", "maybe", "Offline"}) {
+                const bool isVariant = QString(option) == "variant";
+                const QString out = path(QString("cli-switch-%1").arg(++n)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
+                QStringList args = QStringList{"--provider", "claude", "--backend", "cli", "--require-authorization", "yes", "--out", out, "--work",
+                                               out + "-work", QString("--") + option, word} + fakeSingle();
+                if (QString(option) != "mock") args << "--mock" << "yes";
+                QVERIFY2(run(cmd, args) == (QString(word) == "yes" && !isVariant ? 3 : 2), qPrintable(name));  // 3: the approval is missing
+                const auto spy = mgrv::transportSpy();
+                QVERIFY2(spy.chainBuilds == 0 && spy.adapterSends == 0 && spy.transportAttempts == 0, qPrintable(name));
+                QVERIFY2(!QFileInfo::exists(out + "-work"), qPrintable(name));
+            }
 }
 
 void TestRealValidationCli::apiKeyVariableRefuses() {
