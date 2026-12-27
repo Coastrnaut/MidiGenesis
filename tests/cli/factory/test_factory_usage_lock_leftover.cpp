@@ -164,7 +164,7 @@ struct Part {
         holder.waitForFinished(5000);
     }
     void start() {
-        run.setProcessEnvironment(environment(home, {"FAKE_CLAUDE_USAGE_FIXTURE=" + dir + "/ok.txt", "FAKE_CLAUDE_COUNT=" + count} + more));
+        run.setProcessEnvironment(environment(home, QStringList{"FAKE_CLAUDE_USAGE_FIXTURE=" + dir + "/ok.txt", "FAKE_CLAUDE_COUNT=" + count} + more));
         run.start(QStringLiteral(MG_WS_EXE), {"factory", "run", "--arm", dir + "/arm.json", "--pool", dir + "/pool.json", "--run", runDir,
                                               "--fake-claude", QStringLiteral(MG_FAKE_CLAUDE), "--auto-usage", "--jobs", "1"});
         if (!clock.isValid()) clock.start();
