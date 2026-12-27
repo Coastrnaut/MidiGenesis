@@ -1,7 +1,8 @@
 // MG-4969 FR-008: what a paid answer of another model costs in the two budget layers. A model that has a price here is booked at
 // its own price. For a model without a price, or an answer that names none, the price can't be known: the worst case that was held
 // for the request stays booked, and the record says so. A connection that never names its model (a local server, a mock) stays as it
-// is. Red before the repair: the price of the model that was asked for was booked. Scripted provider, no network.
+// is. The model's own name with a date behind it (claude-x-20261201) is the model asked for (ruling 452). A batch follows the same
+// rules. Red before the repair: the price of the model that was asked for was booked. Scripted provider and mock batches, no network.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -9,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "../../core_standalone/batch_send_cases.h"
 #include "budget_mock.h"
 #include "midigenesis/ai/spend_record.h"
 #include "midigenesis/workspace/provider_budget.h"
@@ -50,7 +52,8 @@ void sessionLayer() {
     const double worst = ai::preflightEstimate(request("critic", 1000), twoPrices(), "mock-model").cost.amount;
     check(worst > 0.015, "the worst case holds the whole answer");
     for (const Case& c : {Case{"the model asked for", "mock-model", true, kAsked}, Case{"a dearer model", "dear-model", true, kDear},
-                          Case{"a model without a price", "strange-model", true, 0}, Case{"no name", "", true, 0},
+                          Case{"the same model with its date", "mock-model-20261201", true, kAsked}, Case{"another name with a date", "strange-model-20261201", true, 0},
+                          Case{"no date behind the name", "mock-model-2026", true, 0}, Case{"a model without a price", "strange-model", true, 0}, Case{"no name", "", true, 0},
                           Case{"no name, on a connection that never names one", "", false, kAsked}}) {
         ai::ScriptedModelProvider mock("mock", caps(), {from(c.served), okReply()});
         ai::BudgetLimits l;
@@ -94,7 +97,7 @@ void songLayer() {
         std::int64_t micros;  // 0: the reservation stays
     };
     for (const Case& c : {Case{"the model asked for", "mock-model", true, 810}, Case{"a dearer model", "dear-model", true, 8100},
-                          Case{"a model without a price", "strange-model", true, 0}, Case{"no name", "", true, 0},
+                          Case{"the same model with its date", "mock-model-20261201", true, 810}, Case{"a model without a price", "strange-model", true, 0}, Case{"no name", "", true, 0},
                           Case{"no name, on a connection that never names one", "", false, 810}}) {
         const std::string what = std::string("song: ") + c.what;
         ws::MemoryWorkspaceStore store;
@@ -118,11 +121,51 @@ void songLayer() {
         check(ledger.usage("s")->knownCostMicros == counted + 810 + *held, what + ": after a named answer, one without a name keeps its reservation");
     }
 }
+
+// A batch of one request for the model "m" (3 and 15 per million tokens); 40 tokens in and 20 out are 420 micro-USD.
+void batchRoute() {
+    namespace batch = mg::test::batch;
+    struct Case {
+        const char* what;
+        std::string served;
+        double cost;  // 0: the worst case
+        const char* reason;
+    };
+    ai::PriceTable t = batch::prices();
+    (void)t.set(ai::ModelPrice{"dear", 30.0, 150.0, std::nullopt, std::nullopt, "USD"});
+    (void)t.set(ai::ModelPrice{"m-20260101", 6.0, 30.0, std::nullopt, std::nullopt, "USD"});
+    for (const Case& c : {Case{"the model asked for", "m", 0.00042, "estimate"}, Case{"a dearer model", "dear", 0.0042, "higher price"},
+                          Case{"the same model with its date", "m-20261201", 0.00042, "estimate"},
+                          Case{"the same model with a date that has its own price", "m-20260101", 0.00084, "higher price"},
+                          Case{"a model without a price", "strange", 0, "no price for strange"}, Case{"no name", "", 0, "named no model"}}) {
+        const std::string what = std::string("batch: ") + c.what;
+        batch::MockRoute route;
+        ai::BudgetLedger ledger;
+        ai::BatchSender sender(route, [](const std::string&) { return batch::ready(); }, t, ai::PrivacyPolicy{}, [](const ai::BatchRecord&) { return okStatus(); }, ledger);
+        const std::vector<ai::BatchItem> items{batch::item("a", "One.")};
+        const auto offer = sender.offer(items);
+        check(sender.accept(offer.id) && sender.send(offer.id, items).ok, what + ": sent");
+        const double worst = sender.openWorst().knownCost;
+        check(worst > 0.0015, what + ": the worst case holds the whole answer");
+        auto reply = batch::answer("text");
+        reply.model = c.served;
+        route.answer = {true, true, {{"a", reply}}, ""};
+        const auto got = sender.collect("batch-1");
+        check(got.ok && got.items.size() == 1 && got.items[0].response.ok, what + ": the answer is kept");
+        const double expected = c.cost > 0 ? c.cost : worst;
+        std::printf("%s: booked %.6f, expected %.6f\n", what.c_str(), ledger.totals().knownCost, expected);
+        check(same(ledger.totals().knownCost, expected) && ledger.totals().unknownCostAttempts == 0, what + ": what the limit counts");
+        const std::string reason = ledger.attempts().back().cost.reason;
+        check((reason.find("cost unknown") == 0) == (c.cost == 0) && reason.find(c.reason) != std::string::npos, what + ": the record says why: " + reason);
+        check(ledger.totals().outputTokens == 20, what + ": the tokens stay as reported");
+    }
+}
 }  // namespace
 
 MG_TEST_MAIN(unknown_model_price_check) {
     sessionLayer();
     songLayer();
+    batchRoute();
     if (failures == 0) std::printf("unknown_model_price_check: OK\n");
     return failures == 0 ? 0 : 1;
 }

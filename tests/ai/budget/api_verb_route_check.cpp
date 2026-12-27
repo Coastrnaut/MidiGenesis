@@ -190,10 +190,11 @@ void otherModelCase() {
     reply.refusedText = "CHART v1 ...";
     reply.usage = okReply("").usage;
     reply.model = "claude-dearer";
-    auto noPrice = reply, noName = reply;
+    auto noPrice = reply, noName = reply, dated = reply;
+    dated.model = options(d).model + "-20261201";  // the pinned model's own name with its date: the pinned model's price
     noPrice.model = "claude-without-a-price";
     noName.model.clear();
-    p->script = {reply, failReply(FailureKind::PolicyRefused, kPinMismatchCode, 0), noPrice, noName};
+    p->script = {reply, failReply(FailureKind::PolicyRefused, kPinMismatchCode, 0), noPrice, noName, dated};
     auto o4969 = options(d);
     ModelPrice dearer;
     dearer.model = reply.model;
@@ -226,6 +227,8 @@ void otherModelCase() {
         EXPECT(pots.at("create").settled == 22000 && pots.at("create").held > held);
         held = pots.at("create").held;
     }
+    const SendOutcome own = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(!own.ok && own.costMicros == std::int64_t(11000));
 }
 
 void consentCase() {
