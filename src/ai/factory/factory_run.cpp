@@ -1461,6 +1461,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             } else {
                 out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             }
+            if (opt.onStep) opt.onStep("reply", cell->number);  // MG-5223 test seam
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
             const auto store = [&](const std::string& file, const std::string& bytes) {

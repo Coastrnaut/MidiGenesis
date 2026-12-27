@@ -359,6 +359,10 @@ struct RunOptions {
     int quietPollMs = 30000;
     int failWriteAt = 0;
     bool failReceiptWrite = false;  // test seam: the reply receipt write fails (MG-1373 FR-010)
+    // MG-5223, for tests only: called with ("reply", cell) right after a send has returned, and with ("waits", 0) when a job begins
+    // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
+    std::function<void(const char* step, int cell)> onStep;
+    int closingLineMs = 60000;
     // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
     std::string protocolSha256;
     std::string pinLockSha256;
