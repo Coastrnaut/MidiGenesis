@@ -80,7 +80,7 @@ the verbs and the keys.
 2. **Given** the same limit, **When** the first request is refused with status 429 and no usage, **Then** the window limit has booked 0 and the
    second request is sent.
 3. **Given** each error of the table, **When** it arrives without usage, **Then** the window limit, the verb limit, the key limit and the
-   request's cost record agree on "nothing" or "worst case".
+   request's cost record agree on "nothing" or "worst case", apart from the two exceptions of FR-002.
 4. **Given** an answer that has started, **When** it breaks off with an error that calls itself a rate, billing, credential, permission or "not found" error, **Then**
    all four places keep the worst case.
 5. **Given** an error of any status that does report its usage, **When** it arrives, **Then** the reported usage is booked, as today.
@@ -155,7 +155,7 @@ that the first answer reported.
 
 - **FR-001**: When a request that left the computer ends without usage figures, four places MUST use one shared decision between "costs nothing" and "the worst case stays":
   the window limit, the verb limit, the key limit and the request's cost record (the line about this one request; not the song's cost record, which stays as it is). Each of the four
-  MUST book 0 exactly when the shared decision says "nothing", not only sometimes.
+  MUST book 0 exactly when the shared decision says "nothing", not only sometimes. Only the two exceptions of FR-002 differ.
 - **FR-002**: That decision MUST follow this table. The first two rows are a closed list. An ending that isn't in the table MUST keep the worst case, and so MUST one that fits both a
   "nothing" row and a "worst case" row (the batch row alone goes before the others):
 

@@ -23,7 +23,7 @@ Rules:
 1. A failure kind the rule doesn't know is a compile error (existing guard), and at run time the worst case.
 2. Reported usage always wins over this table.
 3. The worst case is the estimated input plus the output limit, at the price asked for; tokens and cost are booked. When an answer arrived with one good count above its part, that count takes the part's place.
-4. Each place books 0 exactly when this table says 0. An origin that isn't known counts as "another address".
+4. Each place books 0 exactly when this table says 0; the two exceptions are rows of it. An origin that isn't known counts as "another address".
 5. The estimate of a turn that goes back with thinking is never below the output tokens of the answer it came from.
 
 ## Words (unchanged)

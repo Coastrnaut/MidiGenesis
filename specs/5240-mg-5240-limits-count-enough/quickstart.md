@@ -16,7 +16,7 @@ The commit with only the tests must build and fail in the cases named in [tasks.
 a broken reasoning breakdown; and the length of returned thinking.
 
 It must pass in the counter-checks, before the change as after it: the statuses of the closed list in every limit ("too long" in the verb limit excepted), the two exceptions, reported usage, a failed request of a batch at Claude's own address, a local server without a price (all parts of FR-006), the estimate without
-thinking, and the privacy part of `test_api_thinking_roundtrip`. The last one is proven only by the planted faults (k) and (l).
+thinking, and the privacy part of `test_api_thinking_roundtrip`. The last one is proven only by the planted faults (k), (l) and (m).
 
 ## Faults to plant
 
