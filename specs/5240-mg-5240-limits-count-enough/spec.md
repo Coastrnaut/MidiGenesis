@@ -43,6 +43,8 @@ length, also when its text is empty.
 - Q: Is a count of 0 input tokens a count? → A: No. Every request has input, so 0 can't be true and counts as not given. 0 output tokens can be true and count.
 - Q: Only the total is given? → A: Then the usage counts as not given, because input and output have different prices.
 - Q: How long is returned thinking when its text is hidden? → A: At most as long as the whole answer it came with. The service reported that answer's output tokens; when it didn't, the output limit of that request counts.
+- Q: Does the song's cost record release a refused request too? → A: No, it stays as it is: it keeps the worst case after every request that left, refusals included. That is never too low, and changing it would lower a booked amount.
+- Q: Does the worst case count tokens too? → A: Yes. The window's token limits book the estimated input and the full output limit, as after a lost answer today.
 - Q: Does a local server cost something now? → A: No. It has no price unless the person enters one. Its token limits count an unclear answer as they count a lost answer today.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -50,7 +52,8 @@ length, also when its text is empty.
 ### User Story 1 - A failed paid request counts in every limit (Priority: P1)
 
 A person has set a cost limit and works with a paid model. The service fails in the middle of a request and doesn't say what it cost. The
-studio counts the highest possible cost in every limit until the person knows better. A request that was refused costs nothing anywhere.
+studio keeps the highest possible cost booked in every limit. A request that was refused before it ran takes nothing from the limits of the window,
+the verbs and the keys.
 
 **Why this priority**: it is the one a studio user meets most often, on every day the service is overloaded.
 
@@ -112,6 +115,8 @@ that the first answer reported.
 
 - The error comes from this program before anything left the computer: 0, as today.
 - The connection breaks, the person cancels after sending, the answer can't be read, or it is cut off: the worst case stays, as today.
+- A request of a batch that was cancelled or ran out of time keeps the worst case, as today, although the service doesn't bill it. Only its failed requests are 0.
+- An answer that had started breaks off with a rate or billing error: the verb limit keeps the worst case, and the person still reads the words for a rate or billing error.
 - The service reports a status that no list knows, for example 520: the worst case stays.
 - A failed request on a model without a price that the person allowed: its cost is unknown. With a cost limit set, the next request is refused with
   today's words for an earlier unknown cost, as after a lost answer.
