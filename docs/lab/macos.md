@@ -1110,6 +1110,122 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 01:12 EST, macOS: **gate 9 `609765cd20`: three more lines do not compile on macOS (tests), and `cli.factory_deliver` (new in MG-4777) is red in every run. Patches below, tests only. One question about the product for the lead.** With these and the braces of 00:55 both trees build. Core: 3179 of 3180. The full suite is running, its counts follow.
+  - **Compile errors**, each only a warning that counts as an error with Clang: a variable never used (`test_mg4735_one_count.cpp:713`), `int` compared with an unsigned number (`test_mg4765_resume_model.cpp:1280`), a copy in a loop (`test_mg4783_crash_says_sent.cpp:390`).
+  - **`cli.factory_deliver`, two causes, both in the set-up of the test:**
+    1. "Another program holds the lock": the delivery went through (`lock index 014: 0 ... delivered`, expected `factory.busy`). Off Windows the lock is a file in the temporary folder (`TMPDIR`). The program that holds the lock is `mg_core_tests`, and that makes a temporary folder of its own (`mgt-...`). So the two look at different files. The patch gives the delivery the same folder.
+    2. "Four deliveries at the same time": the commands of one `execute_process` are a pipe. If the next one ends first, the one before is stopped by SIGPIPE when it writes its answer. The patch runs each through a small step that writes nothing into the pipe.
+    - With the patch 40 of 40 green, 10 at once, and all three locked cases answer `factory.busy`. `shared_log_check` stays green. Linux should have both causes too (not tried).
+  - **Question for the lead, product:** the first cause can happen to people. `NamedProcessLock` (`src/platform/platform_posix.cpp`) puts its file into `temp_directory_path()`, so two programs of the same person with a different `TMPDIR` do not see each other's lock, for example the studio and a command that another tool starts with its own `TMPDIR`. Then both may write at the same time. It guards the shared logs (`record_append`), the guard file, the delivery stores, the new settings, the bundle swap and the experiment lease. A fixed folder per user that does not depend on `TMPDIR` would close it. Windows is not affected. I only saw it in this test, no damage to a real file.
+
+  ```diff
+  diff --git a/tests/gui/test_mg4735_one_count.cpp b/tests/gui/test_mg4735_one_count.cpp
+  index e84a8041a9..c4b9300691 100644
+  --- a/tests/gui/test_mg4735_one_count.cpp
+  +++ b/tests/gui/test_mg4735_one_count.cpp
+  @@ -710,7 +710,7 @@ void TestMg4735OneCount::otherPagesSameTime() {
+           s.w->composerSession()->providerCheck()->setChecked(true);
+           s.w->composerSession()->callsBox()->setValue(6);
+       }
+  -    std::atomic<bool> first{true}, release{false};
+  +    std::atomic<bool> first{true};
+       std::atomic<int> meanwhile{-1};
+       QStringList said;
+       s.requests.onSend = [&] {
+  diff --git a/tests/gui/test_mg4765_resume_model.cpp b/tests/gui/test_mg4765_resume_model.cpp
+  index b496d1dce6..d860909c53 100644
+  --- a/tests/gui/test_mg4765_resume_model.cpp
+  +++ b/tests/gui/test_mg4765_resume_model.cpp
+  @@ -1277,7 +1277,7 @@ void TestMg4765ResumeModel::refusedResumeKeepsTheEndedRun() {
+       };
+       const auto told = [&] { return s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString(); };
+       QVERIFY(service(s)->coordinator()->status() == orch::SessionStatus::Completed);
+  -    QVERIFY2(waits() < service(s)->proposalRows().size(), "no change waits");
+  +    QVERIFY2(waits() < int(service(s)->proposalRows().size()), "no change waits");
+       const std::string first = told();
+       const auto before = ws::parseSessionRecord(first);
+       QVERIFY(before.ok());
+  diff --git a/tests/gui/test_mg4783_crash_says_sent.cpp b/tests/gui/test_mg4783_crash_says_sent.cpp
+  index ff40246742..fab64a3fa8 100644
+  --- a/tests/gui/test_mg4783_crash_says_sent.cpp
+  +++ b/tests/gui/test_mg4783_crash_says_sent.cpp
+  @@ -387,7 +387,7 @@ void TestMg4783CrashSaysSent::startedFromABrief() {
+
+   void TestMg4783CrashSaysSent::recordsUnreadable() {
+     // Resume reads the same records, so it is not offered, and nothing is promised about answers.
+  -  for (const QString kind : {QStringLiteral("toolloop.turn_dispatched"), QStringLiteral("toolloop.started")}) {
+  +  for (const QString& kind : {QStringLiteral("toolloop.turn_dispatched"), QStringLiteral("toolloop.started")}) {
+       QTemporaryDir d;
+       const QString song = d.filePath("song.mgworkspace");
+       runAndKill(song, Kill{1});
+  --- a/tests/cli/factory_deliver.cmake
+  +++ b/tests/cli/factory_deliver.cmake
+  @@ -10,12 +10,32 @@
+           endif()
+           execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.1)
+       endforeach()
+  +    # Off Windows a lock is a file in the temporary folder: the delivery uses the folder of the program that holds the lock.
+  +    if(NOT CMAKE_HOST_WIN32)
+  +        foreach(i RANGE 50)
+  +            file(READ "${where}/held" held_temp)
+  +            if(NOT held_temp STREQUAL "")  # there, but perhaps not written yet
+  +                break()
+  +            endif()
+  +            execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.1)
+  +        endforeach()
+  +        set(ENV{TMPDIR} "${held_temp}")
+  +    endif()
+       execute_process(COMMAND "${EXE}" factory deliver "${SONG}" --album "${ALBUM}" --run "${DIR}" --index "${INDEX}" --index-root "${DIR}" --prints "${PRINTS}"
+                       RESULT_VARIABLE status OUTPUT_VARIABLE reply ERROR_VARIABLE err)
+       file(WRITE "${OUT}" "${status} ${reply}${err}")
+       file(WRITE "${where}/release" "1")
+       return()
+   endif()
+  +if(RACE)  # MG-4777: one of the deliveries at the same time. It writes no answer: the commands of one execute_process are a pipe, and a
+  +    # program that writes into it after the next one has ended is stopped by SIGPIPE off Windows.
+  +    execute_process(COMMAND "${EXE}" factory deliver "${SONG}" --album "${ALBUM}" --run "${DIR}" --index "${INDEX}" --prints "${PRINTS}"
+  +                    RESULT_VARIABLE status OUTPUT_QUIET ERROR_VARIABLE err)
+  +    if(NOT status STREQUAL "0")
+  +        message(FATAL_ERROR "deliver ${SONG}: ${status}: ${err}")
+  +    endif()
+  +    return()
+  +endif()
+   file(REMOVE_RECURSE "${DIR}")
+   file(MAKE_DIRECTORY "${DIR}")
+   function(run expected)
+  @@ -201,7 +221,8 @@
+       run(0 factory record init "${DIR}/songs/${x}" --header "${DIR}/header.json")
+       execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${DIR}/songs/${x}" OUTPUT_QUIET)
+       make_ready("${DIR}/songs/${x}" 1)
+  -    list(APPEND race COMMAND "${EXE}" factory deliver "${DIR}/songs/${x}" --album "${DIR}/album-race" --run "${DIR}" --index "${DIR}/race.csv" --prints "${DIR}/race.json")
+  +    list(APPEND race COMMAND "${CMAKE_COMMAND}" -DRACE=1 "-DEXE=${EXE}" "-DDIR=${DIR}" "-DSONG=${DIR}/songs/${x}" "-DALBUM=${DIR}/album-race"
+  +                             "-DINDEX=${DIR}/race.csv" "-DPRINTS=${DIR}/race.json" -P "${CMAKE_CURRENT_LIST_FILE}")
+   endforeach()
+   file(WRITE "${DIR}/race.csv" "path,brief,sha256\n")
+   execute_process(${race} RESULTS_VARIABLE codes OUTPUT_VARIABLE reply ERROR_VARIABLE err)
+  diff --git a/tests/core_standalone/shared_log_check.cpp b/tests/core_standalone/shared_log_check.cpp
+  index 95dcaed11a..7cebfb6a66 100644
+  --- a/tests/core_standalone/shared_log_check.cpp
+  +++ b/tests/core_standalone/shared_log_check.cpp
+  @@ -31,6 +31,7 @@
+   #include "midigenesis/ai/api_verb_route.h"
+   #include "midigenesis/ai/proof_budget.h"
+   #include "midigenesis/ai/send_rights.h"
+  +#include "midigenesis/core/fs.h"
+   #include "midigenesis/core/json.h"
+   #include "midigenesis/core/platform.h"
+   #include "midigenesis/core/record_append.h"
+  @@ -135,7 +136,8 @@ int childMain(const std::vector<std::string>& a) {
+       if (mode == "hold") {
+           platform::NamedProcessLock lock(recordLockName(log));
+           if (!lock.acquire(false)) return 5;
+  -        put(dir / "held", "1");
+  +        std::error_code te;  // off Windows the lock is a file in the temporary folder, and a test program has one of its own
+  +        put(dir / "held", mg::pathToUtf8(fs::temp_directory_path(te)));
+           std::error_code ec;  // for 60 s: stopped by the parent, or until it says so
+           for (int i = 0; i < 1200 && !fs::exists(dir / "release", ec); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+           return 0;
+  ```
 - 2026-12-27 00:55 EST, macOS: **gate 9 `609765cd20` does not compile on macOS: one line, core and full tree alike. The fix is a pair of braces.** Please take it before the merge, otherwise macos-ci is red on `main`.
   - `src/ai/api_verb_route.cpp:946`: `error: add explicit braces to avoid dangling else [-Werror,-Wdangling-else]`. An `if` without braces holds the loop with the `if ... else`. The code does what is meant, only the warning counts as an error here. MSVC does not have this warning; GCC has one of the same name, so Linux may stop there too (not tried).
   - The braces change nothing in the program. With them the file and its library (`mg_ai`) compile here. More errors could still hide in parts that were not reached; I build the rest now with this one patch, run core and full suite, and post the counts.
