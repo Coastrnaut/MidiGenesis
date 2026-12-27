@@ -93,14 +93,14 @@
 - [x] T046 [US4] Change on purpose the text that tests/gui/test_composer_resume_run.cpp expects after a lock is added (FR-023)
 - [x] T048 [US1] `lastCheck` and `refusedAtLast` in src/ai/provider/provider.cpp, asked in src/ai/keys/budget.cpp, src/gui/ai_connection.cpp and src/gui/composer_session.cpp; `inWindowThread` in src/gui/window_thread.h; check "last check" in tests/core_standalone/run_send_gate_check.cpp and test lastCheckAfterTheTurn in tests/gui/test_run_controls_stop_sends.cpp (FR-024)
 - [x] T049 [US3] `sureOfSong` and numbers per version in src/gui/document.cpp; `mayBeItsSong` pauses the run in src/gui/composer_session.cpp; test versionFromBeforeTheRestart (Undo, Restore) in tests/gui/test_run_controls_stop_sends.cpp (FR-017)
-- [ ] T050 [US3] `Coordinator::planWaits` in src/orchestration/coordinator.cpp; the run's version kept after a lock in src/gui/composer_session.cpp; tests planWaitsOnAnotherBranch and rejectThePlanAfterALock in tests/gui/test_run_controls_stop_sends.cpp (FR-021)
+- [x] T050 [US3] `Coordinator::planWaits` in src/orchestration/coordinator.cpp; the run's version kept after a lock in src/gui/composer_session.cpp; tests planWaitsOnAnotherBranch and rejectThePlanAfterALock in tests/gui/test_run_controls_stop_sends.cpp (FR-021)
 - [x] T051 [US3] `tellOffer` names the run offered on the song shown in src/gui/composer_session.cpp; asserted in lateAnswerIsKept and anotherBranch in tests/gui/test_run_controls_stop_sends.cpp (FR-020)
 - [x] T052 [US1] `onNotRecorded` in src/orchestration/durable_role_loops.cpp ends the sends through src/gui/composer_session.cpp; test answerNotRecorded in tests/gui/test_run_controls_stop_sends.cpp (FR-016)
 - [x] T053 [US1] `isAnswerTask` in src/orchestration/tasks/task_dag.cpp, left out of `planDigest` (src/orchestration/guided_mode.cpp), the ready tasks, the next action and the end of a session; checks in tests/core_standalone/run_send_gate_check.cpp (FR-022)
 - [x] T054 [US2] `SessionControls::noteRun` in src/orchestration/session_controls.cpp, used by `storeRunPause` in src/gui/session_controls_bar.cpp; test planStaysApproved in tests/gui/test_run_controls_stop_sends.cpp (FR-022)
 - [x] T055 [US4] `rolesWithoutRecord` in src/orchestration/durable_role_loops.cpp and the question in src/gui/composer_session.cpp; test olderRunAsksBeforeItPaysAgain in tests/gui/test_run_controls_stop_sends.cpp (FR-022)
 - [x] T056 [US1] The last question in the `private_check` layer (src/ai/provider/provider.cpp, src/qt/provider_factory.cpp); test lastCheckNextToTheConnection in tests/gui/test_run_controls_stop_sends.cpp (FR-024)
-- [ ] T047 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a paid run without a stored place, a role that gets no task, a changed lock that is not named, the last question left out, and the five faults of J4749c and the four of J4749d (SC-006)
+- [x] T047 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a paid run without a stored place, a role that gets no task, a changed lock that is not named, the last question left out, and the five faults of J4749c and the four of J4749d (SC-006)
 
 ## Phase 11: Repairs after research's rechecks
 
@@ -158,6 +158,6 @@ US1 alone stops the money fault. US2 and US3 close the same gap on the other but
 
 ## Phase 14: Convergence
 
-- [ ] T077 [US3] A lock that waits for the next autosave is stored before the changes of a run that ended, in `persist()` of src/gui/composer_session.cpp; tests rejectThePlanAfterALock (lock stored and lock waiting), lockDuringARun and endedByForceAfterALock in tests/gui/test_run_controls_stop_sends.cpp per FR-021, US3/AC7 (missing)
-- [ ] T078 [US3] Test in tests/gui/test_run_controls_stop_sends.cpp: while the lock cannot be stored the changes are not saved, the text says so, and the next save stores both per FR-021 (missing)
-- [ ] T079 Plants, one at a time, red and then restored: the run's version lost after a stored lock, the waiting lock not stored first, the changes saved without the waiting lock per SC-006 (missing)
+- [x] T077 [US3] A lock that waits for the next autosave is stored before the changes of a run that ended, in `persist()` of src/gui/composer_session.cpp; tests rejectThePlanAfterALock (lock stored and lock waiting), lockDuringARun and endedByForceAfterALock in tests/gui/test_run_controls_stop_sends.cpp per FR-021, US3/AC7 (missing)
+- [x] T078 [US3] Test in tests/gui/test_run_controls_stop_sends.cpp: while the lock cannot be stored the changes are not saved, the text says so, and the next save stores both per FR-021 (missing)
+- [x] T079 Plants, one at a time, red and then restored: the run's version lost after a stored lock, the waiting lock not stored first, the changes saved without the waiting lock per SC-006 (missing)
