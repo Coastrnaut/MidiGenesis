@@ -122,6 +122,9 @@ public:
     QString backendText() const;
     // MG-3603 (proof E): sentence to song through an editable brief (Brief, Write, each send previewed, the person's Apply).
     ProofEPanel* proofE() const { return proofE_; }
+    // Ruling 450: false for the new-song window's song, which has no stored folder; its sends are marked so that every
+    // opening of any song lists them while they stay open. The brief part follows.
+    void setSongStored(bool stored);
 
 signals:
     void barRequested(int bar);
@@ -148,6 +151,7 @@ private:
     void sayEncryptedCopy(std::int64_t exchange);  // MG-4260: whether the song's transcripts hold this call (written by the chain, MG-4207)
 
     ws::WorkspaceService* song_;
+    bool songStored_ = true;  // ruling 450
     std::string branch_;
     std::shared_ptr<VerbTransport> transport_;
     std::function<QString()> beforeWrite_;

@@ -77,6 +77,7 @@ add_library(mg_evidence_lib STATIC
     runall.cpp
     # clean room (MG-953)
     cleanroom.cpp
+    worktree_check.cpp  # MG-4730: the check before a worktree is removed
     reproduce.cpp
     reproduce_label.cpp  # MG-1162: reproduce label
     reproduce_track.cpp

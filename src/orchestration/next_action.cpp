@@ -56,6 +56,7 @@ Result<NextActionView> nextAction(ws::WorkspaceService& song, SessionService& se
     std::map<std::string, TaskState, std::less<>> states;
     for (const auto& t : v.tasks) {
         states[t.key] = t.state;
+        if (isAnswerTask(t.key)) continue;
         ++out.total;
         if (isFinalTaskState(t.state)) ++out.done;
     }

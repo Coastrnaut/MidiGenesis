@@ -19,11 +19,7 @@ std::string cellFolderName(int n) {
     return std::string(s.size() < 3 ? 3 - s.size() : 0, '0') + s;
 }
 fs::path attemptDir(const fs::path& run, int n, int k) { return run / "cells" / cellFolderName(n) / ("attempt-" + std::to_string(k)); }
-int lastAttempt(const fs::path& run, int n) {
-    int k = 0;
-    while (fs::exists(attemptDir(run, n, k + 1))) ++k;
-    return k;
-}
+int lastAttempt(const fs::path& run, int n) { return lastStartedAttempt(run, n); }
 Result<Json> loadJsonFile(const fs::path& p) {
     auto t = platform::readLimited(p, std::size_t{64} << 20);
     if (!t.ok()) return Result<Json>(t.error());
@@ -203,17 +199,34 @@ Status acceptRetry(const fs::path& run, int cell, const std::string& replySha256
 }
 
 std::string safetyStopOf(const fs::path& run, int cell) {
+    const auto known = knownSafetyStop(run, cell);
+    return known.ok() ? known.value() : std::string();
+}
+
+Result<std::string> knownSafetyStop(const fs::path& run, int cell) {
     const int k = lastAttempt(run, cell);
-    if (k == 0) return "";
+    if (k == 0) return std::string();
     const fs::path dir = attemptDir(run, cell, k);
+    const auto unknown = [&](const fs::path& file) {
+        fs::path native = file;
+        return Result<std::string>::fail("factory.safety_stop_unknown",
+                                         "cell " + std::to_string(cell) + ": " + pathToUtf8(native.make_preferred()) +
+                                             " is missing or can't be read, so it is not known whether Claude's safety check stopped this song. It is not "
+                                             "sent again in this plan. Put back a copy of the file, or check the account for this song and then make a new "
+                                             "plan for it, with the brief written differently; nothing was sent");
+    };
     auto rec = loadJsonFile(dir / "record.json");
-    if (!rec.ok()) return "";
+    if (!rec.ok() || !rec.value().isObject()) return unknown(dir / "record.json");
     const std::string code = rec.value()["code"].asString();
-    if (rec.value()["safety_stop"].isObject()) return code.empty() ? "answered_after_safety_stop" : code;  // our own block
+    if (rec.value()["safety_stop"].isObject()) return code.empty() ? std::string("answered_after_safety_stop") : code;  // our own block
     if (code == "cli.safety_stop" || code == "factory.safety_retried") return code;
-    if (code != "cli.model_swap" && code != "cli.error_result" && code != "factory.cli_continued") return "";
+    if (code != "cli.model_swap" && code != "cli.error_result" && code != "factory.cli_continued") return std::string();
     auto stream = platform::readLimited(dir / "stream.jsonl", std::size_t{64} << 20);
-    if (!stream.ok()) return "";
+    std::error_code ec;
+    if (!stream.ok()) {  // only Claude Code writes the stream; another route has none, unless it is there and does not read
+        if (rec.value()["route_actual"].asString() == "cli" || fs::exists(dir / "stream.jsonl", ec) || ec) return unknown(dir / "stream.jsonl");
+        return std::string();
+    }
     const StreamFacts f = streamFacts(stream.value());
     return (f.safetyStop || f.refusalEvent || f.refusalRetries > 0) && !f.otherModel ? code : std::string();
 }

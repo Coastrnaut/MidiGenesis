@@ -8,7 +8,8 @@
 #
 # A tree goes when the folder's branch is contained in BASE, has moved since it was made and folder and tree were last
 # used MERGED_HOURS ago or earlier; or when they were last used IDLE_HOURS ago or earlier.
-# Never: changed or unknown files, an unfinished merge, a program of the tree running, a build token held by the
+# Never: a song outside the folders that the tests write (cmake/song_folders.cmake, MG-4730): people have put songs into
+# build trees by hand, and Git and the backup know nothing of them. Never either: changed or unknown files, an unfinished merge, a program of the tree running, a build token held by the
 # folder (or by nobody knows whom), the main checkout (other scripts start mg_job_run and mg_ledger there), the folder
 # the command runs in, a folder locked in Git, a protected folder name (below, plus PROTECT).
 # An entry whose name contains "holdout" is never opened, listed below or removed: the rest of the tree goes around it.
@@ -41,6 +42,9 @@ if(DEFINED MG_BUILDS_PROBE)
 endif()
 
 set(_MG_BUILDS_SELF "${CMAKE_CURRENT_LIST_FILE}")
+include("${CMAKE_CURRENT_LIST_DIR}/song_folders.cmake")
+string(REPLACE ";" "|" _MG_SONG_PATTERN "${MG_SONG_ENDINGS}")
+set(_MG_SONG_PATTERN "[.](${_MG_SONG_PATTERN})$")
 # Work folders that are never touched (compared without case, for the folder itself and each folder above it).
 set(_MG_BUILDS_NAMES gate reserve-build k4-p1 integ-q-merge freeze-mg769 rc1-exec)
 set(_MG_BUILDS_MARKER "mg-removal-started")
@@ -329,11 +333,13 @@ macro(_builds_unmask var)
 endmacro()
 
 # Walks the tree level by level. Sets _size, _kept_entries (masked paths of the entries with a protected name; nothing
-# below them is looked at), _programs (relative to the tree) and _odd (a folder with a name that can't be read safely).
+# below them is looked at), _programs (relative to the tree), _songs (masked, relative to the tree, without the songs that the
+# tests write) and _odd (a folder with a name that can't be read safely).
 function(_builds_walk tree)
     set(size 0)
     set(kept "")
     set(programs "")
+    set(songs "")
     set(level "${tree}")
     string(REPLACE "[" "${_MG_OPEN}" level "${level}")
     string(REPLACE "]" "${_MG_CLOSE}" level "${level}")
@@ -367,6 +373,12 @@ function(_builds_walk tree)
                     if(low MATCHES "[.](exe|dll)$")
                         string(SUBSTRING "${e}" ${skip} -1 r)
                         list(APPEND programs "${r}")
+                    elseif(low MATCHES "${_MG_SONG_PATTERN}")
+                        string(SUBSTRING "${masked}" ${skip} -1 r)
+                        string(REGEX REPLACE "/.*" "" first "${r}")
+                        if(first STREQUAL r OR NOT first IN_LIST MG_TEST_OUTPUT_FOLDERS)
+                            list(APPEND songs "${r}")
+                        endif()
                     endif()
                 else()
                     set(_odd "${dir}" PARENT_SCOPE)
@@ -380,6 +392,7 @@ function(_builds_walk tree)
     set(_size "${size}" PARENT_SCOPE)
     set(_kept_entries "${kept}" PARENT_SCOPE)
     set(_programs "${programs}" PARENT_SCOPE)
+    set(_songs "${songs}" PARENT_SCOPE)
 endfunction()
 
 # The program of <tree> that runs now, or empty. Windows refuses to open a running program or a loaded library for
@@ -537,6 +550,16 @@ function(_builds_one folder branch tip tree folder_keep)
         _builds_walk("${tree}")
         if(NOT _odd STREQUAL "")
             set(keep "a file name in ${_odd} can't be read safely")
+        elseif(NOT _songs STREQUAL "")
+            list(LENGTH _songs n)
+            list(SUBLIST _songs 0 5 some)
+            list(JOIN some ", " keep)
+            _builds_unmask(keep)
+            string(PREPEND keep "holds songs: ")
+            if(n GREATER 5)
+                math(EXPR n "${n} - 5")
+                string(APPEND keep " and ${n} more")
+            endif()
         endif()
     endif()
     if(keep STREQUAL "")

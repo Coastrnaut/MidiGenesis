@@ -23,7 +23,9 @@ tests/r6/autonomy/album_duplicates stay: the recorded guard report and its check
 **Performance Goals**: the bent check runs only on fragmented prime occurrences of declared motifs (a few per song)
 **Constraints**: the guard source names no near-literal mechanism outside comments (r6_album_duplicates.cmake:139-152);
 the motif detector, the motif map and the representations are not changed; `verdict` keeps its meaning (E31 registered,
-tools/evidence/entries/e31.cpp not touched); recorded results and the recorded guard report keep their bytes
+tools/evidence/entries/e31.cpp not touched); recorded results and the recorded guard report keep their bytes. The
+recorded E31 and E32 results of spec User Story 4 scenario 2 are tests/evidence/entries/e31 and tests/evidence/entries/e32
+(moved here from the spec on 2026-12-25)
 **Scale/Scope**: about 80 lines in album_duplicates.cpp/.h, 2 lines in album_findings.cpp and album_duplicate_controls.cpp,
 one new test, the output description, README rows
 

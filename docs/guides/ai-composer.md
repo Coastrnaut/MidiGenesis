@@ -171,15 +171,16 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Reserve before sending.** In a workspace project the **Create** page and the composer session first reserve the
   estimate of every attempt in one save. If a limit could be crossed, or the reservation cannot be saved, nothing is
   sent. After the answer, the reported usage replaces the reservation.
-- ***Generate > Compose...* uses the same limits.** It counts all its requests since you opened the studio, separately for
-  Claude and for a local model. When a limit is reached, nothing more is sent, the song is made offline and a message says why.
+- **All pages share one limit.** Everything the window sends counts together, on whichever page: a limit of 50 requests
+  is 50 for all of them. When it is reached, nothing more is sent, and the message names the limit, what is used and where to change it.
+  *Generate > Compose...* then makes the song offline (more under "Where the limits hold" below).
   With an open song workspace, each request is entered in the song's cost record before it is sent.
 - **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
   limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
   ([details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api)).
 - **Cost and token view** lists every attempt, except those of Claude Code and of the
-  test batch, and the remaining caps per session, role and provider. Restarting or
-  switching provider does not reset it; only an explicit renewal opens a new period.
+  test batch, and the remaining caps per session, role and provider. Each time you open the
+  studio a new period begins; the earlier ones stay in the song.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 
 ## What is saved and when
@@ -252,8 +253,13 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 
 ## Interrupted work
 
-When you reopen a project with unfinished provider work, nothing is sent. The resume overview lists:
+When you reopen a project with unfinished provider work, nothing is sent. The Session tab says what the interrupted run
+had sent before: how many requests were answered (the Claude API charges them; another server may), and how many have no saved answer and may have been sent and charged. It says
+"nothing was sent" only when the song's own records show it. The resume overview lists:
 
+- **Requests of the tab AI verbs whose record wasn't closed** (Claude API): shown once each time the song opens, with
+  time, model, key label and amount, grouped by what the song's spending record knows about them. The studio does not send
+  them again; see [details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api).
 - **Requests with an unknown outcome** (sent, but no answer saved). The provider may already have billed them. You can
   retry only after confirming the possible duplicate charge, or abandon them. Agents cannot decide this for you.
 - **Interrupted tool loops**, which resume from their last saved step; a propose tool is never run twice.
@@ -368,6 +374,25 @@ The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **
 not available and why. Save & close stops new work, saves a checkpoint of the session branch, closes the studio and records what was
 still open. Reopening never starts or resumes anything by itself: you resume explicitly.
 
+While the composer's run is going, Run controls name it, whichever session the tab showed before, and the buttons act on that run.
+**Pause** lets the request already sent finish and keeps its answer; no new request starts until **Resume**. **Cancel run** stops the
+request under way once; it may still be charged. "Run cancelled." appears once nothing is under way. Before each request the run also
+reads its saved session: when the session is cancelled, closed or can't be read, nothing more is sent. A cancelled run isn't offered by
+**Resume interrupted run**. Showing another song or branch stops the run; a paused run waits while you look at another branch. Answers that arrive after that are stored with their own song and branch. Go back there to approve them or to choose **Resume interrupted run**. While the plan of a run waits for your decision, also on another branch, **Resume interrupted run** isn't possible: approve or reject the plan first, or cancel that run.
+
+**Resume** goes on only while the song still holds the music that the run was made from; changed locks don't matter. Otherwise the run
+stays paused and Run controls say why. If you close the studio while a run is paused, the studio waits until the run has stopped and its
+answers are saved. A run with tools can go on later with **Resume interrupted run** in the Session tab: requests that were answered aren't
+sent again without asking you. When a request was sent and its answer got lost, you decide. When another model is chosen than the one the
+run worked with, the studio names both and asks first. An answer can be used again only while its request would be the same. When the tools,
+the output limit or what the model can do is not as it was, the studio names the roles that would be asked again, says whether that can cost
+money and waits for your answer. When the model can't be used, a resumed run stops there and is kept; nothing is made offline in its place.
+The same holds for a request that was sent and got no answer, because it may have been charged. The requests that were made for a role before
+count towards its call limit for the run. If none is left, the studio says so and sends nothing.
+
+A run that can cost money does not start while the records of an earlier AI run in the song can't be read. The message names the file. You
+can still start offline.
+
 ### Routing roles to providers
 
 Each of the 20 composer roles can run offline or use a provider profile (a saved choice of provider, server and model,
@@ -477,10 +502,25 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   the length of the text (about one token per two characters, not a count from the provider), the full output limit
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
-- **Where the limits hold.** The Create page, the composer session and *Generate > Compose...* use the limits of the provider
-  studio and the reservations below. The composer session and *Generate > Compose...* count all runs since you opened the
-  studio, separately for Claude and for a local model; a changed limit does not start the count again. The connection test of
-  the Models panel follows the limits too. The tab **AI verbs** has its own count, and Claude Code its own usage limits.
+- **Where the limits hold.** Every page follows the limits of the provider studio and the requests and tokens per
+  session of the [advanced parameters](#automatic-parameters-mg-588); the smaller value holds. All pages count together: the
+  Create page with *Vary*, *Regenerate* and edits of a selection, the tab **AI verbs**, the composer session with resumed runs, *Generate >
+  Compose...*, the connection test, the status check and the test batch. A request that is still on its way counts at its estimate, so
+  two pages never pass a limit together; the second one is refused, not kept waiting.
+  With a connected Claude model you have a limit without setting one: 50 requests and 2,000,000 tokens for all pages together.
+  Raise them in the advanced parameters if a long composer run needs more.
+  The count begins when you open the studio and ends when you close it. A changed limit, price, account, model or song does not start it again;
+  a composer run that is going keeps the limits it started with. A second window has a count of its own, and so has a local model.
+  With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit or open the studio again.
+  A test batch that is still open counts until you get its results, also after you open the studio and its song again.
+  When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
+  Claude Code has its own usage limits.
+- **When a limit stops a composer run**, the remaining roles work offline. The session says how many, which ones and why
+  before you approve anything, also after you close and open the studio, and the changes made offline are marked in the list.
+  Nothing is asked again by itself. A run that you continued with
+  **Resume interrupted run** stops at the limit instead: nothing is made offline, the session says so, and you can resume it again
+  when the limit allows requests. Answers that the song already holds are used even when the run has no calls left. If a role needs
+  another request then, the run stops there and names the role. If a request got no answer, Resume asks you first whether to send it again.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
@@ -605,6 +645,7 @@ Each row names where the statement is implemented and a test that covers it (che
 | Autonomous mode records limits at an explicit start | `include/midigenesis/orchestration/autonomous_mode.h` | `AutonomyLimits` | `core.autonomous_mode` | `orch.auto.not_started`, `orch.auto.limit` |
 | Autonomous result handling: stage valid or hold all | `include/midigenesis/orchestration/autonomous_mode.h` | `AcceptancePolicy` | `test_autonomous_sqlite` | - |
 | Run policy changes apply to future tasks only | `include/midigenesis/orchestration/run_policy.h` | `class RunPolicyService` | `tests/gui/test_run_policy_panel.cpp::boundariesMilestonesFutureOnlyReopen` | - |
+| Run controls stop the run that is sending; its saved session is checked before each request | `include/midigenesis/orchestration/run_send_gate.h` | `class RunSendGate` | `tests/gui/test_run_controls_stop_sends.cpp::cancelInTheFirstRequest` | - |
 | Session controls and save & close | `include/midigenesis/orchestration/session_controls.h` | `saveAndClose` | `tests/gui/test_session_controls_bar.cpp::lifecycleCloseReopen` | - |
 | Routing precedence task > role > default | `include/midigenesis/orchestration/routing.h` | `enum class RouteSource { Default, Role, Task }` | `tests/unit/test_role_routing.cpp::precedenceAndSources` | - |
 | Offline-only roles cannot be routed to a provider | `src/orchestration/routing.cpp` | `mayUseProvider` | `tests/unit/test_role_routing.cpp::defaultAppliesOnlyToProviderRoles` | `routing.role_offline_only` |
@@ -1592,7 +1633,8 @@ length against the loop and the section, bar sums and bar-line crossings, theme 
 chords, duplicate names and the MIDI channel budget. Each finding has a fix hint. Lint errors exit 5; warnings alone
 exit 0; the lint never changes the plan. Each problem is listed once, and the run ends with one summary line whose
 counts cover the validation and lint lines above it. A directive that cannot change the notes (for example
-`ENERGY a TO a`) is reported as `lint.directive.no_effect`.
+`ENERGY a TO a`) is reported as `lint.directive.no_effect`, and a `CADENCE` that no track realises as
+`lint.harmony.cadence_not_realised`.
 
 ```console mg-verify host=windows,linux,macos
 $ midigenesis mgl validate examples/morning_canon.mgl --lint

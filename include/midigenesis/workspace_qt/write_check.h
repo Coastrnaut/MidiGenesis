@@ -27,6 +27,10 @@ WriteCheckFacts writeCheckFacts(SqliteWorkspaceStore& store);
 // The guard's recheck with these facts; a refusal for damage names the first problem, the count and the ways out.
 Status recheckWithFacts(HealthGuardedStore& guard, const WriteCheckFacts& facts);
 
+// The same refusal for a connected client (MG-4114 amendment 001): the code, the count and the ways out stay; the first
+// problem, which holds the damaged object, its version, date and names, does not.
+Error withoutDamagedPart(Error refusal, const WriteCheckFacts& facts);
+
 // recheckWithFacts(guard, writeCheckFacts(store)): what every writing midigenesis_ws command and midigenesis_ws_mcp run.
 Status recheckBeforeWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& store);
 

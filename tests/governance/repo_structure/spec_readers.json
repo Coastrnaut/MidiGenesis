@@ -80,6 +80,11 @@
       "reason": "binds four-digit ids in a scratch tree and checks the specs/ folder created there"
     },
     {
+      "path": "tests/ledger_cpp/planning/batch.cmake",
+      "class": "fixture",
+      "reason": "the respec cases plant specs/ folders and spec_path values in a small repository under the build tree"
+    },
+    {
       "path": "tests/ledger_cpp/round_diff.cmake",
       "class": "fixture",
       "reason": "synthetic ledger records carry planted spec_path values"
@@ -168,6 +173,11 @@
       "path": "tests/repo_check/batches/r8-g12.cmake",
       "class": "operational",
       "reason": "passes the MG-1126 count record specs/1126-*/count-record-2.tsv to the docs-count check it registers"
+    },
+    {
+      "path": "tools/ledger/backlog.cpp",
+      "class": "operational",
+      "reason": "respec checks that a new spec_path names a complete specs/<name> folder in the active tree"
     },
     {
       "path": "tools/ledger/bind.cpp",

@@ -78,10 +78,13 @@ public:
     bool cancelled() const;
     // Extra cancellation source (e.g. the coordinator's cancel), checked before every turn.
     void setCancelCheck(std::function<bool()> f) { cancelCheck_ = std::move(f); }
+    // MG-4749: asked before each turn that is sent, before it is recorded (it may wait); false ends the loop unsent.
+    void setMayTakeTurn(std::function<bool()> f) { mayTakeTurn_ = std::move(f); }
 
     struct Staged {
         ChangeRequest request;
         std::string summary;  // "tool proposal: <reason>"
+        std::optional<ai::AnsweredBy> answeredBy;  // MG-4765: who staged it, when its answer is from an earlier part of the run
     };
     std::vector<Staged> takeProposals();
     std::size_t proposalCount() const;
@@ -103,8 +106,10 @@ private:
     std::size_t stagedTotal_ = 0;
     std::size_t peakToolsOffered_ = 0;
     int replayedTurns_ = 0;
+    std::optional<ai::AnsweredBy> answeredBy_;  // MG-4765: of the answer whose tools run now
     int toolCalls_ = 0;
     std::function<bool()> cancelCheck_;
+    std::function<bool()> mayTakeTurn_;
 };
 
 // The instruction appended to a role's system prompt: names every offered tool (provider names) and the steps for the

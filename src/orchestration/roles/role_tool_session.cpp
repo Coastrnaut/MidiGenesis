@@ -54,8 +54,14 @@ bool RoleToolSession::offersFixedTools(const ai::StructuredRequest& req) const {
 }
 
 ai::ToolLoopResult RoleToolSession::run(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
-                                        const ai::ToolLoopOptions& opts) {
+                                        const ai::ToolLoopOptions& given) {
     peakToolsOffered_ = std::max(peakToolsOffered_, tools.size());
+    ai::ToolLoopOptions opts = given;
+    opts.mayTakeTurn = mayTakeTurn_;  // MG-4749
+    opts.onAnswer = [this](const std::optional<ai::AnsweredBy>& by) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        answeredBy_ = by;
+    };
     auto result = policy_->runner ? policy_->runner(role_, provider, req, tools, opts)
                                   : ai::runToolLoop(provider, req, tools, opts);
     replayedTurns_ += result.replayedTurns;
@@ -72,7 +78,7 @@ Result<Json> RoleToolSession::stage(const ProposedChange& c) {
         return Result<Json>::fail("orch.songtool.limit", "at most " + std::to_string(kMaxToolProposalsPerRole) + " proposals per role step");
     ++stagedTotal_;
     const std::string id = "t" + std::to_string(stagedTotal_);
-    proposals_.push_back({c.request, "tool proposal: " + c.reason});
+    proposals_.push_back({c.request, "tool proposal: " + c.reason, answeredBy_});
     Json r = Json::object();
     r["staged"] = Json(true);
     r["id"] = Json(id);

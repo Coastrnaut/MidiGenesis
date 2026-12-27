@@ -12,6 +12,7 @@
 #include <QFutureWatcher>
 #include <QSettings>
 #include <QStatusBar>
+#include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 #include <atomic>
 #include <memory>
@@ -192,7 +193,11 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
                                                      : QFileInfo(settingsFile_).absolutePath();
         const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
-        (void)cliRoute_->load();  // an unreadable file leaves the route off (not chosen)
+        // MG-4793: an unreadable file leaves the route off, is never written over, and is named once the window runs.
+        if (const Status read = cliRoute_->load(); !read)
+            QTimer::singleShot(0, this, [this, text = QString::fromStdString(read.error().message)] {
+                if (window_ && window_->alertCenter()) window_->alertCenter()->post(AlertKind::Provider, AlertLevel::Assertive, text);
+            });
         // MG-4104, MG-4279: Claude Code honours the window's stored network mode, read at the start of every send: Offline and
         // "Local only" (it sends to Anthropic, so it is remote) both refuse it. A window that has never stored a mode keeps the
         // old route (Claude Code chosen in AI settings sets none).

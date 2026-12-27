@@ -8,7 +8,7 @@ Each seeded instance scores the first diagnostic of its seeded code: Q1 register
 offending text, Q4 non-empty hint. Rates are `rate [Wilson 95% low, high] (hits/scored)`; `-` = not scored. Errors only in the
 primary tables; warnings and notes are listed apart.
 
-Instances: 3975 hand-written seed variants, 30 MG-726 invalid-mode cases.
+Instances: 4000 hand-written seed variants, 30 MG-726 invalid-mode cases.
 
 ## All errors
 
@@ -189,6 +189,7 @@ Instances: 3975 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.compile.energy_arranged` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.compile.engine_fallback` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.genre_default` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) |
+| `mgl.compile.mark_only` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.compile.max_leap` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.no_effect` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.no_sections` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
@@ -211,6 +212,7 @@ Instances: 3975 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | code | stage | note |
 |---|---|---|
 | `lint.engine.precondition` | lint | raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it |
+| `lint.harmony.cadence_not_realised` | lint | raised only when the lint is asked for engine cells (`mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mg4837_true_guides_check covers it |
 | `mgl.beat` | value | internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*) |
 | `mgl.clone.not_used` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |
 | `mgl.clone.unknown_section` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |

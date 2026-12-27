@@ -126,6 +126,7 @@ public:
     GeneratorBrowserPanel* generatorBrowser() { return generators_; }  // MG-256 "Generators" dock
 
     ComposerSessionPanel* composerSession() { return session_; }  // MG-221 "Composer session" dock
+    bool closesWhenRunEnds() const { return closesWhenRunEnds_; }  // the window waits for an AI run to end, then closes
     // MG-512: the studio's single transport (song, instrument preview and candidate audition share it).
     qt::TransportService* transport() { return transport_; }
     qt::PreviewPlayer* player() { return transport_->player(); }
@@ -149,17 +150,22 @@ public:
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
     qt::ProviderFactory& providerFactory() { return *providerFactory_; }
-    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the Provider Studio limits (the stricter of
-    // each with `derived`; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
+    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the person's limits (the stricter of the Provider
+    // Studio and the parameters page, MG-4735; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
     // persistent_budget layer to this window's record-only budget period in the song's provider ledger (every request
     // recorded before sending, settled after; shown in the Cost and tokens panel). Call after o.claude/o.local are set.
-    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived = std::nullopt) const;
+    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role) const;
     // MG-4207: binds the song's provider audit (one row per exchange) and keeps each exchange's redacted, encrypted
     // transcript when the song's transcripts are on. Called by applySpendSafety; nothing for a read-only or legacy song.
     void applySessionRecord(qt::ProviderChainOptions& o, const std::string& role) const;
     // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
     QString spendSafetyKey() const;
     const QString& spendPeriod() const { return spendPeriod_; }
+    // MG-4735: what all pages of this window used together since it opened, per way. Every request is held in it before it is
+    // sent. Never reset.
+    const std::shared_ptr<mg::ai::SpendCount>& spendCount(mg::ai::ProviderKind way) const {
+        return way == mg::ai::ProviderKind::Claude ? claudeSpend_ : localSpend_;
+    }
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
     const orch::RoutingTable& routingTable() const { return routing_; }
@@ -176,6 +182,15 @@ public:
     StudioShell* studioShell() { return shell_; }
     // MG-601: the per-user settings file of this window (empty = the default QSettings location).
     QString settingsFile() const { return opt_.settingsFile; }
+    // MG-4716: shows the open (uncertain) Claude API calls of the song with this project id in one box, after the song has
+    // opened; reads only, sends and writes nothing. Returns the number of open calls; openApiCallCount() keeps the last one
+    // for MG-4666's indicator.
+    std::size_t showOpenApiCalls(const std::string& projectId);
+    std::size_t openApiCallCount() const { return openApiCalls_; }
+    // MG-4716: the project id the AI panel sends with: the workspace's id, "studio-song" when no workspace is attached.
+    std::string verbApiProjectId() const;
+    static std::string verbApiProjectIdFor(const std::string& workspaceId);  // "studio-song" when empty
+    const std::string& lastOpenApiCallsProject() const { return lastOpenApiCallsProject_; }  // the key the last check read
     // MG-592: "Compose with AI" (the AI song creation flow) in the studio2 shell; false in the classic shell.
     bool composeWithAi();
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
@@ -443,6 +458,9 @@ private:
     bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
                        const std::function<void()>& show, bool cancellable);  // MG-4049
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
+    std::size_t openApiCalls_ = 0;  // MG-4716
+    QString openCallsStatus_;       // T075: the open-calls text added to the status line in a window that asks no questions
+    std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::set<std::string> programMarks_;  // MG-4340: the marks that the program set itself, as last seen
@@ -586,14 +604,13 @@ private:
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
-    // MG-4280: what Generate > Compose used since this window opened, per way. The limits count it; it is never reset.
-    std::shared_ptr<mg::ai::BudgetSession> composeClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
-    std::shared_ptr<mg::ai::BudgetSession> composeLocalSpend_ = std::make_shared<mg::ai::BudgetSession>();
-    // MG-4287: the same for the Composer session, over all its runs.
-    std::shared_ptr<mg::ai::BudgetSession> sessionClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
-    std::shared_ptr<mg::ai::BudgetSession> sessionLocalSpend_ = std::make_shared<mg::ai::BudgetSession>();
-    // MG-4287: the part of applySpendSafety that enters a request in the open song's cost record (nothing without a song
-    // workspace); alone for the panels that count their limits themselves.
+    // MG-4280: Generate > Compose asks for one plan at a time per way; a second job waits for its turn.
+    std::shared_ptr<std::timed_mutex> composeClaudeTurn_ = std::make_shared<std::timed_mutex>();
+    std::shared_ptr<std::timed_mutex> composeLocalTurn_ = std::make_shared<std::timed_mutex>();
+    std::shared_ptr<mg::ai::SpendCount> claudeSpend_ = std::make_shared<mg::ai::SpendCount>();
+    std::shared_ptr<mg::ai::SpendCount> localSpend_ = std::make_shared<mg::ai::SpendCount>();
+    // MG-4287: the part of applySpendSafety that books a request: in the window's count (MG-4735) and in the open song's cost
+    // record (nothing without a song workspace). Alone for the panels that read the limits themselves.
     void enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const;
     void indexInLibrary(const QString& path, const QString& status);
     // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.

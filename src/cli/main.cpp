@@ -40,6 +40,8 @@
 #include "midigenesis/ai/brief_readback.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/corpus.h"
+#include "midigenesis/analysis/lane_ranges.h"
+#include "midigenesis/analysis/song_silence.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/markov_compare.h"
@@ -123,6 +125,7 @@ using namespace mg;
 int runSuggest(const std::string&, const std::map<std::string, std::string>&);
 namespace mg::cli { int runEvents(const std::vector<std::string>&, const std::map<std::string, std::string>&); }
 int runChartCommand(const std::vector<std::string>&, const std::map<std::string, std::string>&);  // src/cli/chart_identity_cli.cpp (MG-3607)
+int readKitInput(const std::map<std::string, std::string>&, mg::analysis::ranges::KitInput&);  // the same file (MG-4576)
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runFactoryCommand(int argc, char** argv);  // src/cli/factory_cli.cpp (MG-3653)
@@ -155,7 +158,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
                        "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics", "beats",
-                       "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
+                       "chords", "fit-parent", "dialect", "section", "lane", "fit-report", "velocity-arc"},
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "no-guard-pad-bass", "drums-follow-bass", "drums-follow-parts", "kick-bass", "boundary-melody",
                        "read-back", "json"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
@@ -175,13 +178,13 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-import", {{"out", "dialect", "report"}, {}}},
         {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join", "lane", "midi", "before-midi", "after-midi"}, {"by-position"}}},
         {"delivery-audit", {{"manifest"}, {"json"}}},  // MG-3754
-        {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
+        {"chart", {{"identity", "anchors", "dialect", "keymap", "kit"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports", "routing"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation", "roundtrip-report", "length-report", "ai-disclosure", "plan-marks"}}},
         {"export-guided", {{"dir"}, {}}},  // MG-1528
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "plan-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace", "keymap", "kit"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "plan-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out", "one-note-riff"}, {"no-transitions", "guard-pad-bass", "no-guard-pad-bass"}}},
@@ -244,7 +247,7 @@ const char* usageText() {
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "exit codes: 0 ok, 2 bad argument (unknown option or value, unknown lane or weights profile), 3 file not readable or writable, 4 input not understood, 5 refused by a rule (also an unknown preset, strategy, role, key or instrument), 6 export or write failed, 7 unknown (chart check) or refused, 1 nothing written (export-guided), not as stated (additive-compare) or wrong use (review-stdio)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] [--velocity-arc phrase|section] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums] [--gate-ranges] [--markov-compare] [--by-role]   (--by-role: add byRole, every catalogue metric for each role's parts alone, not read by the CHART, ranges or scores; --markov-compare: add markovMotifComparison, each motif under the baseline and the song's own Markov model; --gate-ranges: add hardGateRangeCheck, the range each pitched track was judged by and the range check version, also written when a range check fails; --drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
@@ -257,6 +260,8 @@ const char* usageText() {
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--sound-programs]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; --sound-programs writes the SOUND programs, one per track, MG-3747)\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
+                 "      [--keymap MAP.json [--kit KITFILE]]   (MG-4576: names the notes that the kit does not sound; without it only notes outside the instrument's range; warnings only)\n"
+                 "       No range line from midi-export doesn't mean that every note sounds. chart lint names what wasn't checked.\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
                  "  midigenesis occurrences join --by-position --before SIDECAR.json --after SIDECAR.json --before-midi A.mid --after-midi B.mid [--out FILE.json]   (MG-3718: no trace; rows matched by lane, onset and duration)\n"
                  "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ITEM[,ITEM...] [--midi EXPORT.mid] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json\n"
@@ -274,7 +279,7 @@ const char* usageText() {
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "      (or CHART --dialect D --section N|NAME|KIND[N]|KIND[last] --lane CODE: morph that lane's section; a section selector such as refrain[last] or verse[2] counts sections of one kind, the name up to its number)\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--legacy-reader] [--out NEW.mgchart]\n"
-                 "  midigenesis chart lint FILE.mgchart --dialect funk|industrial [--json]   (read only: authored controls the MIDI never plays, by line; exit 0 none, 5 some; MG-3742)\n"
+                 "  midigenesis chart lint FILE.mgchart --dialect funk|industrial [--keymap MAP.json [--kit KITFILE]] [--json]   (read only: authored controls the MIDI never plays, by line; exit 0 none, 5 some; MG-3742; notes out of range and keys the kit does not sound are named too, MG-4576, and bends that fall back, lanes that a mute takes along and long silences, MG-4575, without changing the exit code)\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--legacy-reader] [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
                  "      request: {\"schema\":\"mg.chart.replace/1\",\"dialect\":\"funk\",\"source_sha256\":\"SHA\",\"scopes\":[{\"lane\":\"BASS\",\"section\":3,\"notes\":NOTES}]}\n"
@@ -568,6 +573,12 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         if (v != "1" && v != "2") return R::fail("cli.drum_rules", "--drum-rules must be 1 or 2, not '" + v + "'");
         if (v == "2") r.roleParams[TrackRole::Drums]["rules"] = 2.0;
     }
+    // MG-2116: --velocity-arc section makes each section softest in its first bar; phrase (the default) is the four-bar arc.
+    if (a.has("velocity-arc")) {
+        const std::string v = a.get("velocity-arc");
+        if (v != "phrase" && v != "section") return R::fail("cli.bad_velocity_arc", "--velocity-arc must be phrase or section, not '" + v + "'");
+        if (v == "section") r.velocityArc = v;
+    }
     r.guardPadBass = true;  // MG-1544: a new song has the pad and bass guard (owner 2026-12-21); --no-guard-pad-bass turns it off
     if (auto st = readPadBassGuard(a, r.guardPadBass, r.oneNoteRiff); !st) return st.error();
     r.boundaryMelody = a.has("boundary-melody");  // MG-1530: cadential section endings of the lead (off by default)
@@ -754,7 +765,7 @@ int cmdGenerate(const Args& a) {
     auto fit = fitSetup(a, false);  // MG-3646 (nothing changes without the new options)
     if (!fit) return fail(chartRefusalCode(fit.error().code), "[" + fit.error().code + "] " + fit.error().message);
     auto req = requestFrom(a, brief);
-    if (!req) return fail(5, req.error().message);
+    if (!req) return fail(req.error().code == "cli.bad_velocity_arc" ? 2 : 5, req.error().message);  // MG-2116: a usage error
     if (fit.value().on && a.has("fit-parent")) req.value().key = fit.value().key;
     gen::ComposeReport report;
     auto c = gen::composeSong(req.value(), &report);
@@ -780,6 +791,9 @@ int cmdGenerate(const Args& a) {
     if (!req.value().lyrics.empty())  // MG-1613: how many syllables were set and whether stress marks were given
         for (const auto& n : report.notes)
             if (n.rfind("lyric", 0) == 0) std::cout << "note: " << n << "\n";
+    if (req.value().velocityArc == "section")  // MG-2116: the section arc is said once
+        for (const auto& n : report.notes)
+            if (n == "velocity arc: per section") std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     std::vector<gen::FitTrack> fitTracks;
     std::vector<gen::FitMove> fitMoves;
@@ -2826,11 +2840,13 @@ int cmdChartMidiExport(const Args& a) {
     if (a.positional.size() != 1 || !dialect || (preflight ? a.has("out") : a.get("out").empty()) ||
         a.opts.size() != (a.has("credit") ? 3u : 2u) + (a.has("occurrences") ? 1u : 0u) + (a.has("lineage-sidecar") ? 1u : 0u) +
                              (a.has("lineage-trace") ? 1u : 0u) + (a.has("legacy-reader") ? 1u : 0u) +
-                             (a.has("strict-warnings") ? 1u : 0u) + (a.has("sound-programs") ? 1u : 0u) ||
+                             (a.has("strict-warnings") ? 1u : 0u) + (a.has("sound-programs") ? 1u : 0u) + (a.has("keymap") ? 1u : 0u) +
+                             (a.has("kit") ? 1u : 0u) ||
+        (a.has("kit") && !a.has("keymap")) || (preflight && a.has("keymap")) ||
         (preflight && a.has("occurrences")) || a.has("lineage-sidecar") != a.has("lineage-trace") ||
         (a.has("lineage-sidecar") && !a.has("occurrences")))
         return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT] [--occurrences FILE.json "
-                       "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]] [--legacy-reader] [--strict-warnings] [--sound-programs]");
+                       "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]] [--legacy-reader] [--strict-warnings] [--sound-programs] [--keymap MAP.json [--kit KITFILE]]");
     const auto& path = a.positional.front();
     if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
     auto source = readText(path, 16u * 1024u * 1024u);  // MG-3714: imported songs (was 256 KiB)
@@ -2852,7 +2868,7 @@ int cmdChartMidiExport(const Args& a) {
     std::size_t warnings = 0;  // MG-3742: the warning lines printed below
     for (const auto& d : diags)
         if (d.severity != chart::Severity::Error) {
-            std::cerr << chart::diagnosticLine(d) << "\n";
+            std::cerr << (chart::isUnplayedControlCode(d.code) ? chart::placedLine(result.value().song, result.value().doc, d) : chart::diagnosticLine(d)) << "\n";  // MG-4575
             if (d.severity == chart::Severity::Warning) ++warnings;
         }
     // MG-3683 amendment 001: --legacy-reader reads as chart analyze does: a reader error is reported as tolerated and the
@@ -2917,6 +2933,8 @@ int cmdChartMidiExport(const Args& a) {
         std::cout<<report.dump()<<'\n';
         return 0;
     }
+    analysis::ranges::KitInput kit;  // MG-4576: read before anything is written, so a bad map refuses the export
+    if (const int bad = readKitInput(a.opts, kit); bad != 0) return bad;
     // MG-3677: the occurrence sidecar is built before anything is written, so a refused lineage writes nothing.
     std::string sidecar;
     if (a.has("occurrences")) {
@@ -2947,6 +2965,11 @@ int cmdChartMidiExport(const Args& a) {
     if (auto st = midi::writeFileAtomic(a.get("out"), result.value().smf); !st) return fail(6, st.error().message);
     if (!sidecar.empty())
         if (auto st = writeTextAtomic(a.get("occurrences"), sidecar, false); !st) return fail(6, st.error().message);
+    // MG-4575, MG-4576: after the last refusal and outside the warning count. A clean export without a key map prints nothing.
+    for (const auto& w : analysis::songWarnings(result.value().song, result.value().doc)) std::cerr << chart::warningLine(w) << "\n";
+    const auto ranges = analysis::ranges::checkRanges(result.value().song, result.value().doc, kit);
+    if (!ranges.findings.empty() || a.has("keymap"))
+        for (const auto& row : analysis::ranges::rangeLines(ranges)) std::cerr << row << "\n";
     std::cout << "midi-export: warnings=" << warnings << " unplayed_controls=" << unplayed.size();  // MG-3742
     if (!unplayed.empty()) {
         std::string per;
@@ -3226,7 +3249,7 @@ int cmdExportGuided(const Args& a) {
 }
 
 int cmdMidiExport(const Args& a) {
-    if (a.has("dialect") || a.has("out") || a.has("credit") || a.has("reader-check") || a.has("occurrences")) return cmdChartMidiExport(a);
+    if (a.has("dialect") || a.has("out") || a.has("credit") || a.has("reader-check") || a.has("occurrences") || a.has("keymap") || a.has("kit")) return cmdChartMidiExport(a);
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
     if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
     for (const char* k : {"name", "articulations", "lanes", "clips"})

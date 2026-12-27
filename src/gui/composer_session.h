@@ -23,6 +23,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <string>
@@ -41,6 +42,10 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/workbench_bridge.h"
+
+namespace mg::orch {
+class RunSendGate;  // MG-4749
+}
 
 namespace mg::gui {
 class RunProviderGate;  // MG-832, composer_session.cpp
@@ -65,6 +70,8 @@ public:
         std::shared_ptr<ai::ModelProvider> provider;
         qt::ConsentRequest request;  // used when the provider requires consent
         QString unavailable;
+        QString model;  // MG-4765: the model's name; empty: the one in `request`
+        QString noPrice;  // MG-4765: why every request would be refused, when the model has no price
     };
     using ProviderSupplier = std::function<ProviderAccess()>;
     using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
@@ -146,23 +153,45 @@ public:
         QString loop, role;
         int turn = 0;
         ws::TaskId task;
+        bool noAnswer = false;  // MG-4765: the request ended without an answer (time, a server fault, a stop); else the answer was not saved
+        bool noCallsLeft = false;  // the run may send nothing more: Retry isn't offered
     };
     struct ResumeInfo {
         bool available = false;
-        QString runId, state;  // state: running (the studio closed during the run) | interrupted | done
+        QString runId, session, state;  // state: running (the studio closed during the run) | interrupted | done
         int openLoops = 0;
         std::vector<LoopDecision> decisions;  // turns whose answer was lost: the person decides before resuming
         QString reason;                       // why resuming is not offered
+        QString lockChange;                   // MG-4749: only locks changed since the start: which, and the way out
     };
     ResumeInfo resumeInfo() const;
     enum class LoopChoice { Retry, Abandon, Cancel };
     using LoopDecisionPrompter = std::function<LoopChoice(const LoopDecision&)>;
     // Asked for each lost-answer turn when the person resumes (Retry is taken as the acknowledgement that the lost
     // turn may already have been charged). Without a prompter such a run is not resumed.
+    // MG-4749: before a run of an older program goes on, whose song does not hold the answers of these roles: true = ask them again,
+    // which may be paid again. Without a prompter such a paid run is not resumed.
+    using PayAgainPrompter = std::function<bool(const QStringList& roles)>;
+    void setPayAgainPrompter(PayAgainPrompter f) { payAgainPrompter_ = std::move(f); }
+    bool hasPayAgainPrompter() const { return static_cast<bool>(payAgainPrompter_); }
+    // MG-4765: a run goes on with another model than the one in its record only after this question. `startedWith` is empty when the
+    // record names none. Each name comes with the way it is reached, "name (Claude API)". Without a prompter it is not resumed.
+    using ModelChangePrompter = std::function<bool(const QString& startedWith, const QString& now)>;
+    void setModelChangePrompter(ModelChangePrompter f) { modelPrompter_ = std::move(f); }
+    bool hasModelChangePrompter() const { return static_cast<bool>(modelPrompter_); }
+    // MG-4765 (ruling 366): the requests of these roles have changed, so they would be asked again: `answered` hold an answer,
+    // `withoutAnswer` were sent and have none. `mayCharge`: that can cost money again. True: ask them. Asked before anything is sent;
+    // without a prompter such a run is not resumed. `callsLeft`: set when the run's limit leaves fewer requests than there are roles.
+    using AskAgainPrompter = std::function<bool(const QStringList& answered, const QStringList& withoutAnswer, bool mayCharge, std::optional<int> callsLeft)>;
+    void setAskAgainPrompter(AskAgainPrompter f) { askAgainPrompter_ = std::move(f); }
+    bool hasAskAgainPrompter() const { return static_cast<bool>(askAgainPrompter_); }
     void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }
     bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
-    // The person's Resume action. `provider` as in startFromPlanText (null: the provider supplier with consent).
-    bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr);
+    // MG-4783: why no new run with a model starts here: the record of the earlier run can't be read, or (`sendsToo`: for a model that
+    // charges) a record of a sent request. Empty: they can be read.
+    QString unreadableRecords(bool sendsToo = true);
+    // The person's Resume action. `provider` and `model` as in startFromPlanText (null: the provider supplier with consent).
+    bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
     // Test seam: which task a role's loops are recorded on (default: the durable session's task of the role).
     void setDurableLoopTaskResolver(orch::LoopTaskResolver f) { loopTaskResolver_ = std::move(f); }
     QString runId() const { return QString::fromStdString(runId_); }
@@ -177,7 +206,8 @@ public:
     // MG-592: starts from the given MGL plan text (the AI song flow's approved plan) instead of the MGL plan panel. With
     // p.useProvider and a non-null `provider` (already consented by the caller's connection), that provider is used for
     // this session instead of asking the provider supplier; otherwise the usual choice applies.
-    bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr);
+    // `model` names the model of `provider` for the run's record (MG-4765).
+    bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
     // MG-4043: why a session from this plan would not start over what is locked in the open song; empty when no lock is in the
     // way (a plan with an error of its own included). Changes and sends nothing.
     QString lockInTheWayOf(const QString& planText) const;
@@ -190,6 +220,20 @@ public:
     };
     ProviderGrant grantProvider();
     void cancel();
+    // MG-4749: the person's pause of the run that is going. The request under way finishes and its answer is kept; the run then
+    // waits before the next role or request until resumePaused() (or ends with cancel()). False: no run is going.
+    bool pause();
+    bool holdSends();  // the first half of pause(): nothing new is sent, and no text says so yet (the caller stores the pause first)
+    bool resumePaused();
+    // Why the paused run may not go on: the song changed, so Approve would refuse what it makes. Changed locks are no reason.
+    QString resumeRefusal() const;
+    bool isPaused() const;
+    bool requestInFlight() const;  // a request to an AI is under way
+    bool runGoing() const;         // running, paused, or waiting for the decision about its plan
+    bool endNotToldYet() const { return !endTold_ && !isRunning(); }  // the run's thread has ended; its result comes with updated()
+    // The saved session the run belongs to; none for a run started in the Session tab.
+    std::optional<ws::SessionId> runSession() const { return runSession_; }
+    QString runName() const;  // how texts name the run
     bool approveRow(int row);
     bool rejectRow(int row);
     bool isRunning() const;
@@ -222,13 +266,16 @@ public:
     Status persist();
     // MG-1590: appends " (session not saved: <code>)" to the status when `st` failed; returns st.ok().
     bool noteSaveOutcome(const Status& st);
-    // MG-1590: whether persist() wrote anything durable (false: legacy, read-only or another branch).
+    // MG-1590: whether persist() writes anything durable (false: legacy, read-only or started without a song folder).
     bool persistsHere() const;
     // MG-4399: the waiting changes of a session that used an AI connection and that a reopened song would not list (no stored
     // copy, or the session's list could not be written). While a run is under way: the changes that arrived and are not stored.
     int unsavedAnswers() const;
     // MG-4399: a request to an AI that costs money (not a stand-in) is under way.
     bool paidRequestRuns() const;
+    // MG-4749: the studio closes. A held run, or a real one between two requests, must end and store its answers first.
+    bool endsBeforeClose() const;
+    void endForClose();
     // MG-4399: tries once to store what waits and is not stored (an offline session's changes too); true when nothing is left.
     // Sends nothing. Called after every save of the song, by Retry save, at the close and before a new session.
     bool saveUnsavedAnswers();
@@ -261,11 +308,48 @@ private:
     std::shared_ptr<qt::ConsentGatedProvider> gated_;  // consent gate around provider_ when required
     std::shared_ptr<ai::ModelProvider> innerProvider_;
     std::shared_ptr<ai::ModelProvider> overrideProvider_;  // MG-592: one session's provider from startFromPlanText
+    QString overrideModel_;                                // MG-4765: and its model's name
     // MG-832 (R6-256, RP-178 F5-02): per run, Cancel and close stop the provider request in flight through the run's
     // cancellation signal and provider binding (MG-371); the gate refuses requests after the cancel (nothing sent) and
     // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared
     // connection. A request stopped in flight is reported as uncertain (may be charged) and never resent.
     std::shared_ptr<RunProviderGate> runGate_;
+    // MG-4749: the one place each role, tool turn and request of the run asks before it starts; made anew by start().
+    std::shared_ptr<orch::RunSendGate> sendGate_;
+    std::optional<ws::SessionId> runSession_;
+    bool endTold_ = true;
+    bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
+    bool awayFromItsSong() const;
+    // MG-4749: what the run's thread reads before each request: whether the run's song is shown, with the document's count of
+    // changes it was noted for. When the document has moved on since, the run asks the window's thread.
+    enum class Where : std::uint64_t { ItsSong = 0, MayBeAnother = 1, Left = 2 };
+    Where noteWhere();
+    std::atomic<std::uint64_t> noted_{0};
+    void followShownSong();
+    void followRecord();
+    void tellOffer();
+    ResumeInfo noteOffer();  // what is offered on the song shown now
+    QString songOpenAgain(const QString& run, int waiting) const;
+    QString offeredRun_, offerBranch_;
+    int offerSong_ = 0;
+    struct NotRecorded {  // what the song did not take from the run; written in the run's threads
+        std::mutex mutex;
+        bool request = false;
+        std::set<std::string> lostAnswers;  // roles
+        bool any() { const std::scoped_lock l(mutex); return request || !lostAnswers.empty(); }
+    };
+    std::shared_ptr<NotRecorded> notRecorded_ = std::make_shared<NotRecorded>();
+    bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
+    int runSong_ = 0;       // StudioDocument::shownSong() of the run
+    int runLastSong_ = 0;   // StudioDocument::lastSong() when the run started
+    bool saysOtherVersion_ = false;  // the text of the pause sends the person back to the run's version
+    QString recordBranch_;  // the branch of resume_
+    void tellLeftSong();
+    std::string tokenNow(const std::string& baseToken) const;
+    bool showsPause_ = false;
+    void openSendGate();
+    void showPause();  // the status text of a paused run
+    void showRunning();
     std::unique_ptr<orch::CancellationSignal> runSignal_;
     std::unique_ptr<orch::CancellationSignal::ProviderBinding> runBinding_;
     void releaseRunProvider();
@@ -309,34 +393,83 @@ private:
     int waitingUnstored() const;     // MG-4399: after a run: unsavedAnswers() for every session, offline ones included
     bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded
     bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop
+    std::vector<ws::SessionOfflineRole> runOffline_;  // MG-4735: offlineRoles() while the run goes on
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
-    std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
+    // MG-327, MG-4044: other music than the run was made from; locks don't count. `token`: the version shown when it is known to
+    // the caller. Without it an edit that waits counts as a change and is not stored for this question.
+    bool songChangedSinceStart(const QString& token = {}) const;
     std::optional<ws::SessionId> durableSession_;
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
     std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
+    orch::ToolLoopRunner recordingRunner();
+    std::optional<orch::DurableRoleLoopConfig> loopRecords() const;  // where and how this run records its loops; nothing: nowhere
+    AskAgainPrompter askAgainPrompter_;
+    struct AskAgain {  // MG-4765: written before the run starts, then only by the run's thread
+        std::set<std::string> agreed;
+        QString stoppedAt;  // the role that was not asked again: the person didn't want it, or
+        bool noCallsLeft = false;  // its call limit is used up
+    };
+    std::shared_ptr<AskAgain> askAgain_ = std::make_shared<AskAgain>();
+    bool mayAskAgain(const orch::RoleAskedAgain& role);  // the run's thread
+    QString askAgainRefusal(const orch::SessionConfig& cfg, const mgl::Project& project);
+    std::vector<std::pair<LoopDecision, LoopChoice>> decided_;  // MG-4765: what the person chose in this Resume; stored once it goes on
+    Status storeDecisions();  // also lifts the stored pause of the run
+    QString placeForAnswers(const std::vector<std::string>& runRoles);
+    std::optional<ProviderAccess> nextAccess_;
+    QString lockChangeText() const;
+    bool recordUnreadable_ = false;  // MG-4783: the song holds a run record that this program can't read
+    bool runSentNothing() const;
+    QString interruptedRunSent() const;  // MG-4783: what the interrupted run sent, from its send records; empty: nothing
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {
-        std::string run, session, plan, origin, state, baseToken;
+        std::string run, session, plan, origin, state, baseToken, baseSong, baseMusic;  // MG-4749: hashes of the song, and without its locks
+        std::set<std::string> baseLocks;
         StartParams params;
+        // MG-4783: "recorded": every request of the run is in its send records (a model that costs money, MG-4749); "free": the
+        // model does not charge and only requests with tools are recorded; empty: not known (older records, or both kinds).
+        std::string requests;
+        // MG-4765: the model that works on the run, and the ones before it, oldest first. An empty name: an older record.
+        struct Model {
+            std::string name, provider;  // provider: the kind, as ai::providerKindName
+            bool operator==(const Model&) const = default;
+        };
+        Model model;
+        std::vector<Model> earlierModels;
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
     bool planGuard_ = false;
     QString engineNotice_;  // MG-4278
     std::string runId_;
+    struct KeepsRun;  // MG-4765
     bool resuming_ = false;
     std::optional<ResumeRecord> resume_;
     LoopDecisionPrompter loopPrompter_;
+    PayAgainPrompter payAgainPrompter_;
+    ModelChangePrompter modelPrompter_;
+    static QString modelText(const ResumeRecord::Model& model);
+    static QString noAiText(const ResumeRecord::Model& model, const QString& notice);
+    ResumeRecord::Model resumeModel_;  // MG-4765: the model that the last Resume compared, and the person agreed to
+    QString modelRefusal();  // MG-4765: why the run is not resumed with the model of now; empty: the same one, or the person said yes
+    std::shared_ptr<mg::ai::ModelProvider> modelForRun();  // builds the connection, sends nothing
+    QStringList rolesPaidAgain();
     orch::LoopTaskResolver loopTaskResolver_;
     QString planText_;  // the plan text of the current run (startFromPlanText)
     void loadResumeRecord();
-    void saveResumeRecord();
+    static std::string resumeRecordText(const ResumeRecord& record);
+    Status saveResumeRecord();
+    void putBackRecord(std::optional<ResumeRecord> before);  // MG-4783: after a record that could not be saved
+    bool keepGoingRecord();    // MG-4783: before the run goes on after a decision; false: a paid run must send nothing more
+    bool paidRun_ = false;     // the run of coordinator_ sends requests that can cost money
+    QString resumeHint(const QString& choose) const;  // MG-4783: with what is known about the answers it already paid for
     void settleResumeRecord();  // after a run: done, or interrupted while loops are open
+    QString withoutAnswerText() const;  // MG-4765: why a resumed run stopped before its next role; empty: it didn't
 
     struct PlanOffer {
         QString title, text;
@@ -352,6 +485,8 @@ private:
     void finishRefresh();
     void setStatus(const QString& s) { status_ = s; }
     ws::SessionRecord buildRecord() const;
+    std::vector<ws::SessionOfflineRole> offlineRoles() const;                              // MG-4735
+    static QString offlineRolesText(const std::vector<ws::SessionOfflineRole>& roles);
     bool approveRestored(int row);
     bool mayReplaceSession();
 };

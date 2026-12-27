@@ -1039,11 +1039,17 @@ tool-result	mcp:mgl.format:out/diagnostics/*/fixes/*/rationale	data-only	mcp-res
 tool-result	mcp:mgl.format:out/diagnostics/*/hint	data-only	mcp-results	-
 tool-result	mcp:mgl.format:out/diagnostics/*/message	data-only	mcp-results	-
 tool-result	mcp:mgl.format:out/diagnostics/*/path	data-only	mcp-results	-
+tool-result	mcp:mgl.format:out/diagnostics/*/place/lane	data-only	mcp-results	-
+tool-result	mcp:mgl.format:out/diagnostics/*/place/names/name	data-only	mcp-results	-
+tool-result	mcp:mgl.format:out/diagnostics/*/place/section	data-only	mcp-results	-
 tool-result	mcp:mgl.format:out/text	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/cause	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/hint	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/message	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/path	data-only	mcp-results	-
+tool-result	mcp:mgl.lint:out/findings/*/place/lane	data-only	mcp-results	-
+tool-result	mcp:mgl.lint:out/findings/*/place/names/name	data-only	mcp-results	-
+tool-result	mcp:mgl.lint:out/findings/*/place/section	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/rule	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/section	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/theme	data-only	mcp-results	-
@@ -1097,6 +1103,9 @@ tool-result	mcp:mgl.validate:out/diagnostics/*/fixes/*/rationale	data-only	mcp-r
 tool-result	mcp:mgl.validate:out/diagnostics/*/hint	data-only	mcp-results	-
 tool-result	mcp:mgl.validate:out/diagnostics/*/message	data-only	mcp-results	-
 tool-result	mcp:mgl.validate:out/diagnostics/*/path	data-only	mcp-results	-
+tool-result	mcp:mgl.validate:out/diagnostics/*/place/lane	data-only	mcp-results	-
+tool-result	mcp:mgl.validate:out/diagnostics/*/place/names/name	data-only	mcp-results	-
+tool-result	mcp:mgl.validate:out/diagnostics/*/place/section	data-only	mcp-results	-
 tool-result	mcp:mgl.validate:out/flags/*/code	data-only	mcp-results	-
 tool-result	mcp:mgl.validate:out/flags/*/message	data-only	mcp-results	-
 tool-result	mcp:mgl.validate:out/flags/*/section	data-only	mcp-results	-

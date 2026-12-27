@@ -85,6 +85,10 @@ Result<EvaluationView> buildEvaluationView(const Composition& c, const std::vect
         tb.name = t.name.empty() ? roleName(t.role) : t.name;
         tb.role = roleName(t.role);
         tb.notes = t.notes.size();
+        if (ids.empty()) {  // no metric asked for: nothing to compute per track
+            v.tracks.push_back(std::move(tb));
+            continue;
+        }
         auto all = computeSymbolicMetrics(part);
         for (const auto& id : ids)
             for (const auto& m : all) if (m.id == id) { tb.metrics.push_back(m); break; }

@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Boxes stay open for a reader (lead rule, 2026-12-22).
+- Each box carries the reader who judged it. On 2026-12-25 the requirements review of gate 6 reopened "All mandatory sections completed" (User Story 4 had no narrative and no "Why this priority", now written) for a new reader.
