@@ -30,9 +30,13 @@ What is wrong today:
   credential, permission or "not found" error, the limit of the song's AI verbs books 0. The limit of the key keeps the worst case.
 - **O2, third place** (found by the outside reader): every place books 0 for every refusal from 400 to 499, whoever sent it. A compatible service can answer 400 or 422 after its
   model has already written something.
+- **O2, fourth place** (ruling 458): when the service refuses to take a whole batch, every status from 400 to 499 except 408 counts as "not taken", whoever sent it. The booking of the batch is then dropped, also after a 409, a 422 or an unknown status.
 - **O3**: a compatible server sends a usage without the token counts. Every limit books 0, as if the answer had been free.
 - **O4**: in a role task with tools, the model's earlier thinking is sent back with each step and is billed as input. The estimate leaves it
   out, so the worst case can be lower than the real cost.
+
+- **Clock** (found on the Mac): when the person starts a new cost record, the program tells the calls before that decision from the later ones by their times. If the computer's clock was set back in between, an earlier call looks
+  like a later one: the new record is called damaged and the next decision counts that call twice.
 
 What the services say is quoted with its pages in [research.md](research.md). For O4 it matters that returned thinking is billed at its full
 length, also when its text is empty.
@@ -48,6 +52,12 @@ After the outside reader's report on 2c36b6851b (`C:/GIT/MidiGenesis-tmp/closeou
 - Q: Does "too long" cost nothing in the limit of the verbs too? → A: Yes. All four places ask the same shared decision, so they can't differ.
 - Q: Two bookings are too high today. Are they repaired here? → A: No. They are exceptions in FR-002 with their reasons. Too high is allowed.
 - Q: Only one of the two counts is good? → A: The higher amount is booked, as in ruling 455: a good count that is above its part of the worst case takes the place of that part. The cost still counts as unknown.
+
+Added on the lead's order before the code (rulings 457 and 458, and two points that came up since):
+
+- Q: What follows when a whole batch isn't taken? → A: The same table (ruling 458). A status that costs nothing means "not taken": the booking is dropped and the person can send the batch again. Every other status means "it may have been taken": the worst case of the batch stays booked, as after a lost answer today.
+- Q: A billing or rate error in the middle of a stream books 0 in the verb limit. Is that a case of its own? → A: No. It is the row "an error inside an answer that had started" of FR-002, and it is repaired with it.
+- Q: Does the clock that goes back belong here? → A: Yes, as User Story 4. It is the same limit, and it can block sending. Both sides get a safe order: a decision is never dated before a call that it counts, and a call is never dated before the last decision. With only the first half, a call made after the decision could look like an earlier one and be left out: too little.
 
 Decisions of the first session that still hold:
 
@@ -88,6 +98,8 @@ the verbs and the keys.
 7. **Given** a status 400 that says neither "spend limit" nor "too long", **When** it comes from Claude's own address, **Then** all four places book 0; **When** it comes
    from a compatible address, **Then** all four keep the worst case.
 8. **Given** a song's AI verb, **When** the service refuses the request with status 400 or 413 as too long, **Then** the verb limit books 0 like the other three places.
+9. **Given** a batch that is being submitted, **When** the service answers with status 409, 422 or an unknown one, or a compatible address answers with a plain 400, **Then** the worst case of the batch stays booked and the batch counts as one that may have been taken;
+   **When** the status is one of those that cost nothing, **Then** the batch counts as not taken and nothing stays booked.
 
 ---
 
@@ -132,8 +144,23 @@ that the first answer reported.
 3. **Given** a request without returned thinking, **When** it is estimated, **Then** the number is the same as before this feature.
 4. **Given** a request with returned thinking, **When** it is previewed, reserved and booked without usage, **Then** every place shows or uses the same number of input tokens.
 
+### User Story 4 - A clock that was set back doesn't upset the cost record (Priority: P3)
+
+A person's computer sets its clock back, for example after a wrong time zone or from the network. A cost record was damaged, and the person starts a new one. The new record is
+accepted, and each earlier call counts once.
+
+**Why this priority**: it is rare and never lets a limit be passed. But the person can be blocked until they decide a second time, and the calls then count twice.
+
+**Independent Test**: record a call, set the test clock back, start a new cost record and send again.
+
+**Acceptance Scenarios**:
+
+1. **Given** a recorded call and a clock that is then set back by an hour, **When** the person starts a new cost record, **Then** the record is accepted, the next request can go out, and the earlier call counts once.
+2. **Given** the same, **When** a request goes out after the decision and its line in the cost record is lost, **Then** this call is named as missing and isn't left out of the amount.
+
 ### Edge Cases
 
+- A batch is refused because the program itself stopped it before sending: not taken, nothing booked, as today.
 - The error comes from this program before anything left the computer: 0, as today, with the two exceptions of FR-002.
 - The connection breaks, the person cancels after sending, the answer can't be read, or it is cut off: the worst case stays, as today.
 - A compatible service refuses after its model has worked, for example because the written JSON doesn't fit the schema (400 or 422): the worst case stays.
@@ -193,7 +220,11 @@ that the first answer reported.
 - **FR-011**: This feature MUST NOT send anything more, repeat a request or switch a provider or key where that didn't happen before. Which
   requests are repeated stays unchanged.
 - **FR-012**: The words the person reads MUST stay those of today: the existing words for "not billed", "usage not reported" and a reached limit cover
-  every new case. A new sentence would need the owner's yes.
+  every new case. A new sentence would need the owner's yes. No text of the program or its guides may say that a limit is exact: what isn't reported is booked at an estimate.
+- **FR-013** (ruling 458): The submission of a whole batch MUST count as refused, with nothing booked, only when nothing had left the computer or when the shared decision of FR-001 says "nothing" for the answer. After every other answer that isn't an acceptance the
+  worst case of the batch MUST stay booked, and the batch MUST count as one that may have been taken. The program MUST NOT submit it again by itself.
+- **FR-014**: The decision to start a new cost record MUST be dated later than every call that it counts, and a call MUST NOT be dated before the last decision about its record, also when the computer's clock was set back.
+  A decision MUST NOT leave out a call that was made after the decision before it.
 
 ### Key Entities
 
@@ -214,12 +245,15 @@ that the first answer reported.
 - **SC-004**: For answers with hidden thinking that reported 100, 20,000 and 60,000 output tokens, the estimate of the next step is at least the sum of these output tokens and
   the tokens of the new text. This sum is the service's published rule for the input it bills; the check computes it itself.
 - **SC-005**: For requests without returned thinking the estimates before and after are equal: 0 differences.
-- **SC-006**: The tests of SC-001 to SC-004 and SC-008 fail on the code before this feature.
+- **SC-006**: The tests of SC-001 to SC-004, SC-008, SC-011 and SC-012 fail on the code before this feature.
 - **SC-007**: In a role task with returned thinking, the new number appears in 0 requests, request fingerprints, logs and stored files, and the number of requests sent
   in the tests of retries, keys and accounts is the same as before.
 - **SC-008** (FR-005): For a breakdown of hidden reasoning that is negative, a fraction, a text or null, next to two good counts, 4 of 4 answers are booked from the two counts and 4 of 4 breakdowns count as not given.
 - **SC-009** (FR-009): For one request with returned thinking, the input tokens in the cost preview, the window's reserve, the song's reserve, the key's reserve and the request's cost record are equal: 0 differences. (An AI verb of a song is always one single question, so it never sends thinking back.)
 - **SC-010** (FR-012): In the tests of a 529, a 429, an unclear 400, a verb that is too long and a broken usage, every sentence shown to the person is one that the program had before: 0 new sentences.
+
+- **SC-011** (FR-013): For each status of SC-001 and both kinds of address, a refused submission of a batch has the outcome of the table: 0 differences.
+- **SC-012** (FR-014): With the clock set back by an hour between a call and the decision, the new record is accepted in 1 of 1 cases and the call counts once; a call that is made after the decision and lost from the record is named in 1 of 1 cases.
 
 ## Assumptions
 
