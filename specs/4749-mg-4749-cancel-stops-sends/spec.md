@@ -108,6 +108,12 @@ Agent defaults and the lead's ruling on late answers; each is reversible.
 - Q: Is this pause kept in the saved session? → A: No, only in the run. After a restart nothing is sent until Resume interrupted run, which
   compares the song first. The same pause comes when another program's version is read after a refused edit.
 
+### Session 2026-12-26, after the plant of the lock (plant 19)
+
+- Q: What if the person locks a track during a run, and the lock waits for the next autosave when the run ends? → A: The lock is stored
+  first. Then the changes of the run are saved on the version they were made from. If the lock cannot be stored, the changes are not saved
+  either; the text says so and the next save of the song tries both again. No change is applied over a lock, stored or shown: Approve refuses it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cancel run stops the paid requests (Priority: P1)
@@ -184,6 +190,9 @@ A person opened Run controls before the run started, or has several sessions in 
    restart, **Then** the text names the run, Resume interrupted run is offered, and no answered request is sent again.
 6. **Given** an interrupted run on branch B and a run going on branch A, **When** the person switches to B, **Then** the run of A sends 0
    further requests, B still offers its own run, and A offers the other one.
+7. **Given** a run whose request is under way, **When** the person locks a track and the run ends before the next autosave, **Then** the lock and
+   every change of the run are in the song file, also when the program ends by force right after that. Approve applies a change of other
+   tracks, and refuses a change of the locked track, or any change when another program stored the lock, with the reason.
 
 ---
 
@@ -280,7 +289,9 @@ A person opened Run controls before the run started, or has several sessions in 
   run's own song, version and branch. When that song is shown again, the text MUST name the run and say how many of its changes wait for
   approval, also after a restart; it names the run that Resume interrupted run would start on the branch shown. If an answer cannot be stored, the text MUST say so when the run ends.
 - **FR-021**: Reject of the plan MUST be refused, with the reason and without a request, when the run would go on with an AI model and the
-  comparison of FR-005 fails. After changed locks alone it MUST go on and store its answers. A refused approval MUST leave the plan waiting.
+  comparison of FR-005 fails. After changed locks alone it MUST go on and store its answers. A refused
+  approval MUST leave the plan waiting. A lock that waits for the next autosave when a run ends MUST be stored before the changes of the
+  run, and no change MAY be applied over a lock.
 - **FR-022**: No request that may cost money MUST leave without a stored place for its answer. Before a paid run starts, every role that may
   use the model MUST have a task in a saved session of this song. If that is not possible, or the song is in no song folder, the run MUST NOT
   start, nothing is sent, and the text says why. Such a task MUST NOT change the approval of the plan, the next task or the end of the session,
@@ -315,7 +326,7 @@ A person opened Run controls before the run started, or has several sessions in 
   single answer that is not recorded, a run that is not stopped when another song is shown, the question about song and branch taken out, a
   late answer that Resume does not find, the resume record written on the branch shown, Reject without the comparison, a paid run without a
   stored place, a role that gets no task, a changed lock that is not named, the last question left out, an older version taken
-  for the run's song, a refused approval that ends the run, a run after changed locks that cannot store, a text without the run, a
+  for the run's song, a refused approval that ends the run, a run after changed locks that cannot store, a lock that waits for the autosave at the end of a run, a text without the run, a
   failed record that does not stop the run, answer tasks that undo the approval, a pause that needs an approved plan, an older run that is
   resumed without the question, the last question not asked next to the connection, a
   version from a branch switch taken for the run's song, a song opened later that only pauses the run, a failed last record that is

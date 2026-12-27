@@ -12,7 +12,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main into the slot branch; build Release with the build token
+- [x] T001 (feature merged for gate 6 in integ/rolling 59a1d5d98b; Release build MidiGenesis-tmp/g6-converge-1/build-1.log) Merge main into the slot branch; build Release with the build token
 
 ## Phase 2: User Story 1 - A view that is too large never costs the song (P1)
 
@@ -42,7 +42,7 @@
 ## Phase 4: Polish
 
 - [x] T006 Run the CTest regex and the area regex through the test token; apply each planted fault, confirm failure, revert
-- [ ] T007 Report
+- [x] T007 (reported to the lead 2026-12-25; build-1.log rc 0, t2.log) Report
 
 ## Dependencies
 
@@ -51,3 +51,9 @@ T001 -> T002 -> T003 -> T004 -> T006 -> T007. T005 waits on T002 and belongs to 
 ## Strategy
 
 MVP is T002-T004 (about 1 h). Qt-free; nothing stored beyond today's view row; offline; no provider, spend or metric rows.
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [x] T008 (build-1.log rc 0; t2.log) T001 and T007 closed from named logs
+- [x] T009 (t2.log: test_mg1620_view_refusal and backlog.cap_0225.ac02_studio_view_refusal_shown_once passed) The window test shows the text-size cause (more than 4096 bytes with 256 hidden tracks) once in the status bar beside the 257-track cause: `test_mg1620_view_refusal`
+- [x] T010 (t2.log: backlog.cap_0225.ac02_oversized_preference_refused_song_saved passed) The core check asserts that the history grows by exactly one version and that a refusal adds none: `backlog.cap_0225.ac02_oversized_preference_refused_song_saved`

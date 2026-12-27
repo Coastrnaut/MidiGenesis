@@ -1,0 +1,39 @@
+# Specification Quality Checklist: No raw track name in text sent to a model
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-25
+**Feature**: [spec.md](../spec.md)
+
+## Content Quality
+
+- [x] No implementation details (languages, frameworks, APIs)
+- [x] Focused on user value and business needs
+- [x] Written for non-technical stakeholders
+- [x] All mandatory sections completed
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain
+- [x] Requirements are testable and unambiguous
+- [x] Success criteria are measurable
+- [x] Success criteria are technology-agnostic (no implementation details)
+- [x] All acceptance scenarios are defined
+- [x] Edge cases are identified
+- [x] Scope is clearly bounded
+- [x] Dependencies and assumptions identified
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria
+- [x] User scenarios cover primary flows
+- [x] Feature meets measurable outcomes defined in Success Criteria
+- [x] No implementation details leak into specification
+
+## Notes
+
+- Boxes are left open on purpose: the implementing agent reviews each item before /speckit-analyze (CLAUDE.md, lesson 2026-12-03).
+- Validation pass at specify (2026-12-25): no [NEEDS CLARIFICATION] markers. File:line citations in Background and FR-006 are
+  product-facing audit targets (the audit is the requirement), not implementation design.
+- Outside review (2026-12-25): all 16 items ticked. Content-quality items are judged met with the note above: file:line, function
+  and hash names in Background, FR-006, FR-008 and FR-011 are the audit targets and product-facing record fields the feature is
+  about; the requirements themselves state outcomes (no raw name in outbound bytes, counts, unchanged bytes).

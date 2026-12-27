@@ -1394,6 +1394,8 @@ void StudioShell::consolidateDocks() {
                     }
                     return tr("no Claude API key or spending cap is set up");
                 }
+                if (const auto cli = studioCliRoute(w_); cli && cli->settingsProblem())  // MG-4793
+                    return QString::fromStdString(cli->settingsProblem()->message);
                 return tr("its program was not found or it is not connected");
             });
             // MG-3603 (proof E): Brief and Write show the brief editor in the AI verbs panel; Write prepares its preview

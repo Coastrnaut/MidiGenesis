@@ -2910,7 +2910,7 @@
           ]
         }
       ],
-      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format",
+      "reason": "the GUI writes production MIDI through its own call (exporter::exportProductionMidi); the headless route is `studio export --format production` (MG-2246), whose files equal the window's for the same revision and name (MG-1786, backlog.cap_0299.ac02_cli_production_midi_equals_studio), but the map's `export` seam is the bundle export, so the pair stays divergent",
       "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "action:actionExtensions": {
@@ -3407,7 +3407,7 @@
           ]
         }
       ],
-      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format",
+      "reason": "the GUI writes production MIDI through its own call (exporter::exportProductionMidi); the headless route is `studio export --format production` (MG-2246), whose files equal the window's for the same revision and name (MG-1786, backlog.cap_0299.ac02_cli_production_midi_equals_studio), but the map's `export` seam is the bundle export, so the pair stays divergent",
       "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "dialog:QFileDialog:Export production bundle into": {

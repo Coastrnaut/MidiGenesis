@@ -49,6 +49,7 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidg
     auto* scroll = new QScrollArea(this);
     scroll->setWidgetResizable(true);
     panel_ = new AiVerbPanel(*svc_, "main", scroll);
+    panel_->setSongStored(false);  // ruling 450: the song is in memory; its paid requests are listed at every opening while open
     panel_->proofE()->setSongInMemory(true);  // MG-3939: the song is in memory, so its draft line keeps nothing
     scroll->setWidget(panel_);
     // MG-4260: a song that is opened meanwhile keeps the calls of this window in its record; the preview says so.

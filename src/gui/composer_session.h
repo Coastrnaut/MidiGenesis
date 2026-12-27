@@ -70,6 +70,8 @@ public:
         std::shared_ptr<ai::ModelProvider> provider;
         qt::ConsentRequest request;  // used when the provider requires consent
         QString unavailable;
+        QString model;  // MG-4765: the model's name; empty: the one in `request`
+        QString noPrice;  // MG-4765: why every request would be refused, when the model has no price
     };
     using ProviderSupplier = std::function<ProviderAccess()>;
     using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
@@ -151,6 +153,8 @@ public:
         QString loop, role;
         int turn = 0;
         ws::TaskId task;
+        bool noAnswer = false;  // MG-4765: the request ended without an answer (time, a server fault, a stop); else the answer was not saved
+        bool noCallsLeft = false;  // the run may send nothing more: Retry isn't offered
     };
     struct ResumeInfo {
         bool available = false;
@@ -170,10 +174,24 @@ public:
     using PayAgainPrompter = std::function<bool(const QStringList& roles)>;
     void setPayAgainPrompter(PayAgainPrompter f) { payAgainPrompter_ = std::move(f); }
     bool hasPayAgainPrompter() const { return static_cast<bool>(payAgainPrompter_); }
+    // MG-4765: a run goes on with another model than the one in its record only after this question. `startedWith` is empty when the
+    // record names none. Each name comes with the way it is reached, "name (Claude API)". Without a prompter it is not resumed.
+    using ModelChangePrompter = std::function<bool(const QString& startedWith, const QString& now)>;
+    void setModelChangePrompter(ModelChangePrompter f) { modelPrompter_ = std::move(f); }
+    bool hasModelChangePrompter() const { return static_cast<bool>(modelPrompter_); }
+    // MG-4765 (ruling 366): the requests of these roles have changed, so they would be asked again: `answered` hold an answer,
+    // `withoutAnswer` were sent and have none. `mayCharge`: that can cost money again. True: ask them. Asked before anything is sent;
+    // without a prompter such a run is not resumed. `callsLeft`: set when the run's limit leaves fewer requests than there are roles.
+    using AskAgainPrompter = std::function<bool(const QStringList& answered, const QStringList& withoutAnswer, bool mayCharge, std::optional<int> callsLeft)>;
+    void setAskAgainPrompter(AskAgainPrompter f) { askAgainPrompter_ = std::move(f); }
+    bool hasAskAgainPrompter() const { return static_cast<bool>(askAgainPrompter_); }
     void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }
     bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
-    // The person's Resume action. `provider` as in startFromPlanText (null: the provider supplier with consent).
-    bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr);
+    // MG-4783: why no new run with a model starts here: the record of the earlier run can't be read, or (`sendsToo`: for a model that
+    // charges) a record of a sent request. Empty: they can be read.
+    QString unreadableRecords(bool sendsToo = true);
+    // The person's Resume action. `provider` and `model` as in startFromPlanText (null: the provider supplier with consent).
+    bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
     // Test seam: which task a role's loops are recorded on (default: the durable session's task of the role).
     void setDurableLoopTaskResolver(orch::LoopTaskResolver f) { loopTaskResolver_ = std::move(f); }
     QString runId() const { return QString::fromStdString(runId_); }
@@ -188,7 +206,8 @@ public:
     // MG-592: starts from the given MGL plan text (the AI song flow's approved plan) instead of the MGL plan panel. With
     // p.useProvider and a non-null `provider` (already consented by the caller's connection), that provider is used for
     // this session instead of asking the provider supplier; otherwise the usual choice applies.
-    bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr);
+    // `model` names the model of `provider` for the run's record (MG-4765).
+    bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
     // MG-4043: why a session from this plan would not start over what is locked in the open song; empty when no lock is in the
     // way (a plan with an error of its own included). Changes and sends nothing.
     QString lockInTheWayOf(const QString& planText) const;
@@ -289,6 +308,7 @@ private:
     std::shared_ptr<qt::ConsentGatedProvider> gated_;  // consent gate around provider_ when required
     std::shared_ptr<ai::ModelProvider> innerProvider_;
     std::shared_ptr<ai::ModelProvider> overrideProvider_;  // MG-592: one session's provider from startFromPlanText
+    QString overrideModel_;                                // MG-4765: and its model's name
     // MG-832 (R6-256, RP-178 F5-02): per run, Cancel and close stop the provider request in flight through the run's
     // cancellation signal and provider binding (MG-371); the gate refuses requests after the cancel (nothing sent) and
     // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared
@@ -388,31 +408,68 @@ private:
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)
     std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
-    orch::ToolLoopRunner recordingRunner() const;
+    orch::ToolLoopRunner recordingRunner();
+    std::optional<orch::DurableRoleLoopConfig> loopRecords() const;  // where and how this run records its loops; nothing: nowhere
+    AskAgainPrompter askAgainPrompter_;
+    struct AskAgain {  // MG-4765: written before the run starts, then only by the run's thread
+        std::set<std::string> agreed;
+        QString stoppedAt;  // the role that was not asked again: the person didn't want it, or
+        bool noCallsLeft = false;  // its call limit is used up
+    };
+    std::shared_ptr<AskAgain> askAgain_ = std::make_shared<AskAgain>();
+    bool mayAskAgain(const orch::RoleAskedAgain& role);  // the run's thread
+    QString askAgainRefusal(const orch::SessionConfig& cfg, const mgl::Project& project);
+    std::vector<std::pair<LoopDecision, LoopChoice>> decided_;  // MG-4765: what the person chose in this Resume; stored once it goes on
+    Status storeDecisions();  // also lifts the stored pause of the run
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
     QString lockChangeText() const;
+    bool recordUnreadable_ = false;  // MG-4783: the song holds a run record that this program can't read
+    bool runSentNothing() const;
+    QString interruptedRunSent() const;  // MG-4783: what the interrupted run sent, from its send records; empty: nothing
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {
         std::string run, session, plan, origin, state, baseToken, baseSong, baseMusic;  // MG-4749: hashes of the song, and without its locks
         std::set<std::string> baseLocks;
         StartParams params;
+        // MG-4783: "recorded": every request of the run is in its send records (a model that costs money, MG-4749); "free": the
+        // model does not charge and only requests with tools are recorded; empty: not known (older records, or both kinds).
+        std::string requests;
+        // MG-4765: the model that works on the run, and the ones before it, oldest first. An empty name: an older record.
+        struct Model {
+            std::string name, provider;  // provider: the kind, as ai::providerKindName
+            bool operator==(const Model&) const = default;
+        };
+        Model model;
+        std::vector<Model> earlierModels;
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
     bool planGuard_ = false;
     QString engineNotice_;  // MG-4278
     std::string runId_;
+    struct KeepsRun;  // MG-4765
     bool resuming_ = false;
     std::optional<ResumeRecord> resume_;
     LoopDecisionPrompter loopPrompter_;
     PayAgainPrompter payAgainPrompter_;
+    ModelChangePrompter modelPrompter_;
+    static QString modelText(const ResumeRecord::Model& model);
+    static QString noAiText(const ResumeRecord::Model& model, const QString& notice);
+    ResumeRecord::Model resumeModel_;  // MG-4765: the model that the last Resume compared, and the person agreed to
+    QString modelRefusal();  // MG-4765: why the run is not resumed with the model of now; empty: the same one, or the person said yes
     std::shared_ptr<mg::ai::ModelProvider> modelForRun();  // builds the connection, sends nothing
     QStringList rolesPaidAgain();
     orch::LoopTaskResolver loopTaskResolver_;
     QString planText_;  // the plan text of the current run (startFromPlanText)
     void loadResumeRecord();
-    void saveResumeRecord();
+    static std::string resumeRecordText(const ResumeRecord& record);
+    Status saveResumeRecord();
+    void putBackRecord(std::optional<ResumeRecord> before);  // MG-4783: after a record that could not be saved
+    bool keepGoingRecord();    // MG-4783: before the run goes on after a decision; false: a paid run must send nothing more
+    bool paidRun_ = false;     // the run of coordinator_ sends requests that can cost money
+    QString resumeHint(const QString& choose) const;  // MG-4783: with what is known about the answers it already paid for
     void settleResumeRecord();  // after a run: done, or interrupted while loops are open
+    QString withoutAnswerText() const;  // MG-4765: why a resumed run stopped before its next role; empty: it didn't
 
     struct PlanOffer {
         QString title, text;

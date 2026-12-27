@@ -188,6 +188,11 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
         setStatus(qs(no->message));
         return std::nullopt;
     }
+    // MG-4783: the generation would be refused for it, so no plan is asked for and paid first.
+    if (const QString no = composer_ ? composer_->unreadableRecords(false) : QString(); !no.isEmpty()) {
+        setStatus(no);
+        return std::nullopt;
+    }
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
     std::optional<PlanQuestion> q = question(*svc);
     if (!q) return std::nullopt;
@@ -209,6 +214,11 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
     base_ = std::move(q->base);
     briefHash_ = std::move(q->briefHash);
     Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    if (c.provider && composer_ && ai::mayCharge(*c.provider))
+        if (const QString no = composer_->unreadableRecords(); !no.isEmpty()) {
+            setStatus(no);
+            return std::nullopt;
+        }
     if (c.provider) {  // MG-4149: read anew for each question; a list that cannot be read stops it before it is recorded
         auto list = ws::readNameList(settingsFile_.toStdString());
         if (!list.ok()) {
@@ -579,12 +589,13 @@ bool AiSongFlow::approvePlan() {
     ComposerSessionService::StartParams p;
     p.seed = 1;
     std::shared_ptr<ai::ModelProvider> roleProvider;
-    QString generationNote;
+    QString generationNote, roleModel;
     if (proposal_->provenance.source == orch::kPlanSourceModel) {
         // The roles use the same connection that planned (its consent was given there); without one the generation
         // runs offline and the status says so.
         const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
         roleProvider = c.provider;
+        roleModel = c.model;
         if (!roleProvider) generationNote = tr(" The roles run offline: %1.").arg(c.unavailable);
     } else {
         generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
@@ -606,7 +617,7 @@ bool AiSongFlow::approvePlan() {
                               .arg(p.providerCalls)
                               .arg(ComposerSessionService::toolCostNote());
     composer_->setDurableLoopSession(adopted.value().start.session.record.id);
-    const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider);
+    const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider, roleModel);
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
     if (started) startedRoles_ = p.roles;
     if (!started) {

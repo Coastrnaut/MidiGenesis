@@ -5,6 +5,8 @@
 //      approval exactly one version is stored, scope "merge; accept_semantic=<n>: " + every key joined by ", ";
 //   2. 200 quarter notes moving in parallel fifths (more keys than fit in 2000 bytes): the record and the refusal keep the
 //      count, only whole keys and " +<m> more" with m = the keys left out, each at most 2000 bytes;
+//      the same for a merge limited to one track (one parent, MG-4263), whose record starts with the version and the track:
+//      the scope and the decision both keep whole keys;
 //   3. a clean merge: scope "merge".
 // Offline, Qt-free, in-memory song store.
 #include "mg_test_main.h"
@@ -208,12 +210,53 @@ int longMerge() {
     return 0;
 }
 
+// A merge of one track of two leaves the other behind, so its record holds the version and the scope before the approval.
+int longPartialMerge() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "finding-approval-partial").take();
+    {
+        auto main = DocumentBridge::attach(svc).take();
+        CHECK(main.edit(melody(200), "seed").ok());
+    }
+    CHECK(branchWith(svc, "fifths", [](Composition& c) {
+        addHarmony(c, "Harmony", 7, 200);
+        addHarmony(c, "Low", 24, 8);
+    }));
+    MergeScope one;
+    one.tracks = {svc.snapshot("fifths")->envelope.score.tracks[1].id};
+    auto staged = stageMerge(svc, "main", "fifths", one);
+    CHECK(staged.ok() && staged->clean() && staged->partial());
+    const auto findings = semanticFindings(staged.value());
+    CHECK(joined(findings).size() > kMaxScopeBytes);
+    const std::string approval = "; merge; accept_semantic=" + std::to_string(findings.size()) + ": ";
+    const std::string label(400, 'x');  // a long reason of the person takes nothing from the list of keys
+    {
+        auto main = DocumentBridge::attach(svc, "main").take();
+        CHECK(commitMerge(main, staged.value(), label, MergeCommitOptions{true}).ok());
+    }
+    const std::string scope = headScope(svc);
+    CHECK(scope.size() <= kMaxScopeBytes);
+    const std::string prefix = std::string("partial-merge ") + staged->incomingRevision.str() + " " + partialScopeText(staged->scope) + approval;
+    CHECK(wholeKeysAndMore(scope, prefix, findings));
+    CHECK(parsePartialRecord(scope).has_value());  // the record is still read back as this merge
+    auto reader = store.read();
+    CHECK(reader.ok());
+    const auto decisions = reader.value()->decisions(1);
+    CHECK(decisions.ok() && !decisions->empty());
+    const std::string rationale = decisions->front().rationale;
+    const auto end = rationale.find("): xxx");
+    CHECK(rationale.size() <= kMaxReasonBytes && end != std::string::npos);
+    CHECK(wholeKeysAndMore(rationale.substr(0, end), "partial merge of " + staged->incomingRevision.str() + " (" + partialScopeText(staged->scope) + approval, findings));
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(merge_finding_approval_check) {
     try {
         if (smallMerge()) return 1;
         if (longMerge()) return 1;
+        if (longPartialMerge()) return 1;
     } catch (const std::exception& e) {  // a Result taken on error throws; name it instead of ending without a word
         std::fprintf(stderr, "merge_finding_approval_check: exception: %s\n", e.what());
         return 1;

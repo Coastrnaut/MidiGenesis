@@ -554,8 +554,8 @@ std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     };
 }
 
-Result<std::vector<ws::EarlierSend>> StudioDocument::earlierSends() const {
-    if (!ws_) return std::vector<ws::EarlierSend>{};
+Result<ws::EarlierSends> StudioDocument::earlierSends() const {
+    if (!ws_) return ws::EarlierSends{};
     return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString());
 }
 
@@ -1849,9 +1849,11 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         r.problems = std::move(found).take();
         // MG-4050: the history check (version graph, each version's content and commit record) in the same off-thread
         // check, once at the opening; an old file not yet upgraded gets the file check only.
-        if (!r.beforeUpgrade)
+        if (!r.beforeUpgrade) {
             if (auto svc = ws::WorkspaceService::open(*store.value()); svc.ok())
                 for (auto& p : ws::historyProblems(svc.value())) r.problems.push_back(std::move(p));
+            else if (svc.error().code != "ws.service.no_workspace") r.problems.push_back(ws::unreadableHistory(svc.error()));
+        }
         if (!r.beforeUpgrade) ws::nameDamageLines(*store.value(), r.problems);  // MG-4114: the window names the version too
         r.ran = true;
         return r;

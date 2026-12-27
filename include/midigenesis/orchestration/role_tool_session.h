@@ -84,6 +84,7 @@ public:
     struct Staged {
         ChangeRequest request;
         std::string summary;  // "tool proposal: <reason>"
+        std::optional<ai::AnsweredBy> answeredBy;  // MG-4765: who staged it, when its answer is from an earlier part of the run
     };
     std::vector<Staged> takeProposals();
     std::size_t proposalCount() const;
@@ -105,6 +106,7 @@ private:
     std::size_t stagedTotal_ = 0;
     std::size_t peakToolsOffered_ = 0;
     int replayedTurns_ = 0;
+    std::optional<ai::AnsweredBy> answeredBy_;  // MG-4765: of the answer whose tools run now
     int toolCalls_ = 0;
     std::function<bool()> cancelCheck_;
     std::function<bool()> mayTakeTurn_;

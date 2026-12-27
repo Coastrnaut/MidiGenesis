@@ -37,3 +37,17 @@ Planted faults (MidiGenesis-tmp/spec-handover): planted-mg3004-transposed-relati
 planted-mg3004-chosen-start-ignored.patch, planted-mg3004-static-never-flagged.patch.
 T003: the honesty entry g15-motif-details-check-mg3004 (a name pattern; mg_core_tests keeps its test-runners entry);
 the user-path script has its own entry (g15-motif-details-mg3004). T015 interface index regenerated in the lists commit. checklists/details.md CHK018 still names the old cap 32 (left for the checklist reader).
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, FR-002 | motif_details.cpp: occurrenceAt, detailOf | analysis.motif_details_relatives (t1.log:151), cli.studio_melody_motifs_details (t1.log:117) |
+| FR-003, FR-004, FR-005; contract: chosen.start is BAR:BEAT text | motif_details.cpp: parseMotifStart, chosen part; studio_song_measure.cpp | analysis.motif_details_chosen (t1.log:155), cli.studio_melody_motifs_details (t1.log:117) |
+| FR-006, FR-007 | motif_details.cpp: section, position, static | analysis.motif_details_occurrences (t1.log:156), analysis.motif_details_chosen (t1.log:155) |
+| FR-008, SC-003 | additive keys | backlog.cap_0234.ac01_untagged_motif_found_ostinato_not (t1.log:162), cli.studio_melody_motifs_shared (t1.log:109) |
+| FR-009, SC-002 | motif_details_check.cpp planted | analysis.motif_details_planted (t1.log:159) |
+| SC-001 | as above | analysis.motif_details_relatives (t1.log:151), analysis.motif_details_occurrences (t1.log:156), analysis.motif_details_chosen (t1.log:155) |
+| FR-010 | no provider code | (by reading) |

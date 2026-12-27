@@ -19,6 +19,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/core/result.h"
 
 namespace mg::ai {
@@ -129,7 +130,7 @@ private:
         std::int64_t nextCall = 1;  // 0: the largest call number is already used
     };
     Result<Scan> scan() const;                        // caller holds mutex_
-    Status appendLocked(const CallIdentityRecord& r);  // caller holds mutex_ and the process lock
+    Result<std::uintmax_t> appendStep(const RecordCheck& check);  // caller holds mutex_; returns the size of the log
     std::string lockName() const;
     Error writeFailed(const std::string& why) const;
 

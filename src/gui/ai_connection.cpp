@@ -224,6 +224,7 @@ StudioAiConnection::LocalOfferMode StudioAiConnection::localOfferMode() const {
     auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
     const auto claudeCode = wiring ? wiring->cliRoute() : nullptr;
     if (claudeCode && claudeCode->state().chosen) return LocalOfferMode::AskWhich;
+    if (claudeCode && claudeCode->chosenOrUnknown()) return LocalOfferMode::AskWhichUnknown;  // MG-4793
     return qt::claudeCliRunsNow() > 0 ? LocalOfferMode::EndsClaudeCode : LocalOfferMode::SetsLocalOnly;
 }
 
@@ -873,11 +874,14 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
     text_->setWordWrap(true);
     lay->addWidget(text_);
     using Mode = StudioAiConnection::LocalOfferMode;
-    const bool ask = mode == Mode::AskWhich;
+    const bool ask = mode == Mode::AskWhich || mode == Mode::AskWhichUnknown;
     if (mode != Mode::Unchanged) {  // MG-4279: never a surprise: what the answer does to the network mode, before it is given
         auto* note = new QLabel(
-            ask ? tr("You have turned on Claude Code, which sends to Anthropic. Which one do you want?\n\n"
-                     "The local model only: this sets the network mode to \"Local only\", and Claude Code is not used until you allow it "
+            ask ? (mode == Mode::AskWhich ? tr("You have turned on Claude Code, which sends to Anthropic. Which one do you want?")
+                                          : tr("You may have turned on Claude Code, which sends to Anthropic: its settings file can't be read. Which one "
+                                               "do you want?")) +
+                      QStringLiteral("\n\n") +
+                  tr("The local model only: this sets the network mode to \"Local only\", and Claude Code is not used until you allow it "
                      "(choose Approved remote in Models > Network mode). A song or request that Claude Code is running then ends; it "
                      "may be charged and is not sent again.\n\n"
                      "The local model and Claude Code: this sets the network mode to \"Approved remote\". Claude Code and the online "
@@ -1229,6 +1233,11 @@ QString StudioAiConnection::accountProblem() const {
     return w && w->models() ? w->models()->chosenAccountProblem() : QString();
 }
 
+std::filesystem::path verbApiFolder(const QString& settingsFile) {
+    const QString base = settingsFile.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile).absolutePath();
+    return std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
+}
+
 QString StudioAiConnection::buildVerbApiRoute() {
     if (const QString why = claudeApiChosen() ? accountProblem() : QString(); !why.isEmpty()) return verbApiProblem_ = why;  // MG-4281
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
@@ -1251,8 +1260,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     o.capMicros = prefs.budgetMaxCost > 0 ? static_cast<std::int64_t>(prefs.budgetMaxCost * 1e6) : 0;
     o.maxOutputTokens = ps.limits.maxOutputTokens > 0 ? ps.limits.maxOutputTokens : 8192;
     o.prices = qt::priceTableFor(prefs);
-    const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile_).absolutePath();
-    o.folder = std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
+    o.folder = verbApiFolder(settingsFile_);  // MG-4716: the same folder the reopen notice reads
     if (auto* chain = dynamic_cast<qt::ProviderChain*>(r.provider.get())) o.chainLayers = chain->layers();
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);

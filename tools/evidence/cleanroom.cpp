@@ -1,7 +1,8 @@
 // `mg_evidence cleanroom` (MG-953): scripts/experiments/evidence.py cleanroom, cleanroom_presets,
 // cleanroom_build, checkout_state, step and cleanroom_main in C++. Compare mode is MG-910's compare report; commit mode
 // checks the commit out into a fresh detached worktree under out/cleanroom, builds it (registered mode) or takes
-// --dev-bin, runs `mg_evidence run-all` there, bundles, compares with the reference and always removes the worktree.
+// --dev-bin, runs `mg_evidence run-all` there, bundles, compares with the reference and removes the worktree, unless a
+// song would be lost with it (MG-4730: `worktree_kept` says why; the outcome of the comparison stays).
 // Children start through mg_evidence_poll exec with evidence.py's timeouts (600 s for the worktree steps, 7200 s
 // otherwise). Declared differences (equivalence.md): the pipeline driver is mg_evidence run-all (the clean room's own
 // built mg_evidence in registered mode, copied to <run>/driver; the calling one in development mode) and mg_evidence is
@@ -15,6 +16,7 @@
 #include "proc.h"
 #include "refusals.h"
 #include "status_guard.h"
+#include "worktree_check.h"
 
 #include <algorithm>
 #include <cctype>
@@ -297,21 +299,31 @@ mg::Json cleanroom(const Options& a, fs::path& reportDir) {
     }
     // evidence.py's finally part
     bool removed = true;
-    if (fs::exists(src, ec))
+    std::vector<std::string> kept;
+    if (fs::exists(src, ec)) kept = worktreeKept(a.root, src);
+    if (kept.empty() && fs::exists(src, ec))
         removed = step(steps, "worktree_remove", {"git", "-C", pathToUtf8(a.root), "worktree", "remove", "--force", pathToUtf8(src)},
                        a.root, 600);
     runGit(a.root, {"worktree", "prune"});
-    if (fs::exists(src, ec)) {
+    if (kept.empty() && fs::exists(src, ec)) {
         fs::remove_all(src, ec);
         runGit(a.root, {"worktree", "prune"});
     }
     doc["worktree_removed"] = mg::Json(removed && !fs::exists(src, ec));
+    if (!kept.empty()) doc["worktree_kept"] = strings(kept, false);
     if (fs::is_directory(work, ec) && fs::is_empty(work, ec)) fs::remove(work, ec);
     const mg::Json after = checkoutState(a.root);
+    mg::Json afterOwn = after;  // a worktree that was kept on purpose is no change of the main checkout
+    if (!kept.empty()) {
+        std::vector<std::string> others;
+        for (const auto& w : after["worktrees"].asArray())
+            if (w.asString() != relTo(a.root, pathToUtf8(src))) others.push_back(w.asString());
+        afterOwn["worktrees"] = strings(others, true);
+    }
     mg::Json mc = mg::Json::object();
     mc["before"] = before;
     mc["after"] = after;
-    mc["unchanged"] = mg::Json(before == after);
+    mc["unchanged"] = mg::Json(before == afterOwn);
     doc["main_checkout"] = mc;
     doc["steps"] = steps;
     if (failure) {

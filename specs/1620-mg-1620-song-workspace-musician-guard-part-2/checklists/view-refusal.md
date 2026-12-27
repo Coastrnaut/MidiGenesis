@@ -29,7 +29,7 @@
 
 ## Dependencies and Constraints
 
-- [x] CHK010 Are the GUI part as a studio window split, offline, no spend and no metric rows stated? [Assumption] (met: Assumptions: studio window split; offline, no spend, no metric rows)
+- [x] CHK010 Are the GUI part as a studio window split, offline, no spend and no metric rows stated? [Assumption] (open again 2026-12-26 for the outside reader's second look: the Assumptions now say the studio message is a change in the studio window, not a split, as the closeout read of 2026-12-26 asked; was: met: Assumptions: studio window split; offline, no spend, no metric rows) (ticked 2026-12-26: met, outside reader's second look at 00ae157e28, closeout-gate8-reader.md section "Second look": spec.md:77-78)
 
 ## Notes
 

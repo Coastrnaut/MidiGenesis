@@ -5,6 +5,8 @@
 #  - a budget with five D sends -> outcome over_cap and a proofd.over_cap warning (reported, never hidden);
 #  - a project without call records -> studio.refused.proofd.no_audit (exit 7); no budget ->
 #    studio.refused.proofd.no_budget (exit 7); no --run -> studio.usage.proofd (exit 2).
+#  - MG-4716: a calls.jsonl that also holds a Claude API route record (mg.studio_api_call/1) is refused gen.arms_mixed
+#    (exit 4, as the command's parse refusals) naming both arms, before any row; nothing is written for that run.
 # Inputs: -DCORE= (midigenesis_studio_core) -DFIX= (tests/fixtures/proof_d/record) -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
@@ -66,12 +68,60 @@ if(NOT over MATCHES "proofd.over_cap")
     fail("over-cap warning missing")
 endif()
 
+# MG-4775: a line that was cut off counts as one used send of D and in all, is named, and is not a fifth send of D.
+file(READ "${FIX}/budget-ok.jsonl" budget)
+string(REGEX REPLACE "[\r\n]+$" "" budget "${budget}")
+file(WRITE "${WORK}/budget-cut.jsonl" "${budget}\n{\"call_number\":9,\"proj")
+run(cut 0 studio proof-d record "${FIX}/project" --budget "${WORK}/budget-cut.jsonl" --run r5 --out "${WORK}/out" --json)
+expect("${cut}" "4" "D sends with a cut-off line" result d_sends)
+expect("${cut}" "5" "budget total with a cut-off line" result budget_total)
+expect("${cut}" "OFF" "a cut-off line is not over cap" result over_cap)
+file(READ "${WORK}/out/r5/record.json" rec)
+expect("${rec}" "1" "cut-off lines named" budget_cut_off_lines)
+file(WRITE "${WORK}/budget-damaged.jsonl" "${budget}\nnot a row\n")
+run(damaged 7 studio proof-d record "${FIX}/project" --budget "${WORK}/budget-damaged.jsonl" --run r6 --out "${WORK}/out" --json)
+if(NOT damaged MATCHES "line 5 of budget-damaged.jsonl is damaged")
+    fail("the damaged line is not named: ${damaged}")
+endif()
+
+# MG-4774: a cut-off line in the call record is named, and the lines around it still count.
+file(COPY "${FIX}/project" DESTINATION "${WORK}")
+file(READ "${WORK}/project/provider/claude-cli/calls.jsonl" calls)
+string(REGEX REPLACE "[\r\n]+$" "" calls "${calls}")
+string(FIND "${calls}" "\n" _end)
+math(EXPR _end "${_end} + 1")
+string(SUBSTRING "${calls}" 0 ${_end} first)
+string(SUBSTRING "${calls}" ${_end} -1 rest)
+file(WRITE "${WORK}/project/provider/claude-cli/calls.jsonl" "${first}{\"schema\":\"mg.stud\n${rest}\n")
+run(half 0 studio proof-d record "${WORK}/project" --budget "${FIX}/budget-ok.jsonl" --run r7 --out "${WORK}/out" --json)
+expect("${half}" "3" "attempts beside a damaged line" result attempts)
+expect("${half}" "mismatch" "a damaged line is never ok" result outcome)
+if(NOT half MATCHES "proofd.damaged_lines" OR NOT half MATCHES "calls.jsonl line 2")
+    fail("the damaged line of the call record is not named: ${half}")
+endif()
+file(READ "${WORK}/out/r7/record.json" rec)
+expect("${rec}" "2" "the damaged line in the record" damaged_lines 0 line)
+
 run(noaudit 7 studio proof-d record "${WORK}/empty" --budget "${FIX}/budget-ok.jsonl" --run r3 --out "${WORK}/out" --json)
 expect("${noaudit}" "studio.refused.proofd.no_audit" "no audit" error code)
 run(nobudget 7 studio proof-d record "${FIX}/project" --budget "${WORK}/none.jsonl" --run r4 --out "${WORK}/out" --json)
 expect("${nobudget}" "studio.refused.proofd.no_budget" "no budget" error code)
 run(norun 2 studio proof-d record "${FIX}/project" --budget "${FIX}/budget-ok.jsonl" --json)
 expect("${norun}" "studio.usage.proofd" "no run" error code)
+
+# MG-4716 (FR-005): records of two arms are never read as one set.
+file(COPY "${FIX}/project/" DESTINATION "${WORK}/mixed")
+file(APPEND "${WORK}/mixed/provider/claude-cli/calls.jsonl"
+     "{\"schema\":\"mg.studio_api_call/1\",\"event\":\"open\",\"call\":1,\"id\":\"api-call-1\",\"route\":\"api\",\"arm\":\"api/create-v1/claude-test-model\",\"at\":1}\n")
+run(mixed 4 studio proof-d record "${WORK}/mixed" --budget "${FIX}/budget-ok.jsonl" --run r8 --out "${WORK}/out" --json)
+expect("${mixed}" "gen.arms_mixed" "mixed arms" error code)
+string(JSON _msg ERROR_VARIABLE _e GET "${mixed}" error message)
+if(NOT _msg MATCHES "api/create-v1/claude-test-model" OR NOT _msg MATCHES "cli")
+    fail("the refusal names both arms: '${_msg}' ${_e}")
+endif()
+if(EXISTS "${WORK}/out/r8")  # its own run name: r5 is the cut-off case's (MG-4775)
+    fail("a refused mixed set wrote a record")
+endif()
 
 if(_failures EQUAL 0)
     message("proof_d_record: OK")

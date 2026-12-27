@@ -350,6 +350,9 @@ private slots:
             auto r = importArchiveAsNewWorkspace(u8(path), u8(target), "song.db", sqliteStoreOpener());
             QVERIFY2(!r.ok(), qPrintable(name));
             QCOMPARE(QString::fromStdString(r.error().code), QStringLiteral("ws.archive.manifest"));
+            // Three refusals have this code; the version check itself must speak, not the later comparison with the stored song.
+            const char* says = name == QStringLiteral("missing") ? "the archive manifest is incomplete" : "the archive manifest has an invalid schema version";
+            QVERIFY2(r.error().message.find(says) != std::string::npos, r.error().message.c_str());
             QVERIFY(!QFileInfo::exists(target));
             QCOMPARE(entriesOf(dir_.filePath(QStringLiteral("in"))), before);
             ++refused;

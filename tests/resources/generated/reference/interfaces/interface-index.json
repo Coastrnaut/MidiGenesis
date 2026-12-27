@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 446,
+    "schema": 451,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -5597,6 +5597,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.places/1",
+      "owner": "MG-3657",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3657-mg-3657-factory-post",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.pool/1",
       "owner": "MG-3653",
       "owner_source": "source-header",
@@ -5822,6 +5831,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.guard_decision/1",
+      "owner": "MG-4833",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4833-mg-4833-guard-file-shared-reader",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.handoff.approval/1",
       "owner": "MG-461",
       "owner_source": "source-header",
@@ -5908,6 +5926,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/2696-mg-2696-extends-mg-736-single-key-estimate-module-with-shipped-and-n",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.keymap.lanes/1",
+      "owner": "MG-3678",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3678-mg-3678-core-must-sound",
       "support": "supported"
     },
     {
@@ -6404,6 +6431,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/322-mg-322-workspace-service-api",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.proof_budget_count/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
       "support": "supported"
     },
     {
@@ -7507,6 +7543,15 @@
     {
       "kind": "schema",
       "name": "mg.studio_api_outcome/1",
+      "owner": "MG-3655",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3655-mg-3655-factory-api-route",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio_api_song/1",
       "owner": "MG-3655",
       "owner_source": "source-header",
       "registry": "source",
@@ -9226,10 +9271,10 @@
     {
       "kind": "studio",
       "name": "mgl validate",
-      "owner": "MG-751",
+      "owner": "MG-4024",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/751-mg-751-agent-facing-mgl-studio-commands-and-grammar-bun",
+      "spec_path": "specs/4024-mg-4024-validate-warning-location",
       "support": "supported"
     },
     {

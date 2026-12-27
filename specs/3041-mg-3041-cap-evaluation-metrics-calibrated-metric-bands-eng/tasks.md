@@ -46,3 +46,8 @@ T001 → T002 → T003 → T004 → T005 → T009; T006, T007 after T003 ([P] wi
 ## Implementation Strategy
 
 One story, about 2 hours, no split (MG-3041-gui for the studio window slot is separate). MVP = T002..T009.
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [x] T013 (t1.log: analysis.role_metrics_equal passed) Every entry of byRole for lead, drums and bass equals the entry of a hand-built song that holds only that role (value, unknown, confidence, explanation), in `analysis.role_metrics_equal`
+- [x] T014 (t1.log: compiled and analysis.role_metrics_* passed) include/midigenesis/analysis/role_metrics.h names contracts/by-role.md

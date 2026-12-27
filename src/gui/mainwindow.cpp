@@ -37,6 +37,7 @@
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "api_verb_transport.h"  // MG-4716: the reopen notice
 #include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
 
 #include "midigenesis/export/export_planned.h"
@@ -177,13 +178,16 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         if (!openingSong_) afterSongAttached();
     });
     QString openFailure;  // MG-4114: shown again after the shell restores its page, so the person sees why
+    QString openCallsLine;  // T075 (judge 6f): the open-calls count, shown again after the shell restores its page too
     if (!opt_.workspaceDir.isEmpty()) {
         const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
         if (!st.ok() && st.error().code != "doc.open.cancelled") openFailure = statusBar()->currentMessage();
+        else if (st.ok() && !openCallsStatus_.isEmpty()) openCallsLine = statusBar()->currentMessage();
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
     if (!openFailure.isEmpty()) statusBar()->showMessage(openFailure);  // MG-4114: the page text would hide it
+    else if (!openCallsLine.isEmpty()) statusBar()->showMessage(openCallsLine);  // T075: so would it hide the count
     // MG-536: reduced motion (stored choice, else the Windows animation setting) and playhead following, applied
     // after the shell and its views exist.
     {
@@ -637,6 +641,7 @@ void MainWindow::build() {
                 return a;
             }
             o.local = *cfg;
+            a.model = cfg->model;  // MG-4765
             // MG-486: a local route that needs consent under the policy gets the same consent gate as Claude; the
             // panel asks before it starts (the chain reports requiresConsent).
             if (ai::consentRequired(ai::ProviderKind::LocalCompatible, !qt::endpointIsLoopback(cfg->baseUrl), cfg->consentPolicy)) {
@@ -651,6 +656,7 @@ void MainWindow::build() {
             return a;
         } else {
             a.request = qt::consentRequestFor(ps);
+            a.model = ps.claudeModel;
             const int epoch = consentEpoch_->load();
             auto cfg = models_->claudeConfig([e = consentEpoch_, epoch] { return e->load() == epoch; });
             if (!cfg) {
@@ -668,6 +674,7 @@ void MainWindow::build() {
             a.unavailable = QString::fromStdString(chain.error().message);
             return a;
         }
+        if (const auto no = chain.value()->priceRefusal()) a.noPrice = QString::fromStdString(no->message);
         a.provider = std::shared_ptr<qt::ProviderChain>(std::move(chain).take());
         return a;
     });
@@ -1695,6 +1702,8 @@ Status MainWindow::openProject(const QString& path) {
     const QString why = st ? QString() : QString::fromStdString(st.error().message);
     const bool kept = !st && st.error().code == "doc.open.cancelled";  // MG-4349: no failure, the person's answer
     statusBar()->showMessage(st ? tr("Opened %1").arg(path) : kept ? why : tr("Could not open project: %1").arg(why));
+    // MG-4716: a song file without a workspace keeps its Claude API records under the "studio-song" key (api_verb_transport.cpp).
+    if (st && !doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
     return st;
 }
 
@@ -1954,6 +1963,46 @@ void MainWindow::afterSongAttached() {
     updateSaveBadge();
     startBackups();  // MG-348
     offerKeptEdits();
+    // MG-4716: the song's paid Claude API requests with no known outcome, after the other opening messages; read-only too.
+    if (doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
+}
+
+std::string MainWindow::verbApiProjectId() const {
+    // As the AI panel sends (ai_verb_panel.cpp:628, api_verb_transport.cpp:41-44): the workspace's id; "studio-song" without one.
+    const ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
+    return verbApiProjectIdFor(svc ? svc->info().id.str() : std::string());
+}
+
+std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
+    return workspaceId.empty() ? std::string("studio-song") : workspaceId;
+}
+
+std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
+    // Reads only: no route is built, no settings or key are read, nothing is sent or written (constitution III).
+    lastOpenApiCallsProject_ = projectId;
+    const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);
+    openApiCalls_ = ai::apiroute::unknownOutcomeCount(read);  // J4716b N3: booked and no-charge calls have a known outcome
+    openCallsStatus_.clear();
+    if (!opt_.workspaceRecoveryPrompt) {
+        // A window that asks no questions (the :1973 rule): a status line added after the message already there, never a box.
+        QString add;
+        if (openApiCalls_ > 0)
+            add = tr("%1 Claude API request(s) with no known outcome for this song; see the record before sending again.").arg(openApiCalls_);
+        else if (read.folderUnreadable)
+            add = tr("The record of earlier Claude API requests can't be read.");
+        for (const std::string& lines : {ai::apiroute::damagedLinesText(read.damagedLines), ai::apiroute::newerLinesText(read.newerLines),
+                                         ai::apiroute::missingRecordText(read.missingRecord, read.missingRecordCostUnreadable, read.missingRecordEmpty)})
+            if (!lines.empty())  // MG-4776: also beside a count
+                add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
+        openCallsStatus_ = add;
+        if (!add.isEmpty()) {
+            const QString now = statusBar()->currentMessage();
+            statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
+        }
+        return openApiCalls_;
+    }
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    return openApiCalls_;
 }
 
 void MainWindow::offerKeptEdits() {
@@ -3798,6 +3847,8 @@ void MainWindow::openTranscriptControls() {
         return;
     }
     TranscriptControlsDialog dlg(*port, this);
+    if (const auto* song = doc_->workspaceService())  // MG-4776
+        dlg.setRecordsDeleted([folder = verbApiFolder(opt_.settingsFile), id = song->info().id.str()] { ai::apiroute::forgetSongTitle(folder, id); });
     const auto cipher = qt::makePlatformTranscriptCipher();
     dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
     if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));

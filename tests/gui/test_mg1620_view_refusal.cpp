@@ -7,7 +7,12 @@
 //   stored view is still V1, and no version is added;
 // - the periodic save of the same oversized view shows nothing again (once per view);
 // - a song change after the refusal is saved: the history grows by exactly one version;
-// - a different oversized view shows the message again.
+// - a different oversized view shows the message again;
+// - the other cause: 256 hidden tracks, not over the track limit, whose long ids make the saved text longer than 4096
+//   bytes: refused with the same message, once, the earlier view and the song kept.
+// The studio also saves the view by itself, a second after the last view change. Under load that save can come before the
+// test's own one, so the message is read from every text the status bar showed, and each case runs twice: with the test's
+// save alone, and with a save of the same view before it (row "studio saved first").
 #include "mg_test_main.h"
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -62,8 +67,9 @@ MainWindow::Options opts(const QString& dir, const QString& workspace) {
     o.autosaveDebounceMs = 0;
     return o;
 }
-Composition wideSong(int tracks) {
+Composition wideSong(int tracks, StableId firstId = 1) {
     Composition c;
+    c.nextId = firstId;
     c.title = "Wide view fixture";
     for (int t = 0; t < tracks; ++t) {
         Track tr;
@@ -78,15 +84,33 @@ Composition wideSong(int tracks) {
 void settle() {
     for (int i = 0; i < 6; ++i) QCoreApplication::processEvents();
 }
+// Counts how often the status bar changed to `text` since the last reset.
+struct Shown {
+    QString text;
+    int times = 0;
+    Shown(QStatusBar* bar, const QString& t) : text(t) {
+        QObject::connect(bar, &QStatusBar::messageChanged, &here, [this](const QString& m) { times += m == text ? 1 : 0; });
+    }
+    QObject here;
+};
+void saveOrders() {
+    QTest::addColumn<bool>("studioSavedFirst");
+    QTest::newRow("test's save alone") << false;
+    QTest::newRow("studio saved first") << true;
+}
 }  // namespace
 
 class TestMg1620ViewRefusal : public QObject {
     Q_OBJECT
 private slots:
+    void oversizedViewShownOnceSongSaved_data() { saveOrders(); }
     void oversizedViewShownOnceSongSaved();
+    void longViewTextShownOnceSongSaved_data() { saveOrders(); }
+    void longViewTextShownOnceSongSaved();
 };
 
 void TestMg1620ViewRefusal::oversizedViewShownOnceSongSaved() {
+    QFETCH(bool, studioSavedFirst);
     QTemporaryDir d;
     QVERIFY(d.isValid());
     const QString wsDir = d.filePath("song.mgworkspace");
@@ -116,13 +140,15 @@ void TestMg1620ViewRefusal::oversizedViewShownOnceSongSaved() {
     shell::ViewSession wide = v1;
     wide.hiddenTracks.clear();
     for (int i = 0; i < 257; ++i) wide.hiddenTracks.push_back(tracks[std::size_t(i)].id);
+    const QString want = QString::fromStdString(shell::viewNotSavedMessage("shell.view.too_large"));
+    Shown shown(w.statusBar(), want);
     sh->applyViewSession(wide);
+    if (studioSavedFirst) QVERIFY(!sh->saveViewSession());
     settle();
     QCOMPARE(int(sh->captureViewSession().hiddenTracks.size()), 257);
     w.statusBar()->clearMessage();
     QVERIFY(!sh->saveViewSession());
-    const QString want = QString::fromStdString(shell::viewNotSavedMessage("shell.view.too_large"));
-    QCOMPARE(w.statusBar()->currentMessage(), want);
+    QVERIFY2(shown.times >= 1, "the refusal was never shown in the status bar");
     QCOMPARE(sh->lastViewMessage(), want);
     const Stored s2 = readStored(wsDir);
     QCOMPARE(s2.view, s1.view);  // the earlier view stays
@@ -149,12 +175,73 @@ void TestMg1620ViewRefusal::oversizedViewShownOnceSongSaved() {
     shell::ViewSession wide2 = wide;
     wide2.hiddenTracks.clear();
     for (int i = 1; i <= 257; ++i) wide2.hiddenTracks.push_back(tracks[std::size_t(i)].id);  // track 0 shown, 1..257 hidden
+    shown.times = 0;
+    w.statusBar()->clearMessage();
     sh->applyViewSession(wide2);
+    if (studioSavedFirst) QVERIFY(!sh->saveViewSession());
     settle();
     w.statusBar()->clearMessage();
     QVERIFY(!sh->saveViewSession());
-    QCOMPARE(w.statusBar()->currentMessage(), want);
+    QVERIFY2(shown.times >= 1, "the refusal of the second view was never shown in the status bar");
     qInfo() << "view refused once per view, song saved:" << s3.versions << "versions";
+    w.close();
+}
+
+void TestMg1620ViewRefusal::longViewTextShownOnceSongSaved() {
+    QFETCH(bool, studioSavedFirst);
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    const QString wsDir = d.filePath("song.mgworkspace");
+    MainWindow w(opts(d.path(), wsDir));
+    w.resize(1400, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.document()->setComposition(wideSong(258, StableId(1000000000000000)), "seed");  // ids of 16 digits
+    (void)w.document()->revisionToken();
+    settle();
+    StudioShell* sh = w.studioShell();
+    QVERIFY(sh);
+    const auto& tracks = w.document()->comp().tracks;
+    QCOMPARE(int(tracks.size()), 258);
+    shell::ViewSession v1 = sh->captureViewSession();
+    v1.hiddenTracks = {tracks[1].id};
+    sh->applyViewSession(v1);
+    settle();
+    QVERIFY(sh->saveViewSession());
+    const Stored s1 = readStored(wsDir);
+    QVERIFY(s1.view.has_value());
+
+    shell::ViewSession full = v1;
+    full.hiddenTracks.clear();
+    for (std::size_t i = 0; i < shell::kViewSessionMaxTracks; ++i) full.hiddenTracks.push_back(tracks[i].id);
+    const QString want = QString::fromStdString(shell::viewNotSavedMessage("shell.view.too_large"));
+    Shown refusal(w.statusBar(), want);
+    sh->applyViewSession(full);
+    if (studioSavedFirst) QVERIFY(!sh->saveViewSession());
+    settle();
+    const shell::ViewSession shown = sh->captureViewSession();
+    QCOMPARE(shown.hiddenTracks.size(), shell::kViewSessionMaxTracks);  // the track limit itself is kept
+    const auto text = shell::encodeViewSession(shown);
+    QVERIFY(!text.ok());
+    QVERIFY2(text.error().message.find("4096 bytes") != std::string::npos, text.error().message.c_str());
+    w.statusBar()->clearMessage();
+    QVERIFY(!sh->saveViewSession());
+    QVERIFY2(refusal.times >= 1, "the refusal was never shown in the status bar");
+    const Stored s2 = readStored(wsDir);
+    QCOMPARE(s2.view, s1.view);
+    QCOMPARE(s2.versions, s1.versions);
+    w.statusBar()->clearMessage();
+    QVERIFY(!sh->saveViewSession());
+    QCOMPARE(w.statusBar()->currentMessage(), QString());  // once for the same view
+
+    Composition c = w.document()->comp();
+    c.tracks[257].notes.push_back({c.allocateId(), Tick(4) * 480, 240, 72, 90});
+    w.document()->setComposition(c, "one more note");
+    (void)w.document()->revisionToken();
+    settle();
+    const Stored s3 = readStored(wsDir);
+    QCOMPARE(s3.versions, s1.versions + 1);
+    QCOMPARE(s3.view, s1.view);
     w.close();
 }
 

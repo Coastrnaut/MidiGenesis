@@ -18,6 +18,7 @@
 #include <tuple>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/claude_cli.h"
@@ -214,6 +215,8 @@ Status acceptRetry(const std::filesystem::path& runDir, int cell, const std::str
 // factory.safety_retried, or an older code (cli.model_swap, cli.error_result, factory.cli_continued) whose stream.jsonl
 // shows a safety stop or Claude Code's retry line and replies of one model only (contract rule 4). Reads only.
 std::string safetyStopOf(const std::filesystem::path& runDir, int cell);
+// MG-4833: as safetyStopOf, but factory.safety_stop_unknown when the record, or the stream it is decided by, cannot be read.
+Result<std::string> knownSafetyStop(const std::filesystem::path& runDir, int cell);
 // "" when the attempt (as withAcceptedJoin gives it) is a finished answer that may be filed as a song: class ok and replied, or
 // class safety_retried that a person accepted. Every other class, also one that is not known yet, is named with its reason.
 std::string unfinishedAnswer(const Json& attempt);
@@ -442,7 +445,53 @@ struct Spend {
     int atReported = 0;
     int atWorst = 0;
 };
+// MG-4833: an attempt folder without a readable record.json counts at the worst case too (its send was started).
 Spend spendSoFar(const std::filesystem::path& runDir, double cellWorstUsdEq);
+// ---- MG-4833: the files of a run folder that guard money or an approval are never guessed ----------------------------
+// The USD-eq cap that run.json pins; 0 and 0 without one. factory.cap_unreadable: a cap that is no amount above 0, or none
+// although the approval beside it names one.
+struct PlannedCaps {
+    double capUsdEq = 0;
+    double cellWorstUsdEq = 0;
+};
+Result<PlannedCaps> plannedCaps(const std::filesystem::path& runDir, const Json& plan);
+// The attempts of a run whose record is missing or cannot be read, or whose session limit has no readable reset time.
+struct LostRecord {
+    int cell = 0;     // 0: the folder of all cells (attempt 0) or events.log (attempt 1)
+    int attempt = 0;  // 0: the folder of a cell
+    std::filesystem::path file;
+    std::string sentence;  // names the file and what is the matter
+};
+std::vector<LostRecord> lostRecords(const std::filesystem::path& runDir);
+// Why a stored attempt record doesn't tell how its song ended, "" when it does. Such a record is treated like none.
+std::string outcomeProblem(const Json& record);
+// The same, and also why its cost or the limit that it met can't be told from it.
+std::string recordProblem(const Json& record);
+// What a person reads when a run folder holds something but no readable plan (run.json).
+std::string planLostText(const std::filesystem::path& runDir);
+// MG-4833: "look in <folder> first: ...", said before a new plan is advised for a song whose record is lost.
+std::string lookFirstText(std::filesystem::path attemptFolder);
+// The runner writes a "start" line with the song and the attempt into events.log before each send. These are the (cell, attempt)
+// pairs that the log names and whose attempt folder is gone: they were sent, whatever the folder shows. When the log can't be read,
+// or a damaged line may be a start line and no known attempt explains it, every planned song without a trace counts as attempt 1.
+// Start lines beyond these songs are pairs with cell 0. A song folder that can't be read counts with each attempt that the log names.
+std::vector<std::pair<int, int>> startedWithoutFolder(const std::filesystem::path& runDir);
+// The last attempt of a song, by its folders and by events.log; 0 only for a song that was never started.
+int lastStartedAttempt(const std::filesystem::path& runDir, int cell);
+std::vector<int> lastStartedAttempts(const std::filesystem::path& runDir, const std::vector<int>& cells);
+// Ruling 349: events.log is missing, but runner.epoch or an attempt folder shows that the run was started.
+bool startedLogGone(const std::filesystem::path& runDir);
+// A song was sent and nothing says which one: the log is gone or can't be read, or an unexplained start line names no song.
+bool startsUnknown(const std::filesystem::path& runDir);
+// The lost records that the approval of this plan does not list.
+std::vector<LostRecord> undecidedRecords(const std::filesystem::path& runDir, const std::string& planSha256);
+// factory.record_unreadable for the first lost record that the approval of this plan does not list.
+Status checkRecords(const std::filesystem::path& runDir, const std::string& planSha256);
+// The person's approval lists the lost records it goes on without: consent.json, key lost_records.
+inline constexpr const char* kLostRecordsKey = "lost_records";
+Json lostRecordsAccepted(const std::filesystem::path& runDir);
+// Who released the pilot; "" when nobody did. factory.release_unreadable: release.json is there but does not say who and when.
+Result<std::string> releasedBy(const std::filesystem::path& runDir);
 // MG-4573: the usage points one song of this arm takes, per window: the largest settled use of one song in this run folder
 // (its reading after it minus its reading before it, above 0; unsettled songs and other arms left out), else the arm's
 // usage_points_per_song for both windows, else none. from: "records", "arm" or "none"; songs: the songs that gave a figure.
@@ -530,6 +579,7 @@ struct CellState {
     std::string code;
     std::string cls;         // MG-3668
     std::string nextAction;
+    bool notSentAgain = false;  // MG-4833: a send without a readable record: no rerun in this plan, only a new plan
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
     Json repeats;             // MG-4369: the last attempt's repeats block; null when not measured (older records)
@@ -608,6 +658,8 @@ bool ownsRunnerLock(const std::filesystem::path& runDir, const std::string& owne
 // With an owner token: factory.runner_superseded when the lock names another owner (the lock is left untouched).
 Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const std::string& owner = "");
 void releaseRunnerLock(const std::filesystem::path& runDir, const std::string& owner = "");
+// factory.runner_busy while runner.lock is held by a live runner or can't be read (MG-4833).
+Status runnerBusy(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // Is runner.lock held by a live runner (this host: process and heartbeat; another host: heartbeat)? nullopt: no lock.
 std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.

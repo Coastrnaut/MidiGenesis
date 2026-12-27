@@ -31,3 +31,12 @@ KILL      the part journey (test_group19_studio_journey) kills the studio after 
 NOT       the refused view is not stored, trimmed or partly saved; the message is not repeated for the same view
 TEST      test_mg1620_view_refusal (gate tier); test_group19_studio_journey
 ```
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, FR-002, FR-003, FR-005, SC-001, SC-002 | service.cpp setViewPreference; view_session.cpp | backlog.cap_0225.ac02_oversized_preference_refused_song_saved (t1.log:206), core.shell_view_session (t1.log:207) |
+| FR-004, SC-004 both causes, once each | studio_shell.cpp showViewNotSaved | test_mg1620_view_refusal (t2.log:52), backlog.cap_0225.ac02_studio_view_refusal_shown_once (t2.log:28) |

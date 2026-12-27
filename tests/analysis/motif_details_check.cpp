@@ -150,6 +150,18 @@ int chosen() {
     MD_CHECK(ch.pitches.size() == 5 && ch.pitches[0] == 67 && ch.detail.places.size() == 2);
     MD_CHECK(ch.detail.places[0].pickup && ch.detail.places[0].downbeatBar == 2 && ch.detail.places[0].loopBars == "1-2");
     MD_CHECK(ch.detail.places[1].pickup && ch.detail.places[1].downbeatBar == 4 && ch.detail.places[1].loopBars == "3-4");
+    // The JSON gives the start as BAR:BEAT, the text given when there is one, and the static flag by value.
+    auto chosenJson = [&](const Composition& song, const analysis::ChosenStart& s) {
+        const auto found = analysis::discoverMotifs(song, 0).value();
+        Json j = analysis::motifDiscoveryJson(song, found);
+        analysis::addMotifDetailsJson(song, analysis::motifDetails(song, found, s).value(), j);
+        return j["chosen"];
+    };
+    const Json given = chosenJson(c, {0, start.value(), 5, "1:4.50"}), written = chosenJson(c, {0, start.value(), 5});
+    MD_CHECK(given["start"].isString() && given["start"].asString() == "1:4.50" && written["start"].asString() == "1:4.5");
+    MD_CHECK(given["places"].asArray()[0]["start"].asInt() == start.value() && given["static"].isBool() && !given["static"].asBool(true));
+    const Json still = chosenJson(occurrencesSong(true), {0, kBar, 5, "2:1"});  // five 62s
+    MD_CHECK(still["start"].asString() == "2:1" && still["static"].isBool() && still["static"].asBool(false));
     // A start on no note is refused with the start named; malformed starts are usage errors.
     const auto none = analysis::motifDetails(c, d, analysis::ChosenStart{0, analysis::parseMotifStart(c, "1:3").value(), 4});
     MD_CHECK(!none.ok() && none.error().code == "studio.usage.start" && none.error().message.find("1:3") != std::string::npos);
@@ -177,6 +189,21 @@ int occurrences() {
     MD_CHECK(!melodic->staticPitch);
     const auto* still = motifWithPitch(d, m, 62);
     MD_CHECK(still && still->staticPitch && still->places.size() == 2 && still->places[1].section == "chorus");
+    // Ostinatos: three back-to-back bars of one pitch are static, three bars of a moving figure are not.
+    Writer runs;
+    const int moving[] = {48, 50, 52, 53};
+    for (int bar = 0; bar < 3; ++bar)
+        for (int k = 0; k < 4; ++k) runs.note(bar * kBar + k * kBeat, kBeat, 36);
+    for (int bar = 4; bar < 7; ++bar)
+        for (int k = 0; k < 4; ++k) runs.note(bar * kBar + k * kBeat, kBeat, moving[k]);
+    const auto rc = songOf(runs.t, false);
+    const auto rd = analysis::discoverMotifs(rc).value();
+    MD_CHECK(rd.ostinatos.size() == 2);
+    Json rj = analysis::motifDiscoveryJson(rc, rd);
+    analysis::addMotifDetailsJson(rc, analysis::motifDetails(rc, rd).value(), rj);
+    const auto& ost = rj["ostinatos"].asArray();
+    MD_CHECK(ost[0]["static"].isBool() && ost[0]["static"].asBool(false) && ost[0]["loop_bars"].asString() == "1-3");
+    MD_CHECK(ost[1]["static"].isBool() && !ost[1]["static"].asBool(true) && ost[1]["loop_bars"].asString() == "5-7");
     // Without sections: null.
     const auto bare = occurrencesSong(false);
     const auto db = analysis::discoverMotifs(bare).value();

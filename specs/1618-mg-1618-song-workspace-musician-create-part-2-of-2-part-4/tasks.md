@@ -28,8 +28,8 @@ run (rule 2c).
 
 ## Phase 3: Polish
 
-- [ ] T006 Run the CTest regex, the area regex and `ctest --preset agent-ninja-product` through the test token; apply each planted fault, confirm the test fails, revert
-- [ ] T007 Report
+- [x] T006 Run the CTest regex, the area regex and `ctest --preset agent-ninja-product` through the test token; apply each planted fault, confirm the test fails, revert (ticked 2026-12-26 from the logs: the product guards in gate 8, MG-1807 run 20261226T203601Z at c2fe184ad3, test-product.log (4909 passed, none failed, the feature's tests #212 and #3365 among them); each planted fault red as T008 records; green again after the plants: p32-clean "100% tests passed out of 6")
+- [x] T007 Report (ticked 2026-12-26 with T008, as the outside closeout read of 2026-12-26 asked: the report is T008's record of the three plant logs)
 
 ## Dependencies
 
@@ -43,3 +43,9 @@ unchanged.
 ## Gate 4c review (2026-12-25)
 
 - T006 open: the regexes passed in gate 4c, but the planted faults were never run (no line in plants-results.txt; converge.md SC-002 gap). T007 open: no report recorded.
+
+## Phase 4: Convergence
+
+- [x] T008 Run planted-empty-tracks, planted-export-empty-part and planted-no-pitch against backlog.cap_0220.ac04_musicxml_import_round_trip and record each red result in plants-results.txt per SC-002 (missing) (ticked 2026-12-26 from the logs, recorded here instead of plants-results.txt: empty-tracks, spec-handover/MG-1618-plants-run-2026-12-24/planted-MG-1618-empty-tracks-ctest.log: "Test #202: backlog.cap_0220.ac04_musicxml_import_round_trip ...***Failed  Required regular expression not found"; export-empty-part, planted-MG-1618-export-empty-part-ctest.log: "Test #202: backlog.cap_0220.ac04_musicxml_import_round_trip ...***Exception: SegFault"; no-pitch, integration check join-r2/g8b at c2fe184ad3, 2026-12-26, p32-1618-pitch.log: "Test #212: backlog.cap_0220.ac04_musicxml_import_round_trip ...***Failed  Required regular expression not found. Regex=[musicxml_import_check round_trip: OK"; green again after the plants: p32-clean "100% tests passed out of 6")
+- [x] T009 `midigenesis_ws reimport DIR two-part.musicxml` with a rest-only second part, on the real program: one version with one track of notes, once also when the program is killed right after the write (tests/cli/reimport_score_check.cpp, cli.mg1618_reimport_rest_only_part) per US1/AC1 (missing) (ticked 2026-12-26 from the log: cli.mg1618_reimport_rest_only_part "Passed", #3365, gate 8, MG-1807 run 20261226T203601Z at c2fe184ad3, test-product.log; the test ends the real program after its write and finds one version; confirmed by the outside closeout read of 2026-12-26, section B)
+- [x] T010 A rest-only part between two parts with notes keeps the other two in order (`emptyParts`, tests/core_standalone/musicxml_import_check.cpp) per Edge Cases (partial) (ticked 2026-12-26 from the log: backlog.cap_0220.ac04_musicxml_import_round_trip "Passed", #212, gate 8, MG-1807 run 20261226T203601Z at c2fe184ad3, test-product.log; the Horn, rest, Cello case is in emptyParts; confirmed by the outside closeout read of 2026-12-26, section B)

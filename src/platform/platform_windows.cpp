@@ -394,17 +394,13 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     if (failAt == AppendFault::Open) return 1;
     // A durable append writes through the cache (FILE_FLAG_WRITE_THROUGH: WriteFile returns once the bytes and the
     // file size are on the device), cheaper than FlushFileBuffers on the whole file (MG-1079 amendment 003, SC-007).
-    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+    // MG-4774: append access only (no FILE_WRITE_DATA), so the file system places each write at the end the file has then.
+    // With GENERIC_WRITE and a seek, two programs could look up the same end and the second wrote over the first one's line.
+    HANDLE h = CreateFileW(path.c_str(), FILE_APPEND_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | (flush ? FILE_FLAG_WRITE_THROUGH : 0), nullptr);
     if (h == INVALID_HANDLE_VALUE) {
         lastError();
         return 1;
-    }
-    LARGE_INTEGER zero{};
-    if (!SetFilePointerEx(h, zero, nullptr, FILE_END)) {
-        lastError();
-        CloseHandle(h);
-        return 2;
     }
     if (failAt == AppendFault::DiskFull || failAt == AppendFault::Write) {
         CloseHandle(h);

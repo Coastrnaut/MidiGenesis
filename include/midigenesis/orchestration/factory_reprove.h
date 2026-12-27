@@ -55,6 +55,10 @@ struct Comparison {
 // (path "/inputs/catalogue:*").
 Comparison compareRecords(const Json& archived, const Json& reproved, double tolerance = kReproveTolerance);
 
+// MG-4847: what a report says beside the differences of a song that was checked with a key map before records named the rule for its
+// lanes (sound.lane_rules): the newer rule can be the reason. "" for a marked record, and when nothing of `sound` differs.
+std::string olderLaneRulesNote(const Json& archivedPost, const Comparison& cmp);
+
 // MG-3676 amendment 001: the known versions of accept.py's verdict rules, by the code_sha256 that a verdict's
 // rule_hashes record for rule 128-142 (and chain_revoked where it is known). Each version is separate, never an
 // equivalent of another: a verdict keeps the stamp and version it was judged under, and a re-proof under a later

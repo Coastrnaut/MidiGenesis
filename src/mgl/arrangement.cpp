@@ -373,8 +373,11 @@ std::vector<Diagnostic> checkRegisterFit(const Document& doc, const gen::Generat
             if (!reg.contains(e)) continue;  // unknown engines are their own error
             const RegisterFit fit = registerFit(e, role, lo.value(), hi.value(), reg, probes);
             if (!fit.known || fit.feasible) continue;
-            sink.warning(kRegisterEngineFitCode, registerFitMessage(t.name, fit), tpath(i) + "/register", t.loc,
-                         "widen REGISTER or choose another ENGINE; the plan still compiles");
+            Diagnostic d{Severity::Warning, kRegisterEngineFitCode, registerFitMessage(t.name, fit), tpath(i) + "/register", t.loc,
+                         "widen REGISTER or choose another ENGINE; the plan still compiles"};
+            d.place = WarningPlace{};  // MG-4024: only where the track plays this engine
+            d.place->engine = e;
+            sink.report(std::move(d));
         }
     }
     return sink.take();

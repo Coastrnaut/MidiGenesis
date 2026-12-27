@@ -453,6 +453,7 @@ void safeWaiting(const fs::path& root) {
         Rig r(root, "earlier", 4);
         writeFile(r.run / "cells" / "001" / "attempt-1" / "record.json", R"({"schema":"mg.factory.attempt/1","state":"sending","started_at":1799990000})");
         writeFile(r.run / "cells" / "002" / "attempt-1" / "record.json", R"({"schema":"mg.factory.attempt/1","state":"failed","started_at":1799990000})");
+        writeFile(r.run / "events.log", "2027-01-15T05:13:20Z\tstart\t1\t1\tsending\t\n2027-01-15T05:13:20Z\tstart\t2\t1\tsending\t\n");  // MG-4833
         r.figures = [&](int call) -> std::optional<UsageReading> { return r.reading(call < 4 ? 100 : 1); };
         const auto res = r.wait();
         check(ended(res, "incomplete", "factory.uncertain", 3) && r.sent == std::vector<int>({3, 4}) && r.attempts() == 4,
