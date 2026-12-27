@@ -81,3 +81,8 @@ T015 and T016 after T003, beside US1.
 ## Implementation strategy
 
 First US1 and US2 together: patience without the stricter start rule must not join alone. Then US3, US4, US5.
+
+## Phase 9: Convergence
+
+- [ ] T026 Let a waiting song not stand behind the heartbeat's own try to renew (up to 2.5 s) in src/ai/factory/factory_run.cpp, so that Stop and Pause are obeyed within 3 s per FR-006 (partial)
+- [ ] T027 Take "another program has the approval open" from the failed reading itself, not from a second look at the file, in src/ai/factory/factory_run.cpp per FR-020 (partial)

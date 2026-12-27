@@ -744,11 +744,14 @@ std::string consentConfigDir(const fs::path& runDir) {
 }
 
 // MG-5245 FR-020: an approval that another program holds is no missing one.
-static std::optional<Error> approvalHeld(const fs::path& run) {
+static std::optional<Json> readApproval(const fs::path& run, std::optional<Error>& held) {
     fs::path file = run / "consent.json";
-    if (platform::heldFile(file).empty()) return std::nullopt;
-    return Error{"consent.unreadable", pathToUtf8(file.make_preferred()) + " can't be read, because " + std::string(platform::kHeldText) +
-                                           "; nothing was sent. Start the run again when the file is free."};
+    auto text = platform::readLimited(file, std::size_t{1} << 20);
+    if (!text.ok() && text.error().message.find(platform::kHeldText) != std::string::npos)
+        held = Error{"consent.unreadable", pathToUtf8(file.make_preferred()) + " can't be read, because " + std::string(platform::kHeldText) +
+                                               "; nothing was sent. Start the run again when the file is free."};
+    auto j = text.ok() ? Json::parse(text.value()) : Result<Json>::fail("consent.required", "");
+    return j.ok() ? std::optional<Json>(j.value()) : std::nullopt;
 }
 
 std::string configDirDiffers(const Json& consent, const std::string& current) {
@@ -1135,8 +1138,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         return R::fail("factory.route_mismatch", "the arm names route " + arm.route + " but the host resolved route " + rt.name() +
                                                      "; a fallback route is never used for the arm's cells; nothing was sent");
     if (rt.usesSubscriptionGuard()) {  // FR-014
-        auto consent = loadJson(run / "consent.json");
-        if (const auto inUse = consent ? std::nullopt : approvalHeld(run)) return R(*inUse);
+        std::optional<Error> inUse;
+        const auto consent = readApproval(run, inUse);
+        if (inUse) return R(*inUse);
         if (!consent)  // owner decision 201: the plan once; staleness is checked before each send (MG-3675 FR-003)
             return R::fail("consent.required",
                            "read the plan (every cell's brief and request hash, the arm, N and the pilot) and approve it with "
@@ -1185,8 +1189,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex owedMutex;
     std::vector<std::function<bool()>> owed;  // MG-4200: "first_output" entries that could not be written; tried again at every heartbeat
     std::mutex renewing;  // one renewal at a time
-    const auto renew = [&]() -> bool {  // MG-5245: a failure is no takeover; only another name in the lock is one
-        std::lock_guard<std::mutex> one(renewing);
+    const auto renew = [&](bool behindAnother = true) -> bool {  // MG-5245: a failure is no takeover; only another name in the lock is one
+        std::unique_lock<std::mutex> one(renewing, std::defer_lock);
+        if (behindAnother) one.lock();
+        else if (!one.try_lock()) return false;  // the heartbeat is trying just now
         const Moment began = moment();
         std::int64_t age = 0;
         {
@@ -1411,8 +1417,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
     auto consentGone = [&]() -> std::optional<Stop> {  // MG-3675 FR-003: on a subscription route the consent must still cover a send now
         if (!rt.usesSubscriptionGuard()) return std::nullopt;
-        auto c = loadJson(run / "consent.json");
-        if (const auto held = c ? std::nullopt : approvalHeld(run)) return Stop{"paused", held->code, held->message, "", ""};
+        std::optional<Error> inUse;
+        const auto c = readApproval(run, inUse);
+        if (inUse) return Stop{"paused", inUse->code, inUse->message, "", ""};
         const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256, now(),
                                                  opt.consentMaxAgeSeconds)
                                   : std::string("plan");
@@ -1463,7 +1470,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         const auto began = std::chrono::steady_clock::now();
         const bool renewedNow = !forLog && [&] {
             const platform::HeldFileWait brief(std::chrono::milliseconds(1000));
-            return renew();
+            return renew(false);
         }();
         std::string code = "factory.log_unreadable";
         if (!forLog) {
@@ -2432,8 +2439,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!onDisk || planSha256(*onDisk) != res.planSha256)
                         return end("paused", "factory.plan_changed",
                                    "usage has reset, but the recorded plan (run.json) is not the one this run started with; nothing was sent");
-                    auto c = loadJson(run / "consent.json");
-                    if (const auto held = c ? std::nullopt : approvalHeld(run)) return end("paused", held->code, held->message);
+                    std::optional<Error> inUse;
+                    const auto c = readApproval(run, inUse);
+                    if (inUse) return end("paused", inUse->code, inUse->message);
                     const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
                                                              now(), opt.consentMaxAgeSeconds)
                                               : std::string("plan");
