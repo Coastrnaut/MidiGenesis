@@ -366,6 +366,9 @@ public:
     // from their configuration). Fallback order: request model, this default, the last model the provider
     // reported in this session.
     void setDefaultModel(std::string model) { defaultModel_ = std::move(model); }
+    // MG-4969: true when each answer of this connection names its model (the Claude API; a pinned model). An answer without a name then
+    // keeps its worst case booked. Without this call the connection is expected to name its model once it has done so.
+    void expectNamedModel(bool named) { expectName_ = named; }
     // MG-177: the retry policy of the single retry loop (default: rateLimitOnlyPolicy(limits) = MG-176 behaviour).
     void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
     // Key-file amendment: called for every attempt to attribute it to the active account (e.g. AccountPool::activeEmail).
@@ -392,6 +395,7 @@ private:
     std::optional<RetryPolicy> policy_;
     std::string defaultModel_;
     std::string learnedModel_;
+    bool expectName_ = false;  // MG-4969
     std::string pricingModel(const StructuredRequest& req, const StructuredResponse* r) const;
     ModelProvider& inner_;
     BudgetLimits limits_;
