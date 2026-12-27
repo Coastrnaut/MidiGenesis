@@ -45,7 +45,7 @@ A practice run on a real run's folder or checkpoint, or the other way round: `re
 | `resume` | yes | none: `--dry-run` and `--mock` are refused | every command; authz unreadOptionsCannotSwitchTheCheckOff |
 | `resolve` | yes for retry, no for abandon; sends nothing itself | none: both are refused | every command; authz resolveAsksByItsChoice |
 | any of these with `--preflight yes` | no | opens the key ledger (and writes the opening balance when it is missing), reads the active key from the Windows store to see that it loads, shows its last four characters, and stops before any request; with `--mock yes` an invented key | test_real_validation_connect |
-| `spend-total`, `gen-census`, `gen-replay`, `fullsong-summary` | no: they contact nobody | - | authz sharedOptionsPerCommand |
+| `spend-total`, `gen-census`, `gen-replay`, `fullsong-summary`, `dry-compare` | no: they contact nobody | - | authz sharedOptionsPerCommand |
 | `tool-bridge` | no: it serves one local pipe | - | test_real_validation_cli |
 | `provider_smoke` (own program) | yes, one start per record; `--skip-claude` needs a record for the local model | none | test_provider_smoke |
 

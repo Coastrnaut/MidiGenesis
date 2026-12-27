@@ -35,7 +35,7 @@ approval for a free local model with a cap of 0 USD let a paid Claude run throug
 - Q: Which test covers the fault of 8 December 2026 (`fullsong --dry-run yes` sent 44 requests)? → A: One test runs every command that can
   send, without an approval and as a dry run, and counts requests and connections.
 - Q: What does `--preflight Yes` do? → A: It is a usage error. It used to count as "no", so an approved run would have sent.
-- Q: What if a later command forgets the approval check? → A: It asks by itself: only the four commands named as contacting nobody do not.
+- Q: What if a later command forgets the approval check? → A: It asks by itself: only the five commands named as contacting nobody do not.
 - Q: Is a new sentence shown to a person in the studio? → A: No. This is a developer tool; its messages keep their present form.
 
 ### Session 2026-12-26

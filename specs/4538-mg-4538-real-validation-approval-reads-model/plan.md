@@ -35,7 +35,7 @@ and with which model. Options that a command does not read leave that command's 
 | `resolve` | never; it only records a decision | as `resume`, asked for `--choice retry` | approval, model |
 | `bench`, `aisong` | `--provider claude` | `--model`, else the provider's default | approval, mock, model, song |
 | `fullsong` | `--provider claude`, or the CLI backend | `--model`, else the provider's default | the same and `--variant` |
-| `spend-total`, `gen-census`, `gen-replay`, `fullsong-summary` | never | - | none; own row only |
+| `spend-total`, `gen-census`, `gen-replay`, `fullsong-summary`, `dry-compare` | never | - | none; own row only |
 
 - approval: allowance-usd, authorization, backend, budget-profile, cap, consent, out, preflight, require-authorization, share, spend-file
 - mock: key-ring-ledger, mock, now-utc, vault-prefix; model: model, provider; song: dry-run, experiment, songs-root

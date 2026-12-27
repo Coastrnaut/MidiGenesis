@@ -3529,6 +3529,8 @@ struct ChainBuilder {
     }
 };
 
+constexpr const char* kProductionClaudeModel = "claude-opus-5-5";  // --claude-model's default; the approval check asks for the same
+
 // MG-1337: opens --spend-records FILE before the first send. FILE must lie inside the --out folder and must not exist yet;
 // its first line holds the lane, the tariff and the key ring's spent and reserved amounts. 0 = go on (or no option).
 int openSpendRecords(const Args& a, const std::string& command) {
@@ -3556,8 +3558,11 @@ int openSpendRecords(const Args& a, const std::string& command) {
                      ai::kSpendRecordsExistsCode);
         return 2;
     }
-    const std::string provider = a.get("provider", "local").toStdString();
-    const std::string model = a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
+    // MG-4538: production has no --provider and --model; its opening line names the prices of the lane that is paid.
+    const bool production = command == "production";
+    const std::string provider = production ? "claude" : a.get("provider", "local").toStdString();
+    const std::string model = production ? a.get("claude-model", kProductionClaudeModel).toStdString()
+                                         : a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
     const auto tariff = ai::spendTariffFromPrices(driverPrices(provider, model), model);
     ai::KeyRingLedger ledger;
     if (g_ring) ledger = g_ring->snapshot();
@@ -9310,8 +9315,6 @@ Json readJsonFile(const QString& path) {
 constexpr const char* kProductionMockNote =
     "mock run (scripted Claude and Qwen adapters through the provider factory's test seam): not a real model result, never "
     "real evidence";
-
-constexpr const char* kProductionClaudeModel = "claude-opus-5-5";  // --claude-model's default; the approval check asks for the same
 
 // MG-4538: the person gives up a held request. That needs no approval, no lane and no key, and sends nothing.
 bool givesUpHeldRequest(const Args& a) { return !a.get("resolve").isEmpty() && a.get("choice") == "abandon"; }

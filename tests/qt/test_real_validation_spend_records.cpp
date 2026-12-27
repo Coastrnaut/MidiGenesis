@@ -143,6 +143,14 @@ void TestRealValidationSpendRecords::twoLanesWriteOneReadableFile() {
     for (const auto& r : set.value().records)
         if (r.outcome != ai::SpendOutcome::RefusedUnsent) ++sent;
     QCOMPARE(sent, claude + local);
+    // The opening line names the prices of the paid lane, not those of the local model (which cost nothing).
+    int paid = 0;
+    for (const auto& r : set.value().records) {
+        if (r.model.rfind("claude", 0) != 0) continue;
+        ++paid;
+        QCOMPARE(QString::fromStdString(set.value().opening.tariffSha256), QString::fromStdString(r.tariffSha256));
+    }
+    QVERIFY(paid > 0 && !set.value().opening.tariffSha256.empty());
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_spend_records, TestRealValidationSpendRecords)
