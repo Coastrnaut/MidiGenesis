@@ -7,8 +7,10 @@
 // 3801-mg-3801-claude-live-batch-route/research.md); tested only against stand-ins, never against the provider.
 // The calls block and must not run on the window's thread (the transport refuses there).
 #include <QByteArray>
+#include <QJsonObject>
 #include <QString>
 #include <atomic>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -25,6 +27,11 @@ QString batchSubmitUrl(const QString& baseUrl);
 QByteArray buildBatchBody(const std::vector<mg::ai::BatchItem>& items, const ClaudeConfig& cfg);
 // scheme://host:port in lower case; empty for an address that is not valid or holds a user name.
 QString addressOrigin(const QString& url);
+// MG-5240 (ruling 458): whether a submission that wasn't accepted surely left no batch behind: nothing had left the program, or
+// the service answered with a status that costs nothing. Otherwise the batch may have been taken.
+bool batchNotTaken(bool left, const std::optional<mg::ai::ProviderFailure>& failure);
+// One result of a batch that was sent to `url`, as the answer of a normal request.
+mg::ai::StructuredResponse batchItemResponse(const QJsonObject& result, const QString& url);
 
 class ClaudeBatchRoute : public mg::ai::BatchRoute {
 public:

@@ -472,6 +472,54 @@ void spendCase() {
     EXPECT(ls.size() == 4 && ls[3]["outcome"].asString() == "spend_refused" && ls[2]["key_label"].asString() == "studio");
 }
 
+// MG-5240: what the journal holds after an error without usage, and that the words and the stop after a spend error stay. A rate or
+// billing error inside an answer that had started has no error status (ai::MessageStreamAccumulator).
+void costWithoutUsageCase() {
+    struct Case {
+        const char* what;
+        FailureKind kind;
+        const char* code;
+        int status;
+        bool knownFree, held;
+        const char* outcome;
+    };
+    for (const Case& c : {Case{"billing", FailureKind::SpendLimit, "claude.billing_error", 402, false, false, "spend_refused"},
+                          Case{"billing inside the answer", FailureKind::SpendLimit, "claude.billing_error", 0, false, true, "spend_refused"},
+                          Case{"billing with a server's status", FailureKind::SpendLimit, "claude.billing_error", 500, false, true, "spend_refused"},
+                          Case{"the key ring's own refusal", FailureKind::SpendLimit, "keyring.cap", 0, false, false, "spend_refused"},
+                          Case{"rate limit", FailureKind::RateLimited, "claude.rate_limit_error", 429, false, false, "failed"},
+                          Case{"rate limit inside the answer", FailureKind::RateLimited, "claude.rate_limit_error", 0, false, true, "failed"},
+                          Case{"credential inside the answer", FailureKind::Authentication, "claude.authentication_error", 0, false, true, "failed"},
+                          Case{"too long, 400", FailureKind::ContextExhausted, "claude.invalid_request_error", 400, true, false, "failed"},
+                          Case{"too long, 413", FailureKind::ContextExhausted, "claude.request_too_large", 413, false, false, "failed"},
+                          Case{"an unclear 400", FailureKind::InvalidRequest, "http.400", 400, false, true, "failed"},
+                          Case{"422", FailureKind::InvalidRequest, "http.422", 422, false, true, "failed"}}) {
+        const fs::path d = freshDir("cost_without_usage");
+        auto p = std::make_shared<ScriptProvider>();
+        auto reply = failReply(c.kind, c.code, c.status);
+        reply.failure.knownFree = c.knownFree;
+        p->script = {reply, okReply("next")};
+        const std::int64_t worst = make(p, options(d))->preview(kText).value().worstMicros;
+        auto r = make(p, options(d, worst * 3 / 2));  // room for one worst case, not for two
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome out = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        const bool stops = std::string(c.outcome) == "spend_refused";
+        const auto totals = BudgetJournal::readTotalsNoWrite(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+        const std::int64_t held = totals.ok() ? totals.value().pots.at(kPot).held : -1, settled = totals.ok() ? totals.value().pots.at(kPot).settled : -1;
+        const bool right = !out.ok && out.outcome == c.outcome && out.failureCode == c.code && out.failureText == "mock failure" && r->stopped() == stops &&
+                           held == (c.held ? worst : 0) && settled == 0;
+        if (!right)
+            std::printf("FAIL verb route, no usage: %s: outcome %s, held %lld, settled %lld, expected %lld\n", c.what, out.outcome.c_str(), static_cast<long long>(held),
+                        static_cast<long long>(settled), static_cast<long long>(c.held ? worst : 0));
+        EXPECT(right);
+        // The next verb: free room after an error that costs nothing, the limit's own words after one that keeps the worst case.
+        auto later = make(p, options(d, worst * 3 / 2));
+        EXPECT(later->grantConsent(kProject).ok());
+        const SendOutcome next = later->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(next.ok == !c.held && (next.ok || next.failureCode.rfind("journal.over", 0) == 0) && p->seen.size() == (c.held ? 1u : 2u));
+    }
+}
+
 void uncertainCases() {
     const fs::path d = freshDir("uncertain");
     auto p = std::make_shared<ScriptProvider>();
@@ -2108,6 +2156,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         consentTextCase();
         refusalCases();
         spendCase();
+        costWithoutUsageCase();
         uncertainCases();
         busyCase();
         replyIsNotStoredCase();

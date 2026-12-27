@@ -2571,6 +2571,17 @@ add_test(NAME core.shared_log COMMAND mg_core_tests shared_log_check run $<TARGE
 set_tests_properties(core.shared_log PROPERTIES PASS_REGULAR_EXPRESSION "shared_log_check: OK" TIMEOUT 600)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
+# MG-5240: what is booked for a request without a complete usage, in the window limit, the verb limit, the key limit and the
+# request's cost record. Every part has a temporary folder of its own.
+mg_test_program(mg_core_tests cost_counts_enough_check core_standalone/cost_counts_enough_check.cpp)
+target_link_libraries(cost_counts_enough_check PRIVATE mg_core)
+mg_apply_flags(cost_counts_enough_check)
+foreach(_part endings limits)
+    add_test(NAME core.mg5240_${_part} COMMAND mg_core_tests cost_counts_enough_check ${_part})
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")
+    set_tests_properties(core.mg5240_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "cost_counts_enough_check: OK ${_part}" TIMEOUT 300 ENVIRONMENT
+        "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")
+endforeach()
 mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
 target_link_libraries(api_verb_route_check PRIVATE mg_core)
 mg_apply_flags(api_verb_route_check)

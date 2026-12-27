@@ -1,0 +1,316 @@
+// MG-5240: what is booked when a request that left the computer gives no complete usage. The table of
+// specs/5240-mg-5240-limits-count-enough/contracts/cost-decision.md, written here by hand, runs through the window limit, the limit of
+// a song's AI verbs, the limit of a key and the request's cost record. Only stand-ins in this process answer; nothing is contacted.
+//   cost_counts_enough_check endings   core.mg5240_endings   one decision for every ending (FR-001, FR-002, rulings 457 and 458)
+//   cost_counts_enough_check limits    core.mg5240_limits    what the next request may do after it (SC-002, FR-011)
+#include "mg_test_main.h"
+
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "../ai/budget/budget_mock.h"
+#include "batch_send_cases.h"
+#include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/resilience.h"
+#include "midigenesis/ai/spend_record.h"
+#include "midigenesis/ai/stream.h"
+
+using namespace mg;
+using namespace mg::r6budget;
+namespace fs = std::filesystem;
+using K = ai::FailureKind;
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (ok) return;
+    ++failures;
+    std::printf("cost_counts_enough_check: FAIL %s\n", what.c_str());
+}
+void same(std::int64_t got, std::int64_t expected, const std::string& what) {
+    check(got == expected, what + ": booked " + std::to_string(got) + ", expected " + std::to_string(expected));
+}
+
+// Stands in for a real connection (a mock's cost record would be 0), still in this process.
+class Answers : public ai::ModelProvider {
+public:
+    explicit Answers(std::vector<ai::StructuredResponse> script) : script_(std::move(script)) {}
+    std::string name() const override { return "stand-in"; }
+    bool isMock() const override { return false; }
+    ai::ProviderCapabilities capabilities() const override { return caps(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        seen.push_back(req);
+        const std::size_t at = std::min(seen.size(), script_.size()) - 1;  // the last answer repeats
+        ai::StructuredResponse r = script_[at];
+        r.isMock = false;
+        return r;
+    }
+    std::vector<ai::StructuredRequest> seen;
+
+private:
+    std::vector<ai::StructuredResponse> script_;
+};
+
+std::int64_t micros(double usd) { return static_cast<std::int64_t>(std::ceil(usd * 1e6 - 1e-6)); }
+std::int64_t worstOf(const ai::StructuredRequest& q) { return micros(ai::preflightEstimate(q, prices(), "mock-model").cost.amount); }
+
+// ---------------- what each place books for one answer ----------------
+struct Window {
+    std::int64_t cost = 0, input = 0, output = 0;
+    std::string reason;
+    std::optional<ai::SpendRecord> record;  // the request's cost record
+};
+Window windowBooks(const ai::StructuredResponse& answer) {
+    Answers inner({answer});
+    ai::BudgetLimits l;
+    l.maxRateLimitRetries = 0;
+    FakeClock clock;
+    ai::BudgetedProvider b(inner, l, prices(), {}, &clock);
+    Window w;
+    b.setSpendRecorder([&](const ai::SpendObservation& o) {
+        auto r = ai::makeSpendRecord(o, {});
+        if (r.ok()) w.record = std::move(r).take();
+        return okStatus();
+    });
+    (void)b.send(request("critic", 1000));
+    const auto t = b.ledger().totals();
+    w.cost = micros(t.knownCost);
+    w.input = t.inputTokens;
+    w.output = t.outputTokens;
+    w.reason = b.ledger().attempts().back().cost.reason;
+    return w;
+}
+
+std::int64_t keyBooks(const ai::StructuredResponse& answer) {
+    ai::KeyRingLedger l;
+    (void)ai::addKey(l, "k1");
+    l.find("k1")->terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-18T00:00:00.000Z"};
+    ai::KeyRingSession session(std::move(l), [](const ai::KeyRingLedger&) { return okStatus(); }, [](const ai::RolloverRecord&) { return okStatus(); },
+                               [](const ai::KeyRingNotice&) {}, [] { return std::string("2026-12-06T00:00:00.000Z"); });
+    Answers inner({answer});
+    ai::KeyRolloverProvider p(inner, session, prices());
+    (void)p.send(request("critic", 1000));
+    const auto after = session.snapshot();
+    return after.find("k1")->spentMicros + after.find("k1")->reservedMicros;
+}
+
+struct Verb {
+    std::int64_t booked = 0, worst = 0;
+};
+Verb verbBooks(const ai::StructuredResponse& answer) {
+    const fs::path d = fs::temp_directory_path() / "mg_cost_counts_enough";
+    std::error_code ec;
+    fs::remove_all(d, ec);
+    fs::create_directories(d, ec);
+    ai::apiroute::Options o;
+    o.model = "mock-model";
+    o.keyLabel = "studio";
+    o.capMicros = 5'000'000;
+    o.maxOutputTokens = 1000;
+    o.folder = d;
+    o.prices = prices();
+    auto route = ai::apiroute::ApiVerbRoute::create(std::make_shared<Answers>(std::vector{answer}), o);
+    Verb v;
+    if (!route.ok()) {
+        check(false, "the verb route: " + route.error().message);
+        return v;
+    }
+    auto& r = *route.value();
+    check(r.grantConsent("song").ok(), "consent for the verb route");
+    v.worst = r.preview("Write a bar.").value().worstMicros;
+    check(r.send("song", "Write a bar.", ai::SongContent::noSong()).providerCalled, "the verb is sent");
+    const auto j = ai::BudgetJournal::readTotalsNoWrite(d / "projects" / ai::apiroute::projectKey("song") / "budget-journal.jsonl");
+    check(j.ok(), "the verb's cost record reads back");
+    if (j.ok()) v.booked = j.value().pots.at(ai::apiroute::kPot).settled + j.value().pots.at(ai::apiroute::kPot).held;
+    fs::remove_all(d, ec);
+    return v;
+}
+
+ai::StructuredResponse failed(ai::ProviderFailure f) {
+    ai::StructuredResponse r;
+    r.failure = std::move(f);
+    return r;
+}
+// As the client for Claude's own address gives it: every 400 from there is known to be free (docs quoted in research.md R1).
+ai::ProviderFailure fromClaude(int status, K kind, const std::string& type = "error") {
+    auto f = ai::makeFailure(kind, "claude." + type, "HTTP " + std::to_string(status), status);
+    f.knownFree = status == 400;
+    return f;
+}
+ai::ProviderFailure fromCompatible(int status, const std::string& message = "no", const std::string& code = "", const std::string& type = "") {
+    return ai::classifyHttpError(status, type, code, message, -1, std::nullopt);
+}
+// An error event after the answer had started, read by the reader of the stream.
+ai::ProviderFailure insideAnswer(const std::string& type) {
+    ai::MessageStreamAccumulator a;
+    (void)a.onEvent({"message_start", R"({"type":"message_start","message":{"id":"m","type":"message","role":"assistant","model":"mock-model","content":[],"usage":{"input_tokens":9,"output_tokens":1}}})"});
+    (void)a.onEvent({"error", R"({"type":"error","error":{"type":")" + type + R"(","message":"prompt is too long: billing"}})"});
+    return a.failure();
+}
+
+struct Row {
+    std::string what;
+    ai::ProviderFailure failure;
+    bool costs;                  // true: the worst case stays booked; false: nothing
+    bool keyDiffers = false;     // exception 1 of FR-002: the key keeps the worst case all the same
+};
+
+std::vector<Row> table() {
+    std::vector<Row> rows;
+    // The closed list, by hand. Everything else keeps the worst case, a status that nobody knows included.
+    for (const int status : {400, 401, 402, 403, 404, 413, 429})
+        rows.push_back({"Claude " + std::to_string(status), fromClaude(status, ai::failureKindForHttpStatus(status)), false});
+    for (const int status : {408, 409, 422, 424, 498, 499, 500, 502, 503, 504, 520, 529})
+        rows.push_back({"Claude " + std::to_string(status), fromClaude(status, ai::failureKindForHttpStatus(status)), true});
+    for (const int status : {401, 402, 403, 404, 413, 429}) rows.push_back({"compatible " + std::to_string(status), fromCompatible(status), false});
+    for (const int status : {400, 408, 409, 422, 424, 498, 499, 500, 502, 503, 504, 520, 529})
+        rows.push_back({"compatible " + std::to_string(status), fromCompatible(status), true});
+    // A 400 of a compatible address that is recognised.
+    rows.push_back({"compatible 400, spend limit", fromCompatible(400, "You have reached your specified usage limits."), false});
+    rows.push_back({"compatible 400, context by its code", fromCompatible(400, "no", "context_length_exceeded"), false});
+    rows.push_back({"compatible 400, context by its words", fromCompatible(400, "This model's maximum context length is 8192 tokens."), false});
+    rows.push_back({"compatible 400, only 'too long'", fromCompatible(400, "the generated answer is too long"), true});
+    rows.push_back({"compatible 400, took too long", fromCompatible(400, "the request took too long"), true});
+    rows.push_back({"compatible 413, too long", fromCompatible(413, "prompt is too long"), false});
+    rows.push_back({"compatible 422, context by its words", fromCompatible(422, "maximum context length exceeded"), true});
+    // The kind says one thing, the status another: the worst case wins.
+    rows.push_back({"rate limit with 500", fromClaude(500, K::RateLimited, "rate_limit_error"), true});
+    rows.push_back({"billing with 500", fromClaude(500, K::SpendLimit, "billing_error"), true});
+    rows.push_back({"billing with 409", fromClaude(409, K::SpendLimit, "billing_error"), true});
+    rows.push_back({"overloaded with 400", fromClaude(400, K::Overloaded, "overloaded_error"), true});
+    rows.push_back({"timed out with 400", fromClaude(400, K::Timeout, "timeout_error"), true});
+    // Inside an answer that had started, whatever the error calls itself.
+    for (const char* type : {"rate_limit_error", "billing_error", "authentication_error", "permission_error", "not_found_error", "invalid_request_error", "request_too_large",
+                             "overloaded_error", "timeout_error", "api_error", "a_new_error"})
+        rows.push_back({std::string("inside the answer: ") + type, insideAnswer(type), true});
+    // No answer that can be read, and what this program stopped itself.
+    rows.push_back({"connection lost", ai::makeFailure(K::Network, "net.error", "the connection was closed"), true});
+    rows.push_back({"cancelled after sending", ai::makeFailure(K::Cancelled, "net.cancelled", "cancelled while the answer was read"), true});
+    rows.push_back({"unreadable", ai::makeFailure(K::MalformedResponse, "response.malformed", "invalid JSON", 200), true});
+    rows.push_back({"cut off", ai::makeFailure(K::MalformedResponse, "stream.incomplete", "the stream ended early"), true});
+    rows.push_back({"offline", ai::makeFailure(K::Offline, "net.offline", "network use is off"), false});
+    rows.push_back({"exception 1: cancelled right before sending", ai::makeFailure(K::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"), false, true});
+    rows.push_back({"exception 2: the length check of a compatible address", ai::makeFailure(K::ContextExhausted, "context.exceeds_configured", "the request does not fit"), true});
+    return rows;
+}
+
+void endings() {
+    const std::int64_t worst = worstOf(request("critic", 1000));
+    check(worst > 15000, "the worst case holds the whole answer");
+    for (const Row& row : table()) {
+        const auto answer = failed(row.failure);
+        const Window w = windowBooks(answer);
+        same(w.cost, row.costs ? worst : 0, row.what + ", window");
+        same(w.output, row.costs ? 1000 : 0, row.what + ", window's output tokens");
+        same(w.input, row.costs ? ai::estimateInputTokensUpperBound(request("critic", 1000)) : 0, row.what + ", window's input tokens");
+        same(keyBooks(answer), row.costs || row.keyDiffers ? worst : 0, row.what + ", key");
+        check(w.record.has_value(), row.what + ": a cost record");
+        if (w.record) same(w.record->bookedMicros.value_or(-1), row.costs ? worst : 0, row.what + ", the request's cost record");
+        const Verb v = verbBooks(answer);
+        same(v.booked, row.costs ? v.worst : 0, row.what + ", verb");
+        // The words stay those of before (contracts/cost-decision.md).
+        if (row.failure.httpStatus >= 400)
+            check(row.costs ? w.reason.starts_with("usage not reported; worst case charged; ")
+                            : w.reason == "error response (HTTP " + std::to_string(row.failure.httpStatus) + "), no usage reported; assumed not billed",
+                  row.what + ", the window's words: " + w.reason);
+    }
+    // FR-003: usage that was reported is booked as it is, also with an error that costs nothing or keeps the worst case.
+    for (const int status : {429, 529}) {
+        auto answer = okReply(20, 50);
+        answer.ok = false;
+        answer.failure = fromClaude(status, ai::failureKindForHttpStatus(status));
+        const std::string what = "reported usage with " + std::to_string(status);
+        const Window w = windowBooks(answer);
+        same(w.cost, 810, what + ", window");
+        same(keyBooks(answer), 810, what + ", key");
+        if (w.record) same(w.record->bookedMicros.value_or(-1), 810, what + ", the request's cost record");
+    }
+    {  // The verb limit booked 0 after a spend refusal that did report its usage.
+        auto answer = okReply(20, 50);
+        answer.ok = false;
+        answer.failure = fromClaude(402, K::SpendLimit, "billing_error");
+        const Verb v = verbBooks(answer);
+        same(v.booked, v.worst, "a spend refusal with reported usage, verb");
+    }
+}
+
+// A failed request of a collected batch (FR-002): nothing at Claude's own address, elsewhere by its status.
+void batchEndings() {
+    namespace batch = mg::test::batch;
+    const auto books = [](const ai::ProviderFailure& f) {
+        batch::MockRoute route;
+        ai::BudgetLedger ledger;
+        ai::BatchSender sender(route, [](const std::string&) { return batch::ready(); }, batch::prices(), ai::PrivacyPolicy{}, [](const ai::BatchRecord&) { return okStatus(); }, ledger);
+        const std::vector<ai::BatchItem> items{batch::item("a", "One.")};
+        const auto offer = sender.offer(items);
+        check(sender.accept(offer.id) && sender.send(offer.id, items).ok, "a batch is sent");
+        const auto worst = sender.openWorst();
+        route.answer = {true, true, {{"a", failed(f)}}, ""};
+        check(sender.collect("batch-1").ok, "the batch is collected");
+        const auto t = ledger.totals();
+        check(t.outputTokens == 0 || t.outputTokens == worst.outputTokens, "all output tokens or none");
+        return t.knownCost == 0 ? 0 : std::fabs(t.knownCost - worst.knownCost) < 1e-9 ? 1 : -1;
+    };
+    for (const int status : {400, 401, 413, 429, 500, 504, 529}) {
+        auto own = fromClaude(status, ai::failureKindForHttpStatus(status));
+        own.knownFree = true;  // the service says in writing that it doesn't bill them
+        check(books(own) == 0, "batch at Claude's own address, " + std::to_string(status) + ": nothing");
+        const bool listed = status == 401 || status == 413 || status == 429;
+        check(books(fromCompatible(status)) == (listed ? 0 : 1), "batch at another address, " + std::to_string(status));
+    }
+    check(books(ai::makeFailure(K::Cancelled, "batch.canceled", "stopped")) == 1, "a cancelled request of a batch keeps the worst case");
+    check(books(ai::makeFailure(K::Timeout, "batch.expired", "expired")) == 1, "an expired request of a batch keeps the worst case");
+}
+
+// ---------------- the next request ----------------
+void limits() {
+    const auto q = request("critic", 1000);
+    const double worst = ai::preflightEstimate(q, prices(), "mock-model").cost.amount;
+    for (const bool byTokens : {false, true})
+        for (const auto& [status, sent] : {std::pair{529, 1}, std::pair{500, 1}, std::pair{409, 1}, std::pair{429, 2}, std::pair{413, 2}}) {
+            Answers inner({failed(fromClaude(status, ai::failureKindForHttpStatus(status)))});
+            ai::BudgetLimits l;
+            l.maxRateLimitRetries = 0;
+            if (byTokens) l.maxOutputTokens = 1500;
+            else l.maxCost = worst * 1.5;  // room for one worst case, not for two
+            FakeClock clock;
+            ai::BudgetedProvider b(inner, l, prices(), {}, &clock);
+            (void)b.send(q);
+            const auto second = b.send(q);
+            const std::string what = std::string(byTokens ? "token" : "cost") + " limit after " + std::to_string(status);
+            check(static_cast<int>(inner.seen.size()) == sent, what + ": " + std::to_string(inner.seen.size()) + " requests left, expected " + std::to_string(sent));
+            check(sent == 2 || second.failure.code == (byTokens ? "budget.output_tokens" : "budget.cost"), what + ": " + second.failure.code);
+        }
+    // FR-011: how often a request is repeated stays as it was: only a rate limit, twice.
+    for (const auto& [status, sent] : {std::pair{429, 3}, std::pair{500, 1}, std::pair{529, 1}, std::pair{400, 1}}) {
+        Answers inner({failed(fromClaude(status, ai::failureKindForHttpStatus(status)))});
+        FakeClock clock;
+        ai::BudgetedProvider b(inner, {}, prices(), {}, &clock);
+        (void)b.send(q);
+        check(static_cast<int>(inner.seen.size()) == sent, "sends after " + std::to_string(status) + ": " + std::to_string(inner.seen.size()));
+    }
+}
+}  // namespace
+
+MG_TEST_MAIN_ARGS(cost_counts_enough_check, int argc, char** argv) {
+    const std::string part = argc > 1 ? argv[1] : "";
+    if (part == "endings") {
+        endings();
+        batchEndings();
+    } else if (part == "limits") {
+        limits();
+    } else {
+        std::printf("usage: cost_counts_enough_check endings|limits\n");
+        return 2;
+    }
+    if (failures == 0) std::printf("cost_counts_enough_check: OK %s\n", part.c_str());
+    return failures == 0 ? 0 : 1;
+}

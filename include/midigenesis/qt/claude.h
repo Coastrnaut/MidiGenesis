@@ -79,5 +79,11 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
 mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& body);
 mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, const QByteArray& retryAfter, const QByteArray& shouldRetry,
                                            std::string* requestId = nullptr);
+// MG-5240: Claude's own address: https, port 443, no user name, the host api.anthropic.com. What an answer says about itself
+// doesn't count.
+bool isClaudeAddress(const QString& url);
+// MG-5240: sets `knownFree` on the failure of a request that went to `url`: a status 400 from Claude's own address, or one from
+// another address whose words name the context length. Nothing else is known to be free, so it stays unmarked.
+void markKnownFree(mg::ai::ProviderFailure& failure, const QString& url);
 
 }  // namespace mg::qt

@@ -193,6 +193,13 @@ void TestResilience::httpErrorClassification() {
         QVERIFY2(f.retryable == row.retry, label.constData());
         QCOMPARE(f.httpStatus, row.status);
     }
+    // MG-5240: a 400 is known to be free only when it names the context; the kind says more often "too long".
+    const auto knownFree = [](int status, const char* code, const char* message) { return classifyHttpError(status, "", code, message, -1, std::nullopt).knownFree; };
+    QVERIFY(knownFree(400, "context_length_exceeded", "no"));
+    for (const char* words : {"This model's maximum context length is 4096 tokens", "larger than the Context Window", "exceeds context_length"}) QVERIFY2(knownFree(400, "", words), words);
+    for (const char* words : {"the request took too long", "the generated answer is too long", "too many tokens", "the answer doesn't fit the schema", ""})
+        QVERIFY2(!knownFree(400, "", words), words);
+    for (const int status : {401, 413, 422, 429, 500}) QVERIFY(!knownFree(status, "context_length_exceeded", "maximum context length"));
     auto noRetry = classifyHttpError(500, "", "", "", -1, false);
     QVERIFY(!noRetry.retryable);
     auto ra = classifyHttpError(429, "", "", "", 3000, std::nullopt);

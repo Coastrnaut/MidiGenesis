@@ -55,7 +55,14 @@ mg::ai::StructuredResponse failed(mg::ai::ProviderFailure f) {
     return r;
 }
 
-mg::ai::StructuredResponse responseOf(const QJsonObject& result) {
+}  // namespace
+
+bool batchNotTaken(bool left, const std::optional<mg::ai::ProviderFailure>& failure) {
+    const int status = failure ? failure->httpStatus : 0;
+    return !left || (status >= 400 && status < 500 && status != 408);
+}
+
+mg::ai::StructuredResponse batchItemResponse(const QJsonObject& result, const QString&) {
     const QString type = result["type"].toString();
     if (type == "succeeded")
         return mg::ai::normalizeResponse(parseMessagesResponse(QJsonDocument(result["message"].toObject()).toJson(QJsonDocument::Compact)));
@@ -68,7 +75,6 @@ mg::ai::StructuredResponse responseOf(const QJsonObject& result) {
     if (type == "expired") return failed(makeFailure(FailureKind::Timeout, "batch.expired", "the batch expired before this request was processed"));
     return failed(makeFailure(FailureKind::MalformedResponse, "batch.result_type", "the result has a type this program does not know"));
 }
-}  // namespace
 
 QString batchSubmitUrl(const QString& baseUrl) { return trimmedBase(baseUrl) + "/v1/messages/batches"; }
 
@@ -182,7 +188,7 @@ mg::ai::BatchResultsReply ClaudeBatchRoute::results(const std::string& batchId) 
         if (out.results.size() == mg::ai::kMaxBatchRequests) return stop("batch.results: more results than a batch can hold");
         const QJsonObject o = QJsonDocument::fromJson(line).object();
         if (!o["custom_id"].isString() || !o["result"].isObject()) return stop("batch.results: a result line cannot be read");
-        mg::ai::StructuredResponse r = responseOf(o["result"].toObject());
+        mg::ai::StructuredResponse r = batchItemResponse(o["result"].toObject(), address);
         r.providerName = "claude@" + hostAndPort(cfg_.baseUrl).toStdString();
         r.providerKind = mg::ai::ProviderKind::Claude;
         r.isMock = false;

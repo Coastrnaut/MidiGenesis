@@ -204,6 +204,13 @@ StructuredResponse normalizeResponse(StructuredResponse r) {
     return r;
 }
 
+bool namesContextLimit(std::string_view message) {
+    const std::string m = lower(message);
+    for (const char* words : {"context length", "context_length", "context window", "maximum context"})
+        if (m.find(words) != std::string::npos) return true;
+    return false;
+}
+
 ProviderFailure classifyHttpError(int status, std::string_view type, std::string_view code, std::string_view message, int retryAfterMs,
                                   std::optional<bool> shouldRetry) {
     FailureKind kind = failureKindForHttpStatus(status);

@@ -72,6 +72,9 @@ FailureAdvice adviseFailure(const ProviderFailure& f);
 // Keyword heuristic over a provider error message ("too long", "context length", "context window", "maximum context",
 // "too many tokens"); documented as a heuristic because providers word this differently.
 bool looksLikeContextExhaustion(std::string_view message);
+// MG-5240: the words name the context length or window. Narrower than the heuristic above: "too long" alone may also mean the
+// time a request took or the answer that was written, so it doesn't show that the model never ran.
+bool namesContextLimit(std::string_view message);
 // A successful-looking response the model stopped because its context window filled up becomes a typed
 // context_exhausted failure (usage kept so the budget ledger still charges it).
 StructuredResponse normalizeResponse(StructuredResponse r);

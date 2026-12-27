@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cstdint>
 
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/stream.h"
 #include "midigenesis/qt/credentials.h"
@@ -268,6 +269,16 @@ mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, c
         else if (sr == "true") f.retryable = true;
     }
     return f;
+}
+
+bool isClaudeAddress(const QString& url) {
+    const QUrl u(url.trimmed(), QUrl::StrictMode);
+    return u.isValid() && u.scheme() == "https" && u.userInfo().isEmpty() && u.port(443) == 443 &&
+           mg::ai::classifyHttpRoute(u.host().toStdString()) == mg::ai::LiveRoute::ClaudeApi;
+}
+
+void markKnownFree(mg::ai::ProviderFailure& failure, const QString& url) {
+    failure.knownFree = failure.httpStatus == 400 && (isClaudeAddress(url) || mg::ai::namesContextLimit(failure.message));
 }
 
 mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::StructuredRequest& req) {
