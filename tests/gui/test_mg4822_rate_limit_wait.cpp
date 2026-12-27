@@ -303,17 +303,23 @@ void TestMg4822RateLimitWait::pauseAfterTheRecord() {
     QCOMPARE(t.server.requests.size(), 1);
 }
 
-// Another song is opened during the wait: the question is dropped; it is asked in neither song.
+// Another song is opened during the wait: the question is dropped and never asked.
 void TestMg4822RateLimitWait::otherSongEndsTheWait() {
     Limited t("retry-after: 2\r\n");
     QVERIFY2(t.askedAndLimited(), qPrintable(t.said()));
     t.panel->retryButton()->click();
     QVERIFY(t.flow->isBusy());
-    QVERIFY(t.w->document()->attachWorkspace(t.dir.filePath("other.mgworkspace")).ok());
+    // A window keeps its song folder; File > Open and New show another song as a new version in it.
+    Composition other;
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") other = *mgl::compile(*mgl::parseText(e.text).document).composition;
+    QVERIFY(!other.tracks.empty());
+    QVERIFY(t.w->document()->loadSong(other, "another song").ok());
     QVERIFY(!t.flow->isBusy());
+    QVERIFY2(t.said().startsWith("Not asked: another song was opened while the plan request waited. Nothing was sent."), qPrintable(t.said()));
     QTest::qWait(2500);  // past the pause
     QCOMPARE(t.server.requests.size(), 1);
-    QCOMPARE(t.recorded(), 0);
+    QCOMPARE(t.recorded(), 1);  // the first request only, as before the press
 }
 
 // The person locks a track during the wait: the plan could not keep it, so the question is dropped before it is recorded or sent.
