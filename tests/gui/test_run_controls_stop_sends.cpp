@@ -13,8 +13,10 @@
 #include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QSemaphore>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QThreadPool>
 #include <QTimer>
 #include <QtTest>
 
@@ -1106,8 +1108,19 @@ void TestRunControlsStopSends::windowBusy() {
     QTemporaryDir d;
     Studio s(d);
     const auto sid = s.newSession();
+    // The run's thread begins after the edit was told. In between the run asks the window, rightly, and nobody answers in this check.
+    auto* threads = QThreadPool::globalInstance();
+    const auto told = std::make_shared<QSemaphore>();
+    const auto go = qScopeGuard([told, threads, most = threads->maxThreadCount()] {
+        threads->setMaxThreadCount(most);
+        told->release();
+    });
+    threads->setMaxThreadCount(1);
+    threads->start([told] { told->acquire(); });
     QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid));
     QVERIFY(s.w->document()->apply("an edit", [](Composition& c) { c.tracks[0].notes[0].velocity ^= 1; return okStatus(); }));
+    QVERIFY(!s.mock->held);
+    told->release();
     for (int i = 0; i < 400 && !s.mock->held; ++i) QThread::msleep(25);  // no event is processed here
     QVERIFY(s.mock->held);
     s.mock->released = true;
