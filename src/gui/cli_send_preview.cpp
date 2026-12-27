@@ -350,7 +350,7 @@ QString CliSendPreviewDialog::pressSend() {
     }
     if (const Status st = lastCheck_ ? lastCheck_() : okStatus(); !st.ok()) {
         refusedCode_ = QString::fromStdString(st.error().code);
-        setStatus(QString::fromStdString(st.error().code + ": " + st.error().message));
+        sayStatus(QString::fromStdString(st.error().code + ": " + st.error().message), true);
         return refusedCode_;
     }
     send_->setEnabled(false);

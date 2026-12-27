@@ -102,7 +102,7 @@ A person who stopped a Claude Code send reads that it counts as a call, its numb
 
 - MG-4936 owns the window, the Stop button, a Stop before the start, and the end of the studio during a send.
 - New words, as defaults for the owner: "Call %1 was stopped. It counts as a call and is not sent again."; "Call %1 was started with
-  Claude Code and counts as a call."; "What Claude Code had answered is saved in %1."; "The window was closed before Send, so this request
+  Claude Code and counts as a call."; "What Claude Code had written so far is saved in %1."; "The window was closed before Send, so this request
   was not sent."; "The request had been sent to the Claude API (%1) and may be charged."
 - The factory's Ask window belongs to MG-4850 and MG-4852, the last look before a send to MG-4802 and MG-4805, a lost call record to
   MG-4774.

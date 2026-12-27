@@ -799,7 +799,12 @@ bool ProofEPanel::confirmSend() {
         announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         return false;
     }
-    if (!storedForSend() || lockedNow()) return false;  // MG-4740: before the question about an earlier reply, which stays
+    const auto refused = [this] {  // MG-4740; MG-4866 FR-003: the pressed Send says why it did nothing
+        if (storedForSend() && !lockedNow()) return false;
+        announce(this, AlertLevel::Assertive, statusText());
+        return true;
+    };
+    if (refused()) return false;  // before the question about an earlier reply, which stays
     std::vector<AiAnswerBox*> lost = answerBoxes_;  // MG-4260: the paid replies that only this window holds
     if (briefBox_ && pending_->step == "brief") lost.push_back(briefBox_);
     for (AiAnswerBox* box : lost)
@@ -808,7 +813,7 @@ bool ProofEPanel::confirmSend() {
             announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             return false;
         }
-    if (!storedForSend() || lockedNow()) return false;
+    if (refused()) return false;
     // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
     QPointer<ProofEPanel> self(this);
     const std::shared_ptr<se::Run> run = run_;

@@ -143,7 +143,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         out.replyFileComplete = !r.replyPath.isEmpty();
         QString note = QObject::tr("Call %1 was started with Claude Code and counts as a call.").arg(r.callNumber);  // MG-4865
         if (r.replyPath.isEmpty() && !r.streamPath.isEmpty())
-            note += QLatin1Char(' ') + QObject::tr("What Claude Code had answered is saved in %1.").arg(QDir::toNativeSeparators(r.streamPath));
+            note += QLatin1Char(' ') + QObject::tr("What Claude Code had written so far is saved in %1.").arg(QDir::toNativeSeparators(r.streamPath));
         out.callNote = note.toStdString();
         return out;
     }
