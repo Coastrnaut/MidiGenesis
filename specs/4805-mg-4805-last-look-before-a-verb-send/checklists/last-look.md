@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are both ways to Claude (Claude Code and the Claude API) covered by the requirements on Stop and Cancel? [Completeness, Spec §FR-002, §FR-003]
-- [ ] CHK002 Is every question that can be open between Send and the request named? [Completeness, Spec §Story 2]
-- [ ] CHK003 Is it stated what must not be counted or booked when a send is held back? [Completeness, Spec §FR-004]
+- [x] CHK001 Are both ways to Claude (Claude Code and the Claude API) covered by the requirements on Stop and Cancel? [Completeness, Spec §FR-002, §FR-003]
+- [x] CHK002 Is every question that can be open between Send and the request named? [Completeness, Spec §Story 2]
+- [x] CHK003 Is it stated what must not be counted or booked when a send is held back? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "directly before a verb leaves" fixed relative to questions and waits? [Clarity, Spec §FR-001]
-- [ ] CHK005 Is each reason that the page can give named? [Clarity, Spec §FR-005]
-- [ ] CHK006 Is the start of Claude Code clear as the point from which a call counts? [Clarity, Spec §Edge Cases]
+- [x] CHK004 Is "directly before a verb leaves" fixed relative to questions and waits? [Clarity, Spec §FR-001]
+- [x] CHK005 Is each reason that the page can give named? [Clarity, Spec §FR-005]
+- [x] CHK006 Is the start of Claude Code clear as the point from which a call counts? [Clarity, Spec §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the reasons agree with those of MG-4740 and MG-4749, without a second list? [Consistency, Spec §FR-007]
-- [ ] CHK008 Is the split of the cancel wording with MG-4784 free of conflict? [Consistency, Spec §Clarifications]
+- [x] CHK007 Do the reasons agree with those of MG-4740 and MG-4749, without a second list? [Consistency, Spec §FR-007]
+- [x] CHK008 Is the split of the cancel wording with MG-4784 free of conflict? [Consistency, Spec §Clarifications]
 
 ## Scenario Coverage
 
-- [ ] CHK009 Are requirements given for the next send after a stopped one? [Coverage, Spec §FR-006]
-- [ ] CHK010 Is a request that waits behind another one addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK011 Is closing the window during the look addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK009 Are requirements given for the next send after a stopped one? [Coverage, Spec §FR-006]
+- [x] CHK010 Is a request that waits behind another one addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK011 Is closing the window during the look addressed? [Coverage, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can each success criterion be measured by counting requests and booked calls? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK012 Can each success criterion be measured by counting requests and booked calls? [Measurability, Spec §SC-001, §SC-002]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK013 Is the remaining moment between the look and the start stated openly? [Assumption, Spec §Assumptions]
+- [x] CHK013 Is the remaining moment between the look and the start stated openly? [Assumption, Spec §Assumptions]
 
 ## Notes
 
