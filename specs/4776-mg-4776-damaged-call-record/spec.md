@@ -46,6 +46,17 @@ for the owner's list.
   answered, charged, rate-limited or not sent is refused with `route.api.resend_not_uncertain`; a cost record that can't be
   read refuses with `route.api.resend_record_damaged`; a call it doesn't hold goes on to the other checks (FR-004).
 
+### Session 2026-12-26 (after the second independent reading judge-4716-4776-second.md)
+
+Source: `C:/GIT/MidiGenesis-tmp/judge-4716-4776-second.md` (at 2c98f515d8; CHK003, CHK012 and the acceptance criteria of
+FR-015). Autonomous defaults, reversible lead decisions; wording only, nothing the product does changes.
+
+- Q: Does a missing record, or an empty one beside a damaged cost record, also stop a resend? → A: Yes, first, with the same
+  code and message as a new send (FR-016, `route.api.record_missing`); FR-004 now says so, and US4 scenario 7 and an edge
+  case show it.
+- Q: How is FR-015 accepted? → A: By US4 scenario 8 and an edge case: the song's own next send still names the song, the
+  title goes at the next Claude API send of another song, and at once when the AI exchanges are deleted.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person is told that a request may be missing (Priority: P1)
@@ -114,6 +125,8 @@ The person opens a song whose record of requests was deleted, or can't be read. 
 4. **Given** a song's first send stops between the reservation and the open line, **When** the song is opened again, **Then** its record exists, so it isn't called missing.
 5. **Given** the song's record is missing and its budget journal is damaged or can't be read, **When** the song is opened or the person sends, **Then** nothing is sent or reserved, and the notice and the message say that the record of its costs is damaged or can't be read, name both files, and say that the studio can send again only once the journal can be read.
 6. **Given** the song's record is there but empty and its budget journal is damaged or can't be read, **When** the person sends, **Then** nothing is sent or reserved, and the message says that the record is empty and the cost record must be put back (ruling 451).
+7. **Given** the song's record is missing and its budget journal holds a reserved amount, **When** the person sends one of its calls again, **Then** the resend is refused with the same code and message as a new send (FR-016), and nothing is sent or reserved.
+8. **Given** the song's call record was deleted or moved away, **When** the song itself sends, **Then** the refusal names the song by its kept title; **When** another song next sends through the Claude API, **Then** the title is no longer kept. **Given** the person deletes the records of the song's AI exchanges, **Then** the title goes at once (FR-015).
 
 ### Edge Cases
 
@@ -129,6 +142,8 @@ The person opens a song whose record of requests was deleted, or can't be read. 
 - The damaged line stays in the record, so the notice comes at each opening of the song.
 - The call record lost a closing line, but the record of costs shows the request ended: a resend is refused, so an answered request is never sent twice; when the cost record can't be read, the resend is refused as well.
 - An empty call record beside a damaged cost record: no send until the cost record can be read (ruling 451).
+- A missing call record, or an empty one beside a damaged cost record, also stops a resend, with the same message as a new send (FR-004, FR-016).
+- The song's call record is deleted or moved away: the song's own next send still names the song by its kept title; the title goes at the next Claude API send of any other song, and at once when the person deletes the song's AI exchanges (FR-015).
 - A damaged line never stops a new send, and never counts against the cost limit; the budget journal holds the amount.
 - Two windows send at nearly the same time: they never get the same request number.
 - The record is in use elsewhere for more than 10 seconds: the send is refused and its reserved amount is let go, as for any record that can't be written.
@@ -140,7 +155,7 @@ The person opens a song whose record of requests was deleted, or can't be read. 
 - **FR-001**: A line of the record that can't be read as a record MUST be counted, with its line number, wherever the studio shows a song's open requests, chooses a new request number or checks a resend. It MUST NOT be changed or removed.
 - **FR-002**: The notice of MG-4716 MUST name the damaged lines, say that requests may be missing without giving a number, and ask the person to check their Claude account before they send anything again. No second notice may be added.
 - **FR-003**: The status line of a window that asks no questions MUST say the same, also beside a number of open requests.
-- **FR-004**: A resend MUST be refused with its own code when a damaged line stands after the open line of that request, when no open line of that request is found and any line is damaged, or when the record can't be read. It MUST also read the record of the song's costs: a resend MUST be refused (route.api.resend_not_uncertain) when the cost entry of that request shows that it ended (charged, rate limited, spend refused or not sent), and (route.api.resend_record_damaged) when that cost record can't be read, so that an older copy of the call record or a failed closing line never lets an answered request be sent again (reader 5).
+- **FR-004**: A resend MUST be refused with its own code when a damaged line stands after the open line of that request, when no open line of that request is found and any line is damaged, or when the record can't be read. It MUST also read the record of the song's costs: a resend MUST be refused (route.api.resend_not_uncertain) when the cost entry of that request shows that it ended (charged, rate limited, spend refused or not sent), and (route.api.resend_record_damaged) when that cost record can't be read, so that an older copy of the call record or a failed closing line never lets an answered request be sent again. A resend of a song whose record is missing, or empty beside a cost record that is damaged or can't be read, MUST be refused first, with the code and message of FR-016 (route.api.record_missing), before the checks above.
 - **FR-005**: The resend checks MUST be made again in the same locked step that writes the resend line. A refusal there MUST send nothing and MUST let the reserved amount go.
 - **FR-006**: Each new line MUST start on a line of its own.
 - **FR-007**: The bytes of a normal line MUST stay as they are, and older records MUST read as before.
