@@ -465,8 +465,10 @@ const Question kQuestions[] = {
     {"gui/context_action_dialog.cpp", "Imported song", "No", Kind::Risky, "importedSongInAnAiAction", "No"},
     {"gui/experiment_monitor_panel.cpp", "title", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/export_assistant_dialog.cpp", "Replace existing files?", "cancel", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/factory_batch_close.cpp", "A batch of songs is being made", "back", Kind::Risky, "test_mg4850_close_batch::runPageWindowAsks", "back"},
+    {"gui/factory_batch_close.cpp", "A batch of songs isn't finished", "back", Kind::Risky, "test_mg4850_close_batch::waitingBatchIsNotLost", "back"},
+    {"gui/factory_batch_notice.cpp", "A batch of songs isn't finished", "back", Kind::Risky, "test_mg4850_close_batch::nextStartNamesThePausedBatch", "back"},
     {"gui/factory_run_page.cpp", "Rerun an uncertain cell?", "No", Kind::Risky, "rerunCell"},
-    {"gui/factory_run_page.cpp", "A factory run is going", "No", Kind::Risky, "closeDuringRun"},
     {"gui/keys_panel.cpp", "Remove key", "keep", Kind::Risky, "removeKey", "keep"},
     {"gui/lock_warning_box.cpp", "Locked material affected", "cancel", Kind::Risky, "source only: no send, consent or paid work", "cancel"},
     {"gui/mainwindow.cpp", "Settings file damaged", "message", Kind::Message, ""},
@@ -678,7 +680,6 @@ private slots:
     void removeKey();
     void enterInTheStorageWindow();
     void enterInTheKeysWindow();
-    void closeDuringRun();
     void answerThatWouldBeLost();
     void discardTheAnswer();
     void deleteTheReply();
@@ -1529,31 +1530,6 @@ void TestSafeQuestions::enterInTheKeysWindow() {
     QVERIFY2(person.others.isEmpty(), qPrintable(person.others.join(QStringLiteral(" | "))));
     QCOMPARE(vault->keys.size(), std::size_t(1));
     QVERIFY(vault->has("k1"));
-}
-
-// Three songs, one at a time; the window is closed while the first is being sent.
-void TestSafeQuestions::closeDuringRun() {
-    FactoryWindow f;
-    QVERIFY2(f.page->plan() && f.page->approve(), qPrintable(f.page->runStateText()));
-    gGate.sends = 0;
-    gGate.release = false;
-    struct Release {  // also when a check below fails: the run's thread is waited for
-        ~Release() { gGate.release = true; }
-    } release;
-    QVERIFY2(f.page->start(), qPrintable(f.page->runStateText()));
-    QTRY_COMPARE_WITH_TIMEOUT(gGate.sends.load(), 1, 30000);
-    for (const Answer a : kAnswers) {
-        Person person(a, QStringLiteral("Stop the run and close?"));
-        f.panel->close();
-        ONE_QUESTION(person, a);
-        QVERIFY(f.panel->isVisible());  // after Yes it closes when the song that was sent has ended
-        QVERIFY2(fs::exists(f.run / "STOP") == (a == Answer::Yes), nameOf(a));
-        QCOMPARE(gGate.sends.load(), 1);
-    }
-    gGate.release = true;
-    QTRY_VERIFY_WITH_TIMEOUT(!f.panel->isVisible(), 30000);
-    QCOMPARE(gGate.sends.load(), 1);
-    QVERIFY(!fs::exists(fac::attemptFolder(f.run, 2, 1)) && !fs::exists(fac::attemptFolder(f.run, 3, 1)));
 }
 
 // ---- what loses a paid answer, sends again, allows or stops ----

@@ -148,7 +148,14 @@ void KeysPanel::refresh() {
     for (const auto& r : led.rollovers) log_->addItem(QString::fromStdString(r.at + "  " + mg::ai::rolloverNoticeText(r)));
 }
 
+bool KeysPanel::recordNamed() {
+    if (!ledgerPath_.isEmpty()) return true;
+    setStatus(tr("There is no key-ring record to change (a test run gets none); nothing was changed."));
+    return false;
+}
+
 void KeysPanel::addFromClipboard() {
+    if (!recordNamed()) return;
     const std::string label = label_->text().trimmed().toStdString();
     if (auto s = mg::ai::validateKeyLabel(label); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
     if (!vault_) return setStatus(tr("No secure key store is available."));
@@ -186,6 +193,7 @@ bool KeysPanel::askRemove(const QString& label) {
 }
 
 void KeysPanel::removeSelected() {
+    if (!recordNamed()) return;
     const QString label = selectedLabel();
     if (label.isEmpty()) return setStatus(tr("Select a key to remove."));
     if (!vault_) return setStatus(tr("No secure key store is available."));
@@ -204,6 +212,7 @@ void KeysPanel::removeSelected() {
 }
 
 void KeysPanel::setCapSelected() {
+    if (!recordNamed()) return;
     const QString label = selectedLabel();
     if (label.isEmpty()) return setStatus(tr("Select a key to set its cap."));
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());

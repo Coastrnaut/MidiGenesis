@@ -29,6 +29,9 @@ namespace mgrv {
 // clamped to it.
 inline constexpr double kHardCapUsd = 91.711733;
 int run(const QStringList& args);
+// MG-4742: `run` for the program mg_real_run only (tests/tools/real_validation_main.cpp). Without it the tool loop of
+// `--backend cli` starts marked stand-ins only, also when a test drives these commands without --mock yes.
+int runPaidClient(const QStringList& args);
 // MG-1078: every option name the commands read (one table); any other name is refused with real.unknown_option.
 const std::set<std::string>& optionNames();
 // MG-1078 T026: the names one command accepts (the common names + that command's row); empty for an unknown command.

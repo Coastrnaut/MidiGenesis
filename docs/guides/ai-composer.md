@@ -837,6 +837,7 @@ With a pinned model, an answer is used only when it names exactly that model. An
 (`connect.served_model_mismatch`) and an answer that names no model (`connect.served_model_not_reported`) are not used;
 the window then sends nothing more until you connect again. The tokens of that answer still count, because it was billed.
 When the model that answered has no price in your price table, or gave no name, the highest possible cost of the request counts.
+This also holds for a batch. The chosen model's name with a date behind it costs the chosen model's price.
 The answer is kept: under "Refused AI answers" in AI activity, behind "Show refused plan", in "Kept AI plans", or in the
 window that asked. The message names both models; the list "Kept AI plans" shows only the date and time. Nothing of the answer
 reaches the song unless you use it.
@@ -1182,12 +1183,15 @@ reasoning token count is.
 1. Load the model of your choice in LM Studio and start the server. Check that it is listed:
    `curl -s http://127.0.0.1:1234/v1/models`.
 2. Build (`cmake --build --preset windows-msvc-release --target hybrid_run`) and run with the Qt `bin`
-   directory on `PATH`:
+   directory on `PATH`. A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`, so set it for
+   this run and clear it afterwards:
 
    ```powershell
+   $env:MG_NO_LIVE_CALLS = '0'
    build\windows-msvc\Release\mg_qt_tests.exe hybrid_run --model qwen/qwen3.8-27b `
      --endpoint http://127.0.0.1:1234/v1 --out-root .autonomy\evidence\MG-128\real-run `
      --revision (git rev-parse HEAD)
+   Remove-Item Env:MG_NO_LIVE_CALLS
    ```
 
    Options: `--max-tokens` (default 4096, the structured plan request cap), `--timeout-s` (default 900),
@@ -1231,11 +1235,15 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
   automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
   the section stops.
 - Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
+- A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`. Set it for this run only: `0` also lets the run use
+  your stored keys.
 
 ```powershell
+$env:MG_NO_LIVE_CALLS = '0'
 build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --authorization C:\path\to\approval.json --share engineering `
   --key-file C:\path\to\claude-api.txt `
   --out-root .autonomy\evidence\MG-181\real-smoke --revision (git rev-parse HEAD)
+Remove-Item Env:MG_NO_LIVE_CALLS
 ```
 
 Results go to `<out-root>/<UTC timestamp>/`. `evidence.json` and `summary.md` hold the listed model ids,

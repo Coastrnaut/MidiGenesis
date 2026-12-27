@@ -914,8 +914,13 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     std::optional<std::int64_t> charged;  // the priced usage; empty when no usage or no price is known
     KeyRingCost cost = KeyRingCost::ChargeWorst;
     if (resp.usage.reported) {
-        const CostEstimate c = estimateCost(resp.usage, prices_, req.model);
+        // MG-4969: the price of the model that answered. Without that price, or without a name from a real connection, the cost
+        // can't be known and the worst case is booked.
+        const bool unnamed = resp.model.empty() && !inner_.isMock();
+        const CostEstimate asked = estimateCost(resp.usage, prices_, req.model);
+        const CostEstimate c = unnamed ? CostEstimate{} : estimateCost(resp.usage, prices_, billedModel(prices_, req.model, resp.model));
         if (c.known) charged = chargedMicros(c.amount);
+        else if (asked.known) charged = std::max(worst, chargedMicros(asked.amount));
     } else if (!resp.ok) {
         cost = keyRingCostWithoutUsage(resp.failure);
     }

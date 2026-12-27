@@ -680,9 +680,13 @@ MG_TEST_MAIN_ARGS(r6_studio_keys_cli_check, int argc, char** argv) {
     g_prefix = "MidiGenesis/test/keys-" + hex(16) + "/ring/";
     setEnv("MIDIGENESIS_KEYRING_TEST_PREFIX", g_prefix);
     int rc = 2;
-    if (mode == "cli") rc = modeCli(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
-    else if (mode == "redaction") rc = modeRedaction(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
-    else if (mode == "import") rc = modeImport(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+    try {  // MG-4741: the made-up keys go away also when a check throws
+        if (mode == "cli") rc = modeCli(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+        else if (mode == "redaction") rc = modeRedaction(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+        else if (mode == "import") rc = modeImport(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+    } catch (const std::exception& e) {
+        EXPECT(false, e.what());
+    }
     removeScratchCredentials();
     EXPECT(scratchCredentialCount() == 0, "every scratch credential removed");
     if (rc != 0 || g_failures) {

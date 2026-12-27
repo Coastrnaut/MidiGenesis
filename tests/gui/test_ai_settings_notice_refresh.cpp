@@ -220,6 +220,41 @@ private slots:
         QVERIFY2(ms[0][12] < 10 && ms[1][12] < 10, qPrintable(times));
     }
 
+    // FR-010: marking the notice changes nothing else: no control is locked or changed, no setting and no key is written.
+    void theMarkChangesNothingElse() {
+        store_->items["planted/target"] = "planted, not a key";
+        AiSettingsPage page(deps());
+        const auto state = [&] {
+            QStringList all;
+            const auto* mark = page.findChild<QLabel*>("aiPrivacyStale");
+            for (const auto* w : page.findChildren<QWidget*>()) {
+                if (w == mark) continue;
+                QString value;
+                for (const char* name : {"text", "plainText", "checked", "currentIndex", "value"})
+                    if (const auto v = w->property(name); v.isValid()) value += v.toString() + "|";
+                all << QString("%1 %2 enabled=%3 %4").arg(w->metaObject()->className(), w->objectName(), w->isEnabled() ? "yes" : "no", value);
+            }
+            return all;
+        };
+        const auto fileBytes = [&] {
+            QFile f(dir_->filePath("settings.ini"));
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("unreadable");
+        };
+        QVERIFY(page.checkNotice().isEmpty());
+        const QStringList before = state();
+        const QByteArray settings = fileBytes();
+        const auto keys = store_->items;
+        QVERIFY(before.size() > 10);
+        policy_.shareTitle = !policy_.shareTitle;
+        QVERIFY(!page.checkNotice().isEmpty());
+        QVERIFY2(!page.noticeMark().isEmpty(), "without the mark this case shows nothing");
+        QCOMPARE(state(), before);
+        QCOMPARE(fileBytes(), settings);
+        QVERIFY(store_->items == keys);
+        QCOMPARE(detects_.load(), 0);
+        QCOMPARE(keyTests_.load(), 0);
+    }
+
     // FR-007 and FR-001: one alert per new state; the timer runs only while shown.
     void alertOncePerState() {
         AiSettingsPage page(deps());

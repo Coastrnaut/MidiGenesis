@@ -4,6 +4,7 @@
 
 #include <QStandardPaths>
 
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
 
@@ -70,6 +71,7 @@ mg::Result<CredentialSource> connectCredentialSource(const QString& keyRingLabel
 }
 
 QString defaultKeyRingLedgerPath() {
+    if (!mg::ai::defaultKeyRingRecordAllowed(kKeyRingCredentialPrefix)) return {};  // MG-4741
     return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/keyring-ledger.json");
 }
 

@@ -10,6 +10,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         target_link_libraries(r6_studio_keys_cli_check PRIVATE "-framework Security" "-framework CoreFoundation")
     endif()
     mg_apply_flags(r6_studio_keys_cli_check)
+    # MG-4741: no default record of caps, spend and terms in a test run (a planted folder; no key is stored or read).
+    mg_test_program(mg_core_tests key_record_check "${_mg872_dir}/key_record_check.cpp")
+    target_link_libraries(key_record_check PRIVATE mg_core)
+    mg_apply_flags(key_record_check)
+    add_test(NAME cli.mg4741_key_record_guard COMMAND mg_core_tests key_record_check $<TARGET_FILE:midigenesis_ws>
+             "${CMAKE_CURRENT_BINARY_DIR}/mg4741_key_record")
+    set_tests_properties(cli.mg4741_key_record_guard PROPERTIES TIMEOUT 120  # judged by its exit code
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     add_test(NAME cli.r6_studio_keys COMMAND mg_core_tests r6_studio_keys_cli_check cli $<TARGET_FILE:midigenesis_ws>
              $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/cli"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/transcript.txt")

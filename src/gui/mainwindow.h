@@ -243,6 +243,7 @@ public:
     }
     // Unattached song: 0 save, 1 discard, 2 cancel. Song workspace whose final save failed (RP-178 F2-01): 0 retry save,
     // 1 close anyway and lose the unsaved changes, 2 cancel, 3 save a recovery copy first (then asked again).
+    void setSessionEndWaitForTest(int ms) { sessionEndWaitMs_ = ms; }  // MG-4850: the minute after which closing asks again
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }
     // MG-1672: File > New on an unsaved song outside a song workspace asks first: 0 save, 1 discard, 2 cancel (any other
     // value = cancel). Default: the message box newSongUnsavedBox (Save default, Escape = Cancel).
@@ -458,6 +459,15 @@ private:
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();
     bool askToStopRequests();      // MG-4443: that question alone; true: stop them and close
+    struct StudioBatch;            // MG-4850: a batch window or a Run page that is making songs
+    bool mayStopBatch();           // MG-4850: a batch of songs that is being made; false: not closed (yet)
+    std::vector<StudioBatch> batchesGoing();
+    bool closesWhenBatchEnds_ = false;
+    void holdBatchesAtSessionEnd();
+    int sessionEndWaitMs_ = 60000;
+    QPointer<QObject> sessionEndWatch_;
+    std::vector<std::pair<QString, bool>> heldAtSessionEnd_;  // MG-4850: folders kept for the next start; true: of the Run page
+    bool sessionEnds_ = false;
     bool closesWhenRunEnds_ = false;  // MG-4399: the person stopped the run in order to close
     bool closesWhenSendEnds_ = false;  // MG-4936: the same for a Claude Code send in its own window
     void announceOpenRefused(const QString& status);  // MG-4049

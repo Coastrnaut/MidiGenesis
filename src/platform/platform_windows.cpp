@@ -860,4 +860,35 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     return result;
 }
 
+// MG-4848: the console calls this in a thread of its own. After the closing of the window the program is ended as soon as this
+// returns, so it waits until the work has recorded what happened.
+static BOOL WINAPI onConsoleEvent(DWORD event) {
+    const bool closing = event == CTRL_CLOSE_EVENT || event == CTRL_LOGOFF_EVENT || event == CTRL_SHUTDOWN_EVENT;
+    StopKey::pressed(closing ? StopKey::Press::Close : event == CTRL_BREAK_EVENT ? StopKey::Press::End : StopKey::Press::Key);
+    for (int i = 0; closing && i < 80 && StopKey::endNow(); ++i) Sleep(50);
+    return TRUE;
+}
+
+void StopKey::listen(bool on) {
+    if (on) SetConsoleCtrlHandler(nullptr, FALSE);  // a caller that ignores Ctrl+C passes that on
+    SetConsoleCtrlHandler(onConsoleEvent, on ? TRUE : FALSE);
+}
+
+void StopKey::say(const char* text, std::size_t size) {
+    DWORD written = 0;
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), text, static_cast<DWORD>(size), &written, nullptr);
+}
+
+void StopKey::quitLater() {
+    std::thread([] {
+        std::this_thread::sleep_for(std::chrono::seconds(8));
+        timeIsUp();
+    }).detach();
+}
+
+void StopKey::quit() {
+    TerminateProcess(GetCurrentProcess(), 5);  // the job objects of the started programs close with it (MG-3668)
+    std::abort();                              // not reached
+}
+
 }  // namespace mg::platform

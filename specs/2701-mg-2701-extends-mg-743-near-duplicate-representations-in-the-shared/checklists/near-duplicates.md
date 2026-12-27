@@ -32,7 +32,7 @@
 
 - [x] CHK012 Are pools of one, missing music, bad thresholds, sections without notes and songs without sections covered? [Edge Case, Spec §Edge Cases, §US1, §US4]
 - [x] CHK013 Is a performance bound stated? [Non-Functional, Spec §SC-007]
-- [x] CHK014 Is it stated that no CHART input or metric changes and that results are not legal determinations? [Scope, Spec §FR-008, §Notes]
+- [x] CHK014 Is it stated that no CHART input or metric changes and that results are not legal determinations? [Scope, Spec §FR-008, §Assumptions, §Notes]
 - [x] CHK015 Is the origin of fixture music stated (no copied music)? [Assumption, Spec §Assumptions]
 - [x] CHK016 Are splits proposed for the over-3-hour scope? [Scope, Spec §Notes]
 

@@ -3,6 +3,8 @@
 // reads no credential file; never passes --bare.
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/core/platform.h"
+#include "stop_key_child.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -33,6 +35,9 @@
 namespace mg::qt {
 
 using namespace mg::ai;
+
+// MG-4848: a second Ctrl+C or the closing of the console
+static const char* const kEndedNow = "the run was ended while Claude Code was working; the request may have been charged";
 
 std::string cliRunEndName(CliRunEnd e) {
     switch (e) {
@@ -233,12 +238,13 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     p.setWorkingDirectory(cell.path());
     p.setProcessEnvironment(env);
     p.setProcessChannelMode(QProcess::SeparateChannels);
-#ifndef _WIN32
-    if (cfg.endProcessTree) p.setChildProcessModifier([] { ::setpgid(0, 0); });  // MG-3668: own process group
-#endif
+    ChildTree tree(p, cfg.endProcessTree);  // MG-3668, MG-4848
+    if (platform::StopKey::endNow())
+        return refused(std::move(r), FailureKind::Cancelled, "cli.ended_now", kCliEndedBeforeStart);
     QElapsedTimer total;
     total.start();
     p.start();
+    tree.started();
     if (!p.waitForStarted(30000)) {
         r.end = CliRunEnd::StartFailed;
         r.failure = makeFailure(FailureKind::Unsupported, "cli.start_failed", "the CLI program could not be started");
@@ -250,36 +256,8 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         Running() { ++runsNow; }
         ~Running() { --runsNow; }
     } running;
-#ifdef _WIN32
-    // MG-3668: the child joins a job object (kill on close); processes it starts later join it too. A process the child
-    // starts before this assignment would not (the CLI starts its helpers much later than this).
-    struct Job {
-        HANDLE h = nullptr;
-        ~Job() { if (h) CloseHandle(h); }
-    } job;
-    if (cfg.endProcessTree) {
-        job.h = CreateJobObjectW(nullptr, nullptr);
-        HANDLE proc = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, static_cast<DWORD>(p.processId()));
-        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
-        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-        if (!job.h || !proc || !SetInformationJobObject(job.h, JobObjectExtendedLimitInformation, &limits, sizeof limits) ||
-            !AssignProcessToJobObject(job.h, proc)) {
-            if (job.h) CloseHandle(job.h);
-            job.h = nullptr;
-        }
-        if (proc) CloseHandle(proc);
-    }
-#endif
-    const auto endTree = [&] {
-        if (!cfg.endProcessTree) return;
-#ifdef _WIN32
-        if (job.h) TerminateJobObject(job.h, 1);
-#else
-        if (p.processId() > 0) ::kill(-static_cast<pid_t>(p.processId()), SIGKILL);
-#endif
-    };
     if (cancel && cancel->load()) {  // MG-4936: stopped while the program was starting; it isn't given the text
-        endTree();
+        tree.end();
         p.kill();  // own child only
         p.waitForFinished(5000);
         r.end = CliRunEnd::Cancelled;
@@ -311,7 +289,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     auto stop = [&](CliRunEnd end, FailureKind kind, const char* code, const char* message) {
         r.end = end;
         r.failure = makeFailure(kind, code, message);
-        endTree();  // MG-3668: the child's whole tree when asked
+        tree.end();  // MG-3668: the child's whole tree when asked
         p.kill();   // own child only
         p.waitForFinished(5000);
         out += p.readAllStandardOutput();
@@ -373,6 +351,11 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
             stopped = true;
             break;
         }
+        if (platform::StopKey::endNow()) {
+            stop(CliRunEnd::Cancelled, FailureKind::Cancelled, "cli.ended_now", kEndedNow);
+            stopped = true;
+            break;
+        }
         if (cfg.timeoutMs > 0 && total.elapsed() > cfg.timeoutMs) {
             stop(CliRunEnd::Timeout, FailureKind::Timeout, "cli.timeout", "the CLI run passed its wall-clock limit and was stopped");
             stopped = true;
@@ -389,6 +372,13 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         out += p.readAllStandardOutput();
         r.end = CliRunEnd::Exited;
         r.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
+        // MG-4848: Claude Code may have ended before the look above. Without its result line the song isn't finished, whatever the
+        // exit code says. A whole answer with a clean end stays the result.
+        if (platform::StopKey::endNow() && (r.exitCode != 0 || !parseCliStream(out.toStdString(), CliExpectations{}, false).sawResult)) {
+            r.end = CliRunEnd::Cancelled;
+            r.failure = makeFailure(FailureKind::Cancelled, "cli.ended_now", kEndedNow);
+            tree.end();
+        }
     }
     tellSilence(false);  // MG-4200: output in the last piece
     r.elapsedMs = total.elapsed();

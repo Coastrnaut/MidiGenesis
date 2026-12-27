@@ -68,7 +68,7 @@ A person who uses a screen reader hears that paid work ended and how, without se
    wrote the song.
 9. **Given** the batch window, **When** the pilot has ended but some of its songs did not arrive, **Then** the status says how many are missing
    and doesn't call the pilot done; it is announced once and interrupts.
-10. **Given** the batch window between two steps, **When** the person presses Stop, **Then** "The batch is stopped. Nothing more is sent." is
+10. **Given** the batch window between two steps, **When** the person presses Stop, **Then** "The batch is stopped. No further song is sent until you press Resume." is
     announced once, politely; **When** the stop can't be written, **Then** the reason is announced once and interrupts.
 11. **Given** Vary with several answers, **When** some are stored and others were refused or could not be stored or listed, **Then** the action
     window announces both once and interrupts, and the studio doesn't add that the action is stored.
@@ -177,7 +177,7 @@ A person who uses a screen reader hears that paid work ended and how, without se
   Resume Alt+U in the run controls; Request generation Alt+Q in the energy curve.
 - New words, as defaults for the owner: "; AI panel: cost limit reached"; "Nothing was sent (code): your cost limit has no room for this
   request. Raise the limit in the Models panel, then press Prepare. The song is unchanged."; "The pilot has ended, but 1 of its 4 songs did not
-  arrive. Look at the list before you press Release. Nothing more is sent until then."; "The batch is stopped. Nothing more is sent."
+  arrive. Look at the list before you press Release. Nothing more is sent until then."; "The batch is stopped. No further song is sent until you press Resume."
 - New underlined letters: Replace files on F, Remove it (private marks) on M, Remove previewed permanently on V.
 - Limits of the other ways to the AI already reach the status bar (read, not run). Limits of Claude Code are said in its send window. When that window
   refuses a Send and the person closes it, the panel that asked then says its own result: those are two events.

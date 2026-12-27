@@ -784,6 +784,12 @@ refusal stops the run; a rate limit and the session limit (below) pause it; noth
 For the CLI route these checks are made again after the usage reading. On every route no song starts while another one's reply
 has come but its record isn't finished.
 
+**Stop with Ctrl+C** (MG-4848): one press works like `factory stop`, but leaves no `STOP` file. No further song starts, the songs under
+way are finished and stored, and the command ends with exit code 5 (`factory.stop_asked`). A second press at least a second later, Ctrl+Break or closing
+the console ends Claude Code and the command at once; a song under way whose whole answer has not come is then recorded as uncertain
+(`cli.ended_now`), because it may have been charged. The same `factory run` or `factory interleave` goes on with the songs that have no
+attempt yet; only `factory rerun` sends an uncertain or refused song. The same `factory rerun` sends its song again. A run started with `--detach` has no console: use `factory stop`.
+
 **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
 sending to Anthropic. To stop it, run `factory stop` with its run folder.
 

@@ -162,10 +162,11 @@ void TestProviderPanel::apiKeyWindowsCredentialManagerRoundTrip() {
           "apiKeyFieldUsesCredentialStoreOnly covers the panel with an in-memory store");
 #endif
     QTemporaryDir d;
-    const QString target = "MidiGenesis/test-mg172-" + QUuid::createUuid().toString(QUuid::Id128);
+    const QString target = "MidiGenesis/test/mg172-" + QUuid::createUuid().toString(QUuid::Id128);
     auto store = std::make_shared<qt::WindowsCredentialStore>();
     auto o = opts(d, store);
     o.credentialTarget = target;
+    const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });  // also after a failed check (MG-4741)
     {
         MainWindow w(o);
         QVERIFY(!w.models()->hasApiKey());
@@ -175,7 +176,6 @@ void TestProviderPanel::apiKeyWindowsCredentialManagerRoundTrip() {
         w.models()->removeApiKey();
     }
     QVERIFY(!store->read(target).has_value());
-    (void)store->remove(target);
 }
 
 void TestProviderPanel::localProfiles() {

@@ -52,8 +52,9 @@ public:
     std::vector<StructuredResponse> script;
     std::vector<StructuredRequest> seen;
     std::function<void()> during;  // runs inside send (re-entrant and cancel cases)
+    bool mock = true;  // false: stands in for a real connection, still in process
     std::string name() const override { return "mock-claude"; }
-    bool isMock() const override { return true; }
+    bool isMock() const override { return mock; }
     ProviderCapabilities capabilities() const override {
         ProviderCapabilities c;
         c.kind = ProviderKind::Claude;
@@ -190,10 +191,11 @@ void otherModelCase() {
     reply.refusedText = "CHART v1 ...";
     reply.usage = okReply("").usage;
     reply.model = "claude-dearer";
-    auto noPrice = reply, noName = reply;
+    auto noPrice = reply, noName = reply, dated = reply;
+    dated.model = options(d).model + "-20261201";  // the pinned model's own name with its date: the pinned model's price
     noPrice.model = "claude-without-a-price";
     noName.model.clear();
-    p->script = {reply, failReply(FailureKind::PolicyRefused, kPinMismatchCode, 0), noPrice, noName};
+    p->script = {reply, failReply(FailureKind::PolicyRefused, kPinMismatchCode, 0), noPrice, noName, dated};
     auto o4969 = options(d);
     ModelPrice dearer;
     dearer.model = reply.model;
@@ -225,6 +227,58 @@ void otherModelCase() {
         const auto pots = j.value().readOut().value().pots;
         EXPECT(pots.at("create").settled == 22000 && pots.at("create").held > held);
         held = pots.at("create").held;
+    }
+    const SendOutcome own = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(!own.ok && own.costMicros == std::int64_t(11000));
+}
+
+// MG-4969, ruling 454: the name in the answer decides its cost, whether a model was pinned or not (no pin check stands here), and
+// also when the answer failed for another reason after it arrived.
+void costByTheNameCase() {
+    struct Case {
+        const char* what;
+        std::string served;
+        bool mock;
+        std::int64_t cost;  // 0: not known, the reservation stays
+    };
+    const std::string asked = options({}).model;
+    for (const char* code : {"", "provider.malformed", "response.schema"}) {
+        for (const Case& c : {Case{"the model asked for", asked, false, 11000}, Case{"a dearer model", "claude-dearer", false, 22000},
+                              Case{"with its date", asked + "-20261201", false, 11000}, Case{"no price", "claude-without-a-price", false, 0},
+                              Case{"no name", "", false, 0}, Case{"no name from a mock", "", true, 11000}}) {
+            const fs::path d = freshDir("cost_by_name");
+            auto p = std::make_shared<ScriptProvider>();
+            p->mock = c.mock;
+            auto reply = okReply("CHART v1 ...");
+            if (*code) {
+                reply.ok = false;
+                reply.failure = makeFailure(FailureKind::MalformedResponse, code, "mock failure", 200);
+            }
+            reply.model = c.served;
+            p->script = {reply};
+            auto o = options(d);
+            ModelPrice dearer;
+            dearer.model = "claude-dearer";
+            dearer.inputPerMTok = 20.0;
+            dearer.outputPerMTok = 100.0;
+            (void)o.prices.set(dearer);
+            auto r = make(p, o);
+            EXPECT(r->grantConsent(kProject).ok());
+            const SendOutcome out = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+            const auto read = j.ok() ? j.value().readOut() : decltype(j.value().readOut())::fail("test", "no journal");
+            const auto close = lines(d / "projects" / projectKey(kProject) / "calls.jsonl").back();
+            const bool right = out.ok == !*code && out.reply == "CHART v1 ..." && read.ok() && close["event"].asString() == "close" &&
+                               (c.cost > 0 ? out.costMicros == c.cost && close["cost_micros"].asInt() == c.cost && read.value().pots.at("create").settled == c.cost &&
+                                                 read.value().pots.at("create").held == 0
+                                           : !out.costMicros && close["cost_micros"].isNull() && read.value().pots.at("create").settled == 0 &&
+                                                 read.value().pots.at("create").held > 50000);
+            if (!right)
+                std::printf("FAIL verb route: %s%s%s: cost %lld, settled %lld, held %lld, expected %lld\n", c.what, *code ? ", " : "", code,
+                            static_cast<long long>(out.costMicros.value_or(-1)), read.ok() ? static_cast<long long>(read.value().pots.at("create").settled) : -1LL,
+                            read.ok() ? static_cast<long long>(read.value().pots.at("create").held) : -1LL, static_cast<long long>(c.cost));
+            EXPECT(right);
+        }
     }
 }
 
@@ -1967,6 +2021,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     if (which == "all") {
         sendCase();
         otherModelCase();
+    costByTheNameCase();
         consentCase();
         consentTextCase();
         refusalCases();

@@ -28,6 +28,14 @@ Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 44
 
 - Q: Which scenario checks FR-009 (the name 'Notice status' and the keyboard)? → A: User Story 1 scenario 4.
 
+### Session 2026-12-27
+
+Repair of the outside reader's findings (gate 9, requirements-read.md), no question asked, no requirement changed.
+
+- Q: What happens in User Story 1 scenario 4? → A: The person moves through the page with assistive technology or the Tab key.
+- Q: Which scenario and which measure check FR-010 (the mark blocks and starts nothing)? → A: User Story 1 scenario 5 and SC-007.
+- Q: Which of the timed checks does SC-006 judge? → A: The middle value of 25 checks in each of two states (amendment 001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See that the notice no longer matches the settings (Priority: P1)
@@ -51,8 +59,10 @@ and names the title line.
    it again." and the notice text itself is unchanged until the person refreshes.
 3. **Given** the context size limit of the sharing choices changes, **When** the check runs, **Then** the mark names
    exactly the lines the core comparison reports for that change.
-4. **Given** the mark is shown, **Then** assistive technology reads it under the name 'Notice status', and Tab reaches
-   Refresh notice after the notice.
+4. **Given** the mark is shown, **When** the person moves through the page with assistive technology or the Tab key, **Then**
+   assistive technology reads the mark under the name 'Notice status', and Tab reaches Refresh notice after the notice.
+5. **Given** the page shows a current notice, **When** the check marks it as out of date, **Then** every action of the page
+   is as available as before, and the mark starts none (FR-010).
 
 ---
 
@@ -137,7 +147,10 @@ counts stay 0 and no server exists.
 - **SC-003**: 50 checks and 50 refreshes start 0 detections and 0 key tests; the test opens no server.
 - **SC-004**: The alert center gets exactly one message per new out-of-date state, not one per check.
 - **SC-005**: The existing AI settings page checks pass unchanged.
-- **SC-006**: One check takes under 10 ms on the planted page (the timed check never makes the page wait).
+- **SC-006**: One check takes under 10 ms on the planted page (the timed check never makes the page wait). The middle value
+  of 25 checks is judged, in each of two states on its own (amendments/001.md).
+- **SC-007**: When the mark appears, 0 of the page's buttons and fields change whether they can be used, and 0 detections,
+  key tests and saves start.
 
 ## Assumptions
 

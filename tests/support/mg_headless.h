@@ -1,7 +1,12 @@
 // Headless start of the consolidated test runners (tests/cmake/MidiGenesisTestRunners.cmake).
 //
 // A test or tool program run straight from a shell (no CTest environment) must never show a window or a dialog on the
-// desktop. The runner's main() calls prepareHeadlessStart() before any program constructs its Q*Application:
+// desktop, reach a real model or use the person's stored keys. The runner's main() calls prepareHeadlessStart() before
+// any program constructs its Q*Application:
+//   - MG_NO_LIVE_CALLS (MG-4742) unset or empty -> 1, first of all and inherited by child processes. CTest sets it too; this
+//     covers a direct start. "0" is kept and announced on stderr (for hybrid_run and provider_smoke, docs/guides/
+//     ai-composer.md). The product reads every value but "1" as off, so any other value, a misspelling, becomes 1.
+//     mg_real_run (consented paid runs) also starts here and asks for LiveCalls::AsGiven: its variable is left alone;
 //   - QT_QPA_PLATFORM unset or empty -> offscreen (an explicit value, e.g. "windows" for the native screenshot
 //     inventory, is respected);
 //   - QT_PLUGIN_PATH unset or empty -> the Qt plugins folder found at configure time (MG_QT_PLUGINS_DIR). The build
@@ -157,7 +162,25 @@ inline void preflightPlatformPlugin(int argc, char** argv) {
 }
 #endif
 
-inline void prepareHeadlessStart([[maybe_unused]] int argc, [[maybe_unused]] char** argv) {
+// MG-4742: the live-call guard is on unless the person wrote exactly 0.
+inline void guardLiveCalls() {
+    constexpr const char* kName = "MG_NO_LIVE_CALLS";
+    const char* v = std::getenv(kName);
+    if (v == nullptr || *v == '\0') {
+        setEnv(kName, "1");
+    } else if (std::strcmp(v, "0") == 0) {
+        std::fprintf(stderr, "test runner: MG_NO_LIVE_CALLS=0: the guard is OFF; real models and stored keys can be reached\n");
+    } else if (std::strcmp(v, "1") != 0) {
+        std::fprintf(stderr, "test runner: MG_NO_LIVE_CALLS='%s' is not 0 or 1; the guard is ON (use 0 to turn it off)\n", v);
+        setEnv(kName, "1");
+    }
+}
+
+// AsGiven leaves MG_NO_LIVE_CALLS as it is; only mg_real_run, the client of the consented paid runs, asks for it.
+enum class LiveCalls { Guarded, AsGiven };
+
+inline void prepareHeadlessStart([[maybe_unused]] int argc, [[maybe_unused]] char** argv, LiveCalls live = LiveCalls::Guarded) {
+    if (live == LiveCalls::Guarded) guardLiveCalls();
 #ifdef _WIN32
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
     _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);

@@ -121,7 +121,7 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 - **FR-001**: The preset answer of every question that can send, spend, give consent, delete, or stop paid work MUST be the answer
   that does none of these, and Escape and the close button MUST give that same answer.
 - **FR-002**: "Answer lost" MUST preset Cancel, "Send a repair request?" No, "Remove candidates" No, "Delete this request?" No,
-  "A factory run is going" No.
+  "A batch of songs is being made" Back (it took the place of "A factory run is going" with MG-4850).
 - **FR-003**: Removing a Claude key in the keys window, by key or by button, MUST ask first, name the key's label and preset
   "Keep the key".
 - **FR-004**: Decision keys of the approval inbox and of the candidate decisions MUST NOT repeat while held.

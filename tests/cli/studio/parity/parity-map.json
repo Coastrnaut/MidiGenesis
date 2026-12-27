@@ -3539,10 +3539,6 @@
       "kind": "exempt",
       "class": "confirmation"
     },
-    "dialog:QMessageBox:A factory run is going": {
-      "kind": "exempt",
-      "class": "confirmation"
-    },
     "dialog:QMessageBox:About MidiGenesis": {
       "kind": "exempt",
       "class": "help"

@@ -22,7 +22,7 @@ Expected: all pass, 0 requests at a real provider.
 | US1.10 | the offer presets the model | `localModelOffer` |
 | US1.11 | "Create candidate" is preset again | `enterInAFieldOfAnAiAction` |
 | US1.12 | "Send" or "Send once" answers to Enter again (one fault each) | `enterInTheNewSongWindow` |
-| US2.1 to US2.4 | each preset removed | `removeCandidates`, `eraseRequest`, `removeKey`, `closeDuringRun` |
+| US2.1 to US2.4 | each preset removed | `removeCandidates`, `eraseRequest`, `removeKey`; the batch question: `test_mg4850_close_batch::runPageWindowAsks` |
 | US2.5 | key repeat on in the approval inbox (reject, approve) | `heldRejectKey` |
 | FR-004 | key repeat on in the candidate decisions | `heldKeepKeyOfACandidate` |
 | FR-001 | the Escape answer is the other one, in the boxes about a paid answer, a second send, a role's consent and the end of a run | `answerThatWouldBeLost`, `discardTheAnswer`, `deleteTheReply`, `sendAgain`, `consentOfARole`, `cancelRun` |

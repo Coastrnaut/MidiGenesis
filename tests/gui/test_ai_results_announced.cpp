@@ -420,14 +420,15 @@ void TestAiResultsAnnounced::batchStopAfterThePilot() {
     {
         Listener heard;
         QVERIFY(view.stop());
-        QCOMPARE(view.statusText(), QStringLiteral("The batch is stopped. Nothing more is sent."));
+        QCOMPARE(view.statusText(), QStringLiteral("The batch is stopped. No further song is sent until you press Resume."));
         SAID_ONCE(heard, view.statusText(), false);
     }
     QDirIterator it(d.filePath(QStringLiteral("runs")), {QStringLiteral("run.json")}, QDir::Files, QDirIterator::Subdirectories);
     QVERIFY(it.hasNext());
     QVERIFY(QFile::remove(it.next()));  // the run folder can't take the note any more
     Listener heard;
-    QVERIFY(!view.stop());
+    QVERIFY(view.stop());  // MG-4852: it holds in this studio all the same
+    QVERIFY2(view.statusText().contains(QStringLiteral("It holds in this studio only")), qPrintable(view.statusText()));
     SAID_ONCE(heard, view.statusText(), true);
 }
 

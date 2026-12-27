@@ -909,7 +909,7 @@ mg::ai::StructuredResponse PersistentBudgetProvider::forward(const mg::ai::Struc
         st.inputTokens = resp.usage.inputTokens + resp.usage.cacheCreationInputTokens + resp.usage.cacheReadInputTokens;
         st.outputTokens = resp.usage.outputTokens;
         // MG-4969: an answer without the name it should have can be another model's: no cost, so the reservation stays.
-        if (!resp.model.empty() || !expectName_) st.costMicros = costToMicros(estimateCost(resp.usage, prices_, resp.model.empty() ? model : resp.model), false);
+        if (!resp.model.empty() || !expectName_) st.costMicros = costToMicros(estimateCost(resp.usage, prices_, billedModel(prices_, model, resp.model)), false);
     }
     if (resp.ok && !resp.model.empty()) expectName_ = true;
     st.failureCode = resp.ok ? std::string() : resp.failure.code.substr(0, 64);
