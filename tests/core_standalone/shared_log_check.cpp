@@ -31,6 +31,7 @@
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/send_rights.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/record_append.h"
@@ -135,7 +136,8 @@ int childMain(const std::vector<std::string>& a) {
     if (mode == "hold") {
         platform::NamedProcessLock lock(recordLockName(log));
         if (!lock.acquire(false)) return 5;
-        put(dir / "held", "1");
+        std::error_code te;  // off Windows the lock is a file in the temporary folder, and a test program has one of its own
+        put(dir / "held", mg::pathToUtf8(fs::temp_directory_path(te)));
         std::error_code ec;  // for 60 s: stopped by the parent, or until it says so
         for (int i = 0; i < 1200 && !fs::exists(dir / "release", ec); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(50));
         return 0;

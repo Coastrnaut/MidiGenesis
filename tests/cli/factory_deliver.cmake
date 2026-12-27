@@ -10,10 +10,30 @@ if(LOCKED)  # MG-4777: a second run of this script beside a program that holds t
         endif()
         execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.1)
     endforeach()
+    # Off Windows a lock is a file in the temporary folder: the delivery uses the folder of the program that holds the lock.
+    if(NOT CMAKE_HOST_WIN32)
+        foreach(i RANGE 50)
+            file(READ "${where}/held" held_temp)
+            if(NOT held_temp STREQUAL "")  # there, but perhaps not written yet
+                break()
+            endif()
+            execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.1)
+        endforeach()
+        set(ENV{TMPDIR} "${held_temp}")
+    endif()
     execute_process(COMMAND "${EXE}" factory deliver "${SONG}" --album "${ALBUM}" --run "${DIR}" --index "${INDEX}" --index-root "${DIR}" --prints "${PRINTS}"
                     RESULT_VARIABLE status OUTPUT_VARIABLE reply ERROR_VARIABLE err)
     file(WRITE "${OUT}" "${status} ${reply}${err}")
     file(WRITE "${where}/release" "1")
+    return()
+endif()
+if(RACE)  # MG-4777: one of the deliveries at the same time. It writes no answer: the commands of one execute_process are a pipe, and a
+    # program that writes into it after the next one has ended is stopped by SIGPIPE off Windows.
+    execute_process(COMMAND "${EXE}" factory deliver "${SONG}" --album "${ALBUM}" --run "${DIR}" --index "${INDEX}" --prints "${PRINTS}"
+                    RESULT_VARIABLE status OUTPUT_QUIET ERROR_VARIABLE err)
+    if(NOT status STREQUAL "0")
+        message(FATAL_ERROR "deliver ${SONG}: ${status}: ${err}")
+    endif()
     return()
 endif()
 file(REMOVE_RECURSE "${DIR}")
@@ -201,7 +221,8 @@ foreach(x 010 011 012 013)
     run(0 factory record init "${DIR}/songs/${x}" --header "${DIR}/header.json")
     execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${DIR}/songs/${x}" OUTPUT_QUIET)
     make_ready("${DIR}/songs/${x}" 1)
-    list(APPEND race COMMAND "${EXE}" factory deliver "${DIR}/songs/${x}" --album "${DIR}/album-race" --run "${DIR}" --index "${DIR}/race.csv" --prints "${DIR}/race.json")
+    list(APPEND race COMMAND "${CMAKE_COMMAND}" -DRACE=1 "-DEXE=${EXE}" "-DDIR=${DIR}" "-DSONG=${DIR}/songs/${x}" "-DALBUM=${DIR}/album-race"
+                             "-DINDEX=${DIR}/race.csv" "-DPRINTS=${DIR}/race.json" -P "${CMAKE_CURRENT_LIST_FILE}")
 endforeach()
 file(WRITE "${DIR}/race.csv" "path,brief,sha256\n")
 execute_process(${race} RESULTS_VARIABLE codes OUTPUT_VARIABLE reply ERROR_VARIABLE err)
