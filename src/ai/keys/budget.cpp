@@ -91,16 +91,26 @@ std::string formatCost(const CostEstimate& c) {
 
 std::int64_t estimateInputTokensUpperBound(const StructuredRequest& req) {
     std::size_t chars = req.system.size();
+    std::int64_t thinking = 0;
     for (const auto& t : req.turns) {
-        chars += t.text.size() + t.role.size();
+        std::size_t own = t.text.size() + t.role.size();
         // Tool-loop turns: the assistant's tool calls and the tool results are sent as input too.
-        for (const auto& c : t.toolCalls) chars += c.id.size() + c.name.size() + c.input.dump().size();
-        for (const auto& r : t.toolResults) chars += r.toolUseId.size() + r.content.size();
+        for (const auto& c : t.toolCalls) own += c.id.size() + c.name.size() + c.input.dump().size();
+        for (const auto& r : t.toolResults) own += r.toolUseId.size() + r.content.size();
+        chars += own;
+        if (t.contentBlocks.empty()) continue;
+        // MG-5240: an answer that goes back with its thinking. The service bills all of it as input, also the thinking that it only
+        // sent as a short signature, so the answer counts at least what the service counted for it, or its size when that is more.
+        std::size_t kept = own;
+        for (const auto& b : t.contentBlocks)
+            if (const std::string type = b["type"].asString(); type != "text" && type != "tool_use") kept += b.dump().size();
+        const auto bytes = static_cast<std::int64_t>((kept + 1) / 2);
+        thinking += std::max<std::int64_t>(0, std::max(std::min<std::int64_t>(t.answerTokens, 1'000'000'000), bytes) - static_cast<std::int64_t>(own / 2));
     }
     for (const auto& t : req.tools) chars += t.name.size() + t.description.size() + t.inputSchema.dump().size();
     if (req.outputSchema) chars += req.outputSchema->dump().size();
     const auto turns = static_cast<std::int64_t>(req.turns.size()) + 1;  // +1 for the system/tool preamble
-    return static_cast<std::int64_t>((chars + 1) / 2) + 16 * turns;
+    return static_cast<std::int64_t>((chars + 1) / 2) + 16 * turns + thinking;
 }
 
 PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTable& prices, const std::string& model) {
