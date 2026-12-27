@@ -1607,6 +1607,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `cliRouteWithdraw` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: withdraws every project consent for the route |
 | `cliRouteAnnouncement` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: announces the route, CLI version and model |
 | `cliRouteStatus` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: result of the last settings action |
+| `cliRouteStartNew` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-4833: shown only while the settings file can't be read or is gone; two presses start with new settings, the old file is kept |
 | `cliRouteOpenNetworkMode` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-4279: shown when "Local only" refused the request; opens the network mode list, changes nothing |
 | `cliSendPreview` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: the send preview; nothing starts until Send |
 | `cliPreviewNetworkMode` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-4110: shown when no network mode was chosen, so this send goes online |
