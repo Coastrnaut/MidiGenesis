@@ -1,7 +1,8 @@
 // MG-2422 T013: the offline journey table (mg::shell::offlineJourney) walked in the real studio window, offscreen.
 // walk: every step's keys come from the table and the catalogue and are pressed one by one; the control the step names
 // is there with its spoken name, and the studio's own words begin with the announcement in the table. No pointer event, no
-// transport attempt, host lookup or network object, and no dialog besides the start screen, the command palette and the Settings window.
+// host lookup or network object, exactly one look for a local model (127.0.0.1:1234, when Provider studio opens: MG-589, ruling 461;
+// a second look, another address or port, or a look at another step is red), and no dialog besides the start screen, the command palette and the Settings window.
 // The two file dialogs belong to the system: a stand-in answers them, which counts as the typed name and Enter.
 // menuLettersMatch: the menu letters that the catalogue (and so the palette and the help) states are the ones the menus have.
 // Automated evidence; no screen reader was used.
@@ -23,8 +24,10 @@
 #include <QTemporaryDir>
 #include <QtTest>
 #include <functional>
+#include <mutex>
 
 #include "accessible_naming.h"
+#include "ai_connection_wiring.h"
 #include "ai_verb_transport.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/online_offer.h"
@@ -137,6 +140,22 @@ void TestOfflineJourneyWindow::walk() {
     qApp->installEventFilter(&watch);
     const auto before = qt::transportCounters();
     MainWindow w(opts(d));
+    std::mutex looksMutex;  // the look runs on a worker thread
+    QStringList looks;      // every address that was asked, with what opened it
+    auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"));
+    QVERIFY(wiring);
+    wiring->setDetectRunner([&](const qt::LocalDetectOptions& o, const std::atomic<bool>& cancel) {
+        const auto r = qt::detectLocalModels(o, cancel);  // the real look; the switch MG_NO_LIVE_CALLS refuses it before a socket opens
+        const std::lock_guard lock(looksMutex);
+        for (const QString& url : r.probed) looks << qt::probeTriggerName(o.trigger) + QLatin1Char(' ') + url;
+        return r;
+    });
+    const QStringList oneLook{QStringLiteral("ai_settings_opened http://127.0.0.1:1234/api/v1/models")};
+    const auto looksNow = [&] {
+        const std::lock_guard lock(looksMutex);
+        return looks;
+    };
+    bool studioOpened = false;
     StudioShell* shellWindow = w.studioShell();
     SimpleComposePage* page = shellWindow->composePage();
     QVERIFY(!verbBackendChosen());  // Create makes the song on this computer and looks for no program
@@ -198,6 +217,13 @@ void TestOfflineJourneyWindow::walk() {
         const QString expected = q(step.announcement);
         const bool said = QTest::qWaitFor([&] { return says[id]().startsWith(expected); }, step.id == "generate_offline" ? 120000 : 5000);
         QVERIFY2(said, qPrintable(id + ": expected '" + expected + "', the studio says '" + says[id]() + "'; focus " + where()));
+        if (step.id == "open_provider_studio") {
+            studioOpened = true;
+            QTRY_COMPARE_WITH_TIMEOUT(looksNow(), oneLook, 10000);
+        }
+        // The counter sees every request of the program, the list only this look: both must be the same one.
+        QCOMPARE(looksNow(), studioOpened ? oneLook : QStringList());
+        QVERIFY2(qt::transportCounters().attempts - before.attempts == (studioOpened ? 1u : 0u), qPrintable(id + ": another request was made"));
         if (step.id == "generate_offline") QVERIFY(notes(w.document()->comp()) > 0);
         if (step.id == "play") QVERIFY(w.transport()->isPlaying());
     }
@@ -217,7 +243,8 @@ void TestOfflineJourneyWindow::walk() {
     for (const QString& shown : watch.dialogs)
         QVERIFY2(shown.startsWith(QLatin1String("startScreen/")) || shown.startsWith(QLatin1String("commandPalette/")) || shown.startsWith(QLatin1String("settingsWindow/")), qPrintable("a dialog was shown: " + shown));
     const auto after = qt::transportCounters();
-    QCOMPARE(after.attempts, before.attempts);
+    QCOMPARE(after.attempts - before.attempts, std::uint64_t(1));
+    QCOMPARE(looksNow(), oneLook);
     QCOMPARE(after.hostLookups, before.hostLookups);
     QCOMPARE(after.networkObjects, before.networkObjects);
     QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());

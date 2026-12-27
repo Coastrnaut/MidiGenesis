@@ -67,6 +67,12 @@ Correction found by the same walk (a reversible lead default, not an owner appro
 - Q: Which key makes the new song after Provider studio? → A: Esc. Provider studio opens in the Settings window; Esc closes it and
   the description of the empty song has the focus again, so Ctrl+1 and Tab aren't needed. The whole journey takes 15 key actions.
 
+Ruling 461 of the lead (reversible):
+
+- Q: May the walk contact anything? → A: Exactly one look for a local model, only at 127.0.0.1:1234 and only when Provider studio opens
+  (opening the AI settings asks for it, MG-589). A second look, another address or port, or a look at another step fails the walk.
+  That there is no look after Compose offline, because the page says that nothing is contacted, is MG-5244.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A keyboard and screen-reader user completes the offline journey (Priority: P1)
@@ -89,8 +95,8 @@ window and US1 scenario 4 are tested by the window-walk split.
    route), **Then** the mode reads "Offline" and the status says in words that nothing is contacted.
 3. **Given** the provider studio, **When** the person goes on with new song, generate, play, save and export by
    keyboard, **Then** each step's control has a spoken name and each finished step is announced in words.
-4. **Given** the whole journey, **When** it ends, **Then** no transport attempt, host lookup or network object was made
-   and no consent prompt was shown.
+4. **Given** the whole journey, **When** it ends, **Then** nothing was contacted except the one look of FR-007, no host
+   lookup or network object was made and no consent prompt was shown.
 5. **Given** "don't show again" is stored, **When** the journey is checked, **Then** it has 7 steps, starts at the provider
    studio and passes.
 
@@ -147,7 +153,8 @@ access key equal to Alt+F) are each rejected with the step and the reason.
   typed field counts one, Enter and Escape count one each.
 - **FR-006**: The provider studio MUST be reachable by keyboard; the catalogue's way in MUST name a key sequence (the
   command palette route), and the offline mode and status MUST be spoken in words ("Offline", "nothing is contacted").
-- **FR-007**: The offline journey MUST contact nothing and MUST show no consent prompt.
+- **FR-007**: The offline journey MUST contact nothing except one look for a local model at 127.0.0.1:1234 when the provider studio
+  opens (MG-589, ruling 461; MG-5244 takes it away after Compose offline) and MUST show no consent prompt.
 - **FR-008**: The check MUST fail and name the step when MG-292's studio is reverted to its passed state.
 - **FR-009**: A missing stored studio preference MUST take the MG-292 default (Offline); the start-screen preference
   "don't show again" MUST skip step 1 only.
