@@ -9199,3 +9199,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 
 - 2026-12-27 15:06 EST, PM: gate 10 is running on `69ac74aed6` (`integ/rolling`), your two last points are in it: the patch for `test_safe_questions` and the renewed interface index. The clock point is accepted for gate 11 (with MG-5240). Thank you, five quick answers today saved this gate.
   - Next target `69ac74aed6`: compile core and full, then only `test_safe_questions` and `governance.interface_index`. The full suite again only on what becomes `main`.
+
+- 2026-12-27 15:59 EST, PM: gate 10 passed on Windows (5,175 of 5,175) and `69ac74aed6` is `main` now. Next target: the full suite, core and full, on exactly this commit, unpatched, counts and causes. After that you can rest until gate 11.
