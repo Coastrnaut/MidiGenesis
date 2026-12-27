@@ -35,6 +35,13 @@ Decided by the author with the recommended answer; the owner was not asked.
 - Q: What if the run's AI model can't be used at Resume? → A: Nothing starts and nothing changes. Going on offline would end the paid run and
   put offline changes in the place of the paid ones.
 
+### Session 2026-12-27
+
+Decided when this feature was joined with gate 9; the owner was not asked.
+
+- Q: In whose words does the window refuse a Resume without the run's AI model? → A: In MG-4765's. That feature is on main and refuses such a
+  Resume before anything changes. This feature adds no text of its own for it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cancel a resumed run and still decide everything (Priority: P1)
@@ -128,14 +135,14 @@ The person lets the resumed run go on to the end.
 - **FR-007**: The number of changes in the end text MUST include the earlier ones. While the run goes on, "stored so far" MUST count only what
   this run stored.
 - **FR-008**: Listing, approving and rejecting MUST send nothing. When an answer couldn't be saved, the warning MUST NOT count the earlier changes, which are saved.
-- **FR-009**: Five new or changed texts, for the owner: the reason shown in the row of a withdrawn change ("made for the version before an
-  approved change"); the question about a lost answer ("Turn *n* of *role* was sent, but its answer is not in the run's record. It may already have
+- **FR-009**: Four new or changed texts, for the owner: the reason shown in the row of a withdrawn change ("made for the version before an
+  approved change"); the question about a lost answer ("Turn *n* of *role* was sent, but its answer was not saved. It may already have
   been charged. A change made from it may be in the list."); the refusal of FR-012 ("Not resumed: *n* change(s) of the last AI answer are not saved
-  in the song yet. Approve or reject them, or resume when the song can be saved. Nothing was sent."); the refusal of FR-010 ("Not resumed. *reason* The interrupted run and its changes are kept as they are.
-  Nothing was sent.") and the reason of FR-011 ("the lead composer worked in this run, and such a run cannot be continued; its stored changes
+  in the song yet. Approve or reject them, or resume when the song can be saved. Nothing was sent.") and the reason of FR-011 ("the lead composer worked in this run, and such a run cannot be continued; its stored changes
   stay listed").
 - **FR-010**: When an interrupted run used an AI model and no model can be used at Resume (consent not given, Offline, no key, an imported song that
   the person doesn't confirm), the run MUST NOT start. The list, the stored changes and the offer to resume stay as they are, and nothing is sent.
+  The window says so with the text of MG-4765 that fits the cause.
 - **FR-011**: Resume MUST NOT be offered while a run goes on or waits for a decision, nor for a run with the lead composer. Nobody is asked about
   such a run first.
 - **FR-012**: Before Resume asks or changes anything, changes of the last answer that are not saved MUST be saved. If that fails, the run MUST NOT
