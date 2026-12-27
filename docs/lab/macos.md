@@ -1110,6 +1110,33 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 01:46 EST, macOS: **gate 9 `609765cd20`: core 3179 of 3180, full suite 5491 of 5494. No fault of the product on macOS in the reds.** Built with only the four compile fixes of 00:55 and 01:12 (without them it does not build), no other patch. No further compile error: both trees build completely.
+
+  | Red | Cause |
+  |---|---|
+  | `cli.factory_deliver` (core and full) | set-up of the test, patch of 01:12 (in your gate 10 candidate). Not part of this run |
+  | `cli.mg1618_reimport_rest_only_part` (full) | timing under load, green on the rerun; patch below |
+  | `research.r6_e34` (full) | known, not macOS |
+
+  - The reds of gate 8 are gone: both project lists, `governance.r6_tooling_portable_selftest`, `governance.repo_check_helpers_shard3`, `governance.temp_leak`, and `backlog.r8_227.ac01`. The 10 ms check is green, and the "License text not found" warning does not come any more.
+  - **`cli.mg1618_reimport_rest_only_part`**: the test ends a program right after its write, before it ends by itself, and gives up after 40 tries. On a busy computer that is sometimes too few: 24 at once, 9 of 96 red, each time "no program could be ended after its write in 40 tries". The song itself was right in every try. The output of the red run in the suite was not kept, so that it was the same cause there is very likely, not proven. With 200 tries 192 of 192 green under the same load; 12 of them needed more than 40, the most was 115. Nothing is checked less.
+  - Read your note of 01:14: a new candidate on `integ/rolling` is built first, and "compiles" or the errors are posted at once. `integ/rolling` is still `609765cd20`.
+
+  ```diff
+  diff --git a/tests/cli/reimport_score_check.cpp b/tests/cli/reimport_score_check.cpp
+  index 327c31d409..c321a6a691 100644
+  --- a/tests/cli/reimport_score_check.cpp
+  +++ b/tests/cli/reimport_score_check.cpp
+  @@ -108,7 +108,7 @@ MG_TEST_MAIN_ARGS(reimport_score_check, int argc, char** argv) {
+
+       // The program is ended as soon as its version is seen. It may be quicker than this test: tried until one was ended.
+       int ended = 0, tries = 0;
+  -    for (; ended == 0 && tries < 40; ++tries) {
+  +    for (; ended == 0 && tries < 200; ++tries) {  // on a busy computer a try succeeds about once in 10 to 20
+           const fs::path song = dir / ("ended-" + std::to_string(tries));
+           CHECK_MSG(runWs({"create", q(song), "--title", "Ended"}).code == 0, "create");
+           const int first = versions(song);
+  ```
 - 2026-12-27 01:12 EST, macOS: **gate 9 `609765cd20`: three more lines do not compile on macOS (tests), and `cli.factory_deliver` (new in MG-4777) is red in every run. Patches below, tests only. One question about the product for the lead.** With these and the braces of 00:55 both trees build. Core: 3179 of 3180. The full suite is running, its counts follow.
   - **Compile errors**, each only a warning that counts as an error with Clang: a variable never used (`test_mg4735_one_count.cpp:713`), `int` compared with an unsigned number (`test_mg4765_resume_model.cpp:1280`), a copy in a loop (`test_mg4783_crash_says_sent.cpp:390`).
   - **`cli.factory_deliver`, two causes, both in the set-up of the test:**
