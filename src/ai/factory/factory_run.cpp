@@ -1307,13 +1307,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
 
     enum Gate { kStop = 0, kGo = 1, kWait = 2, kClosing = 3 };
+    const auto stops = [&](const std::optional<Stop>& found) {  // under m: the run ends for this reason
+        if (!found) return false;
+        halt = found->state; haltCode = found->code; haltMessage = found->message;
+        if (!found->event.empty()) appendEvent(run, now(), found->event, 0, 0, found->state, found->detail);
+        return true;
+    };
     auto look = [&]() -> int {  // under m: every stop that needs no usage reading; kClosing: another job's song is being closed
-        const auto stops = [&](const std::optional<Stop>& found) {
-            if (!found) return false;
-            halt = found->state; haltCode = found->code; haltMessage = found->message;
-            if (!found->event.empty()) appendEvent(run, now(), found->event, 0, 0, found->state, found->detail);
-            return true;
-        };
         if (!halt.empty() || next >= work.size()) return kStop;
         if (stops(toldToStop())) return kStop;
         if (aliasArm && pendingOf(modelState).size() > 0) {  // MG-3909 FR-007: never mix models silently
@@ -2017,6 +2017,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                   "reading with `factory usage`, then run again";
                 }
             }
+            // MG-4562 FR-009: the last song was booked and not started, so no look() follows that would name the reason: it is asked here.
+            if (code == kRunStoppingCode && halt.empty() && next >= work.size() && !stops(toldToStop())) stops(consentGone());
             {   // MG-5223: every stop that follows from this song is set; still under m
                 std::lock_guard<std::mutex> last(closingMutex);
                 closing.erase(cell->number);

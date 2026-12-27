@@ -49,3 +49,4 @@ in C:/GIT/MidiGenesis-tmp/closeout-usage/plants/. After the join with MG-5223 (2
 - [ ] T014 Show that 4562-weekly-waits turns the unsaved-and-weekly case of core.factory_run red, with a saved log per FR-005 (partial)
 - [X] T015 (log: join-r2/g9/join5223-test.log at 651a69266c; judge-5223-join.md) Check in cli.factory_unsaved_two_jobs that cell 1 is shown as uncertain (exit 3) after the kill and the second start, with a saved log per US1 KILL (partial)
 - [X] T016 Name the second look and its places (gate, last look of the runner and of the route) in plan.md, "Design", and correct converge.md's note that the test removes the folder per plan: Design (partial)
+- [ ] T017 The last song is booked and its program is being checked when STOP or PAUSE comes: the run ends with the code of the reason, not with `factory.uncertain` (cases "last song" of core.factory_run, red before the repair, green with it, saved logs) per FR-009 (partial)
