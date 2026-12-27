@@ -1,0 +1,196 @@
+# Feature Specification: The answer of a Claude API request of the AI verbs is stored before it is used
+
+**Feature Branch**: `feat/mg-5231-api-verb-answer-stored-first` (ledger id MG-5231, spec folder `specs/5231-mg-5231-api-verb-answer-stored-first`)
+
+**Created**: 2026-12-27
+
+**Status**: Draft
+
+**Input**: MG-5231 (MONEY and LOST WORK; first of the five parts split from MG-4666, research.md section 6 at 51782f6fb7).
+Ruling of 25 Dec: every paid route names where its answer is stored before it is used. Acceptance: AC-1 the answer is in a
+file beside the call record before it is shown; AC-2 a kill after the answer arrived and before it was used brings it back
+on reopening, and it is not sent again; AC-3 a planted fault that shows first turns the kill test red.
+
+## Background (facts at main 06b817af03 with MG-5240 ca42fe2193; code places in plan.md)
+
+- The AI verbs (Create, Ask, Section edit, Global change) can send through the Claude API. Each request has an opening line and
+  a closing line in the song's call record (`claude-api/projects/<song key>/calls.jsonl`, in the application data folder,
+  outside every song). The record holds no text of a request or an answer.
+- The answer itself lives only in the window (plus an encrypted copy in the song's transcripts when the person turned that
+  on). If the studio stops after a paid answer arrived and before the person used it, the answer is gone; the record shows
+  only that the call was made.
+- The Claude Code route of the same panel writes its answer to a file first (`replies/call-N.txt`), and the panel's answer
+  area then says "The full reply is saved in <file>." and does not warn about losing it.
+- Generate > Compose keeps each paid plan in a file before it is checked (MG-4802, "Kept AI plans"): an answer not used yet is
+  offered again; a used one is marked by renaming its file.
+
+## Clarifications
+
+### Session 2026-12-27
+
+Autonomous run: each answer is the writer's careful default (lead decision, reversible), not an answer of the owner.
+
+- Q: Where is the answer stored? → A: In a folder `replies` beside the song's call record, one file per call named after the
+  call (`api-call-<n>.txt`), holding exactly the bytes that came. A file that is there is never replaced: a second file gets
+  the next free name (`api-call-<n>-2.txt`, ...). Same folder rule as the Claude Code route; no second store.
+- Q: Which answers are stored? → A: Every text that came back from a request that left the computer: a whole answer, a cut-off
+  one, one refused by a check, text that came with a failure or before a cancel. They are all paid or may be. A request that
+  never left stores nothing.
+- Q: When? → A: After the answer arrived and before the call is closed in the record and before the panel shows it.
+- Q: What if the file can't be written? → A: Nothing is thrown away and nothing is refused after the fact: the answer is shown
+  as today, the answer area says it is only in this window, and closing or a new send asks first (as today).
+- Q: When is a stored answer "used"? → A: When its song or edit was applied or kept as a candidate of the song (the panel's
+  existing moments). Its file is then marked used by renaming it (`api-call-<n>.used.txt`), as MG-4802 does. A rename that
+  fails only means that the answer is offered again.
+- Q: What brings it back? → A: The song-opening step that shows MG-4716's notice. A song with stored answers not marked used
+  puts the newest into the AI verbs panel's answer area as an answer that wasn't used ("The full reply is saved in <file>. You
+  can show or copy it below."), and the status line says how many there are and in which folder. Nothing is sent, booked or
+  written by opening.
+- Q: Is the request sent again? → A: Never by this feature. Bringing an answer back reads only the file.
+- Q: How long does a stored answer stay, and how is it deleted? → A: Until the person deletes it: "Delete" in the answer area
+  (asks first, deletes the file), or deleting the song's records of AI exchanges (which today removes the kept song title),
+  or deleting the folder by hand. Used answers stay as the record of what was paid for, like the Claude Code route's files.
+- Q: Is it in a song archive or a backup? → A: No. The folder lies outside every song, so a song archive, a portable song and
+  the song's backups never hold it.
+- Q: Does a privacy text change? → A: The guide's sentence "An answer that was not used is only in the window" becomes untrue.
+  The new sentence is proposed to the owner in the report and joins only after the owner's own yes (contracts/answer-file.md);
+  until then the guide is left as it is and the difference is named.
+- Q: What about a song that is only in memory (the New song with AI window)? → A: Its answers are stored too, in the folder of
+  its call record (the same key its requests use). Nothing brings them back, because that song never opens; the answer area
+  names the file.
+- Q: And MG-4803? → A: A neighbour, not merged here: it writes lines into the same record that say how an answer was kept and
+  names answered calls at opening. This feature writes no new kind of record line; it adds only the answer's fingerprint to the
+  closing line so that the file of a call can be found.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A paid answer is on disk before the person sees it (Priority: P1)
+
+The person asks the AI verbs something through the Claude API. The answer arrives and is shown. Before it was shown it was
+already written to a file beside the song's call record, and the answer area names that file.
+
+**Why this priority**: without the file a crash, a power cut or a closed window loses an answer that was paid for.
+
+**Independent Test**: send once with the scripted stand-in; read the folder before the panel shows the answer.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song with consent and room in the cost limit, **When** the answer arrives, **Then** a file `api-call-<n>.txt`
+   beside the song's call record holds exactly its bytes before the call's closing line is written and before the panel shows
+   it, and the answer area says "The full reply is saved in <file>."
+2. **Given** that answer is shown, **When** the person closes the window or sends again without using it, **Then** the studio
+   does not ask about losing it (it is on disk).
+3. **Given** the file can't be written (a folder without write rights, a full disk), **When** the answer arrives, **Then** it is
+   shown as today, the answer area says it is only in this window, and closing or a new send asks first; the money is booked as
+   before.
+4. **Given** text came with a failure, before a cancel, or was refused by a check, **Then** it is stored the same way.
+5. **Given** a file of that name is already there, **Then** it is left as it is and the new answer gets the next free name.
+
+---
+
+### User Story 2 - An answer that wasn't used comes back when the song opens (Priority: P1)
+
+The studio stops (a crash, a kill, the power) after a paid answer arrived and before the person used it. The person opens the
+song again; the answer is back in the AI verbs panel, and nothing is sent.
+
+**Why this priority**: AC-2; this is the lost work.
+
+**Independent Test**: a child studio sends, the scripted answer arrives, the child is killed before the answer is used; the
+song is opened again in a new studio.
+
+**Acceptance Scenarios**:
+
+1. **Given** a stored answer not marked used, **When** the song opens, **Then** the newest such answer is in the answer area as
+   an answer that wasn't used, its file is named, and the stand-in counts 0 requests after the restart.
+2. **Given** two or more such answers, **Then** the newest is shown and the status line says how many there are and names the
+   folder.
+3. **Given** the person applied the answer or kept it as a candidate, **When** the song opens again, **Then** it is not brought
+   back (its file is marked used).
+4. **Given** the person deleted it in the answer area, **When** the song opens again, **Then** it is not brought back.
+5. **Given** the song opens read-only, **Then** the answer is shown the same way and nothing is renamed or written.
+6. **Given** the kill came after the answer arrived but before the closing line, **Then** the answer is brought back and the call
+   stays in MG-4716's notice as before (its outcome is still not recorded).
+
+---
+
+### User Story 3 - The person controls the stored text (Priority: P2)
+
+**Why this priority**: the stored answer is text of the person's song request; they must know where it is and remove it.
+
+**Independent Test**: delete one answer in the answer area, and delete the song's AI exchanges in the records dialog.
+
+**Acceptance Scenarios**:
+
+1. **Given** a stored answer in the answer area, **When** the person presses Delete and confirms, **Then** its file is gone and
+   the song and the call record stay.
+2. **Given** the song's records of AI exchanges are deleted, **Then** the song's stored answers are deleted with them.
+3. **Given** a song archive or a song backup is made, **Then** it holds no stored answer.
+
+### Edge Cases
+
+- The answer is empty: nothing is stored (nothing came to lose).
+- The `replies` folder is missing: it is made; when it can't be made, the answer counts as not stored (story 1, scenario 3).
+- A stored file can't be read when the song opens (locked, damaged): it is not shown; the status line names the file and the
+  reason, and nothing else changes.
+- A file is in the folder that no closing line names (the studio stopped before the closing line): it is still brought back
+  (story 2, scenario 6).
+- Two studio windows: a file name is never shared, because each call number is taken under the record's lock and an existing
+  file is never replaced.
+- The rename to "used" fails: the answer is offered again at the next opening; nothing else changes.
+- A song whose call record folder is missing or can't be read: nothing is brought back; MG-4716 and MG-4776 name the record.
+- A mock answer (the scripted stand-in) is stored the same way, so that the tests see the real path.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: When a Claude API request of the AI verbs that left the computer brings back any text, the studio MUST write that
+  text, byte for byte, to a new file in the `replies` folder beside the song's call record before the call's closing line is
+  written and before the text is shown.
+- **FR-002**: A file that is already there MUST NOT be replaced, renamed or changed; the new file takes the next free name.
+- **FR-003**: The closing line of the call MUST hold the fingerprint of the stored text (or nothing when it wasn't stored); it
+  MUST NOT hold the text or a file path.
+- **FR-004**: The answer area MUST name the file of a stored answer and MUST NOT ask about losing an answer that is in its file.
+- **FR-005**: When the file can't be written, the answer MUST be shown as today, the answer area MUST say that it is only in this
+  window, and closing or a new send MUST ask first. The booking of the call MUST NOT change because of it.
+- **FR-006**: When the answer's song or edit is applied or kept as a candidate of the song, its file MUST be marked used by
+  renaming. A rename that fails changes nothing else.
+- **FR-007**: When a song opens (every song-opening step that shows MG-4716's notice, writable or read-only), the newest stored
+  answer of that song not marked used MUST be put in the answer area as an answer that wasn't used, with its file named; with
+  more than one, the status line MUST say how many and name the folder. Opening MUST NOT send, book, settle, close, rename or
+  write anything.
+- **FR-008**: Nothing in this feature may send or resend a request.
+- **FR-009**: Delete in the answer area MUST delete the stored file after a question; deleting the song's records of AI
+  exchanges MUST delete the song's stored answers.
+- **FR-010**: Stored answers MUST NOT be in a song archive, a portable song or a song backup.
+- **FR-011**: A new sentence in the privacy guide or a consent text MUST wait for the owner's own yes (contracts/answer-file.md
+  holds the proposal).
+- **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection; window tests run offscreen.
+
+### Key Entities
+
+- **Stored answer**: a file `replies/api-call-<n>[-k].txt` beside the song's call record; its bytes are the answer as it came;
+  `.used` in its name once used.
+- **Closing line**: as today, plus the fingerprint of the stored text.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In the kill test, 1 of 1 answers killed before use is back in the answer area after reopening, with 0 requests
+  sent after the restart.
+- **SC-002**: The stored file equals the answer byte for byte in 100% of the tested kinds (whole, cut off, refused, with a
+  failure, before a cancel).
+- **SC-003**: A planted fault that shows the answer before it is stored, or stores it after the closing line, turns the kill
+  test red (AC-3).
+- **SC-004**: 0 files replaced in the test with an existing file of the same name.
+- **SC-005**: 0 stored answers in a song archive made in the test.
+
+## Assumptions
+
+- MG-4716 and MG-4776 are on main (call record, opening notice, record lock). MG-5240 joins first and changes the same route;
+  this branch builds on it.
+- The kept-plans store of MG-4802 lies beside the library and holds Compose plans, not AI verb answers; this feature uses its
+  pattern (file first, used by renaming, offered again), and the Claude Code route's folder rule, not its folder.
+- MG-4803 may later add record lines about how an answer was kept; the used mark of this feature stays on the file.
+- The encrypted transcripts copy is unchanged.
