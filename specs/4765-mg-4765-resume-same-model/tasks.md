@@ -51,7 +51,7 @@
 
 - [x] T013 [P] One sentence at "Resume interrupted run" in docs/guides/ai-composer.md
 - [x] T014 Existing tests that resume a run with another or no provider answer the new question or keep the same names, in tests/gui/test_composer_resume_run.cpp, tests/gui/test_run_controls_stop_sends.cpp and tests/gui/test_mg4783_crash_says_sent.cpp
-- [ ] T015 Plants 1 to 7 outside the repository; each turns its test red (log), then green again without it
+- [x] T015 Plants 1 to 7 outside the repository; each turns its test red (log), then green again without it
 - [x] T016 Area tests of quickstart.md green; `.specify/feature.json` as on the base
 
 ## Phase 7: User Story 4 - A stored answer can't be used again (P1)
