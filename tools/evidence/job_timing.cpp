@@ -155,10 +155,21 @@ mg::Json buildRecord(std::string_view marksFileText) {
     if (!queueEntered || !started) malformed("queue_entered and started are both required");
     if (written.has_value() == cancelled.has_value()) malformed("exactly one of written or cancelled is required");
     if (written.has_value() != writeStarted.has_value()) malformed("write_started goes with written, and only with it");
-    if (sends.size() != answers.size()) malformed("provider_send and provider_answer must come in pairs");
+    const bool open = cancelled && sends.size() == answers.size() + 1;  // cancelled while its last call was not answered
+    if (sends.size() != answers.size() && !open)
+        malformed("provider_send and provider_answer must come in pairs; only a cancelled job may have one send without an answer");
     if (!sends.empty() && !durations.empty()) malformed("send/answer pairs and provider_call lines are never mixed");
     if (!called && (!sends.empty() || !durations.empty()))
         malformed("provider_called is false but the file has provider lines");
+
+    for (std::size_t k = 0; k < answers.size(); ++k)
+        if (answers[k] < sends[k])
+            throw JobTimingRefused("not_monotonic", "provider call " + std::to_string(k + 1) + " has its answer (" +
+                                                        std::to_string(answers[k]) + " ms) before its send (" + std::to_string(sends[k]) + " ms)");
+    if (open && sends.back() > *cancelled)
+        throw JobTimingRefused("provider_outside_job", "provider call " + std::to_string(sends.size()) + " was sent (" +
+                                                           std::to_string(sends.back()) + " ms) after the job was cancelled (" +
+                                                           std::to_string(*cancelled) + " ms)");
 
     const std::int64_t ended = written ? *written : *cancelled;
     mg::Json r = mg::Json::object();
@@ -185,6 +196,10 @@ mg::Json buildRecord(std::string_view marksFileText) {
     if (!called) {
         source = "none_sent";
         calls = std::int64_t{0};
+    } else if (open) {  // the open call has no end, so no provider time can be told; that it was sent is kept
+        source = "open_call";
+        firstSend = *std::min_element(sends.begin(), sends.end());
+        calls = static_cast<std::int64_t>(sends.size());
     } else if (!sends.empty()) {
         source = "measured";
         std::int64_t first = sends[0], last = answers[0], sum = 0;
@@ -232,7 +247,8 @@ std::string checkTiming(const mg::Json& r) {
     if (ended == "written" && (!r["write_started_ms"].isInt() || !r["write_ms"].isInt())) return "malformed";
     if (ended == "cancelled" && (!r["write_started_ms"].isNull() || !r["write_ms"].isNull())) return "malformed";
     const std::string source = r["provider_source"].asString();
-    if (source != "measured" && source != "audit_duration" && source != "unavailable" && source != "none_sent")
+    if (source != "measured" && source != "audit_duration" && source != "unavailable" && source != "none_sent" &&
+        source != "open_call")
         return "malformed";
     for (const char* f : {"provider_first_send_ms", "provider_last_answer_ms", "provider_span_ms", "provider_busy_ms",
                           "provider_calls"})
@@ -261,7 +277,7 @@ std::string checkTiming(const mg::Json& r) {
     if (busy && *busy < 0) return "not_monotonic";
 
     // 4. provider_outside_job: a call while still queued or after the job ended.
-    if ((fs && *fs < st) || (la && *la > end)) return "provider_outside_job";
+    if ((fs && (*fs < st || *fs > end)) || (la && *la > end)) return "provider_outside_job";
 
     // 5. parts_exceed_job: queue + provider span + write over the job, or busy over the span.
     if (other < 0) return "parts_exceed_job";
@@ -270,6 +286,7 @@ std::string checkTiming(const mg::Json& r) {
     // 6. source_mismatch: provider fields not as the source allows.
     if (source == "unavailable" && (fs || la || span || busy || calls)) return "source_mismatch";
     if (source == "measured" && (!fs || !la || !span || !busy || !calls || *calls < 1)) return "source_mismatch";
+    if (source == "open_call" && (ended != "cancelled" || !fs || la || span || busy || !calls || *calls < 1)) return "source_mismatch";
     if (source == "audit_duration" && (fs || la || span || !busy || !calls || *calls < 1)) return "source_mismatch";
     if (source == "none_sent" && (fs || la || span || busy || !calls || *calls != 0)) return "source_mismatch";
     return "";

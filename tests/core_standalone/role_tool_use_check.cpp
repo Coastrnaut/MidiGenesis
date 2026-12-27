@@ -24,6 +24,7 @@
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/orchestration/song_tools.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/durable_tool_loop.h"
 
 using namespace mg;
 using namespace mg::orch;
@@ -427,6 +428,37 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
                    r.system == provider.seen[0].system && r.outputSchema.has_value() == provider.seen[0].outputSchema.has_value();
         check(same && !prov.toolsWithheld && !provenanceToJson(prov).contains("tools_withheld"),
               "MG-4554: an ample budget offers the tools on every turn with today's limit; no tools_withheld in the record");
+    }
+    {  // FR-005, SC-002: byte for byte the requests of the loop without MG-4554's three settings (its budget off, as before)
+        auto before = std::make_shared<RoleToolPolicy>(*policy);
+        before->runner = [](std::string_view, ai::ModelProvider& p, const ai::StructuredRequest& r, const std::vector<ai::ClientTool>& t,
+                            const ai::ToolLoopOptions& o) {
+            ai::ToolLoopOptions old = o;
+            const ai::ToolLoopOptions none;
+            old.outputBudgetTokens = none.outputBudgetTokens;
+            old.minToolCallTokens = none.minToolCallTokens;
+            old.withholdOnUnreportedUsage = none.withholdOnUnreportedUsage;
+            return ai::runToolLoop(p, r, t, old);
+        };
+        const auto sentWith = [&](const std::shared_ptr<const RoleToolPolicy>& how) {
+            auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, how);
+            RecordingProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
+                                       {toolUse({{"c1", "song_summary", parse("{}")}}), toolUse({{"c2", "song_summary", parse("{}")}}), endTurn(R"({"x":4})")});
+            ProviderBudget b;
+            b.maxCalls = 4;
+            Provenance prov;
+            check(askProvider(provider, request(), b, prov, s.get()).ok, "MG-4554: an ample budget: the answer is used");
+            std::vector<std::string> digests;  // of model, system, turns, output schema, limits and the tool definitions
+            for (const auto& r : provider.seen) {
+                std::vector<ai::ClientTool> offered;
+                for (const auto& t : r.tools) offered.push_back({t, {}, {}});
+                digests.push_back(ws::loopRequestDigest(r, offered));
+            }
+            return digests;
+        };
+        const auto now = sentWith(policy), then = sentWith(before);
+        check(now.size() == 3 && now == then, "MG-4554: with an ample budget each request is the one sent before the change");
+        check(now.size() == 3 && now[0] != now[1] && now[1] != now[2], "MG-4554: the digests tell the requests apart");
     }
     // ---- cancellation ----
     {

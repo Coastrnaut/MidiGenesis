@@ -7,9 +7,9 @@
 // takes cell 1 for answered.
 // The checks go by the order of the events, not by a number of sends: when cell 2 ends before cell 1, its job may start
 // cell 3 before cell 1's failure is known, and that is allowed.
-// Not seen here (MG-5223): a job that is reading the usage for its own start when cell 1 fails does not look at the stop
-// again and starts one more song. Its start line comes before the reply_unsaved line, because that line waits for the same
-// lock, so the order alone looks right.
+// Not seen here (MG-5223): a job that is reading the usage for its own start when cell 1 fails. The runner looks at the stop again
+// after that reading (MG-4562), so it starts nothing. Its start line would come before the reply_unsaved line, because that line
+// waits for the same lock, so the order alone cannot show it; core.factory_run checks it with a planted reading.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -20,6 +20,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <cstdio>
 #include <string>
@@ -217,15 +218,18 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
             b = runBlocked(ws, prepared(r), {ok, "FAKE_CLAUDE_COUNT=" + count, "FAKE_CLAUDE_USAGE_DELAY_MS=5000@3"}, r, true);
         }
         check(b.rigged && b.eventDuringRead, "KILL: the stop was recorded before the runner was ended");
-        check(sent(r, 1, 1) && sent(r, 2, 1) && !startAfterStop(read(r + "/events.log")), "KILL: no send started between the stop and the end");
+        // On a busy machine the second job may not have begun yet; cell 2 is then sent after the restart, and only then.
+        check(sent(r, 1, 1) && !startAfterStop(read(r + "/events.log")), "KILL: no send started between the stop and the end");
         Out again = run(ws, runArgs(r), {ok});
         const QByteArray log = read(r + "/events.log");
         bool once = true;
         for (int cell = 1; cell <= 4; ++cell) once = once && starts(log, cell) == 1 && sent(r, cell, 1) && !sent(r, cell, 2);
         check(once, "KILL: every cell is sent exactly once in all, cell 1 is not sent again: exit " + std::to_string(again.code) + "\n" + log.toStdString());
         const QString state = record(r, 1, 1).value("state").toString();
-        check(again.code != 0 && log.contains("\tuncertain\t1\t1\t") && state != "replied",
-              "KILL: cell 1 stays open for a person after the restart: exit " + std::to_string(again.code) + ", state " + state.toStdString());
+        check(again.code == 3 && log.contains("\tuncertain\t1\t1\t") && state != "replied" &&
+                  QRegularExpression("(^|\\n)1\\t[^\\n]*uncertain").match(QString::fromUtf8(read(r + "/status.tsv"))).hasMatch(),
+              "KILL: cell 1 stays open for a person after the restart, shown as uncertain (exit 3): exit " + std::to_string(again.code) + ", state " +
+                  state.toStdString() + "\n" + read(r + "/status.tsv").toStdString());
     }
 
     if (failures == 0) std::printf("factory_unsaved_two_jobs: OK\n");
