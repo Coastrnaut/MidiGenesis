@@ -332,7 +332,7 @@ void TestAiResultsAnnounced::briefPartSendDidNothing() {
     Composition c = head.envelope.score;
     QVERIFY(!c.tracks.empty());
     c.tracks[0].locked = true;
-    QVERIFY(song.commit({"main", head.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::ManualEdit, "lock", "lock", {}}, ws::Actor::user()).ok());
+    QVERIFY(song.commit({"main", head.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::LockChange, "lock", "lock", {}}, ws::Actor::user()).ok());
     Listener heard;
     QVERIFY(!panel.confirmSend());
     QVERIFY2(panel.statusText().startsWith(QStringLiteral("Nothing was sent (proof_e.locked)")), qPrintable(panel.statusText()));
