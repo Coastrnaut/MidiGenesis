@@ -135,7 +135,11 @@ public:
 private:
     void look() {
         QWidget* w = QApplication::activeModalWidget();
-        if (!w || !w->isVisible()) return;
+        if (!w || !w->isVisible()) {
+            answered_ = nullptr;
+            return;
+        }
+        if (w == answered_) return;  // on macOS a box closes 100 ms after Escape, and another Escape begins that time again
         auto* box = qobject_cast<QMessageBox*>(w);
         auto* consent = qobject_cast<ConsentDialog*>(w);
         auto* resume = qobject_cast<ResumeChoiceDialog*>(w);
@@ -150,6 +154,7 @@ private:
             return;
         }
         ++asked;
+        answered_ = w;
         if (answer_ == Answer::Enter || answer_ == Answer::Escape) {  // to the widget that has the focus, as the window system does it
             QWidget* target = w->focusWidget() ? w->focusWidget() : w;
             QTest::keyClick(target, answer_ == Answer::Enter ? Qt::Key_Return : Qt::Key_Escape);
@@ -178,6 +183,7 @@ private:
     }
     Answer answer_;
     QString words_;
+    QPointer<QWidget> answered_;
     QTimer timer_;
 };
 #define ONE_QUESTION(person, answer)                                                                                                  \
