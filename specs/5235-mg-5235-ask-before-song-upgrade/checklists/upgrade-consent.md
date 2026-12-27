@@ -29,7 +29,7 @@
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Can "asked first" and "unchanged" be measured without judgement? [Measurability, Spec §SC-001, SC-002]
+- [x] CHK013 Can "asked first" and "unchanged" be measured without judgement? [Measurability, Spec §SC-001, SC-002] (judge-5235.md second look, read at 1a18cab198)
 - [x] CHK014 Is a failure of the tests on the code before the feature required? [Measurability, Spec §SC-005] (judge-5235.md part 4, read at fa4abd93f4)
 
 ## Scenario and Edge Case Coverage
@@ -46,5 +46,4 @@
 ## Notes
 
 - A box is ticked only from an outside reader's written report that names the item (TICK-RULE.md). Source: `C:/GIT/MidiGenesis-tmp/judge-5235.md`,
-  read at fa4abd93f4.
-- Open: CHK013 (not met then; SC-002 was corrected since and waits for the second look).
+  read at fa4abd93f4 and, for CHK013, at 1a18cab198.
