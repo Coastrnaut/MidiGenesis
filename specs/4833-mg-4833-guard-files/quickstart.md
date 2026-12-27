@@ -48,6 +48,11 @@ Expected: all pass. No provider is contacted; every file lies in a temporary fol
 | G30 | a call settles another call's booking with the same reservation name (today) | `core.api_verb_route`, `lost_while_sending` |
 | G31 | the folder of an attempt is no sign of a lost plan | `core.factory_drills`, "by the folder of an attempt alone" |
 | G32 | an unreadable list of a song with its own cost record makes the shared record a lost one | `core.api_verb_route`, `damaged_record` |
+| G33 | an unreadable list never makes the shared record a lost one | `core.api_verb_route`, `shared_lost_by_list` |
+| G34 | the program goes on although the decision could not be recorded | `core.api_verb_route`, `lost_decision_unsaved` |
+| G35 | an unreadable cost record is deleted, not kept | `core.api_verb_route`, `cost_record` cases, ".unreadable-1" |
+| G36 | the needs-a-person list leaves out the lost records | `core.factory_drills`, "the needs-a-person list names it" |
+| G37 | the needs-a-person list leaves out the unreadable release | `core.factory_drills`, "the needs-a-person list names the release" |
 | G13 | new settings drop the lines about a proof run | `newSettingsKeepTheProofLines` |
 
 Messages and codes: [contracts/guard-file.md](contracts/guard-file.md). States and decisions: [data-model.md](data-model.md).

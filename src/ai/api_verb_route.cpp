@@ -215,8 +215,8 @@ KnownCalls callsOf(const Options& o, const CostRecord& record) {
         if (!r.song.empty()) {
             const bool before = sum.listUnreadable;
             addCalls(r.file.parent_path(), false, sum);
-            // A song that has its own record books there. That its list can't be read says nothing about the shared record of earlier
-            // versions, which may never have been there; the send is refused all the same, with the list named (MG-4776).
+            // The list of a song that has its own record is no sign that the shared record of earlier versions was there. That is safe:
+            // MG-4776 refuses every send while the list can't be read, and once it can be read its calls show it (MG-4833 FR-007).
             std::error_code ec;
             if (!before && fs::exists(r.file, ec)) sum.listUnreadable = false;
         }

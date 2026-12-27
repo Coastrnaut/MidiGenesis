@@ -23,14 +23,14 @@
 ## Requirement Consistency
 
 - [ ] CHK009 Do FR-009 and the edge case about a torn last line agree? [Consistency, Spec §FR-009, §Edge Cases]
-- [ ] CHK010 Do FR-010 and FR-011 agree about a new request beside a damaged list of calls? [Consistency, Spec §FR-010, §FR-011]
+- [ ] CHK010 Do FR-019 and FR-020 agree about a start line whose song has no folder and about a lost `events.log`? [Consistency, Spec §FR-019, §FR-020]
 - [ ] CHK011 Does FR-005 agree with MG-4793, where renaming the file was a way to start anew? [Consistency, Spec §FR-005, §Owner texts W1]
 - [ ] CHK012 Do FR-013 and FR-014 agree about what a new approval covers? [Consistency, Spec §FR-013, §FR-014]
 
 ## Acceptance Criteria Quality
 
 - [ ] CHK013 Can SC-001 and SC-002 be measured without knowing the code? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK014 Is a plant named for each rule that guards money or an approval? [Measurability, Spec §FR-001 to §FR-015]
+- [ ] CHK014 Is a plant named for each rule that guards money or an approval? [Measurability, Spec §FR-001 to §FR-021]
 
 ## Scenario and Edge Case Coverage
 

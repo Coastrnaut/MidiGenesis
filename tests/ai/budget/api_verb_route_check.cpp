@@ -1863,6 +1863,42 @@ void costRecordLostAmountsCase() {
         EXPECT(totals.ok() && totals.value().pots.at(kPot).settled == a.costMicros.value_or(0) + b.costMicros.value_or(0));
         EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && textOf(d).empty());  // the calls from before the decision ask nothing
     }
+    // MG-4833 FR-007: an unreadable list shows that the shared record of earlier versions existed only while its song has no record of
+    // its own. That song's record is asked about first; the shared one counts as lost, or as never there, for the decision about it.
+    for (const bool ownRecord : {false, true}) {
+        d = freshDir(ownRecord ? "shared_no_sign" : "shared_lost_by_list");
+        const fs::path old = d / "projects" / projectKey("old-song"), shared = d / "budget-journal.jsonl";
+        fs::create_directories(old / "calls.jsonl");
+        if (ownRecord) plantJournal(old / "budget-journal.jsonl", 1000, true);
+        auto r = make(std::make_shared<ScriptProvider>(), options(d));
+        const auto problem = r->costRecordProblem(kProject);
+        EXPECT(problem.has_value() == !ownRecord);
+        if (problem) EXPECT(problem->error.code == "route.api.limit_unreadable" && problem->file == old / "budget-journal.jsonl");
+        EXPECT(r->startNewCostRecord(shared).ok() && fs::exists(shared) == !ownRecord);
+        EXPECT(fs::exists(fs::path(shared) += ".decisions.jsonl") == !ownRecord);
+    }
+    // MG-4833 FR-004: the decision can't be recorded: nothing is changed, kept under another name or made, and nothing is sent.
+    {
+        d = freshDir("lost_decision_unsaved");
+        const fs::path journal = d / song / "budget-journal.jsonl", decisions = fs::path(journal) += ".decisions.jsonl";
+        plantJournal(journal, 300000, true);
+        const std::string damaged = "#" + readAll(journal);
+        { std::ofstream(journal, std::ios::binary) << damaged; }
+        writeLines(decisions, {R"({"at":1,"decision":"start_new_cost_record","details":{"booked_micros":0}})"});
+        const std::string before = readAll(decisions);
+        fs::permissions(decisions, fs::perms::owner_read);
+        const bool shut = !std::ofstream(decisions, std::ios::app).is_open();  // an administrator on Linux may write all the same
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a")};
+        auto r = make(p, options(d));
+        const Status no = r->startNewCostRecord(journal);
+        if (shut) {
+            EXPECT(!no.ok() && no.error().code == "guard.decision_unsaved" && has(no.error().message, "nothing was changed"));
+            EXPECT(readAll(journal) == damaged && readAll(decisions) == before && !fs::exists(fs::path(journal) += ".unreadable-1"));
+            EXPECT(r->grantConsent(kProject).ok() && !r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.empty());
+        } else std::printf("lost_decision_unsaved: SKIPPED, this user may write a read-only file\n");
+        fs::permissions(decisions, fs::perms::owner_all);
+    }
     // The call list can't be read at all.
     d = freshDir("lost_call_list");
     fs::create_directories(d / song / "calls.jsonl");

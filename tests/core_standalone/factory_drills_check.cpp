@@ -902,9 +902,18 @@ MG_TEST_MAIN(factory_drills_check) {
             writeFile(d.run / "release.json", text);
             check(refused(d.go(arm, pool(3), pilot), d, 1, "factory.release_unreadable", "release.json"), std::string("the batch stays held: ") + text);
             check(readFile(d.run / "release.json") == text, "the release is not written over by a run");
+            const auto listed = [&] {  // FR-016
+                const Json all = attention(d.run, d.clock).value();
+                bool any = false;
+                for (const auto& item : all["items"].asArray())
+                    any = any || (item["kind"].asString() == "release" && has(item.dump(), "release.json") && has(item.dump(), "factory release"));
+                return any;
+            };
+            check(listed(), std::string("the needs-a-person list names the release: ") + text);
             check(releaseRun(d.run, "Ann", d.clock).ok() && releasedBy(d.run).value() == "Ann" &&
                       readFile(d.run / "release.json.unreadable-1") == text && has(readFile(d.run / "release.json.decisions.jsonl"), "release_again"),
                   "the person releases again: the old file is kept, the decision recorded");
+            check(!listed(), "the list no longer names the release");
             check(d.go(arm, pool(3), pilot).ok() && d.planted.sends == 3, "then the rest is sent");
             check(releaseRun(d.run, "Bob", d.clock).error().code == "factory.release" && releasedBy(d.run).value() == "Ann", "a good release stays");
             fs::remove_all(d.run, ec);
