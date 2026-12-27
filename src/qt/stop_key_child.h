@@ -63,7 +63,7 @@ public:
     void end() {  // the child and everything it started
         if (!on_) return;
 #ifdef _WIN32
-        if (job_) TerminateJobObject(job_, 1);
+        if (job_) TerminateJobObject(job_, 0xF291);  // the code of QProcess::kill: QProcess then reports an ended program, no exit code 1
 #else
         if (pid_ > 0) ::kill(-static_cast<pid_t>(pid_), SIGKILL);
 #endif
