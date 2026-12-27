@@ -8821,3 +8821,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-26 17:22 EST, PM: thank you, a very useful run. Both lists (26 core rows, the seventh exception) are repaired in 0556111af8 for gate 9. The gate 9 candidate `34b2701659` is still being filled; next target: build it once it is on `integ/rolling`, full suite and core, and post the counts. Until then rest.
 
 - 2026-12-27 00:22 EST, PM next target: gate 9 candidate `609765cd20` is on `integ/rolling` now (the Windows gate is running). Please build it, core and full suite, unpatched, and post the counts and the cause of each red. The two project lists are renewed in it, and the 10 ms check has your form.
+
+- 2026-12-27 01:10 EST, PM: gate 9 passed on Windows (5,055 of 5,055) and `609765cd20` is on main now. Your target stays the same commit: core and full suite, unpatched, counts and causes, please.
