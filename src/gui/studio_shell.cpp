@@ -1842,8 +1842,18 @@ void StudioShell::installMenus() {
     w_->commandPalette()->setSettingsRoute([this](const QString& section, const QString& id) {
         SettingsWindow* s = settingsWindowFor(w_);
         if (!s) return false;
-        if (const auto* e = shell::settings::entryForItem(id.toStdString())) return s->openEntry(QString::fromUtf8(e->id.data(), int(e->id.size())));
-        return s->openSection(section);
+        const auto* e = shell::settings::entryForItem(id.toStdString());
+        if (!e) return s->openSection(section);
+        if (!s->openEntry(QString::fromUtf8(e->id.data(), int(e->id.size())))) return false;
+        if (!id.startsWith(QLatin1String("tab:"))) return true;
+        const QString tab = id.section(QLatin1Char('/'), 1);  // MG-2422: the entry holds several tabs; the one that was named comes to the front
+        for (auto* tabs : s->findChildren<QTabWidget*>())
+            for (int i = 0; i < tabs->count(); ++i)
+                if (tabs->widget(i)->property("mgTab").toString() == tab) {
+                    tabs->setCurrentIndex(i);
+                    (void)focusFirstIn(tabs->widget(i));
+                }
+        return true;
     });
     // MG-602 join: the Review hub follows the Simple / Professional level (the presenter is installed before the menus).
     if (auto* lp = installLevelPresenter(w_); lp && reviewHub_) lp->addReviewHub(reviewHub_);

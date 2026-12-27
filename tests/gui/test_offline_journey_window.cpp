@@ -1,7 +1,7 @@
 // MG-2422 T013: the offline journey table (mg::shell::offlineJourney) walked in the real studio window, offscreen.
 // walk: every step's keys come from the table and the catalogue and are pressed one by one; the control the step names
 // is there with its spoken name, and the studio's own words begin with the announcement in the table. No pointer event, no
-// transport attempt, host lookup or network object, and no dialog besides the start screen and the command palette.
+// transport attempt, host lookup or network object, and no dialog besides the start screen, the command palette and the Settings window.
 // The two file dialogs belong to the system: a stand-in answers them, which counts as the typed name and Enter.
 // menuLettersMatch: the menu letters that the catalogue (and so the palette and the help) states are the ones the menus have.
 // Automated evidence; no screen reader was used.
@@ -78,6 +78,7 @@ QString where() { return focus() ? focus()->objectName() + QLatin1Char('/') + QS
 
 // One key or one typed text of the table, sent to the open menu or to the focused control.
 void press(const QString& part) {
+    (void)QTest::qWaitFor([] { return focus() != nullptr; }, 5000);  // a window that has just closed gives the focus back a moment later
     QWidget* menu = QApplication::activePopupWidget();
     QWidget* to = menu && menu->focusWidget() ? menu->focusWidget() : menu ? menu : focus();  // the palette is a popup with a field
     QVERIFY2(to, qPrintable(part + ": nothing has the focus"));
@@ -85,6 +86,8 @@ void press(const QString& part) {
         QTest::keyClick(to, part.at(0).toLatin1());
     } else if (part == QLatin1String("Enter")) {
         QTest::keyClick(to, Qt::Key_Return);
+    } else if (part == QLatin1String("Esc")) {
+        QTest::keyClick(to, Qt::Key_Escape);
     } else if (part == QLatin1String("Tab")) {
         QTest::keyClick(to, Qt::Key_Tab);
     } else if (part.startsWith(QLatin1String("Ctrl+")) || part.startsWith(QLatin1String("Alt+"))) {
@@ -209,7 +212,7 @@ void TestOfflineJourneyWindow::walk() {
     QCOMPARE(watch.pointer, 0);
     watch.dialogs.removeDuplicates();
     for (const QString& shown : watch.dialogs)
-        QVERIFY2(shown.startsWith(QLatin1String("startScreen/")) || shown.startsWith(QLatin1String("commandPalette/")), qPrintable("a dialog was shown: " + shown));
+        QVERIFY2(shown.startsWith(QLatin1String("startScreen/")) || shown.startsWith(QLatin1String("commandPalette/")) || shown.startsWith(QLatin1String("settingsWindow/")), qPrintable("a dialog was shown: " + shown));
     const auto after = qt::transportCounters();
     QCOMPARE(after.attempts, before.attempts);
     QCOMPARE(after.hostLookups, before.hostLookups);
