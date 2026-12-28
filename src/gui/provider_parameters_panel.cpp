@@ -128,7 +128,7 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
     newCount_->setObjectName("paramsNewCount");
     newCount_->setAccessibleName(tr("Start a new count for the open song"));
     newCount_->setAutoDefault(false);
-    newCountSays_ = new QLabel(tr("The count for this song starts again at 0; what was spent stays spent."), this);
+    newCountSays_ = new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent."), this);
     newCountSays_->setObjectName("paramsNewCountSays");
     newCountSays_->setAccessibleName(tr("What Start a new count does"));
     newCountSays_->setWordWrap(true);

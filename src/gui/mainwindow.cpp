@@ -351,7 +351,7 @@ QString MainWindow::startNewSongCount() {
     claudeSpend_->startNewCount();  // otherwise this window's own count would refuse at once
     localSpend_->startNewCount();
     const std::string t = ws::formatUtc(at);
-    return tr("A new count of this song started at %1 UTC.").arg(QString::fromStdString(t.substr(0, 10) + " " + t.substr(11, 5)));
+    return tr("A new count of this song and this window started at %1 UTC.").arg(QString::fromStdString(t.substr(0, 10) + " " + t.substr(11, 5)));
 }
 
 namespace {

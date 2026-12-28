@@ -207,12 +207,15 @@ std::string money(std::int64_t micros) {
     return buf;
 }
 
+// A moment as a person reads it: "2026-12-28 09:00 UTC" (formatUtc gives the stored form 2026-12-28T09:00:00.000Z).
+std::string readableUtc(UtcTime at) {
+    const std::string t = formatUtc(at);
+    return t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
+}
+
 // The person's limits against the song's total (contract song-span-check.md); the words follow mg::ai::limitReachedText.
 Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRequest& r, std::string* dimension, std::string* budget) {
-    const auto when = [](UtcTime at) {
-        const std::string t = formatUtc(at);  // 2026-12-28T09:00:00.000Z
-        return t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
-    };
+    const auto when = readableUtc;
     std::string since = "so far";
     if (total.from == SongTotal::From::Moment) since = "since " + when(*total.start);
     else if (total.from == SongTotal::From::Restart) since = "since you started a new count on " + when(*total.start);
@@ -240,11 +243,16 @@ Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRe
                       over("token", grouped(sp.maxTotalTokens), grouped(u.inputTokens + u.outputTokens), grouped(add), sp.tokensPlace));
     if (sp.maxCostMicros > 0) {
         const std::string limit = "your cost limit of " + money(sp.maxCostMicros) + " " + sp.currency;
+        // A39: with a price unknown, raising the limit does not help; the sentence names what does.
+        const std::string removeIt = sp.costPlace.empty() ? std::string("remove the limit") : "remove the limit in " + sp.costPlace;
         if (!r.costMicros)
-            return refuse("cost", kSongCostUnknownCode, limit + " cannot be checked: this model has no price; nothing was sent" + setIn(sp.costPlace));
+            return refuse("cost", kSongCostUnknownCode,
+                          limit + " cannot be checked: this model has no price; nothing was sent. Enter a price in the Provider studio (Cost and budget), or " +
+                              removeIt);
         if (u.unknownCostAttempts > 0)
             return refuse("cost", kSongCostUnknownCode,
-                          limit + " cannot be checked: an earlier request of this song has no known price; nothing was sent" + setIn(sp.costPlace));
+                          limit + " cannot be checked: an earlier request of this song has no known price; nothing was sent. R" + removeIt.substr(1) +
+                              ", or choose Start a new count beside it to count this song again from 0");
         if (u.knownCostMicros + *r.costMicros > sp.maxCostMicros)
             return refuse("cost", kSongExceededCode,
                           over("cost", money(sp.maxCostMicros) + " " + sp.currency, money(u.knownCostMicros) + " " + sp.currency,
@@ -271,7 +279,7 @@ Status admitSong(StoreReader& t, const ReservationRequest& r, UtcTime now, std::
     std::optional<UtcTime> mustBePast = sp.countFrom;
     if (total.value().restart && (!mustBePast || *mustBePast < *total.value().restart)) mustBePast = total.value().restart;
     if (limited && mustBePast && now < *mustBePast)
-        return refuse("your limits cannot be checked: this computer's clock is behind the start of their count (" + formatUtc(*mustBePast) +
+        return refuse("your limits cannot be checked: this computer's clock is behind the start of their count (" + readableUtc(*mustBePast) +
                       "); nothing was sent. Set the clock right");
     return admitSpan(*r.span, total.value(), r, dimension, budget);
 }

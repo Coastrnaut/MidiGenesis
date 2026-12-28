@@ -507,19 +507,21 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   the length of the text (about one token per two characters, not a count from the provider), the full output limit
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
-- **Where the limits hold.** Every page follows the limits of the provider studio and the requests and tokens per
-  session of the [advanced parameters](#automatic-parameters-mg-588); the smaller value holds. All pages count together: the
+- **Where the limits hold.** Every page follows the limits of the provider studio and the request and token limits of the
+  [advanced parameters](#automatic-parameters-mg-588); the smaller value holds. All pages count together: the
   Create page with *Vary*, *Regenerate* and edits of a selection, the tab **AI verbs**, the composer session with resumed runs, *Generate >
   Compose...*, the connection test, the status check and the test batch. A request that is still on its way counts at its estimate, so
   two pages never pass a limit together; the second one is refused, not kept waiting.
   With a connected Claude model you have a limit without setting one: 50 requests and 2,000,000 tokens for all pages together.
   Raise them in the advanced parameters if a long composer run needs more.
-  The window's count begins when you open the studio. A changed limit, price, account, model or song does not start it again;
-  a composer run that is going keeps the limits it started with. A second window has a count of its own, and so has a local model.
-  A paid request in a song with a song folder also counts what the song used in its earlier studio windows since the first check
-  after this update, the last renewal or the last time you pressed Start a new count beside the limits, whichever is latest, so
-  closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new count; raising
-  one gives room. Start a new count counts the open song from 0 again; what was spent stays spent and other songs keep their count.
+  The window's count begins when you open the studio, and again when you press Start a new count. A changed limit, price,
+  account, model or song does not start it again; a composer run that is going keeps the limits it started with. A second
+  window has a count of its own, and so has a local model.
+  A paid request in a song with a song folder also counts what the song used in its earlier studio windows since the studio
+  first checked this limit, the last renewal or the last time you pressed Start a new count beside the limits, whichever is
+  latest, so closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new
+  count; raising one gives room. Start a new count counts the open song and this window from 0 again; what was spent stays spent
+  and other songs keep their count.
   With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit.
   A test batch that is still open counts until you get its results, also after you open the studio and its song again.
   When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
@@ -540,9 +542,9 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
-  include an unknown cost are lower bounds. Restarting the studio, opening a new window or switching provider does not
-  make room under your limits: a paid request counts what the song used in all its studio windows since the first check
-  after this update, the last renewal or the last Start a new count, whichever is latest. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
+  include an unknown cost are lower bounds. Restarting the studio or opening a new window does not make room under your
+  limits: a paid request counts what the song used in all its studio windows since the studio first checked this limit, the
+  last renewal or the last Start a new count, whichever is latest. Requests to Claude and to a local model are counted apart. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
   explicit renewal opens a new period, and the old period stays listed.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 

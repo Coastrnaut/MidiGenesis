@@ -270,7 +270,7 @@ void ProviderStudio::build() {
     // MG-4650 (FR-016, rulings 480 and 481): a person content with the limits goes on without inventing another number; the
     // sentence of what it does stands beside it before it is pressed. It acts on the song open in this window only.
     auto* newCount = named(new QPushButton(tr("Start a new count"), costBox), "studioNewCount", tr("Start a new count for the open song"));
-    auto* newCountSays = named(new QLabel(tr("The count for this song starts again at 0; what was spent stays spent."), costBox), "studioNewCountSays",
+    auto* newCountSays = named(new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent."), costBox), "studioNewCountSays",
                                tr("What Start a new count does"));
     newCountSays->setWordWrap(true);
     costForm->addRow(newCount, newCountSays);
@@ -526,7 +526,7 @@ QString ProviderStudio::costText() const {
     const auto way = mode() == Mode::Local ? mg::ai::ProviderKind::LocalCompatible : mg::ai::ProviderKind::Claude;
     mg::ai::BudgetTotals used = countOf(way)->totalsWithoutBatches();
     if (way == mg::ai::ProviderKind::Claude) mg::ai::addTotals(used, batchUsed_);
-    s += tr(" Used since this window opened, on all pages: %1 requests sent, %2 tokens, known cost %3 %4%5.")
+    s += tr(" Used since this window opened or since its newest new count, on all pages: %1 requests sent, %2 tokens, known cost %3 %4%5.")
              .arg(used.requestsSent)
              .arg(used.inputTokens + used.outputTokens)
              .arg(QString::number(used.knownCost, 'f', 6), prefs_.currency,
