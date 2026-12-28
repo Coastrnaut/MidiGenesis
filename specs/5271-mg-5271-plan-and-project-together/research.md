@@ -11,10 +11,10 @@ is finished. After a failure the program still runs and the cause is likely stil
 fingerprint is enough. The note is written before anything else, so a full disk is noticed while both files are untouched.
 
 **R4 When it is followed.** Only if the plan is what the save wanted and the project is what it was. Every other state is "nothing
-had begun", "all done" or "somebody changed it".
+had begun", "all done", "somebody changed it" or "can't be told".
 
 **R5 Reading commands.** A dry run promises to write nothing (MG-161). They read the new project out of the note.
 
-**R6 Two programs.** The lock of MG-4774 by the project's place (`recordLockName`, `waitForLock`). If it can't be had, nothing is saved.
+**R6 Two programs.** The lock of MG-4774 by the project's place (`recordLockName`, `waitForLock`). Held from before the reading until after the saving. If it can't be had, nothing is saved.
 
 **R7 The existing helper `writeReportThenMusic`** (MG-3540) puts a report back after a failure, but knows no stop. Not changed.

@@ -2,6 +2,7 @@
 #include "midigenesis/core/plan_project_pair.h"
 
 #include <system_error>
+#include <utility>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
@@ -23,10 +24,9 @@ std::string quoted(const fs::path& p) { return "'" + pathToUtf8(p) + "'"; }
 std::optional<std::string> fingerprint(const fs::path& p) {
     std::error_code ec;
     if (!fs::exists(p, ec)) return ec ? std::nullopt : std::optional<std::string>("");
-    if (!fs::is_regular_file(p, ec)) return std::nullopt;
-    auto h = sha256File(pathToUtf8(p));
-    if (!h.ok()) return std::nullopt;
-    return h.value().first;
+    const auto text = platform::readLimited(p, kMaxProjectFileBytes + kMaxHeaderBytes);  // waits for a file that is held for a moment
+    if (!text.ok()) return std::nullopt;
+    return sha256Hex(text.value());
 }
 
 fs::path fullPath(const fs::path& p) {
@@ -42,11 +42,20 @@ bool sameFile(const fs::path& a, const fs::path& b) {
     return fullPath(a) == fullPath(b);
 }
 
-struct Note {
+// In place, though perhaps with a folder that couldn't be flushed.
+bool inPlace(const Status& s) { return s.ok() || s.error().code == "io.folder_flush"; }
+
+struct SavedNote {
     fs::path plan;
     std::string planBefore, planNew, projectBefore, projectNew;
     std::string projectText;
 };
+
+fs::path backupOf(const fs::path& project) {
+    fs::path p = project;
+    p += ".bak";
+    return p;
+}
 
 std::string noteText(const PlanProjectFiles& f, const std::string& planBefore, const std::string& projectBefore) {
     // Seen from the project's folder, so that a song's folder can be moved; in full when there is no such way (another drive).
@@ -63,14 +72,8 @@ std::string noteText(const PlanProjectFiles& f, const std::string& planBefore, c
     return h.dump() + "\n" + f.projectText;
 }
 
-// nullopt: there is no note, or one that is damaged or of another version, which is never followed.
-std::optional<Note> readNote(const fs::path& project) {
-    const fs::path file = unfinishedSaveFile(project);
-    std::error_code ec;
-    if (!fs::is_regular_file(file, ec)) return std::nullopt;
-    auto text = platform::readLimited(file, kMaxProjectFileBytes + kMaxHeaderBytes);
-    if (!text.ok()) return std::nullopt;
-    const std::string& s = text.value();
+// nullopt: damaged, or of another version; never followed.
+std::optional<SavedNote> parseNote(const std::string& s, const fs::path& project) {
     const auto end = s.find('\n');
     if (end == std::string::npos || end > kMaxHeaderBytes) return std::nullopt;
     const auto parsed = Json::parse(s.substr(0, end));
@@ -79,7 +82,7 @@ std::optional<Note> readNote(const fs::path& project) {
     for (const char* key : {"plan", "plan_before", "plan_new", "project_before", "project_new"})
         if (!h.contains(key) || !h[key].isString()) return std::nullopt;
     if (!h.contains("unfinished_save") || !h["unfinished_save"].isNumber() || h["unfinished_save"].asInt() != 1) return std::nullopt;
-    Note n;
+    SavedNote n;
     n.projectText = s.substr(end + 1);
     n.projectNew = h["project_new"].asString();
     if (!h.contains("project_bytes") || !h["project_bytes"].isNumber() ||
@@ -93,21 +96,48 @@ std::optional<Note> readNote(const fs::path& project) {
     return n;
 }
 
-enum class State { NothingLeft, Between, Changed, Unknown };
-
-State stateOf(const Note& n, const fs::path& project) {
-    const auto plan = fingerprint(n.plan);
-    const auto song = fingerprint(project);
-    if (!plan || !song) return State::Unknown;
-    if (*song == n.projectNew) return State::NothingLeft;
-    if (*song != n.projectBefore) return State::Changed;
-    if (*plan == n.planNew) return State::Between;
-    return *plan == n.planBefore ? State::NothingLeft : State::Changed;
+Error notJudged(const fs::path& project, const fs::path& file) {
+    return {"io.read", "an earlier save of " + quoted(project) + " may not be finished, and " + quoted(file) +
+                           " can't be read just now; nothing was changed, try again"};
 }
 
-PairNews changedNews(const fs::path& project) {
-    return {"mgl.pair.dropped", "an earlier save of " + quoted(project) +
-                                    " and its plan was stopped before its end, and one of the two files was changed since; they are left as they are"};
+struct Found {
+    std::optional<SavedNote> note;
+    PairNews news;  // a damaged note
+};
+// An error: a note is there and can't be read, so nobody knows whether the two files belong together.
+Result<Found> readNote(const fs::path& project) {
+    const fs::path file = unfinishedSaveFile(project);
+    std::error_code ec;
+    if (!fs::exists(file, ec) && !ec) return Found{};
+    const auto text = platform::readLimited(file, kMaxProjectFileBytes + kMaxHeaderBytes);
+    if (!text.ok()) return Result<Found>(notJudged(project, file));
+    Found f{parseNote(text.value(), project), {}};
+    if (!f.note)
+        f.news = {"mgl.pair.damaged", "the file " + quoted(file) + " of an earlier save is damaged and isn't used; the next save of " +
+                                          quoted(project) + " replaces it"};
+    return f;
+}
+
+enum class State { NothingLeft, Between, Changed };
+
+Result<State> stateOf(const SavedNote& n, const fs::path& project) {
+    const auto plan = fingerprint(n.plan);
+    if (!plan) return Result<State>(notJudged(project, n.plan.lexically_normal()));
+    const auto song = fingerprint(project);
+    if (!song) return Result<State>(notJudged(project, project));
+    if (*song == n.projectNew) return State::NothingLeft;
+    if (*plan == n.planBefore && *plan != n.planNew) return State::NothingLeft;  // it was stopped before it had changed anything
+    if (*song != n.projectBefore) return State::Changed;
+    if (*plan == n.planNew) return State::Between;
+    return State::Changed;
+}
+
+// The song is whole only in the note then: a reading command says it, a writing one keeps that song under a name of its own.
+std::string changedText(const SavedNote& n, const fs::path& project) {
+    std::string text = "a save of " + quoted(project) + " and its plan was stopped before its end, and one of the two files was changed since; both are left as they are";
+    if (n.planBefore != n.planNew) text += ". The plan and the project may not belong together any more";
+    return text;
 }
 
 void dropNote(const fs::path& project) {
@@ -115,26 +145,40 @@ void dropNote(const fs::path& project) {
     fs::remove(unfinishedSaveFile(project), ec);  // one that stays is found "all done" by the next command
 }
 
-// In place, though perhaps with a folder that couldn't be flushed.
-bool inPlace(const Status& s) { return s.ok() || s.error().code == "io.folder_flush"; }
+Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
+    const auto name = [&](int i) {
+        fs::path p = project.stem();
+        p += ".stopped-save" + (i > 1 ? "-" + std::to_string(i) : std::string()) + ".mgproj";
+        return project.parent_path() / p;
+    };
+    int i = 1;
+    std::error_code ec;
+    while (fs::exists(name(i), ec) && i < 1000) ++i;
+    if (const auto st = writeTextAtomic(pathToUtf8(name(i)), n.projectText, false); !inPlace(st))
+        return Result<PairNews>::fail(st.error().code, changedText(n, project) + ". The project of that save can't be kept as " + quoted(name(i)) + ": " +
+                                                           st.error().message + "; nothing was changed");
+    dropNote(project);
+    return PairNews{"mgl.pair.kept", changedText(n, project) + ". The project of that save is kept as " + quoted(name(i))};
+}
 
 // The caller holds the lock.
-Result<PairNews> finish(const Note& n, const fs::path& project) {
-    switch (stateOf(n, project)) {
-        case State::Unknown: return PairNews{};  // left for a time when both can be read; the command itself says what it can't read
-        case State::NothingLeft: dropNote(project); return PairNews{};
-        case State::Changed: dropNote(project); return changedNews(project);
-        case State::Between: break;
+Result<PairNews> finish(const SavedNote& n, const fs::path& project) {
+    const auto state = stateOf(n, project);
+    if (!state.ok()) return Result<PairNews>(state.error());
+    if (state.value() == State::Changed) return keepSong(n, project);
+    if (state.value() == State::NothingLeft) {
+        dropNote(project);
+        return PairNews{};
     }
     if (const auto st = writeTextAtomic(pathToUtf8(project), n.projectText); !st.ok())
         return Result<PairNews>::fail(st.error().code, "an earlier save of " + quoted(project) + " and its plan was stopped between the two files and can't be finished: " +
-                                                           st.error().message + "; '" + pathToUtf8(n.plan.lexically_normal()) + "' is new and " + quoted(project) +
+                                                           st.error().message + "; " + quoted(n.plan.lexically_normal()) + " is new and " + quoted(project) +
                                                            (inPlace(st) ? " is new, too, which the disk didn't confirm" : " is as before"));
     dropNote(project);
     return PairNews{"mgl.pair.finished", "an earlier save was stopped between the plan and the project; it is finished now, " + quoted(project) + " is new, too"};
 }
 
-Status lockFailure(const platform::NamedProcessLock& lock, const fs::path& project) {
+Status lockFailure(const PairLock& lock, const fs::path& project) {
     return Status::fail("pair.busy", (lock.createFailed() ? "the lock for saving " + quoted(project) + " can't be made"
                                                           : "another program is saving " + quoted(project)) + "; nothing was written");
 }
@@ -148,20 +192,42 @@ fs::path unfinishedSaveFile(const fs::path& project) {
     return project.parent_path() / name;
 }
 
-Result<PairNews> savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options) {
-    using R = Result<PairNews>;
-    if (sameFile(f.plan, f.project)) return R::fail("pair.same_file", "the plan and the project can't be one file: " + quoted(f.plan) + "; nothing was written");
-    const auto failed = [](const fs::path& file, const Error& e, const std::string& now) {
-        return R::fail(e.code, "cannot write " + quoted(file) + ": " + e.message + now);
-    };
-    platform::NamedProcessLock lock(recordLockName(f.project));
-    if (!waitForLock(lock, options.lockWait)) return R(lockFailure(lock, f.project).error());
+bool PairLock::take(const fs::path& project, std::chrono::milliseconds wait) {
+    const std::string name = recordLockName(project);
+    if (lock_ && name == name_) return true;
+    lock_.reset();  // never two at once, so that two programs can't wait for each other
+    name_ = name;
+    lock_ = std::make_unique<platform::NamedProcessLock>(name);
+    if (waitForLock(*lock_, wait)) return true;
+    createFailed_ = lock_->createFailed();
+    lock_.reset();
+    return false;
+}
 
-    PairNews news;
-    if (const auto earlier = readNote(f.project)) {
-        auto done = finish(*earlier, f.project);
-        if (!done.ok()) return done;
-        news = done.value();
+Status checkPairNames(const fs::path& plan, const fs::path& project) {
+    if (sameFile(plan, project))
+        return Status::fail("pair.same_file", "the plan and the project can't be one file: " + quoted(plan) + "; nothing was written");
+    for (const fs::path& own : {backupOf(project), unfinishedSaveFile(project)})
+        if (sameFile(plan, own))
+            return Status::fail("pair.same_file", "the plan can't be saved as " + quoted(plan) + ": saving the project uses that file; nothing was written");
+    return okStatus();
+}
+
+Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options) {
+    if (const auto names = checkPairNames(f.plan, f.project); !names.ok()) return names;
+    const auto failed = [](const fs::path& file, const Error& e, const std::string& now) {
+        return Status::fail(e.code, "cannot write " + quoted(file) + ": " + e.message + now);
+    };
+    PairLock own;
+    PairLock& lock = options.lock ? *options.lock : own;
+    if (!lock.take(f.project, options.lockWait)) return lockFailure(lock, f.project);
+
+    const auto earlier = readNote(f.project);
+    if (!earlier.ok()) return Status(earlier.error());
+    if (earlier.value().note) {
+        const auto done = finish(*earlier.value().note, f.project);
+        if (!done.ok()) return Status(done.error());
+        if (options.say && !done.value().message.empty()) options.say(done.value());
     }
     // What can be known before anything is written.
     for (const fs::path* p : {&f.project, &f.plan})
@@ -191,8 +257,9 @@ Result<PairNews> savePlanAndProject(const PlanProjectFiles& f, const PairOptions
     if (options.reached) options.reached(PairStep::Plan);
 
     // "Song" and "song" are one file on many disks, which shows only when there is one.
-    const bool same = fs::equivalent(f.plan, f.project, ec) && !ec;
-    const auto project = same ? Status::fail("pair.same_file", "the plan and the project can't be one file")
+    bool same = false;
+    for (const fs::path& other : {f.project, backupOf(f.project)}) same = same || (fs::equivalent(f.plan, other, ec) && !ec);
+    const auto project = same ? Status::fail("pair.same_file", "the plan and the project, or its backup, can't be one file")
                               : writeTextAtomic(pathToUtf8(f.project), f.projectText);
     if (!inPlace(project)) {
         bool back = false;
@@ -210,29 +277,37 @@ Result<PairNews> savePlanAndProject(const PlanProjectFiles& f, const PairOptions
     if (!plan.ok()) return failed(f.plan, plan.error(), "; both files are new");
     if (!project.ok()) return failed(f.project, project.error(), "; both files are new");
     dropNote(f.project);
-    return news;
+    return okStatus();
 }
 
 Result<PairNews> finishUnfinishedSave(const fs::path& plan, const fs::path& project, const PairOptions& options) {
+    PairLock own;
+    PairLock& lock = options.lock ? *options.lock : own;
     std::error_code ec;
-    if (!fs::exists(unfinishedSaveFile(project), ec)) return PairNews{};  // the usual case, without a lock
-    platform::NamedProcessLock lock(recordLockName(project));
-    if (!waitForLock(lock, options.lockWait)) return Result<PairNews>(lockFailure(lock, project).error());
-    const auto note = readNote(project);
-    if (!note || !sameFile(note->plan, plan)) return PairNews{};
-    return finish(*note, project);
+    if (!options.lock && !fs::exists(unfinishedSaveFile(project), ec) && !ec) return PairNews{};  // the usual case, without a lock
+    if (!lock.take(project, options.lockWait)) return Result<PairNews>(lockFailure(lock, project).error());
+    const auto found = readNote(project);
+    if (!found.ok()) return Result<PairNews>(found.error());
+    if (!found.value().note) return found.value().news;
+    if (!sameFile(found.value().note->plan, plan)) return PairNews{};
+    return finish(*found.value().note, project);
 }
 
-UnfinishedSave unfinishedSave(const fs::path& plan, const fs::path& project) {
-    UnfinishedSave u;
-    auto note = readNote(project);
-    if (!note || !sameFile(note->plan, plan)) return u;
-    const State state = stateOf(*note, project);
-    if (state == State::Changed) u.news = changedNews(project);
-    if (state != State::Between) return u;
-    u.projectText = std::move(note->projectText);
-    u.news = {"mgl.pair.unfinished", "a save was stopped between the plan and the project; this is about the finished state. The next 'mgl patch' or "
-                                     "'mgl fill' with these two files writes " + quoted(project)};
+Result<UnfinishedSave> unfinishedSave(const fs::path& plan, const fs::path& project) {
+    using R = Result<UnfinishedSave>;
+    const auto found = readNote(project);
+    if (!found.ok()) return R(found.error());
+    UnfinishedSave u{std::nullopt, found.value().news};
+    if (!found.value().note || !sameFile(found.value().note->plan, plan)) return u;
+    const SavedNote& note = *found.value().note;
+    const auto state = stateOf(note, project);
+    if (!state.ok()) return R(state.error());
+    if (state.value() == State::Changed)
+        u.news = {"mgl.pair.changed", changedText(note, project) + ". The next 'mgl patch' or 'mgl fill' with these two files keeps the project of that save under another name"};
+    if (state.value() != State::Between) return u;
+    u.projectText = note.projectText;
+    u.news = {"mgl.pair.unfinished", "a save of these two files isn't finished; this is about the finished state. If no program is saving them now, the next "
+                                     "'mgl patch' or 'mgl fill' with them writes " + quoted(project)};
     return u;
 }
 

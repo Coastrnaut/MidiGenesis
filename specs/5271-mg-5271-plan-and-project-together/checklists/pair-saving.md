@@ -25,7 +25,7 @@
 
 - [ ] CHK010 Are two saves of the same project at the same time addressed? [Edge Case, Spec §FR-008]
 - [ ] CHK011 Can "as before this change" be checked objectively? [Measurability, Spec §FR-009, §SC-004]
-- [ ] CHK012 Is it said what the hidden file holds and who may read it? [Privacy, Spec §Assumptions, plan]
+- [ ] CHK012 Is it said what the file beside the project holds and who may read it? [Privacy, Spec §Assumptions, plan]
 
 ## Notes
 

@@ -863,22 +863,26 @@ void printPairNews(const PairNews& news) {
     if (!news.message.empty()) std::cerr << "note: [" << news.code << "] " << news.message << "\n";
 }
 
-// MG-5271: a save of these two files that was stopped between them is finished first by a command that writes; one that only
-// reads works with the finished project and leaves the files alone.
-std::optional<mgl::Project> loadProjectPair(const std::string& plan, const std::string& project, bool writes, int& ec) {
+// MG-5271: a save of these two files that was stopped between them is finished first by a command that writes (`writes`: its
+// lock, held until it has saved); one that only reads works with the finished project and leaves the files alone.
+std::optional<mgl::Project> loadProjectPair(const std::string& plan, const std::string& project, PairLock* writes, int& ec) {
     std::optional<std::string> finished;
+    const auto refused = [&ec](const Error& e) {
+        std::cerr << "error: " << e.message << "\n";
+        ec = code(CliExit::Io);
+        return std::nullopt;
+    };
     if (writes) {
-        const auto news = finishUnfinishedSave(pathFromUtf8(plan), pathFromUtf8(project));
-        if (!news.ok()) {
-            std::cerr << "error: " << news.error().message << "\n";
-            ec = code(CliExit::Io);
-            return std::nullopt;
-        }
+        PairOptions options;
+        options.lock = writes;
+        const auto news = finishUnfinishedSave(pathFromUtf8(plan), pathFromUtf8(project), options);
+        if (!news.ok()) return refused(news.error());
         printPairNews(news.value());
     } else {
         auto unfinished = unfinishedSave(pathFromUtf8(plan), pathFromUtf8(project));
-        printPairNews(unfinished.news);
-        finished = std::move(unfinished.projectText);
+        if (!unfinished.ok()) return refused(unfinished.error());
+        printPairNews(unfinished.value().news);
+        finished = std::move(unfinished.value().projectText);
     }
     auto doc = loadPlan(plan, ec);
     if (!doc) return std::nullopt;
@@ -888,12 +892,12 @@ std::optional<mgl::Project> loadProjectPair(const std::string& plan, const std::
 }
 
 // MG-5271: both files are new or both are as before.
-int savePair(const Args& a, const std::string& plan, const Composition& song) {
-    const auto saved = savePlanAndProject({pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project")), plan, projectText(song)});
-    if (saved.ok()) {
-        printPairNews(saved.value());
-        return 0;
-    }
+int savePair(const Args& a, PairLock& lock, const std::string& plan, const Composition& song) {
+    PairOptions options;
+    options.lock = &lock;
+    options.say = printPairNews;
+    const auto saved = savePlanAndProject({pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project")), plan, projectText(song)}, options);
+    if (saved.ok()) return 0;
     if (saved.error().code == "pair.same_file") return usage(saved.error().message);
     std::cerr << "error: " << saved.error().message << "\n";
     return code(CliExit::Io);
@@ -902,7 +906,7 @@ int savePair(const Args& a, const std::string& plan, const Composition& song) {
 int cmdRevision(const Args& a) {
     if (a.positional.size() != 2) return usage("revision takes PLAN and PROJECT");
     int ec = 0;
-    auto p = loadProjectPair(a.positional[0], a.positional[1], false, ec);
+    auto p = loadProjectPair(a.positional[0], a.positional[1], nullptr, ec);
     if (!p) return ec;
     std::cout << mgl::revisionOf(*p) << "\n";
     return 0;
@@ -915,7 +919,10 @@ int cmdPatch(const Args& a) {
     if (dry == outs || (dry && (a.has("out-plan") || a.has("out-project"))))
         return usage("patch needs either --dry-run or both --out-plan and --out-project");
     int ec = 0;
-    auto p = loadProjectPair(a.positional[0], a.positional[1], !dry, ec);
+    if (outs)
+        if (const auto names = checkPairNames(pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project"))); !names.ok()) return usage(names.error().message);
+    PairLock lock;
+    auto p = loadProjectPair(a.positional[0], a.positional[1], dry ? nullptr : &lock, ec);
     if (!p) return ec;
     auto text = readInput(a.positional[2], ec);
     if (!text) return ec;
@@ -940,7 +947,7 @@ int cmdPatch(const Args& a) {
     if (int rc = refuseLocked(before, p->score); rc != 0) return rc;  // MG-3558: before the plan and the song are written
     auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
     if (!planOut) return ec;
-    if (int w = savePair(a, *planOut, p->score)) return w;
+    if (int w = savePair(a, lock, *planOut, p->score)) return w;
     Json receipt = Json::object();
     receipt["ok"] = true;
     receipt["beforeRevision"] = r.beforeRevision;
@@ -1223,7 +1230,10 @@ int cmdFill(const Args& a) {
     }
     if (a.has("strategy")) req.strategy = a.get("strategy");
     int ec = 0;
-    auto p = loadProjectPair(a.positional[0], a.positional[1], !dry, ec);
+    if (outs)
+        if (const auto names = checkPairNames(pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project"))); !names.ok()) return usage(names.error().message);
+    PairLock lock;
+    auto p = loadProjectPair(a.positional[0], a.positional[1], dry ? nullptr : &lock, ec);
     if (!p) return ec;
     auto plan = mgl::planFill(*p, req);
     if (!plan.ok()) {
@@ -1246,7 +1256,7 @@ int cmdFill(const Args& a) {
     if (!dry) {
         auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
         if (!planOut) return ec;
-        if (int w = savePair(a, *planOut, p->score)) return w;
+        if (int w = savePair(a, lock, *planOut, p->score)) return w;
     }
     Json receipt = Json::object();
     receipt["ok"] = true;

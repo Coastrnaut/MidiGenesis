@@ -6,9 +6,11 @@
 #include <chrono>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 
 namespace mg {
@@ -20,32 +22,51 @@ struct PlanProjectFiles {
     std::string projectText;  // the project file as saveProject writes it; the old one is kept as its .bak, as there
 };
 
-enum class PairStep { Note, Plan, Project };
-struct PairOptions {
-    std::function<void(PairStep)> reached = {};  // tests only: called when the note, the plan, the project is in place
-    std::chrono::milliseconds lockWait{10000};   // for another program that saves the same project
-};
-
 // What is to be said about an earlier save of these files; empty when there is nothing to say.
 struct PairNews {
-    std::string code;  // mgl.pair.finished, mgl.pair.unfinished, mgl.pair.dropped
+    std::string code;  // mgl.pair.finished, .kept, .damaged; for reading commands .unfinished, .changed, .damaged
     std::string message;
 };
 
+// One program at a time works on a project. A command that changes a song takes it before it reads and keeps it until it has saved.
+class PairLock {
+public:
+    // True at once when it is held for this project already. For another project the first one is let go first.
+    bool take(const std::filesystem::path& project, std::chrono::milliseconds wait);
+    bool createFailed() const { return createFailed_; }
+
+private:
+    std::string name_;
+    std::unique_ptr<platform::NamedProcessLock> lock_;
+    bool createFailed_ = false;
+};
+
+enum class PairStep { Note, Plan, Project };
+struct PairOptions {
+    std::function<void(PairStep)> reached = {};  // tests only: called when the note, the plan, the project is in place
+    std::chrono::milliseconds lockWait{10000};   // for another program that works on the same project
+    PairLock* lock = nullptr;                    // the caller's; without it one is held for the call only
+    std::function<void(const PairNews&)> say = {};  // savePlanAndProject: what it did about an earlier save, also when it then fails
+};
+
+// pair.same_file: the plan would be the project, its backup or the note.
+Status checkPairNames(const std::filesystem::path& plan, const std::filesystem::path& project);
+
 // Saves both files. An unfinished save of the same project is finished first. A failure's message names the file and ends with
 // what the two files hold now. Codes: pair.same_file, pair.busy, io.*, gen.not_read_only.
-Result<PairNews> savePlanAndProject(const PlanProjectFiles& files, const PairOptions& options = {});
+Status savePlanAndProject(const PlanProjectFiles& files, const PairOptions& options = {});
 
-// For a command that will write: finishes an unfinished save of exactly these two files.
+// For a command that will write: finishes an unfinished save of exactly these two files. An error means that they may not belong
+// together; the command must not go on.
 Result<PairNews> finishUnfinishedSave(const std::filesystem::path& plan, const std::filesystem::path& project, const PairOptions& options = {});
 
 // For a command that only reads: writes nothing. projectText is set when the save was stopped between the two files; it stands
-// for the project then.
+// for the project then. An error as above.
 struct UnfinishedSave {
     std::optional<std::string> projectText;
     PairNews news;
 };
-UnfinishedSave unfinishedSave(const std::filesystem::path& plan, const std::filesystem::path& project);
+Result<UnfinishedSave> unfinishedSave(const std::filesystem::path& plan, const std::filesystem::path& project);
 
 // The place of the note.
 std::filesystem::path unfinishedSaveFile(const std::filesystem::path& project);

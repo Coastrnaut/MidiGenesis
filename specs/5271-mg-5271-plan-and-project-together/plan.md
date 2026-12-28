@@ -14,7 +14,7 @@ stopped, the note is what the next command finishes the save from. `mgl patch`, 
 
 **Language/Version**: C++20
 **Primary Dependencies**: none new; the existing atomic writer and the existing lock between programs
-**Storage**: one hidden file beside the project while a save is under way
+**Storage**: one file beside the project while a save is under way
 **Testing**: a core check that stops a child program at each step and also kills the real command; a CMake script for the messages
 **Target Platform**: Windows x64, Linux x64, macOS arm64
 **Project Type**: desktop program with a Qt-free core

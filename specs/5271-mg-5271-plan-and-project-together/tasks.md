@@ -33,3 +33,13 @@ The smallest useful part is US1 (T001, T004, T005).
 ## Phase 4: Convergence
 
 - [ ] T013 Check what the real commands say after a stop, and that `mgl revision` and the dry run change no file, in tests/core_standalone/mg5271_killed_check.cpp per FR-004, FR-005 (partial). Done: 20 of 20 stopped between the two files; [green-macos.txt](green-macos.txt)
+
+## Phase 5: After the outside reading of dbbe452e71 (docs/lab/macos.md, 2026-12-28 13:56 EST)
+
+- [ ] T014 F4: count only real stops, demand one between the two files, in tests/core_standalone/mg5271_killed_check.cpp
+- [ ] T015 F1: a note or a file that can't be read stops the command, a damaged note is named, in src/core/plan_project_pair.cpp and src/cli/mgl_cli.cpp; cases noAccess and damagedNotes
+- [ ] T016 F3: the project of the stopped save is kept under a name of its own, in src/core/plan_project_pair.cpp; case changedSince
+- [ ] T017 F2: the lock is held from the reading to the saving, in src/cli/mgl_cli.cpp; case waitsWithReading in tests/core_standalone/mg5271_killed_check.cpp
+- [ ] T018 S2, S3, S5: the save's own names refused before the reading, news also when a save fails, "isn't finished"; cases capitals and stops
+- [ ] T019 Texts: S1, S4, S6, Limits and the reader's sentences for the checklists, in spec.md, docs/mgl/README.md, contracts
+- [ ] T020 Windows: case heldFiles in tests/core_standalone/mg5271_pair_check.cpp (project, plan, between the two, after a stop, read-only). Written on the Mac, where it does nothing; the lead runs it on Windows

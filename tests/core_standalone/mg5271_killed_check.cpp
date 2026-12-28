@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/plan_project_pair.h"
 #include "midigenesis/core/platform.h"
 
 namespace fs = std::filesystem;
@@ -77,23 +78,23 @@ std::string contents(const Song& song) {
     return text;
 }
 
-// Runs the patch and stops it once the plan's time of change moves. False when it had ended by itself before that.
+// Runs the patch and stops it once the plan's time of change moves. True only when it was really stopped, not when it ended by itself.
 bool stopOnceThePlanIsNew(const Song& song, const fs::path& patch) {
     const auto before = fs::last_write_time(song.plan);
     std::mutex m;
     long long pid = 0;
     std::string startTime;
-    std::atomic<bool> started{false}, ended{false};
+    std::atomic<bool> started{false}, ended{false}, stopped{false};
     std::thread watcher([&] {
         while (!ended) {
             std::error_code ec;
             const auto now = fs::last_write_time(song.plan, ec);
             if (ec || now == before || !started) {
-                std::this_thread::yield();
+                std::this_thread::sleep_for(std::chrono::microseconds(200));  // never in the way of the replacement for long
                 continue;
             }
             const std::lock_guard<std::mutex> hold(m);
-            pl::stopRecordedProcess(pid, startTime);
+            stopped = pl::stopRecordedProcess(pid, startTime) == pl::StopOutcome::stopped;
             return;
         }
     });
@@ -104,10 +105,29 @@ bool stopOnceThePlanIsNew(const Song& song, const fs::path& patch) {
         startTime = t;
         started = true;
     };
-    const auto r = run(song.patch(patch), options);
+    run(song.patch(patch), options);
     ended = true;
     watcher.join();
-    return !(r.exitCode && *r.exitCode == 0);
+    return stopped;
+}
+
+// `mgl fill` waits for a program that is saving the song, and reads it only then: never one file from before and one from after.
+void waitsWithReading(const Song& before, const Song& after, const std::string& revisionAfter, const fs::path& folder) {
+    const Song song = copyTo(before, folder);
+    mg::PairLock lock;
+    check(lock.take(song.project, std::chrono::seconds(10)), "the lock of the project");
+    pl::BoundedResult r;
+    std::thread fill([&] {
+        r = run({"mgl", "fill", mg::pathToUtf8(song.plan), mg::pathToUtf8(song.project), "--track", "BASS", "--before", "THEME", "--seed", "7", "--out-plan",
+                 mg::pathToUtf8(song.plan), "--out-project", mg::pathToUtf8(song.project)});
+    });
+    std::this_thread::sleep_for(std::chrono::seconds(1));
+    fs::copy_file(after.plan, song.plan, fs::copy_options::overwrite_existing);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    fs::copy_file(after.project, song.project, fs::copy_options::overwrite_existing);
+    lock = {};
+    fill.join();
+    check(r.exitCode == 0 && has(r.out, "\"beforeRevision\": \"" + revisionAfter + "\""), "the fill starts from the saved song: " + r.out + r.err);
 }
 
 }  // namespace
@@ -159,8 +179,9 @@ MG_TEST_MAIN_ARGS(mg5271_killed_check, int argc, char** argv) {
             check(mg::pathToUtf8(e.path().filename()).find("unfinished-save") == std::string::npos, "no unfinished save is left");
     }
     std::printf("stopped %d of %d, between the two files %d, split pairs %d\n", stopped, tries, told, split);
-    check(stopped > 0, "at least one try was stopped before its end");
     check(split == 0, "a new plan stands beside an old project");
+    check(told > 0 || split > 0, "at least one try was stopped between the two files");
+    waitsWithReading(start, whole, after, work / "waits");
     if (failures) return 1;
     std::puts("mg5271_killed_check: OK");
     return 0;

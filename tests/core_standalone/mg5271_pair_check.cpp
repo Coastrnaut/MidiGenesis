@@ -9,7 +9,9 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <thread>
 #include <vector>
@@ -18,6 +20,7 @@
 #include "midigenesis/core/plan_project_pair.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/record_append.h"
+#include "held_file.h"
 
 namespace fs = std::filesystem;
 namespace pl = mg::platform;
@@ -69,6 +72,13 @@ void stopAfter(const std::string& step, const Pair& p) {
     check(r.exitCode == 9, "the child ends itself after the " + step + ": " + r.message + r.err);
 }
 
+// A reading command.
+mg::UnfinishedSave reading(const fs::path& plan, const fs::path& project) {
+    const auto r = mg::unfinishedSave(plan, project);
+    check(r.ok(), r.ok() ? "" : r.error().message);
+    return r.ok() ? r.value() : mg::UnfinishedSave{};
+}
+
 // A writing command, and what it says.
 std::string finishCode(const Pair& p) {
     const auto r = mg::finishUnfinishedSave(p.plan, p.project);
@@ -83,7 +93,7 @@ void stops() {
             const Pair p = fresh("after_note" + tag, old);
             stopAfter("note", p);
             check(p.holds(plan0, song0), p.now());
-            check(!mg::unfinishedSave(p.plan, p.project).projectText, "nothing had begun, so nothing is waiting");
+            check(!reading(p.plan, p.project).projectText, "nothing had begun, so nothing is waiting");
             check(finishCode(p).empty(), "nothing is said");
             check(p.holds(plan0, song0) && !p.noteLeft(), "as before, and the note is gone");
         }
@@ -91,7 +101,7 @@ void stops() {
             const Pair p = fresh("after_plan" + tag, old);
             stopAfter("plan", p);
             check(p.holds(kNewPlan, song0), p.now());
-            const auto waiting = mg::unfinishedSave(p.plan, p.project);
+            const auto waiting = reading(p.plan, p.project);
             check(waiting.projectText == kNewSong && waiting.news.code == "mgl.pair.unfinished", "a reading command gets the new project");
             check(p.holds(kNewPlan, song0) && p.noteLeft(), "a reading command writes nothing");
             check(finishCode(p) == "mgl.pair.finished", "a writing command says that it finished the save");
@@ -102,16 +112,30 @@ void stops() {
             const Pair p = fresh("after_project" + tag, old);
             stopAfter("project", p);
             check(p.holds(kNewPlan, kNewSong), p.now());
-            check(!mg::unfinishedSave(p.plan, p.project).projectText, "all was done");
+            check(!reading(p.plan, p.project).projectText, "all was done");
             check(finishCode(p).empty() && !p.noteLeft(), "the note goes without a word");
         }
     }
     {   // the next save tidies up, too
         const Pair p = fresh("next_save");
         stopAfter("plan", p);
-        const auto r = mg::savePlanAndProject(p.change("third plan", "third song"));
-        check(r.ok() && r.value().code == "mgl.pair.finished", "the save finishes the earlier one first");
+        std::string said;
+        mg::PairOptions o;
+        o.say = [&](const mg::PairNews& n) { said = n.code; };
+        check(mg::savePlanAndProject(p.change("third plan", "third song"), o).ok() && said == "mgl.pair.finished", "the save finishes the earlier one first");
         check(p.holds("third plan", "third song") && !p.noteLeft(), p.now());
+    }
+    {   // said also when the next save then fails
+        const Pair p = fresh("next_save_fails");
+        stopAfter("plan", p);
+        fs::remove(p.plan.parent_path() / "other.mgl");
+        fs::create_directories(p.plan.parent_path() / "other.mgl");
+        std::string said;
+        mg::PairOptions o;
+        o.say = [&](const mg::PairNews& n) { said = n.code; };
+        auto change = p.change("third plan", "third song");
+        change.plan = p.plan.parent_path() / "other.mgl";
+        check(!mg::savePlanAndProject(change, o).ok() && said == "mgl.pair.finished" && p.holds(kNewPlan, kNewSong), "the earlier save is finished and said: " + p.now());
     }
     {   // the song's folder is moved after the stop
         Pair p = fresh("moved");
@@ -128,19 +152,103 @@ void changedSince() {
         stopAfter("plan", p);
         write(which == "plan" ? p.plan : p.project, "by hand");
         const std::string plan = read(p.plan), song = read(p.project);
-        const auto waiting = mg::unfinishedSave(p.plan, p.project);
-        check(!waiting.projectText && waiting.news.code == "mgl.pair.dropped" && p.noteLeft(), "a reading command says it and writes nothing");
-        check(finishCode(p) == "mgl.pair.dropped", "a writing command says it");
+        const auto waiting = reading(p.plan, p.project);
+        check(!waiting.projectText && waiting.news.code == "mgl.pair.changed" && p.noteLeft(), "a reading command says it and writes nothing");
+        const fs::path kept = p.project.parent_path() / "song.stopped-save.mgproj", second = p.project.parent_path() / "song.stopped-save-2.mgproj";
+        if (which == "plan") write(kept, "of an earlier time");
+        const auto r = mg::finishUnfinishedSave(p.plan, p.project);
+        check(r.ok() && r.value().code == "mgl.pair.kept" && r.value().message.find("may not belong together") != std::string::npos, "a writing command says it");
+        check(read(which == "plan" ? second : kept) == kNewSong, "the project of that save is kept");
+        check(which != "plan" || read(kept) == "of an earlier time", "under a free name");
         check(p.holds(plan, song) && !p.noteLeft(), "the change by hand is kept: " + p.now());
+    }
+    {   // stopped before anything had changed, then a change by hand: that is no split pair
+        const Pair p = fresh("changed_after_note");
+        stopAfter("note", p);
+        write(p.project, "by hand");
+        check(finishCode(p).empty() && p.holds(kOldPlan, "by hand") && !p.noteLeft(), "nothing to say: " + p.now());
+        check(!fs::exists(p.project.parent_path() / "song.stopped-save.mgproj"), "nothing to keep");
     }
     {   // another plan is not meant by this save
         const Pair p = fresh("other_plan");
         stopAfter("plan", p);
         const fs::path other = p.plan.parent_path() / "other.mgl";
         write(other, kNewPlan);
-        check(!mg::unfinishedSave(other, p.project).projectText, "not for another plan");
+        check(!reading(other, p.project).projectText, "not for another plan");
         const auto r = mg::finishUnfinishedSave(other, p.project);
         check(r.ok() && r.value().code.empty() && p.holds(kNewPlan, kOldSong) && p.noteLeft(), "left alone: " + p.now());
+    }
+}
+
+// Nobody can tell whether the pair is whole: every command stops and changes nothing. `block` makes a file unreadable.
+void notJudged(const std::string& name, const std::function<std::function<void()>(const fs::path&)>& block) {
+    for (const std::string which : {"note", "plan", "project"}) {
+        const Pair p = fresh(name + "_" + which);
+        stopAfter("plan", p);
+        const fs::path file = which == "note" ? mg::unfinishedSaveFile(p.project) : which == "plan" ? p.plan : p.project;
+        const auto release = block(file);
+        if (!release) return;  // this user reads everything
+        const auto refused = [](const mg::Error& e) { return e.code == "io.read" && e.message.find("nothing was changed") != std::string::npos; };
+        const auto reads = mg::unfinishedSave(p.plan, p.project);
+        const auto writes = mg::finishUnfinishedSave(p.plan, p.project);
+        const auto saves = mg::savePlanAndProject(p.change("third plan", "third song"));
+        release();
+        check(!reads.ok() && refused(reads.error()), "a reading command stops");
+        check(!writes.ok() && refused(writes.error()), "a writing command stops");
+        check(!saves.ok() && refused(saves.error()), "a save stops");
+        check(p.holds(kNewPlan, kOldSong) && p.noteLeft(), "nothing was changed: " + p.now());
+        check(finishCode(p) == "mgl.pair.finished" && p.holds(kNewPlan, kNewSong), "afterwards it works: " + p.now());
+    }
+}
+
+void noAccess() {
+    notJudged("no_access", [](const fs::path& file) -> std::function<void()> {
+        const auto before = fs::status(file).permissions();
+        std::error_code ec;
+        fs::permissions(file, fs::perms::none, ec);
+        if (std::ifstream(file)) {  // Windows, or an administrator
+            fs::permissions(file, before, ec);
+            return {};
+        }
+        return [=] { fs::permissions(file, before); };
+    });
+}
+
+// Only on Windows does a file that another program has open stop a save.
+void heldFiles() {
+    using mg::test::HeldFile;
+    using mg::test::Shares;
+    if (!mg::test::kHoldsBlock) return;
+    const auto hold = [](const fs::path& f) { return std::make_shared<HeldFile>(f, Shares::Nothing, std::chrono::minutes(2)); };
+    notJudged("held_after_stop", [&](const fs::path& file) -> std::function<void()> {
+        auto h = hold(file);
+        check(h->held(), "the file is held");
+        return [h] { h->release(); };
+    });
+    for (const std::string which : {"project", "plan"}) {
+        const Pair p = fresh("held_" + which);
+        auto h = hold(which == "plan" ? p.plan : p.project);
+        const auto r = mg::savePlanAndProject(p.change());
+        h->release();
+        check(!r.ok() && r.error().message.find("both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), p.now());
+        check(mg::savePlanAndProject(p.change()).ok() && p.holds(kNewPlan, kNewSong), "the same save works afterwards");
+    }
+    {   // held from the moment the plan is new
+        const Pair p = fresh("held_between");
+        std::shared_ptr<HeldFile> h;
+        mg::PairOptions o;
+        o.reached = [&](PairStep s) { if (s == PairStep::Plan) h = hold(p.project); };
+        const auto r = mg::savePlanAndProject(p.change(), o);
+        h->release();
+        check(!r.ok() && r.error().message.find("both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), "the plan is put back: " + p.now());
+    }
+    {   // the read-only attribute
+        const Pair p = fresh("read_only");
+        const auto write = fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write;
+        fs::permissions(p.project, write, fs::perm_options::remove);
+        const auto r = mg::savePlanAndProject(p.change());
+        fs::permissions(p.project, write, fs::perm_options::add);
+        check(!r.ok() && r.error().message.find("both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), p.now());
     }
 }
 
@@ -155,7 +263,7 @@ void damagedNotes() {
         const Pair p = fresh("damaged_" + std::to_string(i));
         write(p.plan, kNewPlan);
         write(mg::unfinishedSaveFile(p.project), damaged[i]);
-        check(!mg::unfinishedSave(p.plan, p.project).projectText && finishCode(p).empty(), "a damaged note is not followed");
+        check(!reading(p.plan, p.project).projectText && finishCode(p) == "mgl.pair.damaged", "a damaged note is named and not followed");
         check(p.holds(kNewPlan, kOldSong), p.now());
         check(mg::savePlanAndProject(p.change()).ok() && p.holds(kNewPlan, kNewSong) && !p.noteLeft(), "the next save works: " + p.now());
     }
@@ -213,6 +321,13 @@ void capitals() {
     if (r.ok()) check(p.holds(kNewPlan, kNewSong), "two files: " + p.now());
     else check(r.error().code == "pair.same_file" && p.holds("(none)", "(none)"), "one file, nothing is left: " + p.now());
     check(!p.noteLeft(), "no note is left");
+    const Pair q = fresh("own_names");
+    for (const fs::path& own : {fs::path(q.project) += ".bak", mg::unfinishedSaveFile(q.project)}) {
+        auto change = q.change();
+        change.plan = own;
+        const auto refused = mg::savePlanAndProject(change);
+        check(!refused.ok() && refused.error().code == "pair.same_file" && q.holds(kOldPlan, kOldSong) && !fs::exists(own), "the save's own files are no place for the plan");
+    }
 }
 
 void twoPrograms() {
@@ -275,6 +390,8 @@ MG_TEST_MAIN_ARGS(mg5271_pair_check, int argc, char** argv) {
     fs::create_directories(work);
     stops();
     changedSince();
+    noAccess();
+    heldFiles();
     damagedNotes();
     failedSaves();
     capitals();
