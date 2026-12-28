@@ -2644,6 +2644,15 @@ add_test(NAME backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency COMMAND 
 set_tests_properties(backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency PROPERTIES
                      PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(keyed_resend\\)" TIMEOUT 300
                      ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+# MG-4803: an answer that arrived and was not kept is read as such; the answer line, the notice's words.
+add_test(NAME backlog.mg_4803.record COMMAND mg_core_tests api_verb_route_check answers)
+set_tests_properties(backlog.mg_4803.record PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(answers\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+# MG-5277 (in MG-4803, ruling 495): an amount held for a request that never got its opening line is given back once at a song's
+# opening, and only then; real stops of children of the runner.
+add_test(NAME backlog.mg_5277.reserve_without_record COMMAND mg_core_tests api_verb_route_check reserve_without_record)
+set_tests_properties(backlog.mg_5277.reserve_without_record PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(reserve_without_record\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
 # MG-3449: the send rights rule (material of a request, the check before any send, the record line, a failed write
 # refused). Qt-free, no provider; its own work folder in the build tree.
 mg_test_program(mg_core_tests send_rights_check ai/send_rights_check.cpp)

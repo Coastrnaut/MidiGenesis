@@ -648,7 +648,7 @@ if(MIDIGENESIS_BUILD_QT)
             add_dependencies(${n} midigenesis)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
-        if(n STREQUAL "test_api_verb_route")  # MG-4716: a child (mg_core_tests api_verb_route_check hold_open) is killed mid-send
+        if(n STREQUAL "test_api_verb_route" OR n STREQUAL "test_mg4803_paid_answer_kept")  # MG-4716: a child (mg_core_tests api_verb_route_check hold_open) is killed mid-send
             target_compile_definitions(${n} PRIVATE MG_CORE_TESTS_EXE="$<TARGET_FILE:mg_core_tests>")
             add_dependencies(${n} mg_core_tests)
         endif()
@@ -1081,6 +1081,12 @@ if(MIDIGENESIS_BUILD_QT)
         separate_arguments(_mg4146_slots)
         add_test(NAME backlog.mg_4146.${_mg4146_ac} COMMAND mg_studio_tests test_mg4146_ai_authorship ${_mg4146_slots})
         set_tests_properties(backlog.mg_4146.${_mg4146_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4803: a paid answer counts as kept only once it was kept (offscreen, scripted stand-in).
+    foreach(_mg4803 IN ITEMS lostAnswerNamedOnce lostNewSongNamedInItsWindow lostNewSongNamedAtStart keptAnswersNotNamed failedKeepIsNoLine briefAnswersCountToo killedAfterTheAnswer closedDuringTheRequest firstAnswerRecordedBeforeTheRepairQuestion newSongWindowStoresOrNot transcriptsDoNotCountAsKept discardedOnlyWhenTheStudioCloses unclosedNewSongNotNamedAtStart storedAnswerNotNamed)
+        add_test(NAME backlog.mg_4803.${_mg4803} COMMAND mg_studio_tests test_mg4803_paid_answer_kept ${_mg4803})
+        set_tests_properties(backlog.mg_4803.${_mg4803} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4147, MG-4319: approvals name the draft they came from, and the version shows it (offscreen, offline).

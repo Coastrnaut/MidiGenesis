@@ -640,7 +640,7 @@ private slots:
         }
         QCOMPARE(p->calls(), 0);  // SC-001: nothing sent at any opening
         QVERIFY(filesUnder(apiFolder) == before);  // SC-001: every record and journal byte-identical, no file created
-        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked,
+        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked (join of gate 13: its answer is in its file, MG-5231, so MG-4803 doesn't name it as not kept),
         // the killed call still held; a window that asks no questions shows only the count of calls with no known outcome, after
         // the message already in its status line, and no box.
         {

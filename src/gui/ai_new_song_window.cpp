@@ -108,6 +108,11 @@ void AiNewSongWindow::showFolder() {
     place_->setAccessibleName(place_->text());
 }
 
+void AiNewSongWindow::done(int result) {
+    panel_->answersLetGo();
+    QDialog::done(result);
+}
+
 void AiNewSongWindow::reject() {
     if (mayCloseNow()) QDialog::reject();  // MG-3939
 }
