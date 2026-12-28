@@ -36,8 +36,8 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 - Q: One window for all lost answers, or the box in each place? → A: The box in the place where the person was working: the Session tab
   and the Compose with AI tab. The person sees it beside the message about it.
 - Q: Which actions count as "a new request to a model in that place"? → A: In the Session tab: starting a session with a model, and
-  resuming one. (A free local model asks too: its run could bring an answer that needs the box.) In Compose with AI: asking for a plan, asking for a new plan, and retrying a rate-limited request. Going on offline,
-  approving a plan and starting an offline session don't ask and leave the box alone. (Approving a plan can start a session with a model;
+  resuming one. (A free local model asks too: its run could bring an answer that needs the box.) In Compose with AI: asking for a plan,
+  asking for a new plan, and retrying a rate-limited request. Going on offline, approving a plan and starting an offline session don't ask and leave the box alone. (Approving a plan can start a session with a model;
   that start asks about the Session tab's own box.)
 - Q: What happens to the box after the question before a new request? → A: Save writes the file and goes on, Discard goes on; both empty the
   box when the request begins. Go back changes nothing. So a box only ever holds answers of one run or one plan question.
@@ -118,7 +118,7 @@ tab, copies it or saves it.
 
 - The song can be written again a moment later: the answer isn't stored by itself. It stays shown until the person acts. (Storing it later
   is a separate wish, listed under Out of scope.)
-- The answer holds both words and tool calls: both are shown, in the order in which they came, the calls with name and content.
+- The answer holds both words and tool calls: both are shown, first the words, then the calls with name and content in their order.
 - The answer holds the model's private reasoning: it is never shown, copied or saved, as everywhere else.
 - A safety check refused the answer: its text is shown and never written to a file by the program (MG-4612); saving is the person's own press.
 - The answer holds something like a key or a mail address: the box says so above Save, as today.
