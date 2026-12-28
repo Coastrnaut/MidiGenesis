@@ -17,12 +17,16 @@ One file per withdrawal: `000001.json`, `000002.json` and so on; more than six d
 
 ## Writing
 
-1. The new number is the highest known plus one: of the files there, and of the notes in the consents of the shared file.
+1. The new number is the highest known plus one: of the files there, and of the notes in the consents of the shared file. That file is read once. When
+   another program has it in use at this moment, it is not waited for and no note is known.
 2. The file gets its name only if nothing has it. When the name is taken, the next number is tried.
 3. On a disk that can't do this in one step, the file is created under its name only if it is new, and then filled.
 4. It counts as stored when it is safely on the disk. An entry that is in place but not confirmed counts, and the person is told as if it had not been
    stored.
 5. No entry is ever changed or removed. No lock is used.
+6. Nothing that can wait for another program comes before the entry: neither what is counted for the answer, nor whether there was a consent. What can't
+   be read at once is "not known", and that is told as a consent that was there. Only then the old entries leave the shared file, and that can wait: up to
+   the lock's 5 seconds for its lock, for reading and for replacing the file. What stays is named.
 
 ## Reading
 

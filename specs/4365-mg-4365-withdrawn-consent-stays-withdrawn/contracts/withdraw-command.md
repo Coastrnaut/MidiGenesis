@@ -26,7 +26,8 @@ removes the old entries of the shared consent file.
 
 - `<reason>` is the system's reason with the file's name, never a full path, a key, an account or a song's name.
 - The entry is written even when no consent was found: the approvals of song batches can't be seen from here.
-- When a count can't be read, the kind is named without a number. That doesn't stop the withdrawal.
+- When a count can't be read, the kind is named without a number. That doesn't stop the withdrawal, and no count waits for a file that another program
+  has in use. Only `--dry-run` waits for it, because it withdraws nothing.
 - A window started with a settings file of its own has its own consent place. The help text says so.
 - When the consent place was given (`MIDIGENESIS_CONSENT_STORE`), only what lies in its folder is counted. Without one, the songs' consents in the
   studio's data folder of the same user are counted too.

@@ -339,7 +339,8 @@ these files.
   verbs with that model. **Withdraw consent** in AI settings takes back Claude Code, for songs and song batches.
 - A line below the buttons says what happened. When the withdrawal can't be stored, it says why. The studio
   then tries to remove the consents from its own files, and in that window nothing is sent without a new yes. An approved song
-  batch, or another MidiGenesis program that is open, may still use the old consent: press the button again when the cause is gone.
+  batch, or another MidiGenesis program that is open, may still use the old consent, also after a restart: press the button again when
+  the cause is gone.
 - A request that is running in this window is stopped, also one of Claude Code. It may be charged, and it is not sent again. An answer
   of Claude Code that had arrived whole is kept. A song batch ends before its next song.
 - A new yes works at once, without a restart. What was refused or stopped doesn't start by itself, and your limits go on counting.
@@ -349,6 +350,8 @@ these files.
 - If a withdrawal is damaged or missing, the studio can't know what it took back. Then your earlier consents don't count, and you are
   asked again. If the folder can't be read at all, nothing is sent.
 - On the command line `studio consent withdraw` takes everything back at once, the same as **Revoke all**.
+- A studio started with `--profile <folder>` keeps its own consents and its own withdrawals in that folder. **Revoke all** there takes
+  nothing back in your usual studio, and the other way round.
 - A request that is already on its way in another program is not stopped. An older version of MidiGenesis doesn't know the folder.
 
 ### The tab AI verbs with the Claude API
