@@ -12,9 +12,11 @@
 // credit-exhausted refusal (FailureKind::SpendLimit). Rate limits, overload, timeouts, network and server failures
 // never roll over. Nothing is ever resent automatically: one KeyRolloverProvider::send makes at most one inner call.
 // Every rollover and every stop is announced (notice) and recorded once in the ledger and once in the journal sink.
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -164,6 +166,19 @@ Result<KeyRingLedger> loadKeyRingLedger(const std::string& pathUtf8);
 // Atomic: temp file in the same folder, then rename. Error: keyring.ledger_write.
 Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l);
 
+// MG-5239: whoever changes the key ring file holds it: holdKeyRing, change `ledger`, saveKeyRingLedger, let go. No other program and
+// no other thread can hold the same file meanwhile, whatever way its path is written. A thread that already holds it doesn't get it
+// again. Let go in the thread that took it. Errors: keyring.ledger_busy (not free within `wait`; nothing was changed),
+// keyring.lock_failed (the lock can't be made here; no wait) and those of loadKeyRingLedger. Contract: specs/5239-mg-5239-paid-client-books-asked-price/contracts/booking-and-refusals.md.
+struct HeldKeyRing {
+    std::shared_ptr<void> lock;
+    KeyRingLedger ledger;  // the file as it is now
+};
+inline constexpr std::chrono::milliseconds kKeyRingLockWait{5000};
+Result<HeldKeyRing> holdKeyRing(const std::string& pathUtf8, std::chrono::milliseconds wait = kKeyRingLockWait);
+// The reason of such an error alone. A run that has sent a request can't say "nothing was changed" (MG-5239 FR-029).
+std::string keyRingReason(const Error& e);
+
 // Person-facing view of the ring (MG-872 `studio keys list` and the keys panel): keys[] = {label, active, cap_usd,
 // spent_usd, reserved_usd, remaining_usd, exhausted, removed, credential_present}, active, combined_cap_usd,
 // combined_spent_usd, combined_reserved_usd, combined_remaining_usd, rollovers[] (rolloverRecordJson). Labels and
@@ -219,6 +234,15 @@ public:
     KeyRingSession(KeyRingLedger ledger, Persist persist, JournalSink journal = {}, NoticeSink notices = {}, Clock clock = {});
 
     void setCredentialCheck(HasCredential has);
+    // MG-5239: from now on each action below takes the file, reads it and makes its change to what is in it, so nothing that another
+    // program wrote is lost. `persist` writes the same file. The file is refused with keyring.ledger_changed, and left as it is, when it
+    // holds less than this session saw: a key, the mark "removed", an amount spent, a change-of-key record or, for a request, an amount
+    // reserved. A request that can't take the file isn't sent, and neither is a later one of this session.
+    void followFile(std::string pathUtf8, std::chrono::milliseconds wait = kKeyRingLockWait);
+    // MG-5239 FR-026: called with the key's label and the part of an answer's cost above its reservation, before the file is asked for
+    // (booked = false: is the amount kept elsewhere?) and after the amount is in it (booked = true). Set once, before the first request.
+    using ExtraRecord = std::function<Status(const std::string& label, std::int64_t extraMicros, bool booked)>;
+    void setExtraRecord(ExtraRecord record);
     KeyRingLedger snapshot() const;
     std::string activeLabel() const;
     std::vector<KeyRingNotice> notices() const;      // every notice of this session, in order
@@ -269,17 +293,23 @@ private:
     NoticeSink noticeSink_;
     Clock clock_;
     HasCredential has_;
+    ExtraRecord extraRecord_;
     std::string hardStopUtc_ = kKeyRingHardStopUtc;    // MG-1079b setHardStop
     std::string hardStopText_ = kKeyRingHardStopText;
     std::vector<KeyRingNotice> notices_;
     std::vector<RolloverRecord> journal_;
     std::string unsaved_;  // the write error of a settlement; not empty: no further request is sent
+    std::optional<Error> refused_;  // a request couldn't take the followed file: every later one gets this answer
+    std::string file_;              // followFile; empty: only this session writes
+    std::chrono::milliseconds fileWait_{};
 
     bool usable(const RingKey& k) const;
     Status persistLocked();
     Status recordLocked(RolloverRecord r, const std::string& noticeKind);
     void noticeLocked(KeyRingNotice n);
-    Status blockWhenUnsavedLocked(Status s);
+    Status blockWhenUnsavedLocked(Status s, const std::string& what, const std::string& outcome);
+    Status settleOnFile(const std::string& label, std::int64_t worst, std::int64_t booked, bool extraKept);
+    Status takeFileLocked(std::shared_ptr<void>& lock, bool forRequest);
 };
 
 // Decorator around the Claude adapter whose credential source reads the session's active label. One send() makes at
@@ -319,5 +349,15 @@ bool keyRingFailureUnbilled(FailureKind k);
 // MG-1337: the key label of this thread's last KeyRolloverProvider::send, set right after its preflight reserved on that
 // key; "" when this thread made none or its last one was refused before a key was chosen. Read by the cost record.
 std::string keyRingLastUsedLabel();
+
+// MG-5239 FR-026: the request that this thread's KeyRolloverProvider has under way, for the provider that it calls: the key and what is
+// reserved on it. Nothing before and after that call.
+struct KeyRingRequest {
+    std::string label;
+    std::int64_t reservedMicros = 0;
+};
+std::optional<KeyRingRequest> keyRingRequestUnderWay();
+// What the key ring will book for this answer to that request above its reservation; 0 when no request is under way.
+std::int64_t keyRingAboveReservation(const StructuredResponse& answer);
 
 }  // namespace mg::ai

@@ -89,7 +89,8 @@ Result<std::vector<StoredCandidate>> recordsOf(ws::StoreReader& rd, const ws::Ta
     return out;
 }
 
-Result<StoredCandidate> writeRecord(ws::WorkspaceService& service, ws::IdGenerator& ids, CandidateRecord rec, const NotePatch& patch) {
+Result<StoredCandidate> writeRecord(ws::WorkspaceService& service, ws::IdGenerator& ids, CandidateRecord rec, const NotePatch& patch,
+                                    const CandidateStoreOptions& options = {}) {
     const std::string patchBytes = notePatchToJson(patch).dump();
     rec.patchHash = ws::contentHash(ws::BlobKind::Patch, patchBytes);
     const std::string recordBytes = candidateRecordToJson(rec).dump();
@@ -112,6 +113,8 @@ Result<StoredCandidate> writeRecord(ws::WorkspaceService& service, ws::IdGenerat
     if (auto p = tx.value()->writeBlobs().put(ws::BlobKind::Candidate, recordBytes); !p.ok()) return p.error();
     if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kCandidateStoredEvent, rec.task.str(), payload.dump(), rec.createdAt}); !s.ok())
         return s.error();
+    if (options.alsoInTransaction)
+        if (auto s = options.alsoInTransaction(*tx.value(), recordHash); !s.ok()) return s.error();
     if (auto s = tx.value()->commit(); !s.ok()) return s.error();
     return StoredCandidate{std::move(rec), recordHash, true};
 }
@@ -313,7 +316,7 @@ Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws
     rec.resultHash = accepted.resultHash;
     rec.evaluation = evaluateCandidate(base.envelope.score, *accepted.candidate, accepted.footprint);
     rec.createdAt = at;
-    return writeRecord(service, ids, std::move(rec), accepted.patch);
+    return writeRecord(service, ids, std::move(rec), accepted.patch, options);
 }
 
 Result<StoredCandidate> storeStagedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::TaskId& task,
@@ -342,7 +345,7 @@ Result<StoredCandidate> storeStagedCandidate(ws::WorkspaceService& service, ws::
     rec.resultHash = verified.resultHash;
     rec.evaluation = evaluateCandidate(base.envelope.score, env.value().score, verified.footprint);
     rec.createdAt = at;
-    return writeRecord(service, ids, std::move(rec), verified.patch);
+    return writeRecord(service, ids, std::move(rec), verified.patch, options);
 }
 
 Result<StoredCandidate> storeEditedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const TaskActor& actor,

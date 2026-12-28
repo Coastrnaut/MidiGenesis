@@ -56,6 +56,7 @@ public:
     const std::string& partialText() const { return text_; }  // preview only, never a result
     // MG-4260 FR-033: the text that came before the stream broke or ended early; for StructuredResponse::refusedText only.
     const std::string& arrivedText() const { return state_ == State::Failed ? arrived_ : text_; }
+    const std::string& model() const { return model_; }  // MG-5239: from the first event on, also when the stream breaks off
     int pings() const { return pings_; }
     int eventsSeen() const { return events_; }
     // Successful only after message_stop with every block closed; refusal -> failure kind refusal; otherwise a

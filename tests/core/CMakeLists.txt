@@ -2045,6 +2045,17 @@ foreach(_r6 IN ITEMS cancel_is_per_request role_late_answer_kept)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK" TIMEOUT 120)
 endforeach()
 
+# MG-4649: a role's tool loop keeps its time budget (budget.time before a turn at or over the loop's budget; replayed turns count no
+# time; one late answer alone never stops a loop, MG-832). Scripted providers and an injected clock only, Qt-free, no network, 0 USD.
+mg_test_program(mg_core_tests role_loop_time_check r6/provider_cancel/role_loop_time_check.cpp)
+target_link_libraries(role_loop_time_check PRIVATE mg_mcp)
+mg_apply_flags(role_loop_time_check)
+foreach(_lt IN ITEMS over_budget_refused at_budget_refused under_budget_sent late_single_answer_kept default_budget no_time_set
+                     staged_kept words replayed_no_time replay_only_never_refused clock_back saturating)
+    add_test(NAME backlog.mg_4649.core_${_lt} COMMAND mg_core_tests role_loop_time_check ${_lt})
+    set_tests_properties(backlog.mg_4649.core_${_lt} PROPERTIES PASS_REGULAR_EXPRESSION "role_loop_time_check: OK \\(${_lt}\\)" TIMEOUT 120)
+endforeach()
+
 # MG-833 (plan item 257, RP-178 F5-06): every role request is recorded in the song's provider ledger before it is sent (with the
 # calling role); a save failure before sending sends nothing; an unrecorded answer is uncertain after recovery. Scripted
 # providers only (tests/r6/spend_safety), Qt-free, every preset, no network, 0 USD.
@@ -2399,6 +2410,20 @@ foreach(_r7seam r7_platform_seam_check r7_campaign_identity_check)
 endforeach()
 add_test(NAME core.r7_platform_seam COMMAND mg_core_tests r7_platform_seam_check)
 set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300)
+# MG-5233: off Windows the named process lock lies in one folder per user, whatever TMPDIR says (Windows: a mutex without a folder).
+if(NOT WIN32)
+  mg_test_program(mg_core_tests posix_lock_folder_check core_standalone/posix_lock_folder_check.cpp)
+  target_link_libraries(posix_lock_folder_check PRIVATE mg_core)
+  mg_apply_flags(posix_lock_folder_check)
+  add_test(NAME core.posix_lock_folder COMMAND mg_core_tests posix_lock_folder_check)
+  set_tests_properties(core.posix_lock_folder PROPERTIES PASS_REGULAR_EXPRESSION "posix_lock_folder_check: OK" TIMEOUT 300)
+  # MG-5242: is the process that a record names by its id and start time still alive?
+  mg_test_program(mg_core_tests process_life_check core_standalone/process_life_check.cpp)
+  target_link_libraries(process_life_check PRIVATE mg_core)
+  mg_apply_flags(process_life_check)
+  add_test(NAME core.process_life COMMAND mg_core_tests process_life_check)
+  set_tests_properties(core.process_life PROPERTIES PASS_REGULAR_EXPRESSION "process_life_check: OK" TIMEOUT 60)
+endif()
 # MG-1200 (FR-018): runCommand from 4 threads at once, each child with its own working directory and environment value;
 # this process's current directory and environment stay unchanged. Qt-free; every preset incl. core-only.
 mg_test_program(mg_core_tests platform_run_command_threads core_standalone/platform_run_command_threads.cpp)
@@ -2526,6 +2551,9 @@ add_test(NAME core.util_save_cut_off COMMAND mg_core_tests util_file_io_check cu
 add_test(NAME core.util_save_clears_stopped_saves COMMAND mg_core_tests util_file_io_check leftovers "${MG_UTIL_FILE_IO_WORK}/leftovers")  # MG-4970
 add_test(NAME core.util_save_long_name COMMAND mg_core_tests util_file_io_check long_name "${MG_UTIL_FILE_IO_WORK}/long_name")  # MG-4970 FR-006
 set_tests_properties(core.util_save_full_flush core.util_save_cut_off core.util_save_clears_stopped_saves core.util_save_long_name PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+# MG-4721 FR-012 (Mac run at 723199c306, ALB-084): removeFolderWhole refuses a link written with a trailing separator.
+add_test(NAME core.util_remove_folder_link COMMAND mg_core_tests util_file_io_check remove_folder_link "${MG_UTIL_FILE_IO_WORK}/remove_folder_link")
+set_tests_properties(core.util_remove_folder_link PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 # Not RUN_SERIAL: each kill case works in its own folder (util_file_io/kill, util_file_io/replace) and its child blocks
 # forever before the replace until it is killed (pauseBeforeReplace), so load only delays it within the 30 s waits.
 set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES TIMEOUT 120)
@@ -2584,6 +2612,15 @@ foreach(_part cost_without_usage cost_record_clock)
     set_tests_properties(core.mg5240_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(${_part}\\)" TIMEOUT 300 ENVIRONMENT
         "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")
 endforeach()
+# MG-5231: the answer is stored, and an answer line written, before the settle and the closing line.
+add_test(NAME core.mg5231_answer_stored_first COMMAND mg_core_tests api_verb_route_check answer_stored_first)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp")
+set_tests_properties(core.mg5231_answer_stored_first PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(answer_stored_first\\)" TIMEOUT 300
+    ENVIRONMENT "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp")
+add_test(NAME core.mg5268_other_model COMMAND mg_core_tests cost_counts_enough_check other_model)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
+set_tests_properties(core.mg5268_other_model PROPERTIES PASS_REGULAR_EXPRESSION "cost_counts_enough_check: OK other_model" TIMEOUT 300 ENVIRONMENT
+    "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
 foreach(_part endings limits estimate)
     add_test(NAME core.mg5240_${_part} COMMAND mg_core_tests cost_counts_enough_check ${_part})
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")

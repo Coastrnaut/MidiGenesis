@@ -6,6 +6,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/orchestration/revision_request.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/content_hash.h"
 
@@ -77,6 +78,85 @@ Result<IngestScope> taskScopeOf(ws::WorkspaceService& song, const ws::TaskId& ta
     return ingestScopeOf(t->assignment);
 }
 
+// MG-5278: the oldest request of the same original and instruction that is still open: no link names it, and it isn't the
+// request of a saved revision (each revision has its own).
+Result<std::optional<CorrectionRequest>> openRequest(ws::StoreReader& rd, const ws::TaskId& task, const std::string& parent,
+                                                     const RegionInstruction& instruction, const std::string& instructionHash) {
+    auto evs = rd.events(kMaxCandidateEventsScanned);
+    if (!evs.ok()) return evs.error();
+    std::optional<CorrectionRequest> open;
+    std::set<std::string> taken;
+    for (const auto& e : evs.value()) {  // newest first, so a request comes after everything that names it
+        if (e.subject.value_or("") != task.str()) continue;
+        const bool request = e.kind == kCorrectionEvent, link = e.kind == kLineageEvent, revision = e.kind == kRevisionRequestEvent;
+        if (!request && !link && !revision) continue;
+        const auto p = Json::parse(e.payload);
+        if (!p.ok() || !p->isObject()) continue;
+        if (link) taken.insert(p.value()["request"].asString());
+        if (revision) taken.insert(p.value()["correction"].asString());
+        if (request && !taken.count(e.id.str()) && p.value()["parent"].asString() == parent && p.value()["instruction"].asString() == instructionHash)
+            open = CorrectionRequest{e.id.str(), parent, task, instruction, instructionHash, e.createdAt};
+    }
+    return open;
+}
+
+Status appendLink(ws::StoreTransaction& tx, ws::IdGenerator& ids, const ws::TaskId& task, const LineageLink& link) {
+    auto eid = ids.next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    Json p = Json::object();
+    p["schema"] = Json(kLineageEventSchema);
+    p["parent"] = Json(link.parent);
+    p["child"] = Json(link.child);
+    p["request"] = Json(link.request);
+    return tx.appendEvent(ws::EventRecord{eid.value(), kLineageEvent, task.str(), p.dump(), link.at});
+}
+
+// MG-5278: the request that the unlinked candidate `c` was stored for, "" when it is no correction of this original. A
+// correction names its maker, is stored no earlier than its request, and is no edit of the person.
+Result<std::string> requestOfUnlinked(ws::StoreReader& rd, const std::vector<LineageLink>& links, const CorrectionRequest& req,
+                                      const CandidateRecord& c, const CandidateProvenance& provenance) {
+    if (c.provenance != provenance || c.editedFrom) return std::string();
+    auto requests = readRequests(rd, req.task);
+    if (!requests.ok()) return requests.error();
+    std::string found;
+    for (const auto& r : requests.value()) {  // oldest first
+        const bool linked = std::any_of(links.begin(), links.end(), [&](const LineageLink& l) { return l.request == r.id; });
+        if (linked || r.parent != req.parent || r.at.ms > c.createdAt.ms) continue;
+        found = r.id;
+        if (r.id == req.id) break;
+    }
+    return found;
+}
+
+// The task's candidate with the corrected music, if there is one: the child of this original (a repeat), or an unlinked
+// child, which gets its link here. Any other one is refused (orch.correction.noop).
+Result<std::optional<ChildCandidate>> existingChild(ws::WorkspaceService& song, ws::IdGenerator& ids, const CorrectionRequest& req,
+                                                    const CandidateRecord& parent, const std::string& resultHash,
+                                                    const CandidateProvenance& provenance, ws::UtcTime at) {
+    auto existing = listCandidates(song, req.task);
+    if (!existing.ok()) return existing.error();
+    for (const auto& c : existing.value()) {
+        if (c.record.baseRevision != parent.baseRevision || c.record.resultHash != resultHash) continue;
+        auto tx = song.store().write();  // looked at and linked in one step: another window may store the same child
+        if (!tx.ok()) return tx.error();
+        auto links = readLineage(*tx.value(), req.task);
+        if (!links.ok()) return links.error();
+        bool linked = false;
+        for (const auto& l : links.value()) {
+            if (l.child != c.recordHash) continue;
+            if (l.parent == req.parent) return std::optional<ChildCandidate>(ChildCandidate{c, l.parent, l.request});
+            linked = true;
+        }
+        auto request = linked ? Result<std::string>(std::string()) : requestOfUnlinked(*tx.value(), links.value(), req, c.record, provenance);
+        if (!request.ok()) return request.error();
+        if (request.value().empty()) return fail("orch.correction.noop", "the corrected music equals an existing candidate of this task");
+        if (auto s = appendLink(*tx.value(), ids, req.task, {req.parent, c.recordHash, request.value(), at}); !s.ok()) return s.error();
+        if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+        return std::optional<ChildCandidate>(ChildCandidate{c, req.parent, request.value()});
+    }
+    return std::optional<ChildCandidate>();
+}
+
 }  // namespace
 
 std::string_view nativeCorrectionName(NativeCorrectionKind k) {
@@ -111,6 +191,9 @@ Result<CorrectionRequest> requestCorrection(ws::WorkspaceService& song, ws::IdGe
     const ws::TaskId task = parent.value().record.task;
     auto tx = song.store().write();
     if (!tx.ok()) return tx.error();
+    auto open = openRequest(*tx.value(), task, std::string(parentRecordHash), instruction, ih);
+    if (!open.ok()) return open.error();
+    if (open.value()) return *open.value();
     if (auto put = tx.value()->writeBlobs().put(ws::BlobKind::Brief, bytes); !put.ok()) return put.error();
     if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kCorrectionEvent, task.str(), p.dump(), at}); !s.ok()) return s.error();
     if (auto s = tx.value()->commit(); !s.ok()) return s.error();
@@ -220,41 +303,24 @@ Result<ChildCandidate> storeCorrectionCandidate(ws::WorkspaceService& song, ws::
         const bool locked = std::any_of(full.issues.begin(), full.issues.end(), [](const IngestIssue& i) { return i.code == "ingest.lock"; });
         return fail(locked ? "orch.correction.locked" : "orch.correction.task_scope", issuesText(full.issues));
     }
-    // 3. A result equal to an existing candidate of the task is not a new child (unless it is this parent's child
-    //    already: an idempotent repeat).
-    {
-        auto existing = listCandidates(song, prec.task);
-        if (!existing.ok()) return existing.error();
-        std::vector<LineageLink> links;
-        {
-            auto rd = song.store().read();
-            if (!rd.ok()) return rd.error();
-            auto l = readLineage(*rd.value(), prec.task);
-            if (!l.ok()) return l.error();
-            links = std::move(l).take();
-        }
-        for (const auto& c : existing.value()) {
-            if (c.record.baseRevision != prec.baseRevision || c.record.resultHash != full.resultHash) continue;
-            for (const auto& l : links)
-                if (l.child == c.recordHash && l.parent == req->parent) return ChildCandidate{c, l.parent, l.request};
-            return fail("orch.correction.noop", "the corrected music equals an existing candidate of this task");
-        }
-    }
-    // 4. Store the child as a new candidate of the same task and base, then the lineage link.
-    auto stored = storeIngestedCandidate(song, ids, prec.task, provenance, base.value(), full, at);
+    // 3. A result equal to an existing candidate of the task is not a new child: it is this parent's child already (a
+    //    repeat, MG-5278 also without its link), or it is refused.
+    auto known = existingChild(song, ids, *req, prec, full.resultHash, provenance, at);
+    if (!known.ok()) return known.error();
+    if (known.value()) return *known.value();
+    // 4. Store the child as a new candidate of the same task and base, with its lineage link in the same commit (MG-5278).
+    CandidateStoreOptions withLink;
+    withLink.alsoInTransaction = [&](ws::StoreTransaction& tx, const std::string& child) {
+        return appendLink(tx, ids, prec.task, {req->parent, child, req->id, at});
+    };
+    auto stored = storeIngestedCandidate(song, ids, prec.task, provenance, base.value(), full, at, withLink);
     if (!stored.ok()) return stored.error();
-    auto eid = ids.next<ws::IdKind::Event>();
-    if (!eid.ok()) return eid.error();
-    Json p = Json::object();
-    p["schema"] = Json(kLineageEventSchema);
-    p["parent"] = Json(req->parent);
-    p["child"] = Json(stored.value().recordHash);
-    p["request"] = Json(req->id);
-    auto tx = song.store().write();
-    if (!tx.ok()) return tx.error();
-    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kLineageEvent, prec.task.str(), p.dump(), at}); !s.ok()) return s.error();
-    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
-    return ChildCandidate{std::move(stored).take(), req->parent, req->id};
+    if (stored.value().created) return ChildCandidate{std::move(stored).take(), req->parent, req->id};
+    // Another window stored the same music since step 3.
+    known = existingChild(song, ids, *req, prec, full.resultHash, provenance, at);
+    if (!known.ok()) return known.error();
+    if (!known.value()) return fail("orch.correction.record", "the stored correction is not listed");
+    return *known.value();
 }
 
 Result<std::vector<LineageLink>> candidateLineage(ws::WorkspaceService& song, const ws::TaskId& task) {

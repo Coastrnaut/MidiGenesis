@@ -39,6 +39,7 @@
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
 #include "api_verb_transport.h"  // MG-4716: the reopen notice
+#include "ai_answer_box.h"       // MG-5231: hasAnswer
 #include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
 
 #include "midigenesis/export/export_planned.h"
@@ -144,6 +145,8 @@
 #include <windows.h>
 #endif
 #include "transcript_controls.h"
+#include "window_thread.h"
+#include "midigenesis/workspace/lock_send_check.h"
 #include "midigenesis/qt/usersettings.h"
 #include "midigenesis/qt/studio_profile.h"
 
@@ -217,6 +220,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
 }
 
 MainWindow::~MainWindow() {
+    *gone_ = true;  // MG-4883: a Compose job asks this window nothing any more
     // MG-393: the shell detaches its views from the presentation model and the shared selection; destroy it while
     // they (and the docks and editors it references) still exist.
     delete shell_;
@@ -270,9 +274,40 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     enterInSongRecord(o, role);
 }
 
+namespace {
+// MG-4650 (FR-001): the person's limits of this chain against what the song used in all its studio windows.
+ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimits& l, const std::string& currency) {
+    ws::SongSpan sp;
+    sp.labelPrefix = "studio ";
+    sp.way = ai::providerKindName(o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible);
+    sp.maxRequests = std::max(0, l.maxRequests);
+    sp.maxTotalTokens = std::max<std::int64_t>(0, l.maxTotalTokens);
+    sp.maxCostMicros = l.maxCost > 0 ? ws::costToMicros(ai::CostEstimate{true, l.maxCost, currency, {}}, false).value_or(0) : 0;
+    if (l.maxCost > 0 && sp.maxCostMicros == 0) sp.maxCostMicros = 1;  // a limit too small to hold in micro-units still holds
+    sp.currency = currency.empty() ? std::string("USD") : currency.substr(0, 8);
+    sp.requestsPlace = l.requestsPlace;
+    sp.tokensPlace = l.totalTokensPlace;
+    sp.costPlace = l.costPlace;
+    return sp;
+}
+}  // namespace
+
 void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const {
     // MG-4735: the song's record cannot hold the limits: there may be no song, and another song has another record.
     o.spendCount = spendCount(o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible);
+    // MG-4650 (ruling 483): every way that sends the song comes here (applySpendSafety). A song open read-only in this window can't
+    // be counted, so a model paid per request is refused before anything is held (the factory leaves local models and Claude Code
+    // alone). The connection test and Check status don't belong to a song: they stay allowed and count in the window.
+    songReadOnlyNow_->store(doc_->workspaceReadOnly());
+    if (role != "connection_test" && role != "status_check") {
+        if (doc_->workspaceReadOnly()) {
+            if (!o.budget) o.budget = ai::BudgetLimits{};
+            o.budget->songReadOnly = ai::songReadOnlyText();
+        }
+        // Finding 12: asked again before every request, so a connection kept from before the song became read-only here (no song,
+        // or a song that could be written) sends nothing either, whatever connection is in use.
+        o.songReadOnlyNow = [now = songReadOnlyNow_] { return now->load(); };
+    }
     if (auto open = doc_->workerStoreFactory()) {
         std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
@@ -288,10 +323,43 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
         pb.port = std::move(port);
         pb.sessionLabel = spendPeriod_.toStdString();
         pb.role = role;
-        pb.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
+        pb.providerProfile = qt::chainProfileText(o);  // MG-4650 (FR-007)
+        // MG-4650: the window's own period stays record-only; the person's limits reach the song's total in every studio window.
+        const auto prefs = qt::loadStudioProviderPrefs(*s);
+        const ai::BudgetLimits limits = o.budget ? *o.budget
+                                                 : qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude
+                                                                                                                            : ai::ProviderKind::LocalCompatible));
+        pb.span = songSpanFor(o, limits, prefs.currency.toStdString());
+        // FR-014 (ruling 480): the start of the song's count, read again before every reservation.
+        pb.countFrom = [file = settingsPath(), kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible] {
+            return qt::songCountFrom(file, kind);  // ruling 481: no limit moves it
+        };
         o.persistentBudget = std::move(pb);
     }
     applySessionRecord(o, role);  // MG-4207
+}
+
+QString MainWindow::startNewSongCount() {
+    if (doc_->workspaceService() && doc_->workspaceReadOnly())  // MG-4650 (finding 14)
+        return tr("This song is open read-only in this window, so its count can't be started again here. Nothing was changed.");
+    const QString nothing = tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
+    auto open = doc_->workerStoreFactory();
+    if (!open) return nothing;
+    auto st = open();
+    if (!st.ok()) return tr("The song's record cannot be opened (%1). Nothing was changed.").arg(QString::fromStdString(st.error().message));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
+    ws::BudgetLimitValues recordOnly;  // as enterInSongRecord opens this window's period
+    recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
+    ws::ProviderBudgetLedger ledger(*st.value());
+    if (auto p = ledger.openSession(spendPeriod_.toStdString(), recordOnly); !p.ok())
+        return tr("The song's record cannot be written (%1). Nothing was changed.").arg(QString::fromStdString(p.error().message));
+    const ws::UtcTime at = ws::utcNow();
+    if (auto r = ledger.startNewSongCount(spendPeriod_.toStdString(), ws::Actor::user()); !r.ok())
+        return tr("The song's record cannot be written (%1). Nothing was changed.").arg(QString::fromStdString(r.error().message));
+    claudeSpend_->startNewCount();  // otherwise this window's own count would refuse at once
+    localSpend_->startNewCount();
+    const std::string t = ws::formatUtc(at);
+    return tr("A new count of this song and this window started at %1 UTC.").arg(QString::fromStdString(t.substr(0, 10) + " " + t.substr(11, 5)));
 }
 
 namespace {
@@ -335,7 +403,7 @@ void MainWindow::applySessionRecord(qt::ProviderChainOptions& o, const std::stri
     pa.port = std::make_shared<TellingAuditPort>(inner, tell);
     pa.sessionLabel = spendPeriod_.toStdString();
     pa.role = role;
-    pa.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
+    pa.providerProfile = qt::chainProfileText(o);  // MG-4650 (FR-007); the row's providerKind still names the kind
     pa.onRecorded = [inner, tell](std::int64_t seq, const mg::ai::StructuredRequest& req, const mg::ai::StructuredResponse& resp,
                                   const mg::ai::PrivacyPolicy& policy) {
         if (!mg::ai::exchangeHasText(req, resp)) return;  // nothing to keep (Edge Cases)
@@ -417,7 +485,8 @@ QString MainWindow::spendSafetyKey() const {
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
         .arg(doc_->workerStoreFactory()  // the id too (MG-4260): a song opened later can get the address of a closed one
                  ? QString::number(quintptr(doc_->workspaceService()), 16) + QLatin1Char(' ') + QString::fromStdString(doc_->workspaceService()->info().id.str())
-                 : QStringLiteral("none"))
+                 : doc_->workspaceReadOnly() ? QStringLiteral("read-only")  // MG-4650 (ruling 483): never a chain kept from before the song
+                                             : QStringLiteral("none"))
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
         + p.unconfirmed.join(QLatin1Char('+')) + QLatin1Char('|')  // MG-4379: a lost or confirmed limit makes a new chain
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok)  // MG-1330
@@ -593,7 +662,15 @@ void MainWindow::build() {
     }
     // MG-172: consent grants live next to the other per-user settings; a revocation invalidates running jobs.
     consent_ = std::make_unique<qt::ConsentStore>(opt_.settingsFile);
-    consent_->addRevocationListener([epoch = consentEpoch_](const QString&) { ++*epoch; });
+    consent_->addRevocationListener([epoch = consentEpoch_, asked = askedByJobs_, store = consent_.get()](const QString& key) {
+        ++*epoch;
+        std::lock_guard<std::mutex> l(asked->m);
+        for (const auto& [provider, consent] : asked->providers) {
+            if (!key.isEmpty() && consent != key) continue;
+            provider->cancel();  // MG-4353: the request that is running now, too
+            store->noteStoppedRequest();
+        }
+    });
     library_ = std::make_unique<qt::LibraryDb>();
     if (library_->open(opt_.libraryPath).ok()) { library_->markInterruptedJobs(); libraryPanel_ = new LibraryPanel(library_.get(), this); }
     dock(tracks_, tr("Tracks"), "dockTracks", Qt::LeftDockWidgetArea);
@@ -702,6 +779,7 @@ void MainWindow::build() {
     providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
     providerStudio_->setProviderFactory(providerFactory_);  // MG-482
     providerStudio_->setSpendCount([this](ai::ProviderKind way) { return spendCount(way); });  // MG-4735
+    providerStudio_->setNewSongCount([this] { return startNewSongCount(); });  // MG-4650 (FR-016)
     providerStudio_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
@@ -764,10 +842,7 @@ void MainWindow::build() {
                 a->setChecked(recorder_->armed());
             }
             if (recorder_->hasPendingTake() && !recorder_->recording()) {
-                if (!takeReview_) takeReview_ = new TakeReviewDialog(recorder_, this);
-                takeReview_->refresh();
-                takeReview_->show();
-                takeReview_->raise();
+                showTakeReview();
             }
         });
     }
@@ -887,6 +962,8 @@ void MainWindow::build() {
                                      .arg(bytes / (1024 * 1024)));
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    for (auto signal : {&StudioDocument::changed, &StudioDocument::projectOpened, &StudioDocument::songLoaded})  // MG-4650 (finding 12)
+        connect(doc_, signal, this, [this] { songReadOnlyNow_->store(doc_->workspaceReadOnly()); });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::sayNewPrivatePlaces);
     // MG-3802: the batches of the open song (read from its folder; nothing is contacted).
     connect(doc_, &StudioDocument::changed, providerStudio_, [this] { providerStudio_->setSongFolder(doc_->workspaceFolder(), doc_->workspaceReadOnly()); });
@@ -1730,7 +1807,10 @@ Status MainWindow::openProject(const QString& path) {
     const bool kept = !st && st.error().code == "doc.open.cancelled";  // MG-4349: no failure, the person's answer
     statusBar()->showMessage(st ? tr("Opened %1").arg(path) : kept ? why : tr("Could not open project: %1").arg(why));
     // MG-4716: a song file without a workspace keeps its Claude API records under the "studio-song" key (api_verb_transport.cpp).
-    if (st && !doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
+    if (st && !doc_->workspaceService()) {
+        (void)showOpenApiCalls(verbApiProjectId());
+        offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
+    }
     return st;
 }
 
@@ -1782,6 +1862,10 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         }
         if (state == QLatin1String("cancelled")) {
             statusBar()->showMessage(tr("Compose %1").arg(state));
+            return;
+        }
+        if (ai::endsPlanWithoutFallback(*failCode)) {  // MG-4883: its own words name the lock or the private mark, and the way on
+            statusBar()->showMessage(tr("Compose: %1").arg(jobs_->errorText(id)));
             return;
         }
         // MG-3780 (MG-1696 AC-2): a failed generation shows one class from the closed list and its advice (never a resend).
@@ -2146,7 +2230,10 @@ void MainWindow::afterSongAttached() {
     startBackups();  // MG-348
     offerKeptEdits();
     // MG-4716: the song's paid Claude API requests with no known outcome, after the other opening messages; read-only too.
-    if (doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
+    if (doc_->workspaceService()) {
+        (void)showOpenApiCalls(verbApiProjectId());
+        offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
+    }
 }
 
 std::string MainWindow::verbApiProjectId() const {
@@ -2156,7 +2243,7 @@ std::string MainWindow::verbApiProjectId() const {
 }
 
 std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
-    return workspaceId.empty() ? std::string("studio-song") : workspaceId;
+    return workspaceId.empty() ? std::string(ai::apiroute::kSharedSongKey) : workspaceId;
 }
 
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
@@ -2185,6 +2272,53 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     }
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     return openApiCalls_;
+}
+
+void MainWindow::songAiExchangesDeleted(const std::string& projectId) {
+    const auto folder = verbApiFolder(opt_.settingsFile);
+    ai::apiroute::forgetSongTitle(folder, projectId);  // MG-4776
+    ai::apiroute::forgetAnswers(folder, projectId);    // MG-5231 FR-009, FR-013: used and unused
+}
+
+void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
+    // MG-5231 FR-007: reads only; after MG-4716's notice and status text, never in their place. Nothing is sent or written.
+    releaseKeptAnswerClaims();  // FR-017: a new opening
+    unusedApiAnswers_ = ai::apiroute::unusedAnswers(verbApiFolder(opt_.settingsFile), projectId);
+    if (unusedApiAnswers_.empty()) return;
+    const QString now = statusBar()->currentMessage();
+    const auto addToStatus = [&](const QString& add) { statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add); };
+    if (projectId == ai::apiroute::kSharedSongKey) {  // FR-014: songs without a workspace share one record; never put into a song
+        const auto n = static_cast<int>(unusedApiAnswers_.size());
+        const QString folder = QDir::toNativeSeparators(QFileInfo(QString::fromStdString(unusedApiAnswers_.front().file)).path());
+        unusedApiAnswers_.clear();
+        addToStatus(tr("%1 earlier answers from the Claude API of songs without a workspace weren't used; they are in %2. They aren't shown, because those songs share one record. Nothing was sent.")
+                        .arg(n)
+                        .arg(folder));
+        return;
+    }
+    QStringList said;
+    const auto readable = std::find_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
+    for (const auto& a : unusedApiAnswers_)
+        if (!a.problem.empty())
+            said << tr("An answer of an earlier Claude API request can't be read (%1: %2). Nothing was sent.")
+                        .arg(QDir::toNativeSeparators(QString::fromStdString(a.file)), QString::fromStdString(a.problem));
+    if (readable != unusedApiAnswers_.end()) {
+        const QString file = QString::fromStdString(readable->file);
+        const auto n = std::count_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
+        // FR-017: the first panel of this song without an answer takes it; never a panel of another song (New song with AI).
+        bool shown = false;
+        for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
+            if (!shown && panel->songId() == projectId && !panel->answerBox()->hasAnswer()) shown = panel->showKeptAnswer(*readable);
+        const QString folder = QDir::toNativeSeparators(QFileInfo(file).path());
+        if (n == 1)
+            said.prepend(tr("An earlier answer from the Claude API (%1) wasn't used; it is in %2. Nothing was sent.")
+                             .arg(QString::fromStdString(readable->callId), QDir::toNativeSeparators(file)));
+        else if (shown)
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used. The newest is shown; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+        else
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+    }
+    addToStatus(said.join(QStringLiteral("  ")));
 }
 
 void MainWindow::offerKeptEdits() {
@@ -2407,7 +2541,37 @@ void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions
     o.persistentBudget = prepared.persistentBudget;
     o.prices = prepared.prices;
     o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
+    o.songReadOnlyNow = prepared.songReadOnlyNow;    // MG-4650 (finding 12)
 }
+
+// MG-4883: what the person reads when a lock or a private mark stopped a plan's request. `sent`: the requests that left before it.
+Error noPlan(const Error& why, int sent) {
+    if (!ai::endsPlanWithoutFallback(why.code)) return why;
+    const std::string head = sent > 0 ? "the AI's answer could not be used, and it was not asked again: " : "nothing was sent: ";
+    if (why.code == ai::kComposeLockedCode) return {why.code, head + why.message + "."};
+    const std::string notSent = "Not sent: ";  // MG-4338: a whole sentence of its own, which starts with this
+    return {why.code, head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message)};
+}
+
+// MG-4353: names the provider of a job while it is asked, so that a withdrawal of `consent` stops it. `list`: MainWindow's.
+template <class List>
+class AskedNow {
+public:
+    AskedNow(std::shared_ptr<List> list, ai::ModelProvider& provider, const QString& consent) : list_(std::move(list)), provider_(&provider) {
+        std::lock_guard<std::mutex> l(list_->m);
+        list_->providers[provider_] = consent;
+    }
+    ~AskedNow() {
+        std::lock_guard<std::mutex> l(list_->m);
+        list_->providers.erase(provider_);
+    }
+    AskedNow(const AskedNow&) = delete;
+    AskedNow& operator=(const AskedNow&) = delete;
+
+private:
+    std::shared_ptr<List> list_;
+    ai::ModelProvider* provider_;
+};
 
 // One plan at a time per way: a second job waits instead of being refused for what the first one holds. False: cancelled while waiting.
 bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx) {
@@ -2437,6 +2601,25 @@ void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const
 }
 }  // namespace
 
+std::string MainWindow::composeLock() const {
+    ws::SendReach reach;
+    reach.wholeSong = true;
+    return ws::lockInTheWayOfSend(doc_->comp(), reach);
+}
+
+// When another song or branch is open by then, the composed song is kept for its own (MG-4843), so these locks say nothing. A changed
+// version is still the same song: an edit, an Undo or the lock itself makes one.
+std::function<Status()> MainWindow::composeLockCheck() const {
+    return [this, gone = gone_, was = composePlace()] {
+        return inWindowThread<Status>(gone, [this, was]() -> Status {
+            const ComposePlace now = composePlace();
+            if (now.song != was.song || now.folder != was.folder || now.branch != was.branch) return okStatus();
+            const std::string lock = composeLock();
+            return lock.empty() ? okStatus() : Status::fail(ai::kComposeLockedCode, lock);
+        }, Status::fail(ai::kComposeLockedCode, "the window was closed"));
+    };
+}
+
 int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title, bool drumsFollowParts) {
     const auto ps = models_->providerSettings();
     const QString why = models_->providerGateReason();
@@ -2451,6 +2634,10 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     if (!no) no = ai::privateTextRefusal({prompt.toStdString()});
     if (no) {
         statusBar()->showMessage(QString::fromStdString(no->message));
+        return -1;
+    }
+    if (const std::string lock = composeLock(); !lock.empty()) {  // MG-4883: the song could not go in, so no plan is asked for
+        statusBar()->showMessage(tr("Not sent: %1.").arg(QString::fromStdString(lock)));
         return -1;
     }
     if (!canKeepPlans(plansFolder())) {  // MG-4802: a paid answer needs a place first
@@ -2470,10 +2657,9 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     }
     // The job's consent check fails after any revocation (epoch) or once the consented per-session request limit
     // is used up; the adapter then refuses with consent_required and sends nothing more.
-    const int epoch = consentEpoch_->load();
     const int limit = ps.limits.maxRequestsPerSession;
-    qt::ConsentCheck check = [e = consentEpoch_, epoch, n = providerRequests_, limit] {
-        if (e->load() != epoch) return false;
+    qt::ConsentCheck check = [stands = consentOfJob(request), n = providerRequests_, limit] {
+        if (!stands()) return false;
         return limit <= 0 || n->fetch_add(1) < limit;
     };
     auto cfg = models_->claudeConfig(std::move(check));
@@ -2494,8 +2680,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     applySpendSafety(pricing, "generate_compose");  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, guard = doc_->newSongGuard(),
-                                                                 factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(),
+                                                                 factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_, consent = qt::consentKey(request)](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
         std::unique_lock<std::timed_mutex> turn(*turns, std::defer_lock);
@@ -2518,10 +2704,14 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         ai::StructuredOptions planOptions;
         planOptions.received = ctx.received;  // MG-4802: on disk before it is checked
         planOptions.content = content;
-        auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
+        provider.stateLastCheck(locks);
+        auto plan = [&] {
+            const AskedNow now(asked, provider, consent);
+            return ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
+        }();
         noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
-        if (!plan) return plan.error();
+        if (!plan) return noPlan(plan.error(), rep.retries.sent);
         ctx.progress->store(40);
         auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
         req.drumsFollowParts = drumsFollowParts;  // MG-3830: after planning, so nothing sent changes
@@ -2539,6 +2729,12 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         out.metadata["planNote"] = rep.note;
         return out;
     }, lines, repairs);
+}
+
+// The consent check of one job or one connection, safe in every thread: it ends with any withdrawal in this window, and with one
+// that another program made (MG-4365).
+qt::ConsentCheck MainWindow::consentOfJob(const qt::ConsentRequest& request) const {
+    return [e = consentEpoch_, epoch = consentEpoch_->load(), stands = consent_->standaloneCheck(request)] { return e->load() == epoch && stands(); };
 }
 
 bool MainWindow::ensureConsent(const qt::ConsentRequest& request, bool needed) {
@@ -2566,6 +2762,10 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(QString::fromStdString(no->message));
         return -1;
     }
+    if (const std::string lock = composeLock(); !lock.empty()) {  // MG-4883: the song could not go in, so no plan is asked for
+        statusBar()->showMessage(tr("Not sent: %1.").arg(QString::fromStdString(lock)));
+        return -1;
+    }
     // MG-486: under the explicit "require" loopback policy the local server is treated like a remote one: ask first,
     // then the job's embedded check fails after any revocation (epoch). The default policy keeps MG-171's exemption.
     // MG-1291: without required consent it is still shown when the last request of this window went to another recipient.
@@ -2575,14 +2775,16 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         return -1;
     }
     if (consentNeeded) {
-        cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
+        cfg->consent = consentOfJob(localConsentRequest(*cfg));
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
+    pricing.local = *cfg;  // MG-4650 (FR-007): the song's rows name the local model's profile id, as Claude's do
     applySpendSafety(pricing, "generate_compose");  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_,
+                                                                      consent = consentNeeded ? qt::consentKey(localConsentRequest(*cfg)) : QString()](JobContext ctx) -> Result<Composition> {
         // MG-4036 send-rights: no-opened-song: compose with the local model plans a new song from the typed prompt.
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
@@ -2596,10 +2798,14 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         provider.stateContent(content);
-        auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
+        provider.stateLastCheck(locks);
+        auto plan = [&] {
+            const AskedNow now(asked, provider, consent);  // without a consent no withdrawal names it
+            return ai::planWithFallback(&provider, p, 2, seed, &rep);
+        }();
         noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
-        if (!plan) return plan.error();
+        if (!plan) return noPlan(plan.error(), rep.retries.sent);
         ctx.progress->store(40);
         auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
         req.drumsFollowParts = drumsFollowParts;  // MG-3830: after planning, so nothing sent changes
@@ -3989,6 +4195,43 @@ bool MainWindow::mayLoseSessionAnswer() {
     return box.clickedButton() == discard;
 }
 
+void MainWindow::showTakeReview() {
+    if (!takeReview_) takeReview_ = new TakeReviewDialog(recorder_, this);
+    takeReview_->refresh();
+    takeReview_->show();
+    takeReview_->raise();
+}
+
+// MG-4461: a take that waits is stored nowhere, so closing asks first. A recording that still runs is stopped; without a note there is
+// nothing to ask about.
+bool MainWindow::mayLoseRecordedTake() {
+    if (!recorder_) return true;
+    if (recorder_->recording()) (void)recorder_->stop();
+    if (!recorder_->hasPendingTake()) return true;
+    QMessageBox box(QMessageBox::Warning, tr("A recording isn't decided yet"),
+                    tr("%n recorded note(s) for the track %1 are only in this window. If you close the studio now without keeping them, "
+                       "they are lost.", nullptr, int(recorder_->pendingTake().size())).arg(recorder_->takeTrackName()),
+                    QMessageBox::NoButton, this);
+    box.setObjectName("recordedTakeDropBox");
+    auto* keep = box.addButton(tr("Keep recording"), QMessageBox::AcceptRole);
+    auto* discard = box.addButton(tr("Discard recording"), QMessageBox::DestructiveRole);
+    auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
+    box.setDefaultButton(back);
+    box.setEscapeButton(back);
+    box.exec();
+    QString why;
+    if (box.clickedButton() == discard) {
+        recorder_->discard();
+    } else if (box.clickedButton() != keep || !recorder_->keep(false, 0, 0, &why)) {  // kept as played, as the review window does it
+        showTakeReview();
+        statusBar()->showMessage(why.isEmpty() ? tr("Not closed: a recording waits for your decision.")
+                                               : tr("Not closed: the recording was not kept: %1").arg(why));
+        return false;
+    }
+    if (takeReview_) takeReview_->close();
+    return true;
+}
+
 // MG-4802: an answer of a paid Compose that has no file: it was refused by a safety check, or the write failed. The question of the
 // other AI windows (MG-4260), with the answer in view.
 // When the studio has only waited for a batch since the person gave these answers up (MG-4850), it asks about newer ones only.
@@ -4034,6 +4277,10 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     }
     if (!mayLosePlans()) {
         statusBar()->showMessage(tr("Not closed: an answer of the AI is only in this window."));
+        e->ignore();
+        return;
+    }
+    if (!mayLoseRecordedTake()) {
         e->ignore();
         return;
     }
@@ -4149,7 +4396,7 @@ void MainWindow::openTranscriptControls() {
     }
     TranscriptControlsDialog dlg(*port, this);
     if (const auto* song = doc_->workspaceService())  // MG-4776
-        dlg.setRecordsDeleted([folder = verbApiFolder(opt_.settingsFile), id = song->info().id.str()] { ai::apiroute::forgetSongTitle(folder, id); });
+        dlg.setRecordsDeleted([this, id = song->info().id.str()] { songAiExchangesDeleted(id); });
     const auto cipher = qt::makePlatformTranscriptCipher();
     dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
     if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));

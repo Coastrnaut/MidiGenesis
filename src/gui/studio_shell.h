@@ -178,11 +178,11 @@ public:
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
     // MG-3660: Create with an AI chosen and no song open opens this window (null until then); a new song made from the
-    // AI's reply goes into newSongFolder() (default Documents/MidiGenesis).
+    // AI's reply goes into newSongFolder(), the folder set in Settings (MG-5250; default Documents/MidiGenesis).
     AiNewSongWindow* newSongWindow() const;
     // MG-3665: a Create sentence asking for N songs of a known kind opens this view (null until then; one at a time).
     FactoryAskView* factoryAskView() const;
-    void setNewSongFolder(const QString& folder) { newSongFolder_ = folder; }
+    void setNewSongFolder(const QString& folder);  // tests: the stored setting, also with a folder that can't be used
     QString newSongFolder() const;
     DevelopIdeaPanel* developIdeaPanel() const { return developIdea_; }  // MG-1075, under the Compose page
 
@@ -306,7 +306,6 @@ private:
     QPointer<AiNewSongWindow> newSong_;          // MG-3660
     QPointer<FactoryAskView> askView_;           // MG-3665
     QPointer<FactoryBatchStrip> batchStrip_;     // MG-4850: the status bar shows a batch whose window is hidden
-    QString newSongFolder_;                      // MG-3660 (empty: Documents/MidiGenesis)
     DevelopIdeaPanel* developIdea_ = nullptr;   // MG-1075
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397

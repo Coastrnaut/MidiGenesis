@@ -1,0 +1,59 @@
+Green runs of test_mg5266_waiting_edit_proposals, 2026-12-28, macOS arm64, Clang 21, Qt 6.12.1, Release, 20 repeats each.
+
+== without the address checker (branch platform/macos-arm64, which holds this feature and MG-5278)
+run 1: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 607ms exit 0, 0.71 s, reports: 0
+run 2: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 482ms exit 0, 0.57 s, reports: 0
+run 3: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 489ms exit 0, 0.58 s, reports: 0
+run 4: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 474ms exit 0, 0.57 s, reports: 0
+run 5: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 482ms exit 0, 0.57 s, reports: 0
+run 6: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 478ms exit 0, 0.57 s, reports: 0
+run 7: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 480ms exit 0, 0.57 s, reports: 0
+run 8: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 474ms exit 0, 0.57 s, reports: 0
+run 9: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 469ms exit 0, 0.56 s, reports: 0
+run 10: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 465ms exit 0, 0.55 s, reports: 0
+run 11: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 471ms exit 0, 0.56 s, reports: 0
+run 12: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 475ms exit 0, 0.56 s, reports: 0
+run 13: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 471ms exit 0, 0.56 s, reports: 0
+run 14: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 462ms exit 0, 0.56 s, reports: 0
+run 15: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 475ms exit 0, 0.56 s, reports: 0
+run 16: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 479ms exit 0, 0.58 s, reports: 0
+run 17: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 503ms exit 0, 0.60 s, reports: 0
+run 18: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 459ms exit 0, 0.55 s, reports: 0
+run 19: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 453ms exit 0, 0.54 s, reports: 0
+run 20: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 464ms exit 0, 0.55 s, reports: 0
+--- run 1 in full
+Config: Using QtTest library 6.12.1, Qt 6.12.1 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.4.1.1)), macos 27.2.1
+PASS   : TestMg5266WaitingEditProposals::initTestCase()
+PASS   : TestMg5266WaitingEditProposals::extensionWorksOnTheWaitingEdit()
+PASS   : TestMg5266WaitingEditProposals::answerFollowsTheWaitingEdit()
+PASS   : TestMg5266WaitingEditProposals::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 607ms
+
+== with the address checker (-fsanitize=address; main 6ce317f03b with this test file; ASAN_OPTIONS=detect_container_overflow=0:halt_on_error=1)
+run 1: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1249ms exit 0, 1.73 s, reports: 0
+run 2: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1134ms exit 0, 1.33 s, reports: 0
+run 3: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1001ms exit 0, 1.19 s, reports: 0
+run 4: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1029ms exit 0, 1.22 s, reports: 0
+run 5: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 991ms exit 0, 1.18 s, reports: 0
+run 6: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1088ms exit 0, 1.31 s, reports: 0
+run 7: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 982ms exit 0, 1.19 s, reports: 0
+run 8: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 980ms exit 0, 1.17 s, reports: 0
+run 9: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 990ms exit 0, 1.18 s, reports: 0
+run 10: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1042ms exit 0, 1.24 s, reports: 0
+run 11: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1238ms exit 0, 1.46 s, reports: 0
+run 12: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1189ms exit 0, 1.40 s, reports: 0
+run 13: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1021ms exit 0, 1.22 s, reports: 0
+run 14: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1092ms exit 0, 1.30 s, reports: 0
+run 15: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1012ms exit 0, 1.24 s, reports: 0
+run 16: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 986ms exit 0, 1.17 s, reports: 0
+run 17: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1036ms exit 0, 1.23 s, reports: 0
+run 18: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1009ms exit 0, 1.20 s, reports: 0
+run 19: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 982ms exit 0, 1.18 s, reports: 0
+run 20: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1047ms exit 0, 1.26 s, reports: 0
+--- run 1 in full
+Config: Using QtTest library 6.12.1, Qt 6.12.1 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.4.1.1)), macos 27.2.1
+PASS   : TestMg5266WaitingEditProposals::initTestCase()
+PASS   : TestMg5266WaitingEditProposals::extensionWorksOnTheWaitingEdit()
+PASS   : TestMg5266WaitingEditProposals::answerFollowsTheWaitingEdit()
+PASS   : TestMg5266WaitingEditProposals::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1249ms

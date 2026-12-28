@@ -60,9 +60,18 @@ struct MockSeam {
     std::vector<StructuredResponse> script{okResponse()};
     ScriptedModelProvider* last = nullptr;
     int built = 0;
+    int sent = 0;  // counted here, because a refused chain is gone with its mock
+    struct Counting : ScriptedModelProvider {
+        Counting(int& sentCount, const ProviderCapabilities& c, const std::vector<StructuredResponse>& s) : ScriptedModelProvider("mock-adapter", c, s), count(sentCount) {}
+        StructuredResponse send(const StructuredRequest& r) override {
+            ++count;
+            return ScriptedModelProvider::send(r);
+        }
+        int& count;
+    };
     void install(ProviderFactory& f) {
         f.setAdapterBuilder([this](const AdapterSpec&) -> std::unique_ptr<ModelProvider> {
-            auto p = std::make_unique<ScriptedModelProvider>("mock-adapter", caps, script);
+            auto p = std::make_unique<Counting>(sent, caps, script);
             last = p.get();
             ++built;
             return p;
@@ -422,7 +431,8 @@ private slots:
         auto r = f.build(o);
         QVERIFY(!r.ok());
         QCOMPARE(QString::fromStdString(r.error().code), QString("factory.consent_missing"));
-        QCOMPARE(seam.last->calls(), 0);
+        QCOMPARE(seam.built, 1);
+        QCOMPARE(seam.sent, 0);
     }
 
     void invalidRequestNeverReachesAdapter() {

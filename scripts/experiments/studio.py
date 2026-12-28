@@ -787,7 +787,7 @@ class api:
 
     @staticmethod
     def album_export(client, *words, album_revision: str = None, out: str = None, overwrite: bool = None,
-                     **host) -> Result:
+                     replace_changed: str = None, **host) -> Result:
         return client.call("album export", *words, **given(locals()))
 
     @staticmethod
@@ -1077,6 +1077,10 @@ class api:
     @staticmethod
     def consent_show(client, *words, **host) -> Result:
         return client.call("consent show", *words, **given(locals()))
+
+    @staticmethod
+    def consent_withdraw(client, *words, **host) -> Result:
+        return client.call("consent withdraw", *words, **given(locals()))
 
     @staticmethod
     def corpus_attributes(client, *words, holdout_prompts: str = None, preregistration: str = None, root: str = None,

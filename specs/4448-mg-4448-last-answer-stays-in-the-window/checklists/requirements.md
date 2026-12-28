@@ -26,6 +26,6 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (outside reader's `closeout/boxes-gate12.md`, read at 6ce317f03b: SC-001 to SC-004 are backlog.mg_4448.ac01 to ac04, green in gate 11, MG-1807 run 20261228T052659Z)
 - [x] No implementation details leak into specification
 - [x] Which public page names this behaviour, and does it change with this feature?

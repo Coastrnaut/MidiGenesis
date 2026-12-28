@@ -188,6 +188,7 @@ void TestStreamingClaude::idleTimeoutDiscardsPartialOutput() {
     QVERIFY(!r.ok);
     QCOMPARE(r.failure.kind, FailureKind::Timeout);
     QCOMPARE(r.failure.code, std::string("provider.stream_idle"));
+    QCOMPARE(r.model, std::string("test-model"));  // MG-5239 FR-030: it came with the first event
     QVERIFY(r.text.empty());
     QCOMPARE(preview, QString("partial"));  // it was only ever a preview
     QCOMPARE(r.refusedText, std::string("partial"));  // MG-4260 FR-033: shown to the person, never used
@@ -213,6 +214,7 @@ void TestStreamingClaude::cancellationMidStream() {
     QCOMPARE(r.failure.kind, FailureKind::Cancelled);
     QVERIFY(r.text.empty());
     QVERIFY(r.refusedText.rfind("xxx", 0) == 0);
+    QCOMPARE(r.model, std::string("test-model"));  // MG-5239 FR-030: it came with the first event
     QVERIFY2(t.elapsed() < 1500, qPrintable(QString::number(t.elapsed())));
     QVERIFY(srv.chunksWritten < 100);
 }
@@ -347,6 +349,7 @@ void TestStreamingClaude::cutOffStreamKeepsWorstCaseInTheWorkspaceBudget() {
     QVERIFY(!r.ok && !r.usage.reported);
     QCOMPARE(r.failure.kind, FailureKind::MalformedResponse);
     QCOMPARE(r.failure.code, std::string("stream.incomplete"));
+    QCOMPARE(r.model, std::string("test-model"));  // MG-5239 FR-030: it came with the first event
     QCOMPARE(srv.requests.size(), qsizetype(1));
     const auto rows = ledger.attempts("cut-off");
     QVERIFY(rows.ok() && rows->size() == 1);

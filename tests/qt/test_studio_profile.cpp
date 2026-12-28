@@ -8,6 +8,7 @@
 
 #include "../support/mg5234_stand_in_person.h"
 #include "midigenesis/qt/auditstore.h"
+#include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/fluidsynth_loader.h"
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/qt/usersettings.h"
@@ -181,6 +182,7 @@ private slots:
         QCOMPARE(studioAppDataFolder(), p.value().dataDir);
         QCOMPARE(studioAppLocalDataFolder(), p.value().dataDir);
         QCOMPARE(studioDocumentsFolder(), p.value().songsDir);
+        QVERIFY(studioHomeFolder().isEmpty());
         for (const QString& place : {defaultAuditDirectory(), defaultTranscriptDirectory(), defaultUserSoundFontManifest()})
             QVERIFY2(inside(place, at("own")), qPrintable(place));
 
@@ -203,6 +205,46 @@ private slots:
         QVERIFY(none.names.empty());
 
         QCOMPARE(mgtest::differences(before, mgtest::contents(person_->root())), QString());
+    }
+
+    // MG-4365 with MG-5234: a studio with a profile has its own record of withdrawals. "Revoke all" there takes nothing from the
+    // person, and the person's takes nothing from the profile. Each finds its own again after a restart.
+    void withdrawalsStayInTheProfile() {
+        ConsentRequest cr;
+        cr.providerName = "claude";
+        cr.destination = "https://api.anthropic.com";
+        cr.model = "a-model";
+        const auto stands = [&](const QString& settings) {
+            ws::ConsentWithdrawals::forgetAllForTest();  // as after a restart
+            return ConsentStore(settings).grantFor(cr) == ConsentScope::Persistent;
+        };
+        const QString record = person_->at("roaming/MidiGenesis/consent-withdrawals");
+        ConsentStore({}).grant(cr, ConsentScope::Persistent);
+        QVERIFY(stands({}));
+        const auto before = mgtest::contents(person_->root());
+
+        const auto p = openStudioProfile(at("own"));
+        QCOMPARE(code(p), QStringLiteral("usable"));
+        const QString settings = p.value().settingsFile, ownRecord = QFileInfo(settings).dir().filePath("consent-withdrawals");
+        useStudioProfile(p.value());
+        QVERIFY(!stands(settings));  // the person's yes is not the profile's
+        ConsentStore(settings).grant(cr, ConsentScope::Persistent);
+        QVERIFY(stands(settings) && stands({}));
+        QVERIFY(!ConsentStore(settings).revokeAll().notStored);
+        QVERIFY(!stands(settings) && !stands({}));
+        QVERIFY(QFileInfo(ownRecord).isDir());
+        QCOMPARE(mgtest::differences(before, mgtest::contents(person_->root())), QString());
+        ConsentStore(settings).grant(cr, ConsentScope::Persistent);  // a new yes, for the way back
+        const auto own = mgtest::contents(at("own"));
+
+        clearStudioProfileForTests();
+        person_->settingsHere();
+        QVERIFY(stands({}));
+        QVERIFY(!QFileInfo::exists(record));
+        QVERIFY(!ConsentStore({}).revokeAll().notStored);
+        QVERIFY(!stands({}) && QFileInfo(record).isDir());
+        QCOMPARE(mgtest::differences(own, mgtest::contents(at("own"))), QString());
+        QVERIFY(stands(settings));
     }
 
     void keysStayInMemory() {
@@ -239,6 +281,7 @@ private slots:
         QCOMPARE(studioAppDataFolder(), person_->at("roaming/MidiGenesis/MidiGenesis Studio"));
         QCOMPARE(studioAppLocalDataFolder(), person_->at("local/MidiGenesis/MidiGenesis Studio"));
         QCOMPARE(studioDocumentsFolder(), person_->at("documents"));
+        QCOMPARE(studioHomeFolder(), QDir::homePath());
         QVERIFY(makePlatformCredentialStore()->read("MidiGenesis/test/mg5234"));
         QCOMPARE(person_->keys->calls, 1);
         QVERIFY(ws::readNameList({}).value().names.size() == 1);

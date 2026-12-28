@@ -62,6 +62,10 @@ struct ProviderBudget {
     // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
+    // MG-4649: the time a whole tool loop may take in one run, counted from its first request sent in this run (replayed turns
+    // count none). 0 = maxMillis x turns of the loop (saturating); with maxMillis <= 0 too, no time check. Negative counts as 0.
+    // At or over it the loop's next turn is refused unsent (budget.time); one late answer alone never stops a loop (MG-832).
+    std::int64_t maxLoopMillis = 0;
     // MG-4765: the limit of the whole run in a resumed run (ToolLoopOptions::runCallLimit).
     std::optional<int> runCallLimit;
     std::optional<int> newCallLimit;  // MG-4765: what the role's call limit leaves for its second review (ToolLoopOptions::newCallLimit)

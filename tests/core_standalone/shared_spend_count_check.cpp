@@ -149,7 +149,7 @@ int held() {
     const auto refusal = b.budget.send(request());
     CHECK(refusal.failure.code == "budget.requests");
     CHECK(refusal.failure.message.find("on its way") == std::string::npos);
-    CHECK(refusal.failure.message.find("your request limit of 1 (used 1 since this window opened, this request up to 1); nothing was sent. The limit is set in page R") != std::string::npos);
+    CHECK(refusal.failure.message.find("your request limit of 1 (used 1 since this window opened or since its newest new count, this request up to 1); nothing was sent. The limit is set in page R") != std::string::npos);
     return 0;
 }
 
@@ -235,10 +235,10 @@ int said() {
     l.costPlace = "the Provider studio (Cost and budget)";
     using D = BudgetDimension;
     CHECK(limitReachedText(l, {D::TotalTokens, 2000000, 1999000, 5000, 0, {}}, "a request that is still on its way") ==
-          "it could go past your token limit of 2,000,000 (used 1,999,000 since this window opened, this request up to 5,000, with a request that is "
+          "it could go past your token limit of 2,000,000 (used 1,999,000 since this window opened or since its newest new count, this request up to 5,000, with a request that is "
           "still on its way); nothing was sent. The limit is set in AI settings (Provider parameters)");
     CHECK(limitReachedText(l, {D::Cost, 5, 4.99, 0.0204, 0, {}}, {}, "USD") ==
-          "it could go past your cost limit of 5 USD (used 4.99 since this window opened, this request up to 0.0204); nothing was sent. The limit is set in the Provider "
+          "it could go past your cost limit of 5 USD (used 4.99 since this window opened or since its newest new count, this request up to 0.0204); nothing was sent. The limit is set in the Provider "
           "studio (Cost and budget)");
     CHECK(limitReachedText(l, {D::InputTokens, 5, 5, 1, 0, {}}).empty());  // no page sets it
     CHECK(limitReachedText(BudgetLimits{}, {D::Requests, 5, 5, 1, 0, {}}).empty());  // the command line keeps its own text
@@ -251,8 +251,9 @@ int said() {
     CHECK(text == "your cost limit of 1 cannot be checked: this model has no price; nothing was sent. The limit is set in the Provider studio (Cost and budget)");
     CHECK(unlimited.budget.send(request("no-price")).ok);
     text = page.budget.send(request()).failure.message;
+    // MG-4650 (FR-012): no sentence advises opening the studio again to start a new count.
     CHECK(text == "your cost limit of 1 USD cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in the "
-                  "Provider studio (Cost and budget), or open the studio again to start a new count");
+                  "Provider studio (Cost and budget)");
     // An open batch without a price: opening the studio again would load it again, so the way out is its results.
     BudgetTotals open;
     open.requestsSent = open.unknownCostAttempts = 1;
@@ -280,11 +281,79 @@ int said() {
     CHECK(("budget: provider failed: limit_exceeded (budget.cost): " + text).size() <= 300);  // one line of the session's log
     return 0;
 }
+// MG-4650, outside reading of 12-28, finding 1 (ruling 483): a song open read-only in a window is never sent to a model paid per
+// request; the budget layer refuses before anything is held, with the sentence that names why and the way out. Finding 8: the path
+// of the count file (which holds the person's user name) is taken out of every text that is kept with the song.
+int readOnly() {
+    BudgetLimits l;
+    l.maxRequests = 5;
+    l.songReadOnly = songReadOnlyText();
+    auto count = std::make_shared<SpendCount>();
+    Way w(l, count);
+    const auto r = w.budget.send(request());
+    CHECK(!r.ok && r.failure.code == kSongReadOnlyCode && w.inner.sends == 0);
+    CHECK(r.failure.message == songReadOnlyText());
+    CHECK(r.failure.message == "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. "
+                               "If another window or program has the song open, send from that window, or close the window or "
+                               "program. Then close this window too, start the studio again and open the song");
+    CHECK(count->totals().requestsSent == 0);  // nothing held
+    CHECK(w.budget.readOnlyRefusal() && w.budget.readOnlyRefusal()->code == kSongReadOnlyCode);
+    CHECK(stricterLimits(BudgetLimits{}, l).songReadOnly == l.songReadOnly && stricterLimits(l, BudgetLimits{}).songReadOnly == l.songReadOnly);
+    Way free(BudgetLimits{}, count);
+    CHECK(!free.budget.readOnlyRefusal() && free.budget.send(request()).ok);
+    CHECK(withoutCountFilePath("your limits cannot be checked: the start of their count cannot be written to C:\\Users\\Jane Doe\\AppData\\Roaming\\"
+                               "MidiGenesis\\song-limit-count.txt (Access is denied); nothing was sent. Make sure that MidiGenesis can write to that folder") ==
+          "your limits cannot be checked: the start of their count cannot be written to song-limit-count.txt beside the studio settings (Access is "
+          "denied); nothing was sent. Make sure that MidiGenesis can write to that folder");
+    CHECK(withoutCountFilePath("the start of their count in /home/" "jane/.config/MidiGenesis/song-limit-count.txt is damaged") ==
+          "the start of their count in song-limit-count.txt beside the studio settings is damaged");
+    CHECK(withoutCountFilePath("it could go past your request limit of 3") == "it could go past your request limit of 3");
+    // T029 (FR-018): the attempt the song keeps holds the sentence without the folder of the count file.
+    BudgetLimits withPath;
+    withPath.songReadOnly = "your limits cannot be checked: the start of their count in C:\\Users\\Jane Doe\\AppData\\Roaming\\MidiGenesis\\"
+                            "song-limit-count.txt is damaged; nothing was sent";
+    Way kept(withPath, std::make_shared<SpendCount>());
+    CHECK(!kept.budget.send(request()).ok && kept.inner.sends == 0);
+    const auto& attempts = kept.budget.ledger().attempts();
+    CHECK(!attempts.empty());
+    if (!attempts.empty()) {
+        const std::string& said = attempts.back().limitText;
+        CHECK(said == "your limits cannot be checked: the start of their count in song-limit-count.txt beside the studio settings is damaged; "
+                      "nothing was sent");
+        CHECK(said.find("Jane Doe") == std::string::npos && said.find("AppData") == std::string::npos);
+    }
+    return 0;
+}
+
+// MG-4650, finding 3 (ruling 485): Start a new count starts this window's whole count again, finished test batches included; a batch
+// that is still open keeps counting, as a request on its way does.
+int newCountBatches() {
+    BudgetLimits l;
+    l.maxRequests = 2;
+    auto count = std::make_shared<SpendCount>();
+    BudgetTotals used;
+    used.requestsSent = 2;
+    count->setBatches(used, {});
+    Way w(l, count);
+    CHECK(!w.budget.send(request()).ok);  // the finished batches fill the window's limit
+    count->startNewCount();
+    CHECK(count->totals().requestsSent == 0);
+    CHECK(w.budget.send(request()).ok);  // room again
+    used.requestsSent = 3;  // the Provider studio sets its books again: one more batch request finished after the press
+    count->setBatches(used, {});
+    CHECK(count->totals().requestsSent == 2);  // the request above and the batch request after the press
+    BudgetTotals open;
+    open.requestsSent = 1;
+    count->setBatches(used, open);
+    count->startNewCount();
+    CHECK(count->totals().requestsSent == 1);  // the open batch is still held
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(shared_spend_count_check, int argc, char** argv) {
     const std::string part = argc > 1 ? argv[1] : "";
-    const int rc = part == "threads" ? threads() : part == "held" ? held() : part == "booked" ? booked() : part == "batch" ? batch() : part == "said" ? said() : 2;
+    const int rc = part == "threads" ? threads() : part == "held" ? held() : part == "booked" ? booked() : part == "batch" ? batch() : part == "said" ? said() : part == "read_only" ? readOnly() : part == "new_count_batches" ? newCountBatches() : 2;
     if (rc == 0) std::printf("shared_spend_count_check: OK\n");
     return rc;
 }

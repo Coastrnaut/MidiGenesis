@@ -142,8 +142,16 @@ struct ProviderChainOptions {
         std::string sessionLabel;
         std::string role;
         std::string providerProfile;
+        // MG-4650: the person's limits against what the song used in all its studio windows; bound only for a destination
+        // that is paid per request (a model on this computer goes as before).
+        std::optional<mg::ws::SongSpan> span;
+        // FR-014 (ruling 480): the start of the song's count, read from the person's settings before every reservation.
+        std::function<mg::Result<std::optional<mg::ws::UtcTime>>()> countFrom;
     };
     std::optional<PersistentBudget> persistentBudget;
+    // MG-4650 (finding 12): whether the song shown in the window is read-only there now, asked before every request to a
+    // destination paid per request (BudgetedProvider::setSongReadOnlyNow). Empty: not asked (the connection test, Check status).
+    std::function<bool()> songReadOnlyNow;
     // MG-490: workspace audit. When set, layer "persistent_audit" sits directly inside "audit" and appends one
     // transcript-free row per exchange (with the MG-485 attempt id when "persistent_budget" is also bound).
     struct PersistentAudit {
@@ -211,6 +219,8 @@ public:
     std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override;
     // MG-4765: the refusal that every request of this chain gets because its model has no price. Sends nothing.
     std::optional<mg::ai::ProviderFailure> priceRefusal() const { return budget_ ? budget_->priceRefusal() : std::nullopt; }
+    // MG-4650 (ruling 483): the refusal that every request of this chain gets because the song is open read-only. Sends nothing.
+    std::optional<mg::ai::ProviderFailure> readOnlyRefusal() const { return budget_ ? budget_->readOnlyRefusal() : std::nullopt; }
     void cancel() override;
     // MG-832: a cancel stops one request; the send it stopped resets every layer (resetCancel) when it ends.
     void resetCancel() override;
@@ -222,6 +232,8 @@ public:
     // MG-4338: what a request holds of a song when it doesn't say so itself, as a plan asked for with complete(). Said by the one who
     // builds the chain. Neither said: refused.
     void stateContent(mg::ai::SongContent content) { statedContent_ = std::move(content); }
+    // MG-4883: the last question (StructuredRequest::lastCheck) of every request that brings none of its own, a repair included.
+    void stateLastCheck(std::function<mg::Status()> check) { statedLastCheck_ = std::move(check); }
 
     const std::vector<std::string>& layers() const { return layers_; }
     ProviderEntryPoint entry() const { return entry_; }
@@ -254,6 +266,7 @@ private:
     ProviderEntryPoint entry_ = ProviderEntryPoint::Test;
     std::string planModel_;
     mg::ai::SongContent statedContent_;
+    std::function<mg::Status()> statedLastCheck_;
     int planMaxTokens_ = 1;
     std::string planReasoning_;  // MG-2528: "low" for the studio's song plan on a model server on this computer; else ""
     std::vector<std::string> layers_;
@@ -321,5 +334,9 @@ private:
     std::shared_ptr<mg::ai::CallIdentityLog> identityLog_;  // MG-1228
     mutable std::map<std::string, std::shared_ptr<mg::ai::PinStop>> pinStops_;  // MG-1329: per pinned model id
 };
+
+// MG-4650 (FR-007): "<kind>:<MG-483 profile id>" of the provider the chain sends to, or the kind alone when the id can't be
+// derived (no model, an address that isn't valid). Attempt and audit rows name it.
+std::string chainProfileText(const ProviderChainOptions& o);
 
 }  // namespace mg::qt

@@ -56,10 +56,10 @@ together with the logs that report names: `slot4-next/5234-test4.log`, `5234-own
 
 ## Phase 6: Polish
 
-- [ ] T019 After T017: the `studio.startup*` tests, `release.offline_smoke`, `release.offline_pre_acceptance`, `gui.studio_missing_runtime`, the package-check drivers and the tests of every changed area green; log named
+- [x] T019 (outside reader's report `closeout/boxes-gate12.md`, read at 6ce317f03b: the named tests green in gate 11, MG-1807 run 20261228T052659Z, log test-product.log; governance.gate_build_manifest in `slot4-next/5234-ownA4.log` at 8717bbf513) After T017: the `studio.startup*` tests, `release.offline_smoke`, `release.offline_pre_acceptance`, `gui.studio_missing_runtime`, the package-check drivers and the tests of every changed area green; log named
 - [x] T020 [P] `docs/guides/quickstart.md`: the switch beside `--workspace` and `--monitor`; the sentence in `docs/guides/privacy-security.md` about the probe
-- [ ] T021 Renew the generated lists the new files need, in a commit of its own
-- [ ] T022 Planted-fault patches written for the lead (not run): one per requirement FR-001 to FR-014 where a fault can be planted, outside the repository
+- [x] T021 (outside reader's report `closeout/boxes-gate12.md`, read at 6ce317f03b: the lists commit d8fe504ac5; its list tests green in gate 11, MG-1807 run 20261228T052659Z) Renew the generated lists the new files need, in a commit of its own
+- [x] T022 (outside reader's report `closeout/boxes-gate12.md`, read at 6ce317f03b: `slot4-next/faults-5234/`, LIST.txt and 17 patches, not run; fr004-persons-place-accepted.patch must be renewed before a run) Planted-fault patches written for the lead (not run): one per requirement FR-001 to FR-014 where a fault can be planted, outside the repository
 
 ## Dependencies & Execution Order
 

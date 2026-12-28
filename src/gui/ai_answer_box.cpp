@@ -1,5 +1,6 @@
 // MG-4260: the AI's answer as it came. See ai_answer_box.h.
 #include "ai_answer_box.h"
+#include "midigenesis/ai/api_verb_route.h"  // MG-5231: markAnswerUsed
 
 #include <QClipboard>
 #include <QDir>
@@ -97,6 +98,7 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
 
 void AiAnswerBox::setAnswer(Answer answer) {
     clear();
+    tookUse_ = false;
     answer_ = std::move(answer);
     text_->setPlainText(QString::fromUtf8(answer_->text.data(), static_cast<qsizetype>(answer_->text.size())));
     private_->setText(personalData(answer_->text));
@@ -172,6 +174,8 @@ void AiAnswerBox::updateWhere() {
         t << (unused_ ? tr("The full reply is saved in %1. You can show or copy it below.") : tr("The full reply is saved in %1.")).arg(file);
     }
     if (!savedFile_.isEmpty()) t << tr("You saved the answer in %1.").arg(QDir::toNativeSeparators(savedFile_));
+    if (t.isEmpty() && answer_->storeFailed)  // MG-5231: closing asks, so it doesn't say that closing loses it (owner text 3)
+        t << tr("This answer couldn't be saved and is only in this window. If the program stops or the power fails, it is lost. Save it as a file to keep it.");
     if (t.isEmpty() && !draftLine_.isEmpty())
         t << tr("The song of this answer is the draft line %1 of the open song. The full text of the answer is only in this window. If the window closes, the program stops or the power fails, the text is lost. Save it as a file to keep it.").arg(draftLine_);
     if (t.isEmpty()) t << tr("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
@@ -221,6 +225,37 @@ bool AiAnswerBox::onDisk() const {
         return !path.isEmpty() && f.size() == size && f.open(QIODevice::ReadOnly) && f.readAll().toStdString() == answer_->text;
     };
     return answer_ && (holdsAll(savedFile_) || holdsAll(answer_->routeFile));
+}
+
+void AiAnswerBox::markUsed() {
+    if (!answer_ || answer_->routeFile.isEmpty()) return;
+    const std::string file = answer_->routeFile.toUtf8().toStdString();
+    if (!ai::apiroute::markAnswerUsed(file)) return;  // not an answer of that route, or the rename failed: offered again
+    tookUse_ = true;
+    answer_->routeFile = QString::fromStdString(ai::apiroute::usedAnswerFile(file));
+    updateWhere();
+}
+
+bool AiAnswerBox::takeForUse() {
+    if (!answer_ || answer_->routeFile.isEmpty() || answer_->routeFile.endsWith(QStringLiteral(".used.txt"))) return true;
+    const std::string file = answer_->routeFile.toUtf8().toStdString();
+    if (ai::apiroute::markAnswerUsed(file)) {
+        tookUse_ = true;
+        answer_->routeFile = QString::fromStdString(ai::apiroute::usedAnswerFile(file));
+        updateWhere();
+        return true;
+    }
+    // Another window used it when the file is gone and its used name is there; any other failure changes nothing (FR-006).
+    return QFile::exists(answer_->routeFile) || !QFile::exists(QString::fromStdString(ai::apiroute::usedAnswerFile(file)));
+}
+
+void AiAnswerBox::giveBackUse() {
+    if (!answer_ || !tookUse_) return;
+    tookUse_ = false;
+    const std::string used = answer_->routeFile.toUtf8().toStdString();
+    if (!ai::apiroute::unmarkAnswerUsed(used)) return;
+    answer_->routeFile = answer_->routeFile.left(answer_->routeFile.size() - 9) + QStringLiteral(".txt");
+    updateWhere();
 }
 
 void AiAnswerBox::remove() {

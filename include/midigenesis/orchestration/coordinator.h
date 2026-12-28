@@ -74,6 +74,9 @@ using KeepAnswerHook =
 
 struct SessionConfig {
     std::vector<std::string> roles;           // empty = defaultSessionRoles() (lead_composer first with a brief)
+    // MG-4649: a clock in milliseconds for the roles' budgets (ProviderBudget::nowMs); empty in the product (the steady clock).
+    // A test seam, so a role loop's time budget can be tested without waiting.
+    std::function<std::int64_t()> roleClockMs;
     std::optional<CompositionBrief> brief;    // requires lead_composer
     SessionBudget budget;
     int parallelWorkers = 1;                  // 1..4; > 1 runs the analysis stage in parallel, offline

@@ -1,0 +1,39 @@
+Red run of test_mg5266_waiting_edit_proposals on 20479b7e12 (before the repairs) with the address checker.
+macOS arm64, Clang 21, Qt 6.12.1, -fsanitize=address, 2026-12-28. Each case alone. Shortened: the frames of Qt and of
+the standard library are left out, and paths are cut to the repository.
+
+== extensionWorksOnTheWaitingEdit (exit 134)
+ERROR: AddressSanitizer: heap-use-after-free
+READ of size 8 at 0x613000035c90 thread T0
+    mg::edit::proposeExtensionInsert() scoped_write.cpp:149
+    mg::gui::MainWindow::generateFromExtension() mainwindow.cpp:3260
+    operator() mainwindow.cpp:1259
+freed by thread T0 here:
+    mg::ws::EditAutosave::flush() autosave.cpp:271
+    mg::gui::StudioDocument::flushPending() document.cpp:304
+    mg::gui::StudioDocument::flushKeeping() document.cpp:279
+    mg::gui::StudioDocument::revisionToken() document.cpp:188
+    mg::gui::MainWindow::generateFromExtension() mainwindow.cpp:3260
+    operator() mainwindow.cpp:1259
+previously allocated by thread T0 here:
+    mg::ws::EditAutosave::completed() autosave.cpp:75
+    mg::gui::StudioDocument::commitEdit() document.cpp:231
+    mg::gui::StudioDocument::apply() document.cpp:506
+SUMMARY: AddressSanitizer: heap-use-after-free scoped_write.cpp:149 in mg::edit::proposeExtensionInsert(mg::Composition const&, std::__1::basic_string<char, std::__1::cha
+
+== answerFollowsTheWaitingEdit (exit 134)
+ERROR: AddressSanitizer: heap-use-after-free
+READ of size 8 at 0x613000037a50 thread T0
+    mg::gen::motif::answerProposal() motif_develop.cpp:523
+    mg::gui::DevelopIdeaPanel::answerMotif() develop_idea_panel.cpp:243
+freed by thread T0 here:
+    mg::ws::EditAutosave::flush() autosave.cpp:271
+    mg::gui::StudioDocument::flushPending() document.cpp:304
+    mg::gui::StudioDocument::flushKeeping() document.cpp:279
+    mg::gui::StudioDocument::revisionToken() document.cpp:188
+    mg::gui::DevelopIdeaPanel::answerMotif() develop_idea_panel.cpp:243
+previously allocated by thread T0 here:
+    mg::ws::EditAutosave::completed() autosave.cpp:75
+    mg::gui::StudioDocument::commitEdit() document.cpp:231
+    mg::gui::StudioDocument::apply() document.cpp:506
+SUMMARY: AddressSanitizer: heap-use-after-free motif_develop.cpp:523 in mg::gen::motif::answerProposal(mg::Composition const&, std::__1::basic_string<char, std::__1::char

@@ -110,6 +110,7 @@ struct Dispatch {
     bool stopReported = true;  // MG-4619: false when the reply came with no stop reason
     std::string code = {};     // NotSent: the code of the refusal
     bool requestLeft = false;  // MG-4784: Cancelled: the request had gone out; kept in the outcome event as request_left
+    std::string failureCode = {};  // MG-4374: Failed: why, for the send's entry only; the person's words don't change with it
 };
 // Sends one request and says what became of it; the loop calls it at most twice and never with the same request twice.
 using RepairTransport = std::function<Dispatch(const std::string& request)>;

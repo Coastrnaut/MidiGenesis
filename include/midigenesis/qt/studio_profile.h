@@ -39,6 +39,8 @@ const StudioProfile* studioProfile();  // null: the person's places
 QString studioAppDataFolder();
 QString studioAppLocalDataFolder();
 QString studioDocumentsFolder();
+// The person's user folder, to propose a place in it. Empty with a profile: then nothing outside the profile is proposed.
+QString studioHomeFolder();
 
 // A text that tells the person where a key is kept, with the store in use. Every text that names Windows Credential
 // Manager goes through here before it is shown. Without a profile it comes back as it is.

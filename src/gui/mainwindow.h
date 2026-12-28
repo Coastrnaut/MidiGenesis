@@ -48,6 +48,7 @@
 #include "transport_status.h"
 
 #include "midigenesis/workspace/autosave.h"
+#include "midigenesis/ai/api_verb_route.h"  // MG-5231: UnusedAnswer
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/transcripts.h"
 #include "shell_presentation.h"
@@ -165,10 +166,14 @@ public:
     QString spendSafetyKey() const;
     const QString& spendPeriod() const { return spendPeriod_; }
     // MG-4735: what all pages of this window used together since it opened, per way. Every request is held in it before it is
-    // sent. Never reset.
+    // sent. Reset only by the person's Start a new count (startNewSongCount).
     const std::shared_ptr<mg::ai::SpendCount>& spendCount(mg::ai::ProviderKind way) const {
         return way == mg::ai::ProviderKind::Claude ? claudeSpend_ : localSpend_;
     }
+    // MG-4650 (FR-016, ruling 481): the person's Start a new count, from either page: stored in the song open in this window (its
+    // ledger, this window's period) and this window's own counts start again; another song is untouched. Returns the sentence the
+    // page shows: the new count's time, or why nothing was changed.
+    QString startNewSongCount();
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
     const orch::RoutingTable& routingTable() const { return routing_; }
@@ -189,7 +194,14 @@ public:
     // opened; reads only, sends and writes nothing. Returns the number of open calls; openApiCallCount() keeps the last one
     // for MG-4666's indicator.
     std::size_t showOpenApiCalls(const std::string& projectId);
+    // MG-5231: after showOpenApiCalls: finds the song's stored answers that weren't used; reads only.
+    void offerUnusedApiAnswers(const std::string& projectId);
+    // The person deleted the records of this song's AI exchanges (Tools > Transcripts): its title and stored answers go too.
+    void songAiExchangesDeleted(const std::string& projectId);
     std::size_t openApiCallCount() const { return openApiCalls_; }
+    // MG-5231: the stored answers of this song's earlier Claude API requests that weren't used, as the last opening found them
+    // (newest first); the newest is put back into every AI verbs panel, and the status line names them. Reads only.
+    const std::vector<ai::apiroute::UnusedAnswer>& unusedApiAnswers() const { return unusedApiAnswers_; }
     // MG-4716: the project id the AI panel sends with: the workspace's id, "studio-song" when no workspace is attached.
     std::string verbApiProjectId() const;
     static std::string verbApiProjectIdFor(const std::string& workspaceId);  // "studio-song" when empty
@@ -482,6 +494,7 @@ private:
                        const std::function<void()>& show, bool cancellable);  // MG-4049
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     std::size_t openApiCalls_ = 0;  // MG-4716
+    std::vector<ai::apiroute::UnusedAnswer> unusedApiAnswers_;  // MG-5231
     QString openCallsStatus_;       // T075: the open-calls text added to the status line in a window that asks no questions
     std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;
@@ -493,6 +506,7 @@ private:
     // prompt). The only place this window writes consent grants; never called on reopen or resume.
     bool ensureConsent(const qt::ConsentRequest& request, bool needed = true);  // MG-1291: also asks on another recipient
     // MG-486: the consent request for the Models panel's local endpoint and model (destination and model as sent).
+    qt::ConsentCheck consentOfJob(const qt::ConsentRequest& request) const;  // MG-4365; after the question was answered
     qt::ConsentRequest localConsentRequest(const qt::LlmEndpointConfig& cfg) const;
     Options opt_;
     std::shared_ptr<mg::ws::TranscriptPort> transcriptPort_;  // MG-492
@@ -501,6 +515,9 @@ private:
     QString sessionRecordNote_;
     QTimer* workspaceTranscriptExpiryTimer_ = nullptr;
     mutable bool readOnlyRecordNoted_ = false;
+    // MG-4650 (finding 12): whether the song shown is read-only in this window now; set on the window's thread whenever the
+    // document changes, read by every paid connection before each request (any thread).
+    std::shared_ptr<std::atomic<bool>> songReadOnlyNow_ = std::make_shared<std::atomic<bool>>(false);
     StudioDocument* doc_;
     TimelineWidget* timeline_;
     PianoRollWidget* roll_;
@@ -584,6 +601,9 @@ private:
     std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
     bool closed_ = false;                              // MG-4379: the window has begun its last write and shows nothing more
+    std::string composeLock() const;                   // MG-4883: the lock that keeps a composed song out of the open one ("" = none)
+    std::function<Status()> composeLockCheck() const;  // the same for the job's thread, right before each request
+    std::shared_ptr<std::atomic<bool>> gone_ = std::make_shared<std::atomic<bool>>(false);  // MG-4883: set first in the destructor
     bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
@@ -615,6 +635,8 @@ private:
     std::vector<KeptPlan> allKeptPlans() const;                   // the files and what only the window holds, newest first
     void plansUsed(const std::vector<KeptPlan>& plans);           // their song is in place
     void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
+    bool mayLoseRecordedTake();                                   // MG-4461: closing asks about a take neither kept nor discarded
+    void showTakeReview();
     bool mayLosePlans();                                          // closing: asks about each answer that has no file
     std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
     std::vector<KeptPlan> plansGivenUp_;                          // the ones that the last closing question let go
@@ -649,11 +671,18 @@ private:
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
+    // MG-4353: the providers that planning jobs are asking now, each with the consent it stands on; a withdrawal cancels them.
+    struct AskedByJobs {
+        std::mutex m;
+        std::map<mg::ai::ModelProvider*, QString> providers;
+    };
+    std::shared_ptr<AskedByJobs> askedByJobs_ = std::make_shared<AskedByJobs>();
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     // MG-4280: Generate > Compose asks for one plan at a time per way; a second job waits for its turn.
     std::shared_ptr<std::timed_mutex> composeClaudeTurn_ = std::make_shared<std::timed_mutex>();
     std::shared_ptr<std::timed_mutex> composeLocalTurn_ = std::make_shared<std::timed_mutex>();
     std::shared_ptr<mg::ai::SpendCount> claudeSpend_ = std::make_shared<mg::ai::SpendCount>();
+    // MG-4650 (ruling 480): Start a new count, from either page, starts this window's own counts again too.
     std::shared_ptr<mg::ai::SpendCount> localSpend_ = std::make_shared<mg::ai::SpendCount>();
     // MG-4287: the part of applySpendSafety that books a request: in the window's count (MG-4735) and in the open song's cost
     // record (nothing without a song workspace). Alone for the panels that read the limits themselves.

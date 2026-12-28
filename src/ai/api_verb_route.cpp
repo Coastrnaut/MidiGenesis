@@ -26,6 +26,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/record_append.h"
+#include "midigenesis/workspace/consent_withdrawals.h"
 
 namespace mg::ai::apiroute {
 namespace fs = std::filesystem;
@@ -383,6 +384,44 @@ std::string usd(std::int64_t micros) {
 
 // MG-4437: the fingerprint of the question for this model, key and cost limit.
 std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros}, {})); }
+
+fs::path consentPlaceOf(const fs::path& folder, const fs::path& given) { return given.empty() ? folder.parent_path() / "consent-store.json" : given; }
+
+// MG-4365: the note of a stored consent; none = given before every withdrawal. nullopt: it doesn't read, so the consent doesn't count.
+std::optional<std::int64_t> afterOf(const Json& consent) {
+    const Json& a = consent["after"];
+    if (a.isNull()) return 0;
+    return a.isInt() && a.asInt() >= 0 ? std::optional<std::int64_t>(a.asInt()) : std::nullopt;
+}
+
+std::optional<Json> readConsent(const fs::path& file) {
+    std::ifstream in(file, std::ios::binary);
+    if (!in) return std::nullopt;
+    std::stringstream ss;
+    ss << in.rdbuf();
+    auto j = Json::parse(ss.str());
+    if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kConsentSchema) return std::nullopt;
+    return j.value();
+}
+
+// Nothing took this consent back. `song`: the folder name of the song.
+bool stillStands(const fs::path& consentStore, const Json& consent, const std::string& song) {
+    const auto after = afterOf(consent);
+    const auto view = ws::ConsentWithdrawals::at(consentStore)->read();
+    return after && view.ok() &&
+           view.value().standing(ws::ConsentSubject::claudeApi(consent["model"].asString(), song), *after, *after) == ws::ConsentStanding::Counts;
+}
+
+// The consent files of the songs below `folder`; false: the folder is there but can't be read.
+bool consentFiles(const fs::path& folder, std::vector<fs::path>& out) {
+    std::error_code ec;
+    const fs::path projects = folder / "projects";
+    if (!fs::exists(projects, ec)) return !ec;
+    auto it = fs::directory_iterator(projects, ec);
+    for (; !ec && it != fs::directory_iterator(); it.increment(ec))
+        if (std::error_code e; fs::is_regular_file(it->path() / "consent.json", e)) out.push_back(it->path() / "consent.json");
+    return !ec;
+}
 
 // What the journal books for a failed answer (MG-1079 settle outcomes).
 // MG-5240: nothing exactly when the shared rule says so or when the request never left; otherwise the worst case stays held.
@@ -847,6 +886,7 @@ Result<std::shared_ptr<ApiVerbRoute>> ApiVerbRoute::create(std::shared_ptr<Model
     if (o.capMicros <= 0) return bad("route.api.no_cap", "no cost limit is set; set one in the Provider Studio before sending through the Claude API");
     if (o.keyLabel.empty()) o.keyLabel = "studio";
     if (o.sheet.empty()) o.sheet = kDefaultSheet;
+    o.consentStore = consentPlaceOf(o.folder, o.consentStore);
     return std::shared_ptr<ApiVerbRoute>(new ApiVerbRoute(std::move(provider), std::move(o)));
 }
 
@@ -891,18 +931,43 @@ std::string unreadableRecordText(const fs::path& project, bool own, const std::s
 fs::path ApiVerbRoute::projectDir(const std::string& projectId) const { return o_.folder / "projects" / projectKey(projectId); }
 
 bool ApiVerbRoute::consentCovers(const std::string& projectId) const {
-    std::ifstream in(projectDir(projectId) / "consent.json", std::ios::binary);
-    if (!in) return false;
-    std::stringstream ss;
-    ss << in.rdbuf();
-    auto j = Json::parse(ss.str());
-    if (!j.ok() || !j.value().isObject()) return false;
-    const Json& c = j.value();
-    return c["schema"].asString() == kConsentSchema && c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros &&
-           c["key_label"].asString() == o_.keyLabel && c["wording_sha256"].asString() == wordingOf(o_);
+    const auto stored = readConsent(projectDir(projectId) / "consent.json");
+    if (!stored) return false;
+    const Json& c = *stored;
+    return c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros && c["key_label"].asString() == o_.keyLabel &&
+           c["wording_sha256"].asString() == wordingOf(o_) && stillStands(o_.consentStore, c, projectKey(projectId));
+}
+
+std::optional<int> countConsents(const fs::path& folder, const fs::path& consentStore, const std::string& model) {
+    std::vector<fs::path> files;
+    if (!consentFiles(folder, files)) return std::nullopt;
+    int n = 0;
+    for (const auto& f : files)
+        if (const auto c = readConsent(f); c && (model.empty() || (*c)["model"].asString() == model) &&
+                                           stillStands(consentPlaceOf(folder, consentStore), *c, f.parent_path().filename().string()))
+            ++n;
+    return n;
+}
+
+Status removeConsents(const fs::path& folder, const std::string& model) {
+    std::vector<fs::path> files;
+    if (!consentFiles(folder, files)) return bad("io.read", "the folder of the songs' consents can't be read");
+    Status first = okStatus();
+    for (const auto& f : files) {
+        if (const auto c = readConsent(f); !model.empty() && (!c || (*c)["model"].asString() != model)) continue;
+        std::error_code ec;
+        fs::remove(f, ec);
+        if (ec && first.ok()) first = bad("io.write", f.filename().string() + ": " + ec.message());
+    }
+    return first;
 }
 
 Status ApiVerbRoute::grantConsent(const std::string& projectId) {
+    const fs::path file = projectDir(projectId) / "consent.json";
+    const auto before = readConsent(file);
+    const auto record = ws::ConsentWithdrawals::at(o_.consentStore);
+    const auto note = record->noteForNewConsent(before ? afterOf(*before).value_or(0) : 0);  // MG-4365: directly before storing
+    if (!note.ok()) return note.error();
     std::error_code ec;
     fs::create_directories(projectDir(projectId), ec);
     Json c = Json::object();
@@ -912,7 +977,10 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     c["key_label"] = o_.keyLabel;
     c["wording_sha256"] = wordingOf(o_);
     c["at"] = Json(nowMs());
-    return writeTextAtomic((projectDir(projectId) / "consent.json").string(), c.dump() + "\n", false);
+    if (note.value() > 0) c["after"] = Json(note.value());  // without a withdrawal the bytes stay as before
+    auto s = writeTextAtomic(pathToUtf8(file), c.dump() + "\n", false);  // UTF-8 (MG-5231 second look a)
+    if (s.ok()) record->rememberYes(ws::ConsentSubject::claudeApi(o_.model, projectKey(projectId)));
+    return s;
 }
 
 void noteSongTitle(const fs::path& folder, const std::string& projectId, const std::string& title) {
@@ -929,12 +997,186 @@ void noteSongTitle(const fs::path& folder, const std::string& projectId, const s
     if (songTitleIn(own) == title) return;
     fs::create_directories(own, ec);
     const Json j(JsonObject{{"schema", Json("mg.studio_api_song/1")}, {"title", Json(title)}});
-    (void)writeTextAtomic((own / kSongFile).string(), j.dump() + "\n", false);  // without it the message names the file only
+    (void)writeTextAtomic(pathToUtf8(own / kSongFile), j.dump() + "\n", false);  // without it the message names the file only
 }
 
 void forgetSongTitle(const fs::path& folder, const std::string& projectId) {
     std::error_code ec;
     fs::remove(folder / "projects" / projectKey(projectId) / kSongFile, ec);
+}
+
+// MG-5231: the stored answers of the AI verbs, in `replies` beside the call record. A name is `api-call-<n>.txt` or
+// `api-call-<n>-<k>.txt` (k from 2, when the first name was taken), `<same>.used.txt` once used.
+namespace {
+constexpr const char* kAnswerFolder = "replies";
+struct AnswerName {
+    std::int64_t call = 0, k = 1;
+    bool used = false;
+};
+std::optional<AnswerName> answerName(const std::string& name) {
+    const std::string head = "api-call-", tail = ".txt";
+    if (name.rfind(head, 0) != 0 || name.size() <= head.size() + tail.size() || name.compare(name.size() - tail.size(), tail.size(), tail) != 0)
+        return std::nullopt;
+    AnswerName a;
+    std::string mid = name.substr(head.size(), name.size() - head.size() - tail.size());
+    if (mid.size() > 5 && mid.compare(mid.size() - 5, 5, ".used") == 0) {
+        a.used = true;
+        mid.resize(mid.size() - 5);
+    }
+    const auto dash = mid.find('-');
+    const std::string n = mid.substr(0, dash), k = dash == std::string::npos ? std::string() : mid.substr(dash + 1);
+    const auto digits = [](const std::string& t) { return !t.empty() && t.size() < 16 && t.find_first_not_of("0123456789") == std::string::npos; };
+    if (!digits(n) || (dash != std::string::npos && !digits(k))) return std::nullopt;
+    a.call = std::stoll(n);
+    if (!k.empty()) a.k = std::stoll(k);
+    if (a.call < 1 || (dash != std::string::npos && a.k < 2)) return std::nullopt;
+    return a;
+}
+// MG-5231 FR-015: whether `replies` holds a file of this call (used or not); Unknown when the folder can't be looked at.
+enum class AnswerOnDisk { None, Found, Unknown };
+AnswerOnDisk answerOnDisk(const fs::path& dir, const std::string& callId) {
+    std::error_code ec;
+    const bool there = fs::exists(dir, ec);
+    if (ec) return AnswerOnDisk::Unknown;
+    if (!there) return AnswerOnDisk::None;
+    if (!fs::is_directory(dir, ec)) return AnswerOnDisk::Unknown;
+    fs::directory_iterator it(dir, ec), end;
+    for (; !ec && it != end; it.increment(ec))
+        if (const auto a = answerName(pathToUtf8(it->path().filename())); a && "api-call-" + std::to_string(a->call) == callId)
+            return AnswerOnDisk::Found;
+    return ec ? AnswerOnDisk::Unknown : AnswerOnDisk::None;
+}
+// MG-5231 FR-005: the folder can be made and written; checked before a send.
+bool answerFolderUsable(const fs::path& dir) {
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    if (!fs::is_directory(dir, ec)) return false;
+    const fs::path probe = dir / ".write-check";
+    if (!writeTextAtomic(pathToUtf8(probe), "", false).ok()) return false;  // UTF-8, as every path here (second look a)
+    fs::remove(probe, ec);
+    return true;
+}
+}  // namespace
+
+std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::string& projectId) {
+    std::vector<std::pair<AnswerName, UnusedAnswer>> found;
+    std::error_code ec;
+    const fs::path dir = folder / "projects" / projectKey(projectId) / kAnswerFolder;
+    std::map<std::string, std::string> states;  // call id -> state of its answer line (FR-016)
+    if (const auto log = readCalls(folder / "projects" / projectKey(projectId) / "calls.jsonl"); log.ok())
+        for (const auto& rec : log.value().records)
+            if (rec.json["event"].asString() == "answer") states[rec.json["id"].asString()] = rec.json["state"].asString();
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+        const auto a = answerName(pathToUtf8(it->path().filename()));
+        if (!a || a->used || !it->is_regular_file(ec)) continue;
+        UnusedAnswer u;
+        u.file = pathToGenericUtf8(it->path());
+        u.callId = "api-call-" + std::to_string(a->call);
+        if (const auto st = states.find(u.callId); st != states.end()) u.state = st->second;
+        u.applicable = u.state == "whole";  // FR-016: without an answer line it can't be told
+        std::ifstream in(it->path(), std::ios::binary);
+        if (!in) {
+            u.problem = "it can't be opened";
+        } else {
+            std::stringstream bytes;
+            bytes << in.rdbuf();
+            if (in.bad()) u.problem = "it can't be read";
+            else u.text = bytes.str();
+        }
+        found.emplace_back(*a, std::move(u));
+    }
+    std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
+        // FR-016: whole ones first, then those that can't be told (no answer line), then refused or cut-off texts
+        const auto rank = [](const UnusedAnswer& u) { return u.applicable ? 0 : u.state.empty() ? 1 : 2; };
+        if (rank(x.second) != rank(y.second)) return rank(x.second) < rank(y.second);
+        return x.first.call != y.first.call ? x.first.call > y.first.call : x.first.k > y.first.k;
+    });
+    std::vector<UnusedAnswer> out;
+    for (auto& f : found) out.push_back(std::move(f.second));
+    return out;
+}
+
+bool markAnswerUsed(const std::string& file) {
+    if (file.empty()) return false;
+    const fs::path p = pathFromUtf8(file);
+    const auto a = answerName(pathToUtf8(p.filename()));
+    if (!a || a->used || pathToUtf8(p.parent_path().filename()) != kAnswerFolder) return false;
+    const std::string name = pathToUtf8(p.filename());
+    const fs::path used = p.parent_path() / pathFromUtf8(name.substr(0, name.size() - 4) + ".used.txt");
+    std::error_code ec;
+    if (!fs::is_regular_file(p, ec) || fs::exists(used, ec)) return false;
+    fs::rename(p, used, ec);
+    return !ec;
+}
+
+bool unmarkAnswerUsed(const std::string& usedFile) {
+    if (usedFile.empty()) return false;
+    const fs::path p = pathFromUtf8(usedFile);
+    const std::string name = pathToUtf8(p.filename());
+    const auto a = answerName(name);
+    if (!a || !a->used || pathToUtf8(p.parent_path().filename()) != kAnswerFolder) return false;
+    const fs::path back = p.parent_path() / pathFromUtf8(name.substr(0, name.size() - 9) + ".txt");
+    std::error_code ec;
+    if (!fs::is_regular_file(p, ec) || fs::exists(back, ec)) return false;
+    fs::rename(p, back, ec);
+    return !ec;
+}
+
+std::string usedAnswerFile(const std::string& file) {
+    const std::string tail = ".txt";
+    if (file.size() < tail.size() || file.compare(file.size() - tail.size(), tail.size(), tail) != 0) return file;
+    return file.substr(0, file.size() - tail.size()) + ".used.txt";
+}
+
+void forgetAnswers(const fs::path& folder, const std::string& projectId) {
+    // FR-013: only this route's answer files (used and unused); the folder goes only when nothing else is in it.
+    std::error_code ec;
+    const fs::path dir = folder / "projects" / projectKey(projectId) / kAnswerFolder;
+    std::vector<fs::path> mine;
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        if (const std::string name = pathToUtf8(it->path().filename()); answerName(name) || name == ".write-check") mine.push_back(it->path());
+    for (const auto& f : mine) fs::remove(f, ec);
+    if (fs::is_empty(dir, ec) && !ec) fs::remove(dir, ec);
+}
+
+void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r,
+                               SendOutcome& out) {
+    const fs::path dir = projectDir(projectId) / kAnswerFolder;
+    std::error_code ec;
+    fs::path file;
+    for (int k = 1; k < 1000; ++k) {  // a file that is there is never replaced (FR-002)
+        const std::string stem = id + (k == 1 ? std::string() : "-" + std::to_string(k));
+        if (!fs::exists(dir / (stem + ".txt"), ec) && !fs::exists(dir / (stem + ".used.txt"), ec) && !ec) {
+            file = dir / (stem + ".txt");
+            break;
+        }
+    }
+    bool stored = false;
+    if (!file.empty() && !std::exchange(o_.failAnswerWriteForTest, false)) {
+        fs::create_directories(dir, ec);
+        stored = writeTextAtomic(pathToUtf8(file), out.reply, false).ok();
+    }
+    if (stored) {
+        out.answerFile = pathToGenericUtf8(file);
+        out.answerStored = true;
+    }
+    // F1: the answer line says that an answer arrived for this call, and how; never its text or a path.
+    const bool broken = r.failure.kind == FailureKind::Network || r.failure.kind == FailureKind::Timeout || r.failure.kind == FailureKind::Cancelled ||
+                        r.failure.kind == FailureKind::ServerError || r.failure.kind == FailureKind::Overloaded;
+    const std::string state = r.text.empty() && !broken ? "refused"
+                              : (!r.ok || r.stopReason == StopReason::MaxTokens) ? "cut_off"  // an answer that came whole after a Cancel is whole
+                                                                                   : "whole";
+    Json a = Json::object();
+    a["schema"] = kCallSchema;
+    a["event"] = "answer";
+    a["call"] = Json(call);
+    a["id"] = id;
+    a["state"] = state;
+    a["stored"] = stored;
+    a["sha256"] = sha256Hex(out.reply);
+    a["bytes"] = Json(static_cast<std::int64_t>(out.reply.size()));
+    a["at"] = Json(recordTime(o_));
+    (void)appendRecordLine(projectDir(projectId) / "calls.jsonl", a.dump());  // a failed line changes nothing else
 }
 
 Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) const {
@@ -1122,6 +1364,17 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
                                   " may have been answered or sent again already; check your Claude account; nothing was sent");
     };
     if (!open && !closed && (damaged || newer)) return unknownRefusal();
+    // MG-5231 FR-015: a kill between the answer's file and its answer line leaves the call open with its paid answer on disk.
+    if (open && !closed) {
+        const AnswerOnDisk a = answerOnDisk(calls.parent_path() / kAnswerFolder, callId);
+        if (a == AnswerOnDisk::Unknown)
+            return std::make_pair(std::string("route.api.resend_answers_unreadable"),
+                                  "the folder of this song's Claude API answers can't be read, so call " + callId +
+                                      " may have been answered already; nothing was sent");
+        if (a == AnswerOnDisk::Found)
+            return std::make_pair(std::string("route.api.resend_answered"),
+                                  "an answer of call " + callId + " is stored in this song's answers folder, so it is not sent again; nothing was sent");
+    }
     if (!open || closed)
         return std::make_pair(std::string("route.api.resend_not_uncertain"),
                               "call " + callId + " is not an uncertain call of this song (no open record, or it was answered); nothing was sent");
@@ -1206,6 +1459,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
+    // MG-5231 FR-005: an answer that can't be kept is not paid for.
+    if (const fs::path answers = projectDir(projectId) / kAnswerFolder; !answerFolderUsable(answers))
+        return refuse("route.api.answer_folder_unwritable", "the folder for this song's answers (" + pathToUtf8(answers) +
+                                                                ") can't be made or written, so an answer couldn't be kept; nothing was sent");
 
     StructuredRequest req = requestFor(o_, text, content);
     bool heldBack = false;  // MG-4805: the last question refused, so nothing left, also when a Cancel came meanwhile
@@ -1312,6 +1569,8 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     out.usage = r.usage;
     // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.
     out.reply = r.text.empty() ? r.refusedText : r.text;
+    if (!out.reply.empty()) storeAnswer(projectId, call, id, r, out);  // MG-5231: before the settle, the closing line and the return
+    if (o_.afterAnswerStoredForTest) o_.afterAnswerStoredForTest();
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
     std::optional<std::int64_t> booked;  // what is booked as spent; empty: the reservation stays
@@ -1325,9 +1584,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         const CostEstimate asked = estimateCost(r.usage, o_.prices, o_.model);
         if (!out.costMicros && asked.known && ceilMicros(asked.amount) > pv.value().worstMicros) booked = ceilMicros(asked.amount);
         else booked = out.costMicros;
-    } else if (const CostEstimate more = worstCaseWith(preflightEstimate(req, o_.prices, o_.model), r.usage, o_.prices, o_.model).cost;
+    } else if (const CostEstimate more = worstCaseOfAnswer(preflightEstimate(req, o_.prices, o_.model), r.usage, o_.prices, o_.model, r.model).estimate.cost;
                more.known && ceilMicros(more.amount) > pv.value().worstMicros) {
-        booked = ceilMicros(more.amount);  // MG-5240: a count that could be read shows that it cost more than the reservation
+        booked = ceilMicros(more.amount);  // MG-5240, MG-5268: a count that could be read, or a dearer model's price, is above the reservation
     }
     // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
     // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's

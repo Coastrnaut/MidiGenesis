@@ -11,6 +11,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
+#include "midigenesis/workspace/consent_withdrawals.h"
 
 namespace mg::gui {
 
@@ -35,6 +36,12 @@ bool ApiRouteVerbTransport::keptInSongRecord() const {
     return std::find(layers.begin(), layers.end(), "persistent_audit") != layers.end();
 }
 
+std::vector<ai::apiroute::UnusedAnswer> ApiRouteVerbTransport::keptAnswers(const std::string& projectId) const {
+    // FR-014: songs without a workspace share one key; their answers are never put back into a song.
+    if (!route_ || projectId.empty() || projectId == ai::apiroute::kSharedSongKey) return {};
+    return ai::apiroute::unusedAnswers(route_->options().folder, projectId);
+}
+
 void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
     (void)projectDir;  // the route keeps its records in its own data folder, per project
     std::lock_guard<std::mutex> l(m_);
@@ -53,7 +60,7 @@ void ApiRouteVerbTransport::setSongTitle(const std::string& title) {
 
 std::string ApiRouteVerbTransport::projectId() const {
     std::lock_guard<std::mutex> l(m_);
-    return projectId_.empty() ? std::string("studio-song") : projectId_;
+    return projectId_.empty() ? std::string(ai::apiroute::kSharedSongKey) : projectId_;
 }
 
 bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
@@ -184,7 +191,9 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
         }
         if (auto s = route_->grantConsent(project); !s.ok()) {
             out.failureCode = s.error().code;
-            out.failureText = "the consent could not be saved; nothing was sent";
+            // MG-4365: a record of withdrawals that can't be read says so; a yes would not count then.
+            out.failureText = s.error().code.rfind("ws.consent.", 0) == 0 ? ws::withNothingSent(s.error())
+                                                                          : std::string("the consent could not be saved; nothing was sent");
             return out;
         }
     }
@@ -220,6 +229,9 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
         out.callNote = QObject::tr("The request had been sent to the Claude API (%1) and may be charged.").arg(QString::fromStdString(o.callRecordId)).toStdString();
     out.ok = o.ok;
     out.reply = o.reply;
+    out.replyFile = o.answerFile;  // MG-5231: the route stored it before it came back
+    out.replyFileComplete = o.answerStored;
+    out.replyStoreFailed = !o.reply.empty() && !o.answerStored;  // MG-5231: the write failed after the answer came
     out.recordedExchange = o.recordedExchange;
     if ((!o.ok && !o.cancelled) || o.failureCode == "route.api.stopped_by_settings") {  // MG-4260: a setting stopped it
         out.failureCode = o.failureCode;
@@ -251,7 +263,8 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
                              std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner,
-                             ApiRouteVerbTransport::LimitReached limitReached, ApiRouteVerbTransport::ModelHeld modelHeld) {
+                             ApiRouteVerbTransport::LimitReached limitReached, ApiRouteVerbTransport::ModelHeld modelHeld,
+                             std::function<std::string()> unavailable) {
     VerbRoute r;
     r.chosen = std::move(chosen);
     r.transport = [route, runner, limitReached, modelHeld]() -> std::shared_ptr<VerbTransport> {
@@ -260,6 +273,7 @@ void installApiVerbTransport(std::function<bool()> chosen, std::function<std::sh
         return std::make_shared<ApiRouteVerbTransport>(rt, runner, route, limitReached, modelHeld);
     };
     r.probe = std::move(probe);
+    r.unavailable = std::move(unavailable);  // MG-4650 (finding 13)
     setVerbRoute("api", std::move(r));
 }
 

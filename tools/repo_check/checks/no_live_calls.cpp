@@ -20,21 +20,6 @@ namespace {
 
 constexpr const char* kName = "MG_NO_LIVE_CALLS=";
 
-// The entries of a test's list property ENVIRONMENT or ENVIRONMENT_MODIFICATION.
-std::vector<std::string> entriesOf(const Json& test, const std::string& property) {
-    std::vector<std::string> entries;
-    for (const auto& p : test["properties"].asArray()) {
-        if (p["name"].asString() != property) continue;
-        const Json& v = p["value"];
-        if (v.isArray()) {
-            for (const auto& e : v.asArray()) entries.push_back(e.asString());
-        } else {
-            entries.push_back(v.asString());
-        }
-    }
-    return entries;
-}
-
 // True when the entry `NAME=...` names the variable, in any case.
 bool namesSwitch(const std::string& entry) {
     const std::string name = kName;
@@ -47,7 +32,7 @@ bool namesSwitch(const std::string& entry) {
 // The value of the last MG_NO_LIVE_CALLS entry of a test's ENVIRONMENT property, or nullopt when there is none.
 std::optional<std::string> lastSwitchValue(const Json& test) {
     std::optional<std::string> value;
-    for (const auto& e : entriesOf(test, "ENVIRONMENT"))
+    for (const auto& e : ctestEntries(test, "ENVIRONMENT"))
         if (e.rfind(kName, 0) == 0) value = e.substr(std::string(kName).size());
     return value;
 }
@@ -75,10 +60,10 @@ int run(const Context& ctx) {
         if (!v) rep.defect(shown, 1, "test '" + name + "' runs without MG_NO_LIVE_CALLS=1 (it could reach a live model)");
         else if (*v != "1")
             rep.defect(shown, 1, "test '" + name + "' sets MG_NO_LIVE_CALLS=" + *v + "; every test runs with MG_NO_LIVE_CALLS=1");
-        for (const auto& e : entriesOf(t, "ENVIRONMENT"))
+        for (const auto& e : ctestEntries(t, "ENVIRONMENT"))
             if (namesSwitch(e) && e.rfind(kName, 0) != 0)
                 rep.defect(shown, 1, "test '" + name + "' sets the variable in another case (" + e + "); every test runs with MG_NO_LIVE_CALLS=1");
-        for (const auto& e : entriesOf(t, "ENVIRONMENT_MODIFICATION"))
+        for (const auto& e : ctestEntries(t, "ENVIRONMENT_MODIFICATION"))
             if (namesSwitch(e))
                 rep.defect(shown, 1, "test '" + name + "' changes MG_NO_LIVE_CALLS through ENVIRONMENT_MODIFICATION (" + e +
                                          "); every test runs with MG_NO_LIVE_CALLS=1");

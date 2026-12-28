@@ -17,8 +17,8 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 
 - [ ] T003 [US1] Case `layeredMoveFollows`: Lead activated; Alt+Down in the layered roll → selection active Bass, timeline marks Bass, Tracks row Bass; Set instrument 33 → Bass program 32 (from 0), Lead 79 (US1 AS1); run red on the base build, log `mg-4519/red-today.log`
 - [ ] T004 [US1] Case `singleMoveFollows`: the same through the single-track roll (US1 AS2)
-- [ ] T005 [US1] Case `renameAndLockActOnNewTrack`: after Alt+Down, Rename and Lock change Bass, not Lead (US1 AS3)
-- [ ] T006 [US1] In src/gui/studio_shell.h/.cpp: `void followRollTrack(StableId id)` with the rule of data-model.md ("0 (none): unchanged; a selected track: active; an unselected track: only it; the active track again: unchanged, no notice")
+- [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b; test_mg4519_follow_active_track green in gate 11, MG-1807 run 20261228T052659Z) [US1] Case `renameAndLockActOnNewTrack`: after Alt+Down, Rename and Lock change Bass, not Lead (US1 AS3)
+- [x] T006 (`closeout/boxes-gate12.md` at 6ce317f03b; layeredMoveFollows and shiftSelectionKept in test_mg4519_follow_active_track, green in gate 11, MG-1807 run 20261228T052659Z) [US1] In src/gui/studio_shell.h/.cpp: `void followRollTrack(StableId id)` with the rule of data-model.md ("0 (none): unchanged; a selected track: active; an unselected track: only it; the active track again: unchanged, no notice")
 - [ ] T007 [US1] In src/gui/studio_shell.cpp: connect the layered view's `LayeredRollWidget::activeTrackChanged` and the single-track roll's `PianoRollWidget::activeTrackChanged` to `followRollTrack`; make the Tracks panel's current row follow the shared selection's active track without emitting `trackActivated` (TrackPanel::setCurrentCell)
 - [ ] T008 [US1] Plants 01-no-layered-connection and 02-no-single-connection (`C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519-plant-0N-*.patch`): each red on T003 or T004, green after revert; logs `mg-4519/plant-01-red.log`, `plant-01-green.log`, `plant-02-red.log`, `plant-02-green.log`
 
@@ -29,7 +29,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 
 ## Phase 5: User Story 3 - other moves (P2)
 
-- [ ] T011 [US3] In src/gui/studio_shell.cpp: call `followRollTrack(rollEditor_->layers().active())` after a successful `setActiveTrack` at the back/forward step (:2508) and at opening a finding (:2542)
+- [x] T011 (`closeout/boxes-gate12.md` at 6ce317f03b; backForwardAndFindingFollow in test_mg4519_follow_active_track, green in gate 11, MG-1807 run 20261228T052659Z) [US3] In src/gui/studio_shell.cpp: call `followRollTrack(rollEditor_->layers().active())` after a successful `setActiveTrack` at the back/forward step (:2508) and at opening a finding (:2542)
 - [ ] T012 [US3] Cases `backForwardAndFindingFollow`, `songOpenSelectsNothingNew` (selection empty after opening a song with nothing selected), `auxWindowOnlyMovesItself` (Alt+Down in a second editor window leaves the shared selection and main timeline), `movesAddNoUndo` (undo count and revision unchanged by every move), `lockedTrackCanBeActive`, `removedActiveTrackLeavesSelection`, `rangeAndNotesKept` (the bar range is unchanged by a move; with notes of Lead selected, the inspector's table follows the roll's own note rule and its track fields name Bass, FR-004) (US3 AS1-AS4, edge cases)
 
 ## Phase 6: Polish
