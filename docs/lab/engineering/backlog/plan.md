@@ -16675,3 +16675,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5308 — Promote draft never takes a main that changed after the person saw it
 
 **Dependency:** none. **Spec slug:** mg-5308-promote-draft-checks-main. **Scope:** Promote draft in the window reads main again at the click, so a main that changed after the person saw it is taken without a word; MG-4704's contract line promises more (low, older). **Acceptance:** Promote draft never takes a main that changed after the person saw it without saying so; it names the change and asks first.
+
+#### MG-5309 — Compose with Claude in a song without a song folder keeps a call record outside the song
+
+**Dependency:** none. **Spec slug:** mg-5309-compose-without-folder-call-record. **Scope:** Row 340 (ruling 514): MG-4707 leaves Compose with Claude out on purpose (FR-010); in a song without a song folder Compose still sends and keeps no record, so after a crash nothing says that a request may have been billed. The smallest repair is a call record for Compose in the application data folder (beside compose-plans), read at the next start. **Acceptance:** After a crash during a Compose with Claude request in a song without a song folder, the next start says that a request may have been billed, once, and the person's own limits count it.
