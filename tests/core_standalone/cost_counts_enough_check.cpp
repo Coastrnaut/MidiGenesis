@@ -314,13 +314,13 @@ void batchEndings() {
         check(t.outputTokens == 0 || t.outputTokens == worst.outputTokens, "all output tokens or none");
         return t.knownCost == 0 ? 0 : std::fabs(t.knownCost - worst.knownCost) < 1e-9 ? 1 : -1;
     };
-    for (const int status : {400, 401, 413, 429, 500, 504, 529}) {
+    for (const int status : {400, 401, 402, 403, 404, 408, 409, 413, 422, 424, 429, 498, 499, 500, 502, 503, 504, 520, 529}) {
         auto own = fromClaude(status, ai::failureKindForHttpStatus(status));
         own.knownFree = true;  // the service says in writing that it doesn't bill them
         check(books(own) == 0, "batch at Claude's own address, " + std::to_string(status) + ": nothing");
         own.usage.outputTokens = 7;  // FR-016: but this one names a token
         check(books(own) == 1, "batch at Claude's own address, " + std::to_string(status) + ", with a token: the worst case");
-        const bool listed = status == 401 || status == 413 || status == 429;
+        const bool listed = (status >= 401 && status <= 404) || status == 413 || status == 429;
         check(books(fromCompatible(status)) == (listed ? 0 : 1), "batch at another address, " + std::to_string(status));
     }
     check(books(ai::makeFailure(K::Cancelled, "batch.canceled", "stopped")) == 1, "a cancelled request of a batch keeps the worst case");
