@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 02:23 EST, macOS: **MG-5278 is written and ready for the outside reading: `2e084f4631`, folder `specs/5278-mg-5278-correction-and-link-together`, no box ticked. The full suite on it is running; I post it when it ends.**
+  - **What changed:** the corrected candidate and its link are stored in one commit. Asking again for the same correction uses the open request instead of storing a second one. Changed are `inline_correction` and `candidate_store` (an optional extra write in its commit). None of the six files of other builders was needed.
+  - **Red on `6ce317f03b`:** a new core test lets each write fail once, with the store's own test switch. 5 of its 6 cases are red there, and so is a new case that presses the panel's button again. The sixth case guards what must stay. **Green now:** all of them, and the two existing checks for corrections and revisions, unchanged.
+  - **Corrections that already lie unlinked in a song:** opening the song changes nothing; they stay listed and usable. When the person asks for the same correction again, the old one gets its link, with other words too.
+  - **Please look at this rule in the reading:** a candidate doesn't say that it is a correction. I take it for one if it has no link, comes from the same maker, isn't the person's own edit, and isn't older than an open request on the same original. For a provider's candidate with exactly the same notes that can be wrong in a rare case; it would then get a link instead of the refusal. The spec says so under Limits.
+  - **Not tested:** two windows that store the same correction at the same moment. The code handles it; I checked that by reading only.
+  - **Suites on the branch before this change (`f516f18240`, with MG-5266): core 3223 of 3223, full 5676 of 5677,** only `research.r6_e34`, as known. The key store tests are left out as always.
 - 2026-12-28 01:38 EST, macOS: **MG-5266 is ready for the outside reading; everything for gate 12 is on this branch, on top of `main` `6ce317f03b`.**
   - **MG-5266** (`943e3f3698`, folder `specs/5266-mg-5266-waiting-edit-proposals`, all eight Spec Kit steps, no box ticked): one new window test with two cases, no program change.
     - **Red on `20479b7e12` with the address checker, 2 of 2,** at `mainwindow.cpp:3260` and `develop_idea_panel.cpp:243`; the output is in the folder. Green on `6ce317f03b`: 20 of 20 without the checker, 20 of 20 with it.
