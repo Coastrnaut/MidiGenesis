@@ -1,13 +1,17 @@
 // own-consent-store (CTest governance.own_consent_store, MG-4365): every configured CTest test has a consent store and studio
 // settings of its own inside the build folder, so no test reads or writes the consents of the person whose computer it runs
-// on. tests/CMakeLists.txt sets both on every test at the end of its directory; a test that it misses is found here.
+// on. No other test has either of them in the same folder: the withdrawals lie beside the store, and those of one test would
+// cover the consents of the other. tests/CMakeLists.txt sets both on every test at the end of its directory; a test that it
+// misses is found here.
 //   mg_repo_check own-consent-store --ctest-json FILE --build-dir DIR
 // FILE is the output of `ctest --show-only=json-v1` (tests/governance/own_consent_store.cmake writes it). There is no list of
 // exceptions. Defects (`DEFECT <file>:1 <text>`, exit 1), for each of the two variables: a test without it, a test whose last
-// entry (CTest applies them in order) is not a place inside DIR, and a test that changes it through ENVIRONMENT_MODIFICATION.
+// entry (CTest applies them in order) is not a place inside DIR, a test whose place lies in the folder of another test's, and
+// a test that changes it through ENVIRONMENT_MODIFICATION.
 // A test that gives a program an environment made up by itself is not seen here.
 // Exit 2 when the list can't be read or lists no tests.
 #include <iostream>
+#include <map>
 
 #include "repo_check.h"
 
@@ -44,15 +48,19 @@ int run(const Context& ctx) {
     Reporter rep;
     const std::string shown = utf8(ctestPath);
     std::size_t n = 0;
+    std::map<std::string, std::string> owners;  // folder, its first test
     for (const auto& t : (*ctest)["tests"].asArray()) {
         ++n;
-        const std::string test = "test '" + t["name"].asString() + "' ";
+        const std::string testName = t["name"].asString(), test = "test '" + testName + "' ";
         for (const std::string name : kPlaces) {
             std::optional<std::string> last;
             for (const auto& e : ctestEntries(t, "ENVIRONMENT"))
                 if (auto v = valueOf(e, name)) last = v;
             if (!last) rep.defect(shown, 1, test + "runs without " + name + " (it could use the person's own consents)");
             else if (!inside(*last, buildDir)) rep.defect(shown, 1, test + "has " + name + "=" + *last + ", which is not inside the build folder");
+            else if (const auto [owner, first] = owners.emplace(asciiLower(utf8(pathFromUtf8(*last).lexically_normal().parent_path())), testName);
+                     !first && owner->second != testName)
+                rep.defect(shown, 1, test + "has " + name + "=" + *last + " in the folder of test '" + owner->second + "' (they would share their withdrawals)");
             for (const auto& e : ctestEntries(t, "ENVIRONMENT_MODIFICATION"))
                 if (valueOf(e, name)) rep.defect(shown, 1, test + "changes " + name + " through ENVIRONMENT_MODIFICATION (" + e + ")");
         }
@@ -66,8 +74,9 @@ int run(const Context& ctx) {
 void selfTest(Cases& c, const Context&) {
     TempTree tree("own_consent_store");
     const std::string build = utf8(tree.root() / "build");
-    const std::string store = "MIDIGENESIS_CONSENT_STORE=" + build + "/tests/a.json", settings = "MIDIGENESIS_STUDIO_SETTINGS=" + build + "/tests/a.ini";
-    // One test with these entries beside a good one.
+    const std::string store = "MIDIGENESIS_CONSENT_STORE=" + build + "/tests/a/consent-store.json";
+    const std::string settings = "MIDIGENESIS_STUDIO_SETTINGS=" + build + "/tests/a/studio-settings.ini";
+    // One test with these entries beside a good one, which has the folder tests/good.
     const auto check = [&](const std::vector<std::string>& env, const std::vector<std::string>& modification = {}) {
         Json list = Json::object();
         list["kind"] = "ctestInfo";
@@ -87,7 +96,7 @@ void selfTest(Cases& c, const Context&) {
             t["properties"] = props;
             tests.push(t);
         };
-        add("core.good", {"PATH=x", store, settings}, {});
+        add("core.good", {"PATH=x", "MIDIGENESIS_CONSENT_STORE=" + build + "/tests/good/consent-store.json", "MIDIGENESIS_STUDIO_SETTINGS=" + build + "/tests/good/studio-settings.ini"}, {});
         add("cli.planted", env, modification);
         list["tests"] = tests;
         tree.write("ctest.json", list.dump());
@@ -99,6 +108,13 @@ void selfTest(Cases& c, const Context&) {
     {
         const auto o = check({store, settings}, {"PATH=path_list_prepend:x"});
         c.expect("own-places-pass", o.exit == kExitOk && o.contains("own consent store: OK tests=2"), "both places inside the build folder");
+    }
+    for (const std::string& place : {"MIDIGENESIS_CONSENT_STORE=" + build + "/tests/good/a.json", "MIDIGENESIS_CONSENT_STORE=" + build + "/tests/a/../good/consent-store.json",
+                                     "MIDIGENESIS_STUDIO_SETTINGS=" + build + "/tests/good/a.ini"}) {
+        const auto o = check({store, settings, place});
+        c.expect("shared-folder-fails " + place.substr(0, place.find('=')), o.exit == kExitDefects && o.contains("'cli.planted' has " + place.substr(0, place.find('='))) &&
+                                                                                  o.contains("in the folder of test 'core.good'"),
+                 "a file of its own in another test's folder fails: the withdrawals would be shared");
     }
     {
         const auto o = check({"PATH=x"});

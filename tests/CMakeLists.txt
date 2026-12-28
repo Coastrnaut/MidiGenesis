@@ -298,11 +298,12 @@ function(_mg_tests_own_places)
         set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_NAME_LIST=none")
         # MG-896: every test gets its own consent store file, so no test reads or writes the person's real store (and tests
         # do not see each other's grants). Song grants are bound to a random per-song anchor, so repeated runs are independent.
+        # MG-4365: and a folder of its own, because the withdrawals lie beside the store: one test's must not cover another's grants.
         foreach(_mg_t IN LISTS _mg_all_tests)
             string(MAKE_C_IDENTIFIER "${_mg_t}" _mg_t_file)
-            set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_CONSENT_STORE=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}.json")
+            set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_CONSENT_STORE=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}/consent-store.json")
             # MG-4227: the command line follows the studio's stored Offline; no test reads the person's studio settings (this file does not exist).
-            set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_STUDIO_SETTINGS=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}-studio-settings.ini")
+            set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_STUDIO_SETTINGS=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}/studio-settings.ini")
         endforeach()
     endif()
 endfunction()
