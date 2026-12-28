@@ -31,10 +31,10 @@ No one was asked; each answer is the writer's default and can be changed later.
 ### Session 2026-12-26
 
 - Q: Does this feature wait for the fuller wording (files, dates and folder in both questions, "can't be brought back")? → A: No (lead's decision, 2026-12-26). It is
-  MG-5094 and waits for the owner. Until then neither question says that the deletion is final.
+  MG-5094 and waits for the owner. The owner approved both questions on 2026-12-27, with the sentence that MidiGenesis can't bring them back.
 - Q: Do the question and the note count the same thing? → A: Not always. The question for "Delete all" counts entries and calls them transcripts; the note afterwards
   counts files, as before. Three entries in two files read "Delete all 3 stored transcripts?" and then "2 transcript file(s) deleted.". MG-5094 names both numbers in the question.
-- Q: What does the question say about a stored file without entries? → A: "Delete all 0 transcripts?"; Yes deletes the file. Rare, and MG-5094 names the file.
+- Q: What does the question say about a stored file without entries? → A: "Delete all 0 stored transcripts?"; Yes deletes the file. Rare, and MG-5094 names the file.
 
 ## User Scenarios & Testing *(mandatory)*
 

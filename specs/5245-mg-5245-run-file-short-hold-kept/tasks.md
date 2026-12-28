@@ -11,6 +11,7 @@ A box is ticked only from a log or an outside reader's written report. Source of
 - T008: `q2-red.log`, the commit note of ff6e8e734d, `q13-area.log`
 - T020: 489b23f8c4 and `q13-area.log`
 - T026, T027: 9d3ec550e1 and `q13-area.log`
+- T022: the reader's report, and for the last line of docs/guides/troubleshooting.md the commit 7c673796b6 with the owner's yes (`owner-yes-wording-2.txt`)
 - T010, T013, T023: the same report, "Second look", with `g3.log`
 - T008a: `t008a-red.log`: M0, M1, M3 and C1 are red with the runner of 851ca8d32c, before the change, and M2, M4 and M7 green; all green in `g3.log`. No planted fault
 
@@ -76,7 +77,7 @@ A box is ticked only from a log or an outside reader's written report. Source of
   - 18:21, `compare.log`, program at 5113a67238: 13.13 s and 15.19 s, missed by 1.06 s; the five old runs alone lay up to 6.6 s apart
   - 18:40, `compare2.log`, program at 9d3ec550e1: 13.80 s and 13.63 s, met
   - 21:31, `compare3.log`, program at fd6da369cb (after the repairs O1 to O5): 10.12 s and 10.49 s, met (0.37 s more, 3.7%)
-- [ ] T022 The guide's lines about a stopped batch in docs/cli/README.md and the user guide's page about song batches. Open: "can't be read" in docs/guides/troubleshooting.md must mean a damaged file only; the sentence waits for the owner's yes
+- [x] T022 The guide's lines about a stopped batch in docs/cli/README.md and the user guide's page about song batches
 - [x] T023 The plan's wording list equals the product's texts in specs/5245-mg-5245-run-file-short-hold-kept/plan.md
 - [ ] T024 Planted faults of plan.md, only on the lead's order: limit 31 ms, one failure as a takeover, Unreadable as Mine, no claim, no 90 s; each turns its named test red (AC-5, SC-005)
 - [ ] T025 Generated lists in a last commit of their own
