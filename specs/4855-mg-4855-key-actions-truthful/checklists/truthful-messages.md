@@ -16,14 +16,14 @@
 ## Requirement Clarity
 
 - [x] CHK005 Is the condition for "Nothing was changed" unambiguous? [Clarity, Spec §FR-003, US1]
-- [ ] CHK006 Does each new text tell the person what to do next? [Clarity, Contract]
-- [ ] CHK007 Is "can't be read" distinguished from "nothing is stored" in words that a person understands? [Clarity, Spec §FR-004, Contract]
+- [x] CHK006 Does each new text tell the person what to do next? [Clarity, Contract]
+- [x] CHK007 Is "can't be read" distinguished from "nothing is stored" in words that a person understands? [Clarity, Spec §FR-004, Contract]
 - [x] CHK008 Is it clear when a text says "may still be stored" and not "is stored"? [Clarity, Contract]
 
 ## Requirement Consistency
 
 - [x] CHK009 Do FR-001 and the lead's ruling (never delete a key because the store couldn't be read) agree in every row of the data model? [Consistency, Spec §FR-001, Data model]
-- [ ] CHK010 Do the texts agree with those of MG-4683 and MG-4823 for the same situations? [Consistency, Spec §What this feature does not do]
+- [x] CHK010 Do the texts agree with those of MG-4683 and MG-4823 for the same situations? [Consistency, Spec §What this feature does not do]
 
 ## Acceptance Criteria Quality
 
@@ -50,3 +50,4 @@
 - CHK001, 004, 005, 008, 013 and 016 ticked on 2026-12-28 from the same report, section "Second reading", part (b), read at f9f01ec1e0. CHK006 was not met; three texts got a next step since then. CHK010 was met, but
   those texts changed afterwards, and CHK007 is open again for the same reason. These three wait for another reading.
 - The same report's section "Third reading", read at 2064f53f22, calls CHK006, 007 and 010 met. They stay open for one more look, because three texts changed since then: they now give the same next step as MG-4683, as that reading suggested.
+- CHK006, 007 and 010 ticked on 2026-12-28 from the same report, section "Fourth reading", part (1), read at 37d3c5c72a. For CHK016 the sentence about old settings got the reader's words "(repaired by MG-4962)" afterwards; the reader says that this is no box.
