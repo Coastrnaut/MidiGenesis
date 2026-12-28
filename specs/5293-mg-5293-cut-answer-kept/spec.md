@@ -8,6 +8,9 @@
 
 **Input**: MG-5293 (LOST PAID WORK), reserved 2026-12-28: "a cut-off or failed reply that brought text: a plan's or a role's words are kept
 and shown, not only the failure code." It touches the same places as MG-5292 and is built after it on the same branch.
+Widened the same day after the outside reading of MG-5292 (`closeout/converge-5292-g15.md`, section 2) to four ways: a cut-off or broken plan
+reply; a role's failed reply, also one that broke off on the network after a resume; a plan reply without an "MGL 1" line or over 64 KiB; and
+another model's plan of which only the beginning is kept.
 
 ## Background (facts at 35bed319c2)
 
@@ -16,10 +19,15 @@ and shown, not only the failure code." It touches the same places as MG-5292 and
   a code. The song keeps the code and, for a cut plan, a checksum. The text is dropped, although the song can be written.
 - A plan that arrived whole and was refused is kept: "Show refused plan" shows it, and the person can repair it without a new request
   (MG-624). So is a plan of another model (MG-4969).
+- Two whole plan replies are dropped all the same: one without a line "MGL 1" (for example a question or an explanation) and one larger than
+  64 KiB. The window says "The reply held no MGL text to keep". Of another model's plan larger than 64 KiB only the beginning is kept.
+- A plan can need a repair. When the answer to the repair request fails, the attempt ends as failed, and the first plan, which arrived whole, can't
+  be opened any more.
 - **The composer session.** When a role's answer is cut off, declined, refused by the safety checks, or can't be read, or the connection
   breaks after a part of it, the offline engine does the role and the log names a code. The text isn't shown anywhere.
 - In a run that can be resumed, the song's record holds each answer that ended normally or at the limit, with its text. The studio has no way
-  to show it. Of an answer that broke off or failed, the record holds the code only.
+  to show it. Of an answer that broke off or failed, the record holds the code only. In a resumed run an answer that broke off on the network gets no
+  record at all, so that the request stays open; its text is gone without a word.
 - **Elsewhere this is done**: the AI verbs panel and New song (MG-4260), Generate > Compose (MG-4802), the command line (MG-4205).
   For the AI actions Vary, Regenerate and Revise it is MG-4273, still open.
 
@@ -34,12 +42,20 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 - Q: Are a role's words written to the song as well? → A: No. The program tells the person today that the song keeps the notes and the reason of a
   refused answer, never its words (MG-4131, MG-4969). They are kept in the window until the person saves or drops them, with the question of
   MG-5292. Writing them to the song would be a new privacy decision for the owner.
-- Q: Does an answer that came whole but can't be read count? → A: For a role, yes: the run drops it at the same point and names only a code. For a
-  plan there is nothing to do: an unreadable plan is a refused plan and kept already.
+- Q: Does an answer that came whole but can't be read count? → A: Yes. For a role the run drops it at the same point and names only a code. A plan reply
+  without a line "MGL 1" is kept whole, like another model's reply without one today (MG-4969).
 - Q: May the person repair a cut-off plan? → A: Yes, through the same "Check again" as a refused plan. The text comes from the model and the
   person completes it, so the plan is marked as repaired by the person, as today.
 - Q: The raw reply of a server that isn't an answer (for example a page with an error)? → A: Shown in the box only, never kept in the song: nobody
   knows what it holds.
+- Q: May the song keep more than 64 KiB of a plan? → A: No. MG-624's bound stays: the song keeps the beginning, and the box shows the whole text,
+  which is then only in the window.
+- Q: Two answers of one question can't be used (a first plan and a failed repair). Which one is kept? → A: One text per question, as today: the plan
+  that arrived whole; else what came last. Any other text that the song doesn't hold is in the box.
+- Q: Does this change the command line? → A: No. It returns such a reply in its result and says that the song doesn't keep it (MG-4131, MG-4205,
+  MG-4363). Only the studio window asks for the text to be kept.
+- Q: What about a first reply without a plan when the repair then brings a good plan? → A: Nothing is shown: the question was answered. The words of the
+  first reply are dropped, as today.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -63,6 +79,12 @@ and doesn't pay for it twice.
    plan goes to the review as a repaired one does today.
 5. **Given** such a kept text, **When** the song is opened again, **Then** the tab says that the text is kept, and it can be opened.
 6. **Given** a request that failed without text, **When** the attempt ends, **Then** everything is as today.
+7. **Given** a plan that arrived whole and wasn't valid, **When** the repair request fails, is cut off or isn't sent, **Then** that plan is kept and
+   "Show refused plan" shows it.
+8. **Given** a reply without a line "MGL 1", **When** the attempt ends as refused, **Then** the whole reply is kept, and "Show refused plan" shows it with
+   the reason.
+9. **Given** a plan reply larger than 64 KiB, also of another model, **When** the attempt ends, **Then** its beginning is kept, the message says so, and
+   the box in the tab shows all of it.
 
 ---
 
@@ -81,7 +103,9 @@ copies it or saves it.
    that came, in the answer box, with the role's name, and says that it wasn't used.
 2. **Given** two such answers in one run, **When** the run ends, **Then** both are shown, each under the name of its role.
 3. **Given** a run in which every answer was used, **When** it ends, **Then** no box appears.
-4. **Given** such an answer in the box that isn't saved, **When** the person closes the studio or starts the next session with a model,
+4. **Given** a resumed run in which a role's answer broke off on the network, **When** the run stops there, **Then** the part that came is shown, and
+   the request stays open as today.
+5. **Given** such an answer in the box that isn't saved, **When** the person closes the studio or starts the next session with a model,
    **Then** the question of MG-5292 comes first.
 
 ---
@@ -104,9 +128,13 @@ copies it or saves it.
 - The person presses Cancel, and a part of the answer had come: it is kept or shown the same way. Nothing more is sent.
 - An answer without words but with tool calls: the calls are shown with name and content (MG-5292 FR-005).
 - An answer that holds only private reasoning: nothing is shown; the code stays as today.
-- The plan is larger than a refused plan may be: its beginning is kept, and the reason says so, as for a plan of another model.
+- A role that uses tools fails after some rounds: only the last answer is shown, the one that couldn't be used. The changes from the rounds before are
+  in the list, as today.
+- A role stops because its calls are used up: its last answer was used, so nothing is shown.
+- A person's repair of a kept failed plan that isn't valid yet: the edited text is kept with its reasons, as for a refused plan; the attempt stays failed.
 - The same role answers twice in a run (once cut off, then well): the cut-off one is shown.
-- A role's cut-off answer that the run gets back from the song's record after Resume: it is shown again. Nothing is sent for it.
+- A role's cut-off answer that the run gets back from the song's record after Resume: it is shown again. Nothing is sent for it. For such an answer
+  the box doesn't say that it is only in the window: the song's record holds it, but only the box can show it.
 - A portable archive: it leaves the plan's text out and lists it, as for refused plans.
 - A song written by this version and opened in an older one: the older one shows the failed attempt as before and ignores the text.
 - Free local models: the same as for paid ones.
@@ -115,26 +143,29 @@ copies it or saves it.
 
 ### Functional Requirements
 
-- **FR-001**: When a plan attempt ends as failed and text of the plan had come, the song MUST keep that text with the attempt, in one save, under the
-  rules of refused plans (local draft, left out of a portable archive, at most the size of a refused plan). All parts of one question MUST be
-  joined in order, unchanged.
+- **FR-001**: When a plan attempt of the studio window ends as failed and text of the plan had come, the song MUST keep that text with the attempt, in
+  one save, under the rules of refused plans (local draft, left out of a portable archive, at most 64 KiB). The parts of one cut-off answer MUST be
+  joined in order, unchanged. When a plan had arrived whole before the failure, that plan MUST be the kept text.
+- **FR-001a**: A refused reply without a line "MGL 1" MUST be kept whole under the same rules; of a reply over 64 KiB the beginning MUST be kept.
+- **FR-001b**: Text of an attempt without a usable plan that the song doesn't hold, or holds only in part, MUST be shown whole in MG-5292's answer box in
+  the Compose with AI tab.
 - **FR-002**: "Show refused plan" MUST open such a text, show the failure's kind and code as the reason, and let the person check a completed text
   without a request, as for a refused plan.
-- **FR-003**: The message of the tab, also after the song is opened again, MUST say that the text is kept and where.
+- **FR-003**: The message of the tab, also after the song is opened again, MUST say that the text is kept and where, and when only its beginning is.
 - **FR-004**: The attempt's outcome and its failure codes MUST stay as they are (MG-1128): a cut-off plan is no refused plan in the record, in
   counts or in the command line's result.
-- **FR-005**: When a role's answer brought text and the run didn't use it because it was cut off, declined, refused by a check, failed after a part,
-  or couldn't be read, the Session tab MUST show the text in MG-5292's answer box when the run has ended, under the role's name.
+- **FR-005**: When a role's answer brought text and the run didn't use it because it was cut off, declined, refused by a check, failed after a part
+  (also on the network in a resumed run), or couldn't be read, the Session tab MUST show the text in MG-5292's answer box when the run has ended, under the role's name.
 - **FR-006**: The words of a role's answer MUST NOT be written to the song or to a file by this feature. When the song's record of the run holds
   them already, the box MUST say so.
 - **FR-007**: The text of an answer that a safety check refused, and a raw reply that wasn't an answer at all, MUST be shown in the box of its
   tab only and never be written by the program.
 - **FR-008**: The box, its words, its question before closing and before the next request MUST be those of MG-5292.
-- **FR-009**: The model's private reasoning MUST NOT be shown or kept.
+- **FR-009**: The model's private reasoning MUST NOT be shown or kept. (A server's raw reply is shown as it came, as today; it is never kept.)
 - **FR-010**: This feature MUST NOT send, resend, book or settle anything. What is counted and charged MUST stay the same.
 - **FR-011**: Which answers are used MUST NOT change: a cut-off or failed answer never becomes a plan, a change or a candidate by itself.
 - **FR-012**: Every new sentence MUST be listed for the owner before the feature joins, those about what is stored on the computer apart. The user
-  guide MUST name cut-off plans where it names refused plans.
+  guide MUST name cut-off plans and replies without a plan where it names refused plans.
 - **FR-013**: Tests MUST use stand-in models only and make no outbound connection.
 
 ### Key Entities
@@ -146,8 +177,9 @@ copies it or saves it.
 
 ### Measurable Outcomes
 
-- **SC-001**: In 100% of the tested cases (cut twice, continuation refused, continuation failed, connection broken after a part, declined) the
-  text that the stand-in gave can be opened from the tab without a missing character, also after the song was opened again.
+- **SC-001**: In 100% of the tested cases (cut twice, continuation refused, continuation failed, connection broken after a part, declined, repair
+  failed, no line "MGL 1") the text that the stand-in gave can be opened from the tab without a missing character, also after the song was opened
+  again. For a reply over 64 KiB that holds for its beginning, and the box holds all of it until it is dropped.
 - **SC-002**: In 100% of the tested role cases (cut off, declined, broken after a part, refused by a check, unreadable) the text can be read,
   copied and saved in the Session tab.
 - **SC-003**: 0 files hold the text of an answer that a safety check refused, or words of a role's answer that weren't there before this feature.
@@ -166,3 +198,5 @@ copies it or saves it.
 - A way to show whole answers from the song's record of a run.
 - Asking again for a cut-off answer, raising the output limit, or using a part of an answer automatically.
 - The command line: it shows such an answer already (MG-4205, MG-4363).
+- The words around a plan in a refused reply that has a line "MGL 1": only the plan is kept, as today (MG-624).
+- Answers from the earlier rounds of a role with tools.
