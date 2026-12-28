@@ -1139,7 +1139,10 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
 
 bool ProviderStudio::takeTypedLimits() {
     bool refused = false;  // every field is checked, so each unfinished one gets its own N1 line
-    for (NoLimitField* guard : limitGuards_) refused = (guard->refuse() | guard->takeClickRefusal()) || refused;
+    for (NoLimitField* guard : limitGuards_) {
+        const bool now = guard->refuse(), clicked = guard->takeClickRefusal();  // both are asked every time
+        refused = refused || now || clicked;
+    }
     if (refused) return false;
     for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
     return true;
