@@ -329,10 +329,10 @@ void TestMg4650SongLimits::newCountButton() {
     QCOMPARE(button->text(), QStringLiteral("Start a new count"));
     auto* says = page->findChild<QLabel*>("studioNewCountSays");
     QVERIFY(says);
-    QCOMPARE(says->text(), QStringLiteral("The count for this song starts again at 0; what was spent stays spent."));
+    QCOMPARE(says->text(), QStringLiteral("The counts for this song and this window start again at 0; what was spent stays spent."));
     QTest::qWait(5);  // the new count starts after the last row
     button->click();
-    QVERIFY2(says->text().startsWith("A new count of this song started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
+    QVERIFY2(says->text().startsWith("A new count of this song and this window started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QVERIFY(send(s).startsWith("budget."));  // once: the song's count (and the window's) are full again
@@ -377,6 +377,8 @@ void TestMg4650SongLimits::clockBehindRefused() {
     const QString said = send(s);
     QVERIFY2(said.contains("this computer's clock is behind the start of their count") && said.contains("nothing was sent. Set the clock right"),
              qPrintable(said));
+    static const QRegularExpression readable(R"(count \(\d{4}-\d\d-\d\d \d\d:\d\d UTC\))");  // A40: as a person reads it
+    QVERIFY2(readable.match(said).hasMatch(), qPrintable(said));
     QCOMPARE(s.requests.count(), 1);
 }
 
@@ -498,11 +500,11 @@ void TestMg4650SongLimits::paramsNewCount() {
     QVERIFY(button && says);
     QVERIFY(!button->isHidden() && !says->isHidden());
     QCOMPARE(button->text(), QStringLiteral("Start a new count"));
-    QCOMPARE(says->text(), QStringLiteral("The count for this song starts again at 0; what was spent stays spent."));
+    QCOMPARE(says->text(), QStringLiteral("The counts for this song and this window start again at 0; what was spent stays spent."));
     QVERIFY(send(s).startsWith("budget.persistent_refused: "));  // opening the page started nothing
     QTest::qWait(5);  // the new count starts after the last row
     button->click();
-    QVERIFY2(says->text().startsWith("A new count of this song started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
+    QVERIFY2(says->text().startsWith("A new count of this song and this window started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QVERIFY(send(s).startsWith("budget."));  // once

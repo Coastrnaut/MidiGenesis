@@ -149,7 +149,7 @@ int held() {
     const auto refusal = b.budget.send(request());
     CHECK(refusal.failure.code == "budget.requests");
     CHECK(refusal.failure.message.find("on its way") == std::string::npos);
-    CHECK(refusal.failure.message.find("your request limit of 1 (used 1 since this window opened, this request up to 1); nothing was sent. The limit is set in page R") != std::string::npos);
+    CHECK(refusal.failure.message.find("your request limit of 1 (used 1 since this window opened or since its newest new count, this request up to 1); nothing was sent. The limit is set in page R") != std::string::npos);
     return 0;
 }
 
@@ -235,10 +235,10 @@ int said() {
     l.costPlace = "the Provider studio (Cost and budget)";
     using D = BudgetDimension;
     CHECK(limitReachedText(l, {D::TotalTokens, 2000000, 1999000, 5000, 0, {}}, "a request that is still on its way") ==
-          "it could go past your token limit of 2,000,000 (used 1,999,000 since this window opened, this request up to 5,000, with a request that is "
+          "it could go past your token limit of 2,000,000 (used 1,999,000 since this window opened or since its newest new count, this request up to 5,000, with a request that is "
           "still on its way); nothing was sent. The limit is set in AI settings (Provider parameters)");
     CHECK(limitReachedText(l, {D::Cost, 5, 4.99, 0.0204, 0, {}}, {}, "USD") ==
-          "it could go past your cost limit of 5 USD (used 4.99 since this window opened, this request up to 0.0204); nothing was sent. The limit is set in the Provider "
+          "it could go past your cost limit of 5 USD (used 4.99 since this window opened or since its newest new count, this request up to 0.0204); nothing was sent. The limit is set in the Provider "
           "studio (Cost and budget)");
     CHECK(limitReachedText(l, {D::InputTokens, 5, 5, 1, 0, {}}).empty());  // no page sets it
     CHECK(limitReachedText(BudgetLimits{}, {D::Requests, 5, 5, 1, 0, {}}).empty());  // the command line keeps its own text

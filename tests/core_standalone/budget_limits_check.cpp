@@ -843,12 +843,22 @@ void unknownCostCase() {
     sp.maxCostMicros = 100 * kCost;
     auto r = l.reserve(request(kNow, "claude", sp));
     expect(!r.ok() && r.error().code == ws::kSongCostUnknownCode, "an earlier unknown cost is never zero under a cost limit");
-    if (!r.ok()) expect(r.error().message.find("cannot be checked") != std::string::npos, "the sentence: " + r.error().message);
+    if (!r.ok())  // A39: raising the limit does not help here, a new count does
+        expect(r.error().message.find("cannot be checked: an earlier request of this song has no known price; nothing was sent. Remove the limit") !=
+                       std::string::npos &&
+                   r.error().message.find("or choose Start a new count beside it") != std::string::npos &&
+                   r.error().message.find("raise it") == std::string::npos,
+               "the sentence: " + r.error().message);
     ws::SongSpan noCost = span();
     noCost.maxRequests = 10;
     expect(l.reserve(request(kNow, "claude", noCost)).ok(), "without a cost limit the unknown cost refuses nothing");
     auto thisUnknown = l.reserve(request(kNow, "claude", sp, std::nullopt));
     expect(!thisUnknown.ok() && thisUnknown.error().code == ws::kSongCostUnknownCode, "this request's unknown cost refuses too");
+    if (!thisUnknown.ok())  // A39: a price is what helps, or no cost limit
+        expect(thisUnknown.error().message.find("this model has no price; nothing was sent. Enter a price in the Provider studio (Cost and budget), or remove the limit") !=
+                       std::string::npos &&
+                   thisUnknown.error().message.find("raise it") == std::string::npos,
+               "the sentence: " + thisUnknown.error().message);
 }
 
 void otherWayCase() {
