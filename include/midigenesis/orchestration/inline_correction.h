@@ -7,7 +7,8 @@
 // same base version: it must stay inside the instruction (checkInstructionPatch on the parent's music), the combined
 // change against the base must pass the task's own scope and every lock (checkNotePatch on the base), and it must
 // differ from the parent. The child is stored through storeIngestedCandidate (its own candidate draft branch; never
-// main), followed by one candidate.lineage event {parent, child, request}. The parent record, patch and version are
+// main), with one candidate.lineage event {parent, child, request} in the same commit as its record (MG-5278, contract:
+// specs/5278-mg-5278-correction-and-link-together/contracts/correction-storing.md). The parent record, patch and version are
 // never rewritten: they stay loadable and approvable byte for byte. Only the person requests corrections. Nothing
 // here contacts a provider. Part of mg_core: no Qt, no network.
 #include <optional>
@@ -39,6 +40,8 @@ struct CorrectionRequest {
 };
 // Person only (orch.correction.not_permitted). The instruction is resolved against the parent candidate's music
 // (orch.correction.instruction with the first problem). Errors: cand.*, ws.service.read_only, ws.store.*.
+// MG-5278: an open request of the same original and instruction (no link names it, no saved revision owns it) is returned
+// with its own id and time instead of storing a second one.
 Result<CorrectionRequest> requestCorrection(ws::WorkspaceService& song, ws::IdGenerator& ids, std::string_view parentRecordHash,
                                             const RegionInstruction& instruction, const TaskActor& actor, ws::UtcTime at);
 // Every correction request of a task, oldest first.
@@ -67,7 +70,8 @@ struct ChildCandidate {
 };
 // Errors: orch.correction.unknown_request, orch.correction.scope (outside the instruction; issue codes in the message),
 // orch.correction.locked / orch.correction.task_scope (combined change refused on the base), orch.correction.noop,
-// cand.*, ws.service.read_only, ws.store.*.
+// cand.*, ws.service.read_only, ws.store.*. MG-5278: a correction that lies in the song without its link (stored before
+// MG-5278) gets the link and is returned (created = false); orch.correction.noop is only for other candidates.
 Result<ChildCandidate> storeCorrectionCandidate(ws::WorkspaceService& song, ws::IdGenerator& ids, std::string_view requestId,
                                                 const NotePatch& correction, const CandidateProvenance& provenance, ws::UtcTime at);
 

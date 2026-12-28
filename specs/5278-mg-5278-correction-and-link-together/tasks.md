@@ -11,7 +11,7 @@
 - [ ] T003 [US2] In the same file: a child stored without a link, then a repeat with the same and with other words; a candidate that is no correction (FR-003, FR-004)
 - [ ] T004 [US3] In the same file: a repeat of an open request; a finished one, another original, another instruction; two equal revisions, and a stop inside saving a revision (FR-005)
 - [ ] T005 [US1] In tests/gui/test_inline_correction_panel.cpp: the store fails, the person presses the button again (FR-002)
-- [ ] T006 Red: T002 to T005 on the unchanged program; the output is kept in red-6ce317f03b.txt (SC-001)
+- [ ] T006 Red: T002 to T005 on the unchanged program; the output is kept in red-6ce317f03b.txt (SC-001). Done: 5 of 6 cases and the panel's case red; [red-6ce317f03b.txt](red-6ce317f03b.txt). The sixth guards today's behaviour
 
 ## Phase 2: Repair
 
@@ -22,7 +22,7 @@
 
 ## Phase 3: Proof
 
-- [ ] T011 Green: T002 to T005; `core.inline_correction` and `core.revision_request` unchanged and green (FR-007, SC-001 to SC-004)
+- [ ] T011 Green: T002 to T005; `core.inline_correction` and `core.revision_request` unchanged and green (FR-007, SC-001 to SC-004). Done on macOS: 6 of 6, the panel 2 of 2, both existing checks green
 - [ ] T012 Core and full suites on macOS
 - [ ] T013 Windows and Linux: the lead's gate (not possible on the Mac)
 
