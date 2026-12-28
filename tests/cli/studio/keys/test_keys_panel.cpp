@@ -10,6 +10,8 @@
 #include <QDir>
 #include <QLabel>
 #include <QDoubleSpinBox>
+#include <QElapsedTimer>
+#include <QFile>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
@@ -113,7 +115,7 @@ void TestKeysPanel::whileAnotherProgramHoldsTheFile() {
     }
     QVERIFY(ai::saveKeyRingLedger(ledger, l).ok());
     mg::gui::KeysPanel panel(vault, QString::fromStdString(ledger), [] { return QString("sk-ant-FAKE-clipboard-secret-0123456789"); });
-    panel.setRemoveQuestion([](const QString&) { return true; });
+    panel.setRemoveAsk([](const QString&) { return true; });
     auto* t = panel.table();
     const auto bytes = [&] {
         QFile f(QString::fromStdString(ledger));

@@ -13,6 +13,7 @@
 //   fullsong.fsc_write_failures  writeFailures  a planted write failure per file, before a send and after an answer
 //   fullsong.fsc_start_check     startCheck     cut-off checkpoint lines, the spend file against its budget journal
 //   fullsong.fsc_reconcile       reconcile      each planted difference of the two, and the command that settles it
+//   fullsong.fsc_money_lock      moneyLock      MG-5239: the lock of paid runs can't be made, before a run and in the middle of one
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -218,6 +219,7 @@ private slots:
     void writeFailures();
     void startCheck();
     void reconcile();
+    void moneyLock();
 };
 
 // The kept .mid exists with the recorded hash, one index row names it, and it imports with the song's note count.
@@ -1027,6 +1029,31 @@ void TestFscRecords::reconcile() {
     // 6. Both values are needed, and the option belongs to this command only.
     QCOMPARE(run({"--mock", "yes", "--reconcile-spend", "planted#1"}, "spend-total"), 2);
     QCOMPARE(run(ringMock(more, fresh("other"), "window_ok", oneKey(), "5") + QStringList{"--reconcile-spend", "unlinked"}), 2);
+}
+
+// MG-5239 FR-021, FR-022 (ruling 466): without the lock a run ends with 3, before its start or after its first request.
+void TestFscRecords::moneyLock() {
+    using Lock = mgrv::testing::BrokenLock;
+    const auto back = qScopeGuard([] { mgrv::testing::setLockThatFails(Lock::None); });
+    const QString ledger = ring();
+    mgrv::testing::setLockThatFails(Lock::Money);
+    QString out = fresh("lock");
+    const QByteArray ringBefore = readBytes(ledger);
+    QCOMPARE(run(ringMock(ledger, out, "window_ok", twoKeys(), "5")), 3);
+    QVERIFY(spyZero() && readBytes(ledger) == ringBefore && !QFileInfo::exists(spendOf(ledger)) && !QFileInfo::exists(out + "/result.json"));
+    mgrv::testing::setLockThatFails(Lock::None);
+    out = fresh("lock");
+    {
+        const HookGuard hook([](int) { mgrv::testing::setLockThatFails(Lock::Money); });
+        QCOMPARE(run(ringMock(ledger, out, "window_ok", twoKeys(), "5")), 3);
+    }
+    QCOMPARE(sends(), std::int64_t(1));
+    QCOMPARE(countEvents(spendOf(ledger), "dispatch"), 1);
+    const auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(l.ok() && l.value().combinedSpentMicros() > 0 && l.value().combinedReservedMicros() == 0);
+    // With the lock the next run goes on.
+    mgrv::testing::setLockThatFails(Lock::None);
+    QCOMPARE(run(ringMock(ledger, fresh("lock"), "window_ok", twoKeys(), "5")), 0);
 }
 
 // As MG_QTEST_GUILESS_MAIN, with the skip code of the operator's local slot (never counted as passed).

@@ -166,7 +166,7 @@ Booking (O1, b)
   | both counts usable, but no known price, or a real connection gave no name | the higher of the worst case and the usage at the asked price |
   | one count usable | the worst case; the usable count replaces its part when it is higher |
   | no usable count, or an error that isn't on the closed list | the worst case |
-  | an error on the closed list | the key's amount, the journal and the run's total: 0. The spend file keeps the worst case, as today (FR-003) |
+  | an error on the closed list | the key's amount and the journal: 0. The spend file and the run's total keep the worst case, as today (FR-003) |
 
 - **FR-002**: With both counts usable and a known price, the four amounts of one answer MUST be equal, apart from rounding by one millionth of a dollar. In the other rows each book uses the worst case that it reserved itself: the paid client reserves a little more than the key ring does, so the amounts differ by that margin and none is below its own worst case.
 - **FR-003**: The journal MUST book 0 only for an error on the closed list. The spend file keeps such a refusal at the worst case until the owner's reconciliation, as today, and the existing
@@ -234,7 +234,7 @@ Limits
 
 - MG-5240 (5ecd1ebe8f) is merged first; its closed list and its rule for one usable count are used, not copied.
 - The confirmed prices in the paid client stay as they are; this feature adds no price.
-- One confirmed price holds only up to 100,000 input tokens, and the paid client refuses a longer request to that model before sending. If the service still reports more, the true price isn't known: the spend file, the journal and the run's total book at least the worst case, the key ring books the usage at the known price.
+- One confirmed price holds only up to 100,000 input tokens, and the paid client refuses a longer request to that model before sending. If the service still reports more, the true price isn't known: the spend file, the journal and the run's total book at least the worst case, the key ring books the usage at the known price. If this model answers for another one, the key ring always takes the row "no known price", because it can't see the limit.
 - Old spend files and journals stay as they are; nothing is booked again.
 - Programs built before this feature don't know the lock. They mustn't run beside a new one; FR-009 finds the harm but can't prevent it.
 - On Linux and macOS the lock works between programs of one user. The known gap of its folder is MG-5233.

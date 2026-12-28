@@ -19,6 +19,7 @@
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
+#include "../support/console_capture.h"
 #include "../support/counting_key_store.h"
 
 using namespace mg;
@@ -91,7 +92,7 @@ private slots:
         mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
     }
     void cleanupTestCase() {
-        QCOMPARE(mgrv::testing::realRunsStopped(), barrierRuns_);  // only those of theBarrierStopsARunWithoutStandIns
+        QCOMPARE(mgrv::testing::realRunsStopped(), barrierRuns_);  // only those that a test here counted
         mgrv::testing::setRealRunBarrier(false);
         mgrv::testing::setCredentialStore(nullptr);
     }
@@ -132,6 +133,7 @@ private slots:
     void noSafeLookingOptionReachesAKey();
     void theCommandsThatContactNobodyReadNoKey();
     void everyOptionIsSortedHere();
+    void withoutTheMoneyLockNoKeyIsRead();  // ruling 466
 
 private:
     std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
@@ -1168,6 +1170,85 @@ void TestRealValidationAuthz::everyOptionIsSortedHere() {
     for (const auto& n : all) QVERIFY2(safe.count(n) + others.count(n) == 1, qPrintable("sort this option: --" + QString::fromStdString(n)));
     for (const auto& n : safe) QVERIFY2(all.count(n), qPrintable("not an option any more: --" + QString::fromStdString(n)));
     for (const auto& n : others) QVERIFY2(all.count(n), qPrintable("not an option any more: --" + QString::fromStdString(n)));
+}
+
+void TestRealValidationAuthz::withoutTheMoneyLockNoKeyIsRead() {
+    // FR-021, SC-007: a fitting record and no stand-ins; the money lock can't be made. Each line ends with 3 and its reason before the
+    // key ring, a key file or the key store. With a lock the same line gets further: to the safety stop of this program.
+    using Lock = mgrv::testing::BrokenLock;
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    const auto back = qScopeGuard([] {
+        mgrv::testing::setLockThatFails(Lock::None);
+        mgrv::testing::setAuthorizationClock(std::nullopt);
+    });
+    CountingServer server;
+    QVERIFY(server.start());
+    int n = 0;
+    QByteArray text;
+    const auto go = [&](const QString& cmd, const QStringList& args, bool lock) {
+        const QString printed = path(QString("lock-printed-%1.txt").arg(++n));
+        mgrv::testing::setLockThatFails(lock ? Lock::None : Lock::Money);
+        int code = -1;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            code = run(cmd, args);
+        }
+        QFile f(printed);
+        text = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        return code;
+    };
+    const char* kNoLock = "the lock that keeps two paid runs apart could not be made on this computer; no key was read and nothing was sent";
+    const auto newest = [](Json& j) { j["model"] = "newest-opus"; };
+    struct Line {
+        const char* cmd;
+        QStringList args;
+        std::function<void(Json&)> edit = {};
+        int withLock = mgrv::testing::kStoppedAtBarrier;
+    };
+    const QStringList song{"--provider", "claude", "--brief-id", "P002", "--repo", mockRepo()};
+    const std::vector<Line> lines = {
+        {"fullsong", {"--provider", "claude", "--windows", "first-window-per-track", "--song-cap-usd", "1.00"}},
+        {"bench", {"--provider", "claude", "--arms", "claude-direct-mgl", "--repo", mockRepo()}},
+        {"aisong", song},
+        {"production", {}},
+        {"connect", {"--local", "no"}, newest},
+        {"resume", {"--provider", "claude"}},
+        {"resolve", {"--provider", "claude"}, {}, 2},  // it can't send, so it has no safety stop: here no key ring is known
+        {"fullsong", {"--provider", "claude", "--preflight", "yes"}},
+        {"aisong", song + QStringList{"--preflight", "yes", "--dry-run", "yes"}},
+        {"connect", {"--claude", "no", "--local", "no", "--preflight", "yes"}, newest},
+        {"production", {"--preflight", "yes", "--resolve", "held-1", "--choice", "abandon"}},
+    };
+    for (const Line& line : lines) {
+        const std::set<std::string> takes = mgrv::optionNamesFor(line.cmd);
+        const QString name = QString(line.cmd) + " " + line.args.join(' '), record = paidRecord(QString("lock-%1.json").arg(++n), line.cmd, line.edit);
+        for (const bool lock : {false, true}) {
+            const QString out = path(QString("lock-out-%1").arg(++n));
+            QStringList args = line.args + QStringList{"--share", "engineering", "--authorization", record, "--out", out};
+            if (takes.count("checkpoint")) args << "--checkpoint" << out + "-cp.jsonl";
+            if (takes.count("work")) args << "--work" << out + "-work";
+            if (takes.count("local-url")) args << "--local-url" << server.url();
+            const int reads = keys_->reads, files = mgrv::testing::keyFilesOpened(), stopped = mgrv::testing::realRunsStopped();
+            const int code = go(line.cmd, args, lock);
+            const int atStop = mgrv::testing::realRunsStopped() - stopped;
+            barrierRuns_ += atStop;
+            QVERIFY2(keys_->reads == reads && mgrv::testing::keyFilesOpened() == files && spyZero() && server.connections() == 0, qPrintable(name));
+            QVERIFY2(code == (lock ? line.withLock : 3), qPrintable(QString("%1, %2: exit %3 %4").arg(name, lock ? "lock" : "no lock").arg(code).arg(QString::fromUtf8(text))));
+            QVERIFY2(atStop == (lock && line.withLock == mgrv::testing::kStoppedAtBarrier ? 1 : 0), qPrintable(name));
+            QVERIFY2(text.contains("real.spend_lock") == !lock && text.contains(kNoLock) == !lock, qPrintable(name + ": " + QString::fromUtf8(text)));
+        }
+    }
+    // A practice run that books like a paid one needs the lock too.
+    const QString spend = path("lock-spend.jsonl");
+    QCOMPARE(go("aisong", song + QStringList{"--mock", "yes", "--spend-file", spend, "--out", path("lock-mock"), "--work", path("lock-mock-work")}, false), 3);
+    QVERIFY2(text.contains(kNoLock), text.constData());
+    QVERIFY(spyZero() && !QFileInfo::exists(spend));
+    // What may not use Claude goes on without it: a dry run, the offline variant, the local model and giving up.
+    QCOMPARE(go("aisong", song + QStringList{"--dry-run", "yes", "--out", path("lock-dry"), "--work", path("lock-dry-work")}, false), 0);
+    QCOMPARE(go("fullsong", {"--provider", "claude", "--variant", "offline", "--dry-run", "yes", "--out", path("lock-off")}, false), 0);
+    QCOMPARE(go("aisong", {"--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--out", path("lock-local"), "--work", path("lock-local-work")}, false), 0);
+    QCOMPARE(go("resolve", {"--provider", "claude", "--choice", "abandon", "--out", path("lock-abandon")}, false), 2);  // as today: no --db
+    QVERIFY2(!text.contains("real.spend_lock"), text.constData());
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

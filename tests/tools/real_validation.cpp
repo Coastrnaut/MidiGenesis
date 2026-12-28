@@ -546,12 +546,16 @@ double spendPending(const QString& path) {
     return t;
 }
 
+// Tests only (testing::setLockThatFails): a folder that doesn't exist is part of the name, so no system can make this lock.
+std::atomic<mgrv::testing::BrokenLock> g_brokenLock{mgrv::testing::BrokenLock::None};
+std::string lockName(mgrv::testing::BrokenLock which, const char* name) { return g_brokenLock == which ? "none\\none/none" : name; }
+
 // Serializes the spend check and the dispatch line across concurrent real_validation processes.
 // Through the platform seam (chore C47a): on Windows the same Local\MidiGenesisRealSpendLedger mutex, waited on without
 // limit; if it cannot be created the run goes on unlocked, as before.
 class SpendLock {
 public:
-    SpendLock() : local_(localMutex()), lock_("MidiGenesisRealSpendLedger") { lock_.acquire(true); }
+    SpendLock() : local_(localMutex()), lock_(lockName(mgrv::testing::BrokenLock::Money, "MidiGenesisRealSpendLedger")) { lock_.acquire(true); }
     SpendLock(const SpendLock&) = delete;
     SpendLock& operator=(const SpendLock&) = delete;
 
@@ -10135,7 +10139,7 @@ public:
     bool acquire() { return lock_.acquire(false); }
 
 private:
-    mg::platform::NamedProcessLock lock_{"MidiGenesisRealKeyRingRun"};
+    mg::platform::NamedProcessLock lock_{lockName(mgrv::testing::BrokenLock::KeyRingRun, "MidiGenesisRealKeyRingRun")};
 };
 
 
@@ -10618,22 +10622,35 @@ void setCampaignEnd(std::optional<std::int64_t> utcMillis) { g_testCampaignEnd =
 namespace {
 // MG-1079 probe adapter: a scripted Claude mock (never a transport) that answers, times out after dispatch, or throws
 // as a crash between the durable dispatch line and the result would.
+struct ProbeAnswer {
+    ai::StructuredResponse answer;
+    bool realConnection = false;
+} g_probeAnswer;  // testing::setProbeAnswer
+
 class ProbeAdapter : public ai::ModelProvider {
 public:
     explicit ProbeAdapter(WireProbeMode m) : mode_(m) {}
     std::string name() const override { return "probe-claude-mock"; }
-    bool isMock() const override { return true; }
+    bool isMock() const override { return mode_ != WireProbeMode::Given || !g_probeAnswer.realConnection; }
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++g_spy.adapterSends;
         recordRequest(req);
+        if (g_mockSendHook) g_mockSendHook(static_cast<int>(g_spy.adapterSends.load()));
         if (mode_ == WireProbeMode::CrashAfterDispatch) throw std::runtime_error("probe: process stopped after the dispatch line");
         ai::StructuredResponse r;
         r.providerName = name();
         r.providerKind = ai::ProviderKind::Claude;
         r.isMock = true;
         r.model = req.model;
+        if (mode_ == WireProbeMode::Given) {
+            r = g_probeAnswer.answer;
+            r.providerName = name();
+            r.providerKind = ai::ProviderKind::Claude;
+            r.isMock = isMock();
+            return r;
+        }
         if (mode_ == WireProbeMode::TimeoutAfterDispatch) {
             r.ok = false;
             r.failure = ai::makeFailure(ai::FailureKind::Timeout, "transport.timeout", "probe: no answer before the request deadline");
@@ -10689,6 +10706,7 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     req.maxTokens = a.num("max-tokens", 1024);
     const auto price = claudePrice(model);
     const double worst = price ? wireWorstUsd(*price, req) : 0.0;
+    if (std::string why; a.get("through-ring") == "yes" && !ensureRing(why)) return {WireProbeResult{why, 0, 0}};
     std::vector<WireProbeResult> out(static_cast<std::size_t>(std::max(1, threads) * std::max(0, sends)));
     auto lane = [&](int t) {
         auto w = makeWire(a, "claude", model, outDir);
@@ -10696,11 +10714,14 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
         w->requestTimeoutMs = static_cast<std::int64_t>(a.num("timeout", 300)) * 1000;
         ProbeAdapter adapter(mode);
         WireGuard guard(adapter, w);
+        std::optional<ai::KeyRolloverProvider> ringed;
+        if (g_ring) ringed.emplace(guard, *g_ring, driverPrices("claude", model));
+        ai::ModelProvider& provider = ringed ? static_cast<ai::ModelProvider&>(*ringed) : guard;
         for (int i = 0; i < sends; ++i) {
             WireProbeResult& r = out[static_cast<std::size_t>(t * sends + i)];
             r.worstUsd = worst;
             try {
-                const auto resp = guard.send(req);
+                const auto resp = provider.send(req);
                 r.code = resp.ok ? "ok" : resp.failure.code;
             } catch (const std::exception&) {
                 r.code = "crashed";
@@ -10716,6 +10737,12 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     for (auto& r : out) r.adapterSends = g_spy.adapterSends.load();
     return out;
 }
+void setProbeAnswer(ai::StructuredResponse answer, bool realConnection) { g_probeAnswer = {std::move(answer), realConnection}; }
+int spendDifferencesOf(const QString& spendFile) {
+    const SpendComparison c = compareSpendRecords(spendFile);
+    return c.error.empty() ? static_cast<int>(c.differences.size()) : -1;
+}
+void setLockThatFails(BrokenLock which) { g_brokenLock = which; }
 std::int64_t spendTotalMicrosOf(const QString& spendFile) { return spendTotalMicros(spendFile); }
 std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd) {
     const ReservationCheck c = reservationCheck(spendFile, cap, 0, worstMicrosOf(worstUsd));
