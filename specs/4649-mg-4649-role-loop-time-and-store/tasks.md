@@ -120,9 +120,14 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
   replay_only_never_refused, clock_back and saturating (T006). The red run (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/
   red-run-4650-4649.log) shows the other five red: over_budget_refused, at_budget_refused, default_budget, staged_kept, words.
   The cases are registered from tests/r6/provider_cancel (CMake in tests/core), as backlog.mg_4649.core_<case>.
-- Finding 10 (outside reading of 12-28): `backlog.mg_4649.window_time_stop_no_calls_left` (6649760172, test first) runs 4 calls
-  and expects the stop to say "this run has no calls left" without the Resume sentence; the code is 8840978fad. Logs:
-  C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red3-run.log (red) and green4-run.log (green).
+- Finding 10 (outside reading of 12-28): the code is 8840978fad (the time stop with no calls left says so and offers no Resume).
+  Its test `backlog.mg_4649.window_time_stop_no_calls_left` was written first (6649760172, 4 calls) but went red on its count,
+  not its sentence (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red3-run.log: 3 requests). Probes: with 5 calls the rhythm
+  specialist meets its time limit with calls left (red3c-run.log; the Resume sentence is true there); with 3 calls the role's
+  own call check, which stands before the time check, stops it first and the run says "this run has no calls left"
+  (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4649/probe3-run.log). So the time stop with no calls left is not reached through
+  the window, and no red of the new branch is shown. The test (0ec27ce14e) now guards the reachable case with 3 calls: the
+  stop never offers Resume with new time. Green log: mg-4650/green4-run.log.
 
 ## Phase 7: Convergence
 
