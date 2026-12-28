@@ -23,6 +23,9 @@
 #include "../support/held_file.h"
 
 #include <chrono>
+#include <future>
+#include <thread>
+#include <utility>
 
 using namespace mg;
 using namespace mg::gui;
@@ -194,14 +197,16 @@ private slots:
             const QByteArray before = bytes(journal);
             {
                 const platform::HeldFileWait wait(std::chrono::milliseconds(250));  // the window thread's limit
-                mg::test::HeldFile held(std::filesystem::path(journal.toStdWString()), mg::test::Shares::Nothing, std::chrono::milliseconds(ms));
-                QVERIFY(held.held());
+                // T1 (third reading): the window is made first; making it doesn't look at the file, and the hold starts right
+                // before the start's one reading, so that the hold outlasts the wait.
                 MainWindow w(opts(d));
                 int offered = 0;
                 w.setRecoveryOfferDecider([&] {
                     ++offered;
                     return JournalOffer::Keep;
                 });
+                mg::test::HeldFile held(std::filesystem::path(journal.toStdWString()), mg::test::Shares::Nothing, std::chrono::milliseconds(ms));
+                QVERIFY(held.held());
                 const bool restored = w.checkRecovery();
                 QVERIFY(!restored);
                 if constexpr (mg::test::kHoldsBlock) {
@@ -235,9 +240,9 @@ private slots:
         }
         {
             const platform::HeldFileWait wait(std::chrono::milliseconds(250));
+            MainWindow w(opts(d));  // T1: made before the hold starts
             mg::test::HeldFile held(std::filesystem::path(journal.toStdWString()), mg::test::Shares::ReadWrite, std::chrono::milliseconds(1500));
             QVERIFY(held.held());
-            MainWindow w(opts(d));
             QVERIFY(!w.checkRecovery());
             if constexpr (mg::test::kHoldsBlock) {
                 QVERIFY2(w.statusText().contains("can't be moved aside") && w.statusText().contains("recovery.mgj"), qPrintable(w.statusText()));
@@ -299,6 +304,77 @@ private slots:
         QVERIFY2(next.checkRecovery(), qPrintable(next.statusText()));
         QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 65);
         QCOMPARE(bytes(journal), newer);
+    }
+
+    // MG-4496 (third reading, B1): the mark of a journal path follows the named lock. While another thread holds it (on Windows a named
+    // lock is the thread's own, as another studio's would be), a window doesn't take the file over, doesn't offer its song and takes
+    // the next number for its own autosaves; once it is free, the file is offered.
+    void journalMarkFollowsTheNamedLock() {
+        QTemporaryDir d;
+        const QString beside = d.filePath("recovery-2.mgj");
+        QVERIFY(RecoveryJournal(beside.toStdString()).append(song(5)).ok());
+        std::promise<bool> taken;
+        std::promise<void> release;
+        std::thread other([&] {  // holds recovery-2.mgj (a song) and recovery-3.mgj (a name not written yet)
+            platform::NamedProcessLock lock(StudioDocument::journalLockNameFor(beside));
+            platform::NamedProcessLock next(StudioDocument::journalLockNameFor(d.filePath("recovery-3.mgj")));
+            taken.set_value(lock.acquire(false) && next.acquire(false));
+            release.get_future().wait();
+        });
+        QVERIFY(taken.get_future().get());
+        {
+            MainWindow w(opts(d));
+            int offered = 0;
+            w.setRecoveryOfferDecider([&] {
+                ++offered;
+                return JournalOffer::Keep;
+            });
+            QVERIFY(!w.checkRecovery());
+            QCOMPARE(offered, 0);  // another studio uses it
+            QVERIFY(!w.document()->useJournal(beside));
+            QCOMPARE(QFileInfo(w.document()->journalPath()).fileName(), QString("recovery.mgj"));  // the path stays as it was
+            QVERIFY(QFileInfo::exists(d.filePath("recovery-2.mgj")));
+        }
+        {
+            MainWindow w(opts(d));
+            QVERIFY(!QFileInfo::exists(d.filePath("recovery-3.mgj")));
+            QVERIFY(w.document()->keepJournalForLater());  // recovery-2.mgj exists, recovery-3.mgj is another studio's
+            QCOMPARE(QFileInfo(w.document()->journalPath()).fileName(), QString("recovery-4.mgj"));
+        }
+        release.set_value();
+        other.join();
+        MainWindow next(opts(d));
+        next.setRecoveryOfferDecider([] { return JournalOffer::Restore; });
+        QVERIFY2(next.checkRecovery(), qPrintable(next.statusText()));
+        QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 65);
+    }
+
+    // MG-4496 (third reading): two files beside the usual one hold songs. The one written last is offered, the other stays unchanged
+    // and is named; after Discard the next start offers the other. The file times are set by hand, so the clock doesn't matter.
+    void twoSongFilesWrittenLastOffered() {
+        QTemporaryDir d;
+        const QString older = d.filePath("recovery-2.mgj"), later = d.filePath("recovery-3.mgj");
+        QVERIFY(RecoveryJournal(older.toStdString()).append(song(5)).ok());
+        QVERIFY(RecoveryJournal(later.toStdString()).append(song(7)).ok());
+        const QDateTime now = QDateTime::currentDateTimeUtc();
+        for (const auto& [path, age] : {std::pair{older, 100}, std::pair{later, 50}}) {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.setFileTime(now.addSecs(-age), QFileDevice::FileModificationTime));
+        }
+        const QByteArray olderBytes = bytes(older);
+        {
+            MainWindow w(opts(d));
+            w.setRecoveryOfferDecider([] { return JournalOffer::Discard; });
+            QVERIFY(!w.checkRecovery());
+            QVERIFY2(w.statusText().contains("Discarded") && w.statusText().contains("recovery-2.mgj"), qPrintable(w.statusText()));
+            QVERIFY(!QFileInfo::exists(later));  // the offered one, written last, was discarded
+            QCOMPARE(bytes(older), olderBytes);
+        }
+        MainWindow next(opts(d));
+        next.setRecoveryOfferDecider([] { return JournalOffer::Restore; });
+        QVERIFY2(next.checkRecovery(), qPrintable(next.statusText()));
+        QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 65);
     }
 
     // MG-4496 (ruling 510, R1): after an unreadable recovery file, a later crash is still offered at the next start.
