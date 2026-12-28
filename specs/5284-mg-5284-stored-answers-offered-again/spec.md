@@ -173,7 +173,8 @@ named by nobody.
 - **FR-001**: A stored answer MUST be marked used only after the song holds it: its candidate is stored in the song, or the applied
   change is stored in the song's folder. A song that is only in memory doesn't hold it.
 - **FR-002**: At every opening of a song, a stored answer that was taken for use but not marked used, and that the song holds (a kept
-  candidate names its request, or the song's newest chart is the answer's chart), MUST be marked used and not offered. One the song doesn't name MUST be offered again, with no limit of time or openings, until the
+  candidate names its request, or the song's newest kept chart text is, byte for byte, the chart taken from the answer), MUST be
+  marked used and not offered. One the song doesn't name MUST be offered again, with no limit of time or openings, until the
   person uses, discards or deletes it.
 - **FR-003**: A brought-back whole answer of Create, Section edit or Global change MUST be applicable through the same chart check,
   locks, preview, question before replacing the song (Create) and Apply as an answer that came now. An edit MUST apply only to the song revision and bars it was made for; if the
@@ -205,7 +206,8 @@ named by nobody.
 
 ### Key Entities
 
-- **Stored answer**: a file in the song's answers folder, named after its request; unused, or marked used.
+- **Stored answer**: a file in the song's answers folder, named after its request; unused, taken (by a window about to keep or
+  apply it, or left so by a stop), or marked used.
 - **Request facts**: on the opening line, the verb and for an edit the song revision and bars; no text.
 - **Song's record of an answer**: the line in the song's own record that names the request a kept candidate or an applied change came
   from.

@@ -19,7 +19,8 @@ Facts read in the gate-13 join (`feat/mg-4803-4666-g13`, d68b11878c): `src/gui/a
 
 - **Decision**: a kept candidate names its request in its details (`call_record`, ai_verb_panel.cpp `d.parameters`). An applied
   Create doesn't: `importChart(..., ProviderRef{"ai_verb.create", model})` has no request field. For Create, the song holds the answer
-  when its newest kept chart text (the chart project's kept source of the head) equals the chart in the answer.
+  when its newest kept chart text (the chart project's kept source of the head) is byte for byte the chart the panel took from the
+  answer (the text it gives `importChart`).
 - **Rationale**: no change to the song's data format or to fixture hashes. The stop in question comes right after the commit, so the
   head is that commit; if another edit came between, the answer is offered again (safe), and applying it then goes through
   Create's question before replacing the song.

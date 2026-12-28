@@ -39,6 +39,8 @@ None of them sends, books, settles or writes a call record line.
 - New song window: "%1 earlier answers from the Claude API for new songs that were never stored weren't used. The newest is shown;
   all of them are in %2. Nothing was sent."
 - Read-only: "This song is open read-only, so the answer can't be applied here."
+- Read-only, taken answer: "Another studio window took this answer to use it, or the studio stopped while it did. It is shown
+  here only; nothing was changed."
 
 Limitations: research R1 (two studios on one song) and R5 (a stop between storing a new song's folder and its mark lists that answer
 in both places).
