@@ -28,7 +28,7 @@ each show or change, and checks every control's texts against the rule in contra
 
 ### Tests for User Story 1 (written first, red before the repair)
 
-- [ ] T002 [US1] Write `tests/gui/test_status_bar_settles.cpp`: a test bar (top-level `QStatusBar`, fixed width) with three ranked label controls, one spoken button control and one plain label without short text; a layout-request counter; an oracle for the texts from contracts/status-bar-fit.md rules 1-5 using probe widgets of the same type and font; slots `settlesAtSeveralWidths` (fits, a little too narrow, much too narrow, 420 px), `settlesAfterATextChange`, `settlesWithLongerWords`, `settlesBackToWide`, `studioWindowSettles` (MainWindow offscreen at 420 px, temporary settings and workspace, no audio, checks the bar is compact, then counts); bound `<= 5` per counted second (FR-001, FR-002, FR-003, SC-001..SC-003)
+- [ ] T002 [US1] Write `tests/gui/test_status_bar_settles.cpp`: six slots on a test bar (top-level `QStatusBar`, fixed width) with three ranked label controls, one spoken button control and one plain label without short text; a layout-request counter; an oracle for the texts from contracts/status-bar-fit.md rules 1-5 using probe widgets of the same type and font; slots `settlesAtSeveralWidths` (fits, a little too narrow, much too narrow, 420 px), `settlesAfterATextChange`, `settlesWithLongerWords`, `settlesBackToWide`, `refitsOnEachTrigger` (a font change, a control hidden and shown again, a rank change, a text set straight on a control, a plain widget's text made longer: each gives the rule's texts and settles), `studioWindowSettles` (MainWindow offscreen at 420 px, temporary settings and workspace, no audio, checks the bar is compact, then counts); bound `<= 5` per counted second (FR-001, FR-002, FR-003, SC-001..SC-003)
 - [ ] T003 [US1] Add the ledger name `backlog.mg_5287.settles` (runs `test_status_bar_settles`) with `RESOURCE_LOCK qt-offscreen` and `TIMEOUT 300` in `tests/qt/CMakeLists.txt`
 - [ ] T004 [US1] Syntax check the test file through the quick pool (`cl /Zs` from the tree's compile commands); log `syntax1.log`
 - [ ] T005 [US1] Red run, when a build tree is given: build `test_status_bar_settles` only, run `^(test_status_bar_settles|backlog\.mg_5287\.settles)$` offscreen with `--timeout 900`; the counting checks fail on today's code with counts above 5 and the text checks pass; log `red-run.log` (SC-004)
@@ -43,11 +43,12 @@ each show or change, and checks every control's texts against the rule in contra
 
 - [ ] T009 Area tests (cycle-time rule 2b, touched `tests/gui` and `src/gui`): first the tests of the bar's controls (`test_ai_activity_view`, `test_ai_connection_wiring`, `test_connection_status_indicator`, `test_storage_status`, `test_studio_storage`, and the factory batch tests), then every test registered from `tests/gui` (the `mg_studio_tests` programs and their ledger names), offscreen, `--timeout 900`, selected by name, outside the E list; log `area-run.log`
 - [ ] T010 `ctest --preset agent-ninja-product` is the gate's (CMake changed by T003); left to the integration build and the gate, named in the report
-- [ ] T011 Renew the generated lists in a separate last commit, if any list names test programs or ledger test names
+- [ ] T011 Re-read the places listed in plan.md "Same pattern elsewhere" at the branch tip and correct the table if a line moved or a place was added (FR-005); none of them is changed
+- [ ] T012 Renew the generated lists in a separate last commit, if any list names test programs or ledger test names
 
 ## Dependencies & Execution Order
 
-- T001 → T002 → T003 → T004 → T005 (needs a build tree) → T006 → T007 → T008 → T009 → T010 → T011.
+- T001 → T002 → T003 → T004 → T005 (needs a build tree) → T006 → T007 → T008 → T009 → T010 → T011 → T012.
 - T005 is the red run: the coordinator is told when the tree can take it; T006 may be written before T005 runs only if it
   stays out of the tree the red run builds (it is committed after the red run's log exists).
 
@@ -58,4 +59,4 @@ each show or change, and checks every control's texts against the rule in contra
 ## Implementation Strategy
 
 - MVP is the whole story: the test (T002-T005), the repair (T006-T008), then the area run.
-- The list of the same pattern elsewhere is in plan.md (FR-005) and needs no task beyond keeping it current.
+- The list of the same pattern elsewhere is in plan.md (FR-005); T011 keeps it current.

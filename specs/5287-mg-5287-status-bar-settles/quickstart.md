@@ -10,4 +10,4 @@ Prerequisites: a configured `windows-msvc-ninja` tree (agent presets), Qt's bin 
 4. Expected after the repair: every slot passes; each count is at most 5.
 
 The slots, in contracts/status-bar-fit.md terms: `settlesAtSeveralWidths` (rules 2-7 at wide, a little too narrow, much
-too narrow and 420 px), `settlesAfterATextChange`, `settlesWithLongerWords`, `settlesBackToWide`, `studioWindowSettles`.
+too narrow and 420 px), `settlesAfterATextChange`, `settlesWithLongerWords`, `settlesBackToWide`, `refitsOnEachTrigger` (rule 8), `studioWindowSettles`.
