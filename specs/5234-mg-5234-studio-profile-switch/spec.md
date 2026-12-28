@@ -191,11 +191,11 @@ the person's is read or written.
 - **FR-011**: A test MUST show FR-002 against a stand-in person, never against the real person's places, with the same
   start code that the program uses. It MUST also show that the comparison sees a start without the switch.
 - **FR-012**: With an own profile every text about a key (User Story 3, scenario 4) MUST name the studio's memory as the
-  place and say that it is forgotten when the studio closes; none may name the computer's key store. One text needs the
-  owner's yes, because it is what the person agrees to: the consent sentence of the Connect Claude window. With the yes it
-  follows this rule too; without it the sentence stays as it is, word for word, and the note of FR-006 stands directly below
-  it. Without the switch all these texts MUST be the same as before, byte for byte, and a test MUST show it. The guard
-  MUST fail for a new text that names the computer's key store without this rule, and a planted case MUST show it.
+  place and say that it is forgotten when the studio closes; none may name the computer's key store. One text is an
+  exception and waits for the owner's yes, because it is what the person agrees to: the consent sentence of the Connect
+  Claude window. Until then it stays as it is, word for word. With the yes it follows this rule too; with a no the note of
+  FR-006 is put directly below it. Without the switch all these texts MUST be the same as before, byte for
+  byte, and a test MUST show it. The guard MUST fail for a new text that names the computer's key store without this rule, and a planted case MUST show it.
 - **FR-013**: The guide for people who build the program and the check of a finished build MUST say that every start of a
   built studio, by hand or by a script outside the repository, uses `--profile` with a scratch folder.
 - **FR-014**: In a test program that has neither an own profile nor a stand-in person, the folder that the studio suggests
