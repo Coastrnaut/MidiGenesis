@@ -26,6 +26,7 @@
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/qt/claude.h"
 
 using namespace mg;
 
@@ -96,6 +97,7 @@ private slots:
     void booksTheAnsweringModel();
     void theRunStopsAfterAnotherModelsAnswer_data();
     void theRunStopsAfterAnotherModelsAnswer();
+    void anAnswerThatCantBeUsedNamesItsModel();
     void anErrorThatIsNotFreeKeepsItsWorstCase_data();
     void anErrorThatIsNotFreeKeepsItsWorstCase();
     void aDearAnswerWhileTheKeyListIsBusy_data();
@@ -682,7 +684,13 @@ struct BookingRow {
     bool realConnection = false;       // not through the ring: it would end at the campaign's end
     const char* pricedAs = nullptr;    // the model whose worst case counts; the asked one if empty
     const char* stoppedWith = nullptr;  // the code of the run's next request; empty: the run goes on
+    const char* served = nullptr;       // the model that the answer names, where `answer` came from the real reader
 };
+// FR-030: a whole answer of Claude with a damaged part (a tool call whose input is a text), as the program's own reader gives it.
+ai::StructuredResponse unusable(const char* model, std::int64_t in, std::int64_t out) {
+    return qt::parseMessagesResponse(QString(R"({"type":"message","id":"m","role":"assistant","model":"%1","stop_reason":"tool_use","content":[{"type":"tool_use","id":"t","name":"x","input":"text"}],"usage":{"input_tokens":%2,"output_tokens":%3}})")
+                                         .arg(model).arg(in).arg(out).toUtf8());
+}
 const std::vector<BookingRow>& bookingRows() {
     static const std::vector<BookingRow> rows = [] {
         const char *opus = "claude-opus-5-5", *sonnet = "claude-sonnet-5-5", *haiku = "claude-haiku-5-5", *invented = "claude-invented-9";
@@ -714,7 +722,11 @@ const std::vector<BookingRow>& bookingRows() {
             {"one good count, a dearer model", sonnet, oneCount(opus, 5000), kWorst, false, 79520, 0, false, opus, other},
             {"one good count, a cheaper model", opus, oneCount(sonnet, 5000), kWorst, false, 79520},
             {"one good count, a model without a known price", sonnet, oneCount(invented, 5000), kWorst, true, 79520, 0, false, opus, other},
-            {"an answer of a dearer model that broke off", sonnet, brokenOff, kWorst, false, 0, 0, false, opus, failed},
+            {"an answer of a dearer model that broke off", sonnet, brokenOff, kWorst, false, 0, 0, false, opus, other},
+            {"a dearer model, its answer can't be used", sonnet, unusable(opus, 100, 1000), kWorst, false, 0, 0, false, opus, other, opus},
+            {"the same with more output than was allowed", sonnet, unusable(opus, 100, 5000), kWorst, false, 79520, 0, false, opus, other, opus},  // (5000 - 1024) * 20
+            {"a model without a known price, its answer can't be used", sonnet, unusable(invented, 100, 1000), kWorst, true, 0, 0, false, opus, other, invented},
+            {"guard: a cheaper model, its answer can't be used", opus, unusable(sonnet, 100, 1000), kWorst, false, 0, 0, false, nullptr, failed, sonnet},
         };
     }();
     return rows;
@@ -758,7 +770,7 @@ void TestRealValidationBudget::booksTheAnsweringModel() {
     QCOMPARE(mgrv::testing::spendDifferencesOf(spend), 0);  // the start check
     const Json line = lastResult(spend);
     QCOMPARE(line["price_unknown"].asBool(), row.priceUnknown);
-    QCOMPARE(line["response_model"].asString(), row.answer.model);
+    QCOMPARE(line["response_model"].asString(), row.served ? std::string(row.served) : row.answer.model);
     if (row.stoppedWith) {  // FR-024
         QString other;
         const auto two = probe(2, {}, other, QDir(ringDir()).filePath("keyring-ledger.json"));
@@ -911,6 +923,25 @@ void TestRealValidationBudget::aDearAnswerWhileTheKeyListIsBusy() {
     QVERIFY(!lines.back()["id"].asString().empty());
     const QByteArray text = readAll(printed), named = QString("%1 USD are missing on key \"k1\"").arg(micros(missing)).toUtf8();
     QVERIFY2(text.contains(named) && !text.contains("nothing was changed"), text.constData());
+}
+
+// MG-5239 FR-025, FR-030 (ruling 477): the person reads which model answered, and not that the answer is kept.
+void TestRealValidationBudget::anAnswerThatCantBeUsedNamesItsModel() {
+    for (const auto& [model, cost] : {std::pair{"claude-opus-5-5", " answered, which costs more. "}, std::pair{"claude-invented-9", " answered: cost unknown. "}}) {
+        mgrv::testing::setProbeAnswer(unusable(model, 100, 1000));
+        const QString printed = fresh("printed.txt");
+        std::vector<mgrv::testing::WireProbeResult> r;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            r = mgrv::testing::wireProbe(base(fresh("unusable.jsonl"), fresh("unusable-out")) + QStringList{"--model", "claude-sonnet-5-5"}, 2, mgrv::testing::WireProbeMode::Given);
+        }
+        const QByteArray text = readAll(printed);
+        QCOMPARE(QString::fromStdString(r[0].code), QString("response.malformed"));
+        QCOMPARE(QString::fromStdString(r[1].code), QString("real.other_model"));
+        QCOMPARE(r[0].adapterSends, std::int64_t(1));
+        QVERIFY2(text.contains(QByteArray("this run asked for claude-sonnet-5-5, and ") + model + cost), text.constData());
+        QVERIFY2(text.contains("The answer could not be used; the run was stopped") && !text.contains("is kept"), text.constData());
+    }
 }
 
 // MG-5239 FR-028 (ruling 469): what another share spent isn't known, so the limit over all shares can't be checked.

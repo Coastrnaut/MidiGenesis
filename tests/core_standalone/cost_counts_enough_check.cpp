@@ -379,6 +379,38 @@ void unknownPriceAboveTheWorstCase() {
         }
 }
 
+// MG-5239 FR-030: an answer that can't be used names its model. The window books the higher price of that model and the one asked for, so
+// a cheaper model never brings the amount below what was held.
+void anUnusableAnswerOfAnotherModel() {
+    ai::PriceTable table;
+    for (const auto& [name, in, out] : {std::tuple{"cheap", 1.0, 5.0}, std::tuple{"mock-model", 3.0, 15.0}, std::tuple{"dear", 10.0, 50.0}})
+        check(table.set({name, in, out, std::nullopt, std::nullopt, "USD"}).ok(), "a price");
+    auto q = request("critic", 1000);
+    q.model = "mock-model";
+    const std::int64_t estimate = ai::estimateInputTokensUpperBound(q);
+    for (const auto& [served, in, out] : {std::tuple{"cheap", 3, 15}, std::tuple{"mock-model", 3, 15}, std::tuple{"dear", 10, 50}, std::tuple{"", 3, 15}})
+        for (const int counted : {0, 3000}) {
+            auto answer = failed(ai::makeFailure(K::MalformedResponse, "response.malformed", "a damaged part", 200));
+            answer.model = served;
+            answer.usage.outputTokens = counted;
+            Answers inner({answer});
+            FakeClock clock;
+            ai::BudgetedProvider b(inner, {}, table, {}, &clock);
+            std::optional<ai::SpendRecord> record;
+            b.setSpendRecorder([&](const ai::SpendObservation& o) {
+                auto r = ai::makeSpendRecord(o, {});
+                if (r.ok()) record = std::move(r).take();
+                return okStatus();
+            });
+            (void)b.send(q);
+            const std::int64_t expected = estimate * in + std::max(1000, counted) * out;
+            const std::string what = "an answer of \"" + std::string(served) + "\" that can't be used, " + std::to_string(counted) + " tokens of output";
+            same(micros(b.ledger().totals().knownCost), expected, what + ", window");
+            check(record.has_value(), what + ": a cost record");
+            if (record) same(record->bookedMicros.value_or(-1), expected, what + ", the request's cost record");
+        }
+}
+
 // ---------------- a usage with one good count (FR-004) ----------------
 void oneGoodCount() {
     const auto q = request("critic", 1000);
@@ -667,6 +699,7 @@ MG_TEST_MAIN_ARGS(cost_counts_enough_check, int argc, char** argv) {
         limits();
         errorsThatNameTokens();
         unknownPriceAboveTheWorstCase();
+        anUnusableAnswerOfAnotherModel();
         oneGoodCount();
     } else if (part == "estimate") {
         estimate();
