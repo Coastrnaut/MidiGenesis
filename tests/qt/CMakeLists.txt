@@ -2341,7 +2341,8 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     # MG-5250: one setting says where new songs are saved (tests/gui/test_new_song_folder.cpp, offscreen, a stand-in for the AI).
     foreach(_nf "ac01_all_three_ways;allThreeWaysUseTheSetting" "ac02_default_stays;defaultStays" "synced_is_named;syncedFolderIsNamed"
-                "unusable_folder;unusableFolderCostsNothing" "kept_draft_follows;keptDraftFollows")
+                "unusable_folder;unusableFolderCostsNothing" "kept_draft_follows;keptDraftFollows"
+                "ac03_change_elsewhere_seen;changeByAnotherProgramIsSeen" "ac03_other_reason_no_save;otherReasonOffersNoSave")
         list(GET _nf 0 _nf_name)
         list(GET _nf 1 _nf_slot)
         add_test(NAME backlog.mg5250.${_nf_name} COMMAND mg_studio_tests test_new_song_folder ${_nf_slot})

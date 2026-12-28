@@ -2,6 +2,7 @@
 #include "ai_new_song_window.h"
 
 #include <QDir>
+#include <QEvent>
 #include <QFileInfo>
 #include <QLabel>
 #include <QPushButton>
@@ -85,6 +86,12 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, std::function<QString()> s
 AiNewSongWindow::~AiNewSongWindow() = default;
 
 QString AiNewSongWindow::statusText() const { return status_->text(); }
+
+// MG-5250: another studio can have changed the folder while the person was there.
+bool AiNewSongWindow::event(QEvent* e) {
+    if (e->type() == QEvent::WindowActivate) showFolder();
+    return QDialog::event(e);
+}
 
 void AiNewSongWindow::showFolder() {
     const QString folder = songsFolder_(), where = QDir::toNativeSeparators(folder);
@@ -181,9 +188,13 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     if (!stored.ok()) {
         unsaved_ = Unsaved{sentence, wholeChart, panel_->answerBox()->applied()};
         notStored(QString::fromStdString(stored.error().message));
-        status_->setText(status_->text() + QLatin1Char(' ') + tr("The song is still here: when the folder can be used, press Save the song. Nothing is sent again."));
+        const std::string& reason = stored.error().code;
+        const bool ofFolder = reason == "ai.new_song.folder" || reason == "ai.new_song.workspace";  // else another folder can't help
+        if (ofFolder)
+            status_->setText(status_->text() + QLatin1Char(' ') + tr("The song is still here: when the folder can be used, press Save the song. Nothing is sent again."));
+        else unsaved_.reset();
         showFolder();
-        save_->setVisible(true);
+        save_->setVisible(ofFolder);
         return;
     }
     save_->setVisible(false);
@@ -227,7 +238,8 @@ Result<AiNewSongWindow::StoredSong> AiNewSongWindow::storeSong(StudioDocument* d
     });
     if (!written.ok()) {
         const QString why = QString::fromStdString(written.error().message);
-        return importing ? R::fail("ai.new_song.import", (chart ? tr("The chart could not be stored in the new song (%1).") : tr("The song could not be stored in the new folder (%1).")).arg(why).toStdString())
+        const bool ofFolder = !importing || written.error().code.rfind("ws.store.", 0) == 0;
+        return importing ? R::fail(ofFolder ? "ai.new_song.workspace" : "ai.new_song.import", (chart ? tr("The chart could not be stored in the new song (%1).") : tr("The song could not be stored in the new folder (%1).")).arg(why).toStdString())
                          : R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1).").arg(why).toStdString());
     }
     StoredSong stored{dir, {}};

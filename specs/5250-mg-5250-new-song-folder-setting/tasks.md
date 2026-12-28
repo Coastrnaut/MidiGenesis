@@ -31,14 +31,14 @@ A box is ticked only from a log or an outside reader's written report.
 - [ ] T008 [US2] Write `syncedFolderIsNamed` in tests/gui/test_new_song_folder.cpp and see it red
 - [ ] T009 [US2] `folderWarning` and `suggestedSongFolder` in src/gui/new_song_folder.cpp, by the rules of `composer::checkLocation` and `locationRisk` (FR-007, FR-008)
 - [ ] T010 [US2] The warning and the button on the setting's page and on the page New song in src/gui/new_song_folder.cpp and src/gui/quick_start_wizard.cpp (FR-008)
-- [ ] T011 [US2] The line with the folder in src/gui/ai_new_song_window.cpp, shown again after a change in the settings from src/gui/settings_window.cpp (FR-009)
+- [ ] T011 [US2] The line with the folder in src/gui/ai_new_song_window.cpp, shown again after a change in the settings from src/gui/settings_window.cpp, and when the window becomes active again (FR-009)
 
 ## Phase 5: User Story 3 - A folder that can't be used costs nothing (P2)
 
 **Goal**: told before the send; a paid song is saved after a change. **Independent test**: `unusable_folder`.
 
-- [ ] T012 [US3] Write `unusableFolderCostsNothing` in tests/gui/test_new_song_folder.cpp and see it red
-- [ ] T013 [US3] The reason in the window's line and on the setting's page in src/gui/ai_new_song_window.cpp and src/gui/new_song_folder.cpp (FR-005, FR-010)
+- [ ] T012 [US3] Write `unusableFolderCostsNothing`, `otherReasonOffersNoSave` and `changeByAnotherProgramIsSeen` in tests/gui/test_new_song_folder.cpp and see them red
+- [ ] T013 [US3] The reason in the window's line and on the setting's page in src/gui/ai_new_song_window.cpp and src/gui/new_song_folder.cpp (FR-005, FR-010). The button Save the song comes only when the folder is the reason
 
 ## Phase 6: Polish
 
