@@ -10,6 +10,7 @@
 #include <atomic>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 
@@ -122,18 +123,31 @@ private slots:
     void upgradeCopy_data() { shortHolds_data(); }
     void upgradeCopy() {
         QFETCH(int, ms);
-        QTemporaryDir dir;
-        const std::string db = u8(dir.filePath("workspace.sqlite"));
-        QVERIFY(oldSong(QString::fromStdString(db)));
-        Scanner scanner(fs::path(u8(dir.filePath(QString::fromLatin1(kMigrationBackupDirectoryName)))), ".staging-", "backup.sqlite",
-                        std::chrono::milliseconds(ms));
-        auto store = SqliteWorkspaceStore::open(db);
-        QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
-        QVERIFY(store.value()->migrationBackup().has_value());
-        QVERIFY2(scanner.wasInTheWay(), "the hold was not in the way of the copy");
+        // The scanner thread looks for the unfinished folder every millisecond, but a busy machine can let it sleep longer than
+        // the small copy takes, and then it never holds anything. That says nothing about the product, so the case tries again
+        // with a fresh song, at most 10 times; a copy that was held and still finished before the hold ended fails at once.
+        std::unique_ptr<QTemporaryDir> dir;
+        std::optional<decltype(SqliteWorkspaceStore::open(std::string()))> store;
+        bool caught = false;
+        for (int attempt = 0; attempt < 10 && !caught; ++attempt) {
+            store.reset();  // the earlier try's store is closed before its folder goes
+            dir = std::make_unique<QTemporaryDir>();
+            const std::string db = u8(dir->filePath("workspace.sqlite"));
+            QVERIFY(oldSong(QString::fromStdString(db)));
+            Scanner scanner(fs::path(u8(dir->filePath(QString::fromLatin1(kMigrationBackupDirectoryName)))), ".staging-", "backup.sqlite",
+                            std::chrono::milliseconds(ms));
+            store.emplace(SqliteWorkspaceStore::open(db));
+            QVERIFY2(store->ok(), store->ok() ? "" : store->error().message.c_str());
+            QVERIFY(store->value()->migrationBackup().has_value());
+            const bool inTheWay = scanner.wasInTheWay();  // the time is taken before the scanner is ended
+            if (!scanner.held()) continue;                 // the scanner came too late: not a finding
+            caught = true;
+            QVERIFY2(inTheWay, "the hold was not in the way of the copy");
+        }
+        QVERIFY2(caught, "the scanner never caught the copy in its unfinished folder in 10 tries");
         // The finished copy is read back: a program that lets nobody read it for a moment doesn't make a good copy a bad one.
         for (const auto* part : {kMigrationBackupDatabaseFile, kMigrationBackupManifestFile}) {
-            const std::string copy = store.value()->migrationBackup()->directory;
+            const std::string copy = store->value()->migrationBackup()->directory;
             HeldFile held(mg::pathFromUtf8(copy) / part, Shares::Nothing, std::chrono::milliseconds(ms));
             const auto checked = verifyMigrationBackupFolder(copy);
             QVERIFY2(held.held() && checked.ok(), checked.ok() ? part : checked.error().message.c_str());
