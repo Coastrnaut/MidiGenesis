@@ -1106,13 +1106,15 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         check(pauseAt(s, c.parent_path() / "gate"), "ALB-079", "ALB-079 the export reached the pause before its final removal");
         const std::vector<std::string> aside = namesStarting(c.parent_path(), "export.mgold-");
         const fs::path setAside = aside.size() == 1 ? c.parent_path() / u8path(aside[0]) : fs::path{};
-        const std::string why = setAside.empty() ? std::string("no set-aside folder") : swapForLink(setAside, copy);
+        // Its absence is a fault of the export, no limit of this machine: the test fails and doesn't count as skipped.
+        check(!setAside.empty(), "ALB-079", "ALB-079 one set-aside folder is there at the pause: " + pyStrList(folderNames(c.parent_path())));
+        const std::string why = setAside.empty() ? std::string() : swapForLink(setAside, copy);
         mgh::writeBytes(c.parent_path() / "gate", "go\n");
         const int rc = s.wait(120);
         const std::string outText = s.stdoutRest();
         if (!why.empty()) {
             std::printf("ALB-079 skipped: links cannot be made here (%s)\n", why.c_str());
-        } else {
+        } else if (!setAside.empty()) {
             check(rc == 0 && folderNames(c) == expected, "ALB-079", "ALB-079 the album is exported: rc=" + std::to_string(rc) + " " + outText);
             check(treeOf(copy) == oldTree, "ALB-079", "ALB-079 the copy behind the link stays whole:" + treeDiff(oldTree, treeOf(copy)));
             check(isLink(setAside) && outText.find("old_folder_kept") != std::string::npos, "ALB-079",
@@ -1157,6 +1159,24 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
               "ALB-083", "ALB-083 the copy without a manifest is named and not put back: " + j.err);
         check(asideTree.size() == 8 && treeOf(aside) == asideTree, "ALB-083", "ALB-083 the copy is unchanged:" + treeDiff(asideTree, treeOf(aside)));
         check(j.code == 0 && folderNames(c) == expected, "ALB-083", "ALB-083 the export writes a whole album: " + shown(j.doc, j.err));
+    }
+    // ALB-085 (MG-4458 FR-002 and FR-006 (g)): the only set-aside copy holds every listed file, but a person changed one of them. It
+    // is not put back: it stays where it is with every byte, it is named, and T is written as a first export.
+    {
+        const fs::path c = exportCopy("c85");
+        const fs::path aside = c.parent_path() / "export.mgold-00000000000000ff";
+        fs::rename(c, aside, ec);
+        const fs::path changed = aside / "02-long-watch.mgl";
+        mgh::writeBytes(changed, mgh::readBytes(changed) + "\n// my own line\n");
+        const Tree asideTree = treeOf(aside);
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c)});
+        check(j.err.find("after a stopped export and is put back") == std::string::npos && (!j.doc || j.doc->find("restored_folder") == nullptr),
+              "ALB-085", "ALB-085 the changed copy is not put back: " + shown(j.doc, j.err));
+        check(j.err.find("are kept: ") != std::string::npos && j.err.find("export.mgold-00000000000000ff") != std::string::npos &&
+                  namesIn(j, "leftover_folders") == std::vector<std::string>{"export.mgold-00000000000000ff"},
+              "ALB-085", "ALB-085 the changed copy is named: " + shown(j.doc, j.err));
+        check(asideTree.size() == 9 && treeOf(aside) == asideTree, "ALB-085", "ALB-085 the changed copy keeps every byte:" + treeDiff(asideTree, treeOf(aside)));
+        check(j.code == 0 && folderNames(c) == expected, "ALB-085", "ALB-085 T is written as a first export: " + shown(j.doc, j.err));
     }
 #ifdef _WIN32
     // ALB-080 (finding 5a, Windows): the put-back of a stopped export's set-aside copy fails (a file in it is held open); the
