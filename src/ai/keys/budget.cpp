@@ -247,8 +247,7 @@ std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& o
     if (over.reason == kOpenBatchCostUnknown)  // opening the studio again would not help: the open batch is counted there too
         return limit + " cannot be checked: an open batch has no known price; nothing was sent. Get its results in the Provider studio, or remove the limit in " + place;
     if (over.reason == kEarlierCostUnknown)
-        return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place +
-               ", or open the studio again to start a new count";
+        return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place;  // MG-4650 (FR-012)
     return "it could go past " + limit + " (used " + amount(over.used) + " since this window opened, this request up to " + amount(over.worstCase) +
            (including.empty() ? including : ", with " + including) + "); nothing was sent. The limit is set in " + place;
 }

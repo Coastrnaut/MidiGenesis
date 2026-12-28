@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <limits>
 #include <utility>
 
@@ -129,7 +130,113 @@ Status validRequest(const ReservationRequest& r) {
         r.retainedContextTokens < 0 || r.retainedContextTokens > kMaxReservedTokens ||
         (r.costMicros && (*r.costMicros < 0 || *r.costMicros > kMaxCostMicros)))
         return Status::fail("ws.budget.reservation", "reservation values are out of range");
+    if (r.span) {  // MG-4650
+        const SongSpan& sp = *r.span;
+        const auto place = [](const std::string& t) { return t.empty() || cleanLabel(t, 96); };
+        if (!cleanLabel(sp.labelPrefix, 16) || !cleanLabel(sp.way, 32) || sp.way.find(':') != std::string::npos || !cleanLabel(sp.currency, 8) ||
+            !place(sp.requestsPlace) || !place(sp.tokensPlace) || !place(sp.costPlace))
+            return Status::fail("ws.budget.text", "the song's limits need a bounded label prefix, way, currency and places (no '@', '/', '\\' or ':' in the way)");
+        if (sp.maxRequests < 0 || sp.maxRequests > kMaxReservedTokens || sp.maxTotalTokens < 0 || sp.maxTotalTokens > kMaxReservedTokens ||
+            sp.maxCostMicros < 0 || sp.maxCostMicros > kMaxCostMicros)
+            return Status::fail("ws.budget.limits", "the song's limits must be between 0 (no limit) and the documented maximum");
+    }
     return okStatus();
+}
+
+// ---------------- MG-4650: the song span ----------------
+
+// A row counts for the way when its profile text is the way, or "<way>:<profile id>".
+bool ofWay(const std::string& profile, const std::string& way) {
+    return profile == way || (profile.size() > way.size() && profile.compare(0, way.size(), way) == 0 && profile[way.size()] == ':');
+}
+
+struct SongTotal {
+    BudgetUsage used;
+    std::optional<UtcTime> renewal;  // the newest renewal of a studio period, when there is one
+};
+
+// Every session budget whose label starts with the span's prefix; their rows of the span's way created at or after the newest
+// renewal of such a budget, and every row still open. Any read error is the answer: an unreadable ledger is never a total of zero.
+Result<SongTotal> songTotal(StoreReader& t, const SongSpan& sp) {
+    auto budgets = t.sessionBudgets();
+    if (!budgets.ok()) return budgets.error();
+    std::vector<const ProviderBudgetRecord*> studio;
+    for (const auto& b : budgets.value())
+        if (b.kind == BudgetKind::Session && b.sessionLabel.compare(0, sp.labelPrefix.size(), sp.labelPrefix) == 0) studio.push_back(&b);
+    SongTotal total;
+    for (const auto* b : studio) {
+        auto ev = t.eventsFor(b->id.str());
+        if (!ev.ok()) return ev.error();
+        for (const auto& e : ev.value())
+            if (e.kind == "budget.renewed" && (!total.renewal || *total.renewal < e.createdAt)) total.renewal = e.createdAt;
+    }
+    std::vector<ProviderAttemptRecord> counted;
+    for (const auto* b : studio) {
+        auto rows = t.providerAttempts(b->id);
+        if (!rows.ok()) return rows.error();
+        for (auto& a : rows.value())
+            if (ofWay(a.providerProfile, sp.way) && (attemptStateOpen(a.state) || !total.renewal || !(a.createdAt < *total.renewal)))
+                counted.push_back(std::move(a));
+    }
+    total.used = sumUsage(counted);
+    return total;
+}
+
+std::string grouped(std::int64_t v) {
+    std::string s = std::to_string(v);
+    for (int i = static_cast<int>(s.size()) - 3; i > 0; i -= 3) s.insert(static_cast<std::size_t>(i), ",");
+    return s;
+}
+std::string money(std::int64_t micros) {
+    char buf[64];
+    std::snprintf(buf, sizeof buf, "%.6g", static_cast<double>(micros) / 1e6);
+    return buf;
+}
+
+// The person's limits against the song's total (contract song-span-check.md); the words follow mg::ai::limitReachedText.
+Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRequest& r, std::string* dimension, std::string* budget) {
+    std::string since = "so far";
+    if (total.renewal) {
+        const std::string t = formatUtc(*total.renewal);  // 2026-12-28T09:00:00.000Z
+        since = "since the renewal of " + t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
+    }
+    const auto setIn = [](const std::string& place) { return place.empty() ? std::string() : ". The limit is set in " + place; };
+    const auto refuse = [&](const char* dim, const char* code, std::string message) {
+        if (dimension) *dimension = dim;
+        if (budget) *budget = "song";
+        return Status::fail(code, std::move(message));
+    };
+    const auto over = [&](const std::string& name, const std::string& limit, const std::string& used, const std::string& add, const std::string& place) {
+        return "it could go past your " + name + " limit of " + limit + " (this song used " + used + " in its studio windows " + since +
+               ", this request up to " + add + "); nothing was sent" + setIn(place);
+    };
+    const BudgetUsage& u = total.used;
+    if (sp.maxRequests > 0 && u.requests + 1 > sp.maxRequests)
+        return refuse("requests", kSongExceededCode, over("request", grouped(sp.maxRequests), grouped(u.requests), "1", sp.requestsPlace));
+    const std::int64_t add = r.inputTokens + r.retainedContextTokens + r.outputTokens;
+    if (sp.maxTotalTokens > 0 && u.inputTokens + u.outputTokens + add > sp.maxTotalTokens)
+        return refuse("total_tokens", kSongExceededCode,
+                      over("token", grouped(sp.maxTotalTokens), grouped(u.inputTokens + u.outputTokens), grouped(add), sp.tokensPlace));
+    if (sp.maxCostMicros > 0) {
+        const std::string limit = "your cost limit of " + money(sp.maxCostMicros) + " " + sp.currency;
+        if (!r.costMicros)
+            return refuse("cost", kSongCostUnknownCode, limit + " cannot be checked: this model has no price; nothing was sent" + setIn(sp.costPlace));
+        if (u.unknownCostAttempts > 0)
+            return refuse("cost", kSongCostUnknownCode,
+                          limit + " cannot be checked: an earlier request of this song has no known price; nothing was sent" + setIn(sp.costPlace));
+        if (u.knownCostMicros + *r.costMicros > sp.maxCostMicros)
+            return refuse("cost", kSongExceededCode,
+                          over("cost", money(sp.maxCostMicros) + " " + sp.currency, money(u.knownCostMicros) + " " + sp.currency,
+                               money(*r.costMicros) + " " + sp.currency, sp.costPlace));
+    }
+    return okStatus();
+}
+
+Status admitSong(StoreReader& t, const ReservationRequest& r, std::string* dimension, std::string* budget) {
+    if (!r.span) return okStatus();
+    auto total = songTotal(t, *r.span);
+    if (!total.ok()) return total.error();
+    return admitSpan(*r.span, total.value(), r, dimension, budget);
 }
 
 // The whole admission of one reservation (order: breaker, cost policy, role, session).
@@ -331,6 +438,7 @@ Result<ProviderAttemptRecord> ProviderBudgetLedger::reserve(const ReservationReq
     const AdmissionContext& c = ctx.value();
     const BudgetUsage roleUsed = c.role ? sumUsage(ofRoleBudget(c.attempts, c.role->id)) : BudgetUsage{};
     if (auto s = admitAll(c, sumUsage(c.attempts), roleUsed, r, nullptr, nullptr); !s.ok()) return s.error();
+    if (auto s = admitSong(t, r, nullptr, nullptr); !s.ok()) return s.error();  // MG-4650, in the same transaction
     const auto& roleBudget = c.role;
     auto id = ids_->next<IdKind::ProviderAttempt>();
     if (!id.ok()) return id.error();
@@ -364,6 +472,14 @@ Result<AdmissionCheck> ProviderBudgetLedger::check(const ReservationRequest& r) 
     if (auto s = admitAll(c, sumUsage(c.attempts), roleUsed, r, &verdict.dimension, &verdict.budget); !s.ok()) {
         verdict.admitted = false;
         verdict.code = s.error().code;
+        verdict.message = s.error().message;
+        return verdict;
+    }
+    if (auto s = admitSong(*rd.value(), r, &verdict.dimension, &verdict.budget); !s.ok()) {  // MG-4650
+        const std::string& code = s.error().code;
+        if (code != kSongExceededCode && code != kSongCostUnknownCode) return s.error();  // a read that fails is no verdict
+        verdict.admitted = false;
+        verdict.code = code;
         verdict.message = s.error().message;
     }
     return verdict;
@@ -822,6 +938,7 @@ ReservationRequest PersistentBudgetProvider::reservationFor(const mg::ai::Struct
     r.inputTokens = worst.inputTokens;
     r.outputTokens = worst.outputTokens;
     r.costMicros = costToMicros(preflightEstimate(req, prices_, model).cost, true);
+    r.span = binding_.span;  // MG-4650: reservations made ahead of an explicit send (MG-494) meet it too
     return r;
 }
 
@@ -874,6 +991,8 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
     auto reserved = port_.reserve(r);
     if (!reserved.ok()) {
         const auto& code = reserved.error().code;
+        if (code == kSongExceededCode || code == kSongCostUnknownCode)  // MG-4650: the ledger's sentence is the person's
+            return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "budget.persistent_refused", reserved.error().message));
         if (code == "ws.budget.exceeded" || code == "ws.budget.cost_unknown")
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "budget.persistent_refused",
                                                       "workspace provider budget: " + reserved.error().message));

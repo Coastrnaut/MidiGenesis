@@ -142,6 +142,9 @@ struct ProviderChainOptions {
         std::string sessionLabel;
         std::string role;
         std::string providerProfile;
+        // MG-4650: the person's limits against what the song used in all its studio windows; bound only for a destination
+        // that is paid per request (a model on this computer goes as before).
+        std::optional<mg::ws::SongSpan> span;
     };
     std::optional<PersistentBudget> persistentBudget;
     // MG-490: workspace audit. When set, layer "persistent_audit" sits directly inside "audit" and appends one

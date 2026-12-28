@@ -417,6 +417,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     if (o.persistentBudget) {
         mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
                                       chain->planModel_};
+        if (paidDestination) binding.span = o.persistentBudget->span;  // MG-4650
         chain->persistentPort_ = o.persistentBudget->port;
         auto layer = std::make_unique<mg::ws::PersistentBudgetProvider>(*cur, *chain->persistentPort_, std::move(binding), o.prices);
         layer->expectNamedModel(namesModel);
