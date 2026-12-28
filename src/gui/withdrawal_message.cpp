@@ -17,7 +17,7 @@ QString withdrawalText(const WithdrawalSaid& s) {
     if (s.notStored && s.leftovers.isEmpty())
         said << QObject::tr("The withdrawal could not be recorded: %1. The consents were removed from the files of this studio, and in this window nothing "
                             "is sent without a new yes. An approved song batch, or another MidiGenesis program that is open, may still use the old "
-                            "consent. When the cause is gone, press the button again.")
+                            "consent, also after a restart. When the cause is gone, press the button again.")
                     .arg(*s.notStored);
     else if (s.notStored)
         said << QObject::tr("The consent could not be taken back for good: %1. In this window nothing is sent without a new yes. After a restart, or in another "

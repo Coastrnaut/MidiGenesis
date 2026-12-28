@@ -12,6 +12,7 @@
 //   command_withdraws_all            `studio consent withdraw` of the built program
 //   command_names_what_was_not_stored
 //   command_line_obeys               the built command line after a withdrawal made elsewhere
+//   held_file_delays_nothing         another program has the file with the consents in use: the withdrawal is in force at once
 // Planted faults: specs/4365-mg-4365-withdrawn-consent-stays-withdrawn/quickstart.md. Qt-free, no network.
 #include "mg_test_main.h"
 
@@ -38,6 +39,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/consent_withdrawals.h"
+#include "../support/held_file.h"
 #include "../support/old_consents.h"
 
 namespace fs = std::filesystem;
@@ -789,7 +791,7 @@ int lockHasAnOwner(const std::string& self, const fs::path& work) {
 // T018: who reads a consent, and how it asks the record. A new reader fails here until it is named with its way to the rule.
 int readersUseTheRule(const fs::path& root) {
     const std::map<std::string, std::vector<std::string>> readers{
-        {"src/workspace/consent_store.cpp", {"withdrawals_->read()", "ConsentStoreFile::load()"}},
+        {"src/workspace/consent_store.cpp", {"withdrawals_->read()", "ConsentStoreFile::load("}},
         {"src/qt/consent.cpp", {"withdrawals()"}},
         {"src/ai/api_verb_route.cpp", {"stillStands(o_.consentStore"}},
         {"src/ai/factory/factory_run.cpp", {"why = consentTakenBack("}},
@@ -799,7 +801,7 @@ int readersUseTheRule(const fs::path& root) {
         {"src/cli/studio/studio_critique_s5a.cpp", {"store.findProvider("}},
     };
     // The words by which a stored consent is read. Reading past the rule is allowed for the rights answers and marks only.
-    const std::vector<std::string> marks{"\"consents\"]", "\"consent.json\"", "loadWithoutWithdrawals()", "mg.studio_api_consent", "ConsentStoreFile store(", "wording_sha256\"]", "consentStale(*c"};
+    const std::vector<std::string> marks{"\"consents\"]", "\"consent.json\"", "loadWithoutWithdrawals(", "mg.studio_api_consent", "ConsentStoreFile store(", "wording_sha256\"]", "consentStale(*c"};
     // Files with such a word that read no consent for a send.
     // factory_guards reads the cap and the lost records that the approval names; factory_run asks the record before each song.
     const std::set<std::string> noReaders{"src/workspace/consent_withdrawals.cpp", "src/ai/factory/factory_guards.cpp", "src/ai/factory/factory_watch.cpp",
@@ -1055,6 +1057,42 @@ int manyOldEntries(const std::string& exe, const fs::path& work) {
     return g_failures;
 }
 
+// Another program has consent-store.json open and lets nobody read it. The command's withdrawal is in force at once; only the
+// old entries wait: they go when the file is free in time, else they stay and are named.
+int heldFileDelaysNothing(const std::string& exe, const fs::path& work) {
+    using namespace std::chrono_literals;
+    for (const bool freedInTime : {true, false}) {
+        const std::string which = freedInTime ? "freed in time" : "held to the end";
+        const fs::path dir = fresh(work, freedInTime ? "held_short" : "held_long"), file = dir / kConsentStoreFileName, entry = dir / kWithdrawalsFolderName / entryName(1);
+        Place p(dir);
+        p.sayYesToAll();
+        test::HeldFile held(file, test::Shares::Nothing, freedInTime ? 4000ms : 120000ms);
+        EXPECT(held.held(), which + ": the file is held");
+        const auto from = std::chrono::steady_clock::now();
+        const auto since = [&from] { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - from).count(); };
+        std::optional<Run> r;
+        std::thread command([&] { r = Command(exe, dir).run({"studio", "consent", "withdraw", "--json"}); });
+        std::error_code ec;
+        while (!fs::exists(entry, ec) && since() < 60000) std::this_thread::sleep_for(5ms);
+        const auto stored = since();
+        const bool sent = p.verbs.sends();  // this process is the other program
+        command.join();
+        held.release();
+        std::printf("%s: in force after %lld ms, answered after %lld ms\n", which.c_str(), static_cast<long long>(stored), static_cast<long long>(since()));
+        EXPECT(stored < 3000 && !sent, which + ": nothing is sent any more, long before the file is free");
+        EXPECT(r->code == 0 && r->env["result"]["withdrawn"].asBool(false), which + ": exit 0: " + describe(*r));
+        const std::string text = r->env["result"]["text"].asString();
+        EXPECT(text.rfind("All consents were withdrawn: ", 0) == 0, which + ": in these words: " + text);
+        const bool stays = test::kHoldsBlock && !freedInTime;
+        EXPECT((text.find("could not be removed: consent-store.json: ") != std::string::npos) == stays && r->env["result"]["not_stored"].size() == (stays ? 2u : 0u),
+               which + ": what stayed is named: " + describe(*r));
+        EXPECT((Json::parse(readAll(file)).value()["grants"].size() == 0) == !stays, which + ": and that is so");
+        EXPECT(!providerCounts(p.file) && !mockCounts(p.file) && !p.verbs.sends(), which + ": nothing counts");
+        namesNothingPrivate(*r, dir);
+    }
+    return g_failures;
+}
+
 // A consent place given by MIDIGENESIS_CONSENT_STORE is the only one: the command never writes to, and never counts in, the
 // place of the user who runs it. That user is planted here: every folder of their own that a program could ask for.
 int givenPlaceIsNeverLeft(const std::string& exe, const fs::path& work) {
@@ -1132,6 +1170,7 @@ MG_TEST_MAIN_ARGS(mg4365_withdrawal_check, int argc, char** argv) {
     if (which == "command_names_what_was_not_stored" && a.size() == 3) failed = commandNamesWhatWasNotStored(a[2], work);
     if (which == "given_place_is_never_left" && a.size() == 3) failed = givenPlaceIsNeverLeft(a[2], work);
     if (which == "many_old_entries" && a.size() == 3) failed = manyOldEntries(a[2], work);
+    if (which == "held_file_delays_nothing" && a.size() == 3) failed = heldFileDelaysNothing(a[2], work);
     if (which == "command_line_obeys" && a.size() == 4) failed = commandLineObeys(a[2], a[3], work);
     if (failed < 0) return 2;
     if (failed == 0) std::printf("%s: OK %s\n", kName, which.c_str());

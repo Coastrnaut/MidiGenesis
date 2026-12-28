@@ -22,6 +22,7 @@
 #include <thread>
 #include <vector>
 
+#include "../support/held_file.h"
 #include "../support/mock_http_server.h"
 #include "../support/old_consents.h"
 #include "accessible_naming.h"
@@ -482,6 +483,8 @@ private slots:
     void oldEntryStaysIsSaid();
     void manyOldEntries_data();
     void manyOldEntries();
+    void heldFileDelaysNothing_data();
+    void heldFileDelaysNothing();
     void newYesWorks_data();
     void newYesWorks();
     void countsGoOn_data();
@@ -710,7 +713,7 @@ void TestMg4353Revoke::notStoredIsSaid() {
     const QString said = st.press(which);
     QVERIFY2(said.startsWith("The withdrawal could not be recorded: ") && said.contains("consent-withdrawals"), qPrintable(said));
     QVERIFY2(said.endsWith("The consents were removed from the files of this studio, and in this window nothing is sent without a new yes. An approved song "
-                           "batch, or another MidiGenesis program that is open, may still use the old consent. When the cause is gone, press the button "
+                           "batch, or another MidiGenesis program that is open, may still use the old consent, also after a restart. When the cause is gone, press the button "
                            "again."),
              qPrintable(said));
     WithdrawalSaid neither;
@@ -816,6 +819,69 @@ void TestMg4353Revoke::manyOldEntries() {
     QVERIFY(st.restart());
     QCOMPARE(standing(), 0);
     QCOMPARE(st.press("all"), kNoneThere);
+}
+
+// US1, US2: another program has the file with the consents open and lets nobody read it. The withdrawal is in force and the
+// running request is stopped at once; only the old entries wait for the file.
+void TestMg4353Revoke::heldFileDelaysNothing_data() {
+    QTest::addColumn<QString>("which");
+    QTest::addColumn<QString>("running");
+    QTest::addColumn<bool>("freedInTime");
+    QTest::newRow("Revoke all, a plan is asked for") << "all" << "plan" << true;
+    QTest::newRow("Revoke all, an AI verb") << "all" << "verb" << false;
+    QTest::newRow("Revoke consent, an AI verb") << "one" << "verb" << true;
+}
+void TestMg4353Revoke::heldFileDelaysNothing() {
+    QFETCH(QString, which);
+    QFETCH(QString, running);
+    QFETCH(bool, freedInTime);
+    Studio st;
+    QVERIFY(st.open());
+    st.claude->hold = true;
+    if (running == "plan") {
+        QVERIFY(st.w->composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3) > 0);
+    } else {
+        QVERIFY(st.prepareVerb());
+        QVERIFY2(st.panel->confirmSend(), qPrintable(st.panel->statusText()));
+    }
+    QTRY_COMPARE_WITH_TIMEOUT(int(st.claude->calls), 1, 20000);
+    const QString entry = st.file("consent-withdrawals/000001.json");
+    mg::test::HeldFile held(fs::path(st.consentFile().toStdWString()), mg::test::Shares::Nothing, std::chrono::milliseconds(freedInTime ? 3500 : 120000));
+    QVERIFY(held.held());
+    QElapsedTimer t;
+    t.start();
+    std::atomic<qint64> stored{-1}, stopped{-1};
+    std::atomic<bool> answered{false};
+    std::thread watch([&] {
+        while (!answered && (stored < 0 || stopped < 0)) {
+            if (stored < 0 && QFileInfo::exists(entry)) stored = t.elapsed();
+            if (stopped < 0 && st.claude->cancels > 0) stopped = t.elapsed();
+            QThread::msleep(5);
+        }
+    });
+    const QString said = st.press(which);
+    answered = true;
+    watch.join();
+    held.release();
+    qInfo("in force after %lld ms, stopped after %lld ms, said after %lld ms", static_cast<long long>(stored), static_cast<long long>(stopped),
+          static_cast<long long>(t.elapsed()));
+    QVERIFY(stored >= 0 && stored < 2000);
+    QVERIFY(stopped >= 0 && stopped < 2000);
+    const QString taken = which == "all" ? kAllTaken : oneTaken(qt::consentRequestFor(st.conn->providerSettings()).providerName, kModel);
+    const bool stays = mg::test::kHoldsBlock && !freedInTime;
+    QCOMPARE(said, taken + (stays ? QStringLiteral(" An old entry could not be removed from consent-store.json. This version no longer uses it; an older version of "
+                                                   "MidiGenesis might.")
+                                  : QString()) +
+                       QLatin1Char(' ') + kStopped);
+    QCOMPARE(readAll(st.consentFile()).contains(kModel.toUtf8()), stays);
+    QVERIFY(st.consentFor(kModel) == ConsentScope::None && !st.conn->verbsHaveConsent(kModel));
+    if (running == "verb") {  // the request ended long before the button's work: it still names the consent as its reason
+        QTRY_VERIFY_WITH_TIMEOUT(!st.panel->busy(), 10000);
+        const QString status = st.panel->statusText();
+        QVERIFY2(status.contains("consent") && !status.startsWith("Cancelled."), qPrintable(status));
+    }
+    QTest::qWait(200);
+    QCOMPARE(int(st.claude->calls), 1);
 }
 
 // US3, FR-008, FR-009, SC-003: send, revoke, yes, send: the second answer comes, on each way that keeps a connection.
