@@ -70,7 +70,7 @@ current code before the fix.
 ## Phase 6: Polish and cross-cutting
 
 - [ ] T026 Targeted tests (cycle-time rule 2) after the final `git merge main`, through the test token: `ctest --preset agent-ninja-release -R "^(workspace\.album_cli|workspace\.ws_cli_process|listen\.cli_.*)$" -j 8`, the test that runs tests/core/util/file_io_check.cpp (T004), and, because tests/ and CMake files changed, `ctest --preset agent-ninja-product`
-- [ ] T027 [P] Regenerate the generated lists if the CLI catalog or command texts are listed (tests/resources/generated/reference/cli/) in a separate last commit
+- [x] T027 [P] Regenerate the generated lists if the CLI catalog or command texts are listed (tests/resources/generated/reference/cli/) in a separate last commit
 - [x] T028 Write converge notes: which tests ran, which planted cases printed a platform skip and where they ran instead (ALB-048/058 links, ALB-055 Windows, ALB-057 Linux and macOS), that the planted tests failed before the fix, and the open owner items (OD-4721-1 reversible default: studio exact-case check out of scope, follow-up note; owner wording of the new texts)
 
 ## Dependencies
@@ -181,7 +181,7 @@ refused (FR-014); the listen name-exhaustion text; no subst mapping left behind.
 - [x] T056 Plant patches p17 (FR-013 check off: ALB-063..066 red), p18 (FR-014 re-check off: ALB-068 red) in MidiGenesis-tmp/spec-handover/mg-4721/, each red with its own failure, then green; T055 is coverage only (8 taken random names cannot be planted)
 - [x] T057 Targeted tests through the test token as T042, verbose album run showing "ALB-059 form: admin share", "ALB-061 form: admin share", "ALB-062 form: subst", ALB-063..068, and the holdsByIdentity second-path rows (no "rows skipped" note)
 - [x] T058 Rerun speckit-converge and update converge.md (owner wording list with the new texts, skips, open items T026, T029)
-- [ ] T059 [P] Renew the generated lists (`cmake -P cmake/regen_generated.cmake` through the build token) in a separate last commit
+- [x] T059 [P] Renew the generated lists (`cmake -P cmake/regen_generated.cmake` through the build token) in a separate last commit
 - Evidence J4721c (MidiGenesis-tmp/spec-handover/mg-4721/): green5.log (built from ad746650d1 sources: workspace.album_cli,
   listen.cli_packet and core.util_paths passed; ALB-059 "form: admin share" and "form: subst Z:", ALB-061 "form: admin
   share", ALB-062 "form: subst Z:", ALB-057 printed skip on Windows) for T035 (Windows skip only; the POSIX run is T029),
@@ -202,32 +202,32 @@ top-level `.DS_Store` does not count against an unchanged export (FR-013).
 
 ### Tests (write first; each red with its plant)
 
-- [ ] T060 [US2] In tests/scripts/album_cli_check.cpp add ALB-069 (Windows: the test opens one old file with `CreateFileW` share read and write only, holds it through `album export --overwrite`) and ALB-070 (Windows: `icacls` deny `(DE)` for `*S-1-1-0` on one old file and `(DC)` on the old folder, removed by the test before its clean-up): exit 0, the album in place, `old_folder_kept` named, no `old_files_removed`, every old file with its bytes under the kept name (FR-015 q, r; SC-005)
-- [ ] T061 [US2] In tests/scripts/album_cli_check.cpp add ALB-071 (macOS: `chflags(UF_IMMUTABLE)` on one old file, cleared before clean-up; Linux and Windows print a skip) with the same expectations (FR-015 s)
-- [ ] T062 [US2] In tests/scripts/album_cli_check.cpp add ALB-072: a top-level `.DS_Store` beside an unchanged old export is replaced; beside `mix.wav` it is refused with both files unchanged (FR-013, FR-015 t)
+- [x] T060 [US2] In tests/scripts/album_cli_check.cpp add ALB-069 (Windows: the test opens one old file with `CreateFileW` share read and write only, holds it through `album export --overwrite`) and ALB-070 (Windows: `icacls` deny `(DE)` for `*S-1-1-0` on one old file and `(DC)` on the old folder, removed by the test before its clean-up): exit 0, the album in place, `old_folder_kept` named, no `old_files_removed`, every old file with its bytes under the kept name (FR-015 q, r; SC-005)
+- [x] T061 [US2] In tests/scripts/album_cli_check.cpp add ALB-071 (macOS: `chflags(UF_IMMUTABLE)` on one old file, cleared before clean-up; Linux and Windows print a skip) with the same expectations (FR-015 s)
+- [x] T062 [US2] In tests/scripts/album_cli_check.cpp add ALB-072: a top-level `.DS_Store` beside an unchanged old export is replaced; beside `mix.wav` it is refused with both files unchanged (FR-013, FR-015 t)
 
 ### Implementation
 
-- [ ] T063 [US2] Declare `mg::platform::removeFolderWhole(const std::filesystem::path&)` returning removed and kept names and whether the folder is gone in include/midigenesis/core/platform.h
-- [ ] T064 [P] [US2] Implement it in src/platform/platform_windows.cpp: open every entry with `DELETE` and full sharing and `FILE_FLAG_OPEN_REPARSE_POINT`, mark each with `FileDispositionInfo`; on any open or mark failure clear every mark and close: nothing removed; then `RemoveDirectoryW`; report names still present (research R11)
-- [ ] T065 [P] [US2] Implement it in src/platform/platform_posix.cpp: `lstat` every entry and the folder (macOS `st_flags` with `UF_IMMUTABLE | SF_IMMUTABLE | UF_APPEND | SF_APPEND`; Linux `FS_IOC_GETFLAGS` with `FS_IMMUTABLE_FL | FS_APPEND_FL`, `ENOTTY`/`EOPNOTSUPP` = no flags), `access(folder, W_OK | X_OK)`; any hit or a non-regular entry keeps the folder whole; else unlink in name order, stop at the first failure, then `rmdir` (research R11)
-- [ ] T066 [US2] In src/cli_ws/ws_cli.cpp replace `looksRemovable` and `removeTree(old)` with `removeFolderWhole`; print the owner-wording part-removed notice and add `old_files_removed` to the JSON when some old files were removed (contracts/album-export-target.md); skip a top-level regular `.DS_Store` in `notAnUnchangedExport` (FR-013)
+- [x] T063 [US2] Declare `mg::platform::removeFolderWhole(const std::filesystem::path&)` returning removed and kept names and whether the folder is gone in include/midigenesis/core/platform.h
+- [x] T064 [P] [US2] Implement it in src/platform/platform_windows.cpp: open every entry with `DELETE` and full sharing and `FILE_FLAG_OPEN_REPARSE_POINT`, mark each with `FileDispositionInfo`; on any open or mark failure clear every mark and close: nothing removed; then `RemoveDirectoryW`; report names still present (research R11)
+- [x] T065 [P] [US2] Implement it in src/platform/platform_posix.cpp: `lstat` every entry and the folder (macOS `st_flags` with `UF_IMMUTABLE | SF_IMMUTABLE | UF_APPEND | SF_APPEND`; Linux `FS_IOC_GETFLAGS` with `FS_IMMUTABLE_FL | FS_APPEND_FL`, `ENOTTY`/`EOPNOTSUPP` = no flags), `access(folder, W_OK | X_OK)`; any hit or a non-regular entry keeps the folder whole; else unlink in name order, stop at the first failure, then `rmdir` (research R11)
+- [x] T066 [US2] In src/cli_ws/ws_cli.cpp replace `looksRemovable` and `removeTree(old)` with `removeFolderWhole`; print the owner-wording part-removed notice and add `old_files_removed` to the JSON when some old files were removed (contracts/album-export-target.md); skip a top-level regular `.DS_Store` in `notAnUnchangedExport` (FR-013)
 - [ ] T067 Plant patches p21 (the call replaced by `remove_all` with no checks: ALB-069/070 red on Windows, ALB-071 red on the Mac) and p22 (`.DS_Store` counted: ALB-072 red) in MidiGenesis-tmp/spec-handover/mg-4721/; each red with its own failure, then green; builds only after gate 6 (lead)
-- [ ] T068 Targeted tests through the test token as T057 after gate 6, plus `core.*platform*` tests of the touched platform files
-- [ ] T069 Mac: `workspace.album_cli` on platform/macos-arm64 or the Mac drop, ALB-057 and ALB-071 lines (the lead relays it)
+- [x] T068 Targeted tests through the test token as T057 after gate 6, plus `core.*platform*` tests of the touched platform files
+- [x] T069 Mac: `workspace.album_cli` on platform/macos-arm64 or the Mac drop, ALB-057 and ALB-071 lines (the lead relays it)
 - [ ] T070 Rerun speckit-converge and update converge.md (new owner wording, skips, open items)
-- [ ] T071 [US2] In tests/scripts/album_cli_check.cpp add ALB-073: a file added to the set-aside copy during the removal pause keeps the copy whole, the file with its bytes (FR-016, research S1)
-- [ ] T072 [US2] In src/cli_ws/ws_cli.cpp run `notAnUnchangedExport` on the set-aside copy just before `removeFolderWhole`; a failure keeps it whole and named (FR-016)
+- [x] T071 [US2] In tests/scripts/album_cli_check.cpp add ALB-073: a file added to the set-aside copy during the removal pause keeps the copy whole, the file with its bytes (FR-016, research S1)
+- [x] T072 [US2] In src/cli_ws/ws_cli.cpp run `notAnUnchangedExport` on the set-aside copy just before `removeFolderWhole`; a failure keeps it whole and named (FR-016)
 - [ ] T073 Plant p23 (the S1 check off: ALB-073 red) with T067
 
 ## Phase: the Mac run at 723199c306 (FR-017, FR-012 trailing separator)
 
-- [ ] T074 [US2] In tests/scripts/album_cli_check.cpp add ALB-082 (a set-aside copy missing 3 of its 8 listed files is not put back, named with "3 of the 8", its 6 files unchanged, a whole album written) and ALB-083 (no manifest.json: not put back, named, unchanged) (FR-017)
-- [ ] T075 [US2] In tests/core/util/file_io_check.cpp add ALB-084 as `core.util_remove_folder_link` (the album check does not link the platform seam): `removeFolderWhole` given a link written as `link/` (and `link\` on Windows) refuses it as a link, the folder behind it keeps its file (FR-012)
-- [ ] T076 [US2] In src/cli_ws/ws_cli.cpp put the only set-aside copy back only when every file its manifest.json lists is there; otherwise print the owner-wording note with the missing count, or the no-manifest note, and go on (FR-017)
-- [ ] T077 [P] [US2] In src/platform/platform_windows.cpp and src/platform/platform_posix.cpp cut a trailing separator from the folder path at the start of `removeFolderWhole` (FR-012)
+- [x] T074 [US2] In tests/scripts/album_cli_check.cpp add ALB-082 (a set-aside copy missing 3 of its 8 listed files is not put back, named with "3 of the 8", its 6 files unchanged, a whole album written) and ALB-083 (no manifest.json: not put back, named, unchanged) (FR-017)
+- [x] T075 [US2] In tests/core/util/file_io_check.cpp add ALB-084 as `core.util_remove_folder_link` (the album check does not link the platform seam): `removeFolderWhole` given a link written as `link/` (and `link\` on Windows) refuses it as a link, the folder behind it keeps its file (FR-012)
+- [x] T076 [US2] In src/cli_ws/ws_cli.cpp put the only set-aside copy back only when every file its manifest.json lists is there; otherwise print the owner-wording note with the missing count, or the no-manifest note, and go on (FR-017)
+- [x] T077 [P] [US2] In src/platform/platform_windows.cpp and src/platform/platform_posix.cpp cut a trailing separator from the folder path at the start of `removeFolderWhole` (FR-012)
 - [ ] T078 Plant patches p30 (the completeness check off: ALB-082 red), p31 (the trailing-separator cut off: ALB-084 red on macOS and Linux) and p32 (the no-manifest note not printed: ALB-083 red) in MidiGenesis-tmp/spec-handover/mg-4721/ (p30-put-back-incomplete.patch, p31-trailing-separator-followed.patch, p32-no-manifest-silent.patch; there is no plants subfolder); written, not run
-- [ ] T079 Red run before T076/T077 and green run after, through the test token: `workspace.album_cli` and the other MG-4721 tests; logs in MidiGenesis-tmp/spec-handover/mg-4721/
+- [x] T079 Red run before T076/T077 and green run after, through the test token: `workspace.album_cli` and the other MG-4721 tests; logs in MidiGenesis-tmp/spec-handover/mg-4721/
 
 ## Phase: the first outside reading of 12-28, findings 2, 3 and 5 (36e3411452 tests, bf9b1a1734 code)
 
