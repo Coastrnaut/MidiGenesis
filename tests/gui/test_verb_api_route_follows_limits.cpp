@@ -1037,7 +1037,7 @@ void TestVerbApiRouteFollowsLimits::newSongWithoutAPlaceForTheAnswer() {
     QVERIFY(st.open(false));
     int asked = 0;
     st.conn->setVerbApiConsentRunner([&asked](const ar::Preview&, const QString&) { return ++asked, true; });
-    AiNewSongWindow window(st.w->document(), st.d.filePath("songs"));
+    AiNewSongWindow window(st.w->document(), [folder = st.d.filePath("songs")] { return folder; });
     AiVerbPanel* panel = window.panel();
     panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
     window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));
