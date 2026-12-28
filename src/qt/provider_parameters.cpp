@@ -201,7 +201,7 @@ QString limitScopeText(const QString& settingsFile) {
     const QString song = since.isEmpty() ? QStringLiteral("since its first paid request after this update")
                          : since.startsWith(QLatin1Char('(')) ? since
                                                                 : QStringLiteral("since ") + since;
-    return QStringLiteral("The limits count what all pages of this window used since it opened, and, for a model paid per request, what the open song "
+    return QStringLiteral("The limits count what all pages of this window used since this window opened, and, for a model paid per request, what the open song "
                           "used in all its studio windows %1, or since its newest new count if that is later. Changing a limit never starts a new "
                           "count; raising one gives room. A composer "
                           "run that is going keeps the limits it started with. Claude Code is not counted here; it has its own usage limits.")
