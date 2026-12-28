@@ -123,8 +123,26 @@ struct Desk {
         play(mock, o, 64, 1000, 1400, 80);
         QCoreApplication::processEvents();
     }
+    StableId add(const QString& name) {
+        StableId id = 0;
+        (void)doc->apply("add track", [&](Composition& c) {
+            Track t;
+            id = t.id = c.allocateId();
+            t.name = name.toStdString();
+            t.channel = 3;
+            c.tracks.push_back(t);
+            return okStatus();
+        });
+        return id;
+    }
+    bool shown(const char* button) {
+        const auto* b = review()->findChild<QPushButton*>(QLatin1String(button));
+        return b && b->isVisible();
+    }
     QWidget* review() { return w.takeReviewDialog(); }
-    void click(const char* button) { review()->findChild<QPushButton*>(QLatin1String(button))->click(); }
+    void click(const char* button) {
+        if (auto* b = review()->findChild<QPushButton*>(QLatin1String(button))) b->click();
+    }
     QString said() {
         QStringList all;
         for (const QLabel* l : review()->findChildren<QLabel*>()) all << l->text();
@@ -563,6 +581,94 @@ private slots:
         s.doc->undo();
         QCOMPARE(QString::fromStdString(s.doc->comp().title), QStringLiteral("First song"));
         QCOMPARE(keptNow(), QString());
+    }
+
+    // MG-5279 FR-008: Undo takes the take's track out, and the next new track gets its number.
+    void newTrackWithTheSameNumber_data() {
+        QTest::addColumn<QString>("name");
+        QTest::newRow("another name") << "Strings";
+        QTest::newRow("the same name") << "Lead";
+    }
+    void newTrackWithTheSameNumber() {
+        QFETCH(QString, name);
+        Desk s;
+        const StableId lead = s.add("Lead");
+        s.arm(lead);
+        s.playThree();
+        s.press("actionRecord");
+        s.doc->undo();
+        QCOMPARE(s.notes(lead), std::size_t(999));
+        s.doc->redo();  // the very state of before: it is the take's track again
+        QVERIFY(!s.shown("takeUseArmed"));
+        s.click("takeKeep");
+        QVERIFY2(!s.rec->hasPendingTake(), qPrintable(s.said()));
+        QCOMPARE(s.notes(lead), std::size_t(3));
+        s.doc->undo();
+
+        s.arm(lead);
+        s.playThree();
+        s.press("actionRecord");
+        s.doc->undo();
+        QCOMPARE(s.add(name), lead);
+        const std::string before = json(s.doc);
+        s.click("takeKeep");
+        QCOMPARE(json(s.doc), before);
+        QCOMPARE(s.rec->pendingTake().size(), std::size_t(3));
+        QVERIFY2(s.said().contains("The track \"Lead\" is no longer in the song. The recording waits"), qPrintable(s.said()));
+        // The way on that the text names: nothing is written before Keep is pressed again.
+        QVERIFY(s.shown("takeUseArmed"));
+        s.click("takeUseArmed");
+        QVERIFY2(s.said().contains("Arm a track first"), qPrintable(s.said()));
+        s.arm(s.bass);
+        s.click("takeUseArmed");
+        QCOMPARE(json(s.doc), before);
+        QVERIFY2(s.said().contains("The recording is now for the track \"Bass\""), qPrintable(s.said()));
+        QVERIFY(!s.shown("takeUseArmed"));
+        s.click("takeKeep");
+        QVERIFY2(!s.rec->hasPendingTake(), qPrintable(s.said()));
+        QCOMPARE(s.notes(s.bass), std::size_t(3));
+        QCOMPARE(s.notes(lead), std::size_t(0));
+    }
+
+    // MG-5279 FR-009: the project file comes back as a new version of a song folder. It isn't certain that this is the
+    // song of the take, so the person says where the notes go.
+    void keptInAnotherSong() {
+        Desk s;
+        const QString file = s.d.filePath("first.mgproj");
+        QVERIFY(s.doc->save(file).ok());
+        s.arm(s.piano);
+        s.playThree();
+        s.press("actionRecord");
+        QVERIFY(s.doc->attachWorkspace(s.d.filePath("Folder song"), "Folder song").ok());
+        QVERIFY(s.doc->load(file).ok());
+        s.click("takeKeep");
+        QVERIFY2(s.said().contains("another song is open now"), qPrintable(s.said()));
+        QCOMPARE(s.notes(s.piano), std::size_t(1));
+        s.arm(s.piano);
+        s.click("takeUseArmed");
+        s.click("takeKeep");
+        QVERIFY2(!s.rec->hasPendingTake(), qPrintable(s.said()));
+        QCOMPARE(s.notes(s.piano), std::size_t(1 + 3));
+    }
+
+    void keptWithTheBeatsOfAnotherSong() {  // MG-5279 FR-009: a song with other ticks for a beat
+        Desk s;
+        s.arm(s.piano);
+        s.playThree();
+        s.press("actionRecord");
+        const std::vector<Note> take = s.rec->pendingTake();
+        Composition fine = piece();
+        fine.title = "Fine song";
+        fine.timeMap = TimeMap{960};
+        QVERIFY(s.doc->loadSong(fine, "open").ok());
+        s.arm(fine.tracks[0].id);
+        const auto before = s.doc->comp().tracks[0].notes;
+        s.click("takeKeep");
+        s.click("takeUseArmed");
+        QCOMPARE(s.rec->pendingTake().size(), take.size());
+        QCOMPARE(s.rec->pendingTake()[1].duration, take[1].duration * 2);  // the same beats
+        s.click("takeKeep");
+        QCOMPARE(s.doc->comp().tracks[0].notes.size(), before.size() + 3);
     }
 };
 
