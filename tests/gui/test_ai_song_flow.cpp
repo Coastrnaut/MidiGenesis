@@ -313,6 +313,7 @@ private slots:
     void olderRunIsNotOfferedAgain();        // MG-4871 (second reading N1)
     void refusedStartOfAPaidRunIsOffered();  // MG-4871 (second reading N1)
     void unclearRunIsAskedOnce();            // MG-4871 (second reading N1)
+    void olderPlanWithoutATraceIsAskedAbout();  // MG-4871 (ruling 502)
     void runThatCouldNotBeNotedIsTold();     // MG-4871 (second reading N2)
 };
 
@@ -1703,6 +1704,45 @@ void TestAiSongFlow::unclearRunIsAskedOnce() {
     QCOMPARE(questions.size(), 1);
     QCOMPARE(p.mock->calls(), asked);
     QCOMPARE(events(p.svc(), orch::kLlmPlanRunEvent), std::size_t(1));  // now it is known
+}
+
+// MG-4871 (ruling 502): a plan that an earlier version approved, in a song that holds no change, no record and no note. An offline run could
+// have ended without a change, so the page does not say that the generation has not started, and a run with a model is asked about once.
+void TestAiSongFlow::olderPlanWithoutATraceIsAskedAbout() {
+    Page p(ownSong());
+    QVERIFY2(p.approveWithoutARun(), qPrintable(p.flow->statusText()));
+    QVERIFY(orch::SongSessionPlanner(p.svc()).history().value().back().runsNoted);
+    p.reopen();
+    QVERIFY2(p.flow->canStartGeneration() && p.flow->statusText().contains("has not started"), qPrintable(p.flow->statusText()));  // a plan of now
+    {  // the approval as an earlier version wrote it: without the word on noted runs
+        std::optional<ws::EventRecord> approval;
+        {
+            auto rd = std::move(p.svc().store().read()).take();
+            for (const auto& e : rd->events(100000).value())
+                if (e.kind == orch::kLlmPlanAdoptedEvent) approval = e;
+        }
+        QVERIFY(approval);
+        const auto now = Json::parse(approval->payload).value();
+        Json before = Json::object();
+        for (const auto& [key, value] : now.asObject())
+            if (key != "runs_noted") before[key] = value;
+        approval->id = ws::processIdGenerator().next<ws::IdKind::Event>().value();
+        approval->payload = before.dump();
+        auto tx = std::move(p.svc().store().write()).take();
+        QVERIFY(tx->appendEvent(*approval).ok() && tx->commit().ok());
+    }
+    const int asked = p.mock->calls();
+    p.reopen();
+    int questions = 0;
+    p.flow->setStartAgainPrompter([&](const QString&) { return ++questions, false; });
+    const QString said = p.flow->statusText();
+    QVERIFY2(p.flow->canStartGeneration() && said.contains("does not say whether") && !said.contains("has not started"), qPrintable(said));
+    QVERIFY2(!said.contains("holds changes"), qPrintable(said));  // it holds none
+    QVERIFY(!p.flow->startGeneration());
+    settle();
+    QCOMPARE(questions, 1);
+    QVERIFY(!p.w->composerSession()->service()->isRunning());
+    QCOMPARE(p.mock->calls(), asked);
 }
 
 // MG-4871 (second reading N2): the song takes no note of the run, neither at its start nor at its end. The window says so and what

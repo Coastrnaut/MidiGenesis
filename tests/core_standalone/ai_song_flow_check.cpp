@@ -110,6 +110,11 @@ MG_TEST_MAIN(ai_song_flow_check) {
         AF_CHECK(ws::saveDraft(song, "main", "studio.song", "{\"session\":\"" + mine + "\"}").ok() && planRunTrace(song, *s5.latest) == PlanRunTrace::None);
         AF_CHECK(ws::saveDraft(song, "main", "studio.song", "{\"session\":\"" + mine + "\",\"revision\":\"r\"}").ok() && planRunTrace(song, *s5.latest) == PlanRunTrace::Ran);
         AF_CHECK(ws::saveDraft(song, "main", "studio.song", "{}").ok());
+        // Ruling 502: an approval of an earlier version has no word on noted runs, so a missing note tells nothing.
+        AF_CHECK(s5.latest->runsNoted);
+        auto older = *s5.latest;
+        older.runsNoted = false;
+        AF_CHECK(planRunTrace(song, older) == PlanRunTrace::Unclear);
         // A change that a composer session stored after the approval names no plan: nobody can say whose it is.
         const auto head = song.snapshot("main").take();
         AF_CHECK(ws::saveCandidate(song, head, "session/p1", head.envelope, "bassist", "composer session candidate p1 (bass)").ok());
