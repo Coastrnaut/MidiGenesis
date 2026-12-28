@@ -62,6 +62,8 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 - [ ] T034 [US2] Words of an answer that was brought back ("You can show or copy it"; Apply is off): checks in `latePanelBringsItBack`, `cantTellNotMarked` and `refusedShownOnceThenSeen`, then the texts; the status line says "The newest is shown" only when a panel shows it (`twoAnswersCounted`)
 - [ ] T035 [US2] Red test `secondSongInTheSameWindow` in tests/gui/test_api_verb_route.cpp, then the code: an answer is only given to a panel of its own song (src/gui/mainwindow.cpp, src/gui/ai_verb_panel.h)
 - [ ] T036 [US1] Core: a whole answer that came after Cancel is stored as `whole` (tests/ai/budget/api_verb_route_check.cpp, src/ai/api_verb_route.cpp)
+- [ ] T037 [US3] Red check in `recordsWithoutTextAreToldAndDeleted` (tests/gui/test_mg4207_session_record.cpp): the question of "Delete all records..." names the stored answers, No keeps them, Yes deletes them; then the sentence (src/gui/transcript_controls.cpp)
+- [ ] T038 [US2] Red test `askAfterCancelIsUsedOnceShown` in tests/gui/test_verb_reply_kept.cpp, then the code: an answer to Ask that arrived although the person pressed Cancel is marked used once shown (src/gui/ai_verb_panel.cpp)
 - [ ] T031 Own tests of MG-5231, MG-5239 and MG-5268 green in the joined tree, then the tests of the areas they touch
 
 ## Phase 6: Plants and polish
@@ -73,7 +75,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 ## Dependencies
 
-T001 → T002 → (T003, T009, T014 in parallel) → T004/T010 red → T005-T007 → T008 → T011-T012 → T013 → T015 → T016 → T017-T020. T027 → T028-T030 → T032-T036 → T031.
+T001 → T002 → (T003, T009, T014 in parallel) → T004/T010 red → T005-T007 → T008 → T011-T012 → T013 → T015 → T016 → T017-T020. T027 → T028-T030 → T032-T038 → T031.
 US2 needs US1's store; US3 needs US1's file.
 
 ## Implementation strategy

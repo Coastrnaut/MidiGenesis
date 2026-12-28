@@ -170,6 +170,8 @@ exactly as here except the guide sentence, which is not in the guide before the 
     can't be read, so call <id> may have been answered already; nothing was sent"
 14. Panel, the answer was used in another window (lead): "This answer was used already in another studio window. Nothing was
     changed."
+15. Question of Tools > Transcripts > "Delete all records...", a new last sentence (outside reader, second reading; the rest is
+    unchanged): "The stored answers of the Claude API for this song are deleted too, also those you didn't use."
 
 ## Complexity Tracking
 

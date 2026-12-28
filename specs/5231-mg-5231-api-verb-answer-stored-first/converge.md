@@ -1,6 +1,6 @@
 # Converge: how MG-5231 was joined with MG-5239 and MG-5268
 
-**Written by**: the builder of the join, not an outside reader. Outside reading: closeout/converge-5231-g12.md at 8c51e49c1b; what changed after it is still to be read.
+**Written by**: the builder of the join, not an outside reader. Outside reading: closeout/converge-5231-g12.md at 8c51e49c1b, and a second one at 2da41ac15b; what changed after that (N1 and the next line of the table below) is still to be read.
 **Joined**: ca51c63756 = MG-5231 at 215fd0d423 with MG-5239 and MG-5268 at a7cd5d1480 (which holds the gate-11 state 6ce317f03b).
 
 ## Place by place
@@ -36,6 +36,8 @@
 |---|---|---|
 | F1: an answer to Ask, or one in which the AI declined, came back at every opening as "that you didn't use" | It is marked used as soon as it has been shown (ruling 487) | `askAndDeclinedAreUsedOnceShown` in `test_verb_reply_kept` |
 | F2: an answer that was brought back can't be applied, but the words suggested it | The words say "You can show or copy it", and FR-006 says it too. Applying it is MG-5284 | `latePanelBringsItBack`, `cantTellNotMarked`, `refusedShownOnceThenSeen` |
+| N1 (second reading): "Delete all records..." also deletes the stored answers, and its question didn't say so | The question says: "The stored answers of the Claude API for this song are deleted too, also those you didn't use." | `recordsWithoutTextAreToldAndDeleted` in `test_mg4207_session_record` |
+| Second reading: an answer to Ask that came after Cancel was shown, but came back as "that you didn't use" | It is marked used as soon as it has been shown, like every answer to Ask | `askAfterCancelIsUsedOnceShown` in `test_verb_reply_kept` |
 | F4: a whole answer after Cancel was stored as `cut_off` | It is stored as `whole` | Case (c) of `answer_stored_first` |
 | F7: could a panel get another song's answer? | Yes, in one case: while the window **New song with AI** was open, its panel got the answer of the song that was opened beside it, and that song's own panel then didn't. An answer now goes only to a panel of its own song. A second stored song can't be opened in the same studio window at all (`doc.ws.attached`) | `secondSongInTheSameWindow` |
 | "The newest is shown" was said even when no panel showed it | Said only when a panel shows it | `twoAnswersCounted` |
@@ -81,6 +83,9 @@ Git names conflicts in `api_verb_route.h` and `api_verb_route.cpp`:
    holds for an answer to Ask and a declined one, once it has been shown.
 6. User folders with letters outside the Windows code page (Chinese letters on a western Windows, for example): no request goes
    out there, so nothing is paid or lost.
-7. Deleting the song's AI exchanges deletes its stored answers too, also paid ones that weren't used. The guide sentence (A1) says so.
+7. Deleting the song's AI exchanges deletes its stored answers too, also paid ones that weren't used. The question before it says
+   so, and so will the guide (A1). When one of the files can't be deleted, nothing says so and it stays on the disk.
 8. A whole answer that the panel's check refused stays unused and comes back at every opening until the person deletes it. An
-   older unused answer then waits behind it; the status line counts it and names the folder. MG-5284.
+   older unused answer then waits behind it; the status line counts it and names the folder. The same holds for the first chart
+   with errors, when a Write needed a repair request, and for an edit request that the AI declined after the person had pressed
+   Cancel, because its kind isn't looked at then. MG-5284.

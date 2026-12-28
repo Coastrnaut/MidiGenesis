@@ -224,7 +224,7 @@ song is opened again in a new studio.
 1. **Given** a stored answer in the answer area, **When** the person presses Delete and confirms, **Then** its file is gone and
    the song and the call record stay.
 2. **Given** a song with stored answers, **When** its records of AI exchanges are deleted, **Then** the song's stored answers
-   (used and unused) are deleted with them.
+   (used and unused) are deleted with them, and the question before it had said so. After No they all stay.
 3. **Given** a song archive or a song backup is made, **When** it is written, **Then** it holds no stored answer.
 
 ### Edge Cases
@@ -260,7 +260,8 @@ song is opened again in a new studio.
   today, the answer area MUST say that it is only in this window, and closing or a new send MUST ask first. The booking of the
   call MUST NOT change because of it.
 - **FR-006**: The file of an answer MUST be marked used by renaming (a) when its song or edit is applied or kept as a candidate
-  of the song, and (b) as soon as it has been shown, when it is an answer to Ask or one in which the AI declined. Saving it
+  of the song, and (b) as soon as it has been shown, when it is an answer to Ask (also one that arrived although the person pressed
+  Cancel, or although a setting stopped the request) or one in which the AI declined. Saving it
   elsewhere, hiding or copying it does not mark it. A rename that fails changes nothing else. An answer that was brought back
   (FR-007) can be shown, copied, saved or deleted, and the words MUST say no more than that; it can't be applied (MG-5284).
 - **FR-007**: When a song opens (every song-opening step that shows MG-4716's notice, writable or read-only), the newest stored
@@ -271,7 +272,8 @@ song is opened again in a new studio.
   file that is renamed afterwards is the refused or cut-off text that a panel has shown (FR-016).
 - **FR-008**: Nothing in this feature may send or resend a request.
 - **FR-009**: Delete in the answer area MUST delete the answer's stored file after a question, also once it is marked used;
-  deleting the song's records of AI exchanges MUST delete all the song's stored answers, used or not. Nothing deletes them by
+  deleting the song's records of AI exchanges MUST delete all the song's stored answers, used or not, and the question before it
+  MUST say that they are deleted too, also those that weren't used. Nothing deletes them by
   time: otherwise they stay until the person deletes them.
 - **FR-010**: Stored answers MUST NOT be in a song archive, a portable song or a song backup.
 - **FR-011**: A new sentence in the privacy guide or a consent text MUST wait for the owner's own yes (contracts/answer-file.md
