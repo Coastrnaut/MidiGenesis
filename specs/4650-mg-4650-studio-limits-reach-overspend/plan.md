@@ -9,8 +9,10 @@ limits are checked).
 
 Each studio window keeps its own record-only budget period in the song's provider ledger (MG-833), and the person's limits are
 checked only by the window's own count, which starts at zero after a restart. This feature adds one more check to the ledger's
-reservation, in the same write transaction: the person's limits against the song's total in all studio periods since the newest
-renewal, for the same way (Claude or a local model) as the window's count. A read that fails is an error, so nothing is sent; it
+reservation, in the same write transaction: the person's limits against the song's total in all studio periods since the start of
+the song's count (FR-014: the newest Start a new count by its place in the record, else the newest of a renewal and the kept
+first-check moment), for the same way (Claude or a local model) as the window's count. A window with the song open read-only
+sends nothing paid (FR-017). A read that fails is an error, so nothing is sent; it
 is never a total of zero. Attempt and audit rows name the provider profile id beside the kind.
 
 ## Technical Context

@@ -8,8 +8,11 @@
   windows share (would mix rows of two windows into one period and break MG-833).
 
 ## R2. Which rows count
-- **Decision**: session budgets whose label starts with "studio " (both stored forms); their attempts created after the newest
-  `budget.renewed` event whose subject is one of those budgets; attempts still open (reserved, dispatched) whatever their time;
+- **Decision**: session budgets whose label starts with "studio " (both stored forms); their attempts after the start of the
+  song's count (FR-014): after the newest Start a new count by its place in the record (ruling 484), else created at or after the
+  newest by time of the renewal (`budget.renewed` of one of those budgets) and the kept first-check moment (rulings 480, 481);
+  attempts still open (reserved, dispatched) whatever their time;
+  (Superseded wording: "created after the newest `budget.renewed` event", before rulings 480, 481 and 484.)
   charged by attemptCharge (open and uncertain at their reservation, released ones at zero, unknown cost never as zero).
 - **Rationale**: Clarifications Q1/Q2; the ledger's own charge rule keeps the view and admission in agreement (MG-463).
 - **Alternatives**: every session budget of the song (would count CLI campaigns that have their own limits); attempts of periods
@@ -25,11 +28,15 @@
   (breaks MG-4735's local count and stops paid sends because of free local ones).
 
 ## R4. Refusal codes and words
-- **Decision**: new codes `ws.budget.song_exceeded` and `ws.budget.song_cost_unknown`; PersistentBudgetProvider maps both to
+- **Decision**: new codes `ws.budget.song_exceeded`, `ws.budget.song_cost_unknown` and `ws.budget.song_count_unknown` (the kept
+  moment can't be read or written, or the clock is behind a start decided by time); PersistentBudgetProvider maps them to
   `budget.persistent_refused` (LimitExceeded) and passes the sentence without the "workspace provider budget:" prefix. The sentence
   follows limitReachedText: "it could go past your request limit of 2 (this song used 2 in its studio windows so far, this request
   up to 1); nothing was sent. The limit is set in AI settings (Provider parameters)". With a renewal: "since the renewal of
-  <yyyy-MM-dd HH:mm> UTC" in place of "so far".
+  <yyyy-MM-dd HH:mm> UTC" in place of "so far". (Superseded: since rulings 480 and 481 the sentence says "since <time> UTC",
+  "since you started a new count on <time> UTC" or "since the renewal of <time> UTC", and ends with the way out, "raise it there,
+  or choose Start a new count beside it to count this song again from 0"; every sentence is in the contract and the words file.)
+- A song open read-only in a window: `budget.song_read_only` from the budget layer, before anything is held (ruling 483).
 - **Rationale**: existing callers that branch on ws.budget.exceeded (batch, handoff) are not affected; the person reads the same
   shape of sentence as MG-4735's.
 
@@ -41,12 +48,16 @@
 ## R6. MG-4735's resumeInNewWindow
 - **Decision**: the span is bound only for a destination paid per request (the factory's paidDestination, MG-4379), so a model on
   this computer goes as before (FR-008). MG-4735's tests send to Claude at 127.0.0.1, which is not paid per request: their
-  expectations, resumeInNewWindow's "used 2 since this window opened" included, stay as they are. This feature's window tests use
+  codes, numbers and counts stay as they are. (Corrected after the outside reading of 12-28: MG-4735's words changed with
+  wording A43, "since this window opened or since its newest new count", and lost the advice to open the studio again, FR-012;
+  resumeInNewWindow's expected sentence changed with them.) This feature's window tests use
   a paid address (the MOCK still answers).
 - **Alternatives**: binding the span for every destination (would change MG-4735's passed tests, and hold back free local requests
   when an earlier row can't be read, against US2 AS3).
 
 ## R7. Known limits (not built)
 - Songs without a workspace (no stored ledger): the window's own count only. Follow-up proposed.
-- Provider studio test batches keep their own books, not the song's ledger.
+- Provider studio test batches keep their own books, not the song's ledger (Start a new count starts the finished ones again in
+  the window's count, ruling 485).
+- A copied song folder counts on its own from what it carried; a restored older backup lacks the later requests (finding 4).
 - No renewal action in the studio. Follow-up proposed.

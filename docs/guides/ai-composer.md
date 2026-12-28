@@ -520,8 +520,12 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   A paid request in a song with a song folder also counts what the song used in its earlier studio windows since the studio
   first checked this limit, the last renewal or the last time you pressed Start a new count beside the limits, whichever is
   latest, so closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new
-  count; raising one gives room. Start a new count counts the open song and this window from 0 again; what was spent stays spent
-  and other songs keep their count.
+  count; raising one gives room. Start a new count counts the open song and this window (finished test batches included) from 0
+  again; what was spent stays spent, a request or test batch still on its way keeps counting, and other songs keep their count.
+  If this computer's clock was wrong, set it right; if the studio still refuses, Start a new count counts the song from 0 again.
+  When the song is open in another studio window, this window has it read-only and sends nothing to a model that charges per
+  request: send from the other window, or close it and open the song again here. A model on this computer and Claude Code are
+  not affected.
   With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit.
   A test batch that is still open counts until you get its results, also after you open the studio and its song again.
   When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
@@ -545,7 +549,10 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   include an unknown cost are lower bounds. Restarting the studio or opening a new window does not make room under your
   limits: a paid request counts what the song used in all its studio windows since the studio first checked this limit, the
   last renewal or the last Start a new count, whichever is latest. Requests to Claude and to a local model are counted apart. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
-  explicit renewal opens a new period, and the old period stays listed.
+  explicit renewal opens a new period, and the old period stays listed; the studio itself has no renewal action, so in the
+  studio the way to count again from 0 is Start a new count. A copy of the song folder carries what the song had used and then
+  counts on its own, so each copy has the remaining room again; restoring an older backup of the song brings back its older
+  count, without the requests made after the backup.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 
 ### What is saved and when
