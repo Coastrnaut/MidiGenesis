@@ -599,7 +599,8 @@ outermost first, built by one provider factory:
    (`privacy.raw_media`). A text that is too long is refused before sending and never cut (`privacy.text_too_long`).
 4. **Budget.** Limits are checked before sending; with a workspace project the worst case is reserved first.
 5. **Consent.** Claude and servers on other computers are contacted only with your consent for that destination and
-   model; revoking cancels the request in flight and queued ones (`consent.revoked`).
+   model. Revoking cancels this window's request in flight and its queued ones (`consent.revoked`). A request already on its way
+   in another MidiGenesis program is not stopped.
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected (HTTP 401 or 403).
 7. **Adapter and guarded transport.** The network policy (allowlist, TLS, no redirects) is applied before any
    connection exists.

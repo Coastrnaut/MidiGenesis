@@ -485,8 +485,8 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   as requests too.
 - **What you allow:** one destination and one model, for this session (forgotten when MidiGenesis closes) or
   persistently. The consent dialog defaults to deny.
-- **Revoking:** the request in flight is cancelled and queued requests never start. Granting again does not restart the
-  refused work; you start it again yourself.
+- **Revoking** cancels this window's request in flight and its queued ones. A request already on its way in another MidiGenesis
+  program is not stopped. Granting again does not restart the refused work; you start it again yourself.
 - **Never on your behalf:** reopening a project, resuming a task, switching a task to another provider or choosing
   "retry" never grants consent. Only your answer in the consent dialog does. A request chain for a provider that
   needs consent but has no way to ask is refused before anything is sent (`factory.consent_missing`).
