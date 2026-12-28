@@ -577,7 +577,7 @@ void TestPrivateRoutes::new_song_window() {
         QVERIFY(s.w->document()->flushAutosave());
         QCOMPARE(BriefPanel(s.w->document()).brief().prompt, brief.prompt);
         const int calls = s.receiver->calls();
-        AiNewSongWindow window(s.w->document(), s.d.filePath("songs"));
+        AiNewSongWindow window(s.w->document(), [folder = s.d.filePath("songs")] { return folder; });
         AiVerbPanel* panel = window.panel();
         window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));
         QVERIFY2(!panel->outboundText().isEmpty(), qPrintable(QString::fromUtf8(state.name) + ": " + panel->statusText()));

@@ -827,7 +827,7 @@ void TestVerbReplyKept::newSongThatCannotBeStored() {
     const std::string reply = verbFile("replies/create_valid.txt");
     auto stub = std::make_shared<Stub>(reply);
     StudioDocument doc;
-    AiNewSongWindow win(&doc, tmp.filePath("songs"));
+    AiNewSongWindow win(&doc, [folder = tmp.filePath("songs")] { return folder; });
     Person person;
     person.answers(*win.panel());
     win.panel()->setTransport(stub);
@@ -1334,7 +1334,7 @@ void TestVerbReplyKept::briefReplyIsNamed() {
     StudioDocument doc;
     std::optional<AiNewSongWindow> window;
     std::optional<ProofEPanel> own;
-    if (newSong) window.emplace(&doc, tmp.filePath("songs"));
+    if (newSong) window.emplace(&doc, [folder = tmp.filePath("songs")] { return folder; });
     else own.emplace(*s.svc);
     ProofEPanel* panel = newSong ? window->findChild<ProofEPanel*>("proofEPanel") : &*own;
     QVERIFY(panel);
@@ -1679,7 +1679,7 @@ void TestVerbReplyKept::newSongWindowClosesAfterTheStop() {
         QTemporaryDir tmp;
         auto slow = std::make_shared<SlowStub>(text);
         StudioDocument doc;
-        AiNewSongWindow win(&doc, tmp.filePath("songs"));
+        AiNewSongWindow win(&doc, [folder = tmp.filePath("songs")] { return folder; });
         Person person;
         person.answers(*win.panel());
         bool stop = false;
@@ -1970,7 +1970,7 @@ void TestVerbReplyKept::briefPartStoresTheNewSong() {
             QVERIFY(notAFolder.open(QIODevice::WriteOnly));
         }
         StudioDocument doc;
-        AiNewSongWindow win(&doc, tmp.filePath("songs"));
+        AiNewSongWindow win(&doc, [folder = tmp.filePath("songs")] { return folder; });
         Person person;
         person.answers(*win.panel());
         ProofEPanel* brief = win.panel()->proofE();
@@ -2009,7 +2009,7 @@ void TestVerbReplyKept::briefPartStoresTheNewSong() {
 void TestVerbReplyKept::storedSongKeepsTheWindowForOtherAnswers() {
     QTemporaryDir tmp;
     StudioDocument doc;
-    AiNewSongWindow win(&doc, tmp.filePath("songs"));
+    AiNewSongWindow win(&doc, [folder = tmp.filePath("songs")] { return folder; });
     Person person;
     person.answers(*win.panel());
     win.panel()->setTransport(std::make_shared<PaidStub>(std::vector<std::string>{kProse, verbFile("replies/create_valid.txt")}));

@@ -19,6 +19,7 @@
 #include "midigenesis/workspace/store.h"
 
 class QLabel;
+class QPushButton;
 
 namespace mg::gui {
 
@@ -28,7 +29,8 @@ class StudioDocument;
 class AiNewSongWindow : public QDialog {
     Q_OBJECT
 public:
-    AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidget* parent = nullptr);
+    // MG-5250: `songsFolder` is asked each time: for the line that names the folder, and when the song is saved.
+    AiNewSongWindow(StudioDocument* doc, std::function<QString()> songsFolder, QWidget* parent = nullptr);
     ~AiNewSongWindow() override;
 
     // Create with this sentence, prepared for its preview (nothing is sent); brings the window forward.
@@ -36,6 +38,7 @@ public:
     AiVerbPanel* panel() const { return panel_; }
     QString statusText() const;
     QString savedFolder() const { return saved_; }
+    void showFolder();  // MG-5250: the folder may have changed in the settings
     // MG-3665: the one new-song path (also Open in the "ask for N" view): a new folder in songsFolder named from title
     // with the quick start's rule (" 2", " 3", ... until free), the chart stored there as its first version, then the
     // document attached. The reason when nothing could be stored (nothing attached). MG-4349: `notOpened` is not empty when
@@ -69,11 +72,19 @@ private:
     void store(const QString& sentence, bool wholeChart);
 
     StudioDocument* doc_;
-    QString songsFolder_;
+    std::function<QString()> songsFolder_;
     ws::MemoryWorkspaceStore staging_;
     std::optional<ws::WorkspaceService> svc_;
     AiVerbPanel* panel_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* place_ = nullptr;
+    // MG-5250: an applied song that could not be saved: it is still in memory, so it can be saved without a new request.
+    struct Unsaved {
+        QString sentence;
+        bool wholeChart = false, ofVerb = false;
+    };
+    std::optional<Unsaved> unsaved_;
+    QPushButton* save_ = nullptr;
     QString saved_;
 };
 

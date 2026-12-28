@@ -190,6 +190,8 @@ before a crash can be lost.
 **File > Back Up Now**, **File > Create Named Backup...** and scheduled backups (by default every 24 hours, keep 7)
 each write a verified copy under the song's `backups/` folder; **File > Backup Status...** shows the last success, any
 failure and when the next backup is due. Manual and named backups are never removed.
+Name the folder for new songs in **Settings > Advanced > Folder for new songs**. When it is in a synced folder such as OneDrive, the page suggests
+one that isn't. Songs made before stay where they are.
 **File > Export Portable Archive...** writes one `.mgarchive` file to move a song; keep the song folder itself on a local drive, not a network
 share or cloud-sync folder.
 

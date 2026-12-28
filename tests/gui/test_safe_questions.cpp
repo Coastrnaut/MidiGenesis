@@ -878,7 +878,7 @@ void TestSafeQuestions::enterInAFieldOfAnAiAction() {
 void TestSafeQuestions::enterInTheNewSongWindow() {
     QTemporaryDir d;
     StudioDocument doc;
-    AiNewSongWindow window(&doc, d.filePath("songs"));
+    AiNewSongWindow window(&doc, [folder = d.filePath("songs")] { return folder; });
     AiVerbPanel* panel = window.panel();
     auto paid = std::make_shared<Paid>(ai::localCompatibleCapabilities(false), fixture("ai_verbs/replies/create_valid.txt"));
     panel->setTransport(std::make_shared<ApiRouteVerbTransport>(apiRoute(paid, d.path()), [](const ar::Preview&, const QString&) { return true; }));

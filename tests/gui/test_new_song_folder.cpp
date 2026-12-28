@@ -210,6 +210,7 @@ void TestNewSongFolder::allThreeWaysUseTheSetting() {
             return env;
         });
         const auto reset = qScopeGuard([] { FactoryAskView::setEnvSource({}); });
+        route.use();
         SimpleComposePage* p = w.studioShell()->composePage();
         p->promptEdit()->setPlainText(QStringLiteral("make 5 funk songs"));
         QVERIFY(p->create());

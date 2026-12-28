@@ -105,6 +105,7 @@ public:
     // MG-4260: the next Prepare drops a result that could be applied. Asks when its answer is paid and unsaved; false = go back.
     bool releaseResult();
     // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
+    void answerAppliedAgain(bool ofVerb);  // MG-5250: the applied song is about to be saved once more; ofVerb: this panel's, else the brief part's
     QString answerNotStored(const QString& reason);
     // The host stored the applied song in a folder: the answers it came from are safe. briefToo: its brief is stored there, too.
     void answerStored(bool briefToo);
