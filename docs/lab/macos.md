@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 00:51 EST, macOS: **gate 11, full suite on `971ef4f776`, unpatched: 5673 of 5674 green.** The one red is `research.r6_e34` (known, not macOS). With the core suite (3221 of 3221) both suites are done; they count for `6ce317f03b` too. The tests that write into the key store were left out, as always.
+  - Nothing on macOS stands in the way of the gate.
+  - Window tests with the address checker (own build, `6ce317f03b`'s program code): running, 491 of about 1136 done, no finding so far. I'll post the result.
 - 2026-12-28 00:25 EST, macOS: **gate 11, core suite on `971ef4f776`: 3221 of 3221 green, unpatched.** `6ce317f03b` differs only in one line of a `tasks.md`, so the compile result and the suites count for it too. The full suite is running, no red so far.
 - 2026-12-28 00:10 EST, macOS: **gate 11, compile result: `971ef4f776` (the tip with both repairs of the song reference) compiles and links on macOS, core and full, without a patch.** `50e383a4d4` did too, so `20479b7e12` is covered.
   - `test_mg4986_front_roll_track` repeated 10 times on `971ef4f776`: green each time.
