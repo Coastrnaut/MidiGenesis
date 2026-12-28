@@ -16,9 +16,9 @@ implementation work is complete.
 ## Requirement Completeness
 
 - [x] CHK001 Is the moment an answer counts as used defined for every way the song can hold it (kept candidate, applied edit, applied Create, a new song stored later)? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are both stops defined, before the song holds the answer and after it holds it but before the mark, with what the next opening does in each? [Completeness, Spec §FR-002, §US2]
+- [x] CHK002 Are both stops defined, before the song holds the answer and after it holds it but before the mark, with what the next opening does in each? [Completeness, Spec §FR-002, §US2]
 - [x] CHK003 Is it defined which request facts a brought-back answer needs before it may be applied, and what happens when they are missing? [Completeness, Spec §FR-004]
-- [ ] CHK004 Are the answers of a new song that was never stored, and of one applied but not stored, both given a place where they are offered? [Completeness, Spec §FR-009, §Edge Cases]
+- [x] CHK004 Are the answers of a new song that was never stored, and of one applied but not stored, both given a place where they are offered? [Completeness, Spec §FR-009, §Edge Cases]
 - [x] CHK005 Is what Discard and Delete each do with the stored file stated, including whether anything is asked? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
@@ -26,26 +26,26 @@ implementation work is complete.
 - [x] CHK006 Is "the song holds the answer" defined in terms a reader can check against the song (a candidate naming the request, the newest chart equal to the answer's)? [Clarity, Spec §FR-002, §Assumptions]
 - [x] CHK007 Is "a new song's answer" defined without ambiguity, including when it stops being one? [Clarity, Spec §FR-009, §Clarifications]
 - [x] CHK008 Is the order of offered answers stated so that a question, declined, refused or cut-off answer can never hide an applicable one? [Clarity, Spec §FR-007]
-- [ ] CHK009 Is "applicable" defined (state, verb, facts) consistently between the spec and the data model? [Clarity, Spec §FR-003, data-model]
+- [x] CHK009 Is "applicable" defined (state, verb, facts) consistently between the spec and the data model? [Clarity, Spec §FR-003, data-model]
 
 ## Requirement Consistency
 
 - [ ] CHK010 Do FR-001 and FR-002 agree with MG-5231's take-for-use between windows, so that two windows still can't apply one answer? [Consistency, Spec §FR-005, research R1]
 - [x] CHK011 Is ruling 487 (Ask and declined marked once shown) kept unchanged and stated as kept? [Consistency, Spec §FR-007]
 - [x] CHK012 Do the read-only rules agree across FR-011, the edge cases and the contract (shown, nothing applied, nothing renamed)? [Consistency, Spec §FR-011, contract]
-- [ ] CHK013 Do the requirements agree with MG-4803 (no text or path in the call record, answers with a stored file not named as not kept)? [Consistency, Spec §FR-012, §Assumptions]
+- [x] CHK013 Do the requirements agree with MG-4803 (no text or path in the call record, answers with a stored file not named as not kept)? [Consistency, Spec §FR-012, §Assumptions]
 
 ## Scenario and Edge Case Coverage
 
 - [x] CHK014 Is an edit brought back after the song changed covered, with what the person keeps? [Coverage, Spec §FR-003, §US1]
-- [ ] CHK015 Are two studio windows on one song, and another studio opening the song between a take and a store, addressed? [Edge Case, Spec §Edge Cases, research R1]
+- [x] CHK015 Are two studio windows on one song, and another studio opening the song between a take and a store, addressed? [Edge Case, Spec §Edge Cases, research R1]
 - [x] CHK016 Is a song record that can't be read, a stored file that vanished or can't be read, and a file that can't be renamed after the store covered, each on the safe side? [Edge Case, Spec §Edge Cases]
 - [x] CHK017 Is a whole answer that came after Cancel covered? [Coverage, Spec §FR-008]
-- [ ] CHK018 Is the stop between storing a new song's folder and its mark named, with its effect? [Edge Case, research R5, contract]
+- [x] CHK018 Is the stop between storing a new song's folder and its mark named, with its effect? [Edge Case, research R5, contract]
 
 ## Money, Privacy and Measurability
 
-- [ ] CHK019 Is it stated that nothing in this feature sends, resends, books, settles or closes a request? [Completeness, Spec §FR-012]
+- [x] CHK019 Is it stated that nothing in this feature sends, resends, books, settles or closes a request? [Completeness, Spec §FR-012]
 - [x] CHK020 Is what the opening line may newly hold listed, and is it free of text? [Measurability, Spec §FR-004, data-model]
 - [x] CHK021 Can each success criterion be measured from the files, the song and the shown text alone? [Measurability, Spec §SC-001..SC-005]
 - [x] CHK022 Are the tests required to use the scripted stand-in and real process stops at the planted points? [Measurability, Spec §FR-013]
@@ -68,3 +68,6 @@ implementation work is complete.
   that MG-5231 built it, M1), FR-012 (with S4's kept line, as the reader asked), SC-001..SC-005 (SC-003 with S1's "one press"),
   FR-013, and the contract's "defaults" with the reader's words. The 17 open items carry the reader's mending sentences and wait
   for the next reading.
+- 2026-12-28: CHK002, CHK004, CHK009, CHK013, CHK015, CHK018 and CHK019 ticked by hand from the outside reader's written report
+  C:/GIT/MidiGenesis-tmp/closeout/converge-5284-g15.md ("Third short reading", Boxes: "paid-answers.md, met now"). CHK010 stays
+  open for the reader's next look (V1 is now in the contract, 4594bd3f17).

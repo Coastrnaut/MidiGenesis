@@ -17,14 +17,14 @@
 - [ ] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined
 - [ ] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
@@ -41,3 +41,7 @@
   markers, success criteria measurable and technology-agnostic, scope, primary flows. The six it calls open by S1 to S8 carry the
   mending sentences, and the two "no implementation details" items lost `call_record` and `ai_verb_panel.cpp` from the Assumptions
   (now in research.md); all eight wait for the next reading.
+- 2026-12-28: "All acceptance scenarios are defined" and "All functional requirements have clear acceptance criteria" ticked by hand
+  from the outside reader's written report C:/GIT/MidiGenesis-tmp/closeout/converge-5284-g15.md ("Third short reading", Boxes:
+  "requirements.md, met now"). Open for the reader: "testable and unambiguous" (V2), "edge cases" (V4 and the unreadable song; both
+  now in the texts, 4594bd3f17) and "measurable outcomes" until a green log.
