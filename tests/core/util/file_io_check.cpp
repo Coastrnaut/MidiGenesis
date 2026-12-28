@@ -92,7 +92,7 @@ std::vector<fs::path> leftovers(const fs::path& target) {
 void makeOld(const fs::path& p, int hours) {
     std::error_code ec;
     fs::last_write_time(p, fs::file_time_type::clock::now() - std::chrono::hours(hours), ec);
-    expect(!ec, "the age of " + mg::pathToUtf8(p.filename()) + " is set");
+    expect(!ec, "the age of a file is set: " + ec.message());  // without its name, which can be a damaged one (MG-4970)
 }
 constexpr int kDay = 24;
 
