@@ -140,6 +140,8 @@ private slots:
     void syncedFolderIsNamed();
     void unusableFolderCostsNothing();
     void keptDraftFollows();
+    void changeByAnotherProgramIsSeen();
+    void otherReasonOffersNoSave();
 };
 
 void TestNewSongFolder::allThreeWaysUseTheSetting_data() {
@@ -233,9 +235,10 @@ void TestNewSongFolder::defaultStays() {
     const QString documents = native(QDir(qt::studioDocumentsFolder()).filePath("MidiGenesis"));
     Route route;
     MainWindow w(opts(d));
-    QCOMPARE(w.studioShell()->newSongFolder(), documents);
+    QCOMPARE(native(w.studioShell()->newSongFolder()), documents);
     AiNewSongWindow* win = prepared(w, route);
-    QVERIFY(win && placeText(win).contains(documents));
+    QVERIFY(win);
+    QVERIFY2(placeText(win).contains(documents), "New song with AI names no folder before Send");
     auto* wizard = qobject_cast<QuickStartWizard*>(w.studioShell()->openNewSongWizard());
     QVERIFY(wizard);
     QCOMPARE(part<QLineEdit>(wizard, "quickStartParent")->text(), documents);
@@ -393,6 +396,47 @@ void TestNewSongFolder::keptDraftFollows() {
     kept(defaultNewSongFolder());  // a draft from before this setting
     settings.remove(QStringLiteral("quickstart/filledFolder"));
     QCOMPARE(shown(), native(first.path()));
+}
+
+// FR-009: another studio changed the folder; the line is right when the person is back in this window.
+void TestNewSongFolder::changeByAnotherProgramIsSeen() {
+    QTemporaryDir d, first, second;
+    Route route;
+    MainWindow w(opts(d));
+    w.studioShell()->setNewSongFolder(first.path());
+    AiNewSongWindow* win = prepared(w, route);
+    QVERIFY(win);
+    QVERIFY2(placeText(win).contains(native(first.path())), qPrintable(placeText(win)));
+    {  // the file is written over, as by another program
+        QSettings now(d.filePath("settings.ini"), QSettings::IniFormat), other(d.filePath("other.ini"), QSettings::IniFormat);
+        for (const QString& key : now.allKeys()) other.setValue(key, now.value(key));
+        QVERIFY(setNewSongFolder(other, second.path()).ok());
+        other.sync();
+    }
+    QFile from(d.filePath("other.ini")), to(d.filePath("settings.ini"));
+    QVERIFY(from.open(QIODevice::ReadOnly) && to.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    to.write(from.readAll());
+    to.close();
+    QEvent back(QEvent::WindowActivate);
+    QApplication::sendEvent(win, &back);
+    QVERIFY2(placeText(win).contains(native(second.path())), qPrintable(placeText(win)));
+}
+
+// FR-010: a song folder was opened meanwhile. Another folder for new songs can't help, so neither the advice nor the button comes.
+void TestNewSongFolder::otherReasonOffersNoSave() {
+    QTemporaryDir d, songs;
+    Route route;
+    MainWindow w(opts(d));
+    w.studioShell()->setNewSongFolder(songs.path());
+    AiNewSongWindow* win = prepared(w, route);
+    QVERIFY(win && answered(win));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("Open song"), "Open song").ok());
+    (void)win->panel()->applyResult();
+    QVERIFY2(win->isVisible() && win->savedFolder().isEmpty() && win->statusText().contains("already open"), qPrintable(win->statusText()));
+    QVERIFY2(!win->statusText().contains("Save the song"), qPrintable(win->statusText()));
+    QVERIFY(part<QPushButton>(win, "aiNewSongSave")->isHidden());
+    QVERIFY(!win->panel()->keptReplyText().isEmpty());  // the answer is still kept
+    QCOMPARE(songsIn(songs.path()).size(), 0);
 }
 
 MG_QTEST_MAIN(test_new_song_folder, TestNewSongFolder)
