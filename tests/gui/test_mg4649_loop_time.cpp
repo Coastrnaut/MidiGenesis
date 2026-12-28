@@ -112,10 +112,10 @@ struct Song {
         service(s)->setRoleClock([now = now] { return now->load(); });
     }
     // A run interrupted during its second request.
-    void run() {
+    void run(int calls = 32) {
         ComposerSessionService::StartParams p;
         p.useProvider = p.useTools = true;
-        p.providerCalls = 32;
+        p.providerCalls = calls;
         p.roles = orch::aiSongSessionRoles();
         interruptAt(s, 2);
         QVERIFY2(service(s)->startFromPlanText(kPlan, p), qPrintable(service(s)->statusText()));
@@ -142,6 +142,7 @@ private slots:
     void reopenSendsNothing();
     void resumeGivesNewTime();
     void freeModelWords();
+    void timeStopNoCallsLeft();
     void firstRunOfflineNamed();
     void killAndRestart();
     void childStopsThenWaits();
@@ -215,6 +216,21 @@ void TestMg4649LoopTime::freeModelWords() {
     if (QTest::currentTestFailed()) return;
     const QString said = service(song.s)->statusText();
     QVERIFY2(said.contains(kTimeStop + kFreeResume) && !said.contains(QStringLiteral("paid")), qPrintable(said));
+}
+
+// FR-007 (outside reading of 12-28, finding 10): when the run has no calls left at the time stop, the words don't promise that
+// Resume sends again; they say the run has no calls left.
+void TestMg4649LoopTime::timeStopNoCallsLeft() {
+    Song song;
+    song.open(true);
+    if (QTest::currentTestFailed()) return;
+    song.run(4);
+    if (QTest::currentTestFailed()) return;
+    song.resumeIntoTheTimeLimit();
+    if (QTest::currentTestFailed()) return;
+    const QString said = service(song.s)->statusText();
+    QCOMPARE(song.s.requests.count(), 4);
+    QVERIFY2(said.contains(QStringLiteral("this run has no calls left")) && !said.contains(QStringLiteral("with new time")), qPrintable(said));
 }
 
 // FR-003, FR-007 (converge T018): in a first run (not resumed) a role whose loop uses up its time is done offline and named among
