@@ -5,7 +5,8 @@
 - **Decision**: a new seam that answers "gone" only on the system's own no-such-process answer.
 - **Rationale**: `processStartTime(pid)` returns nothing both for a gone process and for one it may not read (Windows
   `OpenProcess` access denied; `host_info_unavailable.cpp` always), so using it would remove a live process's file.
-- **Alternatives**: `processStartTime` (rejected, above); file age (rejected: a guess, and a slow save under load is old).
+- **Alternatives**: `processStartTime` (rejected, above); file age instead of this
+  (rejected: a guess, and a slow save under load is old). The age is asked as well, see R6.
 
 ## R2 When to clear
 
@@ -34,3 +35,19 @@
 - **Installation id**: Windows `MachineGuid` (registry, 64-bit view), Linux `/etc/machine-id`, macOS `gethostuuid`. Only the
   hash of name and id is written, never the id. A copied disk image has the same id; then the name still differs as a rule.
 - **Hash**: FNV-1a 64 (no dependency on the hash library from the platform layer); it only has to be stable, not secret.
+
+## R6 The newest bytes only in the temporary file
+
+- **Decision**: a leftover younger than 7 days is never removed (ruling 486).
+- **Rationale**: a save that is stopped after writing and before replacing leaves the newest bytes only there. A week is time enough to
+  miss the work and look for it; after it the file is what the person sees as rubbish.
+- **Alternatives**: remove it at once and trust the recovery journal (rejected: not every saved file has a journal); keep every whole
+  file for ever (rejected: a whole file and a cut one look the same, and the heap this feature removes would come back).
+
+## R7 The longer name
+
+- **Decision**: try the marked name, and when it can't be created, the name without the mark once.
+- **Rationale**: the limits differ (260 characters of a path on Windows without long paths, 255 bytes of a name on Linux and macOS), so
+  the system is asked instead of counting. A save that fails for another reason fails the second time with the same reason.
+- **Alternatives**: a shorter mark for all (rejected: more computers with the same mark); a file outside the folder (rejected: the last
+  step must be a rename on the same drive).

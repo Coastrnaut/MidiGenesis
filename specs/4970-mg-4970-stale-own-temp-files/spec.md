@@ -41,29 +41,39 @@ another program reading the folder (a DAW, a test that counts files) sees it.
   computer can't be told and nothing is cleared (lead 2026-12-28: a file that may come from another computer is kept).
 - Q: The process id in the name runs now, but another program has taken the number. → A: Kept, as in the answer of 2026-12-25;
   now with a test of its own (FR-005 b2).
+- Q: A save is stopped after it wrote its temporary file and before that file takes the target's place. The newest bytes are then
+  only there. May the next save remove it? → A: Not for 7 days (ruling 486). A file younger than 7 days is never removed, whatever
+  its size, so that a person can still get the bytes back. A file dated in the future or without a readable age is kept too.
+- Q: The mark makes the temporary name 17 characters longer. What happens to a save whose path or name only just fits? → A: It must
+  not fail for that (ruling 486). When the long name can't be created, the save uses the name without the mark, as before this
+  feature. If that save is stopped, its file is never removed, because nothing says whose it is.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No hidden leftovers after a stopped save (Priority: P1)
 
 A person's export or clip save was stopped (killed, crashed, power cut) inside its write. The next time the same file is
-saved, the hidden leftover from the stopped save is gone and the folder holds only the person's files.
+saved a week or more later, the hidden leftover from the stopped save is gone and the folder holds only the person's files. Until
+then it stays, because it can hold the newest bytes.
 
-**Independent Test**: plant `.<name>.<this computer's mark>.<id of a finished process>-1.tmp` beside a target, save the target, check the planted
+**Independent Test**: plant `.<name>.<this computer's mark>.<id of a finished process>-1.tmp`, 8 days old, beside a target, save the target, check the planted
 file is gone and the target holds the new bytes.
 
 **Acceptance Scenarios**:
 
-1. **Given** a leftover `.clip.mid.<mark>.<id>-3.tmp` (this computer's mark) whose process no longer runs, **When** `clip.mid` is saved, **Then** the
+1. **Given** a leftover `.clip.mid.<mark>.<id>-3.tmp` (this computer's mark), 8 days old, whose process no longer runs, **When** `clip.mid` is saved, **Then** the
    leftover is removed and `clip.mid` holds the new bytes.
 2. **Given** a temporary file of a process that still runs (another save in progress), **When** the same target is saved,
    **Then** that file is left untouched.
-3. **Given** files that only look similar (`clip.mid.123-1.tmp` without the dot, `.clip.mid.abc-1.tmp`, `.other.mid.123-1.tmp`,
-   a folder of that name), **When** `clip.mid` is saved, **Then** none of them is touched.
+3. **Given** files that only look similar (`clip.mid.<mark>.123-1.tmp` without the dot, `.clip.mid.<mark>.abc-1.tmp`,
+   `.other.mid.<mark>.123-1.tmp`, a folder or a link of the pattern's name), **When** `clip.mid` is saved, **Then** none of them is touched.
 4. **Given** a leftover with another computer's mark (a network or synced folder) whose process id is not running here,
    **When** the same target is saved, **Then** it is left untouched.
 5. **Given** a leftover that cannot be removed (read-only, held open), **When** the target is saved, **Then** the save
    still succeeds and the leftover stays.
+6. **Given** a leftover of this computer whose process no longer runs and which is younger than 7 days, **When** the same target is
+   saved, **Then** it is left untouched with every byte.
+7. **Given** a target whose path only just fits, **When** it is saved, **Then** the save succeeds as before this feature.
 
 ### Edge Cases
 
@@ -72,6 +82,10 @@ file is gone and the target holds the new bytes.
 - This program's own process id in a name (an earlier save of this run that is still being written, or a counter clash)
   is never removed.
 - A process id too large to be one is treated as not matching the pattern (left alone).
+- A save stopped between writing and replacing leaves a whole temporary file with the newest bytes, while the target is older or
+  missing. It is kept for 7 days. The recovery journal and the stored versions cover most of this case.
+- A copied disk image, a container or a sandbox can have this computer's name and installation id but process ids of its own. If two
+  of them write the same target in one folder, only a file 7 days old can be taken for a stopped one.
 - The clearing never makes a save fail and never changes what a save reports.
 
 ## Requirements *(mandatory)*
@@ -79,19 +93,24 @@ file is gone and the target holds the new bytes.
 - **FR-000**: A durable save MUST name its temporary file `.` + T's file name + `.` + this computer's mark + `.` + process id
   + `-` + counter + `.tmp`; the mark is 16 lowercase hex characters derived from the computer's name and the id of its
   installation, the same on every run of this computer and different on two computers of the same name.
-- **FR-001**: Before writing its temporary file, a durable save of target T MUST look in T's folder for plain files named
+- **FR-001**: Before writing its temporary file, a durable save of target T MUST look in T's folder for plain files (never
+  folders, and never links) named
   exactly `.` + T's file name + `.` + this computer's mark + `.` + one or more digits + `-` + one or more digits + `.tmp`.
   When the computer's name or the id of its installation cannot be read it MUST remove nothing.
-- **FR-002**: It MUST remove such a file only when the process id in its name is not this program's and no process with
-  that id is running.
-- **FR-003**: It MUST never remove or change any other file or folder.
+- **FR-002**: It MUST remove such a file only when the process id in its name is not this program's, no process with
+  that id is running, and the file was last written 7 days ago or earlier.
+- **FR-003**: It MUST never remove or change any other file, folder or link.
 - **FR-004**: A removal that fails MUST be ignored; the save result is unchanged.
-- **FR-005** (planted tests): (a) a planted leftover of a finished process is removed by the next save; plant: no clearing
+- **FR-005** (planted tests): (a) a leftover of a finished process, 8 days old, is removed by the next save; plant: no clearing
   → red; (b) a leftover naming a running process (the test's own) is kept; plant: liveness not checked → red; (b2) a
   leftover with the id of another process that runs is kept until that process has ended; same plant → red; (c) the
   look-alike names of Story 1 scenario 3 are kept; plant: a looser name match → red; (c2) a leftover with another
-  computer's mark and an id that is not running here is kept, and so is one without a mark; plant: mark not compared → red; (d) cli.group5_midi_export_e2e no
-  longer needs its own clean-up of such files (its retry stays as a guard).
+  computer's mark and an id that is not running here is kept, and so is one without a mark; plant: mark not compared → red; (d) cli.group5_midi_export_e2e
+  removes no such file by hand: an attempt that was killed inside its own write leaves it, and the next attempt has a folder of its
+  own; (e) a leftover younger than 7 days (just written, 6 days and 23 hours old, dated tomorrow) is kept with every byte; plant: the
+  age not looked at → red; (f) a save whose name or path only fits without the mark succeeds; plant: no second name → red.
+- **FR-006**: When the temporary file can't be created under the name of FR-000, the save MUST try the name without the mark once. So
+  the longer name never makes a save fail that worked before.
 
 ## Success Criteria *(mandatory)*
 
