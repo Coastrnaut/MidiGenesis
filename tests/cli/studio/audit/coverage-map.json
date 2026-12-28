@@ -143,6 +143,7 @@
     "dialog:QFileDialog:Export production bundle into": "studio:export",
     "dialog:QFileDialog:Export song": "studio:export",
     "dialog:QFileDialog:FluidSynth library": "none:playback",
+    "dialog:QFileDialog:Folder for new songs": "none:open",
     "dialog:QFileDialog:Folder for the new song": "none:open",
     "dialog:QFileDialog:Folder for the recovery copy": "none:saved",
     "dialog:QFileDialog:Import MIDI": "none:open",
