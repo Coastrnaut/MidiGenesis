@@ -7,13 +7,15 @@
 ## Summary
 
 MG-5231 marks a stored answer used (rename to `.used.txt`) before the song holds it, offers a brought-back answer for showing and
-copying only, and never offers a new song's answer. This feature adds a middle state, **taken** (`.taken.txt`), set where today's
-take-for-use renames; the file becomes **used** only once the song holds the answer, and every opening of a writing window resolves a
-taken file: held by the song → used, not held → unused again and offered. A brought-back whole answer of Create, Section edit or
-Global change runs through the panel's normal reply path (chart check, locks, preview, Apply) with no send, using request facts that
-the opening line records from now on (verb; for an edit the base revision and bars). The New song with AI window offers the answers
-of new songs that were never stored. Discard marks used; claims of a stored answer last as long as a panel holds it; an Ask,
-declined, refused or cut-off answer never stands in front of an applicable one.
+copying only, and never offers a new song's answer. This feature adds a middle state, **taken** (`.taken.txt`, with the time it was
+taken), set only when the person presses Apply; the file becomes **used** only once the song holds the answer, and every opening of a
+writing window resolves a taken file: held by the song → used, not held → unused again and offered, once the give-back rule allows.
+At the opening a brought-back answer is only checked and shown (ruling 508, S1). A whole answer of Create, Section edit or Global
+change is checked against the facts that the opening line records from now on (verb, branch, base revision, scope codes, permitted
+fields, dialect; no text), without the person's sentence, which is not stored (S6); Apply then goes the normal way (preview, locks,
+Apply) with no send. A new song's answers are found through a two-step `song-stored` mark that names the stored song's id (S2). A
+held, saved or discarded brought-back answer gets MG-4803's kept line in the record of its own key (S4, ruling 498). F4 and F7 are
+built by MG-5231 already (M1).
 
 ## Technical Context
 
@@ -25,8 +27,9 @@ declined, refused or cut-off answer never stands in front of an applicable one.
 **Storage**: files only: the song's answers folder `<app data>/claude-api/projects/<key>/replies/` (outside every song), its call
 record `calls.jsonl` (no text, no path), and the song's own workspace (candidates, revisions, kept chart text), unchanged in format
 
-**Testing**: CTest; `mg_core_tests api_verb_route_check <case>` for the route (child processes of the test binary for real stops);
-`mg_studio_tests` Qt tests offscreen (`QT_QPA_PLATFORM=offscreen`, timeout), scripted stand-in transport only, no outbound connection
+**Testing**: CTest; `mg_core_tests api_verb_route_check <case>` for the route (a child of `mg_core_tests` for a real stop in the
+route); `mg_studio_tests` Qt tests offscreen (`QT_QPA_PLATFORM=offscreen`, timeout), with a child of `mg_studio_tests` for a window's
+real stop between take and store (M6); scripted stand-in transport only, no outbound connection
 
 **Target Platform**: Windows x64 (runs of record), Linux x64 and macOS arm64 (development)
 
@@ -36,7 +39,8 @@ record `calls.jsonl` (no text, no path), and the song's own workspace (candidate
 record (tens of small files); within the opening's existing 2 s window-thread budget (ruling 368)
 
 **Constraints**: nothing sent, booked, settled or closed (FR-012); no text or path in the call record (MG-4803 FR-008); a read-only
-window renames nothing; every doubt leaves the answer offered (offering twice is safe, losing it isn't; applying twice is refused)
+window renames nothing; every doubt about losing leaves the answer offered, every doubt about another studio using it leaves it taken
+and named (ruling 508, S3); applying twice is refused
 
 **Scale/Scope**: four verbs, one answers folder per song key, a handful of unused answers per song
 
@@ -50,7 +54,7 @@ window renames nothing; every doubt leaves the answer offered (offering twice is
 | IV Verified MIDI correctness | A brought-back answer goes through the same chart check and locks as a fresh one |
 | V Proportionate, honest verification | Each FR has a test that stops a real process at the planted point; plants as patches |
 | VI Honest claims | The status line names what is offered and where; no answer is called applied unless the song holds it |
-| VII Provenance, privacy | The answers folder stays outside the song and out of archives; the call record gets facts (verb, revision id, bar numbers), no text |
+| VII Provenance, privacy | The answers folder stays outside the song and out of archives; the call record gets facts (verb, branch, revision id, scope codes, field names, dialect), no text and no path; the guide's privacy page says so (T026) |
 | Studio 2.0 | One workspace service; apply/keep are its atomic commits; stale revision refusal for edits (`candidate.stale`) |
 
 Gate: passes. No violation to justify.
@@ -74,50 +78,76 @@ specs/5284-mg-5284-stored-answers-offered-again/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/ai/api_verb_route.h   RequestFacts; UnusedAnswer gains verb/base/bars/newSong/taken; takeAnswer, settleTaken,
-                                          giveBackTaken, newSongAnswers, markSongStored
-src/ai/api_verb_route.cpp                 open line facts; taken state; resolve at opening; new-song listing; cut-off state (F4)
-src/gui/api_verb_transport.cpp/.h         passes RequestFacts to send(); keptAnswers() with the new fields
-src/gui/ai_answer_box.cpp/.h              takeForUse renames to taken; markUsed after the song holds it; Discard marks used (F3)
-src/gui/ai_verb_panel.cpp/.h              brought-back answer through the reply path (no send); resolve at opening; claims (F6)
-src/gui/ai_new_song_window.cpp/.h         offers new songs' answers; markSongStored when the song is stored
-src/gui/mainwindow.cpp                    offerUnusedApiAnswers: resolve taken files first; never a New song panel (F7)
-tests/ai/budget/api_verb_route_check.cpp  route cases (facts, taken, resolve, new-song listing, F4)
+include/midigenesis/ai/api_verb_route.h   RequestFacts; UnusedAnswer gains key/verb/branch/facts/newSong/taken/takenAt; takeAnswer,
+                                          settleTaken, giveBackTaken, newSongAnswers, markSongStoring, markSongStored
+src/ai/api_verb_route.cpp                 open line facts (`brief` for the brief part); taken state; answerName knows `.taken.txt`
+                                          (forgetAnswers, answerOnDisk, giveBackNeverSent, resendRefusal, storeAnswer); resolve at
+                                          opening; give-back through earliestRunningStart (MG-5277); openCallsInKey lets a booked call
+                                          with a kept line go also when its file is stored (ruling 498)
+src/gui/api_verb_transport.cpp/.h         passes RequestFacts to send(); keptAnswers() with the new fields; recordOutcome to the
+                                          answer's key (M5)
+src/gui/ai_answer_box.cpp/.h              take on Apply only; markUsed after the song holds it; Cancel and "Put aside" discard (S7)
+src/gui/ai_verb_panel.cpp/.h              brought-back answer checked and shown at opening (no keep, no send); a request built from
+                                          the facts without a sentence; claims by key and call (F6)
+src/gui/ai_new_song_window.cpp/.h         offers new songs' answers; the two-step song-stored mark
+src/gui/mainwindow.cpp                    offerUnusedApiAnswers: resolve taken files first (F7 is built by MG-5231)
+src/gui/ai_proof_e_panel.cpp              the brief part's requests carry verb `brief` (M4)
+tests/ai/budget/api_verb_route_check.cpp  route cases (facts, taken, resolve, give-back, new-song listing, taken name, kept line)
 tests/gui/test_mg5284_answers_offered_again.cpp   window cases, offscreen, with real stops in child processes
-tests/core/CMakeLists.txt, tests/gui/CMakeLists.txt   test registration
+tests/core/CMakeLists.txt, tests/qt/CMakeLists.txt   test registration
 ```
 
 **Structure Decision**: the existing layout; no new library or folder.
 
 ## Design
 
-1. **Request facts on the opening line** (FR-004). `send()` takes an optional `RequestFacts{verb, baseRevision, bars}`; the open line
-   carries `verb` (`create|ask|section_edit|global_change`) and for an edit `base_revision` (revision id) and `bars` (`[first,last]`).
-   No text. An older open line without them reads as "facts unknown".
-2. **Taken state** (FR-001, FR-002). `takeAnswer(file)` renames `api-call-<n>[-k].txt` to `.taken.txt`; `settleTaken` renames taken
-   to `.used.txt`; `giveBackTaken` renames taken back. The panel takes where it took for use (before keep / importChart), and settles
-   only after the song holds the answer: after `flow_->keep` returns ok for a candidate, after `importChart` for a song with a folder,
-   after the New song window stored the song for a song in memory. A failure gives it back (FR-017 of MG-5231 unchanged).
-3. **Resolve at opening** (FR-002, FR-005). In a writing window, before the offer, each `.taken.txt` of the song is held when a
-   candidate in the song names its request (`call_record`) or, for Create, when the song's newest kept chart text equals the answer's
-   chart; held → settle, not held → give back and offer. Read-only: nothing renamed; a taken file is shown as "taken by another
-   window or stopped" and not applied. The same test refuses a second keep or apply (FR-005).
-4. **Brought-back answer applied** (FR-003). `showKeptAnswer` builds the panel's request from the facts and the open song, then feeds
-   the stored text into the reply path as a result that was not sent (`VerbSendResult` with `broughtBack`); the transport is not
-   called. An edit whose `baseRevision` is not the song's head is refused with `candidate.stale`'s words; facts unknown → shown,
-   copied, saved, deleted only, with the reason.
-5. **Order** (FR-007). `unusedAnswers` sorts: applicable (whole, known facts, Create/edit) first, newest first; then whole answers with
-   unknown facts; then Ask and declined; then refused or cut-off. Only the first is put into the panel; the status line counts all.
-6. **Discard** (FR-006): `Choice::Discard` marks used (taken → used, or unused → used) and says where the file stays.
-7. **Cancel after a whole answer** (FR-008): the answer state is `whole` when the text ended with the model's own stop, also after a
-   Cancel; `cut_off` only when it didn't.
-8. **New song answers** (FR-009). `newSongAnswers(folder)` lists unused or taken answers of keys whose opening lines say
-   `no_stored_song` and that hold no `song-stored` mark; the New song window offers the newest and names the count and folder.
-   `markSongStored(folder, key)` writes `projects/<key>/song-stored` (empty, atomic) when the New song window stores the song.
-9. **Claims** (FR-010): a claim lives while a panel holds the answer and is released when it lets the answer go, not at the next
-   opening; `offerUnusedApiAnswers` skips panels of a song in memory (F7).
+1. **Request facts on the opening line** (FR-004, S5). `send()` takes an optional `RequestFacts`; the open line carries `verb`
+   (`create|ask|section_edit|global_change|brief`), `branch` (branch id), for an edit `base_revision` (revision id), for a Section edit
+   `occurrence`, `lanes` (the chart's fixed lane codes; a track name the person typed never goes in) and `ticks` (`[first,last]`), for a
+   Global change `fields` (the permitted field names), for Create `dialect`. Codes and numbers only. `model` and `request_sha256` are
+   on the line already and are used. An older open line without the facts reads as "facts unknown". The brief part (`ProofEPanel`)
+   sends with `brief` (M4).
+2. **Taken state** (FR-001, FR-002, S1). `takeAnswer(key, call)` renames `api-call-<n>[-k].txt` to `.taken.txt` and records the time
+   it was taken; `settleTaken` renames taken to `.used.txt`; `giveBackTaken` renames taken back. The panel takes only when the person
+   presses Apply, and settles only after the song holds the answer: after `flow_->keep` returns ok for a candidate, after `importChart`
+   for a song with a folder, after the New song window stored the song for a song in memory. A failure gives it back (MG-5231 FR-017
+   unchanged). `answerName` knows `.taken.txt`, so `forgetAnswers` removes it (privacy) and `answerOnDisk`, `giveBackNeverSent`,
+   `resendRefusal` and `storeAnswer`'s name check see it (money) (FR-015, M2).
+3. **Resolve at opening** (FR-002, FR-005, S8). In a writing window, before the offer, each `.taken.txt` of the song is held when a
+   candidate in the song names its request (call **and** request sha256 equal; a discarded candidate counts), or, for Create, when a
+   version of the song's history on the recorded branch holds the answer's chart byte for byte; held → settle, not held → give back and
+   offer. A new song's taken file is given back only when `earliestRunningStart` (MG-5277) shows that every studio running at its
+   take time has ended; when that can't be told it stays taken and the window says so (S3, ruling 508). Read-only: nothing renamed; a
+   taken file is shown as taken by another window or left by a stop, never applied. The same test refuses a second keep or apply.
+4. **Brought-back answer checked and shown** (FR-003, S1, S6). At the opening `showKeptAnswer` builds the request from the recorded
+   facts and the song at the base revision, with no sentence and no question, and runs the chart, scope and lock checks on the stored
+   text; nothing is kept or taken and the transport is not called. A check that needs the sentence (`namedPart`, the sentence's musical
+   intent) is shown as not checked; an answer that can't be checked without it is only shown, copied, saved or deleted. The label is
+   "Answer <call> brought back"; the model named is the opening line's, else "not recorded". A changed song, a branch that isn't open
+   or is gone: said beside the answer at the opening, Apply off. Apply then keeps the candidate (edit) or asks before replacing the song
+   (Create) as for an answer that came now.
+5. **Order** (FR-007, M3). After the check: applicable (whole, verb create, section_edit or global_change, all facts there, the branch
+   still exists, the check accepts it) first, newest first; then whole answers with unknown facts; then answers the check refuses, with
+   the reason; then Ask, declined, refused or cut-off. Only the first is put into the panel; the status line counts all.
+6. **Discard** (FR-006, S7): Cancel of the result and the answer area's "Put aside" mark used (taken → used, or unused → used) and say
+   where the file stays. A new Send, closing the window and closing the studio don't.
+7. **Cancel after a whole answer** (FR-008): built by MG-5231 (e954205230); a guard test only (M1).
+8. **New song answers** (FR-009, S2). Each `UnusedAnswer` carries the key of the record it lies in; every mark, rename and record line
+   goes to that key. `newSongAnswers(folder)` lists unused or taken answers of keys whose opening lines say `no_stored_song` and whose
+   `song-stored` mark isn't complete; the New song window offers the newest usable one and names the count and folder. Before storing
+   the song, the window writes `projects/<key>/song-stored` as "being stored in <id>" for every key whose answers it showed or used, and
+   completes it after the store; at the next start an incomplete mark is resolved by looking whether the song <id> exists and holds the
+   answer's chart. Only the id stands in the mark, no path.
+9. **Claims** (FR-010): a claim follows the answer (key and call), lives while a panel holds it and is released when the panel lets it
+   go; `offerUnusedApiAnswers` skips panels of a song in memory (F7, built by MG-5231).
+10. **Kept lines** (FR-014, FR-016, S4, M5, ruling 498). When a brought-back answer is held by the song, saved to a file or discarded,
+    the panel writes MG-4803's line (`in_song`, `file` or `dropped`) through `recordAnswer` in the record of the answer's key; a Question
+    or a declined answer gets `told` once shown. The call's closing line may be written when it has none (ruling 508). `openCallsInKey`
+    lets a booked call with such a line leave the open list also when its file is stored; its amount stays booked. `recordOutcome`
+    writes to the answer's key. A plain Cancel of a fresh stored answer counts as discarding as well (FR-006): it is marked used and
+    gets `dropped`, where today it gets `file` and is offered again (a reversible lead choice for the reader: one rule for Cancel).
 
-Ruling 487 stays (Ask and declined marked once shown). MG-4803's kept lines are unchanged: settling writes no line.
+Ruling 487 stays (Ask and declined marked once shown). Nothing sends, books or settles (FR-012).
 
 ## Complexity Tracking
 
