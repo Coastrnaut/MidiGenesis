@@ -721,7 +721,7 @@ bool AiVerbPanel::confirmSend() {
         if (locks)
             if (const Status st = locks(); !st.ok()) return *stop ? stopped : st;
         const Status same = inWindowThread<Status>(closing, [this]() -> Status {
-            return headToken() == preparedToken_ ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
+            return takenAsUnchanged_ || headToken() == preparedToken_ ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
         }, stopped);
         return *stop ? stopped : same;
     };

@@ -2462,6 +2462,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg_4784.verb_page;test_mg4805_last_look;cancelNamesTheCharge"
                 "backlog.mg_4784.sentence_window;test_proof_e_gui;stopNamesTheCharge"
                 "backlog.mg_4784.plan_request;test_ai_song_flow;cancelNamesTheCharge"
+                "backlog.mg4740.ac09_lock_question_alone;test_ai_verbs_gui;lockQuestionAloneHoldsTheSend"
+                "backlog.mg4740.ac10_vary_same_bytes;test_mg4443_actions_reach_the_model;lockElsewhereSameBytesOfVary"
                 "backlog.mg4740.ac05_last_question_of_write;test_proof_e_gui;lockAtTheLastQuestion"
                 "backlog.mg4740.ac06_waiting_plan;test_ai_song_flow;lockWhileARequestWaits"
                 "backlog.mg4740.ac07_waiting_action;test_mg4443_actions_reach_the_model;lockWhileItWaitsForItsTurn"
