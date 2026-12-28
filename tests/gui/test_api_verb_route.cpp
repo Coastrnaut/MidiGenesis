@@ -853,9 +853,16 @@ private slots:
         AiVerbPanel panel(*s.svc, "main");
         QVERIFY(ask(panel, provider(fixture("replies/create_valid.txt")), dir.path()));
         const QString file = panel.answerBox()->routeFile();
+        // as the New song window does it: the song is stored while Apply still runs, and it can't be
+        QString where;
+        bool markedThen = false;
+        connect(&panel, &AiVerbPanel::resultApplied, this, [&] {
+            markedThen = !QFile::exists(file);
+            where = panel.answerNotStored(QStringLiteral("The folder is full."));
+        });
         QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
-        QVERIFY(!QFile::exists(file));  // marked used
-        const QString where = panel.answerNotStored(QStringLiteral("The folder is full."));
+        QVERIFY(markedThen);
+        QVERIFY2(panel.statusText().contains(QStringLiteral("The folder is full.")), qPrintable(panel.statusText()));
         QVERIFY2(QFile::exists(file), qPrintable(where));
         QCOMPARE(panel.answerBox()->routeFile(), file);
         QVERIFY2(where.contains(QDir::toNativeSeparators(file)), qPrintable(where));
@@ -940,7 +947,7 @@ private slots:
         releaseKeptAnswerClaims();
         AiVerbPanel panel(*s.svc, "main");
         QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("refused words"));
-        QVERIFY2(panel.statusText().contains(QStringLiteral("You can show or copy it.")), qPrintable(panel.statusText()));
+        QVERIFY2(panel.statusText().contains(QStringLiteral("It is shown once; you can show or copy it now.")), qPrintable(panel.statusText()));
         QVERIFY(std::filesystem::exists(project / "replies" / "api-call-2.used.txt"));  // seen: it doesn't come back
         QVERIFY(ar::unusedAnswers(std::filesystem::path(dir.path().toStdWString()), id).empty());
         QCOMPARE(p->calls(), 0);
