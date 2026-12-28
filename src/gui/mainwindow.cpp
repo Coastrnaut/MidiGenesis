@@ -473,7 +473,8 @@ QString MainWindow::spendSafetyKey() const {
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
         .arg(doc_->workerStoreFactory()  // the id too (MG-4260): a song opened later can get the address of a closed one
                  ? QString::number(quintptr(doc_->workspaceService()), 16) + QLatin1Char(' ') + QString::fromStdString(doc_->workspaceService()->info().id.str())
-                 : QStringLiteral("none"))
+                 : doc_->workspaceReadOnly() ? QStringLiteral("read-only")  // MG-4650 (ruling 483): never a chain kept from before the song
+                                             : QStringLiteral("none"))
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
         + p.unconfirmed.join(QLatin1Char('+')) + QLatin1Char('|')  // MG-4379: a lost or confirmed limit makes a new chain
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok)  // MG-1330
