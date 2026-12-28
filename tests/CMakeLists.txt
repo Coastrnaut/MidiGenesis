@@ -285,10 +285,16 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/private_marks.cmake")        # MG-4303, MG-
 include("${CMAKE_CURRENT_SOURCE_DIR}/fixtures/native/native_fixtures.cmake")
 mg_finalize_test_runners()
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
+
+# MG-1204: shards 2..4 of the two heavy studio client checks (recorded by the client feature file).
+include("${CMAKE_CURRENT_SOURCE_DIR}/operator_shards.cmake")
+
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
 # size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
 # (100 %, animations on) so results do not depend on the machine that runs them; tests that need system following
-# inject values or call setSystemPrefsModeForTest(Follow) (src/gui/system_prefs.h). Keep this block last.
+# inject values or call setSystemPrefsModeForTest(Follow) (src/gui/system_prefs.h). Keep this block
+# behind every line that registers a test: governance.own_consent_store fails when a test is left out.
 get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
 if(_mg_all_tests)
     set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
@@ -303,11 +309,6 @@ if(_mg_all_tests)
         set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_STUDIO_SETTINGS=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}-studio-settings.ini")
     endforeach()
 endif()
-
-include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
-
-# MG-1204: shards 2..4 of the two heavy studio client checks (recorded by the client feature file).
-include("${CMAKE_CURRENT_SOURCE_DIR}/operator_shards.cmake")
 
 # MG-992 (the platform plan L4): Windows-only registry; keep last (it marks tests registered above).
 include("${CMAKE_CURRENT_SOURCE_DIR}/windows_only.cmake")

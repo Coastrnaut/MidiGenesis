@@ -784,6 +784,18 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.own_consent_store",
+      "invariant": "MG-4365: every configured CTest test has a consent store and studio settings of its own inside the build folder, so no test reads or writes the consents of the person whose computer it runs on; mg_repo_check own-consent-store on the ctest --show-only=json-v1 list",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted cases in the self-test of tools/repo_check/checks/own_consent_store.cpp",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.owner_review",
       "invariant": "MG-839 (R6-263): generated pages, baseline integrity and CI run evidence on mg_ledger. The first five names are the existing governance checks (moved here from tests/governance/CMakeLists.txt with their names unchanged; the Python harnesses tests/scripts/test_baseline_check.py and test_ci_evidence.py became the cmak...",
       "consumers": [

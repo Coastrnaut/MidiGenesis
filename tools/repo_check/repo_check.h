@@ -164,6 +164,8 @@ std::vector<std::string> optionValues(const Context& ctx, std::string_view name)
 // Reads a `ctest --show-only=json-v1` listing: nullopt plus an error when the file cannot be read or parsed, its
 // `kind` is not "ctestInfo" or it has no `tests` array.
 std::optional<mg::Json> readCtestListing(const fs::path& p, std::string* error);
+// The entries of a test's list property ENVIRONMENT or ENVIRONMENT_MODIFICATION, in order.
+std::vector<std::string> ctestEntries(const mg::Json& test, std::string_view property);
 // Program key of a CTest command: the script after -P for cmake, the first non-option argument for python, otherwise
 // the executable file name; lower-case (".exe" kept). Empty when the command is absent.
 mg::Json ctestRealCommand(const mg::Json& command);  // MG-1199: the command without the stamp-runner prefix

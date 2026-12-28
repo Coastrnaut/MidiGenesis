@@ -27,6 +27,20 @@ std::optional<mg::Json> readCtestListing(const fs::path& p, std::string* error) 
     return j;
 }
 
+std::vector<std::string> ctestEntries(const mg::Json& test, std::string_view property) {
+    std::vector<std::string> entries;
+    for (const auto& p : test["properties"].asArray()) {
+        if (p["name"].asString() != property) continue;
+        const mg::Json& v = p["value"];
+        if (v.isArray()) {
+            for (const auto& e : v.asArray()) entries.push_back(e.asString());
+        } else {
+            entries.push_back(v.asString());
+        }
+    }
+    return entries;
+}
+
 namespace {
 std::string baseName(const std::string& p) {
     const auto pos = p.find_last_of("/\\");
