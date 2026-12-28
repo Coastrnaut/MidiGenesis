@@ -125,9 +125,10 @@ copies it or saves it.
 ### Edge Cases
 
 - The song can't store the failed plan: MG-5292's rule holds. The text is in the answer box.
-- The person presses Cancel, and a part of the answer had come: it is kept or shown the same way. Nothing more is sent.
+- The person presses Cancel, the song gets a lock, or saving is paused between two requests of one plan: what had come is kept the same way.
+  Nothing more is sent.
 - An answer without words but with tool calls: the calls are shown with name and content (MG-5292 FR-005).
-- An answer that holds only private reasoning: nothing is shown; the code stays as today.
+- An answer without any words, or with private reasoning only: nothing is shown; the message and the code stay as today, for a plan and for a role.
 - A role that uses tools fails after some rounds: only the last answer is shown, the one that couldn't be used. The changes from the rounds before are
   in the list, as today.
 - A role stops because its calls are used up: its last answer was used, so nothing is shown.
@@ -156,6 +157,7 @@ copies it or saves it.
   counts or in the command line's result.
 - **FR-005**: When a role's answer brought text and the run didn't use it because it was cut off, declined, refused by a check, failed after a part
   (also on the network in a resumed run), or couldn't be read, the Session tab MUST show the text in MG-5292's answer box when the run has ended, under the role's name.
+  The same answer MUST appear once, also when MG-5292 shows it because the song took no record of it.
 - **FR-006**: The words of a role's answer MUST NOT be written to the song or to a file by this feature. When the song's record of the run holds
   them already, the box MUST say so.
 - **FR-007**: The text of an answer that a safety check refused, and a raw reply that wasn't an answer at all, MUST be shown in the box of its
