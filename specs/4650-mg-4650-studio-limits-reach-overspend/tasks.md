@@ -120,3 +120,19 @@ T005, T011, T014 (plants, separate files) beside the tests; T018/T019 (docs and 
 
 MVP is US1 (the restart fault). US2 hardens it; US3 is the record's naming. One build per turn of BUILD-ORDER.md covers all
 targets touched so far.
+
+## For the reader: test expectations changed after a run
+
+- ff49539395, after the first green run: `backlog.mg_4650.window_renewal_counts_after` and
+  `window_old_song_first_request_goes` now open the song again (restart) before the refused request. Without it the window's
+  own count (2 of 2, 3 of 3) refused first with `budget.requests`, so the song's refusal was never reached. The expected
+  sentence is unchanged ("since the renewal of"; `budget.persistent_refused` with "choose Start a new count beside it").
+- 2a9d2dd577, found by the first green build (not a test change): `writeCountFile` returned `Status{}`, which does not compile;
+  now `okStatus()`.
+- 1b700148f4: the damaged time in `window_unreadable_between_sends` has 24 characters, as the table's CHECK needs (the red run stopped
+  at the UPDATE instead of at the product's refusal).
+- Before any run (a8c5760abc, written with the tests): the window tests open the song again before a song refusal, and the last
+  check of `window_new_count_button` and `window_new_count_this_song_only` ("once") accepts any `budget.` refusal, because
+  after the new count the window's own count and the song's are full at the same request and either may refuse first.
+- Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-run-4650-4649.log, green-run-4650-4649.log (first, 5 red),
+  green-run2-4650-4649.log, green-run3-4650-4649.log (71 of 71).
