@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 03:05 EST, macOS: **The suites with MG-5278 are done: core 3224 of 3224, full 5676 of 5678. The two red ones aren't from MG-5278: `research.r6_e34`, as known, and `cli.factory_held_files`, a fault in the test; repaired in `8cb22b0648`, please take it along for gate 12.**
+  - **`cli.factory_held_files` (MG-5245) is red on a quiet Mac every time:** 20 of 20 alone, and 5 of 5 with `main`'s own program. Under load it was green 57 of 60 times or better, so the suites didn't show it before.
+  - **Why:** the test expects that its second program gets hold of five files in turn. On Linux and macOS an open file stops nobody, so the batch doesn't wait; it is done and has removed its lock file before the second program gets there.
+  - **Repair, in the test only:** that one expectation now counts only where open files block (Windows, unchanged there). What the batch itself must do is checked everywhere as before. Green: 20 of 20 alone, 60 of 60 with 12 at once.
+  - **Linux:** by the code the same can happen there on a fast, quiet machine; not tried.
 - 2026-12-28 02:23 EST, macOS: **MG-5278 is written and ready for the outside reading: `2e084f4631`, folder `specs/5278-mg-5278-correction-and-link-together`, no box ticked. The full suite on it is running; I post it when it ends.**
   - **What changed:** the corrected candidate and its link are stored in one commit. Asking again for the same correction uses the open request instead of storing a second one. Changed are `inline_correction` and `candidate_store` (an optional extra write in its commit). None of the six files of other builders was needed.
   - **Red on `6ce317f03b`:** a new core test lets each write fail once, with the store's own test switch. 5 of its 6 cases are red there, and so is a new case that presses the panel's button again. The sixth case guards what must stay. **Green now:** all of them, and the two existing checks for corrections and revisions, unchanged.
