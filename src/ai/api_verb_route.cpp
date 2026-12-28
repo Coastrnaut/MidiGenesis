@@ -1346,8 +1346,9 @@ std::map<std::string, RunningMark>& runningHere() {  // by limitLockName(folder)
     return marks;
 }
 // The earliest start among the studios still running in `folder`, this process included when it is marked there;
-// int64 max when none is; nullopt when that can't be told.
-std::optional<std::int64_t> earliestRunningStart(const fs::path& folder) {
+// int64 max when none is; nullopt when that can't be told. `ended` gets the files of studios that have ended; the caller removes
+// them only when it writes anyway (an opening that gives nothing back writes nothing, MG-4716 SC-001).
+std::optional<std::int64_t> earliestRunningStart(const fs::path& folder, std::vector<fs::path>& ended) {
     std::int64_t earliest = std::numeric_limits<std::int64_t>::max();
     std::string own;
     {
@@ -1359,7 +1360,6 @@ std::optional<std::int64_t> earliestRunningStart(const fs::path& folder) {
     const bool there = fs::exists(dir, ec);
     if (ec) return std::nullopt;
     if (!there) return earliest;
-    std::vector<fs::path> ended;
     fs::directory_iterator it(dir, ec), end;
     for (; !ec && it != end; it.increment(ec)) {
         const std::string name = pathToUtf8(it->path().filename());
@@ -1377,7 +1377,6 @@ std::optional<std::int64_t> earliestRunningStart(const fs::path& folder) {
         earliest = std::min(earliest, std::stoll(start));
     }
     if (ec) return std::nullopt;
-    for (const fs::path& p : ended) fs::remove(p, ec);  // tidying only; a file left there is looked at again
     return earliest;
 }
 // Seconds since 1970 of `yyyy-MM-ddTHH:mm:ssZ` (the budget journal's time); nullopt for anything else.
@@ -1442,7 +1441,8 @@ std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::stri
     }
     const auto details = journalRequestDetails(bytes);
     if (!details.ok() || details.value().damaged) return out;
-    const auto earliest = earliestRunningStart(folder);
+    std::vector<fs::path> ended;
+    const auto earliest = earliestRunningStart(folder, ended);
     if (!earliest) return out;
     std::set<std::string> named, reservations;  // what any line of the record names
     for (const auto& [line, r] : log.value().records) {
@@ -1464,6 +1464,7 @@ std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::stri
     BudgetJournal j = std::move(journal).take();
     for (const JournalRequestDetail& d : never)
         if (j.settle(d.id, SettleOutcome::NotSent, 0, d.request).ok()) out.push_back({d.request, d.id, d.worstMicros, d.reservedUtc});
+    for (const fs::path& p : ended) fs::remove(p, ec);  // tidying only, beside the write above; a file left there is looked at again
     return out;
 }
 
