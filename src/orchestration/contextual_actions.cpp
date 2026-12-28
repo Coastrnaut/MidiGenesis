@@ -548,6 +548,14 @@ std::string unstoredSentence(int unstored, const std::string& why) {
 }
 }  // namespace
 
+std::string UnfinishedAction::refusedText() const {
+    const auto r = Json::parse(result);
+    const int n = r.ok() ? static_cast<int>(r.value()["refused"].asInt(0)) : 0;
+    if (n <= 0) return {};
+    return (n == 1 ? "An earlier answer was refused. " : std::to_string(n) + " earlier answers were refused. ") +
+           refusedAnswerPlace(n, static_cast<int>(r.value()["refusedWithNotes"].asInt(0)));
+}
+
 std::string ContextActionView::unstoredText() const { return unstoredSentence(unstored, failureReason); }
 
 std::string ContextActionView::refusedText() const {

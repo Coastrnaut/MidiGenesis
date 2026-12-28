@@ -8,17 +8,22 @@
 //     and that the end isn't recorded yet, and "Open approvals" opens. Once the file takes it, the end is recorded.
 //   - onlyRefusedEndNotRecorded: the checks refuse all three answers and the song keeps them as refused. Then the song file refuses the
 //     record of the action's end: the window gives the file's reason.
+//   - refusedBeforeUnstored: the checks refuse the first answers and the song keeps them; then it can't store the last one. The window
+//     says where the refused ones are, and again after "Discard the answer", with the reason when the end can't be recorded then.
 // Every provider here is a MOCK; no network, no spend.
 #include "mg_test_main.h"
+#include <QApplication>
 #include <QComboBox>
 #include <QDir>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 #include <atomic>
 #include <functional>
@@ -183,6 +188,8 @@ private slots:
     void handOverFails();
     void endNotRecorded();
     void onlyRefusedEndNotRecorded();
+    void refusedBeforeUnstored_data();
+    void refusedBeforeUnstored();
 
 private:
     void openVary();  // the window with a song, connected, and "Vary with AI" open for three alternatives
@@ -391,6 +398,62 @@ void TestMg4400EarlierAnswersListed::onlyRefusedEndNotRecorded() {
     QVERIFY2(said.startsWith(start) && said.mid(start.size()).contains("no space left"), qPrintable(said));
     QVERIFY(!dlg_->answerWaits());
     QCOMPARE(song_->snapshot("main").value().revision.id.str(), head);
+}
+
+void TestMg4400EarlierAnswersListed::refusedBeforeUnstored_data() {
+    QTest::addColumn<int>("count");
+    QTest::addColumn<bool>("endToo");  // the song refuses the record of the action's end as well
+    QTest::addColumn<QString>("place");
+    const QString one = QStringLiteral(" An earlier answer was refused. The answer is kept: AI activity, Refused AI answers. Nothing was sent again.");
+    QTest::newRow("one refused") << 2 << false << one;
+    QTest::newRow("one refused, the end isn't recorded") << 2 << true << one;
+    QTest::newRow("two refused") << 3 << false
+        << QStringLiteral(" 2 earlier answers were refused. 2 refused answers are kept: AI activity, Refused AI answers. Nothing was sent again.");
+}
+
+void TestMg4400EarlierAnswersListed::refusedBeforeUnstored() {
+    QFETCH(int, count);
+    QFETCH(bool, endToo);
+    QFETCH(QString, place);
+    model_->refused = count - 1;
+    openVary();
+    if (QTest::currentTestFailed()) return;
+    dlg_->countBox()->setValue(count);
+    bool planted = false;
+    model_->arrives = onThreadOf(w_.get(), std::function<void(int)>([&](int n) {
+        if (n == count)
+            planted = other_->run(QStringLiteral("CREATE TRIGGER full BEFORE INSERT ON events WHEN NEW.kind IN ('candidate.stored', '%1') "
+                                                 "BEGIN SELECT RAISE(ABORT, 'no space left'); END")
+                                      .arg(endToo ? QString::fromUtf8(kContextResultEvent) : QStringLiteral("candidate.stored")));
+    }));
+    dlg_->createButton()->click();
+    QVERIFY(planted);
+    QCOMPARE(model_->calls.load(), count);
+    QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(count - 1));
+    const QString waits = dlg_->statusText();
+    QVERIFY2(dlg_->answerWaits() && waits.startsWith("The AI's answer arrived but is not stored in the song: ") && waits.contains("no space left") &&
+                 waits.endsWith(place), qPrintable(waits));
+
+    QTimer person;
+    int asked = 0;
+    connect(&person, &QTimer::timeout, this, [&asked] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box) return;
+        ++asked;
+        for (auto* b : box->buttons())
+            if (b->text() == QStringLiteral("Discard the answer")) return b->click();
+        box->reject();
+    });
+    person.start(20);
+    QVERIFY(dlg_->mayLoseAnswer());  // as when the studio closes; the window itself is still open here
+    person.stop();
+    QCOMPARE(asked, 1);
+    const QString said = dlg_->statusText();
+    const QString gone = QStringLiteral("You discarded the answer. Nothing was sent again. The song has not changed.") + place;
+    if (endToo) QVERIFY2(said.startsWith(gone + " The end of the action isn't recorded yet: ") && said.contains("no space left"), qPrintable(said));
+    else QCOMPARE(said, gone);
+    QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(count - 1));
+    QCOMPARE(model_->calls.load(), count);
 }
 
 MG_QTEST_MAIN(test_mg4400_earlier_answers_listed, TestMg4400EarlierAnswersListed)
