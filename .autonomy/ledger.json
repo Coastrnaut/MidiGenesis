@@ -251254,7 +251254,7 @@
       "attempts": 1,
       "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-27T21:15:49+00:00",
+      "updated_utc": "2026-12-28T23:55:17+00:00",
       "checks": [
         {
           "name": "configure",
@@ -251313,7 +251313,8 @@
         "Ruling 450 (lead, 2026-12-26): a paid request sent with no stored song is marked and named at every opening until settled, never resent by itself.",
         "Lead 2026-12-26: two low naming gaps from the second outside reading (points B and C) go to MG-5224; the cost limit and the refusals are not affected.",
         "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4716-mg-4716-uncertain-call-shown-at-reopen to specs/4716-mg-4716-open-paid-calls-shown-on-reopen)",
-        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests (the five named in T038) passed on the first attempt. Outside converge: second independent reading of MG-4716 and MG-4776, last look at e6d111dc9c (MG-4716 CONVERGED for code, spec and boxes; T038 waited only for the pre-gate log); requirements.md read there, every item met. T038 was ticked before this gate from gate 9's log (14b053155f); the 19 replaced tasks lost their empty box, each naming the task that replaced it (e6672399e4; the reader sampled five). No open box at the gated commit."
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests (the five named in T038) passed on the first attempt. Outside converge: second independent reading of MG-4716 and MG-4776, last look at e6d111dc9c (MG-4716 CONVERGED for code, spec and boxes; T038 waited only for the pre-gate log); requirements.md read there, every item met. T038 was ticked before this gate from gate 9's log (14b053155f); the 19 replaced tasks lost their empty box, each naming the task that replaced it (e6672399e4; the reader sampled five). No open box at the gated commit.",
+        "Ledger 2026-12-28: its amendment specs/4716-mg-4716-open-paid-calls-shown-on-reopen/amendments/001.md (826a312b1a, ruling 498: a call whose answer was kept, dropped or told leaves the open list; its amount stays booked) is with gate 14, not on main yet."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268075,7 +268076,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T23:55:05+00:00",
+  "updated_utc": "2026-12-28T23:55:49+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
