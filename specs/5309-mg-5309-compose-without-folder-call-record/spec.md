@@ -39,6 +39,19 @@ This feature gives those requests the same kind of record, in one place outside 
 - Q: What if the record is damaged or gone although it was there? → A (agreed 2026-12-28): nothing is sent, the person is told, and there is a way
   on, as with the shared cost record of the AI verbs (FR-009, FR-010).
 
+### Session 2026-12-28 (clarify)
+
+Answered with the recommended default (lead rule: reversible choices are not asked).
+
+- Q: How are several requests named at one start? → A: in one notice, one line each, the oldest first, at most 10 lines, then how many more; closing
+  it counts for all of them, also the ones that are only counted.
+- Q: How long do the rows stay? → A: always; the studio never deletes them. The person may delete the folder; then the record is missing, and Start a
+  new count is the way on.
+- Q: What if the record is busy for more than 5 seconds at the start of a studio? → A: the start goes on without a word about it, changes
+  nothing, and the next start names the requests.
+- Q: What if two studios start at the same moment? → A: both may show the notice; no request is lost and none is counted twice.
+- Q: Does a window that asks no questions send with Compose? → A: as today; the record's rules hold there too, only the notice waits.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person learns that a request may have been billed (Priority: P1)
@@ -156,6 +169,8 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - A notice of MG-4803 or a kept plan (MG-4802) at the same start: each is said; none hides another.
 - The window asks no questions (the smoke test and other unattended starts): the notice isn't shown there and stays for the next normal start.
   The smoke test writes nothing.
+- The record is busy for more than 5 seconds when a studio starts: the start goes on, nothing is changed, and the next start names the requests.
+- Two studios start at the same moment: both may show the notice. No request is lost and none counts twice.
 - The answer arrived, but its use couldn't be entered: the request keeps its highest possible cost and is named at the next start. Its plan
   is in Kept AI plans.
 - The data folder is moved: the record moves with the kept plans, because both are in the same folder. If the record isn't moved with it, it is
@@ -177,7 +192,8 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - **FR-005**: A request without a known end MUST count with its highest possible tokens and cost. (US2-3)
 - **FR-006**: At its start, the studio MUST name every request that a studio which has ended left without a known end: the model, the date and
   the time, that it may have been billed, that it counts against the limits, and that it is not sent again. A request that never left MUST be
-  entered as not sent and not be named. (US1-2, US1-4, US1-5)
+  entered as not sent and not be named. Several requests stand in one notice: one line each, the oldest first, at most 10 lines, then the number
+  of the others. (US1-2, US1-4, US1-5)
 - **FR-007**: A request MUST be named until the person has closed the notice once, and not after that. If the program stops while the notice is
   shown, it is shown again. (US1-3)
 - **FR-008**: A request of a studio that is still running MUST NOT be named or changed by another one. Whether a studio runs MUST be decided by a
@@ -189,7 +205,7 @@ The limit is used up. The person chooses Start a new count beside the limits, in
   again, and its text says so. Where the record is missing or can't be read, it MUST first ask, naming that earlier requests are no longer
   counted; after a yes it begins a new record and keeps a damaged file under another name. Only the person can do this. (US3-4, US3-5, US5)
 - **FR-011**: The record MUST hold no text of a request or an answer, no key, no account name and no path. It holds the model, the way, the
-  highest possible and the real tokens and cost, the state, a code for a failure, and the times. (US1-6)
+  highest possible and the real tokens and cost, the state, a code for a failure, and the times. The studio never deletes a row. (US1-6)
 - **FR-012**: When a song without a song folder gets one, nothing MUST be copied, moved or removed. The earlier requests keep counting for the songs
   without a song folder. The new song folder begins with an empty count; this fresh room is a known limit. While the window stays open, its own
   count still holds. The text under the limits and the user guide MUST say that each song folder has its own count and that the songs without
