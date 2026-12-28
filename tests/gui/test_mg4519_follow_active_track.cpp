@@ -1,10 +1,11 @@
 // MG-4519: Alt+Up/Alt+Down in the layered roll or the single-track roll of the main window moves the shared selection's
 // active track with it, so the inspector, the timeline and the Tracks panel's row name the track the roll now edits.
-// Several selected tracks stay selected when the new one is among them. Alt+Left/Right and opening a finding follow too.
+// Selected notes follow the roll's own rule. Several selected tracks stay selected when the new one is among them. Alt+Left/Right and opening a finding follow too.
 // Opening a song selects nothing new; a second editor window moves only itself; no move adds an undo step or a version.
 #include <QAction>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTableWidget>
 #include <QLineEdit>
 #include <QtTest>
 #include <algorithm>
@@ -51,6 +52,24 @@ struct Rig : Studio {
     void layeredStep(bool down) const { QTest::keyClick(roll, down ? Qt::Key_Down : Qt::Key_Up, Qt::AltModifier); }
     void singleStep(bool down) const { QTest::keyClick(w->pianoRoll(), down ? Qt::Key_Down : Qt::Key_Up, Qt::AltModifier); }
     int panelRow() const { return w->trackPanel()->currentRow(); }
+    // The lane that the timeline above the layered roll marks: the thick frame over the whole lane in what it paints next. -1: none.
+    int markedLane() const {
+        const ArrangementTimelineView* t = shell()->editTimeline();
+        const roll::DrawList painted = t->currentDrawList();
+        int lane = -1;
+        for (const auto& b : painted.batches) {
+            if (b.layer != roll::DrawLayer::Selection || painted.styles[b.style].outline != roll::Outline::Thick) continue;
+            for (const auto& r : b.rects)
+                for (int i = 0; i < int(song().tracks.size()); ++i)
+                    if (r.x == 0 && r.w == t->layout().width && r.y == tl::laneTop(t->layout(), std::size_t(i))) lane = i;
+        }
+        return lane;
+    }
+    // The inspector's Set instrument, as the person uses it. The box shows the number that is stored, from 0.
+    void setInstrument(int program) const {
+        shell()->inspector()->instrumentBox()->setValue(program);
+        shell()->inspector()->instrumentApply()->click();
+    }
     // Ctrl+click on a lane header of the timeline above the layered roll adds that lane's track.
     void ctrlClickLane(int lane) const {
         ArrangementTimelineView* t = shell()->editTimeline();
@@ -76,15 +95,14 @@ private slots:
         QVERIFY(r.ok());
         r.activate(0);
         QCOMPARE(r.sel().activeTrack(), r.id(0));
+        QCOMPARE(r.markedLane(), 0);
         r.layeredStep(true);
         QCOMPARE(r.shell()->rollEditor()->layers().active(), r.id(1));
         QCOMPARE(r.sel().activeTrack(), r.id(1));
         QCOMPARE(r.sel().tracks(), std::vector<StableId>{r.id(1)});
+        QCOMPARE(r.markedLane(), 1);
         QCOMPARE(r.panelRow(), 1);
-        ContextInspectorPanel* in = r.shell()->inspector();
-        QVERIFY(in);
-        in->instrumentBox()->setValue(33);  // the box shows the number that is stored, from 0
-        in->instrumentApply()->click();
+        r.setInstrument(33);
         QCOMPARE(r.track(1).program, 33);
         QCOMPARE(r.track(0).program, 79);
     }
@@ -96,7 +114,11 @@ private slots:
         r.singleStep(true);
         QCOMPARE(r.w->pianoRoll()->track(), r.id(1));
         QCOMPARE(r.sel().activeTrack(), r.id(1));
+        QCOMPARE(r.markedLane(), 1);
         QCOMPARE(r.panelRow(), 1);
+        r.setInstrument(33);
+        QCOMPARE(r.track(1).program, 33);
+        QCOMPARE(r.track(0).program, 79);
     }
     void renameAndLockActOnNewTrack() {
         Rig r;
@@ -222,6 +244,31 @@ private slots:
         QCOMPARE(r.sel().activeTrack(), r.id(1));
         // The inspector's track fields now name Bass.
         QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 37);
+    }
+    // Two notes of Lead are selected. The roll drops them with the move when it edits one track only, and keeps them when it edits
+    // both tracks. The inspector shows what the roll has, and its track fields belong to Bass.
+    void selectedNotesFollowTheRoll() {
+        for (const bool bothTracks : {false, true}) {
+            Rig r;
+            QVERIFY(r.ok());
+            r.activate(0);
+            if (bothTracks) r.shell()->rollEditor()->setMultiTrack({r.id(0), r.id(1)});
+            const std::vector<StableId> two{r.track(0).notes[0].id, r.track(0).notes[1].id};
+            QVERIFY(r.sel().setNotes(two));
+            const ContextInspectorPanel* in = r.shell()->inspector();
+            QCOMPARE(in->inspection().notes, two);
+            QCOMPARE(in->instrumentBox()->value(), 79);
+            r.layeredStep(true);
+            const std::vector<StableId> kept = bothTracks ? two : std::vector<StableId>{};
+            QCOMPARE(r.selected(), kept);
+            QCOMPARE(r.sel().notes(), kept);
+            QCOMPARE(in->inspection().notes, kept);
+            QCOMPARE(in->properties()->item(0, 1)->text(), bothTracks ? QStringLiteral("2") : QStringLiteral("Bass"));
+            QCOMPARE(in->instrumentBox()->value(), 37);
+            r.setInstrument(33);
+            QCOMPARE(r.track(1).program, 33);
+            QCOMPARE(r.track(0).program, 79);
+        }
     }
 };
 

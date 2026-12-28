@@ -93,7 +93,8 @@ A person has selected several tracks (Ctrl+click in the timeline) and the roll's
 2. **Given** no track selected, **When** a song is opened, **Then** no track is selected that is not selected today.
 3. **Given** a second editor window, **When** Alt+Up/Down is pressed there, **Then** only that window's track changes; the
    shared selection, the main timeline and the inspector stay as they were.
-4. **Given** any of the above, **Then** no undo step and no new version are made.
+4. **Given** a song with the changes it has, **When** the roll's track is changed in any of the ways above, **Then** no undo step and no new
+   version are made.
 
 ### Edge Cases
 
