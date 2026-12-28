@@ -136,3 +136,8 @@ targets touched so far.
   after the new count the window's own count and the song's are full at the same request and either may refuse first.
 - Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-run-4650-4649.log, green-run-4650-4649.log (first, 5 red),
   green-run2-4650-4649.log, green-run3-4650-4649.log (71 of 71).
+
+## Phase 7: Convergence
+
+- [ ] T026 List the two failure sentences of Start a new count ("The song's record cannot be opened (<reason>). Nothing was changed." and "The song's record cannot be written (<reason>). Nothing was changed.", src/gui/mainwindow.cpp startNewSongCount) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md per FR-009 (partial)
+- [ ] T027 Add window cases backlog.mg_4650.window_params_new_count (the AI settings "Provider parameters" button paramsNewCount in the settings window of a song refused by its total: its sentence stands beside it before the press, one press makes room once, the page then shows "A new count of this song started at <time> UTC.") and backlog.mg_4650.window_new_count_no_song (a window without a stored song: the press changes nothing and the page says "No song with a stored record is open in this window, ...") in tests/gui/test_mg4650_song_limits.cpp, registered in tests/qt/CMakeLists.txt, per FR-016 and the edge case "Start a new count with no song" (partial)
