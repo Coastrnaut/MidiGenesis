@@ -331,7 +331,9 @@ bool SessionControlsBar::askFindings(const QStringList& findings) {
     constexpr qsizetype kShown = 12;  // the box must fit on the screen
     QStringList shown = findings.mid(0, kShown);
     if (findings.size() > kShown) shown << tr("and %1 more").arg(findings.size() - kShown);
-    const QString q = tr("With this draft, main gets %1 place(s) that may sound wrong and that it does not have now:\n\n%2\n\nPromote the draft anyway?")
+    const QString q = tr("With this draft, main gets %1 place(s) that may sound wrong and that it does not have now:\n\n%2\n\n"
+                         "If you say yes, they go into main as they are. Nothing checks how they sound, and a later promotion does not name "
+                         "them again. Your yes is for these places in this version of the draft only.\n\nPromote the draft anyway?")
                           .arg(findings.size())
                           .arg(shown.join(QLatin1Char('\n')));
     return promoteConfirm_ && promoteConfirm_(q);

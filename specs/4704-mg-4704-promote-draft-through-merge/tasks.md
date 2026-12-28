@@ -73,3 +73,4 @@ MVP is US1 + US2 (one merge path). US3 is a separate provenance repair in the sa
 ## How to go on (2026-12-27)
 
 See "How to go on" in the tasks of MG-4707: these ids are one part.
+- [ ] T025 FR-011: Promote draft names the musical findings and asks (src/orchestration/collaborative_mode.cpp promoteDraft `AcceptedFindings`, src/gui/session_controls_bar.cpp askFindings, src/gui/studio_shell.cpp promoter); this replaces the hint of T009. Cases: checkSemanticHolds in tests/core_standalone/collaborative_mode_check.cpp, promoteAsksAboutMusicalFindings in tests/gui/test_journey_followups.cpp; the older tests core.r6_auto_loop_draft_only, core.r6_auto_never_promotes and test_collaborative_mode accept the findings as the person does

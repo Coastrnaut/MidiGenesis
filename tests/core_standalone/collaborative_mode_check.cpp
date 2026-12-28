@@ -40,7 +40,7 @@ struct World4704 {
         return b->edit(c, "edit " + branch).ok();
     }
     Result<ModeDecision> promote(const std::string& rationale, PromotionSummary* summary, std::optional<ws::BranchId> branch = std::nullopt,
-                                 const std::vector<std::string>& accepted = {}) {
+                                 const AcceptedFindings& accepted = {}) {
         auto view = sessions.load(sid).take();
         if (branch) view.record.branch = *branch;
         auto mainPerson = ws::DocumentBridge::attach(song).take();
@@ -129,21 +129,27 @@ int checkSemanticHolds() {
     // FR-011: the summary names every finding; only a yes to all of them stores the draft, and the version says so.
     PromotionSummary held;
     CHECK(!w.promote("fifths", &held).ok());
-    CHECK(!held.findingKeys.empty() && held.findingKeys.size() == held.findingTexts.size());
-    auto some = held.findingKeys;
-    some.pop_back();
+    CHECK(held.held.keys.size() > 1 && held.held.keys.size() == held.findingTexts.size() && held.held.draft);
+    auto some = held.held;
+    some.keys.pop_back();
     auto partly = w.promote("fifths", nullptr, std::nullopt, some);
     CHECK(!partly.ok() && partly.error().code == "ws.merge.semantic");  // one finding that the person was not shown
     CHECK(w.song.snapshot("main").take().revision.id == before && w.versions() == versions);
-    CHECK(w.promote("fifths", nullptr, std::nullopt, held.findingKeys).ok());
+    auto otherDraft = held.held;  // the same findings, but the yes was for another version of the draft
+    CHECK(w.edit("draft-1", [](Composition& c) { c.tracks[0].notes[0].velocity = 71; }));
+    auto changed = w.promote("fifths", &held, std::nullopt, otherDraft);
+    CHECK(!changed.ok() && changed.error().code == "ws.merge.semantic");
+    CHECK(held.held.keys == otherDraft.keys && held.held.draft != otherDraft.draft);
+    CHECK(w.song.snapshot("main").take().revision.id == before && w.versions() == versions);
+    CHECK(w.promote("fifths", nullptr, std::nullopt, held.held).ok());
     CHECK(w.versions() == versions + 1);
-    CHECK(w.song.snapshot("main").take().revision.scope.find("accept_semantic=" + std::to_string(held.findingKeys.size())) != std::string::npos);
+    CHECK(w.song.snapshot("main").take().revision.scope.find("accept_semantic=" + std::to_string(held.held.keys.size())) != std::string::npos);
     // The same onto a main that has not moved: main equals the draft exactly.
     World4704 u;
     CHECK(u.edit("draft-1", addFifths));
     PromotionSummary uh;
-    CHECK(!u.promote("fifths", &uh).ok() && !uh.findingKeys.empty());
-    CHECK(u.promote("fifths", &uh, std::nullopt, std::vector<std::string>(uh.findingKeys)).ok() && uh.fastForward);
+    CHECK(!u.promote("fifths", &uh).ok() && !uh.held.keys.empty());
+    CHECK(u.promote("fifths", &uh, std::nullopt, AcceptedFindings(uh.held)).ok() && uh.fastForward);
     CHECK(u.song.snapshot("main").take().revision.envelopeHash == u.song.snapshot("draft-1").take().revision.envelopeHash);
     CHECK(u.song.snapshot("main").take().revision.scope.find("accept_semantic=") != std::string::npos);
     return 0;

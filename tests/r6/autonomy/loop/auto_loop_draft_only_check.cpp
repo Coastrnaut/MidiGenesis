@@ -63,7 +63,7 @@ MG_TEST_MAIN_ARGS(r6_auto_loop_draft_only_check, int argc, char** argv) {
         PromotionSummary held;
         auto first = w.autonomy->promote(w.session, mainPerson, TaskActor::user(), "accept the loop's draft", &held);
         CHECK(!first.ok() && first.error().code == "ws.merge.semantic" && w.mainToken() == main0);
-        const auto shown = held.findingKeys;
+        const auto shown = held.held;
         CHECK(w.autonomy->promote(w.session, mainPerson, TaskActor::user(), "accept the loop's draft", &held, shown).ok());
         CHECK(w.mainToken() != main0);
     }

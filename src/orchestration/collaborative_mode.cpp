@@ -214,7 +214,7 @@ Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& s
 
 Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
                                   ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area,
-                                  PromotionSummary* summary, const std::vector<std::string>& acceptedFindings) {
+                                  PromotionSummary* summary, const AcceptedFindings& accepted) {
     if (auto s = checkPersonDecision(actor, rationale, area); !s.ok()) return s.error();
     if (closedStatus(view.record.status)) return fail("orch.session.closed", "the session is closed");
     if (mainPerson.head().branch.kind != ws::BranchKind::Main) return fail(code(area, "candidate"), "the merge is made on main");
@@ -251,21 +251,19 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
                                               items + "; resolve them with Edit > Merge from branch");
     }
     // MG-4704 (T018, FR-011): musical findings hold a promotion, also one onto a main that has not moved, until the person accepted
-    // each of them. Nothing is stored before that.
+    // exactly these in exactly this draft version. Nothing is stored before that.
     const auto findings = ws::semanticFindings(merge);
-    const bool accepted = std::all_of(findings.begin(), findings.end(), [&](const ws::SemanticFinding& f) {
-        return std::find(acceptedFindings.begin(), acceptedFindings.end(), f.key) != acceptedFindings.end();
-    });
-    if (summary) summary->findingKeys.clear(), summary->findingTexts.clear();
-    if (!accepted) {
+    AcceptedFindings now{{}, draft.value().revision.id};
+    for (const auto& f : findings) now.keys.push_back(f.key);
+    if (!findings.empty() && (accepted.draft != now.draft || accepted.keys != now.keys)) {
         std::string keys;
         for (std::size_t i = 0; i < findings.size() && i < 8; ++i) keys += (i ? ", " : "") + findings[i].key;
         if (findings.size() > 8) keys += ", ...";
-        if (summary)
-            for (const auto& f : findings) {
-                summary->findingKeys.push_back(f.key);
-                summary->findingTexts.push_back(ws::semanticFindingText(f));
-            }
+        if (summary) {
+            summary->held = std::move(now);
+            summary->findingTexts.clear();
+            for (const auto& f : findings) summary->findingTexts.push_back(ws::semanticFindingText(f));
+        }
         return fail("ws.merge.semantic", std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): " + keys);
     }
     const ws::RevisionId before = mainPerson.head().revision.id;
@@ -510,7 +508,7 @@ Result<ModeDecision> CollaborativeMode::decideMilestone(const ws::SessionId& ses
 }
 
 Result<ModeDecision> CollaborativeMode::promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor,
-                                                std::string rationale, PromotionSummary* summary, const std::vector<std::string>& acceptedFindings) {
+                                                std::string rationale, PromotionSummary* summary, const AcceptedFindings& accepted) {
     if (auto s = checkPersonDecision(actor, rationale, "collab"); !s.ok()) return s.error();
     auto view = collaborative(session);
     if (!view.ok()) return view.error();
@@ -526,7 +524,7 @@ Result<ModeDecision> CollaborativeMode::promote(const ws::SessionId& session, ws
             if (mv.state != MilestoneState::Approved)
                 return fail("orch.collab.not_ready", "milestone '" + mv.milestone.name + "' is not approved; main stays unchanged");
     }
-    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "collab", summary, acceptedFindings);
+    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "collab", summary, accepted);
 }
 
 }  // namespace mg::orch

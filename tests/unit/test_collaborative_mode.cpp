@@ -268,7 +268,7 @@ private slots:
         PromotionSummary held;
         QCOMPARE(r.collab->promote(r.sid, *r.mainPerson, TaskActor::user(), "ship it", &held).error().code, std::string("ws.merge.semantic"));
         QCOMPARE(r.token("main"), mainHead.token.str());
-        const auto shown = held.findingKeys;
+        const auto shown = held.held;
         auto merged = r.collab->promote(r.sid, *r.mainPerson, TaskActor::user(), "ship it", &held, shown);
         QVERIFY2(merged.ok(), merged.ok() ? "" : merged.error().message.c_str());
         const auto after = r.song->snapshot("main").take();

@@ -1507,7 +1507,7 @@ void StudioShell::consolidateDocks() {
                             const std::string why = "promoted by the person in Run controls";
                             Result<orch::ModeDecision> r = Error{"orch.session.mode", "not promoted"};
                             orch::PromotionSummary merged;  // MG-834: the draft is merged into main (three-way)
-                            const auto promote = [&](const std::vector<std::string>& accepted) -> Result<orch::ModeDecision> {
+                            const auto promote = [&](const orch::AcceptedFindings& accepted) -> Result<orch::ModeDecision> {
                                 if (mode == ws::SessionMode::Autonomous)
                                     return orch::AutonomousMode(s.song, s.sessions, s.journal)
                                         .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
@@ -1515,14 +1515,14 @@ void StudioShell::consolidateDocks() {
                                     .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
                             };
                             r = promote({});
-                            // MG-4704 FR-011: musical findings hold the draft until the person says yes to exactly these.
+                            // MG-4704 FR-011: musical findings hold the draft until the person says yes to exactly these, in this version of the draft.
                             if (!r.ok() && r.error().code == "ws.merge.semantic") {
-                                const auto keys = merged.findingKeys;
+                                const auto shown = merged.held;
                                 QStringList found;
                                 for (const auto& t : merged.findingTexts) found << QString::fromStdString(t);
                                 if (!b->askFindings(found))
                                     return Error{r.error().code, "you kept main as it is because of the places that may sound wrong"};
-                                r = promote(keys);
+                                r = promote(shown);
                                 if (!r.ok() && r.error().code == "ws.merge.semantic")
                                     return Error{r.error().code, "the draft or main changed meanwhile, so other places may sound wrong now; promote again to see them"};
                             }

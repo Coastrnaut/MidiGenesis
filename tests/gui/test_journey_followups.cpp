@@ -555,6 +555,7 @@ private slots:
         promote->click();
         QCOMPARE(asked.size(), 2);
         QVERIFY2(asked[1].contains("may sound wrong") && asked[1].contains("Parallel fifths between"), qPrintable(asked[1]));
+        QVERIFY2(asked[1].contains("Nothing checks how they sound") && asked[1].contains("this version of the draft only"), qPrintable(asked[1]));
         QVERIFY2(!asked[1].contains("semantic"), qPrintable(asked[1]));  // plain words, no internal keys
         QVERIFY2(bar->statusText().startsWith("Not promoted: ") && bar->statusText().endsWith("Main is unchanged."), qPrintable(bar->statusText()));
         QCOMPARE(QString::fromStdString(song.snapshot("main")->token.str()), QString::fromStdString(before));

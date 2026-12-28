@@ -50,6 +50,11 @@ Autonomous run: each question is answered with a documented default (lead decisi
 - Q: How does Promote draft answer semantic findings, given the button has no accept step? → A: It refuses with
   `ws.merge.semantic` (the commitMerge text, listing the findings), stores nothing, and the studio says to review them with
   Edit > Merge from branch, where they can be accepted. Promote never accepts findings by itself.
+- Q (2026-12-28, area run): Edit > Merge from branch has no accept step in the studio (only the command line has one), and
+  drafts from the generators often have findings, so with the answer above such a draft could never reach main. What
+  then? → A: Promote draft gets the accept step itself (FR-011): it lists the places in plain words and asks, with No as
+  the default answer. This replaces the pointer to Edit > Merge from branch. That dialog's own missing accept step is
+  MG-5288.
 - Q: How is the promotion still recorded as a promotion (decision kind Promote, the person's rationale) when
   `commitMerge` records a merge decision? → A: `commitMerge` takes an optional promotion (rationale) and then records
   decision kind Promote with it, as `promoteDraft` does today; every other caller is unchanged.
@@ -105,8 +110,8 @@ parent, the left-out note is named in the summary, and a second merge of the sam
 
 ### User Story 2 - Promote draft holds on semantic findings (Priority: P1)
 
-When the merged result has semantic findings (for example a changed key or metre the merge flags), Promote draft refuses
-with the findings and stores nothing; the person reviews and accepts them in Edit > Merge from branch.
+When the merged result has semantic findings (parallel fifths or octaves, a register collision, a drop in chord fit),
+Promote draft stores nothing and shows them; the person takes the draft anyway or keeps main as it is (FR-011).
 
 **Why this priority**: the other merge door already holds; promote skipping the hold lets a semantic change in unseen.
 
@@ -115,11 +120,10 @@ unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** a draft whose merge into main has one semantic finding, **When** the person promotes, **Then** it is refused
-   `ws.merge.semantic` listing the finding, main is unchanged, and the studio says to review it in Edit > Merge from branch
-   (owner wording).
-2. **Given** the same draft, **When** the person merges it through Edit > Merge from branch and accepts the finding,
-   **Then** it is stored as today.
+1. **Given** a draft whose merge into main has one semantic finding, **When** the person promotes and answers No to the
+   question that names it (owner wording), **Then** nothing is stored and the bar says that main is unchanged.
+2. **Given** the same draft, **When** the person answers Yes, **Then** it is stored as a promotion, and the version records
+   that the findings were accepted.
 
 ---
 
@@ -166,7 +170,7 @@ announcement says "offline engines".
   the line names the left-out note. Planted-fault test: dropping the left-out list from the summary turns the check red.
 - **FR-003**: Promote draft MUST refuse semantic findings with `ws.merge.semantic` and store nothing. Given a draft whose
   merge has a semantic finding, When the person promotes, Then it is refused and main's head is unchanged. Planted-fault
-  test: passing `acceptSemantic` from promote turns the semantic case red.
+  test: passing `acceptSemantic` from promote without the person's yes turns the semantic case red.
 - **FR-004**: The stored promotion MUST still carry decision kind Promote with the person's rationale, and a
   fast-forward MUST still equal the draft exactly with the draft as second parent. Given main unmoved, When the person
   promotes, Then main's content hash equals the draft's and the decision is Promote. Planted-fault test: recording a
@@ -197,6 +201,14 @@ announcement says "offline engines".
   (kind 64 bytes, provider and model 128 bytes, at a whole character), never make the saved session unreadable. Given a
   model name of more than 128 bytes, When the session is saved and read back, Then it loads with the name cut.
   Planted-fault test: writing the full name again makes the record refuse with `ws.session.field`.
+- **FR-011** (area run 2026-12-28): When musical findings hold a promotion, Promote draft MUST name every place in plain
+  words (the first 12, then how many more) and ask the person, with No as the default. The question also says what stays
+  unchecked: nothing checks how the places sound, and a later promotion doesn't name them again. Only a yes stores the
+  draft, and it covers exactly the findings shown in exactly that version of the draft: when either differs, the draft is
+  held again. The version records how many findings were accepted. Given a draft with parallel fifths, When the person says
+  No, Then main is unchanged; When the person says Yes, Then main has the draft. Planted-fault test: promoting without
+  asking turns `promoteAsksAboutMusicalFindings` red; accepting a finding that was not shown, or another version of the
+  draft, turns `core.collaborative_mode` red.
 
 ### Key Entities
 
@@ -218,7 +230,7 @@ announcement says "offline engines".
 
 - The session record schema keeps its name; the author is an optional new field, so older programs ignore it and older
   records load (FR-007).
-- New person-visible text (the left-out line, the semantic-hold hint) is owner wording.
+- New person-visible text (the left-out line, the question about musical findings) is owner wording.
 - No change to MCP or CLI promotion paths: they already use `runMergeAction`/`commitMerge`. They gain FR-008's
   partial-promotion refusal through the same service check.
 - Privacy and sending: no provider call, send or resend is added; the saved author holds labels only; a restored
