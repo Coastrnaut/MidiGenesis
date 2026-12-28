@@ -28,3 +28,8 @@ diff it names.
 ## Dependencies
 
 T001, T002 → T003 → T004 → T005; T006 after T004; T007 after T005; T008 after T007 and the quiet step; T009 after T008; T010 last.
+
+## Phase 4: Convergence
+
+- [ ] T011 Run the six planted faults on the present code, only after the owner's yes: patches n1 (no clearing), n2 (liveness not checked), n3 (looser name match), n4 (mark not compared), n5 (the age not looked at) and n6 (no second name) in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4970/, each red with its own case in tests/core/util/file_io_check.cpp, then green; they replace q1-q4, which no longer apply, per FR-005 (partial)
+- [ ] T012 Run `core.util_save_clears_stopped_saves`, `core.util_save_long_name`, `core.util_save_atomic_kill` and `cli.group5_midi_export_e2e` on Linux and macOS (the link of the pattern's name, the 7 days, a name of 232 bytes), per FR-005 (c), (e), (f) and SC-004 (partial)
