@@ -17,8 +17,12 @@
 #include <QtTest>
 
 #include "mainwindow.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "recovery_prompt.h"
+#include "../support/held_file.h"
+
+#include <chrono>
 
 using namespace mg;
 using namespace mg::gui;
@@ -178,6 +182,124 @@ private slots:
         QVERIFY(w.close());
         QCOMPARE(bytes(moved), damaged);
         QVERIFY(!QFile::exists(d.filePath("recovery-2.mgj")));
+    }
+
+    // MG-4496 (second reading, F1): a recovery file with a whole song that another program holds longer than the window's wait is read
+    // once, kept under its name, said, and offered at the next start; it is never moved aside. Windows only blocks the reading.
+    void heldGoodSongIsKeptAndOfferedLater() {
+        for (const int ms : {350, 1200}) {
+            QTemporaryDir d;
+            crash(d);  // a whole song: the lowest note is 60
+            const QString journal = d.filePath("recovery.mgj");
+            const QByteArray before = bytes(journal);
+            {
+                const platform::HeldFileWait wait(std::chrono::milliseconds(250));  // the window thread's limit
+                mg::test::HeldFile held(std::filesystem::path(journal.toStdWString()), mg::test::Shares::Nothing, std::chrono::milliseconds(ms));
+                QVERIFY(held.held());
+                MainWindow w(opts(d));
+                int offered = 0;
+                w.setRecoveryOfferDecider([&] {
+                    ++offered;
+                    return JournalOffer::Keep;
+                });
+                const bool restored = w.checkRecovery();
+                QVERIFY(!restored);
+                if constexpr (mg::test::kHoldsBlock) {
+                    QCOMPARE(offered, 0);
+                    QVERIFY2(w.statusText().contains("can't be opened now") && w.statusText().contains("recovery.mgj"), qPrintable(w.statusText()));
+                } else {
+                    QCOMPARE(offered, 1);
+                }
+                QVERIFY(QDir(d.path()).entryList({"recovery.unreadable-*"}, QDir::Files).isEmpty());
+                QVERIFY(QFileInfo(w.document()->journalPath()).fileName() != "recovery.mgj");  // it writes beside the kept file
+                held.wait();
+            }  // gone without a clean close
+            QCOMPARE(bytes(journal), before);
+            MainWindow next(opts(d));
+            next.setRecoveryOfferDecider([] { return JournalOffer::Restore; });
+            QVERIFY2(next.checkRecovery(), qPrintable(QString::number(ms) + " ms: " + next.statusText()));
+            QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 60);
+        }
+    }
+
+    // MG-4496 (second reading, F1): a damaged file that can't be moved aside (another program holds it, letting others read and write but not
+    // rename) stays unchanged, is said with row 1b's words, and the window writes beside it.
+    void damagedHeldFileCantBeMoved() {
+        QTemporaryDir d;
+        const QString journal = d.filePath("recovery.mgj");
+        const QByteArray damaged = "MGJ1 99999 deadbeef\n{\"tracks\":[";
+        {
+            QFile f(journal);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QCOMPARE(f.write(damaged), qint64(damaged.size()));
+        }
+        {
+            const platform::HeldFileWait wait(std::chrono::milliseconds(250));
+            mg::test::HeldFile held(std::filesystem::path(journal.toStdWString()), mg::test::Shares::ReadWrite, std::chrono::milliseconds(1500));
+            QVERIFY(held.held());
+            MainWindow w(opts(d));
+            QVERIFY(!w.checkRecovery());
+            if constexpr (mg::test::kHoldsBlock) {
+                QVERIFY2(w.statusText().contains("can't be moved aside") && w.statusText().contains("a later crash is not offered"),
+                         qPrintable(w.statusText()));
+                QVERIFY(QDir(d.path()).entryList({"recovery.unreadable-*"}, QDir::Files).isEmpty());
+                w.document()->setComposition(song(5), "new work");
+                QVERIFY(w.document()->autosave().ok());
+                QCOMPARE(QFileInfo(w.document()->journalPath()).fileName(), QString("recovery-2.mgj"));
+                QVERIFY(QFile::exists(d.filePath("recovery-2.mgj")));
+                QCOMPARE(bytes(journal), damaged);
+            } else {
+                QCOMPARE(QDir(d.path()).entryList({"recovery.unreadable-*"}, QDir::Files).size(), 1);
+            }
+            held.wait();
+        }
+    }
+
+    // MG-4496 (ruling 511, N3): a recovery file of a newer version stays under its name and is named; the file a window wrote beside it is
+    // offered at a later start, but not while a running window uses it.
+    void besideFileOfferedAtALaterStart() {
+        QTemporaryDir d;
+        const QString journal = d.filePath("recovery.mgj");
+        std::string body = toJson(song(0)).dump();
+        const auto at = body.find("\"schemaVersion\":");
+        QVERIFY(at != std::string::npos);
+        body.replace(at, body.find_first_of(",}", at) - at, "\"schemaVersion\":9999");
+        {
+            QFile f(journal);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            const std::string record = "MGJ1 " + std::to_string(body.size()) + " " + sha256Hex(body) + "\n" + body + "\n";
+            QCOMPARE(f.write(record.data(), qint64(record.size())), qint64(record.size()));
+        }
+        const QByteArray newer = bytes(journal);
+        {
+            MainWindow a(opts(d));
+            int offered = 0;
+            a.setRecoveryOfferDecider([&] {
+                ++offered;
+                return JournalOffer::Keep;
+            });
+            QVERIFY(!a.checkRecovery());
+            QCOMPARE(offered, 0);
+            QVERIFY2(a.statusText().contains("newer version") && a.statusText().contains("recovery.mgj"), qPrintable(a.statusText()));
+            a.document()->setComposition(song(5), "work");
+            QVERIFY(a.document()->autosave().ok());
+            QCOMPARE(QFileInfo(a.document()->journalPath()).fileName(), QString("recovery-2.mgj"));
+            MainWindow b(opts(d));  // a still runs and uses recovery-2.mgj
+            int offeredToB = 0;
+            b.setRecoveryOfferDecider([&] {
+                ++offeredToB;
+                return JournalOffer::Keep;
+            });
+            QVERIFY(!b.checkRecovery());
+            QCOMPARE(offeredToB, 0);
+        }  // both go away without a clean close, as in a crash
+        QCOMPARE(bytes(journal), newer);
+        QVERIFY(QDir(d.path()).entryList({"recovery.unreadable-*"}, QDir::Files).isEmpty());
+        MainWindow next(opts(d));
+        next.setRecoveryOfferDecider([] { return JournalOffer::Restore; });
+        QVERIFY2(next.checkRecovery(), qPrintable(next.statusText()));
+        QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 65);
+        QCOMPARE(bytes(journal), newer);
     }
 
     // MG-4496 (ruling 510, R1): after an unreadable recovery file, a later crash is still offered at the next start.
