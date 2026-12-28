@@ -47,15 +47,16 @@ bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c 
 bool termChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
 
 // MG-4717 FR-012 (ruling 505): in[from, to) is, or lies in, one of the program's own names, which a personal word never changes:
-// the key of a JSON object ("max":), or a word of small letters and digits joined with '_' (max_velocity). Both begin with a small
-// letter, so "Song_for_Max" and "Max": are the person's words.
+// the key of a JSON object ("max":), or a longer word of small letters and digits joined with '_' (max_velocity). Both begin with a
+// small letter, so "Song_for_Max" and "Max": are the person's words, and so is a user name such as max_power by itself.
 bool ownName(const std::string& in, std::size_t from, std::size_t to) {
+    const std::size_t found = to - from;
     while (from > 0 && wordChar(in[from - 1])) --from;
     while (to < in.size() && wordChar(in[to])) ++to;
     const std::string_view word(in.data() + from, to - from);
     if (!std::islower(static_cast<unsigned char>(word.front())) || !std::all_of(word.begin(), word.end(), wordChar)) return false;
     const bool small = std::none_of(word.begin(), word.end(), [](char c) { return std::isupper(static_cast<unsigned char>(c)) != 0; });
-    if (small && word.back() != '_' && word.find('_') != std::string_view::npos) return true;
+    if (small && word.size() > found && word.back() != '_' && word.find('_') != std::string_view::npos) return true;
     if (from == 0 || in[from - 1] != '"') return false;
     while (to < in.size() && in[to] == '\\') ++to;  // JSON inside a JSON text
     if (to >= in.size() || in[to] != '"') return false;

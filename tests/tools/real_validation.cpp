@@ -6525,7 +6525,10 @@ int cmdFullSong(const Args& a) {
     const Composition reference = refR.value();
     const auto windows = orch::studyWindows(reference);
     g_planKeys.clear();
-    for (const auto& w : windows) g_planKeys[orch::windowSentTask(reference, w)] = w.key;
+    for (const auto& w : windows) {
+        const std::string task = orch::windowSentTask(reference, w);
+        if (orch::windowOfSentTask(reference, windows, task) == &w) g_planKeys[task] = w.key;
+    }
     if (!fullsongCheckKeys(fo, windows)) return 2;
     const QString selection = fo.windows;
 
