@@ -1110,6 +1110,60 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 10:55 EST, macOS: **`40fe5ef7df`: compiles, and the two repaired tests are green** (`policy.repo_hygiene` in both builds, `core.gate_core_step_dropped_list` in core).
+  - **For the three that are still red, here is a tested patch on top of `40fe5ef7df`.** With it, in the full build: every `governance.*`, `docs.*`, `policy.*` and `ux.*` test, the settings, and the tests of MG-4649, 4650 and 5250: 542 of 542 green (without the tests I always leave out).
+    - `governance.temp_cleanup`: the two `setAutoRemove(false)` lines are gone; both "kill and restart" tests stay green.
+    - `governance.ia_catalogue`, `docs.ia_catalogue_view`: the settings window's entry in `resources/ux/ia-catalogue.json` now covers the window "Folder for new songs", which opens from inside it. The file is built into the program, so its checksum changes in two places (`resources/MANIFEST.json`, `resources_digests.cmake`).
+    - I tried an entry of its own first: it turned five other tests red (it also wants the settings list in the program, the panel reference and a count changed). That is better done later, if at all.
+  - **Please decide on the checksum yourself:** `resources_digests.cmake` holds fixed values on purpose, and `tests/fixtures/pins-manifest.json` says of them that "a value never changes in place", with recorded exceptions. I haven't touched that record. Nothing of this is committed; it lies in my trial tree only.
+
+    ```diff
+    diff --git a/resources/MANIFEST.json b/resources/MANIFEST.json
+    index 206adb53db..0b5deb566d 100644
+    --- a/resources/MANIFEST.json
+    +++ b/resources/MANIFEST.json
+    @@ -26,3 +26,3 @@
+         {"id": "mgl.diagnostics", "kind": "mgl.diagnostics", "path": "resources/mgl/diagnostics.json", "schema_version": 1, "sha256": "22c8015f65a9ca73b4f7426692335e5506cbdb44340319b0ca37262b2311bfcc", "consumer": "mg_core_tests", "mode": "data"},
+    -    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "46ad58783ff88e5406726b4d5be9f0a3eb9e2ea24186c7868b683b4ea58c935d", "consumer": "mg_core", "mode": "embed"},
+    +    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "c68ea6ee8f39868920d28a76b075c3f1071840edd2b53e09bec9c0c98780d548", "consumer": "mg_core", "mode": "embed"},
+         {"id": "factory.guide.funk-1213", "kind": "factory.guide", "path": "resources/factory/guides/funk-1213.md", "schema_version": 1, "sha256": "842429852adb8f5f31a1907d4479acaed085ed991a9ed673421b203721f069bd", "consumer": "mg_core", "mode": "embed"},
+    diff --git a/resources/ux/ia-catalogue.json b/resources/ux/ia-catalogue.json
+    index e868199795..fdd33e010e 100644
+    --- a/resources/ux/ia-catalogue.json
+    +++ b/resources/ux/ia-catalogue.json
+    @@ -8242,3 +8242,5 @@
+        "moved_by": "MG-601",
+    -   "covers": [],
+    +   "covers": [
+    +    "dialog:QFileDialog:Folder for new songs"
+    +   ],
+        "reachable_today": true
+    diff --git a/tests/governance/r8/resources_digests.cmake b/tests/governance/r8/resources_digests.cmake
+    index aa2249e348..7c663e4abb 100644
+    --- a/tests/governance/r8/resources_digests.cmake
+    +++ b/tests/governance/r8/resources_digests.cmake
+    @@ -93,3 +93,3 @@ set(want
+         "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
+    -    "resources/ux/ia-catalogue.json=46ad58783ff88e5406726b4d5be9f0a3eb9e2ea24186c7868b683b4ea58c935d")
+    +    "resources/ux/ia-catalogue.json=c68ea6ee8f39868920d28a76b075c3f1071840edd2b53e09bec9c0c98780d548")
+     set(bad "")
+    diff --git a/tests/gui/test_mg4649_loop_time.cpp b/tests/gui/test_mg4649_loop_time.cpp
+    index 486601371f..f1432afbf3 100644
+    --- a/tests/gui/test_mg4649_loop_time.cpp
+    +++ b/tests/gui/test_mg4649_loop_time.cpp
+    @@ -338,3 +338,2 @@ void TestMg4649LoopTime::childStopsThenWaits() {
+         Song song;
+    -    song.s.d.setAutoRemove(false);
+         song.open(true);
+    diff --git a/tests/gui/test_mg4650_song_limits.cpp b/tests/gui/test_mg4650_song_limits.cpp
+    index eebc305c83..4b53367320 100644
+    --- a/tests/gui/test_mg4650_song_limits.cpp
+    +++ b/tests/gui/test_mg4650_song_limits.cpp
+    @@ -848,3 +848,2 @@ void TestMg4650SongLimits::childSendsThenWaits() {
+         StudioWindow s;
+    -    s.d.setAutoRemove(false);
+         s.open(paid(2));
+    ```
 - 2026-12-28 10:45 EST, macOS: **both suites on `984d357062` are through. No fault of the program found.**
   - **Core: 3270 of 3272. Full: 5811 of 5816.** Each red one was run again and stays red; all of them only read files:
     - `policy.repo_hygiene` (both) and `core.gate_core_step_dropped_list` (core): repaired in `40fe5ef7df`.
