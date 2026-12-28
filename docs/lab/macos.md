@@ -9996,3 +9996,145 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
     - Replace ":186" by ":139" and ":195-213" by ":150-167".
   - **MG-5280, the lead's scope:** "A take that waits is stored on this computer, outside the song, before the review window shows it; after a crash, a power cut or the end of the Windows session the review window comes back with it when its song is opened; Keep and Discard remove the stored copy. [planted: stored only at close]" It changes MG-522's FR-012. As I wrote: spec up to analyze, with the ways and their risks named, because it stores the person's own playing on the disk; its sentence for the privacy guide goes apart into the words file and waits for the owner's yes. Planted faults only after the owner's own yes.
   - Order: the proof for row 522, then MG-4499, then MG-5280's spec.
+
+- 2026-12-28 13:56 EST, PM, from the lead: **the outside reading of MG-5271 (`dbbe452e71`): the design is right; no single stop loses a pair for good or a file the person made. Some points first, before row 522.**
+  1. **F4 first:** `core.mg5271_killed_command` counts every failed command as "stopped", so it can be green without testing. Count only real stops, and print how many fell between the two files.
+  2. **F1:** a note that can't be read or judged stops the command with exit 3 and changes nothing.
+  3. **F3:** before the only whole version is dropped, it is kept under another name, and the message says that plan and project no longer belong together.
+  4. **F2:** for `mgl fill` the lock also covers the reading. Two commands one after the other over each other stays as it was; one line in Limits.
+  5. **Small:** `--out-plan song.mgproj.bak` is refused like one file for both. "Hidden" goes out of the text, since it's untrue on Windows. The README says that the file may be deleted when no save is running. Limits names network and sync folders. The open checklist points get the reader's sentences; no boxes ticked.
+  - The four new Windows cases (section 8): write them as far as you can; the lead runs them on Windows before gate 14, together with MG-4970.
+  - Then row 522, MG-4499, MG-5280 as posted. The whole report follows.
+
+    > # MG-5271, plan and project saved together: outside reading at dbbe452e71
+    > 
+    > Outside reader, 2026-12-28. Base c7e3200f22. Read by sha only; nothing built, run, ticked or committed. The macOS logs were read, not repeated.
+    > 
+    > ## 1. Short answer
+    > 
+    > - **One stop at any point leaves no split pair that the three commands don't repair, and destroys no file the person made.** The order (note, plan, project, note away) is right, also on Windows and with a full disk.
+    > - Three gaps, none in the normal case: a note that can't be judged is passed over in silence (F1); reading and saving aren't under one lock (F2); "dropped" deletes the last whole version of the song (F3).
+    > - **Not ready for the gate yet, for one reason above all: on Windows the test with the killed command can be green without testing anything (F4).** F1 is a few lines and belongs with it. F2 and F3 can be mended here or get an id.
+    > - pair-saving.md: 10 of 12 met. requirements.md: 12 of 16 met.
+    > 
+    > ## 2. Findings
+    > 
+    > **F1. An existing note that can't be read or judged is passed over (fail-open).** `readNote` gives "no note" when the file can't be read, and `finish` returns "nothing to say" in the state `Unknown`. The command then reads plan and project as they lie there.
+    > The helpers wait 2.5 s for a held file. If a virus scanner or a sync program holds one of the files longer and lets go before the next read, the command works on the split pair: `mgl revision` gives the revision of a split pair without a word, and `mgl fill` changes and saves it. `mgl patch` is stopped by its `base_revision`.
+    > Mend: when the note is there and can't be read, or plan or project can't be read for the comparison, the command ends with exit 3 and touches nothing: "an earlier save of <project> may not be finished, and <file> can't be read just now; try again". A damaged note (readable, but its length or fingerprint is wrong) should at least be named in a note.
+    > 
+    > **F2. The lock covers saving, not reading.** `loadProjectPair` lets go of the lock (or takes none, when there is no note) before it reads the two files; `savePair` takes it again later.
+    > - Two commands read the same old pair: the second saves over the first. Both end with exit 0, the first change is gone. The pair is whole, and it was so before this feature; but the Edge Case "one waits for the other" reads as if both changes were kept.
+    > - `mgl fill` that reads the plan after and the project before the other one's save writes a **split pair**: the other's new plan beside a project without that change. `mgl patch` is stopped by its `base_revision`. The window is a few milliseconds.
+    > Mend: hold the lock from reading to saving when the files read are also the files written; or give `savePlanAndProject` the fingerprints of what was read and refuse under the lock: "the song was changed while this was being worked out; nothing was written".
+    > 
+    > **F3. "Dropped" deletes the only whole version.** A stop after the plan; the person opens the song in the studio, sees the old project and saves. The next `mgl` command finds the project changed and removes the note. Then:
+    > - the old plan is gone (it has no backup, the note holds only its fingerprint),
+    > - the finished new project is gone (it was only in the note),
+    > - the new plan stands beside a project that doesn't belong to it, and the message says only "they are left as they are".
+    > No file of the person is overwritten, but the way back is lost. Mend: rename the note instead of deleting it, and say it: "the two files don't belong together any more; the finished project of that save is kept as '<name>'". At least the message must say the first half.
+    > 
+    > **F4. `core.mg5271_killed_command` can be green on Windows without a stop.** `stopOnceThePlanIsNew` counts every end with an exit code other than 0 as "stopped". The watcher asks for the plan's time of change without a pause; on Windows that may hold the file just when it is to be replaced. The command then fails by itself with exit 3, both files as before. That counts as stopped, not split, and the test passes with "between the two files 0".
+    > Mend: count a stop only when `stopRecordedProcess` returned `stopped`; demand at least one stop between the two files; put a short pause into the watcher.
+    > 
+    > Small:
+    > 
+    > - **S1.** "Hidden file" isn't true on Windows: a dot at the start hides nothing there. README, spec (Key Entities) and the header: "a file `.<project>.unfinished-save`".
+    > - **S2.** `--out-plan song.mgproj.bak --out-project song.mgproj`: the plan is written, then the project's backup is copied over it. Exit 0, the plan is lost. Old behaviour, but it breaks FR-001. Refuse the project's `.bak` and the note's name the same way as the same file.
+    > - **S3.** `savePlanAndProject` finishes an earlier save first. If its own save then fails, the message says "both files are as before", and nobody hears that the project was finished just now. This happens only when the output files aren't the input files. Mend: print the news also on a failure.
+    > - **S4.** The note's temporary name is 17 characters longer than the project's. A very long project name or, on Windows, a path close to 260 characters, that could be saved before, is now refused (both files stay as before). Name it in Limits or use a short name for the note.
+    > - **S5.** `mgl revision` during another program's save says "a save was stopped". It may still be running. Better: "a save of these two files isn't finished".
+    > - **S6.** README: "If one of them can't be saved, both files are as before" leaves out the exception of FR-001. Add: "unless the message says which one is new".
+    > 
+    > ## 3. Stops, one by one
+    > 
+    > | Stop or fault | What lies there | Next command | Right? |
+    > |---|---|---|---|
+    > | before or inside the note's write | old pair, perhaps a temporary file | works on the old pair | yes |
+    > | after the note | old pair, note | note goes (fill, whose plan stays the same: the project is finished) | yes |
+    > | inside the plan's write | old pair, note, temporary file | note goes | yes |
+    > | after the plan | new plan, old project, note | finishes, says so; reading commands use the new project | yes, except F1 |
+    > | inside the project's write or its backup copy | as above; the `.bak` can be half written | finishes; the `.bak` becomes the old project again | yes |
+    > | after the project | new pair, note | note goes without a word | yes |
+    > | while the plan is put back | new plan, old project, note; or the old pair, note | finishes forward, or the note goes | yes |
+    > | power cut just after the note went, and it comes back | new pair, note | note goes | yes |
+    > | disk full | seen at the note, both untouched; later: the plan is put back | same command again | yes; if putting back fails, the message names both files and the note stays |
+    > | Windows: a file is open elsewhere | before: 2.5 s wait, then exit 3, both as before. Between the two: put back | same command again | yes by the code; **no test** |
+    > | Windows: scanner holds longer than 2.5 s after a stop | split pair and note | F1 | **no** |
+    > | Network folder, two computers | the lock holds on one computer only; both can save at once | can split | not covered; put it into Limits |
+    > | Sync folder | the other computer can get the three files in any order. The note is followed only when all fingerprints fit; if the note's removal arrives before the new project, that side sees a split pair for a while | - | not covered; Limits |
+    > 
+    > A person's file is overwritten only as today: the two output files, and the project's old `.bak`. Someone who edits the plan in the moment between the plan's save and its putting back loses that edit; that moment is milliseconds.
+    > 
+    > ## 4. The file `.<project>.unfinished-save`
+    > 
+    > - **Who removes it:** the save itself at its end; otherwise the next `mgl patch` or `mgl fill` with the same two files, or any later save to that project by these commands. Reading commands never do.
+    > - **MG-4970's clean-up (5887976df2) never takes it, and that is right.** `clearStoppedSaves` removes only names of the form `.<target>.<mark>.<pid>-<n>.tmp`, at least 7 days old, of a process known gone. The note doesn't end in `.tmp`.
+    >   The note's own temporary file (`..<project>.unfinished-save.<mark>.<pid>-<n>.tmp`, a whole copy of the song) is cleared by the next save of the same project, once it is 7 days old. The two changes touch different source files.
+    > - **Can it stay for good?** Yes: when nobody runs `mgl patch` or `mgl fill` with the pair again. The studio doesn't know it. It then holds a whole copy of the song, also after the person has deleted the song. One sentence in the README: "When you don't need the song any more, delete this file too."
+    > - **Archive or copy:** no folder walk of the studio that I found takes it: the archive and the backup are made from the song's store, and the lists of files go by the endings of songs and plans. (Looked up in the tree at e1dc6799b8, which has the same places.) A copy, a zip or a sync by the person, and Git, take it along. There it does no harm: its path to the plan is seen from the folder, and it is followed only when all fingerprints fit.
+    > 
+    > ## 5. The refusal of one file for both
+    > 
+    > Exit code 2 is right (README: "2 usage"), and refusing is right: until now the project silently replaced the plan. The words are true: "the plan and the project can't be one file: '<file>'; nothing was written". Two remarks:
+    > 
+    > - It comes after the song was read and changed. An unfinished save of the *input* files may have been finished by then, and its own note has said so. "Nothing was written" then means this change only. Better: ask `sameFile` before `loadProjectPair`.
+    > - Two names that differ only in capitals and don't exist yet are found out after the plan was written. The plan is removed again: "cannot write '<file>': the plan and the project can't be one file; both files are as before", also exit 2. True.
+    > 
+    > The whole help text follows, as with every usage error.
+    > 
+    > ## 6. Requirements against code and tests
+    > 
+    > | FR | Code | Test | Verdict |
+    > |---|---|---|---|
+    > | FR-001 | `savePlanAndProject` | cli project, plan; failedSaves | met, except S2 |
+    > | FR-002 | every failure ends with the state | the same; "both files are new" (not confirmed by the disk) has no test | met, except S3 |
+    > | FR-003 | the note comes first; it isn't accepted without the folder's flush | stops | met |
+    > | FR-004 | `finishUnfinishedSave` | killed command (patch); fill only through the same function | met, except F1 |
+    > | FR-005 | `unfinishedSave` writes nothing | killed command: revision, dry run of patch | met, except F1 |
+    > | FR-006 | `stateOf` | changedSince | met; see F3 |
+    > | FR-007 | `sameFile(note.plan, plan)` | other_plan, next_save, moved | met |
+    > | FR-008 | the lock around the save | twoPrograms: saving only | **partly** (F2) |
+    > | FR-009 | same bytes | cli whole, the existing tests | met, except S4 |
+    > | FR-010 | `sameFile`, then `equivalent` | cli same, capitals | met |
+    > 
+    > SC-001 to SC-004 are shown for macOS by the logs (red: 20 of 20 split; green: 0 of 20, all 20 stopped between the files). For Windows they are open.
+    > 
+    > ## 7. The checklists
+    > 
+    > ### pair-saving.md: 10 of 12 met
+    > 
+    > Met: CHK001, 002, 003, 004, 005, 007, 008, 009, 011, 012.
+    > 
+    > | Not met | Sentence that mends it |
+    > |---|---|
+    > | CHK006 | FR-004 and FR-005, add: "When it can't be told whether an earlier save was finished, because the note or one of the two files can't be read, the command MUST end with the code for a file error and change nothing." |
+    > | CHK010 | FR-008, better: "Two programs that change the same project MUST NOT mix their steps, reading included: a change that was worked out on files that have changed since MUST be refused." |
+    > 
+    > ### requirements.md: 12 of 16 met
+    > 
+    > | Not met | Sentence that mends it |
+    > |---|---|
+    > | All mandatory sections completed | User Story 3 has no story. Add: "A person changes a song and nothing fails. They notice nothing of this feature." and why it is P2 |
+    > | Requirements are testable and unambiguous | the two sentences above |
+    > | Edge cases are identified | "Another program (a virus scanner, a sync program) holds one of the files longer than the studio waits: exit for a file error, nothing changed." and in Limits: "Two computers on one network or sync folder aren't kept apart." |
+    > | Feature meets measurable outcomes | open until the Windows log; macOS is green |
+    > 
+    > The other twelve lines are met.
+    > 
+    > ## 8. What must run on Windows before the gate
+    > 
+    > 1. `core.mg5271_killed_command`, after F4's mend. **Read its line**: "stopped 20 of 20, between the two files N, split pairs 0". N must be above 0. As it is now, a green result alone proves nothing.
+    > 2. `core.mg5271_pair` (stops after each step, moved folder, capitals on a disk that takes them for one, two programs) and `cli.mg5271.project`, `.plan`, `.same`, `.whole`.
+    > 3. New, only possible on Windows: a second program holds (a) the project, (b) the plan open without sharing. Expected: exit 3 after the wait, both files as before, the same command works afterwards.
+    > 4. New: the project is held from the moment the plan is new (hook `PairStep::Plan`): the plan is put back. And after a stop, one file is held longer than the wait: F1's refusal.
+    > 5. The read-only project (attribute): exit 3, both as before.
+    > 6. The existing ones: `cli.locks_before_saving_*`, `cli.mgl_patch_flow`, `cli.mg4160.*`, `mcp.mg4160.rest`, the engine swap commands; and the governance checks on the merged tree, because the command list and `core-step-dropped-tests.tsv` change.
+    > 7. Merged with MG-4970: `core.mg5271_pair` and MG-4970's own tests together once.
+    > 
+    > Linux: 1, 2 and 6 in CI.
+    > 
+    > ## 9. Not checked
+    > 
+    > I didn't run anything on Windows; what F4 says about the watcher is a reading of the code, not a seen failure. The studio's behaviour with a split pair (F3) follows from the Limits of the spec, not from a run.
+
