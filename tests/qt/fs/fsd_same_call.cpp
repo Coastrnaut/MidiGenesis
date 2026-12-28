@@ -1407,9 +1407,19 @@ void TestFsdSameCall::rawNameFormatter() {
         QVERIFY(ref.ok());
         const Composition skeleton = orch::studySkeleton(ref.value());
         std::string all;
-        for (const auto& win : orch::studyWindows(ref.value())) all += orch::windowRequestText(skeleton, win) + "\n";
+        std::string old;  // the same requests as they were before MG-4717: the task was the plan's key, the track the song's own name
+        for (const auto& win : orch::studyWindows(ref.value())) {
+            const std::string now = orch::windowRequestText(skeleton, win);
+            all += now + "\n";
+            Json before = Json::parse(now).value();
+            before["task"] = win.key;
+            before["track"] = win.track;
+            old += before.dump() + "\n";
+            QCOMPARE(orch::windowOfSentTask(skeleton, orch::studyWindows(ref.value()), Json::parse(now).value()["task"].asString())->key, win.key);
+        }
         const std::string firstSha = sha256Hex(all);
-        std::printf("mg4717 first-request bytes sha256 %s\n", firstSha.c_str());
+        std::printf("mg4717 first-request bytes sha256 %s (before MG-4717 %s)\n", firstSha.c_str(), sha256Hex(old).c_str());
+        QVERIFY(!orch::windowOfSentTask(skeleton, orch::studyWindows(ref.value()), "track@1-8"));
         QCOMPARE(QString::fromStdString(firstSha), QString(kFrozenFirstRequestSha256));
     }
     // the request turn: the bytes of the text before MG-4717 (track the song's own name), except the task, which is now the
