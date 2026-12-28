@@ -148,13 +148,14 @@ std::string serialize(ConsentSnapshot s) {
     return j.dump(2) + "\n";
 }
 
+// MG-4365: binary, because the owner compares the bytes it wrote with the bytes it reads.
 std::FILE* openExclusive(const fs::path& p) {
 #ifdef _WIN32
     std::FILE* f = nullptr;
-    if (_wfopen_s(&f, p.c_str(), L"wx") != 0) return nullptr;
+    if (_wfopen_s(&f, p.c_str(), L"wbx") != 0) return nullptr;
     return f;
 #else
-    return std::fopen(p.c_str(), "wx");
+    return std::fopen(p.c_str(), "wbx");
 #endif
 }
 
