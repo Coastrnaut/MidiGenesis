@@ -18,11 +18,11 @@ A box is ticked only from a log or an outside reader's report; source and versio
 
 **Goal**: all four limits count the higher sum. **Independent test**: `core.mg5268_other_model`.
 
-- [ ] T003 [US1] Session, in `tests/core_standalone/cost_counts_enough_check.cpp`: amount, tokens and cost record for a dearer, a cheaper, the asked (also with a date) and no named model, with and without a usable count; a damaged and a good answer; the reason names the higher price (red until T009)
+- [ ] T003 [US1] Session, in `tests/core_standalone/cost_counts_enough_check.cpp`: amount, tokens and cost record for a dearer, a cheaper, the asked (also with a date) and no named model, with and without a usable count; a damaged and a good answer; the reason names the higher price (red until T009). Guard: an error on the closed list that carries a dearer model's name stays free, in all four limits
 - [ ] T004 [US1] Song project, same file: amount, tokens unchanged, never below what was held (red until T010)
 - [ ] T005 [US1] Single AI action, same file: the booked amount (red until T011)
 - [ ] T006 [US1] Batch, same file: amount and reason, with a stored prompt too (red until T012)
-- [ ] T007 [US1] The next request, same file: after a dearer model's damaged answer a request that no longer fits isn't sent: 0 requests, `budget.cost`, in the session and in the song project
+- [ ] T007 [US1] The next request, same file: after a dearer model's damaged answer a request that no longer fits isn't sent: 0 requests, `budget.cost`, in the session, the song project and the single AI action. A batch is closed as a whole; its amount goes into the session's count, so it has no next request of its own
 - [ ] T008 [US1] `worstCaseOfAnswer` in `include/midigenesis/ai/budget.h` and `src/ai/keys/budget.cpp` after [contracts/worst-case.md](contracts/worst-case.md), with a helper shared with `bookAnswer`
 - [ ] T009 [US1] The session, `BudgetedProvider::recordResult` in `src/ai/keys/budget.cpp`; the guard of MG-5239 goes away
 - [ ] T010 [US1] The song project, `PersistentBudgetProvider::forward` in `src/workspace/provider_budget.cpp`
