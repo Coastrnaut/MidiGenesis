@@ -163,6 +163,8 @@ named by nobody.
 - A new song's answer whose song later got a folder: it belongs to that song from then on and is offered when that song opens.
 - Two studio windows open the same song: one stored answer is applied once at most (MG-5231's take-for-use stays).
 - The answer is applied while its file is gone: the song still stores it; the mark fails harmlessly.
+- A new song's answer applied in the New song window, and the window closed (or stopped) without storing the song: the answer is
+  given back and offered by the next New song window (FR-009).
 
 ## Requirements *(mandatory)*
 
@@ -190,10 +192,12 @@ named by nobody.
 - **FR-008**: A whole answer that arrived although Cancel was pressed MUST be stored and treated as whole.
 - **FR-009**: When the New song with AI window is made, its panel MUST offer the newest unused stored answer of a new song (one whose
   request's opening line says no stored song was there and whose song was never stored in a folder), and the status line MUST say
-  how many there are and in which folder. Answers of songs without a workspace (MG-5231 FR-014) stay counted only. A new song's answer MUST never be offered in a
+  how many there are and in which folder. A new song's answer that was taken (applied in an earlier New song window) and whose song
+  was never stored is given back first and offered. Answers of songs without a workspace (MG-5231 FR-014) stay counted only. A new song's answer MUST never be offered in a
   song's panel, and a song's answer never in the New song window.
 - **FR-010**: One stored answer MUST be held by at most one panel of a studio at a time, also by a panel made later.
-- **FR-011**: A read-only window MUST offer and show, and MUST NOT apply or mark.
+- **FR-011**: A read-only window MUST offer and show, and MUST NOT apply or mark. A taken answer is shown there as taken by
+  another window or left by a stop, never applied, and its file keeps its name.
 - **FR-012**: Nothing in this feature may send, resend, book, settle or close a request. The call record MUST hold no text of a
   request or an answer and no path (MG-4803 FR-008).
 - **FR-013**: Tests MUST use the scripted stand-in only, make no outbound connection, and stop the program for real at the planted
