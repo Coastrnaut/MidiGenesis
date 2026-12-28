@@ -32,7 +32,7 @@ constexpr const char* kNoLock = "the lock of the key list could not be made on t
 // What a paid run says: from a request on "nothing was changed" isn't true for it (FR-029).
 constexpr const char* kBusyRun = "another program is using the key list";
 constexpr const char* kNoLockRun = "the lock of the key list could not be made on this computer";
-constexpr const char* kChanged = "the key list is older than what this run has seen (a key or an amount is missing); it was left as it is";
+constexpr const char* kChanged = "the key list is older than what this program has seen (a key or an amount is missing); it was left as it is";
 
 void check(bool ok, const std::string& what) {
     if (ok) return;
@@ -211,6 +211,7 @@ void whileAnotherProgramHoldsIt(const fs::path& dir) {
         saysForARun(*run, kBusyRun, run == &reserving ? "this request was not sent" : "", "5: it says why");
     }
     saysForARun(booking, kBusyRun, "Its worst case stays reserved on key \"k1\"", "5: the cost was below the reservation");
+    saysForARun(refused, kBusyRun, "Paid Claude work stopped: key \"k1\" has no credit left, and this could not be recorded: ", "5: a key without credit");
     check(bytesOf(dir / "busy.json") == before, "5: a stopped run writes nothing");
 }
 

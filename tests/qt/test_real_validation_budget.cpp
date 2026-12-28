@@ -828,6 +828,10 @@ void TestRealValidationBudget::theRunStopsAfterAnotherModelsAnswer() {
     for (const int later : {1, 2}) QCOMPARE(QString::fromStdString(r[static_cast<std::size_t>(later)].code), says.isEmpty() ? QString("ok") : QString("real.other_model"));
     if (says.isEmpty()) {
         QVERIFY2(!text.contains("real.other_model"), text.constData());
+        // A cheaper model doesn't stop the run, but the person reads once that another one answers.
+        const bool other = served == "claude-sonnet-5-5";
+        QCOMPARE(text.count("this run asked for claude-opus-5-5, and claude-sonnet-5-5 answered, which costs no more. The run goes on"), qsizetype(other ? 1 : 0));
+        QCOMPARE(text.contains(" answered"), other);
         return;
     }
     QVERIFY2(text.count(says.toUtf8()) == 1, text.constData());
@@ -917,12 +921,21 @@ void TestRealValidationBudget::aDearAnswerWhileTheKeyListIsBusy() {
     for (const QByteArray& line : readAll(spend).split('\n'))
         if (auto j = Json::parse(line.trimmed().toStdString()); j.ok() && j.value().isObject()) lines.push_back(j.value());
     QVERIFY(!lines.empty());
-    QCOMPARE(lines.back()["event"].asString(), std::string("key_missing"));
-    QCOMPARE(lines.back()["key"].asString(), std::string("k1"));
-    QCOMPARE(static_cast<std::int64_t>(std::llround(lines.back()["missing_usd"].asDouble() * 1e6)), missing);
-    QVERIFY(!lines.back()["id"].asString().empty());
+    // The line about the answer holds the missing part itself, and the line about the request the key and its reservation (ruling 477).
+    const auto inMicros = [](const Json& usd) { return static_cast<std::int64_t>(std::llround(usd.asDouble() * 1e6)); };
+    QCOMPARE(lines.back()["event"].asString(), std::string("result"));
+    QCOMPARE(inMicros(lines.back()["key_missing_usd"]), missing);
+    QVERIFY(lines.size() == 2 && lines[0]["event"].asString() == "dispatch" && lines[0]["id"].asString() == lines[1]["id"].asString());
+    QCOMPARE(lines[0]["key"].asString(), std::string("k1"));
+    QCOMPARE(inMicros(lines[0]["key_worst_usd"]), reserved);
     const QByteArray text = readAll(printed), named = QString("%1 USD are missing on key \"k1\"").arg(micros(missing)).toUtf8();
     QVERIFY2(text.contains(named) && !text.contains("nothing was changed"), text.constData());
+    // An answer that didn't cost more than its reservation has no missing part.
+    mgrv::testing::setMockSendHook({});
+    const QString good = QDir(ringDir()).filePath("keyring-ledger.json"), goodSpend = QFileInfo(good).absolutePath() + "/r6-share-research.jsonl";
+    mgrv::testing::setProbeAnswer(answered("claude-sonnet-5-5", 100, 1000, 40, 60));
+    QCOMPARE(QString::fromStdString(mgrv::testing::wireProbe(throughRing(good) + QStringList{"--model", "claude-sonnet-5-5"}, 1, Mode::Given)[0].code), QString("ok"));
+    QVERIFY(lastResult(goodSpend)["key_missing_usd"].isNull() && !readAll(goodSpend).contains("key_booked"));
 }
 
 // MG-5239 FR-025, FR-030 (ruling 477): the person reads which model answered, and not that the answer is kept.
