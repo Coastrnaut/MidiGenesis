@@ -366,6 +366,10 @@ void TestProviderPanel::aKeyLeftBesideAnUnusableStoredValueIsNamed() {
         const QString said = text(w);
         QVERIFY2(said.contains("still in the settings file") && said.contains("the stored value was not overwritten"), qPrintable(said));
         QVERIFY2(!said.contains("unlock") && !said.contains(kFakeKey) && !said.contains(unusable), qPrintable(said));
+        w.models()->removeApiKey();  // the person removes the stored value: the store works, so nothing is to be unlocked
+        QVERIFY(store->items.empty());
+        QVERIFY2(text(w).contains("still in the settings file") && text(w).contains("Start MidiGenesis again") && !text(w).contains("unlock") &&
+                     !text(w).contains("not overwritten") && !text(w).contains("could not take it"), qPrintable(text(w)));
         QVERIFY(w.models()->saveApiKey(saved));
         QVERIFY2(!text(w).contains("still in the settings file"), qPrintable(text(w)));
     }

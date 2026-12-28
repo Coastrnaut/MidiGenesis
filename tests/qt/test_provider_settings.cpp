@@ -59,6 +59,7 @@ private slots:
     void migrationNeverOverwritesStoredKey();
     void migrationLosesNoKeyWhenTheStoredValueIsUnusable();
     void migrationLosesNoKeyWhenTheStoreFails();
+    void aKeptKeyIsNeverReadAsAModelOrAnAddress();
     void migrationLeavesFutureVersionUntouched();
     void migrationIsIdempotent();
     void capabilitiesPerProvider();
@@ -385,6 +386,59 @@ void TestProviderSettings::migrationLosesNoKeyWhenTheStoreFails() {
         }
     }
     QCOMPARE(n, 4);
+}
+
+// MG-4962: the old key stays under one of the three names that an old file's model ids and address are taken over from, or under
+// their names of today. It stays where it is, and nothing reads it as a model id or an address.
+void TestProviderSettings::aKeptKeyIsNeverReadAsAModelOrAnAddress() {
+    class SilentStore : public MemoryStore {
+    public:
+        bool silent = true;
+        std::optional<QString> read(const QString& t) const override { return silent ? std::nullopt : MemoryStore::read(t); }
+        Result<bool> holds(const QString& t) const override {
+            if (silent) return Result<bool>::fail("cred.read_failed", "the store could not be asked (test)");
+            return items.count(t) > 0;
+        }
+    };
+    const QString key = "sk-ant-api03-made-up-old-key-0000000000000";
+    const QStringList old{"claude/model", "llm/model", "llm/endpoint"};
+    const QStringList today{"providers/claude/model", "providers/local/model", "providers/local/endpoint", "providers/claude/pinnedModel", "providers/claude/endpoint"};
+    for (const QString& name : old + today) {
+        QTemporaryDir d;
+        const QString path = d.filePath("old.ini");
+        {
+            QSettings s(path, QSettings::IniFormat);
+            if (old.contains(name))
+                for (const QString& other : old) s.setValue(other, "ordinary-" + other.section('/', 0, 0));
+            else saveProviderSettings(s, ProviderSettings{});
+            s.setValue(name, key);
+        }
+        SilentStore store;
+        {
+            QSettings s(path, QSettings::IniFormat);
+            const auto rep = migrateProviderSettings(s, &store, "target");
+            QCOMPARE(rep.secretsKept, 1);
+            QVERIFY2(!rep.actions.join(' ').contains(key), qPrintable(rep.actions.join('\n')));
+            QCOMPARE(s.value(name).toString(), key);
+            for (const QString& other : s.allKeys()) QVERIFY2(other == name || !s.value(other).toString().contains(key), qPrintable(name + " -> " + other));
+            const ProviderSettings p = loadProviderSettings(s);
+            for (const QString& shown : {p.claudeModel, p.claudePinnedModel, p.claudeEndpoint, p.localModel, p.localEndpoint})
+                QVERIFY2(!shown.contains(key), qPrintable(name));
+            if (old.contains(name)) {  // the two others are taken over as before
+                QCOMPARE(p.claudeModel, name == old[0] ? QString() : QString("ordinary-claude"));
+                QCOMPARE(p.localModel, name == old[1] ? QString() : QString("ordinary-llm"));
+                QCOMPARE(p.localEndpoint, name == old[2] ? QString() : QString("ordinary-llm"));
+            }
+            saveProviderSettings(s, p);  // the window saves its settings, for example at a new limit: the key is still there
+            QCOMPARE(s.value(name).toString(), key);
+        }
+        store.silent = false;  // the next start
+        QSettings s(path, QSettings::IniFormat);
+        QCOMPARE(migrateProviderSettings(s, &store, "target").secretsMoved, 1);
+        QCOMPARE(store.items["target"], key);
+        s.sync();
+        QVERIFY2(!fileBytes(path).contains(key.toUtf8()), qPrintable(name));
+    }
 }
 
 void TestProviderSettings::migrationLeavesFutureVersionUntouched() {

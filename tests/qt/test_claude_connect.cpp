@@ -16,12 +16,36 @@
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
 using namespace mg::ai;
 using namespace mg::qt;
 
 namespace {
+// Takes the key and the permission as the studio does; `afterConsent` runs behind the permission step, and `profileFails` ends the connection.
+struct StepsPort final : ClaudeConnectCommitPort {
+    StudioConnectCommitPort& real;
+    std::function<void()> afterConsent;
+    bool profileFails = false;
+    explicit StepsPort(StudioConnectCommitPort& r) : real(r) {}
+    Status storeKey(const std::string& k) override { return real.storeKey(k); }
+    Status recordConsent(const ListedClaudeModel& m) override {
+        const Status s = real.recordConsent(m);
+        if (afterConsent) afterConsent();
+        return s;
+    }
+    Status applyProfile(const ListedClaudeModel& m) override {
+        return profileFails ? Status::fail("connect.settings_write", "simulated settings failure") : real.applyProfile(m);
+    }
+    Status rollback() override { return real.rollback(); }
+};
+ConsentRequest consentForModel(const QString& id) {
+    ProviderSettings p;
+    p.provider = ProviderChoice::Claude;
+    p.claudeModel = id;
+    return consentRequestFor(p);
+}
 const QString kFakeKey = QStringLiteral("sk-ant-api03-fake-connect-service-0000000000");
 
 class MemoryStore : public CredentialStore {
@@ -193,6 +217,8 @@ private slots:
     void storeFailureRollsBack();
     void aRollbackThatFailsIsNamed();
     void aPermissionThatCannotBeSavedOrWithdrawnIsNamed();
+    void aPermissionThatWasSavedButReportedAsFailedIsTakenBack();
+    void aPermissionForThisSessionOutlivesAFailedConnection();
     void anUnreadableStoreLosesNoKey();
     void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
@@ -411,7 +437,7 @@ void TestClaudeConnect::aPermissionThatCannotBeSavedOrWithdrawnIsNamed() {
         const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
         const QString text = QString::fromStdString(r.error.message);
         QVERIFY(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed);
-        QVERIFY2(text.contains("permission to contact Claude could not be saved") && text.contains("Nothing was changed"), qPrintable(text));
+        QVERIFY2(text.contains("saving the permission to contact Claude failed") && text.contains("Nothing was changed"), qPrintable(text));
         QVERIFY(fx.store->items.empty());
     }
     struct LaterStepFails final : ClaudeConnectCommitPort {
@@ -436,7 +462,7 @@ void TestClaudeConnect::aPermissionThatCannotBeSavedOrWithdrawnIsNamed() {
     const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
     const QString text = QString::fromStdString(r.error.message);
     QVERIFY(damaged && !r.connected);
-    QVERIFY2(text.contains("permission to contact Claude could not be withdrawn") && !text.contains("Nothing was changed"), qPrintable(text));
+    QVERIFY2(text.contains("permission to contact Claude may have been saved") && text.contains("press Revoke all") && !text.contains("Nothing was changed"), qPrintable(text));
     QVERIFY(fx.store->items.empty());  // the key itself was taken back
 
     // The settings were written and can't be written back: the file is read-only by then.
@@ -452,6 +478,60 @@ void TestClaudeConnect::aPermissionThatCannotBeSavedOrWithdrawnIsNamed() {
     QVERIFY(locked && !r2.connected);
     QVERIFY2(text2.contains("the earlier AI settings could not be written back") && !text2.contains("Nothing was changed"), qPrintable(text2));
     QVERIFY(fx2.store->items.empty());
+}
+
+// MG-4855 (ruling 490): the permission is in the file although its saving was reported as failed. It is taken back, and only it.
+void TestClaudeConnect::aPermissionThatWasSavedButReportedAsFailedIsTakenBack() {
+    const auto off = qScopeGuard([] { mg::ws::setConsentSavedForTest({}); });
+    const auto newest = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
+    const auto cr = consentForModel("claude-opus-z"), other = consentForModel("claude-opus-old");
+    for (const bool lost : {false, true}) {  // lost: after that the file can't be read any more, so it can't be taken back
+        Fixture fx;
+        fx.consent->grant(other, ConsentScope::Persistent);
+        int asked = 0;
+        ConsentScope between = ConsentScope::None;
+        mg::ws::setConsentSavedForTest([&] { return ++asked == 1 ? Status::fail("ws.consent.store_io", "simulated: saved, and reported as failed") : okStatus(); });
+        StepsPort port(*fx.commit);
+        port.afterConsent = [&] {
+            between = fx.consent->grantFor(cr);
+            QFile f(fx.consent->storePath());
+            if (lost) QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write("{ damaged") > 0);
+        };
+        fx.transport.script = {{200, newest}};
+        const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+        mg::ws::setConsentSavedForTest({});
+        const QString text = QString::fromStdString(r.error.message);
+        QVERIFY(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed);
+        QCOMPARE(between, ConsentScope::Persistent);  // it was in the file
+        QVERIFY(fx.store->items.empty());
+        QVERIFY2(text.contains("saving the permission to contact Claude failed"), qPrintable(text));
+        if (lost) {
+            QVERIFY2(text.contains("may have been saved") && text.contains("press Revoke all") && !text.contains("Nothing was changed"), qPrintable(text));
+            continue;
+        }
+        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
+        ConsentStore restarted(fx.consentFile);
+        QCOMPARE(restarted.grantFor(cr), ConsentScope::None);
+        QCOMPARE(restarted.grantFor(other), ConsentScope::Persistent);
+    }
+}
+
+// The person had allowed Claude for this session. A connection that fails takes back its own permission, not that one.
+void TestClaudeConnect::aPermissionForThisSessionOutlivesAFailedConnection() {
+    const auto newest = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
+    const auto cr = consentForModel("claude-opus-z");
+    for (const bool withdrawn : {false, true}) {  // the person withdraws it while the program connects
+        Fixture fx;
+        fx.consent->grant(cr, ConsentScope::Session);
+        StepsPort port(*fx.commit);
+        port.profileFails = true;
+        if (withdrawn) port.afterConsent = [&] { (void)fx.consent->revokeAll(); };
+        fx.transport.script = {{200, newest}};
+        const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+        QVERIFY(!r.connected);
+        QCOMPARE(fx.consent->grantFor(cr), withdrawn ? ConsentScope::None : ConsentScope::Session);
+        QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::None);
+    }
 }
 
 // MG-4855: a store that can't be read may hold a key. It is neither replaced nor deleted.

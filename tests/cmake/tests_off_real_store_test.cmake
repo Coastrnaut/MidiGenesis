@@ -29,7 +29,8 @@ function(find_uses folder out)
             # looks only at the type of the default store and asks it nothing; test_mg4741_credential_guard.cpp puts a stand-in
             # where the computer's store would be. The two tests of MG-5234 ask while the program has a profile of its own, whose keys
             # are in memory, or over their stand-in person's store.
-            if(NOT (source STREQUAL "cli/studio/keys/keys_cli_check.cpp" AND line MATCHES "^setEnv\\(\"MIDIGENESIS_KEYRING_TEST_REAL_STORE\"") AND
+            if(NOT (source STREQUAL "cli/studio/keys/keys_cli_check.cpp" AND (line STREQUAL "setEnv(\"MIDIGENESIS_KEYRING_TEST_REAL_STORE\", g_work.string())" OR
+                    line STREQUAL "setEnv(\"MIDIGENESIS_KEYRING_TEST_REAL_STORE\", \"\")")) AND
                NOT (source STREQUAL "r7/linux_qt/test_r7_credential_store.cpp" AND line STREQUAL "auto store = makePlatformCredentialStore()") AND
                NOT (source STREQUAL "qt/test_mg4741_credential_guard.cpp" AND (line STREQUAL "const auto store = makePlatformCredentialStore()" OR
                     line STREQUAL "QCOMPARE(makePlatformCredentialStore()->read(kTestTarget).value_or(QString()), kKey)")) AND

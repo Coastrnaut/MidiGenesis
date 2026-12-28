@@ -408,6 +408,14 @@ Result<ConsentSnapshot> ConsentStoreFile::readFile(WhenHeld held) const {
     return s;
 }
 
+namespace {
+ConsentSavedForTest& savedHook() {
+    static ConsentSavedForTest hook;
+    return hook;
+}
+}  // namespace
+void setConsentSavedForTest(ConsentSavedForTest fn) { savedHook() = std::move(fn); }
+
 Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& change) { return rewrite(change, nullptr); }
 
 Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& change, const Withdrawal* remove) {
@@ -482,7 +490,7 @@ Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& 
         return err("ws.consent.store_io", "the consent store cannot be replaced: " + ec.message());
     }
     for (const auto& y : newYes) withdrawals_->rememberYes(y);
-    return okStatus();
+    return savedHook() ? savedHook()() : okStatus();
 }
 
 std::int64_t ConsentStoreFile::highestNote() const {

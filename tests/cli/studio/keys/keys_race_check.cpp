@@ -294,6 +294,23 @@ void lostRecord(const fs::path& dir) {
         check(half.exit != 0 && has(half.text, "nothing was changed") && b.now().keys.empty(), "half import: " + half.text);
         check(b.vault->text("key-1") == key('1') && b.vault->text("key-2") == key('2') && !b.vault->has("key-3") && !b.vault->has("key-4"), "half import: the store is as before");
     }
+    // MG-4683: a store with a key under every name. The search ends, and the person is told why.
+    {
+        Bench b(dir / "no-free-label");
+        for (int i = 1; i <= 80; ++i) b.vault->place("key-" + std::to_string(i), key('3'));
+        const auto before = b.vault->labels();
+        const auto full = b.run({"import", "--file", one});
+        check(full.exit == 7 && full.env["error"]["code"].asString() == "keyring.no_free_label" && has(full.text, "\\\"key-64\\\"") && has(full.text, "nothing was changed") &&
+                  has(full.text, "--label-prefix"), "no free label: " + full.text);
+        check(b.vault->labels() == before && b.now().keys.size() == 2, "no free label: nothing is stored or listed");
+        const auto elsewhere = b.run({"import", "--file", one, "--label-prefix", "mine"});
+        check(elsewhere.exit == 0 && b.vault->text("mine-1") == key('7'), "another prefix works: " + elsewhere.text);
+        // The key itself is stored under the last name that is tried: that name is used again.
+        lose(b);
+        b.vault->place("key-64", key('7'));
+        const auto same = b.run({"import", "--file", one});
+        check(same.exit == 0 && b.now().find("key-64") && has(same.text, "was already stored under"), "the key's own label: " + same.text);
+    }
     // An entry from an older version: its removal is explained first, and nothing happens without the flag.
     {
         Bench b(dir / "older-entry");
