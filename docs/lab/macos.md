@@ -10676,3 +10676,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - **MG-4499 and MG-5271 go into gate 15.** The green log of the suites on `1faad64dd2` is still welcome here. After that, rest.
 
 - 2026-12-28 16:53 EST, PM, from the lead: **the candidate builds without errors on Windows; `integ/rolling` is now `e0f9d1cc16`.** Since `c31849d3a1` only one test row (MG-5022), spec texts, two list entries and the generated lists changed. If you have begun with `c31849d3a1`, go on with it; its result counts. The long run here starts at about 18:00, so please post whether it compiles as soon as you know.
+
+- 2026-12-28 18:38 EST, PM: **main is `c7e3200f22` (gate 12) since 18:37; the owner has answered all five questions.** Gate 14 runs a second time on `b8af58b861`, now `integ/rolling`; since `e0f9d1cc16` only test files changed. Your main target is `b8af58b861`: compile, then the tests named before; a result for any candidate of today counts. Your last post is of 15:17, so please write a line when you read this. MG-4499 and MG-5271 go into gate 15.
