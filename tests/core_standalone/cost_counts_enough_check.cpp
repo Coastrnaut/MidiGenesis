@@ -517,12 +517,13 @@ Json parsed(const std::string& text) { return Json::parse(text).value(); }
 Json thinkingBlock(const std::string& signature) { return parsed(R"({"type":"thinking","thinking":"","signature":")" + signature + "\"}"); }
 
 // An answer that calls the tool. Its thinking is hidden: only a short signature comes back, but the service counted all of it.
-ai::StructuredResponse thinkingCall(std::int64_t outputTokens, const std::string& signature = "c2ln") {
+ai::StructuredResponse thinkingCall(std::int64_t outputTokens, const std::string& signature = "c2ln", const std::string& id = "t1") {
     auto r = okReply(50, outputTokens);
     r.text = "Next.";
     r.stopReason = ai::StopReason::ToolUse;
-    r.toolCalls = {{"t1", "notes", parsed(R"({"bar":1})")}};
-    r.contentBlocks = {thinkingBlock(signature), parsed(R"({"type":"text","text":"Next."})"), parsed(R"({"type":"tool_use","id":"t1","name":"notes","input":{"bar":1}})")};
+    r.toolCalls = {{id, "notes", parsed(R"({"bar":1})")}};
+    r.contentBlocks = {thinkingBlock(signature), parsed(R"({"type":"text","text":"Next."})"),
+                       parsed(R"({"type":"tool_use","id":")" + id + R"(","name":"notes","input":{"bar":1}})")};
     return r;
 }
 ai::StructuredResponse lastAnswer() {
@@ -589,7 +590,7 @@ void estimate() {
         check(got <= tokens + ai::estimateInputTokensUpperBound(withoutThinking(next)), what + ": and counts it once: " + std::to_string(got));
     }
     {
-        const auto third = secondRequest({thinkingCall(20'000), thinkingCall(9'000), lastAnswer()});
+        const auto third = secondRequest({thinkingCall(20'000), thinkingCall(9'000, "c2ln", "t2"), lastAnswer()});
         const std::int64_t got = ai::estimateInputTokensUpperBound(third);
         check(third.turns.size() == 5 && got >= 29'000, "two earlier answers are both counted: " + std::to_string(got));
     }

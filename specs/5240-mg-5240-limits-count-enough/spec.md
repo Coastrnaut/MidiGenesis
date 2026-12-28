@@ -209,7 +209,7 @@ accepted, and each earlier call counts once.
   1. **A cancel right before sending, at the key limit**: the worst case stays reserved on the key. The other three places book 0. Reason: the key limit treats every cancel as unclear, since a cancel usually comes after sending.
   2. **The length check of a compatible address** (the request doesn't fit the configured context length and isn't sent): all four places book the worst case. Reason: the refusal looks like the service's own "too long", but has no status that proves it.
 
-- **FR-003**: Where an answer gave its usage, it MUST be booked as before this feature, also when the answer counts as a failure (the model declined, for example). The counts in an error follow FR-016. The verb limit, which booked 0 after a spend refusal that named its usage, follows it too.
+- **FR-003**: Where an answer gave its usage, it MUST be booked as before this feature, also when the answer counts as a failure (the model declined, for example). An answer that the program refuses follows FR-015. The counts in an error follow FR-016. The verb limit, which booked 0 after a spend refusal that named its usage, follows it too.
 - **FR-004**: An answer of a compatible address, one that speaks Claude's format included, MUST count as "usage given" only when the input count is a whole number of 1 or more (in Claude's format: new input, cache written and cache read together) and the
   output count is a whole number of 0 or more. Otherwise the usage MUST count as not given in every limit and record, and the answer itself MUST be kept.
   When only one of the counts is good, every limit and record that gets it MUST book the higher amount: input tokens are the larger of the estimate and the good input count, output tokens the larger of
@@ -276,6 +276,8 @@ accepted, and each earlier call counts once.
 - **Known gap, not closed here**: when tools are offered, the service adds a system text of its own (285 to 804 tokens by its pricing page) and bills it as input. The estimate doesn't name it. Its spare room for ordinary text usually covers it, but for a very small
   request with tools, and for returned thinking counted by its exact tokens, it may not. It has an id of its own, MG-5241.
 - **Known gap, not closed here**: some ends of Claude Code after its start count as "never left" (MG-5246), and the output budget of a role adds nothing after a failed request (MG-5247). No money limit is wrong through them today.
+- **Known gap, not closed here** (MG-5249): two token budgets outside the limits of this feature. The shared budget of parallel jobs books its reservation when no usage was given, also when a count that could be read is above it. With a key file that holds two accounts, the tokens named in a first 401 or 403 aren't counted
+  when the second account then answers; Claude's own errors name none.
 - **Known gap, not closed here**: a Claude answer that broke off has often already given its exact input count. The program throws the counts of an unfinished answer away and keeps the worst case. If that count was above the estimate, the booking stays below a cost that the service has already named.
   This is older than this feature.
 - The program sends back only thinking, text and tool calls, which are all output of the earlier answer. If it ever sends back results of tools that run at the service, the larger of (a) and (b) in FR-007 is no longer enough.
