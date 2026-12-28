@@ -944,7 +944,7 @@ Status KeyRingSession::settle(const std::string& label, std::int64_t worst, std:
 Status KeyRingSession::settleOnFile(const std::string& label, std::int64_t worst, std::int64_t booked, bool extraKept) {
     std::lock_guard<std::mutex> g(m_);
     const std::string onKey = " on key \"" + label + "\"";
-    const std::string outcome = booked > worst ? formatMicrosUsd(booked - worst) + " are not yet counted" + onKey + (extraKept ? "; the next paid run counts them first. " : ". ")
+    const std::string outcome = booked > worst ? formatMicrosUsd(booked - worst) + (extraKept ? " are not yet counted" : " are not counted") + onKey + (extraKept ? "; the next paid run counts them first. " : ". ")
                                                : "Its worst case stays reserved" + (file_.empty() ? std::string() : onKey) + ". ";
     std::shared_ptr<void> file;
     if (auto s = takeFileLocked(file, true); !s.ok()) return blockWhenUnsavedLocked(s, "the cost of a request", outcome);

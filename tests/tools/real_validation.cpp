@@ -807,8 +807,9 @@ QStringList otherShareFiles() {
         if (name != own) files << dir.filePath(name);
     return files;
 }
-// Before a run that may use Claude reads a key: every other share's file can be counted (FR-028), and what earlier answers cost above
-// their reservation is on their keys (FR-027). First the key's amount, then the line: a stop in between books it twice, never too little.
+int spendRecordsGate(const QString& spend);
+// Before a run that may use Claude reads a key: every other share's file can be counted (FR-028) and agrees with its journal, and what
+// earlier answers cost above their reservation is on their keys (FR-027). First the key's amount, then the line: a stop in between books it twice, never too little.
 int sharesGate() {
     if (!g_share.ring) return 0;
     const QStringList others = otherShareFiles();
@@ -817,6 +818,8 @@ int sharesGate() {
             std::fprintf(stderr, "budget.share_unreadable: %s. Nothing was sent\n", fault.c_str());
             return 3;
         }
+    for (const QString& path : others)  // the line about an answer can be missing there without a trace: only the journal shows it
+        if (const int code = spendRecordsGate(path); code != 0) return code;
     for (const QString& path : QStringList{g_share.spendFile} + others) {
         struct Request {
             std::string key;
@@ -1056,6 +1059,7 @@ struct SpendDifference {
     std::string request;
     std::int64_t spendFile = 0, journal = 0;
     bool dispatched = false;  // the spend file has a dispatch line for it
+    bool answered = false;    // and a result line
 };
 struct SpendComparison {
     std::int64_t spendFile = 0, journal = 0;
@@ -1103,13 +1107,14 @@ SpendComparison compareSpendRecords(const QString& spendFile) {
         return c;
     }
     c.journal = totals.value().global.settled + totals.value().global.held + totals.value().global.reserved;
-    SpendDifference rest{kUnlinked, 0, c.journal, true};
+    SpendDifference rest{kUnlinked, 0, c.journal, true, true};
     for (const auto& [request, entry] : totals.value().requests) {
         rest.journal -= entry.micros;
-        SpendDifference d{request, 0, entry.micros, false};
+        SpendDifference d{request, 0, entry.micros};
         if (const auto it = booked.find(request); it != booked.end()) {
             d.spendFile = it->second.micros;
             d.dispatched = true;
+            d.answered = it->second.answered;
             booked.erase(it);
         }
         c.spendFile += d.spendFile;
@@ -1133,15 +1138,12 @@ int refuseWithoutSpendLock(const char* outcome) {
     return 3;
 }
 // 0 = they agree, or there is no journal yet (a new one starts from the spend file's sum); 3 = refused.
-int spendRecordsGate() {
-    const QString& spend = g_share.spendFile;
+int spendRecordsGate(const QString& spend) {
     if (spend.isEmpty() || !QFileInfo::exists(spend + ".journal")) return 0;
-    // Names the global directly: AppleClang refuses capturing `spend` (a reference bound to a global needs no capture,
-    // -Wunused-lambda-capture), while other compilers may need it captured (MAC-R8-015).
-    const auto look = []() -> std::optional<SpendComparison> {
+    const auto look = [&]() -> std::optional<SpendComparison> {
         const SpendLock lock;
         if (!lock.held()) return std::nullopt;
-        return compareSpendRecords(g_share.spendFile);
+        return compareSpendRecords(spend);
     };
     std::optional<SpendComparison> seen = look();
     if (seen && !seen->agree()) {  // another process may be between its two lines of one answer: look once more
@@ -1196,7 +1198,9 @@ int reconcileSpend(const QString& spendFile, const std::string& request) {
             return 3;
         }
     }
-    if (d->spendFile < higher) {  // an unnamed difference gets a line of its own with the missing part
+    // An unnamed difference gets a line of its own with the missing part. A request without a line about its answer gets one also when the
+    // spend file holds enough (MG-5239 FR-027): from this line the next run knows what its key lacks.
+    if (d->spendFile < higher || !d->answered) {
         const std::string now = nowUtc(), id = unlinked ? "correction@" + now : request;
         const double usd = static_cast<double>(unlinked ? higher - d->spendFile : higher) / 1e6;
         Json line = Json::object();
@@ -10837,7 +10841,7 @@ int run(const QStringList& args) {
         if (const int code = sharesGate(); code != 0) return code;
     const bool paidRoute = (a.get("provider") == "claude" || cmd == "production") && !g_cli;
     if (paidRoute && a.get("dry-run") != "yes")  // MG-1134 FR-021
-        if (const int code = spendRecordsGate(); code != 0) return code;
+        if (const int code = spendRecordsGate(g_share.spendFile); code != 0) return code;
     if (const int code = openSpendRecords(a, command); code != 0) return code;  // MG-1337: before the first send
     g_songs.begin(a, cmd);
     const QDateTime started = QDateTime::currentDateTimeUtc().addSecs(-1);
