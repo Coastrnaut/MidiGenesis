@@ -20,6 +20,7 @@
 #include <QDockWidget>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QSqlDatabase>
@@ -28,6 +29,7 @@
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QFutureWatcher>
+#include <QTimer>
 #include <QtTest>
 #include <memory>
 
@@ -1687,10 +1689,30 @@ void TestAiSongFlow::unclearRunIsAskedOnce() {
     p.reopen();
     QStringList questions;
     bool yes = false;
+    const QString unclear = p.flow->statusText();
+    QVERIFY2(p.flow->canStartGeneration() && unclear.contains("does not say whether") && !unclear.contains("has not started"), qPrintable(unclear));
     p.w->composerSession()->service()->setReplacePrompter([](int) { return true; });
+    // The program's own box: Enter, Escape and its close button start nothing.
+    for (const int way : {0, 1, 2}) {
+        int boxes = 0;
+        QTimer look;
+        connect(&look, &QTimer::timeout, this, [&] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box || !box->isVisible() || boxes) return;
+            ++boxes;
+            if (box->text().contains("may already have run")) questions << box->text();
+            if (way == 2) box->close();
+            else QTest::keyClick(box->focusWidget() ? box->focusWidget() : box, way ? Qt::Key_Escape : Qt::Key_Return);
+        });
+        look.start(20);
+        QVERIFY(!p.flow->startGeneration());
+        QCOMPARE(boxes, 1);
+        QCOMPARE(questions.size(), way + 1);
+        QCOMPARE(p.mock->calls(), asked);
+    }
+    questions.clear();
     p.flow->setStartAgainPrompter([&](const QString& q) { return questions << q, yes; });
-    const QString said = p.flow->statusText();
-    QVERIFY2(p.flow->canStartGeneration() && said.contains("does not say whether") && !said.contains("has not started"), qPrintable(said));
+    QVERIFY(p.flow->canStartGeneration());
     QVERIFY(!p.flow->startGeneration());  // No
     settle();
     QCOMPARE(questions.size(), 1);

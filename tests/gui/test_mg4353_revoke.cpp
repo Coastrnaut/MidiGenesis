@@ -419,6 +419,7 @@ struct OpenBatch {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg4353-memory";
         w = std::make_unique<MainWindow>(o);
+        if (!w->openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Song")).ok()) qFatal("no song folder");  // MG-4707, ruling 369
         studio = w->providerStudio();
         studio->setConsentPrompter([this](const qt::ConsentRequest&) {
             ++asked;

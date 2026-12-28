@@ -898,7 +898,10 @@ private slots:
         QVERIFY(w.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Paused")).ok());
         QTest::qWait(200);
         QCOMPARE(linesIn(d.filePath("sends.txt")), 1);
-        QCOMPARE(w.unusedApiAnswers().size(), std::size_t(1));
+        QString files;
+        for (const auto& [name, bytes] : before) files += QStringLiteral(" | ") + name;
+        QVERIFY2(w.unusedApiAnswers().size() == 1,
+                 qPrintable(QString::fromStdString(w.verbApiProjectId()) + QStringLiteral(" | ") + w.statusBar()->currentMessage() + files));
         QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().text), QStringLiteral("CHART after the folder came back"));
         QCOMPARE(QByteArray::fromStdString(toJson(w.document()->comp()).dump()), song);
         QVERIFY(filesUnder(apiFolder) == before);  // nothing older is written back

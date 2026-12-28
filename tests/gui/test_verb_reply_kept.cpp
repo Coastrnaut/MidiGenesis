@@ -2617,8 +2617,9 @@ void TestVerbReplyKept::savingFailsDuringTheApiConsent() {
     });
     ai::verbs::VerbRequest request;
     request.text = "a chart";
+    request.content = ai::SongContent::noSong();
     const VerbSendResult a = transport.send(request);
-    QCOMPARE(asked, 1);
+    QVERIFY2(asked == 1, a.failureText.c_str());
     QVERIFY(!a.ok);
     QCOMPARE(a.failureCode, std::string("persistence.paused"));
     QCOMPARE(api.provider->calls(), 0);
