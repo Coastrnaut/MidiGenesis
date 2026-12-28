@@ -1134,8 +1134,9 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c)});
         check(j.err.find("after a stopped export and is put back") == std::string::npos && (!j.doc || j.doc->find("restored_folder") == nullptr),
               "ALB-082", "ALB-082 the copy with missing files is not put back: " + shown(j.doc, j.err));
-        check(j.err.find("the earlier album set aside as '" + text(aside) + "' is not put back: 3 of the 8 files its manifest.json lists are "
-                         "missing, so it is kept where it is") != std::string::npos,
+        check(j.err.find("note: the earlier album set aside as '") != std::string::npos &&
+                  j.err.find("export.mgold-00000000000000dd' is not put back: 3 of the 8 files its manifest.json lists are missing, so it is kept "
+                             "where it is") != std::string::npos,
               "ALB-082", "ALB-082 it is named with how many files are missing: " + j.err);
         check(asideTree.size() == 6 && treeOf(aside) == asideTree, "ALB-082",
               "ALB-082 the copy keeps its 6 files with their bytes:" + treeDiff(asideTree, treeOf(aside)));
@@ -1150,9 +1151,10 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         fs::remove(aside / "manifest.json", ec);
         const Tree asideTree = treeOf(aside);
         const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c)});
-        check(j.err.find("the earlier album set aside as '" + text(aside) + "' is not put back: it has no readable manifest.json, so it is "
-                         "not known to be whole; it is kept where it is") != std::string::npos,
-              "ALB-083", "ALB-083 the copy without a manifest is named and not put back: " + shown(j.doc, j.err));
+        check(j.err.find("note: the earlier album set aside as '") != std::string::npos &&
+                  j.err.find("export.mgold-00000000000000ee' is not put back: it has no readable manifest.json, so it is not known to be whole; "
+                             "it is kept where it is") != std::string::npos,
+              "ALB-083", "ALB-083 the copy without a manifest is named and not put back: " + j.err);
         check(asideTree.size() == 8 && treeOf(aside) == asideTree, "ALB-083", "ALB-083 the copy is unchanged:" + treeDiff(asideTree, treeOf(aside)));
         check(j.code == 0 && folderNames(c) == expected, "ALB-083", "ALB-083 the export writes a whole album: " + shown(j.doc, j.err));
     }
