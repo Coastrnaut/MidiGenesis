@@ -44,9 +44,12 @@ using namespace mgtest;
 namespace {
 
 constexpr const char* kStudioPage = "The limit is set in the Provider studio (Cost and budget)";
-// Finding 14 (A48): true also when the person chose Open read-only or the song file is damaged.
+// Findings 14 and 15 (A48): a way out the person can follow whatever made the song read-only: a window keeps its song until it
+// closes, so this window is closed too and the song opened in a new start of the studio. A damaged song stays read-only; the
+// window says so when it opens it, and the guide names File > Restore Backup as New Workspace.
 constexpr const char* kReadOnlyWayOut =
-    "If another window has the song open, send from there, or close it there. Then open the song again here so that it can be changed";
+    "If another window has the song open, send from there, or close that window. Then close this window too, start the studio again "
+    "and open the song";
 
 ai::StructuredRequest request() {
     ai::StructuredRequest r;
@@ -521,16 +524,16 @@ void TestMg4650SongLimits::readOnlyAfterNoSongVerbs() {
     QCOMPARE(int(holder.songRecord().size()), 0);
 }
 
-// Finding 12, the check at the moment of sending: a connection taken while no song was open, or while the song could be written,
-// sends nothing once the song shown is read-only here, whatever connection is used; Compose and the song flow too. Back to a song
-// that can be written, it sends again.
+// Finding 12, the check at the moment of sending: a connection taken while the window had no song folder (so its song could be
+// written) sends nothing once the song shown is read-only here, whatever connection is used; Compose and the song flow too.
+// Finding 15: the refusal's way out, walked step by step, ends in a song that can be written and sends.
 void TestMg4650SongLimits::readOnlyHeldConnection() {
-    StudioWindow holder;
+    StudioWindow holder;  // "another window has the song open"
     holder.open(paid(5));
     if (QTest::currentTestFailed()) return;
     const QString held = holder.d.filePath(QStringLiteral("song.mgworkspace"));
     {  // the kept connection ends before its window
-        StudioWindow s;
+        StudioWindow s;  // "this window"
         Start noSong = paid(5);
         noSong.workspace = false;
         s.open(noSong);
@@ -541,17 +544,20 @@ void TestMg4650SongLimits::readOnlyHeldConnection() {
         QVERIFY(s.w->document()->workspaceReadOnly());
         const auto r = kept.provider->send(request());
         QVERIFY2(!r.ok && r.failure.code == "budget.song_read_only", r.failure.code.c_str());
-        QVERIFY2(send(s).startsWith("budget.song_read_only: "), "the song flow's connection now");
+        const QString said = send(s);
+        QVERIFY2(said.startsWith("budget.song_read_only: ") && said.contains(kReadOnlyWayOut), qPrintable(said));
         (void)s.compose();
         QCOMPARE(s.requests.count(), 0);
         QCOMPARE(int(holder.songRecord().size()), 0);
-    }
 
-    // A window keeps its song, and read-only holds for it, so the connection taken above (while the window's song could still be
-    // written: no song folder) is the "writable, then read-only" case. The way back is the one the refusal names: the other window
-    // lets go and the song is opened again; then it sends and the send is counted.
-    holder.w.reset();  // the other window lets go of the song
-    holder.open(paid(5));
+        // The way out as the refusal names it (finding 15). A window keeps its song until it closes, so the read-only one can't
+        // open it again; the song is opened again in a new start of the studio. "close that window":
+        holder.w.reset();
+        QVERIFY(s.w->document()->workspaceReadOnly());  // the closing of the other window doesn't change this one
+        QVERIFY2(send(s).startsWith("budget.song_read_only: "), "this window still sends nothing");
+        QCOMPARE(s.requests.count(), 0);
+    }  // "Then close this window too"
+    holder.open(paid(5));  // "start the studio again and open the song": the same settings and song folder
     if (QTest::currentTestFailed()) return;
     QVERIFY(!holder.w->document()->workspaceReadOnly());
     QCOMPARE(send(holder), QStringLiteral("answered"));

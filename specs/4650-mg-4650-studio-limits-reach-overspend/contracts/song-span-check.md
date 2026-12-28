@@ -56,5 +56,6 @@
   (row 11); "...: the start of their count cannot be written to <file> (<reason>); nothing was sent. Make sure that MidiGenesis
   can write to that folder" (row 31); "...: this computer's clock is behind the start of their count (<…> UTC); nothing was
   sent. Set the clock right, or choose Start a new count beside your limits to count this song again from 0" (row 33).
-- "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. Send
-  from the window that can write the song, or close that window and open the song again here" (row 32).
+- "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. If
+  another window has the song open, send from there, or close that window. Then close this window too, start the studio again
+  and open the song" (row 32; finding 15: a window keeps its song until it closes).
