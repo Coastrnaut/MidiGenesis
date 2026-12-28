@@ -18,10 +18,10 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 - [ ] T003 [P] [US1] Case `answer_stored_first` in tests/ai/budget/api_verb_route_check.cpp, registered in the "all" set: (a) through `afterAnswerStoredForTest` the file `replies/api-call-1.txt` holds the reply byte for byte and calls.jsonl has an `answer` line for api-call-1 (state `whole`, stored true, sha256 and bytes of the file, no text, no path) and no close line yet; after the send `out.answerFile` names that file and a keyed resend of api-call-1 is refused; a `max_tokens` stop gives `cut_off` and a refused reply `refused`; a 5xx without text gives no file and no `answer` line; (b) a planted `replies/api-call-2.txt` with other bytes stays unchanged and the answer goes to `api-call-2-2.txt`; (c) a failure with text and a cancel with text are stored; an empty reply stores nothing and writes no `answer` line; (d) `replies` made unwritable (a file of that name in its place): the outcome, the booking and the close line are as without the feature, `answerFile` empty, the `answer` line says stored false; (e) `markAnswerUsed` renames `api-call-1.txt` to `api-call-1.used.txt` and refuses `call-1.txt` and a file outside a `replies` folder; (f) `unusedAnswers` lists newest first, skips `.used`, gives a problem for a file it can't read, writes nothing; (g) `forgetAnswers` removes only that song's `replies`
 - [x] T004 [US1] Build mg_core_tests through the token and run core.api_verb_route: red at the case's own checks (log red-core.log) (red-core.log at 963d652816: 13 own FAIL lines in answer_stored_first, line 600 in MG-3939 case)
-- [ ] T005 [US1] Store in `ApiVerbRoute::sendImpl` (src/ai/api_verb_route.cpp) right after `provider_->send` and `out.reply`: make `replies`, choose the first free name, write with writeTextAtomic to a new name only, set answerFile/answerStored, run the seam; then append the `answer` line, then settle and close as before (plan Design 1-2)
-- [ ] T006 [US1] Implement unusedAnswers, markAnswerUsed (name pattern guard) and forgetAnswers in src/ai/api_verb_route.cpp (plan Design 3)
-- [ ] T007 [US1] ApiRouteVerbTransport (src/gui/api_verb_transport.cpp): `out.replyFile = o.answerFile; out.replyFileComplete = o.answerStored;`
-- [ ] T008 [US1] core.api_verb_route green (log green-core.log)
+- [x] T005 [US1] Store in `ApiVerbRoute::sendImpl` (src/ai/api_verb_route.cpp) right after `provider_->send` and `out.reply`: make `replies`, choose the first free name, write with writeTextAtomic to a new name only, set answerFile/answerStored, run the seam; then append the `answer` line, then settle and close as before (plan Design 1-2)
+- [x] T006 [US1] Implement unusedAnswers, markAnswerUsed (name pattern guard) and forgetAnswers in src/ai/api_verb_route.cpp (plan Design 3)
+- [x] T007 [US1] ApiRouteVerbTransport (src/gui/api_verb_transport.cpp): `out.replyFile = o.answerFile; out.replyFileComplete = o.answerStored;`
+- [x] T008 [US1] core.api_verb_route green (log green-core.log)
 
 ## Phase 4: User Story 2 - back at the next opening (P1)
 
@@ -29,27 +29,27 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 - [ ] T009 [P] [US2] In tests/gui/test_api_verb_route.cpp: child mode `answer_then_kill` (sends through the transport with the scripted stand-in, waits until the panel shows the answer, then ends without using it); test `answerBackAfterKill`: reopen in a new window: the answer area holds the text, names the file, is marked not used, the panel status names the call, the stand-in counts 0 requests after the restart; `usedAnswerNotBack`: after apply (or keep) the file is `.used.txt` and the next opening brings nothing back; `twoAnswersCounted`: two unused give the newest and a status sentence with 2 and the folder, after MG-4716's text; `readOnlyBringsBack`: read-only opening shows it and renames nothing
 - [x] T010 [US2] Build test_api_verb_route and run it: red at its own checks (log red-gui.log) (red-gui.log: answerBackAfterKill said "returned", usedAnswerNotOfferedAgain no file, apiAnswerIsNotStoredByItself no route file)
-- [ ] T011 [US2] AiVerbPanel (src/gui/ai_verb_panel.{h,cpp}): `markAnswerUsed(answerBox_->routeFile())` where setApplied(true) and setKeptInSong(true) are set, for the Claude API transport; new `showKeptAnswer(text, file, callId)` with the contract's status text
-- [ ] T012 [US2] MainWindow (src/gui/mainwindow.cpp): after both `showOpenApiCalls` calls, bring back the newest unused answer into the AI verbs panel and add the contract's status sentences after the message that is there
-- [ ] T013 [US2] test_api_verb_route green, verbose kill test log (log green-gui.log, killtest.log)
+- [x] T011 [US2] AiVerbPanel (src/gui/ai_verb_panel.{h,cpp}): `markAnswerUsed(answerBox_->routeFile())` where setApplied(true) and setKeptInSong(true) are set, for the Claude API transport; new `showKeptAnswer(text, file, callId)` with the contract's status text
+- [x] T012 [US2] MainWindow (src/gui/mainwindow.cpp): after both `showOpenApiCalls` calls, bring back the newest unused answer into the AI verbs panel and add the contract's status sentences after the message that is there
+- [x] T013 [US2] test_api_verb_route green, verbose kill test log (log green-gui.log, killtest.log)
 
 ## Phase 5: User Story 3 - the person controls the text (P2)
 
 - [ ] T014 [P] [US3] In tests/gui/test_api_verb_route.cpp: `deleteRemovesFile` (answer area Delete with the question answered yes: file gone, record and song stay); `recordsDialogDeletesAnswers` (the records dialog hook removes `replies`); `notWritableAsksOnClose` (unwritable `replies`: the box says only in this window and asks on close); `archiveHoldsNoAnswer` (a song archive made after a stored answer holds no `replies` file); `storedClosesWithoutQuestion` (a stored answer: closing and a new send ask nothing, analyze A4); `unreadableAnswerNamed` (a stored file that can't be read at opening: not shown, the status line names the file and reason, analyze A2); `newSongWindowStores` (the New song with AI window: the answer area names the file, analyze A5)
-- [ ] T015 [US3] Records dialog hook in src/gui/mainwindow.cpp also calls `forgetAnswers`
+- [x] T015 [US3] Records dialog hook in src/gui/mainwindow.cpp also calls `forgetAnswers`
 - [ ] T016 [US3] Those tests green (log green-gui.log)
 
 ## Phase 5b: the six faults of the outside reading (judge-5231-spec.md)
 
 - [x] T021 [US2] Red tests: core `resend_after_answer_file` (an open call without an `answer` line, its file planted: the keyed resend is refused, 0 requests; `replies` that can't be listed refuses too); core `unusedAnswers` order (a newer refused text and an older whole answer: the whole one first, states read from the answer lines); window `sharedKeyNotBroughtBack` (an answer under `studio-song`, another plain song opened: nothing shown, the folder named); window `secondPanelDoesNotShowIt` (two panels built late: only the first shows it); window `refusedShownOnceThenSeen`
-- [ ] T022 [US2] Code: resendRefusal looks in `replies`; UnusedAnswer gains `state` and `applicable`, applicable first; the shared key is never brought back (window and transport); one claim per file per opening; a non-applicable text shown is marked seen except read-only; forgetAnswers removes only `api-call-*` files
+- [x] T022 [US2] Code: resendRefusal looks in `replies`; UnusedAnswer gains `state` and `applicable`, applicable first; the shared key is never brought back (window and transport); one claim per file per opening; a non-applicable text shown is marked seen except read-only; forgetAnswers removes only `api-call-*` files
 - [x] T023 Plants P1-P5 as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ (not run)
 
 ## Phase 5c: the second look (judge-5231-spec.md, "Second look")
 
 - [ ] T024 [US1] Red tests: core `answer_folder_probe` (an application data folder with non-ASCII letters: the send goes and the answer is stored; a `replies` folder that exists but where no file can be made (a folder in the probe's place): refused `route.api.answer_folder_unwritable`, 0 requests); window `refusalSentenceShown` (a file in the place of `replies`: the panel shows the refusal sentence, nothing sent); core order with a file without an `answer` line: after the whole one, before refused, `applicable` false, state empty; window `cantTellNotMarked` (its status says it can't be told, the file is not renamed); window `usedInAnotherWindow` (the file renamed by another window before Apply: the panel says so and the song doesn't change; a failed apply takes the mark back)
-- [ ] T025 [US1] Code: `pathToUtf8(probe)` in answerFolderUsable; only `whole` is applicable, can't-tell between whole and refused; panel status texts 5 and 6 of plan.md's owner list; the used mark before applying or keeping, taken back when that fails (text 14); the not-stored text 3; one constant for `studio-song`
-- [ ] T026 Find the cause of red2's SegFault in core.api_verb_route ("all"), name it, and show it gone in the green log
+- [x] T025 [US1] Code: `pathToUtf8(probe)` in answerFolderUsable; only `whole` is applicable, can't-tell between whole and refused; panel status texts 5 and 6 of plan.md's owner list; the used mark before applying or keeping, taken back when that fails (text 14); the not-stored text 3; one constant for `studio-song`
+- [x] T026 Find the cause of red2's SegFault in core.api_verb_route ("all"), name it, and show it gone in the green log
 
 ## Phase 6: Plants and polish
 
