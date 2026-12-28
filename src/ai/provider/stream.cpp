@@ -224,6 +224,7 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
                 return true;
             }
             b.input = in.value();
+            b.parsed = true;
         }
         return true;
     }
@@ -241,8 +242,16 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
     return true;
 }
 
+std::string MessageStreamAccumulator::arrivedText() const {
+    std::string out = state_ == State::Failed ? arrived_ : text_;
+    for (const auto& b : blocks_)
+        if (b.type == "tool_use") addToolCallWords(out, b.name, b.parsed ? b.input.dump() : b.json);
+    return out;
+}
+
 StructuredResponse MessageStreamAccumulator::result() const {
     StructuredResponse r;
+    r.refusedText = arrivedText();  // MG-5293 FR-007a: handed over whenever the answer isn't used; emptied below when it is
     r.model = model_;  // MG-5239 FR-030: whatever comes of the answer, it costs this model's price
     // MG-5240: a whole answer that is refused below keeps its counts, but not as a given usage: the higher of them and the worst case
     // is booked. An answer that isn't whole names none.
@@ -262,12 +271,10 @@ StructuredResponse MessageStreamAccumulator::result() const {
     }
     if (state_ == State::Failed) {
         r.failure = failure_;
-        r.refusedText = arrivedText();
         return r;
     }
     if (state_ != State::Complete) {
         r.failure = makeFailure(FailureKind::MalformedResponse, "stream.incomplete", "the stream ended before message_stop; the answer is not complete");
-        r.refusedText = arrivedText();
         return r;
     }
     bool thinking = false;
@@ -314,6 +321,7 @@ StructuredResponse MessageStreamAccumulator::result() const {
         return r;
     }
     r.ok = true;
+    r.refusedText.clear();
     return r;
 }
 

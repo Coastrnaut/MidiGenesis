@@ -54,8 +54,13 @@ bool mayCharge(const ModelProvider& p) {
 
 std::string answerForThePerson(const StructuredResponse& r) {
     std::string out = r.text.empty() ? r.refusedText : r.text;
-    for (const auto& call : r.toolCalls) out += (out.empty() ? "" : "\n\n") + call.name + "\n" + call.input.dump();
+    for (const auto& call : r.toolCalls) addToolCallWords(out, call.name, call.input.dump());
     return out;
+}
+
+void addToolCallWords(std::string& words, std::string_view name, std::string_view input) {
+    if (!words.empty()) words += "\n\n";
+    words.append(name).append("\n").append(input);
 }
 
 StopReason parseStopReason(std::string_view v) {

@@ -54,8 +54,9 @@ public:
     State state() const { return state_; }
     bool complete() const { return state_ == State::Complete; }
     const std::string& partialText() const { return text_; }  // preview only, never a result
-    // MG-4260 FR-033: the text that came before the stream broke or ended early; for StructuredResponse::refusedText only.
-    const std::string& arrivedText() const { return state_ == State::Failed ? arrived_ : text_; }
+    // MG-4260 FR-033, MG-5293: the words that have come: the text, then each tool call with its name and its input as far as it came.
+    // For StructuredResponse::refusedText only. Private reasoning is never in it.
+    std::string arrivedText() const;
     const std::string& model() const { return model_; }  // MG-5239: from the first event on, also when the stream breaks off
     int pings() const { return pings_; }
     int eventsSeen() const { return events_; }
@@ -70,6 +71,7 @@ private:
         std::string text, id, name, json;
         std::string signature, data;  // MG-1214: thinking signature; redacted_thinking data
         bool open = true;
+        bool parsed = false;  // tool_use: `input` holds the whole input
         Json input;
     };
     bool fail(FailureKind k, const std::string& code, const std::string& msg);

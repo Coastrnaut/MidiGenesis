@@ -573,7 +573,8 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
             if (!audit_.pinStop) audit_.pinStop = std::make_shared<PinStop>(PinStopReason::None);
             audit_.pinStop->store(why);
             r.ok = false;
-            r.refusedText = std::exchange(r.text, {});  // MG-4969: paid for, so the caller keeps it as refused
+            r.refusedText = answerForThePerson(r);  // MG-4969, MG-5293: paid for, so the caller keeps it as refused
+            r.text.clear();
             r.toolCalls.clear();
             r.contentBlocks.clear();
             r.failure = pinFailure(why, "this run is pinned to " + sel.pinnedModel + "; the answer " +

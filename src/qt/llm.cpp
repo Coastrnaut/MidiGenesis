@@ -806,6 +806,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
         f.usage.reported = false;
         auto r = failedResponse(*this, std::move(f));
         r.model = out.model;  // MG-5239 FR-030: it costs this model's price all the same
+        r.refusedText = answerForThePerson(out);  // MG-5293 FR-007a: what could be read of it
         return r;
     };
     auto malformed = [&](const std::string& m) { return refused(makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
@@ -824,11 +825,15 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     for (const auto& v : msg["tool_calls"].toArray()) {
         const auto tc = v.toObject();
         const auto fn = tc["function"].toObject();
-        auto args = Json::parse(fn["arguments"].toString().toStdString());
+        const std::string raw = fn["arguments"].toString().toStdString();
+        auto args = Json::parse(raw);
         if (!args) {  // MG-1954: the shared rule tells an argument cut off by the output limit from a malformed one
             const std::string finish = choice["finish_reason"].toString().toStdString();
-            return refused(toolArgumentsFailure(stopReasonFromFinishReason(finish), finish, "response.malformed",
-                                                "tool call arguments are not valid JSON", fn["name"].toString().toStdString(), status));
+            const std::string tool = fn["name"].toString().toStdString();
+            auto r = refused(toolArgumentsFailure(stopReasonFromFinishReason(finish), finish, "response.malformed",
+                                                  "tool call arguments are not valid JSON", tool, status));
+            mg::ai::addToolCallWords(r.refusedText, tool, raw);
+            return r;
         }
         out.toolCalls.push_back({tc["id"].toString().toStdString(), fn["name"].toString().toStdString(), args.value()});
     }

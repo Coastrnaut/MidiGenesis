@@ -108,6 +108,7 @@ void TestStreamingClaude::unstreamedBrokenAnswerIsHandedOver() {
     QVERIFY(!r.ok);
     QVERIFY(r.text.empty());
     QCOMPARE(r.refusedText, std::string(kHalfMessage.constData()));
+    QVERIFY(r.refusedRaw);  // MG-5293: a server's body, never stored
     QVERIFY2(r.failure.message.find("not complete") != std::string::npos || r.failure.message.find("could not be read") != std::string::npos,
              r.failure.message.c_str());
 }
@@ -140,6 +141,7 @@ void TestStreamingClaude::unstreamedUnreadableAnswerIsHandedOver() {
     QCOMPARE(r.failure.code, std::string("response.malformed"));
     QVERIFY(r.text.empty());
     QCOMPARE(r.refusedText, std::string(kHalfMessage.constData()));
+    QVERIFY(r.refusedRaw);
     QVERIFY2(r.failure.message.find("could not be read") != std::string::npos, r.failure.message.c_str());
 }
 
@@ -264,6 +266,7 @@ void TestStreamingClaude::earlyCloseIsIncomplete() {
     QCOMPARE(r.failure.code, std::string("stream.incomplete"));
     QVERIFY(r.text.empty());
     QCOMPARE(r.refusedText, std::string("cut off"));
+    QVERIFY(!r.refusedRaw);  // MG-5293: the model's own words
 }
 
 void TestStreamingClaude::httpErrorBeforeStreaming() {
@@ -470,7 +473,7 @@ void TestStreamingClaude::cutToolCallHandsItsWordsOver() {
     QVERIFY(!u.ok);
     QCOMPARE(u.failure.code, std::string("response.malformed"));
     QVERIFY2(u.refusedText.rfind("The first bars\n\nset_tempo\n", 0) == 0, u.refusedText.c_str());
-    QVERIFY(u.refusedText.find("PRIVATEWORD") == std::string::npos);
+    QVERIFY(u.refusedText.find("PRIVATEWORD") == std::string::npos && !u.refusedRaw);
 }
 
 void TestStreamingClaude::invalidToolCallHandsItsWordsOver() {  // two calls with one id
