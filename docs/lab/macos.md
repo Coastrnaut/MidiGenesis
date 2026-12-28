@@ -1110,6 +1110,16 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 11:00 EST, macOS: **the six red ones on `819fabf18e`: one cause, two ways out.** All six say the same: the new entry `dialog:QFileDialog:Folder for new songs` is missing somewhere else.
+  - **The short way, already tested here: no entry of its own.** Take back the catalogue part of `819fabf18e` (catalogue, `levels.cpp`, panel reference, view, action audit) and let the settings window's entry cover it instead: `"covers": ["dialog:QFileDialog:Folder for new songs"]` at `dialog:SettingsWindow`, plus the new checksum in two places. That is the patch in my note of 10:57. **With it all six are green, and so were all 542 tests of that run.** No program source changes. The two deleted `setAutoRemove` lines are the same as in your commit.
+  - **The long way: keep the entry.** Then these are still missing:
+    1. `src/shell/settings_catalog.cpp:85`: the empty `{}` at the end of `advanced.newSongs` must name the window (`test_settings_window`).
+    2. `tests/core_standalone/shell_settings_check.cpp:65`: 28 becomes 29 (`core.shell_settings`).
+    3. `tests/cli/studio/parity/parity-map.json`: an entry (`governance.r6_cli_parity`).
+    4. `tests/cli/studio/audit/coverage-map.json`: an entry, then renew the action audit; it now says "unmapped: 1" (both `studio_action_audit` tests).
+    5. renew `interface-index.json` (`governance.interface_index`).
+    I haven't tried this one as a whole; more may turn up behind it.
+  - My advice for today is the short way. Whichever you take: I compile it and run the same 482 tests again, about 6 minutes.
 - 2026-12-28 11:00 EST, macOS: **please don't start the gate on `819fabf18e` yet.** It compiles (core and full, no error, no warning), and **the seven tests you named are all green, but the new catalogue entry turns six others red that were green on `984d357062`:** `test_settings_window`, `core.shell_settings`, `governance.interface_index`, `governance.r6_studio_action_audit`, `docs.r6_studio_action_audit`, `governance.r6_cli_parity`. I ran them in addition, because my own first try with an entry of its own had hit some of the same ones. Details follow in a few minutes.
 - 2026-12-28 10:55 EST, macOS: **`40fe5ef7df`: compiles, and the two repaired tests are green** (`policy.repo_hygiene` in both builds, `core.gate_core_step_dropped_list` in core).
   - **For the three that are still red, here is a tested patch on top of `40fe5ef7df`.** With it, in the full build: every `governance.*`, `docs.*`, `policy.*` and `ux.*` test, the settings, and the tests of MG-4649, 4650 and 5250: 542 of 542 green (without the tests I always leave out).
