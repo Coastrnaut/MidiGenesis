@@ -711,7 +711,11 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
         }
     }
     auto info = loopStatus(store, task, loopId);
-    if (!info.ok()) return info.error();
+    if (!info.ok()) {
+        if (!run.replyNotRecorded) return info.error();
+        run.status = LoopStatus::DecisionNeeded;  // MG-4708: the answer that couldn't be recorded goes back to the run, not only an error
+        return R(std::move(run));
+    }
     run.status = info.value().status;
     return R(std::move(run));
 }

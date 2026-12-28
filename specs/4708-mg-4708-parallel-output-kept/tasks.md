@@ -66,6 +66,7 @@ MVP is US1 (no paid answer lost). US2 joins in the same part.
 - [ ] T027 Title, scope, FR-007 and SC-005 say what is built; checklists/tool-turn.md for the judge
 - [ ] T028 (waits for the owner's yes to its texts, clarification of 2026-12-27) Show the lost answer: DurableRoleLoopConfig::onLostAnswer (src/orchestration/durable_role_loops.cpp), ComposerSessionService::lostAnswerText and the panel's box with Copy and Save to file (src/gui/composer_session.cpp, as MG-4448's saveAnswerToFile); case "4708 shown" in core.role_tool_loop_resume; window case TestComposerSession::lostAnswerShownWithSave; plant: no hand-off -> red
 - [ ] T029 T002-T013 moved to specs/4723-mg-4723-parallel-output-kept-and-budget/tasks.md (2026-12-26, file present; a move, no build evidence claimed)
+- [ ] T030 When the store can't be read after a lost record either, `runDurableToolLoop` still gives the paid answer back with toolloop.record instead of only the store's error (src/workspace/durable_tool_loop.cpp); case StoredThenReadsFail in core.role_tool_loop_resume
 
 ## How to go on (2026-12-27)
 
