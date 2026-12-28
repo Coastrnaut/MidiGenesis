@@ -10,40 +10,41 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is it defined which presses are a yes, and when each one is noted? [Completeness, Spec §Background, §FR-001]
-- [ ] CHK002 Is it specified for each stored thing (key, permission, settings) what is left after a refusal? [Completeness, Spec §FR-002, §SC-001, US1]
-- [ ] CHK003 Are all ways to connect with a key named, and the other places that store a yes listed with a reason why they stay? [Completeness, Spec §FR-007, Research R5]
-- [ ] CHK004 Is the case covered that putting things back fails? [Completeness, Spec §FR-006, Edge Cases]
+- [x] CHK001 Is it defined which presses are a yes, and when each one is noted? [Completeness, Spec §Background, §FR-001]
+- [x] CHK002 Is it specified for each stored thing (key, permission, settings) what is left after a refusal? [Completeness, Spec §FR-002, §SC-001, US1]
+- [x] CHK003 Are all ways to connect with a key named, and the other places that store a yes listed with a reason why they stay? [Completeness, Spec §FR-007, Research R5]
+- [x] CHK004 Is the case covered that putting things back fails? [Completeness, Spec §FR-006, Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "later than the yes" defined without a clock, for stored withdrawals and for those that couldn't be stored? [Clarity, Spec §FR-001, §FR-004, Data model]
-- [ ] CHK006 Is "covers this permission" traced to the one existing table of what a withdrawal covers? [Clarity, Spec §Background, §Assumptions]
-- [ ] CHK007 Is the exact text for each outcome given, and is it said which part of it is a new placing of known words? [Clarity, Spec §FR-006, Clarifications]
-- [ ] CHK008 Is "it can't be known" broken down into its cases (unreadable at the yes, at the saving, damaged, missing)? [Clarity, Spec §FR-005, Edge Cases]
+- [x] CHK005 Is "later than the yes" defined without a clock, for stored withdrawals and for those that couldn't be stored? [Clarity, Spec §FR-001, §FR-004, Data model]
+- [x] CHK006 Is "covers this permission" traced to the one existing table of what a withdrawal covers? [Clarity, Spec §Background, §Assumptions]
+- [x] CHK007 Is the exact text for each outcome given, and is it said which part of it is a new placing of known words? [Clarity, Spec §FR-006, Clarifications]
+- [x] CHK008 Is "it can't be known" broken down into its cases (unreadable at the yes, at the saving, damaged, missing)? [Clarity, Spec §FR-005, Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do FR-002 and the case of a newer "always" in another window agree? [Consistency, Spec §FR-002, Clarifications]
-- [ ] CHK010 Do FR-003 (no moment left) and the case "the withdrawal comes after the permission was saved" agree? [Consistency, Spec §FR-003, Edge Cases]
-- [ ] CHK011 Is the sentence "Nothing was stored." true in every case in which the text shows it? [Consistency, Spec §FR-006]
-- [ ] CHK012 Do the rules agree with MG-4365 FR-003, FR-005 and FR-006 and with MG-4855, without changing their recorded specs? [Consistency, Spec §Assumptions]
+- [x] CHK009 Do FR-002 and the case of a newer "always" in another window agree? [Consistency, Spec §FR-002, Clarifications]
+- [x] CHK010 Do FR-003 (no moment left) and the case "the withdrawal comes after the permission was saved" agree? [Consistency, Spec §FR-003, Edge Cases]
+- [x] CHK011 Is the sentence "Nothing was stored." true in every case in which the text shows it? [Consistency, Spec §FR-006]
+- [x] CHK012 Do the rules agree with MG-4365 FR-003, FR-005 and FR-006 and with MG-4855, without changing their recorded specs? [Consistency, Spec §Assumptions]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are withdrawals from the same program, another window and the command line all covered? [Coverage, Spec §Background, §SC-001]
-- [ ] CHK014 Is the offer of another model with its second yes covered in both directions? [Coverage, Spec US2 scenario 3, §SC-002]
-- [ ] CHK015 Is an earlier connection with its own key, permission and settings covered? [Coverage, Spec US1 scenario 2]
-- [ ] CHK016 Is it stated what happens to the request that is already on its way? [Coverage, Spec Edge Cases, Clarifications]
-- [ ] CHK017 Is the way out for the person stated after a refusal and after a doubt? [Coverage, Spec US1 scenario 4, §SC-003, Edge Cases]
+- [x] CHK013 Are withdrawals from the same program, another window and the command line all covered? [Coverage, Spec §Background, §SC-001]
+- [x] CHK014 Is the offer of another model with its second yes covered in both directions? [Coverage, Spec US2 scenario 3, §SC-002]
+- [x] CHK015 Is an earlier connection with its own key, permission and settings covered? [Coverage, Spec US1 scenario 2]
+- [x] CHK016 Is it stated what happens to the request that is already on its way? [Coverage, Spec Edge Cases, Clarifications]
+- [x] CHK017 Is the way out for the person stated after a refusal and after a doubt? [Coverage, Spec US1 scenario 4, §SC-003, Edge Cases]
 
 ## Acceptance Criteria and Limits
 
-- [ ] CHK018 Can each success criterion be judged by a count or by comparing stored content? [Measurability, Spec §SC-001 to §SC-004]
-- [ ] CHK019 Is it stated that nothing changes for a person who withdraws nothing? [Measurability, Spec §FR-008]
-- [ ] CHK020 Are real providers, the real key store and unapproved planted faults ruled out for the tests? [Coverage, Spec §FR-009]
+- [x] CHK018 Can each success criterion be judged by a count or by comparing stored content? [Measurability, Spec §SC-001 to §SC-004]
+- [x] CHK019 Is it stated that nothing changes for a person who withdraws nothing? [Measurability, Spec §FR-008]
+- [x] CHK020 Are real providers, the real key store and unapproved planted faults ruled out for the tests? [Coverage, Spec §FR-009]
 
 ## Notes
 
-- Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied. The boxes wait for the outside reader (tick rule of 26 December).
+- Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied.
+- Ticked by hand on 28 December from the outside reader's report, C:/GIT/MidiGenesis-tmp/closeout/converge-5303-g15.md, "(4) Boxes", read at e68cd64b6e: all but CHK003 and CHK013. Those two were open there for one row (F5) and one sentence (F3); both stand in the reader's sense since d82c8efa2c, and they are ticked on the lead's order.
 - Author's own reading, 28 December: two gaps found and closed in the spec. CHK008: FR-005 didn't say what holds when a saved permission counts although the record couldn't be read at the yes. CHK013: SC-001 named programs, and the command line only in the background; story 1 now names it.
