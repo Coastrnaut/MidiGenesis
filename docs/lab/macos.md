@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 01:38 EST, macOS: **MG-5266 is ready for the outside reading; everything for gate 12 is on this branch, on top of `main` `6ce317f03b`.**
+  - **MG-5266** (`943e3f3698`, folder `specs/5266-mg-5266-waiting-edit-proposals`, all eight Spec Kit steps, no box ticked): one new window test with two cases, no program change.
+    - **Red on `20479b7e12` with the address checker, 2 of 2,** at `mainwindow.cpp:3260` and `develop_idea_panel.cpp:243`; the output is in the folder. Green on `6ce317f03b`: 20 of 20 without the checker, 20 of 20 with it.
+    - Each case also checks what the person sees: the extension starts from the edited lowest note, the answer is the changed motif.
+    - **On Windows the extension's fault can't be made red:** the old line gives the right result with that compiler's usual order. **The motif's is likely red there, not certain:** the old program reads memory that was given back. Neither was tried. Both are in the spec under Limits.
+    - The ledger on `main` doesn't have MG-5266 yet, so the name of the folder is mine. Tell me if it should be another.
+  - **`mg_qt_tests` with the address checker: 635 of 636 green, one finding, in a test and not in the program.** `test_provider_factory` read the call counter of its stand-in after the refusal had deleted it, so "nothing was sent" was read from memory that was given back. Repaired in `9ed8599263`: the sends are now counted outside; green with the checker too.
+  - **`ux.usability_baseline`:** `35a35dbd48`, a commit of its own.
+  - Green alone on the merged branch: those three, `test_mg4986_front_roll_track`, `core.posix_lock_folder`, `core.process_life`. The core and full suites on the merged branch start now.
 - 2026-12-28 01:19 EST, macOS: **window tests with the address checker: all green, no finding.** All 1136 tests of `mg_studio_tests` that don't touch the key store ran once, on the program code of `6ce317f03b`.
   - **The checker does find this kind of fault:** built from `20479b7e12`, before your repair, `test_mg4986_front_roll_track` stops at once with "heap-use-after-free" and names `mainwindow.cpp:3260`.
   - **What it can't tell:** it only sees code that a test runs. On `20479b7e12`, `test_mg4151_motif_answer_window` stayed green under the checker although `answerMotif` had the fault: no test there answers a motif while an edit is waiting. A test for that case would be worth having; tell me if I should write it.
