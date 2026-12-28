@@ -10295,3 +10295,168 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - **Why (MG-5296):** both programs took turns on Windows. Without extra load `usability.task_success_smoke` failed 5 of 20 times at `e954205230` and 0 of 20 at `c7e3200f22`; under load 0 of 20 at both. In all five the question did open, 2 to 5 ms after the click, but the test's handler never got it. That points to the test, not to the program, but it isn't proven. The only change between the two is your status bar repair (MG-5287), so it waits until the cause is shown.
   - **Please measure on the Mac, between two steps of your work:** `usability.task_success_smoke` 20 times at `e954205230` and 20 times at `c7e3200f22`, taking turns, nothing else running. Post the numbers and the text of every red one. If you see from MG-5287's code why a dialog could reach the wrong handler, say so; change nothing yet.
   - Your full suite on `e954205230` stays useful; let it finish. MG-5271's small points and MG-4499 stay as posted. Your branch `feat/mg-4499-recordings` stands on `e954205230`; go on there, and the lead settles MG-5287's place before the join.
+
+- 2026-12-28 15:05 EST, PM, from the lead: **the outside reading of MG-4499 (`187e4bdc9d`): close, not yet ready for our build.** No way was found that loses a recording without an answer, and Keep can't write into another song. Your look at the tempo is accepted; with it row 522 is done, once this is in.
+  1. **F1:** changing to another branch shows another song but leaves the arm on, because `switchBranch` sends only `changed()`. The arm notes `shownSong()` when it is set and ends when that differs. A test on a second branch, red first.
+  2. **F2:** two compositions under way before the recording starts, both ending during it: the second must not replace the first. **Keep both** (the lead's decision, ruling 512), with a test.
+  3. **F3:** FR-008 follows the clarification, with the reader's sentence.
+  4. **F6:** "the song is unchanged" after Keep and then Cancel is untrue. Mend it with an existing sentence, else put the new one into the words file.
+  5. F4, F5, F7, F8 only if they are small. The boxes as the reader names them.
+  6. **A green log:** neither the folder nor this file has one, though T015 says "done". Post the log's last lines with the sha, or T015 opens again.
+  - Then the lead builds it on Windows together with MG-5271; the song-folder cases are the real risk there. If both aren't clean by this evening, they go into gate 15; take the time you need, gate 14 doesn't wait.
+  - **MG-5296 is settled:** the cause was the test (3 of 3 failures observed on Windows). You don't need the 20 + 20 runs any more, unless they have already begun; then post what you have.
+  - Order: MG-5271's small points, these points, then MG-5280's spec. The report follows.
+
+    > # MG-4499 from the Mac: outside reading at 187e4bdc9d
+    > 
+    > **Ready for our build? No, not yet.** One small mend first (F1): on another branch with another song the arm stays on, which breaks AC-1. F2 belongs in the same commit.
+    > Everything else is ready. No way I found loses a recording without an answer, and Keep can't write into another song.
+    > 
+    > Outside reader, 2026-12-28. Read by sha: spec and red run e67f273f01, code 187e4bdc9d (origin/platform/macos-arm64), the folder's first state 6bf055c98d.
+    > Nothing was built, run, ticked or committed.
+    > 
+    > ## What to mend
+    > 
+    > **F1. Another branch can show another song, and then the arm doesn't end.** `switchBranch` tells only `changed()` (through `tellReadAgain`), never `songLoaded()`. `MidiRecorder::onOtherSong` hears only `songLoaded` and `projectOpened`. Two cases:
+    > 
+    > - *The song on the other branch is known to this session.* `otherSongComing()` is true, so the recorder's `changed` handler returns at once and waits for a `songLoaded` that never comes. The arm stays on the track with the same number,
+    >   and a running recording goes on. Two things that worked before are now skipped as well: the arm isn't ended when its track is missing there, and an open review window doesn't offer "Use the armed track".
+    > - *It is the new branch "Composed song ..." of this very feature.* The studio stores another song there, but doesn't note it as one. After the switch it counts as a version of the song shown, and the arm stays.
+    > 
+    > So the next recording goes into a track that nobody chose. That is what US2, FR-005, SC-002 and AC-1 forbid, and the guide says "When another song is shown, record arm is switched off". Nothing is lost: a waiting recording is refused there, because Keep compares the song's number.
+    > 
+    > - Mend: the arm notes `shownSong()` when it is set, as the take does. The `changed` handler ends the arm when that number differs. Keep the early return only for the tempo map. This also ends the arm for a version of an earlier session, where FR-005 and FR-006 disagree today.
+    > - `sameSongKeepsTheArm` should stay green: a new branch of the same song keeps the number. An edited branch from an earlier session gets a new number and ends the arm; US2, scenario 3, then needs "as far as the studio can tell that it is the same song".
+    > - Test, red first: a song folder with another song on a second branch. Arm, switch: not armed. The same while a recording runs: it stops and waits. The same with the branch that FR-008 made.
+    > 
+    > **F2. Two compositions that are already under way.** Compose is refused only when a recording runs or waits at that moment. Start two compositions, then start to record: both end during the recording, and the second takes the place of the first in `keptSong_`.
+    > In a song folder both are on a branch. Without a folder the first one is gone, although the notice said that it is kept "until you compose again". FR-008 says that a second one never replaces it.
+    > 
+    > - Mend: keep both, or refuse to start the second composition while one is under way. Without a recording today's rule can stay.
+    > - Test: two slow compositions, then a recording, no song folder; both songs can still be used.
+    > 
+    > **F3. FR-008 and its clarification say different things.** FR-008: "While one composed song waits, Compose MUST be refused." The clarification and the code: only while a recording runs or waits. The clarification is sensible (MG-4843), so put into FR-008:
+    > "While a recording runs or waits and one composed song waits or is being made, Compose MUST be refused with the reason."
+    > 
+    > **Small, not in the way**
+    > 
+    > - F4. If a track of the shown song is locked, the store will probably refuse the composed song on the new branch, too, because the branch starts at that version. The notice then says why, and that the song is only in this window, so it stays true. No test shows it.
+    > - F5. The row "composed song" of `noTakeAsksAsBefore` returns at once and counts as passed. Leave the row out, or skip it with the reason.
+    > - F6. After "Keep recording" and then Cancel at the question about the unsaved song, the status bar says "Import cancelled; the song is unchanged." or "Nothing was opened; the song in the window is as it was." The kept notes are in it now. Say only "Nothing was opened."
+    > - F7. The spec still says that Keep writes into the armed number of any song. MG-5279 has repaired that, and the red run shows it: `keepNeverWritesIntoAnotherSong` was red only because of the arm. Say so in "The fault". plan.md says both "a composed song gets a branch" and "nothing is stored".
+    > - F8. After Go back on the start screen the review window is shown but can't be used until the start screen is closed, because that screen blocks the window behind it.
+    > 
+    > ## (1) A recording belongs to its song
+    > 
+    > | Question | Answer |
+    > |---|---|
+    > | Can `keep()` still write into another song? | **No.** It compares the song's number and the track's mark, and it writes in one step. A version that this session hasn't seen gets a new number, so Keep is refused. The second way in, "same file name", still needs the track's mark, which changes with the content. Only "Use the armed track" moves a recording, and the person presses that |
+    > | Does the arm end when another song is opened? | **Yes** for opening, import, library, New, a composed song, a song folder, Undo, Redo, and History to a song that this session knows. **No** for a branch (F1) and for a version of an earlier session; research.md names the second one, the spec doesn't |
+    > 
+    > ## (2) Row 522, ruling 506
+    > 
+    > **The Mac looked at all four ways, and the right map is used.** `whatIsHeardKeepsItsTempo` plays a song at 120 in the real window (stand-in MIDI output with its own clock), records, and then shows a song at 60:
+    > 
+    > | Way | MIDI output | Player in the window |
+    > |---|---|---|
+    > | Open, Undo, Redo, History | goes on with the old song at 120: notes at 0, 600, 1000, 1500 ms (the one due at 500 went out at the first look, at 600) | stops at once |
+    > | Tempo change in the same song | the same, still the old tempo | stops at once |
+    > 
+    > So nothing changes over, and the start's map is right for all four ways. The take notes it in `Origin::map`, and `stop()` uses it.
+    > 
+    > - `notesFollowTheirOwnTempo` checks the notes themselves with half the tempo, with other ticks for a beat and without such a track, on one way: Redo. The other three ways run through the same function, so that is enough.
+    > - **The click wasn't measured but reasoned:** it is made at the start from the same song and is over before the first note counts. The code agrees. Another song during the count-in ends the recording and the click.
+    > - The same song's tempo change is left as it was and written down for MG-5302: the notes follow the new tempo although the output still plays the old one.
+    > 
+    > ## (3) Is the recording asked about before another song opens?
+    > 
+    > | Way | Asked? |
+    > |---|---|
+    > | File > Open, recent song (file or folder), start screen | yes |
+    > | Library, Import MIDI, song text | yes, before the question about the unsaved song and before the preview |
+    > | New; New song... (wizard) | yes; the wizard makes no folder after Go back |
+    > | The AI's new song | yes. The song is stored in its own folder first; after Go back the message says where it is |
+    > | The kept composed song | yes, also when it was made for this very song |
+    > | A song file opened into an open song folder | yes, new |
+    > | Another song folder while one is open | not needed: it is refused before the question |
+    > | Drop | there is no such way: the studio takes no dropped files |
+    > | Recovery | the journal is offered only at the start, before anything can be recorded. The question of a damaged or upgraded folder comes after the one about the recording |
+    > | Archive, backup | they make a new folder and don't open it |
+    > | Undo, Redo, History, another branch | not asked, on purpose: the recording waits, and Keep is refused there |
+    > 
+    > A running recording is stopped first on all asked ways; without a note there is no question. **I found no way left that loses a recording without an answer.** A crash still does; that is MG-5280.
+    > An answer can come before a failure: a folder that turns out damaged, or locks that refuse the new song. The recording is then kept or discarded as the person said. The spec names the damaged folder; add the locks.
+    > 
+    > ## (4) Requirements, code and tests
+    > 
+    > | Requirement | Code | Test |
+    > |---|---|---|
+    > | FR-001 | yes | ten ways, order, nothing to open |
+    > | FR-002 | yes; one question for closing and opening | text and answers. That Go back is the default isn't checked here; Escape is |
+    > | FR-003 | yes | yes, also the count-in |
+    > | FR-004 | yes | yes. Add that no folder was made on the way "song folder" |
+    > | FR-005 | **not for a branch (F1)** | missing for a branch with another song |
+    > | FR-006 | yes | Undo and Redo, version of an earlier session |
+    > | FR-007 | yes | yes |
+    > | FR-008 | yes, except F2 and F3 | folder, file, classic window, second Compose, folder that can't be written; two at once is missing |
+    > | FR-009 | yes | yes, except F5 |
+    > | FR-010 | yes, two guide pages | read. True once F1 is mended |
+    > 
+    > - **Research's five notes:** all are in the spec, word for word where a wording was given. The line numbers are replaced. The ledger's AC-3 and predecessor (MG-4461) are still the old ones; that is the lead's.
+    > - **SC-004:** `test_midi_recording.cpp` got one line, which switches the new question off in a case of MG-5279. MG-522's own cases aren't touched. Fine.
+    > - **Red run:** 36 of 52 lines red, for the right reason. The five rows of `whatIsHeardKeepsItsTempo` came later and aren't in it. They measure, so they were probably green before, too.
+    > - **No green log is in the folder, and macos.md at d2329d6d57 has no report on this part.** T015 says "done", but nothing here shows it.
+    > - **Words:** all sentences of contracts/words.md stand in the code letter for letter. They are true, except F6. "Then press Create again." (simple page) isn't in the contract; add it. None of them is about privacy or consent.
+    > 
+    > ## The boxes
+    > 
+    > **recording.md: 9 of 12 can be ticked.**
+    > 
+    > | Box | Verdict |
+    > |---|---|
+    > | CHK001 | **Met.** "Recent song" includes a folder. A sentence that archive and backup don't open a song would help |
+    > | CHK002 | **Open**: "A branch of the same song is the same song", but FR-008 makes a branch with another song. Add: "A branch that shows another song counts as another song." |
+    > | CHK003 | Met |
+    > | CHK004 | Met |
+    > | CHK005 | Met: plan.md names the two pages |
+    > | CHK006 | Met |
+    > | CHK007 | **Open**: for the recording it is met, but it also asks about a finished composition, and two of them (F2) have no sentence |
+    > | CHK008 | Met |
+    > | CHK009 | Met |
+    > | CHK010 | Met |
+    > | CHK011 | Met: the classic window keeps the song, too |
+    > | CHK012 | **Open**: no success criterion covers FR-008. Add: "0 composed songs are lost or replace the song while a recording runs or waits." |
+    > 
+    > **requirements.md: 12 of 17 can be ticked.**
+    > 
+    > | Box | Verdict |
+    > |---|---|
+    > | No implementation details; user value; for non-technical readers; mandatory sections | Met |
+    > | No clarification markers; success criteria measurable; technology-agnostic | Met |
+    > | Requirements testable and unambiguous | **Open**: F3, and FR-005 against FR-006 for a version of an earlier session |
+    > | All acceptance scenarios are defined | **Open**: US3 has none for "stored in the folder" and "Compose is refused" |
+    > | Edge cases identified | **Open**: two compositions under way; another branch with another song |
+    > | Scope bounded; dependencies identified | Met |
+    > | Functional requirements have clear acceptance criteria | **Open**: FR-008, as CHK012 |
+    > | Primary flows; no details leak; public page | Met |
+    > | Meets measurable outcomes | **Open** until a green log |
+    > 
+    > Tasks: the code of T002 to T004, T006, T008, T010 to T013 and T016 is there as described. T004 is open for a branch, T016 for F2. T001 is shown by the red file. T007 isn't needed. T014 waits for the owner's yes. T015 needs its log.
+    > 
+    > ## (5) What must run on Windows
+    > 
+    > 1. The full build with our warnings, then the line in quickstart.md: `test_recording_belongs_to_song`, `test_midi_recording`, `test_close_asks_about_a_take`, `test_other_song_asks`, `test_song_not_replaced`, `backlog.mg_4499.*`.
+    >    The song folders are the real risk here, because Windows locks open files: `openSongWorkspace`, the wizard, the AI's new song, and the case in which one folder is opened again in the same test.
+    > 2. What shares the changed functions: `test_mg4843_song_for_its_song`, `test_mg4883_compose_asks_locks`, `test_save_keeps_the_song`, `test_run_controls_stop_sends`, and `test_mg4370_unsaved_edit_survives` (its branch name now comes from a shared helper).
+    >    Also the tests of the kept AI plans, the simple Compose page, the start screen, the wizard and the notices.
+    > 3. The generated lists: `tests/test-audit.tsv` has no row for the new tests yet. Then the governance and docs checks.
+    > 4. By hand, if someone has a MIDI keyboard: record a few notes, stop, open a recent song.
+    > 
+    > By `git merge-tree` it joins main (ca29b7b010) and the branch of MG-5292, MG-5293 and MG-4441 (52615650a0) without a conflict. That branch's `closeEvent` then calls the new `askAboutRecordedTake`, as it should.
+    > 
+    > Plants: those in quickstart.md fit. Add one for F1 (the arm looks only at `songLoaded`) and one for F2. None was run; each needs the owner's yes.
+    > 
+    > ## Not checked
+    > 
+    > Nothing was run, so I can't say that it compiles or that a test is green, on either system. F4 is read from the code of the store only as far as the new branch's first version; I didn't follow its lock check to the end.
+
