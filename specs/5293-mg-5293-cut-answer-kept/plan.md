@@ -93,19 +93,23 @@ tests/core_standalone/*_check.cpp (four files above), tests/gui/test_cut_answer_
 ## Design
 
 1. **Which texts may be stored.** `StructuredResponse::refusedRaw` (new, false) is set in the two places of `src/qt/claude.cpp` that hand over a
-   server's body as it came. A text may go into the song when the reply isn't `isolationDenied` and not `refusedRaw`, and, when the reply
-   isn't `ok`, only when `ai::partMayBeKept(text)` says yes for the joined text: the size, character and instruction checks of
-   `isolateResponse`, without the ones that need a whole answer (JSON, tool calls). The checks run on whole answers only today (ruling 501).
-   **The words must arrive first.** Six places drop them today and put them into `refusedText` now, the tool calls after the text in the form of
+   server's body as it came. A text may go into the song when the reply isn't `isolationDenied` and not `refusedRaw`. Whenever the text is a part (cut
+   off, broken off or declined) or joined from parts, `ai::partMayBeKept` runs on the joined text: the size, character and instruction checks of
+   `isolateResponse`, without the ones that need a whole answer (JSON, tool calls); an incomplete last character is left off, the rest is judged.
+   The checks run on whole answers only today (ruling 501). Another model's answer is kept as MG-4969 does, without it (MG-5301).
+   **The words must arrive first.** Eight places drop them today and put them into `refusedText` now, the tool calls after the text in the form of
    `answerForThePerson`:
    - `MessageStreamAccumulator::result()`: declined; cut inside a tool call (the text, then the tool's name and the raw part of its input); invalid tool calls.
    - `parseMessagesReply` in `src/qt/claude.cpp`: declined (not streamed).
    - `src/qt/llm.cpp`: a tool call whose arguments are cut or invalid, and invalid tool calls: the text, the calls read so far, the raw part.
    - `src/qt/provider_factory.cpp` and `src/ai/consent/audit.cpp`: the calls of a denied answer and of another model's, not only its text.
+   - `arrivedText()` in `include/midigenesis/ai/stream.h` (used by `result()` and by `src/qt/claude.cpp`): the tool calls that had come when a stream breaks.
+   - `normalizeResponse` in `src/ai/provider/resilience.cpp`: the tool calls of an answer that was cut off by a full context.
    What a raw part of a tool call holds is the model's own words, so `refusedRaw` stays false. Private reasoning is never in it.
    Other readers of `refusedText` show or keep more with that, each under its own rules of today: the AI verbs panel and New song (shown), the
    command line (shown), the AI actions (shown), the song's encrypted transcript when the person switched it on (redacted; none of a denied
-   answer), and the notes that MG-4969 reads from another model's answer (JSON only; with a tool call after the text there are none, as today).
+   answer), and the notes that MG-4969 reads from another model's answer (JSON only). An answer of another model with JSON notes **and** a tool
+   call gave notes before and gives none now; rare, and all of it is in the box.
 2. **The switch.** `SongSessionPlanner::setKeepUnusedText(bool)`, off by default. `AiSongFlow` switches it on in one helper that makes its planner; today it is
    made in three places. Off: byte for
    byte today's records and results. That holds for the command line, whose result says that the song doesn't keep the text (MG-4131).
@@ -114,10 +118,10 @@ tests/core_standalone/*_check.cpp (four files above), tests/gui/test_cut_answer_
      that was declined after some words. Where the plan service continues a cut-off plan (not in the window), also a refused reservation, a
      lock, Cancel or a pause between the parts (the cut-off part is then the text).
    - *failed after a repair request*: `ask.rejectedText`, the plan that arrived whole; when that is empty (the first reply held no plan), this
-     reply's words, or else the first reply.
+     reply's words, or else the first reply. When the kept text is a first reply without a plan, `keptPart` stays empty, and U1 and U5 are shown.
    - *refused, the reply has no line "MGL 1" or is over 64 KiB, after a repair request*: `ask.rejectedText` too, when it isn't empty; `keptPart` is
      `earlier_plan`. The second reply stays in `unstoredText`.
-   - *refused, no line "MGL 1"*, no whole plan before it: the whole reply.
+   - *refused, no line "MGL 1"*, no whole plan before it: the whole reply. Two replies without a plan: the second is kept, the first is in the box, without U9.
    - over 64 KiB: the beginning, cut at a whole character, as MG-4969 does. `keptPart` is
      `beginning`; the message says so, also after the song is opened again (U13b).
    Tool calls don't occur in a plan reply; words only.
@@ -128,7 +132,7 @@ tests/core_standalone/*_check.cpp (four files above), tests/gui/test_cut_answer_
    "MGL 1", or `keptPart` is `earlier_plan`. So what the command line prints doesn't change.
 5. **What stays for the box.** `PlanAsk::unstoredText` (MG-5292) holds every reply of the question that no store holds. After a stored result:
    a usable plan empties it; otherwise it keeps what the kept text doesn't cover: all of a reply over 64 KiB, a denied or raw reply (with
-   the parts before it), or the part of a failed repair answer when the first plan is the kept text. With the switch off it is emptied as before.
+   the parts before it), the part of a failed repair answer when the first plan is the kept text, or the first of two replies without a plan. With the switch off it is emptied as before.
 6. **Compose with AI.** After an outcome with something in `unstoredText`, the box shows it with `storeFailed` false, `setUnused()` and one note (U6 to
    U9, chosen as in the contract, points 6 and 7). The message gets one of U1 to U4b after its words of today, also in the branches that word their own message (a lock, a rate
    limit, a request held back, Cancel). "Show refused
@@ -140,7 +144,8 @@ tests/core_standalone/*_check.cpp (four files above), tests/gui/test_cut_answer_
    `askProvider` puts into `Provenance::unusedAnswer` either that, or the text of a single request's reply, or of a reply that `askProvider` accepted.
    A role that takes the answer clears nothing: `roleOutcomeOf` hands the text on only when the outcome is a fallback. That covers
    answers that the role itself couldn't read, and a run that stopped at the role after a resume. Neither JSON record gets the text.
-8. **Whether the song holds it.** `unusedAnswer.held` is true when the run is recorded and the record of that whole reply succeeded (`r.ok` and not
+8. **Whether the song holds it.** `unusedAnswer` also says whether a safety check refused the text (`isolationDenied` with a code of contract
+   point 7) or whether it is a server's raw reply (`refusedRaw`): U7 or U8. `held` is true when the run is recorded and the record of that whole reply succeeded (`r.ok` and not
    unrecorded), or when it came from the record.
 9. **The Session tab.** At the end of the run's thread, where MG-5292 judges its answer, the outcomes of this stretch with an `unusedAnswer` join the text of
    MG-5292; more than one: each under its role's title, with U14; the same role and text appears once. `storeFailed` is true when one of the texts is MG-5292's.

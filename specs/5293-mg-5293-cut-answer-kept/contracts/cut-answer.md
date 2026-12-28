@@ -10,8 +10,10 @@
 6. After a failed or unusable repair the box has only U9 and, when it fits, U7 or U8. U6 stands only when the beginning of this same answer is the kept text.
 7. U7 is for a real safety check only: `response.injection`, `response.encoding`, `response.oversized`, `response.unexpected_tool`, `response.tool_input`, and a
    part that the checks refused. An answer that is no whole JSON because it was cut off (`response.malformed_json`) has no such note.
-8. A role's box names the role (W5 of MG-5292, U14 for more than one), then U7 or U8 when they fit an answer in it.
-9. When the song holds only some of the texts in the Session tab, the box says of all of them that they are only in this window. That is the safe side.
+8. When the kept text is a first reply without a plan, U1 and U5 are shown, not U4 and U5b. Two replies without a plan: the second is kept, the first is in
+   the box, without U9.
+9. A role's box names the role (W5 of MG-5292, U14 for more than one), then U7 or U8 when they fit an answer in it.
+10. When the song holds only some of the texts in the Session tab, the box says of all of them that they are only in this window. That is the safe side.
 
 ## Sentences
 
@@ -22,7 +24,7 @@ English texts for the owner's yes, listed with the texts of today in `closeout/w
 | U1 | Compose with AI, after the message about a failed request; the text is kept | Its text is kept in this song: choose Show refused plan to read and repair it locally. |
 | U2 | the same, only the beginning is kept | The beginning of its text (64 KiB) is kept in this song: choose Show refused plan. You can read, copy or save all of it above. |
 | U3 | the same, nothing is kept | Its text isn't kept in the song. You can read, copy or save it above. |
-| U4 | the same, the repair request failed; the first plan is kept | The plan that came first is kept in this song: choose Show refused plan to read and repair it locally. |
+| U4 | the same, and also after the song is opened again: the repair brought no usable plan; the first plan is kept | The plan that came first is kept in this song: choose Show refused plan to read and repair it locally. |
 | U4b | after U4, when something of the second answer came | What came of the second answer is above. |
 | U5 | dialog "Show refused plan", a failed attempt | The plan request failed (%1, %2). This is the text that had come. |
 | U5a | the dialog's first line for a failed attempt, in place of "The model's plan was refused. ..." | The plan request ended without a usable plan. Its text is kept only in this song (portable archives leave it out). Positions are line:column in the text below. Edit it and choose Check again; nothing is sent to any model. |
@@ -37,8 +39,8 @@ English texts for the owner's yes, listed with the texts of today in `closeout/w
 | U12 | Session tab | The answer of %1 could not be used. You can read, copy or save it in the Session tab. |
 | U12b | more than one | The answers of %1 could not be used. You can read, copy or save them in the Session tab. |
 | U14 | in the box, Session tab, more than one answer; each stands under its role's title | These are the answers of %1. |
-| U13 | after the song is opened again, a failed attempt with a kept text | Its text is kept in this song: choose Show refused plan to read and repair it. (in use today for a refused plan) |
-| U13b | the same, only the beginning is kept | Only the beginning of its text (64 KiB) is kept in this song: choose Show refused plan to read and repair it. |
+| U13 | after the song is opened again, an attempt with a kept text, when neither U13b nor U4 fits | Its text is kept in this song: choose Show refused plan to read and repair it. (in use today for a refused plan) |
+| U13b | the same, failed or refused, only the beginning is kept | Only the beginning of its text (64 KiB) is kept in this song: choose Show refused plan to read and repair it. |
 | P2 to P5 | guides (privacy words) | see the list |
 
 For a failed attempt without stored reasons the dialog leaves out its line "No reason was stored.".
