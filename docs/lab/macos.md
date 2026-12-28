@@ -10674,3 +10674,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   3. Post the result, reds with their text. If it won't compile, post that at once: the long run on Windows starts at about 18:15.
   - It holds the lost-work part, the Claude key part, MG-4970, MG-4803 with 4666, MG-5296 with your status bar repair MG-5287. After it come only generated lists and spec texts.
   - **MG-4499 and MG-5271 go into gate 15.** The green log of the suites on `1faad64dd2` is still welcome here. After that, rest.
+
+- 2026-12-28 16:53 EST, PM, from the lead: **the candidate builds without errors on Windows; `integ/rolling` is now `e0f9d1cc16`.** Since `c31849d3a1` only one test row (MG-5022), spec texts, two list entries and the generated lists changed. If you have begun with `c31849d3a1`, go on with it; its result counts. The long run here starts at about 18:00, so please post whether it compiles as soon as you know.
