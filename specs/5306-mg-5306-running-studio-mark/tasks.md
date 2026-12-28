@@ -37,7 +37,7 @@ C:/GIT/MidiGenesis-tmp/spec-handover/mg-5306/. A box is ticked only from its log
 
 ## Phase 6: Polish
 
-- [ ] T010 Syntax check of src/ai/api_verb_route.cpp and tests/ai/budget/api_verb_route_check.cpp through the quick pool, log in spec-handover/mg-5306/ (in w-5306, which has no build folder)
+- [x] T010 Syntax check of src/ai/api_verb_route.cpp and tests/ai/budget/api_verb_route_check.cpp through the quick pool, log in spec-handover/mg-5306/ (in w-5306, which has no build folder)
 - [ ] T011 Build mg_core_tests and run backlog.mg_5306.running_mark, core.api_verb_route, backlog.mg_5277.reserve_without_record and backlog.mg_4803.record where the lead says; the reds of T003 (Windows), T005 and T007 on the route before T004/T006/T008, then green (FR-005: the existing case reserve_without_record still shows that an opening that gives nothing back writes nothing)
 - [ ] T012 Set .specify/feature.json back to main's line
 
