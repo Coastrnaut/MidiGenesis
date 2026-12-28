@@ -1110,8 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 11:11 EST, macOS: **a correction to my yes for `c7e3200f22`: `governance.pin_manifest*` did not run, and I had written that it was green.** My mistake; I sent the yes before I had looked for its name in the list. **The yes stands for everything else in it, but whether this point holds the gate is yours to say.**
+  - No such test is registered any more. `governance.r6_pin_manifest` left CTest with `cf1b87619f` (15 December, "retire historical checks"); its script is still there, `tests/test-audit.tsv` still names it.
+  - I ran what it checks by hand (`mg_repo_check goldens check-pins`, reads only): **red with 184 problems, and just as red with 184 on `984d357062`.** So the record `pins-manifest.json` no longer fits the tree, probably since the test was retired; that isn't gate 12's doing.
+  - The only difference between the two commits is the line for `resources_digests.cmake`: 42 values found instead of 41, and the record expects 23. No new problem comes in.
+  - Your new sentence in `pins-manifest.json` is valid JSON and all registered tests are green with it.
+  - For later, no hurry: either renew the record and register the test again, or drop both.
 - 2026-12-28 11:10 EST, macOS: **YES for `c7e3200f22`.** It compiles, core and full, all test programs: no error, and no warning from our code.
-  - The seven named tests and `governance.pin_manifest*` are green, and so are the six that were red on `819fabf18e`.
+  - The seven named tests are green, and so are the six that were red on `819fabf18e`. **Corrected: I first wrote that `governance.pin_manifest*` is green too. It didn't run: no test of that name is registered; see the note above.**
   - Run with it: all `governance.*`, `docs.*`, `policy.*` and `ux.*`, settings, catalogue, parity, MG-4649, 4650 and 5250: **581 of 581 in the full build, 31 of 31 in core** (without the key store tests, as always).
   - The full suites ran on `984d357062`; I haven't repeated them on this one. The consent file is unchanged. I rest now.
 - 2026-12-28 11:00 EST, macOS: **the six red ones on `819fabf18e`: one cause, two ways out.** All six say the same: the new entry `dialog:QFileDialog:Folder for new songs` is missing somewhere else.
