@@ -153,6 +153,7 @@ bool ofWay(const std::string& profile, const std::string& way) {
 struct SongTotal {
     BudgetUsage used;
     std::optional<UtcTime> renewal;  // the newest renewal of a studio period, when there is one
+    bool fromMoment = false;         // FR-014: the count starts at the span's countFrom (newer than any renewal)
 };
 
 // Every session budget whose label starts with the span's prefix; their rows of the span's way created at or after the newest
@@ -170,13 +171,17 @@ Result<SongTotal> songTotal(StoreReader& t, const SongSpan& sp) {
         for (const auto& e : ev.value())
             if (e.kind == "budget.renewed" && (!total.renewal || *total.renewal < e.createdAt)) total.renewal = e.createdAt;
     }
+    std::optional<UtcTime> start = total.renewal;
+    if (sp.countFrom && (!start || *start < *sp.countFrom)) {
+        start = sp.countFrom;
+        total.fromMoment = true;
+    }
     std::vector<ProviderAttemptRecord> counted;
     for (const auto* b : studio) {
         auto rows = t.providerAttempts(b->id);
         if (!rows.ok()) return rows.error();
         for (auto& a : rows.value())
-            if (ofWay(a.providerProfile, sp.way) && (attemptStateOpen(a.state) || !total.renewal || !(a.createdAt < *total.renewal)))
-                counted.push_back(std::move(a));
+            if (ofWay(a.providerProfile, sp.way) && (attemptStateOpen(a.state) || !start || !(a.createdAt < *start))) counted.push_back(std::move(a));
     }
     total.used = sumUsage(counted);
     return total;
@@ -195,12 +200,18 @@ std::string money(std::int64_t micros) {
 
 // The person's limits against the song's total (contract song-span-check.md); the words follow mg::ai::limitReachedText.
 Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRequest& r, std::string* dimension, std::string* budget) {
+    const auto when = [](UtcTime at) {
+        const std::string t = formatUtc(at);  // 2026-12-28T09:00:00.000Z
+        return t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
+    };
     std::string since = "so far";
-    if (total.renewal) {
-        const std::string t = formatUtc(*total.renewal);  // 2026-12-28T09:00:00.000Z
-        since = "since the renewal of " + t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
-    }
-    const auto setIn = [](const std::string& place) { return place.empty() ? std::string() : ". The limit is set in " + place; };
+    if (total.fromMoment) since = "since " + when(*sp.countFrom);
+    else if (total.renewal) since = "since the renewal of " + when(*total.renewal);
+    // FR-015 (ruling 480): the way out, in the words of the control.
+    const auto setIn = [](const std::string& place) {
+        return place.empty() ? std::string(". Change the limit, or choose Start a new count beside it")
+                             : ". The limit is set in " + place + "; change it there, or choose Start a new count beside it";
+    };
     const auto refuse = [&](const char* dim, const char* code, std::string message) {
         if (dimension) *dimension = dim;
         if (budget) *budget = "song";
@@ -232,8 +243,23 @@ Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRe
     return okStatus();
 }
 
-Status admitSong(StoreReader& t, const ReservationRequest& r, std::string* dimension, std::string* budget) {
+Status admitSong(StoreReader& t, const ReservationRequest& r, UtcTime now, std::string* dimension, std::string* budget) {
     if (!r.span) return okStatus();
+    const SongSpan& sp = *r.span;
+    if (sp.maxRequests > 0 || sp.maxTotalTokens > 0 || sp.maxCostMicros > 0) {  // FR-014: a count with no known start is no count
+        const std::string& place = !sp.requestsPlace.empty() ? sp.requestsPlace : !sp.tokensPlace.empty() ? sp.tokensPlace : sp.costPlace;
+        const std::string way = place.empty() ? "choose Start a new count beside your limits" : "choose Start a new count in " + place;
+        const auto refuse = [&](std::string message) {
+            if (dimension) *dimension = "count";
+            if (budget) *budget = "song";
+            return Status::fail(kSongCountUnknownCode, std::move(message));
+        };
+        if (!sp.countFromError.empty())
+            return refuse("your limits cannot be checked: " + sp.countFromError + "; nothing was sent. Repair or remove that file, then " + way);
+        if (sp.countFrom && now < *sp.countFrom)
+            return refuse("your limits cannot be checked: this computer's clock is behind the start of their count (" + formatUtc(*sp.countFrom) +
+                          "); nothing was sent. Set the clock right, or " + way);
+    }
     auto total = songTotal(t, *r.span);
     if (!total.ok()) return total.error();
     return admitSpan(*r.span, total.value(), r, dimension, budget);
@@ -438,7 +464,7 @@ Result<ProviderAttemptRecord> ProviderBudgetLedger::reserve(const ReservationReq
     const AdmissionContext& c = ctx.value();
     const BudgetUsage roleUsed = c.role ? sumUsage(ofRoleBudget(c.attempts, c.role->id)) : BudgetUsage{};
     if (auto s = admitAll(c, sumUsage(c.attempts), roleUsed, r, nullptr, nullptr); !s.ok()) return s.error();
-    if (auto s = admitSong(t, r, nullptr, nullptr); !s.ok()) return s.error();  // MG-4650, in the same transaction
+    if (auto s = admitSong(t, r, now(), nullptr, nullptr); !s.ok()) return s.error();  // MG-4650, in the same transaction
     const auto& roleBudget = c.role;
     auto id = ids_->next<IdKind::ProviderAttempt>();
     if (!id.ok()) return id.error();
@@ -475,9 +501,9 @@ Result<AdmissionCheck> ProviderBudgetLedger::check(const ReservationRequest& r) 
         verdict.message = s.error().message;
         return verdict;
     }
-    if (auto s = admitSong(*rd.value(), r, &verdict.dimension, &verdict.budget); !s.ok()) {  // MG-4650
+    if (auto s = admitSong(*rd.value(), r, now(), &verdict.dimension, &verdict.budget); !s.ok()) {  // MG-4650
         const std::string& code = s.error().code;
-        if (code != kSongExceededCode && code != kSongCostUnknownCode) return s.error();  // a read that fails is no verdict
+        if (!isSongRefusal(code)) return s.error();  // a read that fails is no verdict
         verdict.admitted = false;
         verdict.code = code;
         verdict.message = s.error().message;
@@ -939,6 +965,11 @@ ReservationRequest PersistentBudgetProvider::reservationFor(const mg::ai::Struct
     r.outputTokens = worst.outputTokens;
     r.costMicros = costToMicros(preflightEstimate(req, prices_, model).cost, true);
     r.span = binding_.span;  // MG-4650: reservations made ahead of an explicit send (MG-494) meet it too
+    if (r.span && binding_.countFrom) {  // FR-014: read again for every reservation
+        auto from = binding_.countFrom();
+        if (from.ok()) r.span->countFrom = from.value();
+        else r.span->countFromError = from.error().message.substr(0, 300);
+    }
     return r;
 }
 
@@ -991,7 +1022,7 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
     auto reserved = port_.reserve(r);
     if (!reserved.ok()) {
         const auto& code = reserved.error().code;
-        if (code == kSongExceededCode || code == kSongCostUnknownCode)  // MG-4650: the ledger's sentence is the person's
+        if (isSongRefusal(code))  // MG-4650: the ledger's sentence is the person's
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "budget.persistent_refused", reserved.error().message));
         if (code == "ws.budget.exceeded" || code == "ws.budget.cost_unknown")
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "budget.persistent_refused",

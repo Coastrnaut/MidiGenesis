@@ -46,9 +46,18 @@ struct SongSpan {
     std::int64_t maxCostMicros = 0;
     std::string currency = "USD";         // 1..8 bytes, for the sentence
     std::string requestsPlace, tokensPlace, costPlace;  // where each limit is set, plain words, at most 96 bytes each
+    // FR-014 (ruling 480): the moment the limits that hold were last set or changed, or a new count was started; only attempts
+    // created at or after it (and after the newest renewal) count. Absent: from the newest renewal, as before. A check whose own
+    // clock is behind it is refused (a clock set back never makes room).
+    std::optional<UtcTime> countFrom;
+    std::string countFromError;  // non-empty: the moment could not be read (the cause); refused, never "now"
 };
 inline constexpr const char* kSongExceededCode = "ws.budget.song_exceeded";
 inline constexpr const char* kSongCostUnknownCode = "ws.budget.song_cost_unknown";
+inline constexpr const char* kSongCountUnknownCode = "ws.budget.song_count_unknown";  // FR-014: moment unreadable or clock behind it
+inline bool isSongRefusal(const std::string& code) {
+    return code == kSongExceededCode || code == kSongCostUnknownCode || code == kSongCountUnknownCode;
+}
 
 struct ReservationRequest {
     std::string sessionLabel;     // the session budget to charge (must exist)
@@ -277,6 +286,9 @@ struct BudgetBinding {
     std::string providerProfile;
     std::string defaultModel;  // used for pricing and the attempt label when the request names no model
     std::optional<SongSpan> span;  // MG-4650: copied into every reservation this binding makes
+    // FR-014 (ruling 480): read again before every reservation (two windows or programs may start a new count); its answer
+    // fills span->countFrom, its error span->countFromError.
+    std::function<Result<std::optional<UtcTime>>()> countFrom;
 };
 
 // MG-1134 (FR-030): an attempt that was sent but whose settlement could not be recorded.

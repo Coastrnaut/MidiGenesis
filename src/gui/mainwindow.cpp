@@ -324,6 +324,9 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
                                                  : qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude
                                                                                                                             : ai::ProviderKind::LocalCompatible));
         pb.span = songSpanFor(o, limits, prefs.currency.toStdString());
+        // FR-014 (ruling 480): the start of the song's count, read again before every reservation.
+        pb.countFrom = [file = settingsPath(), kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible,
+                        kept = qt::songCountLimits(limits, pb.span->maxCostMicros)] { return qt::songCountFrom(file, kind, kept); };
         o.persistentBudget = std::move(pb);
     }
     applySessionRecord(o, role);  // MG-4207
@@ -737,6 +740,10 @@ void MainWindow::build() {
     providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
     providerStudio_->setProviderFactory(providerFactory_);  // MG-482
     providerStudio_->setSpendCount([this](ai::ProviderKind way) { return spendCount(way); });  // MG-4735
+    newCountListen_ = qt::listenForNewSongCount([claude = claudeSpend_, local = localSpend_] {  // MG-4650
+        claude->startNewCount();
+        local->startNewCount();
+    });
     providerStudio_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab

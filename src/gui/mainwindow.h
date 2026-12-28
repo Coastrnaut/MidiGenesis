@@ -654,6 +654,8 @@ private:
     std::shared_ptr<std::timed_mutex> composeClaudeTurn_ = std::make_shared<std::timed_mutex>();
     std::shared_ptr<std::timed_mutex> composeLocalTurn_ = std::make_shared<std::timed_mutex>();
     std::shared_ptr<mg::ai::SpendCount> claudeSpend_ = std::make_shared<mg::ai::SpendCount>();
+    // MG-4650 (ruling 480): Start a new count, from either page, starts this window's own counts again too.
+    std::shared_ptr<void> newCountListen_;
     std::shared_ptr<mg::ai::SpendCount> localSpend_ = std::make_shared<mg::ai::SpendCount>();
     // MG-4287: the part of applySpendSafety that books a request: in the window's count (MG-4735) and in the open song's cost
     // record (nothing without a song workspace). Alone for the panels that read the limits themselves.

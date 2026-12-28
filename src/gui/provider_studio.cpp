@@ -250,11 +250,11 @@ void ProviderStudio::build() {
     pricesNote_->setWordWrap(true);
     pricesNote_->setVisible(false);
     costForm->addRow(pricesNote_);
-    maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Session request limit (0 = unlimited)"));
+    maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Request limit, this window and the open song (0 = unlimited)"));
     maxRequests_->setRange(0, qt::kMaxStudioRequests);
-    maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Session token limit (0 = unlimited)"));
+    maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Token limit, this window and the open song (0 = unlimited)"));
     maxTokens_->setRange(0, static_cast<int>(qt::kMaxStudioTokens));
-    maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Session cost limit (0 = unlimited)"));
+    maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Cost limit, this window and the open song (0 = unlimited)"));
     maxCost_->setRange(0, qt::kMaxStudioCost);
     maxCost_->setDecimals(4);
     // MG-4396 and MG-4692: a typed limit counts when the typing ends, and only as a finished number (N1 otherwise).
@@ -264,9 +264,16 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
-    auto* scope = named(new QLabel(qt::limitScopeText(), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
+    auto* scope = named(new QLabel(qt::limitScopeText(settingsFile_), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
     scope->setWordWrap(true);
     costForm->addRow(scope);
+    // MG-4650 (ruling 480): a person content with the limits goes on without inventing another number.
+    auto* newCount = named(new QPushButton(tr("Start a new count"), costBox), "studioNewCount", tr("Start a new count of the song's paid requests from now"));
+    costForm->addRow(newCount);
+    connect(newCount, &QPushButton::clicked, this, [this, scope] {
+        const auto s = qt::startNewSongCount(settingsFile_);
+        scope->setText(s.ok() ? qt::limitScopeText(settingsFile_) : QString::fromStdString(s.error().message));
+    });
     limitsRefused_ = named(new QLabel(costBox), "studioLimitsRefused", tr("Typed limits that were not taken"));  // MG-4692
     limitsRefused_->setWordWrap(true);
     limitsRefused_->setTextFormat(Qt::PlainText);

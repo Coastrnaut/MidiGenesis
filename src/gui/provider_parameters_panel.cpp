@@ -58,8 +58,8 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
     tools_->setObjectName("paramsEdit_tool_use");
     tools_->setAccessibleName(tr("Tool use override"));
     timeout_ = spin(this, "timeout_seconds", 1, claude ? 600 : 900, 10, tr("Timeout per request override (seconds)"), tr(" s"));
-    requests_ = spin(this, "max_requests_per_session", 0, 10000, 10, tr("Requests per session override (0 = no limit)"));
-    budget_ = spin(this, "session_token_budget", 0, 1'000'000'000, 100'000, tr("Token budget per session override (0 = no limit)"));
+    requests_ = spin(this, "max_requests_per_session", 0, 10000, 10, tr("Request limit override, this window and the open song (0 = no limit)"));
+    budget_ = spin(this, "session_token_budget", 0, 1'000'000'000, 100'000, tr("Token limit override, this window and the open song (0 = no limit)"));
     struct RowDef {
         const char* key;
         QString label;
@@ -73,8 +73,8 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
         {"structured_output", tr("Structured output"), structured_},
         {"tool_use", tr("Tool use"), tools_},
         {"timeout_seconds", tr("Timeout per request"), timeout_},
-        {"max_requests_per_session", tr("Requests per session"), requests_},
-        {"session_token_budget", tr("Token budget per session"), budget_},
+        {"max_requests_per_session", tr("Request limit (window and song)"), requests_},
+        {"session_token_budget", tr("Token limit (window and song)"), budget_},
     };
     int r = 0;
     grid->addWidget(new QLabel(tr("<b>Parameter</b>"), this), r, 0);
@@ -117,11 +117,21 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
     grid->addWidget(retirement, r, 1, 1, 3);
     values_["retirement"] = retirement;
     lay->addLayout(grid);
-    auto* scope = new QLabel(qt::limitScopeText(), this);  // MG-4735
+    auto* scope = new QLabel(qt::limitScopeText(store_->settingsFile()), this);  // MG-4735, MG-4650
     scope->setObjectName("paramsLimitScope");
     scope->setAccessibleName(tr("What the limits count"));
     scope->setWordWrap(true);
     lay->addWidget(scope);
+    // MG-4650 (ruling 480): a person content with the limits goes on without inventing another number.
+    auto* newCount = new QPushButton(tr("Start a new count"), this);
+    newCount->setObjectName("paramsNewCount");
+    newCount->setAccessibleName(tr("Start a new count of the song's paid requests from now"));
+    lay->addWidget(newCount, 0, Qt::AlignLeft);
+    connect(newCount, &QPushButton::clicked, this, [this, scope] {
+        const auto s = qt::startNewSongCount(store_->settingsFile());
+        scope->setText(qt::limitScopeText(store_->settingsFile()));
+        if (!s.ok()) message_->setText(QString::fromStdString(s.error().message));
+    });
     message_ = new QLabel(this);
     message_->setObjectName("paramsMessage");
     message_->setAccessibleName(tr("Parameter message"));

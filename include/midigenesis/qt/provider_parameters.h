@@ -7,11 +7,13 @@
 // contacts a provider; parameters are re-derived from the saved metadata.
 #include <QString>
 #include <QStringList>
+#include <functional>
 #include <memory>
 #include <optional>
 
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/utc_time.h"
 
 class QSettings;
 
@@ -51,8 +53,25 @@ private:
     QString settingsFile_;
 };
 
-// MG-4735: said beside the limits on both pages.
-QString limitScopeText();
+// MG-4735: said beside the limits on both pages. MG-4650 (ruling 480): with the settings file, it names the start of the song's
+// count for a model paid per request.
+QString limitScopeText(const QString& settingsFile);
+
+// MG-4650 (FR-014, ruling 480): the start of the song's count for one way, kept in a small text file beside the person's settings
+// (songCountFile) with the limits it belongs to ("<limits>": requests, tokens and cost that hold). Read at every check:
+// - no file, no line for the way, or other limits on the line: now is written and returned (a deleted file makes room once);
+// - a line written by Start a new count ("-" for the limits) is taken with its own moment;
+// - a file that can't be read or a line that can't be parsed: the cause, never "now".
+QString songCountFile(const QString& settingsFile);
+QString songCountLimits(const mg::ai::BudgetLimits& l, std::int64_t costMicros);
+Result<std::optional<mg::ws::UtcTime>> songCountFrom(const QString& settingsFile, mg::ai::ProviderKind k, const QString& limits);
+// Start a new count (the person's button beside the limits): both ways count from now, and every listener of this program (the
+// windows' own counts) starts again too. Opening or closing a page never calls it.
+Status startNewSongCount(const QString& settingsFile);
+// Held while the listener should hear Start a new count; dropping the handle stops it. Called on the button's thread.
+std::shared_ptr<void> listenForNewSongCount(std::function<void()> listener);
+// "28 Dec 2026 09:00 UTC" for the way's kept moment; empty when none is kept yet; the cause when it can't be read.
+QString songCountSinceText(const QString& settingsFile, mg::ai::ProviderKind k);
 // MG-4735: the requests and tokens per session of the parameters page for this kind, for studioChainLimits (none: no model).
 std::optional<mg::ai::BudgetLimits> parameterLimits(const QString& settingsFile, mg::ai::ProviderKind k);
 // MG-4735: those of both kinds as one text; a connection that was built with another text is not used again.

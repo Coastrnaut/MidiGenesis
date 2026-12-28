@@ -352,6 +352,9 @@ public:
     BudgetLedger booked() const;  // without batches
     std::string including() const;  // what is held of other work, for limitReachedText(); "" = nothing
     BudgetTotals totalsWithoutBatches() const;
+    // MG-4650 (ruling 480): the person chose Start a new count. What was booked is forgotten; requests that are running and
+    // batches stay held. The song's count in its ledger starts again at the same moment (songCountFrom).
+    void startNewCount();
 
 private:
     friend class BudgetedProvider;

@@ -780,6 +780,11 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     return std::nullopt;
 }
 
+void SpendCount::startNewCount() {
+    std::lock_guard lock(m_);
+    booked_ = BudgetLedger{};
+}
+
 BudgetTotals SpendCount::totals() const {
     std::lock_guard lock(m_);
     return totalsLocked();

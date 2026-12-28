@@ -884,8 +884,8 @@ profiles keeps its name and means declared capabilities.
 | Effort | medium, when the model offers it | not sent |
 | Structured output, tool use | from the model list; on | the server's flags; on |
 | Timeout | 120 s | 60 s plus the output limit at 40 tokens per second, 300 to 900 s |
-| Requests per session | 50 | no limit |
-| Tokens per session | 2,000,000 | no limit |
+| Request limit (window and song) | 50 | no limit |
+| Token limit (window and song) | 2,000,000 | no limit |
 
 Why the local output limit is larger: a local reasoning model spends most of its output on reasoning before it answers.
 In the measured MG-375 runs the owner's local model at a 66,048-token context often filled an 8,192-token limit, so a
