@@ -1088,6 +1088,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioMaxRequests` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
 | `studioMaxTokens` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
 | `studioMode` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioNewCount` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4650: the counts of this song and this window start again at 0; what was spent stays spent |
+| `studioNewCountSays` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4650: what the button does, or why it can't, in words |
 | `studioOutputPrice` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioPriceModel` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRetention` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
@@ -1752,6 +1754,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `paramsReset` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: back to the automatic values |
 | `paramsMessage` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: outcome of apply or reset, in words |
 | `paramsLimitScope` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-4735: what the limits count, in words; read-only |
+| `paramsNewCount` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-4650: the counts of this song and this window start again at 0; what was spent stays spent |
+| `paramsNewCountSays` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-4650: what the button does, or why it can't, in words |
 | `aiSongFlow` | control | AI composer, Compose with AI tab | Compose | AI-first | File > Compose with AI, or Compose with AI on the start screen | 1 | MG-592: the guided brief, plan, review, generate and approve steps; plans through the studio's AI connection |
 | `aiVerbPanel` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the AI verbs panel (Ask, Section edit, Global change, Create) |
 | `aiVerbBackend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 which AI the request goes to |
