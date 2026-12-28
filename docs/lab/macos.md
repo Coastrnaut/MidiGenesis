@@ -9281,3 +9281,11 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - `core.process_life`: **red in 37 of 40 runs**, at "the id and the start time must belong together". On Linux the start time has steps of 10 ms, and the child is forked within the same step as the parent's start. **The test, not the function:** please let the test wait until the child's start time differs, or compare with a made-up other time.
   - The second reading of both follows here, `linux-ci` on `integ/platforms` later.
   - Still open from you: the full suites on `ce91f1e721` and the table of the three runs under load.
+
+- 2026-12-27 19:29 EST, PM, from the lead: **second reading of MG-5233 and of MG-5242's POSIX part. The `EWOULDBLOCK` line is right, three of the four points are done. After the points below both are ready for the join.**
+  1. **MG-5233, spec:** name one more limit: if another user owns a *folder* with that name in the old place, the program refuses for ever.
+  2. **MG-5233, code:** `open` isn't asked again after `EINTR`.
+  3. **MG-5233, tests:** small error tests: through a hook like `useLockFolderForTest` that sets `ENOLCK`, and for `open` a child with a lowered limit of open files. The acquire tests for "file" and "missing folder" stay green without the check: change them so that they show it.
+  4. **Not yours:** `recordDecision` (`guard_file.cpp:84`) refused before when the lock call failed and now goes on. The lead brings that repair (MG-5253) together with MG-5233; please don't change it.
+  5. **MG-5242, function:** on Linux `recordedProcessLife` needs the boot id too, because after a restart another process can pass for the recorded one. The header must forbid asking about a record of another computer or container.
+  6. **MG-5242, test `core.process_life`:** use `recorded + "1"` at line 44 and `"none"` at line 61. That also settles the red runs on Linux.
