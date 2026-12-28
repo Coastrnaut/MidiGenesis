@@ -846,6 +846,52 @@ void unusedAnswersOrderCase() {
     EXPECT(fs::exists(replies / "notes.txt") && unusedAnswers(d, kProject).empty());
 }
 
+// MG-5231 with MG-5239 and MG-5268: an answer of another, dearer model is refused, and its text is stored exactly as it came, as
+// `refused`, before anything is booked. Then the dearer price is booked, with the tokens it reported and also without them.
+void otherModelsAnswerStoredCase() {
+    for (const bool reported : {true, false}) {
+        const fs::path d = freshDir("other_models_answer_stored");
+        const fs::path project = d / "projects" / projectKey(kProject);
+        const std::string text = "CHART of another model\r\nwith \xc3\xbc \n";
+        auto answer = failReply(FailureKind::PolicyRefused, kPinMismatchCode, 200);
+        answer.refusedText = text;
+        answer.model = "claude-dearer";
+        if (reported) answer.usage = okReply("").usage;
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {answer};
+        Options o = options(d);
+        ModelPrice dearer;
+        dearer.model = answer.model;
+        dearer.inputPerMTok = 20.0;
+        dearer.outputPerMTok = 100.0;
+        (void)o.prices.set(dearer);
+        const auto spent = [&] {
+            const auto j = BudgetJournal::readTotalsNoWrite(project / "budget-journal.jsonl");
+            EXPECT(j.ok() && j.value().pots.count(kPot) == 1);
+            return j.ok() && j.value().pots.count(kPot) == 1 ? j.value().pots.at(kPot).settled : std::int64_t(-1);
+        };
+        std::string onDiskFirst;
+        std::int64_t spentThen = -1;
+        o.afterAnswerStoredForTest = [&] {
+            onDiskFirst = readAll(project / "replies" / "api-call-1.txt");
+            spentThen = spent();
+            EXPECT(answerLine(callLines(d), "api-call-1") && !hasClose(callLines(d), "api-call-1"));
+        };
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok());
+        const std::int64_t worst = r->preview(kText).value().worstMicros;
+        const SendOutcome out = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(onDiskFirst == text && spentThen == 0);
+        EXPECT(!out.ok && out.failureCode == kPinMismatchCode && out.reply == text && out.answerStored);
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, "api-call-1");
+        EXPECT(a && (*a)["state"].asString() == "refused" && (*a)["sha256"].asString() == sha256Hex(text));
+        EXPECT(reported ? spent() == 22000 : spent() > worst);
+        const auto waiting = unusedAnswers(d, kProject);
+        EXPECT(waiting.size() == 1 && waiting[0].text == text && !waiting[0].applicable);
+    }
+}
+
 // MG-4105: the studio retires a route session dropped after a network change; a kept preview or Proof E transport that
 // still holds it can never send through it again.
 void retireCase() {
@@ -2477,6 +2523,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         resendAfterAnswerFileCase();
         unusedAnswersOrderCase();
         answerFolderProbeCase();
+        otherModelsAnswerStoredCase();
         retireCase();
         poolCase();
         mg4716Cases();
@@ -2489,6 +2536,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         resendAfterAnswerFileCase();
         unusedAnswersOrderCase();
         answerFolderProbeCase();
+        otherModelsAnswerStoredCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
     } else if (which == "damaged_record") {
