@@ -1347,7 +1347,7 @@ void ComposerSessionService::showPause() {
     showsPause_ = true;
     if (sendGate_->waitsForSave())  // MG-4707 FR-007 (owner wording, draft)
         return setStatus(tr("Waiting: saving the song is failing, so the next AI request of this run waits. It goes on by itself once a save "
-                            "succeeds; Cancel ends the run with nothing more sent."));
+                            "succeeds (Edit > Retry save); Cancel ends the run with nothing more sent."));
     setStatus(requestInFlight() ? tr("Pausing: the request already sent finishes and its answer is kept; no new request starts.")
                                 : tr("Paused: nothing more is sent until you choose Resume in Run controls. The run then goes on with %1.").arg(providerModeText()));
     saysOtherVersion_ = mayBeItsSong();

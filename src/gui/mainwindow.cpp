@@ -2564,7 +2564,7 @@ Error noPlan(const Error& why, int sent) {
     if (why.code == ai::kComposeLockedCode) return {why.code, head + why.message + "."};
     const std::string notSent = "Not sent: ";  // MG-4338, MG-4707: a whole sentence of its own, which starts with this
     const std::string said = head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message);
-    if (why.code == ai::kSavePausedCode) return {why.code, said + " No song was made in its place; compose again once the song saves."};  // owner wording, draft
+    if (why.code == ai::kSavePausedCode) return {why.code, said + " No song was made in its place."};  // owner wording, draft
     return {why.code, said};
 }
 
