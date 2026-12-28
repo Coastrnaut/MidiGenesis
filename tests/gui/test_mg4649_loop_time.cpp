@@ -142,6 +142,7 @@ private slots:
     void reopenSendsNothing();
     void resumeGivesNewTime();
     void freeModelWords();
+    void firstRunOfflineNamed();
     void killAndRestart();
     void childStopsThenWaits();
 };
@@ -214,6 +215,39 @@ void TestMg4649LoopTime::freeModelWords() {
     if (QTest::currentTestFailed()) return;
     const QString said = service(song.s)->statusText();
     QVERIFY2(said.contains(kTimeStop + kFreeResume) && !said.contains(QStringLiteral("paid")), qPrintable(said));
+}
+
+// FR-003, FR-007 (converge T018): in a first run (not resumed) a role whose loop uses up its time is done offline and named among
+// the roles a limit stopped, with the time sentence; the run goes on to its end and is not stopped there.
+void TestMg4649LoopTime::firstRunOfflineNamed() {
+    Song song;
+    song.open(true);
+    if (QTest::currentTestFailed()) return;
+    ComposerSessionService::StartParams p;
+    p.useProvider = p.useTools = true;
+    p.providerCalls = 32;
+    p.roles = orch::aiSongSessionRoles();
+    song.s.requests.onSend = [now = song.now] { *now += kHour; };  // each role's first request uses up its loop's time
+    auto mostTurns = std::make_shared<std::atomic<int>>(0);  // the longest request any loop sent: 1 = no loop sent a second turn
+    song.s.requests.shape = [inner = song.s.requests.shape, mostTurns](const ai::StructuredRequest& req, ai::StructuredResponse& r) {
+        for (int n = int(req.turns.size()), m = mostTurns->load(); n > m && !mostTurns->compare_exchange_weak(m, n);) {
+        }
+        if (inner) inner(req, r);
+    };
+    QVERIFY2(service(song.s)->startFromPlanText(kPlan, p), qPrintable(service(song.s)->statusText()));
+    stopped(song.s);
+    song.s.requests.onSend = nullptr;
+    QVERIFY(service(song.s)->coordinator()->status() != orch::SessionStatus::Cancelled);
+    QVERIFY2(!service(song.s)->statusText().contains(kTimeStop), qPrintable(service(song.s)->statusText()));
+    QStringList named;
+    for (const auto& r : service(song.s)->offlineRoles()) {
+        const QString why = QString::fromStdString(r.reason);
+        named << QString::fromStdString(r.role) + ": " + why;
+        QVERIFY2(why.startsWith(QStringLiteral("the role's time for this run is used up (")) && why.endsWith(QStringLiteral("; nothing more was sent")),
+                 qPrintable(why));
+    }
+    QVERIFY2(!named.isEmpty(), "no role is named among the roles a limit stopped");
+    QCOMPARE(mostTurns->load(), 1);  // each loop's next turn was not sent
 }
 
 // Cycle-time rule 2(d), the part's user path with a kill: a separate studio process resumes a run whose loop then uses up its
