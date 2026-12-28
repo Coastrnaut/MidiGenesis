@@ -8,7 +8,10 @@
 - Rationale: on Windows a named mutex belongs to the thread that took it; when that thread ends the mutex is abandoned, and the
   next `WaitForSingleObject` returns `WAIT_ABANDONED`, which `NamedProcessLock::acquire` counts as got
   (src/platform/platform_windows.cpp). The send runs through `QtConcurrent::run` (src/gui/ai_verb_panel.cpp:798,
-  src/gui/ai_song_flow.cpp:394) on the global pool, whose threads end after 30 s without work (Qt's default expiry).
+  src/gui/ai_song_flow.cpp:394) on the global pool, whose threads end after 30 s without work (Qt's default expiry). So the
+  fault shows only on Windows, where a lock belongs to a thread; on Linux and macOS the lock belongs to the open file, and the
+  tests pass there before and after (moved here from the spec's Assumptions, outside reading converge-5306-g15.md).
+- F1 (outside reading): only a holding thread that started is kept; one that couldn't start is tried again at the next mark.
 - Alternatives considered: change `NamedProcessLock` on Windows to a primitive that no thread owns (a file opened without
   sharing): wider, touches every user of the lock; rejected for this feature. Hold the lock on the GUI thread: the route is in
   the Qt-free core and doesn't know a GUI thread; rejected. Keep the lock object alive only: not enough, the owner is the thread.
