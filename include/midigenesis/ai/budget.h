@@ -86,6 +86,20 @@ PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTab
 // A count above its part of `worst` takes that part's place, and the cost is never below `worst`. It is still an estimate.
 PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& counts, const PriceTable& prices, const std::string& model);
 
+// MG-5268: the worst case of an answer without a full usage, for the studio's limits: the higher of the sums at the prices of the model
+// asked for and of the one that answered (`served`; empty when the answer named none). Never below `held`. When the answering model has
+// no known price, the sum at the asked price stays and `priceUnknown` is set. Contract: specs/5268-mg-5268-unusable-answer-higher-price.
+struct AnswerWorstCase {
+    PreflightEstimate estimate;
+    std::string model;          // whose price counts
+    bool higher = false;        // that of the model that answered
+    bool priceUnknown = false;  // another model answered, without a known price
+};
+AnswerWorstCase worstCaseOfAnswer(const PreflightEstimate& held, const TokenUsage& counts, const PriceTable& prices, const std::string& asked,
+                                  const std::string& served);
+// The reason beside such an amount; `before` is the reason of the estimate.
+std::string worstCaseReason(const AnswerWorstCase& worst, const std::string& served, const std::string& before);
+
 // MG-5239 FR-001: what is booked for an answer, or for an error that isn't free, when `asked` was asked for and reserved with `reserved`.
 // `served` is the name that the answer gave; `nameMissing` says that it should have given one. Whoever calls this has already asked
 // whether the request was refused for free or never sent.
