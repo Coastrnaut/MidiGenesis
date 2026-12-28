@@ -15,7 +15,7 @@ with every safe-looking option. (5) Without the money lock nothing is sent, and 
 
 **Primary Dependencies**: mg_core without Qt (key ring, pause, prices); Qt 6 for the paid client and the panel
 
-**Storage**: formats unchanged; one optional field in a result line
+**Storage**: the formats stay; the spend file gets two fields in the line about a request (`key`, `key_worst_usd`), two in the line about an answer (`price_unknown`, `key_missing_usd`) and two kinds of line (`key_missing`, `key_booked`)
 
 **Testing**: new Qt-free check `core.key_ring_file`; new cases in `test_real_validation_budget`, `test_real_validation_authz`, `core.failover_policy_standalone`; the existing tests of the panel and of `studio keys`
 

@@ -127,11 +127,17 @@
 - [ ] T065 Write these words in src/ai/keys/key_ring.cpp and tests/tools/real_validation.cpp, and "A damaged spend file of another share" in docs/lab/engineering/runs/cli-backend-runbook.md (FR-028, FR-031)
 - [ ] T066 Let quickstart.md name the lead's list of tests that only the gate runs
 
+## Phase 5g: What the second outside comparison found (closeout/converge-5239-2.md, 0699d74deb)
+
+- [ ] T068 [US2] Write `missingAfterALostLine` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_missing_lost`): an answer between the key's reservation and the client's, its line lost, in the run's own file and in another share's; the start stops and names the file, the correction is made, and the key holds at least the cost, once; and in tests/ai/multikey/key_ring_file_check.cpp the studio's words without "yet"; keep the red log (FR-027, N2, N3, N5)
+- [ ] T069 [US2] In tests/tools/real_validation.cpp let a correction add the line about the answer when there is none, and let `sharesGate` compare every other share's file with its journal; the words in src/ai/keys/key_ring.cpp (FR-027, N2, N3, N5)
+- [ ] T070 Name the orders that count too much in spec.md, the studio's words in contracts/booking-and-refusals.md, and an id of its own for each repaired line in docs/lab/engineering/runs/cli-backend-runbook.md (N4 to N8)
+
 ## Phase 6: Together
 
 - [ ] T029 Syntax check of every changed .cpp in the quick pool, after gate 10 has ended
 - [ ] T030 Build `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests` on the lead's word; run the line of quickstart.md; keep the log (SC-001 to SC-006)
-- [x] T031 (13 patches in `C:/GIT/MidiGenesis-tmp/mg5239-faults`, `apply-check.log` there, 6c79b57dc0; none was run) Write one patch for each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027 and FR-028 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
+- [x] T031 (first 13 patches, now one for each of these rules in their final form, in `C:/GIT/MidiGenesis-tmp/mg5239-faults`, `apply-check.log` there, 6c79b57dc0; none was run) Write one patch for each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027 and FR-028 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
 - [ ] T032 Run the planted faults, after the owner has agreed; each turns its test red (FR-020)
 - [ ] T033 An outside reader compares the new words with contracts/booking-and-refusals.md and hands the list to the owner (FR-018)
 - [ ] T034 An outside reader converges this folder with the code after the last change and adds what is missing as tasks

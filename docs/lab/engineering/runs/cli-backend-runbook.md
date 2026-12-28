@@ -125,6 +125,9 @@ key. If this line was such a note, the key's limit counts too little. No key was
    {"event":"key_missing","id":"repaired-1","key":"k1","missing_usd":0.020612}
    ```
 
+   Use a new number for each line that you repair in this file: `repaired-2`, `repaired-3`. Of two lines with the same id only the higher amount
+   counts.
+
 4. Start the run again. It books the amount on the key and says so.
 
 ## Closed lane O: do not start its scripts
