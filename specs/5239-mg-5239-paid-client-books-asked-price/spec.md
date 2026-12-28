@@ -7,7 +7,7 @@
 **Status**: Draft
 
 **Input**: MG-5239: "The paid client books the price of the model that answered, under a key ring lock." Source: `C:/GIT/MidiGenesis-tmp/closeout/cost-places.md`,
-points b, O1, O6 and O7; ruling 466 (`judge-5233.md` there, point 1): no lock means no; and ruling 469 on the outside reading of this folder (`judge-5239-spec.md` there, its points O1 to O5). The rule of rulings 452, 454, 455 and 457 holds here too: what isn't known is booked at the highest it could have cost, never lower.
+points b, O1, O6 and O7; ruling 466 (`judge-5233.md` there, point 1): no lock means no; ruling 469 on the outside reading of this folder (`judge-5239-spec.md` there, its points O1 to O5), and ruling 477 on the outside comparison with the code (`converge-5239.md` there, its points F1 and F2). The rule of rulings 452, 454, 455 and 457 holds here too: what isn't known is booked at the highest it could have cost, never lower.
 
 ## Background (facts at 5ecd1ebe8f)
 
@@ -40,6 +40,8 @@ What is wrong today:
   can then both see the same free amount and both send.
 - **After another model's answer**: the run goes on. Each next request is again reserved at the price of the model asked for and can cost many times that. When the price of the answering model isn't known, nobody can say what the answer cost.
 - **The key list is busy when a dear answer is booked**: the key keeps the reserved amount. What the answer cost above it is never booked on the key.
+- **F1, an answer that can't be used loses its model's name**: a dearer model answers, but a part of its answer is damaged, or the answer breaks off after it named its model. The program drops the name together with the answer and books the price of the model asked for.
+  This happens on every connection: Claude with the whole answer at once, Claude word by word, and servers in the OpenAI style. The studio's keys book by the same rule, so they have the same fault.
 - **Another share's spend file that can't be read counts as 0**, and a damaged line in it is passed over. The limit over all shares of a budget profile then has too much room.
 
 ## Clarifications
@@ -58,6 +60,9 @@ What is wrong today:
 - Q: An amount couldn't be booked on the key. Who brings it in later? → A: The next paid run, before it reads a key. The amount stands in the spend file of the run that couldn't book it, whichever share that was. If the next run can't book it either, it doesn't start.
 - Q: What if the program ends between booking the amount on the key and noting that it is booked? → A: The next run books it once more. Too much is allowed, too little isn't.
 - Q: May a spend file of another share have a line that was cut off when a program or the computer stopped? → A: No. Nobody can say what the line held. The refusal names the file and the line; the person looks at it. The run's own share is compared with its journal, as today, so a cut-off line there is noticed when it matters.
+- Q: An answer names its model but can't be used. Does it count like an answer? → A: For the money, yes (ruling 477): it was paid at the price of the model that it names. The books take the higher price, and a dearer model stops the run. The text then says that the answer couldn't be used, and not that it is kept.
+- Q: And an answer that never arrives, or that is cut off before it can be read? → A: It can't name its model. It is booked at the worst case of the model asked for. Nobody can know more.
+- Q: Does keeping the name change the studio's other limits? → A: It must not lower any of them. The studio's limit for one session looks at the name already, so it now takes the higher of the two prices. The song project, the single AI action and the batch keep the asked price here; MG-5268 repairs them.
 - Q: Does a practice run need the lock too? → A: Yes, when it books as a paid run does: it goes the same way, so the tests show the real way. Dry runs, offline runs, the local model and giving up don't need it.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -170,6 +175,9 @@ The computer can't make the lock that keeps two paid runs apart. The owner start
 - The last answer of a run comes from a dearer model: the results are kept, and the run still ends with exit 3 and the text.
 - The key with a missing amount was removed in the meantime: the amount is booked on it, because a removed key keeps its amounts. If the key isn't in the list at all, the run doesn't start.
 - The answer cost no more than was reserved, and the key list is busy: the key keeps the reserved amount, which is enough. Nothing is missing; the run stops.
+- An answer from a dearer model has a damaged part: the program can't use it. It is booked at the dearer price, the run stops, and the person reads both names.
+- An answer comes word by word from a dearer model and breaks off, or the person cancels it: the name came first, so the worst case counts at the dearer price.
+- An answer never arrives: it names no model, so the worst case of the model asked for is booked.
 - An error of the service names no model: it isn't an answer. It is booked by the row for errors and stops the run as today.
 
 ## Requirements *(mandatory)*
@@ -185,16 +193,18 @@ Booking (O1, b)
   | both counts usable, the answering model has a known price | the usage at that price |
   | both counts usable, but no known price, or a real connection gave no name | the higher of the worst case and the usage at the highest known price |
   | one count usable | the worst case; the usable count replaces its part when it is higher. Both parts at the higher price of the asked and the answering model, or at the highest known price when the answering model has none |
-  | no usable count, or an error that isn't on the closed list | the worst case, at the same price as in the row above when the answer names a model |
+  | a whole answer that the program can't use, or one that broke off after it named its model | as in the row above, for every usable count that was read; also when both counts are usable, because such an answer isn't trusted to be complete |
+  | no usable count, or an error that isn't on the closed list | the worst case, at the same price as in the rows above when the answer names a model |
   | an error on the closed list | the key's amount: 0. The journal: 0 for a rate or spend refusal, and the worst case for the others. The spend file and the run's total keep the worst case. All as today (FR-003) |
 
 - **FR-002**: With both counts usable and a known price, the four amounts of one answer MUST be equal, apart from rounding by one millionth of a dollar. In the other rows each book uses the worst case that it reserved itself: the paid client reserves a little more than the key ring does, so the amounts differ by that margin and none is below its own worst case.
 - **FR-003**: The journal MUST book 0 only for an error on the closed list. The spend file keeps such a refusal at the worst case until the owner's reconciliation, as today, and the existing
   comparison of both files MUST still accept this difference and no other.
+- **FR-030**: Every connection MUST keep the name of the model that an answer gives, also when the answer can't be used or breaks off after it: Claude with the whole answer at once, Claude word by word (also when the time runs out or the person cancels), and servers in the OpenAI style. No limit of the studio may count less because of that name: where a limit looks at it, the higher of the two prices counts.
 - **FR-004**: The result line of an answer whose price is unknown MUST say so, with the name that the answer gave (or that it gave none).
 - **FR-005**: What the paid client reserves before a request doesn't change. FR-024 keeps that safe: after an answer that costs more than the asked model, no further request is reserved.
-- **FR-024**: After an answer from a dearer model, from one without a known price, or without a name from a real connection, a run MUST NOT send another request with any of its parts. The answer is kept, booked and used like any other. The run ends with exit 3, also when no request was left.
-- **FR-025**: The text of FR-024 MUST name the model asked for, the model that answered (or that it gave no name) and the amount booked. Without a known price it MUST say "cost unknown" beside the amount.
+- **FR-024**: After an answer from a dearer model, from one without a known price, or without a name from a real connection, a run MUST NOT send another request with any of its parts. The answer is booked, and kept and used like any other if it can be used. The run ends with exit 3, also when no request was left. An answer that names a dearer model and can't be used counts here too.
+- **FR-025**: The text of FR-024 MUST name the model asked for, the model that answered (or that it gave no name) and the amount booked. Without a known price it MUST say "cost unknown" beside the amount. It MUST say whether the answer is kept or couldn't be used.
 
 Key ring (O6)
 
@@ -237,7 +247,7 @@ Limits
 
 - **FR-018**: No confirmation text changes, except a number in it that is wrong. Every new or changed text is listed in the plan for the owner.
 - **FR-019**: Nobody runs the paid client outside its automatic tests, with any option, until this feature has passed and the engineering lead lifts the ban (rulings 456 and before). Passing the tests doesn't lift it by itself.
-- **FR-020**: For each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027 and FR-028 a planted fault MUST be prepared that turns that rule's test red. They are run only after the owner has agreed.
+- **FR-020**: For each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027, FR-028 and FR-030 a planted fault MUST be prepared that turns that rule's test red. They are run only after the owner has agreed.
 
 ### Key Entities
 
@@ -269,6 +279,7 @@ Limits
 - Windows locks hold for one login session only: a scheduled job and the desktop, or two people logged in at once, each get a lock of their own. The money lock, the lock for one key ring run and the lock of the key list are of this kind. MG-5254 repairs it. Until then paid runs must come from one login session.
 - The studio itself doesn't look for missing amounts. Until the next paid run books them, the studio's own limit for that key has too much room by that amount.
 - The studio's other limits (session, project) still use the asked price where a price isn't known (MG-5240). Only the key's amount, which both programs share, follows FR-001 here.
+- An answer that can't be used and comes from a dearer model still counts at the asked price in three limits of the studio: the song project, the single AI action and the batch. MG-5268 repairs them, on top of this feature.
 - Old spend files and journals stay as they are; nothing is booked again.
 - Programs built before this feature don't know the lock. They mustn't run beside a new one; FR-009 finds the harm but can't prevent it.
 - On Linux and macOS the lock works between programs of one user. The known gap of its folder is MG-5233.

@@ -96,6 +96,18 @@
 - [x] T052 [US2] (`aDearAnswerWhileTheKeyListIsBusy`, `fullsong.fsc_missing_amount` and `core.key_ring_file`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Write `setExtraRecord` and the texts of a run in src/ai/keys/key_ring.cpp, the two lines in `ensureRing` and `sharesGate` in tests/tools/real_validation.cpp (FR-026, FR-027, FR-029)
 - [x] T053 [US2] (`anotherSharesFileCantBeRead` and `fullsong.fsc_damaged_share`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/wide1-test.log`, 6c79b57dc0; the line in `spend-total` was written after the code and seen green only) Let the reader of the spend file say that a file can't be read, and refuse in `sharesGate`, in the limit over all shares and in the dry run; show it in `spend-total` (FR-028)
 
+## Phase 5d: Ruling 477 - an answer that can't be used keeps its model's name (P1)
+
+**Goal**: no answer is booked at too low a price because the program couldn't use it.
+
+**Independent test**: `test_real_validation_budget`, `test_claude_messages`, `test_streaming_claude`, `test_stream`, `test_local_compatible`, `core.mg5240_limits`
+
+- [ ] T054 [US1] Add to `booksTheAnsweringModel` and `theRunStopsAfterAnotherModelsAnswer` in tests/qt/test_real_validation_budget.cpp answers that went through the real reader: a dearer model with a damaged part, a cheaper model with a damaged part (guard), and one without a known price (FR-001, FR-024, FR-025, FR-030)
+- [ ] T055 [US1] Check the name of a refused answer in tests/qt/test_claude_messages.cpp, tests/unit/test_stream.cpp, tests/qt/test_streaming_claude.cpp (also after a time limit, a cancel and an early end) and tests/qt/test_local_compatible.cpp; an answer that names nobody gives none (FR-030)
+- [ ] T056 [US1] Check in tests/core_standalone/cost_counts_enough_check.cpp that the session limit books the higher of the two prices for an answer that can't be used, of a dearer and of a cheaper model (FR-030)
+- [ ] T057 Run T054 to T056 on the commit with only the tests; keep the red log, its first line names the commit
+- [ ] T058 [US1] Keep the name in src/qt/claude.cpp, src/ai/provider/stream.cpp and src/qt/llm.cpp; let src/ai/keys/budget.cpp take the higher price; stop the run in `WireGuard::send` for such an answer too, with its own words (FR-024, FR-025, FR-030)
+
 ## Phase 6: Together
 
 - [ ] T029 Syntax check of every changed .cpp in the quick pool, after gate 10 has ended
@@ -119,4 +131,5 @@
 
 - 2026-12-27: written by the author of this branch.
 - 2026-12-27: an outside reader read the folder at 67a2e13183 (`C:/GIT/MidiGenesis-tmp/closeout/judge-5239-spec.md`); ruling 469 settles its points O1 to O5. Phase 5c and the changes in spec.md, plan.md, research.md, data-model.md, quickstart.md and the contract come from it and haven't been read yet.
+- 2026-12-28: an outside reader compared the folder with the code at dcd82139a6 (`C:/GIT/MidiGenesis-tmp/closeout/converge-5239.md`). Ruling 477 settles its point F1; Phase 5d comes from it.
 - 2026-12-27: the code of Phases 2, 3, 5b and 5c is in. The boxes of tests that changed with ruling 469 (T005, T006, T012, T019, T038, T040, T043 to T047) stay open for the outside converge, and so do T016, T029, T030 and T042, which no log shows in full.

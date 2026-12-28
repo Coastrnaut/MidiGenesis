@@ -85,6 +85,17 @@ third way is covered by the same two lines. The result line with the full cost i
 **Another share's spend file.** The reader of the sums gives 0 for a file that can't be opened and passes over a line that it can't read. **Decision**: it says so, and the three places that read other shares refuse. For the run's own share nothing changes: there a cut-off line can be left by a crash, the next line starts on a new line, and the comparison with the journal finds what is missing.
 `spend-total` shows the fault beside the sum.
 
+## R10. An answer that can't be used keeps its model's name (ruling 477)
+
+Three readers of answers drop the name when they refuse: `parseMessagesResponse` (src/qt/claude.cpp) reads it after its checks, `MessageStreamAccumulator::result` (src/ai/provider/stream.cpp) sets it only for a good answer, and `OpenAiCompatibleProvider::sendOnce` (src/qt/llm.cpp) reads it and builds the refusal without it. A stream that ends by a time limit or a cancel doesn't reach `result()` at all.
+
+**Decision**: the name is set where the counts are read. For a stream it is known from its first event, so every end after that event keeps it. The counts of a refused answer stay "not given", as MG-5240 decided.
+
+**Who looks at the name of a failed answer.** `bookAnswer` (the key ring and the paid client) takes the higher price of two models; that is right. The session limit (`BudgetedProvider::recordResult`) takes the price of the model that answered, whether it is higher or lower. Today it hardly ever sees a name on a failed answer. With the name kept, an answer of a cheaper model that can't be used would count less than was reserved for it.
+**Decision**: it takes the higher of the two. The audit list and the batch list of songs show the name of the model that answered; that is right for them. The song project, the single AI action and the batch don't look at the name; they stay as they are until MG-5268.
+
+**Not chosen**: a name in the failure instead of the answer (every reader would have to look in two places).
+
 ## R8. A lock that can't be made (ruling 466)
 
 `SpendLock` ignores the result of its lock. It is used in three places: before each request (limit check and the line about it), when the spend file and the journal are compared at the start, and when a difference is corrected. The comparison only runs when a journal exists and not for `connect`, so it can't be the check of FR-021. **Decision**: a step of its own, right after `authorizationGate`,
