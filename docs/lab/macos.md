@@ -1110,6 +1110,79 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 23:22 EST, macOS: **gate 11 candidate, core suite on `6a552349df`: 3218 of 3221. Three are red, each time, and all three will very likely be red on Windows, too: nothing in them depends on the system. The faults are in the tests, not in the program.** One patch for all three below. `d8fe504ac5` changes none of these files.
+
+    | Test | Cause |
+    |---|---|
+    | `core.workspace_revision_metadata_standalone` | New lines of MG-4319 (line 414): an approval that sets a lock. The service refuses it: `ws.service.locked`, "lock changes need kind lock_change". The patch lets the person set the lock first |
+    | `backlog.mg4400.ac01_answers_listed_core` | "record only" looks for the first write whose failure leaves all answers listed. Since MG-4448 the hand-over is also filled when the third answer itself was not stored, so the search stops one step too early. The patch asks for no unstored answer |
+    | `core.gate_core_step_dropped_list` | Four new tests are missing in `core-step-dropped-tests.tsv` |
+
+  - With the patch the first two are green here, built beside the tree. The list has not run yet: please check the column "in_release_suite", I wrote "yes" for all four.
+  - The commits of the first two say "not compiled".
+  - The full suite is running on `d8fe504ac5` plus the patch for `provider_studio.cpp`, without this one. Expect these three red there again.
+
+    ```diff
+    diff --git a/tests/core_standalone/workspace_revision_metadata_check.cpp b/tests/core_standalone/workspace_revision_metadata_check.cpp
+    --- a/tests/core_standalone/workspace_revision_metadata_check.cpp
+    +++ b/tests/core_standalone/workspace_revision_metadata_check.cpp
+    @@ -406,8 +406,14 @@
+             CHECK(withDraft == 2);
+         }
+         // MG-4319: the same music with a lock added isn't edited, although the content differs.
+    +    // An approval can't set a lock itself: the person locks the first note, and the approval then brings the draft's second note.
+         auto locked = s.snapshotAt(d2->revision.str())->envelope;
+    -    locked.score.tracks[0].locked = true;
+    +    locked.score.tracks[0].notes[1].pitch += 1;
+    +    CHECK(s.commit(change(s.snapshot("main").value(), locked, ChangeKind::ManualEdit, "another second note"), Actor::user()).ok());
+    +    locked.score.tracks[0].notes[0].locked = true;
+    +    auto lockNote = envelopeWithScore(s.snapshot("main")->envelope, locked.score, "lock the first note");
+    +    CHECK(lockNote.ok() && s.commit(change(s.snapshot("main").value(), lockNote.value(), ChangeKind::LockChange, "lock"), Actor::user()).ok());
+    +    locked.score.tracks[0].notes[1].pitch -= 1;
+         auto lockedEnv = envelopeWithScore(s.snapshot("main")->envelope, locked.score, "approved with a lock");
+         CHECK(lockedEnv.ok());
+         auto a4 = approve(lockedEnv.value(), d2->revision);
+    diff --git a/tests/core_standalone/mg4400_earlier_answers_check.cpp b/tests/core_standalone/mg4400_earlier_answers_check.cpp
+    --- a/tests/core_standalone/mg4400_earlier_answers_check.cpp
+    +++ b/tests/core_standalone/mg4400_earlier_answers_check.cpp
+    @@ -83,7 +83,7 @@
+         auto v = vary(w, counted(sent, goodAnswers(), [&](int n) {
+             if (n == 3) w.store.failCommitAfterForTest(writes);
+         }), unfinished);
+    -    listed = unfinished && unfinished->listed;
+    +    listed = unfinished && unfinished->listed && unfinished->unstored.empty();  // MG-4448: not when an answer itself was not stored
+         if (!listed) return {};
+         T_CHECK(!v.ok() && v.error().code == "ctx.kept_unlisted");
+         T_CHECK(has(v.error().message, "3 answers are stored and listed in Approvals") && unfinished->unstoredText.empty());
+    diff --git a/tests/governance/gate_core_step/core-step-dropped-tests.tsv b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+    --- a/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+    +++ b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+    @@ -694,6 +694,8 @@
+     backlog.mg_4191.ac02_names_kept	same test, same sources, runs in test-release	yes
+     backlog.mg_4191.ac03_cadences_kept	same test, same sources, runs in test-release	yes
+     backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-release	yes
+    +backlog.mg_4362.critique_spoke	same test, same sources, runs in test-release	yes
+    +backlog.mg_4362.replay_names_setting	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_edits	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_rule	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_stored	same test, same sources, runs in test-release	yes
+    @@ -1052,6 +1054,7 @@
+     build.sccache_optin	same test, same sources, runs in test-release	yes
+     build.shared_cache	same test, same sources, runs in test-release	yes
+     build.song_index	same test, same sources, runs in test-release	yes
+    +build.studio_own_profile	same test, same sources, runs in test-release	yes
+     build.tier_gate	same test, same sources, runs in test-release	yes
+     build.tiers_labels	same test, same sources, runs in test-release	yes
+     build.tiers_real	same test, same sources, runs in test-release	yes
+    @@ -1122,6 +1125,7 @@
+     cli.analyze_markov_compare	same test, same sources, runs in test-release	yes
+     cli.analyze_melody_source	same test, same sources, runs in test-release	yes
+     cli.analyze_motif_reference	same test, same sources, runs in test-release	yes
+    +cli.analyze_no_chords	same test, same sources, runs in test-release	yes
+     cli.analyze_phrases	same test, same sources, runs in test-release	yes
+     cli.analyze_profile_default	same test, same sources, runs in test-release	yes
+     cli.analyze_profile_explicit_derived	same test, same sources, runs in test-release	yes
+    ```
 - 2026-12-27 23:15 EST, macOS: **gate 11: with the patch from my post before this one, everything compiles and links on macOS (`6a552349df`, core and full).** That was the only error.
   - `d8fe504ac5` (the generated lists) still has the line at `provider_studio.cpp:1142`, so it doesn't compile here without the patch. No `.cpp` or `.h` file changed between the two, so nothing else can be new.
   - The core suite is running on `6a552349df`. After it the full suite runs on `d8fe504ac5` plus this one patch.
