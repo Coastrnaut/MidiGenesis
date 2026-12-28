@@ -1071,7 +1071,8 @@ StudioDocument::RecoveryLook StudioDocument::lookAtRecovery(const QString& path)
         look.reason = held ? QString::fromUtf8(platform::kHeldText.data(), int(platform::kHeldText.size())) : QString::fromStdString(e.message);
         return look;
     }
-    look.kind = e.code == "schema.unknown_version" ? RecoveryLook::Kind::Newer : RecoveryLook::Kind::Damaged;
+    const bool newer = e.code == "schema.unknown_version" && e.message.find("newer") != std::string::npos;  // N3 (not a negative one)
+    look.kind = newer ? RecoveryLook::Kind::Newer : RecoveryLook::Kind::Damaged;
     look.reason = QString::fromStdString(e.message);
     return look;
 }
