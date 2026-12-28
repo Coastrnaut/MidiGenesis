@@ -33,7 +33,7 @@ kinds. Both are unchanged, so old files stay readable. A single good count above
 - Wait: 5 seconds. A step takes milliseconds; the paid client waits 3 seconds for the spend file's lock in the same way, and the wait must cover several programs in a row.
 - A program that ends in the middle gives its lock back (the system does it). The write goes to a second file that then takes the place of the first, so the file is whole.
 
-**The panel** waits on the thread of the window, at most 5 seconds and only when another program is stuck. That is rare enough to need no extra thread.
+**The panel** waits on the thread of the window, at most 2 seconds (the wait that ruling 368 set for the window) and only when another program is stuck. That is rare enough to need no extra thread.
 
 **Not chosen**: a check "changed since I read it" without a lock (two programs can both pass it); one lock for the whole paid run (the person couldn't change a key for hours, and today's `RingRunLock` already keeps two paid runs apart).
 
@@ -46,7 +46,7 @@ function stay as they are.
 
 ## R5. An older copy of the file
 
-What can only grow or stay: the keys (a removed key stays, marked), the mark "removed", the amount spent, the number of change-of-key records. What is reserved changes only through the paid run itself. **Decision**: the comparison looks at these five. A limit, the terms, the mark "credit used up" and the active key may change either way: the person can change them.
+What can only grow or stay: the keys (a removed key stays, marked), the mark "removed", the amount spent, the number of change-of-key records. What is reserved changes only through the paid run itself. **Decision**: the comparison looks at these five; at the reserved amount only in a step of the run itself (reserve, book, credit used up), because a person's session may see a run give a reservation back. A limit, the terms, the mark "credit used up" and the active key may change either way: the person can change them.
 
 When the comparison fails, the error is `keyring.ledger_changed`. Nothing is written and the session refuses every further request.
 
@@ -64,3 +64,14 @@ Read for every command: where is a key read? `credentialStore()` and the key fil
 The tests' safety stop (`setRealRunBarrier`) ends a real run after the record check with exit 99 and counts it. The new test therefore asks for "not 99" and "not counted": a run that only the safety stop ended is a hole. On today's code this turns red for `--preflight yes --share research` on every command.
 
 The CLI backend has no key ring share; its key check ends as a wrong command line today and stays so.
+
+## R8. A lock that can't be made (ruling 466)
+
+`SpendLock` ignores the result of its lock. It is used in three places: before each request (limit check and the line about it), when the spend file and the journal are compared at the start, and when a difference is corrected. The comparison only runs when a journal exists and not for `connect`, so it can't be the check of FR-021. **Decision**: a step of its own, right after `authorizationGate`,
+which is the first place that knows whether the command line may use Claude. It takes the lock, lets it go, and nothing before it opens the key ring file, a key file or the key store. It stands before the tests' safety stop, so the tests can show it with a run that isn't a practice run.
+
+The other locks on the way to a request already refuse without a lock: `RingRunLock` (with an untrue sentence, FR-023), the spend journal (its text: see Assumptions in spec.md) and the new lock of the key ring file.
+
+**How the tests get such a lock**: a test switch gives the money lock or the run lock a name that no system can make (a folder that doesn't exist is part of it). So the real path of the platform fails, not a pretended result. For the key ring file, whose lock name follows from the path, the test takes the name with a thing of another kind.
+
+**Not chosen**: holding the money lock for the whole run (two runs with separate shares couldn't go side by side); a time limit for waiting (today it waits as long as the other run needs for its check, which is milliseconds).

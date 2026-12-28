@@ -34,7 +34,7 @@
 
 - [ ] T011 [US2] Declare `HeldKeyRing`, `holdKeyRing`, `kKeyRingLockWait` (5 seconds) and `KeyRingSession::followFile` in include/midigenesis/ai/key_ring.h with bodies in src/ai/keys/key_ring.cpp that lock nothing yet
 - [ ] T012 [US2] Write tests/ai/multikey/key_ring_file_check.cpp and register `core.key_ring_file` in tests/ai/multikey/multikey.cmake: scenarios 1 to 6 of User Story 2; two threads and two programs with 200 changes each (SC-002); two spellings of one path; a file that doesn't exist yet; a program that ends while it holds the lock (FR-006 to FR-009, FR-011)
-- [ ] T013 [P] [US2] Add to tests/cli/studio/keys/keys_cli_check.cpp and tests/cli/studio/keys/test_keys_panel.cpp: a busy file changes nothing, leaves no new secret behind and shows the text of the contract; showing the ring doesn't wait (FR-008, FR-010, FR-011)
+- [ ] T013 [P] [US2] Write tests/cli/studio/keys/key_ring_busy_check.cpp, registered as `cli.mg5239_busy_key_ring`, and add to tests/cli/studio/keys/test_keys_panel.cpp: a busy file changes nothing, leaves no new secret behind and shows the text of the contract; showing the ring doesn't wait (FR-008, FR-010, FR-011)
 - [ ] T014 [US2] Run T012 and T013 on the commit with only the tests; keep the red log
 - [ ] T015 [US2] Write the lock, the reading and the comparison in src/ai/keys/key_ring.cpp; each changing action of the session starts with them; a failed step in reserve, settle or credit used up stops the session (FR-006 to FR-009)
 - [ ] T016 [US2] Let `ensureRing` in tests/tools/real_validation.cpp follow the file; a stopped session ends the run with exit 3 (FR-007 to FR-009)
@@ -58,18 +58,31 @@
 
 **Goal**: never less than the old estimate at today's price.
 
-**Independent test**: `core.failover_policy`
+**Independent test**: `core.failover_policy_standalone`
 
 - [ ] T025 [US4] Declare `PauseResolution::prices` in include/midigenesis/workspace/provider_pause.h
 - [ ] T026 [US4] Add to tests/core_standalone/failover_policy_check.cpp: price up, price down, stored input dearer, no price, over the limit, a request that never had a price, retained tokens taken over; the pause stays open after each refusal (FR-012, FR-013)
 - [ ] T027 [US4] Run T026 on the commit with only the tests; keep the red log
 - [ ] T028 [US4] Reserve the amount of FR-012 in src/workspace/provider_pause.cpp, refuse with `ws.pause.price`, take over the retained tokens; adapt tests/workspace_qt/test_provider_budget_sqlite.cpp if its request has a price (FR-012, FR-013)
 
+## Phase 5b: User Story 5 - Without the money lock nothing is sent (P1)
+
+**Goal**: a lock that can't be made ends the run before a key is read (ruling 466).
+
+**Independent test**: `test_real_validation_authz`, `test_real_validation_budget`
+
+- [ ] T037 [US5] Declare `testing::setLockThatFails` in tests/tools/real_validation.h: the money lock or the run lock gets a name that no system can make; the client's own paths unchanged
+- [ ] T038 [US5] Write `withoutTheMoneyLockNoKeyIsRead` in tests/qt/test_real_validation_authz.cpp: every command that may use Claude, the key check included, with a fitting record; exit 3, the sentence, 0 keys, 0 key files, 0 requests, safety stop not used; the same lines with a good lock reach the safety stop; dry run, offline, local model and giving up go on (FR-021, FR-023, SC-007)
+- [ ] T039 [US5] Write `theMoneyLockFailsInTheMiddle` and `aCorrectionNeedsTheMoneyLock` in tests/qt/test_real_validation_budget.cpp: the second request isn't sent, reserved or booked, and the third neither; the files of a correction keep their bytes, also when only the run lock can't be made (FR-022, FR-023)
+- [ ] T040 [US5] Add to tests/ai/multikey/key_ring_file_check.cpp a key ring file whose lock can't be made: `keyring.lock_failed` and its sentence, nothing changed, the run stops (FR-023)
+- [ ] T041 [US5] Run T038 to T040 on the commit with only the tests; keep the red log
+- [ ] T042 [US5] In tests/tools/real_validation.cpp let `SpendLock` say whether it holds the lock, ask it at every use, add `spendLockGate` after `authorizationGate`, and tell busy from failed in `RingRunLock` (FR-021 to FR-023)
+
 ## Phase 6: Together
 
 - [ ] T029 Syntax check of every changed .cpp in the quick pool, after gate 10 has ended
 - [ ] T030 Build `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests` on the lead's word; run the line of quickstart.md; keep the log (SC-001 to SC-006)
-- [ ] T031 Write one patch for each of FR-001, FR-006, FR-009, FR-012 and FR-014 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
+- [ ] T031 Write one patch for each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021 and FR-022 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
 - [ ] T032 Run the planted faults, after the owner has agreed; each turns its test red (FR-020)
 - [ ] T033 An outside reader compares the new words with contracts/booking-and-refusals.md and hands the list to the owner (FR-018)
 - [ ] T034 An outside reader converges this folder with the code after the last change and adds what is missing as tasks
@@ -81,7 +94,7 @@
 - Phase 1 comes first. Phases 2, 4 and 5 don't depend on each other. Phase 2's run through a key ring (T004, T005) uses the ring as it is today and holds after Phase 3 too.
 - In each phase the tests are one commit, the change is the next one.
 - Phases 2 to 4 all touch tests/tools/real_validation.cpp, so one agent does them in turn. T013 and T024 can be done beside them.
-- The first useful part is Phase 4: it is the one that the ban waits for.
+- The first useful parts are Phase 4 and Phase 5b: the ban waits for them.
 
 ## Notes on progress
 

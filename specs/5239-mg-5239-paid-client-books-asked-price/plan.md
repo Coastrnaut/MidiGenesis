@@ -6,8 +6,8 @@
 
 ## Summary
 
-Four parts. (1) The paid client's send guard books by the shared rule of MG-4969 and MG-5240. (2) The key ring file gets a lock by its path; a session follows the file, and the panel and the commands hold it while they change it. (3) "Wait and try again" reserves at today's price. (4) `--preflight yes` needs a record, and one test runs every command
-with every safe-looking option.
+Five parts. (1) The paid client's send guard books by the shared rule of MG-4969 and MG-5240. (2) The key ring file gets a lock by its path; a session follows the file, and the panel and the commands hold it while they change it. (3) "Wait and try again" reserves at today's price. (4) `--preflight yes` needs a record, and one test runs every command
+with every safe-looking option. (5) Without the money lock nothing is sent, and no key is read (ruling 466).
 
 ## Technical Context
 
@@ -17,7 +17,7 @@ with every safe-looking option.
 
 **Storage**: formats unchanged; one optional field in a result line
 
-**Testing**: new Qt-free check `core.key_ring_file`; new cases in `test_real_validation_budget`, `test_real_validation_authz`, `core.failover_policy`; the existing tests of the panel and of `studio keys`
+**Testing**: new Qt-free check `core.key_ring_file`; new cases in `test_real_validation_budget`, `test_real_validation_authz`, `core.failover_policy_standalone`; the existing tests of the panel and of `studio keys`
 
 **Target Platform**: Windows x64; Linux and macOS as development platforms
 
@@ -59,10 +59,11 @@ After design: unchanged, no violation.
 | the same, `journalSettle` | gets the booked amount and the mark "free"; 0 only as research.md R2 says |
 | the same, `ensureRing` | the session follows the ledger file; the notice that the session stopped marks the record as failed, so the run ends with exit 3 |
 | the same, `authorizationGate` | `--preflight yes` without practice answers needs a Claude record; it wins over a dry run, a local provider, `--claude no` and giving up |
+| the same, `SpendLock` | says whether it holds the lock; every use asks. New step `spendLockGate` right after `authorizationGate`, which says whether the command line may use Claude. `RingRunLock` tells "busy" from "couldn't be made" (research.md R8) |
 | the same, test part | the probe can answer as another model, without a name, or with one good count, and can run through a key ring |
 | `docs/lab/engineering/runs/cli-backend-runbook.md` | its key check line needs `--authorization` |
 
-Unchanged on purpose: `KeyRolloverProvider::send` (point b is repaired in the base), `RingRunLock`, `compareSpendRecords`, the order in `removeKey` (MG-4683), every price.
+Unchanged on purpose: `KeyRolloverProvider::send` (point b is repaired in the base), `compareSpendRecords`, the order in `removeKey` (MG-4683), every price.
 
 ## Order and overlap
 
@@ -96,7 +97,8 @@ tests/tools/real_validation.cpp, real_validation.h
 tests/ai/multikey/key_ring_file_check.cpp                       (new)
 tests/qt/test_real_validation_budget.cpp, test_real_validation_authz.cpp
 tests/core_standalone/failover_policy_check.cpp, tests/workspace_qt/test_provider_budget_sqlite.cpp
-tests/cli/studio/keys/keys_cli_check.cpp, test_keys_panel.cpp
+tests/cli/studio/keys/key_ring_busy_check.cpp                    (new)
+tests/cli/studio/keys/test_keys_panel.cpp
 docs/lab/engineering/runs/cli-backend-runbook.md
 ```
 

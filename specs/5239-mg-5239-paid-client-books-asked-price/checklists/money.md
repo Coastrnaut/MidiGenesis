@@ -40,6 +40,12 @@
 - [ ] CHK021 Is the reserved amount given for a higher, a lower and an unknown price? [Completeness, Spec §FR-012, §FR-013]
 - [ ] CHK022 Is it said that the pause stays open after a refusal? [Clarity, Spec §FR-013]
 
+## Without a lock
+
+- [ ] CHK026 Is it said for every kind of command line whether it needs the money lock? [Completeness, Spec §FR-021]
+- [ ] CHK027 Are the start of a run, a later request and the correction of the records each covered? [Coverage, Spec §FR-021, §FR-022]
+- [ ] CHK028 Are "busy" and "can't be made" told apart, each with a true text? [Clarity, Spec §FR-023, Contract §Error codes]
+
 ## Limits of this work
 
 - [ ] CHK023 Is it unmistakable that passing the tests doesn't lift the ban, and who lifts it? [Clarity, Spec §FR-019]

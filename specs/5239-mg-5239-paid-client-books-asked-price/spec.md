@@ -7,7 +7,7 @@
 **Status**: Draft
 
 **Input**: MG-5239: "The paid client books the price of the model that answered, under a key ring lock." Source: `C:/GIT/MidiGenesis-tmp/closeout/cost-places.md`,
-points b, O1, O6 and O7. The rule of rulings 452, 454, 455 and 457 holds here too: what isn't known is booked at the highest it could have cost, never lower.
+points b, O1, O6 and O7; and ruling 466 (`judge-5233.md` there, point 1): no lock means no. The rule of rulings 452, 454, 455 and 457 holds here too: what isn't known is booked at the highest it could have cost, never lower.
 
 ## Background (facts at 5ecd1ebe8f)
 
@@ -33,6 +33,8 @@ What is wrong today:
 - **O7**: after "wait and try again" the new reservation takes the amount of the old one. When the price has gone up since, too little is reserved.
 - **Refusals**: MG-4538 made every command ask for a record. One way still reads a key without a record: `--preflight yes`, the key check. It also does so beside a dry run,
   and beside giving up a held request. The tests don't show it, because their safety stop ends such a run first.
+- **No lock**: before each paid request the client checks the money limit and writes down what it may cost, under a lock that keeps other paid runs out. If the computer can't make this lock, the client goes on without it. Two runs
+  can then both see the same free amount and both send.
 
 ## Clarifications
 
@@ -43,6 +45,9 @@ What is wrong today:
 - Q: How does a run notice an older copy of the file? → A: In the key ring nothing ever gets less: a key stays in the list also when it is removed, a removed key stays removed, and the amounts spent only grow. Only the run itself lowers what is reserved. So a missing key, a removed key that is back, or a lower amount shows an older copy. The run then stops and leaves the file for the person to look at.
 - Q: Why does the key check `--preflight yes` need a record now, although ruling 372 counted it among the free runs? → A: It sends nothing, but it reads the real key, and the lead's order for this feature is that every safe-looking option is refused before a key is read. Dry runs and practice answers stay free: they read no real key. A key check with practice answers stays free too: it only looks at an invented place in the key store.
 - Q: The price went down before "wait and try again". Why keep the old amount? → A: Too much is allowed, too little isn't. The amount is only reserved; the booking after the answer uses the real price.
+
+- Q: The lock can't be made. Why does the run stop before it reads a key, and not only before it sends? → A: Ruling 466. A run that can't send safely has no use for the key, and the person learns it at once instead of in the middle of a run.
+- Q: Does a practice run need the lock too? → A: Yes, when it books as a paid run does: it goes the same way, so the tests show the real way. Dry runs, offline runs, the local model and giving up don't need it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -117,6 +122,23 @@ A request was paused because of a limit of the service. The person chooses "wait
 3. **Given** a paused request, **When** the model has no known price any more, **Then** nothing is reserved, the choice is refused with its reason, and the pause stays open.
 4. **Given** the new reservation goes over the limit, **When** the person chooses "wait and try again", **Then** it is refused and the pause stays open, as today.
 
+---
+
+### User Story 5 - Without the money lock nothing is sent (Priority: P1)
+
+The computer can't make the lock that keeps two paid runs apart. The owner starts a paid run. It stops at once, says why, and hasn't touched a key.
+
+**Why this priority**: without the lock two runs can spend the same free amount. The ban on the paid client can't be lifted while this is possible.
+
+**Independent Test**: give the client a lock that can't be made, start each kind of paid command, count keys read and requests; then let the lock fail in the middle of a run.
+
+**Acceptance Scenarios**:
+
+1. **Given** a lock that can't be made and a fitting record, **When** any command starts that may use Claude, the key check included, **Then** it ends with exit 3 and the sentence of the contract, and no key, key file or key ring file was opened.
+2. **Given** the same, **When** a dry run, an offline run, a run with the local model or giving up starts, **Then** it goes on as before.
+3. **Given** a run that has sent one request, **When** the lock can't be made for the next one, **Then** that request isn't sent, nothing is reserved or booked for it, the run sends nothing more and ends with exit 3.
+4. **Given** a lock that can't be made, **When** the person corrects a difference between spend file and journal, **Then** both files stay as they are, with exit 3 and the reason.
+
 ### Edge Cases
 
 - The answering model has a known price only for short prompts and this prompt is longer: its price counts as unknown.
@@ -128,6 +150,7 @@ A request was paused because of a limit of the service. The person chooses "wait
 - An older version of the program writes the file without the lock: the check of User Story 2, scenario 6, still finds an amount that went down or a key that vanished.
 - The same key ring file reached by two spellings of its path is one file.
 - A dry run beside `--preflight yes`: the key check counts, so a record is needed.
+- Another run holds the money lock: the client waits for it, as today. Only a lock that can't be made is a refusal.
 
 ## Requirements *(mandatory)*
 
@@ -156,7 +179,7 @@ Key ring (O6)
 - **FR-006**: Every change of the key ring file MUST be made in one step that no other program of this version can interrupt: take the lock, read the file, change it, write it, release the lock. This
   holds for the paid client, the Keys panel and every `studio keys` command that changes the file.
 - **FR-007**: A paid run MUST decide on the file as it is at that moment: which key is active, its limit, whether it is removed, and all limits taken together. A change by the person counts from the run's next request.
-- **FR-008**: A change MUST wait at most 5 seconds for the lock. Then nothing is changed and the person sees that another program is using the key list and that they can try again. A paid run treats this like a file that can't be
+- **FR-008**: A change MUST wait at most 5 seconds for the lock; the window waits at most 2 seconds, as for its other records. Then nothing is changed and the person sees that another program is using the key list and that they can try again (or, if the lock can't be made at all, that: FR-023). A paid run treats this like a file that can't be
   written: it sends nothing more.
 - **FR-009**: Before it writes, a paid run MUST check that the file still holds every key that it last saw, that no removed key is back, and that no amount spent or reserved is lower than it last saw. If one of these fails, or the file is gone or can't be read, the run MUST leave the file as it is, say so, and send nothing more.
 - **FR-010**: When a key is added or removed, the key's secret and the file MUST not come apart: a failed file change leaves no new secret behind, and removing keeps today's order.
@@ -176,11 +199,18 @@ Refusals before a key is read
 - **FR-016**: The list of commands and switches in that test MUST be compared with the program, so that a new one makes the test fail.
 - **FR-017**: The test MUST include a control that shows that both counters count.
 
+No lock (ruling 466)
+
+- **FR-021**: A command that may use Claude MUST take the money lock once and let it go again before it opens the key ring file, a key file or the key store. If the lock can't be made, it ends with exit 3 and says so. This holds for the key check and
+  for a practice run that books like a paid one, and not for a dry run, an offline run, the local model, the CLI backend or giving up.
+- **FR-022**: If the lock can't be made for a later request, that request MUST NOT be sent, reserved or booked, the run sends nothing more and ends with exit 3. If it can't be made for comparing or correcting the spend records, nothing is changed and the command ends with exit 3.
+- **FR-023**: Where a lock can't be made, the text MUST say that, and not that another program or run is busy. This holds for the money lock, the key ring file and the lock that lets only one key ring run go at a time.
+
 Limits
 
 - **FR-018**: No confirmation text changes, except a number in it that is wrong. Every new or changed text is listed in the plan for the owner.
 - **FR-019**: Nobody runs the paid client outside its automatic tests, with any option, until this feature has passed and the engineering lead lifts the ban (rulings 456 and before). Passing the tests doesn't lift it by itself.
-- **FR-020**: For each of FR-001, FR-006, FR-009, FR-012 and FR-014 a planted fault MUST be prepared that turns that rule's test red. They are run only after the owner has agreed.
+- **FR-020**: For each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021 and FR-022 a planted fault MUST be prepared that turns that rule's test red. They are run only after the owner has agreed.
 
 ### Key Entities
 
@@ -197,6 +227,7 @@ Limits
 - **SC-003**: No command with a safe-looking option reads a key or connects without a record: 0 of all rows, with every command of the program in the list.
 - **SC-004**: After a price rise the reservation of "wait and try again" is never below the old token estimate at the new price.
 - **SC-005**: All tests of the paid client, the key ring, the Keys panel and `studio keys` that were green before are green after, apart from those that this spec names as changed.
+- **SC-007**: With a money lock that can't be made, 0 keys are read and 0 requests are built in every command line that may use Claude; with a lock that can be made, each of these lines gets past this check.
 - **SC-006**: No test connects to a provider or opens the computer's own key store.
 
 ## Assumptions
@@ -209,3 +240,4 @@ Limits
 - On Linux and macOS the lock works between programs of one user. The known gap of its folder is MG-5233.
 - The order in which removing a key deletes the secret and marks the file is the subject of MG-4683 and isn't changed here.
 - The separate program `provider_smoke` isn't part of this feature.
+- The spend journal has a lock of its own. It refuses when that lock can't be made, but its text says that the lock "was not free". That text belongs to the studio's money code and isn't changed here.
