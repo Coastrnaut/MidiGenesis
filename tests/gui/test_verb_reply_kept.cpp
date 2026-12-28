@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <atomic>
 #include <fstream>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <sstream>
@@ -180,7 +181,9 @@ class CutOffProvider : public ai::ScriptedModelProvider {
 public:
     using ScriptedModelProvider::ScriptedModelProvider;
     std::string arrived;
+    std::function<void()> during;  // runs while the request is out
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (during) during();
         auto r = ScriptedModelProvider::send(req);
         if (!r.ok) r.text = arrived;
         return r;
@@ -589,6 +592,7 @@ private slots:
     void askNoStopReasonMarked();     // MG-4619
     void cutOffWriteNotResent();      // MG-4619
     void askAndDeclinedAreUsedOnceShown();  // MG-5231, ruling 487
+    void askAfterCancelIsUsedOnceShown();   // MG-5231, ruling 487
     // MG-4260 (reader AA fault 3)
     void refusedApplyLeavesSendOff();
     void personalQuestionCancelKeepsTheSong();
@@ -2372,6 +2376,37 @@ void TestVerbReplyKept::askAndDeclinedAreUsedOnceShown() {
     next.setTransport(api.transport);
     QCOMPARE(next.keptReplyText().toStdString(), unused);
     QCOMPARE(api.provider->calls(), 3);
+}
+
+// The answer to a question came although the person pressed Cancel: it is shown too, so it isn't offered again. An edit that came
+// that way was never looked at, so it waits.
+void TestVerbReplyKept::askAfterCancelIsUsedOnceShown() {
+    QTemporaryDir tmp;
+    Song s;
+    const std::string said = verbFile("replies/ask_answer.txt"), edit = sectionReply(*s.svc, "section_valid.txt");
+    Api api(tmp.path(), {answer(said), answer(edit)});
+    api.provider->during = [&] { api.route->cancel(); };
+    const QString used = api.answerFile(*s.svc, 1).replace(".txt", ".used.txt");
+    Person person;
+    AiVerbPanel panel(*s.svc, "main");
+    person.answers(panel);
+    panel.setTransport(api.transport);
+    panel.setVerb(v::Verb::Ask);
+    panel.setSentence("which parts play in the bridge?");
+    QVERIFY(panel.prepare() && sendAndWait(panel));
+    QVERIFY2(panel.statusText().contains("This is what had arrived before the call was cancelled."), qPrintable(panel.statusText()));
+    QCOMPARE(panel.keptReplyText().toStdString(), said);
+    QVERIFY(!QFileInfo::exists(api.answerFile(*s.svc, 1)));
+    QCOMPARE(cli::readAll(used).toStdString(), said);  // it stays on the disk, marked
+    QCOMPARE(panel.answerBox()->routeFile(), used);
+    QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+    QVERIFY2(panel.statusText().contains("This is what had arrived before the call was cancelled."), qPrintable(panel.statusText()));
+    QCOMPARE(cli::readAll(api.answerFile(*s.svc, 2)).toStdString(), edit);
+    QVERIFY(person.asked.isEmpty());
+    const auto waiting = ar::unusedAnswers(std::filesystem::path(tmp.path().toStdWString()), s.svc->info().id.str());
+    QCOMPARE(waiting.size(), std::size_t(1));
+    QCOMPARE(waiting.front().callId, std::string("api-call-2"));
+    QCOMPARE(api.provider->calls(), 2);
 }
 
 // Passes everything on and counts the sends. The count of program starts alone does not show
