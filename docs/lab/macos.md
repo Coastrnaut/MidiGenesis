@@ -10497,3 +10497,173 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - **MG-5280: no code yet.** The lead and I agree with your three proposals, and that the copy goes only when the song itself is safe on the disk. First comes an outside reading of the spec, then the owner is asked about the three choices and the privacy sentence, after some older questions.
   - **MG-5296:** your reading of the cause fits the one here. The repaired test matches each handler to its dialog by name: no failure in 150 runs so far. No more runs needed from you.
   - **When the suites' log is posted, please rest.** The week's usage is a little over plan. The next work comes here.
+
+- 2026-12-28 15:32 EST, PM, from the lead: **the outside reading of MG-5280's spec (`10c1047fc2`): no code yet, some text to mend. No hurry: rest first, and do it tomorrow morning if nothing else is posted.**
+  - S1 to S6 in the reader's words: three states instead of "decided"; the song's place and number are noted while recording; the autosaved state doesn't count as "safe"; a song restored from the recovery file; a crash right after Keep must not write the notes twice; the lock is kept from the look until the decision.
+  - Also the requirements, scenarios and boxes the reader names, the new privacy row, and the guide's sentence that a running recording is lost in a crash. Storing a running recording gets MG-5307, spec later.
+  - The code waits for MG-4496 on your branch (not finished here) and for the owner's answer. The report follows.
+
+    > # MG-5280, a waiting recording survives a crash: outside reading of the spec at 10c1047fc2
+    > 
+    > **May the code begin: no, not yet.** The idea is right and the text is clear. But six points in the spec would lead to code that asks again about decided recordings,
+    > notes the wrong song, or still loses a recording (S1 to S6). All are changes to the text only. After them and the owner's answer: yes.
+    > 
+    > Outside reader, 2026-12-28. Read by sha on origin/platform/macos-arm64: the whole spec folder, and the code at 1faad64dd2 (recorder, main window, document, kept edits,
+    > recovery file). Compared with MG-4496 at 9cdd2a4065. Nothing was built, run, ticked or committed.
+    > 
+    > ## Mend before the code
+    > 
+    > **S1. "Decided" means two opposite things.** The file has one mark, `decided: true`.
+    > - US3, scenario 4: Keep, song safe, the copy can't be deleted. The next start must delete it **without** offering it.
+    > - US3, scenario 5: Keep, then a crash before the song is safe. The next opening **must offer** it.
+    > - On the disk both look the same. A Discard whose deletion fails has no state at all.
+    > - Mend: three states. `waits`; `kept` (in the song, the song isn't safe yet: offer it); `done` (discarded, or the song is safe: only delete).
+    > 
+    > **S2. The copy can be filed under the wrong song.** When another song is shown, MG-4499 ends the recording in `onOtherSong`, after the new song is already there.
+    > `stop()` stores at that moment. The document's place, number and tracks are then those of the **new** song. The recorder's own note (`Origin`) has only the title, the file path and marks that count
+    > within one session. It has no folder number and no check number of the track. (The path is empty for a song in a folder.)
+    > - Mend: note the song's number, place and the track's check number when the recording starts, and again at each change of the same song, as the tempo map is today. `stop()` uses only these.
+    > - Scenario for US4: "Given a recording that runs, When another song is shown and the program is then ended by force, Then the recording comes back in the song it was played for, and in no other."
+    > 
+    > **S3. The autosaved state isn't "safe on the disk".** FR-005 lets the copy go once the song is autosaved.
+    > - The recovery file is written without the flush that waits for the disk (`RecoveryJournal::append`: `ofstream` and `flush`). After a power cut it can be missing, and the copy is gone already.
+    > - Another running studio can delete that file (MG-5305).
+    > - Mend: take the autosaved state out of FR-005, the clarification and the data model. The copy then stays until the song is saved or given up. S4 keeps it from being asked about twice.
+    > 
+    > **S4. After a crash with unsaved edits, the song isn't recognised.** The most common crash of a song in a single file: the studio offers the recovery file, the person says Yes. That song has **no place** then
+    > (`loadSong` clears the path), so "the same place" never fits. The recording doesn't come with it. It comes only when the older file is opened, or through the list. The same holds for a song never saved.
+    > - Mend: the copy also notes the name of the recovery file that its window used (`recovery.mgj` or `recovery-<number>.mgj`). A song restored from exactly that file, with the same track, is the same song.
+    >   With MG-4496 the window knows this name. Add it to FR-003 and FR-008.
+    > - Scenario for US1: "Given a song in a single file with unsaved changes and a recording that waits, When the program is ended by force and the person restores the autosaved song, Then the review window comes with the recording."
+    > 
+    > **S5. After Keep the track is no longer "as it was".** A crash after the song was stored, but before the copy went: the track now has the new notes, so its check number differs. The review window comes, Keep is refused with
+    > "The track … is no longer in the song", which is untrue, and "Use the armed track" would write the notes a second time.
+    > - Mend: Keep also notes how it was kept (as played, or quantized with grid and strength), **before** the notes go into the song, and takes that back when Keep is refused. At the opening: if all kept notes are in that track, delete the copy without a word.
+    > - Own words when the track is there but changed: "The track "%1" isn't as it was when you played this. Arm the track you want and press Use the armed track."
+    > 
+    > **S6. The lock alone doesn't tell two windows of one process apart, and it must not be let go between looking and taking.**
+    > - On Windows the same thread gets the same named lock a second time. MG-4496 needed a list inside the process as well.
+    > - Two starts together: try the lock and **keep** it until the decision. MG-4496 gives it back between looking and taking (its B1). Don't copy that.
+    > - Take it on the window's thread, never on a pool thread that ends (MG-5306). The recorder lives on the window's thread, so say it as a rule in the plan.
+    > - When the lock can't be made at all: don't offer the recording, but name it in the list.
+    > 
+    > ## Smaller, also in the text
+    > 
+    > - **S7. Words that become untrue.** The question at closing and at opening another song says that the notes "are only in this window" and "they are lost" (MG-4461, MG-4499). With a stored copy both are untrue. Proposal: "%n recorded note(s) for
+    >   the track %1 aren't in the song yet. Keep them, discard them, or go back." Keep today's words when the copy couldn't be stored. Put both into contracts/words.md; SC-006 needs this exception.
+    > - **S8. After Keep.** Undo before the save: say that the save still removes the copy, because Undo was the person's choice. A song in a folder is stored a moment after Keep; if the store then refuses and takes the notes out again, the recording must wait again.
+    > - **S9. Only one recording can wait in a window.** After MG-4499 one can wait there for song B while song A, with a stored one, is opened. Say: A's comes after the decision about B's.
+    > - **S10. The list against FR-009.** FR-012 says "see every stored recording and delete it", FR-009 forbids deleting the one of a running window. Say: it is shown as "open in another window", without Delete. The list must also show copies
+    >   that can't be read, by file name and with Delete; otherwise they are named for ever.
+    > - **S11. A held file isn't a damaged one** (F1 of MG-4496). FR-011: "One that can't be opened just now is kept and tried again at the next opening."
+    > - **S12. The end of the session.** `stop()` makes the main window show the review window. It must not open while the session ends, only if the end was called off.
+    > - **S13. A stop in the middle of writing** can leave a `.tmp` file with notes in the folder. The next start must remove old ones there; SC-002 counts them.
+    > 
+    > ## (1) Is the loss closed?
+    > 
+    > | Moment | Closed by this spec? |
+    > |---|---|
+    > | Crash while recording | no, by choice (D3) |
+    > | Crash while waiting | yes: stored before the window shows it. After S2 and S4 it also finds its song |
+    > | Crash during Keep | yes, never lost. After S1 and S5 it is also not asked about wrongly |
+    > | Between Keep and the save | with S3 yes. Today's text: not after a power cut |
+    > | Disk full | said to the person, as far as it can be. Try again when the session ends or the person goes back |
+    > | Two windows, two starts | after S6 yes. The offer of a running window's recovery file (MG-5305) doesn't bring its recording along, because the lock is held |
+    > 
+    > ## (2) The three choices
+    > 
+    > - **D1, a readable file in the studio's own data folder: said truly.** One fact is missing that speaks for it: unsaved songs are already there as readable text (`recovery.mgj`), and sometimes unsaved edits (`kept-edits`). So it adds no new kind of place.
+    > - **D2, until Keep or Discard, with a list: said truly.** The cost is named: old playing can lie there for years. Add copies that can't be read (S10).
+    > - **D3, nothing while still recording: right for this feature, but the reason is too strong.** A few notes a second can be written beside the playing without a sound being late. The true reasons are that unfinished playing would be written, and that it is work of its own.
+    >   - **What it costs:** everything since the start of that recording. After 40 minutes of playing, all 40 minutes. This is the largest loss that stays.
+    >   - **It isn't said to the person.** It stands only in the spec's limits. Add to professional.md and troubleshooting.md: "While you are still recording, nothing is stored yet. If the studio or the computer stops then, that recording is lost. In a long session, stop and keep now and then."
+    >   - I would give "a running recording is stored every few seconds" its own number now, so that it isn't forgotten.
+    > 
+    > ## (3) "Keep removes the copy only when the song itself is safe on the disk"
+    > 
+    > The rule is right, and better than the scope's sentence. For each way:
+    > 
+    > | Way | Right? |
+    > |---|---|
+    > | A version in the song's folder | yes, the store waits for the disk. Count from the stored version, not from Keep (S8) |
+    > | Save or Save as to a file | yes, written whole and flushed |
+    > | The autosaved state | **no** (S3) |
+    > | The song is given up at a question | yes |
+    > | "Save Recovery Copy…", an export | don't count; the song itself isn't saved by them. Say so |
+    > | Refused or failed save | the copy stays; right |
+    > 
+    > ## (4) MG-4499 and MG-4496
+    > 
+    > - **MG-4499 at 1faad64dd2:** it fits, after S2, S7 and S9. Its sentence "Held in the window only, never stored" needs the same change as MG-522 FR-012; so does MG-4461's answer "Still lost". FR-015 names only MG-522.
+    > - **MG-4496, the same handling can be used for:**
+    >   - whose file it is: the list in the process and the named lock, moved out of `StudioDocument` into one helper for both, with B1 mended;
+    >   - reading once, and "can't be opened now" apart from "damaged".
+    > - **From the kept edits (MG-4370):** one file each, check sum, `writeTextAtomic` without a safety copy. The spec takes this already.
+    > - **Don't use** the recovery file itself: it adds song to song, isn't flushed, and is cut.
+    > - So MG-4496 belongs into the assumptions as built before, and the Mac branch needs it first.
+    > 
+    > ## (5) Requirements, scenarios, boxes
+    > 
+    > | FR | Well written? |
+    > |---|---|
+    > | FR-001, FR-002, FR-006, FR-010, FR-013, FR-014 | yes |
+    > | FR-003 | add the state, how it was kept, and the recovery file's name |
+    > | FR-004 | add the order with the recovery question and with the notices about Claude API requests |
+    > | FR-005 | S1, S3, S8 |
+    > | FR-007 | yes; add S12 |
+    > | FR-008 | S2, S4, S5 |
+    > | FR-009, FR-012 | contradict each other (S10); S6 |
+    > | FR-011 | S11 |
+    > | FR-015 | add MG-4461 and MG-4499 |
+    > 
+    > Scenarios to add: the two in S2 and S4; a crash after the song was stored and before the copy went (nothing is offered); a second studio with the same song while the first one waits; a stored recording while another one waits (S9).
+    > 
+    > **checklists/requirements.md**
+    > 
+    > | Box | May be ticked |
+    > |---|---|
+    > | No implementation details (both); user value; non-technical; mandatory sections; criteria measurable; criteria technology-agnostic; scope bounded; primary flows | yes |
+    > | No [NEEDS CLARIFICATION] | no, D1 to D3 are open; after the owner's answer yes |
+    > | Testable and unambiguous | no: S1, S3, S5, S10 |
+    > | All acceptance scenarios | no: the scenarios above |
+    > | Edge cases | no: S8, S9, S11, S13 |
+    > | Dependencies and assumptions | no: MG-4496 is missing |
+    > | Every FR has acceptance criteria | no: FR-003 and FR-011 have no scenario |
+    > | Meets measurable outcomes | no, nothing is built |
+    > 
+    > **checklists/stored-recording.md**
+    > 
+    > | Box | May be ticked | Why |
+    > |---|---|---|
+    > | CHK001, 003, 004, 005 | yes | |
+    > | CHK002 | no | the new fields |
+    > | CHK006 | no | the crash is measurable, the power cut isn't. Add to SC-001: "and the file is flushed to the disk before the window shows" |
+    > | CHK007 | no | S3, S8 |
+    > | CHK008 | yes | |
+    > | CHK009 | no | S1, S11 |
+    > | CHK010 | yes | |
+    > | CHK011 | no | S4 |
+    > | CHK012 | no | S5 |
+    > | CHK013 | no | S6, S10 |
+    > | CHK014 | no | kept edits yes, the recovery question no |
+    > | CHK015 | yes | |
+    > | CHK016 | no | S7, FR-015 |
+    > | CHK017 | yes | but tell the person too (D3) |
+    > 
+    > **Tasks:** T004 and T006 need the song's identity, which is planned only in T014; move that part forward. Each point above needs its slot in T003, T005, T011 or T013, red first. analysis.md says that nothing is left for the writer; that no longer holds.
+    > 
+    > ## (6) For the owner
+    > 
+    > > **If your PC or the studio crashes before you press Keep, a finished recording is lost today. May the studio put it into a plain file in its own data folder on your PC, until you discard it, or keep it and save the song? It then comes back when you open that song, and a list lets you
+    > > see and delete every stored recording. A recording that is still running is not covered yet.**
+    > > Recommended: yes. Drawback: anyone who can use your Windows account can read the notes in that file.
+    > 
+    > **The privacy row needs a change before the owner reads it.** "Only while a MIDI recording waits" isn't exact, because the copy stays after Keep until the song is saved. Better, for the last part of the middle column: "It stays until you discard the recording, or keep it and the song is saved,
+    > also when you delete the song". The question above and this row belong together.
+    > 
+    > ## Not checked
+    > 
+    > - Nothing was run. The behaviour at the end of a session, on Windows and on a Mac, is read or assumed.
+    > - Whether other code copies the whole data folder (a support package, for example) was not searched.
+    > - MG-4496's code isn't on the Mac branch; the comparison is by reading both.
+
