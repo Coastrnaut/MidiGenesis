@@ -1822,11 +1822,15 @@ bool MainWindow::checkRecovery() {
         if (look.kind == Look::Kind::Song) songs.push_back(std::move(look));
         else if (look.kind != Look::Kind::Missing) others << native(beside);
     }
-    std::size_t newest = 0;
-    for (std::size_t k = 1; k < songs.size(); ++k)
-        if (songs[k].written > songs[newest].written) newest = k;
-    for (std::size_t k = 0; k < songs.size(); ++k)
-        if (k != newest) others << native(songs[k].path);
+    // The one written last is offered. B1 (third reading): a file beside the usual one is taken over only when this window gets its
+    // mark; one that another start took first is left out (a running window's file is not named), and the next newest is tried.
+    std::stable_sort(songs.begin(), songs.end(), [](const Look& a, const Look& b) { return a.written > b.written; });
+    std::optional<std::size_t> chosen;
+    for (std::size_t k = 0; k < songs.size() && !chosen; ++k)
+        if (songs[k].path == home || doc_->useJournal(songs[k].path)) chosen = k;
+    if (chosen)
+        for (std::size_t k = *chosen + 1; k < songs.size(); ++k) others << native(songs[k].path);
+    if (!chosen) songs.clear();  // every song beside the usual file is in use: go on as without a song, at the usual path
     if (!others.isEmpty()) said << tr("Other recovery files are kept: %1.").arg(others.join(", "));
     const auto show = [&](const QString& outcome) {
         QStringList all = said;
@@ -1838,8 +1842,7 @@ bool MainWindow::checkRecovery() {
         show(QString());
         return false;
     }
-    const Look& offered = songs[newest];
-    if (offered.path != home) doc_->useJournal(offered.path);  // this window takes over the file it offers
+    const Look& offered = songs[*chosen];  // this window has taken over the file it offers
     // MG-1632: Restore, Keep for later (Escape, close) or a confirmed Discard; the outcome goes to the status line.
     const JournalOffer answer = recoveryOffer_ ? recoveryOffer_() : JournalOffer::Keep;
     if (answer == JournalOffer::Restore) {

@@ -1032,12 +1032,15 @@ QString journalStem(const QFileInfo& file) {
 struct StudioDocument::JournalClaim {
     QString key;
     platform::NamedProcessLock lock;
+    bool got = false;  // B1: no other window of this process had it, and the lock is held or couldn't be created
     explicit JournalClaim(QString k) : key(std::move(k)), lock(journalLockName(key)) {
+        bool here = false;
         {
             const std::lock_guard<std::mutex> hold(claimsMutex());
+            here = claimsHere().count(key) > 0;
             claimsHere().insert(key);
         }
-        (void)lock.acquire(false);  // another process may hold it already: then both use it, as before this feature
+        got = !here && (lock.acquire(false) || lock.createFailed());
     }
     ~JournalClaim() {
         const std::lock_guard<std::mutex> hold(claimsMutex());
@@ -1045,10 +1048,21 @@ struct StudioDocument::JournalClaim {
     }
 };
 
-void StudioDocument::setJournalPath(const QString& p) {
+bool StudioDocument::setJournalPath(const QString& p) {
     journalPath_ = p;
     journalClaim_.reset();
-    if (!p.isEmpty()) journalClaim_ = std::make_shared<JournalClaim>(journalKey(p));
+    if (p.isEmpty()) return true;
+    journalClaim_ = std::make_shared<JournalClaim>(journalKey(p));
+    return journalClaim_->got;
+}
+
+std::string StudioDocument::journalLockNameFor(const QString& path) { return journalLockName(journalKey(path)); }
+
+bool StudioDocument::useJournal(const QString& path) {
+    const QString before = journalPath_;
+    if (setJournalPath(path)) return true;
+    (void)setJournalPath(before);
+    return false;
 }
 
 StudioDocument::RecoveryLook StudioDocument::lookAtRecovery(const QString& path) {
@@ -1156,8 +1170,7 @@ bool StudioDocument::keepJournalForLater() {
             platform::NamedProcessLock probe(journalLockName(journalKey(candidate)));
             claimed = !probe.acquire(false) && !probe.createFailed();  // another studio chose it and hasn't written yet
         }
-        if (!claimed) {
-            setJournalPath(candidate);
+        if (!claimed && setJournalPath(candidate)) {  // B1: a name another start took first makes it the next number
             journalWritten_ = false;
             return true;
         }

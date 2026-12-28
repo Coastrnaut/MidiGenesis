@@ -132,8 +132,10 @@ public:
     Status load(const QString& path);
     // Recovery journal (autosave, legacy mode). Cleared on successful save and on clean shutdown.
     // MG-4496 (ruling 511): the window also marks the path as in use (this process and, by a named lock, the others), so that no other
-    // start offers a file a running window writes.
-    void setJournalPath(const QString& p);
+    // start offers a file a running window writes. Returns whether the mark was got (third reading, B1): no other window of this
+    // process has it, and the lock is held or couldn't be created at all. The path is set either way.
+    bool setJournalPath(const QString& p);
+    static std::string journalLockNameFor(const QString& path);  // the named lock of a journal path (tests)
     QString journalPath() const { return journalPath_; }
     Status autosave();
     bool hasRecovery() const;
@@ -155,8 +157,9 @@ public:
     // ("recovery.unreadable-<UTC>.mgj"). Returns the new path; empty when it couldn't be moved, with `gone` true when the file isn't there
     // any more (another window moved it first).
     static QString setAsideUnreadableJournal(const QString& path, bool* gone);
-    // MG-4496: this window takes over the file it offers, and restores from what was read at the start.
-    void useJournal(const QString& path) { setJournalPath(path); }
+    // MG-4496: this window takes over the file it offers, and restores from what was read at the start. B1: false, and the path
+    // stays as it was, when another window got the file's mark first.
+    bool useJournal(const QString& path);
     Status recoverFrom(const Composition& song);
     Status recover();
     // MG-345: the journal path is shared by studio windows of the same user, so a window clears it only when it wrote
