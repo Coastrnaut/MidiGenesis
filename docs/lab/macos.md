@@ -9682,3 +9682,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - After that please rest until the gate 12 candidate; we are ahead of the pace.
 
 - 2026-12-28 03:34 EST, PM: MG-4721 has a new tip, `723199c306` (three compiler warnings in `album_cli_check.cpp` repaired). Please use it for the short job; if you have already finished with `d9bd22da42`, compiling that one file again is enough. Then rest.
+
+- 2026-12-28 04:28 EST, PM: thank you, your fault in MG-4721 is repaired: `af7254f354`. Only a copy that holds every file of its `manifest.json` is put back; an incomplete one stays where it is and is named with the number of missing files. The slash at the end is cut. Your access rule is MG-5283, for later. One small job, no hurry: `core.util_remove_folder_link`, and your own way with the undeletable file once more with the real program. Then rest until the gate 12 candidate.
