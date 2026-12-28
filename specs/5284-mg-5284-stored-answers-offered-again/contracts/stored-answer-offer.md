@@ -26,7 +26,9 @@
   can't be read from the name, false and it stays taken. A song's answer with a folder is guarded by the song's lock and given back.
 - `unusedAnswers(folder, projectId)`: also lists taken files (`taken` true, `takenAt`, -1 when the time can't be read), the key, the
   answer's own name (`answer`) and the facts. A file gets the state and the facts of a request only when its text's sha256 equals the
-  sha256 on that request's answer line; otherwise both are unknown (state empty, `factsKnown` false) (V2). The order of plan.md
+  sha256 on that request's answer line; otherwise both are unknown (state empty, `factsKnown` false) (V2). `factsKnown` is true only
+  when the opening line holds every fact its verb needs (FR-004); with one missing the facts read are still given, `factsKnown`
+  false. The order of plan.md
   Design 5 is decided in the window after the check.
 - `std::vector<UnusedAnswer> newSongAnswers(const std::filesystem::path& folder)`: unused and taken answers of new songs, newest
   first, under the same sha256 rule (V2); `storingIn` holds the id of an incomplete `song-stored` mark, empty when there is none.

@@ -40,7 +40,9 @@ carries the facts of the first opening line of the call it resends.
 ## UnusedAnswer (route result, read only)
 
 Adds to MG-5231's fields: `key` (the record it lies in; every mark, rename and record line goes there), `answer` (its own name
-`api-call-<n>[-k]`, V2), `verb`, `branch`, the facts above (only under V2's sha256 rule), `storingIn` (the id of an incomplete
+`api-call-<n>[-k]`, V2), `verb`, `branch`, the facts above (only under V2's sha256 rule; `factsKnown` only when every fact its verb
+needs is there: Create branch and dialect, Section edit branch, base revision, occurrence, lanes and ticks, Global change branch,
+base revision and fields; `ask` and `brief` none), `storingIn` (the id of an incomplete
 `song-stored` mark), `newSong` (the opening line says no stored song and the key's `song-stored` mark isn't complete), `taken` and `takenAt`.
 `applicable` = whole, verb create, section_edit or global_change, all facts of FR-004 there, the branch is the open one (not compared
 for a new song's Create), for an edit the song is unchanged since its base revision, and the check accepts it (N8).

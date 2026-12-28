@@ -317,7 +317,10 @@ named by nobody.
   dialect. Codes and numbers only, no word the person wrote. The brief part's requests MUST be recorded as `brief`, and their answers
   are only shown, copied, saved or deleted. An answer whose request lacks the facts MUST be offered for showing, copying, saving and
   deleting only, and the panel MUST say why it can't be applied. A resend's opening line MUST carry the facts of the opening line of
-  the call it resends, so that its answer can be applied as well (third reading, low point).
+  the call it resends, so that its answer can be applied as well (third reading, low point). A request counts as having its facts only
+  when its opening line holds every fact its verb needs by the list above (Create: branch and dialect; Section edit: branch, base
+  revision, occurrence, lanes and ticks; Global change: branch, base revision and fields); a Question or the brief part needs none,
+  and is never applied (third reading, low point).
 - **FR-005**: Applying a stored answer MUST never write the same change twice: when the song already holds it (FR-002's test),
   applying or keeping it again is refused with the reason.
 - **FR-006**: Cancel of the result, and the answer area's own "Put aside", MUST count as discarding: the file is marked used without a

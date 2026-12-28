@@ -1246,6 +1246,16 @@ std::optional<RequestFacts> readRequestFacts(const Json& open) {
     f.dialect = open["dialect"].asString();
     return f;
 }
+// MG-5284 (FR-004, third reading, low point): whether the facts hold everything their verb needs before Apply; a Question and the
+// brief part need none (they are never applied); an unknown verb never has its facts.
+bool factsComplete(const RequestFacts& f) {
+    if (f.verb == "ask" || f.verb == "brief") return true;
+    if (f.branch.empty()) return false;
+    if (f.verb == "create") return !f.dialect.empty();
+    if (f.verb == "section_edit") return !f.baseRevision.empty() && f.occurrence && !f.lanes.empty() && f.ticks;
+    if (f.verb == "global_change") return !f.baseRevision.empty() && !f.fields.empty();
+    return false;
+}
 struct AnswerName {
     std::int64_t call = 0, k = 1;
     bool used = false;
@@ -1371,7 +1381,7 @@ std::vector<std::pair<AnswerName, UnusedAnswer>> answersIn(const fs::path& folde
                 for (auto line = l->second.rbegin(); line != l->second.rend(); ++line)
                     if (line->sha256 == sha) {
                         u.state = line->state;
-                        if (auto f = readRequestFacts(line->open)) u.facts = std::move(*f), u.factsKnown = true;
+                        if (auto f = readRequestFacts(line->open)) u.factsKnown = factsComplete(*f), u.facts = std::move(*f);
                         break;
                     }
             }

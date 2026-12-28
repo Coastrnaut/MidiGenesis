@@ -3241,6 +3241,33 @@ void requestFactsCase() {
         const std::string record2 = readAll(d2 / "projects" / projectKey(kProject) / "calls.jsonl");
         EXPECT(record2.find(typedName) == std::string::npos);  // still no text
     }
+    {  // third reading, low point: a fact its verb needs is missing: the facts read are given, but not known (never applied)
+        const fs::path d3 = freshDir("mg5284_request_facts_partial");
+        auto p3 = std::make_shared<ScriptProvider>();
+        p3->script = {okReply("CHART create"), okReply("CHART section"), okReply("CHART global"), okReply("an answer")};
+        auto r3 = make(p3, options(d3));
+        EXPECT(r3->grantConsent(kProject).ok());
+        RequestFacts noDialect = create;
+        noDialect.dialect.clear();
+        RequestFacts noTicks = section;
+        noTicks.ticks.reset();
+        RequestFacts noFields = global;
+        noFields.fields.clear();
+        const SendOutcome c3 = r3->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, noDialect);
+        const SendOutcome s3 = r3->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, noTicks);
+        const SendOutcome g3 = r3->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, noFields);
+        const SendOutcome a3 = r3->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, ask);
+        EXPECT(c3.answerStored && s3.answerStored && g3.answerStored && a3.answerStored && p3->seen.size() == 4);
+        const auto un3 = unusedAnswers(d3, kProject);
+        const UnusedAnswer* uc = byCall(un3, c3.callRecordId);
+        const UnusedAnswer* us = byCall(un3, s3.callRecordId);
+        const UnusedAnswer* ug = byCall(un3, g3.callRecordId);
+        const UnusedAnswer* ua = byCall(un3, a3.callRecordId);
+        EXPECT(uc && !uc->factsKnown && uc->facts.verb == "create");
+        EXPECT(us && !us->factsKnown && us->facts.verb == "section_edit" && us->facts.occurrence == std::optional<std::int64_t>(2));
+        EXPECT(ug && !ug->factsKnown && ug->facts.verb == "global_change");
+        EXPECT(ua && ua->factsKnown && ua->facts.verb == "ask");  // a Question needs no facts; it is never applied (verb)
+    }
 }
 
 // T004 (FR-001, FR-002, S1): unused -> taken -> used, and taken -> unused, by key and call; no record line, no journal change.

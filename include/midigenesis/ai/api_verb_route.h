@@ -150,7 +150,7 @@ struct UnusedAnswer {
     std::string key;          // MG-5284: the record (project key) it lies in; every mark, rename and record line goes there
     std::string answer;       // MG-5284 (V2): its own name, `api-call-<n>[-k]`; every take, settle and give-back names it
     RequestFacts facts;       // MG-5284: read from its request's opening line, only when its text's sha256 equals the answer line's (V2)
-    bool factsKnown = false;  // MG-5284: the opening line carries the facts (an older one doesn't)
+    bool factsKnown = false;  // MG-5284: the opening line carries every fact its verb needs (FR-004); an older one carries none
     bool newSong = false;     // MG-5284: an answer of a new song that was never stored (newSongAnswers)
     std::string storingIn;    // MG-5284: the song id of its key's incomplete `song-stored` mark; empty when there is none
     bool taken = false;       // MG-5284: taken for use and not yet used (`<call id>.<ms>.taken.txt`)
