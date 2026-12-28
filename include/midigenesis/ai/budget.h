@@ -419,6 +419,9 @@ public:
     std::optional<ProviderFailure> priceRefusal(const std::string& model = {}) const;
     // MG-4650 (ruling 483): the refusal every request of this layer gets because the song is open read-only. Sends nothing.
     std::optional<ProviderFailure> readOnlyRefusal() const;
+    // MG-4650 (finding 12): asked again before every request, so a connection kept from before the song shown became read-only
+    // here (no song open, or a song that could be written) is refused as well, whatever connection is used.
+    void setSongReadOnlyNow(std::function<bool()> now) { readOnlyNow_ = std::move(now); }
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
     // MG-678: precheck a multi-call plan against this session's limits, ledger totals, prices and default model.
     Result<PlanPrecheck> precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const;
@@ -437,6 +440,7 @@ private:
     std::string pricingModel(const StructuredRequest& req, const StructuredResponse* r) const;
     ModelProvider& inner_;
     BudgetLimits limits_;
+    std::function<bool()> readOnlyNow_;  // MG-4650 (finding 12)
     PriceTable prices_;
     OverCapApprover approver_;
     BudgetClock& clock_;

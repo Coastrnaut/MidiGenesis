@@ -505,6 +505,9 @@ private:
     QString sessionRecordNote_;
     QTimer* workspaceTranscriptExpiryTimer_ = nullptr;
     mutable bool readOnlyRecordNoted_ = false;
+    // MG-4650 (finding 12): whether the song shown is read-only in this window now; set on the window's thread whenever the
+    // document changes, read by every paid connection before each request (any thread).
+    std::shared_ptr<std::atomic<bool>> songReadOnlyNow_ = std::make_shared<std::atomic<bool>>(false);
     StudioDocument* doc_;
     TimelineWidget* timeline_;
     PianoRollWidget* roll_;

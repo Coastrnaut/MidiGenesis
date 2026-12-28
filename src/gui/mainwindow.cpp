@@ -294,9 +294,15 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
     // MG-4650 (ruling 483): every way that sends the song comes here (applySpendSafety). A song open read-only in this window can't
     // be counted, so a model paid per request is refused before anything is held (the factory leaves local models and Claude Code
     // alone). The connection test and Check status don't belong to a song: they stay allowed and count in the window.
-    if (doc_->workspaceReadOnly() && role != "connection_test" && role != "status_check") {
-        if (!o.budget) o.budget = ai::BudgetLimits{};
-        o.budget->songReadOnly = ai::songReadOnlyText();
+    songReadOnlyNow_->store(doc_->workspaceReadOnly());
+    if (role != "connection_test" && role != "status_check") {
+        if (doc_->workspaceReadOnly()) {
+            if (!o.budget) o.budget = ai::BudgetLimits{};
+            o.budget->songReadOnly = ai::songReadOnlyText();
+        }
+        // Finding 12: asked again before every request, so a connection kept from before the song became read-only here (no song,
+        // or a song that could be written) sends nothing either, whatever connection is in use.
+        o.songReadOnlyNow = [now = songReadOnlyNow_] { return now->load(); };
     }
     if (auto open = doc_->workerStoreFactory()) {
         std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
@@ -330,6 +336,8 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
 }
 
 QString MainWindow::startNewSongCount() {
+    if (doc_->workspaceService() && doc_->workspaceReadOnly())  // MG-4650 (finding 14)
+        return tr("This song is open read-only in this window, so its count can't be started again here. Nothing was changed.");
     const QString nothing = tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
     auto open = doc_->workerStoreFactory();
     if (!open) return nothing;
@@ -945,6 +953,8 @@ void MainWindow::build() {
                                      .arg(bytes / (1024 * 1024)));
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    for (auto signal : {&StudioDocument::changed, &StudioDocument::projectOpened, &StudioDocument::songLoaded})  // MG-4650 (finding 12)
+        connect(doc_, signal, this, [this] { songReadOnlyNow_->store(doc_->workspaceReadOnly()); });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::sayNewPrivatePlaces);
     // MG-3802: the batches of the open song (read from its folder; nothing is contacted).
     connect(doc_, &StudioDocument::changed, providerStudio_, [this] { providerStudio_->setSongFolder(doc_->workspaceFolder(), doc_->workspaceReadOnly()); });
@@ -2465,6 +2475,7 @@ void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions
     o.persistentBudget = prepared.persistentBudget;
     o.prices = prepared.prices;
     o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
+    o.songReadOnlyNow = prepared.songReadOnlyNow;    // MG-4650 (finding 12)
 }
 
 // One plan at a time per way: a second job waits instead of being refused for what the first one holds. False: cancelled while waiting.

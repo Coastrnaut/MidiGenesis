@@ -684,7 +684,7 @@ ProviderFailure priceMissing(const std::string& model) {
 
 std::string songReadOnlyText() {
     return "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. "
-           "Send from the window that can write the song, or close that window and open the song again here";
+           "If another window has the song open, send from there, or close it there. Then open the song again here so that it can be changed";
 }
 
 std::string withoutCountFilePath(const std::string& text) {
@@ -709,8 +709,9 @@ std::string withoutCountFilePath(const std::string& text) {
 }
 
 std::optional<ProviderFailure> BudgetedProvider::readOnlyRefusal() const {
-    if (limits_.songReadOnly.empty()) return std::nullopt;
-    return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, limits_.songReadOnly);
+    if (!limits_.songReadOnly.empty()) return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, limits_.songReadOnly);
+    if (readOnlyNow_ && readOnlyNow_()) return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, songReadOnlyText());  // finding 12
+    return std::nullopt;
 }
 
 std::optional<ProviderFailure> BudgetedProvider::priceRefusal(const std::string& model) const {
@@ -737,8 +738,8 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     *approvedUnpriced = false;
     if (!limits_.unconfirmed.empty())  // MG-4379: before every other question
         return makeFailure(FailureKind::LimitExceeded, kLimitsUnconfirmedCode, limitsUnconfirmedText(limits_.unconfirmed));
-    if (!limits_.songReadOnly.empty())  // MG-4650 (ruling 483): nothing is held for a song this window cannot count
-        return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, limits_.songReadOnly);
+    if (auto no = readOnlyRefusal())  // MG-4650 (ruling 483, finding 12): nothing is held for a song this window cannot count
+        return no;
     if (unpriced_.billable && !est.cost.known) {
         if (!unpriced_.approvedByPerson) return priceMissing(model);
         *approvedUnpriced = true;

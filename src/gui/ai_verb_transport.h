@@ -157,6 +157,7 @@ struct VerbRoute {
     std::function<bool()> chosen;                                // the person chose this backend for the verbs
     std::function<std::shared_ptr<VerbTransport>()> transport;  // cached state only; null when not available
     std::function<void()> probe;                                 // run only on the person's click; may be empty
+    std::function<std::string()> unavailable;                    // MG-4650 (finding 13): why there is no transport now; may be empty
 };
 inline std::vector<std::pair<std::string, VerbRoute>>& verbRoutesSlot() {
     static std::vector<std::pair<std::string, VerbRoute>> routes;
@@ -181,6 +182,12 @@ inline void clearVerbRoute(const std::string& name) {
 inline std::string chosenVerbRoute() {
     for (const auto& [n, r] : verbRoutesSlot())
         if (r.chosen && r.chosen()) return n;
+    return {};
+}
+// MG-4650 (finding 13): the reason the chosen route keeps for having no transport now, or "" (then the panel's own words stand).
+inline std::string chosenVerbUnavailable() {
+    for (const auto& [n, r] : verbRoutesSlot())
+        if (r.chosen && r.chosen()) return r.unavailable ? r.unavailable() : std::string();
     return {};
 }
 inline std::shared_ptr<VerbTransport> currentVerbTransport() {

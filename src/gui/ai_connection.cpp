@@ -1456,8 +1456,11 @@ bool StudioAiConnection::verbApiSettingsCurrent() const {
 QString StudioAiConnection::openSongKey() const {
     MainWindow* w = window_.data();
     StudioDocument* d = w ? w->document() : nullptr;
-    if (!d || !d->workerStoreFactory()) return {};  // none, or read-only: no record is kept
+    if (!d) return {};
     ws::WorkspaceService* song = d->workspaceService();
+    if (song && d->workspaceReadOnly())  // MG-4650 (finding 12): never the key of "no song", so a kept session is replaced
+        return QStringLiteral("read-only %1 %2").arg(QString::fromStdString(song->info().id.str())).arg(quintptr(song), 0, 16);
+    if (!d->workerStoreFactory()) return {};  // none: no record is kept
     return QStringLiteral("%1 %2").arg(QString::fromStdString(song->info().id.str())).arg(quintptr(song), 0, 16);
 }
 
@@ -1495,7 +1498,8 @@ void StudioAiConnection::installVerbApiRoute() {
                                     if (const auto s = sent.lock(); s && self && self->verbApiRoute_ == s) self->showPanelLimit(reached);  // not of a dropped session
                                 }, Qt::QueuedConnection);
                             },
-                            [file = settingsFile_] { return qt::savedModelRefusal(qt::loadProviderSettings(*openSettings(file))); });
+                            [file = settingsFile_] { return qt::savedModelRefusal(qt::loadProviderSettings(*openSettings(file))); },
+                            [self]() -> std::string { return self ? self->verbApiUnavailable().toStdString() : std::string(); });  // MG-4650 (finding 13)
 }
 
 }  // namespace mg::gui

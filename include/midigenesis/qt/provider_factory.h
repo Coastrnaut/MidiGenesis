@@ -149,6 +149,9 @@ struct ProviderChainOptions {
         std::function<mg::Result<std::optional<mg::ws::UtcTime>>()> countFrom;
     };
     std::optional<PersistentBudget> persistentBudget;
+    // MG-4650 (finding 12): whether the song shown in the window is read-only there now, asked before every request to a
+    // destination paid per request (BudgetedProvider::setSongReadOnlyNow). Empty: not asked (the connection test, Check status).
+    std::function<bool()> songReadOnlyNow;
     // MG-490: workspace audit. When set, layer "persistent_audit" sits directly inside "audit" and appends one
     // transcript-free row per exchange (with the MG-485 attempt id when "persistent_budget" is also bound).
     struct PersistentAudit {
