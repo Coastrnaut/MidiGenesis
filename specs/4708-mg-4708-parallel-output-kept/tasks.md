@@ -17,11 +17,10 @@ contracts/batch-report.md, quickstart.md)
 ## Phase 5: Planted faults and polish
 
 - [ ] T014 Targeted tests per cycle-time rule 2: the four tests above, `ctest -R "^core\.(parallel|full_song|concurrent|provider_budget|batch_campaign)"`, and `ctest --preset agent-ninja-product` because tests/ changed — Lead 2026-12-25: the agent skips `agent-ninja-product`; the joiner's check and the batch gate run the product guards. The box stays open until the gate log exists.
-- [ ] T015 Part user-path test: a full-song run with a fake provider whose second window answer is valid but does not apply on the merged draft; read the stage report text, then kill after the stage and restart: the kept candidate is listed and nothing is sent again
 
 ## Dependencies
 
-T021 → (T022, T023, T026, T030) → T024 → T025. T014 comes with the gate. T015 belongs to the part that MG-4723 builds.
+T021 → (T022, T023, T026, T030) → T024 → T025. T014 comes with the gate. T015 (user path of the moved part) went to MG-4723 on 2026-12-28.
 
 ## Phase 8: User Story 3 - The paid answer of a tool turn whose record fails is kept (MG-4708's one part)
 

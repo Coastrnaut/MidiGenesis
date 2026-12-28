@@ -45,6 +45,7 @@ open: they were ticked there before evidence, and the code on this branch has no
 - [ ] T012 Planted faults, one at a time, each restored: T004 removed (T003 red), T006 candidate dropped (T005 red), `max(0, maxTokens)` back in T009 (T007a red), settle charge capped at the limit (T007b red), overreport count dropped (T007b red), `max(0, maxTokens)` back in T011 (T010 red), a window request with `maxTokens = 0` (T011a red); record outcomes in the commit message
 - [ ] T013 Name the golden-state changes before the part joins: any golden full-song or concurrent report holding a `merged_draft` window (candidate id) and every report with the budget block (`overreported_tokens: 0`); update them in the part's own commit
 - [ ] T014 Targeted tests after the final merge: `ctest -R "core\.(parallel_roles_standalone|full_song_standalone|concurrent_realisation|provider_budget_standalone)|core\.model_parameters"` through the test pool, log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4723/; tick T002-T013 only from that log and the plant runs
+- [ ] T015 Part user-path test: a full-song run with a fake provider whose second window answer is valid but does not apply on the merged draft; read the stage report text, then kill after the stage and restart: the kept candidate is listed and nothing is sent again (from MG-4708, 2026-12-28)
 
 ## Dependencies
 
