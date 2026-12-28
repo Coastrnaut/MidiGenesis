@@ -20,7 +20,7 @@ SC-001..SC-003, US1-US2 scenarios, the edge cases (ALB-S5 included), research an
 | FR-003 | `replace_changed` parameter (schema) and `--replace-changed` option; only the named changed files go through | ALB-S3 (CLI and JSON) | passes |
 | FR-004 | unchanged files replaced; files the export does not write (`mix.wav`) left alone and not named | ALB-S2 | passes |
 | FR-005 | the shared rule `notAsWritten` (src/core/written_folder.cpp) | ALB-S1..S5 | holds |
-| FR-006 | the five planted cases | ALB-S1..ALB-S5 | (a)-(e) pass in core.r6_studio_album; plants p28 and p29 not run (T010) |
+| FR-006 | the five planted cases | ALB-S1..ALB-S5 | (a)-(e) pass in core.r6_studio_album on Windows ((e) not yet on macOS); plants p28 and p29 not run (T010) |
 
 ## Owner wording (contracts/album-export-changed-files.md)
 
@@ -34,5 +34,5 @@ SC-001..SC-003, US1-US2 scenarios, the edge cases (ALB-S5 included), research an
 
 - T010: p28-name-only (expected red ALB-S1) and p29-option-ignored (expected red ALB-S3) are written and apply; not run.
 - ALB-S5 is compiled only on Windows and macOS (`#if defined(_WIN32) || defined(__APPLE__)`); on Linux it is absent, not
-  skipped, and prints nothing. It ran on the Mac in green-mac2.log only if that run postdates bf9b1a1734; the reader should
-  check, as the Mac last built 723199c306.
+  skipped, and prints nothing. It passed on Windows in green-findings.log and green-mac2.log (a Windows run at af7254f354,
+  named after the Mac findings it answers). It has no macOS run yet: the Mac last built 723199c306, before ALB-S5 existed.
