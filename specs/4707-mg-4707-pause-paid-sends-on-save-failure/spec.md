@@ -247,6 +247,8 @@ playing music that cannot be approved, misleads the person.
   a counting fake provider, When the person starts a composer session with a provider (or uses any FR-001/FR-002/FR-008
   door), Then the fake counts zero requests and the pause reason is shown. Planted-fault test: letting a read-only song go on as if saving worked turns the
   read-only case of `test_composer_session` red (one request seen).
+  A Resume of an interrupted run is refused in the same way, also while saving fails, before any question. The person reads that the answers
+  the run already has stay in the song and are not asked for again, and how to go on. Test: `TestMg4765ResumeModel::resumeWaitsForASong`.
   MG-4650 also refuses paid requests of a read-only song. Where both would speak, the person reads MG-4650's sentence (`budget.song_read_only`),
   because it names the way out. Ruling 489 (2026-12-28) lets three things go in a read-only song: Check status, the connection test, and a
   request that isn't paid. The composer session, Compose and the AI song flow still wait there, also with a model on this computer,

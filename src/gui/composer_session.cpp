@@ -2701,6 +2701,15 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                                "can be saved. Nothing was sent.")
                           : tr("Not resumed: %1 changes of the last AI answer are not saved in the song yet. Approve or reject them, or resume when "
                                "the song can be saved. Nothing was sent.").arg(unsavedAnswers()));
+    // MG-4707 FR-007, FR-009: before any question; start() would refuse it too, but not say what becomes of the answers (owner wording, draft).
+    if (resume_->params.useProvider && !doc_->mayStartPaidWork())
+        return refuse(doc_->workspaceReadOnly()
+                          ? tr("Not resumed: this song is open read-only in this window, so a new answer could not be saved. The answers that this run "
+                               "already has stay in the song and are not asked for again. If another window or program has the song open, resume "
+                               "there; otherwise open the song from a folder you can write to, then resume. Nothing was sent.")
+                          : tr("Not resumed: saving the song is failing, so a new answer could not be saved. The answers that this run already has "
+                               "stay in the song and are not asked for again. Retry the save (Edit > Retry save, or the save status), then resume. "
+                               "Nothing was sent."));
     if (!info.decisions.empty() && !loopPrompter_)
         return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
     if (resume_ && resume_->params.useProvider)  // MG-4338: before the person decides about the turns

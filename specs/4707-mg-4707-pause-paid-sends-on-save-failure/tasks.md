@@ -82,6 +82,9 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 - [ ] T038 Outside reading of 2026-12-28 (S1, S2, S5): the refusals name ways that exist, the repair's end is one clean sentence, an unstored end forgets that a request had left, Claude Code's words name the folder; tests `commandsNamedInMessagesExist`, `wayOutOfNoFolderWorks`, `repairWaitsWhileSavingFails`, `unsavedCallRecordHoldsTheNextSend`
 
 - [ ] T039 The tests the outside reading missed: `cancelWhileTheRunWaitsForASave`, `savingFailsDuringTheApiConsent`, `savingFailsDuringTheBatchConsent`, `batchWithoutAFolderSendsNothing`, Audition in `unsavedPreviewIsNotOffered`
+- [ ] T040 [US3] FR-007, FR-009 (lead's question, 2026-12-28): a Resume in a read-only song, or while saving fails, is refused before any question;
+  the person reads that the stored answers stay in the song and how to go on (`ComposerSessionService::resumeRun`). Test:
+  `TestMg4765ResumeModel::resumeWaitsForASong` (two rows; afterwards the run goes on and no answer is asked for twice).
 
 ## How to go on (2026-12-27)
 
