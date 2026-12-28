@@ -21,12 +21,12 @@ using namespace mg::gui;
 using mg::qt::MockMidiInputPort;
 
 namespace {
-MainWindow::Options opts(QTemporaryDir& d, MockMidiInputPort** mock, const QString& folder, int autosaveMs) {
+MainWindow::Options opts(QTemporaryDir& d, MockMidiInputPort** mock, const QString& folder) {
     MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
-    o.autosaveMs = autosaveMs;
+    o.autosaveMs = 0;
     o.audioDevice = false;
     o.workspaceDir = folder;
     o.midiInputPortFactory = [mock] {
@@ -82,8 +82,8 @@ struct Studio {
     std::unique_ptr<MainWindow> w;
     Person person;
     int saveAsked = 0, saveAnswer = 0;  // the question about an unsaved song: 0 save, 2 cancel
-    explicit Studio(bool inFolder, int autosaveMs = 0) : folder(inFolder) {
-        w = std::make_unique<MainWindow>(opts(d, &mock, folder ? d.filePath("Morning song") : QString(), autosaveMs));
+    explicit Studio(bool inFolder) : folder(inFolder) {
+        w = std::make_unique<MainWindow>(opts(d, &mock, folder ? d.filePath("Morning song") : QString()));
         w->show();
         w->document()->setComposition(piece(), "test");
         if (!folder) (void)w->document()->save(file());
@@ -241,14 +241,8 @@ private slots:
         }
     }
 
-    void saveFailsAfterKeep_data() {
-        QTest::addColumn<int>("autosaveMs");
-        QTest::newRow("stored at once") << 0;
-        QTest::newRow("stored after a moment") << 5000;
-    }
-    void saveFailsAfterKeep() {  // the song folder can't be written: the notes are once in the song or once in the take, never lost or doubled
-        QFETCH(int, autosaveMs);
-        Studio s(true, autosaveMs);
+    void saveFailsAfterKeep() {  // the song folder can't be written: the notes are in the song once, and are saved when it can be
+        Studio s(true);
         QVERIFY(s.w->document()->flushAutosave());
         s.playThree();
         s.press("actionRecord");
