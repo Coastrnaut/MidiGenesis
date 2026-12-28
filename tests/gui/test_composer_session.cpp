@@ -304,6 +304,7 @@ private slots:
     void pauseAfterRateLimitShown();                 // MG-4822
     void readOnlySongStartsNoProviderRun();          // MG-4707 FR-009
     void goingOnAfterThePlanWaitsWhileSavingFails(); // MG-4707 FR-002 (research SWEEP-E3)
+    void cancelWhileTheRunWaitsForASave();  // MG-4707 FR-007
     void unwritableFolderEndsTheRun();               // MG-4707 FR-007/FR-009 (research second read)
 };
 
@@ -1832,6 +1833,37 @@ void TestComposerSession::goingOnAfterThePlanWaitsWhileSavingFails() {
     WAIT_IDLE(p);
     QCOMPARE(p.coordinator()->status(), orch::SessionStatus::Completed);
     QVERIFY(counter->load() > before);  // the roles after the plan asked the provider
+}
+
+// MG-4707 FR-007: Cancel while the run waits for a save ends it. Nothing more is sent, also after a save succeeds.
+void TestComposerSession::cancelWhileTheRunWaitsForASave() {
+    QTemporaryDir dir;
+    qt::ConsentStore store(dir.filePath("consent.ini"));
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("song"), "Song").ok());
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<MockRemote>();
+    auto counter = mock->requests;
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    p.callsBox()->setValue(8);
+    p.genreBox()->setCurrentIndex(p.genreBox()->findData(QString("synthwave")));
+    p.durationBox()->setValue(30);
+    QVERIFY2(p.startFromBrief(), qPrintable(p.statusText()));
+    WAIT_IDLE(p);
+    QCOMPARE(p.coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+    const int before = counter->load();
+    doc.saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY2(p.approveRow(0), qPrintable(p.statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(p.statusText().contains("so the next AI request of this run waits"), 20000);
+    p.cancel();
+    WAIT_IDLE(p);
+    QCOMPARE(p.coordinator()->status(), orch::SessionStatus::Cancelled);
+    QVERIFY2(p.statusText().startsWith("Cancelled: no further role runs."), qPrintable(p.statusText()));
+    doc.saveTracker()->clearFailure();
+    QTest::qWait(700);
+    QCOMPARE(counter->load(), before);
 }
 
 // MG-4707 FR-007/FR-009: a save that fails because the folder can't be written ends the waiting run with the reason; nothing

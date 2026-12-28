@@ -20,7 +20,12 @@ a second session, or it is refused as "already approved" and nothing starts the 
   approved with no run, which is User Story 2's case.
 - Q: When does an approved plan count as "having no run"? → A: Its session has no task that has started, no stored
   attempt for any request, no recorded tool turn on any of its tasks and no resume record of the composer naming it
-  (judge 2026-12-26). With a recorded turn or a resume record the run is resumed (Resume), never started again.
+  (judge 2026-12-26), and the plan has no mark that its generation began (outside reading 2026-12-28). With one of them the run is resumed
+  if it can be (Resume), never started again.
+- Q: Why a mark of its own? → A (2026-12-28): a generation by the offline engines sends nothing and may leave no other trace. After a restart with
+  an AI connected, "Start generation" would have been offered for a finished song, and it would have cost money.
+- Q: Which roles does "Start generation" use after a reopen? → A: the roles that are chosen now in the AI song page. The approved plan
+  is unchanged.
 - Q: What does the command line do for an approved plan with no run? → A: Running the approval again starts the run from
   the stored plan once, instead of refusing. It never stores a second plan or session.
 - Q: What about older half-stored approvals, for example a session with no link? → A: They are out of scope. They keep
@@ -74,6 +79,18 @@ and then again. Exactly one run exists; the second press is refused because a ru
 2. **Given** that offer, **When** the person presses it, **Then** exactly one run starts from the stored plan and is
    recorded, and the offer disappears.
 3. **Given** a run already exists for the plan, **When** the song is opened, **Then** "Start generation" is not offered.
+4. **Given** a plan whose generation ran to its end without an AI (offline engines), **When** the song is reopened with an AI connected,
+   **Then** "Start generation" is not offered, the page says that this plan's generation has already run, and nothing is sent.
+   Test: `TestAiSongFlow::finishedOfflineRunIsNotOffered`.
+5. **Given** a run that was interrupted and can't be resumed, **When** the person looks for a way on, **Then** the page says that the generation was
+   started but did not finish, why it can't be resumed if that is known, and how to generate again from the plan's text. It never says "resume it".
+   Test: `TestAiSongFlow::runWithoutResumeNamesTheWay`.
+6. **Given** a song of an earlier version whose plan was generated and whose only trace is the composer's record of that run, **When** it is opened
+   with an AI connected, **Then** "Start generation" is not offered and nothing is sent. Test: `TestAiSongFlow::olderRunIsNotOfferedAgain`.
+7. **Given** a song that holds neither the mark nor such a record, but changes that a composer session stored after the approval, **When** it is
+   opened, **Then** the page says that the song does not say whether the generation has run. "Start generation" asks once more before a run with a
+   model, with No as the default; No starts and sends nothing. A run without a model is not asked about. Test:
+   `TestAiSongFlow::unclearRunIsAskedOnce`.
 
 ### Edge Cases
 
@@ -87,6 +104,22 @@ and then again. Exactly one run exists; the second press is refused because a ru
   stores one plan and one session.
 - The proposal was edited before approval: the edited plan is what is stored, as now.
 - A plan-value choice (MG-674 decisions) is part of the same step.
+- The generation ran offline to its end, and the song is reopened with an AI connected: not offered again (User Story 2, scenario 4).
+- The run was interrupted and its resume record is unusable: the refusal names what can be done (User Story 2, scenario 5).
+- A song generated from its approved plan before this version has no `plan.llm.run`. The composer's record of
+  the run, which names the session, counts as a run in any state. A song that has neither is offered Start generation (scenario 7 asks first
+  when the song holds later changes of a composer session).
+- An earlier version left no such record for a run without a model. Such a song is recognised only by the changes that the run stored (scenario 7).
+  If the run stored none, nothing in the song tells of it, and "Start generation" is offered as for a plan without a run.
+- A start that was refused because the song could not store it leaves a composer's record that names the session, marked as never run. It is no run:
+  "Start generation" stays offered, also after a restart. Test: `TestAiSongFlow::refusedStartOfAPaidRunIsOffered`. A refused start of an earlier
+  version has no such mark and counts as a run; nothing can cost then.
+- The mark that the generation began can't be stored at the start (the song isn't saving): it is tried again when the run ends. If that fails too,
+  the window says so and says what follows, and the studio tries again when the person chooses File > Compose with AI. Test:
+  `TestAiSongFlow::runThatCouldNotBeNotedIsTold`.
+- The command line made the song and can't store the mark: the command succeeds, its output says that the song is made and that only this note is
+  missing, and the same command with --resume stores it. It makes nothing again and asks no provider. Test: song_flow_check, the "unnoted" case.
+- The command line made the song from the approved plan: the studio doesn't offer "Start generation" either.
 - "Start generation" is pressed when a run has meanwhile started (for example from the command line): it is refused,
   with the reason, and nothing is sent (owner wording, draft).
 
@@ -110,7 +143,16 @@ and then again. Exactly one run exists; the second press is refused because a ru
 - **FR-007**: The command line's plan approval MUST use the same single step (FR-001, FR-003). For an approved plan with
   no run, approving again on the command line MUST start that run once instead of refusing.
 - **FR-009**: The approval step MUST end before the run's first request. A run that fails to start leaves the plan
-  approved with no run (FR-005). "No run" means the session has no task that has started, no stored attempt for any request, no recorded tool turn on any of its tasks, and no resume record of the composer naming it (judge 2026-12-26); otherwise "Start generation" is not offered and pressing it says "Not started: this plan's run was interrupted after it had sent requests. Choose Resume to go on with it; nothing was sent." (owner wording, draft).
+  approved with no run (FR-005). "No run" means that none of these five marks exists: a task that has started, a stored attempt for a request, a recorded tool turn,
+  a composer's record of a run that names the session (in any state; the record of a refused start is no run), and the mark "this plan's generation has begun". That last mark MUST be stored once for every
+  generation, also for one by the offline engines, in the studio and on the command line. If one of the marks exists, "Start generation" is not
+  offered. Pressed all the same, it starts and sends nothing, and says what can be done: Resume, if the run can be resumed; otherwise how to
+  generate again from the plan's text (texts in the contract, owner wording, drafts). Planted-fault test: a generation that leaves no mark
+  turns `finishedOfflineRunIsNotOffered` red.
+- **FR-010** (second outside reading 2026-12-28): Where none of the marks exists, but the song holds changes that a composer session stored after
+  the approval, or its records can't be read, the page MUST NOT claim that the generation has not started. It says what is known, and "Start
+  generation" MUST ask once more, with No as the default, before a run with a model starts. Where the mark can't be stored, the person MUST be told,
+  in the window and on the command line. Tests: scenarios 6 and 7 and the edge cases above.
 - **FR-008**: A planted write failure between each pair of approval steps MUST be covered by a test showing FR-001 and
   FR-003 (nothing stored, then exactly one of each after approving again).
 
@@ -136,8 +178,8 @@ and then again. Exactly one run exists; the second press is refused because a ru
 
 ## Assumptions
 
-- The store supports writing several records in one transaction (as approving a candidate already does with
-  `alsoInTransaction`). The approval's steps can run inside one such transaction.
+- The store supports writing several records in one transaction (as approving a candidate already
+  does). The approval's steps can run inside one such transaction.
 - "Start generation" sits where the plan card shows an approved plan in the AI song page. The command line offers the same
   through a repeated approval (FR-007).
 - Older half-stored approvals, for example a session without a link, keep today's behaviour and are out of scope.

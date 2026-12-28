@@ -1,4 +1,4 @@
-# Feature Specification: The paid answer of a tool turn whose record fails is recorded once or shown to the person, never resent (MG-4708; FR-001..FR-006 move to MG-4723)
+# Feature Specification: When the record of a paid tool turn's answer fails, it is written once more; the request is never sent again and its use is counted (MG-4708; FR-001..FR-006 moved to MG-4723, the box for a lost answer is MG-5292)
 
 **Feature Branch**: `spec/high-4670-4688` (ledger id MG-4708, spec folder `specs/4708-mg-4708-parallel-output-kept`)
 
@@ -7,15 +7,17 @@
 **Status**: Draft
 
 **Input**: MG-4708 (reserve, changed by R254 to: HIGH paid output lost, second read 12 of MG-373). Allocation note:
-`C:/GIT/MidiGenesis-tmp/alloc-after-q.md`, 23:46 and 23:48 entries; lead briefs 2026-12-24 (settle cap; no-limit
-reservation at `provider_budget.cpp:815`).
+`C:/GIT/MidiGenesis-tmp/alloc-after-q.md`, 23:46 and 23:48 entries; lead briefs 2026-12-24 (settle cap; reservation
+of a request without a limit).
 
 
 ## Scope (narrowed by the lead, 2026-12-25)
 
 MG-4708 keeps exactly one part: **a tool turn whose answer's record fails is recorded once, or the run ends honestly;
-the turn is never resent; when it can't be stored, its text is shown in the composer window with Copy and Save to
-file** (User Story 3, FR-007, SC-005). Everything else in this folder moves to MG-4723, widened by the lead, and is kept here only as its record until
+the turn is never resent and its use is counted** (User Story 3, FR-007, SC-005).
+**Open rest, MG-5292 (ruling 497, 2026-12-28)**: when both writes fail, the answer is lost to the person: its text goes when the run ends.
+A box that shows it, with Copy and Save to file, is MG-5292, together with the same place in the AI song flow, where a paid plan can be lost in the
+same way. Everything else in this folder moves to MG-4723, widened by the lead, and is kept here only as its record until
 MG-4723's own folder exists:
 
 | Moves to MG-4723 | What |
@@ -26,11 +28,10 @@ MG-4723's own folder exists:
 | FR-005 | the workspace budget layer reserves the same worst case |
 | FR-006, SC-002..SC-004 | full-song and concurrent window requests always carry an output limit (User Story 2) |
 
-Facts for the kept part (research recheck at af1599c324): when the record of a tool turn's answer fails, `afterResponse`
-returns only a failure (`src/workspace/durable_tool_loop.cpp:356-383`) and `runToolLoop` returns at once
-(`src/ai/provider/toolloop.cpp:110-112, 156`), before the text and the tokens are copied (`:163`). The answer exists
-nowhere afterwards, and a resume waits for the person, who may pay for the same turn again. The single-request path
-keeps its answer in memory (`src/orchestration/durable_role_loops.cpp`, `sendRecorded`); the tool path did not.
+Before this change, a tool turn whose answer could not be recorded ended at once, before its text and its tokens were taken over. The answer existed
+nowhere afterwards, and a resume waited for the person, who could pay for the same turn again. A request without tools already kept its answer in
+memory. The code behind this is in research.md, "Code facts at af1599c324".
+
 ## Background
 
 The background for the moved parts is in MG-4723's spec. For this part: the durable tool loop wrote a turn's answered
@@ -47,15 +48,13 @@ These answers concern FR-001..FR-006 and moved with them to MG-4723 (its spec ca
 - Q: When the answer's record fails, is it written again? → A: Once. Before the second write the loop reads whether the
   first write is stored after all, so a turn never has two answered records. Nothing is resent either way (agreed with
   MG-4749's agent, 2026-12-25).
-- Q: Which failure code ends the turn when both writes fail? → A: `toolloop.record`, unchanged:
-  `durable_role_loops.cpp` tells the run of the loss only for that code, and MG-4749 then ends the run so the next role
-  sends nothing. `replyNotRecorded` is true only when both writes failed.
-- Q: Who tells the person? → A: (judge 2026-12-26, replacing the 2026-12-25 answer) MG-4708 shows the answer's text in
-  the composer window with the role's name, Copy and Save to file (FR-007, owner wording drafts there); MG-4749's run-end
-  summary still says that the run ended because of it.
-- Q: Is the box part of this join? → A (2026-12-27, reversible): No. MG-4749's message says "That answer is lost", and the box would
-  say the opposite, so the two texts need the owner's yes together. Built now: the read-back, the one second write and the counted
-  usage. The box (T028) waits.
+- Q: Which failure code ends the turn when both writes fail? → A: `toolloop.record`, unchanged: the run is told of the loss only
+  for this code, and only when both writes failed. MG-4749 then ends the run, so the next role sends nothing.
+- Q: Who tells the person? → A: MG-4749's message at the end of the run. It says that the run ended because the answer could not be stored,
+  and that this answer is lost. Asking for that answer again is a new request and is paid again; nothing asks again by itself.
+- Q: Is the box that shows the lost answer part of this id? → A (ruling 497, 2026-12-28, replacing the judge's answer of 2026-12-26): No. It is
+  MG-5292. Its text would say the opposite of MG-4749's "That answer is lost", so the owner has to read both together. Built here: the look
+  whether the answer is stored after all, the one second write and the counted use.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,18 +72,19 @@ paid for, so the loop keeps it and is never charged for it twice.
 2. **Given** a first record that is stored although the store reports a failure, **When** the loop writes again,
    **Then** it reads the stored record back and writes no second answered record.
 3. **Given** both writes fail, **When** the turn ends, **Then** the failure is `toolloop.record`, the answer and its
-   tokens are kept in the loop's result for this run, nothing more is sent, and MG-4749 ends the run.
+   tokens are kept in memory until this run ends, nothing more is sent, and MG-4749 ends the run.
+  Test: `core.role_tool_loop_resume`, the MG-4708 cases.
 
 ### Edge Cases
 
-- A reply without reported usage: charged the whole reservation, as today; nothing is recorded as overreported.
-- A reply that reports more output than the limit pushes the batch's usage past its token budget: the charge stands
-  (spend is never under-counted), the next reservation is refused as today, and the excess is visible in
-  `overreported_tokens`.
-- A model whose fingerprint reports a maximum above 128000: that maximum is used.
-- A conflict result whose candidate store fails: the batch fails with the store error (as overlap conflicts do today),
-  never reports the job without its candidate.
-- Quarantined and failed jobs: unchanged (nothing valid to keep).
+- The song can't be read either after the lost record: nothing is written, the turn stays sent with an unknown answer, and the failure is
+  `toolloop.record` (FR-007).
+- The program stops between the answer and its record: that is not a failed record. Nothing is written again, and the next resume
+  asks the person before anything is sent. The test that imitates such a stop has its own code, `toolloop.interrupted`; no person ever sees it.
+- The answer reports no use of its own: it is counted as the budget counts any answer without a report; the second write counts nothing again.
+- Every later request of the run: not sent, because the run ends (MG-4749).
+
+The edge cases about budgets and conflicts belong to MG-4723.
 
 ## Requirements *(mandatory)*
 
@@ -95,22 +95,21 @@ FR-001..FR-006 moved to MG-4723 (same folder).
 - **FR-007** (MG-4708's one part; judge and research 2026-12-26): When the record of a tool turn's paid answer fails,
   the loop MUST read whether it is stored after all. Only when the read says that no answered record exists is the
   answer written once more. When the read fails, nothing is written, the turn stays sent with an unknown answer, and the
-  code is `toolloop.record`. When the record fails for good, the answer stays in the turn's result
-  (`unrecordedAnswer`). After the owner's yes (T028) the composer window shows it with the role's name under "This answer was paid for but could not be stored in the song. Asking again
-  costs again. Copy it or save it to a file before you close the run." (owner wording, draft) with Copy and Save to file
-  (as MG-4448: "A copy of the answer is in PATH. The answer itself is still not stored in the song."), until the next
-  run starts; the run ends and its usage is counted. Given User Story 3,
+  code is `toolloop.record`. When the record fails for good, the run ends with `toolloop.record`, the answer's use is counted once, and nothing is
+  sent again. The answer's text is then gone when the run ends; showing it is MG-5292 (ruling 497). A stop of the program between the answer and its
+  record is another case: nothing is written again (its test uses the code `toolloop.interrupted`). Given User Story 3,
   When each scenario runs, Then its outcome holds (`core.role_tool_loop_resume`, MG-4708 cases). Planted-fault test: without
   the second write scenario 1 turns red; without the read-back scenario 2 turns red; writing again after a failed read
-  turns the StoredThenReadsFail case red; not counting the usage turns scenario 3 red; not handing the answer on turns
-  the "4708 shown" case red (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4708/plant-tool-turn.md).
+  turns the StoredThenReadsFail case red; not keeping the answer turns scenario 3 red ("the paid answer is kept in memory").
+  Plants (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4708/): plant-tool-turn.md 1 → scenario 1, 2 → scenario 2, 3 → scenario 3 (kept in memory);
+  plant-t026-write-after-failed-read.patch → StoredThenReadsFail. The counted use has a test (scenario 3) and no plant.
 
 ### Key Entities
 
-- **Kept conflict candidate**: a stored, validated result not in the merged draft; id, kind of conflict, job key.
-- **Worst-case output**: the model's output maximum from its capability hints when known, else 128000.
-- **Overreported tokens**: reported output above the request's limit; charged (the charge is uncapped) and also counted
-  separately so it is visible.
+- **Answered record**: the stored record that a turn's answer has arrived, with its text and use. A turn has at most one.
+- **Lost answer**: a paid answer whose record failed twice. It is counted, but its text goes when the run ends (MG-5292).
+
+The entities of the budget part are MG-4723's.
 
 ## Success Criteria *(mandatory)*
 
@@ -120,20 +119,13 @@ SC-001..SC-004 moved to MG-4723.
 
 - **SC-005** (MG-4708): In 100% of tested tool turns whose answer's record fails, the turn is sent once, and the answer
   is recorded at most once; when it is not recorded the turn ends with failure `toolloop.record`, is not resent, and its
-  text is handed to the window once with the role's name.
+  use is counted once. (That the person can still read such an answer is MG-5292's criterion.)
 
 ## Assumptions
 
-- Stored conflict candidates use the existing candidate store and record format (MG-363); no new format.
-- `overreported_tokens` is a new machine-readable report field (JSON key); this id adds no new person-visible text
-  for it, so no owner wording is needed.
-- No change to what is sent, when, or to whom: the feature adds no provider call, no resend and no provider switch; a
-  refused reservation sends nothing and is reported, never retried silently on another provider.
-- Overlaps: MG-373 (parallel role execution: conflicts kept, FR-004 single writer, FR-007 reported usage, FR-010
-  determinism, all kept); MG-363 (candidate store, reused unchanged); MG-485 (workspace provider-budget ledger: its
-  reservation changes, its settle and record format do not); MG-3523 (role shares, charged the uncapped figure);
-  MG-4314 (`refusalBeforeSend` still runs before any reservation, so a refused request reserves nothing).
+- No change to what is sent, when, or to whom: no new request, no second sending and no change of provider.
+- No new text for the person: MG-4749's message at the end of the run stays.
+- Overlaps: MG-4749 (ends the run after a lost answer, kept), MG-4723 (budgets and kept conflicts), MG-5292 (shows the lost answer).
 - Evidence: the CTest output of the tests named in the FRs (from the part's targeted run and the batch gate's run
   folder) and the planted-fault outcomes recorded in the implementing commit messages.
-- Golden reports of full-song runs that include a `merged_draft` window gain a candidate id; the part names these
-  golden-state changes before it joins (decision 446).
+- No golden song or golden state changes.

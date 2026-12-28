@@ -1023,7 +1023,10 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         out.decision.code = held ? held->code : std::string(kPersistencePausedCode);
         // Owner wording (MG-4707, draft).
         out.decision.message = held ? held->message
-                                    : "Not sent: the last Claude Code call record could not be saved; nothing more is sent until it can be.";
+                                    : "Not sent: the last Claude Code call record could not be saved in " +
+                                          QDir::toNativeSeparators(QFileInfo(pendingRecordFile_).absolutePath()).toStdString() +
+                                          ". Every new try saves it first, so Claude Code goes on as soon as that folder can be written to again; no "
+                                          "restart is needed.";
         return out;
     }
     const CliRouteSettings settings = stored.state.settings;

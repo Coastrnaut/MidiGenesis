@@ -57,6 +57,7 @@ inline constexpr const char* kLlmPlanRequestEvent = "plan.llm.request";
 inline constexpr const char* kLlmPlanResultEvent = "plan.llm.result";
 inline constexpr const char* kLlmPlanAdoptedEvent = "plan.llm.adopted";
 inline constexpr const char* kLlmPlanRepairEvent = "plan.llm.repair";  // MG-624
+inline constexpr const char* kLlmPlanRunEvent = "plan.llm.run";        // MG-4871: a generation of the approved plan has started
 // MG-1961: the announced fix of a refused attempt, staged for the person's review (the attempt stays refused).
 inline constexpr const char* kLlmPlanFixStagedEvent = "plan.llm.fix_staged";
 // MG-624: event payload field naming a `draft` blob that stays local (left out of portable archives by default).
@@ -394,6 +395,7 @@ struct PlanAttemptView {
     std::string failureKind, failureCode;
     std::optional<std::string> adoptedPlan;
     std::optional<ws::SessionId> session;
+    bool runStarted = false;  // MG-4871: a generation of the approved plan has started (offline ones leave no other record)
     ws::UtcTime at;  // newest event of the attempt
     // MG-624: the newest kept text of a refused attempt (the refused reply's MGL or the person's latest edit).
     std::string refusedMgl;
@@ -470,9 +472,12 @@ public:
     // adoption event. Errors: orch.llmplan.accept_field, then as adoptAndStart. Nothing waits for a person.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
                                        DurableSessionConfig config, SessionService& sessions, const TaskActor& actor);
-    // MG-4871: the stored adoption of an approved plan whose session has no run yet (no task past ready and no stored
-    // request attempt), for "Start generation" and a repeated approval on the command line. Writes nothing, sends
-    // nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, orch.llmplan.has_run, orch.session.*, ws.store.*.
+    // MG-4871 FR-009: records that a generation of the approved plan has started, with a model or offline. A second call writes
+    // nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, ws.service.read_only, ws.store.*.
+    Status noteRunStarted(std::string_view attempt);
+    // MG-4871: the stored adoption of an approved plan whose session has no run yet (no recorded start of a generation, no
+    // task past ready, no stored request attempt and no recorded tool turn), for "Start generation" and a repeated
+    // approval on the command line. Writes nothing, sends nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, orch.llmplan.has_run, orch.session.*, ws.store.*.
     Result<PlanAdoption> resumeApproved(std::string_view attempt, SessionService& sessions);
     // MG-624: the person's local repair of a refused attempt. `base` carries the person's brief fields (as for a model
     // reply). Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_refused,

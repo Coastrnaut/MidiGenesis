@@ -433,6 +433,23 @@ MG_TEST_MAIN(llm_song_plan_check) {
             LP_CHECK(a.ok() ? (plans == 1 && sess == 1) : (plans == 0 && sess == 0));
             LP_CHECK(a.ok());
         }
+        {  // (c) FR-009 (outside reading S3): a started generation is on record, once; an offline one leaves nothing else
+            World w;
+            SongSessionPlanner pl(w.song, w.ids, StepClock{});
+            SessionService ss(w.song.store(), w.ids, StepClock{});
+            std::shared_ptr<ai::ScriptedModelProvider> inner;
+            const std::string at = propose(w, pl, inner);
+            LP_CHECK(!at.empty());
+            auto prop = pl.attempt(at).take();
+            LP_CHECK(prop && prop->draft);
+            const auto early = pl.noteRunStarted(at);
+            LP_CHECK(!early.ok() && early.error().code == "orch.llmplan.not_adopted" && countEvents(w.st, kLlmPlanRunEvent) == 0);
+            LP_CHECK(pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user()).ok());
+            LP_CHECK(!pl.attempt(at).value()->runStarted && pl.resumeApproved(at, ss).ok());
+            LP_CHECK(pl.noteRunStarted(at).ok() && pl.noteRunStarted(at).ok() && countEvents(w.st, kLlmPlanRunEvent) == 1);
+            const auto ran = pl.resumeApproved(at, ss);
+            LP_CHECK(pl.attempt(at).value()->runStarted && !ran.ok() && ran.error().code == "orch.llmplan.has_run");
+        }
         for (int k = 0; k <= 5; ++k) {  // T004: whichever commit fails, all of the approval is stored or none of it; again gives exactly one
             World w;
             SongSessionPlanner pl(w.song, w.ids, StepClock{});

@@ -10,38 +10,19 @@
 ("Pause potentially billable work on save failure"); MG-337 FR-007; also the workbench Approve and Audition after a
 preview that was not saved (MG-329).
 
-## Background (facts at 3fc1a5524d)
+## Background
 
-- The rule exists in one door only: the composer session refuses to start a provider run while
-  `StudioDocument::criticalPersistenceAvailable()` is false (`src/gui/composer_session.cpp:596-602`, MG-833). The check
-  reads the document's save tracker (`src/gui/document.cpp:445`, `ws::SaveTracker::criticalPersistenceAvailable`,
-  `src/workspace/durability.cpp:164`).
-- Generate > Compose with Claude (`src/gui/mainwindow.cpp:2157-2164`, then `composeWithProvider` at `:2208-2245`) checks the
-  provider gate, private marks and consent, never the save state.
-- The request journal refuses a new paid intent while saving fails (`src/workspace/request_journal.cpp:489-491`,
-  `ws.journal.persistence`), but only with a tracker set through `RequestJournal::setSaveTracker`
-  (`include/midigenesis/workspace/request_journal.h:200`). Nothing in `src/` calls it; the journals the studio makes
-  (`src/gui/composer_tabs.h:31`, `src/gui/document.cpp:1644`) have no tracker, so the check never runs.
-- The studio's other paid doors send through the verb transports (`src/gui/ai_verb_panel.cpp:631`,
-  `src/gui/brief_editor.cpp:708`, `src/gui/ai_song_flow.cpp:259`; transports installed at
-  `src/gui/api_verb_transport.h:55` and `src/gui/cli_verb_transport.h:56`) or the AI connection
-  (`src/gui/ai_connection.cpp:525, 646`); none reads the save state.
-- The Provider studio (`src/gui/provider_studio.cpp`) makes a real test call through the provider chain
-  (`ProviderStudio::runProvider`, send at `:1359`) and sends a Claude batch (`ProviderStudio::sendBatch`, send at `:717`);
-  neither reads the save state. Its mock test call (`runMock`, `:1233-1244`) sends nothing paid.
-- The Claude Code route sends at `src/qt/cli_studio_route.cpp:793` and ignores whether its call record was written
-  (`:842`, `appendLine` result dropped).
-- The song factory refuses a send when the cell's record cannot be written (`src/ai/factory/factory_run.cpp:1325-1328`,
-  "no record, no send") but drops the result of the `start` event append that comes just before the send (`:1330`;
-  `appendEvent` returns false when the entry is not there, `src/ai/factory/factory_watch.cpp:263-270`).
-- A read-only song folder is not a save failure today. The composer session's start checks only
-  `criticalPersistenceAvailable()` (`src/gui/composer_session.cpp:595`, `src/gui/document.cpp:445`), and when an answer
-  arrives in a read-only workspace `keepAnswerNow` returns "nothing durable here" and the run goes on
-  (`composer_session.cpp:1255`), so the composer keeps sending paid requests whose answers cannot be stored
-  (`:1206`, `persistsHere` at `:1407-1411` is false).
-- Workbench: when a preview is computed but could not be saved as a candidate, the panel says
-  "Not saved: ... Approval is not possible." (`src/gui/composer_workbench.cpp:503-504`), yet `refreshButtons`
-  (`:681-693`) enables Approve and Audition from the preview alone. Audition then plays the unsaved preview (`:637-650`).
+- The rule "no request that may cost money while the song can't be saved" existed at one place only: the start of a composer session.
+- Compose with Claude, the AI panel, the brief editor, the AI song flow, the AI connection and the Provider studio's real test call and batch
+  never asked whether saving works. An answer that can't be saved is paid for and lost.
+- The song's request journal could refuse such a request, but nothing in the studio told it that saving was failing.
+- Claude Code went on sending after a record of a call could not be written. The song factory went on after the start of a cell could not be
+  written.
+- A song that is only readable in this window didn't count as a song that can't be saved, so a composer session went on asking for answers
+  that had no place.
+- The workbench offered Approve and Audition candidate for a preview that it had just called "Not saved".
+
+The code facts behind this are in research.md, "Code facts at 3fc1a5524d".
 
 ## Clarifications
 
@@ -79,7 +60,8 @@ Autonomous run: each question is answered with a documented default (lead decisi
 - Q: Does Compose with Claude ask for a song folder first? → A (2026-12-27, at the join; reversible, the lead's ruling is
   still open): No. Since MG-4802 every paid plan is stored in the plans folder before it is used, and since MG-4749 a
   composer run sends nothing whose answer has no stored place. So the answer has its place without a song folder, and
-  Compose only asks whether saving works. The folder question, FR-011 and their tests are left out.
+  Compose only asks whether saving works. The folder question and its tests are left out;
+  what it would have to keep to is MG-5295 (ruling 499, 2026-12-28).
 - Q: Where does the studio check live so that a new door cannot forget it? → A: In the layer every studio send passes:
   the verb transports and the provider chain the window builds take a "may start paid work" function from the open
   document, set when a song is opened or attached; a door without a document passes (no song folder). The composer
@@ -89,7 +71,7 @@ Autonomous run: each question is answered with a documented default (lead decisi
 - Q: Does the pause also cover the studio's Provider studio test call? → A: Yes when it would reach the Claude API (a
   real billable call); the mock test call is not paused.
 - Q: Which Provider studio sends does that cover? → A (lead decision 2026-12-25, reversible; the batch send added by the
-  outside review on the same reading): the real test call (`runProvider`) and the batch send (`sendBatch`), both
+  outside review on the same reading): the Provider studio's real test call and its batch send, both
   through the same check, refused `persistence.paused` before the payload approval and consent steps; the mock test
   call is not paused. FR-008.
 
@@ -157,7 +139,7 @@ playing music that cannot be approved, misleads the person.
 
 ### Edge Cases
 
-- A song with no folder (not attached): requests that may cost money are not sent (FR-010); local, mock and offline
+- A song with no folder: requests that may cost money are not sent (FR-010); local, mock and offline
   work goes on.
 - A song that is open read-only: paused like a failing save (FR-009); the reason says that the song is open read-only in this
   window and what to do (owner wording).
@@ -184,17 +166,23 @@ playing music that cannot be approved, misleads the person.
 - **FR-002**: Every studio paid door that sends through the API or Claude Code verb transports or the AI connection
   (AI panel, brief editor, AI song flow, AI connection) MUST ask the same check right before sending and refuse with
   `persistence.paused`. Given a planted failing save, When each door sends, Then zero requests leave. Planted-fault test:
-  dropping the check from the transport layer turns the verb-transport case red. The check is asked again after the last
+  dropping the check from the transport layer turns the verb-transport case red. A command named in a refusal exists in the menus:
+  `TestJourneyFollowups::commandsNamedInMessagesExist`. The check is asked again after the last
   question to the person, directly before the request leaves. Planted-fault test: saving fails while the consent or
-  payload window is open; zero requests leave.
+  payload window is open; zero requests leave. Tests: `TestProviderStudio::savingFailsDuringConsentSendsNothing`,
+  `TestVerbReplyKept::savingFailsDuringTheApiConsent`, `TestBatchControl::savingFailsDuringTheBatchConsent`; the held repair of the AI song
+  flow: `TestAiSongFlow::repairWaitsWhileSavingFails`.
 - **FR-003**: The studio's request journals MUST have the open song's save tracker set, so the journal refuses a new paid
   request intent with `ws.journal.persistence` while saving fails. Given a planted failing save, When an intent is recorded through the
   studio's journal, Then it is refused. Planted-fault test: not setting the tracker turns this case red.
 - **FR-004**: The Claude Code route MUST refuse a send while the studio's check says saving fails, and after any call
   record that could not be written, until a later record write succeeds. Given a failed call-record write, When the
   next send is asked, Then it is refused before Claude Code starts. The unwritten record is
-  kept in this window's memory and written first at the next send; a restart forgets it, and the reply itself is already stored.
+  kept in this window's memory and written first at the next send, so Claude Code is free again as soon as the folder can be written to; no
+  restart is needed. The person reads the folder and this in one sentence (contract). A restart forgets the record; the reply itself is
+  already stored.
   Planted-fault test: ignoring the call-record write result again turns the route case red. The last look directly before Claude Code starts asks about saving too.
+  Test: `TestClaudeCliStudioRoute::unsavedCallRecordHoldsTheNextSend`.
 - **FR-005**: The factory MUST stop before a send whose `start` event could not be appended, with code
   `factory.event_unsaved` (owner wording for its message). Given a planted failing events append, When a cell would be
   sent, Then the run stops and the sender records zero calls. The next `factory run` sends the cell: no attempt is
@@ -210,69 +198,75 @@ playing music that cannot be approved, misleads the person.
 - **FR-007**: A refused send is never sent later by itself. Only a composer run that the person started and has not
   stopped waits: it shows that it waits, Cancel ends it with nothing sent, and after a save succeeds it goes on with the
   request that had not left; while it waits it says so ("Waiting: saving the song is failing, so the next AI request of
-  this run waits. It goes on by itself once a save succeeds; Cancel ends the run with nothing more sent.", owner wording,
+  this run waits. It goes on by itself once a save succeeds (Edit > Retry save); Cancel ends the run with nothing more sent.", owner wording,
   draft). When a save fails because the folder can't be written (`ws.store.permission`), or the song is open read-only,
   the run ends with the reason: "The song folder can't be written any more, so the run has ended. Nothing more was
-  sent." No request that has left is sent again. Given a paused send outside a composer run and a later successful save, When no new action is taken,
+  sent." No request that has left is sent again. Test for Cancel: `TestComposerSession::cancelWhileTheRunWaitsForASave`. Given a paused send outside a composer run and a later successful save, When no new action is taken,
   Then the provider counts zero requests. Planted-fault test: a retry-on-recovery hook turns this case red; treating
   read-only as "wait" again keeps a read-only run waiting (red).
 
-- **FR-011** (judge 2026-12-26; **not built, see the clarification of 2026-12-27**): "Choose a folder..." MUST take only an empty folder, so the open, unsaved song is
-  never replaced by a song already in that folder and that song is never written over. A folder that is not empty is
-  refused with "Not sent: that folder is not empty, so this song was not saved there. Choose an empty folder; your song
-  and the files in that folder are unchanged." (owner wording, draft). Given a folder that holds another song, When the
-  person chooses it, Then nothing is sent, the open song is unchanged and the other song's file has the same bytes.
-  Test: TestProviderStudio::folderWithAnotherSongIsRefused. Planted-fault test: dropping the empty-folder check turns it red.
-- **FR-010** (ruling 369, 2026-12-25): Without a song folder nothing that may cost money (the Claude API, Claude Code) is
-  sent, because the answer has no stored place. A compatible AI on the internet (an approved HTTPS endpoint, not on this
-  computer) counts as one that may cost money; only a local model on this computer (loopback) and the offline engines go
-  on without a folder. The person reads: "Not sent: this song has no folder, so the answer could
-  not be saved. Save the song in a folder first." (owner wording, draft). Compose with Claude
-  is not refused, because its plan has a stored place of its own (clarification of 2026-12-27). The new-song window (Create with no
-  song open) is not refused either (ruling 488, 2026-12-28): its answer is kept in the data folder beside the songs. It asks whether
-  saving works, and whether that place can be written, before anything is sent, by way of the Claude API and of Claude Code alike. If
-  the place can't be written, nothing is sent and the sentence names it, never "Save the song in a folder first". Tests:
+- **FR-010** (ruling 369, 2026-12-25): A request that may cost money MUST NOT be sent while the open song has no song folder, because its
+  answer would have no stored place. Requests to Claude cost money, and so does any AI on the internet. A model on this computer and the
+  offline engines go on without a folder.
+  - The person reads why, and three steps that end the wait: "Not sent: this song has no folder, so the answer could not be saved. Choose File >
+    Save to keep the song in a project file, make a song folder with File > New song..., and open the project file there (File >
+    Open...)." (owner wording, draft). Test that the three steps work: `TestJourneyFollowups::wayOutOfNoFolderWorks`.
+  - Check status and a batch are held too (ruling 496, 2026-12-28): they follow ruling 369 without an exception. Tests:
+    `TestProviderStudio::noFolderRealCheckSendsNothing`, `TestBatchControl::batchWithoutAFolderSendsNothing`.
+  - Compose with Claude is not held, because its plan has a stored place of its own (clarification of 2026-12-27).
+  - The new-song window is not held either (ruling 488, 2026-12-28). It opens only while no song is open, and its answer is kept in the data
+    folder beside the songs. Before anything is sent it asks two things: whether saving works, and whether that place can be written. Ruling 488
+    says "only" the place. What is built also asks whether saving works, as every other way does. That is stricter, never looser: it holds one
+    case more, a song that was opened meanwhile and can't be saved. If the place can't be written, nothing is sent and the
+    sentence names the place. Tests:
   `TestVerbReplyKept::newSongWithoutAPlaceForTheAnswer` (Claude Code), `TestVerbApiRouteFollowsLimits::newSongWithoutAPlaceForTheAnswer`
   (Claude API), `TestClaudeCliStudioRoute::newSongNeedsAPlaceForItsAnswer` (at Send and directly before the start); a send that goes:
   the "new song" rows of `TestVerbReplyKept::answersAreWhereTheQuestionSays`. The API side builds on MG-5231, which stores the answer
-  before it is shown. Local (loopback), mock and offline work is not affected. Given no
+  before it is shown. Given no
   folder and a paid provider (fake), When a composer session runs or a Claude door sends, Then the provider counts 0.
-  Tests: `TestProviderStudio::noFolderRealCheckSendsNothing`, `TestClaudeCliStudioRoute::noFolderHoldsTheStart`; the composer
+  Test for Claude Code: `TestClaudeCliStudioRoute::noFolderHoldsTheStart`; the composer
   session's case is MG-4749's (a paid answer without a stored place is not asked for). Planted-fault test: the folder check returning
-  no pause turns the first two red.
+  no pause turns the Check status test and the Claude Code test red.
 
 - **FR-008**: The Provider studio's real test call and its batch send MUST ask the same check before the payload
   approval and consent steps and refuse with `persistence.paused`, and again after the last question, directly before
   the request leaves; the mock test call is not paused. Given a planted
   failing save and a real provider (fake transport), When the person runs the test call or sends a batch, Then zero
-  requests leave and the pause reason is shown. Planted-fault test: removing the check from `runProvider` turns the
-  Provider studio case of `test_provider_studio` red.
+  requests leave and the pause reason is shown. Planted-fault test: without the check the
+  Provider studio cases turn red. Tests: `TestProviderStudio::realCheckWaitsWhileSavingFails`, `savingFailsDuringConsentSendsNothing`,
+  `TestBatchControl::batchSendWaitsWhileSavingFails`, `savingFailsDuringTheBatchConsent`.
 
-- **FR-009**: When the open song is attached but its workspace is read-only, so an answer cannot be stored there, every
-  paid send MUST be refused with `persistence.paused` before the first send, the composer session's start included; a
-  run whose workspace turns read-only MUST stop before its next request. Given a song opened from a read-only folder and
+- **FR-009**: While the open song can only be read in this window, an answer could not be stored in it. So every paid send MUST be refused
+  with `persistence.paused` before the first send, the start of a composer session included. A run whose song folder can't be written any
+  more MUST stop before its next request. Given a song opened from a read-only folder and
   a counting fake provider, When the person starts a composer session with a provider (or uses any FR-001/FR-002/FR-008
-  door), Then the fake counts zero requests and the pause reason is shown. Planted-fault test: treating a read-only
-  workspace as "nothing durable here, go on" again (`keepAnswerNow` returning no reason, start checking only
-  `criticalPersistenceAvailable()`) turns the read-only case of `test_composer_session` red (one request seen).
-  Where MG-4650 FR-017 also refuses the request (the AI connection), its refusal `budget.song_read_only` is the one shown,
-  because it names the way out. What FR-017 leaves alone isn't held by a read-only song here either: Check status, the
-  connection test and a request that isn't paid (ruling 489, 2026-12-28; the composer session,
-  Compose and the AI song flow still wait, also with a local model, because their answers belong in the song). Tests: `TestMg4650SongLimits::readOnlyNothingPaid`,
+  door), Then the fake counts zero requests and the pause reason is shown. Planted-fault test: letting a read-only song go on as if saving worked turns the
+  read-only case of `test_composer_session` red (one request seen).
+  MG-4650 also refuses paid requests of a read-only song. Where both would speak, the person reads MG-4650's sentence (`budget.song_read_only`),
+  because it names the way out. Ruling 489 (2026-12-28) lets three things go in a read-only song: Check status, the connection test, and a
+  request that isn't paid. The composer session, Compose and the AI song flow still wait there, also with a model on this computer,
+  because their answers belong in the song. For a change during a run the test makes the folder refuse writes. Tests: `TestComposerSession::unwritableFolderEndsTheRun`, `TestMg4650SongLimits::readOnlyNothingPaid`,
   `readOnlyFreeGoes`, `readOnlyHeldConnection`; `TestMg4735OneCount::readOnlySongHoldsLocalWork` (the flow and Compose, local model).
+
+### Not part of this feature
+
+- **MG-5295** (ruling 499, 2026-12-28; was FR-011 here, not built): a question "Choose a folder..." at a request of a song without a folder
+  takes only an empty folder. So the open, unsaved song is never replaced by a song that is already in that folder, and that song is never
+  written over. Draft of its sentence (owner wording): "Not sent: that folder is not empty, so this song was not saved there. Choose an empty
+  folder; your song and the files in that folder are unchanged." This feature asks no such question; it names the way to a folder (FR-010).
 
 ### Key Entities
 
-- **Paid work check**: the open song's answer to "may paid work start now": yes when no song folder is attached; when
-  attached, yes only if saving works and the workspace is writable.
-- **Pause refusal**: code `persistence.paused`, the door, and the reason (song save failing, or which record failed).
+- **Paid work check**: the open song's answer to "may this request go now". Any request waits while saving fails or the song is read-only
+  (FR-009 names what goes all the same). A request that may cost money also waits while the song has no folder (FR-010).
+- **Pause refusal**: code `persistence.paused`, the door, and the reason (song save failing, no folder, or which record failed).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: With saving planted to fail, or the song folder read-only, 100% of tested paid doors (FR-001, FR-002,
-  FR-004, FR-005, FR-008, FR-009) send zero requests.
+  FR-004, FR-005, FR-008, FR-009, FR-010) send zero requests.
 - **SC-002**: After saving recovers, each door sends exactly one request per person action, none automatically; the only
   exception is a composer run the person started and has not stopped, which sends its waiting request once (FR-007) and
   nothing that had already left.

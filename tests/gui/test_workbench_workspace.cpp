@@ -175,10 +175,12 @@ void TestWorkbenchWorkspace::unsavedPreviewIsNotOffered() {
     QVERIFY(!w.workspacePreview() || !w.workspacePreview()->saved);
     QVERIFY(!w.approveButton()->isEnabled());
     QVERIFY(!w.approveSelected());
+    auto* audition = w.findChild<QPushButton*>("wbAuditionCandidate");
+    QVERIFY(audition && !audition->isEnabled());  // FR-006 holds for both buttons
     sql->setStatementHookForTest({});
     QVERIFY(compareFirstUsable(w) >= 0);
     QVERIFY(w.workspacePreview() && w.workspacePreview()->saved);
-    QVERIFY(w.approveButton()->isEnabled());
+    QVERIFY(w.approveButton()->isEnabled() && audition->isEnabled());
 }
 
 MG_QTEST_MAIN(test_workbench_workspace, TestWorkbenchWorkspace)

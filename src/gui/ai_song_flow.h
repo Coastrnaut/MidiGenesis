@@ -151,6 +151,11 @@ public slots:
     // "Start generation" starts exactly one run from the stored plan. Nothing is approved again and the approval sends
     // nothing; the run's own requests follow the usual consent and limits.
     bool canStartGeneration() const { return startable_; }
+    // Asked before a generation with a model when the song doesn't say whether this plan's generation has already run. Without a
+    // prompter such a generation isn't started.
+    using StartAgainPrompter = std::function<bool(const QString& question)>;
+    void setStartAgainPrompter(StartAgainPrompter f) { startAgainPrompter_ = std::move(f); }
+    bool hasStartAgainPrompter() const { return static_cast<bool>(startAgainPrompter_); }
     bool startGeneration();
     void cancel();
 
@@ -200,7 +205,7 @@ private:
     std::optional<orch::CompositionBrief> leadBriefFor(const std::vector<std::string>& roles) const;
     // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
     bool startRun(const orch::PlanAdoption& adopted, const QString& mgl, const std::vector<std::string>& roles,
-                  std::optional<orch::CompositionBrief> leadBrief, const QString& decided);
+                  std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst = false);
 
     StudioDocument* doc_;
     ComposerSessionService* composer_;
@@ -213,6 +218,13 @@ private:
     DraftSource review_;
     composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
     bool startable_ = false;  // MG-4871: an approved plan without a run
+    bool ran_ = false;        // MG-4871: the approved plan's generation has run (or left requests)
+    bool unclear_ = false;    // MG-4871: nobody can say whether it has run
+    StartAgainPrompter startAgainPrompter_;
+    std::string runToNote_;   // MG-4871: the attempt whose started run isn't stored yet
+    QString noteRun();        // why it could not be stored; empty: nothing to store, or stored
+    composer::PlanRunTrace runTrace(const orch::PlanAttemptView& approved) const;
+    QString ranAlreadyText() const;
     QString status_;
     QString fallbackReason_;
     bool fallbackShown_ = false;

@@ -48,7 +48,10 @@
 #include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+#include "mgl_editor.h"
 #include "plan_card_panel.h"
 #include "plan_editor_panel.h"
 #include "composer_tabs.h"
@@ -186,6 +189,29 @@ struct Page {
         settle();
         return sent;
     }
+    // MG-4871: approved, and the start of its generation refused, so that nothing in the song tells of a run.
+    bool approveWithoutARun() {
+        if (!ask()) return false;
+        doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        const bool started = flow->approvePlan();
+        doc().saveTracker()->clearFailure();
+        settle();
+        return !started && flow->canStartGeneration();
+    }
+    void reopen() {
+        w.reset();
+        w = std::make_unique<MainWindow>(opts(dir, "locks.mgworkspace"));
+        w->show();
+        if (!QTest::qWaitForWindowExposed(w.get())) qFatal("the window did not open");
+        flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([this] {
+            ++connections;
+            return connected ? AiSongFlow::Connection{mock, {}, {}} : AiSongFlow::Connection{nullptr, QStringLiteral("not connected"), {}};
+        });
+        w->composeWithAi();
+        settle();
+        panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    }
     bool lock(const LockCase& c, bool on) {
         return doc().apply("lock", [&](Composition& s) {
             c.set(s, on);
@@ -195,14 +221,14 @@ struct Page {
     std::string song() { return toJson(doc().comp()).dump(); }
 };
 
-// MG-4871: while this lives, the song folder refuses the record of an approval (another program's rule in the song file).
+// MG-4871: while this lives, the song folder refuses one kind of record, else that of an approval (another program's rule in the song file).
 class NoApprovals {
 public:
-    explicit NoApprovals(const QString& song) {
+    explicit NoApprovals(const QString& song, const char* kind = orch::kLlmPlanAdoptedEvent) {
         db_ = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4871_other"));
         db_.setDatabaseName(QDir(song).filePath(QString::fromUtf8(ws::kDatabaseFileName)));
         ok = db_.open() && QSqlQuery(db_).exec(QStringLiteral("CREATE TRIGGER mg4871 BEFORE INSERT ON events WHEN NEW.kind = '%1' "
-                                                              "BEGIN SELECT RAISE(ABORT, 'full'); END").arg(QString::fromUtf8(orch::kLlmPlanAdoptedEvent)));
+                                                              "BEGIN SELECT RAISE(ABORT, 'full'); END").arg(QString::fromUtf8(kind)));
     }
     ~NoApprovals() {
         QSqlQuery(db_).exec(QStringLiteral("DROP TRIGGER IF EXISTS mg4871"));
@@ -281,6 +307,13 @@ private slots:
     void readOnlySongStartsNothing();        // MG-4871 T012, FR-006
     void interruptedRunIsNotStartedAgain();  // MG-4871 T016
     void journalsRefuseWhileSavingFails();   // MG-4707 FR-003 (T008, T018, T019)
+    void finishedOfflineRunIsNotOffered();   // MG-4871 FR-009 (outside reading S3)
+    void runWithoutResumeNamesTheWay();      // MG-4871 (outside reading S4)
+    void repairWaitsWhileSavingFails();      // MG-4707 FR-002 (outside reading S1, S2)
+    void olderRunIsNotOfferedAgain();        // MG-4871 (second reading N1)
+    void refusedStartOfAPaidRunIsOffered();  // MG-4871 (second reading N1)
+    void unclearRunIsAskedOnce();            // MG-4871 (second reading N1)
+    void runThatCouldNotBeNotedIsTold();     // MG-4871 (second reading N2)
 };
 
 void TestAiSongFlow::journey() {
@@ -1443,6 +1476,255 @@ void TestAiSongFlow::journalsRefuseWhileSavingFails() {
         QVERIFY2(taken.ok(), taken.ok() ? "" : taken.error().message.c_str());
     }
     QCOMPARE(stored(), before + static_cast<std::size_t>(journals.size()));
+}
+
+// MG-4871 FR-009 (outside reading S3, it can cost money): the plan was paid for, and its generation ran offline to its end because no
+// AI was connected. After a restart with a model connected, and with no saved composer session to tell of the run, the studio
+// doesn't say "has not started", offers no Start generation and starts nothing. The way it names instead works, offline.
+void TestAiSongFlow::finishedOfflineRunIsNotOffered() {
+    Page p(ownSong());
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    const int asked = p.mock->calls();
+    p.connected = false;
+    QVERIFY2(p.flow->approvePlan(), qPrintable(p.flow->statusText()));
+    auto* session = p.w->composerSession();
+    QTRY_VERIFY_WITH_TIMEOUT(!session->service()->isRunning(), 60000);
+    settle();
+    QCOMPARE(p.mock->calls(), asked);  // the roles ran offline
+    QVERIFY(!p.flow->canStartGeneration());
+    QVERIFY(p.doc().saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QStringLiteral("not a session")).ok());
+    QVERIFY(p.doc().flushAutosave());
+
+    p.w.reset();
+    p.connected = true;
+    p.w = std::make_unique<MainWindow>(opts(p.dir, "locks.mgworkspace"));
+    p.w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(p.w.get()));
+    p.flow = p.w->studioShell()->aiSongFlow();
+    p.flow->setProviderSource([&p] { return AiSongFlow::Connection{p.mock, {}, {}}; });
+    p.w->composeWithAi();
+    settle();
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*p.w, "ai_song"));
+    QVERIFY(panel);
+    const QString said = p.flow->statusText();
+    QVERIFY2(!p.flow->canStartGeneration() && panel->primaryButton()->text() != "Start generation", qPrintable(said));
+    QVERIFY2(said.contains("has already run") && !said.contains("has not started"), qPrintable(said));
+    QVERIFY(!p.flow->startGeneration());
+    settle();
+    const QString refused = p.flow->statusText();
+    QVERIFY2(refused.startsWith("Not started: ") && refused.contains("Nothing was sent") && refused.contains("Start from MGL plan"), qPrintable(refused));
+    QVERIFY(!p.w->composerSession()->service()->isRunning());
+    QCOMPARE(p.mock->calls(), asked);
+
+    // The way that the words name: the plan's text from Plan card into MGL plan, then Start from MGL plan.
+    auto* card = qobject_cast<PlanCardPanel*>(tab(*p.w, "plan_card"));
+    QVERIFY(card && !card->advancedText().isEmpty());
+    auto* editor = p.w->findChild<MglEditorPanel*>();
+    QVERIFY(editor);
+    editor->setPlanText(card->advancedText());
+    QVERIFY2(p.w->composerSession()->startFromPlan(), qPrintable(p.w->composerSession()->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning(), 60000);
+    QCOMPARE(p.mock->calls(), asked);
+}
+
+// MG-4871 (outside reading S4): requests of the generation are on record, but the run can't be resumed. Start generation is refused
+// and the words name what can be done, never a Resume that isn't offered.
+void TestAiSongFlow::runWithoutResumeNamesTheWay() {
+    Page p(ownSong());
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    const int asked = p.mock->calls();
+    p.doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!p.flow->approvePlan());  // approved; the run's start is refused
+    p.doc().saveTracker()->clearFailure();
+    settle();
+    const auto sessions = orch::SessionService(p.svc().store()).list().value();
+    QCOMPARE(sessions.size(), std::size_t(1));
+    const auto view = orch::SessionService(p.svc().store()).load(sessions.front().id);
+    QVERIFY(view.ok() && !view.value().tasks.empty());
+    {  // the record that a sent tool turn leaves
+        auto tx = std::move(p.svc().store().write()).take();
+        QVERIFY(tx->appendEvent(ws::EventRecord{ws::processIdGenerator().next<ws::IdKind::Event>().value(), "toolloop.turn_dispatched",
+                                                view.value().tasks.front().record.id.str(), "{}", ws::utcNow()}).ok());
+        QVERIFY(tx->commit().ok());
+    }
+    QVERIFY(!p.w->composerSession()->service()->resumeInfo().available);  // precondition
+    QVERIFY(!p.flow->startGeneration());
+    settle();
+    const QString said = p.flow->statusText();
+    QVERIFY2(said.startsWith("Not started: ") && said.contains("Start from MGL plan") && said.contains("Nothing was sent"), qPrintable(said));
+    QVERIFY2(!said.contains("resume it", Qt::CaseInsensitive) && !said.contains("Choose Resume"), qPrintable(said));
+    QVERIFY2(said.contains("was started, but it did not finish") && !said.contains("has already run"), qPrintable(said));  // N4
+    QVERIFY(!p.flow->canStartGeneration());
+    QCOMPARE(p.mock->calls(), asked);
+}
+
+// MG-4707 FR-002: the first answer is no valid plan and saving fails before the repair. The repair isn't sent and the words say so and
+// name a command that exists. When that end can't be stored either, a Cancel of the next question claims no request that has left.
+void TestAiSongFlow::repairWaitsWhileSavingFails() {
+    class NeverLeft : public ai::ScriptedModelProvider {
+    public:
+        NeverLeft() : ScriptedModelProvider("scripted-flow-mock", ai::localCompatibleCapabilities(false), {}) {}
+        ai::StructuredResponse send(const ai::StructuredRequest&) override {
+            held = true;
+            for (int i = 0; i < 2000 && !gone; ++i) QThread::msleep(5);
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
+        }
+        void cancel() override { gone = true; }
+        std::atomic<bool> held{false}, gone{false};
+    };
+    for (const bool stored : {true, false}) {
+        Page p(ownSong());
+        p.mock = mockProvider("MGL 1\nthis is not a plan\n");
+        QVERIFY(p.flow->askForPlan());
+        QThread::msleep(500);  // the answer ends; no event runs, so the window has not taken it
+        p.doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        {
+            std::optional<NoApprovals> full;
+            if (!stored) full.emplace(p.dir.filePath("locks.mgworkspace"), orch::kLlmPlanResultEvent);
+            QVERIFY(stored || full->ok);
+            p.flow->waitForIdle();
+            settle();
+        }
+        p.doc().saveTracker()->clearFailure();
+        QCOMPARE(p.mock->calls(), 1);
+        const QString said = p.flow->statusText();
+        if (stored)
+            QVERIFY2(said.contains("Edit > Retry save") && said.contains("then try again. The repair request was not sent. "), qPrintable(said));
+        else
+            QVERIFY2(said.startsWith("The answer could not be stored"), qPrintable(said));
+        auto waits = std::make_shared<NeverLeft>();
+        p.mock = waits;
+        const auto end = qScopeGuard([&] { waits->gone = true; });
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(waits->held.load(), 20000);
+        p.flow->cancel();
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY2(p.flow->statusText().startsWith("AI planning is not available: the plan request failed ("), qPrintable(p.flow->statusText()));
+    }
+}
+
+// MG-4871 (second reading N1, it can cost money): a song of an earlier version. Its plan was generated, and only the composer's record
+// of that run tells it; there is no mark of its own. The studio offers no second run and sends nothing.
+void TestAiSongFlow::olderRunIsNotOfferedAgain() {
+    Page p(ownSong());
+    QVERIFY2(p.approveWithoutARun(), qPrintable(p.flow->statusText()));
+    const int asked = p.mock->calls();
+    const auto sessions = orch::SessionService(p.svc().store()).list().value();
+    QCOMPARE(sessions.size(), std::size_t(1));
+    const QString record = QStringLiteral("{\"schema\":\"mg.composer.resume/1\",\"run\":\"mg4871-older-run\",\"session\":\"%1\",\"plan\":\"x\",\"origin\":\"plan\","
+                                          "\"state\":\"done\",\"params\":{}}").arg(QString::fromStdString(sessions.front().id.str()));
+    QVERIFY(p.doc().saveDraft(QString::fromUtf8(composer::kRunRecordDraftKey), record).ok());
+    QVERIFY(p.doc().flushAutosave());
+    QCOMPARE(events(p.svc(), orch::kLlmPlanRunEvent), std::size_t(0));
+    p.reopen();
+    const QString said = p.flow->statusText();
+    QVERIFY2(!p.flow->canStartGeneration() && p.panel->primaryButton()->text() != "Start generation", qPrintable(said));
+    QVERIFY2(said.contains("has already run") && !said.contains("has not started"), qPrintable(said));
+    QVERIFY(!p.flow->startGeneration());
+    settle();
+    QVERIFY2(p.flow->statusText().startsWith("Not started: ") && p.flow->statusText().contains("Nothing was sent"), qPrintable(p.flow->statusText()));
+    QVERIFY(!p.w->composerSession()->service()->isRunning());
+    QCOMPARE(p.mock->calls(), asked);
+}
+
+// MG-4871 (second reading N1): a paid run that the song could not store as starting never ran. The composer keeps its record, which
+// names the session, but the plan's Start generation is still offered, also after a restart.
+void TestAiSongFlow::refusedStartOfAPaidRunIsOffered() {
+    class Paid final : public ai::ScriptedModelProvider {
+    public:
+        explicit Paid(std::vector<ai::StructuredResponse> plan) : ScriptedModelProvider("scripted-flow-mock", ai::claudeCapabilities(), std::move(plan)) {}
+        bool isMock() const override { return false; }  // as a model that costs money; nothing leaves this computer
+    };
+    Page p(ownSong());
+    ai::StructuredResponse plan;
+    plan.text = exampleMgl();
+    plan.stopReason = ai::StopReason::EndTurn;
+    p.mock = std::make_shared<Paid>(std::vector<ai::StructuredResponse>{plan});
+    QVERIFY2(p.approveWithoutARun(), qPrintable(p.flow->statusText()));
+    const int asked = p.mock->calls();
+    auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&p.svc().store());
+    QVERIFY(sql);
+    sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+        if (s.phase == ws::StatementPhase::Before && s.sql.find("INSERT INTO checkpoints") != std::string::npos) return Error{"ws.store.io", "database or disk is full"};
+        return std::nullopt;
+    });
+    QVERIFY(!p.flow->startGeneration());
+    settle();
+    sql->setStatementHookForTest({});
+    QVERIFY2(p.flow->statusText().contains("could not store that this run starts"), qPrintable(p.flow->statusText()));
+    QVERIFY2(p.flow->canStartGeneration(), qPrintable(p.flow->statusText()));
+    p.doc().retrySave();
+    QVERIFY(p.doc().flushAutosave());
+    p.reopen();
+    QVERIFY(p.doc().draft(QString::fromUtf8(composer::kRunRecordDraftKey)));  // precondition: the record is in the song
+    QVERIFY2(p.flow->canStartGeneration() && p.flow->statusText().contains("has not started"), qPrintable(p.flow->statusText()));
+    QCOMPARE(p.mock->calls(), asked);
+}
+
+// MG-4871 (second reading N1): neither a record nor a mark, but the song holds changes that a composer session stored after the approval,
+// as a song of an earlier version whose plan was generated offline does. The page says what is known; a run with a model is asked about once
+// more, and a run without a model is not.
+void TestAiSongFlow::unclearRunIsAskedOnce() {
+    Page p(ownSong());
+    QVERIFY2(p.approveWithoutARun(), qPrintable(p.flow->statusText()));
+    const int asked = p.mock->calls();
+    auto* card = qobject_cast<PlanCardPanel*>(tab(*p.w, "plan_card"));
+    auto* editor = p.w->findChild<MglEditorPanel*>();
+    QVERIFY(card && editor);
+    editor->setPlanText(card->advancedText());
+    QVERIFY2(p.w->composerSession()->startFromPlan(), qPrintable(p.w->composerSession()->statusText()));  // offline
+    QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning(), 60000);
+    settle();
+    QVERIFY(p.doc().flushAutosave());
+    QCOMPARE(p.mock->calls(), asked);
+    p.reopen();
+    QStringList questions;
+    bool yes = false;
+    p.w->composerSession()->service()->setReplacePrompter([](int) { return true; });
+    p.flow->setStartAgainPrompter([&](const QString& q) { return questions << q, yes; });
+    const QString said = p.flow->statusText();
+    QVERIFY2(p.flow->canStartGeneration() && said.contains("does not say whether") && !said.contains("has not started"), qPrintable(said));
+    QVERIFY(!p.flow->startGeneration());  // No
+    settle();
+    QCOMPARE(questions.size(), 1);
+    QVERIFY2(questions.front().contains("may already have run"), qPrintable(questions.front()));
+    QVERIFY2(p.flow->statusText().startsWith("Not started: ") && p.flow->statusText().contains("Nothing was sent"), qPrintable(p.flow->statusText()));
+    QVERIFY(p.flow->canStartGeneration() && !p.w->composerSession()->service()->isRunning());
+    QCOMPARE(p.mock->calls(), asked);
+    p.flow->setStartAgainPrompter({});  // nobody to ask: not started
+    QVERIFY(!p.flow->startGeneration());
+    QCOMPARE(p.mock->calls(), asked);
+    p.flow->setStartAgainPrompter([&](const QString& q) { return questions << q, yes; });
+    p.connected = false;  // no model: nothing can cost, no question
+    QVERIFY2(p.flow->startGeneration(), qPrintable(p.flow->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning(), 60000);
+    settle();
+    QCOMPARE(questions.size(), 1);
+    QCOMPARE(p.mock->calls(), asked);
+    QCOMPARE(events(p.svc(), orch::kLlmPlanRunEvent), std::size_t(1));  // now it is known
+}
+
+// MG-4871 (second reading N2): the song takes no note of the run, neither at its start nor at its end. The window says so and what
+// follows; the note is stored as soon as the song takes it.
+void TestAiSongFlow::runThatCouldNotBeNotedIsTold() {
+    Page p(ownSong());
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    p.connected = false;
+    {
+        NoApprovals full(p.dir.filePath("locks.mgworkspace"), orch::kLlmPlanRunEvent);
+        QVERIFY(full.ok);
+        QVERIFY2(p.flow->approvePlan(), qPrintable(p.flow->statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning(), 60000);
+        settle();
+        QVERIFY2(p.flow->statusText().contains("could not note that this plan's generation has run"), qPrintable(p.flow->statusText()));
+        QVERIFY(!p.flow->canStartGeneration());
+        QCOMPARE(events(p.svc(), orch::kLlmPlanRunEvent), std::size_t(0));
+    }
+    p.w->composeWithAi();
+    settle();
+    QCOMPARE(events(p.svc(), orch::kLlmPlanRunEvent), std::size_t(1));
+    QVERIFY2(!p.flow->canStartGeneration() && !p.flow->statusText().contains("could not note"), qPrintable(p.flow->statusText()));
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

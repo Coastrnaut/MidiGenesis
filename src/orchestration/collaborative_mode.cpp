@@ -321,8 +321,11 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
         summary->partial = !fastForward && merge.partial();
         summary->leftOut.clear();
         if (!fastForward) {
-            for (const auto& l : merge.leftOut) summary->leftOut.push_back(l.part + " (" + l.reason + ")");
-            for (const auto& id : staged0.droppedNotes) summary->leftOut.push_back("note:" + std::to_string(id) + " (locked)");
+            std::map<std::string, std::set<std::string>> parts;  // by reason; a locked note is in both lists
+            for (const auto& l : merge.leftOut) parts[l.reason].insert(l.part);
+            for (const auto& id : staged0.droppedNotes) parts["locked"].insert("note:" + std::to_string(id));
+            for (const auto& [reason, items] : parts)  // FR-002: by track and bar, with the words of Merge from branch
+                summary->leftOut.push_back(ws::changesText(staged0, {items.begin(), items.end()}) + " (" + reason + ")");
         }
     }
     if (!recorded) return fail(kPromotedUnrecordedCode, "main has the new version " + c.value().revision.str() +
