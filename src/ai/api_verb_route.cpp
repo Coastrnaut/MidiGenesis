@@ -1361,19 +1361,32 @@ public:
     }
 
 private:
+    // MG-5306 (F1): only a holding thread that started is kept; when it couldn't start, the next call tries again.
     static MarkHolder* instance() {
-        static MarkHolder* const holder = [] {
-            auto* h = new MarkHolder;  // never deleted, on purpose
-            try {
-                std::thread([h] { h->run(); }).detach();
-            } catch (const std::system_error&) {
-                delete h;
-                return static_cast<MarkHolder*>(nullptr);
-            }
-            return h;
-        }();
+        static std::mutex* const starting = new std::mutex;  // never destroyed, like the holder
+        static MarkHolder* holder = nullptr;
+        std::lock_guard<std::mutex> g(*starting);
+        if (holder) return holder;
+        auto* h = new MarkHolder;  // never deleted once started, on purpose
+        try {
+            if (failNextStart().exchange(false))
+                throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again));
+            std::thread([h] { h->run(); }).detach();
+        } catch (const std::system_error&) {
+            delete h;
+            return nullptr;
+        }
+        holder = h;
         return holder;
     }
+
+public:
+    static std::atomic<bool>& failNextStart() {
+        static std::atomic<bool> fail{false};
+        return fail;
+    }
+
+private:
     void run() {
         std::vector<std::unique_ptr<platform::NamedProcessLock>> held;  // only this thread touches it
         for (;;) {
@@ -1460,6 +1473,8 @@ std::optional<std::int64_t> utcSeconds(const std::string& t) {
     return (era * 146097 + doe - 719468) * 86400 + *hh * 3600 + *mm * 60 + *ss;
 }
 }  // namespace
+
+void failNextMarkThreadStartForTest() { MarkHolder::failNextStart() = true; }
 
 void markStudioRunning(const fs::path& folder) {
     const std::string name = limitLockName(folder);
