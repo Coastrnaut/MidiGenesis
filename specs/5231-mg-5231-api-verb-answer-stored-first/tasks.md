@@ -10,7 +10,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 ## Phase 2: Foundational (declarations the tests compile against)
 
-- [ ] T002 Declare in include/midigenesis/ai/api_verb_route.h: `SendOutcome::answerFile` (UTF-8 path, "" when not stored) and `answerStored`; `struct UnusedAnswer { std::string file, callId, text, problem; }`; `std::vector<UnusedAnswer> unusedAnswers(const std::filesystem::path& folder, const std::string& projectId)` (newest first, writes nothing); `bool markAnswerUsed(const std::string& file)` (renames `api-call-<n>[-k].txt` inside a `replies` folder to `<stem>.used.txt`, false otherwise); `void forgetAnswers(const std::filesystem::path& folder, const std::string& projectId)`; `Options::afterAnswerStoredForTest` (std::function<void()>, empty by default); empty stand-in bodies in src/ai/api_verb_route.cpp so the tests build and fail
+- [x] T002 Declare in include/midigenesis/ai/api_verb_route.h: `SendOutcome::answerFile` (UTF-8 path, "" when not stored) and `answerStored`; `struct UnusedAnswer { std::string file, callId, text, problem; }`; `std::vector<UnusedAnswer> unusedAnswers(const std::filesystem::path& folder, const std::string& projectId)` (newest first, writes nothing); `bool markAnswerUsed(const std::string& file)` (renames `api-call-<n>[-k].txt` inside a `replies` folder to `<stem>.used.txt`, false otherwise); `void forgetAnswers(const std::filesystem::path& folder, const std::string& projectId)`; `Options::afterAnswerStoredForTest` (std::function<void()>, empty by default); empty stand-in bodies in src/ai/api_verb_route.cpp so the tests build and fail
 
 ## Phase 3: User Story 1 - stored before it is shown (P1)
 
@@ -41,13 +41,13 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 ## Phase 5b: the six faults of the outside reading (judge-5231-spec.md)
 
-- [ ] T021 [US2] Red tests: core `resend_after_answer_file` (an open call without an `answer` line, its file planted: the keyed resend is refused, 0 requests; `replies` that can't be listed refuses too); core `unusedAnswers` order (a newer refused text and an older whole answer: the whole one first, states read from the answer lines); window `sharedKeyNotBroughtBack` (an answer under `studio-song`, another plain song opened: nothing shown, the folder named); window `secondPanelDoesNotShowIt` (two panels built late: only the first shows it); window `refusedShownOnceThenSeen`
+- [x] T021 [US2] Red tests: core `resend_after_answer_file` (an open call without an `answer` line, its file planted: the keyed resend is refused, 0 requests; `replies` that can't be listed refuses too); core `unusedAnswers` order (a newer refused text and an older whole answer: the whole one first, states read from the answer lines); window `sharedKeyNotBroughtBack` (an answer under `studio-song`, another plain song opened: nothing shown, the folder named); window `secondPanelDoesNotShowIt` (two panels built late: only the first shows it); window `refusedShownOnceThenSeen`
 - [ ] T022 [US2] Code: resendRefusal looks in `replies`; UnusedAnswer gains `state` and `applicable`, applicable first; the shared key is never brought back (window and transport); one claim per file per opening; a non-applicable text shown is marked seen except read-only; forgetAnswers removes only `api-call-*` files
-- [ ] T023 Plants P1-P5 as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ (not run)
+- [x] T023 Plants P1-P5 as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ (not run)
 
 ## Phase 6: Plants and polish
 
-- [ ] T017 Write plants R1-R7 (plan.md) as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ with the test each must turn red; not run here (coordinator's order)
+- [x] T017 Write plants R1-R7 (plan.md) as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ with the test each must turn red; not run here (coordinator's order)
 - [ ] T018 Targeted tests through the test token: core.api_verb_route, core.shared_log, core.budget_journal_faults, backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency, test_api_verb_route, test_mg4207_session_record, test_mg4048_verb_reply_refused, test_verb_reply_kept, cli.proof_d_record, the list checks (log targeted.log)
 - [ ] T019 Owner wording: the guide sentence of contracts/answer-file.md named in the report and in owner-texts-pointers.md; the guide is not changed before the owner's yes
 - [ ] T020 Renew the generated lists (test audit, interface index) only where a check asks, as the last commit of its own
