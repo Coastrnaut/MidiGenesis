@@ -7,6 +7,7 @@
 #include <cerrno>
 #include <chrono>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -616,6 +617,44 @@ void cutOffCase(const fs::path& dir) {
 
 }  // namespace
 
+// MG-4721 FR-012 (Mac run at 723199c306, ALB-084): the removal call given a link written with a trailing separator ("link/", and
+// "link\" on Windows) refuses it like "link"; the folder behind the link keeps its file.
+void removeFolderLinkCase(const fs::path& dir) {
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir / "real", ec);
+    writeFile(dir / "real" / "keep.txt", "kept\n");
+    const fs::path link = dir / "link";
+    fs::create_directory_symlink(dir / "real", link, ec);
+#ifdef _WIN32
+    if (ec) {  // without the right to make symbolic links: a junction
+        const char* comspec = std::getenv("ComSpec");
+        mgh::RunSpec spec;
+        spec.program = comspec ? comspec : "C:\\Windows\\System32\\cmd.exe";
+        spec.args = {"/c", "mklink", "/J", mg::pathToUtf8(fs::path(link).make_preferred()), mg::pathToUtf8(fs::path(dir / "real").make_preferred())};
+        spec.timeoutSeconds = 60;
+        (void)mgh::run(spec);
+    }
+#endif
+    if (!fs::is_regular_file(link / "keep.txt", ec)) {
+        std::cout << "ALB-084 skipped: directory links cannot be made here\n";
+        return;
+    }
+    std::vector<fs::path> spellings = {link / "", fs::path(link.native() + fs::path::string_type(1, fs::path::value_type('/')))};
+#ifdef _WIN32
+    spellings.push_back(fs::path(link.native() + fs::path::string_type(1, fs::path::value_type('\\'))));
+#endif
+    for (const auto& p : spellings) {
+        const mg::platform::FolderRemoval r = mg::platform::removeFolderWhole(p);
+        expect(!r.folderGone && r.removed.empty() && r.reason.find("never followed") != std::string::npos,
+               "ALB-084 '" + mg::pathToUtf8(p) + "' is refused as a link (reason: " + r.reason + ", removed " + std::to_string(r.removed.size()) + ")");
+        expect(fs::is_regular_file(dir / "real" / "keep.txt", ec) &&
+                   fs::exists(link, ec),
+               "ALB-084 after '" + mg::pathToUtf8(p) + "' the link and the file behind it are kept");
+    }
+    fs::remove(link, ec);  // the link only
+}
+
 MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     const fs::path dir = workDir(argc, argv);
@@ -645,8 +684,10 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         fullFlushCase(dir);
     else if (mode == "cut_off")
         cutOffCase(dir);
+    else if (mode == "remove_folder_link")
+        removeFolderLinkCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|remove_folder_link <work>\n";
         return 2;
     }
     if (g_failures) return 1;

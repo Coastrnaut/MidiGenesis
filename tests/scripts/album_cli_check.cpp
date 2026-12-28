@@ -19,8 +19,6 @@
 #include "mg_test_main.h"
 #include "subprocess.h"
 
-#include "midigenesis/core/platform.h"
-
 #include <algorithm>
 #include <chrono>
 #include <charconv>
@@ -1157,31 +1155,6 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
               "ALB-083", "ALB-083 the copy without a manifest is named and not put back: " + shown(j.doc, j.err));
         check(asideTree.size() == 8 && treeOf(aside) == asideTree, "ALB-083", "ALB-083 the copy is unchanged:" + treeDiff(asideTree, treeOf(aside)));
         check(j.code == 0 && folderNames(c) == expected, "ALB-083", "ALB-083 the export writes a whole album: " + shown(j.doc, j.err));
-    }
-    // ALB-084 (Mac run at 723199c306, FR-012/FR-015): the removal call given a link written with a trailing separator ("link/",
-    // and "link\" on Windows) refuses it like "link"; the folder behind the link keeps its file.
-    {
-        const fs::path real = plant / "c84" / "real";
-        const fs::path link = plant / "c84" / "link";
-        fs::create_directories(real, ec);
-        mgh::writeBytes(real / "keep.txt", "kept\n");
-        const std::string why = makeDirLink(real, link);
-        if (!why.empty()) {
-            std::printf("ALB-084 skipped: links cannot be made here (%s)\n", why.c_str());
-        } else {
-            std::vector<fs::path> spellings = {link / "", fs::path(text(link) + "/")};
-#ifdef _WIN32
-            spellings.push_back(fs::path(text(link) + "\\"));
-#endif
-            for (const auto& p : spellings) {
-                const mg::platform::FolderRemoval r = mg::platform::removeFolderWhole(p);
-                check(!r.folderGone && r.removed.empty() && r.reason.find("never followed") != std::string::npos, "ALB-084",
-                      "ALB-084 '" + text(p) + "' is refused as a link: " + r.reason + " removed=" + pyStrList(r.removed));
-                check(fs::is_regular_file(real / "keep.txt", ec) && isLink(link), "ALB-084",
-                      "ALB-084 after '" + text(p) + "' the link and the file behind it are kept");
-            }
-            fs::remove(link, ec);  // the link only
-        }
     }
 #ifdef _WIN32
     // ALB-080 (finding 5a, Windows): the put-back of a stopped export's set-aside copy fails (a file in it is held open); the

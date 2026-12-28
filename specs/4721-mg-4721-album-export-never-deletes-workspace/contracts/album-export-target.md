@@ -61,7 +61,7 @@ changed", "the folder that should hold the export does not exist; create it firs
 
 ## Planted tests (workspace.album_cli)
 
-ALB-047..ALB-072, listed with their expected results in [quickstart.md](../quickstart.md); ALB-073..ALB-084 in the spec (FR-012, FR-015..FR-017).
+ALB-047..ALB-072, listed with their expected results in [quickstart.md](../quickstart.md); ALB-073..ALB-083 in the spec (FR-015..FR-017), and ALB-084 as `core.util_remove_folder_link` (FR-012).
 
 ## The FR-013 walk and .DS_Store (J4721d)
 

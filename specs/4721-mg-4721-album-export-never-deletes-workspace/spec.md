@@ -352,7 +352,7 @@ key are as before and the marker is unchanged.
   right before T is renamed (same refusal, nothing changed), and the final removal never follows a set-aside folder that is
   itself a link or junction (FR-015 keeps it whole and named). (Outside reading of 12-28, finding 2.) The removal call cuts a
   trailing `/` (and `\` on Windows) from the folder path first, so `link/` is refused like `link` (Mac run at 723199c306;
-  planted test ALB-084).
+  planted test ALB-084, `core.util_remove_folder_link` in tests/core/util/file_io_check.cpp).
 - **FR-017** (Mac run at 723199c306): A stopped export's only set-aside copy MUST be put back as T only when it holds every
   file its manifest.json lists, each unchanged (the FR-013 check passes as well). When any listed file is missing, or the
   copy has no readable manifest, it MUST NOT be put back: it stays under its set-aside name, untouched, and the command names
