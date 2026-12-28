@@ -356,10 +356,15 @@ struct Price {
     std::int64_t maxPromptTokens = 0;                       // the price holds up to this prompt size; 0 = any size
 };
 // Official Anthropic model prices (kPriceSource). Only models whose price was confirmed there.
+const std::vector<std::pair<std::string, Price>>& claudePrices() {
+    static const std::vector<std::pair<std::string, Price>> all = {{"claude-opus-5-5", {4.0, 20.0, 5.0, 0.20}},
+                                                                   {"claude-sonnet-5-5", {2.0, 10.0, 2.50, 0.10}},
+                                                                   {"claude-haiku-5-5", {0.10, 0.50, 0.125, 0.01, 100000}}};
+    return all;
+}
 std::optional<Price> claudePrice(const std::string& model) {
-    if (model == "claude-opus-5-5") return Price{4.0, 20.0, 5.0, 0.20};
-    if (model == "claude-sonnet-5-5") return Price{2.0, 10.0, 2.50, 0.10};
-    if (model == "claude-haiku-5-5") return Price{0.10, 0.50, 0.125, 0.01, 100000};
+    for (const auto& [name, price] : claudePrices())
+        if (name == model) return price;
     return std::nullopt;
 }
 
@@ -576,6 +581,34 @@ double wireWorstUsd(const Price& price, const ai::StructuredRequest& req) {
     const double inRate = std::max(price.in, price.cacheWrite);
     const double inTok = static_cast<double>(ai::estimateInputTokensUpperBound(req) + 400);
     return inTok * inRate / 1e6 + static_cast<double>(req.maxTokens) * price.out / 1e6;
+}
+ai::PriceTable driverPrices(const std::string& provider, const std::string& model);
+// MG-5239 FR-001: what one answer costs, by the rule of the key ring (MG-4969, MG-5240). `worst` is what the guard reserved.
+struct Booking {
+    double usd = 0;
+    bool priceUnknown = false;  // the answer named no model, or one without a known price for a prompt of this size
+};
+Booking bookedFor(const ai::StructuredRequest& req, const ai::StructuredResponse& r, double worst, const std::string& asked, bool mock) {
+    const ai::PriceTable prices = driverPrices("claude", asked);
+    if (r.usage.reported) {
+        const auto costAt = [&r](const Price& p) {
+            return (static_cast<double>(r.usage.inputTokens) * p.in + static_cast<double>(r.usage.outputTokens) * p.out +
+                    static_cast<double>(r.usage.cacheCreationInputTokens) * p.cacheWrite + static_cast<double>(r.usage.cacheReadInputTokens) * p.cacheRead) / 1e6;
+        };
+        const std::int64_t prompt = r.usage.inputTokens + r.usage.cacheCreationInputTokens + r.usage.cacheReadInputTokens;
+        const auto price = r.model.empty() && !mock ? std::nullopt : claudePrice(ai::billedModel(prices, asked, r.model));
+        if (price && (price->maxPromptTokens == 0 || prompt <= price->maxPromptTokens)) return {costAt(*price)};
+        const auto askedPrice = claudePrice(asked);
+        return {std::max(worst, askedPrice ? costAt(*askedPrice) : 0.0), true};
+    }
+    if (!r.ok && ai::failedBeforeSending(r.failure)) return {};
+    // No complete usage: the worst case, or more when a count that could be read is above its part of it.
+    ai::PreflightEstimate held;
+    held.inputTokens = ai::estimateInputTokensUpperBound(req) + 400;  // as in wireWorstUsd
+    held.outputTokens = req.maxTokens;
+    held.cost.known = true;
+    held.cost.amount = worst;
+    return {ai::worstCaseWith(held, r.usage, prices, asked).cost.amount};
 }
 struct WireState {
     std::mutex m;
@@ -814,7 +847,7 @@ JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros,
     t.id = r.value();
     return t;
 }
-void journalSettle(const QString& spendFile, const std::string& id, const ai::StructuredResponse& r, std::int64_t chargedMicros) {
+void journalSettle(const QString& spendFile, const std::string& id, const ai::StructuredResponse& r, std::int64_t chargedMicros, std::int64_t worstMicros) {
     if (spendFile.isEmpty() || id.empty()) return;
     std::filesystem::path path(spendFile.toStdWString());
     path += ".journal";
@@ -831,11 +864,13 @@ void journalSettle(const QString& spendFile, const std::string& id, const ai::St
         journal = &*opened;
     }
     ai::SettleOutcome o;
-    const bool httpError = !r.ok && r.failure.httpStatus >= 400;  // refused before any answer (FR-026)
+    // Refused before any answer (FR-026), and by the closed list free (MG-5239).
+    const bool free = !r.ok && r.failure.httpStatus >= 400 && ai::keyRingCostWithoutUsage(r.failure) == ai::KeyRingCost::Release;
     if (r.usage.reported) o = ai::SettleOutcome::Charged;         // a reported use is charged, whatever the failure
     else if (!r.ok && ai::failedBeforeSending(r.failure)) o = ai::SettleOutcome::NotSent;
-    else if (httpError && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
-    else if (httpError && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
+    else if (free && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
+    else if (free && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
+    else if (chargedMicros > worstMicros) o = ai::SettleOutcome::Charged;  // one count that could be read is above its part
     else o = ai::SettleOutcome::Uncertain;  // sent without a known cost: held at its worst case
     if (const auto s = journal->settle(id, o, o == ai::SettleOutcome::Charged ? chargedMicros : 0); !s.ok())  // MG-1134 FR-020
         noteRecordFailure(QString::fromStdWString(path.wstring()), "the settlement could not be written (" + s.error().code + ")");
@@ -1265,20 +1300,15 @@ public:
         ai::StructuredResponse r = recorded ? inner_.send(req) : ai::failedResponse(*this, recordRefusal());
         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
         std::lock_guard<std::mutex> lk(s_->m);
-        double charged = 0;
+        Booking booking;
         if (s_->provider == "claude") {
             s_->inflight -= worst;
             s_->inflightMicros -= worstMicros;
-            if (r.usage.reported && s_->price) {
-                charged = (static_cast<double>(r.usage.inputTokens) * s_->price->in + static_cast<double>(r.usage.outputTokens) * s_->price->out +
-                           static_cast<double>(r.usage.cacheCreationInputTokens) * s_->price->cacheWrite +
-                           static_cast<double>(r.usage.cacheReadInputTokens) * s_->price->cacheRead) / 1e6;
-            } else if (r.ok || !ai::failedBeforeSending(r.failure)) {
-                charged = worst;  // sent without reported usage: charged at the worst case
-            }
+            booking = bookedFor(req, r, worst, s_->model, inner_.isMock());
+            const double charged = booking.usd;
             s_->chargedThisRun += charged;
             s_->chargedMicrosThisRun += worstMicrosOf(charged);
-            journalSettle(s_->spendFile, journalId, r, worstMicrosOf(charged));  // MG-1079 amendment 003
+            journalSettle(s_->spendFile, journalId, r, worstMicrosOf(charged), worstMicros);  // MG-1079 amendment 003
             std::lock_guard<std::mutex> rl(g_runSpend.m);
             g_runSpend.reservedMicros -= worstMicros;
             g_runSpend.spentMicros += worstMicrosOf(charged);
@@ -1315,7 +1345,8 @@ public:
             if (auto pj = Json::parse(req.turns.front().text); pj.ok() && pj.value().isObject() && pj.value()["task"].isString())
                 o["window"] = pj.value()["task"].asString();
         o["wall_ms"] = static_cast<std::int64_t>(ms);
-        o["charged_usd"] = charged;
+        o["charged_usd"] = booking.usd;
+        if (booking.priceUnknown) o["price_unknown"] = true;  // MG-5239: response_model names the model, or none
         if (!r.ok) {
             o["failure_code"] = r.failure.code;
             o["failure_kind"] = ai::failureKindName(r.failure.kind);
@@ -3334,15 +3365,21 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
 ai::PriceTable driverPrices(const std::string& provider, const std::string& model) {
     ai::PriceTable p;
     ai::ModelPrice mp;
-    mp.model = model;
     if (provider == "claude") {
-        const auto pr = claudePrice(model);
-        if (!pr) return p;
-        mp.inputPerMTok = pr->in;
-        mp.outputPerMTok = pr->out;
-        mp.cacheWritePerMTok = pr->cacheWrite;
-        mp.cacheReadPerMTok = pr->cacheRead;
+        if (!claudePrice(model)) return p;
+        // MG-5239: another model may answer. One whose price ends at a prompt size is left out: the table can't say where it ends.
+        for (const auto& [name, price] : claudePrices()) {
+            if (name != model && price.maxPromptTokens > 0) continue;
+            mp.model = name;
+            mp.inputPerMTok = price.in;
+            mp.outputPerMTok = price.out;
+            mp.cacheWritePerMTok = price.cacheWrite;
+            mp.cacheReadPerMTok = price.cacheRead;
+            (void)p.set(mp);
+        }
+        return p;
     } else {
+        mp.model = model;
         mp.inputPerMTok = 0.0;
         mp.outputPerMTok = 0.0;
         mp.cacheWritePerMTok = 0.0;
