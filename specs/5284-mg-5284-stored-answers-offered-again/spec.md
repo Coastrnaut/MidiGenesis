@@ -326,6 +326,8 @@ named by nobody.
   song's history tells it (research R2). No song data format changes.
 - Depends on MG-5231 (answers folder; F4 and F7 already built), MG-4803 (kept lines), ruling 498 (a booked call with a kept line
   leaves the open list), MG-5277 (which studios run; give-back of amounts) and ruling 450 (`no_stored_song`).
+- Predecessor: MG-5306 (a running studio stays marked as running for as long as it runs). Ruling 508 gives a taken answer back
+  only when every studio of that time certainly ended, and that rests on the same running mark; this feature's code waits for it.
 - Words shown to the person are defaults for the owner, listed in the contract; they change no behaviour.
 - The Claude Code route keeps its own files (MG-4610) and is outside, as are the AI actions that keep answers in the song's task
   record.
