@@ -138,7 +138,9 @@ private slots:
             const auto backend = std::make_shared<FixedKeyring>(s);
             const SecretServiceCredentialStore service(backend);
             const KeychainCredentialStore keychain(backend);
-            const auto a = service.holds(QStringLiteral("t")), b = keychain.holds(QStringLiteral("t"));
+            // MG-4741: in a test run a store answers only for a name below MidiGenesis/test/; any other is "nothing stored".
+            const QString target = QStringLiteral("MidiGenesis/test/cap0014");
+            const auto a = service.holds(target), b = keychain.holds(target);
             if (a.ok() != b.ok()) return -2;
             return a.ok() ? (a.value() && b.value() ? 1 : 0) : -1;
         };
