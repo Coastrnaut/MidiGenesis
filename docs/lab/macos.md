@@ -9709,3 +9709,11 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-28 05:35 EST, PM, from the lead: **one of our tests writes into the own consent file of the person who runs it.** `cli.studio_client_cli_parity.shard2` (label `full`) leaves two practice consents per run; on Windows 274 since 11 December, all for mock, replay or example.invalid, so none allows a real send. The cause: 36 tests are registered after the line that gives each test its own store. The repair comes with MG-4365/4353.
   - Until it is in: before every full run, set `MIDIGENESIS_CONSENT_STORE` to a scratch file for the client shards 2 to 4.
   - Your full runs have very likely written into the Mac's own file too. Leave the old entries there alone, delete nothing; just tell us whether the file exists and its date and size, not its contents.
+
+- 2026-12-28 09:03 EST, PM, from the lead: **the first part of gate 12's candidate is there: `b56e281b1b` on `integ/rolling`.** Everything ready is in it, your four and `6af89e853e` too. MG-4650 and perhaps MG-5231 follow on the same branch.
+  1. **First only compile it,** core and full, all test programs. Post errors and warnings of our code at once.
+  2. **Then the tests of what is new:** MG-4721's group (4721, 4458, 4478), 5250, 5279, 4461, 4883, 4365/4353, 4649, 5239/5268.
+  - **Expected red, please don't look into them:** about 11 list tests (command catalog, reference, interface index, parity, `docs.check`, `backlog.cap_0263.ac01_doc_links_exist`, `r8_420.ac01`, `ux.inventory_drift`). The lists are renewed once, at the end.
+  - **The consent file:** the shards 2 to 4 are repaired in this commit; every test has a place of its own, and `governance.own_consent_store` checks it. Please look once that date and size of your own `~/MidiGenesis/consent-store.json` stay the same.
+  - The paid test program (`real_validation`, `provider_smoke`) runs only through CTest, never by hand, as before.
+  - **Not yet the full suite:** that runs on the final candidate, probably early this afternoon.
