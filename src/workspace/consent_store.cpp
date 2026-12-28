@@ -360,8 +360,8 @@ bool consentPlaceIsGiven() { return userSettingsFolderIsSet() || environmentPath
 ConsentStoreFile::ConsentStoreFile(fs::path path, ConsentStoreOptions options)
     : path_(std::move(path)), options_(options), withdrawals_(ConsentWithdrawals::at(path_)) {}
 
-Result<ConsentSnapshot> ConsentStoreFile::load() const {
-    auto s = readFile(options_.lockWait);
+Result<ConsentSnapshot> ConsentStoreFile::load(WhenHeld held) const {
+    auto s = readFile(held);
     if (!s.ok()) return s;
     const auto view = withdrawals_->read();  // after the file: a withdrawal of this moment is seen
     if (!view.ok()) return view.error();
@@ -372,9 +372,9 @@ Result<ConsentSnapshot> ConsentStoreFile::load() const {
     return s;
 }
 
-Result<ConsentSnapshot> ConsentStoreFile::loadWithoutWithdrawals() const { return readFile(options_.lockWait); }
+Result<ConsentSnapshot> ConsentStoreFile::loadWithoutWithdrawals(WhenHeld held) const { return readFile(held); }
 
-Result<ConsentSnapshot> ConsentStoreFile::readFile(std::chrono::milliseconds openWait) const {
+Result<ConsentSnapshot> ConsentStoreFile::readFile(WhenHeld held) const {
     std::error_code ec;
     if (!fs::exists(path_, ec)) {
         if (ec) return err("ws.consent.store_io", "the consent store cannot be read: " + ec.message());
@@ -383,7 +383,7 @@ Result<ConsentSnapshot> ConsentStoreFile::readFile(std::chrono::milliseconds ope
     // MG-4201: on Windows the file cannot be opened for a moment while another program's update renames its new copy
     // over it. The open is tried again within the lock wait; a file that stays unopenable is still refused.
     std::ifstream in(path_, std::ios::binary);
-    const auto deadline = std::chrono::steady_clock::now() + openWait;
+    const auto deadline = std::chrono::steady_clock::now() + (held == WhenHeld::Wait ? options_.lockWait : std::chrono::milliseconds(0));
     while (!in && std::chrono::steady_clock::now() < deadline) {
         std::this_thread::sleep_for(options_.lockStep);
         in.clear();
@@ -420,7 +420,7 @@ Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& 
     lockPath += ".lock";
     StoreLock lock(lockPath, options_);
     if (!lock.held()) return storeBusy();
-    auto snap = readFile(options_.lockWait);
+    auto snap = readFile(WhenHeld::Wait);
     if (!snap.ok()) return snap.error();
     ConsentSnapshot s = std::move(snap).take();
     // MG-4365: `change` sees the grants that count. One that was taken back is dropped here; one in doubt is kept aside.
@@ -486,13 +486,14 @@ Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& 
 }
 
 std::int64_t ConsentStoreFile::highestNote() const {
-    const auto s = readFile(std::chrono::milliseconds(0));
+    const auto s = readFile(WhenHeld::GiveUp);
     return s.ok() ? highestNoteOf(s.value().grants) : 0;
 }
 
-ConsentStoreFile::Withdrawn ConsentStoreFile::withdraw(const Withdrawal& w) {
+ConsentStoreFile::Withdrawn ConsentStoreFile::withdraw(const Withdrawal& w, const std::function<void()>& inForce) {
     Withdrawn out;
     if (auto n = withdrawals_->withdraw(w, highestNote()); !n.ok()) out.stored = n.error();
+    if (inForce) inForce();
     std::error_code ec;
     // What was taken back leaves the file. Without an entry in the record it leaves all the same, so that a restart doesn't
     // bring it back; with one, a yes that another program has got since then stays.
@@ -505,9 +506,9 @@ bool consentCoversMaterial(const ConsentGrant& grant, bool importedMaterial) {
 }
 
 Result<std::optional<ConsentGrant>> ConsentStoreFile::findProvider(std::string_view provider, std::string_view destination,
-                                                                   std::string_view model, int textVersion) const {
+                                                                   std::string_view model, int textVersion, WhenHeld held) const {
     using R = Result<std::optional<ConsentGrant>>;
-    auto s = load();
+    auto s = load(held);
     if (!s.ok()) return R(s.error());
     for (const auto& g : s.value().grants)
         if (sameProvider(g, provider, destination, model) && g.textVersion >= textVersion) return std::optional<ConsentGrant>(g);

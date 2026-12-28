@@ -145,10 +145,13 @@ public:
 
     // The grants that count now, the import markers and the rights answers. A missing file is an empty store. Errors:
     // ws.consent.store_damaged, ws.consent.store_io, ws.consent.withdrawals_unreadable (no consent counts then).
-    Result<ConsentSnapshot> load() const;
+    // `held`: another program has the file in use. Wait: tried again for up to lockWait. GiveUp: ws.consent.store_io at once;
+    // for what is read before a withdrawal, because nothing may delay that.
+    enum class WhenHeld { Wait, GiveUp };
+    Result<ConsentSnapshot> load(WhenHeld held = WhenHeld::Wait) const;
     // The whole file, without asking whether a grant still counts. Only for the rights answers and the import markers,
     // which no withdrawal covers, and for counting what a withdrawal takes back. Never a consent.
-    Result<ConsentSnapshot> loadWithoutWithdrawals() const;
+    Result<ConsentSnapshot> loadWithoutWithdrawals(WhenHeld held = WhenHeld::Wait) const;
     // Runs `change` on a fresh snapshot (the grants that count) under the lock and replaces the file atomically when it
     // returns ok. A grant that was taken back leaves the file; one in doubt stays in it and still does not count.
     // Errors: ws.consent.store_damaged (file untouched), ws.consent.store_busy (also: the lock was taken over while this
@@ -159,12 +162,13 @@ public:
     // MG-4365: takes back what `w` covers. `stored`: the entry in the record of withdrawals; no lock is needed for it, and
     // only with it the person may be told that the consent was withdrawn. `cleared`: whether the old grants left this file
     // too; with a stored entry they do not count any more in any case. When `stored` failed, only leaving the file ends them
-    // for other programs and after a restart.
+    // for other programs and after a restart. `inForce` is called between the two: the withdrawal holds in this program in any
+    // case, and in every other one when it was stored; clearing the file can still wait for another program.
     struct Withdrawn {
         Status stored = okStatus();
         Status cleared = okStatus();
     };
-    Withdrawn withdraw(const Withdrawal& w);
+    Withdrawn withdraw(const Withdrawal& w, const std::function<void()>& inForce = {});
     // The highest note of the grants in the file, read once without waiting; 0 when it can't be read. For the numbers of
     // the record of withdrawals.
     std::int64_t highestNote() const;
@@ -173,7 +177,7 @@ public:
 
     // Provider grants (studio window). A grant given under an older consent text than `textVersion` is not found.
     Result<std::optional<ConsentGrant>> findProvider(std::string_view provider, std::string_view destination, std::string_view model,
-                                                     int textVersion = kConsentTextVersion) const;
+                                                     int textVersion = kConsentTextVersion, WhenHeld held = WhenHeld::Wait) const;
     Status recordProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor,
                           UtcTime at, std::string_view source = "recorded", std::string_view importMarker = {},
                           int textVersion = kConsentTextVersion, std::string_view rights = {});
@@ -186,7 +190,7 @@ public:
     Result<std::vector<ConsentGrant>> providerGrants() const;  // sorted by provider, destination, model
 
 private:
-    Result<ConsentSnapshot> readFile(std::chrono::milliseconds openWait) const;
+    Result<ConsentSnapshot> readFile(WhenHeld held) const;
     // update(), and the grants that `remove` covers leave the file whatever the record of withdrawals says.
     Status rewrite(const std::function<Status(ConsentSnapshot&)>& change, const Withdrawal* remove);
 
