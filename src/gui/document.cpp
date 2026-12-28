@@ -16,6 +16,8 @@
 #include <mutex>
 #include <thread>
 
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/provenance_rights.h"
@@ -1010,6 +1012,28 @@ std::optional<Error> StudioDocument::unreadableRecovery() const {
     if (ws_ || journalPath_.isEmpty() || !file.isFile() || file.size() == 0) return std::nullopt;
     const auto song = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     return song.ok() ? std::nullopt : std::optional<Error>(song.error());
+}
+
+QString StudioDocument::setAsideUnreadableJournal() {
+    if (ws_ || journalPath_.isEmpty()) return {};
+    const QFileInfo file(journalPath_);
+    const QString suffix = file.completeSuffix().isEmpty() ? QString() : "." + file.completeSuffix();
+    const QString stamp = QDateTime::currentDateTimeUtc().toString("yyyyMMdd'T'HHmmss'Z'");
+    for (int n = 1; n <= 99; ++n) {
+        const QString target =
+            file.dir().filePath(file.baseName() + ".unreadable-" + stamp + (n > 1 ? "-" + QString::number(n) : QString()) + suffix);
+        if (QFileInfo::exists(target)) continue;
+        const auto from = mg::pathFromUtf8(journalPath_.toStdString());
+        const auto to = mg::pathFromUtf8(target.toStdString());
+        std::error_code ec;
+        const bool moved = platform::tryWhileHeld({from}, [&] {  // a scanner may hold it for a moment (MG-5245)
+            ec.clear();
+            std::filesystem::rename(from, to, ec);
+            return !ec;
+        });
+        return moved ? target : QString();
+    }
+    return {};
 }
 
 Status StudioDocument::recover() {

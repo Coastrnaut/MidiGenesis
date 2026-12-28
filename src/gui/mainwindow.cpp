@@ -1786,12 +1786,20 @@ void MainWindow::applyFollowPlayhead(bool on) {
 
 bool MainWindow::checkRecovery() {
     if (!doc_->hasRecovery()) {
-        // MG-4496: a file that can't be read is said plainly and kept: this window writes beside it and never deletes it.
+        // MG-4496: a file that can't be read is said plainly and kept, never written or deleted. Ruling 510 (R1): it is moved aside, so
+        // the usual journal goes on and a later crash is offered; only when it can't be moved does this window write beside it.
         if (const auto why = doc_->unreadableRecovery()) {
             const QString path = QDir::toNativeSeparators(doc_->journalPath());
-            QString said = tr("The recovery file %1 can't be read (%2). It is kept; delete it if you don't need it.")
-                               .arg(path, QString::fromStdString(why->message));
-            if (!doc_->keepJournalForLater()) said += " " + tr("Autosave is off in this window because no free journal name was found.");
+            const QString reason = QString::fromStdString(why->message);
+            const QString aside = doc_->setAsideUnreadableJournal();
+            QString said;
+            if (!aside.isEmpty()) {
+                said = tr("The recovery file %1 can't be read (%2). It is moved to %3 and kept; delete it if you don't need it.")
+                           .arg(path, reason, QDir::toNativeSeparators(aside));
+            } else {
+                said = tr("The recovery file %1 can't be read (%2). It is kept; delete it if you don't need it.").arg(path, reason);
+                if (!doc_->keepJournalForLater()) said += " " + tr("Autosave is off in this window because no free journal name was found.");
+            }
             statusBar()->showMessage(said);
         }
         return false;

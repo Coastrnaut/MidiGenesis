@@ -137,6 +137,9 @@ public:
     bool hasRecovery() const;
     // MG-4496: why a recovery journal that exists and isn't empty gives no song; nothing when it gives one or there is none.
     std::optional<Error> unreadableRecovery() const;
+    // MG-4496 (ruling 510, R1): moves that file aside, bytes unchanged, under a name no file has ("recovery.unreadable-<UTC>.mgj"), so this
+    // window and later ones go on with the usual journal and a later crash is offered. Returns the new path; empty when it couldn't be moved.
+    QString setAsideUnreadableJournal();
     Status recover();
     // MG-345: the journal path is shared by studio windows of the same user, so a window clears it only when it wrote
     // (or recovered) it itself during this run, unless `force` (the person explicitly declined the recovery offer).
