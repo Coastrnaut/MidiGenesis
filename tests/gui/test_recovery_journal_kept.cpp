@@ -24,8 +24,11 @@
 
 #include <chrono>
 #include <future>
+#include <memory>
+#include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 using namespace mg;
 using namespace mg::gui;
@@ -102,6 +105,45 @@ private:
     QTimer timer_;
     QPointer<QWidget> last_;
     int answered_ = 0;
+};
+// Another studio: holds named locks on its own thread (on Windows a named lock is the thread's own) until it is released or goes
+// away, so a check that fails first still ends the thread (fourth reading).
+class OtherStudio {
+public:
+    explicit OtherStudio(const std::vector<std::string>& names) {
+        std::promise<bool> taken;
+        std::future<bool> got = taken.get_future();
+        std::future<void> released = release_.get_future();
+        thread_ = std::thread([names, &taken, released = std::move(released)]() mutable {
+            std::vector<std::unique_ptr<platform::NamedProcessLock>> locks;
+            bool all = true;
+            for (const std::string& n : names) {
+                locks.push_back(std::make_unique<platform::NamedProcessLock>(n));
+                all = locks.back()->acquire(false) && all;
+            }
+            taken.set_value(all);
+            released.wait();
+        });
+        held_ = got.get();
+    }
+    ~OtherStudio() { release(); }
+    OtherStudio(const OtherStudio&) = delete;
+    OtherStudio& operator=(const OtherStudio&) = delete;
+    void release() {
+        if (!thread_.joinable()) return;
+        release_.set_value();
+        thread_.join();
+    }
+    bool held() const { return held_; }
+
+private:
+    std::promise<void> release_;
+    std::thread thread_;
+    bool held_ = false;
+};
+std::string lockOf(const QString& path) { return StudioDocument::journalLockNameFor(path); }
+struct NoBeforeMarkHook {  // takes the test hook away again, also when a check fails
+    ~NoBeforeMarkHook() { StudioDocument::setBeforeMarkForTest({}); }
 };
 }  // namespace
 
@@ -313,15 +355,8 @@ private slots:
         QTemporaryDir d;
         const QString beside = d.filePath("recovery-2.mgj");
         QVERIFY(RecoveryJournal(beside.toStdString()).append(song(5)).ok());
-        std::promise<bool> taken;
-        std::promise<void> release;
-        std::thread other([&] {  // holds recovery-2.mgj (a song) and recovery-3.mgj (a name not written yet)
-            platform::NamedProcessLock lock(StudioDocument::journalLockNameFor(beside));
-            platform::NamedProcessLock next(StudioDocument::journalLockNameFor(d.filePath("recovery-3.mgj")));
-            taken.set_value(lock.acquire(false) && next.acquire(false));
-            release.get_future().wait();
-        });
-        QVERIFY(taken.get_future().get());
+        OtherStudio other({lockOf(beside), lockOf(d.filePath("recovery-3.mgj"))});  // a song, and a name not written yet
+        QVERIFY(other.held());
         {
             MainWindow w(opts(d));
             int offered = 0;
@@ -341,8 +376,7 @@ private slots:
             QVERIFY(w.document()->keepJournalForLater());  // recovery-2.mgj exists, recovery-3.mgj is another studio's
             QCOMPARE(QFileInfo(w.document()->journalPath()).fileName(), QString("recovery-4.mgj"));
         }
-        release.set_value();
-        other.join();
+        other.release();
         MainWindow next(opts(d));
         next.setRecoveryOfferDecider([] { return JournalOffer::Restore; });
         QVERIFY2(next.checkRecovery(), qPrintable(next.statusText()));
@@ -353,11 +387,12 @@ private slots:
     // and is named; after Discard the next start offers the other. The file times are set by hand, so the clock doesn't matter.
     void twoSongFilesWrittenLastOffered() {
         QTemporaryDir d;
-        const QString older = d.filePath("recovery-2.mgj"), later = d.filePath("recovery-3.mgj");
-        QVERIFY(RecoveryJournal(older.toStdString()).append(song(5)).ok());
-        QVERIFY(RecoveryJournal(later.toStdString()).append(song(7)).ok());
+        // T3 (fourth reading): the file written last has the lower number, so a choice by number fails.
+        const QString later = d.filePath("recovery-2.mgj"), older = d.filePath("recovery-3.mgj");
+        QVERIFY(RecoveryJournal(later.toStdString()).append(song(5)).ok());
+        QVERIFY(RecoveryJournal(older.toStdString()).append(song(7)).ok());
         const QDateTime now = QDateTime::currentDateTimeUtc();
-        for (const auto& [path, age] : {std::pair{older, 100}, std::pair{later, 50}}) {
+        for (const auto& [path, age] : {std::pair{later, 50}, std::pair{older, 100}}) {
             QFile f(path);
             QVERIFY(f.open(QIODevice::ReadWrite));
             QVERIFY(f.setFileTime(now.addSecs(-age), QFileDevice::FileModificationTime));
@@ -367,14 +402,56 @@ private slots:
             MainWindow w(opts(d));
             w.setRecoveryOfferDecider([] { return JournalOffer::Discard; });
             QVERIFY(!w.checkRecovery());
-            QVERIFY2(w.statusText().contains("Discarded") && w.statusText().contains("recovery-2.mgj"), qPrintable(w.statusText()));
+            QVERIFY2(w.statusText().contains("Discarded") && w.statusText().contains("recovery-3.mgj"), qPrintable(w.statusText()));
             QVERIFY(!QFileInfo::exists(later));  // the offered one, written last, was discarded
             QCOMPARE(bytes(older), olderBytes);
         }
         MainWindow next(opts(d));
         next.setRecoveryOfferDecider([] { return JournalOffer::Restore; });
         QVERIFY2(next.checkRecovery(), qPrintable(next.statusText()));
-        QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 65);
+        QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 67);
+    }
+
+    // MG-4496 (fourth reading, T2 and B3): the gap between looking and taking. Another start takes recovery-3.mgj there: the refusal
+    // inside the start's choice leaves it out, unnamed, and the next newest is offered. Another start takes recovery-4.mgj, decides
+    // and closes there (the file is gone): it is left out too. A name that another start takes in the same gap makes
+    // keepJournalForLater take the next number.
+    void journalTakenBetweenLookAndTake() {
+        QTemporaryDir d;
+        int age = 100;
+        for (const int n : {2, 3, 4}) {  // recovery-4.mgj is written last, then recovery-3.mgj
+            const QString path = d.filePath(QString("recovery-%1.mgj").arg(n));
+            QVERIFY(RecoveryJournal(path.toStdString()).append(song(n)).ok());
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.setFileTime(QDateTime::currentDateTimeUtc().addSecs(-(age -= 30)), QFileDevice::FileModificationTime));
+        }
+        std::unique_ptr<OtherStudio> other;
+        bool goneLookedAt = false;
+        StudioDocument::setBeforeMarkForTest([&](const QString& p) {
+            const QString name = QFileInfo(p).fileName();
+            if (name == "recovery-4.mgj" && !goneLookedAt) goneLookedAt = QFile::remove(p);
+            if (name == "recovery-3.mgj" && !other) other = std::make_unique<OtherStudio>(std::vector<std::string>{lockOf(p)});
+        });
+        const NoBeforeMarkHook noHook;
+        {
+            MainWindow w(opts(d));
+            w.setRecoveryOfferDecider([] { return JournalOffer::Restore; });
+            QVERIFY2(w.checkRecovery(), qPrintable(w.statusText()));
+            QVERIFY(goneLookedAt && other && other->held());
+            QCOMPARE(w.document()->comp().tracks[0].notes[0].pitch, 62);  // recovery-2.mgj
+            QCOMPARE(QFileInfo(w.document()->journalPath()).fileName(), QString("recovery-2.mgj"));
+            QVERIFY2(!w.statusText().contains("recovery-3.mgj") && !w.statusText().contains("recovery-4.mgj"), qPrintable(w.statusText()));
+        }
+        QTemporaryDir e;
+        std::unique_ptr<OtherStudio> took;
+        StudioDocument::setBeforeMarkForTest([&](const QString& p) {
+            if (QFileInfo(p).fileName() == "recovery-2.mgj" && !took) took = std::make_unique<OtherStudio>(std::vector<std::string>{lockOf(p)});
+        });
+        MainWindow w(opts(e));
+        QVERIFY(w.document()->keepJournalForLater());
+        QVERIFY(took && took->held());
+        QCOMPARE(QFileInfo(w.document()->journalPath()).fileName(), QString("recovery-3.mgj"));
     }
 
     // MG-4496 (ruling 510, R1): after an unreadable recovery file, a later crash is still offered at the next start.
