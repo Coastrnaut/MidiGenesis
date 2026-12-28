@@ -249,7 +249,7 @@ Status writeCountFile(const QString& path, const std::map<QString, CountLine>& l
     for (const auto& [way, line] : lines) text += (way + QLatin1Char(' ')).toUtf8() + mg::ws::formatUtc(line.from).c_str() + '\n';
     f.write(text);
     if (!f.commit()) return Status::fail("params.song_count", ("the start of the count cannot be written to " + path + ": " + f.errorString()).toStdString());
-    return Status{};
+    return okStatus();
 }
 QString wayName(ProviderKind k) { return QString::fromStdString(mg::ai::providerKindName(k)); }
 }  // namespace
