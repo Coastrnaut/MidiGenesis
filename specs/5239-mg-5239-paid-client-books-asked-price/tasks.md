@@ -22,9 +22,9 @@
 - [ ] T005 [US1] Write `booksTheAnsweringModel` in tests/qt/test_real_validation_budget.cpp: each row of FR-001 with the amount worked out by hand, read from the spend file, the journal, the run's limit (`--allowance-usd`) and the key ring file; also `price_unknown` (FR-001, FR-002, FR-004)
 - [ ] T006 [US1] Write `anErrorThatIsNotFreeKeepsItsWorstCase` there: a rate error with another status than 429 keeps the worst case in the journal, a 429 books 0 in the journal and the worst case in the spend file, and the start check accepts both files (FR-003)
 - [x] T007 [US1] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183, and row by row `mg5239-run/red3-test.log`, 4bd2f94794) Run the tests of T005 and T006 on the commit with only the tests; keep the red log with its commit
-- [ ] T008 [US1] Fill `driverPrices` with every confirmed price without a prompt limit and the asked model's price in tests/tools/real_validation.cpp (research.md R1)
-- [ ] T009 [US1] Write `bookedFor` and use it in `WireGuard::send` for the spend file, the run total and the journal; add `price_unknown` (FR-001 to FR-005)
-- [ ] T010 [US1] Give `journalSettle` the booked amount; 0 only when the kind and the closed list both say so (FR-003)
+- [x] T008 [US1] (`test_real_validation_budget`, the key's amount for another model: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Fill `driverPrices` with every confirmed price without a prompt limit and the asked model's price in tests/tools/real_validation.cpp (research.md R1)
+- [x] T009 [US1] (`test_real_validation_budget`, `booksTheAnsweringModel`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Write `bookedFor` and use it in `WireGuard::send` for the spend file, the run total and the journal; add `price_unknown` (FR-001 to FR-005)
+- [x] T010 [US1] (`test_real_validation_budget`, `anErrorThatIsNotFreeKeepsItsWorstCase`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Give `journalSettle` the booked amount; 0 only when the kind and the closed list both say so (FR-003)
 
 ## Phase 3: User Story 2 - Two programs change the key ring and nothing is lost (P1)
 
@@ -36,10 +36,10 @@
 - [ ] T012 [US2] Write tests/ai/multikey/key_ring_file_check.cpp and register `core.key_ring_file` in tests/ai/multikey/multikey.cmake: scenarios 1 to 6 of User Story 2; two threads and two programs with 200 changes each (SC-002); two spellings of one path; a file that doesn't exist yet; a program that ends while it holds the lock (FR-006 to FR-009, FR-011)
 - [x] T013 [P] [US2] (`closeout/judge-5239-spec.md`, at 67a2e13183; both tests are unchanged since) Write tests/cli/studio/keys/key_ring_busy_check.cpp, registered as `cli.mg5239_busy_key_ring`, and add to tests/cli/studio/keys/test_keys_panel.cpp: a busy file changes nothing, leaves no new secret behind and shows the text of the contract; showing the ring doesn't wait (FR-008, FR-010, FR-011)
 - [x] T014 [US2] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183, and `mg5239-run/red3-test.log`, 4bd2f94794) Run T012 and T013 on the commit with only the tests; keep the red log
-- [ ] T015 [US2] Write the lock, the reading and the comparison in src/ai/keys/key_ring.cpp; each changing action of the session starts with them; a failed step in reserve, settle or credit used up stops the session (FR-006 to FR-009)
+- [x] T015 [US2] (`core.key_ring_file`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Write the lock, the reading and the comparison in src/ai/keys/key_ring.cpp; each changing action of the session starts with them; a failed step in reserve, settle or credit used up stops the session (FR-006 to FR-009)
 - [ ] T016 [US2] Let `ensureRing` in tests/tools/real_validation.cpp follow the file; a stopped session ends the run with exit 3 (FR-007 to FR-009)
-- [ ] T017 [US2] Hold the file in `keys add`, `caps`, `import`, `remove` and `terms` in src/cli/studio/studio_keys.cpp (FR-006, FR-010)
-- [ ] T018 [US2] Hold the file in the three actions of src/gui/keys_panel.cpp (FR-006, FR-010)
+- [x] T017 [US2] (`cli.mg5239_busy_key_ring`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Hold the file in `keys add`, `caps`, `import`, `remove` and `terms` in src/cli/studio/studio_keys.cpp (FR-006, FR-010)
+- [x] T018 [US2] (`gui.r6_keys_panel`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Hold the file in the three actions of src/gui/keys_panel.cpp (FR-006, FR-010)
 
 ## Phase 4: User Story 3 - No option of the paid client reaches a key without a record (P1)
 
@@ -91,16 +91,16 @@
 - [ ] T047 [US2] Write `anotherSharesFileCantBeRead` in tests/qt/test_real_validation_budget.cpp and `damagedShare` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_damaged_share`): a folder in place of the file, a damaged line, a cut-off last line; nothing sent, file and line named; the dry run says refused; a file that doesn't exist counts as 0 (FR-028)
 - [x] T048 [US3] (`mg5239-run/red3-test.log`, 4bd2f94794: for each of the seven commands the first red line is one with a share) In `noSafeLookingOptionReachesAKey` try each line with a share first, so that the dangerous line is the first one seen red (T022)
 - [x] T049 (`mg5239-run/red3-test.log`, 4bd2f94794: 10 of 45 tests red) Run T043 to T048 on the commit with only the tests; keep the red log, its first line names the commit
-- [ ] T050 [US1] Write `bookAnswer` in include/midigenesis/ai/budget.h and src/ai/keys/budget.cpp and use it in `KeyRolloverProvider::send` and `bookedFor` (FR-001)
-- [ ] T051 [US1] Stop the run in `WireGuard::send` in tests/tools/real_validation.cpp after another model's answer (FR-024, FR-025)
-- [ ] T052 [US2] Write `setExtraRecord` and the texts of a run in src/ai/keys/key_ring.cpp, the two lines in `ensureRing` and `sharesGate` in tests/tools/real_validation.cpp (FR-026, FR-027, FR-029)
-- [ ] T053 [US2] Let the reader of the spend file say that a file can't be read, and refuse in `sharesGate`, in the limit over all shares and in the dry run; show it in `spend-total` (FR-028)
+- [x] T050 [US1] (`test_real_validation_budget`, the rows with one good count or no known price: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Write `bookAnswer` in include/midigenesis/ai/budget.h and src/ai/keys/budget.cpp and use it in `KeyRolloverProvider::send` and `bookedFor` (FR-001)
+- [x] T051 [US1] (`theRunStopsAfterAnotherModelsAnswer` and `fullsong.fsc_other_model`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Stop the run in `WireGuard::send` in tests/tools/real_validation.cpp after another model's answer (FR-024, FR-025)
+- [x] T052 [US2] (`aDearAnswerWhileTheKeyListIsBusy`, `fullsong.fsc_missing_amount` and `core.key_ring_file`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/green1-test.log`, 4104f5dd16) Write `setExtraRecord` and the texts of a run in src/ai/keys/key_ring.cpp, the two lines in `ensureRing` and `sharesGate` in tests/tools/real_validation.cpp (FR-026, FR-027, FR-029)
+- [x] T053 [US2] (`anotherSharesFileCantBeRead` and `fullsong.fsc_damaged_share`: red in `mg5239-run/red3-test.log`, 4bd2f94794, green in `mg5239-run/wide1-test.log`, 6c79b57dc0; the line in `spend-total` was written after the code and seen green only) Let the reader of the spend file say that a file can't be read, and refuse in `sharesGate`, in the limit over all shares and in the dry run; show it in `spend-total` (FR-028)
 
 ## Phase 6: Together
 
 - [ ] T029 Syntax check of every changed .cpp in the quick pool, after gate 10 has ended
 - [ ] T030 Build `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests` on the lead's word; run the line of quickstart.md; keep the log (SC-001 to SC-006)
-- [ ] T031 Write one patch for each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027 and FR-028 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
+- [x] T031 (13 patches in `C:/GIT/MidiGenesis-tmp/mg5239-faults`, `apply-check.log` there, 6c79b57dc0; none was run) Write one patch for each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027 and FR-028 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
 - [ ] T032 Run the planted faults, after the owner has agreed; each turns its test red (FR-020)
 - [ ] T033 An outside reader compares the new words with contracts/booking-and-refusals.md and hands the list to the owner (FR-018)
 - [ ] T034 An outside reader converges this folder with the code after the last change and adds what is missing as tasks
@@ -119,3 +119,4 @@
 
 - 2026-12-27: written by the author of this branch.
 - 2026-12-27: an outside reader read the folder at 67a2e13183 (`C:/GIT/MidiGenesis-tmp/closeout/judge-5239-spec.md`); ruling 469 settles its points O1 to O5. Phase 5c and the changes in spec.md, plan.md, research.md, data-model.md, quickstart.md and the contract come from it and haven't been read yet.
+- 2026-12-27: the code of Phases 2, 3, 5b and 5c is in. The boxes of tests that changed with ruling 469 (T005, T006, T012, T019, T038, T040, T043 to T047) stay open for the outside converge, and so do T016, T029, T030 and T042, which no log shows in full.

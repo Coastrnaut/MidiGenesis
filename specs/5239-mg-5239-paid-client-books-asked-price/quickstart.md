@@ -5,10 +5,10 @@ Nobody starts `real_validation` or `mg_real_run` by hand (FR-019). Everything be
 Not before the engineering lead gives the word: configure once, then build `mg_core_tests`, `mg_qt_tests`, `mg_studio_tests` through the build pool, then:
 
 ```text
-ctest --preset agent-ninja-release -R "key_ring|keyring|multikey|failover_policy|provider_budget_sqlite|real_validation_(authz|budget)|keys_panel|keys_cli|busy_key_ring" -j 8 --timeout 900
+ctest --preset agent-ninja-release -R "key_ring|keyring|multikey|failover_policy|provider_budget_sqlite|real_validation_(authz|budget)|keys_panel|keys_cli|busy_key_ring|fullsong\.fsc_" -E "^(test_credentials.*|governance\.r6_multikey_redaction)$" -j 8 --timeout 900
 ```
 
-`test_real_validation_connect` isn't run by an agent; the gate runs it.
+`test_real_validation_connect` and the two names after `-E` aren't run by an agent, because they use the key store of the computer; the gate runs them.
 
 | What | Test | Expected |
 |---|---|---|
