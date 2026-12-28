@@ -46,7 +46,26 @@ bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c 
 // has the term "Greta" replaced. The alias pass keeps wordChar.
 bool termChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
 
-std::string replaceTerm(const std::string& in, const std::string& term, int* count) {
+// MG-4717 FR-012 (ruling 505): in[from, to) is, or lies in, one of the program's own names, which a personal word never changes:
+// the key of a JSON object ("max":), or a word of small letters and digits joined with '_' (max_velocity). Both begin with a small
+// letter, so "Song_for_Max" and "Max": are the person's words.
+bool ownName(const std::string& in, std::size_t from, std::size_t to) {
+    while (from > 0 && wordChar(in[from - 1])) --from;
+    while (to < in.size() && wordChar(in[to])) ++to;
+    const std::string_view word(in.data() + from, to - from);
+    if (!std::islower(static_cast<unsigned char>(word.front())) || !std::all_of(word.begin(), word.end(), wordChar)) return false;
+    const bool small = std::none_of(word.begin(), word.end(), [](char c) { return std::isupper(static_cast<unsigned char>(c)) != 0; });
+    if (small && word.back() != '_' && word.find('_') != std::string_view::npos) return true;
+    if (from == 0 || in[from - 1] != '"') return false;
+    while (to < in.size() && in[to] == '\\') ++to;  // JSON inside a JSON text
+    if (to >= in.size() || in[to] != '"') return false;
+    const std::size_t next = in.find_first_not_of(" \t\r\n", to + 1);
+    return next != std::string::npos && in[next] == ':';
+}
+
+enum class Words { Text, Name };  // running text keeps the program's own names; the name of a track, section or song has none
+
+std::string replaceTerm(const std::string& in, const std::string& term, Words kind, int* count) {
     if (term.size() < 3) return in;
     std::string lowerIn(in), lowerTerm(term);
     std::transform(lowerIn.begin(), lowerIn.end(), lowerIn.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
@@ -56,7 +75,7 @@ std::string replaceTerm(const std::string& in, const std::string& term, int* cou
     while ((pos = lowerIn.find(lowerTerm, pos)) != std::string::npos) {
         const bool startOk = pos == 0 || !termChar(in[pos - 1]);
         const bool endOk = pos + term.size() >= in.size() || !termChar(in[pos + term.size()]);
-        if (startOk && endOk) {
+        if (startOk && endOk && (kind == Words::Name || !ownName(in, pos, pos + term.size()))) {
             out.append(in, last, pos - last);
             out += "[personal]";
             last = pos + term.size();
@@ -114,7 +133,8 @@ void clearSessionSecrets() {
     secretStore().clear();
 }
 
-std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report) {
+namespace {
+std::string redactWords(std::string_view text, const PrivacyPolicy& p, Words kind, RedactionReport* report) {
     // MG-1031: the boundary secret scanner (secret_scan.h) replaces the regular-expression passes. Listed values and
     // registered session secrets first, then the size limit (longer text is withheld as a whole), the long-run rule
     // (runs over 256 bytes become [long token], on every platform), the key, auth, e-mail and path passes, then
@@ -132,20 +152,23 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
         s = secretscan::replaceLongRuns(s, &r.secrets);
         s = secretscan::redactPatterns(s, r);
     }
-    // Personal terms (whole word, case-insensitive, length >= 3).
+    // Personal terms (whole word, case-insensitive, length >= 3; in running text never in the program's own names).
     for (const auto& term : p.personalTerms) {
         const int before = r.personal;
-        s = replaceTerm(s, term, &r.personal);
+        s = replaceTerm(s, term, kind, &r.personal);
         if (isIntentWord(term)) r.intentConflicts += r.personal - before;  // MG-1364
     }
     r.charsAfter = s.size();
     if (report) *report += r;
     return s;
 }
+}  // namespace
+
+std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report) { return redactWords(text, p, Words::Text, report); }
 
 std::string nameForProvider(std::string_view name, const PrivacyPolicy& p, RedactionReport* report) {
     // Redacted before it is cut, so that no half of a secret is left that the scanner would not know.
-    return text::cutBetweenLetters(redactText(text::oneLine(name), p, report), kMaxNameBytes);
+    return text::cutBetweenLetters(redactWords(text::oneLine(name), p, Words::Name, report), kMaxNameBytes);
 }
 
 std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, RedactionReport* report) {
@@ -403,24 +426,28 @@ std::optional<std::string> cutEnding(const std::string& sent, const std::string&
 // MG-4717 FR-011: with track names shared, each song track whose default sent name was cut gets a safe form: its name with the
 // person's policy applied to the whole name, then today's cut, keeping the default form's ending. A pair {default, safe} is
 // kept only where the two differ; a safe form equal to another name of the song or another safe form (any case) gets the
-// next " #<n>" ending. `tracks` is StructuredRequest::songTracks: per track an optional {sent name, alias} before {name, alias}.
+// next " #<n>" ending. FR-012: a name that isn't cut but looks like one of the program's own ("song_for_max") gets one too, as
+// the text pass would leave it. `tracks` is StructuredRequest::songTracks: per track an optional {sent name, alias} before {name, alias}.
 std::vector<TrackAlias> safeSharedNames(const std::vector<TrackAlias>& tracks, const PrivacyPolicy& p) {
     std::vector<TrackAlias> out;
     std::vector<std::string> used;
     for (const auto& t : tracks) used.push_back(lowerAscii(t.name));
-    for (std::size_t i = 0; i + 1 < tracks.size(); ++i) {
-        if (tracks[i].alias.empty() || tracks[i].alias != tracks[i + 1].alias) continue;
+    for (std::size_t i = 0; i < tracks.size(); ++i) {
         const std::string& sent = tracks[i].name;
-        const std::string& own = tracks[++i].name;
-        const auto ending = cutEnding(sent, nameForProvider(own, PrivacyPolicy{}));
-        if (!ending) continue;
-        std::string redacted = nameForProvider(own, p);
+        const bool two = i + 1 < tracks.size() && !tracks[i].alias.empty() && tracks[i].alias == tracks[i + 1].alias;
+        const std::string& own = two ? tracks[++i].name : sent;
+        auto ending = two ? cutEnding(sent, nameForProvider(own, PrivacyPolicy{})) : std::nullopt;
+        std::string redacted = nameForProvider(ending ? own : sent, p);
+        if (!ending) {
+            if (redacted == nameForProvider(redactText(sent, p), PrivacyPolicy{})) continue;  // the text pass gives the same
+            ending = std::string();
+        }
         if (redacted.empty()) redacted = "track";
         const auto form = [&](const std::string& end) { return text::cutBetweenLetters(redacted, kMaxSentTrackNameBytes - end.size()) + end; };
         std::string safe = form(*ending);
         if (safe == sent) continue;
         // the ending's id and its count (" #7" is 1, " #7 #2" is 2)
-        const std::size_t second = ending->find(" #", 2);
+        const std::size_t second = ending->empty() ? std::string::npos : ending->find(" #", 2);
         const std::string id = ending->substr(0, second);
         int again = second == std::string::npos ? 1 : std::stoi(ending->substr(second + 2));
         while (std::find(used.begin(), used.end(), lowerAscii(safe)) != used.end()) safe = form(id + " #" + std::to_string(++again));
@@ -479,7 +506,9 @@ StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p,
         // MG-611/MG-179: tool results are what a tool read from the song; they get the same redaction and limit.
         for (auto& x : t.toolResults) x.content = redacted(x.content, "a tool answer");
     }
-    for (auto& t : req.tools) t.description = redactSurfaceText(t.description, p, &r);
+    PrivacyPolicy ours = p;  // MG-4717 FR-012: a tool's description is the program's own text
+    ours.personalTerms.clear();
+    for (auto& t : req.tools) t.description = redactSurfaceText(t.description, ours, &r);
     if (report) *report += r;
     return req;
 }

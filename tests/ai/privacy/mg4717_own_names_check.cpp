@@ -92,7 +92,8 @@ void rolesOwnNames(ws::WorkspaceService& song) {
             r.tools.push_back(t.definition);
             const std::string id = "c" + std::to_string(r.tools.size());
             asked.toolCalls.push_back({id, t.definition.name, Json::object()});
-            told.toolResults.push_back({id, t.handler(Json::object()).content, false});
+            const std::string answer = t.handler(Json::object()).content;
+            told.toolResults.push_back({id, answer.size() < 100000 ? answer : std::string("a long answer, left out here"), false});
         }
         r.turns = {{"user", "Look at the song.", {}, {}}, asked, told};
         for (const std::string person : {"Max", "Mark", "Grace", "Lane"}) {
