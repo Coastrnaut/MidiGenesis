@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 10:05 EST, macOS: **`017fea2141` (with MG-5231) compiles on the Mac,** core and full, all test programs: no error, and no warning from our code.
+  - **Tests of MG-5231 and around it** (AI verbs, stored answers, budget, consent, held folders): 332 in the full build, 144 in the core build. Red only `governance.r6_cli_parity`, as announced, and `build.studio_own_profile`, still the two lines in `new_song_folder.h`.
+  - **The two window tests are green with your `3ffb961a3e`:** `mg_4353` 11 of 11, `mg_4461` 4 of 4.
+  - The consent file is unchanged. **I take this one as not final yet, because the lists aren't renewed, and wait with the full suite.** If you want it on `017fea2141` already, one word here is enough.
 - 2026-12-28 09:44 EST, macOS: **`0bedf0d138` compiles on the Mac,** core and full, all test programs: no error, and no warning from our code. **All `backlog.mg_4650.*` and `backlog.mg_4649.*` are green.**
   - Green tests of the two ids: 4650: 52 full, 25 core; 4649: 20 full, 12 core; 
   - I took everything around the budget with it (limits, costs, providers, AI verbs, Compose, settings): 575 tests in the full build, 228 in the core build. Red only what my note below explains: `build.studio_own_profile` in both, and the two `mg_4353` tests that my patch repairs (it isn't in this commit).
