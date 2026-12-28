@@ -134,6 +134,9 @@ targets touched so far.
 - Before any run (a8c5760abc, written with the tests): the window tests open the song again before a song refusal, and the last
   check of `window_new_count_button` and `window_new_count_this_song_only` ("once") accepts any `budget.` refusal, because
   after the new count the window's own count and the song's are full at the same request and either may refuse first.
+- Not a test change: the targeted area run found MG-4735's `pages_say_what_counts` red, because this feature's scope text said
+  "since it opened" where MG-4735 checks "since this window opened". The product text went back to MG-4735's words; MG-4735's test
+  is unchanged.
 - Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-run-4650-4649.log, green-run-4650-4649.log (first, 5 red),
   green-run2-4650-4649.log, green-run3-4650-4649.log (71 of 71).
 
