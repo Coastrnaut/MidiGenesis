@@ -30,6 +30,11 @@ Autonomous run: each answer is a careful default, not an answer of the owner.
 - Q: Does a text change, a change of the font or the language, or a resize still update the bar? → A: Yes, each of them is a
   reason to check the fit again; only a check whose inputs (the bar's width, its font, the texts of the controls and the sizes
   of the other widgets) are the same as at the last check does nothing.
+- Q: When does the second in which layouts are counted begin? → A: 200 ms after the bar was shown, or after the last change
+  (a width, a text, the font), once the window has handled the events waiting until then. That is its first chance to settle;
+  a correct bar has done its one or two layouts by then.
+- Q: How is "a language whose words are longer" tried, with a real translation? → A: no translation file: the controls get
+  longer full and short texts, as a translation would give them. The rule doesn't depend on the language, only on the texts.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -53,8 +58,8 @@ shows today.
    is left alone at each, **Then** each settles within the same bound, with the texts of today at that width.
 3. **Given** a settled narrow bar, **When** a control's text changes, **Then** the bar checks its fit again, shows the new text
    (short or full as today), and settles again within the same bound.
-4. **Given** a settled narrow bar, **When** its texts change to a language whose words are longer, **Then** it shortens as
-   many controls as it needs and settles within the same bound.
+4. **Given** a settled narrow bar, **When** its texts change to longer ones, as a language with longer words gives them,
+   **Then** it shortens as many controls as it needs and settles within the same bound.
 5. **Given** a settled narrow bar, **When** it is made wide again, **Then** every control shows its full text again and the bar
    settles within the same bound.
 
@@ -71,7 +76,7 @@ shows today.
 ### Functional Requirements
 
 - **FR-001**: A status bar that is left alone MUST be laid out at most 5 times in one second after it had its first chance to
-  settle, whatever its width.
+  settle (200 ms after it was shown or last changed), whatever its width.
 - **FR-002**: The texts shown MUST be as today at every width: the same controls short, shortened in the same order (lowest
   rank first, then in the order they were made), and the full text kept in the tooltip and the accessible description; a
   control whose text is its spoken name keeps today's rule for its accessible name.
