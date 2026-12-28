@@ -12,6 +12,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QPushButton>
+#include <QSpinBox>
 
 #include "../support/studio_accounts.h"
 #include "midigenesis/qt/provider_parameters.h"
@@ -81,6 +82,10 @@ private slots:
     void damagedCountRefused();
     void clockBehindRefused();
     void scopeWords();
+    void lowerLimitNoRoom();
+    void sameLimitNoRoom();
+    void raiseLimitRoom();
+    void newCountThisSongOnly();
 };
 
 // US1 AS2, FR-001/FR-002/FR-006: two requests under a limit of 2, the studio closed and the song opened again: the next request
@@ -100,7 +105,8 @@ void TestMg4650SongLimits::restartRefused() {
     QVERIFY2(said.contains("your request limit of 2 (this song used 2 in its studio windows since ") &&
                  said.contains(" UTC, this request up to 1); nothing was sent"),
              qPrintable(said));
-    QVERIFY2(said.contains(QString::fromLatin1(kStudioPage) + "; change it there, or choose Start a new count beside it"), qPrintable(said));
+    QVERIFY2(said.contains(QString::fromLatin1(kStudioPage) + "; raise it there, or choose Start a new count beside it to count this song again from 0"),
+             qPrintable(said));
     QVERIFY2(!said.contains("open the studio again"), qPrintable(said));
     QCOMPARE(s.songRecord().size(), std::size_t(0));  // the refusal reserved nothing
 }
@@ -151,7 +157,7 @@ void TestMg4650SongLimits::renewalCountsAfter() {
 // limit; Claude's own requests do.
 void TestMg4650SongLimits::localOwnCount() {
     StudioWindow s;
-    s.open(paid(2));  // the same limit in both windows: a changed limit would start a new count (FR-014)
+    s.open(paid(2));
     if (QTest::currentTestFailed()) return;
     QCOMPARE(send(s), QStringLiteral("answered"));
     s.w.reset();
@@ -259,7 +265,8 @@ void TestMg4650SongLimits::oldSongFirstRequestGoes() {
     QCOMPARE(s.requests.count(), 6);
 }
 
-// Ruling 480 (2): Start a new count beside the limits lets a person content with the limit go on; opening the page doesn't.
+// Ruling 480 (2), FR-016: Start a new count beside the limits lets a person content with the limit go on, once; it says what it
+// does before it is pressed; opening the page doesn't start anything.
 void TestMg4650SongLimits::newCountButton() {
     StudioWindow s;
     s.open(paid(2));
@@ -274,8 +281,12 @@ void TestMg4650SongLimits::newCountButton() {
     auto* button = page->findChild<QPushButton*>("studioNewCount");
     QVERIFY(button);
     QCOMPARE(button->text(), QStringLiteral("Start a new count"));
+    auto* says = page->findChild<QLabel*>("studioNewCountSays");
+    QVERIFY(says);
+    QCOMPARE(says->text(), QStringLiteral("The count for this song starts again at 0; what was spent stays spent."));
     QTest::qWait(5);  // the new count starts after the last row
     button->click();
+    QVERIFY2(says->text().startsWith("A new count of this song started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QVERIFY(send(s).startsWith("budget.persistent_refused: "));
@@ -295,7 +306,7 @@ void TestMg4650SongLimits::damagedCountRefused() {
     }
     const QString said = send(s);
     QVERIFY2(said.startsWith("budget.persistent_refused: your limits cannot be checked: the start of their count in ") &&
-                 said.contains("song-limit-count.txt is damaged; nothing was sent") && said.contains("Start a new count"),
+                 said.contains("song-limit-count.txt is damaged; nothing was sent. Repair or remove that file"),
              qPrintable(said));
     QCOMPARE(s.requests.count(), 1);
     QVERIFY(QFile::remove(qt::songCountFile(s.ini())));
@@ -312,10 +323,11 @@ void TestMg4650SongLimits::clockBehindRefused() {
         QFile f(qt::songCountFile(s.ini()));
         QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
         const std::string later = ws::formatUtc(ws::UtcTime{ws::utcNow().ms + 3600'000});
-        f.write(("claude - " + later + "\n").c_str());  // started an hour ahead of this clock
+        f.write(("claude " + later + "\n").c_str());  // kept an hour ahead of this clock
     }
     const QString said = send(s);
-    QVERIFY2(said.contains("this computer's clock is behind the start of their count") && said.contains("nothing was sent"), qPrintable(said));
+    QVERIFY2(said.contains("this computer's clock is behind the start of their count") && said.contains("nothing was sent. Set the clock right"),
+             qPrintable(said));
     QCOMPARE(s.requests.count(), 1);
 }
 
@@ -332,11 +344,89 @@ void TestMg4650SongLimits::scopeWords() {
     auto* button = page->findChild<QPushButton*>("studioNewCount");
     QVERIFY(button);
     button->click();  // the label is read again with the new start
-    QVERIFY2(scope->text().contains("what the open song used in all its studio windows since ") && scope->text().contains(" UTC"),
+    QVERIFY2(scope->text().contains("what the open song used in all its studio windows since ") && scope->text().contains(" UTC") &&
+                 scope->text().contains("Changing a limit never starts a new count; raising one gives room."),
              qPrintable(scope->text()));
     for (auto* w : page->findChildren<QWidget*>())
         QVERIFY2(!w->accessibleName().contains("per session", Qt::CaseInsensitive) && !w->accessibleName().startsWith("Session "),
                  qPrintable(w->accessibleName()));
+}
+
+// Ruling 481: lowering a limit makes no room (someone who used 2 of 3 and lowers it to 2 gets no fresh 2).
+void TestMg4650SongLimits::lowerLimitNoRoom() {
+    StudioWindow s;
+    s.open(paid(3));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    restart(s, paid(2));  // the window's own count is new; the song's is not
+    if (QTest::currentTestFailed()) return;
+    const QString said = send(s);
+    QVERIFY2(said.startsWith("budget.persistent_refused: ") && said.contains("your request limit of 2 (this song used 2"), qPrintable(said));
+    QCOMPARE(s.requests.count(), 2);
+}
+
+// Ruling 481: saving a limit again (changed on the page and back) makes no room.
+void TestMg4650SongLimits::sameLimitNoRoom() {
+    StudioWindow s;
+    s.open(paid(2));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    restart(s, paid(2));
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(send(s).startsWith("budget.persistent_refused: "));
+    auto* page = s.w->providerStudio();
+    QVERIFY(page);
+    auto* limit = page->findChild<QSpinBox*>("studioMaxRequests");
+    QVERIFY(limit);
+    QCOMPARE(limit->value(), 2);
+    limit->setValue(3);
+    limit->setValue(2);  // saved twice; the same limit again
+    const QString said = send(s);
+    QVERIFY2(said.startsWith("budget.persistent_refused: "), qPrintable(said));
+    QCOMPARE(s.requests.count(), 2);
+}
+
+// Ruling 481: raising a limit gives room by itself, and only the room it adds.
+void TestMg4650SongLimits::raiseLimitRoom() {
+    StudioWindow s;
+    s.open(paid(2));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    restart(s, paid(3));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));  // 2 + 1 of 3
+    QVERIFY(send(s).startsWith("budget.persistent_refused: "));
+    QCOMPARE(s.requests.count(), 3);
+}
+
+// FR-016 (ruling 481): two songs of one install; Start a new count in the window of one leaves the other refused.
+void TestMg4650SongLimits::newCountThisSongOnly() {
+    StudioWindow s;
+    s.open(paid(1));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));  // song A at its limit
+    Start other = paid(1);
+    other.song = QStringLiteral("other");
+    restart(s, other);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));  // song B at its limit
+    restart(s, other);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(send(s).startsWith("budget.persistent_refused: "));
+    auto* button = s.w->providerStudio()->findChild<QPushButton*>("studioNewCount");
+    QVERIFY(button);
+    QTest::qWait(5);
+    button->click();
+    QCOMPARE(send(s), QStringLiteral("answered"));  // B's count again from 0
+    QVERIFY(send(s).startsWith("budget.persistent_refused: "));  // once
+    restart(s, paid(1));
+    if (QTest::currentTestFailed()) return;
+    const QString said = send(s);
+    QVERIFY2(said.startsWith("budget.persistent_refused: "), qPrintable(said));  // A's count did not start again
+    QCOMPARE(s.requests.count(), 3);
 }
 
 MG_QTEST_MAIN(test_mg4650_song_limits, TestMg4650SongLimits)

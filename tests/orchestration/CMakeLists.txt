@@ -172,7 +172,7 @@ add_test(NAME core.budget_profile_parse COMMAND mg_core_tests budget_limits_chec
 # MG-4650: the person's limits against what the song used in all its studio windows since the newest renewal, per way.
 foreach(_ss restart_requests restart_tokens restart_cost renewal_start no_renewal_all open_rows_count unknown_cost_refuses other_way_free
             old_labels check_same_verdict two_windows_race many_periods_time no_span_unchanged unreadable_refuses adopted_span
-            old_history_not_counted limit_change_restarts open_before_start_counts refusal_names_way count_unreadable_refused clock_behind_refused)
+            old_history_not_counted new_count_this_song open_before_start_counts refusal_names_way count_unreadable_refused clock_behind_refused)
     add_test(NAME backlog.mg_4650.core_${_ss} COMMAND mg_core_tests budget_limits_check song_span ${_ss})
     set_tests_properties(backlog.mg_4650.core_${_ss} PROPERTIES PASS_REGULAR_EXPRESSION "budget_limits_check: OK" TIMEOUT 300)
 endforeach()
