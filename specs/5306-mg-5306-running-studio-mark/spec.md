@@ -149,8 +149,8 @@ checked by reading the code.
 
 ### Measurable Outcomes
 
-- **SC-001**: A studio that marked itself on a thread that ended keeps its reservations' rule in force while it runs: 0 amounts
-  given back in User Story 1, scenario 1, on Windows.
+- **SC-001**: A studio keeps its mark after the send that made it has ended: 0 amounts given back while it runs (User Story 1,
+  scenario 1).
 - **SC-002**: A stray file in `running` stops 0 give-backs (User Story 2) and is removed 0 times.
 - **SC-003**: An opening with nothing to give back looks at the folder `running` 0 times (User Story 3, scenario 1), checked by
   reading the code, since it changes nothing a test can see.
@@ -158,8 +158,8 @@ checked by reading the code.
 
 ## Assumptions
 
-- The threads of the shared pool end after 30 seconds without work (Qt's default), so the fault shows only on Windows, where a
-  lock belongs to a thread. On Linux and macOS the lock belongs to the open file and the tests pass there before and after.
+- The part of the program that made the send may end long before the studio does; today the mark ends with it on Windows. On
+  Linux and macOS the mark doesn't end that way, and the tests pass there before and after (research.md R1).
 - Tests are written first. No planted fault is put into a finished tip without the owner's own yes; a test that is red on the
   code before its fix shows that.
 - The feature sits on the join for gate 14 (branch feat/mg-4803-4666-g13, 13db756493), where MG-5277 lives.
