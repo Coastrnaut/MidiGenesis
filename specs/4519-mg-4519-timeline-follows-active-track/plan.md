@@ -12,7 +12,7 @@ active one; another track: select only it). It is called for the person's own mo
 (the view's `activeTrackChanged`, emitted by the keyboard move), Alt+Up/Down in the single-track roll
 (`PianoRollWidget::activeTrackChanged`), Alt+Left/Right (studio_shell.cpp:2508) and opening a finding (:2542). The song-open
 default (:592) and the timeline's and Tracks panel's own activations (:597, :631, :634) are not routed through it, so a
-Shift-selection is kept and opening a song selects nothing new.
+selection of several tracks is kept and opening a song selects nothing new.
 
 ## Technical Context
 
@@ -61,11 +61,11 @@ tests/gui/test_mg4519_follow_active_track.cpp   new (glob: test_mg4519_follow_ac
 
 ## Testing
 
-`test_mg4519_follow_active_track`, offscreen, `MainWindow` with tracks Lead (program 79), Bass (37), Drums (counted from 0: the spec's programs 80 and 38):
+`test_mg4519_follow_active_track`, offscreen, `MainWindow` with tracks Lead (program 79), Bass (37), Drums (counted from 0, as in the spec):
 - US1: Lead activated in the Tracks panel; Alt+Down in the layered roll → selection active = Bass, timeline marks Bass,
   Tracks panel row = Bass, inspector Set instrument 33 (the stored number, from 0) → Bass program 33, Lead 79; Rename and Lock act on Bass.
   The same through the single-track roll.
-- US2: Shift+click Bass in the timeline with Lead selected → {Lead, Bass}, active Bass; Alt+Up to Lead → both kept;
+- US2: Ctrl+click Bass in the timeline with Lead selected → {Lead, Bass}, active Bass; Alt+Up to Lead → both kept;
   Alt+Down from Bass to Drums → {Drums}.
 - US3: back/forward (Alt+Left/Right) and opening a finding follow the rule; a fresh song open selects nothing; the aux
   window's Alt+Down leaves the shared selection; undo count and revision unchanged by every move.

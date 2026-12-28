@@ -5,7 +5,7 @@
 
 ## R2. Which signal to follow
 - Decision: the view's `activeTrackChanged` (keyboard only), not the editor's `activeTrackShown`.
-- Rationale: `activeTrackShown` also fires for the song-open default (studio_shell.cpp:592) and for timeline activations (:631, :634); following it selects the first track on open and cuts a Shift-selection (research's naive build).
+- Rationale: `activeTrackShown` also fires for the song-open default (studio_shell.cpp:592) and for timeline activations (:631, :634); following it selects the first track on open and cuts a selection of several tracks (research's naive build).
 - Alternatives considered: a guard flag while the shell sets the roll's track; rejected as harder to read than following the person's own moves only.
 
 ## R3. The rule

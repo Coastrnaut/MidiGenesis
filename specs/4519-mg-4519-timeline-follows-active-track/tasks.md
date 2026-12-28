@@ -7,15 +7,15 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm MG-4489's change is on the branch (its T006-T008 commits); build `mg_qt_tests` only through the build token; log `mg-4519/build-base.log`
+- [ ] T001 Confirm MG-4489's change is on the branch (its T006-T008 commits); build `mg_qt_tests` only through the build token; log `mg-4519/build-base.log`. Log needed: that one was never kept; build-release.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) shows the build with 845ff38270 (MG-4489) in it. Open until a reader has confirmed it there
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests/gui/test_mg4519_follow_active_track.cpp: an offscreen `MainWindow` with tracks Lead (program 79), Bass (37), Drums (channel 9) (counted from 0; the spec's 80 and 38), each with notes; helpers to activate a track in the Tracks panel, send Alt+Up/Alt+Down to the shell's layered roll view and to the single-track roll, Shift+click a lane in the shell's timeline, read the shared selection (`shell->selection()`), the timeline's marked track, the Tracks panel's current row, and use the inspector's Set instrument, Rename and Lock
+- [ ] T002 Write tests/gui/test_mg4519_follow_active_track.cpp: an offscreen `MainWindow` with tracks Lead (program 79), Bass (37), Drums (channel 9) (counted from 0, as in the spec), each with notes; helpers to activate a track in the Tracks panel, send Alt+Up/Alt+Down to the shell's layered roll view and to the single-track roll, Ctrl+click a lane in the shell's timeline, read the shared selection (`shell->selection()`), the timeline's marked track, the Tracks panel's current row, and use the inspector's Set instrument, Rename and Lock
 
 ## Phase 3: User Story 1 - inspector and timeline follow (P1) 🎯 MVP
 
-- [ ] T003 [US1] Case `layeredMoveFollows`: Lead activated; Alt+Down in the layered roll → selection active Bass, timeline marks Bass, Tracks row Bass; Set instrument 33 → Bass program 32 (from 0), Lead 79 (US1 AS1); run red on the base build, log `mg-4519/red-today.log`
+- [ ] T003 [US1] Case `layeredMoveFollows`: Lead activated; Alt+Down in the layered roll → selection active Bass, timeline marks Bass, Tracks row Bass; Set instrument 33 → Bass program 33, Lead 79 (both counted from 0) (US1 AS1); run red on the base build, log `mg-4519/red-today.log`
 - [ ] T004 [US1] Case `singleMoveFollows`: the same through the single-track roll (US1 AS2)
 - [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b; test_mg4519_follow_active_track green in gate 11, MG-1807 run 20261228T052659Z) [US1] Case `renameAndLockActOnNewTrack`: after Alt+Down, Rename and Lock change Bass, not Lead (US1 AS3)
 - [x] T006 (`closeout/boxes-gate12.md` at 6ce317f03b; layeredMoveFollows and shiftSelectionKept in test_mg4519_follow_active_track, green in gate 11, MG-1807 run 20261228T052659Z) [US1] In src/gui/studio_shell.h/.cpp: `void followRollTrack(StableId id)` with the rule of data-model.md ("0 (none): unchanged; a selected track: active; an unselected track: only it; the active track again: unchanged, no notice")
@@ -24,7 +24,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 
 ## Phase 4: User Story 2 - several selected tracks kept (P1)
 
-- [ ] T009 [US2] Case `shiftSelectionKept`: Lead selected, Shift+click Bass in the timeline → {Lead, Bass}, active Bass (US2 AS1); Alt+Up to Lead → both kept, active Lead (AS2); Alt+Down to Bass then to Drums → {Drums} (AS3)
+- [ ] T009 [US2] Case `shiftSelectionKept`: Lead selected, Ctrl+click Bass in the timeline → {Lead, Bass}, active Bass (US2 AS1); Alt+Up to Lead → both kept, active Lead (AS2); Alt+Down to Bass then to Drums → {Drums} (AS3)
 - [ ] T010 [US2] Plant 03-always-one-track (`followRollTrack` always `selectTrack(id)` and connected to the editor's `activeTrackShown`): red on T009 and on T012's song-open case; green after revert; logs `mg-4519/plant-03-red.log`, `plant-03-green.log`
 
 ## Phase 5: User Story 3 - other moves (P2)
@@ -35,9 +35,9 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 ## Phase 6: Polish
 
 - [ ] T013 Revert this feature's commits in a scratch tree and run `test_mg4489_layered_key_sound`: green (MG-4489 SC-004); log `mg-4519/mg4489-without-4519.log`
-- [ ] T014 Run the GUI tests of the area (`-R "timeline|inspector|layered_roll|track_panel|test_mg4519|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4519/targeted.log`, `mg-4519/product.log`
+- [ ] T014 Run the GUI tests of the area (`-R "timeline|inspector|layered_roll|track_panel|test_mg4519|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4519/targeted.log`, `mg-4519/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
 - [ ] T015 Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
-- [ ] T016 Renew the generated lists (tests/test-audit.tsv) in a separate last commit; log `mg-4519/lists.log`
+- [ ] T016 Renew the generated lists (tests/test-audit.tsv) in a separate last commit; log `mg-4519/lists.log`. Log needed: this one was never kept, and no test of the gate compares the list with the build (governance.test_audit_complete is retired). Needed is the output of `mg_repo_check test-audit --check` on a commit with this test; or the lead takes the row of test_mg4519_follow_active_track in tests/test-audit.tsv for it and says so here
 
 ## Dependencies
 
