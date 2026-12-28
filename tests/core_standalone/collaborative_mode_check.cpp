@@ -70,9 +70,12 @@ int checkPartialPromotion() {
     CHECK(head.envelope.score.tracks[0].notes[2].pitch == mainHead.envelope.score.tracks[0].notes[2].pitch);  // N unchanged
     CHECK(head.envelope.score.tracks[0].notes[5].pitch == 52);  // the rest is taken
     CHECK(sum.partial && !sum.fastForward);
-    bool named = false;  // FR-002
-    for (const auto& l : sum.leftOut) named = named || l == "note:" + std::to_string(n) + " (locked)";
-    CHECK(named);
+    // FR-002: named once, by track and bar, with the words of Edit > Merge from branch; never by an internal number.
+    const Track& t0 = mainHead.envelope.score.tracks[0];
+    const std::string place = "track " + std::to_string(t0.id) + " (" + t0.name + ") bar " +
+                              std::to_string(mainHead.envelope.score.timeMap.tickToBar(t0.notes[2].start).bar + 1) + ", 1 change (locked)";
+    if (sum.leftOut.size() != 1 || sum.leftOut[0] != place) std::fprintf(stderr, "left out: %s\n", sum.leftOut.empty() ? "" : sum.leftOut[0].c_str());
+    CHECK(sum.leftOut.size() == 1 && sum.leftOut[0] == place);
     auto d = w.decisionOf(head.revision.id);  // FR-004: still a promotion with the person's rationale
     CHECK(d && d->kind == ws::DecisionKind::Promote && d->rationale == "take the draft");
     // FR-005: after unlocking, merging the draft again offers only what was left out.
@@ -80,6 +83,31 @@ int checkPartialPromotion() {
     auto again = ws::stageMerge(w.song, "main", "draft-1", {});
     CHECK(again.ok());
     CHECK(again->applied.size() == 1 && again->applied[0] == "note:" + std::to_string(n));
+    return 0;
+}
+
+// SC-002: the person's Edit > Merge from branch of the same two versions, main kept at the lock, gives the same music.
+int checkSameAsMergeFromBranch() {
+    World4704 promoted, merged;
+    for (World4704* w : {&promoted, &merged}) {
+        CHECK(w->edit("draft-1", [](Composition& c) { c.tracks[0].notes[2].pitch = 50; c.tracks[0].notes[5].pitch = 52; }));
+        CHECK(w->edit("main", [](Composition& c) { c.tracks[0].notes[2].locked = true; }));
+        CHECK(w->edit("main", [](Composition& c) { c.tracks[0].notes[7].velocity = 70; }));
+    }
+    PromotionSummary sum;
+    CHECK(promoted.promote("take the draft", &sum).ok() && sum.partial);
+    auto staged = ws::stageMerge(merged.song, "main", "draft-1", {});
+    CHECK(staged.ok());
+    std::vector<ws::ConflictResolution> keep;
+    for (const auto& row : ws::conflictRows(staged.value())) keep.push_back({row.key, ws::ConflictChoice::KeepCurrent, std::nullopt});
+    auto resolved = ws::resolveConflicts(staged.value(), keep);
+    CHECK(resolved.ok());
+    auto person = ws::DocumentBridge::attach(merged.song).take();
+    CHECK(ws::commitMerge(person, resolved.value(), "merge").ok());
+    const auto a = promoted.song.snapshot("main").take(), b = merged.song.snapshot("main").take();
+    CHECK(toJson(a.envelope.score).dump() == toJson(b.envelope.score).dump());
+    CHECK(a.envelope.score.tracks[0].notes[5].pitch == 52 && a.envelope.score.tracks[0].notes[7].velocity == 70);
+    CHECK(a.revision.parents.size() == b.revision.parents.size());
     return 0;
 }
 
@@ -267,7 +295,7 @@ MG_TEST_MAIN(collaborative_mode_check) {
     CHECK(merged.ok());
     CHECK(song.history("main", 10).take()[1].token.str() == mainToken);
     CHECK(song.snapshot("main").take().revision.envelopeHash == song.snapshot("draft-1").take().revision.envelopeHash);
-    if (checkPartialPromotion() || checkFastForwardPromotion() || checkSemanticHolds() || checkPartialRejected() || checkPromotionRecordedWithTheVersion()) return 1;
+    if (checkPartialPromotion() || checkSameAsMergeFromBranch() || checkFastForwardPromotion() || checkSemanticHolds() || checkPartialRejected() || checkPromotionRecordedWithTheVersion()) return 1;
     std::printf("collaborative_mode_check: OK\n");
     return 0;
 }

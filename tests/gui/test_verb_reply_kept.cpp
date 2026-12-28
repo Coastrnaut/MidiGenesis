@@ -596,7 +596,8 @@ private slots:
     void cliEmptyReplyNotDeclined();  // MG-4619
     void askNoStopReasonMarked();     // MG-4619
     void cutOffWriteNotResent();      // MG-4619
-    void pausedWhileSavingFails();    // MG-4707 FR-002, FR-004, FR-007
+    void pausedWhileSavingFails();
+    void savingFailsDuringTheApiConsent();  // MG-4707 FR-002    // MG-4707 FR-002, FR-004, FR-007
     void newSongWithoutAPlaceForTheAnswer();  // ruling 488
     void askAndDeclinedAreUsedOnceShown();  // MG-5231, ruling 487
     void askAfterCancelIsUsedOnceShown();   // MG-5231, ruling 487
@@ -2560,7 +2561,7 @@ void TestVerbReplyKept::cutOffWriteNotResent() {
 
 
 // MG-4707: while the open song cannot be saved, the API and Claude Code transports refuse persistence.paused and nothing
-// is sent; once saving works again nothing is sent until the person asks again (FR-007), then one request goes.
+// is sent; once saving works again nothing is sent until the person asks again (FR-007).
 void TestVerbReplyKept::pausedWhileSavingFails() {
     QTemporaryDir tmp;
     StudioDocument doc;
@@ -2593,6 +2594,40 @@ void TestVerbReplyKept::pausedWhileSavingFails() {
     QVERIFY(doc.mayStartPaidWork());
     QTest::qWait(50);
     QCOMPARE(api.provider->calls(), 0);
+}
+
+// MG-4707 FR-002: saving starts to fail while the consent window of the Claude API is open. The question is answered with yes, and nothing is
+// sent; after a save succeeds nothing is sent by itself, and the next send goes once.
+void TestVerbReplyKept::savingFailsDuringTheApiConsent() {
+    QTemporaryDir tmp;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(tmp.filePath("song")).ok());
+    qt::setPaidWorkCheck([&doc]() -> std::optional<std::string> {
+        if (auto why = doc.paidWorkPause()) return why->toStdString();
+        return std::nullopt;
+    }, &doc);
+    auto clear = qScopeGuard([&doc] { qt::clearPaidWorkCheck(&doc); });
+    Api api(tmp.filePath("data"), {answer("an answer")});
+    int asked = 0;
+    bool fails = true;
+    ApiRouteVerbTransport transport(api.route, [&](const ar::Preview&, const QString&) {
+        ++asked;
+        if (fails) doc.saveTracker()->failed(Error{"ws.store.io", "planted: fails while the window is open"});
+        return true;
+    });
+    ai::verbs::VerbRequest request;
+    request.text = "a chart";
+    const VerbSendResult a = transport.send(request);
+    QCOMPARE(asked, 1);
+    QVERIFY(!a.ok);
+    QCOMPARE(a.failureCode, std::string("persistence.paused"));
+    QCOMPARE(api.provider->calls(), 0);
+    fails = false;
+    doc.saveTracker()->clearFailure();
+    QTest::qWait(50);
+    QCOMPARE(api.provider->calls(), 0);
+    const VerbSendResult next = transport.send(request);
+    QVERIFY2(api.provider->calls() == 1, next.failureText.c_str());
 }
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)

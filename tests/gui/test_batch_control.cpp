@@ -45,7 +45,7 @@ struct Bench {
     std::vector<ai::BatchRecord> saved;
     bool attached = false;
 
-    Bench() {
+    explicit Bench(bool withFolder = true) {
         MainWindow::Options o;
         o.settingsFile = dir.filePath("settings.ini");
         o.journalPath = dir.filePath("recovery.mgj");
@@ -55,7 +55,7 @@ struct Bench {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg3801-memory";
         window = std::make_unique<MainWindow>(o);
-        attached = window->document()->attachWorkspace(dir.filePath("song"), "Song").ok();  // MG-4707 ruling 369: a Claude request needs a song with a folder
+        attached = withFolder && window->document()->attachWorkspace(dir.filePath("song"), "Song").ok();  // MG-4707 ruling 369: a Claude request needs a song with a folder
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         studio->setBatchSave([this](const ai::BatchRecord& r) {
@@ -323,6 +323,56 @@ private slots:
         const QString sent = b.press("studioBatchSend");
         QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
         QCOMPARE(b.server.requests.size(), 1);
+    }
+
+    // MG-4707 FR-002, FR-008: saving starts to fail while the consent window of a batch is open: nothing is sent or recorded.
+    void savingFailsDuringTheBatchConsent() {
+        Bench b;
+        b.ready();
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        qt::ConsentRequest elsewhere;  // another recipient was used last, so the batch asks
+        elsewhere.providerName = "local";
+        elsewhere.destination = "http://127.0.0.1:1";
+        elsewhere.model = "other-model";
+        b.window->consentStore().noteRecipient(elsewhere);
+        int asked = 0;
+        b.studio->setConsentPrompter([&](const qt::ConsentRequest&) {
+            ++asked;
+            b.window->document()->saveTracker()->failed(Error{"ws.store.io", "planted: fails while the window is open"});
+            return qt::ConsentScope::Session;
+        });
+        (void)b.press("studioBatchOffer");
+        const QString paused = b.press("studioBatchSend");
+        QCOMPARE(asked, 1);
+        QVERIFY2(paused.contains("saving the song is failing"), qPrintable(paused));
+        QCOMPARE(b.server.connections, 0);
+        QVERIFY(b.saved.empty());
+        b.window->document()->saveTracker()->clearFailure();
+        QTest::qWait(50);
+        QCOMPARE(b.server.connections, 0);
+    }
+
+    // MG-4707 FR-010 (ruling 369): a batch of a song without a folder is never sent, although a place for its record is given here.
+    void batchWithoutAFolderSendsNothing() {
+        Bench b(false);
+        auto* m = b.window->models();
+        m->setProvider(qt::ProviderChoice::Claude);
+        QVERIFY(m->setProviderModel("test-model"));
+        m->setProviderEndpoint(b.address());
+        m->setNetworkMode(qt::NetworkMode::LocalOnly);
+        QVERIFY(m->saveApiKey("test-key-not-real-0000-batch-control"));
+        QVERIFY(b.studio->setPrices("test-model", "3", "15", "USD"));
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        m->setBatchOptIn(true);
+        b.studio->refresh();
+        QVERIFY(!b.window->document()->attached());
+        const QString offer = b.press("studioBatchOffer");
+        const QString said = b.studio->sendBatch();
+        qInfo("offer: %s | send: %s", qPrintable(offer), qPrintable(said));
+        QVERIFY2(said.startsWith("Not sent: this song has no folder") || said.startsWith("Nothing was sent"), qPrintable(said));
+        QVERIFY2(!b.canSend() || said.contains("has no folder"), qPrintable(said));
+        QCOMPARE(b.server.connections, 0);
+        QVERIFY(b.saved.empty());
     }
 };
 
