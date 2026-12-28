@@ -269,6 +269,9 @@ void lostRecord(const fs::path& dir) {
         check(silent.exit == 3 && silent.env["error"]["code"].asString() == "keyring.store_unreadable", "a store that cannot say: " + silent.text);
         const auto import = b.run({"import", "--file", one});
         check(import.exit == 3 && has(import.text, "nothing was changed") && b.now().keys.empty(), "import, a store that cannot say: " + import.text);
+        const auto dryImport = b.run({"import", "--file", one, "--dry-run"});
+        check(dryImport.exit == 3 && dryImport.env["error"]["code"].asString() == "keyring.store_unreadable" && has(dryImport.text, "nothing was changed"),
+              "a dry import, a store that cannot say: " + dryImport.text);
         b.vault->silent = false;
         check(has(b.run({"list"}).text, "lost or another key-ring record"), "the list of an empty ring says what it does not show");
         const auto same = b.run({"add", "k1", "--key-from", "stdin"}, key('1'));
