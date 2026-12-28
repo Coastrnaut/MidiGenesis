@@ -59,8 +59,8 @@ red run of their own, only the plants, which wait for the owner's yes.
 
 ### Implementation
 
-- [ ] T017 [US2] `ToolLoopResult::unusedAnswer` in `src/ai/provider/toolloop.cpp` and its header, by `answerForThePerson`, set where the loop ends because of its last reply; not for `tool.loop_limit`, a budget stop or a refusal before the send.
-- [ ] T018 [US2] `Provenance::unusedAnswer {text, held}`, which also says whether a safety check refused the text or whether it is a server's raw reply, in `include/midigenesis/orchestration/role.h`, filled by `askProvider` in `src/orchestration/roles/role.cpp` for the loop and for a single request, also for a reply it accepted; `held` from the recording in `src/orchestration/durable_role_loops.cpp`. Not in the JSON record.
+- [ ] T017 [US2] `ToolLoopResult::lastAnswer` in `src/ai/provider/toolloop.cpp` and its header, by `answerForThePerson`, set where the loop ends because of its last reply; not for `tool.loop_limit`, a budget stop or a refusal before the send.
+- [ ] T018 [US2] `Provenance::lastAnswer` (`ai::UnusedAnswer {text, held, ...}`), which also says whether a safety check refused the text or whether it is a server's raw reply, in `include/midigenesis/orchestration/role.h`, filled by `askProvider` in `src/orchestration/roles/role.cpp` for the loop and for a single request, also for a reply it accepted; `held` from the recording in `src/orchestration/durable_role_loops.cpp`. Not in the JSON record.
 - [ ] T019 [US2] `RoleOutcome::unusedAnswer` in `include/midigenesis/orchestration/coordinator.h` and `roleOutcomeOf` in `src/orchestration/coordinator.cpp`: only for a fallback outcome. Not in the JSON record.
 - [ ] T020 [US2] `src/gui/composer_session.{h,cpp}`: at the end of the run's thread the unused answers of this stretch join MG-5292's answer, each under its role's title when there is more than one, the same role and text once; U12, U12b, U14; U7 or U8 for a text that a safety check refused or a raw reply; `storeFailed` only with a text of MG-5292; `held` when every text is held.
 - [ ] T021 [US2] `AiAnswerBox::Answer::heldInSong` in `src/gui/ai_answer_box.{h,cpp}`: U10 as the place, U11 as the question.
@@ -88,7 +88,7 @@ red run of their own, only the plants, which wait for the owner's yes.
 - [ ] T028 Plants P1 to P11 of plan.md as patches in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5293/`; `git apply --check` passes. They run only after the owner's own yes; the log then goes beside them.
 - [ ] T029 Red run: the window cases of T008, T016 and T022 before this feature's sources; log kept. A case that is green at once is named with its plant.
 - [ ] T030 Green run of quickstart.md steps 2 to 4 on the finished branch; log kept.
-- [ ] T031 The lead renews the generated lists (test audit, interface list, UX inventory) for the names of T003, `setKeepUnusedText`, `planTextCanBeRepaired`, `partMayBeKept`, `refusedRaw` and the three `unusedAnswer`; proof: their rows at the gated commit.
+- [ ] T031 The lead renews the generated lists (test audit, interface list, UX inventory) for the names of T003, `setKeepUnusedText`, `planTextCanBeRepaired`, `partMayBeKept`, `refusedRaw`, the two `lastAnswer` and `unusedAnswer`; proof: their rows at the gated commit.
 
 ## Dependencies & Execution Order
 

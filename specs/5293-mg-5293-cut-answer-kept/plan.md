@@ -78,8 +78,8 @@ src/ai/provider/stream.cpp, src/qt/{claude,llm,provider_factory}.cpp, src/ai/con
 include/midigenesis/ai/response_isolation.h, src/ai/provider/response_isolation.cpp      # partMayBeKept(text)
 include/midigenesis/orchestration/llm_song_plan.h, src/orchestration/llm_song_plan.cpp   # keepUnusedText, what is kept, who may repair
 src/composer/ai_song_flow.cpp                                      # the note after the song was opened
-src/ai/provider/toolloop.cpp and its header                        # ToolLoopResult::unusedAnswer
-include/midigenesis/orchestration/role.h, src/orchestration/roles/role.cpp               # Provenance::unusedAnswer
+src/ai/provider/toolloop.cpp and its header                        # ToolLoopResult::lastAnswer
+include/midigenesis/orchestration/role.h, src/orchestration/roles/role.cpp               # Provenance::lastAnswer
 include/midigenesis/orchestration/coordinator.h, src/orchestration/coordinator.cpp       # RoleOutcome::unusedAnswer
 src/orchestration/durable_role_loops.cpp                           # whether the song's record holds it
 src/gui/ai_song_flow.{h,cpp}, src/gui/refused_plan_dialog.cpp      # messages, the button, the reason
@@ -128,8 +128,8 @@ tests/core_standalone/*_check.cpp (four files above), tests/gui/test_cut_answer_
 4. **Storing and reading.** `storeResult` writes the draft blob and the field also for `ProviderFailed`. `history()` reads the field for every result
    already. One function `planTextCanBeRepaired(view)`: refused, or failed with a kept text (also when this copy lacks it). `repairRefused` and the
    reading of the repair event use it; the attempt stays failed until a repair is valid. `stageRefusedFix` stays for refused plans. No whole refused
-   turn is listed for a failed attempt. For a refused reply without a plan the last entry of `rejectedTurns` stays "no_plan": the kept text has no line
-   "MGL 1", or `keptPart` is `earlier_plan`. So what the command line prints doesn't change.
+   turn is listed for a failed attempt. For a refused reply without a plan the last entry of `rejectedTurns` stays "no_plan": the attempt's
+   reason code says that the check found no plan in the reply (`plan.llm.no_mgl`, `plan.llm.too_large`, `plan.llm.empty`). So what the command line prints doesn't change.
 5. **What stays for the box.** `PlanAsk::unstoredText` (MG-5292) holds every reply of the question that no store holds. After a stored result:
    a usable plan empties it; otherwise it keeps what the kept text doesn't cover: all of a reply over 64 KiB, a denied or raw reply (with
    the parts before it), the part of a failed repair answer when the first plan is the kept text, or the first of two replies without a plan. With the switch off it is emptied as before.
@@ -139,15 +139,16 @@ tests/core_standalone/*_check.cpp (four files above), tests/gui/test_cut_answer_
    plan" is offered when `planTextCanBeRepaired`. The dialog's first line is U5a for a failed attempt, then U5 or U5b
    (`earlier_plan`), and U5c for a refused one with `earlier_plan`. `flowSnapshot` adds the sentence that a refused
    plan has. "The reply held no MGL text to keep" stays for an empty reply only.
-7. **The role's text.** `ToolLoopResult::unusedAnswer`: the text of the last reply when the loop ends without an answer because of that reply (cut off,
+7. **The role's text.** `ToolLoopResult::lastAnswer`: the text of the last reply when the loop ends without an answer because of that reply (cut off,
    declined, wrong protocol, unusable tool call, failed with words, unusable final turn). It stays empty for `tool.loop_limit`, a budget stop and a refusal before the send.
-   `askProvider` puts into `Provenance::unusedAnswer` either that, or the text of a single request's reply, or of a reply that `askProvider` accepted.
+   `askProvider` puts into `Provenance::lastAnswer` either that, or the text of a single request's reply, or of a reply that `askProvider` accepted.
    A role that takes the answer clears nothing: `roleOutcomeOf` hands the text on only when the outcome is a fallback. That covers
    answers that the role itself couldn't read, and a run that stopped at the role after a resume. Neither JSON record gets the text.
-8. **Whether the song holds it.** `unusedAnswer` also says whether a safety check refused the text (`isolationDenied` with a code of contract
+8. **Whether the song holds it.** `ai::UnusedAnswer` also says whether a safety check refused the text (`isolationDenied` with a code of contract
    point 7) or whether it is a server's raw reply (`refusedRaw`): U7 or U8. `held` is true when the run is recorded and the record of that whole reply succeeded (`r.ok` and not
    unrecorded), or when it came from the record.
-9. **The Session tab.** At the end of the run's thread, where MG-5292 judges its answer, the outcomes of this stretch with an `unusedAnswer` join the text of
+9. **The Session tab.** At the end of the run's thread, where MG-5292 judges its answer, the outcomes with an `unusedAnswer`, of this stretch and of
+   an earlier one whose answers the person hasn't let go, join the text of
    MG-5292; more than one: each under its role's title, with U14; the same role and text appears once. `storeFailed` is true when one of the texts is MG-5292's.
    When every text is held, the box says U10 and asks U11. The message gets U12 after MG-5292's sentences, before the outcome.
    A run without a folder, a run that can't be resumed and a free model are treated the same.

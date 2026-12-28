@@ -9,17 +9,17 @@
 - [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] All mandatory sections completed
 
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] All acceptance scenarios are defined
+- [x] Edge cases are identified
+- [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
@@ -33,4 +33,5 @@
 
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
 - The writer ticks nothing; an outside reader does (tick rule, 2026-12-26).
-- Ticked items: the outside reader's report `closeout/converge-5293-g15.md`, section 5, read at e1dc6799b8. The open ones wait for the second reading.
+- Ticked items: the outside reader's report `closeout/converge-5293-g15.md`, section 5, read at e1dc6799b8; mandatory sections, testable, scenarios,
+  edge cases and scope: the same report, "Second reading", read at 37692862a4. "Measurable outcomes" waits for the green log of T030.
