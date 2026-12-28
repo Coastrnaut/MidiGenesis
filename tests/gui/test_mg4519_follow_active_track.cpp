@@ -244,6 +244,7 @@ private slots:
         QCOMPARE(r.sel().activeTrack(), r.id(1));
         // The inspector's track fields now name Bass.
         QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 37);
+        QCOMPARE(r.shell()->inspector()->nameField()->text(), QStringLiteral("Bass"));
     }
     // Two notes of Lead are selected. The roll drops them with the move when it edits one track only, and keeps them when it edits
     // both tracks. The inspector shows what the roll has, and its track fields belong to Bass.
@@ -265,6 +266,7 @@ private slots:
             QCOMPARE(in->inspection().notes, kept);
             QCOMPARE(in->properties()->item(0, 1)->text(), bothTracks ? QStringLiteral("2") : QStringLiteral("Bass"));
             QCOMPARE(in->instrumentBox()->value(), 37);
+            QCOMPARE(in->nameField()->text(), QStringLiteral("Bass"));
             r.setInstrument(33);
             QCOMPARE(r.track(1).program, 33);
             QCOMPARE(r.track(0).program, 79);

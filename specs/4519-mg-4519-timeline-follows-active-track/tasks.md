@@ -38,6 +38,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 - [ ] T014 Run the GUI tests of the area (`-R "timeline|inspector|layered_roll|track_panel|test_mg4519|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4519/targeted.log`, `mg-4519/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
 - [ ] T015 Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
 - [ ] T016 Renew the generated lists (tests/test-audit.tsv) in a separate last commit; log `mg-4519/lists.log`. That log was never kept. Proof (ruling 491): the row of test_mg4519_follow_active_track in tests/test-audit.tsv at the gated commit (AUDIT-06209 at c7e3200f22), checked by a reader. Open until a reader has confirmed it
+- [ ] T017 [US1] Found while T012 was written: while notes or bars are shown, the inspector's Name field keeps the name of the track that the person left, although Rename acts on the new one (FR-002). In src/gui/context_inspector.cpp `refresh` take the name from the active track, as the program is. Red before it: `rangeAndNotesKept`, and `selectedNotesFollowTheRoll` with both tracks. Open until logs show both runs
 
 ## Dependencies
 
