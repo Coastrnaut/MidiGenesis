@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
@@ -37,6 +37,6 @@
   `closeout/converge-5234.md` (read at 2307dab05e: "Requirements are testable and unambiguous", "Success criteria are
   measurable", "... technology-agnostic", "All acceptance scenarios are defined", "Scope is clearly bounded").
 - Added after the second reading, at that reader's wish or by ruling 473: the last sentence of FR-008, the consent sentence in
-  FR-012, and FR-014. The reader accepted "All functional requirements have clear acceptance criteria" before FR-014 was
-  there, so that box waits for a look at FR-014. "Feature meets measurable outcomes" waits for the gate's product run (SC-005).
+  FR-012, and FR-014. The reader confirmed "All functional requirements have clear acceptance criteria" with FR-014 in
+  `closeout/converge-5234.md`, "Last look at 8717bbf513". "Feature meets measurable outcomes" waits for the gate's product run (SC-005).
 - Program, option and test names (`--profile`, `studio.startup`) are public names of the product, not implementation details.
