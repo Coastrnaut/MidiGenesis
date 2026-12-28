@@ -14,6 +14,8 @@
 #include <QFile>
 #include <QProcess>
 #include <QSaveFile>
+#include <QSettings>
+#include <QTemporaryDir>
 #include <QLabel>
 #include <QPushButton>
 #include <QSpinBox>
@@ -119,6 +121,7 @@ private slots:
     void clockBehindRefused();
     void readOnlyNothingPaid();
     void scopeWords();
+    void scopeDateOfSelectedWay();
     void lowerLimitNoRoom();
     void sameLimitNoRoom();
     void raiseLimitRoom();
@@ -450,6 +453,27 @@ void TestMg4650SongLimits::scopeWords() {
     for (auto* w : page->findChildren<QWidget*>())
         QVERIFY2(!w->accessibleName().contains("per session", Qt::CaseInsensitive) && !w->accessibleName().startsWith("Session "),
                  qPrintable(w->accessibleName()));
+}
+
+// Outside reading of 12-28, finding 9: the text under the limits names the start of the count of the way that is selected, not
+// always Claude's.
+void TestMg4650SongLimits::scopeDateOfSelectedWay() {
+    QTemporaryDir d;
+    const QString ini = d.filePath("settings.ini");
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        qt::ProviderSettings p;
+        p.provider = qt::ProviderChoice::LocalCompatible;
+        qt::saveProviderSettings(s, p);
+        s.sync();
+    }
+    {
+        QFile f(qt::songCountFile(ini));
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("claude 2026-01-02T03:04:00.000Z\n");  // only Claude's count has a start
+    }
+    const QString text = qt::limitScopeText(ini);
+    QVERIFY2(!text.contains("2026-01-02") && text.contains("since its first paid request after this update"), qPrintable(text));
 }
 
 // Ruling 481: lowering a limit makes no room (someone who used 2 of 3 and lowers it to 2 gets no fresh 2).
