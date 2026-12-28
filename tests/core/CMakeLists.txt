@@ -2550,7 +2550,8 @@ add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check
 add_test(NAME core.util_save_cut_off COMMAND mg_core_tests util_file_io_check cut_off "${MG_UTIL_FILE_IO_WORK}/cut_off")
 add_test(NAME core.util_save_clears_stopped_saves COMMAND mg_core_tests util_file_io_check leftovers "${MG_UTIL_FILE_IO_WORK}/leftovers")  # MG-4970
 add_test(NAME core.util_save_long_name COMMAND mg_core_tests util_file_io_check long_name "${MG_UTIL_FILE_IO_WORK}/long_name")  # MG-4970 FR-006
-set_tests_properties(core.util_save_full_flush core.util_save_cut_off core.util_save_clears_stopped_saves core.util_save_long_name PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+add_test(NAME core.util_save_beside_damaged_name COMMAND mg_core_tests util_file_io_check damaged_name "${MG_UTIL_FILE_IO_WORK}/damaged_name")  # MG-4970 FR-004
+set_tests_properties(core.util_save_full_flush core.util_save_cut_off core.util_save_clears_stopped_saves core.util_save_long_name core.util_save_beside_damaged_name PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 # MG-4721 FR-012 (Mac run at 723199c306, ALB-084): removeFolderWhole refuses a link written with a trailing separator.
 add_test(NAME core.util_remove_folder_link COMMAND mg_core_tests util_file_io_check remove_folder_link "${MG_UTIL_FILE_IO_WORK}/remove_folder_link")
 set_tests_properties(core.util_remove_folder_link PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")

@@ -784,6 +784,49 @@ void longNameCase(const fs::path& dir) {
     expect(leftovers(target).empty(), "MG-4970: and leaves no temporary file");
 }
 
+// MG-4970 FR-004: a file whose name has no UTF-8 form, as after a program cut a long name inside an emoji, lies beside the target.
+void damagedNameCase(const fs::path& dir) {
+    std::error_code ec;
+    const fs::path folder = dir / "damaged";
+    fs::remove_all(folder, ec);
+    fs::create_directories(folder, ec);
+#ifdef _WIN32
+    const fs::path half(std::wstring(1, static_cast<wchar_t>(0xD800)));
+#else
+    const fs::path half(std::string(1, static_cast<char>(0xFF)));
+#endif
+    long long gone = 0;
+    for (long long id = 999999937; id < 999999999 && !gone; ++id)
+        if (pf::processKnownGone(id)) gone = id;
+    const std::string start = ".clip.mid." + pf::computerMark() + "." + std::to_string(gone);
+    fs::path like = start + "-3";  // like a leftover's name, up to the damage
+    like += half;
+    like += ".tmp";
+    const std::vector<fs::path> theirs = {folder / half, folder / like};
+    for (const auto& p : theirs) {
+        writeFile(p, "theirs");
+        if (!fs::exists(p, ec)) {
+            std::cout << "MG-4970: not shown, this disk takes no damaged names\n";
+            return;
+        }
+        makeOld(p, 8 * kDay);
+    }
+    const fs::path stale = folder / (start + "-3.tmp"), target = folder / "clip.mid";
+    writeFile(stale, "half");
+    makeOld(stale, 8 * kDay);
+    std::string said;
+    try {
+        const auto st = pf::saveAtomic(target, "new\n", {});
+        if (!st.ok()) said = st.error().message;
+    } catch (const std::exception& e) {
+        said = std::string("thrown: ") + e.what();
+    }
+    expect(said.empty() && readFile(target) == "new\n", "MG-4970: a save beside a file with a damaged name works: " + said);
+    for (const auto& p : theirs) expect(readFile(p) == "theirs", "MG-4970: a file with a damaged name is kept");
+    expect(!fs::exists(stale, ec), "MG-4970: an old leftover in the same folder is still removed");
+    fs::remove_all(folder, ec);  // no such name stays in the build folder
+}
+
 // MG-4970 SC-003, by hand and in no test: what the look into the folder costs one save.
 void timingCase(const fs::path& dir) {
     using Clock = std::chrono::steady_clock;
@@ -882,12 +925,14 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         leftoversCase(dir, fs::absolute(fs::path(argv[0]), ec));
     } else if (mode == "long_name")
         longNameCase(dir);
+    else if (mode == "damaged_name")
+        damagedNameCase(dir);
     else if (mode == "timing")
         timingCase(dir);
     else if (mode == "remove_folder_link")
         removeFolderLinkCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers|long_name|timing|remove_folder_link <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers|long_name|damaged_name|timing|remove_folder_link <work>\n";
         return 2;
     }
     if (g_failures) return 1;
