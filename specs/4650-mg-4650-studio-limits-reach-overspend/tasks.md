@@ -171,6 +171,15 @@ targets touched so far.
   04:56, BUILD-ORDER entry 11). They are not from this work; they passed in the later runs once it was built.
 - Written after the code, so green only (guards): window_rows_profile_fallback (T013, finding of 12-28), and as before
   window_free_request_goes, both window_kill_and_restart, window_params_new_count, window_new_count_no_song.
+- Outside reading of 12-28, the green run: green4-run.log first had window_read_only_nothing_paid red with provider.live_refused.
+  The window kept a chain built before the song was opened read-only (its key did not change), so the request reached the
+  adapter and only MG_NO_LIVE_CALLS stopped it. Fixed in the code (c03dbef3c3: a read-only song has its own chain key); the test
+  is unchanged; the rerun is in green4-run.log (113 of 113; builds green4-build.log, green4b-build.log). Area run: area4-run.log
+  (1,996 of 1,997; test_held_folder upgradeCopy(0.5 s) red on its timing, green alone in guards5-run.log).
+- Converge of 12-28 (Phase 8), written after the code, so green only (guards): T028 window_read_only_free_goes and the T029 check
+  in core_read_only (guards5-run.log, guards5b-run.log; builds guards5-build.log, guards5b-build.log). T028's paid half uses
+  Check status, not the Models panel's connection test: that test reaches only a model on this computer (its button is off with
+  Claude), which the free half covers (f5715bee74). Plants p31 and p32 name them.
 
 ## Phase 7: Convergence
 
