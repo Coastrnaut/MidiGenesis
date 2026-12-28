@@ -94,6 +94,7 @@ const std::set<std::pair<std::string, std::string>> kKnownDynamic = {
     {"settings_window.cpp", "void nameObject(QObject* o, const QString& n) { o->setObjectName(n); }"},  // MG-601
     {"brief_editor.cpp", "box->setObjectName(name);"},  // MG-4260 addBox() body
     {"factory_batch_strip.cpp", "b->setObjectName(objectName);"},  // MG-4850 one pair of buttons per place that makes a batch
+    {"context_action_dialog.cpp", "b->setObjectName(QString::fromUtf8(name));"},  // MG-4448 answerButton() helper body
 };
 
 // Dynamic families: one map row with a trailing '*' covers every generated name (dict order of the script).
@@ -105,6 +106,9 @@ const std::vector<std::pair<std::string, std::string>> kFamilies = {
     {"stopBatchButton", "factory_batch_strip.cpp"},
     {"showRunPageBatchButton", "factory_batch_strip.cpp"},  // and the Run page's
     {"stopRunPageBatchButton", "factory_batch_strip.cpp"},
+    {"contextActionStoreAnswer", "context_action_dialog.cpp"},  // MG-4448: the buttons of an answer that is not stored
+    {"contextActionCopyAnswer", "context_action_dialog.cpp"},
+    {"contextActionSaveAnswer", "context_action_dialog.cpp"},
     {"proofEAnswerBox*", "brief_editor.cpp"},  // MG-4260: one box per answer of a Write
     {"paramsEdit_*", "provider_parameters_panel.cpp"},  // MG-588: one editor per derived parameter key
     {"paramsRow_*", "provider_parameters_panel.cpp"},
