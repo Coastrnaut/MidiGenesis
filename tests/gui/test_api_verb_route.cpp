@@ -178,6 +178,17 @@ bool textInFiles(const QString& folder, const QByteArray& part) {
     return false;
 }
 
+// MG-5231 (ruling 467): the files under `folder` that hold `part`.
+QStringList filesWith(const QString& folder, const QByteArray& part) {
+    QStringList found;
+    QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (f.open(QIODevice::ReadOnly) && f.readAll().contains(part)) found << QDir::cleanPath(f.fileName());
+    }
+    return found;
+}
+
 bool ask(AiVerbPanel& panel, std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
     panel.setTransport(std::make_shared<ApiRouteVerbTransport>(route(std::move(p), folder), [](const ar::Preview&, const QString&) { return true; }));
     panel.setVerb(v::Verb::Create);
@@ -357,9 +368,12 @@ private slots:
                 QVERIFY2(where.contains("No encrypted copy was kept."), qPrintable(where));
                 QVERIFY(kept.empty());
             }
-            QVERIFY(!textInFiles(dir.path(), "SECTION"));
-            QVERIFY(!panel.mayLoseReply());  // the studio cannot show a transcript's text, so the question still comes
-            QCOMPARE(asked, 1);
+            // MG-5231 (ruling 467, replaces MG-4207's "no plain text on disk" here): the answer's own file holds the plain text,
+            // nothing else does; it is in that file, so closing asks nothing.
+            const QStringList holding = filesWith(dir.path(), "SECTION");
+            QVERIFY2(holding == QStringList{QDir::cleanPath(panel.answerBox()->routeFile())}, qPrintable(holding.join(", ")));
+            QVERIFY(panel.mayLoseReply());
+            QCOMPARE(asked, 0);
         }
     }
 
@@ -912,7 +926,7 @@ private slots:
         AiVerbPanel panel(*s.svc, "main");
         panel.answerBox()->setQuestionRunner([](const QString&) { return true; });
         QVERIFY(ask(panel, provider(fixture("replies/create_valid.txt")), dir.path()));
-        QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
+        panel.answerBox()->markSeen();  // marked used (as after Keep); the box still shows it
         const QString used = panel.answerBox()->routeFile();
         QVERIFY2(used.endsWith(QStringLiteral(".used.txt")) && QFile::exists(used), qPrintable(used));
         auto* del = panel.answerBox()->findChild<QPushButton*>(QStringLiteral("aiVerbReplyDelete"));

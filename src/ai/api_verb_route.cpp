@@ -912,7 +912,7 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     c["key_label"] = o_.keyLabel;
     c["wording_sha256"] = wordingOf(o_);
     c["at"] = Json(nowMs());
-    return writeTextAtomic((projectDir(projectId) / "consent.json").string(), c.dump() + "\n", false);
+    return writeTextAtomic(pathToUtf8(projectDir(projectId) / "consent.json"), c.dump() + "\n", false);  // UTF-8 (MG-5231 second look a)
 }
 
 void noteSongTitle(const fs::path& folder, const std::string& projectId, const std::string& title) {
@@ -929,7 +929,7 @@ void noteSongTitle(const fs::path& folder, const std::string& projectId, const s
     if (songTitleIn(own) == title) return;
     fs::create_directories(own, ec);
     const Json j(JsonObject{{"schema", Json("mg.studio_api_song/1")}, {"title", Json(title)}});
-    (void)writeTextAtomic((own / kSongFile).string(), j.dump() + "\n", false);  // without it the message names the file only
+    (void)writeTextAtomic(pathToUtf8(own / kSongFile), j.dump() + "\n", false);  // without it the message names the file only
 }
 
 void forgetSongTitle(const fs::path& folder, const std::string& projectId) {
