@@ -169,6 +169,12 @@ add_test(NAME core.provider_budget_concurrency COMMAND mg_core_tests budget_limi
 add_test(NAME core.provider_budget_crash COMMAND mg_core_tests budget_limits_check provider_budget_crash)
 # MG-1079b: the budget profile reader (17 malformed classes) and owner-only share openings, key-ring hard stop override.
 add_test(NAME core.budget_profile_parse COMMAND mg_core_tests budget_limits_check profile_parse)
+# MG-4650: the person's limits against what the song used in all its studio windows since the newest renewal, per way.
+foreach(_ss restart_requests restart_tokens restart_cost renewal_start no_renewal_all open_rows_count unknown_cost_refuses other_way_free
+            old_labels check_same_verdict two_windows_race many_periods_time no_span_unchanged unreadable_refuses adopted_span)
+    add_test(NAME backlog.mg_4650.core_${_ss} COMMAND mg_core_tests budget_limits_check song_span ${_ss})
+    set_tests_properties(backlog.mg_4650.core_${_ss} PROPERTIES PASS_REGULAR_EXPRESSION "budget_limits_check: OK" TIMEOUT 300)
+endforeach()
 add_test(NAME core.budget_share_open COMMAND mg_core_tests budget_limits_check share_open)
 # MG-1363 (CAP-0077) ac02: a 429 under the no-resend arm policy with the hold option: kept, waited out, never resent or rolled.
 # MG-4822: a wait that is too long is refused at once and not forgotten (the same case of the same program).
