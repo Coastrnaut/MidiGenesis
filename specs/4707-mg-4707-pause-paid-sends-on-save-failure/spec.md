@@ -60,7 +60,8 @@ Autonomous run: each question is answered with a documented default (lead decisi
 - Q: Does Compose with Claude ask for a song folder first? → A (2026-12-27, at the join; reversible, the lead's ruling is
   still open): No. Since MG-4802 every paid plan is stored in the plans folder before it is used, and since MG-4749 a
   composer run sends nothing whose answer has no stored place. So the answer has its place without a song folder, and
-  Compose only asks whether saving works. The folder question, FR-011 and their tests are left out.
+  Compose only asks whether saving works. The folder question and its tests are left out;
+  what it would have to keep to is MG-5295 (ruling 499, 2026-12-28).
 - Q: Where does the studio check live so that a new door cannot forget it? → A: In the layer every studio send passes:
   the verb transports and the provider chain the window builds take a "may start paid work" function from the open
   document, set when a song is opened or attached; a door without a document passes (no song folder). The composer
@@ -204,12 +205,6 @@ playing music that cannot be approved, misleads the person.
   Then the provider counts zero requests. Planted-fault test: a retry-on-recovery hook turns this case red; treating
   read-only as "wait" again keeps a read-only run waiting (red).
 
-- **FR-011** (judge 2026-12-26; **not built, see the clarification of 2026-12-27**): "Choose a folder..." MUST take only an empty folder, so the open, unsaved song is
-  never replaced by a song already in that folder and that song is never written over. A folder that is not empty is
-  refused with "Not sent: that folder is not empty, so this song was not saved there. Choose an empty folder; your song
-  and the files in that folder are unchanged." (owner wording, draft). Given a folder that holds another song, When the
-  person chooses it, Then nothing is sent, the open song is unchanged and the other song's file has the same bytes.
-  Test: TestProviderStudio::folderWithAnotherSongIsRefused. Planted-fault test: dropping the empty-folder check turns it red.
 - **FR-010** (ruling 369, 2026-12-25): A request that may cost money MUST NOT be sent while the open song has no song folder, because its
   answer would have no stored place. Requests to Claude cost money, and so does any AI on the internet. A model on this computer and the
   offline engines go on without a folder.
@@ -252,6 +247,13 @@ playing music that cannot be approved, misleads the person.
   request that isn't paid. The composer session, Compose and the AI song flow still wait there, also with a model on this computer,
   because their answers belong in the song. For a change during a run the test makes the folder refuse writes. Tests: `TestComposerSession::unwritableFolderEndsTheRun`, `TestMg4650SongLimits::readOnlyNothingPaid`,
   `readOnlyFreeGoes`, `readOnlyHeldConnection`; `TestMg4735OneCount::readOnlySongHoldsLocalWork` (the flow and Compose, local model).
+
+### Not part of this feature
+
+- **MG-5295** (ruling 499, 2026-12-28; was FR-011 here, not built): a question "Choose a folder..." at a request of a song without a folder
+  takes only an empty folder. So the open, unsaved song is never replaced by a song that is already in that folder, and that song is never
+  written over. Draft of its sentence (owner wording): "Not sent: that folder is not empty, so this song was not saved there. Choose an empty
+  folder; your song and the files in that folder are unchanged." This feature asks no such question; it names the way to a folder (FR-010).
 
 ### Key Entities
 

@@ -73,7 +73,7 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 - [ ] T033 FR-007/FR-009: unwritable folder (ws.store.permission or read-only) ends the run, other failures wait with the truthful text; window case TestComposerSession::unwritableFolderEndsTheRun
 - [ ] T034 FR-005: no attempt recorded for an unsent cell; factory_drills: next run sends exactly 2
 
-- [ ] T035 (left out, clarification of 2026-12-27; closed when the lead has ruled) FR-011: only an empty folder is taken (src/gui/mainwindow.cpp folderForPaidWork); window case TestProviderStudio::folderWithAnotherSongIsRefused; plant mg-4707/plant-t035-any-folder.patch
+- Moved to MG-5295 (ruling 499, 2026-12-28), was T035: only an empty folder is taken (src/gui/mainwindow.cpp folderForPaidWork); window case TestProviderStudio::folderWithAnotherSongIsRefused; plant mg-4707/plant-t035-any-folder.patch
 
 - [ ] T036 FR-010 (ruling 488): a send of the new-song window goes without a song folder when the place for its answer can be written: `answerKeptBesideSongs` in src/qt/cli_studio_route.cpp (set by src/gui/cli_verb_transport.cpp), `answerPlaceProblem` in src/ai/api_verb_route.cpp (asked by src/gui/api_verb_transport.cpp before the consent); the three tests named in FR-010
 
