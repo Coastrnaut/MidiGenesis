@@ -3,6 +3,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <condition_variable>
+#include <deque>
+#include <future>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -13,6 +16,7 @@
 #include <random>
 #include <set>
 #include <sstream>
+#include <system_error>
 #include <thread>
 #include <utility>
 
@@ -1335,8 +1339,69 @@ std::string runningLockName(const fs::path& folder, const std::string& token) {
 struct RunningMark {
     std::string token;
     std::int64_t startMs = 0;
-    std::unique_ptr<platform::NamedProcessLock> lock;
 };
+// MG-5306: the thread that holds the marks' locks. On Windows a named lock belongs to the thread that took it and goes when that
+// thread ends, and a send runs on a pool thread that ends after 30 s without work. So the locks are taken by one thread of this
+// process that is started with the first mark and never ends; the process's end lets them go. Its state is made once and never
+// destroyed, so nothing waits on a destroyed object when the program ends. The same on every platform.
+class MarkHolder {
+public:
+    // Takes the lock `name` on the holding thread and keeps it; false when it can't be taken now or the thread can't start.
+    static bool take(const std::string& name) {
+        MarkHolder* h = instance();
+        if (!h) return false;
+        std::promise<bool> answer;
+        std::future<bool> got = answer.get_future();
+        {
+            std::lock_guard<std::mutex> g(h->mutex_);
+            h->asks_.emplace_back(name, std::move(answer));
+        }
+        h->wake_.notify_one();
+        return got.get();
+    }
+
+private:
+    static MarkHolder* instance() {
+        static MarkHolder* const holder = [] {
+            auto* h = new MarkHolder;  // never deleted, on purpose
+            try {
+                std::thread([h] { h->run(); }).detach();
+            } catch (const std::system_error&) {
+                delete h;
+                return static_cast<MarkHolder*>(nullptr);
+            }
+            return h;
+        }();
+        return holder;
+    }
+    void run() {
+        std::vector<std::unique_ptr<platform::NamedProcessLock>> held;  // only this thread touches it
+        for (;;) {
+            std::unique_lock<std::mutex> g(mutex_);
+            wake_.wait(g, [this] { return !asks_.empty(); });
+            auto ask = std::move(asks_.front());
+            asks_.pop_front();
+            g.unlock();
+            auto lock = std::make_unique<platform::NamedProcessLock>(ask.first);
+            const bool ok = lock->acquire(false);
+            if (ok) held.push_back(std::move(lock));
+            ask.second.set_value(ok);
+        }
+    }
+    std::mutex mutex_;
+    std::condition_variable wake_;
+    std::deque<std::pair<std::string, std::promise<bool>>> asks_;
+};
+// MG-5306: the start and the token of a run file's name `<start ms>-<token>.run` (start 1 to 18 digits, token not empty);
+// nullopt for any other name, which is passed over.
+std::optional<std::pair<std::int64_t, std::string>> runFileName(const std::string& name) {
+    const std::size_t dash = name.find('-');
+    if (dash == std::string::npos || name.size() < 4 || name.compare(name.size() - 4, 4, ".run") != 0) return std::nullopt;
+    if (dash + 1 >= name.size() - 4) return std::nullopt;  // no token
+    const std::string start = name.substr(0, dash), token = name.substr(dash + 1, name.size() - 4 - dash - 1);
+    if (start.empty() || start.size() > 18 || start.find_first_not_of("0123456789") != std::string::npos) return std::nullopt;
+    return std::make_pair(std::stoll(start), token);
+}
 std::mutex& runningMutex() {
     static std::mutex m;
     return m;
@@ -1362,11 +1427,9 @@ std::optional<std::int64_t> earliestRunningStart(const fs::path& folder, std::ve
     if (!there) return earliest;
     fs::directory_iterator it(dir, ec), end;
     for (; !ec && it != end; it.increment(ec)) {
-        const std::string name = pathToUtf8(it->path().filename());
-        const std::size_t dash = name.find('-');
-        if (dash == std::string::npos || name.size() < dash + 6 || name.compare(name.size() - 4, 4, ".run") != 0) return std::nullopt;
-        const std::string start = name.substr(0, dash), token = name.substr(dash + 1, name.size() - 4 - dash - 1);
-        if (start.empty() || start.size() > 18 || start.find_first_not_of("0123456789") != std::string::npos || token.empty()) return std::nullopt;
+        const auto run = runFileName(pathToUtf8(it->path().filename()));
+        if (!run) continue;  // MG-5306: a stray name is passed over, never removed; a studio writes only run files here
+        const auto& [startMs, token] = *run;
         if (token == own) continue;
         platform::NamedProcessLock probe(runningLockName(folder, token));
         if (probe.acquire(false)) {  // its studio has ended: the lock went with its process
@@ -1374,7 +1437,7 @@ std::optional<std::int64_t> earliestRunningStart(const fs::path& folder, std::ve
             continue;
         }
         if (probe.createFailed()) return std::nullopt;
-        earliest = std::min(earliest, std::stoll(start));
+        earliest = std::min(earliest, startMs);
     }
     if (ec) return std::nullopt;
     return earliest;
@@ -1408,11 +1471,22 @@ void markStudioRunning(const fs::path& folder) {
     for (int i = 0; i < 8; ++i) seed += "|" + std::to_string(rd());
     mark.token = sha256Hex(seed).substr(0, 24);
     mark.startMs = nowMs();
-    mark.lock = std::make_unique<platform::NamedProcessLock>(runningLockName(folder, mark.token));
-    if (!mark.lock->acquire(false)) return;  // left unmarked; tried again at the next send
+    // MG-5306: held by the holding thread, so the mark lasts as long as the process, whatever thread made this send.
+    if (!MarkHolder::take(runningLockName(folder, mark.token))) return;  // left unmarked; tried again at the next send
     std::error_code ec;
     fs::create_directories(folder / kRunningFolder, ec);
     if (!platform::saveAtomic(folder / kRunningFolder / (std::to_string(mark.startMs) + "-" + mark.token + ".run"), "").ok()) return;
+    // MG-5306: a send writes anyway, so here the run files of studios that have ended are removed; a stray name, a running
+    // studio's file and a file that can't be removed stay.
+    for (fs::directory_iterator it(folder / kRunningFolder, ec), end; !ec && it != end; it.increment(ec)) {
+        const auto run = runFileName(pathToUtf8(it->path().filename()));
+        if (!run || run->second == mark.token) continue;
+        platform::NamedProcessLock probe(runningLockName(folder, run->second));
+        if (probe.acquire(false)) {
+            std::error_code gone;
+            fs::remove(it->path(), gone);
+        }
+    }
     runningHere().emplace(name, std::move(mark));
 }
 
@@ -1441,9 +1515,6 @@ std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::stri
     }
     const auto details = journalRequestDetails(bytes);
     if (!details.ok() || details.value().damaged) return out;
-    std::vector<fs::path> ended;
-    const auto earliest = earliestRunningStart(folder, ended);
-    if (!earliest) return out;
     std::set<std::string> named, reservations;  // what any line of the record names
     for (const auto& [line, r] : log.value().records) {
         named.insert(r["id"].asString());
@@ -1454,10 +1525,16 @@ std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::stri
         if (d.state != JournalRequestState::Dispatched || d.kind != "request" || !d.parent.empty()) continue;
         if (d.request.rfind("api-call-", 0) != 0 || named.count(d.request) != 0 || reservations.count(d.id) != 0) continue;
         if (answerOnDisk(dir / kAnswerFolder, d.request) != AnswerOnDisk::None) continue;
-        const auto at = utcSeconds(d.reservedUtc);
-        if (!at || (*at + 1) * 1000 > *earliest) continue;  // not older than every running studio's start
         never.push_back(d);
     }
+    if (never.empty()) return out;  // MG-5306: running/ is read only when something could be given back
+    std::vector<fs::path> ended;
+    const auto earliest = earliestRunningStart(folder, ended);
+    if (!earliest) return out;
+    never.erase(std::remove_if(never.begin(), never.end(), [&](const JournalRequestDetail& d) {
+                    const auto at = utcSeconds(d.reservedUtc);
+                    return !at || (*at + 1) * 1000 > *earliest;  // not older than every running studio's start
+                }), never.end());
     if (never.empty()) return out;
     auto journal = BudgetJournal::open(journalFile);
     if (!journal.ok()) return out;
