@@ -35,6 +35,18 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 
 - Q: One window for all lost answers, or the box in each place? → A: The box in the place where the person was working: the Session tab
   and the Compose with AI tab. The person sees it beside the message about it.
+- Q: Which actions count as "a new paid request in that place"? → A: In the Session tab: starting a session with a model that can charge,
+  and resuming one. In Compose with AI: asking for a plan, asking for a new plan, and retrying a rate-limited request. Going on offline,
+  approving a plan and starting an offline session don't ask and leave the box alone. (Approving a plan can start a paid session; that start
+  asks about the Session tab's own box.)
+- Q: What happens to the box after the question before a new request? → A: Save writes the file and goes on, Discard goes on; both empty the
+  box when the request begins. Go back changes nothing. So a box only ever holds answers of one run or one plan question.
+- Q: The run took a single answer but its checks then refused it, so no change is listed. Is it shown? → A: Yes. Only an answer with at least
+  one change in the run's list is left out.
+- Q: Does a saved answer leave the box? → A: No. It stays with the name of its file until the person deletes it, begins the next request or
+  closes the studio. If the saved file is changed or removed meanwhile, closing asks again, as the box does elsewhere.
+- Q: Does the box show an answer while the run is still ending? → A: It is shown when the run or the plan question has ended, together with
+  the message. If the studio is closed before that, the running request is asked about first, as today.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -125,7 +137,8 @@ tab, copies it or saves it.
 - **FR-001**: When an answer to a request of the composer session arrived and the song took no record of it, the Session tab MUST show the
   whole answer in the answer box with the name of its role. This MUST hold for an answer that came whole, one that was cut off or refused
   but brought text, and one that came from another model and couldn't be kept as a refused answer.
-- **FR-002**: An answer whose changes the run took into its list of changes MUST NOT be shown in the box; those changes stay under MG-4399.
+- **FR-002**: An answer with at least one change in the run's list of changes MUST NOT be shown in the box; those changes stay under MG-4399.
+  An answer that the run used and whose changes were all refused MUST be shown.
 - **FR-003**: When an answer to a plan request of Compose with AI arrived and the song couldn't store what follows from it, the tab MUST show
   in the answer box all text of this question that no store holds, in the order in which it came.
 - **FR-004**: The box MUST be the one of MG-4260 and MG-5231, with its words and its actions: show or hide, copy, save as a file, delete.
@@ -137,8 +150,9 @@ tab, copies it or saves it.
 - **FR-007**: The program MUST NOT write the answer to any file or record by itself. Only the person's Save writes it, where they choose.
 - **FR-008**: Closing the studio MUST ask about each such answer before anything is closed, unless a file that the person saved holds all of
   it. Go back MUST be the default and Escape and MUST leave everything open. When Windows ends its session nothing is asked.
-- **FR-009**: Before a new paid request in the same place, the same question MUST come first. After Go back nothing MUST be recorded, booked
-  or sent.
+- **FR-009**: Before a new paid request in the same place (a session start or resume with a model that can charge; a plan request, a new
+  plan request or a retry), the same question MUST come first when no saved file holds the answer. After Go back nothing MUST be recorded,
+  booked or sent. Otherwise the box MUST be empty when the request begins.
 - **FR-010**: Another song in the same window, another branch, Undo and Redo MUST NOT remove the answer from the box.
 - **FR-011**: This feature MUST NOT send, resend, book or settle anything, and MUST NOT change the song.
 - **FR-012**: Every sentence that is new or changed MUST be listed for the owner before the feature joins, those about what is stored on the
