@@ -250498,7 +250498,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4692-half-typed-limit-not-unlimited",
-      "spec_path": "specs/4692-mg-4692-half-typed-limit-not-unlimited",
+      "spec_path": "specs/4692-mg-4692-half-typed-limit-kept",
       "scope": "provider_studio.cpp:1113 stores a half-typed '0.' as 0, which means unlimited (MG-4396)",
       "acceptance": "AC-1: '0.', '' and '-' are refused or keep the old value until a valid number [planted]",
       "state": "pending",
@@ -250516,7 +250516,8 @@
         "Research 2026-12-25 (outside read, group FFF, READY AFTER THESE SENTENCES): FR-003 test: \"Given an accepted-ready batch offer (Send enabled) and then '0.' typed in Max cost, When Send is pressed, once by click() and once after the field lost focus to the mouse, Then the stand-in server and the no-way-out proxy count 0 batch requests, the offer is still open or named as withdrawn, and N1 is shown. Plant: ignore the return value of takeTypedLimits in the batch handler only.\"",
         "Research 2026-12-25 (outside read, group FFF, READY AFTER THESE SENTENCES): Each button case also runs with all limits known and consent given; the same button with '0.25' typed sends one request (control).",
         "Research 2026-12-25 (outside read, group FFF, READY AFTER THESE SENTENCES): Bind spec_path to specs/4692-mg-4692-half-typed-limit-kept before recording.",
-        "Research 2026-12-25 (outside read, group FFF, READY AFTER THESE SENTENCES): Run T013 and T014; list N1 for the owner in the summary."
+        "Research 2026-12-25 (outside read, group FFF, READY AFTER THESE SENTENCES): Run T013 and T014; list N1 for the owner in the summary.",
+        "spec_path set to the folder that main holds since gate 11; the folder it named does not exist (spec_path changed from specs/4692-mg-4692-half-typed-limit-not-unlimited to specs/4692-mg-4692-half-typed-limit-kept)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266099,7 +266100,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5240-studio-limits-count-in-full",
-      "spec_path": "specs/5240-mg-5240-studio-limits-count-in-full",
+      "spec_path": "specs/5240-mg-5240-limits-count-enough",
       "scope": "The studio limits count too little: an error answer without usage counts 0 (also 5xx, budget.cpp), usage without token counts counts 0 (qt/llm.cpp), and returned thinking blocks are missing from the reserve (budget.cpp)",
       "acceptance": "AC-1: an error answer without usage, 5xx included, is booked at its reserve, not 0; AC-2: usage without token counts is booked at the reserve; AC-3: the reserve includes returned thinking blocks; AC-4: planted faults for each turn their tests red",
       "state": "pending",
@@ -266113,7 +266114,8 @@
       "divergence": null,
       "notes": [
         "from the outside reading of the cost places (O2 to O4); first in gate 11; reserved 2026-12-27",
-        "Lead 2026-12-27, one more point found on the Mac by a trial build: the AI verb route compares times for missing and still-known calls; if the clock goes back between a call and a cost decision, the new record is called damaged and the next decision counts the call twice (too much, never too little; it can block sending until a second decision). Give the decision the later of now and the latest listed call plus 1 ms."
+        "Lead 2026-12-27, one more point found on the Mac by a trial build: the AI verb route compares times for missing and still-known calls; if the clock goes back between a call and a cost decision, the new record is called damaged and the next decision counts the call twice (too much, never too little; it can block sending until a second decision). Give the decision the later of now and the latest listed call plus 1 ms.",
+        "spec_path set to the folder that main holds since gate 11; the folder it named does not exist (spec_path changed from specs/5240-mg-5240-studio-limits-count-in-full to specs/5240-mg-5240-limits-count-enough)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266793,13 +266795,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:25:18+00:00",
+      "updated_utc": "2026-12-28T06:28:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 from the gate-11 repairs; the search for other places found none"
+        "reserved 2026-12-28 from the gate-11 repairs; the search for other places found none",
+        "the Mac builds both tests (platform/macos-arm64), outside reading here"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266887,7 +266890,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T06:26:47+00:00",
+  "updated_utc": "2026-12-28T06:28:33+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
