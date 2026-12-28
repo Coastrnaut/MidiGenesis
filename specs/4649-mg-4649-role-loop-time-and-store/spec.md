@@ -7,6 +7,19 @@
 budget only marks a late answer (MG-832), so a loop goes on sending paid turns after its time is spent. Acceptance follows
 research's outside reading (ledger notes 2026-12-25, group L, SPLIT).
 
+## Clarifications
+
+### Session 2026-12-28
+
+- Q: When a role's loop is refused for time, does the role go on offline, or does the run stop at that role as with its call limit?
+  → A: The run stops at that role, as with the call limit: nothing more is sent, the run is kept, its remaining roles are not made
+  offline, and the person chooses Resume (conservative for money; the person decides about more paid requests).
+- Q: For a loop with no record in the song (in memory, a free model or no task), where does its time start? → A: At the first
+  request that loop sends in this run, measured by the loop itself; such a loop can't be resumed, so a time refusal ends it and
+  the run stops as above.
+- Q: How large is the new time budget a Resume gives? → A: The same size as a first start, worked out from the run's parameters
+  at the moment of the Resume (FR-001); time spent before the Resume does not reduce it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A loop whose time is spent sends nothing more (Priority: P1)
@@ -95,13 +108,14 @@ its time ran out; the Resume text names paid requests. After Resume the loop sen
 - **FR-002**: Before each request of the loop, the time since the loop's first request in this run MUST be compared with the loop's
   time budget. At or over the budget nothing is sent.
 - **FR-003**: A loop refused for time MUST end the role with the code budget.time, and MUST keep every proposal staged before the
-  refusal.
+  refusal. The run stops at that role as with its call limit: its remaining roles are not made offline and the run is kept.
 - **FR-004**: One late answer alone MUST never stop a loop: an answer arriving after one request's time stays kept and marked late
   (MG-832), and the loop is stopped only by its whole-loop budget.
-- **FR-005**: The loop's time MUST count from the first request sent in this run. Turns replayed from the song's record MUST count
-  no time, and the time the app was closed MUST not count.
+- **FR-005**: The loop's time MUST count from the first request sent in this run, measured by the loop itself (also for a loop with
+  no record in the song). Turns replayed from the song's record MUST count no time, and the time the app was closed MUST not count.
 - **FR-006**: A loop stopped by time MUST stay open in the song's record and MUST NOT go on by itself (reopening, restarting, or a
-  later start). Only the person's Resume goes on with it, and that Resume starts a new time budget.
+  later start). Only the person's Resume goes on with it, and that Resume starts a new time budget of the same size as a first start, worked
+  out from the run's parameters at the Resume.
 - **FR-007**: The run's status for a loop stopped by time MUST name the role and say that its time ran out, that nothing more was
   sent and that the run is kept. For a paid model the Resume text MUST say that resuming sends paid requests.
 - **FR-008**: A negative elapsed time MUST count as zero, and the budget computation MUST not overflow.
