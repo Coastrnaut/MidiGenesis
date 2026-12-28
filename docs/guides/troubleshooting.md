@@ -70,7 +70,8 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 - Above 64 MiB the journal is cut down to the last two snapshots.
 - If the studio finds a journal that gives no song, the status bar names the file and the reason. The file is moved aside, unchanged,
   as `recovery.unreadable-<date and time>.mgj` beside it, and the studio goes on with a new journal, so a later crash is still offered.
-  Delete the moved file if you don't need it.
+  Delete the moved file if you don't need it. If another program has the journal open, it stays where it is and the next start tries it
+  again.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
@@ -275,7 +276,8 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 - Above 64 MiB the journal is cut down to the last two snapshots.
 - If the studio finds a journal that gives no song, the status bar names the file and the reason. The file is moved aside, unchanged,
   as `recovery.unreadable-<date and time>.mgj` beside it, and the studio goes on with a new journal, so a later crash is still offered.
-  Delete the moved file if you don't need it.
+  Delete the moved file if you don't need it. If another program has the journal open, it stays where it is and the next start tries it
+  again.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
