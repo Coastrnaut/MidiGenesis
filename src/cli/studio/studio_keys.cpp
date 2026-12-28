@@ -83,6 +83,15 @@ ai::HasCredential hasOf(const Ring& r) {
     return [vault](const std::string& label) { return vault && vault->has(label); };
 }
 
+// The ring as it is now. The file stays held until `lock` goes; a dry run only looks and waits for nobody.
+Result<ai::KeyRingLedger> ledgerToChange(const Invocation& inv, const Ring& ring, std::shared_ptr<void>& lock) {
+    if (inv.dryRun) return ring.ledger;
+    auto held = ai::holdKeyRing(ring.ledgerPath);
+    if (!held.ok()) return held.error();
+    lock = std::move(held.value().lock);
+    return std::move(held.value().ledger);
+}
+
 void wipe(std::string& s) {
     std::fill(s.begin(), s.end(), 'x');
     s.clear();
@@ -140,6 +149,18 @@ R cmdKeysAdd(Invocation& inv) {
     wipe(secret);
     if (!valid.ok()) return valid.error();
     std::string key = std::move(valid).take();
+    // The person may have taken a while to give the key: the rules again, now on the held file.
+    std::shared_ptr<void> lock;
+    auto now = ledgerToChange(inv, ring.value(), lock);
+    Status fits = now.ok() ? okStatus() : Status(now.error());
+    if (now.ok()) {
+        next = std::move(now).take();
+        fits = ai::addKey(next, label, cap, ownerOverride);
+    }
+    if (!fits.ok()) {
+        wipe(key);
+        return fits.error();
+    }
     if (!inv.dryRun) {
         auto put = ring->access.vault->put(label, key);
         wipe(key);
@@ -177,6 +198,7 @@ R cmdKeysRemove(Invocation& inv) {
     }
     const std::string path = ring->ledgerPath;
     ai::KeyRingSession session(ring->ledger, [path](const ai::KeyRingLedger& l) { return ai::saveKeyRingLedger(path, l); });
+    session.followFile(path);
     session.setCredentialCheck(hasOf(ring.value()));
     if (auto s = session.removeKey(label, *ring->access.vault); !s.ok()) return s.error();
     for (const auto& n : session.notices()) inv.warnings.push_back(n.text);
@@ -205,7 +227,10 @@ R cmdKeysCaps(Invocation& inv) {
     const bool ownerOverride = inv.params["owner_override"].isBool() && inv.params["owner_override"].asBool();
     auto ring = openRing(inv);
     if (!ring.ok()) return ring.error();
-    ai::KeyRingLedger next = ring->ledger;
+    std::shared_ptr<void> lock;
+    auto now = ledgerToChange(inv, ring.value(), lock);
+    if (!now.ok()) return now.error();
+    ai::KeyRingLedger next = std::move(now).take();
     if (cap)
         if (auto s = ai::setCap(next, label, *cap, ownerOverride); !s.ok()) return s.error();
     if (clear)
@@ -237,6 +262,7 @@ R cmdKeysTerms(Invocation& inv) {
     ai::KeyRingSession session(ring->ledger, [path, dry = inv.dryRun](const ai::KeyRingLedger& l) {
         return dry ? okStatus() : ai::saveKeyRingLedger(path, l);
     });
+    if (!inv.dryRun) session.followFile(path);
     if (auto s = session.recordTerms(label, inv.params["version"].asString(), inv.params["source"].asString()); !s.ok()) return s.error();
     if (inv.dryRun) inv.warnings.push_back("dry run: the ledger was not changed");
     const ai::KeyRingLedger saved = session.snapshot();  // kept: find() points into it
@@ -339,7 +365,13 @@ R cmdKeysImport(Invocation& inv) {
         for (auto& l : lines) ai::wipeString(l.key);
         return ring.error();
     }
-    ai::KeyRingLedger next = ring->ledger;
+    std::shared_ptr<void> lock;
+    auto now = ledgerToChange(inv, ring.value(), lock);
+    if (!now.ok()) {
+        for (auto& l : lines) ai::wipeString(l.key);
+        return now.error();
+    }
+    ai::KeyRingLedger next = std::move(now).take();
     Json imported = Json::array(), skipped = Json::array(), refused = Json::array();
     std::vector<std::pair<std::string, std::string>> toStore;  // label, key
     std::vector<std::string> seen;                             // keys of this file already taken

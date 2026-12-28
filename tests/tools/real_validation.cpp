@@ -735,9 +735,10 @@ bool ensureRing(std::string& error) {
             return s;
         },
         ai::KeyRingSession::JournalSink{},
-        [](const ai::KeyRingNotice& n) {
+        [path](const ai::KeyRingNotice& n) {
             std::printf("real_validation: key ring %s: %s\n", n.kind.c_str(), n.text.c_str());
             std::fflush(stdout);
+            if (n.kind == "ledger_unsaved") noteRecordFailure(QString::fromStdString(path), n.text);  // no further request, exit 3
             if (auto w = g_ringWire.lock()) {
                 Json j = Json::object();
                 j["event"] = "key_ring";
@@ -747,6 +748,7 @@ bool ensureRing(std::string& error) {
                 recordLine(w->wireLog, j);
             }
         });
+    g_ring->followFile(path);  // MG-5239: a person may change the key list during the run
     if (g_profile) g_ring->setHardStop(g_profile->endUtc, g_profile->endUtc + " (budget profile " + g_profile->profileId + ")");
     return true;
 }

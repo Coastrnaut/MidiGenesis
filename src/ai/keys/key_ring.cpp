@@ -6,10 +6,12 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <mutex>
 #include <set>
 #include <sstream>
 
@@ -18,6 +20,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::ai {
 
@@ -489,10 +492,64 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
     return okStatus();
 }
 
-Result<HeldKeyRing> holdKeyRing(const std::string& pathUtf8, std::chrono::milliseconds) {
+namespace {
+// The system's lock doesn't keep two holders in one thread apart (Windows), so the files held in this program are listed too.
+struct HeldFiles {
+    std::mutex m;
+    std::condition_variable letGo;
+    std::set<std::string> names;
+};
+HeldFiles& heldFiles() {
+    static HeldFiles h;
+    return h;
+}
+
+struct RingFileLock {
+    std::string name;
+    std::optional<platform::NamedProcessLock> system;
+    ~RingFileLock() {
+        system.reset();
+        HeldFiles& h = heldFiles();
+        {
+            std::lock_guard<std::mutex> g(h.m);
+            h.names.erase(name);
+        }
+        h.letGo.notify_all();
+    }
+};
+
+// True when the file holds less than the session saw: an older copy, or a file that is gone. What a person may change at any time
+// (limit, terms, credit mark, active key) doesn't count, and a reservation counts only for a request.
+bool holdsLess(const KeyRingLedger& file, const KeyRingLedger& seen, bool forRequest) {
+    if (file.rollovers.size() < seen.rollovers.size()) return true;
+    return std::any_of(seen.keys.begin(), seen.keys.end(), [&](const RingKey& k) {
+        const RingKey* f = file.find(k.label);
+        return !f || (k.removed && !f->removed) || f->spentMicros < k.spentMicros || (forRequest && f->reservedMicros < k.reservedMicros);
+    });
+}
+}  // namespace
+
+Result<HeldKeyRing> holdKeyRing(const std::string& pathUtf8, std::chrono::milliseconds wait) {
+    const auto end = std::chrono::steady_clock::now() + wait;
+    const Error busy{"keyring.ledger_busy", "another program is using the key list; nothing was changed. Try again"};
+    const std::string name = recordLockName(pathFromUtf8(pathUtf8));
+    HeldFiles& h = heldFiles();
+    {
+        std::unique_lock<std::mutex> g(h.m);
+        if (!h.letGo.wait_until(g, end, [&] { return h.names.count(name) == 0; })) return busy;
+        h.names.insert(name);
+    }
+    auto lock = std::make_shared<RingFileLock>();  // from here on its end takes the name off the list
+    lock->name = name;
+    lock->system.emplace(name);
+    const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(end - std::chrono::steady_clock::now());
+    if (!waitForLock(*lock->system, std::max(left, std::chrono::milliseconds{0}))) {
+        if (!lock->system->createFailed()) return busy;
+        return Error{"keyring.lock_failed", "the lock of the key list could not be made on this computer; nothing was changed"};
+    }
     auto l = loadKeyRingLedger(pathUtf8);
     if (!l.ok()) return l.error();
-    return HeldKeyRing{nullptr, std::move(l).take()};
+    return HeldKeyRing{std::move(lock), std::move(l).take()};
 }
 
 // ---------------- hard stop (chore C32) ----------------
@@ -631,10 +688,26 @@ void KeyRingSession::setCredentialCheck(HasCredential has) {
     std::lock_guard<std::mutex> g(m_);
     has_ = std::move(has);
 }
-void KeyRingSession::followFile(std::string, std::chrono::milliseconds) {}
 void KeyRingSession::setExtraRecord(ExtraRecord record) {
     std::lock_guard<std::mutex> g(m_);
     extraRecord_ = std::move(record);
+}
+void KeyRingSession::followFile(std::string pathUtf8, std::chrono::milliseconds wait) {
+    std::lock_guard<std::mutex> g(m_);
+    file_ = std::move(pathUtf8);
+    fileWait_ = wait;
+}
+
+// Takes the followed file until `lock` goes; `ledger_` is then what the file holds. Without a followed file nothing happens.
+Status KeyRingSession::takeFileLocked(std::shared_ptr<void>& lock, bool forRequest) {
+    if (file_.empty()) return okStatus();
+    auto held = holdKeyRing(file_, fileWait_);
+    if (!held.ok()) return held.error();
+    if (holdsLess(held.value().ledger, ledger_, forRequest))
+        return bad("keyring.ledger_changed", "the key list is older than what this run has seen (a key or an amount is missing); it was left as it is");
+    ledger_ = std::move(held.value().ledger);
+    lock = std::move(held.value().lock);
+    return okStatus();
 }
 KeyRingLedger KeyRingSession::snapshot() const {
     std::lock_guard<std::mutex> g(m_);
@@ -704,25 +777,35 @@ Status KeyRingSession::blockWhenUnsavedLocked(Status s) {
 
 Status KeyRingSession::add(const std::string& label, std::int64_t capMicros, bool ownerOverride) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return addKey(l, label, capMicros, ownerOverride); });
 }
 Status KeyRingSession::setKeyCap(const std::string& label, std::int64_t capMicros, bool ownerOverride) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return setCap(l, label, capMicros, ownerOverride); });
 }
 Status KeyRingSession::clearKeyExhausted(const std::string& label) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return clearExhausted(l, label); });
 }
 
 Status KeyRingSession::recordTerms(const std::string& label, const std::string& version, const std::string& source) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     const std::string at = clock_();
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return setKeyTerms(l, label, version, source, at); });
 }
 
 Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     RingKey* k = ledger_.find(label);
     if (!k || k->removed) return bad("keyring.unknown_label", "no key with this label is in the ring");
     if (auto r = vault.remove(label); !r.ok()) return r.error();
@@ -769,6 +852,13 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
     if (!unsaved_.empty())
         return Result<std::string>::fail("keyring.ledger_unsaved", "the cost of an earlier request could not be recorded: " + unsaved_ +
                                                                        "; nothing was sent. Start again, so that the ledger is read again");
+    if (refused_) return *refused_;
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, true); !s.ok()) {
+        refused_ = s.error();
+        noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: " + refused_->message + "."});
+        return *refused_;
+    }
     const RolloverDecision d = decideRollover(ledger_, RolloverTrigger::Preflight, worst, has_);
     if (d.action != RolloverDecision::Action::Stop) {  // MG-3528: the key to reserve on needs its terms; nothing changes
         const std::string target = d.action == RolloverDecision::Action::Rollover ? d.to : ledger_.active;
@@ -828,6 +918,8 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
 Status KeyRingSession::settle(const std::string& label, std::int64_t worst, std::optional<std::int64_t> charged, bool released, bool keepReserved) {
     std::lock_guard<std::mutex> g(m_);
     if (keepReserved) return okStatus();  // the reservation is on disk since the preflight
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, true); !s.ok()) return blockWhenUnsavedLocked(s);
     return blockWhenUnsavedLocked(mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k) return bad("keyring.unknown_label", "no key with this label is in the ring");
@@ -856,6 +948,8 @@ std::string nextCarryoverId(const KeyRingLedger& l) {
 
 Status KeyRingSession::creditExhausted(const std::string& label, const std::string& requestSha256, std::int64_t worst, bool confirmedUnprocessed) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, true); !s.ok()) return blockWhenUnsavedLocked(s);
     std::optional<RolloverRecord> rec;
     RolloverDecision d;
     bool full = false;

@@ -168,8 +168,8 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l);
 
 // MG-5239: whoever changes the key ring file holds it: holdKeyRing, change `ledger`, saveKeyRingLedger, let go. No other program and
 // no other thread can hold the same file meanwhile, whatever way its path is written. A thread that already holds it doesn't get it
-// again. Let go in the thread that took it. Errors: keyring.ledger_busy (not free within `wait`; nothing was changed), and those of
-// loadKeyRingLedger. Contract: specs/5239-mg-5239-paid-client-books-asked-price/contracts/booking-and-refusals.md.
+// again. Let go in the thread that took it. Errors: keyring.ledger_busy (not free within `wait`; nothing was changed),
+// keyring.lock_failed (the lock can't be made here; no wait) and those of loadKeyRingLedger. Contract: specs/5239-mg-5239-paid-client-books-asked-price/contracts/booking-and-refusals.md.
 struct HeldKeyRing {
     std::shared_ptr<void> lock;
     KeyRingLedger ledger;  // the file as it is now
@@ -297,12 +297,16 @@ private:
     std::vector<KeyRingNotice> notices_;
     std::vector<RolloverRecord> journal_;
     std::string unsaved_;  // the write error of a settlement; not empty: no further request is sent
+    std::optional<Error> refused_;  // a request couldn't take the followed file: every later one gets this answer
+    std::string file_;              // followFile; empty: only this session writes
+    std::chrono::milliseconds fileWait_{};
 
     bool usable(const RingKey& k) const;
     Status persistLocked();
     Status recordLocked(RolloverRecord r, const std::string& noticeKind);
     void noticeLocked(KeyRingNotice n);
     Status blockWhenUnsavedLocked(Status s);
+    Status takeFileLocked(std::shared_ptr<void>& lock, bool forRequest);
 };
 
 // Decorator around the Claude adapter whose credential source reads the session's active label. One send() makes at
