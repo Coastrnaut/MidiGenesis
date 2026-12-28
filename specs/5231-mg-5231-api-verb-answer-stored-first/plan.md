@@ -140,7 +140,7 @@ exactly as here except the guide sentence, which is not in the guide before the 
    window and the studio asks before it is lost, except when the program crashes or the power fails.
 2. Answer area, stored (existing, unchanged): "The full reply is saved in <file>." and, not used, "The full reply is saved in
    <file>. You can show or copy it below."
-3. Answer area, not stored (changed; shared with the Claude Code route, so both routes show it): "This answer couldn't be
+3. Answer area, not stored (Claude API in the AI verbs panel only; Claude Code and the brief part keep the older sentence): "This answer couldn't be
    saved and is only in this window. If the program stops or the power fails, it is lost. Save it as a file to keep it."
 4. Panel status, a whole answer back: "An earlier answer from the Claude API (<call id>) that you didn't use is back. Nothing
    was sent."
