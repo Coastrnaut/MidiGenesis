@@ -34,7 +34,8 @@ take is `NotRenamed`, apart from `NotUnused` (another window has it) and `NotMar
 | `fields` | the names of the permitted fields | Global change |
 | `dialect` | the chart dialect | Create |
 
-`model`, `request_sha256` and `call` are on the line already and are used. Missing on older lines: "facts unknown".
+`model`, `request_sha256` and `call` are on the line already and are used. Missing on older lines: "facts unknown". A resend's opening line
+carries the facts of the first opening line of the call it resends.
 
 ## UnusedAnswer (route result, read only)
 

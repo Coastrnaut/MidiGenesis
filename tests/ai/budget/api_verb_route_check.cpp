@@ -3212,6 +3212,35 @@ void requestFactsCase() {
     else EXPECT(false);
     if (const UnusedAnswer* u = byCall(un, old.callRecordId)) EXPECT(!u->factsKnown && u->facts.verb.empty());
     else EXPECT(false);
+    {  // third reading, low point: a resend carries the facts of the first opening line of the call it resends
+        const fs::path d2 = freshDir("mg5284_request_facts_resend");
+        auto p2 = std::make_shared<ScriptProvider>();
+        p2->script = {failReply(FailureKind::Cancelled, "cancelled", 0), okReply("CHART section again")};
+        auto r2 = make(p2, options(d2));
+        EXPECT(r2->grantConsent(kProject).ok());
+        r2->failNextCloseForTest();
+        p2->during = [&] { r2->cancel(); };
+        const SendOutcome first = r2->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, section);
+        p2->during = nullptr;
+        std::string resendKey;
+        for (const auto& l : callLines(d2))
+            if (l["event"].asString() == "open" && l["id"].asString() == first.callRecordId) resendKey = l["resend_key"].asString();
+        const SendOutcome again = r2->resend(kProject, first.callRecordId, resendKey, text, mg::ai::SongContent::noSong());
+        EXPECT(again.ok && again.answerStored && p2->seen.size() == 2);
+        const auto ls2 = callLines(d2);
+        if (const Json* l = openLineOf(ls2, again.callRecordId)) {
+            EXPECT((*l)["resend_of"].asString() == first.callRecordId && (*l)["verb"].asString() == "section_edit");
+            EXPECT((*l)["branch"].asString() == "b-2" && (*l)["base_revision"].asString() == "r-17" && (*l)["occurrence"].asInt() == 2);
+            EXPECT(strings((*l)["lanes"]) == (std::vector<std::string>{"bass", "drums"}) && (*l)["ticks"].isArray());
+        } else {
+            EXPECT(false);
+        }
+        const auto un2 = unusedAnswers(d2, kProject);
+        const UnusedAnswer* u = byCall(un2, again.callRecordId);
+        EXPECT(u && u->factsKnown && u->facts.verb == "section_edit" && u->facts.baseRevision == "r-17");
+        const std::string record2 = readAll(d2 / "projects" / projectKey(kProject) / "calls.jsonl");
+        EXPECT(record2.find(typedName) == std::string::npos);  // still no text
+    }
 }
 
 // T004 (FR-001, FR-002, S1): unused -> taken -> used, and taken -> unused, by key and call; no record line, no journal change.

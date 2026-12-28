@@ -6,6 +6,7 @@
   std::vector<std::string> lanes; std::optional<std::pair<std::int64_t, std::int64_t>> ticks; std::vector<std::string> fields;
   std::string dialect; };` (verb `create|ask|section_edit|global_change|brief`)
 - `send(..., const RequestFacts& facts = {})`: the opening line carries the facts of data-model.md; codes and numbers, no text, no path.
+  `resend(...)` copies the facts of the first opening line of the call it resends onto its own opening line (none there: none).
 - Every function below names one answer by its key and its own name `api-call-<n>[-k]` (`answer`), never by the call alone: a call
   number can come again after a lost record, and then `api-call-7.txt` and `api-call-7-2.txt` lie side by side (V2). The claim
   follows the key and that name.

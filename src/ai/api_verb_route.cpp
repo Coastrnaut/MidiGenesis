@@ -2030,7 +2030,16 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                                  const std::string& text, const SongContent& content) {
     const Resend r{callId, resendKey};
-    return sendImpl(projectId, text, content, &r, true, {}, nullptr);
+    // MG-5284 (third reading, low point): the resend carries the facts of the first opening line of the call it resends, so its
+    // answer can be applied as well; none there, none here.
+    std::optional<RequestFacts> facts;
+    if (const auto log = readCalls(projectDir(projectId) / "calls.jsonl"); log.ok())
+        for (const auto& rec : log.value().records)
+            if (rec.json["event"].asString() == "open" && rec.json["id"].asString() == callId) {
+                facts = readRequestFacts(rec.json);
+                break;
+            }
+    return sendImpl(projectId, text, content, &r, true, {}, facts ? &*facts : nullptr);
 }
 
 namespace {
