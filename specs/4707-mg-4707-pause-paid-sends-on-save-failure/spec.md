@@ -70,6 +70,10 @@ Autonomous run: each question is answered with a documented default (lead decisi
 - Q: One central check or one per door? → A: One check (the studio's "may start paid work" answer from the open song),
   asked by every studio door right before it sends, plus the journal tracker; the Claude Code route and the factory add
   their own record-write checks.
+- Q: Does Compose with Claude ask for a song folder first? → A (2026-12-27, at the join; reversible, the lead's ruling is
+  still open): No. Since MG-4802 every paid plan is stored in the plans folder before it is used, and since MG-4749 a
+  composer run sends nothing whose answer has no stored place. So the answer has its place without a song folder, and
+  Compose only asks whether saving works. The folder question, FR-011 and their tests are left out.
 - Q: Where does the studio check live so that a new door cannot forget it? → A: In the layer every studio send passes:
   the verb transports and the provider chain the window builds take a "may start paid work" function from the open
   document, set when a song is opened or attached; a door without a document passes (no song folder). The composer
@@ -180,8 +184,9 @@ playing music that cannot be approved, misleads the person.
   studio's journal, Then it is refused. Planted-fault test: not setting the tracker turns this case red.
 - **FR-004**: The Claude Code route MUST refuse a send while the studio's check says saving fails, and after any call
   record that could not be written, until a later record write succeeds. Given a failed call-record write, When the
-  next send is asked, Then it is refused before Claude Code starts. Planted-fault test: ignoring the call-record write
-  result again turns the route case red. The last look directly before Claude Code starts asks about saving too.
+  next send is asked, Then it is refused before Claude Code starts. The unwritten record is
+  kept in this window's memory and written first at the next send; a restart forgets it, and the reply itself is already stored.
+  Planted-fault test: ignoring the call-record write result again turns the route case red. The last look directly before Claude Code starts asks about saving too.
 - **FR-005**: The factory MUST stop before a send whose `start` event could not be appended, with code
   `factory.event_unsaved` (owner wording for its message). Given a planted failing events append, When a cell would be
   sent, Then the run stops and the sender records zero calls. The next `factory run` sends the cell: no attempt is
@@ -204,7 +209,7 @@ playing music that cannot be approved, misleads the person.
   Then the provider counts zero requests. Planted-fault test: a retry-on-recovery hook turns this case red; treating
   read-only as "wait" again keeps a read-only run waiting (red).
 
-- **FR-011** (judge 2026-12-26): "Choose a folder..." MUST take only an empty folder, so the open, unsaved song is
+- **FR-011** (judge 2026-12-26; **not built, see the clarification of 2026-12-27**): "Choose a folder..." MUST take only an empty folder, so the open, unsaved song is
   never replaced by a song already in that folder and that song is never written over. A folder that is not empty is
   refused with "Not sent: that folder is not empty, so this song was not saved there. Choose an empty folder; your song
   and the files in that folder are unchanged." (owner wording, draft). Given a folder that holds another song, When the
@@ -214,10 +219,12 @@ playing music that cannot be approved, misleads the person.
   sent, because the answer has no stored place. A compatible AI on the internet (an approved HTTPS endpoint, not on this
   computer) counts as one that may cost money; only a local model on this computer (loopback) and the offline engines go
   on without a folder. The person reads: "Not sent: this song has no folder, so the answer could
-  not be saved. Save the song in a folder first." (owner wording, draft). Generate > Compose with Claude asks first
-  whether to choose a folder; Cancel is the default and Esc. Local (loopback), mock and offline work is not affected. Given no
+  not be saved. Save the song in a folder first." (owner wording, draft). Compose with Claude
+  is not refused, because its plan has a stored place of its own (clarification of 2026-12-27). Local (loopback), mock and offline work is not affected. Given no
   folder and a paid provider (fake), When a composer session runs or a Claude door sends, Then the provider counts 0.
-  Planted-fault test: the folder check returning no pause turns `noFolderSendsNothingPaid` red.
+  Tests: `TestProviderStudio::noFolderRealCheckSendsNothing`, `TestClaudeCliStudioRoute::noFolderHoldsTheStart`; the composer
+  session's case is MG-4749's (a paid answer without a stored place is not asked for). Planted-fault test: the folder check returning
+  no pause turns the first two red.
 
 - **FR-008**: The Provider studio's real test call and its batch send MUST ask the same check before the payload
   approval and consent steps and refuse with `persistence.paused`, and again after the last question, directly before

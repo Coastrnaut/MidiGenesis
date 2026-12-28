@@ -345,9 +345,9 @@ MG_TEST_MAIN(role_loop_resume_check) {
             check(run->result.usage.outputTokens == 7, "4708: its tokens are counted");
             check(p.calls() == 1 && answeredRecords(f.store, f.task) == 0, "4708: nothing more sent, nothing stored");
         }
-        {  // judge 2026-12-26: the studio's runner hands the lost answer to the person (onLostAnswer), with the role's name
+        {  // the studio's runner keeps the paid answer in its result
             Fixture f;
-            check(f.setup(), "fixture (4708 shown)");
+            check(f.setup(), "fixture (4708 runner)");
             StoreBreakingProvider p(f.store, Break::ReadOnly, {endTurn("done"), endTurn("again")});
             orch::DurableRoleLoopConfig c;
             c.openStore = [&f]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
@@ -356,16 +356,13 @@ MG_TEST_MAIN(role_loop_resume_check) {
             const ws::TaskId task = f.task;
             c.taskFor = [task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; };
             c.runId = "r4708";
-            std::vector<std::pair<std::string, std::string>> shown;
-            c.onLostAnswer = [&shown](std::string_view role, const std::string& text) { shown.emplace_back(std::string(role), text); };
             const auto runner = orch::durableRoleLoopRunner(std::move(c));
             ai::ToolLoopOptions opts;
             opts.maxIterations = 1;
             const ai::ToolLoopResult r = runner("bass_specialist", p, oneTurnRequest(), {}, opts);
             f.store.setReadOnly(false);
             check(!r.ok && r.failure.code == "toolloop.record", "4708: the runner ends on toolloop.record");
-            check(shown.size() == 1 && shown[0].first == "bass_specialist" && shown[0].second == "done",
-                  "4708: the lost answer is handed on once with its role");
+            check(r.unrecordedAnswer && r.unrecordedAnswer->text == "done", "4708: the runner's result holds the paid answer");
             check(p.calls() == 1, "4708: nothing is sent again");
         }
     }

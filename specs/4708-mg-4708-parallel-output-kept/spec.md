@@ -53,6 +53,9 @@ These answers concern FR-001..FR-006 and moved with them to MG-4723 (its spec ca
 - Q: Who tells the person? → A: (judge 2026-12-26, replacing the 2026-12-25 answer) MG-4708 shows the answer's text in
   the composer window with the role's name, Copy and Save to file (FR-007, owner wording drafts there); MG-4749's run-end
   summary still says that the run ended because of it.
+- Q: Is the box part of this join? → A (2026-12-27, reversible): No. MG-4749's message says "That answer is lost", and the box would
+  say the opposite, so the two texts need the owner's yes together. Built now: the read-back, the one second write and the counted
+  usage. The box (T028) waits.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,8 +95,8 @@ FR-001..FR-006 moved to MG-4723 (same folder).
 - **FR-007** (MG-4708's one part; judge and research 2026-12-26): When the record of a tool turn's paid answer fails,
   the loop MUST read whether it is stored after all. Only when the read says that no answered record exists is the
   answer written once more. When the read fails, nothing is written, the turn stays sent with an unknown answer, and the
-  code is `toolloop.record`. When the record fails for good, the answer's text goes to the run's result with the role's
-  name; the composer window shows it under "This answer was paid for but could not be stored in the song. Asking again
+  code is `toolloop.record`. When the record fails for good, the answer stays in the turn's result
+  (`unrecordedAnswer`). After the owner's yes (T028) the composer window shows it with the role's name under "This answer was paid for but could not be stored in the song. Asking again
   costs again. Copy it or save it to a file before you close the run." (owner wording, draft) with Copy and Save to file
   (as MG-4448: "A copy of the answer is in PATH. The answer itself is still not stored in the song."), until the next
   run starts; the run ends and its usage is counted. Given User Story 3,

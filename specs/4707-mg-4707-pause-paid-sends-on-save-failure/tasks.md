@@ -69,8 +69,8 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 - [ ] T029 FR-005: the start-event seam makes the append itself fail; the attempt is rewritten as refused (not sent); tests/core_standalone/factory_drills_check.cpp checks state refused and that the next run sends the cell
 - [ ] T030 FR-007/FR-009: a composer run whose folder turns read-only ends with the reason (src/gui/composer_session.cpp savingFailsCheck, code persistence.paused, not a waiting code); window case TestComposerSession::unwritableFolderEndsTheRun
 - [ ] T031 Plants for T026-T030 (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4707/plant-recheck.md), each red then green
-- [ ] T032 FR-010 (ruling 369): qt::paidRequestPause and the window's folder check; Claude doors use it; Compose with Claude asks to choose a folder (Cancel default and Esc); composer run ends before a paid turn; window case TestComposerSession::noFolderSendsNothingPaid
+- [ ] T032 FR-010 (ruling 369): qt::paidRequestPause and the window's folder check; Claude doors use it; no folder question at Compose and no case of its own for the composer run (clarification of 2026-12-27: MG-4802 and MG-4749 give those answers a stored place)
 - [ ] T033 FR-007/FR-009: unwritable folder (ws.store.permission or read-only) ends the run, other failures wait with the truthful text; window case TestComposerSession::unwritableFolderEndsTheRun
 - [ ] T034 FR-005: no attempt recorded for an unsent cell; factory_drills: next run sends exactly 2
 
-- [ ] T035 FR-011: only an empty folder is taken (src/gui/mainwindow.cpp folderForPaidWork); window case TestProviderStudio::folderWithAnotherSongIsRefused; plant mg-4707/plant-t035-any-folder.patch
+- [ ] T035 (left out, clarification of 2026-12-27; closed when the lead has ruled) FR-011: only an empty folder is taken (src/gui/mainwindow.cpp folderForPaidWork); window case TestProviderStudio::folderWithAnotherSongIsRefused; plant mg-4707/plant-t035-any-folder.patch
