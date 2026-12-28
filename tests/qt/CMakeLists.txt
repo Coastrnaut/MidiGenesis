@@ -2356,6 +2356,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg5279.ac01_${_tk_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4461: closing asks about a recorded take (tests/gui/test_close_asks_about_a_take.cpp, offscreen, mock MIDI input).
+    foreach(_ct "ac01_no_take_goes_unasked;waitingTakeIsAskedAbout;runningRecordingIsStoppedAndAskedAbout"
+                "ac02_kept_notes_in_the_reopened_song;keepPutsTheNotesInTheSong"
+                "ac03_go_back_keeps_the_take;goBackKeepsTheTake;refusedKeepStaysOpen"
+                "ac04_no_take_no_question;noTakeNoQuestion;emptyRecordingAsksNothing")
+        list(POP_FRONT _ct _ct_name)
+        add_test(NAME backlog.mg_4461.${_ct_name} COMMAND mg_studio_tests test_close_asks_about_a_take ${_ct})
+        set_tests_properties(backlog.mg_4461.${_ct_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4318: a settings page changes only what the person changed there
     # (tests/gui/test_mg4318_settings_keep_newer.cpp, offscreen, invented keys, a second program played by writing the settings file).
     foreach(_kn "ai_settings_keep_newer;aiSettingsKeepNewer" "local_save_changed_field_only;localSaveChangedFieldOnly" "detected_limit_must_fit;detectedLimitMustFit"
