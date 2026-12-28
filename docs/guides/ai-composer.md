@@ -524,11 +524,11 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   again; what was spent stays spent, a request still on its way counts until its answer is there, a test batch until you get
   its results, and other songs keep their count.
   If this computer's clock was wrong, set it right; if the studio still refuses, Start a new count counts the song from 0 again.
-  When this window has the song read-only (another studio window has it open, you chose Open read-only, or its file is
-  damaged), it doesn't send the song to a model that charges per request: if another window has the song open, send from
-  there, or close that window; then close this window too, start the studio again and open the song. A damaged song stays
-  read-only: restore a backup as a new workspace (File > Restore Backup as New Workspace). Check status, the test batch, a
-  model on this computer and Claude Code are not affected.
+  When this window has the song read-only (another studio window or another program, such as the MCP server, has it open,
+  you chose Open read-only, or its file is damaged), it doesn't send the song to a model that charges per request: if another
+  window or program has the song open, send from that window, or close the window or program; then close this window too,
+  start the studio again and open the song. A damaged song stays read-only: restore a backup as a new workspace (File >
+  Restore Backup as New Workspace). Check status, the test batch, a model on this computer and Claude Code are not affected.
   With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit.
   A test batch that is still open counts until you get its results, also after you open the studio and its song again.
   When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.

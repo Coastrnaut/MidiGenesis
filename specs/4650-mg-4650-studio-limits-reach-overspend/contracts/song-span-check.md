@@ -57,5 +57,6 @@
   can write to that folder" (row 31); "...: this computer's clock is behind the start of their count (<…> UTC); nothing was
   sent. Set the clock right, or choose Start a new count beside your limits to count this song again from 0" (row 33).
 - "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. If
-  another window has the song open, send from there, or close that window. Then close this window too, start the studio again
-  and open the song" (row 32; finding 15: a window keeps its song until it closes).
+  another window or program has the song open, send from that window, or close the window or program. Then close this window
+  too, start the studio again and open the song" (row 32; finding 15: a window keeps its song until it closes; finding 18: another
+  program, such as the MCP server with write access, can hold it too).
