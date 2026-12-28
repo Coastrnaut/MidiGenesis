@@ -19,6 +19,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "prompt_history_panel.h"
 #include "studio_shell.h"
 
