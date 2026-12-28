@@ -127,6 +127,8 @@ mg::ai::SavedConnection savedConnectionOf(const ProviderSettings& p);
 // MG-2576 (T011): empty when the next Claude step may use the saved model; otherwise the hold text and its reason
 // (connect.saved_model_retired) while the kept list marks the saved model retired. Offline and local settings: empty.
 QString savedModelHold(const ProviderSettings& p);
+// The same with the reason as its code and the hold text alone; empty when the model may be used.
+std::optional<mg::Error> savedModelRefusal(const ProviderSettings& p);
 // The time (UTC seconds) the two checks above compare retirement dates with; tests set a later one.
 std::int64_t savedModelClock();
 void setSavedModelClockForTests(std::optional<std::int64_t> epochSeconds);

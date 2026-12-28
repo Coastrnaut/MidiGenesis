@@ -789,8 +789,11 @@ if(MIDIGENESIS_BUILD_QT)
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2576 (T013): the retired saved model on reopen and the one connect flow, driven from the studio (offscreen, MOCK lists).
     add_test(NAME backlog.r8_303.ac03_studio_reopen_holds_retired_model COMMAND mg_studio_tests test_mg2576_retired_model_studio keptAtConnect reopenAnnounces oldRoute)
-    add_test(NAME backlog.r8_303.ac04_studio_connect_entries COMMAND mg_studio_tests test_mg2576_retired_model_studio entries)
-    set_tests_properties(backlog.r8_303.ac03_studio_reopen_holds_retired_model backlog.r8_303.ac04_studio_connect_entries PROPERTIES
+    add_test(NAME backlog.r8_303.ac04_studio_connect_entries COMMAND mg_studio_tests test_mg2576_retired_model_studio entries allowCoversOneLook)
+    # An "api" verb session built before the model retired: held at every send (key check, date, open question, Write).
+    add_test(NAME backlog.r8_303.ac05_every_send_asks_the_hold COMMAND mg_studio_tests test_verb_api_route_follows_limits retiredModelIsHeldAtEverySend)
+    set_tests_properties(backlog.r8_303.ac03_studio_reopen_holds_retired_model backlog.r8_303.ac04_studio_connect_entries
+        backlog.r8_303.ac05_every_send_asks_the_hold PROPERTIES
         RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3798 (R8-347): the provider window names the served and the pinned model (offscreen, loopback stand-in).

@@ -29,6 +29,8 @@
 #include <set>
 
 #include "ai_answer_box.h"
+#include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/model_names.h"
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
@@ -762,6 +764,13 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         if (!r.ok && !refused->ok()) {
             cp::Dispatch d{cp::DispatchStatus::NotSent, refused->error().message};
             d.code = refused->error().code;
+            return d;
+        }
+        if (!r.ok && r.failureCode == ai::kSavedModelRetired) {  // MG-2576: held before it left. The run adds "Nothing was sent", but not for a repair
+            QString why = q(r.failureText).remove(QStringLiteral(" Nothing was sent."));
+            if (why.endsWith(QLatin1Char('.'))) why.chop(1);
+            cp::Dispatch d{cp::DispatchStatus::NotSent, why.toStdString()};
+            d.code = r.failureCode;
             return d;
         }
         const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
