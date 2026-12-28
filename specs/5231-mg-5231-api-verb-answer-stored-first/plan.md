@@ -125,6 +125,45 @@ tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used;
 - Plants for the six faults: P1 bring back under `studio-song`; P2 the pre-send check skipped; P3 the file check removed from
   the resend check; P4 newest by number only (a refused text hides a whole one); P5 no claim (two panels show it).
 
+## Owner texts (one list; none joins before the owner's yes, ruling 467)
+
+Wording by the outside reader (judge-5231-spec.md, first and second look) unless marked "lead"; every one is in the code
+exactly as here except the guide sentence, which is not in the guide before the yes.
+
+1. Guide sentence, docs/guides/privacy-security.md (replaces "An answer that was not used is only in the window. ... except
+   when the program crashes or the power fails."): **An answer from the Claude API** is saved as plain text (not encrypted)
+   before it is shown, in `claude-api/projects/<song>/replies/` in your application data folder, outside the song. It holds
+   only the answer. It stays until you delete it (Delete in the answer area, or deleting the song's AI exchanges, which deletes
+   used and unused answers); it is in no song archive and no song backup. When you open the song again, the newest usable
+   answer you didn't use is shown and the others are named; for a song without a song folder they are only named. If that
+   folder can't be written, nothing is sent. If saving fails after the answer came (a full disk), the answer is only in the
+   window and the studio asks before it is lost, except when the program crashes or the power fails.
+2. Answer area, stored (existing, unchanged): "The full reply is saved in <file>." and, not used, "The full reply is saved in
+   <file>. You can show or copy it below."
+3. Answer area, not stored (changed; shared with the Claude Code route, so both routes show it): "This answer couldn't be
+   saved and is only in this window. If the program stops or the power fails, it is lost. Save it as a file to keep it."
+4. Panel status, a whole answer back: "An earlier answer from the Claude API (<call id>) that you didn't use is back. Nothing
+   was sent."
+5. Panel status, an answer whose state can't be told (lead): "An earlier answer from the Claude API (<call id>) that you
+   didn't use is back; whether it came whole can't be told, so check it before you use it. Nothing was sent."
+6. Panel status, a refused or cut-off text back: "An earlier answer from the Claude API (<call id>) came back incomplete or
+   refused and can't be applied; it is shown once. Nothing was sent."
+7. Status line, one answer: "An earlier answer from the Claude API (<call id>) wasn't used; it is in <file>. Nothing was sent."
+8. Status line, more than one: "<n> earlier answers from the Claude API weren't used. The newest is shown; all of them are in
+   <folder>."
+9. Status line, songs without a workspace: "<n> earlier answers from the Claude API of songs without a workspace weren't
+   used; they are in <folder>. They aren't shown, because those songs share one record. Nothing was sent."
+10. Status line, a file that can't be read: "An answer of an earlier Claude API request can't be read (<file>: <reason>).
+    Nothing was sent."
+11. Refusal before a send (`route.api.answer_folder_unwritable`): "the folder for this song's answers (<folder>) can't be made
+    or written, so an answer couldn't be kept; nothing was sent"
+12. Resend refusal, answer stored (`route.api.resend_answered`): "an answer of call <id> is stored in this song's answers
+    folder, so it is not sent again; nothing was sent"
+13. Resend refusal, folder can't be read (`route.api.resend_answers_unreadable`): "the folder of this song's Claude API answers
+    can't be read, so call <id> may have been answered already; nothing was sent"
+14. Panel, the answer was used in another window (lead): "This answer was used already in another studio window. Nothing was
+    changed."
+
 ## Complexity Tracking
 
 None.

@@ -165,16 +165,22 @@ song is opened again in a new studio.
    an answer that wasn't used, its file is named, and the stand-in counts 0 requests after the restart.
 2. **Given** two or more such answers, **When** the song opens, **Then** the newest applicable one is shown and the status line
    says how many there are and names the folder; a refused or cut-off text never hides an applicable one.
-7. **Given** a song without a workspace and answers stored under the shared key, **When** any song without a workspace opens,
-   **Then** no answer is put in its answer area; the status line names the folder only.
-8. **Given** an answer brought back in one AI verbs panel, **When** a second panel is built, **Then** it doesn't show it.
 3. **Given** the person applied the answer or kept it as a candidate, **When** the song opens again, **Then** it is not brought
    back (its file is marked used).
 4. **Given** the person deleted it in the answer area, **When** the song opens again, **Then** it is not brought back.
 5. **Given** the song opens read-only, **When** it opens, **Then** the answer is shown the same way and nothing is renamed or
    written.
-6. **Given** the kill came after the answer arrived but before the closing line, **Then** the answer is brought back, the call
-   stays in MG-4716's notice as before (its outcome is still not recorded), and its `answer` line marks that an answer arrived.
+6. **Given** the kill came after the answer arrived but before the closing line, **When** the song opens again, **Then** the
+   answer is brought back, the call stays in MG-4716's notice as before (its outcome is still not recorded), and its `answer`
+   line marks that an answer arrived.
+7. **Given** a song without a workspace and answers stored under the shared key, **When** any song without a workspace opens,
+   **Then** no answer is put in its answer area; the status line names the folder only.
+8. **Given** an answer brought back in one AI verbs panel, **When** a second panel is built, **Then** it doesn't show it.
+9. **Given** the same answer is open in two studio windows on one song, **When** it is applied or kept in the second after the
+   first used it, **Then** the second says that it was used already in another window and changes nothing.
+10. **Given** a stored answer without an `answer` line (the kill came between the file and the line), **When** the song opens,
+    **Then** it is shown after any whole answer, its status says that whether it came whole can't be told, showing it marks
+    nothing, and nothing uses it unless the person does.
 
 ---
 
@@ -188,7 +194,8 @@ song is opened again in a new studio.
 
 1. **Given** a stored answer in the answer area, **When** the person presses Delete and confirms, **Then** its file is gone and
    the song and the call record stay.
-2. **Given** the song's records of AI exchanges are deleted, **Then** the song's stored answers are deleted with them.
+2. **Given** a song with stored answers, **When** its records of AI exchanges are deleted, **Then** the song's stored answers
+   (used and unused) are deleted with them.
 3. **Given** a song archive or a song backup is made, **When** it is written, **Then** it holds no stored answer.
 
 ### Edge Cases
@@ -247,11 +254,16 @@ song is opened again in a new studio.
   song; the opening names their folder only.
 - **FR-015**: The keyed resend check MUST treat a stored answer file of the call (used or not) as an answer that arrived and
   refuse; a `replies` folder that can't be looked at MUST refuse too.
-- **FR-016**: The answer brought back MUST be the newest applicable one (state `whole`, or a file without an `answer` line). A
-  refused or cut-off text MUST be shown only when no applicable one waits, and once shown it MUST be marked seen (renamed as
-  used), except in a read-only window. The others MUST be named in the status line.
+- **FR-016**: The answer brought back MUST be the newest whole one (state `whole`). A file without an `answer` line has a state
+  that can't be told: it MUST come after every whole one and before refused or cut-off texts, its status MUST say that whether
+  it came whole can't be told, showing it MUST NOT mark it, and nothing may use it without the person's choice. A refused or
+  cut-off text MUST be shown only when no other one waits, its status MUST say that it can't be applied, and once shown it
+  MUST be marked seen (renamed as used), except in a read-only window. The others MUST be named in the status line.
 - **FR-017**: Once per opening, a brought-back answer MUST be shown in one AI verbs panel only: the first one shown or built
-  after the opening, also when it is built late. No second panel of the studio shows the same file.
+  after the opening, also when it is built late. No second panel of the studio shows the same file. Two studio windows on one
+  song are two openings: before an answer is applied or kept, it MUST be marked used; when that mark can't be set because
+  another window used it already, nothing MUST change and the panel MUST say so; when applying or keeping then fails, the mark
+  MUST be taken back.
 - **FR-018**: The file MUST be written in full and flushed (with its folder) before the `answer` line says `stored: true`.
 
 ### Key Entities
