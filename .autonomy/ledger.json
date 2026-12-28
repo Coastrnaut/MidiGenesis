@@ -250986,7 +250986,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
+      "updated_utc": "2026-12-28T23:54:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251005,7 +251005,8 @@
         "Judge 2026-12-26: ready.",
         "Judge 2026-12-26: a test is needed for \"Choose a folder...\" with an unsaved song when the folder already holds another song.",
         "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests.",
-        "Ruling 449 (lead, reversible; narrows ruling 369): the connection check works without a song folder, because its fixed test text and its answer hold no music. It stays behind consent and the limits, and is still refused while saving fails. The request carries the mark (a connection check), set only by checkStatus; every other Claude or remote request without a song folder stays refused. Tests: check without a folder = Done; a role request without a folder = refused, server count 0; check while saving fails = refused. First read where its cost is booked without a folder; if nowhere, book it in the app's own usage record and say so in the spec."
+        "Ruling 449 (lead, reversible; narrows ruling 369): the connection check works without a song folder, because its fixed test text and its answer hold no music. It stays behind consent and the limits, and is still refused while saving fails. The request carries the mark (a connection check), set only by checkStatus; every other Claude or remote request without a song folder stays refused. Tests: check without a folder = Done; a role request without a folder = refused, server count 0; check while saving fails = refused. First read where its cost is booked without a folder; if nowhere, book it in the app's own usage record and say so in the spec.",
+        "Row 485, worded with ruling 514 (2026-12-28, lead): every paid door except Compose with Claude refuses a new send in a song without a song folder (ruling 369 with rulings 488 and 513), so there the person's own limits no longer begin again at each start. For Compose with Claude without a song folder, which MG-4707 leaves out on purpose (FR-010), the person's own limits still begin again at each start; MG-5309 repairs it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268074,7 +268075,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T23:52:11+00:00",
+  "updated_utc": "2026-12-28T23:55:05+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
