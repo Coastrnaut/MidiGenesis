@@ -129,7 +129,7 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
     if (!previousKey_) {  // MG-4855: "can't be read" is not "nothing stored": this attempt would replace, and a later failure delete, a key
         const auto there = store_->holds(target_);
         if (!there.ok() && there.error().code != "cred.unsupported")
-            return Status::fail(there.error().code, "this computer's key store can't be read right now, so an earlier key could be lost; try to connect again later (" + there.error().message + ")");
+            return Status::fail(there.error().code, "this computer's key store can't be read right now, so an earlier key could be lost; unlock the key store if it is locked, and try to connect again (" + there.error().message + ")");
         if (there.ok() && there.value())
             return Status::fail("cred.unreadable", "something is stored in the place of the Claude key and can't be read, so it could not be put back; remove the stored key first");
     }

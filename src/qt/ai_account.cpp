@@ -22,7 +22,7 @@ QString keyStateText(KeyState s) {
         case KeyState::Stored: return keyStoreWords(QStringLiteral("A Claude key is stored in Windows Credential Manager. It is never shown."));
         case KeyState::Invalid: return QStringLiteral("The stored value is not a usable Claude key and is never sent. Replace or remove it.");
         case KeyState::Unreadable:
-            return QStringLiteral("This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read. Try again later.");
+            return QStringLiteral("This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read. Unlock the key store if it is locked, and try again.");
     }
     return {};
 }

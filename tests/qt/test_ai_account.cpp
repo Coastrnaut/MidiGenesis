@@ -122,7 +122,7 @@ void TestAiAccount::testKeyUsesTesterAndRedacts() {
     });
     QVERIFY(!unread.ok && !asked);
     QCOMPARE(unread.code, QString("key.unreadable"));
-    QVERIFY2(unread.message.contains("Try again later"), qPrintable(unread.message));
+    QVERIFY2(unread.message.contains("Unlock the key store if it is locked, and try again."), qPrintable(unread.message));
     QVERIFY(unread.message.contains("can't be read right now") && !unread.message.contains("add"));
 }
 

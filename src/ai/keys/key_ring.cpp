@@ -753,7 +753,7 @@ Result<bool> askStore(const KeyVault& vault, const std::string& label, const std
                                       "not replaced. Choose another label. If no ring uses the old key, you can delete it in the system's key store");
         case StoredKey::CannotSay: break;
     }
-    return Result<bool>::fail("keyring.store_unreadable", "the key store could not say whether a key is already stored under \"" + label + "\"; unlock the key store and try again");
+    return Result<bool>::fail("keyring.store_unreadable", "the key store could not say whether a key is already stored under \"" + label + "\"; unlock the key store if it is locked, and try again");
 }
 
 Status storeNewCredential(KeyVault& vault, const std::string& label, const std::string& secret, std::vector<StoredCredential>& storedNow,

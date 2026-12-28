@@ -224,7 +224,7 @@ A person removes a key and one of the two steps fails.
 New wording a person can see:
 
 1. `another key is already stored under "k1" on this computer, or one that could not be compared with yours; it was not replaced. Choose another label. If no ring uses the old key, you can delete it in the system's key store; the key you gave was not stored`
-2. `the key store could not say whether a key is already stored under "k1"; unlock the key store and try again; the key you gave was not stored` (import: `; nothing was changed`)
+2. `the key store could not say whether a key is already stored under "k1"; unlock the key store if it is locked, and try again; the key you gave was not stored` (import: `; nothing was changed`)
 3. `try again: another program is changing the key store and did not finish within 5 seconds; nothing was changed`, or `the key store could not be locked for this change; try again, and if it keeps failing, restart the computer; nothing was changed`
 4. `this key was already stored under "k1"; the ring now uses it` (a notice, not an error)
 5. `the key given for "k1" is stored but has no entry in the ring, because it could not be deleted again; add the same key as "k1" and then remove it` (replaces text 6 of MG-4756; `may still be stored` when the store cannot say)

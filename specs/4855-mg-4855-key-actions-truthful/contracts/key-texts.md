@@ -10,10 +10,10 @@
 | - the permission | | `the permission to contact Claude may have been saved; to take it back, press Revoke all in the Provider studio` |
 | - the settings | | `the earlier AI settings could not be written back; check the provider, the model and the network mode` |
 | Saving the permission was reported as failed | the permission store's code | `saving the permission to contact Claude failed; try to connect again` |
-| Connecting, store not readable | `cred.read_failed` | `this computer's key store can't be read right now, so an earlier key could be lost; try to connect again later (REASON)` |
+| Connecting, store not readable | `cred.read_failed` | `this computer's key store can't be read right now, so an earlier key could be lost; unlock the key store if it is locked, and try to connect again (REASON)` |
 | Connecting, value not readable | `cred.unreadable` | `something is stored in the place of the Claude key and can't be read, so it could not be put back; remove the stored key first` |
-| Reading, store not readable | `cred.read_failed` | `this computer's key store can't be read right now, so it is not known whether a Claude key is stored; try again later (REASON)` |
-| AI settings, and the key test (`key.unreadable`) | | `This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read. Try again later.` |
+| Reading, store not readable | `cred.read_failed` | `this computer's key store can't be read right now, so it is not known whether a Claude key is stored; unlock the key store if it is locked, and try again (REASON)` |
+| AI settings, and the key test (`key.unreadable`) | | `This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read. Unlock the key store if it is locked, and try again.` |
 
 **"May still be stored":** the text for the new key says "may" in both cases: when the store still shows a key after the delete, and when it can't say. There is no
 text with "is stored", because the store has just refused a request, and the next step is the same in both cases.
@@ -26,7 +26,7 @@ chosen, and after a failed connection the earlier choice is back, which can be a
 
 | Situation | Here (the single Claude key) | MG-4683 (key ring) | MG-4823 (removing the single key) |
 |---|---|---|---|
-| The store can't say what is stored | "this computer's key store can't be read right now, so ..." | "the key store could not say whether a key is already stored under "k1"; unlock the key store and try again" | leaves this case to this feature |
+| The store can't say what is stored | "this computer's key store can't be read right now, so ...; unlock the key store if it is locked, and try again" | "the key store could not say whether a key is already stored under "k1"; unlock the key store if it is locked, and try again" | leaves this case to this feature |
 | Nothing is stored | "No Claude key is stored." with MG-4823's ending | no notice | "No Claude key is stored. " and its ending |
 | A new key can't be taken back | "could not be deleted and may still be stored; remove the stored key in the AI settings" | "is stored but has no entry in the ring, because it could not be deleted again; ..."; "may still be stored" when the store can't say | does not come up |
 
