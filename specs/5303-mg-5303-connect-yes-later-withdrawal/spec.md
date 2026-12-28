@@ -22,6 +22,14 @@ MG-4365 asks for the number of the moment of the yes (its FR-003). Connecting is
 
 ## Clarifications
 
+### Session 2026-12-28 (documented decisions; reversible)
+
+- Q: Which sentence does the window show? → A: The one for a cancelled connection, "Connecting was cancelled. Nothing was stored.", and behind it in brackets the reason that the studio already gives when a withdrawal ends the AI verbs' connection: "the consent was withdrawn". Both exist; only their place together is new. The other sentences on a withdrawal say things that needn't be true here ("the studio continues offline", "All consents were taken back"). The lead is told (FR-006).
+- Q: Does a withdrawal stop the request for the model list that is on its way? → A: No. The key was sent with the person's yes, the list holds no song content, and the refusal comes a moment later. No page more is asked than today (Edge Cases).
+- Q: After the withdrawal another window got a new "always" for the same address and model. Which one holds? → A: The newest word is a yes. The permission counts, so the connection is saved (Edge Cases).
+- Q: It can't be known whether something was withdrawn. Refuse, or save as today? → A: Refuse, with the text of today for a permission that can't be saved. MG-4365 decides every doubt that way (FR-005).
+- Q: Another program closes a gap in the record between the yes and the saving; its entry covers everything before it. Is that a withdrawal? → A: Yes, as everywhere since MG-4365. The person presses **Connect** once more. It needs a damaged record and two programs in the same seconds (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The last word counts (Priority: P1)
@@ -65,13 +73,15 @@ A withdrawal from before the yes, or one that is about something else, doesn't s
 - Something couldn't be put back after a refusal: the known text of MG-4855 names it.
 - The model list was already fetched when the withdrawal came: that one request was allowed by the yes; it isn't undone, and no other follows.
 - The person presses **Stop**: as today.
+- After the withdrawal another window got a new "always" for the same address and model: the permission counts, and the connection is saved.
+- Another program closed a gap in the record after the yes: that entry covers everything before it, so the connection isn't saved. The next press connects.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Connecting MUST note the state of the withdrawals when the person presses **Connect**, before anything is sent, and again when they press **Use (model)**. The permission MUST be stored with that state, not with the one at the saving.
-- **FR-002**: When a withdrawal that covers this permission is later than the yes, the program MUST NOT save the connection. It MUST look before it stores the key, and once more after the permission was stored; in the second case it MUST take back what this attempt stored.
+- **FR-002**: When a withdrawal that covers this permission is later than the yes, and no newer permission for the same address and model counts, the program MUST NOT save the connection. It MUST look before it stores the key, and once more after the permission was stored; in the second case it MUST take back what this attempt stored.
 - **FR-003**: The saved permission MUST NOT count when a withdrawal comes between the last look and the saving. No moment may be left in which it would.
 - **FR-004**: A withdrawal from before the yes, or one that doesn't cover this permission, MUST NOT stop the connection. This holds also for one that couldn't be stored and holds in this program only.
 - **FR-005**: When it can't be known whether a later withdrawal covers the permission, the connection MUST NOT be saved, and the window MUST show the text it shows today when the permission can't be saved.
