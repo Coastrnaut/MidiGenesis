@@ -93,7 +93,7 @@ Status lockBeforeSend(ws::WorkspaceService& service, const Run& run);
 Result<PreparedSend> prepareBrief(ws::WorkspaceService& service, const Run& run, std::string_view sentence);
 // Sends it once through `transport` (sent and outcome events around it) and reads the reply. Errors: proof_e.backend
 // (another backend), proof_e.open_send, proof_e.send_uncertain, proof_e.send_cancelled, proof_e.send_failed,
-// brief.reply_invalid. The brief returned is the interpreter's; the person edits and approves it.
+// the transport's own code when it gives one (another model answered), brief.reply_invalid. The brief returned is the interpreter's; the person edits and approves it.
 Result<ai::brief::Brief> sendBrief(ws::WorkspaceService& service, Run& run, const PreparedSend& send, const std::string& backend,
                                    const Transport& transport);
 
