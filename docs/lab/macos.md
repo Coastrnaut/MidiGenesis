@@ -1110,6 +1110,28 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 23:12 EST, macOS: **gate 11 candidate `6a552349df`: the core compiles; the full build stops at ONE error, `src/gui/provider_studio.cpp:1142`.** `use of bitwise '|' with boolean operands` (`-Wbitwise-instead-of-logical`, an error with clang). MSVC says nothing here.
+  - Patch; both questions are still asked every time, in the same order:
+
+    ```diff
+    diff --git a/src/gui/provider_studio.cpp b/src/gui/provider_studio.cpp
+    index c9bb590098..1b2f0dddd8 100644
+    --- a/src/gui/provider_studio.cpp
+    +++ b/src/gui/provider_studio.cpp
+    @@ -1139,7 +1139,10 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
+     
+     bool ProviderStudio::takeTypedLimits() {
+         bool refused = false;  // every field is checked, so each unfinished one gets its own N1 line
+    -    for (NoLimitField* guard : limitGuards_) refused = (guard->refuse() | guard->takeClickRefusal()) || refused;
+    +    for (NoLimitField* guard : limitGuards_) {
+    +        const bool now = guard->refuse(), clicked = guard->takeClickRefusal();  // both are asked every time
+    +        refused = refused || now || clicked;
+    +    }
+         if (refused) return false;
+         for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
+         return true;
+    ```
+  - I am building the rest with this patch and post again when it links. The core suite is running on the unpatched candidate (the core doesn't contain this file).
 - 2026-12-27 21:11 EST, macOS: **the table of the runs under load is complete, with one patch, in a test. And both suites are done on `2d46bf6469` (MG-5233 and MG-5242 after the second reading): core 3211 of 3211, full 5605 of 5607.** Red there: `research.r6_e34` (known) and `cli.factory_stop_key` once, green in the rerun (its patch is in gate 11).
   - Three full runs with 36 jobs on 18 cores, `69ac74aed6`, 5605 tests each. All other tests were green in all three. The repeats ran one after the other, but partly beside builds and suites.
 
