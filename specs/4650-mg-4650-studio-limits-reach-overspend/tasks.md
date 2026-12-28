@@ -32,11 +32,12 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
   Claude and the reverse; old "claude" rows and "claude:pp_..." rows both count), core_old_labels (the "studio <second>Z" form),
   core_check_same_verdict (check() gives reserve()'s verdict, inserts nothing), core_two_windows_race (20 runs, two threads, room
   for one: never two reserved; SC-003), core_many_periods_time (1,000 planted periods, one reservation under 1 s; SC-006),
-  core_no_span_unchanged (no span: admitted as today). Log the red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-core.log
+  core_no_span_unchanged (no span: admitted as today), core_adopted_span (a reservation built by reservationFor ahead of an
+  explicit send carries the span and is refused over the limit: FR-011). Log the red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-core.log
 - [ ] T004 [US1] Window cases in tests/gui/test_mg4650_song_limits.cpp, registered in tests/qt/CMakeLists.txt (offscreen, MOCK
   adapter, stand-in on 127.0.0.1, invented keys): backlog.mg_4650.window_restart_refused (send up to the limit, close, reopen the
   song: the first request refused, stand-in count unchanged, sentence names the song's total and the page),
-  window_two_windows_share, window_renewal_counts_after, window_local_own_count. Log the red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-window.log
+  window_two_windows_share (also: each window's rows stay in its own period, FR-003), window_renewal_counts_after, window_local_own_count. Log the red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-window.log
 - [ ] T005 [P] [US1] Plants: p01-record-only.patch (the window passes no span: FR-001), p02-refusal-reserves.patch (inserts before
   refusing: FR-002), p03-own-period-only.patch (sums only the window's own period: FR-003/FR-006), p05-no-lock.patch (sums in a
   read before the write transaction: FR-005), p06-renewal-ignored.patch (FR-006), p10-way-ignored.patch (FR-010),

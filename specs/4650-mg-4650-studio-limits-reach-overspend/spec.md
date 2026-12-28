@@ -26,7 +26,7 @@ money." Built on feat/mg-5239-paid-client 69dca78e4a (MG-5239/5268 change the sp
 ### Session 2026-12-28
 
 Autonomous run (CLAUDE.md "never stop a run to ask"): each answer is the recommended option, the conservative one for money,
-recorded as a reversible lead decision.
+recorded as a reversible lead decision. Six answers: the sixth (songs without a workspace) was asked for in the brief.
 
 - Q: Which stored periods of the song count against the person's limits? → A: every studio period of the song (labels that
   start with "studio ", in both the old "studio <second>Z" form and the current "studio <time> <12 hex>" form). Periods of other
@@ -130,8 +130,8 @@ is sent, with its reason; the stand-in counts 0 requests.
   room for only one of them.
 - **FR-006**: An explicit renewal (MG-494) MUST be the only thing that starts the count again; a restart, a new window or a
   provider switch MUST NOT.
-- **FR-007**: Attempt and audit rows MUST name the MG-483 provider profile id of the provider the send goes to when it can be
-  derived; otherwise the provider kind as today.
+- **FR-007**: Attempt and audit rows MUST name the provider kind and the MG-483 profile id of the provider the send goes to, as
+  "<kind>:<profile id>", when the id can be derived; otherwise the provider kind alone, as today.
 - **FR-008**: Nothing in this feature sends, resends or settles a request by itself; requests that cost nothing are unchanged.
 - **FR-010**: The song's total MUST be counted per way, as the window's own count is (MG-4735): requests to Claude count against
   the Claude limits, requests to a local model against the local model's limits. Rows written before this feature (which name only
@@ -160,8 +160,9 @@ is sent, with its reason; the stand-in counts 0 requests.
 - **SC-003**: Two windows of one song, each asking for one request at the same moment with room for exactly one, never reserve two:
   0 of 20 runs end with more reserved than the limit allows.
 - **SC-004**: 1 of 1 attempt row and 1 of 1 audit row of a send through a profile name its profile id.
+- **SC-005**: Each behaviour requirement (FR-001..FR-008, FR-010..FR-012) has a planted fault that its own test turns red
+  (record-only limits among them); FR-009 and FR-013 are checked by reading.
 - **SC-006**: With 1,000 earlier studio periods planted, one reservation still takes under one second.
-- **SC-005**: Each requirement has a planted fault that its own test turns red (record-only limits among them).
 
 ## Assumptions
 
