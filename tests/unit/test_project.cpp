@@ -5,6 +5,7 @@
 #include <QtTest>
 
 #include <fstream>
+#include <filesystem>
 #include <iterator>
 #include <string>
 
@@ -223,6 +224,17 @@ private slots:
             QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(5));
             QVERIFY2(ms < 10000, qPrintable(QString("%1 ms").arg(ms)));
         }
+    }
+    // MG-4496: a recovery file of more than 256 MiB still gives its newest song. The front of the file is empty space.
+    void largeJournalGivesItsNewestSong() {
+        QTemporaryDir dir;
+        RecoveryJournal j(dir.filePath("journal.mgj").toStdString());
+        QVERIFY(j.append(sample(2)).ok());
+        std::filesystem::resize_file(j.path(), std::uintmax_t(257) * 1024 * 1024);
+        QVERIFY(j.append(sample(3)).ok());
+        auto r = j.recoverLatest();
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().code.c_str());
+        QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(3));
     }
 };
 
