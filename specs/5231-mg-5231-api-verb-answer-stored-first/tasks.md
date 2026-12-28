@@ -6,7 +6,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge MG-5240 (ca42fe2193) into the branch from origin/main 06b817af03 and configure the Ninja tree (configure log)
+- [x] T001 Merge MG-5240 (ca42fe2193) into the branch from origin/main 06b817af03 and configure the Ninja tree (configure log) (merge c1f967a2ef; spec-handover/mg-5231/configure.log, configure rc=0)
 
 ## Phase 2: Foundational (declarations the tests compile against)
 
@@ -17,7 +17,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 **Independent test**: one send with the scripted stand-in; the folder read through the seam before the closing line.
 
 - [ ] T003 [P] [US1] Case `answer_stored_first` in tests/ai/budget/api_verb_route_check.cpp, registered in the "all" set: (a) through `afterAnswerStoredForTest` the file `replies/api-call-1.txt` holds the reply byte for byte and calls.jsonl has an `answer` line for api-call-1 (state `whole`, stored true, sha256 and bytes of the file, no text, no path) and no close line yet; after the send `out.answerFile` names that file and a keyed resend of api-call-1 is refused; a `max_tokens` stop gives `cut_off` and a refused reply `refused`; a 5xx without text gives no file and no `answer` line; (b) a planted `replies/api-call-2.txt` with other bytes stays unchanged and the answer goes to `api-call-2-2.txt`; (c) a failure with text and a cancel with text are stored; an empty reply stores nothing and writes no `answer` line; (d) `replies` made unwritable (a file of that name in its place): the outcome, the booking and the close line are as without the feature, `answerFile` empty, the `answer` line says stored false; (e) `markAnswerUsed` renames `api-call-1.txt` to `api-call-1.used.txt` and refuses `call-1.txt` and a file outside a `replies` folder; (f) `unusedAnswers` lists newest first, skips `.used`, gives a problem for a file it can't read, writes nothing; (g) `forgetAnswers` removes only that song's `replies`
-- [ ] T004 [US1] Build mg_core_tests through the token and run core.api_verb_route: red at the case's own checks (log red-core.log)
+- [x] T004 [US1] Build mg_core_tests through the token and run core.api_verb_route: red at the case's own checks (log red-core.log) (red-core.log at 963d652816: 13 own FAIL lines in answer_stored_first, line 600 in MG-3939 case)
 - [ ] T005 [US1] Store in `ApiVerbRoute::sendImpl` (src/ai/api_verb_route.cpp) right after `provider_->send` and `out.reply`: make `replies`, choose the first free name, write with writeTextAtomic to a new name only, set answerFile/answerStored, run the seam; then append the `answer` line, then settle and close as before (plan Design 1-2)
 - [ ] T006 [US1] Implement unusedAnswers, markAnswerUsed (name pattern guard) and forgetAnswers in src/ai/api_verb_route.cpp (plan Design 3)
 - [ ] T007 [US1] ApiRouteVerbTransport (src/gui/api_verb_transport.cpp): `out.replyFile = o.answerFile; out.replyFileComplete = o.answerStored;`
@@ -28,7 +28,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 **Independent test**: child studio sends, the answer arrives, the child is killed before use; a new window opens the song.
 
 - [ ] T009 [P] [US2] In tests/gui/test_api_verb_route.cpp: child mode `answer_then_kill` (sends through the transport with the scripted stand-in, waits until the panel shows the answer, then ends without using it); test `answerBackAfterKill`: reopen in a new window: the answer area holds the text, names the file, is marked not used, the panel status names the call, the stand-in counts 0 requests after the restart; `usedAnswerNotBack`: after apply (or keep) the file is `.used.txt` and the next opening brings nothing back; `twoAnswersCounted`: two unused give the newest and a status sentence with 2 and the folder, after MG-4716's text; `readOnlyBringsBack`: read-only opening shows it and renames nothing
-- [ ] T010 [US2] Build test_api_verb_route and run it: red at its own checks (log red-gui.log)
+- [x] T010 [US2] Build test_api_verb_route and run it: red at its own checks (log red-gui.log) (red-gui.log: answerBackAfterKill said "returned", usedAnswerNotOfferedAgain no file, apiAnswerIsNotStoredByItself no route file)
 - [ ] T011 [US2] AiVerbPanel (src/gui/ai_verb_panel.{h,cpp}): `markAnswerUsed(answerBox_->routeFile())` where setApplied(true) and setKeptInSong(true) are set, for the Claude API transport; new `showKeptAnswer(text, file, callId)` with the contract's status text
 - [ ] T012 [US2] MainWindow (src/gui/mainwindow.cpp): after both `showOpenApiCalls` calls, bring back the newest unused answer into the AI verbs panel and add the contract's status sentences after the message that is there
 - [ ] T013 [US2] test_api_verb_route green, verbose kill test log (log green-gui.log, killtest.log)

@@ -597,7 +597,7 @@ void replyIsNotStoredCase() {
 
     SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());  // whole in the answer
     // MG-5231: the answer file holds the answer as it came; the record holds none of it.
-    EXPECT(b.ok && b.reply == privateText && b.answerStored && readAll(fs::u8path(b.answerFile)) == privateText);
+    EXPECT(b.ok && b.reply == privateText && b.answerStored && readAll(pathFromUtf8(b.answerFile)) == privateText);
     EXPECT(readAll(d / "projects" / projectKey(kProject) / "calls.jsonl").find("someone") == std::string::npos);
 
     SendOutcome c = r->send(kProject, kText, mg::ai::SongContent::noSong());  // a failed call that brought text
@@ -662,7 +662,7 @@ void answerStoredFirstCase() {
     r->failNextCloseForTest();  // the answer line alone must say that it arrived
     const SendOutcome one = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(seamRan && seen == "CHART one\r\nwith \xc3\xbc");
-    EXPECT(one.answerStored && fs::u8path(one.answerFile) == replies / "api-call-1.txt");
+    EXPECT(one.answerStored && pathFromUtf8(one.answerFile) == replies / "api-call-1.txt");
     {
         const auto ls = callLines(d);
         const Json* a = answerLine(ls, "api-call-1");
@@ -686,7 +686,7 @@ void answerStoredFirstCase() {
     r = make(p, options(d));
     const SendOutcome two = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(two.callRecordId == "api-call-2" && readAll(replies / "api-call-2.txt") == "planted");
-    EXPECT(two.answerStored && fs::u8path(two.answerFile) == replies / "api-call-2-2.txt" && readAll(replies / "api-call-2-2.txt") == "second");
+    EXPECT(two.answerStored && pathFromUtf8(two.answerFile) == replies / "api-call-2-2.txt" && readAll(replies / "api-call-2-2.txt") == "second");
     // (c) the states; a failure with text is stored; a 5xx and an empty reply store nothing and write no answer line
     const SendOutcome three = r->send(kProject, kText, mg::ai::SongContent::noSong());
     const SendOutcome four = r->send(kProject, kText, mg::ai::SongContent::noSong());
@@ -727,13 +727,14 @@ void answerStoredFirstCase() {
     const auto before = unusedAnswers(d, kProject);
     EXPECT(!before.empty() && before.front().callId == nine.callRecordId && before.front().text == "cancelled text");
     // (e) markAnswerUsed renames only an answer of this route
-    const fs::path nineFile = fs::u8path(nine.answerFile);
+    const fs::path nineFile = pathFromUtf8(nine.answerFile);
     EXPECT(markAnswerUsed(nine.answerFile) && !fs::exists(nineFile) && fs::exists(replies / (nine.callRecordId + ".used.txt")));
     EXPECT(unusedAnswers(d, kProject).size() + 1 == before.size());
+    fs::create_directories(replies);
     { std::ofstream(replies / "call-1.txt", std::ios::binary) << "Claude Code"; }
-    EXPECT(!markAnswerUsed((replies / "call-1.txt").u8string()) && fs::exists(replies / "call-1.txt"));
+    EXPECT(!markAnswerUsed(pathToUtf8(replies / "call-1.txt")) && fs::exists(replies / "call-1.txt"));
     { std::ofstream(d / "api-call-1.txt", std::ios::binary) << "outside"; }
-    EXPECT(!markAnswerUsed((d / "api-call-1.txt").u8string()) && fs::exists(d / "api-call-1.txt"));
+    EXPECT(!markAnswerUsed(pathToUtf8(d / "api-call-1.txt")) && fs::exists(d / "api-call-1.txt"));
     // (g) forgetAnswers removes only this song's answers
     const fs::path otherReplies = d / "projects" / projectKey("project-B") / "replies";
     fs::create_directories(otherReplies);
