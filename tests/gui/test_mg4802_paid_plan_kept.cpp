@@ -347,8 +347,11 @@ private slots:
         whileAsked = [&] { QMetaObject::invokeMethod(&s.w, [&] { (void)lock(true); }, Qt::BlockingQueuedConnection); };
         QVERIFY(s.ends(s.compose(), "done"));
         QCOMPARE(title(s.w), std::string("Mine"));
-        QVERIFY2(s.w.statusText().contains("the song was not replaced"), qPrintable(s.w.statusText()));
+        QVERIFY2(s.w.statusText().contains("was changed while it was made"), qPrintable(s.w.statusText()));  // MG-4843: the lock is a change
         QVERIFY2(s.w.statusText().contains("Generate > \"Use the composed song\""), qPrintable(s.w.statusText()));
+        s.w.findChild<QAction*>("actionUseComposedSong")->trigger();  // still locked
+        QCOMPARE(title(s.w), std::string("Mine"));
+        QVERIFY2(s.w.statusText().contains("the song was not replaced"), qPrintable(s.w.statusText()));
         QCOMPARE(unused(d), std::vector<std::string>{kPlan});
         QVERIFY(lock(false));
         s.open()->makeButton()->click();
