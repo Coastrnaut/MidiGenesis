@@ -852,7 +852,7 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     // MG-4882: with the check value of another key the run is blocked, and that key's tail is not shown.
     auto marked = ai::loadKeyRingLedger(ledger.toStdString());
     QVERIFY(marked.ok());
-    marked.value().find("k1")->mark = ai::makeKeyMark("sk-ant-mock-another-ring-0123456789abcdef");
+    marked.value().find("k1")->mark = ai::makeKeyMark("sk-ant-mock-FAKE-another-ring-0123456789abcdef");
     QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), marked.value()).ok());
     const QString foreign = path("preflight-other-key");
     QCOMPARE(run(base + QStringList{"--out", foreign, "--now-utc", "2026-12-13T04:58:59.999Z"}), 3);

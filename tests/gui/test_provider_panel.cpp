@@ -351,7 +351,7 @@ void TestProviderPanel::aKeyLeftInTheSettingsFileIsNamed() {
         qt::ProviderSettings p;
         p.provider = qt::ProviderChoice::Claude;
         qt::saveProviderSettings(s, p);
-        s.setValue("providers/claude/model", "sk-ant-api03-made-up-old-key-0000000000000");
+        s.setValue("providers/claude/model", "sk-ant-api03-FAKE-made-up-old-key-0000000000000");
     }
     auto locked = std::make_shared<UnreadableStore>();
     auto o = opts(d, locked);
@@ -359,7 +359,7 @@ void TestProviderPanel::aKeyLeftInTheSettingsFileIsNamed() {
     MainWindow other(o);
     QVERIFY2(text(other).contains("still in the settings file"), qPrintable(text(other)));
     QVERIFY(other.models()->setProviderModel("good-model"));
-    QVERIFY(!fileBytes(o.settingsFile).contains("sk-ant-api03-made-up-old-key"));
+    QVERIFY(!fileBytes(o.settingsFile).contains("sk-ant-api03-FAKE-made-up-old-key"));
     QVERIFY2(!text(other).contains("still in the settings file"), qPrintable(text(other)));
 }
 

@@ -454,7 +454,7 @@ void TestProviderSettings::aKeptKeyIsNeverReadAsAModelOrAnAddress() {
             return items.count(t) > 0;
         }
     };
-    const QString key = "sk-ant-api03-made-up-old-key-0000000000000";
+    const QString key = "sk-ant-api03-FAKE-made-up-old-key-0000000000000";
     const QStringList old{"claude/model", "llm/model", "llm/endpoint"};
     const QStringList today{"providers/claude/model", "providers/local/model", "providers/local/endpoint", "providers/claude/pinnedModel", "providers/claude/endpoint"};
     for (const QString& name : old + today) {

@@ -262,7 +262,7 @@ void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
     std::error_code ec;
     std::filesystem::remove_all((g_dir + "/asks").toStdString(), ec);
     auto vault = std::make_shared<mgtest::MemoryVault>();
-    for (const char* label : {"k1", "k2"}) QVERIFY(ai::addKeyToRing(record, *vault, label, std::string("sk-ant-api03-pretend-key-") + label + "-000000").ok());
+    for (const char* label : {"k1", "k2"}) QVERIFY(ai::addKeyToRing(record, *vault, label, std::string("sk-ant-api03-FAKE-pretend-key-") + label + "-000000").ok());
     mg::gui::KeysPanel panel(vault, QString::fromStdString(record), [] { return QString(); });
     panel.show();
     panel.activateWindow();
@@ -315,7 +315,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     std::error_code ec;
     std::filesystem::remove_all((g_dir + "/shared").toStdString(), ec);
     auto vault = std::make_shared<mgtest::MemoryVault>();
-    for (const char* label : {"k1", "k2"}) QVERIFY(ai::addKeyToRing(record, *vault, label, std::string("sk-ant-api03-pretend-key-") + label + "-000000").ok());
+    for (const char* label : {"k1", "k2"}) QVERIFY(ai::addKeyToRing(record, *vault, label, std::string("sk-ant-api03-FAKE-pretend-key-") + label + "-000000").ok());
     const auto capTo = [](std::string label, std::int64_t cap) {
         ai::KeyRingChange c;
         c.apply = [=](ai::KeyRingLedger& l) { return ai::setCap(l, label, cap); };
@@ -325,7 +325,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     std::function<void()> meanwhile;
     mg::gui::KeysPanel panel(vault, QString::fromStdString(record), [&] {
         if (meanwhile) meanwhile();
-        return QString("sk-ant-api03-pretend-key-k9-000000");
+        return QString("sk-ant-api03-FAKE-pretend-key-k9-000000");
     });
     panel.setConfirm([](const QString&) { return true; });
     auto* t = panel.table();
@@ -370,15 +370,15 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     QVERIFY(t->item(rowOf(t, "k2"), 5)->text().contains("removed"));
 
     // A label that was taken while the clipboard was read: the first one keeps its credential.
-    meanwhile = [&] { QVERIFY(ai::addKeyToRing(record, *vault, "k5", "sk-ant-api03-pretend-key-k5-000000").ok()); };
+    meanwhile = [&] { QVERIFY(ai::addKeyToRing(record, *vault, "k5", "sk-ant-api03-FAKE-pretend-key-k5-000000").ok()); };
     label->setText("k5");
     panel.addFromClipboard();
     QVERIFY2(panel.statusText().startsWith("The key was not added: "), qPrintable(panel.statusText()));
-    QCOMPARE(vault->text("k5"), std::string("sk-ant-api03-pretend-key-k5-000000"));
+    QCOMPARE(vault->text("k5"), std::string("sk-ant-api03-FAKE-pretend-key-k5-000000"));
     QVERIFY(rowOf(t, "k5") >= 0);
     // Taken before the click: refused at the first look, and the table is fresh too.
     meanwhile = nullptr;
-    QVERIFY(ai::addKeyToRing(record, *vault, "k6", "sk-ant-api03-pretend-key-k6-000000").ok());
+    QVERIFY(ai::addKeyToRing(record, *vault, "k6", "sk-ant-api03-FAKE-pretend-key-k6-000000").ok());
     QVERIFY(rowOf(t, "k6") < 0);
     label->setText("k6");
     panel.addFromClipboard();
@@ -386,12 +386,12 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     QVERIFY(vault->labels() == mgtest::liveLabels(record));
 
     // MG-4683: a key is stored under a label this ring does not know. Another key is refused; the same key is used.
-    vault->place("k7", "sk-ant-api03-pretend-key-k7-000000");
+    vault->place("k7", "sk-ant-api03-FAKE-pretend-key-k7-000000");
     label->setText("k7");
     panel.addFromClipboard();
     QVERIFY2(panel.statusText().contains("another key is already stored under \"k7\""), qPrintable(panel.statusText()));
-    QVERIFY(vault->text("k7") == "sk-ant-api03-pretend-key-k7-000000" && !now().find("k7"));
-    vault->place("k7", "sk-ant-api03-pretend-key-k9-000000");
+    QVERIFY(vault->text("k7") == "sk-ant-api03-FAKE-pretend-key-k7-000000" && !now().find("k7"));
+    vault->place("k7", "sk-ant-api03-FAKE-pretend-key-k9-000000");
     panel.addFromClipboard();
     QVERIFY2(now().find("k7") && panel.statusText().contains("was already stored under"), qPrintable(panel.statusText()));
     // Something is still stored under a removed entry, a damaged value included.
@@ -400,13 +400,13 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     panel.refresh();
     QCOMPARE(t->item(rowOf(t, "k2"), 5)->text(), QString("removed, key still stored"));
     // The key under k7 is replaced by another ring's: the table says so, and removing the entry keeps that key.
-    vault->place("k7", "sk-ant-api03-pretend-key-k7-000000");
+    vault->place("k7", "sk-ant-api03-FAKE-pretend-key-k7-000000");
     panel.refresh();
     QVERIFY(t->item(rowOf(t, "k7"), 5)->text().contains("another key is stored"));
     t->selectRow(rowOf(t, "k7"));
     panel.removeSelected();
     QVERIFY2(panel.statusText().contains("was kept"), qPrintable(panel.statusText()));
-    QVERIFY(vault->text("k7") == "sk-ant-api03-pretend-key-k7-000000" && now().find("k7")->removed);
+    QVERIFY(vault->text("k7") == "sk-ant-api03-FAKE-pretend-key-k7-000000" && now().find("k7")->removed);
     // An entry from an older version: the panel says that the key is deleted for every ring, and keeping it changes nothing.
     {
         auto l = now();

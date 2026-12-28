@@ -30,9 +30,9 @@ int failures = 0;
         }                                                           \
     } while (false)
 
-const std::string kA = "sk-ant-api03-pretend-key-aaaaaaaaaaaa";
-const std::string kB = "sk-ant-api03-pretend-key-bbbbbbbbbbbb";
-const std::string kC = "sk-ant-api03-pretend-key-cccccccccccc";
+const std::string kA = "sk-ant-api03-FAKE-pretend-key-aaaaaaaaaaaa";
+const std::string kB = "sk-ant-api03-FAKE-pretend-key-bbbbbbbbbbbb";
+const std::string kC = "sk-ant-api03-FAKE-pretend-key-cccccccccccc";
 
 bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 bool showsKey(const std::string& text) { return has(text, "pretend-key"); }

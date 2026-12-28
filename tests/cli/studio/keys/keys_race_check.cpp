@@ -32,7 +32,7 @@ void check(bool ok, const std::string& what) {
     }
 }
 constexpr std::int64_t kUsd = 1'000'000;
-std::string key(char c) { return "sk-ant-api03-pretend-key-" + std::string(12, c); }
+std::string key(char c) { return "sk-ant-api03-FAKE-pretend-key-" + std::string(12, c); }
 bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
 // Standard input of a person who takes their time: `meanwhile` happens before the first character comes.

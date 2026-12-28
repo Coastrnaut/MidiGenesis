@@ -36,8 +36,8 @@ int failures = 0;
         }                                                           \
     } while (false)
 
-const std::string kSecret = "sk-ant-api03-pretend-key-aaaaaaaaaaaa";
-const std::string kOther = "sk-ant-api03-pretend-key-bbbbbbbbbbbb";
+const std::string kSecret = "sk-ant-api03-FAKE-pretend-key-aaaaaaaaaaaa";
+const std::string kOther = "sk-ant-api03-FAKE-pretend-key-bbbbbbbbbbbb";
 constexpr std::int64_t kUsd = 1'000'000;
 
 std::string bytesOf(const std::string& file) {

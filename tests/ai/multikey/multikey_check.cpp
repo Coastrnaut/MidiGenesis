@@ -727,7 +727,7 @@ struct MapVault : ai::KeyVault {
 };
 
 int ownKey(const fs::path& dir) {
-    const std::string mine = "sk-ant-test-own-0123456789abcdefghij", other = "sk-ant-test-other-0123456789abcdefgh";
+    const std::string mine = "sk-ant-test-FAKE-own-0123456789abcdefghij", other = "sk-ant-test-FAKE-other-0123456789abcdefgh";
     const auto refused = [&](const std::string& name, ai::KeyRingLedger l, const std::string& label, int worst) -> int {
         auto vault = std::make_shared<MapVault>();
         vault->items = {{"k1", mine}, {"k2", mine}};

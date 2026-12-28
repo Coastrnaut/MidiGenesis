@@ -95,30 +95,23 @@ if(found)
     math(EXPR fails "${fails} + 1")
 endif()
 
-# Without the marks of the gate and of CI the real-store test starts nothing. PROGRAM writes a file if it is started.
-set(started "${WORK}/started.txt")
-file(REMOVE "${started}")
-if(CMAKE_HOST_WIN32)
-    set(program "${WORK}/program.cmd")
-    file(WRITE "${program}" "@echo started> \"${started}\"\r\n")
-else()
-    set(program "${WORK}/program.sh")
-    file(WRITE "${program}" "#!/bin/sh\necho started > '${started}'\n")
-    file(CHMOD "${program}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
-endif()
+# Without the marks of the gate and of CI the real-store test starts nothing. The stand-in for the program is cmake itself: it is on
+# every host, refuses the test's arguments with exit 1 and so shows that it was started.
+set(program "${CMAKE_COMMAND}")
 foreach(mode check clean)
     execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=MG_GATE_RUN --unset=GITHUB_ACTIONS ${CMAKE_COMMAND}
         "-DPROGRAM=${program}" -DMODE=${mode} -DWS=none -DWORK=none -P "${SOURCE}/tests/qt/real_store/run_in_gate_only.cmake"
         RESULT_VARIABLE result ERROR_VARIABLE text OUTPUT_VARIABLE text)
-    if(NOT result EQUAL 0 OR NOT text MATCHES "SKIPPED: the real Windows key store" OR EXISTS "${started}")
+    if(NOT result EQUAL 0 OR NOT text MATCHES "SKIPPED: the real Windows key store" OR text MATCHES "windows_real_store_check")
         message("tests_off_real_store: FAIL ${mode} did not skip outside the gate and CI (${result}: ${text})")
         math(EXPR fails "${fails} + 1")
     endif()
 endforeach()
 execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=GITHUB_ACTIONS MG_GATE_RUN=1 ${CMAKE_COMMAND} "-DPROGRAM=${program}" -DMODE=clean
-    -P "${SOURCE}/tests/qt/real_store/run_in_gate_only.cmake" RESULT_VARIABLE result ERROR_VARIABLE text OUTPUT_VARIABLE text)
-if(NOT result EQUAL 0 OR NOT EXISTS "${started}")
-    message("tests_off_real_store: FAIL with the gate's mark the program was not started (${result}: ${text})")
+    -P "${SOURCE}/tests/qt/real_store/run_in_gate_only.cmake" WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE result ERROR_VARIABLE text
+    OUTPUT_VARIABLE text)
+if(result EQUAL 0 OR NOT text MATCHES "windows_real_store_check clean: exit 1")
+    message("tests_off_real_store: FAIL with the gate's mark the program was not started, or its failure was hidden (${result}: ${text})")
     math(EXPR fails "${fails} + 1")
 endif()
 file(STRINGS "${SOURCE}/cmake/gate.cmake" mark REGEX "^set\\(ENV{MG_GATE_RUN} 1\\)")
