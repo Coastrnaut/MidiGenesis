@@ -226,5 +226,5 @@ top-level `.DS_Store` does not count against an unchanged export (FR-013).
 - [ ] T075 [US2] In tests/scripts/album_cli_check.cpp add ALB-084: `removeFolderWhole` given a link written as `link/` (and `link\` on Windows) refuses it as a link, the folder behind it keeps its file (FR-012)
 - [ ] T076 [US2] In src/cli_ws/ws_cli.cpp put the only set-aside copy back only when every file its manifest.json lists is there; otherwise print the owner-wording note with the missing count, or the no-manifest note, and go on (FR-017)
 - [ ] T077 [P] [US2] In src/platform/platform_windows.cpp and src/platform/platform_posix.cpp cut a trailing separator from the folder path at the start of `removeFolderWhole` (FR-012)
-- [ ] T078 Plant patches p24 (the completeness check off: ALB-082/083 red) and p25 (the trailing-separator cut off: ALB-084 red on macOS and Linux) in MidiGenesis-tmp/spec-handover/mg-4721/plants; written, not run
+- [ ] T078 Plant patches p30 (the completeness check off: ALB-082/083 red) and p31 (the trailing-separator cut off: ALB-084 red on macOS and Linux) in MidiGenesis-tmp/spec-handover/mg-4721/plants; written, not run
 - [ ] T079 Red run before T076/T077 and green run after, through the test token: `workspace.album_cli` and the other MG-4721 tests; logs in MidiGenesis-tmp/spec-handover/mg-4721/
