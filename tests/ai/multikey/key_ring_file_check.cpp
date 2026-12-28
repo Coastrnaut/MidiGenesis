@@ -339,7 +339,7 @@ void whatIsAboveTheReservation(const fs::path& dir) {
         check(held.ok() && !run.session.settle("k1", 100, 11'406, false, false).ok(), "the list is in use");
     }
     is({"k1 11306 missing 330/100"}, "FR-026: it isn't booked");
-    saysForARun(run, kBusyRun, "0.011306 USD are missing on key \"k1\"; the next paid run books them first", "FR-026: key and amount");
+    saysForARun(run, kBusyRun, "0.011306 USD are not yet counted on key \"k1\"; the next paid run counts them first", "FR-026: key and amount");
     check(!run.session.preflight(1).ok() && saved(file).find("k1")->spentMicros == 330 && saved(file).find("k1")->reservedMicros == 100, "the run stopped");
     // Nobody keeps the amount (the studio's own runs): the text promises nothing.
     Run alone(file, 200ms);
@@ -348,7 +348,7 @@ void whatIsAboveTheReservation(const fs::path& dir) {
         const auto held = ai::holdKeyRing(file);
         check(held.ok() && !alone.session.settle("k1", 100, 170, false, false).ok(), "the list is in use");
     }
-    saysForARun(alone, kBusyRun, "0.000070 USD are missing on key \"k1\"", "FR-026: key and amount");
+    saysForARun(alone, kBusyRun, "0.000070 USD are not yet counted on key \"k1\"", "FR-026: key and amount");
     check(!alone.notices.empty() && alone.notices.back().find("next paid run") == std::string::npos, "no promise that nobody keeps");
 }
 

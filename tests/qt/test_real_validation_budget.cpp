@@ -931,7 +931,7 @@ void TestRealValidationBudget::aDearAnswerWhileTheKeyListIsBusy() {
     QCOMPARE(inMicros(lines[2]["missing_usd"]), missing);
     QCOMPARE(lines[0]["key"].asString(), std::string("k1"));
     QCOMPARE(inMicros(lines[0]["key_worst_usd"]), reserved);
-    const QByteArray text = readAll(printed), named = QString("%1 USD are missing on key \"k1\"").arg(micros(missing)).toUtf8();
+    const QByteArray text = readAll(printed), named = QString("%1 USD are not yet counted on key \"k1\"").arg(micros(missing)).toUtf8();
     QVERIFY2(text.contains(named) && !text.contains("nothing was changed"), text.constData());
     // An answer that didn't cost more than its reservation has no missing part.
     mgrv::testing::setMockSendHook({});
@@ -1044,7 +1044,7 @@ void TestRealValidationBudget::aCorrectionNeedsTheMoneyLock() {
     };
     QByteArray text;
     for (const Row& row : {Row{Lock::Money, {"--mock", "yes"}, "the lock that keeps two paid runs apart could not be made on this computer; nothing was changed or sent"},
-                           Row{Lock::KeyRingRun, {}, "the lock that lets only one key-ring run go at a time could not be made on this computer; nothing was changed"}}) {
+                           Row{Lock::KeyRingRun, {}, "the lock that lets only one paid run at a time use the key list could not be made on this computer; nothing was changed"}}) {
         mgrv::testing::setLockThatFails(row.lock);
         QCOMPARE(fix(row.more, text), 3);
         QVERIFY2(text.contains(row.says), text.constData());

@@ -1150,7 +1150,7 @@ void TestFscRecords::missingAmount() {
         QVERIFY(held.ok());
         QCOMPARE(go(ledger), 3);
         QVERIFY(spyZero());
-        QVERIFY2(text.contains("real.key_amount_missing: ") && text.contains("USD of an earlier answer are missing on key \"k") &&
+        QVERIFY2(text.contains("real.key_amount_missing: ") && text.contains("USD that an earlier answer cost are not yet counted on key \"k") &&
                      text.contains("another program is using the key list. No key was read and nothing was sent"), text.constData());
         QVERIFY(readBytes(spendOf(ledger)) == own && readBytes(engineering) == other);
     }
@@ -1168,7 +1168,7 @@ void TestFscRecords::missingAmount() {
     // A key that the list doesn't hold: nobody can book it, so nothing starts.
     QVERIFY(writeBytes(engineering, sent("m4", "k9") + result("m4", R"("charged_usd":0.010007,"key_missing_usd":0.000007)")));
     QCOMPARE(go(ledger), 3);
-    QVERIFY2(spyZero() && text.contains("0.000007 USD of an earlier answer are missing on key \"k9\""), text.constData());
+    QVERIFY2(spyZero() && text.contains("0.000007 USD that an earlier answer cost are not yet counted on key \"k9\""), text.constData());
 }
 
 // MG-5239 FR-027 (ruling 477): the program ended before a dear answer was on its key, and the line about the answer was cut off. The next
@@ -1266,7 +1266,7 @@ void TestFscRecords::missingInOldRecords() {
         if (row.extra < 0) {
             QVERIFY2(go(ledger) == 3 && spyZero(), row.what);
             QVERIFY2(readBytes(spend) == row.bytes && spent(ledger) == 0, row.what);
-            QVERIFY2(text.contains("real.key_amount_missing: the spend file \"" + QFileInfo(spend).fileName().toUtf8() + "\" holds a damaged line (line " + QByteArray::number(row.line) + ") that can name an amount missing on a key") &&
+            QVERIFY2(text.contains("real.key_amount_missing: the spend file \"" + QFileInfo(spend).fileName().toUtf8() + "\" holds a damaged line (line " + QByteArray::number(row.line) + ") that may name an amount not yet counted on a key") &&
                          text.contains("No key was read and nothing was sent"), text.constData());
             continue;
         }
