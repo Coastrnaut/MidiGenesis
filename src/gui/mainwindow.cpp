@@ -1128,7 +1128,7 @@ void MainWindow::buildMenus() {
             statusBar()->showMessage(tr("Merging needs a song workspace."));
             return;
         }
-        MergeDialog dlg(doc_, roll_ ? static_cast<StableId>(roll_->track()) : StableId{0}, this);
+        MergeDialog dlg(doc_, activeTrackInFront(), this);  // MG-4986
         if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
     });
     // MG-388: keep an assistant's candidate as a named alternative or stage it into the active branch.
@@ -1185,7 +1185,7 @@ void MainWindow::buildMenus() {
     act(edit, tr("Pr&ivate parts..."), "actionPrivateParts", QKeySequence(), [this] {
         const TimeMap& time = doc_->comp().timeMap;
         const Tick from = timeline_->selectionStart(), to = timeline_->selectionEnd();
-        PrivateMarksDialog dlg(doc_, roll_->track(), to > from ? time.tickToBar(from).bar : 0, to > from ? time.tickToBar(to - 1).bar + 1 : 0, this);
+        PrivateMarksDialog dlg(doc_, activeTrackInFront(), to > from ? time.tickToBar(from).bar : 0, to > from ? time.tickToBar(to - 1).bar + 1 : 0, this);
         dlg.exec();
     })->setStatusTip(tr("Mark tracks, bars, sections or the whole song as private: AI features and connected assistants then don't get this song"));
     auto* gen = menuBar()->addMenu(tr("&Generate"));
@@ -1284,7 +1284,7 @@ void MainWindow::buildMenus() {
     auto* arm = act(transport, tr("Record &arm active track"), "actionRecordArm", QKeySequence(), [this] {
         if (recorder_->armed()) { recorder_->disarm(); return; }
         QString err;
-        if (!recorder_->arm(roll_->track(), &err)) statusBar()->showMessage(err);
+        if (!recorder_->arm(activeTrackInFront(), &err)) statusBar()->showMessage(err);  // MG-4986
     });
     arm->setCheckable(true);
     act(transport, tr("&Record"), "actionRecord", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), [this] { toggleRecording(); });
@@ -2973,10 +2973,15 @@ bool MainWindow::setSongTuning(const std::string& id) {
     return done;
 }
 
+StableId MainWindow::activeTrackInFront() const {
+    if (shell_) return shell_->frontRollTrack();
+    return roll_ ? StableId(roll_->track()) : StableId{0};
+}
+
 Status MainWindow::markSelectionAsHook() {
     const Tick from = timeline_->selectionStart(), to = timeline_->selectionEnd();
     if (to <= from) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
-    const StableId track = roll_->track();
+    const StableId track = activeTrackInFront();  // MG-4986
     if (!track) return Status::fail("ui.no_track", "select a track first");
     const TimeMap& time = doc_->comp().timeMap;
     const int first = time.tickToBar(from).bar, last = time.tickToBar(to - 1).bar;
@@ -3225,7 +3230,7 @@ Status MainWindow::generateFromExtension(const QString& id) {
     if (!extHost_.enabled(id)) return Status::fail("extension.not_enabled", "extension '" + id.toStdString() + "' is not enabled; enable it in Tools > Extensions");
     Tick a = timeline_->selectionStart(), b = timeline_->selectionEnd();
     if (b <= a) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
-    StableId trackId = roll_->track();
+    StableId trackId = activeTrackInFront();  // MG-4986
     if (!trackId) return Status::fail("ui.no_track", "select a track first");
     int low = 48, high = 84;
     for (const auto& t : doc_->comp().tracks) {
@@ -3249,10 +3254,11 @@ Status MainWindow::generateFromExtension(const QString& id) {
 Status MainWindow::regenerateSelection(std::uint64_t seed) {
     Tick a = timeline_->selectionStart(), b = timeline_->selectionEnd();
     if (b <= a) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
-    if (!roll_->track()) return Status::fail("ui.no_track", "select a track first");
+    const StableId track = activeTrackInFront();  // MG-4986: read once, when the command starts
+    if (!track) return Status::fail("ui.no_track", "select a track first");
     // MG-3575: the engine works on a copy; only notes that start inside the exact selection may change.
     const QString token = doc_->revisionToken();  // first: a waiting edit becomes part of the base
-    auto p = edit::proposeSelectionRegeneration(doc_->comp(), token.toStdString(), roll_->track(), a, b, seed, doc_->padBassGuard());
+    auto p = edit::proposeSelectionRegeneration(doc_->comp(), token.toStdString(), track, a, b, seed, doc_->padBassGuard());
     QString label;
     if (p) label = tr("Regenerate selection (bars %1-%2 read)").arg(p.value().readStartBar + 1).arg(p.value().readEndBar);
     return keepSelectionProposal(std::move(p), label);
