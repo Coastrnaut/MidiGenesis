@@ -24,6 +24,8 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/transport_counters.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/service.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -264,6 +266,16 @@ void TestLocalCompatible::brokenUsageIsNotGiven() {
         const std::int64_t in = c.given ? c.in : std::max(worst.inputTokens, c.in), out = c.given ? c.out : std::max(worst.outputTokens, c.out);
         QVERIFY2(t.inputTokens == in && t.outputTokens == out, c.usage);
         QVERIFY2(qAbs(t.knownCost - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9, c.usage);
+        // The song's own cost record holds the same.
+        ws::MemoryWorkspaceStore store;
+        QVERIFY(ws::WorkspaceService::create(store, "broken usage").ok());
+        ws::ProviderBudgetLedger song(store);
+        QVERIFY(song.openSession("s", ws::BudgetLimitValues{}).ok());
+        ws::DirectBudgetPort port(store);
+        ws::PersistentBudgetProvider inSong(inner, port, ws::BudgetBinding{"s", "critic", "prof_test", ""}, prices);
+        QVERIFY2(inSong.send(q).text == "ok", c.usage);
+        const auto u = song.usage("s");
+        QVERIFY2(u.ok() && u->inputTokens == in && u->outputTokens == out && u->knownCostMicros == in * 3 + out * 15, c.usage);
     }
 }
 
