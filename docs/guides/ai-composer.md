@@ -536,7 +536,9 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
-  include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
+  include an unknown cost are lower bounds. Restarting the studio, opening a new window or switching provider does not
+  make room under your limits: a paid request counts what the song used in all its studio windows since the last
+  renewal. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
   explicit renewal opens a new period, and the old period stays listed.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 
