@@ -6,6 +6,7 @@
 // test_studio_recovery's openReadOnlyWritesNothing.) Offscreen, scratch folders, nothing sent.
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QDir>
 #include <QApplication>
 #include <QFile>
 #include <QMessageBox>
@@ -151,8 +152,9 @@ private slots:
         QCOMPARE(w.document()->comp().tracks[0].notes[0].pitch, 65);
     }
 
-    // MG-4496: a recovery file that gives no song is named, kept byte for byte, and never written or deleted by this window.
-    void unreadableJournalIsSaidAndKept() {
+    // MG-4496 (ruling 510, R1): a recovery file that gives no song is named and moved aside under a new name, byte for byte; this window
+    // goes on with recovery.mgj and never writes or deletes the moved file.
+    void unreadableJournalIsSaidAndMovedAside() {
         QTemporaryDir d;
         const QString journal = d.filePath("recovery.mgj");
         QFile f(journal);
@@ -162,13 +164,40 @@ private slots:
         f.close();
         MainWindow w(opts(d));
         QVERIFY(!w.checkRecovery());
-        QVERIFY2(w.statusText().contains("can't be read") && w.statusText().contains("recovery.mgj"), qPrintable(w.statusText()));
+        QVERIFY(!QFile::exists(journal));
+        const QStringList aside = QDir(d.path()).entryList({"recovery.unreadable-*.mgj"}, QDir::Files);
+        QCOMPARE(aside.size(), 1);
+        const QString moved = d.filePath(aside.first());
+        QCOMPARE(bytes(moved), damaged);
+        QVERIFY2(w.statusText().contains("can't be read") && w.statusText().contains(aside.first()), qPrintable(w.statusText()));
         w.document()->setComposition(song(5), "new work");
         QVERIFY(w.document()->autosave().ok());
+        QCOMPARE(QDir::cleanPath(w.document()->journalPath()), QDir::cleanPath(journal));  // the usual name, not recovery-2.mgj
+        QVERIFY(QFile::exists(journal));
         w.setCloseDecider([] { return 1; });
         QVERIFY(w.close());
-        QCOMPARE(bytes(journal), damaged);
+        QCOMPARE(bytes(moved), damaged);
         QVERIFY(!QFile::exists(d.filePath("recovery-2.mgj")));
+    }
+
+    // MG-4496 (ruling 510, R1): after an unreadable recovery file, a later crash is still offered at the next start.
+    void laterCrashOfferedAfterAnUnreadableFile() {
+        QTemporaryDir d;
+        QFile f(d.filePath("recovery.mgj"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        QVERIFY(f.write("MGJ1 99999 deadbeef\n{\"tracks\":[") > 0);
+        f.close();
+        {
+            MainWindow w(opts(d));
+            QVERIFY(!w.checkRecovery());
+            w.document()->setComposition(song(5), "new work");
+            QVERIFY(w.document()->autosave().ok());
+        }  // the window goes away without a clean close, as in a crash
+        MainWindow next(opts(d));
+        next.setRecoveryOfferDecider([] { return JournalOffer::Restore; });
+        QVERIFY(next.checkRecovery());
+        QCOMPARE(next.document()->comp().tracks.size(), std::size_t(1));
+        QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 65);
     }
 
     void codeDeciderKeepsItsMeaning() {  // FR-009: false from code discards without a second question

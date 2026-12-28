@@ -286,6 +286,9 @@ private slots:
             QVERIFY(RecoveryJournal(held).append(sample(7)).ok());
         }
         QCOMPARE(RecoveryJournal(held).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
+#ifdef _WIN32
+        QVERIFY(std::filesystem::file_size(held) > kRecoveryTrimBytes);  // added to, not cut: nothing of it was removed (FR-004)
+#endif
 
         // No whole song in a large file: nothing of it is thrown away.
         const std::string damaged = dir.filePath("damaged.mgj").toStdString();
@@ -301,7 +304,9 @@ private slots:
         QTemporaryDir dir;
         const std::string path = dir.filePath("journal.mgj").toStdString();
         const std::size_t limit = toJson(sample(40)).dump().size();  // sample(40)'s record is larger: its header comes on top
-        RecoveryJournal j(path, limit);
+        Json::Limits small = projectJsonLimits();
+        small.maxBytes = limit;
+        RecoveryJournal j(path, small);
         QVERIFY(j.append(sample(2)).ok());
         const auto bytes = [&] {
             std::ifstream in(path, std::ios::binary);
@@ -312,6 +317,32 @@ private slots:
         QVERIFY(!st.ok());
         QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("journal.too_large"));
         QCOMPARE(bytes(), before);
+        QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(2));
+    }
+    // MG-4496 FR-007 (ruling 510, R2): a song within the byte limit that reading still couldn't give back, because it has more elements
+    // than a project file may have, is refused the same way, before any cut, so the earlier readable song stays. The element limit is
+    // made small for the test; the product's is kMaxProjectJsonElements (12,000,000).
+    void tooManyElementsIsRefusedBeforeTheCut() {
+        QTemporaryDir dir;
+        const std::string path = dir.filePath("journal.mgj").toStdString();
+        Json::Limits few = projectJsonLimits();
+        few.maxElements = 200;  // sample(2) has fewer elements, sample(40) more (each note alone is several)
+        {
+            RecoveryJournal first(path);
+            QVERIFY(first.append(sample(9)).ok());
+        }
+        std::filesystem::resize_file(path, kRecoveryTrimBytes);  // large enough that the next save would cut
+        {
+            const std::string body = toJson(sample(2)).dump();
+            std::ofstream o(path, std::ios::binary | std::ios::app);
+            o << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
+        }
+        const auto size = std::filesystem::file_size(path);
+        RecoveryJournal j(path, few);
+        const Status st = j.append(sample(40));
+        QVERIFY(!st.ok());
+        QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("journal.too_large"));
+        QCOMPARE(std::filesystem::file_size(path), size);  // not cut, nothing added
         QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(2));
     }
 };
