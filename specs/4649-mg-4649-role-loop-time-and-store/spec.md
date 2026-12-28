@@ -11,9 +11,11 @@ research's outside reading (ledger notes 2026-12-25, group L, SPLIT).
 
 ### Session 2026-12-28
 
-- Q: When a role's loop is refused for time, does the role go on offline, or does the run stop at that role as with its call limit?
-  → A: The run stops at that role, as with the call limit: nothing more is sent, the run is kept, its remaining roles are not made
-  offline, and the person chooses Resume (conservative for money; the person decides about more paid requests).
+- Q: When a role's loop is refused for time, does the role go on offline, or does the run stop at that role? → A: Exactly as when the
+  loop's call or token limit refuses (MG-4735, ruling 412): in a first run the role is done offline and named among the roles a limit
+  stopped, with the time sentence; in a resumed run the run stops at that role, keeps it open and sends nothing more until the
+  person's Resume. Either way no request is sent after the refusal (corrected in the same session after reading the coordinator:
+  a first run never stopped at a role for a limit, and changing that is outside this feature).
 - Q: For a loop with no record in the song (in memory, a free model or no task), where does its time start? → A: At the first
   request that loop sends in this run, measured by the loop itself; such a loop can't be resumed, so a time refusal ends it and
   the run stops as above.
@@ -83,8 +85,9 @@ its time ran out; the Resume text names paid requests. After Resume the loop sen
 
 1. **Given** a loop stopped by time, **When** the song is closed and opened again, **Then** nothing is sent and the loop is still
    open in the record.
-2. **Given** that loop, **When** the person reads the run's status, **Then** it names the role, that its time ran out, that nothing
-   more was sent and that the run is kept.
+2. **Given** a resumed run stopped at a role by time, **When** the person reads the run's status, **Then** it names the role, that
+   its time ran out, that nothing more was sent and that the run is kept. **Given** a first run, **Then** the role is listed among
+   the roles a limit stopped, with the time sentence.
 3. **Given** a paid model, **When** the Resume text for a run stopped by time is shown, **Then** it says that resuming sends paid
    requests.
 4. **Given** the person chooses Resume, **When** the loop goes on, **Then** its time counts from the first request of that Resume.
@@ -108,7 +111,8 @@ its time ran out; the Resume text names paid requests. After Resume the loop sen
 - **FR-002**: Before each request of the loop, the time since the loop's first request in this run MUST be compared with the loop's
   time budget. At or over the budget nothing is sent.
 - **FR-003**: A loop refused for time MUST end the role with the code budget.time, and MUST keep every proposal staged before the
-  refusal. The run stops at that role as with its call limit: its remaining roles are not made offline and the run is kept.
+  refusal. The role then ends as after the loop's call or token limit: in a first run it is done offline and named among the
+  roles a limit stopped, with the time sentence; in a resumed run the run stops at that role and is kept.
 - **FR-004**: One late answer alone MUST never stop a loop: an answer arriving after one request's time stays kept and marked late
   (MG-832), and the loop is stopped only by its whole-loop budget.
 - **FR-005**: The loop's time MUST count from the first request sent in this run, measured by the loop itself (also for a loop with
@@ -116,8 +120,9 @@ its time ran out; the Resume text names paid requests. After Resume the loop sen
 - **FR-006**: A loop stopped by time MUST stay open in the song's record and MUST NOT go on by itself (reopening, restarting, or a
   later start). Only the person's Resume goes on with it, and that Resume starts a new time budget of the same size as a first start, worked
   out from the run's parameters at the Resume.
-- **FR-007**: The run's status for a loop stopped by time MUST name the role and say that its time ran out, that nothing more was
-  sent and that the run is kept. For a paid model the Resume text MUST say that resuming sends paid requests.
+- **FR-007**: The sentence for a loop refused for time MUST say that the role's time ran out and that nothing more was sent. When a
+  resumed run stops there, its status MUST name the role, say that the run is kept, and, for a paid model, say that Resume sends
+  paid requests again.
 - **FR-008**: A negative elapsed time MUST count as zero, and the budget computation MUST not overflow.
 
 ### Key Entities
