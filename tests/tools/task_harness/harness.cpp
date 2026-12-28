@@ -381,7 +381,7 @@ QWidget* Harness::keyTarget() {
     return mw_.get();
 }
 
-void Harness::expectDialog(std::function<void(QWidget*)> handler) { handlers_.push_back(std::move(handler)); }
+void Harness::expectDialog(std::function<void(QWidget*)> handler, const QString& name) { handlers_.push_back({std::move(handler), name}); }
 
 void Harness::pollModal() {
     QWidget* w = QApplication::activeModalWidget();
@@ -395,12 +395,13 @@ void Harness::pollModal() {
     for (const auto& known : handledModals_)
         if (known.data() == w) return;
     handledModals_.push_back(w);
-    if (handlers_.empty()) {
+    if (own_.contains(w->objectName())) return;
+    if (handlers_.empty() || (!handlers_.front().name.isEmpty() && handlers_.front().name != w->objectName())) {
         error(QStringLiteral("unexpected dialog %1 '%2'").arg(QString::fromLatin1(w->metaObject()->className()), w->windowTitle()));
         if (auto* d = qobject_cast<QDialog*>(w)) d->done(QDialog::Rejected);
         return;
     }
-    auto h = std::move(handlers_.front());
+    auto h = std::move(handlers_.front().run);
     handlers_.pop_front();
     inHandler_ = true;
     h(w);
@@ -458,6 +459,7 @@ RunRecord Harness::runJourney(const Journey& j, int index, bool timed) {
     cur_ = nullptr;
     timing_ = false;
     handlers_.clear();
+    own_.clear();
     lastModal_.clear();
     handledModals_.clear();
     tmp_ = std::make_unique<QTemporaryDir>();

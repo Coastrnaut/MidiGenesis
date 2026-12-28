@@ -371,11 +371,11 @@ void claudeRun(Harness& h) {
     Ctx& c = *gClaude;
     gui::ConnectClaudeDialog* dlg = nullptr;
     QWidget* question = nullptr;
-    h.expectDialog([](QWidget*) {});  // the start screen
+    h.ownDialog(QStringLiteral("startScreen"));
     gui::StartScreenDialog* start = nullptr;
     {
         h.step("start_screen", "menu", false);
-        h.expectDialog([&question](QWidget* w) { question = w; });  // MG-2576: may it look for a local model?
+        h.expectDialog([&question](QWidget* w) { question = w; }, QStringLiteral("localLookQuestion"));  // MG-2576: may it look for a local model?
         h.expectDialog([&dlg](QWidget* w) { dlg = qobject_cast<gui::ConnectClaudeDialog*>(w); });
         (void)h.menu("actionStartScreen");
         if (!h.waitFor([&h] { return shellOf(h)->startScreen() && shellOf(h)->startScreen()->isVisible(); }, 5000, QStringLiteral("the start screen")))
@@ -431,8 +431,8 @@ void localRun(Harness& h) {
     Ctx& c = *gLocal;
     gui::LocalModelOfferDialog* offer = nullptr;
     QWidget* question = nullptr;
-    h.expectDialog([](QWidget*) {});  // start screen
-    h.expectDialog([&question](QWidget* w) { question = w; });  // MG-2576: may it look for a local model?
+    h.ownDialog(QStringLiteral("startScreen"));
+    h.expectDialog([&question](QWidget* w) { question = w; }, QStringLiteral("localLookQuestion"));  // MG-2576: may it look for a local model?
     h.expectDialog([&offer](QWidget* w) { offer = qobject_cast<gui::LocalModelOfferDialog*>(w); });
     h.step("start_screen", "menu", false);
     (void)h.menu("actionStartScreen");
@@ -478,8 +478,8 @@ void fallbackRun(Harness& h) {
     Ctx& c = *gFallback;
     gui::ConnectClaudeDialog* dlg = nullptr;
     QWidget* question = nullptr;
-    h.expectDialog([](QWidget*) {});  // start screen
-    h.expectDialog([&question](QWidget* w) { question = w; });  // MG-2576: may it look for a local model?
+    h.ownDialog(QStringLiteral("startScreen"));
+    h.expectDialog([&question](QWidget* w) { question = w; }, QStringLiteral("localLookQuestion"));  // MG-2576: may it look for a local model?
     h.expectDialog([&dlg](QWidget* w) { dlg = qobject_cast<gui::ConnectClaudeDialog*>(w); });
     h.step("start_screen", "menu", false);
     (void)h.menu("actionStartScreen");
