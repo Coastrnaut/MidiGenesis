@@ -596,7 +596,15 @@ void MainWindow::build() {
     }
     // MG-172: consent grants live next to the other per-user settings; a revocation invalidates running jobs.
     consent_ = std::make_unique<qt::ConsentStore>(opt_.settingsFile);
-    consent_->addRevocationListener([epoch = consentEpoch_](const QString&) { ++*epoch; });
+    consent_->addRevocationListener([epoch = consentEpoch_, asked = askedByJobs_, store = consent_.get()](const QString& key) {
+        ++*epoch;
+        std::lock_guard<std::mutex> l(asked->m);
+        for (const auto& [provider, consent] : asked->providers) {
+            if (!key.isEmpty() && consent != key) continue;
+            provider->cancel();  // MG-4353: the request that is running now, too
+            store->noteStoppedRequest();
+        }
+    });
     library_ = std::make_unique<qt::LibraryDb>();
     if (library_->open(opt_.libraryPath).ok()) { library_->markInterruptedJobs(); libraryPanel_ = new LibraryPanel(library_.get(), this); }
     dock(tracks_, tr("Tracks"), "dockTracks", Qt::LeftDockWidgetArea);
@@ -2422,6 +2430,26 @@ Error noPlan(const Error& why, int sent) {
     return {why.code, head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message)};
 }
 
+// MG-4353: names the provider of a job while it is asked, so that a withdrawal of `consent` stops it. `list`: MainWindow's.
+template <class List>
+class AskedNow {
+public:
+    AskedNow(std::shared_ptr<List> list, ai::ModelProvider& provider, const QString& consent) : list_(std::move(list)), provider_(&provider) {
+        std::lock_guard<std::mutex> l(list_->m);
+        list_->providers[provider_] = consent;
+    }
+    ~AskedNow() {
+        std::lock_guard<std::mutex> l(list_->m);
+        list_->providers.erase(provider_);
+    }
+    AskedNow(const AskedNow&) = delete;
+    AskedNow& operator=(const AskedNow&) = delete;
+
+private:
+    std::shared_ptr<List> list_;
+    ai::ModelProvider* provider_;
+};
+
 // One plan at a time per way: a second job waits instead of being refused for what the first one holds. False: cancelled while waiting.
 bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx) {
     while (!turn.try_lock_for(std::chrono::milliseconds(50)))
@@ -2506,10 +2534,9 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     }
     // The job's consent check fails after any revocation (epoch) or once the consented per-session request limit
     // is used up; the adapter then refuses with consent_required and sends nothing more.
-    const int epoch = consentEpoch_->load();
     const int limit = ps.limits.maxRequestsPerSession;
-    qt::ConsentCheck check = [e = consentEpoch_, epoch, n = providerRequests_, limit] {
-        if (e->load() != epoch) return false;
+    qt::ConsentCheck check = [stands = consentOfJob(request), n = providerRequests_, limit] {
+        if (!stands()) return false;
         return limit <= 0 || n->fetch_add(1) < limit;
     };
     auto cfg = models_->claudeConfig(std::move(check));
@@ -2531,7 +2558,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(),
-                                                                 factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+                                                                 factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_, consent = qt::consentKey(request)](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
         std::unique_lock<std::timed_mutex> turn(*turns, std::defer_lock);
@@ -2555,7 +2582,10 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         planOptions.received = ctx.received;  // MG-4802: on disk before it is checked
         planOptions.content = content;
         provider.stateLastCheck(locks);
-        auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
+        auto plan = [&] {
+            const AskedNow now(asked, provider, consent);
+            return ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
+        }();
         noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
         if (!plan) return noPlan(plan.error(), rep.retries.sent);
@@ -2576,6 +2606,12 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         out.metadata["planNote"] = rep.note;
         return out;
     }, lines, repairs);
+}
+
+// The consent check of one job or one connection, safe in every thread: it ends with any withdrawal in this window, and with one
+// that another program made (MG-4365).
+qt::ConsentCheck MainWindow::consentOfJob(const qt::ConsentRequest& request) const {
+    return [e = consentEpoch_, epoch = consentEpoch_->load(), stands = consent_->standaloneCheck(request)] { return e->load() == epoch && stands(); };
 }
 
 bool MainWindow::ensureConsent(const qt::ConsentRequest& request, bool needed) {
@@ -2616,14 +2652,15 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         return -1;
     }
     if (consentNeeded) {
-        cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
+        cfg->consent = consentOfJob(localConsentRequest(*cfg));
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
     applySpendSafety(pricing, "generate_compose");  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_,
+                                                                      consent = consentNeeded ? qt::consentKey(localConsentRequest(*cfg)) : QString()](JobContext ctx) -> Result<Composition> {
         // MG-4036 send-rights: no-opened-song: compose with the local model plans a new song from the typed prompt.
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
@@ -2638,7 +2675,10 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         ai::FallbackReport rep;
         provider.stateContent(content);
         provider.stateLastCheck(locks);
-        auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
+        auto plan = [&] {
+            const AskedNow now(asked, provider, consent);  // without a consent no withdrawal names it
+            return ai::planWithFallback(&provider, p, 2, seed, &rep);
+        }();
         noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
         if (!plan) return noPlan(plan.error(), rep.retries.sent);

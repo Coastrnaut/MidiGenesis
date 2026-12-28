@@ -493,6 +493,7 @@ private:
     // prompt). The only place this window writes consent grants; never called on reopen or resume.
     bool ensureConsent(const qt::ConsentRequest& request, bool needed = true);  // MG-1291: also asks on another recipient
     // MG-486: the consent request for the Models panel's local endpoint and model (destination and model as sent).
+    qt::ConsentCheck consentOfJob(const qt::ConsentRequest& request) const;  // MG-4365; after the question was answered
     qt::ConsentRequest localConsentRequest(const qt::LlmEndpointConfig& cfg) const;
     Options opt_;
     std::shared_ptr<mg::ws::TranscriptPort> transcriptPort_;  // MG-492
@@ -654,6 +655,12 @@ private:
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
+    // MG-4353: the providers that planning jobs are asking now, each with the consent it stands on; a withdrawal cancels them.
+    struct AskedByJobs {
+        std::mutex m;
+        std::map<mg::ai::ModelProvider*, QString> providers;
+    };
+    std::shared_ptr<AskedByJobs> askedByJobs_ = std::make_shared<AskedByJobs>();
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     // MG-4280: Generate > Compose asks for one plan at a time per way; a second job waits for its turn.
     std::shared_ptr<std::timed_mutex> composeClaudeTurn_ = std::make_shared<std::timed_mutex>();

@@ -45,6 +45,7 @@
 #include "midigenesis/qt/offline_watch.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/workspace/consent_store.h"
 
 namespace mg::qt {
 
@@ -153,7 +154,9 @@ QString keepNewCallFile(const QString& folder, std::int64_t callNumber, const QS
 }
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
-    : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)) {
+    : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)),
+      consentPlace_(settingsFile_.isEmpty() ? ws::resolveConsentStorePath()  // no settings file: this route keeps no consent
+                                            : toPath(QFileInfo(settingsFile_).absolutePath()) / ws::kConsentStoreFileName) {
 }
 
 CliStudioRoute::~CliStudioRoute() = default;
@@ -188,7 +191,9 @@ std::string unknownRouteValue(const Json& o) {
     if (!is("settings_log", &Json::isArray)) return "settings_log";
     if (o.contains("consents"))
         for (const auto& [pid, c] : o["consents"].asObject())
-            if (!c.isObject() || (c.contains("withdrawn") && !c["withdrawn"].isBool())) return "consents";
+            if (!c.isObject() || (c.contains("withdrawn") && !c["withdrawn"].isBool()) ||
+                (c.contains("after") && (!c["after"].isInt() || c["after"].asInt() < 0)))  // MG-4365
+                return "consents";
     return {};
 }
 
@@ -249,7 +254,8 @@ std::optional<Error> CliStudioRoute::readStored(Stored& out) const {
     if (o["consents"].isObject())
         for (const auto& [pid, c] : o["consents"].asObject())
             s.consents[pid] = CliConsentEntry{c["cli_version"].asString(), c["model"].asString(), c["accepted_at"].asString(),
-                                              c["wording_sha256"].asString(), c["withdrawn"].asBool(true)};  // MG-4793: only a stored "not withdrawn" counts
+                                              c["wording_sha256"].asString(), c["withdrawn"].asBool(true),  // MG-4793: only a stored "not withdrawn" counts
+                                              c["after"].asInt(0)};
     if (o["settings_log"].isArray())
         for (const auto& l : o["settings_log"].asArray()) out.log << QString::fromStdString(l.asString());
     if (auto v = validateCliRouteSettings(s.settings); !v) return unreadable(v.error().message);
@@ -376,12 +382,15 @@ Status CliStudioRoute::save() const {
 
 Status CliStudioRoute::write(const CliRouteState& state, const QStringList& settingsLog) const {
     JsonObject consents;
-    for (const auto& [pid, c] : state.consents)
-        consents[pid] = Json(JsonObject{{"cli_version", c.cliVersion},
-                                        {"model", c.model},
-                                        {"accepted_at", c.acceptedAt},
-                                        {"wording_sha256", c.wordingSha256},
-                                        {"withdrawn", c.withdrawn}});
+    for (const auto& [pid, c] : state.consents) {
+        JsonObject e{{"cli_version", c.cliVersion},
+                     {"model", c.model},
+                     {"accepted_at", c.acceptedAt},
+                     {"wording_sha256", c.wordingSha256},
+                     {"withdrawn", c.withdrawn}};
+        if (c.after > 0) e["after"] = Json(c.after);  // MG-4365: without a withdrawal the bytes stay as before
+        consents[pid] = Json(std::move(e));
+    }
     JsonArray log;
     for (const auto& l : settingsLog) log.push_back(Json(l.toStdString()));
     const auto& st = state.settings;
@@ -657,24 +666,64 @@ bool consentFitsText(const CliConsentEntry& c) {
 }
 }  // namespace
 
+void CliStudioRoute::setConsentPlace(std::filesystem::path consentStoreFile) { consentPlace_ = std::move(consentStoreFile); }
+
+ws::ConsentWithdrawals& CliStudioRoute::withdrawals() const { return *ws::ConsentWithdrawals::at(consentPlace_); }
+
+ws::ConsentSubject CliStudioRoute::subjectOf(const std::string& projectId) { return ws::ConsentSubject::claudeCode("song " + projectId); }
+
+CliRouteState CliStudioRoute::stateNow() const {
+    const std::lock_guard lock(stateMutex_);
+    return state_;
+}
+
+std::int64_t CliStudioRoute::highestNote(const CliRouteState& state) {
+    std::int64_t n = 0;
+    for (const auto& [pid, c] : state.consents) n = std::max(n, c.after);
+    return n;
+}
+
+bool CliStudioRoute::stillStands(const CliRouteState& state, const std::string& projectId, const CliConsentEntry& c) const {
+    if (c.withdrawn) return false;
+    const auto view = withdrawals().read();
+    return view.ok() && view.value().standing(subjectOf(projectId), c.after, highestNote(state)) == ws::ConsentStanding::Counts;
+}
+
 bool CliStudioRoute::hasConsent(const std::string& projectId) const {
-    auto it = state_.consents.find(projectId);
-    if (it == state_.consents.end() || it->second.withdrawn || !consentFitsText(it->second) || !program_) return false;
-    return ai::sameCliVersion(it->second.cliVersion, program_->cliVersion) && it->second.model == state_.settings.model;
+    if (!program_) return false;
+    const CliRouteState mine = stateNow();
+    const auto counts = [&](const CliRouteState& state) {
+        const auto it = state.consents.find(projectId);
+        return it != state.consents.end() && consentFitsText(it->second) && ai::sameCliVersion(it->second.cliVersion, program_->cliVersion) &&
+               it->second.model == mine.settings.model && stillStands(state, projectId, it->second);
+    };
+    if (counts(mine)) return true;
+    Stored stored;  // MG-4365: another window may have got a new yes and stored it
+    return !readStored(stored) && counts(stored.state);
 }
 
 Status CliStudioRoute::recordConsent(const std::string& projectId) {
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
     if (auto r = load(); !r) return r;
+    const auto note = withdrawals().noteForNewConsent(highestNote(stateNow()));  // MG-4365: directly before storing; closes a gap first
+    if (!note.ok()) return note.error();
     {
         const std::lock_guard lock(stateMutex_);
         state_.consents[projectId] = CliConsentEntry{program_->cliVersion, state_.settings.model, isoTime(now()),
-                                                     consentFingerprint(program_->cliVersion, state_.settings.model), false};
+                                                     consentFingerprint(program_->cliVersion, state_.settings.model), false, note.value()};
     }
-    return save();
+    auto s = save();
+    withdrawals().rememberYes(subjectOf(projectId));  // the yes counts in this window also when the file could not be saved, as before
+    return s;
 }
 
-Status CliStudioRoute::withdrawAllConsent() {
+int CliStudioRoute::countConsents() const {
+    const CliRouteState state = stateNow();
+    return static_cast<int>(std::count_if(state.consents.begin(), state.consents.end(),
+                                          [&](const auto& e) { return consentFitsText(e.second) && stillStands(state, e.first, e.second); }));
+}
+
+Status CliStudioRoute::clearConsents() {
     if (auto r = load(); !r) return r;  // MG-4793: the route is off, so no consent is used
     {
         const std::lock_guard lock(stateMutex_);
@@ -682,6 +731,32 @@ Status CliStudioRoute::withdrawAllConsent() {
         settingsLog_ << QStringLiteral("%1 consent withdrawn for every project").arg(QString::fromStdString(isoTime(now())));
     }
     return save();
+}
+
+CliStudioRoute::ConsentWithdrawal CliStudioRoute::withdrawConsents() {
+    ConsentWithdrawal r;
+    (void)load();  // the consents as the file has them now; clearConsents() reports a file that can't be read
+    r.hadConsent = countConsents() > 0 || withdrawals().holdsUnstored();
+    const std::int64_t highest = std::max(highestNote(stateNow()), ws::ConsentStoreFile(consentPlace_).highestNote());
+    if (auto n = withdrawals().withdraw(ws::Withdrawal::claudeCode("studio"), highest); !n.ok()) r.stored = n.error();
+    r.cleared = clearConsents();
+    r.stopped = stopForWithdrawal();
+    return r;
+}
+
+CliStudioRoute::ConsentWithdrawal CliStudioRoute::obeyWithdrawal() {
+    ConsentWithdrawal r;
+    r.stopped = stopForWithdrawal();
+    (void)load();
+    const auto all = stateNow().consents;
+    // Without an entry to clear the settings file stays as it is.
+    if (std::any_of(all.begin(), all.end(), [](const auto& e) { return !e.second.withdrawn; })) r.cleared = clearConsents();
+    return r;
+}
+
+Status CliStudioRoute::withdrawAllConsent() {
+    const auto r = withdrawConsents();
+    return r.stored.ok() ? r.cleared : r.stored;
 }
 
 namespace {
@@ -725,6 +800,16 @@ ProviderFailure offlineStopped(bool started, NetworkHold by) {
                                                   "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
                                : holdChosen(by) + " before Claude Code started; nothing was sent");
 }
+
+namespace {
+// MG-4353: as offlineStopped(), for a consent that was taken back.
+ProviderFailure withdrawalStopped(bool started) {
+    return makeFailure(FailureKind::ConsentRequired, "consent.revoked",
+                       started ? "the consent was withdrawn while Claude Code ran, so the program was stopped before its whole answer came; the "
+                                 "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
+                               : "the consent was withdrawn before Claude Code started; nothing was sent");
+}
+}  // namespace
 
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
                                                const std::string& system, const std::string& user, const SongContent& content) {
@@ -779,9 +864,9 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
 SendFacts CliStudioRoute::facts(const CliRouteState& state, const CliSendPreview& p, const std::optional<UsageReading>& reading,
                                 const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const {
     SendFacts f;
-    auto it = state.consents.find(p.projectId);
-    if (it != state.consents.end() && consentFitsText(it->second))
-        f.consent = CliConsentRecord{true, it->second.withdrawn, it->second.cliVersion, it->second.model};
+    if (const auto it = state.consents.find(p.projectId); it != state.consents.end() && consentFitsText(it->second))
+        // MG-4365: with what the record of withdrawals says now, at Send and again directly before the program starts.
+        f.consent = CliConsentRecord{true, !stillStands(state, p.projectId, it->second), it->second.cliVersion, it->second.model};
     f.cliVersion = program_ ? program_->cliVersion : std::string{};
     f.apiKeyVariables = apiKeyNames;
     f.args = args;
@@ -870,6 +955,16 @@ void CliStudioRoute::stopForOffline(NetworkHold by) {
     auto none = NetworkHold::None;
     (void)stoppedBy_.compare_exchange_strong(none, by.reason);  // the first stop names the mode
     cli->stopForOffline();
+}
+
+bool CliStudioRoute::stopForWithdrawal() {
+    std::lock_guard lock(m_);
+    auto* chain = dynamic_cast<ProviderChain*>(current_.get());
+    auto* cli = chain ? dynamic_cast<ClaudeCodeCliProvider*>(&chain->adapter()) : nullptr;
+    if (!cli) return false;
+    if (stoppedBy_ == NetworkHold::None) stoppedByWithdrawal_ = true;  // the first stop gives the reason
+    cli->stopForOffline();  // an answer that arrived whole stays the result of the send
+    return true;
 }
 
 CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional<UsageReading>& reading) {
@@ -1096,6 +1191,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         std::lock_guard lock(m_);
         current_ = live;
         stoppedBy_ = NetworkHold::None;
+        stoppedByWithdrawal_ = false;
     }
     StructuredRequest req;
     req.model = settings.model;
@@ -1114,8 +1210,10 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         current_.reset();
     }
     // An answer that arrived whole is paid for and stays the result; only a send that Offline really stopped reports it.
-    if (const NetworkHold by = stoppedBy_.load(); by && !out.response.ok && out.response.failure.code == "cli.cancelled")
-        out.response.failure = offlineStopped(started, by);
+    if (!out.response.ok && out.response.failure.code == "cli.cancelled") {
+        if (stoppedByWithdrawal_) out.response.failure = withdrawalStopped(started);
+        else if (const NetworkHold by = stoppedBy_.load()) out.response.failure = offlineStopped(started, by);
+    }
     out.started = started;
     if (!started) {
         if (out.decision.allow && stopped()) return out;  // MG-4805: stopped after the look, while the provider still prepared the start

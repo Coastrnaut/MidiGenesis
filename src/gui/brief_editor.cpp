@@ -792,6 +792,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         }
         if (!r.ok) {
             cp::Dispatch d{cp::DispatchStatus::Failed, r.failureText};
+            d.failureCode = r.failureCode;  // MG-4374: the draft's entry names why, for example consent.required
             if (r.failureCode == ai::kPinMismatchCode || r.failureCode == ai::kPinNotReportedCode) d.code = r.failureCode;  // MG-4969 FR-002
             return d;
         }
