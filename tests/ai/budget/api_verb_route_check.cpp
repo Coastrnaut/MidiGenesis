@@ -2622,7 +2622,9 @@ void answersWithoutClosingLineCase() {
         EXPECT(newSongAnswersNotKept(d).answersNotKept.empty());
         EXPECT(recordAnswer(d, key, lost, kInSong).ok());  // kept: off the open list, its amount stays booked (ruling 498)
         read = openCallsOf(d, kProject);
-        EXPECT(read.calls.empty() && read.answersNotKept.empty() && openCalls(d).empty() && reopenNoticeText(read).empty());
+        // The raw list of open lines without a closing line still holds it (its record was not closed, so the route never sends
+        // it again); the notice's list doesn't (ruling 498).
+        EXPECT(read.calls.empty() && read.answersNotKept.empty() && openCalls(d).size() == 1 && reopenNoticeText(read).empty());
     }
     {
         const fs::path d = freshDir("answers_unclosed_new");
