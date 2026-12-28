@@ -53,15 +53,33 @@ std::optional<Seen> look(pid_t pid) {
 #endif
 }
 
+#if defined(__linux__)
+constexpr bool kStartTimeCountsFromBoot = true;
+#else
+constexpr bool kStartTimeCountsFromBoot = false;
+#endif
+
 }  // namespace
 
-ProcessLife recordedProcessLife(long long pid, const std::string& startTime) {
+std::string currentBootId() {
+    std::string id;
+#if defined(__linux__)
+    std::ifstream in("/proc/sys/kernel/random/boot_id");
+    if (!in || !std::getline(in, id)) return {};
+#endif
+    return id;
+}
+
+ProcessLife recordedProcessLife(long long pid, const std::string& startTime, const std::string& bootId) {
     if (pid <= 0 || pid > std::numeric_limits<pid_t>::max()) return ProcessLife::gone;
     const auto id = static_cast<pid_t>(pid);
+    const std::string boot = currentBootId();
+    if (!boot.empty() && !bootId.empty() && boot != bootId) return ProcessLife::gone;  // the computer was started again since
     if (const auto seen = look(id)) {
         if (seen->ended) return ProcessLife::gone;
         if (startTime.empty()) return ProcessLife::unknown;
-        return seen->startTime == startTime ? ProcessLife::alive : ProcessLife::gone;
+        if (seen->startTime != startTime) return ProcessLife::gone;
+        return kStartTimeCountsFromBoot && (boot.empty() || bootId.empty()) ? ProcessLife::unknown : ProcessLife::alive;
     }
     // Signal 0 sends nothing. Only "no such process" proves that it is gone; "not allowed" means that one is there.
     return ::kill(id, 0) != 0 && errno == ESRCH ? ProcessLife::gone : ProcessLife::unknown;

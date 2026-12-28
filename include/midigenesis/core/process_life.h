@@ -11,7 +11,15 @@ enum class ProcessLife {
     unknown,  // a process has this id, but its start time can't be read, or the record names none: treat it as alive
 };
 
-// `startTime` as processStartTime (platform.h) wrote it into the record. Never looks a process up by name; changes nothing.
-ProcessLife recordedProcessLife(long long pid, const std::string& startTime);
+// Names the time since the last start of this computer; a record keeps it beside the id and the start time. Linux needs it: there
+// a start time counts from the start of the computer, so after a restart another process can have the same id and start time.
+// Empty on macOS, where a start time is a date, and when it can't be read.
+std::string currentBootId();
+
+// `startTime` as processStartTime (platform.h) and `bootId` as currentBootId wrote them into the record. On Linux a record
+// without a boot id is never "alive", only "unknown" or "gone". Never looks a process up by name; changes nothing.
+// Never ask about a record from another computer or container: ids and start times mean nothing there, and "gone" would be
+// wrong. The caller must know that the record was written here, for example from a computer name in the record.
+ProcessLife recordedProcessLife(long long pid, const std::string& startTime, const std::string& bootId);
 
 }  // namespace mg::platform
