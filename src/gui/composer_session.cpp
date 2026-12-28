@@ -385,10 +385,12 @@ void ComposerSessionService::tellOffer() {
     if (offerSong_ == doc_->shownSong() && offerBranch_ == doc_->activeBranchId()) return;  // an edit: nothing is read or stored for it
     const QString before = offeredRun_;
     const ResumeInfo i = noteOffer();
+    if (runGoing()) {  // MG-4765: its plan waits for the person; whether Resume is there to say so depends on the branch shown
+        if (!awayFromItsSong()) finishRefresh();
+        return emit updated();
+    }
     if (offeredRun_ == before) return;
-    if (runGoing() && offeredRun_ == q(runId_)) {
-        finishRefresh();  // its plan waits for the person
-    } else if (offeredRun_.isEmpty()) {
+    if (offeredRun_.isEmpty()) {
         setStatus(tr("Run %1 cannot be resumed here: ").arg(before) + (i.lockChange.isEmpty() ? i.reason + QLatin1Char('.') : i.lockChange));
     } else {
         int waiting = 0;
@@ -1292,6 +1294,10 @@ void ComposerSessionService::openSendGate() {
 
 bool ComposerSessionService::runGoing() const {
     return isRunning() || (coordinator_ && coordinator_->status() == orch::SessionStatus::AwaitingApproval);
+}
+
+bool ComposerSessionService::resumeWaitsForPlan() const {
+    return !isRunning() && runGoing() && resume_ && resume_->state != "done" && resume_->run != runId_;
 }
 
 bool ComposerSessionService::isPaused() const { return sendGate_ && runGoing() && sendGate_->paused(); }
@@ -2523,10 +2529,6 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         i.reason = tr("a session is running");
         return i;
     }
-    if (std::count(resume_->params.roles.begin(), resume_->params.roles.end(), orch::kLeadComposerRole) > 0) {  // MG-5022: its brief isn't kept
-        i.reason = tr("the lead composer worked in this run, and such a run cannot be continued; its stored changes stay listed");
-        return i;
-    }
     if (resume_->session.empty()) {
         i.reason = tr("a run of a model that does not charge, started in the Session tab, has no Resume");
         return i;
@@ -2546,6 +2548,10 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
                          : tr("a run that was started from a brief has no Resume; its answers stay in the song, but a new start asks for "
                             "them again, and they are paid for again")
                        : tr("the run's plan was not kept");
+        return i;
+    }
+    if (std::count(resume_->params.roles.begin(), resume_->params.roles.end(), orch::kLeadComposerRole) > 0) {  // MG-5022: its brief isn't kept
+        i.reason = tr("the lead composer worked in this run, and such a run cannot be continued; its stored changes stay listed");
         return i;
     }
     auto* svc = doc_->workspaceService();
@@ -2967,7 +2973,8 @@ void ComposerSessionPanel::refreshViews() {
     approve_->setEnabled(!running && any);
     reject_->setEnabled(!running && any);
     const auto resumable = svc_->resumeInfo();
-    resume_->setEnabled(!running && (resumable.available || !resumable.lockChange.isEmpty()));  // MG-4749: then it says which lock
+    // MG-4749, MG-4765: it also says which lock changed, or which run's plan waits
+    resume_->setEnabled(!running && (resumable.available || !resumable.lockChange.isEmpty() || svc_->resumeWaitsForPlan()));
     const QString engines = svc_->engineNotice();  // MG-4278: the status changes with every step, this stays
     statusLabel_->setText(engines.isEmpty() ? svc_->statusText() : svc_->statusText() + QLatin1Char(' ') + engines);
     const QString offered = svc_->offeredPlan();
