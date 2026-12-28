@@ -358,7 +358,11 @@ QString AiVerbPanel::scopeText() const {
 QString AiVerbPanel::backendText() const {
     const auto t = transport_ ? transport_ : currentVerbTransport();
     if (t && !transport_) return tr("AI: %1%2").arg(t->label(), t->isMock() ? tr(" (mock, not a real model)") : QString());
-    if (!transport_) return tr("No AI connected. Choose Claude Code in the AI settings.");
+    if (!transport_) {
+        if (const std::string why = chosenVerbUnavailable(); !why.empty())  // MG-4650 (finding 13): the kept reason, not "No AI connected"
+            return tr("The Claude API can't be used now: %1.").arg(QString::fromStdString(why));
+        return tr("No AI connected. Choose Claude Code in the AI settings.");
+    }
     return tr("AI: %1%2").arg(transport_->label(), transport_->isMock() ? tr(" (mock, not a real model)") : QString());
 }
 
@@ -585,8 +589,10 @@ bool AiVerbPanel::prepare() {
     preparedToken_ = headToken();
     outbound_->setPlainText(q(request_->text));
     copyNotice_->tell(transport_.get());
-    setStatus(transport_ ? tr("Check the text above, then press Send. Nothing has been sent (%1 bytes).").arg(request_->text.size())
-                         : tr("No AI connected; nothing can be sent."));
+    const std::string why = transport_ ? std::string() : chosenVerbUnavailable();  // MG-4650 (finding 13)
+    setStatus(transport_     ? tr("Check the text above, then press Send. Nothing has been sent (%1 bytes).").arg(request_->text.size())
+              : !why.empty() ? tr("Nothing can be sent with the Claude API now: %1.").arg(QString::fromStdString(why))
+                             : tr("No AI connected; nothing can be sent."));
     updateHeader();
     return true;
 }

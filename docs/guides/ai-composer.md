@@ -509,16 +509,28 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   the length of the text (about one token per two characters, not a count from the provider), the full output limit
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
-- **Where the limits hold.** Every page follows the limits of the provider studio and the requests and tokens per
-  session of the [advanced parameters](#automatic-parameters-mg-588); the smaller value holds. All pages count together: the
+- **Where the limits hold.** Every page follows the limits of the provider studio and the request and token limits of the
+  [advanced parameters](#automatic-parameters-mg-588); the smaller value holds. All pages count together: the
   Create page with *Vary*, *Regenerate* and edits of a selection, the tab **AI verbs**, the composer session with resumed runs, *Generate >
   Compose...*, the connection test, the status check and the test batch. A request that is still on its way counts at its estimate, so
   two pages never pass a limit together; the second one is refused, not kept waiting.
   With a connected Claude model you have a limit without setting one: 50 requests and 2,000,000 tokens for all pages together.
   Raise them in the advanced parameters if a long composer run needs more.
-  The count begins when you open the studio and ends when you close it. A changed limit, price, account, model or song does not start it again;
-  a composer run that is going keeps the limits it started with. A second window has a count of its own, and so has a local model.
-  With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit or open the studio again.
+  The window's count begins when you open the studio, and again when you press Start a new count. A changed limit, price,
+  account, model or song does not start it again; a composer run that is going keeps the limits it started with. A second
+  window has a count of its own, and so has a local model.
+  A paid request in a song with a song folder also counts what the song used in its earlier studio windows since the studio
+  first checked this limit, the last renewal or the last time you pressed Start a new count beside the limits, whichever is
+  latest, so closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new
+  count; raising one gives room. Start a new count counts the open song and this window (finished test batches included) from 0
+  again; what was spent stays spent, a request still on its way counts until its answer is there, a test batch until you get
+  its results, and other songs keep their count.
+  If this computer's clock was wrong, set it right; if the studio still refuses, Start a new count counts the song from 0 again.
+  When this window has the song read-only (another studio window has it open, you chose Open read-only, or its file is
+  damaged), it doesn't send the song to a model that charges per request: if another window has the song open, send from
+  there, or close it there; then open the song again here so that it can be changed. Check status, the test batch, a model on
+  this computer and Claude Code are not affected.
+  With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit.
   A test batch that is still open counts until you get its results, also after you open the studio and its song again.
   When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
   Claude Code has its own usage limits.
@@ -538,8 +550,13 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
-  include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
-  explicit renewal opens a new period, and the old period stays listed.
+  include an unknown cost are lower bounds. Restarting the studio or opening a new window does not make room under your
+  limits: a paid request counts what the song used in all its studio windows since the studio first checked this limit, the
+  last renewal or the last Start a new count, whichever is latest. Requests to Claude and to a local model are counted apart. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
+  explicit renewal opens a new period, and the old period stays listed; the studio itself has no renewal action, so in the
+  studio the way to count again from 0 is Start a new count. A copy of the song folder carries what the song had used and then
+  counts on its own, so each copy has the remaining room again; restoring an older backup of the song brings back its older
+  count, without the requests made after the backup.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 
 ### What is saved and when
@@ -883,8 +900,8 @@ profiles keeps its name and means declared capabilities.
 | Effort | medium, when the model offers it | not sent |
 | Structured output, tool use | from the model list; on | the server's flags; on |
 | Timeout | 120 s | 60 s plus the output limit at 40 tokens per second, 300 to 900 s |
-| Requests per session | 50 | no limit |
-| Tokens per session | 2,000,000 | no limit |
+| Request limit (window and song) | 50 | no limit |
+| Token limit (window and song) | 2,000,000 | no limit |
 
 Why the local output limit is larger: a local reasoning model spends most of its output on reasoning before it answers.
 In the measured MG-375 runs the owner's local model at a 66,048-token context often filled an 8,192-token limit, so a

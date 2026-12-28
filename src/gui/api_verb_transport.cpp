@@ -254,7 +254,8 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
                              std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner,
-                             ApiRouteVerbTransport::LimitReached limitReached, ApiRouteVerbTransport::ModelHeld modelHeld) {
+                             ApiRouteVerbTransport::LimitReached limitReached, ApiRouteVerbTransport::ModelHeld modelHeld,
+                             std::function<std::string()> unavailable) {
     VerbRoute r;
     r.chosen = std::move(chosen);
     r.transport = [route, runner, limitReached, modelHeld]() -> std::shared_ptr<VerbTransport> {
@@ -263,6 +264,7 @@ void installApiVerbTransport(std::function<bool()> chosen, std::function<std::sh
         return std::make_shared<ApiRouteVerbTransport>(rt, runner, route, limitReached, modelHeld);
     };
     r.probe = std::move(probe);
+    r.unavailable = std::move(unavailable);  // MG-4650 (finding 13)
     setVerbRoute("api", std::move(r));
 }
 

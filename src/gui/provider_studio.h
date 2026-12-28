@@ -79,6 +79,8 @@ public:
     // MG-4735: what the window's pages used on a way; the check follows the limits with it and is booked into it.
     void setSpendCount(std::function<std::shared_ptr<mg::ai::SpendCount>(mg::ai::ProviderKind)> f) { spendCount_ = std::move(f); }
     void setSongRecord(std::function<void(qt::ProviderChainOptions&, const std::string& role)> r) { songRecord_ = std::move(r); }
+    // MG-4650 (FR-016): what Start a new count does in this window (MainWindow::startNewSongCount); returns the sentence shown.
+    void setNewSongCount(std::function<QString()> f) { newSongCount_ = std::move(f); }
     void setTranscriptDirectory(const QString& dir);
     QString transcriptDirectory() const { return transcriptDir_; }
 
@@ -251,6 +253,7 @@ private:
     std::vector<mg::gui::NoLimitField*> limitGuards_;  // MG-4692
     void showLimitRefusal(QAbstractSpinBox* field, const QString& text);
     QPushButton* confirmLimits_ = nullptr;
+    std::function<QString()> newSongCount_;  // MG-4650
     QLabel* payloadLost_ = nullptr;
     QLabel* cost_ = nullptr;
     QSpinBox* retention_ = nullptr;

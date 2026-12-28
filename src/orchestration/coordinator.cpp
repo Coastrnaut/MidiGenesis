@@ -1101,7 +1101,7 @@ SessionStatus Coordinator::run() {
                     if (used >= config_.budget.providerCallsPerSession)  // because the run has no calls left
                         pv.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, kRunLimitCode, "the run's limit leaves no request");
                     else
-                        pv.limitText = pv.failure->message;  // its own number of turns: the offline part is named with it
+                        pv.limitText = ai::withoutCountFilePath(pv.failure->message);  // the offline part is named with it (MG-4650: no path)
                 }
                 if (!leavesRoleOpen(*pv.failure)) continue;
                 stopReason_ = pv.failure;

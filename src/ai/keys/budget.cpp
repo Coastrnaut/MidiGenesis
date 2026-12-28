@@ -3,6 +3,7 @@
 #include "midigenesis/ai/budget.h"
 
 #include <algorithm>
+#include <cstring>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -255,6 +256,7 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     r.maxRetryWaitMs = std::min(a.maxRetryWaitMs, b.maxRetryWaitMs);
     r.requestsPerMinute = lim(a.requestsPerMinute, b.requestsPerMinute);
     r.unconfirmed = a.unconfirmed.empty() ? b.unconfirmed : a.unconfirmed;  // MG-4379: a lost limit stays lost
+    r.songReadOnly = a.songReadOnly.empty() ? b.songReadOnly : a.songReadOnly;  // MG-4650: a read-only song stays refused
     return r;
 }
 
@@ -281,9 +283,8 @@ std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& o
     if (over.reason == kOpenBatchCostUnknown)  // opening the studio again would not help: the open batch is counted there too
         return limit + " cannot be checked: an open batch has no known price; nothing was sent. Get its results in the Provider studio, or remove the limit in " + place;
     if (over.reason == kEarlierCostUnknown)
-        return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place +
-               ", or open the studio again to start a new count";
-    return "it could go past " + limit + " (used " + amount(over.used) + " since this window opened, this request up to " + amount(over.worstCase) +
+        return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place;  // MG-4650 (FR-012)
+    return "it could go past " + limit + " (used " + amount(over.used) + " since this window opened or since its newest new count, this request up to " + amount(over.worstCase) +
            (including.empty() ? including : ", with " + including) + "); nothing was sent. The limit is set in " + place;
 }
 
@@ -715,6 +716,38 @@ ProviderFailure priceMissing(const std::string& model) {
 }
 }  // namespace
 
+std::string songReadOnlyText() {
+    return "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. "
+           "If another window has the song open, send from there, or close it there. Then open the song again here so that it can be changed";
+}
+
+std::string withoutCountFilePath(const std::string& text) {
+    static const std::string kFile = "song-limit-count.txt";
+    std::string out = text;
+    for (std::size_t end = out.find(kFile); end != std::string::npos; end = out.find(kFile, end)) {
+        // The path starts after "count in " or "written to " (the qt layer's two sentences); without one, the text is kept.
+        std::size_t start = std::string::npos;
+        for (const char* lead : {"count in ", "written to "}) {
+            const std::size_t at = out.rfind(lead, end);
+            if (at != std::string::npos && (start == std::string::npos || at + std::strlen(lead) > start)) start = at + std::strlen(lead);
+        }
+        if (start == std::string::npos || start > end) {
+            end += kFile.size();
+            continue;
+        }
+        const std::string plain = kFile + " beside the studio settings";
+        out.replace(start, end + kFile.size() - start, plain);
+        end = start + plain.size();
+    }
+    return out;
+}
+
+std::optional<ProviderFailure> BudgetedProvider::readOnlyRefusal() const {
+    if (!limits_.songReadOnly.empty()) return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, limits_.songReadOnly);
+    if (readOnlyNow_ && readOnlyNow_()) return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, songReadOnlyText());  // finding 12
+    return std::nullopt;
+}
+
 std::optional<ProviderFailure> BudgetedProvider::priceRefusal(const std::string& model) const {
     StructuredRequest req;
     req.model = model;
@@ -739,6 +772,8 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     *approvedUnpriced = false;
     if (!limits_.unconfirmed.empty())  // MG-4379: before every other question
         return makeFailure(FailureKind::LimitExceeded, kLimitsUnconfirmedCode, limitsUnconfirmedText(limits_.unconfirmed));
+    if (auto no = readOnlyRefusal())  // MG-4650 (ruling 483, finding 12): nothing is held for a song this window cannot count
+        return no;
     if (unpriced_.billable && !est.cost.known) {
         if (!unpriced_.approvedByPerson) return priceMissing(model);
         *approvedUnpriced = true;
@@ -815,6 +850,13 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     return std::nullopt;
 }
 
+void SpendCount::startNewCount() {
+    std::lock_guard lock(m_);
+    booked_ = BudgetLedger{};
+    addTotals(batchesUsedBefore_, batchesUsed_);  // ruling 485: the finished test batches start again at 0 too
+    batchesUsed_ = BudgetTotals{};
+}
+
 BudgetTotals SpendCount::totals() const {
     std::lock_guard lock(m_);
     return totalsLocked();
@@ -837,7 +879,14 @@ BudgetTotals SpendCount::totalsWithoutBatches() const {
 
 void SpendCount::setBatches(const BudgetTotals& used, const BudgetTotals& open) {
     std::lock_guard lock(m_);
-    batchesUsed_ = used;
+    // The batch books count from the window's start; only what they used after the newest Start a new count counts here.
+    const BudgetTotals& b = batchesUsedBefore_;
+    batchesUsed_ = BudgetTotals{};
+    batchesUsed_.requestsSent = std::max(0, used.requestsSent - b.requestsSent);
+    batchesUsed_.inputTokens = std::max<std::int64_t>(0, used.inputTokens - b.inputTokens);
+    batchesUsed_.outputTokens = std::max<std::int64_t>(0, used.outputTokens - b.outputTokens);
+    batchesUsed_.knownCost = std::max(0.0, used.knownCost - b.knownCost);
+    batchesUsed_.unknownCostAttempts = std::max(0, used.unknownCostAttempts - b.unknownCostAttempts);
     batchesOpen_ = open;
 }
 
@@ -993,7 +1042,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.cost.reason = worstCaseReason(*worst, r.model, a.cost.reason);
     }
     const bool sent = a.sent;
-    if (r.failure.kind == FailureKind::LimitExceeded && !a.sent) a.limitText = r.failure.message;
+    if (r.failure.kind == FailureKind::LimitExceeded && !a.sent) a.limitText = withoutCountFilePath(r.failure.message);  // MG-4650: kept with the song
     if (count_) {
         std::lock_guard lock(count_->m_);
         releaseReservationLocked();

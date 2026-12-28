@@ -1459,6 +1459,8 @@ QString StudioAiConnection::buildVerbApiRoute() {
     if (!w) return verbApiProblem_ = tr("the studio window is closing");
     Route r = route(qt::ProviderEntryPoint::StudioVerbApi, tr("an AI verb on the song"));
     if (!r.provider) return verbApiProblem_ = r.unavailable;
+    if (auto* chain = dynamic_cast<qt::ProviderChain*>(r.provider.get()))  // MG-4650 (ruling 483): before the route keeps any record
+        if (const auto no = chain->readOnlyRefusal()) return verbApiProblem_ = QString::fromStdString(no->message);
     const qt::ProviderSettings ps = providerSettings();
     auto s = openSettings(settingsFile_);
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
@@ -1509,8 +1511,11 @@ bool StudioAiConnection::verbApiSettingsCurrent() const {
 QString StudioAiConnection::openSongKey() const {
     MainWindow* w = window_.data();
     StudioDocument* d = w ? w->document() : nullptr;
-    if (!d || !d->workerStoreFactory()) return {};  // none, or read-only: no record is kept
+    if (!d) return {};
     ws::WorkspaceService* song = d->workspaceService();
+    if (song && d->workspaceReadOnly())  // MG-4650 (finding 12): never the key of "no song", so a kept session is replaced
+        return QStringLiteral("read-only %1 %2").arg(QString::fromStdString(song->info().id.str())).arg(quintptr(song), 0, 16);
+    if (!d->workerStoreFactory()) return {};  // none: no record is kept
     return QStringLiteral("%1 %2").arg(QString::fromStdString(song->info().id.str())).arg(quintptr(song), 0, 16);
 }
 
@@ -1548,7 +1553,8 @@ void StudioAiConnection::installVerbApiRoute() {
                                     if (const auto s = sent.lock(); s && self && self->verbApiRoute_ == s) self->showPanelLimit(reached);  // not of a dropped session
                                 }, Qt::QueuedConnection);
                             },
-                            [file = settingsFile_] { return qt::savedModelRefusal(qt::loadProviderSettings(*openSettings(file))); });
+                            [file = settingsFile_] { return qt::savedModelRefusal(qt::loadProviderSettings(*openSettings(file))); },
+                            [self]() -> std::string { return self ? self->verbApiUnavailable().toStdString() : std::string(); });  // MG-4650 (finding 13)
 }
 
 }  // namespace mg::gui

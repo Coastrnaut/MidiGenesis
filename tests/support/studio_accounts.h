@@ -171,6 +171,7 @@ struct Start {
     bool paidAddress = false;       // Claude at its own address (MG-4379): never reached, the MOCK answers
     QString lostLine;               // MG-4379: a stored line that is gone when the window opens
     std::optional<QDateTime> startedAt;  // the window's start time; empty = now
+    QString song = QStringLiteral("song");  // MG-4650: the song folder (<song>.mgworkspace) under the same install
 };
 
 struct StudioWindow {
@@ -183,7 +184,8 @@ struct StudioWindow {
 
     QString ini() const { return d.filePath("settings.ini"); }
     QString keyFile() const { return d.filePath("my-accounts.txt"); }
-    QString database() const { return d.filePath("song.mgworkspace") + "/" + QString::fromLatin1(mg::ws::kDatabaseFileName); }
+    QString songName = QStringLiteral("song");
+    QString database() const { return d.filePath(songName + ".mgworkspace") + "/" + QString::fromLatin1(mg::ws::kDatabaseFileName); }
     mg::qt::ProviderSettings stored() const {
         QSettings s(ini(), QSettings::IniFormat);
         return mg::qt::loadProviderSettings(s);
@@ -244,7 +246,8 @@ struct StudioWindow {
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
-        if (how.workspace) o.workspaceDir = d.filePath("song.mgworkspace");
+        songName = how.song;
+        if (how.workspace) o.workspaceDir = d.filePath(songName + ".mgworkspace");
         o.credentialStore = keys;
         o.startedAt = how.startedAt;
         w = std::make_unique<mg::gui::MainWindow>(o);
