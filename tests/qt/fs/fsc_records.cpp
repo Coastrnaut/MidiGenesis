@@ -230,6 +230,7 @@ private slots:
     void otherModel();
     void missingAmount();
     void missingAfterADamagedLine();
+    void missingAfterALostLine_data();
     void missingAfterALostLine();
     void missingInOldRecords();
     void damagedShare();
@@ -1237,38 +1238,42 @@ void TestFscRecords::missingAfterADamagedLine() {
 // MG-5239 FR-027: the program ended between the journal and the line about the answer, so no line is damaged. The answer cost more than was
 // reserved on the key and less than the client reserved for itself. A start stops, whichever share's file it is, and after the correction the
 // key holds at least what the answer cost.
+void TestFscRecords::missingAfterALostLine_data() {
+    QTest::addColumn<QString>("share");
+    QTest::newRow("the run's own file") << "research";
+    QTest::newRow("another share's file") << "engineering";
+}
 void TestFscRecords::missingAfterALostLine() {
+    QFETCH(QString, share);
     const auto spent = [](const QString& file) {
         const auto l = ai::loadKeyRingLedger(file.toStdString());
         return l.ok() ? l.value().find("k1")->spentMicros : std::int64_t(-1);
     };
     const auto micros = [](const Json& usd) { return static_cast<std::int64_t>(std::llround(usd.asDouble() * 1e6)); };
-    for (const char* share : {"research", "engineering"}) {
-        const QString ledger = ring(), control = ring(), spend = QFileInfo(ledger).absolutePath() + "/r6-share-" + share + ".jsonl";
-        QCOMPARE(dearAnswer(ledger, share, 512), std::string("ok"));
-        const std::int64_t whole = spent(ledger);
-        const Json request = readLines(spend).at(0);
-        const std::int64_t held = micros(request["key_worst_usd"]), worst = micros(request["worst_usd"]);
-        QVERIFY2(request["event"].asString() == "dispatch" && 0 < held && held < whole && whole < worst, share);
-        const QByteArray bytes = readBytes(spend);
-        QVERIFY(writeBytes(spend, bytes.left(bytes.indexOf('\n') + 1)) && onlyReserved(ledger, held));
+    const QString ledger = ring(), control = ring(), spend = QFileInfo(ledger).absolutePath() + "/r6-share-" + share + ".jsonl";
+    QCOMPARE(dearAnswer(ledger, qPrintable(share), 512), std::string("ok"));
+    const std::int64_t whole = spent(ledger);
+    const Json request = readLines(spend).at(0);
+    const std::int64_t held = micros(request["key_worst_usd"]), worst = micros(request["worst_usd"]);
+    QVERIFY2(request["event"].asString() == "dispatch" && 0 < held && held < whole && whole < worst, qPrintable(share));
+    const QByteArray bytes = readBytes(spend);
+    QVERIFY(writeBytes(spend, bytes.left(bytes.indexOf('\n') + 1)) && onlyReserved(ledger, held));
 
-        const auto go = [&](const QString& file) { return run(ringMock(file, fresh("lost"), "window_ok", oneKey(), "5")); };  // a run of "research"
-        const QString printed = fresh("printed");
-        int code = -1;
-        {
-            const mgtest::PrintedText capture(printed.toStdString());
-            code = go(ledger);
-        }
-        const QByteArray text = readBytes(printed);
-        QVERIFY2(code == 3 && spyZero() && spent(ledger) == 0, share);
-        QVERIFY2(text.contains("budget.records_disagree: ") && text.contains("r6-share-" + QByteArray(share) + ".jsonl"), text.constData());
-        QCOMPARE(run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", strOf(request["id"])}, "spend-total"), 0);
-        for (int i = 0; i < 2; ++i) {
-            QCOMPARE(go(control), 0);
-            QCOMPARE(go(ledger), 0);
-            QCOMPARE(spent(ledger), spent(control) + worst - held);  // the correction books the client's own worst case
-        }
+    const auto go = [&](const QString& file) { return run(ringMock(file, fresh("lost"), "window_ok", oneKey(), "5")); };  // a run of "research"
+    const QString printed = fresh("printed");
+    int code = -1;
+    {
+        const mgtest::PrintedText capture(printed.toStdString());
+        code = go(ledger);
+    }
+    const QByteArray text = readBytes(printed);
+    QVERIFY2(code == 3 && spyZero() && spent(ledger) == 0, qPrintable(share));
+    QVERIFY2(text.contains("budget.records_disagree: ") && text.contains("r6-share-" + share.toUtf8() + ".jsonl"), text.constData());
+    QCOMPARE(run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", strOf(request["id"])}, "spend-total"), 0);
+    for (int i = 0; i < 2; ++i) {
+        QCOMPARE(go(control), 0);
+        QCOMPARE(go(ledger), 0);
+        QCOMPARE(spent(ledger), spent(control) + worst - held);  // the correction books the client's own worst case
     }
 }
 
