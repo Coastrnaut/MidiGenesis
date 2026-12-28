@@ -220,6 +220,7 @@ private slots:
     void aPermissionThatWasSavedButReportedAsFailedIsTakenBack();
     void anEarlierPermissionOutlivesAFailedConnection();
     void aSavedPermissionBelowASessionOneIsKept();
+    void aPermissionWithdrawnElsewhereIsSavedAgain();
     void anUnreadableStoreLosesNoKey();
     void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
@@ -541,7 +542,6 @@ void TestClaudeConnect::anEarlierPermissionOutlivesAFailedConnection() {
     }
 }
 
-// MG-4855: a store that can't be read may hold a key. It is neither replaced nor deleted.
 // The person allowed Claude for good, and later for one session with imported material as well. A connection needs no new permission
 // then: the saved one stays as it was, with its date, whether the connection fails or not, and so does the one for the session.
 void TestClaudeConnect::aSavedPermissionBelowASessionOneIsKept() {
@@ -571,6 +571,22 @@ void TestClaudeConnect::aSavedPermissionBelowASessionOneIsKept() {
     }
 }
 
+// Another window or program took the saved permission back; then the person connects here. That is a new yes, and it is saved.
+void TestClaudeConnect::aPermissionWithdrawnElsewhereIsSavedAgain() {
+    const auto cr = consentForModel("claude-opus-z");
+    Fixture fx;
+    fx.consent->grant(cr, ConsentScope::Persistent);
+    ConsentStore other(fx.consentFile);
+    QVERIFY(!other.revoke(cr).notStored);
+    QCOMPARE(fx.consent->grantFor(cr), ConsentScope::None);
+    fx.transport.script = {{200, pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "")}};
+    const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+    QVERIFY2(r.connected, r.statusText.c_str());
+    for (const ConsentStore* store : {fx.consent.get(), &other}) QCOMPARE(store->grantFor(cr), ConsentScope::Persistent);
+    QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::Persistent);  // after a restart
+}
+
+// MG-4855: a store that can't be read may hold a key. It is neither replaced nor deleted.
 void TestClaudeConnect::anUnreadableStoreLosesNoKey() {
     const QString earlier = "sk-ant-api03-fake-earlier-key-3333333333";
     for (const bool silent : {true, false}) {
