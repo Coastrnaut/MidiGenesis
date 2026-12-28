@@ -114,10 +114,11 @@
 
 **Independent test**: `test_real_validation_budget`, `fullsong.fsc_missing_amount`
 
-- [ ] T059 [US2] Change `aDearAnswerWhileTheKeyListIsBusy` in tests/qt/test_real_validation_budget.cpp to the new fields: the request line names the key and its reservation, the result line holds the missing part, no `key_booked` line; and an answer that could be booked has its `key_booked` line with the same id and amount (FR-026)
+- [ ] T059 [US2] Change `aDearAnswerWhileTheKeyListIsBusy` in tests/qt/test_real_validation_budget.cpp to the new fields: the request line names the key and its reservation, the result line holds the missing part, the `key_missing` line behind it names the same request and amount, no `key_booked` line; and an answer that could be booked has its `key_booked` line with the same id and amount (FR-026)
 - [ ] T060 [US2] Change `missingAmount` in tests/qt/fs/fsc_records.cpp to the new lines, with a corrected request, a request that lost nothing and one without an answer; add `missingAfterADamagedLine` (`fullsong.fsc_missing_damaged`): the result line of a dear answer is cut off, the next start stops, the correction is made, and the run after it books the missing part once (FR-027)
-- [ ] T061 Run T059 and T060 on the commit with only the tests, together with T057; keep the red log
-- [ ] T062 [US2] Let src/ai/keys/key_ring.cpp say which key a request under way uses and what an answer costs above its reservation; write the fields in `WireGuard::send` and `ensureRing`, and read them in `sharesGate` in tests/tools/real_validation.cpp (FR-026, FR-027)
+- [ ] T067 [US2] Write `missingInOldRecords` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_missing_old`), with records as dcd82139a6 wrote them: a missing amount is refused while the list is held and booked afterwards, once; one that was booked isn't booked again; a damaged `key_missing` line and a line of which nothing can be read stop the start, before a key is read, with file and line; damaged lines about a request, an answer or a booking, and one behind a result line that holds the amount, don't (FR-027)
+- [ ] T061 Run T059, T060 and T067 on the commit with only the tests, together with T057; keep the red log
+- [ ] T062 [US2] Let src/ai/keys/key_ring.cpp say which key a request under way uses and what an answer costs above its reservation; write the fields in `WireGuard::send` and `ensureRing`, and read them in `sharesGate` in tests/tools/real_validation.cpp, the old lines too; "A damaged line about a missing amount" in docs/lab/engineering/runs/cli-backend-runbook.md (FR-026, FR-027)
 
 ## Phase 5f: What the outside comparison found besides (P2)
 

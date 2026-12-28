@@ -20,6 +20,8 @@ Words used below:
 What is wrong today: MG-5240 set the rule for an answer without a full usage. It counts as the worst case, and a usable count replaces its part when it is higher. The price is always that of the model asked for. When a dearer model answers, the real cost can be several times that, and the limit counts too little.
 MG-5239 keeps the name of the model that such an answer gives, and repaired the key's own limit and the paid test client. It also made the session limit take the higher price, because that limit looked at the name already and would otherwise have counted less than before. The other three limits don't look at the name.
 
+Where the line runs between the two features: MG-5239 keeps the name on every connection, and changes the session limit only as far as needed so that no amount gets lower. MG-5268 changes the song project, the single AI action and the batch, gives all four limits one shared rule, and adds the words of the reason.
+
 ## Clarifications
 
 ### Session 2026-12-28 (documented decisions; reversible)
@@ -29,7 +31,7 @@ MG-5239 keeps the name of the model that such an answer gives, and repaired the 
 - Q: The model that answered has no known price. Why not the highest known price, as in the paid test client? → A: Rulings 452 and 454: in the studio the reservation stays and the cost is called unknown. The paid test client stops after such an answer; the studio doesn't, and MG-5240 decided this for it.
 - Q: Does the studio stop after a dearer model's answer? → A: No. That isn't part of this feature.
 - Q: What does the reason say when the dearer model's price counts? → A: The words that the batch already uses for a full usage: "another model answered, the higher price is booked". The session uses the same words.
-- Q: The model asked for has no known price, but the one that answered has one. Which amount counts? → A: The worst case at the price of the model that answered. The session does so today for a good answer, and an amount that is known is better than none. Whether the prompt was to be stored can't be seen from an unknown reservation, so the dearer of the two input prices counts.
+- Q: The model asked for has no known price, but the one that answered has one. Which amount counts? → A: The worst case at the price of the model that answered. The session does so today for a good answer, and an amount that is known is better than none. The rule "never less than the reservation" holds here too; such a request has no known reservation. If neither price is known, ruling 452 stays: what was reserved stays, and the cost is unknown. Whether the prompt was to be stored can't be seen from an unknown reservation, so the dearer of the two input prices counts.
 
 ## User Scenarios & Testing *(mandatory)*
 

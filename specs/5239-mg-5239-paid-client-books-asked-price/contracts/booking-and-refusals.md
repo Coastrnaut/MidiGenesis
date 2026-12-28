@@ -42,6 +42,7 @@ Whoever saves a key ring file holds it: `holdKeyRing`, change `ledger`, `saveKey
 | `real.other_model` | a model without a known price answered, or the answer names none | "this run asked for claude-sonnet-5-5, and claude-invented-9 answered (or: the answer names no model): cost unknown. 0.020612 USD were booked for the answer, at the highest known price or as reserved. The answer is kept; the run was stopped" |
 | `real.other_model`, the answer can't be used | the same cases, when a part of the answer is damaged or it broke off after its model's name | the same sentence with another end: "... The answer could not be used; the run was stopped" |
 | `real.other_model` for each later request | the run has stopped | "another model answered an earlier request of this run; this request was not sent" |
+| `real.key_amount_missing`, a damaged line | the run's own spend file has a damaged line that can have named a missing amount | "the spend file "r6-share-research.jsonl" holds a damaged line (line 3) that can name an amount missing on a key. How to repair it: cli-backend-runbook.md, "A damaged line about a missing amount". No key was read and nothing was sent" |
 | `budget.share_unreadable` | another share's spend file can't be read or holds a damaged line | "the spend file "r6-share-engineering.jsonl" of another share can't be read" (or "... holds a damaged line (line 3)") "; what it holds can't be counted. How to repair it: cli-backend-runbook.md, "A damaged spend file of another share". Nothing was sent" (in the middle of a run: "This request was not sent"; in `spend-total`: "ERROR: the spend file ..., so more may be spent") |
 | (no code) | a cheaper model answered; once in a run, and the run goes on | "real_validation: this run asked for claude-opus-5-5, and claude-sonnet-5-5 answered, which costs no more. The run goes on" |
 | (no code) | a paid run starts and books what an earlier answer lacks on its key | "real_validation: 0.250000 USD of an earlier answer were booked on key "k1"" |
@@ -56,15 +57,27 @@ The table of FR-001 in [spec.md](../spec.md). `charged_usd` in the result line i
 
 ## Missing amounts in the spend file
 
-New fields in the two lines of a request that went through the key ring, and one new kind of line, written by the paid client only. None of these amounts is part of the share's sum: `charged_usd` holds the full cost.
+New fields in the two lines of a request that went through the key ring, and two new kinds of line, written by the paid client only. None of these amounts is part of the share's sum: `charged_usd` holds the full cost.
 
 ```text
 {"event":"dispatch","id":"<id>","worst_usd":0.012,"key":"k1","key_worst_usd":0.0093, ...}
 {"event":"result","id":"<id>","charged_usd":0.020612,"key_missing_usd":0.011312, ...}      key_missing_usd only when it is above 0
+{"event":"key_missing","id":"<id>","key":"k1","missing_usd":0.011312,"utc":"..."}          the same amount again, for version dcd82139a6
 {"event":"key_booked","id":"<id>","key":"k1","booked_usd":0.011312,"utc":"..."}
 ```
 
-What FR-027 looks for, for each request: `key_missing_usd`, or for a result line that a correction added (`reconciled`) its `charged_usd` above `key_worst_usd`; less every `booked_usd` with the same id. The order at an answer: journal, result line, key ring file, `key_booked`. The order at the next start: key ring file, `key_booked`.
+Old records (dcd82139a6): `key_missing` has an id of its own (`missing#1@<time>`), no other line names the amount, and `key_booked` has no `booked_usd`: it means the whole amount.
+
+| Which version reads | which records | What it finds |
+|---|---|---|
+| this one | its own | the amount, once |
+| this one | dcd82139a6's | the amount; a damaged line that can have been a `key_missing` line stops the start |
+| dcd82139a6 | this one's | the amount, from the `key_missing` line; nothing when the program ended before that line, and nothing for a corrected request |
+| any before MG-5239 | either | nothing: it doesn't know missing amounts |
+
+A damaged line in the run's own file can't have been a `key_missing` line when it still begins as a line about a request, an answer, a correction or a booking. The comparison with the journal finds those.
+
+What FR-027 looks for, for each request: `key_missing_usd` or `missing_usd`, the higher of the two, or for a result line that a correction added (`reconciled`) its `charged_usd` above `key_worst_usd`; less every `booked_usd` with the same id. The order at an answer: journal, result line, `key_missing`, key ring file, `key_booked`. The order at the next start: key ring file, `key_booked`.
 
 ## Which command lines need a record
 
