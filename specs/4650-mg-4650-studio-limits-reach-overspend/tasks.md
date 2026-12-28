@@ -37,7 +37,9 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
 - [ ] T004 [US1] Window cases in tests/gui/test_mg4650_song_limits.cpp, registered in tests/qt/CMakeLists.txt (offscreen, MOCK
   adapter, stand-in on 127.0.0.1, invented keys): backlog.mg_4650.window_restart_refused (send up to the limit, close, reopen the
   song: the first request refused, stand-in count unchanged, sentence names the song's total and the page),
-  window_two_windows_share (also: each window's rows stay in its own period, FR-003), window_renewal_counts_after, window_local_own_count. Log the red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-window.log
+  window_own_period_rows (a request that fits after a restart is sent; each window's rows stay in its own period, FR-003; two
+  windows of one song at once are covered by core_two_windows_race, since the project lock opens a second window read-only),
+  window_renewal_counts_after, window_local_own_count. Log the red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-window.log
 - [ ] T005 [P] [US1] Plants: p01-record-only.patch (the window passes no span: FR-001), p02-refusal-reserves.patch (inserts before
   refusing: FR-002), p03-own-period-only.patch (sums only the window's own period: FR-003/FR-006), p05-no-lock.patch (sums in a
   read before the write transaction: FR-005), p06-renewal-ignored.patch (FR-006), p10-way-ignored.patch (FR-010),
@@ -59,7 +61,7 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
 
 - [ ] T010 [US2] Core case backlog.mg_4650.core_unreadable_refuses (a store whose read of attempts or events fails: reserve returns
   the error, nothing inserted) and window case backlog.mg_4650.window_unreadable_between_sends (US2 AS2) and
-  window_free_request_goes (US2 AS3); red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-us2.log
+  window_free_request_goes (US2 AS3: Claude at this computer's address is not paid, so the window passes no span); red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-us2.log
 - [ ] T011 [P] [US2] Plant p04-unreadable-zero.patch (a failed read counts as an empty list: FR-004) in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/plants/
 - [ ] T012 [US2] Any gap found by T010 fixed in src/workspace/provider_budget.cpp (no catch that counts zero); green in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-us2.log
 

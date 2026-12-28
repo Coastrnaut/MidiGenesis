@@ -2228,6 +2228,20 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4735_one_count)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4735_one_count PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4650: the person's limits hold against what the song used in all its studio windows since the newest renewal
+    # (tests/gui/test_mg4650_song_limits.cpp, offscreen, invented keys, MOCK adapter behind Claude at a paid address).
+    foreach(_sl "restart_refused;restartRefused" "own_period_rows;ownPeriodRows" "renewal_counts_after;renewalCountsAfter"
+                "local_own_count;localOwnCount" "unreadable_between_sends;unreadableBetweenSends" "free_request_goes;freeRequestGoes"
+                "rows_name_profile;rowsNameProfile")
+        list(GET _sl 0 _sl_name)
+        list(GET _sl 1 _sl_slot)
+        add_test(NAME backlog.mg_4650.window_${_sl_name} COMMAND mg_studio_tests test_mg4650_song_limits ${_sl_slot})
+        set_tests_properties(backlog.mg_4650.window_${_sl_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4650_song_limits)
+        set_tests_properties(test_mg4650_song_limits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     # Group 19 (studio window) journey: Check status booked, the studio killed, the song reopened (nothing sent or booked twice),
     # the Cost and tokens note, an oversized view refused (tests/gui/test_group19_studio_journey.cpp; gate tier).
     if(TEST test_group19_studio_journey)
