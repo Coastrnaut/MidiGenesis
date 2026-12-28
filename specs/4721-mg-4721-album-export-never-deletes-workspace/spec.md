@@ -237,8 +237,9 @@ key are as before and the marker is unchanged.
   named `<target>.mgold`, `<target>.mgtmpN` or anything else beside T that existed before the run MUST be left with the
   same files and bytes, whether the run succeeds or fails. Just before the set-aside copy is removed, the command MUST check
   again, both ways (FR-002), that it is not DIR, a folder above DIR or a folder inside DIR (folder identity); if it is, it
-  MUST keep and name it. Before removing, it MUST check that every folder and file in the copy may be changed by its owner
-  (a best-effort pre-check); if not, it MUST keep the copy whole and name it.
+  MUST keep and name it. It then checks the copy once more as an unchanged export (FR-016) and removes it all or nothing
+  through FR-015; a copy that is itself a link or junction is never followed (FR-012), and anything else keeps it whole and
+  named. (The earlier best-effort owner-write pre-check was replaced by FR-015 and FR-016 in J4721d.)
 - **FR-004**: The folder that receives the new album MUST be a fresh name that this run claims exclusively (it creates the
   folder and fails if the name exists). The name the old target is set aside under MUST be a fresh random name checked to
   be absent immediately before the rename (not claimed exclusively; on Linux and macOS a folder appearing under that name
@@ -323,7 +324,9 @@ key are as before and the marker is unchanged.
   under the kept name; (t) a top-level `.DS_Store` in an unchanged old export: replaced; in a refused one: kept with its bytes.
 - **FR-012**: With `--overwrite`, `album export` MUST refuse a target T that is itself a link (a symbolic link or a
   junction), with `ws.cli.exists`, before any workspace is opened; it MUST never rename, remove or write through the link or
-  the folder it points to. The refusal text is owner wording (contracts/album-export-target.md).
+  the folder it points to. The refusal text is owner wording (contracts/album-export-target.md). The link check is made again
+  right before T is renamed (same refusal, nothing changed), and the final removal never follows a set-aside folder that is
+  itself a link or junction (FR-015 keeps it whole and named). (Outside reading of 12-28, finding 2.)
 
 ### Key Entities
 

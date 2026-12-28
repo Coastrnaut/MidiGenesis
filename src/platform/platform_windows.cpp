@@ -201,6 +201,32 @@ std::vector<std::string> fileNames(const std::vector<std::filesystem::path>& fil
 // marks, so nothing is removed. Closing the handles removes the marked files; then the folder.
 FolderRemoval removeFolderWhole(const std::filesystem::path& folder) {
     FolderRemoval r;
+    // Outside reading finding 2 (FR-012): a folder that is itself a link or junction is never followed. The folder is held
+    // open without share-delete while its files are checked and marked, so it cannot be renamed or swapped meanwhile.
+    std::error_code sec;
+    if (isLinkOrReparsePoint(std::filesystem::symlink_status(folder, sec)) || sec) {
+        r.reason = sec ? "it cannot be read: " + sec.message() : "it is a link or junction, which is never followed";
+        return r;
+    }
+    HANDLE dir = ::CreateFileW(folder.c_str(), FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
+                               FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    if (dir == INVALID_HANDLE_VALUE) {
+        r.reason = "it cannot be opened: " + std::system_category().message(static_cast<int>(::GetLastError()));
+        return r;
+    }
+    FILE_ATTRIBUTE_TAG_INFO tag{};
+    if (!::GetFileInformationByHandleEx(dir, FileAttributeTagInfo, &tag, sizeof tag) ||
+        ((tag.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) && (tag.ReparseTag == IO_REPARSE_TAG_MOUNT_POINT || tag.ReparseTag == IO_REPARSE_TAG_SYMLINK))) {
+        ::CloseHandle(dir);
+        r.reason = "it is a link or junction, which is never followed";
+        return r;
+    }
+    struct Held {
+        HANDLE& h;
+        ~Held() {
+            if (h != INVALID_HANDLE_VALUE) ::CloseHandle(h);
+        }
+    } held{dir};
     std::vector<std::filesystem::path> files;
     if (!regularFilesIn(folder, files, r.reason)) {
         r.kept = fileNames(files);
@@ -239,6 +265,8 @@ FolderRemoval removeFolderWhole(const std::filesystem::path& folder) {
         return r;
     }
     for (HANDLE h : marked) ::CloseHandle(h);
+    ::CloseHandle(dir);  // RemoveDirectoryW needs it closed; a link put there now is only unlinked, never followed
+    dir = INVALID_HANDLE_VALUE;
     // A file another program had open with share-delete goes only when that program closes it: name what is still there.
     for (const auto& f : files) {
         std::error_code ec;

@@ -239,14 +239,26 @@ Status keepChangedAlbumFiles(const Invocation& inv, const fs::path& dir, const s
         if (r.name == ".") unreadable = true;
         else if (planned.count(r.name) && r.name != manifestName) differs.insert(r.name);
     }
-    std::vector<std::string> changed;
+    // Outside reading finding 3: on a drive that ignores letter case, a file saved under other case ("01-Ignition.MID") is the
+    // file this export would replace. It was not written under that spelling, so it counts as changed (file identity).
+    std::set<std::string> otherCase;
     std::error_code ec;
+    for (fs::directory_iterator it(dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+        const std::string actual = pathToUtf8(it->path().filename());
+        if (planned.count(actual)) continue;
+        for (const auto& n : names) {
+            std::error_code eq;
+            if (fs::equivalent(it->path(), dir / pathFromUtf8(n), eq) && !eq) otherCase.insert(n);
+        }
+    }
+    if (ec) unreadable = true;
+    std::vector<std::string> changed;
     for (const auto& n : names) {
         if (n == manifestName || named.count(n)) continue;
         const fs::path p = dir / pathFromUtf8(n);
         const bool present = fs::exists(fs::symlink_status(p, ec));
         if (!present) continue;
-        if (differs.count(n) || unreadable || !listed.count(n)) changed.push_back(n);
+        if (differs.count(n) || otherCase.count(n) || unreadable || !listed.count(n)) changed.push_back(n);
     }
     if (changed.empty()) return okStatus();
     std::sort(changed.begin(), changed.end());

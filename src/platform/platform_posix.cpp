@@ -179,6 +179,24 @@ bool lockedFlag(const std::filesystem::path& p, std::string& why) {
 // MG-4721 FR-015 (research R11): check every flag first; then unlink in name order, stopping at the first failure.
 FolderRemoval removeFolderWhole(const std::filesystem::path& folder) {
     FolderRemoval r;
+    // Outside reading finding 2 (FR-012): a folder that is itself a symbolic link is never followed. The files are removed
+    // through a handle on the folder that was checked (unlinkat), so a folder swapped in meanwhile is never touched.
+    struct stat ls {};
+    if (::lstat(folder.c_str(), &ls) != 0 || !S_ISDIR(ls.st_mode)) {
+        r.reason = S_ISLNK(ls.st_mode) ? "it is a symbolic link, which is never followed" : "it cannot be read";
+        return r;
+    }
+    const int dfd = ::open(folder.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    struct stat fst {};
+    if (dfd < 0 || ::fstat(dfd, &fst) != 0 || fst.st_dev != ls.st_dev || fst.st_ino != ls.st_ino) {
+        if (dfd >= 0) ::close(dfd);
+        r.reason = "it changed while it was checked, or it is a symbolic link";
+        return r;
+    }
+    struct Held {
+        int fd;
+        ~Held() { ::close(fd); }
+    } held{dfd};
     std::vector<std::filesystem::path> files;
     if (!regularFilesIn(folder, files, r.reason)) {
         r.kept = fileNames(files);
@@ -199,7 +217,7 @@ FolderRemoval removeFolderWhole(const std::filesystem::path& folder) {
     }
     std::size_t i = 0;
     for (; i < files.size(); ++i) {
-        if (::unlink(files[i].c_str()) != 0) {
+        if (::unlinkat(dfd, files[i].filename().c_str(), 0) != 0) {
             r.reason = "'" + mg::pathToUtf8(files[i].filename()) + "' cannot be removed: " + std::strerror(errno);
             break;
         }

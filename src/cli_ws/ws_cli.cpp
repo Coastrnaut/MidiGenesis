@@ -763,15 +763,24 @@ bool takeAlbumExportLock(std::unique_ptr<platform::NamedProcessLock>& lock, cons
 }
 
 // MG-4458 FR-001 (research R2): folders beside T named exactly <T name>.mgold-<16 hex> or <T name>.mgtmp-<16 hex>, sorted.
+// Outside reading finding 5b: the name in other letter case counts too where the drive ignores case (the FR-002 rule).
 std::vector<fs::path> albumLeftovers(const fs::path& target) {
     std::vector<fs::path> found;
-    const std::string base = pathToUtf8(target.filename());
+    const bool anyCase = mg::overlapCaseRule(target.parent_path(), target.parent_path()) == mg::CaseRule::Insensitive;
+    const auto folded = [anyCase](std::string s) {
+        if (anyCase)
+            for (auto& ch : s)
+                if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+        return s;
+    };
+    const std::string base = folded(pathToUtf8(target.filename()));
     std::error_code ec;
     for (fs::directory_iterator it(target.parent_path(), ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
         const std::string name = pathToUtf8(it->path().filename());
+        const std::string head = folded(name.substr(0, std::min(name.size(), base.size())));
         for (const char* tag : {".mgold-", ".mgtmp-"}) {
             const std::string prefix = base + tag;
-            if (name.size() != prefix.size() + 16 || name.compare(0, prefix.size(), prefix) != 0) continue;
+            if (name.size() != prefix.size() + 16 || head != base || name.compare(base.size(), prefix.size() - base.size(), tag) != 0) continue;
             if (std::all_of(name.begin() + static_cast<std::ptrdiff_t>(prefix.size()), name.end(),
                             [](char ch) { return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); }))
                 found.push_back(it->path());
@@ -2148,6 +2157,14 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             return refuse(c, {"ws.cli.busy", "another album export to this folder is running; try again when it has finished. Nothing was changed"},
                           kExitRefused);  // the exit code of ws.cli.exists (7)
         leftovers = albumLeftovers(target);
+        // Owner wording (MG-4458): named in every outcome, never removed; also when the put-back below is refused (finding 5a).
+        const auto noteLeftovers = [&c](const std::vector<fs::path>& left) {
+            if (left.empty()) return;
+            std::string names;
+            for (std::size_t i = 0; i < left.size() && i < 3; ++i) names += (i ? ", '" : "'") + pathToUtf8(left[i]) + "'";
+            if (left.size() > 3) names += " and " + std::to_string(left.size() - 3) + " more";
+            c.err << "note: folders left by an earlier export that did not finish are kept: " << names << "\n";
+        };
         std::vector<fs::path> setAside;
         for (const auto& l : leftovers)
             if (pathToUtf8(l.filename()).find(".mgold-", pathToUtf8(target.filename()).size()) != std::string::npos) setAside.push_back(l);
@@ -2155,21 +2172,18 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (fs::symlink_status(target, probe).type() == fs::file_type::not_found && setAside.size() == 1 &&
             notAnUnchangedExport(setAside[0]).empty()) {  // MG-4458 FR-002: a stopped export's only old copy goes back first
             fs::rename(setAside[0], target, ec);
-            if (ec)  // owner wording (MG-4458)
+            if (ec) {  // owner wording (MG-4458)
+                noteLeftovers(leftovers);
                 return refuse(c, {"ws.cli.io", "the earlier album set aside as '" + pathToUtf8(setAside[0]) + "' could not be put back as '" +
                                                    pathToUtf8(target) + "': " + ec.message() + ". Nothing was changed"},
                               kExitIo);
+            }
             restored = pathToUtf8(setAside[0]);
             leftovers.erase(std::find(leftovers.begin(), leftovers.end(), setAside[0]));
             c.err << "the earlier album '" << pathToUtf8(target) << "' was found set aside as '" << restored
                   << "' after a stopped export and is put back\n";  // owner wording (MG-4458)
         }
-        if (!leftovers.empty()) {  // owner wording (MG-4458): named in every outcome, never removed
-            std::string names;
-            for (std::size_t i = 0; i < leftovers.size() && i < 3; ++i) names += (i ? ", '" : "'") + pathToUtf8(leftovers[i]) + "'";
-            if (leftovers.size() > 3) names += " and " + std::to_string(leftovers.size() - 3) + " more";
-            c.err << "note: folders left by an earlier export that did not finish are kept: " << names << "\n";
-        }
+        noteLeftovers(leftovers);
         if (fs::exists(target, ec) && !a.has("overwrite"))
             return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
         if (a.has("overwrite") && isLinkOrJunction(target))  // MG-4721 FR-012 (owner wording)
@@ -2467,6 +2481,11 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (old.empty()) {
             removeTree(tmp);
             return refuse(c, {"ws.cli.io", "cannot replace the existing folder: no free name to set it aside; nothing was changed"}, kExitIo);
+        }
+        if (isLinkOrJunction(target)) {  // MG-4721 FR-012 again, right before the rename (outside reading finding 2; owner wording)
+            removeTree(tmp);
+            return refuse(c, {"ws.cli.exists", "the target is a link; an export never replaces a link or the folder it points to, so choose a "
+                                               "real folder or a new name. Nothing was changed"});
         }
         fs::rename(target, old, ec);
         if (ec) {
