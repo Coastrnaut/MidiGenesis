@@ -16471,3 +16471,51 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5257 — Three more fields where 0 means no cap don't take 00 as no limit
 
 **Dependency:** MG-4692. **Spec slug:** mg-5257-three-more-zero-cap-fields. **Scope:** Three more fields in which 0 means no cap take "00" as no limit: provider_parameters_panel line 61, cli_route_settings line 72 and factory_run_page line 133. **Acceptance:** AC-1: in each of the three fields 00 (and other half-typed forms) is never stored as no limit and the field says why | AC-2: a plain 0 still means no cap where the field says so | AC-3: a planted fault that takes 00 as no limit turns each test red.
+
+#### MG-5258 — A refused MCP proposal gives back its place in the session
+
+**Dependency:** none. **Spec slug:** mg-5258-refused-mcp-proposal-frees-its-place. **Scope:** A proposal that commit_song refuses because it was made on an older version keeps one of the session's 32 places for good, and no tool discards it; only closing the session helps, and that deletes the session's songs, which exist only in memory. **Acceptance:** AC-1: a refused proposal no longer takes up one of the 32 places, or candidate.discard removes it | AC-2: after many refused proposals of one version revise_song still works and its advice is true | AC-3: the session's songs are kept | AC-4: a planted fault that counts refused proposals again turns the test red.
+
+#### MG-5259 — Folder names outside the Windows code page don't break the Claude API route
+
+**Dependency:** none. **Spec slug:** mg-5259-non-codepage-folder-names-in-api-route. **Scope:** generic_string() throws for folder names outside the Windows code page (for example CJK names) in the Claude API route (api_verb_route.cpp) and in budget_journal.cpp; it must be checked whether this can happen after the answer came, and a paid answer must then be kept. **Acceptance:** AC-1: a song folder with a CJK name goes through the Claude API route and the budget journal without an exception | AC-2: when the answer had come, it is kept and named | AC-3: a test with such a folder name is red before the repair.
+
+#### MG-5260 — The Claude Code route keeps an answer that couldn't be saved in its window
+
+**Dependency:** none. **Spec slug:** mg-5260-claude-code-unsaved-answer-in-window. **Scope:** The words that an answer couldn't be saved and is only in this window, and the answer kept in the window, exist for the Claude API route only; the Claude Code route needs the same, which touches the contract of MG-4260. **Acceptance:** AC-1: a Claude Code answer that can't be saved stays in its window with the same words as the Claude API route | AC-2: nothing is sent again | AC-3: a planted fault that drops the answer turns the test red | AC-4: new words get the owner's yes.
+
+#### MG-5261 — After an interrupted booking the studio finds missing amounts and prices an unknown answering model safely
+
+**Dependency:** none. **Spec slug:** mg-5261-interrupted-booking-missing-amounts. **Scope:** The studio doesn't look for amounts missing in the key list after an interrupted booking, and its session and project limits use the asked price when the price of the model that answered is unknown; check first against MG-5238. **Acceptance:** AC-1: after a booking interrupted by a kill the missing amount is found and counted at the next start | AC-2: an answer from a model without a known price is counted at the higher worst case in the session and project limits | AC-3: planted faults for both turn their tests red.
+
+#### MG-5262 — A song that was let go isn't sent when another job ends the run during the program check
+
+**Dependency:** none. **Spec slug:** mg-5262-let-go-song-not-sent-after-check. **Scope:** A song that was let go can still be sent when another job ends the run during the seconds of the program check (sent once, money reserved); the halt must be asked once more after that check. Older than MG-5245, so also on main before gate 11. **Acceptance:** AC-1: when another job ends the run during the program check, the song that was let go is not sent and its reserve is freed | AC-2: the song's record says that it wasn't sent | AC-3: a planted fault without the second look turns the test red.
+
+#### MG-5263 — A new start after a cancelled brief run warns that it is paid again, and a failed AI action is never quiet
+
+**Dependency:** none. **Spec slug:** mg-5263-warnings-after-cancelled-brief-and-failed-action. **Scope:** (a) The warning that a new start is paid for again is missing for a brief run that was cancelled or whose session is closed or unreadable, for an older record, and for a run from an approved plan with the lead composer (older than gate 11, also on main). (b) Quiet cases of a failed AI action: a refused answer stored only as the window closes is mentioned nowhere; after Stop the request and close only a screen reader hears the result; Open approvals records a refused end without saying it. **Acceptance:** AC-1: each case of (a) shows the warning before the start | AC-2: each case of (b) is said in the status line or the window, not only to a screen reader | AC-3: planted faults for (a) and (b) turn their tests red | AC-4: new words get the owner's yes.
+
+#### MG-5264 — A lock that a new song brings into a folder without locks is refused in plain words
+
+**Dependency:** none. **Spec slug:** mg-5264-new-song-lock-refusal-plain. **Scope:** A song folder without locks that takes a song bringing a lock is refused with program words (mainwindow.cpp:1973: lock changes need kind lock_change; this change sets track:X ... Unlock it, or start a new song folder), and there is nothing to unlock. On main since MG-3935. **Acceptance:** AC-1: the refusal names the locks that the new song brings and says what the person can do, without Unlock it | AC-2: no program words such as kind lock_change | AC-3: a test shows the words | AC-4: new words get the owner's yes.
+
+#### MG-5265 — The Tracks panel keeps the active track, not its row number, when tracks change above it
+
+**Dependency:** none. **Spec slug:** mg-5265-tracks-panel-keeps-track-not-row. **Scope:** TrackPanel::refresh() keeps the row number, not the track: when undo, an AI or an MCP change removes or adds a track above the active one, the roll stays on the active track but the panel's row stands on another one until the person switches, and Enter there would switch tracks. Found by reading, not proven; older than MG-4519. **Acceptance:** AC-1: after a track is removed or added above the active one, the panel's row still stands on the active track | AC-2: Enter there keeps the active track | AC-3: a test is red before the repair.
+
+#### MG-5266 — Tests for the version token that is read before the song
+
+**Dependency:** none. **Spec slug:** mg-5266-version-token-before-song-tests. **Scope:** With an edit waiting, Generate into selected track (extension) and answering a motif took the version token after the song was read; both were repaired in gate 11 without an id and have no test. A search found no further place. **Acceptance:** AC-1: a test for each of the two places, with an edit waiting, is red on the code before the repair and green now | AC-2: the waiting edit is in the song afterwards and nothing is lost.
+
+#### MG-5267 — Instrument programs are counted the same way everywhere a person reads them
+
+**Dependency:** none. **Spec slug:** mg-5267-one-way-to-count-programs. **Scope:** The Track manager counts instrument programs from 1 and the inspector from 0, so the same track shows two numbers (for example 34 and 33); one way of counting is wanted everywhere a person reads it (General MIDI lists count from 1), with the stored number unchanged. **Acceptance:** AC-1: every place that shows a program number counts the same way | AC-2: the stored number is unchanged | AC-3: a test compares the Track manager and the inspector | AC-4: the new look is named to the owner.
+
+#### MG-5268 — The studio's limits price an unusable answer at the higher of the asked and the answering model's price
+
+**Dependency:** MG-5239. **Spec slug:** mg-5268-unusable-answer-higher-price. **Scope:** The session, project, verb and batch limits of the studio price the worst case of an unusable answer at the asked model, even when the answer names a dearer one (budget.cpp:947, provider_budget.cpp:920, api_verb_route.cpp:1328, batch_send.cpp:447). **Acceptance:** AC-1: in each of the four limits an unusable answer that names a dearer model is counted at the higher price | AC-2: a cheaper answering model doesn't lower the count | AC-3: planted faults for each limit turn their tests red.
+
+#### MG-5269 — A killed MIDI export leaves no temporary file in the export folder
+
+**Dependency:** none. **Spec slug:** mg-5269-killed-export-leaves-no-tmp. **Scope:** A MIDI export that is killed may leave its .tmp file in the export folder; found in gate 11, where cli.group5_midi_export_e2e passed only on its rerun. **Acceptance:** AC-1: after a kill during an export no .tmp file stays in the export folder, or the next export removes it and never takes it for the export | AC-2: cli.group5_midi_export_e2e passes without a rerun | AC-3: a planted fault that leaves the file turns a test red.
