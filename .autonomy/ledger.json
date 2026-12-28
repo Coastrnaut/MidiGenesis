@@ -249718,12 +249718,12 @@
       "slug": "mg-4666-single-send-receipt-and-choice",
       "spec_path": "specs/4666-mg-4666-single-send-receipt-and-choice",
       "scope": "A single AI send gets a durable receipt on arrival (recordReceipt has no caller); the 'dispatched' mark is written before the consent gate is passed, not after (provider_budget.cpp:885); the GUI gives a Retry or Abandon choice for an uncertain single send and the status line shows 'N requests with no known outcome, not resent' (connection_status_indicator.cpp:40, MG-2451); also with no writable song folder. Further items: Send or Retry of uncertain or never-sent requests gets a product door (MG-558/559/575); the CLI route's call record write is checked and atomic (cli_studio_route.cpp:839, :843; MG-3588, MG-4067); the product CLI route gives the bridge host a journal (MG-1211); real_validation fullsong --dry-run returns before key-ring reads and the ring lock (MG-1078); the scope-leak stop is enforced (MG-3592); the alternate answer is kept (MG-2986); compareArms, stop-on-satisfied and runReadingDue have product callers (MG-682, MG-3662); MG-4048 FR-007 inventory",
-      "acceptance": "AC-1: a single send leaves a durable receipt [planted: no receipt] | AC-2: an uncertain send is offered Retry or Abandon and is never resent by itself | AC-3: a failed call-record write stops further sends and is named | AC-4: a dry run never takes a live lane's lock",
+      "acceptance": "AC-2: an AI-verb request through the Claude API with no known outcome is offered Ask again or Close this record, and is never resent by itself",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249735,7 +249735,10 @@
         "Research 2026-12-25 (outside read, group EE, SPLIT): Every paid route names in the spec where its answer is stored before it is used; a route without such a place refuses before the send.",
         "Research 2026-12-25 (outside read, group EE, SPLIT): `real_validation <command> --dry-run yes` takes neither the run lock nor the spend lock and reads no key.",
         "Research 2026-12-25 (outside read, group EE, SPLIT): The status count is MG-4558's and the receipt of an AI verb is MG-4803's; this feature adds neither.",
-        "Order 2026-12-25 (research): MG-4774, MG-4716, MG-4776, MG-4803, MG-4666"
+        "Order 2026-12-25 (research): MG-4774, MG-4716, MG-4776, MG-4803, MG-4666",
+        "Ruling 478 (lead, 2026-12-28): the acceptance is narrowed to AC-2. The acceptance before was, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt] | AC-2: an uncertain send is offered Retry or Abandon and is never resent by itself | AC-3: a failed call-record write stops further sends and is named | AC-4: a dry run never takes a live lane's lock\". AC-1 went to MG-5231 with MG-4803, AC-3 to MG-5228, AC-4 to MG-5229; AC-2 for requests of the AI verbs through Claude Code went to MG-5272, and for role tasks to MG-5230.",
+        "Where the other items of the scope are: MG-558, MG-559, MG-575 and MG-341: here for the AI verbs through the Claude API, MG-5230 for the request journal of role tasks; MG-339: MG-5231 with MG-4803, and MG-5230; MG-3588 and MG-4067: MG-5228; MG-2986: MG-5230; MG-1078: MG-5229; MG-1211, MG-3592, MG-682, MG-3662 and MG-4048: MG-5232; the count in the status bar (MG-2451): MG-4558; the \"dispatched\" mark before the consent gate and \"also with no writable song folder\": MG-5230.",
+        "Predecessors to set by ruling 478 (mg_ledger has no command that changes predecessors, so they stand here as a note): MG-5240, MG-5231, MG-4803 (all change src/ai/api_verb_route.cpp; the order of the joins is 5240, 5231, 4803, 4666)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249755,7 +249758,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-28T06:57:18+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249768,7 +249771,8 @@
         "Research 2026-12-25 (outside read, group O, SPLIT): Remove both items here.",
         "Research 2026-12-25 (outside read, group O, SPLIT): A take is kept on the track that was armed when the recording started, also after disarming or arming another track; if that track is gone or locked, the take waits and the window says so. [planted: today's track]",
         "Research 2026-12-25 (outside read, group O, SPLIT): A proposal made from a receipt is approved or rejected in the same step as the person's decision; after a restart it is not listed as waiting. The landing sentence (MG-2448) is shown for an uncertain request.",
-        "Research 2026-12-25 (outside read, group O, SPLIT): On close the studio ends its journal and writer connections, then tidies; a refused or failed tidy never stops the close or changes a version. A song opened without its helper files shows the read-only sentence."
+        "Research 2026-12-25 (outside read, group O, SPLIT): On close the studio ends its journal and writer connections, then tidies; a refused or failed tidy never stops the close or changes a version. A song opened without its helper files shows the read-only sentence.",
+        "row 522 (a take kept on the track armed when recording started) moved to MG-5279"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250462,7 +250466,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250485,7 +250489,8 @@
         "Research 2026-12-25 (outside read, group HHH, SPLIT): D. Own id, built after MG-4773 because it changes the same window. An own value goes through the same finding check and the same approval as the other answers.",
         "Research 2026-12-25 (outside read, group HHH, SPLIT): Drop both unless the author gives a file, a line and an input whose result is wrong.",
         "Research 2026-12-25: split.",
-        "Raised 2026-12-25 (research): part 1."
+        "Raised 2026-12-25 (research): part 1.",
+        "item A4 moved to MG-5278, built by the Mac"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254089,7 +254094,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254099,7 +254104,9 @@
         "Research 2026-12-25 (outside read at 5ff486f57e), replaces AC-1: the build closes the call and names it from a second line, because an open call could be sent and paid again. AC-1: after a planted failed keep the call's closing line says that an answer arrived, no line says that it was kept, the call can't be sent again, and the next opening of the song names it once.",
         "Order 2026-12-25 (research): MG-4774, MG-4716, MG-4776, MG-4803, MG-4666",
         "Ledger text 2026-12-26 (research recheck b, point 4): AC-1: \"after a planted failed keep the call's closing line says that an answer arrived, no line says that it was kept, the call can't be sent again, and the next opening of the song names it once.\" spec_path: specs/4803-mg-4803-paid-answer-kept, bound when it reaches main.",
-        "Lead 2026-12-26: 2d6d019ddf ready to build; 3bebf7da63 still to merge."
+        "Lead 2026-12-26: 2d6d019ddf ready to build; 3bebf7da63 still to merge.",
+        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, together with MG-5231, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt]\". MG-4803's half is the line that says whether the answer was kept. It joins after MG-5231.",
+        "Predecessor to add by ruling 478 (mg_ledger has no command that changes predecessors, so it stands here as a note): MG-5231"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265715,18 +265722,23 @@
       "slug": "mg-5228-claude-code-send-record",
       "spec_path": "specs/5228-mg-5228-claude-code-send-record",
       "scope": "AC-3 of MG-4666: after a call record cannot be written the next send still starts (MG-4774 names the failure but holds nothing), and a stop while a Claude Code request is under way leaves no record of it",
-      "acceptance": "AC-1: after a planted failed call-record write the next send is refused and named, nothing sent; AC-2: a kill during a Claude Code request leaves a record of it that the reopened song shows; AC-3: planted faults for both turn their tests red",
+      "acceptance": "AC-1: after a planted failed call-record write, on the Claude API route as on the Claude Code route, the failure is named in the panel; the next send is refused and named, nothing is sent and its reservation is given back, as long as the record can't be written; AC-2: on the Claude API the missing closing line is written once more before the next send; when that works the send goes on; AC-3: a request whose end is known never appears as unknown after reopening when its closing line could be written later; AC-4: a kill during a Claude Code request leaves a record of it that the reopened song shows; AC-5: planted faults for AC-1, AC-2 and AC-4 turn their tests red",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45"
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45",
+        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, word for word: \"AC-3: a failed call-record write stops further sends and is named\".",
+        "Ruling 479 (lead, 2026-12-28): covers both routes. On the Claude API the panel names the failure; before the next send the closing line is written once more, and if that fails too, the send is refused and nothing goes out, with the reservation given back. A request whose end is known never appears as unknown after reopening when the closing line could be written later. It joins after MG-5231 and MG-4803. Read on main 6ce317f03b: a failed opening line already refuses the send there (route.api.record_unwritable); a failed closing line is ignored (src/ai/api_verb_route.cpp, \"a failed close stays open\").",
+        "The acceptance before was, word for word: \"AC-1: after a planted failed call-record write the next send is refused and named, nothing sent; AC-2: a kill during a Claude Code request leaves a record of it that the reopened song shows; AC-3: planted faults for both turn their tests red\". All of it is in the new text (AC-1, AC-4, AC-5).",
+        "Name to set by ruling 479 (mg_ledger has no command that changes the name, so it stands here as a note): A failed call record stops the next send on both routes, and a Claude Code request under way leaves a record",
+        "Predecessors to set by ruling 479 (mg_ledger has no command that changes predecessors, so they stand here as a note): MG-5231, MG-4803"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265748,13 +265760,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; after MG-4538"
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; after MG-4538",
+        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, word for word: \"AC-4: a dry run never takes a live lane's lock\". Research 2026-12-25 on MG-4666: \"real_validation <command> --dry-run yes takes neither the run lock nor the spend lock and reads no key.\""
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265776,13 +265789,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; after MG-4647"
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; after MG-4647",
+        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666 for role tasks, word for word: \"AC-2: an uncertain send is offered Retry or Abandon and is never resent by itself\". Also from MG-4666's scope, word for word: \"the 'dispatched' mark is written before the consent gate is passed, not after (provider_budget.cpp:885)\", \"also with no writable song folder\" and \"the alternate answer is kept (MG-2986)\". On the mark: read at 609765cd20, a refusal by the gate releases the amount, so only a stop within that moment leaves a request marked as sent that wasn't; too much is counted then, never too little."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265802,13 +265816,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; money, first of the five"
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; money, first of the five",
+        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt]\". For the AI verbs through the Claude API the receipt is the answer's file with the \"answer\" line of the call record (its state and fingerprint), written before the answer is used. What became of the answer is MG-4803's half."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265828,13 +265843,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:22:17+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45"
+        "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45",
+        "Ruling 478 (lead, 2026-12-28): from MG-4666's scope, word for word: \"the product CLI route gives the bridge host a journal (MG-1211)\", \"the scope-leak stop is enforced (MG-3592)\", \"compareArms, stop-on-satisfied and runReadingDue have product callers (MG-682, MG-3662)\", \"MG-4048 FR-007 inventory\"."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266876,13 +266892,279 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:25:18+00:00",
+      "updated_utc": "2026-12-28T06:55:24+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 from gate 11 (MG-1807 run 20261228T052659Z, known-flaky)"
+        "reserved 2026-12-28 from gate 11 (MG-1807 run 20261228T052659Z, known-flaky)",
+        "covered by MG-4970, not to be built"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5270",
+      "name": "After a crash during a drag the lost preview is never shown as saved",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5270-crash-drag-preview-not-saved",
+      "spec_path": "specs/5270-mg-5270-crash-drag-preview-not-saved",
+      "scope": "After a crash during a drag the lost preview is shown under the badge saved, and the test asserts it (test_crash_during_manual_edit.cpp:97-103), so the person believes the edit was kept",
+      "acceptance": "AC-1: after a crash during a drag the lost preview is not shown as saved, and the person is told that the edit wasn't kept | AC-2: the test asserts the true state | AC-3: a planted fault that shows it as saved turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 562), lost work"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5271",
+      "name": "mgl patch never leaves a new plan beside an old project",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5271-mgl-patch-plan-and-project-together",
+      "spec_path": "specs/5271-mg-5271-mgl-patch-plan-and-project-together",
+      "scope": "mgl patch writes the plan before the project; a failed project write leaves a new plan beside an old project (mgl_cli.cpp). MG-4635 doesn't touch it",
+      "acceptance": "AC-1: after a planted failed project write, mgl patch leaves the plan and the project as they were, or names the mismatch | AC-2: a successful patch writes both | AC-3: a planted fault that writes the plan first again turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 161), lost work"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5272",
+      "name": "The person decides about an AI-verb request through Claude Code with no known outcome",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5228",
+        "MG-4666"
+      ],
+      "slug": "mg-5272-claude-code-unknown-outcome-choice",
+      "spec_path": "specs/5272-mg-5272-claude-code-unknown-outcome-choice",
+      "scope": "AC-2 of MG-4666 for the other route: an AI-verb request through Claude Code whose end isn't known (stopped, cancelled or killed while it ran) is only recorded and shown at opening (MG-5228). The person can't decide about it: it is named at every opening, and nothing says whether an answer is on the disk. The list of MG-4666 shows it too, with \"Ask again\" (a new request over the same route, only after the person's yes and Send, with today's consent and usage check) and \"Close this record\" (one line, nothing sent). Money: a Claude Code request costs subscription usage, so the texts say usage, not dollars",
+      "acceptance": "AC-1: an AI-verb request through Claude Code with no known outcome is offered Ask again or Close this record, and is never resent by itself; AC-2: a decided one isn't named again after a restart; AC-3: one whose answer is on the disk is named with its file and isn't offered Ask again; AC-4: a planted fault that sends without the person's Send turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Ruling 478 (lead, 2026-12-28): the part of MG-4666's AC-2 that no id had: \"an uncertain send is offered Retry or Abandon and is never resent by itself\", for requests through Claude Code. New texts for the person wait for the owner's yes."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5273",
+      "name": "A failed recovery scan at opening is reported (covered by MG-4667)",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5273-failed-recovery-scan-reported",
+      "spec_path": "specs/5273-mg-5273-failed-recovery-scan-reported",
+      "scope": "Row 346 of the count of the serious rows: a failed recovery scan at opening is skipped silently (document.cpp:1673). MG-4667 already asks for it: its scope says a failed recovery scan is reported, not hidden by a new session marker (MG-346), and its AC-2 says a failed recovery scan is reported and older records stay listed",
+      "acceptance": "AC-1: covered by MG-4667 AC-2; nothing is built under this id",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 (row 346); covered by MG-4667, not to be built. The id is kept so that the numbers reserved after it (MG-5274 to MG-5278) stay"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5274",
+      "name": "Accepting an inbox candidate warns about the tempo and key lock",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5274-inbox-candidate-lock-warning",
+      "spec_path": "specs/5274-mg-5274-inbox-candidate-lock-warning",
+      "scope": "A candidate accepted from the approval inbox skips the warning about the tempo and key lock that the other ways of applying a change give (approval_inbox_panel.cpp:302)",
+      "acceptance": "AC-1: accepting an inbox candidate that changes a locked tempo or key gives the same lock warning as the other ways | AC-2: nothing is applied before the person has seen it | AC-3: a planted fault that skips the warning turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 2213)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5275",
+      "name": "The hash of an accepted score is recorded, as the guide says",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5275-accepted-score-hash-recorded",
+      "spec_path": "specs/5275-mg-5275-accepted-score-hash-recorded",
+      "scope": "The hash of an accepted score is never recorded (audit.cpp:228), though the guide says it is",
+      "acceptance": "AC-1: accepting a score records its hash in the audit | AC-2: the guide's sentence is true | AC-3: a planted fault that leaves the hash out turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 180)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5276",
+      "name": "The audit names the profile that was used, not claude",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5276-audit-names-the-profile",
+      "spec_path": "specs/5276-mg-5276-audit-names-the-profile",
+      "scope": "The audit stores claude instead of the id of the profile that was used (mainwindow.cpp:291, :338)",
+      "acceptance": "AC-1: the audit stores the id of the profile that was used | AC-2: older audit entries read as before | AC-3: a planted fault that stores claude again turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 490)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5277",
+      "name": "An amount held for a request that never got a record can be given back",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4666"
+      ],
+      "slug": "mg-5277-held-amount-without-record-given-back",
+      "spec_path": "specs/5277-mg-5277-held-amount-without-record-given-back",
+      "scope": "A stop between the reservation and the opening line of a Claude API request leaves an amount that counts against the cost limit for good, and no entry names it (MG-4666, Edge Cases). Because the opening line is always written before the send, a reservation without one was never sent",
+      "acceptance": "AC-1: after a planted stop between the two the next opening names the amount as never sent and gives it back once, by one settlement line; AC-2: a reservation whose opening line is there, damaged or can't be read stays held; AC-3: a request of another open window between its two writes isn't touched; AC-4: a planted fault that gives back a request that was sent turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Ruling 478 follow-up (lead, 2026-12-28): reader's finding F2 in the split of MG-4666; nothing was sent, and too much is counted against the cost limit for good"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5278",
+      "name": "The request and its correction are stored in one step",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5278-request-and-correction-one-step",
+      "spec_path": "specs/5278-mg-5278-request-and-correction-one-step",
+      "scope": "Item A4 of MG-4691 (row 456 of the count of the serious rows, lost work): after a stop between storing the request and its correction a repeat can make a second request. No work on MG-4691 exists; the Mac builds this from main",
+      "acceptance": "The request and its correction are stored in one step, or a repeat after a stop reuses the open request. After a stop between the two there is at most one request",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 (row 456), lost work; item A4 of MG-4691, built by the Mac from main"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5279",
+      "name": "A take is kept on the track armed when recording started",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5279-take-kept-on-armed-track",
+      "spec_path": "specs/5279-mg-5279-take-kept-on-armed-track",
+      "scope": "Row 522 of the count of the serious rows, lost work: a take goes to the track armed when the recording ends, not the one armed when it started. Moved out of MG-4667",
+      "acceptance": "A take is kept on the track that was armed when the recording started, also after disarming or arming another track; if that track is gone or locked, the take waits and the window says so",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T06:57:11+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 (row 522), lost work; moved out of MG-4667; planted fault: the take goes to the track armed today"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266890,7 +267172,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T06:28:33+00:00",
+  "updated_utc": "2026-12-28T06:57:22+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -267166,7 +267448,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3983,
+    "count": 3993,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

@@ -16519,3 +16519,43 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5269 — A killed MIDI export leaves no temporary file in the export folder
 
 **Dependency:** none. **Spec slug:** mg-5269-killed-export-leaves-no-tmp. **Scope:** A MIDI export that is killed may leave its .tmp file in the export folder; found in gate 11, where cli.group5_midi_export_e2e passed only on its rerun. **Acceptance:** AC-1: after a kill during an export no .tmp file stays in the export folder, or the next export removes it and never takes it for the export | AC-2: cli.group5_midi_export_e2e passes without a rerun | AC-3: a planted fault that leaves the file turns a test red.
+
+#### MG-5270 — After a crash during a drag the lost preview is never shown as saved
+
+**Dependency:** none. **Spec slug:** mg-5270-crash-drag-preview-not-saved. **Scope:** After a crash during a drag the lost preview is shown under the badge saved, and the test asserts it (test_crash_during_manual_edit.cpp:97-103), so the person believes the edit was kept. **Acceptance:** AC-1: after a crash during a drag the lost preview is not shown as saved, and the person is told that the edit wasn't kept | AC-2: the test asserts the true state | AC-3: a planted fault that shows it as saved turns the test red.
+
+#### MG-5271 — mgl patch never leaves a new plan beside an old project
+
+**Dependency:** none. **Spec slug:** mg-5271-mgl-patch-plan-and-project-together. **Scope:** mgl patch writes the plan before the project; a failed project write leaves a new plan beside an old project (mgl_cli.cpp). MG-4635 doesn't touch it. **Acceptance:** AC-1: after a planted failed project write, mgl patch leaves the plan and the project as they were, or names the mismatch | AC-2: a successful patch writes both | AC-3: a planted fault that writes the plan first again turns the test red.
+
+#### MG-5272 — The person decides about an AI-verb request through Claude Code with no known outcome
+
+**Dependency:** MG-5228, MG-4666. **Spec slug:** mg-5272-claude-code-unknown-outcome-choice. **Scope:** AC-2 of MG-4666 for the other route: an AI-verb request through Claude Code whose end isn't known (stopped, cancelled or killed while it ran) is only recorded and shown at opening (MG-5228). The person can't decide about it: it is named at every opening, and nothing says whether an answer is on the disk. The list of MG-4666 shows it too, with "Ask again" (a new request over the same route, only after the person's yes and Send, with today's consent and usage check) and "Close this record" (one line, nothing sent). Money: a Claude Code request costs subscription usage, so the texts say usage, not dollars. **Acceptance:** AC-1: an AI-verb request through Claude Code with no known outcome is offered Ask again or Close this record, and is never resent by itself; AC-2: a decided one isn't named again after a restart; AC-3: one whose answer is on the disk is named with its file and isn't offered Ask again; AC-4: a planted fault that sends without the person's Send turns the test red.
+
+#### MG-5273 — A failed recovery scan at opening is reported (covered by MG-4667)
+
+**Dependency:** none. **Spec slug:** mg-5273-failed-recovery-scan-reported. **Scope:** Row 346 of the count of the serious rows: a failed recovery scan at opening is skipped silently (document.cpp:1673). MG-4667 already asks for it: its scope says a failed recovery scan is reported, not hidden by a new session marker (MG-346), and its AC-2 says a failed recovery scan is reported and older records stay listed. **Acceptance:** AC-1: covered by MG-4667 AC-2; nothing is built under this id.
+
+#### MG-5274 — Accepting an inbox candidate warns about the tempo and key lock
+
+**Dependency:** none. **Spec slug:** mg-5274-inbox-candidate-lock-warning. **Scope:** A candidate accepted from the approval inbox skips the warning about the tempo and key lock that the other ways of applying a change give (approval_inbox_panel.cpp:302). **Acceptance:** AC-1: accepting an inbox candidate that changes a locked tempo or key gives the same lock warning as the other ways | AC-2: nothing is applied before the person has seen it | AC-3: a planted fault that skips the warning turns the test red.
+
+#### MG-5275 — The hash of an accepted score is recorded, as the guide says
+
+**Dependency:** none. **Spec slug:** mg-5275-accepted-score-hash-recorded. **Scope:** The hash of an accepted score is never recorded (audit.cpp:228), though the guide says it is. **Acceptance:** AC-1: accepting a score records its hash in the audit | AC-2: the guide's sentence is true | AC-3: a planted fault that leaves the hash out turns the test red.
+
+#### MG-5276 — The audit names the profile that was used, not claude
+
+**Dependency:** none. **Spec slug:** mg-5276-audit-names-the-profile. **Scope:** The audit stores claude instead of the id of the profile that was used (mainwindow.cpp:291, :338). **Acceptance:** AC-1: the audit stores the id of the profile that was used | AC-2: older audit entries read as before | AC-3: a planted fault that stores claude again turns the test red.
+
+#### MG-5277 — An amount held for a request that never got a record can be given back
+
+**Dependency:** MG-4666. **Spec slug:** mg-5277-held-amount-without-record-given-back. **Scope:** A stop between the reservation and the opening line of a Claude API request leaves an amount that counts against the cost limit for good, and no entry names it (MG-4666, Edge Cases). Because the opening line is always written before the send, a reservation without one was never sent. **Acceptance:** AC-1: after a planted stop between the two the next opening names the amount as never sent and gives it back once, by one settlement line; AC-2: a reservation whose opening line is there, damaged or can't be read stays held; AC-3: a request of another open window between its two writes isn't touched; AC-4: a planted fault that gives back a request that was sent turns the test red.
+
+#### MG-5278 — The request and its correction are stored in one step
+
+**Dependency:** none. **Spec slug:** mg-5278-request-and-correction-one-step. **Scope:** Item A4 of MG-4691 (row 456 of the count of the serious rows, lost work): after a stop between storing the request and its correction a repeat can make a second request. No work on MG-4691 exists; the Mac builds this from main. **Acceptance:** The request and its correction are stored in one step, or a repeat after a stop reuses the open request. After a stop between the two there is at most one request.
+
+#### MG-5279 — A take is kept on the track armed when recording started
+
+**Dependency:** none. **Spec slug:** mg-5279-take-kept-on-armed-track. **Scope:** Row 522 of the count of the serious rows, lost work: a take goes to the track armed when the recording ends, not the one armed when it started. Moved out of MG-4667. **Acceptance:** A take is kept on the track that was armed when the recording started, also after disarming or arming another track; if that track is gone or locked, the take waits and the window says so.
