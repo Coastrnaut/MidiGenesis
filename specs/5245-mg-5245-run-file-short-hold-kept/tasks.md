@@ -11,7 +11,7 @@ A box is ticked only from a log or an outside reader's written report. Source of
 - T008: `q2-red.log`, the commit note of ff6e8e734d, `q13-area.log`
 - T020: 489b23f8c4 and `q13-area.log`
 - T026, T027: 9d3ec550e1 and `q13-area.log`
-- T025: `lists-final.log`: after the last test commit (50e383a4d4) and the wording commit 001242fa96 all lists were renewed from the programs of 50e383a4d4, and none changed. Only the commit with this line comes after it
+- T025: `lists-final2.log`: at 971ef4f776, after the last change of a program or test, all lists were renewed from the programs of that commit, and none changed. Only the commit with this line comes after it
 - T022: the reader's report, and for the last line of docs/guides/troubleshooting.md the commit 7c673796b6 with the owner's yes (`owner-yes-wording-2.txt`)
 - T010, T013, T023: the same report, "Second look", with `g3.log`
 - T008a: `t008a-red.log`: M0, M1, M3 and C1 are red with the runner of 851ca8d32c, before the change, and M2, M4 and M7 green; all green in `g3.log`. No planted fault
