@@ -32,7 +32,7 @@ Answered with the recommended default (lead rule: reversible choices are not ask
 - Q: Is the closing line itself held back until the answer is kept, or does a second line say it? → A: a second line; the call's end and its money stay recorded at once, so a waiting answer never looks like a call with no known outcome, and a resend stays refused.
 - Q: Does an answer to a question count as kept once it was shown? → A: no; the window itself says that it is only there, and asks before it drops it.
 - Q: How often is a lost answer named? → A: until the person closed the notice with OK once (FR-006).
-- Q: Should the studio save the answer's text in the record's folder? → A: no; the Claude API route keeps no text, and that is the owner's to change (Assumptions).
+- Q: Should the studio save the answer's text in the record's folder? → A: no; the record keeps no text, and that is the owner's to change (Assumptions). Since the join for gate 13 MG-5231 keeps the text in its answers folder, outside the record.
 - Q: Does an encrypted copy in the song's transcripts count as kept? → A: no; the studio can't show its text (the user guide says so), so the person can't get it back today.
 - Q: Is anything said when the "kept" line can't be written? → A: not at that moment; the call is named at the next opening (FR-010).
 
@@ -49,7 +49,8 @@ Join decisions of the build slot, reversible, for the lead and the readers.
   opening of any song, so the start would name them a second time. The start and the New song with AI window name only answers
   not kept (FR-013).
 - Q: Does an answer line end a call? → A: No. MG-5231 writes its answer line before the settle and the closing line, so the
-  amount may still be held; the call stays listed until its closing line (FR-011). A resend stays refused for it (FR-007).
+  amount may still be held; the call stays listed until its closing line (FR-011), except a booked call whose answer the person
+  kept, dropped or was told about (ruling 498). A resend stays refused for it (FR-007).
 - Q: An amount held for a request that never got an opening line (MG-5277, predecessor MG-4666)? → A: Part of this feature
   (User Story 4, FR-016): no record names that request, and because the opening line is always written before the send, it
   was never sent.
@@ -165,7 +166,10 @@ but the amount counts against the cost limit for good, and no entry names it (MG
 - A record of a new song that can't be read, or not in full: a loss may be hidden there, so the studio says how many such
   records there are, at each start and when the New song window is made (a status line; in the notice when an answer is named).
   A song with a folder says it about its own record when it opens (MG-4776).
-- A song that got its folder later: its earlier calls are named as made "for a song that had no folder then".
+- A song that got its folder later: its earlier calls are named once: at the start or in the New song with AI window as made
+  "for a song that had no folder then", or, when that song opens first, in the song's own words ("for this song").
+- An answer that MG-5231 stored and whose file was later deleted or damaged by hand outside the studio is named by nobody (a known
+  limit).
 
 ## Requirements *(mandatory)*
 
@@ -175,7 +179,8 @@ but the amount counts against the cost limit for good, and no entry names it (MG
   (whole, cut off, refused, or with a failure or a cancel), else `none`. The line is still written as soon as the call ends,
   with the money booked as before; it never says that the answer was kept.
 - **FR-002**: A separate line MUST record that the answer was kept, and how: `in_song` (kept candidate, applied song, a song
-  on the draft line of the open song, or a brief in the song's record), `file` (the person saved all of it) or `dropped` (the person discarded or deleted it, or let it go where the studio asks
+  on the draft line of the open song, or a brief in the song's record), `file` (the person saved all of it, or the panel closed
+  while MG-5231's file holds the whole answer) or `dropped` (the person discarded or deleted it, or let it go where the studio asks
   no question). It MUST be written only after that storing succeeded or that choice was made.
 - **FR-003**: `in_song` MUST NOT be written while the song itself is only in memory (the new-song window before its folder is
   stored).
@@ -184,25 +189,33 @@ but the amount counts against the cost limit for good, and no entry names it (MG
 - **FR-005**: When a song opens, every call of that song that was answered and has no "kept" line MUST be named in the notice of
   MG-4716, in a group of its own: open time, model, key label, cost (or "cost unknown"), and "mock, never charged" for a
   stand-in. A call was answered when its closing line says `arrived`, or when it has no closing line, its opening line says that
-  the studio writes "kept" lines (`answers_recorded`), and its budget journal shows it as charged. The title is MG-4716's when an open request is listed;
-  with answers and no such request, also beside a damaged line, it names the answers. The notice MUST NOT say as a fact that an
+  the studio writes "kept" lines (`answers_recorded`), and its budget journal shows it as charged. A call whose MG-5231 answer
+  line says that the answer came and could not be stored, and whose amount is still held or has no known outcome (the studio
+  stopped before the settlement), is named as an answer as well, and stays listed as an open request. The title is MG-4716's when
+  a request is listed, when an amount is held for a request the record doesn't list, or when the record is missing (they speak of
+  amounts that may have been sent); with answers and none of these, also beside a damaged or newer line or an unreadable folder,
+  it names the answers. The notice MUST NOT say as a fact that an
   answer is lost: it says that no record shows it was kept, and where to look first. The count of calls with an unknown outcome
   MUST NOT include them.
 - **FR-006**: After the person closed that notice, the studio MUST write a line `told` for each such call, and it is not named
   again. A window that asks no questions shows a status line with the number and writes nothing. Reading the record writes
-  nothing. Open calls keep MG-4716's rule: they are named at every opening and nothing is written about them.
-- **FR-007**: Nothing in this feature may send, resend, book, settle or close a call. A call with an answer that was not kept
+  nothing. Open calls keep MG-4716's rule: they are named at every opening and nothing is written about them. Ruling 498: a
+  booked call (charged, no closing line) whose answer the person kept, dropped or was told about leaves the open list; its amount
+  stays booked.
+- **FR-007**: Nothing in this feature may send, resend, book, settle or close a call; the one exception is FR-016's settlement
+  of an amount whose request was never sent (ruling 495), in the budget journal only. A call with an answer that was not kept
   is not an uncertain call: MG-1364's resend MUST be refused for it, whether its closing line, its answer line or only its
   charged reservation in the budget journal shows that it was answered (the same test as in FR-005).
-- **FR-008**: The record MUST NOT hold any text of the request or the answer, nor a file path: only the call's number and id,
-  the way and the time.
+- **FR-008**: The record MUST NOT hold any text of the request or the answer, nor a file path: this feature's line holds only the
+  call's number and id, the way and the time (MG-5231's line beside it holds the state, whether it was stored, a hash and a size).
 - **FR-009**: A closing line without the statement of FR-001 (earlier versions) MUST NOT be named.
 - **FR-010**: A "kept" or `told` line that can't be written MUST change nothing for the person at that moment; the call is named at the
   next opening. The line MUST NOT make a record: when the record is missing or holds no opening line of the call, nothing is
   written. The same holds for the closing line (ruling 367: only the opening line of a request may make the record).
 - **FR-011**: Every reader of the call record MUST accept the new line, and MG-5231's answer line beside it (the two are told
   apart by their fields: `way` here, `state` and `stored` there). An answer line proves that the answer arrived, but a call stays
-  listed as open until its closing line (join for gate 13: MG-5231 writes its answer line before the settle).
+  listed as open until its closing line (join for gate 13: MG-5231 writes its answer line before the settle), except a booked
+  call whose answer was kept, dropped or told (ruling 498, FR-006); its amount stays booked.
 - **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection.
 - **FR-013**: A call made for a song that is only in memory (the New song with AI window) carries ruling 450's mark
   `no_stored_song` on its opening line (MG-4716). Such calls with an answer not kept MUST be named, with the same rules (one notice, OK marks them, a status
@@ -231,7 +244,8 @@ but the amount counts against the cost limit for good, and no entry names it (MG
 
 - **Closing line**: as before, with the statement whether an answer arrived.
 - **Answer line**: call, id, the way (`in_song`, `file`, `dropped`, `told`), time.
-- **Answer not kept**: a call that was answered (FR-005), has no answer line with a way, and no answer line of MG-5231 with `stored` true (FR-015).
+- **Answer not kept**: a call that was answered (FR-005, also one stopped before its settlement whose MG-5231 line says not
+  stored), has no answer line with a way, and no answer line of MG-5231 with `stored` true (FR-015).
 - **Reservation without a record** (MG-5277): a reservation of the route in a song's journal whose call has no opening line (FR-016).
 
 ## Success Criteria *(mandatory)*

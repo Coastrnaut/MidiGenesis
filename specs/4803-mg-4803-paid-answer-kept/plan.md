@@ -79,7 +79,7 @@ tests/ai/budget/api_verb_route_check.cpp, tests/gui/test_mg4803_paid_answer_kept
 ## Join for gate 13 (2026-12-28)
 
 On c7e3200f22 (MG-5231 and ruling 450 in): one mark for a song without a folder (`no_stored_song`, send's `songStored`); an
-answer stored by MG-5231 is not named (FR-015); the call stays open until its closing line (FR-011); the start names only
+answer stored by MG-5231 is not named (FR-015); the call stays open until its closing line (FR-011), except a booked call whose answer was kept, dropped or told (ruling 498); the start names only
 answers (FR-013); the resend keeps MG-5231's answer-file check and reader 5's cost-record check, which already refuses a booked
 call (T034).
 
