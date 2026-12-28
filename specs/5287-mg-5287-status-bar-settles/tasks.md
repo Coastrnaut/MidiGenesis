@@ -24,7 +24,9 @@ three test faults, a "wide" of 1600 px that is narrow at the test font, a window
 test was corrected after each, before the repair. T006 from `green-build.log` (fa51d8eba2, repair.patch with the font in
 the key, built without a warning); T007 from `syntax-repair-draft.log` (the patch before the font line) and `green-build.log`
 (the final file compiled, 0 warnings); T008 from `green-run.log` and `green-run-2.log` (1937c3b4d8: 8 of 8 in both names,
-every count 0, the studio window 870 px, its bar compact, 0 layouts of any widget); T011 from `t011-reread.log`.
+every count 0, the studio window 870 px, its bar compact, 0 layouts of any widget); T011 from `t011-reread.log`. T009 from `area-short-run.log` (the bar's controls, 18 of 18 passed) and `area-run-part1.log` plus
+`area-run-2.log` (every test registered from tests/gui at 1937c3b4d8, 1183 selected, test_provider_panel left out by the
+E list: 45 passed before a stop for the disk limit, then the other 1138 passed, 100%).
 
 ## Phase 2: Foundational
 
@@ -52,7 +54,7 @@ each show or change, and checks every control's texts against the rule in contra
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T009 Area tests (cycle-time rule 2b, touched `tests/gui` and `src/gui`): first the tests of the bar's controls (`test_ai_activity_view`, `test_ai_connection_wiring`, `test_connection_status_indicator`, `test_storage_status`, `test_studio_storage`, and the factory batch tests), then every test registered from `tests/gui` (the `mg_studio_tests` programs and their ledger names), offscreen, `--timeout 900`, selected by name, outside the E list; log `area-run.log`
+- [X] T009 Area tests (cycle-time rule 2b, touched `tests/gui` and `src/gui`): first the tests of the bar's controls (`test_ai_activity_view`, `test_ai_connection_wiring`, `test_connection_status_indicator`, `test_storage_status`, `test_studio_storage`, and the factory batch tests), then every test registered from `tests/gui` (the `mg_studio_tests` programs and their ledger names), offscreen, `--timeout 900`, selected by name, outside the E list; log `area-run.log`
 - [ ] T010 `ctest --preset agent-ninja-product` is the gate's (CMake changed by T003); left to the integration build and the gate, named in the report
 - [X] T011 Re-read the places listed in plan.md "Same pattern elsewhere" at the branch tip and correct the table if a line moved or a place was added (FR-005); none of them is changed
 - [ ] T012 Renew the generated lists in a separate last commit, if any list names test programs or ledger test names
