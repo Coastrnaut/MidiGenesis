@@ -265892,17 +265892,51 @@
       "spec_path": "specs/5234-mg-5234-studio-profile-switch",
       "scope": "The studio has no switch for a profile of its own (settings file, recent songs, app data, credential store: the fields exist in MainWindow::Options, main.cpp doesn't set them), so the studio.startup* tests start the program with the person's real settings and read the stored Claude key",
       "acceptance": "AC-1: a command-line switch gives the studio its own settings file, recent songs, app data and credential store; AC-2: every studio.startup* test uses it and touches none of the person's settings or stored keys; AC-3: a planted fault that drops the switch in one test turns a guard red",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c7e3200f225afba4d961077950c2a151957dcd14",
       "started_utc": null,
-      "updated_utc": "2026-12-27T14:56:35+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-28T23:42:07+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261228T161514Z/configure.log",
+          "log_sha256": "35685a4f3eb768e21dce8bb936282f2c9345c9446e61dec157578fc8beb324da",
+          "kind": "native-windows",
+          "run_id": "20261228T161514Z",
+          "tests": "^(test_studio_own_profile|test_studio_profile|build\\.studio_own_profile|studio\\.startup_own_profile|gui\\.studio_missing_runtime|release\\.offline_smoke|release\\.offline_pre_acceptance)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261228T161514Z/build-release.log",
+          "log_sha256": "486fcd6fe444e936f2a7e95beaeaa83acc0d18975d05d370ca5b212fbbb5ec26",
+          "kind": "native-windows",
+          "run_id": "20261228T161514Z",
+          "tests": "^(test_studio_own_profile|test_studio_profile|build\\.studio_own_profile|studio\\.startup_own_profile|gui\\.studio_missing_runtime|release\\.offline_smoke|release\\.offline_pre_acceptance)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261228T161514Z/test-product.log",
+          "log_sha256": "9cb93eeaad3ab580fc0c1c6bd94bf254c85be5a1ee4a63abc84c86bf8ab9eaff",
+          "kind": "native-windows",
+          "run_id": "20261228T161514Z",
+          "tests": "^(test_studio_own_profile|test_studio_profile|build\\.studio_own_profile|studio\\.startup_own_profile|gui\\.studio_missing_runtime|release\\.offline_smoke|release\\.offline_pre_acceptance)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261228T161514Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the start check reading of 2026-12-27; reserved 2026-12-27 01:35"
+        "from the start check reading of 2026-12-27; reserved 2026-12-27 01:35",
+        "Gate 12 (MG-1807 run 20261228T161514Z, gated commit c7e3200f22): 5376 passed, 8 skipped, none failed, known-flaky empty. Its own tests (7: test_studio_own_profile, test_studio_profile, build.studio_own_profile, studio.startup_own_profile, gui.studio_missing_runtime, release.offline_smoke, release.offline_pre_acceptance) passed in that run. Outside converge read at 2307dab05e; requirements.md confirmed by outside readers (the last box at 6ce317f03b); no open box in tasks.md or the checklists at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266119,19 +266153,53 @@
       "spec_path": "specs/5240-mg-5240-limits-count-enough",
       "scope": "The studio limits count too little: an error answer without usage counts 0 (also 5xx, budget.cpp), usage without token counts counts 0 (qt/llm.cpp), and returned thinking blocks are missing from the reserve (budget.cpp)",
       "acceptance": "AC-1: an error answer without usage, 5xx included, is booked at its reserve, not 0; AC-2: usage without token counts is booked at the reserve; AC-3: the reserve includes returned thinking blocks; AC-4: planted faults for each turn their tests red",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c7e3200f225afba4d961077950c2a151957dcd14",
       "started_utc": null,
-      "updated_utc": "2026-12-27T21:11:30+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-28T23:41:57+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261228T161514Z/configure.log",
+          "log_sha256": "35685a4f3eb768e21dce8bb936282f2c9345c9446e61dec157578fc8beb324da",
+          "kind": "native-windows",
+          "run_id": "20261228T161514Z",
+          "tests": "^(core\\.mg5240_|core\\.api_verb_route$|core\\.r6_multikey_failure_costs$|backlog\\.mg_5240\\.|test_mg5240_failed_request_counts$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261228T161514Z/build-release.log",
+          "log_sha256": "486fcd6fe444e936f2a7e95beaeaa83acc0d18975d05d370ca5b212fbbb5ec26",
+          "kind": "native-windows",
+          "run_id": "20261228T161514Z",
+          "tests": "^(core\\.mg5240_|core\\.api_verb_route$|core\\.r6_multikey_failure_costs$|backlog\\.mg_5240\\.|test_mg5240_failed_request_counts$)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261228T161514Z/test-product.log",
+          "log_sha256": "9cb93eeaad3ab580fc0c1c6bd94bf254c85be5a1ee4a63abc84c86bf8ab9eaff",
+          "kind": "native-windows",
+          "run_id": "20261228T161514Z",
+          "tests": "^(core\\.mg5240_|core\\.api_verb_route$|core\\.r6_multikey_failure_costs$|backlog\\.mg_5240\\.|test_mg5240_failed_request_counts$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261228T161514Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "from the outside reading of the cost places (O2 to O4); first in gate 11; reserved 2026-12-27",
         "Lead 2026-12-27, one more point found on the Mac by a trial build: the AI verb route compares times for missing and still-known calls; if the clock goes back between a call and a cost decision, the new record is called damaged and the next decision counts the call twice (too much, never too little; it can block sending until a second decision). Give the decision the later of now and the latest listed call plus 1 ms.",
-        "spec_path set to the folder that main holds since gate 11; the folder it named does not exist (spec_path changed from specs/5240-mg-5240-studio-limits-count-in-full to specs/5240-mg-5240-limits-count-enough)"
+        "spec_path set to the folder that main holds since gate 11; the folder it named does not exist (spec_path changed from specs/5240-mg-5240-studio-limits-count-in-full to specs/5240-mg-5240-limits-count-enough)",
+        "Gate 12 (MG-1807 run 20261228T161514Z, gated commit c7e3200f22): 5376 passed, 8 skipped, none failed, known-flaky empty. Its own tests (10: core.mg5240_* five, core.api_verb_route, core.r6_multikey_failure_costs, test_mg5240_failed_request_counts, backlog.mg_5240.* two) passed in that run. Outside converge read at ca42fe2193 (no code change after it); requirements.md confirmed by an outside reader; no open box in tasks.md or the checklists at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267172,7 +267240,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T06:57:22+00:00",
+  "updated_utc": "2026-12-28T23:42:10+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
