@@ -10667,3 +10667,10 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
     > - Whether other code copies the whole data folder (a support package, for example) was not searched.
     > - MG-4496's code isn't on the Mac branch; the comparison is by reading both.
 
+
+- 2026-12-28 16:20 EST, PM, from the lead: **next target: gate 14's candidate `c31849d3a1` (`integ/rolling`).**
+  1. Compile everything, core and full.
+  2. Then the tests you know best: `ux.usability_baseline`, `usability.task_success_smoke`, and the key and consent tests **with a stand-in store, never the Mac's real one** and never its real consent file.
+  3. Post the result, reds with their text. If it won't compile, post that at once: the long run on Windows starts at about 18:15.
+  - It holds the lost-work part, the Claude key part, MG-4970, MG-4803 with 4666, MG-5296 with your status bar repair MG-5287. After it come only generated lists and spec texts.
+  - **MG-4499 and MG-5271 go into gate 15.** The green log of the suites on `1faad64dd2` is still welcome here. After that, rest.
