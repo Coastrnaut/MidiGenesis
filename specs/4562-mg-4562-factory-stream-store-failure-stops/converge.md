@@ -47,3 +47,5 @@ followed it. Their findings, copied without a result of the recorder's own:
 
 Later: closeout/judge-faults-34a.md (69ac74aed6) and closeout/judge-faults-18.md (bbeace9d79) read the plant runs behind T011-T014. judge-faults-34a.md
 also notes 4562-no-stop-coming and 4562-no-model-look are red but no task names them.
+
+Recorder's note (not part of the outside readings): B1 was already repaired by 0a5b8c36ec: spec.md:177 (SC-001) and spec.md:167 (the table row) name core.factory_run for the exact count.

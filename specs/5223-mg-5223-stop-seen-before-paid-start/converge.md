@@ -90,3 +90,5 @@ These findings are open (none of them is in the code):
 ## Tasks
 
 T001-T015 are ticked with sources. Open: T016, T017 and T018 (this file). See C-4.
+
+Recorder's note (not part of the outside reading): C-1 and C-2 were already repaired by 0a5b8c36ec, before this reading was copied: spec.md:179 (the FR-005 row names the two counts explained under SC-005) and spec.md:222-224 (the quote matches docs/cli/README.md:784-785 word for word).
