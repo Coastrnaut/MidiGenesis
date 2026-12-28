@@ -7,25 +7,25 @@
 ## Content Quality
 
 - [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] Focused on user value and business needs
+- [x] Written for non-technical stakeholders
+- [x] All mandatory sections completed
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
+- [x] Success criteria are measurable
+- [x] Success criteria are technology-agnostic (no implementation details)
 - [ ] All acceptance scenarios are defined
 - [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] Scope is clearly bounded
 - [ ] Dependencies and assumptions identified
 
 ## Feature Readiness
 
 - [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
+- [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
 - [ ] No implementation details leak into specification
 
@@ -36,3 +36,8 @@
   by yourself", so every box stays open for an outside reader. Self-check found no [NEEDS CLARIFICATION] marker; product names
   (Create, Section edit, Global change, New song with AI) are product-facing, not implementation details; the `call_record`
   mention in Assumptions is a fact the reader may want moved to plan.md.
+- 2026-12-28: eight boxes ticked by hand from the outside reader's written report C:/GIT/MidiGenesis-tmp/closeout/converge-5284-g15.md
+  (Question 3, "requirements.md (16 items), in short": the other eight are met): user value, non-technical, mandatory sections, no
+  markers, success criteria measurable and technology-agnostic, scope, primary flows. The six it calls open by S1 to S8 carry the
+  mending sentences, and the two "no implementation details" items lost `call_record` and `ai_verb_panel.cpp` from the Assumptions
+  (now in research.md); all eight wait for the next reading.

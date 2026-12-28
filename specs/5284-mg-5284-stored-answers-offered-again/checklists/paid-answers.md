@@ -31,8 +31,8 @@ implementation work is complete.
 ## Requirement Consistency
 
 - [ ] CHK010 Do FR-001 and FR-002 agree with MG-5231's take-for-use between windows, so that two windows still can't apply one answer? [Consistency, Spec §FR-005, research R1]
-- [ ] CHK011 Is ruling 487 (Ask and declined marked once shown) kept unchanged and stated as kept? [Consistency, Spec §FR-007]
-- [ ] CHK012 Do the read-only rules agree across FR-011, the edge cases and the contract (shown, nothing applied, nothing renamed)? [Consistency, Spec §FR-011, contract]
+- [x] CHK011 Is ruling 487 (Ask and declined marked once shown) kept unchanged and stated as kept? [Consistency, Spec §FR-007]
+- [x] CHK012 Do the read-only rules agree across FR-011, the edge cases and the contract (shown, nothing applied, nothing renamed)? [Consistency, Spec §FR-011, contract]
 - [ ] CHK013 Do the requirements agree with MG-4803 (no text or path in the call record, answers with a stored file not named as not kept)? [Consistency, Spec §FR-012, §Assumptions]
 
 ## Scenario and Edge Case Coverage
@@ -40,20 +40,20 @@ implementation work is complete.
 - [ ] CHK014 Is an edit brought back after the song changed covered, with what the person keeps? [Coverage, Spec §FR-003, §US1]
 - [ ] CHK015 Are two studio windows on one song, and another studio opening the song between a take and a store, addressed? [Edge Case, Spec §Edge Cases, research R1]
 - [ ] CHK016 Is a song record that can't be read, a stored file that vanished or can't be read, and a file that can't be renamed after the store covered, each on the safe side? [Edge Case, Spec §Edge Cases]
-- [ ] CHK017 Is a whole answer that came after Cancel covered? [Coverage, Spec §FR-008]
+- [x] CHK017 Is a whole answer that came after Cancel covered? [Coverage, Spec §FR-008]
 - [ ] CHK018 Is the stop between storing a new song's folder and its mark named, with its effect? [Edge Case, research R5, contract]
 
 ## Money, Privacy and Measurability
 
-- [ ] CHK019 Is it stated that nothing in this feature sends, resends, books, settles or closes a request? [Completeness, Spec §FR-012]
+- [x] CHK019 Is it stated that nothing in this feature sends, resends, books, settles or closes a request? [Completeness, Spec §FR-012]
 - [ ] CHK020 Is what the opening line may newly hold listed, and is it free of text? [Measurability, Spec §FR-004, data-model]
-- [ ] CHK021 Can each success criterion be measured from the files, the song and the shown text alone? [Measurability, Spec §SC-001..SC-005]
-- [ ] CHK022 Are the tests required to use the scripted stand-in and real process stops at the planted points? [Measurability, Spec §FR-013]
+- [x] CHK021 Can each success criterion be measured from the files, the song and the shown text alone? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK022 Are the tests required to use the scripted stand-in and real process stops at the planted points? [Measurability, Spec §FR-013]
 
 ## Dependencies and Assumptions
 
 - [ ] CHK023 Are the dependencies on MG-5231, MG-4803 and ruling 450 named, and the Claude Code route and the song's task record stated as outside? [Dependency, Spec §Assumptions]
-- [ ] CHK024 Are the words the person sees listed for the owner and marked as defaults? [Assumption, contract]
+- [x] CHK024 Are the words the person sees listed for the owner and marked as defaults? [Assumption, contract]
 
 ## Notes
 
@@ -62,3 +62,9 @@ implementation work is complete.
   CHK004 and CHK012 failed on the first draft (a new song's answer applied but not stored had no place; a taken answer in a
   read-only window wasn't said); FR-009, FR-011 and the Edge Cases were corrected before this list was committed. The writer
   finds the other items met by the text as it stands; that is not a tick.
+- 2026-12-28: CHK011, CHK012, CHK017, CHK019, CHK021, CHK022 and CHK024 ticked by hand from the outside reader's written report
+  C:/GIT/MidiGenesis-tmp/closeout/converge-5284-g15.md (Question 3, "Met: 7"). The sentences they judge stand: ruling 487 in FR-007
+  and the plan, FR-011 and the read-only edge case (the contract's read-only rows say the same), FR-008 (now with the reader's note
+  that MG-5231 built it, M1), FR-012 (with S4's kept line, as the reader asked), SC-001..SC-005 (SC-003 with S1's "one press"),
+  FR-013, and the contract's "defaults" with the reader's words. The 17 open items carry the reader's mending sentences and wait
+  for the next reading.
