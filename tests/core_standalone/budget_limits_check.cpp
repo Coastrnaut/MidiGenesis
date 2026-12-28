@@ -855,8 +855,8 @@ void unknownCostCase() {
     auto thisUnknown = l.reserve(request(kNow, "claude", sp, std::nullopt));
     expect(!thisUnknown.ok() && thisUnknown.error().code == ws::kSongCostUnknownCode, "this request's unknown cost refuses too");
     if (!thisUnknown.ok())  // A39: a price is what helps, or no cost limit
-        expect(thisUnknown.error().message.find("this model has no price; nothing was sent. Enter a price in the Provider studio (Cost and budget), or remove the limit") !=
-                       std::string::npos &&
+        expect(thisUnknown.error().message.find("this model has no price; nothing was sent. Enter a price") != std::string::npos &&
+                   thisUnknown.error().message.find("remove the limit") != std::string::npos &&
                    thisUnknown.error().message.find("raise it") == std::string::npos,
                "the sentence: " + thisUnknown.error().message);
 }
@@ -1160,8 +1160,10 @@ void wayOutCase() {
         expect(!r.ok(), d + ": refused");
         if (r.ok()) continue;
         const std::string page = d == "requests" || d == "tokens" ? "AI settings (Provider parameters)" : "the Provider studio (Cost and budget)";
-        expect(r.error().message.find("The limit is set in " + page + "; raise it there, or choose Start a new count beside it to count this song again from 0") != std::string::npos,
-               d + ": the way out: " + r.error().message);
+        // A39: with no price, raising the limit or a new count does not help; a price or no limit does.
+        const std::string way = d == "cost_unknown" ? std::string("nothing was sent. Enter a price, or remove the limit, in ") + page
+                                                    : "The limit is set in " + page + "; raise it there, or choose Start a new count beside it to count this song again from 0";
+        expect(r.error().message.find(way) != std::string::npos, d + ": the way out: " + r.error().message);
         expect(r.error().message.find("open the studio again") == std::string::npos, d + ": no restart advice");
     }
 }

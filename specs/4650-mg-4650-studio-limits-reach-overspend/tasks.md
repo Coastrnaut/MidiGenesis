@@ -149,6 +149,13 @@ targets touched so far.
   request limit set high), and the window with no song sends through the Composer session as MG-4287's no-song tests do (its
   AI song flow request did not reach the test's MOCK). Their expected sentences are unchanged. build.studio_own_profile was red
   on the count file's place when no settings file is named; it now uses the profile's folder (src/qt/provider_parameters.cpp).
+- Wording round A39-A44 (C:/GIT/MidiGenesis-tmp/closeout/wording-gate-12.md; red: wording-red.log, 13 tests red on their own
+  sentence; green: wording-green.log): the sentence checks of test_mg4650_song_limits, test_mg4735_one_count and
+  shared_spend_count_check now expect the new words (the counts of the song and this window; "since this window opened or since
+  its newest new count"), and new checks were added (A39 in budget_limits_check unknownCostCase, A40 clockBehindRefused, A43
+  paramsNewCount). backlog.mg_4650.core_refusal_names_way (wayOutCase) was green before the round and red after it: it expected
+  "raise it there" also when the price is unknown, which A39 removes; it now expects "Enter a price, or remove the limit, in the
+  Provider studio (Cost and budget)" for that case, and the other three cases are unchanged.
 - Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-run-4650-4649.log, green-run-4650-4649.log (first, 5 red),
   green-run2-4650-4649.log, green-run3-4650-4649.log (71 of 71).
 

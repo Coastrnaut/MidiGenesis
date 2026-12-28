@@ -245,10 +245,11 @@ Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRe
         const std::string limit = "your cost limit of " + money(sp.maxCostMicros) + " " + sp.currency;
         // A39: with a price unknown, raising the limit does not help; the sentence names what does.
         const std::string removeIt = sp.costPlace.empty() ? std::string("remove the limit") : "remove the limit in " + sp.costPlace;
+        const std::string studio = "the Provider studio (Cost and budget)";  // where prices are entered
         if (!r.costMicros)
             return refuse("cost", kSongCostUnknownCode,
-                          limit + " cannot be checked: this model has no price; nothing was sent. Enter a price in the Provider studio (Cost and budget), or " +
-                              removeIt);
+                          limit + " cannot be checked: this model has no price; nothing was sent. " +
+                              (sp.costPlace == studio ? "Enter a price, or remove the limit, in " + studio : "Enter a price in " + studio + ", or " + removeIt));
         if (u.unknownCostAttempts > 0)
             return refuse("cost", kSongCostUnknownCode,
                           limit + " cannot be checked: an earlier request of this song has no known price; nothing was sent. R" + removeIt.substr(1) +
