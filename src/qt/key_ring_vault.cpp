@@ -71,9 +71,18 @@ std::optional<QString> CredentialKeyVault::read(const std::string& label) const 
 CredentialSource makeKeyRingCredentialSource(std::shared_ptr<CredentialKeyVault> vault, std::shared_ptr<mg::ai::KeyRingSession> session) {
     return [vault, session]() -> std::optional<QString> {
         if (!vault || !session) return std::nullopt;
-        const std::string label = session->activeLabel();
-        if (label.empty()) return std::nullopt;
-        return vault->read(label);
+        const mg::ai::KeyRingLedger ledger = session->snapshot();
+        const mg::ai::RingKey* entry = ledger.find(ledger.active);
+        if (!entry) return std::nullopt;
+        auto key = vault->read(entry->label);
+        if (!key || entry->mark.empty()) return key;
+        // MG-4882: the very key that would be sent is compared, not only the one the preflight saw.
+        std::string text = key->toStdString();
+        const bool own = mg::ai::keyHasMark(text, entry->mark);
+        mg::ai::wipeString(text);
+        if (own) return key;
+        key->fill(QChar(u'x'));
+        return std::nullopt;
     };
 }
 

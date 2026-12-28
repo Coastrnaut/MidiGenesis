@@ -1,15 +1,15 @@
 # Tasks: Offline silence, no timing text, key-check audit, egress events (MG-1367)
 
 **Input**: spec.md, plan.md, data-model.md, contracts/mg1367-contracts.md, research.md
-**Tests**: requested (ledger names, planted faults). Split proposal: 1367a = US1+US4, 1367b = US2, 1367c = US3 (plan.md).
+**Tests**: requested (ledger names, planted faults). User Story 4 (AC-4) moved to MG-4764 (lead decision 2026-12-25).
 
 **CTest regex**: `^backlog\.cap_0081\.|^ai\.call_identity$|^governance\.network_census$`
 
 **Planted faults**:
 - PF-1 capturing only during generation: the offline walk with one test-only guarded request in the "save" state; ac01 must fail naming "save".
 - PF-2 remaining budget appended to system prompt: a planted builder appends "remaining budget: 900 tokens"; ac02 must report it at `system`.
-- PF-3 record step skipped: `AiAccountService` built with the test switch `skipKeyCheckRecordForTest`; ac03 must fail (0 entries after a refused key).
-- PF-4 polling-based check with gaps: a test-only recorder that samples the counter every 50 ms instead of recording at open; the 5 ms connection is missed and ac04 must fail.
+- PF-3 record step skipped: the `recordKeyCheck` call taken out of `AiAccountService::testKey` (a patch, no test switch in the product); ac03 must fail (0 entries after a refused key).
+- PF-4 (moved to MG-4764) polling-based check with gaps: a test-only recorder that samples the counter every 50 ms instead of recording at open; the 5 ms connection is missed and ac04 must fail.
 - PF-5 (AC-5, existing): MG-1228's planted checks in `call_identity_check`.
 
 ## Phase 1: Setup
@@ -18,34 +18,39 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 [P] Create `include/midigenesis/ai/egress_events.h` and `src/ai/consent/egress_events.cpp` (mg_core, no Qt): `EgressEvent{seq, utc, kind, destination, purpose, code, durationMs}` and thread-safe `EgressEventLog` (capacity 1000, "when full, the oldest is dropped and `dropped` counts it"; seq ">= 1, gap-free per process"; destination "host:port", "no user info, path or query"; purpose "1..32 printable chars, default \"unspecified\"").
+- T002 moved to MG-4764: create `include/midigenesis/ai/egress_events.h` and `src/ai/consent/egress_events.cpp` (mg_core, no Qt): `EgressEvent{seq, utc, kind, destination, purpose, code, durationMs}` and thread-safe `EgressEventLog` (capacity 1000, "when full, the oldest is dropped and `dropped` counts it"; seq ">= 1, gap-free per process"; destination "host:port", "no user info, path or query"; purpose "1..32 printable chars, default \"unspecified\"").
 - [x] T003 [P] Create `include/midigenesis/ai/timing_terms.h` and `src/ai/consent/timing_terms.cpp` (mg_core): `findTimingTerms(const StructuredRequest&)` → `TimingMatch{word, place, offset}`, whole words elapsed|remaining|allowance, case-insensitive, over system, each turn's text and each tool result.
 
-## Phase 3: User Story 1 - offline silence in every state (P1, split 1367a)
+## Phase 3: User Story 1 - offline silence in every state (P1)
 
-- [ ] T004 [US1] Write `tests/gui/test_mg1367_offline_states.cpp` (QtTest, offscreen, `opts()` as in `tests/gui/test_provider_studio.cpp:62`): before the window, read `transportCounters()` and `egressEvents()`; walk start screen, decline the AI offer, offline generation, a note edit, save, reopen, MIDI export, close; after each state compare; fail naming the state; assert no `QNetworkAccessManager` child. The same test then repeats the walk with PF-1 (one test-only guarded request in "save") and passes only when that walk fails naming "save".
-- [ ] T005 [US1] Register `backlog.cap_0081.ac01_capture_network_traffic_during_offli` in the Qt guard of `tests/privacy_provider_r7.cmake` with `QT_QPA_PLATFORM=offscreen` and TIMEOUT 300, as its entries at :55-62 do.
+- [ ] T004 [US1] Write `tests/gui/test_mg1367_offline_states.cpp` (QtTest, offscreen, `opts()` as in `tests/gui/test_provider_studio.cpp:62`): before the window, read `transportCounters()`; walk start screen, decline the AI offer, offline generation, a note edit, save, reopen, MIDI export, close; after each state compare; fail naming the state; assert no `QNetworkAccessManager` child. The same test then repeats the walk with PF-1 (one test-only guarded request in "save") and passes only when that walk fails naming "save".
+- [ ] T005 [US1] Register `backlog.cap_0081.ac01_capture_network_traffic_during_offli` in `tests/qt/CMakeLists.txt` with `QT_QPA_PLATFORM=offscreen` and TIMEOUT 300.
 
-## Phase 4: User Story 2 - no timing text (P1, split 1367b)
+## Phase 4: User Story 2 - no timing text (P1)
 
 - [ ] T006 [US2] Write `tests/ai/privacy/mg1367_timing_terms_check.cpp` (Qt-free): record the requests of `llmPlanRequest` (`src/orchestration/llm_song_plan.cpp`), the long plan outline (`src/orchestration/long_plan.cpp:100`) and `prepareBrief`/`sendBrief` (`src/orchestration/sentence_song.cpp:155-185`) through an `ai::ScriptedModelProvider`; 0 matches; PF-2 reported at `system`; whole-word rule (an identifier-like "remainingMicros" in a tool name is not matched).
 - [x] T007 [US2] Register `backlog.cap_0081.ac02_keep_timing_allowance_out_request` in `tests/privacy_provider_r7.cmake` (mg_core_tests, PASS "mg1367_timing_terms_check: OK", TIMEOUT 300).
 
-## Phase 5: User Story 3 - key-check audit (P2, split 1367c)
+- [ ] T021 [US2] Scan the offered tools too (`findTimingTerms`), the prompt catalogue, the other request builders and every request of a tool loop; a planted tool description is caught; `core.mg1367_role_tools_timing` scans the tools of every role
 
-- [ ] T008 [US3] Add `int httpStatus = 0;` ("0 = unknown") to `KeyTestResult` and `KeyCheckEntry{utc, providerKind, code, httpStatus, saved}`, `keyCheckEntries()` (bounded 100), `setKeyCheckAudit(std::shared_ptr<AuditStore>, bool encrypt)` and the test switch to `include/midigenesis/qt/ai_account.h`.
+## Phase 5: User Story 3 - key-check audit (P2)
+
+- [ ] T008 [US3] Add `int httpStatus = 0;` ("0 = unknown") to `KeyTestResult` and `KeyCheckEntry{utc, providerKind, code, httpStatus, saved}`, `keyCheckEntries()` (bounded 100), `setKeyCheckAudit(std::shared_ptr<AuditStore>, bool encrypt)` to `include/midigenesis/qt/ai_account.h`.
 - [ ] T009 [US3] In `src/qt/ai_account.cpp` record one entry on every return of `testKey` (key.missing, key.invalid_format, key.no_tester, the tester's result); with a store and retention > 0 save `SessionAudit` "key-check-<yyyymmddThhmmssZ>" with one `AuditRecord` (provider "claude", providerKind "claude", failureCode, failureStatus); never the key.
 - [ ] T010 [US3] Write `tests/qt/test_mg1367_key_check_audit.cpp`: scripted tester returning key.invalid/401, key.valid, and a missing key; one entry each; retention 0 gives saved=false and no file; the key's text appears 0 times in the saved file bytes and entries; PF-3.
-- [ ] T011 [US3] GUI split: in `src/gui/ai_settings_page.cpp:225-249` append "(not saved: audit retention is off)" when the entry's `saved` is false; in `src/gui/ai_connection.cpp:489-509` set `httpStatus` from the connect error when it carries one.
-- [ ] T012 [US3] Register `backlog.cap_0081.ac03_record_consent_entry_failed_key_chec` in the Qt guard of `tests/privacy_provider_r7.cmake`.
+- [ ] T011 [US3] In `src/gui/ai_connection.cpp` (`keyTester`) set `httpStatus` from the connect error
+- [ ] T011b [US3] Waits for the owner: save the entries in the studio (an audit store and its retention) and the page's sentence that an entry was not saved
+- [ ] T012 [US3] Register `backlog.cap_0081.ac03_record_consent_entry_failed_key_chec` in `tests/qt/CMakeLists.txt`.
 
-## Phase 6: User Story 4 - egress events (P2, split 1367a)
+## Phase 6: User Story 4 - egress events (moved to MG-4764)
 
-- [ ] T013 [US4] In `src/qt/transport_counters.cpp` hold the process-wide `EgressEventLog`; add `egressEvents()` to `include/midigenesis/qt/transport_counters.h`.
-- [ ] T014 [US4] Add `std::string purpose = "unspecified";` to `GuardedHttpRequest` (`include/midigenesis/qt/llm.h`); in `src/qt/llm.cpp` record `open` right after `detail::countNetworkObject()` and `end` (code, steady-clock duration) on the plain GET return and the final return; destination from `out.decision.url` host and port only.
-- [ ] T015 [US4] Write `tests/qt/test_mg1367_egress_loopback.cpp` with `tests/support/mock_http_server.h`: 5 loopback requests (one answering at once, its end event present with duration_ms <= 5) give 5 open + 5 end events, seq gap-free and equal to the network-object delta; a policy-refused request gives 0 events; PF-4.
-- [ ] T016 [US4] Write `tests/ai/privacy/mg1367_egress_events_check.cpp` (Qt-free): bound 1000, drop-oldest with `dropped`, destination stripping of user info/path/query, purpose length rule.
-- [ ] T017 [US4] Register `backlog.cap_0081.ac04_record_egress_connection_event` (Qt test) and the Qt-free check in `tests/privacy_provider_r7.cmake`.
+MG-4764 builds these on the per-call log of MG-1228, so that there is one log. The lines are its starting point, not work here.
+
+- T013 moved to MG-4764: In `src/qt/transport_counters.cpp` hold the process-wide `EgressEventLog`; add `egressEvents()` to `include/midigenesis/qt/transport_counters.h`.
+- T014 moved to MG-4764: Add `std::string purpose = "unspecified";` to `GuardedHttpRequest` (`include/midigenesis/qt/llm.h`); in `src/qt/llm.cpp` record `open` right after `detail::countNetworkObject()` and `end` (code, steady-clock duration) on the plain GET return and the final return; destination from `out.decision.url` host and port only.
+- T015 moved to MG-4764: Write `tests/qt/test_mg1367_egress_loopback.cpp` with `tests/support/mock_http_server.h`: 5 loopback requests (one answering at once, its end event present with duration_ms <= 5) give 5 open + 5 end events, seq gap-free and equal to the network-object delta; a policy-refused request gives 0 events; PF-4.
+- T016 moved to MG-4764: Write `tests/ai/privacy/mg1367_egress_events_check.cpp` (Qt-free): bound 1000, drop-oldest with `dropped`, destination stripping of user info/path/query, purpose length rule.
+- T017 moved to MG-4764: Register `backlog.cap_0081.ac04_record_egress_connection_event` (Qt test) and the Qt-free check in `tests/privacy_provider_r7.cmake`.
 
 ## Phase 7: User Story 5 - call record (P3, existing)
 
@@ -58,12 +63,12 @@
 
 ## Dependencies
 
-T001 → T002/T003 [P] → US1 needs T002+T013 (events read in the walk) ; US2 needs T003 ; US3 independent ; US4 needs T002 → T019 → T020.
+T001 → T003 → US2; US1 and US3 independent → T019 → T020. MG-4764 (US4) needs MG-1228; nothing here waits for it.
 
 ## Parallel
 
-T002 ‖ T003 ‖ T008; T018 any time; US2 and US3 in parallel with US4.
+T003 ‖ T008; T018 any time; US1, US2 and US3 in parallel.
 
 ## Strategy
 
-MVP: US1 + US4 (1367a). 20 tasks: US1 2, US2 2, US3 5, US4 5, US5 1. About 5 h in total; split as above.
+MVP: US1. 16 tasks: setup 1, foundational 1, US1 2, US2 3, US3 6, US5 1, polish 2. Six more (T002, T013-T017) moved to MG-4764.

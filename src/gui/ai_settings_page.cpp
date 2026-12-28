@@ -410,6 +410,8 @@ QString AiSettingsPage::stopUsingKeyFile() {
     const QString text = tr("MidiGenesis no longer uses the key file %1. The file itself was not deleted. %2")
                              .arg(file, account_->keyState() == qt::KeyState::Stored
                                             ? tr("Claude can still use the key stored in %1.").arg(account_->backendName())
+                                        : account_->keyState() == qt::KeyState::Unreadable
+                                            ? qt::keyStateText(qt::KeyState::Unreadable)  // MG-4855: do not ask for a key
                                             : claudeWithoutStoredKey());
     sayAboutKeys(text);
     post(text, false);

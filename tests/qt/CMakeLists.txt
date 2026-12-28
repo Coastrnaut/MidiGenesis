@@ -51,8 +51,12 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1365 FR-001 as reworded (lead ruling for research R161): the passed proxy rule; this computer and an approved LAN
     # server go direct, never through a proxy; an approved remote host keeps this computer's proxy settings (MG-1196, MG-4072).
     add_test(NAME backlog.cap_0079.ac01_close_redirect_proxy_allowlist_bypas COMMAND mg_qt_tests test_local_compatible
-             lanServerNeverUsesAProxy loopbackPostNeverUsesAProxy)
+             lanServerNeverUsesAProxy loopbackPostNeverUsesAProxy proxyVariablesAreIgnoredForThisComputer)
     set_tests_properties(backlog.cap_0079.ac01_close_redirect_proxy_allowlist_bypas PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1367 (CAP-0081 AC-3): every key check leaves one entry, never the key (tests/qt/test_mg1367_key_check_audit.cpp).
+    add_test(NAME backlog.cap_0081.ac03_record_consent_entry_failed_key_chec COMMAND mg_qt_tests test_mg1367_key_check_audit)
+    set_tests_properties(backlog.cap_0081.ac03_record_consent_entry_failed_key_chec PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2321 (R8-048, extends MG-105): batch takes keep their index and origin; their MIDI equals a single export.
     add_test(NAME backlog.r8_048.ac01 COMMAND mg_qt_tests test_mg2321_batch_take_origin)
@@ -639,6 +643,10 @@ if(MIDIGENESIS_BUILD_QT)
         mg_add_qtest(mg_studio_tests ${n} ${src})
         target_link_libraries(${n} PRIVATE mg_gui Qt6::Widgets Qt6::Network)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
+        if(n STREQUAL "test_mg1320_consent_windows")  # MG-1320: reads the consent register of the repository
+            target_compile_definitions(${n} PRIVATE MG_SOURCE_ROOT="${PROJECT_SOURCE_DIR}")
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_glossary_tooltips")  # MG-1707: reads the user guide's Studio words section
             target_compile_definitions(${n} PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
         endif()
@@ -708,13 +716,17 @@ if(MIDIGENESIS_BUILD_QT)
             target_compile_definitions(${n} PRIVATE MG_SRC_DIR="${PROJECT_SOURCE_DIR}/src")
         endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|mg4353_revoke|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced)$")
+        if(n MATCHES "^test_(cli_send_preview|mg4353_revoke|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced|mg1320_consent_windows)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
     endforeach()
+    # MG-1367 (CAP-0081 AC-1): eight offline states without a connection or a name lookup (tests/gui/test_mg1367_offline_states.cpp).
+    add_test(NAME backlog.cap_0081.ac01_capture_network_traffic_during_offli COMMAND mg_studio_tests test_mg1367_offline_states)
+    set_tests_properties(backlog.cap_0081.ac01_capture_network_traffic_during_offli PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1522 (CAP-0173 AC-1): the ledger name of the keyboard-only guided export test (tests/gui/test_export_dialog_keyboard.cpp, offscreen).
     add_test(NAME backlog.cap_0173.ac01_export_dialog_keyboard_only COMMAND mg_studio_tests test_export_dialog_keyboard)
     set_tests_properties(backlog.cap_0173.ac01_export_dialog_keyboard_only PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -733,6 +745,10 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_experiment_monitor PROPERTIES TIMEOUT 180)
     # MG-3603: the proof E window over captured replies (offscreen, bounded).
     set_tests_properties(test_proof_e_gui PROPERTIES TIMEOUT 300)
+    # MG-1365 (CAP-0079 AC-2): the local-share line of a brief sent from the studio window; the Qt-free half is ac02.
+    add_test(NAME backlog.cap_0079.ac02_window COMMAND mg_studio_tests test_proof_e_gui localReadingIsLoggedBeforeTheBriefSend)
+    set_tests_properties(backlog.cap_0079.ac02_window PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1316: the studio window's Retry this step after a rate-limited plan request (offscreen, scripted mock, no provider).
     add_test(NAME test_ai_song_flow_retry_rate_limited COMMAND mg_studio_tests test_ai_song_flow retryRateLimitedPlanStep)
     set_tests_properties(test_ai_song_flow_retry_rate_limited PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen ENVIRONMENT

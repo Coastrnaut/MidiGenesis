@@ -3676,7 +3676,7 @@ struct ChainBuilder {
                 };
             } else {
                 auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(false));
-                g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                g_ring->setKeyStore(vault);
                 credential = qt::makeKeyRingCredentialSource(vault, g_ring);
             }
             g_ringWire = wire;
@@ -7586,6 +7586,9 @@ int localPortOf(const QString& url) {
     return u.port(qt::kLmStudioDefaultPort);
 }
 
+// A practice run reads ring keys only from a planted test vault.
+bool testVaultPrefix(const QString& p) { return p.startsWith("MidiGenesis/test/") && p.endsWith('/') && p.size() > 17; }
+
 int cmdConnect(const Args& a) {
     const QString outDir = a.get("out");
     if (outDir.isEmpty()) return 2;
@@ -7595,6 +7598,11 @@ int cmdConnect(const Args& a) {
     const bool doLocal = a.get("local", "yes") != "no";
     if (g_share.ring && a.v.count("key-file")) {  // MG-3452: one key source only; the ring never reads a key file
         std::fprintf(stderr, "usage: connect takes its key from the key ring with --share; drop --key-file\n");
+        return 2;
+    }
+    const QString testVault = a.get("vault-prefix");  // MG-4882: with it a mock run reads its key as a real run does
+    if (!testVault.isEmpty() && !(g_share.ring && g_share.mock && testVaultPrefix(testVault))) {
+        std::fprintf(stderr, "usage: --vault-prefix MidiGenesis/test/<name>/ is for connect with --share and --mock yes only\n");
         return 2;
     }
     const auto before = qt::transportCounters();
@@ -7619,21 +7627,27 @@ int cmdConnect(const Args& a) {
                 failed = true;
             } else {
                 std::function<std::optional<QString>()> credential;
-                if (g_share.mock) {
+                if (g_share.mock && testVault.isEmpty()) {
                     g_ring->setCredentialCheck([](const std::string&) { return true; });
                     const std::string label = g_ring->activeLabel();
                     if (!label.empty()) key = "sk-ant-mock-c15-" + label + std::string(24, '0');  // MOCK key, never real
                 } else {
-                    auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(false));
-                    g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                    auto vault = std::make_shared<qt::CredentialKeyVault>(
+                        credentialStore(g_share.mock), testVault.isEmpty() ? QString::fromLatin1(qt::kKeyRingCredentialPrefix) : testVault);
+                    g_ring->setKeyStore(vault);
                     credential = qt::makeKeyRingCredentialSource(vault, g_ring);
-                    if (auto k = credential()) {
+                    const ai::KeyRingLedger ringNow = g_ring->snapshot();
+                    const ai::RingKey* active = ringNow.find(ringNow.active);
+                    if (const auto own = active ? ai::ownKeyStored(*active, *vault) : okStatus(); !own.ok()) {  // MG-4882
+                        c["error_code"] = own.error().code;
+                        c["error_message"] = own.error().message;
+                    } else if (auto k = credential()) {
                         key = k->toStdString();
                         k->fill(QChar(u'x'));
                     }
                 }
                 if (key.empty()) {
-                    c["error_code"] = "keyring.no_usable_key";
+                    if (!c.contains("error_code")) c["error_code"] = "keyring.no_usable_key";
                     failed = true;
                 } else {
                     ai::registerSessionSecret(key);
@@ -10532,7 +10546,7 @@ int cmdPreflightProbe(const Args& a) {
     QString prefix = QString::fromLatin1(qt::kKeyRingCredentialPrefix);
     const QString testPrefix = a.get("vault-prefix");
     if (g_share.mock) {
-        if (!testPrefix.startsWith("MidiGenesis/test/") || !testPrefix.endsWith('/') || testPrefix.size() <= 17) {
+        if (!testVaultPrefix(testPrefix)) {
             std::fprintf(stderr, "usage: a mock preflight reads only a planted test vault: give --vault-prefix MidiGenesis/test/<name>/\n");
             return 2;
         }
@@ -10568,7 +10582,7 @@ int cmdPreflightProbe(const Args& a) {
     std::string masked;
     if (ringOk) {
         auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(g_share.mock), prefix);
-        g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+        g_ring->setKeyStore(vault);
         const ai::KeyRingLedger l = g_ring->snapshot();
         const double used = static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
         r["combined_cap_usd"] = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
@@ -10580,7 +10594,9 @@ int cmdPreflightProbe(const Args& a) {
         if (active.empty()) blocked.push(Json("keyring." + ai::rolloverReasonName(d.reason) + ": no key in the ring can be used"));
         if (!active.empty()) {
             present = vault->has(active);
-            if (auto key = vault->read(active)) {
+            if (const auto own = ai::ownKeyStored(*l.find(active), *vault); !own.ok()) {  // MG-4882
+                blocked.push(Json(own.error().code + ": " + own.error().message));
+            } else if (auto key = vault->read(active)) {
                 loaded = true;
                 std::string k = key->toStdString();
                 masked = k.size() >= 4 ? "..." + k.substr(k.size() - 4) : "...";

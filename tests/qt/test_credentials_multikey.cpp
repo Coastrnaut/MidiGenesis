@@ -126,6 +126,12 @@ void TestCredentialsMultikey::ringSourceFollowsTheActiveLabel() {
     QVERIFY(session->creditExhausted("k1").ok());
     QCOMPARE(session->activeLabel(), std::string("k2"));
     QCOMPARE(source().value_or(QString()).toStdString(), b);
+    // MG-4882: a key another ring stored under the label after the preflight is not handed out.
+    l.find("k1")->mark = mg::ai::makeKeyMark(a);
+    auto marked = makeKeyRingCredentialSource(vault, std::make_shared<mg::ai::KeyRingSession>(l, nullptr));
+    QCOMPARE(marked().value_or(QString()).toStdString(), a);
+    QVERIFY(vault->put("k1", b).ok());
+    QVERIFY(!marked().has_value());
     // A key read through the vault is a registered session secret: redaction masks it.
     QVERIFY(!redactSecrets(QString::fromStdString("echo " + b)).contains(QString::fromStdString(b)));
 }

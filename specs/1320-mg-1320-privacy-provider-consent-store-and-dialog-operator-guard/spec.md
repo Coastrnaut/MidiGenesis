@@ -15,7 +15,7 @@ MidiGenesis asks for consent before any provider is contacted (MG-171, MG-486, M
 places: the studio window's network consent dialog (opened from the main window, the provider studio, the composer
 session, the AI connection flow and the studio shell), the Connect Claude dialog (pressing Connect with the statement
 shown is the consent), the Claude Code (subscription) consent box before the first send of a project, the studio CLI's `studio consent record --i-agree`, and the factory batch plan approval
-(`factory batch consent --plan-sha256`). Each was reviewed when it was built, but there is no single list of them, no
+(`factory consent --plan-sha256`). Each was reviewed when it was built, but there is no single list of them, no
 record of how each behaves for a keyboard user and a pointer user, and nothing stops a later change from making "allow"
 the default action of one of them. A dark pattern in one entry point (allow preselected, allow bigger or first, wording
 that hides what is sent) would undo the offline-first rule without any test noticing.
@@ -72,6 +72,19 @@ Lead decisions recorded as reversible defaults; the code moved since the spec-ah
   dialog and Connect Claude entries.
 - Q: Does the register change any consent text? → A: No. It copies the shown wording; the product's consent texts are
   unchanged (a change would need the owner's yes).
+
+### Session 2026-12-25 (outside converge, from the code)
+
+Lead decisions recorded as reversible defaults.
+
+- Q: Was the register right? → A: No. The network consent dialog opened with the focus on a scope choice, not on Do not
+  allow; "Use <model>" in Connect Claude gives a consent but was recorded as another control, and the window put the focus on
+  it, so Space connected a model that is not an Opus model; the recorded Tab order of Connect Claude, one factory control and
+  the factory command name did not match the code; the local and local-network text numbers were missing. The register and the
+  two first-focus faults are corrected, and the guard now checks these points.
+- Q: Who checks the register against the running windows? → A: `test_mg1320_consent_windows`, part of this feature, no longer
+  a split. The two message boxes have buttons without object names, so the guard does not look for these; the window test
+  checks their text, first focus and default button.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -186,8 +199,16 @@ passes; the read-out lists the pending count.
   that entry point and no other.
 - **FR-010**: The register MUST hold no credentials, prompts, personal names, e-mail addresses or personal paths; tests
   make zero outbound connections and read only the repository and planted files.
-- **FR-011**: The consent behaviour of every existing entry point MUST stay unchanged; this feature records and guards,
-  it does not change a dialog or command.
+- **FR-011**: The consent wording, scopes and commands of every existing entry point MUST stay unchanged. Two first-focus
+  corrections are part of this feature: the network consent dialog opens with the focus on Do not allow, and the Connect
+  Claude window never puts the focus on "Use <model>" by itself.
+- **FR-012**: Every control that gives a consent MUST be recorded as an allow control, and the guard MUST check each of
+  them. A focus that the window moves by itself after it is open MUST be recorded, and MUST never be an allow control.
+- **FR-013**: The register MUST match the code: every recorded control exists there, every recorded command and its explicit
+  option exist there, and each of the three network consent texts (provider, this computer, local network) is recorded with
+  its compiled number.
+- **FR-014**: The real windows MUST be compared with the register by real key presses: first focus, Tab order and wording are
+  the recorded ones, and Space, Enter or Escape as the first key press gives no consent.
 
 ### Key Entities
 
@@ -219,7 +240,6 @@ passes; the read-out lists the pending count.
 ## Assumptions
 
 - The entry points known today are the network consent dialog at its five opening places, the Connect Claude dialog,
-  the Claude Code consent box (src/gui/cli_send_preview.cpp), `studio consent record`, and `factory batch consent`; the guard's call-site scan decides the final list.
-- The dialogs' real keyboard and pointer behaviour is tested in the studio window's own tests; checking the register
-  against the running dialogs is a GUI split for the studio window slot.
+  the Claude Code consent box (src/gui/cli_send_preview.cpp), `studio consent record`, and `factory consent`; the guard's call-site scan decides the final list.
+- The register is checked against the running windows, without a screen, by `test_mg1320_consent_windows`.
 - Author and reviewer are recorded as roles (for example `engineering`, `research`, `owner`), never as names.

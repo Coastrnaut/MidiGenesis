@@ -35,7 +35,8 @@ private:
     QString prefix_;
 };
 
-// Credential source for the Claude adapter under a key ring: reads the session's active label on every send.
+// Credential source for the Claude adapter under a key ring: reads the session's active label on every send. A key that is not
+// the one the entry was made for (MG-4882) is never handed out.
 CredentialSource makeKeyRingCredentialSource(std::shared_ptr<CredentialKeyVault> vault, std::shared_ptr<mg::ai::KeyRingSession> session);
 
 // MG-1329: the key of a connect. With a key-ring label in the settings the source reads that label from the vault on every

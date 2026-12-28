@@ -126,15 +126,22 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
     if (!store_) return Status::fail("connect.store_missing", "no credential store is available");
     if (!consent_) return Status::fail("connect.consent_store_missing", "no consent store is available");
     previousKey_ = store_->read(target_);
+    if (!previousKey_) {  // MG-4855: "can't be read" is not "nothing stored": this attempt would replace, and a later failure delete, a key
+        const auto there = store_->holds(target_);
+        if (!there.ok() && there.error().code != "cred.unsupported")
+            return Status::fail(there.error().code, "this computer's key store can't be read right now, so an earlier key could be lost; " + there.error().message);
+        if (there.ok() && there.value())
+            return Status::fail("cred.unreadable", "something is stored in the place of the Claude key and can't be read, so it could not be put back; remove the stored key first");
+    }
     {
         auto s = open();
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
         previousRecord_ = storedRecord(*s);
     }
+    keyWritten_ = true;  // MG-4855: before the write, because a store can take the key and still report a failure
     auto w = writeClaudeKey(*store_, target_, QString::fromStdString(key));
     if (!w.ok()) return Status::fail(w.error().code, w.error().message);
-    keyWritten_ = true;
     return okStatus();
 }
 
@@ -150,6 +157,8 @@ Status StudioConnectCommitPort::recordConsent(const mg::ai::ListedClaudeModel& m
     const ConsentRequest req = consentRequestFor(p);
     if (consent_->grantFor(req) != ConsentScope::Persistent) {
         consent_->grant(req, ConsentScope::Persistent);
+        if (const QString e = consent_->lastError(); !e.isEmpty())  // MG-4855: a grant that was not saved is no grant
+            return Status::fail(e.toStdString(), "the permission to contact Claude could not be saved");
         grantedConsent_ = req;
     }
     return okStatus();
@@ -210,9 +219,14 @@ std::vector<std::string> StudioConnectCommitPort::notices() const {
     return out;
 }
 
-void StudioConnectCommitPort::rollback() {
-    if (!snapshotTaken_) return;
-    if (grantedConsent_ && consent_) consent_->undoGrant(*grantedConsent_);  // MG-4365: the program's own undo is no withdrawal
+Status StudioConnectCommitPort::rollback() {
+    if (!snapshotTaken_) return okStatus();
+    std::string left;  // MG-4855: what is not as it was, in the person's words
+    const auto say = [&left](const char* what) { left += (left.empty() ? "" : "; ") + std::string(what); };
+    if (grantedConsent_ && consent_) {
+        consent_->undoGrant(*grantedConsent_);  // MG-4365: the program's own undo is no withdrawal
+        if (!consent_->lastError().isEmpty()) say("the permission to contact Claude could not be withdrawn");
+    }
     grantedConsent_.reset();
     if (settingsWritten_) {
         auto s = open();
@@ -221,15 +235,32 @@ void StudioConnectCommitPort::rollback() {
         for (const auto& [k, v] : previousSettings_) s->setValue(k, v);
         setStoredRecord(*s, previousRecord_);  // MG-4379: a mode the connection had set first is "never chosen" again
         s->sync();
+        if (s->status() != QSettings::NoError) say("the earlier AI settings could not be written back; check the provider, the model and the network mode");
     }
     settingsWritten_ = false;
     if (keyWritten_ && store_) {
-        if (previousKey_) (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
-        else (void)store_->remove(target_);
+        // What the store holds afterwards counts, not what it answered to the write or the delete.
+        if (previousKey_) {  // MG-4060: puts the previous value back, no new key
+            (void)store_->write(target_, *previousKey_);
+            if (const auto now = store_->read(target_); now != previousKey_) {
+                const auto there = store_->holds(target_);
+                if (now) say("your earlier Claude key could not be put back, and another key is stored instead; enter the key you want to use again");
+                else if (there.ok() && !there.value())
+                    say("your earlier Claude key could not be put back, and no Claude key is stored now; enter the key you want to use again");
+                else
+                    say("it is not known which Claude key is stored now, because the key store can't be read; enter the key you want to use again");
+            }
+        } else {
+            (void)store_->remove(target_);
+            const auto there = store_->holds(target_);
+            if (there.ok() ? there.value() : there.error().code != "cred.unsupported")
+                say("the key you just entered could not be deleted and may still be stored; remove the stored key in the AI settings");
+        }
     }
     keyWritten_ = false;
     previousKey_.reset();
     snapshotTaken_ = false;
+    return left.empty() ? okStatus() : Status::fail("connect.not_put_back", left);
 }
 
 }  // namespace mg::qt

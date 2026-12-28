@@ -44,7 +44,9 @@ public:
 // keeps its code; its text is masked. The only other write is the connect rollback, which puts the previous value back.
 Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const QString& key);
 // MG-4060: the one way to read a stored Claude key for a request. cred.none: nothing is stored; another cred.* code: the
-// stored value is not a Claude key (it is left in place and must not be sent).
+// stored value is not a Claude key (it is left in place and must not be sent). MG-4855: kKeyStoreUnreadableCode: the store
+// could not say whether a key is stored, so nobody is asked to enter one.
+inline constexpr const char* kKeyStoreUnreadableCode = "cred.read_failed";
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target);
 
 // MG-4741: every platform store below asks mg::ai::credentialRefusal before it uses its backend. With MG_NO_LIVE_CALLS=1

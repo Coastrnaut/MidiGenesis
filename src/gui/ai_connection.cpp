@@ -106,7 +106,7 @@ public:
     Status storeKey(const std::string&) override { return Status::fail("connect.check_only", "a key check stores nothing"); }
     Status recordConsent(const mg::ai::ListedClaudeModel&) override { return Status::fail("connect.check_only", "a key check stores nothing"); }
     Status applyProfile(const mg::ai::ListedClaudeModel&) override { return Status::fail("connect.check_only", "a key check stores nothing"); }
-    void rollback() override {}
+    Status rollback() override { return okStatus(); }
 };
 
 mg::ai::ProviderFailure failureFromConnect(const mg::ai::ConnectError& e) {
@@ -432,6 +432,8 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             !k.ok() && (!accounts || accounts->credentialManagerChosen())) {
             r.unavailable = k.error().code == "cred.none"
                                 ? tr("no Claude key is stored; connect Claude with your API key")
+                            : k.error().code == qt::kKeyStoreUnreadableCode  // MG-4855: a key may well be stored
+                                ? QString::fromStdString(k.error().message)
                                 : tr("the stored value is not a usable Claude key (%1); connect Claude again").arg(QString::fromStdString(k.error().message));
             return r;
         }
@@ -861,9 +863,9 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
         const Result<QString> key =
             account ? Result<QString>(*account) : qt::readClaudeKey(*store, QString::fromLatin1(qt::kClaudeCredentialTarget));
         if (!key.ok()) {
-            const bool none = key.error().code == "cred.none";
+            const bool none = key.error().code == "cred.none", unread = key.error().code == qt::kKeyStoreUnreadableCode;  // MG-4855
             r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, mg::ai::kAccountUnusableCode,
-                                            (none ? "no Claude key is stored" : "the stored value is not a usable Claude key: " + key.error().message) +
+                                            (none ? "no Claude key is stored" : unread ? key.error().message : "the stored value is not a usable Claude key: " + key.error().message) +
                                                 "; nothing was sent and no other key was used");
             return r;
         }
@@ -911,6 +913,7 @@ qt::KeyTester StudioAiConnection::keyTester() const {
         r.code = (v.error.kind == K::InvalidKey || v.error.kind == K::NoAccess || v.error.kind == K::KeyFormat) ? QStringLiteral("key.invalid")
                                                                                                                  : QStringLiteral("key.unreachable");
         r.message = QString::fromStdString(mg::ai::redactKey(v.error.message, k));
+        r.httpStatus = v.error.httpStatus;  // MG-1367: for the record of the key check
         return r;
     };
 }

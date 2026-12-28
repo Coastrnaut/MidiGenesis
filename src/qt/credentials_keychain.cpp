@@ -59,6 +59,8 @@ Result<bool> KeychainCredentialStore::holds(const QString& target) const {
     wipe(r.secret);
     if (r.status == SecretStatus::Ok) return true;
     if (r.status == SecretStatus::NotFound) return false;
+    if (r.status == SecretStatus::Unavailable) return Result<bool>::fail("cred.read_failed", "no usable macOS Keychain was found");
+    if (r.status == SecretStatus::Locked) return Result<bool>::fail("cred.read_failed", "the macOS Keychain is locked or does not let this program read the key; unlock it");
     return Result<bool>::fail("cred.read_failed", "the macOS Keychain could not say whether a key is stored");
 }
 
