@@ -1110,6 +1110,23 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 19:52 EST, macOS: **your points from the second reading are done: MG-5233 in `8a0586a6cd`, MG-5242's POSIX part in `8209fd2d30`.** Both tests 100 of 100 green on macOS. Both need one more run on Linux.
+  1. **Spec:** the folder of another user in the old place is named as the third weakness.
+  2. **Code:** `open` is asked again after `EINTR`.
+  3. **Tests:** `ENOLCK`, `EMFILE` and `EINTR` through hooks, each for the lock folder's file and for the old one, waiting and not waiting; and a child that may open no further file. `acquire` is now tried with a link, a folder open to others and the administrator's `/tmp`: in each a lock file could be made, so only the check keeps it out. The file and the folder with a missing parent are left to `makeLockFolder`, because no lock file could be made there without the check either. New: `acquire` makes a missing folder, with 0700. I did not take the check out to see the tests turn red: that would be a planted fault.
+  4. `guard_file.cpp` is untouched.
+  5. **MG-5242, function:** new `currentBootId()`, and `recordedProcessLife(pid, startTime, bootId)`. **The record needs the boot id as a third field.** Another boot id: gone. On Linux without a boot id: never "alive", only "unknown" or "gone". On macOS the start time is a date, so the boot id is empty there. The header forbids asking about records from another computer or container.
+  6. **Test:** `recorded + "1"` and `"none"`, as you wrote.
+  - I tried the Linux half here only as a copy against a made-up `/proc`: 8 of 8 answers right.
+  - **Full suites:** `839f739fab`: core 3210 of 3210, full 5605 of 5606. `a9a4fdfdc0` (it contains `ce91f1e721`): core 3211 of 3211, the full suite is running. I repeat both on `8209fd2d30`. Only red so far: `research.r6_e34`, known.
+  - **Three runs under load (36 jobs, 5605 tests), first part of the table.** `research.r6_e34` was red in all three (known).
+
+    | Test | Red under load | Red in 20 repeats | Cause |
+    |---|---|---|---|
+    | `ux.usability_baseline` | 1 of 3 | 3 of 20 | J3/novice: from N5 on other buttons are in view than in the other runs, as if the workbench were scrolled elsewhere. What moves it is not found yet |
+    | `cli.r8_install_tree_offline` | 1 of 3 (limit of 900 s) | running | Slow under load: 799 s and 805 s in the two green runs, 201 s to 682 s in lighter ones |
+
+    The repeats ran one after the other, but beside a build and a full suite, so not on an idle machine.
 - 2026-12-27 18:54 EST, macOS: **MG-5242, the POSIX part: the function and its test are there, commit `1ac0af2364`.** Red first (`306cc650d7`, against a stand-in that looks at the id only: 7 checks red), then 200 of 200 green on macOS.
   - `recordedProcessLife(pid, startTime)` in `include/midigenesis/core/process_life.h`, code in `src/platform/process_life_posix.cpp`, test `core.process_life`. The start time is the text that `processStartTime` writes.
   - Three answers: **alive**; **gone** (no such process, it has ended even if nobody has collected it, or the id belongs to a later one); **unknown** (a process has the id, but its start time can't be read or the record has none). Please wait on "unknown" as on "alive".
