@@ -259,6 +259,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `instrumentBrowserStatus` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 1 | MG-515 status |
 | `saveBadge` | control | Status bar (permanent save status) | Global | Both | Always visible in the status bar; Tab focus reads "Save status: ..." | 0 | MG-342: no changes / unsaved changes / saving / saved (version N) / save failed |
 | `branchBadge` | control | Status bar (permanent active branch) | Global | Both | Always visible for song workspaces; Tab focus reads "Active branch: ..." | 0 | MG-382: text, not colour |
+| `ownProfileNote` | control | Status bar, only when the studio was started with `--profile` | Global | Both | Always visible in the status bar while the studio uses a profile of its own | 0 | MG-5234: names the profile folder and says that keys are forgotten when the studio closes; text, not colour |
 | `historyAuthor` | control | History search dialog: Author (anyone, you, any agent, system) | History | Both | Edit menu > Search history | 1 | MG-387 |
 | `historyBranch` | control | History search dialog: Branch (all or one branch) | History | Both | Edit menu > Search history | 1 | MG-387 |
 | `historyDecision` | control | History search dialog: Decision kind | History | Both | Edit menu > Search history | 1 | MG-387: reject lists versions on which a proposal was rejected |
@@ -857,6 +858,13 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `contextActionProgress` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4443 how many of the alternatives have ended; shown while a model is asked |
 | `contextActionElapsed` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4443 time since the action started; shown while a model is asked |
 | `contextActionCancel` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4443 ends the request and sends no further one; shown while a model is asked |
+| `contextActionAnswer` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4448 text of an answer that is not stored; read-only; shown while such an answer waits |
+| `contextActionAnswerNote` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4448 says what happened to the answer and why it is not stored |
+| `contextActionStoreAnswer` | control-family | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4448 tries again to store the answer in the song; nothing is sent |
+| `contextActionCopyAnswer` | control-family | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4448 copies the answer to the clipboard |
+| `contextActionSaveAnswer` | control-family | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4448 saves the answer as a file; the answer stays in the window |
+| `contextActionCreateOff` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4448 says why Create candidate is off while an answer waits |
+| `actionAnswerDropBox` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4448 question before an answer that could not be stored is lost: discard or go back |
 | `aiActivityButton` | control | Status bar (permanent, right) | Global | Both | Always visible in the status bar | 0 | MG-595 summary of AI work ('AI: idle', 'AI: 1 working, 2 to approve'); one click opens the AI activity view |
 | `dockAiActivity` | control | AI activity dock, Studio 2.0 shell (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button | 1 | MG-595 AI activity dock, hidden until opened |
 | `aiActivityView` | control | AI activity dock (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button | 1 | MG-595 what the AI is doing now, from durable records only |
@@ -942,6 +950,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `previewTrack` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
 | `providerAllowlist` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerCapabilities` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `providerLimitsRefused` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | MG-4692 names a typed limit that was not taken |
 | `providerEndpoint` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerKind` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerMaxRequests` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioMaxRequests`; consolidate in the Provider studio (flag for MG-302/303) |
@@ -1885,6 +1894,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioPricesNote` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4318 says that typed prices are not used before Apply prices |
 | `studioLimitsLost` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4379 names saved limits that cannot be read |
 | `studioLimitScope` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4735: what the limits count, in words; read-only |
+| `studioLimitsRefused` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4692 names typed limits that were not taken |
 | `studioConfirmLimits` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4379 takes the limits shown here; until then nothing is sent |
 | `studioPayloadLost` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4379 the saved payload choice cannot be read, so the payload is shown |
 | `resumeChoice` | control | Composer session, question before Resume | Compose | Both | Header > Session controls > Resume | 1 | MG-3940 the items that will continue from the saved records |
