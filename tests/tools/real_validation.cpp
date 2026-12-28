@@ -557,12 +557,15 @@ std::string lockName(mgrv::testing::BrokenLock which, const char* name) { return
 
 // Serializes the spend check and the dispatch line across concurrent real_validation processes.
 // Through the platform seam (chore C47a): on Windows the same Local\MidiGenesisRealSpendLedger mutex, waited on without
-// limit; if it cannot be created the run goes on unlocked, as before.
+// limit. held() is false when the lock can't be made; whoever takes it then refuses (MG-5239, ruling 466).
+constexpr const char* kNoSpendLock = "the lock that keeps two paid runs apart could not be made on this computer";
+std::atomic<bool> g_spendLockLost{false};  // a request was refused for it: the run ends with exit 3
 class SpendLock {
 public:
     SpendLock() : local_(localMutex()), lock_(lockName(mgrv::testing::BrokenLock::Money, "MidiGenesisRealSpendLedger")) { lock_.acquire(true); }
     SpendLock(const SpendLock&) = delete;
     SpendLock& operator=(const SpendLock&) = delete;
+    bool held() const { return lock_.held(); }
 
 private:
     // MG-1079: threads of one process are serialized here too (a platform lock may be per process, not per thread).
@@ -969,21 +972,28 @@ SpendComparison compareSpendRecords(const QString& spendFile) {
     return c;
 }
 std::string microsText(std::int64_t micros) { return usd6(static_cast<double>(micros) / 1e6) + " USD"; }
+int refuseWithoutSpendLock(const char* outcome) {
+    std::fprintf(stderr, "real.spend_lock: %s; %s\n", kNoSpendLock, outcome);
+    return 3;
+}
 // 0 = they agree, or there is no journal yet (a new one starts from the spend file's sum); 3 = refused.
 int spendRecordsGate() {
     const QString& spend = g_share.spendFile;
     if (spend.isEmpty() || !QFileInfo::exists(spend + ".journal")) return 0;
     // Names the global directly: AppleClang refuses capturing `spend` (a reference bound to a global needs no capture,
     // -Wunused-lambda-capture), while other compilers may need it captured (MAC-R8-015).
-    const auto look = [] {
+    const auto look = []() -> std::optional<SpendComparison> {
         const SpendLock lock;
+        if (!lock.held()) return std::nullopt;
         return compareSpendRecords(g_share.spendFile);
     };
-    SpendComparison c = look();
-    if (!c.agree()) {  // another process may be between its two lines of one answer: look once more
+    std::optional<SpendComparison> seen = look();
+    if (seen && !seen->agree()) {  // another process may be between its two lines of one answer: look once more
         std::this_thread::sleep_for(std::chrono::seconds(1));
-        c = look();
+        seen = look();
     }
+    if (!seen) return refuseWithoutSpendLock("nothing was changed or sent");
+    const SpendComparison& c = *seen;
     if (c.agree()) return 0;
     if (!c.error.empty()) {
         std::fprintf(stderr, "budget.records_disagree: %s; nothing was changed or sent\n", c.error.c_str());
@@ -1005,6 +1015,7 @@ int spendRecordsGate() {
 // first, so that after a failed write the same command finds the same difference again.
 int reconcileSpend(const QString& spendFile, const std::string& request) {
     const SpendLock lock;
+    if (!lock.held()) return refuseWithoutSpendLock("nothing was changed or sent");
     if (!QFileInfo::exists(spendFile + ".journal")) {
         std::fprintf(stderr, "budget.reconcile_no_match: %s; nothing was changed\n",
                      QFileInfo::exists(spendFile) ? "there is no budget journal beside the spend file; the next paid run starts a new one from the spend file's sum"
@@ -1110,6 +1121,12 @@ public:
                 s_->halted = true;
                 s_->haltReason = "real.record_write";
                 return ai::failedResponse(*this, recordRefusal());
+            }
+            if (spendLock && !spendLock->held()) {  // MG-5239 FR-022: the money limits can't be checked safely
+                s_->halted = true;
+                s_->haltReason = "real.spend_lock";
+                g_spendLockLost = true;
+                return ai::failedResponse(*this, shownRefusal("real.spend_lock", std::string(kNoSpendLock) + "; this request was not sent"));
             }
             // MG-1078 provider pin: a request for another model, or reaching another provider kind, than the run's
             // command line (and authorization record) is refused before the transport; never a silent switch.
@@ -9917,8 +9934,10 @@ bool numbersReadable(const Args& a, const QString& cmd) {
 // --require-authorization yes. A given record is always validated (dry runs too) and reported. Exit 3 on refusal,
 // before the share, the run lock or any chain. Never prints or copies the approval quote. MG-5239: a real --preflight yes needs a
 // record too, since it reads the person's key.
+bool g_mayUseClaude = false;  // set by authorizationGate: this command line can lead to a Claude request or reads the Claude key
 int authorizationGate(Args& a, const QString& cmd) {
     g_auth = Json();
+    g_mayUseClaude = false;
     if (mgrv::contactsNobody(cmd.toStdString())) return 0;  // every other command asks, also one that is added later
     if (mgrv::optionNamesFor(cmd.toStdString()).empty()) return 2;  // not a command
     const auto requireOpt = strictYesNo(a, "require-authorization", false);
@@ -9962,6 +9981,7 @@ int authorizationGate(Args& a, const QString& cmd) {
     const bool givesUp = !keyCheck && ((production && givesUpHeldRequest(a)) || (resolve && a.get("choice") == "abandon"));
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
     const bool required = keyCheck || (!givesUp && (mock ? *requireOpt : !dry));
+    g_mayUseClaude = keyCheck || (claude && !g_cli && !givesUp && !dry);
     const QString file = a.get("authorization");
     auto refuse = [&](const std::string& code, const std::string& field, const std::string& message) {
         g_auth = Json::object();
@@ -10027,6 +10047,14 @@ int authorizationGate(Args& a, const QString& cmd) {
     g_auth["sha256"] = sha.toStdString();
     if (production) g_auth["local_model"] = a.get("qwen-model", kQwenModel).toStdString();  // the paid record covers it too
     return 0;
+}
+
+// MG-5239 FR-021, ruling 466: a run that may use Claude takes the money lock once, before a key list, a key file or the key store
+// is opened. A practice run that books like a paid one needs it too.
+int spendLockGate() {
+    if (!g_mayUseClaude) return 0;
+    const SpendLock lock;
+    return lock.held() ? 0 : refuseWithoutSpendLock("no key was read and nothing was sent");
 }
 
 // MG-1078: every command's result record (result.json, summary.json) written by this run also carries the transport
@@ -10168,7 +10196,7 @@ int resolveShare(const Args& a) {
     return 0;
 }
 
-// One real key-ring run at a time on this machine: the ledger is read once and saved after every change.
+// One real key-ring run at a time on this machine. The key list has its own lock (holdKeyRing): a person may change it meanwhile.
 // Through the platform seam (chore C47a): on Windows the same Local\MidiGenesisRealKeyRingRun mutex, tried without
 // waiting (an abandoned mutex counts as acquired).
 class RingRunLock {
@@ -10177,6 +10205,10 @@ public:
     RingRunLock(const RingRunLock&) = delete;
     RingRunLock& operator=(const RingRunLock&) = delete;
     bool acquire() { return lock_.acquire(false); }
+    // Why acquire() said no (MG-5239 FR-023): `busy`, or that the lock can't be made.
+    const char* reason(const char* busy) const {
+        return lock_.createFailed() ? "the lock that lets only one key-ring run go at a time could not be made on this computer" : busy;
+    }
 
 private:
     mg::platform::NamedProcessLock lock_{lockName(mgrv::testing::BrokenLock::KeyRingRun, "MidiGenesisRealKeyRingRun")};
@@ -10195,7 +10227,7 @@ int cmdSpendTotal(const Args& a) {
         }
         RingRunLock run;
         if (a.get("mock") != "yes" && !run.acquire()) {
-            std::fprintf(stderr, "blocked: a key-ring run of real_validation is active; nothing was changed\n");
+            std::fprintf(stderr, "blocked: %s; nothing was changed\n", run.reason("a key-ring run of real_validation is active"));
             return 3;
         }
         return reconcileSpend(file, request.toStdString());
@@ -10581,6 +10613,7 @@ int run(const QStringList& args) {
         }
     if (!numbersReadable(a, cmd)) return 2;
     resetSpy();
+    g_spendLockLost = false;
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);
         g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
@@ -10596,6 +10629,7 @@ int run(const QStringList& args) {
         if (const int code = fullsongCheckpointGate(a); code != 0) return code;
     if (const int code = runFolderGate(a, cmd); code != 0) return code;
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
+    if (const int code = spendLockGate(); code != 0) return code;
     // MG-4538: in a test program a run without stand-ins ends here, before the share, the key ring's ledger, a key, a program or a
     // request, whatever a check above let through. Free: what stops by itself (a dry run, fullsong offline, a preflight without a
     // share), giving up a held request, and resolve, which cannot send. MG-5239: a preflight with a share reads the key, whatever
@@ -10611,7 +10645,7 @@ int run(const QStringList& args) {
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;
     if (g_share.ring && !g_share.mock && !ringLock.acquire()) {
-        std::fprintf(stderr, "blocked: another key-ring run of real_validation is active (one at a time); nothing was sent\n");
+        std::fprintf(stderr, "blocked: %s; nothing was sent\n", ringLock.reason("another key-ring run of real_validation is active (one at a time)"));
         return 3;
     }
     if (a.get("preflight") == "yes") return cmdPreflightProbe(a);  // chore C27: stops before any dispatch
@@ -10637,7 +10671,7 @@ int run(const QStringList& args) {
                      kRecordNextStep);
         return 3;
     }
-    return code;
+    return g_spendLockLost ? 3 : code;  // the reason was shown when the request was refused
 }
 TransportSpyCounts transportSpy() {
     const Json s = spyJson();
