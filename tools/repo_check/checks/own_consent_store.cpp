@@ -1,6 +1,6 @@
 // own-consent-store (CTest governance.own_consent_store, MG-4365): every configured CTest test has a consent store and studio
 // settings of its own inside the build folder, so no test reads or writes the consents of the person whose computer it runs
-// on. tests/CMakeLists.txt sets both on every test; a test that is registered behind that block is found here.
+// on. tests/CMakeLists.txt sets both on every test at the end of its directory; a test that it misses is found here.
 //   mg_repo_check own-consent-store --ctest-json FILE --build-dir DIR
 // FILE is the output of `ctest --show-only=json-v1` (tests/governance/own_consent_store.cmake writes it). There is no list of
 // exceptions. Defects (`DEFECT <file>:1 <text>`, exit 1), for each of the two variables: a test without it, a test whose last

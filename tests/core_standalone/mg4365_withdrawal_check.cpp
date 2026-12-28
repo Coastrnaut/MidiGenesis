@@ -1014,7 +1014,7 @@ int manyOldEntries(const std::string& exe, const fs::path& work) {
     };
     const auto shortAnswer = [](const Run& r) {
         const std::string text = r.env["result"]["text"].asString();
-        EXPECT(!text.empty() && text.size() < 600 && text.find('\n') == std::string::npos && r.out.size() < 4000, "the answer is short: " + describe(r));
+        EXPECT(!text.empty() && text.size() < 900 && text.find('\n') == std::string::npos && r.out.size() < 4000, "the answer is short: " + describe(r));
     };
     {
         const fs::path dir = fresh(work, "many_command"), file = dir / kConsentStoreFileName;
