@@ -156,10 +156,10 @@ Status StudioConnectCommitPort::recordConsent(const mg::ai::ListedClaudeModel& m
     }
     const ConsentRequest req = consentRequestFor(p);
     if (consent_->grantFor(req) != ConsentScope::Persistent) {
+        grantedConsent_ = req;  // MG-4855: also a grant whose saving is reported as failed can be stored; rollback takes it back
         consent_->grant(req, ConsentScope::Persistent);
-        if (const QString e = consent_->lastError(); !e.isEmpty())  // MG-4855: a grant that was not saved is no grant
-            return Status::fail(e.toStdString(), "the permission to contact Claude could not be saved");
-        grantedConsent_ = req;
+        if (const QString e = consent_->lastError(); !e.isEmpty())
+            return Status::fail(e.toStdString(), "saving the permission to contact Claude failed");
     }
     return okStatus();
 }
@@ -225,7 +225,7 @@ Status StudioConnectCommitPort::rollback() {
     const auto say = [&left](const char* what) { left += (left.empty() ? "" : "; ") + std::string(what); };
     if (grantedConsent_ && consent_) {
         consent_->undoGrant(*grantedConsent_);  // MG-4365: the program's own undo is no withdrawal
-        if (!consent_->lastError().isEmpty()) say("the permission to contact Claude could not be withdrawn");
+        if (!consent_->lastError().isEmpty()) say("the permission to contact Claude may have been saved; to take it back, press Revoke all in the Provider studio");
     }
     grantedConsent_.reset();
     if (settingsWritten_) {

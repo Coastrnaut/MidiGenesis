@@ -13,6 +13,7 @@
 #include <fstream>
 #include <istream>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <system_error>
 
@@ -385,17 +386,24 @@ R cmdKeysImport(Invocation& inv) {
     // when the store holds nothing under it either; a key that is stored already keeps its label.
     ai::KeyRingChange change;
     change.apply = [&](ai::KeyRingLedger& next) -> Status {
-        int n = 0;
+        // The store is asked about at most 64 names: the one that holds this key, or else the first free one.
         auto labelFor = [&](const std::string& key) -> Result<std::string> {
-            for (int i = 1; i <= 64; ++i)
-                if (const std::string l = prefix + "-" + std::to_string(i); !next.findAnyCase(l) && vault.holdsSecret(l, key)) return l;
-            for (;;) {
-                const std::string l = prefix + "-" + std::to_string(++n);
+            constexpr int kNamesAsked = 64;
+            std::optional<Result<std::string>> first;
+            std::string l;
+            for (int n = 1, asked = 0; asked < kNamesAsked; ++n) {
+                l = prefix + "-" + std::to_string(n);
                 if (next.findAnyCase(l)) continue;
-                const auto free = ai::askStore(vault, l, key);
-                if (free.ok()) return l;
-                if (free.error().code != "keyring.label_stored") return Result<std::string>::fail(free.error().code, free.error().message + "; nothing was changed");
+                ++asked;
+                if (vault.holdsSecret(l, key)) return l;
+                if (first) continue;
+                if (const auto there = ai::askStore(vault, l, key); there.ok()) first = l;
+                else if (there.error().code != "keyring.label_stored") first = Result<std::string>::fail(there.error().code, there.error().message + "; nothing was changed");
             }
+            if (first) return *first;
+            return Result<std::string>::fail("keyring.no_free_label",
+                                             "no label up to \"" + l + "\" is free: another key is stored under each of the " + std::to_string(kNamesAsked) +
+                                                 " labels that were tried, or one that could not be compared with yours. Give another --label-prefix; nothing was changed");
         };
         for (auto& l : lines) {
             if (!l.code.empty()) {

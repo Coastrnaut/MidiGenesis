@@ -2,6 +2,7 @@
 #include "midigenesis/qt/consent.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <QCryptographicHash>
 #include <QSettings>
@@ -138,9 +139,19 @@ std::optional<mg::Error> ConsentStore::withdrawalsProblem() const {
     return view.ok() ? std::nullopt : std::optional<mg::Error>(view.error());
 }
 
+mg::Result<bool> ConsentStore::isStored(const ConsentRequest& r, const std::string& recordedAt) const {
+    const auto s = shared_->loadWithoutWithdrawals();
+    if (!s.ok()) return s.error();
+    const auto p = partsOf(r);
+    return std::any_of(s.value().grants.begin(), s.value().grants.end(), [&](const mg::ws::ConsentGrant& g) {
+        return g.kind == "provider" && g.provider == p.provider && g.destination == p.destination && g.model == p.model && g.recordedAt == recordedAt;
+    });
+}
+
 void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
     const QString key = consentKey(r);
     if (scope == ConsentScope::None) { revoke(r); return; }
+    auto& last = lastGrants_[key] = LastGrant{sessionGrant(key), {}, false};
     // MG-2530: the rights confirmation is recorded only for imported material the person confirmed; a grant without it
     // replaces an earlier confirmed grant whole (fail closed).
     const bool rights = !r.importedOrigin.isEmpty() && r.rightsConfirmed;
@@ -164,9 +175,16 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
     }
     const auto p = partsOf(r);
     // only the destination/provider/model identity and the rights statement id, never secrets
-    auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", mg::ws::utcNow(), "recorded", {}, r.textVersion,
+    const auto now = mg::ws::utcNow();
+    auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", now, "recorded", {}, r.textVersion,
                                       rights ? mg::ws::kConsentRightsStatement : "");
     lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
+    last.recordedAt = mg::ws::formatUtc(now);
+    last.mayBeStored = true;
+    if (!st.ok()) {  // MG-4855: what the store holds counts, not what it answered; no consent is read from a damaged one
+        const auto there = isStored(r, last.recordedAt);
+        last.mayBeStored = there.ok() ? there.value() : there.error().code != "ws.consent.store_damaged";
+    }
 }
 
 namespace {
@@ -252,13 +270,20 @@ WithdrawalResult ConsentStore::revokeAll() {
 
 void ConsentStore::undoGrant(const ConsentRequest& r) {
     const QString key = consentKey(r);
+    const LastGrant last = std::exchange(lastGrants_[key], LastGrant{});
     {
         std::lock_guard<std::mutex> l(sessionMutex_);
         session_.erase(key);
+        if (last.replaced) session_[key] = *last.replaced;  // a withdrawal since then still ends it: SessionGrant::after
     }
-    const auto p = partsOf(r);
-    auto st = shared_->forgetProvider(p.provider, p.destination, p.model);
-    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
+    lastError_.clear();
+    if (last.mayBeStored) {
+        const auto p = partsOf(r);
+        const auto st = shared_->forgetProvider(p.provider, p.destination, p.model, last.recordedAt);
+        const auto there = isStored(r, last.recordedAt);
+        if (!there.ok() || there.value())
+            lastError_ = QString::fromStdString(!st.ok() ? st.error().code : !there.ok() ? there.error().code : std::string("ws.consent.store_io"));
+    }
     auto s = open(settingsFile_);
     s->remove(settingsKeyFor(key));
     s->sync();

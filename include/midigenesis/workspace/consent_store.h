@@ -185,8 +185,8 @@ public:
     Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor = "studio");
     Status revokeAll(std::string_view actor = "studio");
     // The undo of a grant that this program has just stored (connecting failed half-way). No withdrawal by the person: it
-    // writes no entry and touches no other grant.
-    Status forgetProvider(std::string_view provider, std::string_view destination, std::string_view model);
+    // writes no entry and touches no other grant. `recordedAt`: only the grant of that moment, not a later one of another window.
+    Status forgetProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view recordedAt = {});
     Result<std::vector<ConsentGrant>> providerGrants() const;  // sorted by provider, destination, model
 
 private:

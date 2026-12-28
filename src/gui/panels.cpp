@@ -1174,7 +1174,10 @@ void ModelManager::refreshProvider() {
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
     if (migration_.secretsKept > 0 && !hasApiKey())  // MG-4962
         apiKeyStatus_->setText(apiKeyStatus_->text() + "\n" +
-                               (bad.isEmpty()
+                               (bad.isEmpty() && unread.isEmpty() && !migration_.storeRefused  // the store works by now and holds nothing
+                                    ? tr("A Claude key from older settings is still in the settings file as plain text. Start MidiGenesis again, or save a key "
+                                         "here. The next start then removes it from the file.")
+                                : bad.isEmpty()
                                     ? tr("A Claude key from older settings is still in the settings file as plain text, because the key store could not take it. "
                                          "Make the key store work again (for example, unlock it) and start MidiGenesis again, or save a key here. The next start "
                                          "then removes it from the file.")

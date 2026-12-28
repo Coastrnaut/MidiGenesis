@@ -562,9 +562,11 @@ Status ConsentStoreFile::revokeProvider(std::string_view provider, std::string_v
 
 Status ConsentStoreFile::revokeAll(std::string_view actor) { return firstError(withdraw(Withdrawal::all(std::string(actor)))); }
 
-Status ConsentStoreFile::forgetProvider(std::string_view provider, std::string_view destination, std::string_view model) {
+Status ConsentStoreFile::forgetProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view recordedAt) {
     return update([&](ConsentSnapshot& s) -> Status {
-        s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return sameProvider(e, provider, destination, model); }),
+        s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) {
+                           return sameProvider(e, provider, destination, model) && (recordedAt.empty() || e.recordedAt == recordedAt);
+                       }),
                        s.grants.end());
         return okStatus();
     });
