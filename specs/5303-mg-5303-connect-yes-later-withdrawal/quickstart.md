@@ -1,6 +1,6 @@
 # Quickstart: how to check it
 
-Tests only; no provider, no real key store, no real settings. Build with the usual preset, then run:
+Tests only; no provider, no real key store, no real settings. Build `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests` (the window test is in the last one) with the usual preset, then run:
 
 | Test | Shows |
 |---|---|
@@ -11,7 +11,7 @@ Tests only; no provider, no real key store, no real settings. Build with the usu
 
 Before the code only the tests commit is checked out: all three must be red at the new cases. `onlyALaterWithdrawalOfThisPermissionStopsIt` is green there already: it guards against refusing too much. After the code all are green, with no older expected value changed. `backlog.mg_4365.*` stays green on both, but for the new part of `no_withdrawal_is_lost`.
 
-Three cases came with the outside reading, after the first code. The last one of `inDoubtNothingIsSaved` is red at their tests commit and green after the repair. The new part of `no_withdrawal_is_lost` is red with this test file on the first tests commit (4e9bb9897c). `usingTheOfferedModelIsANewYes` needs functions of the first code, so it has no red run.
+Three cases came with the outside reading, after the first code. The last one of `inDoubtNothingIsSaved` is red at their tests commit and green after the repair. The new part of `no_withdrawal_is_lost` came after the code that it checks and is green at its own commit. Red runs use whole commits only, so no run shows it red; its planted fault below would. `usingTheOfferedModelIsANewYes` needs functions of the first code, so it has no red run.
 
 By hand, for a person with two windows (not needed for the gate, contacts Claude): press **Connect**, then at once **Revoke all** in the other window. The first one says "Connecting was cancelled. Nothing was stored. (the consent was withdrawn)".
 
