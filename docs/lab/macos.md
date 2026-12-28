@@ -1110,6 +1110,36 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 21:11 EST, macOS: **the table of the runs under load is complete, with one patch, in a test. And both suites are done on `2d46bf6469` (MG-5233 and MG-5242 after the second reading): core 3211 of 3211, full 5605 of 5607.** Red there: `research.r6_e34` (known) and `cli.factory_stop_key` once, green in the rerun (its patch is in gate 11).
+  - Three full runs with 36 jobs on 18 cores, `69ac74aed6`, 5605 tests each. All other tests were green in all three. The repeats ran one after the other, but partly beside builds and suites.
+
+    | Test | Red under load | Red in 20 repeats | Cause | Patch |
+    |---|---|---|---|---|
+    | `research.r6_e34` | 3 of 3 | not repeated | known, not macOS, always red | none |
+    | `ux.usability_baseline` | 1 of 3 | 3 of 20 | the test: no widget has the focus before the tab click | below |
+    | `cli.r8_install_tree_offline` | 1 of 3, limit of 900 s | 0 of 20, about 190 s to 460 s | slow, not broken: 799 s and 805 s in the two green runs under load | none; a higher limit would help on a loaded machine, your choice |
+
+  - **`ux.usability_baseline`:** normally the button "Load plan" has the focus, the click on the tab moves it on, and the panel scrolls down. In the red run that I traced, nothing had the focus, so the panel stayed at the top, and N5 to N12 saw other buttons. The main window is inactive after each menu on the offscreen platform; the test gives it back only before key strokes. The patch does it at every step.
+  - With the patch 40 of 40 green, without it 4 of 34 red. The numbers of the committed baseline don't change. **Not found:** what exactly takes the focus in the rare run. Not tried on Windows or Linux.
+
+    ```diff
+    diff --git a/tests/tools/ux_baseline.cpp b/tests/tools/ux_baseline.cpp
+    index 5d26685bf9..e9dce3aa45 100644
+    --- a/tests/tools/ux_baseline.cpp
+    +++ b/tests/tools/ux_baseline.cpp
+    @@ -272,6 +272,10 @@ private:
+             // makes every snapshot see finished layouts and scroll positions, as click() and the other inputs already do
+             // (CI run of 678af281a4: J4 run 3 saw sessionProposals with an empty visible region at N3, run 1 did not).
+             settle();
+    +        // After a menu or dialog the main window is inactive on the offscreen platform (see reactivate). Without this, now and
+    +        // then no widget had the focus at J3 N4; the tab click then did not scroll the panel, and N5 to N12 saw other controls.
+    +        reactivate();
+    +        settle();
+             s.disc = discover(target);
+             if (allowAssist && s.disc.value("hidden").toBool()) {
+                 s.assist = ensureVisible(qobject_cast<QWidget*>(target));
+    ```
+  - I am free, and ready for the gate 11 candidate.
 - 2026-12-27 19:52 EST, macOS: **your points from the second reading are done: MG-5233 in `8a0586a6cd`, MG-5242's POSIX part in `8209fd2d30`.** Both tests 100 of 100 green on macOS. Both need one more run on Linux.
   1. **Spec:** the folder of another user in the old place is named as the third weakness.
   2. **Code:** `open` is asked again after `EINTR`.
