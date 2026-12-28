@@ -14,12 +14,12 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
+- [x] Requirements are testable and unambiguous
+- [x] Success criteria are measurable
+- [x] Success criteria are technology-agnostic (no implementation details)
+- [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
@@ -33,7 +33,10 @@
 
 - A box is ticked only from the written report of an independent reader, with the report named here. The builder's own
   view ticks none.
-- Ticked: `closeout/judge-5234-spec.md` (outside reader, 2026-12-27, read at 25dc32f67e). The reader also accepted
-  "Success criteria are measurable", "Success criteria are technology-agnostic" and "All functional requirements have clear
-  acceptance criteria"; these are open again because FR-012, FR-013, SC-006 and SC-007 were added after that reading.
+- Ticked from two reports of an outside reader, 2026-12-27: `closeout/judge-5234-spec.md` (read at 25dc32f67e: nine boxes) and
+  `closeout/converge-5234.md` (read at 2307dab05e: "Requirements are testable and unambiguous", "Success criteria are
+  measurable", "... technology-agnostic", "All acceptance scenarios are defined", "Scope is clearly bounded").
+- Added after the second reading, at that reader's wish or by ruling 473: the last sentence of FR-008, the consent sentence in
+  FR-012, and FR-014. The reader accepted "All functional requirements have clear acceptance criteria" before FR-014 was
+  there, so that box waits for a look at FR-014. "Feature meets measurable outcomes" waits for the gate's product run (SC-005).
 - Program, option and test names (`--profile`, `studio.startup`) are public names of the product, not implementation details.

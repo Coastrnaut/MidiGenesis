@@ -46,11 +46,11 @@ QString keyStoreWords(QString text);
 // The lasting note of a window with a profile of its own; empty without one.
 QString ownProfileNote();
 
-// Tests only: the folders of a stand-in person, and the way back from a profile.
+// Tests only: the folders of a stand-in person, and the way back from a profile. An empty one is the computer's.
 struct PersonFolders {
     QString appData, appLocalData, documents;
 };
-void setPersonFoldersForTests(std::optional<PersonFolders> folders);
+std::optional<PersonFolders> setPersonFoldersForTests(std::optional<PersonFolders> folders);  // returns what was set before
 void clearStudioProfileForTests();
 
 }  // namespace mg::qt

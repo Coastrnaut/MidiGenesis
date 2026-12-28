@@ -11,6 +11,7 @@
 #include <QTemporaryFile>
 #include <filesystem>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/qt/credentials.h"
@@ -63,9 +64,9 @@ private:
     QMap<QString, QString> keys_;
 };
 
-QString appData() { return standIn() ? standIn()->appData : QStandardPaths::writableLocation(QStandardPaths::AppDataLocation); }
-QString appLocalData() { return standIn() ? standIn()->appLocalData : QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation); }
-QString documents() { return standIn() ? standIn()->documents : QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation); }
+QString appData() { return standIn() && !standIn()->appData.isEmpty() ? standIn()->appData : QStandardPaths::writableLocation(QStandardPaths::AppDataLocation); }
+QString appLocalData() { return standIn() && !standIn()->appLocalData.isEmpty() ? standIn()->appLocalData : QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation); }
+QString documents() { return standIn() && !standIn()->documents.isEmpty() ? standIn()->documents : QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation); }
 
 // Where a path really leads: links followed, as far as the path exists.
 std::optional<fs::path> resolved(const fs::path& path) {
@@ -198,7 +199,7 @@ QString ownProfileNote() {
     return QStringLiteral("Own profile: %1. Keys are forgotten when the studio closes.").arg(QDir(inUse()->profile.folder).dirName());
 }
 
-void setPersonFoldersForTests(std::optional<PersonFolders> folders) { standIn() = std::move(folders); }
+std::optional<PersonFolders> setPersonFoldersForTests(std::optional<PersonFolders> folders) { return std::exchange(standIn(), std::move(folders)); }
 
 void clearStudioProfileForTests() {
     inUse().reset();

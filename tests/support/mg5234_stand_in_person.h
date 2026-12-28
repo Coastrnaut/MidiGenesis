@@ -81,12 +81,12 @@ public:
         qputenv("MIDIGENESIS_NAME_LIST", at("roaming/MidiGenesis/name-list.txt").toUtf8());
         writeFile(at("roaming/MidiGenesis/name-list.txt"), "A Name Of The Stand-In\n");
         settingsHere();
-        mg::qt::setPersonFoldersForTests(mg::qt::PersonFolders{at("roaming/MidiGenesis/MidiGenesis Studio"), at("local/MidiGenesis/MidiGenesis Studio"), at("documents")});
+        foldersBefore_ = mg::qt::setPersonFoldersForTests(mg::qt::PersonFolders{at("roaming/MidiGenesis/MidiGenesis Studio"), at("local/MidiGenesis/MidiGenesis Studio"), at("documents")});
         mg::qt::setPlatformCredentialStoreForTests([k = keys] { return k; });
     }
     ~StandInPerson() {
         mg::qt::clearStudioProfileForTests();
-        mg::qt::setPersonFoldersForTests(std::nullopt);
+        mg::qt::setPersonFoldersForTests(foldersBefore_);
         mg::qt::setPlatformCredentialStoreForTests({});
         for (auto it = environment_.begin(); it != environment_.end(); ++it)
             if (it.value().isNull()) qunsetenv(it.key().constData());
@@ -109,6 +109,7 @@ public:
 private:
     QTemporaryDir dir_;
     QString settingsBefore_;
+    std::optional<mg::qt::PersonFolders> foldersBefore_;
     QMap<QByteArray, QByteArray> environment_;
 };
 

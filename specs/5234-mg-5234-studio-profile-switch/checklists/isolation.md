@@ -6,28 +6,29 @@
 
 **Note**: `[x]` means an independent reader confirmed in a written report that the requirement is well written. It says
 nothing about the code. The builder's own view ticks no box here. Ticked: `closeout/judge-5234-spec.md` (outside reader,
-2026-12-27, read at 25dc32f67e). That reader also accepted CHK003, CHK006, CHK010, CHK015 and CHK017; the text they ask about
-was changed after the reading, so they are open until it is read again, with CHK001, CHK004, CHK009 and the new CHK022.
+2026-12-27, read at 25dc32f67e) and, for CHK001, 003, 004, 006, 009, 010, 017 and 022, the same reader's
+`closeout/converge-5234.md` (read at 2307dab05e). The reader also accepted CHK015 there; FR-014 was added after that, so the
+box waits for a look at FR-014.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all the person's places that a studio start uses listed by name? [Completeness, Spec "Words used here", research R2]
+- [x] CHK001 Are all the person's places that a studio start uses listed by name? [Completeness, Spec "Words used here", research R2]
 - [x] CHK002 Is it said for each of these places where an own profile keeps it? [Completeness, data-model]
-- [ ] CHK003 Are the things that an own profile does not cover named, with the reason? [Completeness, Spec "Not in this feature"]
-- [ ] CHK004 Are all starters listed, including those outside the test folders? [Completeness, Spec FR-008, contract "Starters"]
+- [x] CHK003 Are the things that an own profile does not cover named, with the reason? [Completeness, Spec "Not in this feature"]
+- [x] CHK004 Are all starters listed, including those outside the test folders? [Completeness, Spec FR-008, contract "Starters"]
 - [x] CHK005 Is the behaviour without the switch specified? [Completeness, Spec FR-007]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "a folder that cannot be used" broken down into cases that can each be tried? [Clarity, Spec FR-004]
+- [x] CHK006 Is "a folder that cannot be used" broken down into cases that can each be tried? [Clarity, Spec FR-004]
 - [x] CHK007 Is it clear what a refusal shows, where, and with which exit code? [Clarity, Spec FR-005, contract "Output"]
 - [x] CHK008 Is it clear how long a key of an own profile lives and where it is never written? [Clarity, Spec FR-003]
-- [ ] CHK009 Is it clear which written forms of the switch are accepted and which are refused? [Clarity, Spec FR-001, FR-004]
-- [ ] CHK022 Do all texts about the key name the store in use? [Clarity, Spec FR-012, User Story 3 scenario 4]
+- [x] CHK009 Is it clear which written forms of the switch are accepted and which are refused? [Clarity, Spec FR-001, FR-004]
+- [x] CHK022 Do all texts about the key name the store in use, but for the consent sentence that waits for the owner's yes? [Clarity, Spec FR-012, User Story 3 scenario 4]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Do the clarifications, FR-003 and User Story 3 say the same about keys? [Consistency]
+- [x] CHK010 Do the clarifications, FR-003 and User Story 3 say the same about keys? [Consistency]
 - [x] CHK011 Do FR-008 and the contract's table name the same starters? [Consistency]
 - [x] CHK012 Is the boundary to MG-4831 described without a contradiction to that feature's own rule? [Consistency, Spec "Assumptions"]
 
@@ -40,7 +41,7 @@ was changed after the reading, so they are open until it is read again, with CHK
 ## Scenario and Edge Case Coverage
 
 - [x] CHK016 Are the other start options covered in combination with the switch, the monitor window included? [Coverage, Spec "Edge Cases"]
-- [ ] CHK017 Is a folder that leads into the person's places by a link addressed? [Edge Case, Spec FR-004]
+- [x] CHK017 Is a folder that leads into the person's places by a link addressed? [Edge Case, Spec FR-004]
 - [x] CHK018 Are a damaged settings file and a folder that vanishes during the run addressed? [Edge Case, Spec "Edge Cases"]
 - [x] CHK019 Is it stated what the guard does with a file it has never seen? [Coverage, Spec FR-009]
 

@@ -195,11 +195,10 @@ private slots:
         AiSettingsPage* page = wiring->createAiSettingsPage(&host);  // not shown, so it looks for no local model
         all += textsOf(host);
         all << page->replaceKey(mgtest::kInventedKey) << page->removeKey() << qt::keyStateText(qt::KeyState::Stored);
-        // The stored key is chosen and then gone: the reason and the note of the Models panel name the store too.
+        // The stored key is chosen and then gone: the note of the Models panel names the store too.
         if (!models->saveApiKey(mgtest::kInventedKey) || !models->switchAccount(QString(mg::ai::kCredentialManagerAccount))) return {"the key was not chosen"};
         all += textsOf(*models);
         models->removeApiKey();
-        all << models->providerGateReason();
         all += textsOf(*models);
         GuidedTourDialog tour(nullptr, {});
         for (int i = 0; i < 40 && all.last() != tour.textLabel()->text(); ++i) {
@@ -226,7 +225,8 @@ private slots:
             QVERIFY2(!text.contains(computers) && !text.contains("credential-manager"), qPrintable(text));
         QCOMPARE(named.size(), 7);
         for (const QString& text : named) QVERIFY2(text.contains(memory), qPrintable(text));
-        QVERIFY2(all.filter("the key in " + memory + " is chosen in the Models panel, but there is no API key stored").size() > 0, "the reason why nothing is sent");
+        QVERIFY2(all.filter("the selected key in " + memory + " is not stored any more").size() > 0, "the note about the chosen key");
+        QVERIFY2(all.filter("Switched to the key in " + memory).size() > 0, "the notice of the choice");
         QVERIFY2(all.filter("key in " + memory).size() >= 2, "the lists of accounts");
         QVERIFY2(all.filter("Guided", Qt::CaseInsensitive).size() > 0 && all.filter("keeps it in " + memory).size() > 0, "the guided tour");
         QVERIFY2(all.filter("bearer token is read from " + memory).size() > 0, "the local server's token");
@@ -269,6 +269,21 @@ private slots:
                                 "musical context you choose are sent to Claude only when you ask for AI work. Anthropic bills that use to your "
                                 "account. The key is kept only in Windows Credential Manager, never in settings, projects or logs. Pressing "
                                 "Connect allows this; you can disconnect or revoke consent later."));
+    }
+
+    // An acceptance stored by an earlier session is read and doesn't allow contact before this session's yes. The bytes are
+    // those that release.offline_pre_acceptance writes for the real program.
+    void anEarlierAcceptanceIsNoYesNow() {
+        const QString name = QCoreApplication::organizationName() + "/" + QCoreApplication::applicationName() + ".ini";
+        mgtest::writeFile(at("own/" + name), "[ai]\nonlineOffer\\choice=ai\n");
+        std::string state;
+        ai::OfferChoice choice = ai::OfferChoice::Undecided;
+        (void)start(QStringList{"--smoke-offer-pending"} + profile(), [&](MainWindow& w) {
+            choice = w.studioShell()->onlineOffer().choice();
+            state = w.studioShell()->onlineOffer().stateLine();
+        });
+        QVERIFY(choice == ai::OfferChoice::Ai);
+        QVERIFY2(state.find(" contact=refused ") != std::string::npos, state.c_str());
     }
 
     // The offer at the start reads its settings without a file name: they are the profile's by then.

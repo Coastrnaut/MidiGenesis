@@ -181,6 +181,8 @@ the person's is read or written.
 - **FR-008**: Every starter in the repository MUST start the studio with an own profile in a scratch folder of its own:
   the four `studio.startup*` tests and the new one of this feature, `release.offline_smoke`, `release.offline_pre_acceptance`, the three starts of
   `gui.studio_missing_runtime`, the package check's start, and the package starts of the Linux and macOS builds.
+  The check that nothing is contacted before the person accepts (`release.offline_pre_acceptance`) MUST start with a profile
+  in which an earlier session accepted, and MUST show that this stored choice is read.
 - **FR-009**: A guard test MUST fail, naming file and line, when a starter starts the studio without the switch, and MUST
   fail for a file that names the studio program and that it does not know. Planted cases in the test itself MUST show both.
 - **FR-010**: The same guard MUST fail when the studio's source takes one of the person's folders, settings or the
@@ -192,10 +194,12 @@ the person's is read or written.
   place and say that it is forgotten when the studio closes; none may name the computer's key store. One text needs the
   owner's yes, because it is what the person agrees to: the consent sentence of the Connect Claude window. With the yes it
   follows this rule too; without it the sentence stays as it is, word for word, and the note of FR-006 stands directly below
-  it. Without the switch all these texts MUST be the same as before, byte for byte, and a test MUST show it. The guard MUST fail for a new text that names the computer's key store without this
-  rule, and a planted case MUST show it.
+  it. Without the switch all these texts MUST be the same as before, byte for byte, and a test MUST show it. The guard
+  MUST fail for a new text that names the computer's key store without this rule, and a planted case MUST show it.
 - **FR-013**: The guide for people who build the program and the check of a finished build MUST say that every start of a
   built studio, by hand or by a script outside the repository, uses `--profile` with a scratch folder.
+- **FR-014**: In a test program that has neither an own profile nor a stand-in person, the folder that the studio suggests
+  for new songs MUST be a folder of that test program, never the person's documents. A test MUST show it.
 
 ### Key Entities
 

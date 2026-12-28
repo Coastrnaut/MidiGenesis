@@ -43,6 +43,15 @@ class TestStudioProfile : public QObject {
     QString at(const QString& name) const { return QDir(scratch_->path()).filePath(name); }
 
 private slots:
+    // Before any stand-in person: every test program has a documents folder of its own (tests/support/mg_test_runner_main.cpp),
+    // so the studio never suggests the real one in a test. The other places are Qt's test folders.
+    void initTestCase() {
+        const QString documents = studioDocumentsFolder(), real = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        QVERIFY2(!documents.isEmpty() && QDir(documents) != QDir(real), "a test sees the person's real documents");
+        QVERIFY2(inside(documents, QDir::tempPath()), qPrintable(documents));
+        QVERIFY(studioAppDataFolder().contains("qttest"));
+        QVERIFY(studioAppLocalDataFolder().contains("qttest"));
+    }
     void init() {
         person_ = std::make_unique<StandInPerson>();
         scratch_ = std::make_unique<QTemporaryDir>();

@@ -29,6 +29,7 @@
 #include <cctype>
 #include <chrono>
 #include <condition_variable>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <mutex>
@@ -611,6 +612,7 @@ int preAcceptance(const Opts& o) {
     Value rec;
     int attempts = 0;
     std::size_t strippedCount = 0;
+    bool choiceIsRead = false;
     {
         off::ProxySink sink;
         TempDir work("mg585_pre_");
@@ -624,13 +626,23 @@ int preAcceptance(const Opts& o) {
             envSet(env, "PATH", nativeUtf8(qtBin) + sep + nativeUtf8(studio.parent_path()) + sep + envGet(env, "PATH").value_or(""));
             envSet(env, "QT_PLUGIN_PATH", nativeUtf8(qtBin.parent_path() / "plugins"));
         }
-        // The studio has a new profile of its own (MG-5234), so no stored offer choice, setting or key of the person is
-        // read; nothing is accepted in this session, so the policy must report contact=refused.
-        rec = watch({nativeUtf8(studio), kPreAcceptanceFlag, "--profile", nativeUtf8(work.path / "profile")}, true, 0, timeout, env, work.path);
+        // The studio has a profile of its own (MG-5234), so no stored offer choice, setting or key of the person is read.
+        // In that profile an earlier session accepted the offer; nothing is accepted in this one, so the policy must
+        // report contact=refused. A start before it, with "offline" stored in the same place, shows that the choice is read.
+        const auto start = [&](const char* name, const char* storedChoice) {
+            const fs::path settings = work.path / name / "MidiGenesis";
+            fs::create_directories(settings);
+            std::ofstream(settings / "MidiGenesis Studio.ini", std::ios::binary) << "[ai]\nonlineOffer\\choice=" << storedChoice << "\n";
+            return watch({nativeUtf8(studio), kPreAcceptanceFlag, "--profile", nativeUtf8(work.path / name)}, true, 0, timeout, env, work.path);
+        };
+        const Value control = start("declined", "offline");
+        choiceIsRead = py::str(control.get("stdout_tail", Value::string(""))).find(std::string(kStatePrefix) + " mode=offline ") != std::string::npos;
+        rec = start("accepted", "ai");
         sleepS(0.3);
         attempts = sink.attempts();
     }
-    const auto [passed, why] = preAcceptanceVerdict(rec, attempts);
+    auto [passed, why] = preAcceptanceVerdict(rec, attempts);
+    if (passed && !choiceIsRead) std::tie(passed, why) = std::pair(false, std::string("the stored offer choice was not read"));
     Value report = Value::object();
     report.set("schema", Value::string("midigenesis.offline-pre-acceptance"));
     report.set("version", Value::integer(1));

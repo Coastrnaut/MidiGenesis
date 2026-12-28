@@ -77,7 +77,7 @@ set(KNOWN_PLACES
 
 set(KEY_TEXT "\"[^\"]*Credential Manager")
 set(KNOWN_KEY_TEXTS
-    "src/gui/connect_claude_dialog.cpp|The key is kept only in"
+    "src/gui/connect_claude_dialog.cpp|The key is kept only in"  # the consent sentence (FR-012: the owner decides on it)
     "src/qt/credentials.cpp|cred."                 # what the Windows store itself says
     "src/qt/studio_profile.cpp|")                  # keyStoreWords
 
