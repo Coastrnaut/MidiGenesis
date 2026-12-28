@@ -111,6 +111,10 @@ struct ConsentStoreOptions {
 std::filesystem::path resolveConsentStorePath(const std::string& settingsFileUtf8 = {});
 // The per-user settings folder of MidiGenesis (<APPDATA>/MidiGenesis, with the fallbacks above); also holds the name list (MG-4149).
 std::filesystem::path userSettingsFolder();
+// MG-5234: from now on that is this folder, and the environment variables of the consent record and the name list are not
+// asked (the studio with a profile of its own). Called once at the start; empty = as above.
+void setUserSettingsFolder(std::optional<std::filesystem::path> folder);
+bool userSettingsFolderIsSet();
 // An environment setting as a path; not set or empty = no value.
 std::optional<std::filesystem::path> environmentPath(const char* name);
 

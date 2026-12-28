@@ -55,7 +55,6 @@
 #include <QDir>
 #include <QPointer>
 #include <QThread>
-#include <QStandardPaths>
 #include <optional>
 #include "approval_inbox_panel.h"
 #include "compare_dock.h"
@@ -147,6 +146,7 @@
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
 #include "midigenesis/qt/usersettings.h"
+#include "midigenesis/qt/studio_profile.h"
 
 namespace mg::gui {
 
@@ -2157,7 +2157,7 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
 
 QString StudioShell::newSongFolder() const {
     if (!newSongFolder_.isEmpty()) return newSongFolder_;
-    return QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("MidiGenesis"));
+    return QDir(qt::studioDocumentsFolder()).filePath(QStringLiteral("MidiGenesis"));
 }
 
 bool StudioShell::connectAi() {

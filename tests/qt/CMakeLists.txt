@@ -1630,22 +1630,24 @@ if(MIDIGENESIS_BUILD_QT)
         PASS_REGULAR_EXPRESSION "first song \\(studio2 simple\\): primary=[0-3] outcome=completed runs=3 stable=yes" ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
-    add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
+    # MG-5234: every start of the real program has a profile of its own, never the person's settings, songs and keys
+    # (build.studio_own_profile looks for one that has not).
+    set(_mg_studio_profiles "${CMAKE_BINARY_DIR}/studio_profiles")
+    add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test --profile "${_mg_studio_profiles}/startup")
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-406: the default shell is Studio 2.0; the classic studio still starts behind --shell=classic.
-    add_test(NAME studio.startup_classic COMMAND midigenesis_studio --smoke-test --shell=classic)
+    add_test(NAME studio.startup_classic COMMAND midigenesis_studio --smoke-test --shell=classic --profile "${_mg_studio_profiles}/startup_classic")
     set_tests_properties(studio.startup_classic PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # An unknown shell name starts the default shell (with a status message) instead of failing.
-    add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown)
+    add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown --profile "${_mg_studio_profiles}/startup_unknown_shell")
     set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3531 (W7-60): the studio program opens an existing song workspace made by midigenesis_ws, shows the window on
     # that song, exits normally and releases the workspace (lock description "released", then a write by the command
     # line). Judged by its exit code; the planted held description is refused inside the script. It keeps RESOURCE_LOCK
-    # qt-offscreen: it starts the real studio program, which reads the person's real settings store (not the per-process
-    # test isolation of mg_test_main.h), so it never runs beside release.offline_pre_acceptance, which does the same.
+    # qt-offscreen beside the other starts of the real program; its profile is in its work folder (MG-5234).
     if(TARGET midigenesis_ws)
         add_test(NAME studio.startup_workspace COMMAND ${CMAKE_COMMAND} "-DSTUDIO=$<TARGET_FILE:midigenesis_studio>"
             "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_startup_workspace"

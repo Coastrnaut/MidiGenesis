@@ -71,7 +71,7 @@ set(_clean env -i "PATH=/usr/bin:/bin" "HOME=${_home}" "TMPDIR=${_home}")
 #     exits 0 only if the window is visible. TIMEOUT stops only the process started here.
 set(_studio "${APP}/Contents/MacOS/midigenesis_studio")
 if(EXISTS "${_studio}")
-    execute_process(COMMAND ${_clean} "${_studio}" --smoke-window
+    execute_process(COMMAND ${_clean} "${_studio}" --smoke-window --profile "${_home}/profile"
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err TIMEOUT 120)
     string(STRIP "${_out}" _out)
     if(NOT _rc EQUAL 0 OR NOT _out MATCHES "main window shown: yes" OR NOT _out MATCHES "qpa=cocoa")

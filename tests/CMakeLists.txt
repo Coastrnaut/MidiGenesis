@@ -275,6 +275,7 @@ endif()
 
 # MG-3840: window user flows (gui.window_user_flows, gui.studio_missing_runtime).
 include("${CMAKE_CURRENT_SOURCE_DIR}/gui/window_user_flows.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/gui/studio_own_profile.cmake")  # MG-5234
 include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider_r7.cmake")  # R7-G006 (privacy and provider, local models)
 include("${CMAKE_CURRENT_SOURCE_DIR}/private_marks.cmake")        # MG-4303, MG-4338 to MG-4342 (private marks)
 
