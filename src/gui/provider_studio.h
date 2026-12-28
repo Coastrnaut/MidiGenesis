@@ -79,14 +79,30 @@ public:
     // MG-4735: what the window's pages used on a way; the check follows the limits with it and is booked into it.
     void setSpendCount(std::function<std::shared_ptr<mg::ai::SpendCount>(mg::ai::ProviderKind)> f) { spendCount_ = std::move(f); }
     void setSongRecord(std::function<void(qt::ProviderChainOptions&, const std::string& role)> r) { songRecord_ = std::move(r); }
+    // MG-4650 (FR-016): what Start a new count does in this window (MainWindow::startNewSongCount); returns the sentence shown.
+    void setNewSongCount(std::function<QString()> f) { newSongCount_ = std::move(f); }
     void setTranscriptDirectory(const QString& dir);
     QString transcriptDirectory() const { return transcriptDir_; }
 
     // The only action that may contact a provider, beside the batch actions below; never called by the panel itself.
     Outcome checkStatus();
     int consentPrompts() const { return prompts_; }
-    void revokeConsent();     // the current provider's destination and model
+    // MG-4353: takes back the consent for the provider, address and model shown, and what builds on it; or every consent of this
+    // person on this computer. Both stop what runs on such a consent, and say on a line below the buttons what happened.
+    void revokeConsent();
     void revokeAllConsent();
+    QString revokedText() const;
+    // MG-4353: the AI ways of this window that this page doesn't know itself (AI verbs, Claude Code); set by the window's AI
+    // connection. `model`: a Claude model whose AI verbs lose their consent; empty: every way.
+    struct OtherWays {
+        std::function<bool(const QString& model)> hasConsent;  // asked before the withdrawal
+        struct Done {
+            QStringList leftovers;  // files that kept an old entry
+            bool stopped = false;   // a running request was stopped
+        };
+        std::function<Done(const QString& model)> obey;  // after it: clears old entries, stops what runs
+    };
+    void setOtherWays(OtherWays ways) { otherWays_ = std::move(ways); }
 
     bool loadKeyFile(const QString& path);
     bool switchAccount(const QString& selection);  // key-file e-mail or mg::ai::kCredentialManagerAccount
@@ -197,6 +213,8 @@ private:
     struct Batch;                          // MG-3801: the session's batch route, sender and offer
     std::unique_ptr<Batch> batch_;
     mg::ai::BatchSave batchSave_;
+    std::shared_ptr<std::atomic<bool>> stopBatchRequest_ = std::make_shared<std::atomic<bool>>(false);  // MG-4353: by a withdrawal
+    OtherWays otherWays_;                  // MG-4353
     QString songFolder_;  // MG-3802
     bool songReadOnly_ = false;
 
@@ -210,6 +228,8 @@ private:
     QLabel* retentionNote_ = nullptr;
     QPushButton* revoke_ = nullptr;
     QPushButton* revokeAll_ = nullptr;
+    QLabel* revoked_ = nullptr;  // MG-4353: what the last withdrawal did
+    bool withdrawalOpen_ = false;  // MG-4353: the last withdrawal could not be stored, and its line stays until one is
     QLabel* credentials_ = nullptr;
     QComboBox* accounts_ = nullptr;
     QPushButton* switch_ = nullptr;
@@ -233,6 +253,7 @@ private:
     std::vector<mg::gui::NoLimitField*> limitGuards_;  // MG-4692
     void showLimitRefusal(QAbstractSpinBox* field, const QString& text);
     QPushButton* confirmLimits_ = nullptr;
+    std::function<QString()> newSongCount_;  // MG-4650
     QLabel* payloadLost_ = nullptr;
     QLabel* cost_ = nullptr;
     QSpinBox* retention_ = nullptr;
@@ -263,6 +284,9 @@ private:
     QString currentModel() const;
     std::optional<qt::ConsentRequest> currentConsentRequest() const;
     bool ensureConsent(const qt::ConsentRequest& request, const QString& feature);
+    void sayRevoked(const qt::WithdrawalResult& r, const QString& taken, const QString& model, bool hadOther, bool all);
+    // MG-4353: before the provider is contacted about an open batch: the question, when there is no consent. False: no.
+    bool mayAskAboutBatch(const QString& feature);
     Outcome runMock();
     Outcome runProvider(Mode m);
     InspectorDecision inspectPayload(const PayloadRenderer& render);

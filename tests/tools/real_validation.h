@@ -65,7 +65,11 @@ void setCampaignEnd(std::optional<std::int64_t> utcMillis);
 // "crashed" when the adapter stopped after the dispatch line), the request's worst case and the run's adapter sends.
 // ErrorInsideAnswer: an error event inside a started answer, without a count of its tokens. CutOffWithUsage: an answer cut
 // off at the output limit, with its usage. LongPrompt: an answer to a prompt whose upper estimate is above 100,000 tokens.
-enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch, ErrorInsideAnswer, CutOffWithUsage, LongPrompt };
+// Given (MG-5239): the answer of setProbeAnswer. The pseudo option --through-ring yes puts the key ring around the guard, as in a paid
+// run (a mock share with its own --key-ring-ledger). The hook of setMockSendHook is called at each request of the probe too.
+enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch, ErrorInsideAnswer, CutOffWithUsage, LongPrompt, Given };
+// `realConnection`: the adapter says that it is no stand-in. It still contacts nobody.
+void setProbeAnswer(mg::ai::StructuredResponse answer, bool realConnection = false);
 struct WireProbeResult {
     std::string code;
     double worstUsd = 0;
@@ -74,6 +78,16 @@ struct WireProbeResult {
 std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, WireProbeMode mode, int threads = 1);
 // The share spend file's durable total (dispatched requests at their worst case until a result line), in micro-USD.
 std::int64_t spendTotalMicrosOf(const QString& spendFile);
+// MG-5239: what the run in this process counts as spent, in micro-USD (the amount that --allowance-usd limits).
+std::int64_t runSpentMicrosOf();
+// MG-5239: the scripted practice adapter answers as this model ("" = the model asked for).
+void setMockAnswerModel(const std::string& model);
+// MG-5239: how many requests the start check of a paid run finds booked differently in the spend file and its journal; -1 = not readable.
+int spendDifferencesOf(const QString& spendFile);
+// MG-5239, ruling 466: the money lock or the lock for one key-ring run at a time gets a name that no system can make, so that the
+// system's own call fails.
+enum class BrokenLock { None, Money, KeyRingRun };
+void setLockThatFails(BrokenLock which);
 // SC-007 (MG-1079 amendment 004): the reservation check alone, the in-memory decision over the cached spend total with
 // nothing in flight. Writes nothing. Returns "ok" or the refusal code (budget.cap_below_spent, budget.over_share).
 std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd);

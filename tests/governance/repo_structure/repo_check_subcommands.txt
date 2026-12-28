@@ -21,6 +21,7 @@
 # MG-3784: build-guide-commands added.
 # Batch K (lead request, 2026-12-21): rng-draw-order added.
 # MG-1836: song-backup-guard added.
+# MG-4365: own-consent-store added (no test uses the person's own consents).
 accessibility-claims
 accessibility-review
 active-scope
@@ -86,6 +87,7 @@ no-python-tooling
 note-marks
 offline-probe
 online-offer-docs
+own-consent-store
 owner-scripts
 owner-walkthrough
 panel-reference

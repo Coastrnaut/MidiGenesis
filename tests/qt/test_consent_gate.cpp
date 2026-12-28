@@ -6,13 +6,16 @@
 #include "mg_test_main.h"
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QFile>
 #include <QtTest>
 #include <atomic>
 #include <memory>
 #include <vector>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/consent_policy.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/provider_factory.h"
@@ -74,6 +77,20 @@ StructuredRequest req() {
     return r;
 }
 ConsentCheck no() { return [] { return false; }; }
+
+// Does something while a request waits. No real time passes.
+struct WaitingClock : BudgetClock {
+    std::int64_t now = 1'000'000;
+    int waits = 0;
+    std::function<void()> meanwhile;
+    std::int64_t nowMs() override { return now; }
+    bool sleepMs(std::int64_t ms, const std::atomic<bool>&) override {
+        now += ms;
+        ++waits;
+        if (meanwhile) meanwhile();
+        return true;
+    }
+};
 
 }  // namespace
 
@@ -248,6 +265,115 @@ private slots:
         store.grant(other, ConsentScope::Session);
         store.revoke(cr);
         QVERIFY(store.grantFor(other) == ConsentScope::Session);
+    }
+
+    // MG-4365 US1: a second window with a connection that is open. Its consent, "always" or "this session", is withdrawn in
+    // another window or on the command line: its next send asks and nothing goes out; after a new yes it sends again.
+    void openWindowObeysAWithdrawalMadeElsewhere() {
+        for (const ConsentScope scope : {ConsentScope::Persistent, ConsentScope::Session}) {
+            for (const bool byCommand : {false, true}) {
+                MockHttpServer srv;
+                srv.body = kClaudeOk;
+                QTemporaryDir d;
+                ConsentStore here(d.filePath("c.ini"));
+                const auto cr = requestFor(srv, "claude-test-model");
+                here.grant(cr, scope);
+                ProviderFactory f;
+                ProviderChainOptions o;
+                o.entry = ProviderEntryPoint::ComposerSession;
+                o.claude = claudeFor(srv, consentCheckFor(here, cr));
+                o.consentStore = &here;
+                o.consentRequest = cr;
+                auto chain = f.build(std::move(o));
+                QVERIFY(chain);
+                QVERIFY(chain.value()->send(req()).ok);
+                QCOMPARE(srv.connections, 1);
+                const ConsentCheck job = here.standaloneCheck(cr);
+                QVERIFY(job());
+                if (byCommand) {
+                    QVERIFY(ws::ConsentStoreFile(mg::pathFromUtf8(here.storePath().toStdString())).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+                } else {
+                    ConsentStore there(d.filePath("c.ini"));  // the other window
+                    QVERIFY(!there.revoke(cr).notStored);
+                }
+                const auto r = chain.value()->send(req());
+                QCOMPARE(int(r.failure.kind), int(FailureKind::ConsentRequired));
+                QVERIFY(here.grantFor(cr) == ConsentScope::None && !job());
+                QCOMPARE(srv.connections, 1);
+                here.grant(cr, scope);  // the person says yes again
+                QVERIFY(chain.value()->send(req()).ok);
+                QCOMPARE(srv.connections, 2);
+            }
+        }
+    }
+    // MG-4365 US1: the withdrawal comes while a request waits: after the provider's "too many requests", or for its turn within the
+    // requests a minute. When the wait is over, nothing leaves.
+    void withdrawalWhileARequestWaits_data() {
+        QTest::addColumn<bool>("rateLimited");
+        QTest::addColumn<QString>("by");  // empty: nobody withdraws, and the request goes out
+        for (const bool limited : {true, false})
+            for (const char* by : {"", "this window", "another window", "the command line"})
+                QTest::addRow("%s, %s", limited ? "too many requests" : "requests a minute", *by ? by : "nobody") << limited << QString(by);
+    }
+    void withdrawalWhileARequestWaits() {
+        QFETCH(bool, rateLimited);
+        QFETCH(QString, by);
+        QTemporaryDir d;
+        ConsentStore here(d.filePath("c.ini"));
+        ConsentRequest cr;
+        cr.providerName = "mock";
+        cr.destination = "https://example.invalid";
+        cr.model = "mock-model";
+        cr.maxOutputTokensPerRequest = 256;
+        here.grant(cr, ConsentScope::Persistent);
+        StructuredResponse limited, answer;
+        limited.failure = makeFailure(FailureKind::RateLimited, "http.429", "too many requests", 429, 1000);
+        answer.ok = true;
+        answer.text = "ok";
+        answer.stopReason = StopReason::EndTurn;
+        ScriptedModelProvider inner("mock", localCompatibleCapabilities(false), {rateLimited ? limited : answer, answer});
+        ConsentGatedProvider gate(inner, here, cr, true);
+        WaitingClock clock;
+        clock.meanwhile = [&] {
+            if (by == "this window") QVERIFY(!here.revoke(cr).notStored);
+            if (by == "another window") QVERIFY(!ConsentStore(d.filePath("c.ini")).revoke(cr).notStored);
+            if (by == "the command line")
+                QVERIFY(ws::ConsentStoreFile(mg::pathFromUtf8(here.storePath().toStdString())).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+        };
+        BudgetLimits limits;
+        limits.maxRateLimitRetries = 1;
+        if (!rateLimited) limits.requestsPerMinute = 1;
+        BudgetedProvider provider(gate, limits, {}, {}, &clock);
+        auto r = provider.send(req());
+        if (!rateLimited) {
+            QVERIFY2(r.ok, describeFailure(r.failure).c_str());
+            r = provider.send(req());
+        }
+        QCOMPARE(clock.waits, 1);
+        QCOMPARE(inner.calls(), by.isEmpty() ? 2 : 1);
+        QCOMPARE(r.ok, by.isEmpty());
+        if (!by.isEmpty()) QCOMPARE(int(r.failure.kind), int(FailureKind::ConsentRequired));
+    }
+    // MG-4365 US2: the withdrawals can't be read. No consent counts, nothing goes out, and the message says why.
+    void unreadableWithdrawalsSendNothingAndSayWhy() {
+        MockHttpServer srv;
+        srv.body = kClaudeOk;
+        QTemporaryDir d;
+        ConsentStore store(d.filePath("c.ini"));
+        const auto cr = requestFor(srv, "claude-test-model");
+        store.grant(cr, ConsentScope::Session);
+        const auto record = ws::ConsentWithdrawals::at(mg::pathFromUtf8(store.storePath().toStdString()));
+        ws::ConsentWithdrawals::TestSwitches t;
+        t.cannotList = true;
+        record->setTestSwitches(t);
+        ScriptedModelProvider inner("mock", localCompatibleCapabilities(false), std::vector<StructuredResponse>{});
+        ConsentGatedProvider gate(inner, store, cr, true);
+        const auto r = gate.send(req());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("ws.consent.withdrawals_unreadable"));
+        QVERIFY2(r.failure.message.find("no consent counts") != std::string::npos, r.failure.message.c_str());
+        QCOMPARE(gate.requestsSent(), 0);
+        record->setTestSwitches({});
+        QVERIFY(store.grantFor(cr) == ConsentScope::Session);
     }
 
     // MG-2530: a plain grant does not cover imported material (0 requests, consent.rights_required); a grant that records

@@ -15,6 +15,7 @@
 // the pinned model under its dated name. The verb panel and the brief editor name both models and keep the answer unused, and the
 // next Send stops before the adapter. Its cost follows rulings 452, 454 and 455. Planted fault: the pin isn't looked at.
 #include "mg_test_main.h"
+#include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QSettings>
@@ -51,7 +52,14 @@ namespace {
 
 constexpr const char* kServed = "claude-test-model-20260901";  // the asked model with its date, so its price is known (MG-4969)
 constexpr const char* kWords = "secret-words-of-the";
-const QString kOnlyHere = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
+// MG-5231 (replaces "only in this window" for the Claude API): the file beside the call record that holds the whole answer.
+QString savedIn(const QString& file) {
+    return QStringLiteral("The full reply is saved in %1. You can show or copy it below.").arg(QDir::toNativeSeparators(file));
+}
+std::string bytesOf(const QString& file) {
+    QFile f(file);
+    return f.open(QIODevice::ReadOnly) ? f.readAll().toStdString() : std::string("(can't be read)");
+}
 
 qt::StudioProviderPrefs prefs() {
     qt::StudioProviderPrefs p;
@@ -270,12 +278,13 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QTest::qWait(200);  // nothing more is sent later either
     QCOMPARE(s.adapter->calls(), 1);
     const QString status = s.panel->statusText();
-    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(kOnlyHere),
+    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(savedIn(s.panel->keptReplyFile())),
              qPrintable(status));
-    // The person sees what was paid for, whole, and no file holds it.
+    // The person sees what was paid for, whole. Its own file holds it as it came (MG-5231); no record does.
     QVERIFY(s.panel->hasKeptReply());
     QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(kind));
-    QVERIFY2(s.panel->keptReplyFile().isEmpty(), qPrintable(s.panel->keptReplyFile()));
+    QVERIFY2(s.panel->keptReplyFile().endsWith(QStringLiteral("/replies/api-call-1.txt")), qPrintable(s.panel->keptReplyFile()));
+    QCOMPARE(bytesOf(s.panel->keptReplyFile()), replyText(kind));
     QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);  // the reply was not applied
     const Json close = lastClose(s.d.path());
     QVERIFY2(close.isObject(), "the call record has a closing line");
@@ -307,8 +316,9 @@ void TestMg4048VerbReplyRefused::partOfABrokenStreamIsShown() {
     QTest::qWait(200);
     QCOMPARE(s.adapter->calls(), 1);
     QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(Reply::BrokenStream));
+    QCOMPARE(bytesOf(s.panel->keptReplyFile()), replyText(Reply::BrokenStream));
     const QString status = s.panel->statusText();
-    QVERIFY2(status.contains(QStringLiteral("stream.incomplete")) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(kOnlyHere), qPrintable(status));
+    QVERIFY2(status.contains(QStringLiteral("stream.incomplete")) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(savedIn(s.panel->keptReplyFile())), qPrintable(status));
     QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);
     QCOMPARE(QString::fromStdString(lastClose(s.d.path())["code"].asString()), QStringLiteral("stream.incomplete"));
     const QStringList leaked = filesHolding(s.d.path(), kWords);
@@ -359,9 +369,11 @@ void TestMg4048VerbReplyRefused::otherModelIsNamed() {
     if (brief) {
         const auto* box = editor->findChild<AiAnswerBox*>("proofEAnswerBox1");
         QVERIFY2(box, qPrintable(said));
-        QCOMPARE(box->shownText().toStdString(), replyText(Reply::Whole));
+        QCOMPARE(box->bytes(), replyText(Reply::Whole));
+        QCOMPARE(bytesOf(box->routeFile()), replyText(Reply::Whole));  // MG-5231: another model's answer is stored too
     } else {
         QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(Reply::Whole));
+        QCOMPARE(bytesOf(s.panel->keptReplyFile()), replyText(Reply::Whole));
     }
     QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);
     const Json close = lastClose(s.d.path()), settle = lastSettle(s.d.path());

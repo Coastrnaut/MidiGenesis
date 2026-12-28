@@ -79,6 +79,9 @@ const std::vector<Entry>& entries() {
          "See and change the shortcut of every command.", "keyboard shortcuts keys bindings hotkeys", K::Command, "actionKeyboardShortcuts",
          {"action:actionKeyboardShortcuts", "dialog:KeyboardShortcutsDialog"}},
         // Advanced
+        {"advanced.newSongs", "advanced", "Folder for new songs",
+         "Where new songs are saved, by New song and by New song with AI. Songs made before stay where they are.",
+         "folder new songs save location documents onedrive synced where path", K::Page, "newSongFolder", {}},
         {"advanced.extensions", "advanced", "Extensions",
          "Enable or disable generator extensions found in the extensions folder.", "extensions plugins generators enable disable",
          K::Command, "actionExtensions", {"action:actionExtensions", "dialog:ExtensionsDialog"}},

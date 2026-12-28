@@ -2045,6 +2045,17 @@ foreach(_r6 IN ITEMS cancel_is_per_request role_late_answer_kept)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK" TIMEOUT 120)
 endforeach()
 
+# MG-4649: a role's tool loop keeps its time budget (budget.time before a turn at or over the loop's budget; replayed turns count no
+# time; one late answer alone never stops a loop, MG-832). Scripted providers and an injected clock only, Qt-free, no network, 0 USD.
+mg_test_program(mg_core_tests role_loop_time_check r6/provider_cancel/role_loop_time_check.cpp)
+target_link_libraries(role_loop_time_check PRIVATE mg_mcp)
+mg_apply_flags(role_loop_time_check)
+foreach(_lt IN ITEMS over_budget_refused at_budget_refused under_budget_sent late_single_answer_kept default_budget no_time_set
+                     staged_kept words replayed_no_time replay_only_never_refused clock_back saturating)
+    add_test(NAME backlog.mg_4649.core_${_lt} COMMAND mg_core_tests role_loop_time_check ${_lt})
+    set_tests_properties(backlog.mg_4649.core_${_lt} PROPERTIES PASS_REGULAR_EXPRESSION "role_loop_time_check: OK \\(${_lt}\\)" TIMEOUT 120)
+endforeach()
+
 # MG-833 (plan item 257, RP-178 F5-06): every role request is recorded in the song's provider ledger before it is sent (with the
 # calling role); a save failure before sending sends nothing; an unrecorded answer is uncertain after recovery. Scripted
 # providers only (tests/r6/spend_safety), Qt-free, every preset, no network, 0 USD.
@@ -2538,6 +2549,9 @@ set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill cor
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")
 add_test(NAME core.util_save_cut_off COMMAND mg_core_tests util_file_io_check cut_off "${MG_UTIL_FILE_IO_WORK}/cut_off")
 set_tests_properties(core.util_save_full_flush core.util_save_cut_off PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+# MG-4721 FR-012 (Mac run at 723199c306, ALB-084): removeFolderWhole refuses a link written with a trailing separator.
+add_test(NAME core.util_remove_folder_link COMMAND mg_core_tests util_file_io_check remove_folder_link "${MG_UTIL_FILE_IO_WORK}/remove_folder_link")
+set_tests_properties(core.util_remove_folder_link PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 # Not RUN_SERIAL: each kill case works in its own folder (util_file_io/kill, util_file_io/replace) and its child blocks
 # forever before the replace until it is killed (pauseBeforeReplace), so load only delays it within the 30 s waits.
 set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES TIMEOUT 120)
@@ -2596,6 +2610,15 @@ foreach(_part cost_without_usage cost_record_clock)
     set_tests_properties(core.mg5240_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(${_part}\\)" TIMEOUT 300 ENVIRONMENT
         "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")
 endforeach()
+# MG-5231: the answer is stored, and an answer line written, before the settle and the closing line.
+add_test(NAME core.mg5231_answer_stored_first COMMAND mg_core_tests api_verb_route_check answer_stored_first)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp")
+set_tests_properties(core.mg5231_answer_stored_first PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(answer_stored_first\\)" TIMEOUT 300
+    ENVIRONMENT "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp")
+add_test(NAME core.mg5268_other_model COMMAND mg_core_tests cost_counts_enough_check other_model)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
+set_tests_properties(core.mg5268_other_model PROPERTIES PASS_REGULAR_EXPRESSION "cost_counts_enough_check: OK other_model" TIMEOUT 300 ENVIRONMENT
+    "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
 foreach(_part endings limits estimate)
     add_test(NAME core.mg5240_${_part} COMMAND mg_core_tests cost_counts_enough_check ${_part})
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")

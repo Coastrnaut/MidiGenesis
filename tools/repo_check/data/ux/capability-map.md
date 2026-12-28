@@ -214,6 +214,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionCountIn1` | action | Transport > Count-in > Count-in 1 bar | Edit | Both | Transport menu > Count-in > Count-in 1 bar | 2 | MG-1573 one bar of click before the take |
 | `actionCountIn2` | action | Transport > Count-in > Count-in 2 bars | Edit | Both | Transport menu > Count-in > Count-in 2 bars | 2 | MG-1573 two bars of click before the take |
 | `actionCountInDrums` | action | Transport > Count-in > Count-in drums | Edit | Both | Transport menu > Count-in > Count-in drums | 2 | MG-1573 adds kick and hi-hat to the click; external MIDI output only |
+| `recordedTakeDropBox` | control | Main window (question before it closes) | Global | Both | Shown when the window closes while a recording waits for Keep or Discard | 0 | MG-4461 question before a recorded take is lost |
 | `takeReviewDialog` | control | Review recording dialog (non-modal, after Stop) | Edit | Both | Shown when recording stops; Transport > Record | 0 | MG-522 raw notes, quantize preview, keep or discard |
 | `takeSummary` | control | Review recording dialog | Edit | Both | Review recording (summary line) | 0 | MG-522 note count and input-lost note |
 | `takeQuantizeGrid` | control | Review recording dialog | Edit | Both | Review recording > Quantize grid | 1 | MG-522: 1/4..1/32, default 1/16; preview only |
@@ -221,6 +222,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `takePreview` | control | Review recording dialog | Edit | Both | Review recording (preview list) | 0 | MG-522 raw and quantized starts per note |
 | `takeKeep` | control | Review recording dialog | Edit | Both | Review recording > Keep recording | 1 | MG-522: one undo step or one workspace version |
 | `takeKeepQuantized` | control | Review recording dialog | Edit | Both | Review recording > Keep quantized | 1 | MG-522: keeps the quantized preview as one step |
+| `takeUseArmed` | control | Review recording dialog | Edit | Both | Review recording > Use the armed track; shown only when the track the recording was played for isn't in the song shown | 1 | MG-5279: gives the recording to the armed track; nothing is written before Keep |
 | `takeDiscard` | control | Review recording dialog | Edit | Both | Review recording > Discard recording | 1 | MG-522: drops the recording; song unchanged |
 | `actionPlayExternal` | action | Transport > Play on external MIDI device | Global | Both | Transport menu > Play on external MIDI device; command search | 2 | MG-523: sends the song to the chosen MIDI output; stops the in-app preview first |
 | `actionMidiPanic` | action | Transport > MIDI panic (all notes off) | Global | Both | Transport menu > MIDI panic | 2 | MG-523: safe reset on every channel of the MIDI output |
@@ -499,6 +501,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `quickStartBrowse` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 browse for the parent folder |
 | `quickStartFolder` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 proposed song folder path |
 | `quickStartLocationNotes` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 location problems and network-share or sync-folder warnings |
+| `quickStartSuggest` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-5250 a folder that isn't synced, for this song only; shown beside the sync-folder warning |
 | `quickStartReview` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 summary before creation |
 | `quickStartPlanNow` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 start planning after the workspace is created |
 | `quickStartBack` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 previous step |
@@ -1085,12 +1088,15 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioMaxRequests` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
 | `studioMaxTokens` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
 | `studioMode` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioNewCount` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4650: the counts of this song and this window start again at 0; what was spent stays spent |
+| `studioNewCountSays` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4650: what the button does, or why it can't, in words |
 | `studioOutputPrice` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioPriceModel` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRetention` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRetentionNote` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRevoke` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRevokeAll` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioRevoked` | control | Provider studio dock: what the last withdrawal of a consent did | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Text only |
 | `studioShareTitle` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioShareTracks` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioStatus` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
@@ -1426,6 +1432,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `factoryBatchNoticeBox` | control | Message about a batch of songs that isn't finished | Global | Both | Status bar > A batch of songs isn't finished | 1 | MG-4850: what is left, its folder and the way to go on; Don't show again / Back; sends nothing |
 | `aiNewSongWindow` | control | New song with AI window (Create with an AI chosen and no song open) | Compose | Both | Compose page > Create with an AI chosen and no song open | 1 | MG-3660 an in-memory song until the AI reply is applied |
 | `aiNewSongStatus` | control | New song with AI window (Create with an AI chosen and no song open) | Compose | Both | Compose page > Create with an AI chosen and no song open | 1 | MG-3660 status of the new song, spoken politely |
+| `aiNewSongPlace` | control | New song with AI window (Create with an AI chosen and no song open) | Compose | Both | Compose page > Create with an AI chosen and no song open | 1 | MG-5250 the folder the song will be saved in, its warning, or why it can't be used |
+| `aiNewSongSave` | control | New song with AI window (Create with an AI chosen and no song open) | Compose | Both | Compose page > Create with an AI chosen and no song open | 1 | MG-5250 saves a song that could not be saved, once more; sends nothing |
 | `aiNewSongClose` | control | New song with AI window (Create with an AI chosen and no song open) | Compose | Both | Compose page > Create with an AI chosen and no song open | 2 | MG-3660 closes without saving a song |
 | `simpleOfflineInstead` | control | Compose page, after a chosen AI could not be used | Compose | Both | Compose page > Create, when the chosen AI cannot be used | 2 | MG-3660 offline only on the person's choice (no silent fallback) |
 | `costCapTable` | control | Studio 2.0 AI composer dock, tab Cost and tokens | Compose | Both | View menu > Panels > Composer session, then the Cost and tokens tab; Alt+L in the tab | 2 | MG-463 limits, used, held and left per session and role budget |
@@ -1695,6 +1703,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `reviewShowHere_*` | control-family | Review hub, Show here button of a placeholder | Global | Both | Tab to it in the view's place | 2 | MG-600 dynamic family: brings the view back with its state |
 | `actionSettings` | action | Tools menu > Settings... | Global | Both | Ctrl+, or Alt+T, I | 1 | MG-601: opens the one Settings window |
 | `settingsWindow` | control | Settings window (non-modal) | Global | Both | Tools > Settings... (Ctrl+,); status bar AI settings opens Settings > AI | 1 | MG-601: AI, Audio and MIDI, Appearance, Keyboard, Advanced |
+| `newSongFolderPage` | control | Settings window (non-modal) | Global | Both | Settings > Advanced > Folder for new songs | 2 | MG-5250 where new songs are saved |
+| `newSongFolderPath` | control | Settings window (non-modal) | Global | Both | Settings > Advanced > Folder for new songs | 2 | MG-5250 the folder in use |
+| `newSongFolderNote` | control | Settings window (non-modal) | Global | Both | Settings > Advanced > Folder for new songs | 2 | MG-5250 sync-folder warning, a refused choice, or why the folder can't be used |
+| `newSongFolderChoose` | control | Settings window (non-modal) | Global | Both | Settings > Advanced > Folder for new songs | 2 | MG-5250 choose another folder |
+| `newSongFolderSuggest` | control | Settings window (non-modal) | Global | Both | Settings > Advanced > Folder for new songs | 2 | MG-5250 use the suggested folder that isn't synced |
+| `newSongFolderDefault` | control | Settings window (non-modal) | Global | Both | Settings > Advanced > Folder for new songs | 2 | MG-5250 back to Documents\MidiGenesis |
 | `settingsSearch` | control | Settings window, search field | Global | Both | Ctrl+F in the Settings window | 1 | MG-601: finds every setting by label, description, section or keyword |
 | `settingsResults` | control | Settings window, search results | Global | Both | Shown while searching; Enter opens the first | 2 | MG-601 |
 | `settingsSections` | control | Settings window, section list | Global | Both | Arrow keys in the list | 1 | MG-601 |
@@ -1740,6 +1754,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `paramsReset` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: back to the automatic values |
 | `paramsMessage` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: outcome of apply or reset, in words |
 | `paramsLimitScope` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-4735: what the limits count, in words; read-only |
+| `paramsNewCount` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-4650: the counts of this song and this window start again at 0; what was spent stays spent |
+| `paramsNewCountSays` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-4650: what the button does, or why it can't, in words |
 | `aiSongFlow` | control | AI composer, Compose with AI tab | Compose | AI-first | File > Compose with AI, or Compose with AI on the start screen | 1 | MG-592: the guided brief, plan, review, generate and approve steps; plans through the studio's AI connection |
 | `aiVerbPanel` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the AI verbs panel (Ask, Section edit, Global change, Create) |
 | `aiVerbBackend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 which AI the request goes to |

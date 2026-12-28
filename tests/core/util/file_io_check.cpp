@@ -7,6 +7,7 @@
 #include <cerrno>
 #include <chrono>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -400,6 +401,58 @@ void pathsCase(const fs::path& base) {
         expect(!mg::isInsideDir(base / "home" / "l" / "f.txt", base / "home", CaseRule::Exact),
                "a link inside the folder pointing outside is outside");
     }
+    // MG-4721: overlapsDir is true both ways (a is b, a inside b, a holds b), never for a sibling with a shared prefix.
+    fs::create_directories(base / "ov" / "ws" / "inner", ec);
+    fs::create_directories(base / "ov" / "ws2", ec);
+    const fs::path ovWs = base / "ov" / "ws";
+    expect(mg::overlapsDir(ovWs, ovWs), "overlapsDir: the folder itself");
+    expect(mg::overlapsDir(ovWs / "inner", ovWs), "overlapsDir: a folder inside");
+    expect(mg::overlapsDir(base / "ov", ovWs), "overlapsDir: the parent holds the folder");
+    expect(mg::overlapsDir(base, ovWs), "overlapsDir: a grandparent holds the folder");
+    expect(!mg::overlapsDir(base / "ov" / "ws2", ovWs), "overlapsDir: ws2 is a sibling of ws, not inside or holding it");
+    expect(!mg::overlapsDir(ovWs, base / "ov" / "ws2"), "overlapsDir: ws does not hold ws2");
+    fs::path ovTrailing = base / "ov";
+    ovTrailing += fs::path::preferred_separator;
+    expect(mg::overlapsDir(ovTrailing, ovWs), "overlapsDir: a trailing separator on the holder");
+    if constexpr (mg::platform::kCaseInsensitiveFileNames) {
+        expect(mg::overlapsDir(base / "OV", ovWs), "overlapsDir: the parent in other letter case holds the folder (Windows)");
+        expect(mg::overlapsDir(base / "ov" / "WS", ovWs), "overlapsDir: the folder in other letter case (Windows)");
+    }
+    // MG-4721: holdsByIdentity compares folder identity both ways. Same-spelling rows (coverage only: a path-part check
+    // passes them too); the second-path rows below are the identity proof.
+    expect(!mg::holdsByIdentity(base / "ov" / "missing", ovWs), "holdsByIdentity: a missing target holds nothing");
+    expect(mg::holdsByIdentity(ovWs, ovWs), "holdsByIdentity: the folder itself");
+    expect(mg::holdsByIdentity(base / "ov", ovWs), "holdsByIdentity: the parent");
+    expect(mg::holdsByIdentity(base, ovWs), "holdsByIdentity: a grandparent");
+    expect(mg::holdsByIdentity(ovWs / "inner", ovWs), "holdsByIdentity: a folder inside");
+    expect(mg::holdsByIdentity(ovWs / "inner" / "new", ovWs), "holdsByIdentity: a new name inside (nearest existing folder)");
+    expect(!mg::holdsByIdentity(base / "ov" / "ws2", ovWs), "holdsByIdentity: a sibling");
+#ifdef _WIN32
+    {
+        // Second paths through the admin share (\\localhost\C$\...), which compare differently by path parts.
+        const auto share = [](const fs::path& p) -> fs::path {
+            const std::wstring s = fs::absolute(p).make_preferred().wstring();
+            if (s.size() < 3 || s[1] != L':' || s[2] != L'\\') {
+                return {};
+            }
+            return fs::path(L"\\\\localhost\\" + s.substr(0, 1) + L"$" + s.substr(2));
+        };
+        const fs::path parent2 = share(base / "ov"), inner2 = share(ovWs / "inner"), sib2 = share(base / "ov" / "ws2");
+        if (parent2.empty() || !fs::exists(parent2, ec)) {
+            std::cout << "note: the admin share cannot be opened here; second-path rows skipped\n";
+        } else {
+            std::error_code eq;
+            const bool same = fs::equivalent(parent2, base / "ov", eq);
+            expect(!eq && same, "holdsByIdentity: the file system answers identity for the second path (no answer fails)");
+            expect(mg::holdsByIdentity(parent2, ovWs), "holdsByIdentity: a second path to the parent");
+            expect(mg::holdsByIdentity(inner2, ovWs), "holdsByIdentity: a second path to a folder inside");
+            expect(mg::holdsByIdentity(inner2 / "new", ovWs), "holdsByIdentity: a new name under a second path inside");
+            expect(!mg::holdsByIdentity(sib2, ovWs), "holdsByIdentity: a second path to a sibling");
+        }
+    }
+#else
+    std::cout << "note: second-path rows need the Windows admin share; skipped here\n";
+#endif
     expect(mg::pathToGenericUtf8(fs::path("a") / "b" / "c.mid") == "a/b/c.mid", "pathToGenericUtf8 uses /");
 
     // Repository-root finder.
@@ -564,6 +617,44 @@ void cutOffCase(const fs::path& dir) {
 
 }  // namespace
 
+// MG-4721 FR-012 (Mac run at 723199c306, ALB-084): the removal call given a link written with a trailing separator ("link/", and
+// "link\" on Windows) refuses it like "link"; the folder behind the link keeps its file.
+void removeFolderLinkCase(const fs::path& dir) {
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir / "real", ec);
+    writeFile(dir / "real" / "keep.txt", "kept\n");
+    const fs::path link = dir / "link";
+    fs::create_directory_symlink(dir / "real", link, ec);
+#ifdef _WIN32
+    if (ec) {  // without the right to make symbolic links: a junction
+        const char* comspec = std::getenv("ComSpec");
+        mgh::RunSpec spec;
+        spec.program = comspec ? comspec : "C:\\Windows\\System32\\cmd.exe";
+        spec.args = {"/c", "mklink", "/J", mg::pathToUtf8(fs::path(link).make_preferred()), mg::pathToUtf8(fs::path(dir / "real").make_preferred())};
+        spec.timeoutSeconds = 60;
+        (void)mgh::run(spec);
+    }
+#endif
+    if (!fs::is_regular_file(link / "keep.txt", ec)) {
+        std::cout << "ALB-084 skipped: directory links cannot be made here\n";
+        return;
+    }
+    std::vector<fs::path> spellings = {link / "", fs::path(link.native() + fs::path::string_type(1, fs::path::value_type('/')))};
+#ifdef _WIN32
+    spellings.push_back(fs::path(link.native() + fs::path::string_type(1, fs::path::value_type('\\'))));
+#endif
+    for (const auto& p : spellings) {
+        const mg::platform::FolderRemoval r = mg::platform::removeFolderWhole(p);
+        expect(!r.folderGone && r.removed.empty() && r.reason.find("never followed") != std::string::npos,
+               "ALB-084 '" + mg::pathToUtf8(p) + "' is refused as a link (reason: " + r.reason + ", removed " + std::to_string(r.removed.size()) + ")");
+        expect(fs::is_regular_file(dir / "real" / "keep.txt", ec) &&
+                   fs::exists(link, ec),
+               "ALB-084 after '" + mg::pathToUtf8(p) + "' the link and the file behind it are kept");
+    }
+    fs::remove(link, ec);  // the link only
+}
+
 MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     const fs::path dir = workDir(argc, argv);
@@ -593,8 +684,10 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         fullFlushCase(dir);
     else if (mode == "cut_off")
         cutOffCase(dir);
+    else if (mode == "remove_folder_link")
+        removeFolderLinkCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|remove_folder_link <work>\n";
         return 2;
     }
     if (g_failures) return 1;

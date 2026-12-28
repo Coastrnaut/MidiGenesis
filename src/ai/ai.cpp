@@ -325,6 +325,7 @@ Result<SongPlan> requestPlan(PlanProvider& provider, const std::string& prompt, 
         auto resp = provider.complete(system, user);
         if (resp.sent) ++rep.sent;  // MG-4051: a request refused before it left the computer is not counted as sent
         lastHint.clear();
+        if (!resp.locked.empty()) return Result<SongPlan>::fail(resp.lockedCode.empty() ? kComposeLockedCode : resp.lockedCode, resp.locked);  // MG-4883
         if (!resp.ok) {
             // MG-2570: the call may already have been processed and charged; it is never sent again by itself.
             rep.failures.push_back("provider error (not resent): " + resp.error);
@@ -354,6 +355,7 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     if (provider) {
         auto p = requestPlan(*provider, prompt, maxAttempts, &rep.retries);
         if (p) { rep.usedProvider = true; rep.note = "plan from " + p.value().provenance; return p; }
+        if (endsPlanWithoutFallback(p.error().code)) return p;  // MG-4883: nothing in its place
         // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
         rep.note = "provider failed (" + p.error().message + ") after " + std::to_string(rep.retries.sent) +
                    " request(s); algorithmic fallback; nothing was sent again";

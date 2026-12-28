@@ -150,12 +150,93 @@ int checkDecoratorAndLog() {
     return 0;
 }
 
+// MG-5239 (FR-012, FR-013): "wait and try again" reserves the higher of the old amount and the old token estimate at today's
+// price. The paused request held 1,000 input tokens (and 200 the conversation already held), 500 output tokens and 2,000
+// millionths of a dollar: 1 dollar per million in, 2 out.
+int checkRetryPrice() {
+    struct Row {
+        const char* what;
+        std::optional<ai::ModelPrice> today;
+        std::optional<std::int64_t> before, expected;  // expected without a value: refused with ws.pause.price
+        std::int64_t limit = 0;                        // of the session, 0 = none
+        const char* error = "ws.pause.price";
+    };
+    const auto price = [](double in, double out, std::optional<double> store = {}) {
+        ai::ModelPrice p;
+        p.model = "m";
+        p.inputPerMTok = in;
+        p.outputPerMTok = out;
+        p.cacheWritePerMTok = store;
+        return p;
+    };
+    ai::ModelPrice other = price(1, 2), half = price(1, 2);
+    other.model = "another";
+    half.outputPerMTok.reset();
+    const std::vector<Row> rows = {
+        {"the price went up", price(2, 4), 2000, 4000},
+        {"the price went down", price(0.5, 1), 2000, 2000},
+        {"stored input is dearer", price(1, 2, 1.25), 2000, 2250},
+        {"stored input is cheaper", price(1, 2, 0.5), 2000, 2000},
+        {"a part of a millionth is rounded up", price(1.0005, 2), 2000, 2001},
+        {"a model that costs nothing", price(0, 0), 0, 0},
+        {"no prices", {}, 2000, {}},
+        {"only another model's price", other, 2000, {}},
+        {"half a price", half, 2000, {}},
+        {"the new amount is over the limit", price(2, 4), 2000, {}, 5000, "ws.budget.exceeded"},
+    };
+    for (const Row& row : rows) {
+        MemoryWorkspaceStore store;
+        CHECK(WorkspaceService::create(store, "price").ok());
+        ProviderBudgetLedger ledger(store);
+        BudgetLimitValues lim;
+        lim.maxRequests = 5;
+        lim.maxCostMicros = row.limit;
+        CHECK(ledger.openSession("song", lim).ok());
+        ReservationRequest rq;
+        rq.sessionLabel = "song";
+        rq.role = "melody";
+        rq.providerProfile = "prof_claude";
+        rq.model = "m";
+        rq.inputTokens = 1000;
+        rq.outputTokens = 500;
+        rq.retainedContextTokens = 200;
+        rq.costMicros = row.before;
+        const auto first = ledger.reserve(rq);
+        CHECK(first.ok() && ledger.markDispatched(first->id).ok());
+        CHECK(ledger.settle(first->id, Settlement{SettleOutcome::FailedSent, false, 0, 0, std::nullopt, "http.429"}).ok());
+        const auto f = failure(ai::FailureKind::RateLimited, 429);
+        ProviderPauseLog log(store);
+        CHECK(log.record(first->id, ai::decideFailover(f, false), f).ok());
+        PauseResolution res;
+        res.choice = ai::PauseChoice::WaitAndRetry;
+        if (row.today) CHECK(res.prices.set(*row.today).ok());
+        const auto retry = log.resolve(first->id, res, Actor::user());
+        if (!row.expected) {
+            if (retry.ok() || retry.error().code != row.error || log.pending()->size() != 1 || ledger.usage("song")->requests != 1) {
+                std::fprintf(stderr, "%s: not refused with %s, or something was reserved\n", row.what, row.error);
+                return 1;
+            }
+            continue;
+        }
+        if (!retry.ok() || !retry->newAttempt || retry->newAttempt->reservedCostMicros != row.expected ||
+            retry->newAttempt->retainedContextTokens != 200 || retry->newAttempt->reservedInputTokens != 1000 ||
+            retry->newAttempt->reservedOutputTokens != 500 || !log.pending()->empty()) {
+            std::fprintf(stderr, "%s: reserved %lld, expected %lld\n", row.what,
+                         retry.ok() && retry->newAttempt ? static_cast<long long>(retry->newAttempt->reservedCostMicros.value_or(-1)) : -2LL,
+                         static_cast<long long>(*row.expected));
+            return 1;
+        }
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(failover_policy_core_check) {
     try {
         if (checkDecisions()) return 1;
         if (checkDecoratorAndLog()) return 1;
+        if (checkRetryPrice()) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "unexpected exception: %s\n", e.what());
         return 1;

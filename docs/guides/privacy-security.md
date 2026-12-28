@@ -48,7 +48,9 @@ Each request then passes these layers, outermost first:
    raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused. A text that is too long is
    refused too; it is never cut (see [Long texts](#long-texts)).
 4. **Budget.** Limits are checked, and the worst case reserved, before sending.
-5. **Consent.** Revoking cancels the request in flight and queued ones.
+5. **Consent.** Revoking cancels this window's request in flight and its queued ones. A request already on its way in another
+   MidiGenesis program is not stopped. The studio looks at your withdrawals before each request
+   (see [Withdrawing a consent](#withdrawing-a-consent)).
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
 7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists. When the connection
    check in the provider window is refused this way, it shows the reason and what to do in plain words with the
@@ -258,7 +260,7 @@ Code. Its own tools are switched off for these calls, and it is told not to save
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
 Code and this model, also after a restart. A song made in the window **New song with AI** gets a new id when you apply it, so you
 are asked once more at its first send. When an update of the studio changes the text of the question, you are asked
-again. **Withdraw consent** in AI settings withdraws it for all songs.
+again. **Withdraw consent** in AI settings withdraws it for all songs, and **Revoke all** in the Provider studio does so too.
 
 **Limits.** You set them in AI settings.
 
@@ -325,6 +327,33 @@ again, only songs that were not tried yet are sent. A rerun of one song sends it
 The same batch as a new plan sends every song again, costs again and needs its own approval. The plan says this before you
 approve.
 
+### Withdrawing a consent
+
+A withdrawn consent never comes back by itself. Each withdrawal is kept in the folder `consent-withdrawals`, beside the file with
+your consents (`consent-store.json` in your application data folder). It is a small file with a number: what you took back, whether
+in the studio or on the command line, and when. It names no key, no account, no song and no folder. No program changes or removes
+these files.
+
+- **Revoke all** in the Provider studio takes everything back: AI providers, AI verbs, Claude Code and approved song batches. It also
+  works while you are Offline. **Revoke consent** takes back the consent for the provider and model shown, and what builds on it: the AI
+  verbs with that model. **Withdraw consent** in AI settings takes back Claude Code, for songs and song batches.
+- A line below the buttons says what happened. When the withdrawal can't be stored, it says why. The studio
+  then tries to remove the consents from its own files, and in that window nothing is sent without a new yes. An approved song
+  batch, or another MidiGenesis program that is open, may still use the old consent, also after a restart: press the button again when
+  the cause is gone.
+- A request that is running in this window is stopped, also one of Claude Code. It may be charged, and it is not sent again. An answer
+  of Claude Code that had arrived whole is kept. A song batch ends before its next song.
+- A new yes works at once, without a restart. What was refused or stopped doesn't start by itself, and your limits go on counting.
+- A paid batch that is still with the provider stays in the list. **Get the batch results** and **Stop the batch** ask for your
+  consent first.
+- Before each request every open window and program looks there. A consent counts only if no later withdrawal covers it.
+- If a withdrawal is damaged or missing, the studio can't know what it took back. Then your earlier consents don't count, and you are
+  asked again. If the folder can't be read at all, nothing is sent.
+- On the command line `studio consent withdraw` takes everything back at once, the same as **Revoke all**.
+- A studio started with `--profile <folder>` keeps its own consents and its own withdrawals in that folder. **Revoke all** there takes
+  nothing back in your usual studio, and the other way round.
+- A request that is already on its way in another program is not stopped. An older version of MidiGenesis doesn't know the folder.
+
 ### The tab AI verbs with the Claude API
 
 This tab has its own consent and its own cost limit.
@@ -332,7 +361,7 @@ This tab has its own consent and its own cost limit.
 - **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
   this request. It comes again when you change the model or the limit, and when an update of the studio changes the text
   of the question. It does not come again when you change the account or the key: the question calls every key "studio".
-- **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
+- **Cost limit.** It is **Max cost** in the provider studio. The label there says "Cost limit, this window and the open song (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
   Anthropic refused a request because of spending.
@@ -573,7 +602,8 @@ outermost first, built by one provider factory:
    (`privacy.raw_media`). A text that is too long is refused before sending and never cut (`privacy.text_too_long`).
 4. **Budget.** Limits are checked before sending; with a workspace project the worst case is reserved first.
 5. **Consent.** Claude and servers on other computers are contacted only with your consent for that destination and
-   model; revoking cancels the request in flight and queued ones (`consent.revoked`).
+   model; revoking cancels this window's request in flight and its queued ones (`consent.revoked`). A request already on its way
+   in another MidiGenesis program is not stopped.
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected (HTTP 401 or 403).
 7. **Adapter and guarded transport.** The network policy (allowlist, TLS, no redirects) is applied before any
    connection exists.

@@ -36,12 +36,12 @@
 
 ## Phase 5: Finish
 
-- [ ] T011 [P] Say it in docs/guides/ai-composer.md
+- [x] T011 (`closeout/boxes-gate12.md` at 6ce317f03b: the paragraph "Several alternatives, and the song can't be saved any more" read; docs.guide_ai_composer green in gate 11, MG-1807 run 20261228T052659Z) [P] Say it in docs/guides/ai-composer.md
 - [X] T012 Run all `backlog.mg4400` cases green on a build with nothing left to do (own-3.log)
 - [X] T015 [US2] Write endNotRecorded (the answers are listed, only the end is refused) in tests/gui/test_mg4400_earlier_answers_listed.cpp and show listed
   answers in an open Approvals tab at once in src/gui/context_action_dialog.cpp (own-3.log)
 - [X] T013 Make each planted fault of quickstart.md fail its case, and put the code back (plants-table.txt, plants-table-2.txt)
-- [ ] T014 Run the neighbours (mg4048, mg4131, context action, approval and AI activity tests) and the list, guide and rule tests
+- [x] T014 (`closeout/boxes-gate12.md` at 6ce317f03b; the mg4048, mg_4131, context action, approval inbox and AI activity tests and governance.interface_index, ux.inventory_drift, docs.guide_ai_composer green in gate 11, MG-1807 run 20261228T052659Z) Run the neighbours (mg4048, mg4131, context action, approval and AI activity tests) and the list, guide and rule tests
 
 ## Dependencies
 

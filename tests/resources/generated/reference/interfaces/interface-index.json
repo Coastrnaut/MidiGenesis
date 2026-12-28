@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 455,
+    "schema": 456,
     "sidecar": 1,
-    "studio": 217,
+    "studio": 218,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -5066,6 +5066,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.consent.withdrawal/1",
+      "owner": "MG-4365",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4365-mg-4365-withdrawn-consent-stays-withdrawn",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.context.action/1",
       "owner": "MG-594",
       "owner_source": "source-header",
@@ -8744,6 +8753,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/685-mg-685-provider-consent-and-budget-commands-offline-def",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "consent withdraw",
+      "owner": "MG-4353",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/4353-mg-4353-revoke-means-all",
       "support": "supported"
     },
     {

@@ -13,6 +13,13 @@
 //   fullsong.fsc_write_failures  writeFailures  a planted write failure per file, before a send and after an answer
 //   fullsong.fsc_start_check     startCheck     cut-off checkpoint lines, the spend file against its budget journal
 //   fullsong.fsc_reconcile       reconcile      each planted difference of the two, and the command that settles it
+//   fullsong.fsc_money_lock      moneyLock      MG-5239: the lock of paid runs can't be made, before a run and in the middle of one
+//   fullsong.fsc_other_model     otherModel     MG-5239: a dearer model answers a run
+//   fullsong.fsc_missing_amount  missingAmount  MG-5239: an earlier answer's cost is missing on its key
+//   fullsong.fsc_missing_damaged  missingAfterADamagedLine  MG-5239: the same when the answer's line was cut off
+//   fullsong.fsc_missing_lost  missingAfterALostLine  MG-5239: the same when the answer's line was never written, in the files of two shares
+//   fullsong.fsc_missing_old     missingInOldRecords  MG-5239: the same in the records of version dcd82139a6, whole and damaged
+//   fullsong.fsc_damaged_share   damagedShare   MG-5239: another share's spend file can't be read
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -34,6 +41,7 @@
 #include <thread>
 #include <vector>
 
+#include "../../support/console_capture.h"
 #include "../../tools/real_validation.h"
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/key_ring.h"
@@ -218,6 +226,14 @@ private slots:
     void writeFailures();
     void startCheck();
     void reconcile();
+    void moneyLock();
+    void otherModel();
+    void missingAmount();
+    void missingAfterADamagedLine();
+    void missingAfterALostLine_data();
+    void missingAfterALostLine();
+    void missingInOldRecords();
+    void damagedShare();
 };
 
 // The kept .mid exists with the recorded hash, one index row names it, and it imports with the song's note count.
@@ -1027,6 +1043,337 @@ void TestFscRecords::reconcile() {
     // 6. Both values are needed, and the option belongs to this command only.
     QCOMPARE(run({"--mock", "yes", "--reconcile-spend", "planted#1"}, "spend-total"), 2);
     QCOMPARE(run(ringMock(more, fresh("other"), "window_ok", oneKey(), "5") + QStringList{"--reconcile-spend", "unlinked"}), 2);
+}
+
+// MG-5239 FR-021, FR-022 (ruling 466): without the lock a run ends with 3, before its start or after its first request.
+void TestFscRecords::moneyLock() {
+    using Lock = mgrv::testing::BrokenLock;
+    const auto back = qScopeGuard([] { mgrv::testing::setLockThatFails(Lock::None); });
+    const QString ledger = ring();
+    mgrv::testing::setLockThatFails(Lock::Money);
+    QString out = fresh("lock");
+    const QByteArray ringBefore = readBytes(ledger);
+    QCOMPARE(run(ringMock(ledger, out, "window_ok", twoKeys(), "5")), 3);
+    QVERIFY(spyZero() && readBytes(ledger) == ringBefore && !QFileInfo::exists(spendOf(ledger)) && !QFileInfo::exists(out + "/result.json"));
+    mgrv::testing::setLockThatFails(Lock::None);
+    out = fresh("lock");
+    {
+        const HookGuard hook([](int) { mgrv::testing::setLockThatFails(Lock::Money); });
+        QCOMPARE(run(ringMock(ledger, out, "window_ok", twoKeys(), "5")), 3);
+    }
+    QCOMPARE(sends(), std::int64_t(1));
+    QCOMPARE(countEvents(spendOf(ledger), "dispatch"), 1);
+    const auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(l.ok() && l.value().combinedSpentMicros() > 0 && l.value().combinedReservedMicros() == 0);
+    // With the lock the next run goes on.
+    mgrv::testing::setLockThatFails(Lock::None);
+    {  // The key list is taken by another program after the first request: the whole run ends with 3 as well (T016).
+        const QString taken = ring();
+        std::optional<Result<ai::HeldKeyRing>> held;
+        const HookGuard hook([&](int) { if (!held) held.emplace(ai::holdKeyRing(taken.toStdString())); });
+        QCOMPARE(run(ringMock(taken, fresh("lock"), "window_ok", twoKeys(), "5")), 3);
+        QVERIFY(held && held->ok());
+        QCOMPARE(sends(), std::int64_t(1));
+    }
+    QCOMPARE(run(ringMock(ledger, fresh("lock"), "window_ok", twoKeys(), "5")), 0);
+}
+
+// MG-5239 FR-024, FR-025 (ruling 469): Sonnet was asked for. After a dearer model's answer nothing more is sent, the answer is kept, and the
+// run ends with 3, also when it was the last one.
+void TestFscRecords::otherModel() {
+    const auto back = qScopeGuard([] { mgrv::testing::setMockAnswerModel({}); });
+    QByteArray text;
+    const auto go = [&](const QString& asked, const char* answers, const QString& windows, QString& out) {
+        mgrv::testing::setMockAnswerModel(answers);
+        out = fresh("other");
+        const QString printed = fresh("printed");
+        int code = -1;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            code = run(setOption(ringMock(ring(), out, "window_ok", windows, "5"), "--model", asked));
+        }
+        text = readBytes(printed);
+        return code;
+    };
+    QString out;
+    QCOMPARE(go("claude-sonnet-5-5", "", twoKeys(), out), 0);
+    const std::int64_t whole = sends();
+    QVERIFY(whole > 1);
+    QCOMPARE(go("claude-sonnet-5-5", "claude-opus-5-5", twoKeys(), out), 3);
+    QCOMPARE(sends(), std::int64_t(1));
+    QVERIFY2(text.count("this run asked for claude-sonnet-5-5, and claude-opus-5-5 answered, which costs more. ") == 1, text.constData());
+    QCOMPARE(go("claude-sonnet-5-5", "claude-invented-9", twoKeys(), out), 3);
+    QCOMPARE(sends(), std::int64_t(1));
+    QVERIFY2(text.count("claude-invented-9 answered: cost unknown. ") == 1, text.constData());
+    // One window needs one request: the song is there, and still the run ends with 3.
+    QCOMPARE(go("claude-sonnet-5-5", "", oneKey(), out), 0);
+    QCOMPARE(sends(), std::int64_t(1));
+    QCOMPARE(go("claude-sonnet-5-5", "claude-opus-5-5", oneKey(), out), 3);
+    QVERIFY(QFileInfo::exists(midOf(out, readJson(out + "/result.json"))));
+    // A cheaper model: each next request is reserved at the higher price that was asked for, so the run goes on.
+    QCOMPARE(go("claude-opus-5-5", "claude-sonnet-5-5", twoKeys(), out), 0);
+    QCOMPARE(sends(), whole);
+}
+
+// MG-5239 FR-027 (ruling 469): amounts that earlier runs couldn't book on their keys, in the files of two shares. The next run books
+// them once, before anything else, or it doesn't start.
+void TestFscRecords::missingAmount() {
+    const QString ledger = ring(), control = ring(), folder = QFileInfo(ledger).absolutePath();
+    const auto spent = [](const QString& file, const char* label) {
+        const auto l = ai::loadKeyRingLedger(file.toStdString());
+        return l.ok() && l.value().find(label) ? l.value().find(label)->spentMicros : std::int64_t(-1);
+    };
+    // A request that went out on `key`: the client's own worst case is a little above what was reserved on the key.
+    const auto sent = [](const char* id, const char* key) {
+        return QByteArray(R"({"event":"dispatch","id":")") + id + R"(","worst_usd":0.011,"key":")" + key + "\",\"key_worst_usd\":0.01}\n";
+    };
+    const auto result = [](const char* id, const char* rest) { return QByteArray(R"({"event":"result","id":")") + id + "\"," + rest + "}\n"; };
+    const QByteArray own = sent("m1", "k1") + result("m1", R"("charged_usd":0.51,"key_missing_usd":0.5)") + R"({"event":"key_booked","id":"m1","key":"k1","booked_usd":0.5})" + "\n" +
+                           sent("m2", "k1") + result("m2", R"("charged_usd":0.26,"key_missing_usd":0.25)") +
+                           sent("m5", "k1") + result("m5", R"("charged_usd":0.04,"reconciled":true)") +  // a person's correction: 0.03 above the key's reservation
+                           sent("m6", "k1") + result("m6", R"("charged_usd":0.011)") +                    // the client's own worst case: nothing is missing
+                           sent("m7", "k1") +                                                              // no answer: the key keeps the reservation
+                           sent("m8", "k1") + result("m8", R"("charged_usd":0.21,"key_missing_usd":0.2)") + R"({"event":"key_booked","id":"m8","key":"k1","booked_usd":0.15})" + "\n";
+    const QByteArray other = sent("m3", "k2") + result("m3", R"("charged_usd":0.135001,"key_missing_usd":0.125001)");
+    const QString engineering = folder + "/r6-share-engineering.jsonl";
+    QVERIFY(writeBytes(spendOf(ledger), own) && writeBytes(engineering, other));
+    QByteArray text;
+    const auto go = [&](const QString& file) {
+        const QString printed = fresh("printed");
+        int code = -1;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            code = run(ringMock(file, fresh("missing"), "window_ok", oneKey(), "5"));
+        }
+        text = readBytes(printed);
+        return code;
+    };
+    {
+        const auto held = ai::holdKeyRing(ledger.toStdString());
+        QVERIFY(held.ok());
+        QCOMPARE(go(ledger), 3);
+        QVERIFY(spyZero());
+        QVERIFY2(text.contains("real.key_amount_missing: ") && text.contains("USD that an earlier answer cost are not yet counted on key \"k") &&
+                     text.contains("another program is using the key list. No key was read and nothing was sent"), text.constData());
+        QVERIFY(readBytes(spendOf(ledger)) == own && readBytes(engineering) == other);
+    }
+    // A dry run sends nothing and books nothing.
+    run(ringMock(ledger, fresh("missing"), "window_ok", oneKey(), "5") + QStringList{"--dry-run", "yes"});
+    QVERIFY(spent(ledger, "k1") == 0 && readBytes(engineering) == other);
+    for (int i = 0; i < 2; ++i) {  // booked at the first start, not again at the second
+        QCOMPARE(go(control), 0);
+        QCOMPARE(go(ledger), 0);
+        QCOMPARE(spent(ledger, "k1"), spent(control, "k1") + 330'000);  // m2, m5 and the rest of m8
+        QCOMPARE(spent(ledger, "k2"), spent(control, "k2") + 125'001);
+    }
+    QCOMPARE(countEvents(spendOf(ledger), "key_booked"), 5);
+    QCOMPARE(countEvents(engineering, "key_booked"), 1);
+    // A key that the list doesn't hold: nobody can book it, so nothing starts.
+    QVERIFY(writeBytes(engineering, sent("m4", "k9") + result("m4", R"("charged_usd":0.010007,"key_missing_usd":0.000007)")));
+    QCOMPARE(go(ledger), 3);
+    QVERIFY2(spyZero() && text.contains("0.000007 USD that an earlier answer cost are not yet counted on key \"k9\""), text.constData());
+}
+
+namespace {
+// One request of a run that asks for Sonnet, through the key ring. Opus answers with 100 tokens of input and `output` of output.
+std::string dearAnswer(const QString& ledger, const char* share, std::int64_t output) {
+    ai::StructuredResponse dear;
+    dear.ok = true;
+    dear.text = "an invented answer";
+    dear.model = "claude-opus-5-5";
+    dear.stopReason = ai::StopReason::EndTurn;
+    dear.usage = {100, output, 0, 0, true};
+    mgrv::testing::setProbeAnswer(dear);
+    return mgrv::testing::wireProbe({"--mock", "yes", "--model", "claude-sonnet-5-5", "--share", share, "--key-ring-ledger", ledger, "--now-utc", kMockNowUtc, "--through-ring", "yes",
+                                     "--out", QFileInfo(ledger).absolutePath() + "/first-out"}, 1, mgrv::testing::WireProbeMode::Given)[0].code;
+}
+// The key k1 as it is while a request is under way.
+bool onlyReserved(const QString& ledger, std::int64_t micros) {
+    auto file = ai::holdKeyRing(ledger.toStdString());
+    if (!file.ok()) return false;
+    file.value().ledger.find("k1")->spentMicros = 0;
+    file.value().ledger.find("k1")->reservedMicros = micros;
+    return ai::saveKeyRingLedger(ledger.toStdString(), file.value().ledger).ok();
+}
+}  // namespace
+
+// MG-5239 FR-027 (ruling 477): the program ended before a dear answer was on its key, and the line about the answer was cut off. The next
+// start stops, a person corrects the records, and the run after that books the missing part, once.
+void TestFscRecords::missingAfterADamagedLine() {
+    const auto go = [&](const QString& ledger) { return run(ringMock(ledger, fresh("cut"), "window_ok", oneKey(), "5")); };
+    const auto spent = [](const QString& file) {
+        const auto l = ai::loadKeyRingLedger(file.toStdString());
+        return l.ok() ? l.value().find("k1")->spentMicros : std::int64_t(-1);
+    };
+    const QString ledger = ring(), spend = spendOf(ledger), control = ring();
+    QCOMPARE(dearAnswer(ledger, "research", 5000), std::string("ok"));  // more output than was reserved
+    const std::int64_t whole = spent(ledger);
+    Json request, result, booked;
+    for (const Json& line : readLines(spend)) {
+        const std::string event = line["event"].asString();
+        if (event == "dispatch") request = line;
+        if (event == "result") result = line;
+        if (event == "key_booked") booked = line;
+    }
+    const auto micros = [](const Json& usd) { return static_cast<std::int64_t>(std::llround(usd.asDouble() * 1e6)); };
+    const std::int64_t held = micros(request["key_worst_usd"]), missing = micros(result["key_missing_usd"]);
+    QVERIFY(held > 0 && missing > 0 && held + missing == whole);
+    QVERIFY(request["key"].asString() == "k1" && booked["id"].asString() == result["id"].asString() && micros(booked["booked_usd"]) == missing);
+
+    // As the program would have left it: the key holds the reservation only, and the answer's line is cut off.
+    const QByteArray bytes = readBytes(spend);
+    const qsizetype at = bytes.indexOf("{\"event\":\"result\"") >= 0 ? bytes.indexOf("{\"event\":\"result\"") : bytes.indexOf('\n') + 1;
+    QVERIFY(writeBytes(spend, bytes.left(at) + bytes.mid(at, 40)));
+    QVERIFY(onlyReserved(ledger, held));
+    QCOMPARE(go(ledger), 3);
+    QVERIFY(spyZero() && spent(ledger) == 0);
+    QCOMPARE(run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", strOf(request["id"])}, "spend-total"), 0);
+    for (int i = 0; i < 2; ++i) {
+        QCOMPARE(go(control), 0);
+        QCOMPARE(go(ledger), 0);
+        QCOMPARE(spent(ledger), spent(control) + missing);
+    }
+}
+
+// MG-5239 FR-027: the program ended between the journal and the line about the answer, so no line is damaged. The answer cost more than was
+// reserved on the key and less than the client reserved for itself. A start stops, whichever share's file it is, and after the correction the
+// key holds at least what the answer cost.
+void TestFscRecords::missingAfterALostLine_data() {
+    QTest::addColumn<QString>("share");
+    QTest::newRow("the run's own file") << "research";
+    QTest::newRow("another share's file") << "engineering";
+}
+void TestFscRecords::missingAfterALostLine() {
+    QFETCH(QString, share);
+    const auto spent = [](const QString& file) {
+        const auto l = ai::loadKeyRingLedger(file.toStdString());
+        return l.ok() ? l.value().find("k1")->spentMicros : std::int64_t(-1);
+    };
+    const auto micros = [](const Json& usd) { return static_cast<std::int64_t>(std::llround(usd.asDouble() * 1e6)); };
+    const QString ledger = ring(), control = ring(), spend = QFileInfo(ledger).absolutePath() + "/r6-share-" + share + ".jsonl";
+    QCOMPARE(dearAnswer(ledger, qPrintable(share), 512), std::string("ok"));
+    const std::int64_t whole = spent(ledger);
+    const Json request = readLines(spend).at(0);
+    const std::int64_t held = micros(request["key_worst_usd"]), worst = micros(request["worst_usd"]);
+    QVERIFY2(request["event"].asString() == "dispatch" && 0 < held && held < whole && whole < worst, qPrintable(share));
+    const QByteArray bytes = readBytes(spend);
+    QVERIFY(writeBytes(spend, bytes.left(bytes.indexOf('\n') + 1)) && onlyReserved(ledger, held));
+
+    const auto go = [&](const QString& file) { return run(ringMock(file, fresh("lost"), "window_ok", oneKey(), "5")); };  // a run of "research"
+    const QString printed = fresh("printed");
+    int code = -1;
+    {
+        const mgtest::PrintedText capture(printed.toStdString());
+        code = go(ledger);
+    }
+    const QByteArray text = readBytes(printed);
+    QVERIFY2(code == 3 && spyZero() && spent(ledger) == 0, qPrintable(share));
+    QVERIFY2(text.contains("budget.records_disagree: ") && text.contains("r6-share-" + share.toUtf8() + ".jsonl"), text.constData());
+    QCOMPARE(run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", strOf(request["id"])}, "spend-total"), 0);
+    for (int i = 0; i < 2; ++i) {
+        QCOMPARE(go(control), 0);
+        QCOMPARE(go(ledger), 0);
+        QCOMPARE(spent(ledger), spent(control) + worst - held);  // the correction books the client's own worst case
+    }
+}
+
+// MG-5239 FR-027 (ruling 477): version dcd82139a6 wrote a missing amount in a line of its own only. Such records are still read, and a
+// damaged line that can have been one stops the start.
+void TestFscRecords::missingInOldRecords() {
+    QByteArray text;
+    const auto go = [&](const QString& ledger) {
+        const QString printed = fresh("printed");
+        int code = -1;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            code = run(ringMock(ledger, fresh("old"), "window_ok", oneKey(), "5"));
+        }
+        text = readBytes(printed);
+        return code;
+    };
+    const auto spent = [](const QString& file) {
+        const auto l = ai::loadKeyRingLedger(file.toStdString());
+        return l.ok() ? l.value().find("k1")->spentMicros : std::int64_t(-1);
+    };
+    const QByteArray sent = R"({"event":"dispatch","id":"a","worst_usd":0.01})", answer = R"({"cache_creation_tokens":0,"charged_usd":0.26,"event":"result","id":"a"})",
+                     missing = R"({"event":"key_missing","id":"missing#1@2026-12-27T20:00:00Z","key":"k1","missing_usd":0.25,"utc":"2026-12-27T20:00:00Z"})",
+                     booked = R"({"event":"key_booked","id":"missing#1@2026-12-27T20:00:00Z","key":"k1","utc":"2026-12-27T20:00:01Z"})",
+                     newSent = R"({"event":"dispatch","id":"a","key":"k1","key_worst_usd":0.01,"worst_usd":0.011})",
+                     newAnswer = R"({"cache_creation_tokens":0,"charged_usd":0.26,"event":"result","id":"a","key_missing_usd":0.25})",
+                     newMissing = R"({"event":"key_missing","id":"a","key":"k1","missing_usd":0.25,"utc":"2026-12-28T06:00:00Z"})", nl = "\n";
+    const QString control = ring();
+    QCOMPARE(go(control), 0);
+    const std::int64_t one = spent(control);
+    struct Row {
+        const char* what;
+        QByteArray bytes;
+        std::int64_t extra;  // what the start books on the key; -1: it stops
+        int line = 0;        // the damaged one that is named
+    };
+    const QByteArray before = sent + nl + answer + nl;
+    for (const Row& row : {Row{"an old missing amount", before + missing + nl, 250'000}, Row{"an old one that was booked", before + missing + nl + booked + nl, 0},
+                           Row{"an old one, damaged", before + missing.left(40) + nl, -1, 3}, Row{"an old one, cut off at the end of the file", before + missing.left(40), -1, 3},
+                           Row{"a line of which nothing can be read", before + "x" + nl, -1, 3},
+                           Row{"a damaged line about a request", before + sent.left(30) + nl, 0}, Row{"a damaged line about an answer", before + answer.left(30) + nl, 0},
+                           Row{"a damaged line about a booking", before + missing + nl + booked.left(30) + nl, 250'000},
+                           Row{"both forms", newSent + nl + newAnswer + nl + newMissing + nl, 250'000},
+                           Row{"both forms, booked by the old version", newSent + nl + newAnswer + nl + newMissing + nl + R"({"event":"key_booked","id":"a","key":"k1"})" + nl, 0},
+                           Row{"both forms, the second damaged", newSent + nl + newAnswer + nl + newMissing.left(30) + nl, 250'000}}) {
+        const QString ledger = ring(), spend = spendOf(ledger);
+        QVERIFY(writeBytes(spend, row.bytes));
+        if (row.extra < 0) {
+            QVERIFY2(go(ledger) == 3 && spyZero(), row.what);
+            QVERIFY2(readBytes(spend) == row.bytes && spent(ledger) == 0, row.what);
+            QVERIFY2(text.contains("real.key_amount_missing: the spend file \"" + QFileInfo(spend).fileName().toUtf8() + "\" holds a damaged line (line " + QByteArray::number(row.line) + ") that may name an amount not yet counted on a key") &&
+                         text.contains("No key was read and nothing was sent"), text.constData());
+            continue;
+        }
+        if (row.extra > 0) {
+            const auto held = ai::holdKeyRing(ledger.toStdString());
+            QVERIFY(held.ok());
+            QVERIFY2(go(ledger) == 3 && spyZero() && readBytes(spend) == row.bytes, row.what);
+        }
+        for (int i = 1; i <= 2; ++i) {  // booked at the first start, not again at the second
+            QVERIFY2(go(ledger) == 0, (row.what + QByteArray(": ") + text).constData());
+            QVERIFY2(spent(ledger) == one * i + row.extra, row.what);
+        }
+    }
+}
+
+// MG-5239 FR-028 (ruling 469): another share's spend file that can't be read doesn't count as 0. Nothing starts, and the file is named.
+void TestFscRecords::damagedShare() {
+    const QByteArray good = "{\"event\":\"dispatch\",\"id\":\"a\",\"worst_usd\":0.001}\n";
+    struct Row {
+        QString name;
+        QByteArray bytes;  // empty: a folder stands in its place
+        QString says;
+    };
+    for (const Row& row : {Row{"r6-share-engineering.jsonl", good + "{\"event\":\"disp\n", "holds a damaged line (line 2)"},
+                           Row{"r6-share-engineering.jsonl", good + "{\"event\":\"disp", "holds a damaged line (line 2)"},
+                           Row{"r6-share-engineering.jsonl", {}, "can't be read"}, Row{"budget-older-share-b.jsonl", "x\n" + good, "holds a damaged line (line 1)"}}) {
+        const QString ledger = ring(), file = QFileInfo(ledger).absolutePath() + "/" + row.name, says = "the spend file \"" + row.name + "\" of another share " + row.says;
+        QVERIFY(row.bytes.isEmpty() ? QDir().mkpath(file) : writeBytes(file, row.bytes));
+        for (const bool dry : {false, true}) {
+            const QString out = fresh("damaged"), printed = fresh("printed");
+            int code = -1;
+            {
+                const mgtest::PrintedText capture(printed.toStdString());
+                code = run(ringMock(ledger, out, "window_ok", oneKey(), "5") + (dry ? QStringList{"--dry-run", "yes"} : QStringList{}));
+            }
+            const QByteArray text = readBytes(printed);
+            QVERIFY2(code == 3 && spyZero(), qPrintable(QString("%1, exit %2").arg(says).arg(code)));
+            QVERIFY2(text.contains("budget.share_unreadable: ") && text.contains(says.toUtf8()), text.constData());
+            QVERIFY2(text.contains("How to repair it: cli-backend-runbook.md, \"A damaged spend file of another share\""), text.constData());
+        }
+        if (!row.name.startsWith("r6-")) continue;  // the overview shows the shares of today
+        const QString printed = fresh("printed");
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            run({"--key-ring-ledger", ledger}, "spend-total");
+        }
+        const QByteArray text = readBytes(printed);
+        QVERIFY2(text.contains(("ERROR: the spend file " + row.says + ", so more may be spent").toUtf8()), text.constData());
+    }
 }
 
 // As MG_QTEST_GUILESS_MAIN, with the skip code of the operator's local slot (never counted as passed).

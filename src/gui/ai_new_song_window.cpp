@@ -2,6 +2,7 @@
 #include "ai_new_song_window.h"
 
 #include <QDir>
+#include <QEvent>
 #include <QFileInfo>
 #include <QLabel>
 #include <QPushButton>
@@ -17,6 +18,7 @@
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "new_song_folder.h"
 
 namespace mg::gui {
 
@@ -33,7 +35,7 @@ bool occupied(const QString& dir) {
 }
 }  // namespace
 
-AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidget* parent)
+AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, std::function<QString()> songsFolder, QWidget* parent)
     : QDialog(parent), doc_(doc), songsFolder_(std::move(songsFolder)) {
     setObjectName(QStringLiteral("aiNewSongWindow"));
     setWindowTitle(tr("New song with AI"));
@@ -46,6 +48,10 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidg
     status_->setWordWrap(true);
     status_->setAccessibleName(tr("New song status"));
     lay->addWidget(status_);
+    place_ = new QLabel(this);
+    place_->setObjectName(QStringLiteral("aiNewSongPlace"));
+    place_->setWordWrap(true);
+    lay->addWidget(place_);
     auto* scroll = new QScrollArea(this);
     scroll->setWidgetResizable(true);
     panel_ = new AiVerbPanel(*svc_, "main", scroll);
@@ -56,18 +62,51 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidg
     panel_->setRecordSong([this] { return doc_ ? doc_->workspaceService() : nullptr; });
     panel_->setSongInMemory(true);
     lay->addWidget(scroll, 1);
+    save_ = new QPushButton(tr("Save the song"), this);
+    save_->setObjectName(QStringLiteral("aiNewSongSave"));
+    save_->setAutoDefault(false);
+    save_->setVisible(false);
+    connect(save_, &QPushButton::clicked, this, [this] {
+        const auto song = std::exchange(unsaved_, std::nullopt);
+        if (!song || panel_->busy()) return unsaved_ = song, void();
+        panel_->answerAppliedAgain(song->ofVerb);
+        store(song->sentence, song->wholeChart);
+    });
+    lay->addWidget(save_);
     auto* close = new QPushButton(tr("Close"), this);
     close->setObjectName(QStringLiteral("aiNewSongClose"));
     close->setAccessibleName(tr("Close without saving a song"));
     connect(close, &QPushButton::clicked, this, &QDialog::reject);  // Escape also rejects (QDialog)
     lay->addWidget(close);
     connect(panel_, &AiVerbPanel::resultApplied, this, [this](const QString& sentence, bool wholeChart) { store(sentence, wholeChart); });
+    showFolder();
     resize(760, 640);
 }
 
 AiNewSongWindow::~AiNewSongWindow() = default;
 
 QString AiNewSongWindow::statusText() const { return status_->text(); }
+
+// MG-5250: another studio can have changed the folder while the person was there.
+bool AiNewSongWindow::event(QEvent* e) {
+    if (e->type() == QEvent::WindowActivate) showFolder();
+    return QDialog::event(e);
+}
+
+void AiNewSongWindow::showFolder() {
+    const QString folder = songsFolder_(), where = QDir::toNativeSeparators(folder);
+    const QString change = tr("Settings > Advanced > Folder for new songs");
+    if (folder.isEmpty()) {
+        place_->setText(tr("No Documents folder was found. Choose a folder for new songs in %1.").arg(change));
+    } else if (const QString why = whyFolderUnusable(folder); !why.isEmpty()) {
+        place_->setText(tr("The song can't be saved in %1 at the moment: %2. Choose another one in %3.").arg(where, why, change));
+    } else {
+        const QString warning = folderWarning(folder);
+        place_->setText(tr("The song will be saved in a new folder in %1.").arg(where) +
+                        (warning.isEmpty() ? QString() : QLatin1Char(' ') + tr("Warning: %1 You can change it in %2.").arg(warning, change)));
+    }
+    place_->setAccessibleName(place_->text());
+}
 
 void AiNewSongWindow::reject() {
     if (mayCloseNow()) QDialog::reject();  // MG-3939
@@ -96,6 +135,9 @@ void AiNewSongWindow::prepareCreate(const QString& sentence) {
         activateWindow();
         return;
     }
+    unsaved_.reset();
+    save_->setVisible(false);
+    showFolder();
     panel_->setVerb(ai::verbs::Verb::Create);
     panel_->setSentence(sentence);
     (void)panel_->prepare();
@@ -111,7 +153,7 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
         return;
     }
     const Composition& score = head.value().envelope.score;
-    const QString title = firstWords(sentence, 6);
+    const QString title = firstWords(sentence, 6), songsFolder = songsFolder_();
     const auto stored = [&]() -> Result<StoredSong> {
         if (wholeChart) {
             auto source = cp::chartSourceOf(score);
@@ -123,11 +165,11 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
             std::optional<ws::ProviderRef> model;
             if (auto meta = svc_->revisionMetadata(head.value().revision.id.str()); meta.ok()) model = meta->provider;
             if (!model) model = ws::ProviderRef{"ai_verb.create", ws::modelLabel({})};
-            return storeChartSong(doc_, songsFolder_, title, source.value(), *dialect, writer, model);
+            return storeChartSong(doc_, songsFolder, title, source.value(), *dialect, writer, model);
         }
         // MG-4260: an edit of a song that has no folder yet, or the offline song: the song as it stands here. It commits as
         // the person's manual edit (whether it should name a model is MG-4146's question).
-        return storeSong(doc_, songsFolder_, title, [&](ws::WorkspaceService& made) -> Status {
+        return storeSong(doc_, songsFolder, title, [&](ws::WorkspaceService& made) -> Status {
             auto base = made.snapshot("main");
             if (!base.ok()) return Status(base.error());
             auto env = ws::envelopeFromScore(score);
@@ -144,9 +186,18 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
         }, false);
     }();
     if (!stored.ok()) {
+        unsaved_ = Unsaved{sentence, wholeChart, panel_->answerBox()->applied()};
         notStored(QString::fromStdString(stored.error().message));
+        const std::string& reason = stored.error().code;
+        const bool ofFolder = reason == "ai.new_song.folder" || reason == "ai.new_song.workspace";  // else another folder can't help
+        if (ofFolder)
+            status_->setText(status_->text() + QLatin1Char(' ') + tr("The song is still here: when the folder can be used, press Save the song. Nothing is sent again."));
+        else unsaved_.reset();
+        showFolder();
+        save_->setVisible(ofFolder);
         return;
     }
+    save_->setVisible(false);
     const QString dir = stored->folder;
     saved_ = dir;
     const auto* run = panel_->answerBox()->applied() ? nullptr : panel_->proofE()->run();  // whose Apply this is
@@ -187,7 +238,8 @@ Result<AiNewSongWindow::StoredSong> AiNewSongWindow::storeSong(StudioDocument* d
     });
     if (!written.ok()) {
         const QString why = QString::fromStdString(written.error().message);
-        return importing ? R::fail("ai.new_song.import", (chart ? tr("The chart could not be stored in the new song (%1).") : tr("The song could not be stored in the new folder (%1).")).arg(why).toStdString())
+        const bool ofFolder = !importing || written.error().code.rfind("ws.store.", 0) == 0;
+        return importing ? R::fail(ofFolder ? "ai.new_song.workspace" : "ai.new_song.import", (chart ? tr("The chart could not be stored in the new song (%1).") : tr("The song could not be stored in the new folder (%1).")).arg(why).toStdString())
                          : R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1).").arg(why).toStdString());
     }
     StoredSong stored{dir, {}};

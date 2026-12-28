@@ -6,6 +6,7 @@
 // every value, source and editor has an accessible name.
 #include <QWidget>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -37,6 +38,9 @@ public:
     QString sourceText(const QString& key) const;
     // MG-2577: the plan's input per request for the context-fit warning (default ai::kPlannedRequestInputTokens); refreshes.
     void setPlannedInputTokens(std::int64_t tokens);
+    // MG-4650 (FR-016): what Start a new count does in the window this page belongs to (MainWindow::startNewSongCount); returns
+    // the sentence to show. Unset (a page with no window song): the button is hidden.
+    void setNewSongCount(std::function<QString()> f);
 
 signals:
     void applied();
@@ -60,6 +64,9 @@ private:
     QSpinBox* requests_ = nullptr;
     QSpinBox* budget_ = nullptr;  // thousands of tokens
     QLabel* message_ = nullptr;
+    QPushButton* newCount_ = nullptr;
+    QLabel* newCountSays_ = nullptr;
+    std::function<QString()> newSongCount_;
     QPushButton* apply_ = nullptr;
     QPushButton* reset_ = nullptr;
     std::int64_t plannedInput_ = mg::ai::kPlannedRequestInputTokens;

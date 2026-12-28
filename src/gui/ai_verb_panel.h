@@ -41,6 +41,10 @@ class AiVerbPreview;
 class NetworkModeButton;
 class ProofEPanel;
 
+// MG-5231 FR-017: a stored answer is shown in one AI verbs panel per opening; the window releases the claims at each opening.
+bool claimKeptAnswer(const QString& file);
+void releaseKeptAnswerClaims();
+
 class AiVerbPanel : public QWidget {
     Q_OBJECT
 public:
@@ -64,6 +68,7 @@ public:
     using StopQuestionRunner = std::function<bool(const QString& question)>;  // true = stop the request; empty: a message box
     void setStopQuestionRunner(StopQuestionRunner runner) { stopQuestion_ = std::move(runner); }
     bool closesWhenStopped() const { return closeWhenStopped_; }
+    std::string songId() const { return song_->info().id.str(); }  // MG-5231: only an answer of this song is brought back here
     bool hasKeptReply() const;  // an answer that was not used is offered below the preview
     QString keptReplyText() const;
     QString keptReplyFile() const;
@@ -105,6 +110,7 @@ public:
     // MG-4260: the next Prepare drops a result that could be applied. Asks when its answer is paid and unsaved; false = go back.
     bool releaseResult();
     // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
+    void answerAppliedAgain(bool ofVerb);  // MG-5250: the applied song is about to be saved once more; ofVerb: this panel's, else the brief part's
     QString answerNotStored(const QString& reason);
     // The host stored the applied song in a folder: the answers it came from are safe. briefToo: its brief is stored there, too.
     void answerStored(bool briefToo);
@@ -114,6 +120,13 @@ public:
     // song, or null when none is open. The preview then names that song if it keeps an encrypted copy.
     void setRecordSong(CopyNotice::RecordSong song);
     bool applyResult();               // the person's Apply
+    // MG-5231: puts a stored answer of an earlier Claude API request that wasn't used back into the answer area, as not used.
+    void showKeptAnswer(const QString& text, const QString& file, const QString& callId);
+    // MG-5231 ruling 467: once, when a transport is first known, the newest stored answer of this song that wasn't used.
+    void offerKeptAnswer();
+    // The same for an answer the window found; false when it can't be read or another panel shows it already (FR-017).
+    bool showKeptAnswer(const ai::apiroute::UnusedAnswer& answer);
+    static QString usedElsewhereText();  // MG-5231 FR-017
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
     void setBeforeWrite(std::function<QString()> store);  // also the brief editor's Apply in this tab
@@ -213,6 +226,7 @@ private:
     AiVerbPreview* preview_ = nullptr;
     AiAnswerBox* answerBox_ = nullptr;
     CopyNotice* copyNotice_ = nullptr;
+    bool keptOffered_ = false;  // MG-5231: offerKeptAnswer ran with a transport
     QString notStored_;  // answerNotStored's reason while applyResult() runs
     StopQuestionRunner stopQuestion_;
     bool closeWhenStopped_ = false;

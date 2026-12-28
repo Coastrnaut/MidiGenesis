@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 217
+Catalog version: mg.studio.catalog/1 minor 218
 
-Commands: 217. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 218. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2319,6 +2319,95 @@ Output schema (`result`):
     "outcome",
     "origin",
     "actor"
+  ],
+  "type": "object"
+}
+```
+
+## studio consent withdraw
+
+take back every consent of this consent place, the same as Revoke all in the window: AI providers, mock and replay, the songs' consents for the AI verbs and for Claude Code, and every approved song batch; asks nothing, needs no song and contacts nobody
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 8 (consent_required)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio consent withdraw --dry-run --json` -> exit 0: show what would be withdrawn; without --dry-run it is withdrawn
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "kinds": {
+      "items": {
+        "properties": {
+          "count": {
+            "description": "missing where it can't be known",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "provider",
+              "mock_replay",
+              "ai_verbs",
+              "claude_code",
+              "song_batch"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "not_stored": {
+      "items": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "text": {
+      "type": "string"
+    },
+    "withdrawn": {
+      "description": "true only when the withdrawal is safely stored",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "withdrawn",
+    "kinds",
+    "not_stored",
+    "text"
   ],
   "type": "object"
 }
@@ -8757,6 +8846,12 @@ Parameter schema:
     },
     "overwrite": {
       "type": "boolean"
+    },
+    "replace_changed": {
+      "description": "comma-separated album file names changed since the last export that --overwrite may replace",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [

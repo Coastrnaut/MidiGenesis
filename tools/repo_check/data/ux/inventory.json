@@ -1655,6 +1655,7 @@
         "control:dockProviderStudio/studioMaxRequests",
         "control:dockProviderStudio/studioMaxTokens",
         "control:dockProviderStudio/studioMaxCost",
+        "control:dockProviderStudio/studioNewCount",
         "control:dockProviderStudio/studioConfirmLimits",
         "control:dockProviderStudio/studioAllowUnpriced",
         "control:dockProviderStudio/studioBatchOptIn",
@@ -2328,6 +2329,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Folder for new songs",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Folder for new songs",
+      "modal": true,
+      "entries": [
+        "function:NewSongFolderPage::NewSongFolderPage"
+      ],
+      "files": [
+        "src/gui/new_song_folder.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Folder for the new song",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -2642,6 +2657,7 @@
         "function:MainWindow::importMidiFile",
         "function:MainWindow::installRecoveryQuestion",
         "function:MainWindow::installUpgradeQuestion",
+        "function:MainWindow::mayLoseRecordedTake",
         "function:MainWindow::mayLoseSessionAnswer",
         "function:MainWindow::newSongCommand",
         "function:PrivateMarksDialog::removeChosen",
@@ -3389,8 +3405,8 @@
       "kind": "spin",
       "text": "",
       "tool_tip": "",
-      "accessible_name": "Maximum requests per session (0 = no limit)",
-      "spoken_name": "Maximum requests per session (0 = no limit)",
+      "accessible_name": "Maximum requests, this window and the open song (0 = no limit)",
+      "spoken_name": "Maximum requests, this window and the open song (0 = no limit)",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -5009,8 +5025,8 @@
       "kind": "spin",
       "text": "",
       "tool_tip": "",
-      "accessible_name": "Session request limit (0 = unlimited)",
-      "spoken_name": "Session request limit (0 = unlimited)",
+      "accessible_name": "Request limit, this window and the open song (0 = unlimited)",
+      "spoken_name": "Request limit, this window and the open song (0 = unlimited)",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -5024,8 +5040,8 @@
       "kind": "spin",
       "text": "",
       "tool_tip": "",
-      "accessible_name": "Session token limit (0 = unlimited)",
-      "spoken_name": "Session token limit (0 = unlimited)",
+      "accessible_name": "Token limit, this window and the open song (0 = unlimited)",
+      "spoken_name": "Token limit, this window and the open song (0 = unlimited)",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -5039,8 +5055,23 @@
       "kind": "spin",
       "text": "",
       "tool_tip": "",
-      "accessible_name": "Session cost limit (0 = unlimited)",
-      "spoken_name": "Session cost limit (0 = unlimited)",
+      "accessible_name": "Cost limit, this window and the open song (0 = unlimited)",
+      "spoken_name": "Cost limit, this window and the open song (0 = unlimited)",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioNewCount",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Start a new count",
+      "tool_tip": "",
+      "accessible_name": "Start a new count for the open song",
+      "spoken_name": "Start a new count for the open song",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -7723,6 +7754,7 @@
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
+      "dialog:QFileDialog:Folder for new songs",
       "dialog:QFileDialog:Folder for the new song",
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:New song workspace folder",
@@ -7765,7 +7797,7 @@
     "menus": 10,
     "actions": 94,
     "docks": 16,
-    "controls": 283,
-    "dialogs": 73
+    "controls": 284,
+    "dialogs": 74
   }
 }

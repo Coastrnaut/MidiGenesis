@@ -169,6 +169,25 @@ set_tests_properties(backlog.mg4201.ac02_held_open_read PROPERTIES PASS_REGULAR_
 set_tests_properties(backlog.mg4201.ac03_unreadable_refused PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK unreadable" TIMEOUT 300)
 set_tests_properties(backlog.mg4201.ac04_no_consent_lost PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK no_loss" TIMEOUT 300)
 
+# MG-4365: a withdrawn consent never comes back by itself: the record of withdrawals beside the consent store, two real
+# processes, every way that a song goes to an AI except Claude Code's window (tests/qt). The two cases of the command
+# `studio consent withdraw` run the built program and are registered in tests/cli/studio/consent/consent.cmake.
+mg_test_program(mg_core_tests mg4365_withdrawal_check core_standalone/mg4365_withdrawal_check.cpp)
+target_link_libraries(mg4365_withdrawal_check PRIVATE mg_core)
+mg_apply_flags(mg4365_withdrawal_check)
+foreach(_case no_withdrawal_is_lost withdrawn_stays_withdrawn bytes_as_before in_doubt_asks lock_has_an_owner)
+    add_test(NAME backlog.mg_4365.${_case} COMMAND mg_core_tests mg4365_withdrawal_check ${_case} "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work")
+    set_tests_properties(backlog.mg_4365.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK ${_case}" TIMEOUT 300)
+endforeach()
+if(MIDIGENESIS_BUILD_QT)  # the window: Claude Code here, the provider ways in test_consent_gate
+    add_test(NAME backlog.mg_4365.open_window_obeys COMMAND mg_qt_tests test_claude_cli_studio_route openWindowObeysAWithdrawalMadeElsewhere)
+    set_tests_properties(backlog.mg_4365.open_window_obeys PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+add_test(NAME backlog.mg_4365.readers_use_the_rule COMMAND mg_core_tests mg4365_withdrawal_check readers_use_the_rule
+         "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work" "${CMAKE_SOURCE_DIR}")
+set_tests_properties(backlog.mg_4365.readers_use_the_rule PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK readers_use_the_rule" TIMEOUT 300)
+
 # MG-2529 (R8-256, extends MG-485): retained context, the per-call cost policy and the call breaker inside the one
 # reservation transaction (ac01), read-only plan eligibility and liveness (ac02), the uncertainty view (ac03).
 mg_test_program(mg_core_tests budget_guards_check core_standalone/budget_guards_check.cpp)
@@ -239,6 +258,12 @@ mg_apply_flags(shared_spend_count_check)
 foreach(_part threads held booked batch said)
     add_test(NAME core.mg_4735_shared_count.${_part} COMMAND mg_core_tests shared_spend_count_check ${_part})
     set_tests_properties(core.mg_4735_shared_count.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "shared_spend_count_check: OK" TIMEOUT 300)
+endforeach()
+# MG-4650 (outside reading of 12-28): a song open read-only is never sent to a paid model (finding 1, with finding 8's path rule);
+# Start a new count starts the window's whole count again, finished test batches included (finding 3).
+foreach(_part read_only new_count_batches)
+    add_test(NAME backlog.mg_4650.core_${_part} COMMAND mg_core_tests shared_spend_count_check ${_part})
+    set_tests_properties(backlog.mg_4650.core_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "shared_spend_count_check: OK" TIMEOUT 300)
 endforeach()
 
 # MG-2380 (R8-107, extends MG-220): output headroom for the request preview; the context summary's schema and version.

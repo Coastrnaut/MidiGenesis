@@ -384,6 +384,27 @@
         }
       ]
     },
+    "consent withdraw": {
+      "kind": "seam",
+      "seam": "ConsentStoreFile::withdraw (src/workspace/consent_store.cpp): one entry for every consent in the record of withdrawals beside the per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "store.withdraw(ws::Withdrawal::all("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/qt/consent.cpp",
+          "calls": [
+            "shared_->withdraw(mg::ws::Withdrawal::all("
+          ]
+        }
+      ],
+      "golden": true
+    },
     "consent rights": {
       "kind": "seam",
       "seam": "ws::recordRightsAnswer + ws::findRightsAnswer (src/workspace/consent_store.cpp): the answer about imported material in the one per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",

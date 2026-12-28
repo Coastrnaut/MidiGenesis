@@ -49,8 +49,8 @@ struct Kind {
 };
 constexpr const char* kStudioPage = "The limit is set in the Provider studio (Cost and budget)";
 constexpr const char* kSettingsPage = "The limit is set in AI settings (Provider parameters)";
-constexpr Kind kKinds[] = {{Limit::StudioRequests, "budget.requests", "your request limit of 3 (used 3 since this window opened, this request up to 1); nothing was sent", kStudioPage},
-                           {Limit::PageRequests, "budget.requests", "your request limit of 3 (used 3 since this window opened, this request up to 1); nothing was sent", kSettingsPage},
+constexpr Kind kKinds[] = {{Limit::StudioRequests, "budget.requests", "your request limit of 3 (used 3 since this window opened or since its newest new count, this request up to 1); nothing was sent", kStudioPage},
+                           {Limit::PageRequests, "budget.requests", "your request limit of 3 (used 3 since this window opened or since its newest new count, this request up to 1); nothing was sent", kSettingsPage},
                            {Limit::PageTokens, "budget.total_tokens", "your token limit of 420,000 (used 420,000 since", kSettingsPage},
                            {Limit::StudioCost, "budget.cost", "your cost limit of 1.296 USD (used 1.296 since", kStudioPage}};
 
@@ -741,7 +741,7 @@ void TestMg4735OneCount::otherPagesSameTime() {
     if (session) said << sessionLog(s);
     QVERIFY2(meanwhile == 2 && s.requests.count() == 2,
              qPrintable(QString("%1 while the page's request was on its way, %2 in all, limit 2").arg(meanwhile.load()).arg(s.requests.count())));
-    QVERIFY2(said.join(' ').contains("your request limit of 2 (used 2 since this window opened, this request up to 1, with a request that is still on its way); nothing was sent"),
+    QVERIFY2(said.join(' ').contains("your request limit of 2 (used 2 since this window opened or since its newest new count, this request up to 1, with a request that is still on its way); nothing was sent"),
              qPrintable(said.join(' ')));
 }
 

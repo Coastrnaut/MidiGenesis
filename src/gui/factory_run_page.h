@@ -11,6 +11,7 @@
 #include <QWidget>
 #include <QMessageBox>
 #include <atomic>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -71,6 +72,9 @@ public:
     // MG-4850: the usage is read before every send of a batch that the batch window planned, as that window does. Other run folders
     // keep the figures that the person types in.
     void setBatchUsage(std::function<std::optional<ai::UsageReading>()> read) { batchUsage_ = std::move(read); }
+    // MG-4365: asked for the window's shared consent file at each approval and start; unset or empty: the person's own, as on
+    // the command line.
+    void setConsentPlace(std::function<std::filesystem::path()> consentStoreFile) { consentStore_ = std::move(consentStoreFile); }
 
     // Actions (the same as the buttons). Each returns false and shows the code on a refusal.
     bool plan();
@@ -141,6 +145,7 @@ private:
     std::function<std::optional<Error>()> usageHold_;
     std::function<std::optional<ai::UsageReading>()> batchUsage_;
     std::optional<std::pair<QString, QString>> ownFiles_;  // MG-4850: the person's two file names, while a batch's files are there
+    std::function<std::filesystem::path()> consentStore_;
     QString lastCode_;
     QString planSha_;
     QString result_;

@@ -13,6 +13,7 @@
 #include <QStringList>
 #include <atomic>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <memory>
@@ -29,6 +30,10 @@
 #include "midigenesis/qt/offline_watch.h"
 
 class QSettings;
+namespace mg::ws {
+class ConsentWithdrawals;
+struct ConsentSubject;
+}
 
 namespace mg::qt {
 
@@ -63,6 +68,7 @@ struct CliProgram {
 struct CliConsentEntry {
     std::string cliVersion, model, acceptedAt, wordingSha256;
     bool withdrawn = false;
+    std::int64_t after = 0;  // MG-4365: the last withdrawal known when it was given; stored only when above 0
 };
 
 struct CliRouteState {
@@ -180,9 +186,30 @@ public:
         "MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you delete "
         "the song. The song itself can also contain parts of an answer, such as the chart, even before you accept them.";
     static QString consentWording(const QString& cliVersion, const QString& model);
-    bool hasConsent(const std::string& projectId) const;  // for the current program version, model and consentWording
+    // MG-4365: the shared consent file (consent-store.json) whose record of withdrawals this route obeys. Default: beside its
+    // own settings file. The studio sets its window's consent place.
+    void setConsentPlace(std::filesystem::path consentStoreFile);
+    const std::filesystem::path& consentPlace() const { return consentPlace_; }
+    // For the current program version, model and consentWording, and nothing took it back since. The record of withdrawals is
+    // read at every call. When this window's own entry no longer counts, the song's entry in the file is looked at: another
+    // window may have asked anew.
+    bool hasConsent(const std::string& projectId) const;
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
+    // MG-4365: `stored` is the entry in the record of withdrawals (for every song and batch over Claude Code), `cleared` the old
+    // entries of the settings file. withdrawAllConsent() gives the first error of the two.
+    struct ConsentWithdrawal {
+        Status stored = okStatus();
+        Status cleared = okStatus();
+        bool hadConsent = false;
+        bool stopped = false;  // MG-4353: a running send was ended (stopForWithdrawal)
+    };
+    ConsentWithdrawal withdrawConsents();
+    // MG-4353: after a withdrawal of everything that somebody else put into the record ("Revoke all"): the old entries of the
+    // settings file, and the running send. `cleared` and `stopped` are set.
+    ConsentWithdrawal obeyWithdrawal();
     Status withdrawAllConsent();                          // one action in the AI settings; saved
+    // The songs whose stored consent nothing took back.
+    int countConsents() const;
 
     // ---- sends ----
     // Refuses route.not_chosen, cli.not_connected, what confirmProgram refuses (MG-4116), cli.request_too_large (before the
@@ -203,6 +230,9 @@ public:
     // result (cancel(), the person's own Stop, leaves it unused); otherwise the send reports net.offline or net.local_only and
     // that it may be charged. send() calls it itself when the check says so while Claude Code runs; the Models panel at once.
     void stopForOffline(NetworkHold by);
+    // MG-4353: the person took the consent back in this window: the running send ends in the same way, with its own reason
+    // (consent.revoked). False: none was running.
+    bool stopForWithdrawal();
     bool sending() const { return sending_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
@@ -278,6 +308,12 @@ private:
     bool usedBefore() const;  // MG-4833: other records, or this window, show that there was a settings file
     Status write(const CliRouteState& state, const QStringList& settingsLog) const;
     std::int64_t now() const;
+    mg::ws::ConsentWithdrawals& withdrawals() const;
+    static mg::ws::ConsentSubject subjectOf(const std::string& projectId);
+    CliRouteState stateNow() const;
+    static std::int64_t highestNote(const CliRouteState& state);
+    bool stillStands(const CliRouteState& state, const std::string& projectId, const CliConsentEntry& c) const;
+    Status clearConsents();
     mg::ai::SendFacts facts(const CliRouteState& state, const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
@@ -287,6 +323,7 @@ private:
                     const std::vector<std::string>& names) const;
 
     QString settingsFile_, dataDir_;
+    std::filesystem::path consentPlace_;
     CliRouteState state_;
     std::optional<CliProgram> program_;
     QStringList settingsLog_;
@@ -320,6 +357,7 @@ private:
     std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};
     std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send
+    std::atomic<bool> stoppedByWithdrawal_{false};                   // MG-4353
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
     std::atomic<bool> stopAsked_{false};  // MG-4805: cancel() since the last send ended or forgetStop()

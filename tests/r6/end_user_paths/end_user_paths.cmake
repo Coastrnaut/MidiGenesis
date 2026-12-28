@@ -36,6 +36,11 @@ if(TARGET mg_repo_check)
              "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
              "-DWORK=${_mg835_work}/no_live_calls" "-DWORKFLOWS=${PROJECT_SOURCE_DIR}/.github/workflows" -P "${PROJECT_SOURCE_DIR}/tests/governance/no_live_calls/no_live_calls.cmake")
     set_tests_properties(governance.no_live_calls_env PROPERTIES LABELS governance TIMEOUT 300)
+    # MG-4365: every configured test has a consent store and studio settings of its own (set in tests/CMakeLists.txt).
+    add_test(NAME governance.own_consent_store COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
+             "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+             "-DWORK=${_mg835_work}/own_consent_store" -P "${PROJECT_SOURCE_DIR}/tests/governance/own_consent_store.cmake")
+    set_tests_properties(governance.own_consent_store PROPERTIES LABELS governance TIMEOUT 300)
 endif()
 
 # MG-4742: a test runner started directly, without CTest's environment, sets MG_NO_LIVE_CALLS=1 itself.

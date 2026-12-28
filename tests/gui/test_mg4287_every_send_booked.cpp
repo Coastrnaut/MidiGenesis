@@ -58,7 +58,8 @@ void enteredOnce(StudioWindow& s, Way way, const char* role, QString (*press)(St
     QCOMPARE(after.size(), std::size_t(1));
     QVERIFY(after[0].state == ws::AttemptState::Completed);
     QCOMPARE(after[0].role, std::string(role));
-    QCOMPARE(after[0].providerProfile, ai::providerKindName(way == Way::Claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible));
+    QVERIFY2(after[0].providerProfile.rfind(ai::providerKindName(way == Way::Claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible) + ":pp_", 0) == 0,
+             after[0].providerProfile.c_str());  // MG-4650 FR-007: "<kind>:<profile id>"
     QCOMPARE(after[0].inputTokens.value_or(-1), std::int64_t(1000));
     QCOMPARE(after[0].outputTokens.value_or(-1), std::int64_t(200));
     QCOMPARE(after[0].costMicros.value_or(-1), std::int64_t(6000));

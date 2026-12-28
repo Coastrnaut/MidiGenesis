@@ -4,6 +4,10 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <string>
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
@@ -18,6 +22,26 @@ namespace {
 std::int64_t clockMs(const ProviderBudget& b) {
     if (b.nowMs) return b.nowMs();
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+// MG-4649: the time a whole tool loop may take: maxLoopMillis, else maxMillis x turns (saturating); none when neither is set.
+std::optional<std::int64_t> loopMillis(const ProviderBudget& b, int turns) {
+    if (b.maxLoopMillis > 0) return b.maxLoopMillis;
+    if (b.maxMillis <= 0) return std::nullopt;
+    const std::int64_t t = std::max(1, turns);
+    if (b.maxMillis > std::numeric_limits<std::int64_t>::max() / t) return std::numeric_limits<std::int64_t>::max();
+    return b.maxMillis * t;
+}
+// Milliseconds from `from` to `to`, 0 when the clock went back, without overflow.
+std::int64_t elapsedMs(std::int64_t from, std::int64_t to) {
+    if (to <= from) return 0;
+    const std::uint64_t d = static_cast<std::uint64_t>(to) - static_cast<std::uint64_t>(from);
+    return d > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) ? std::numeric_limits<std::int64_t>::max() : static_cast<std::int64_t>(d);
+}
+// "2 min 40 s", or "40 s" below a minute.
+std::string duration(std::int64_t ms) {
+    const std::int64_t s = ms / 1000;
+    return s < 60 ? std::to_string(s) + " s" : std::to_string(s / 60) + " min " + std::to_string(s % 60) + " s";
 }
 
 std::string lower(std::string s) {
@@ -48,7 +72,8 @@ std::string failureCode(const ai::ProviderFailure& f, ai::StopReason stop) {
 class LoopBudgetGuard : public ai::ModelProvider {
 public:
     LoopBudgetGuard(ai::ModelProvider& inner, int maxCalls, std::int64_t maxOutputTokens, const ProviderBudget& budget, const RoleToolSession& tools)
-        : inner_(inner), maxCalls_(maxCalls), maxTokens_(maxOutputTokens), maxMillis_(budget.maxMillis), budget_(budget), tools_(tools) {}
+        : inner_(inner), maxCalls_(maxCalls), maxTokens_(maxOutputTokens), maxMillis_(budget.maxMillis), maxLoopMs_(loopMillis(budget, maxCalls)),
+          budget_(budget), tools_(tools) {}
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
@@ -77,12 +102,24 @@ public:
             refused.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.tokens", "the role's output token budget is spent");
             return refused;
         }
+        if (maxLoopMs_ && firstSendMs_) {  // MG-4649: the whole loop's time, from its first request sent in this run
+            const std::int64_t used = elapsedMs(*firstSendMs_, clockMs(budget_));
+            if (used >= *maxLoopMs_) {
+                refused.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.time",
+                                                  "the role's time for this run is used up (" + duration(used) + " since its first request, limit " +
+                                                      duration(*maxLoopMs_) + "); nothing more was sent");
+                return refused;
+            }
+        }
         ai::StructuredRequest r = req;
         r.maxTokens = static_cast<int>(std::min<std::int64_t>(r.maxTokens > 0 ? r.maxTokens : maxTokens_, maxTokens_ - outputTokens_));
         const std::int64_t t0 = clockMs(budget_);
         ai::StructuredResponse resp = inner_.send(r);
         const std::int64_t ms = clockMs(budget_) - t0;
-        if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) ++sent_;
+        if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
+            ++sent_;
+            if (!firstSendMs_) firstSendMs_ = t0;  // MG-4649: a request that was sent starts the loop's time; replayed turns never pass here
+        }
         if (resp.usage.reported) {
             usage_.reported = true;
             usage_.inputTokens += resp.usage.inputTokens;
@@ -117,6 +154,8 @@ private:
     ai::ModelProvider& inner_;
     int maxCalls_;
     std::int64_t maxTokens_, maxMillis_;
+    std::optional<std::int64_t> maxLoopMs_;   // MG-4649: none = no time check
+    std::optional<std::int64_t> firstSendMs_;  // MG-4649: the clock at the start of the loop's first request sent in this run
     const ProviderBudget& budget_;
     const RoleToolSession& tools_;
     int sent_ = 0;
@@ -130,8 +169,11 @@ private:
 };
 
 // MG-4379, MG-4735: a limit that stopped the request is named in the run log with its value and place, not only by its code.
+// MG-4650 (finding 8): the run log is kept with the song, so the count file's path (with the person's user name) is left out.
 std::string limitText(const ai::ProviderFailure& f) {
-    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f) ? f.message : std::string();
+    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f)
+               ? ai::withoutCountFilePath(f.message)
+               : std::string();
 }
 std::string limitReason(const ai::ProviderFailure& f) {
     const std::string text = limitText(f);

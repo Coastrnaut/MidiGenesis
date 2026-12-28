@@ -23,7 +23,9 @@
 
 #include "ai_connection_wiring.h"
 #include "ai_settings_page.h"
+#include "ai_new_song_window.h"
 #include "mainwindow.h"
+#include "new_song_folder.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/shell/settings_catalog.h"
@@ -352,6 +354,7 @@ SettingsWindow* installSettingsWindow(MainWindow* window) {
         if (!w) return nullptr;
         auto store = std::make_shared<qt::ProviderParameterStore>(w->settingsFile());
         auto* page = new ProviderParametersPanel(store, mg::ai::ProviderKind::Claude, parent);
+        page->setNewSongCount([w] { return w ? w->startNewSongCount() : QString(); });  // MG-4650 (FR-016): this window's song
         if (ModelManager* m = w->models())  // MG-4318: the Models panel shows and uses the new limits at once
             QObject::connect(page, &ProviderParametersPanel::applied, m, &ModelManager::reloadProviderSettings);
         return page;
@@ -414,6 +417,16 @@ SettingsWindow* installSettingsWindow(MainWindow* window) {
             if (w) w->showPanel(QStringLiteral("instrumentPreviewDock"));
         });
         return b;
+    });
+    // MG-5250: an open window New song with AI names the new folder at once.
+    sw->setPageFactory(QStringLiteral("newSongFolder"), [w](QWidget* parent) -> QWidget* {
+        if (!w) return nullptr;
+        auto* page = new NewSongFolderPage(w->settingsFile(), parent);
+        QObject::connect(page, &NewSongFolderPage::folderChanged, page, [w] {
+            if (!w) return;
+            for (auto* open : w->findChildren<AiNewSongWindow*>()) open->showFolder();
+        });
+        return page;
     });
     for (const auto& e : st::entries())
         if (e.kind != st::EntryKind::Page)

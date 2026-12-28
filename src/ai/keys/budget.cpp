@@ -3,6 +3,7 @@
 #include "midigenesis/ai/budget.h"
 
 #include <algorithm>
+#include <cstring>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -11,6 +12,7 @@
 #include <thread>
 
 #include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/ai/privacy.h"
 
 namespace mg::ai {
@@ -160,6 +162,86 @@ PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& count
     return worst;
 }
 
+namespace {
+// The held tokens at the prices of `model`; `stored`: the input at the price for storing it.
+CostEstimate heldAt(const PreflightEstimate& held, const PriceTable& prices, const std::string& model, bool stored) {
+    TokenUsage u;
+    (stored ? u.cacheCreationInputTokens : u.inputTokens) = held.inputTokens;
+    u.outputTokens = held.outputTokens;
+    return estimateCost(u, prices, model);
+}
+// Whether the input was held at the price for storing it.
+bool heldAsStored(const PreflightEstimate& held, const PriceTable& prices, const std::string& asked) {
+    const CostEstimate plain = heldAt(held, prices, asked, false);
+    return held.cost.known && (!plain.known || held.cost.amount > plain.amount + 1e-9);
+}
+}  // namespace
+
+AnswerWorstCase worstCaseOfAnswer(const PreflightEstimate& held, const TokenUsage& counts, const PriceTable& prices, const std::string& asked,
+                                  const std::string& served) {
+    AnswerWorstCase w{worstCaseWith(held, counts, prices, asked), asked};
+    const std::string billed = billedModel(prices, asked, served);
+    if (billed == asked) return w;
+    PreflightEstimate other = held;
+    other.cost = heldAt(held, prices, billed, heldAsStored(held, prices, asked));
+    if (!held.cost.known) {  // nothing shows whether the input was to be stored: the dearer price
+        const CostEstimate stored = heldAt(held, prices, billed, true);
+        if (stored.known && other.cost.known && stored.amount > other.cost.amount) other.cost = stored;
+    }
+    if (!other.cost.known) {
+        w.priceUnknown = held.cost.known;
+        return w;
+    }
+    other = worstCaseWith(other, counts, prices, billed);
+    if (w.estimate.cost.known && other.cost.amount <= w.estimate.cost.amount) return w;
+    return {other, billed, true, false};
+}
+
+std::string worstCaseReason(const AnswerWorstCase& worst, const std::string& served, const std::string& before) {
+    return "usage not reported; worst case counted; " + (worst.priceUnknown ? "cost unknown: no price for " + clipModelName(served) + ", which answered; " : std::string()) + before +
+           (worst.higher ? "; another model answered, the higher price is booked" : "");
+}
+
+AnswerBooking bookAnswer(const PreflightEstimate& reserved, const TokenUsage& usage, const PriceTable& prices, const std::string& asked,
+                         const std::string& served, bool nameMissing) {
+    AnswerBooking b;
+    const std::string model = billedModel(prices, asked, served);
+    const auto price = nameMissing ? std::nullopt : prices.find(model);
+    const CostEstimate known = price && usage.reported ? estimateCost(usage, prices, model) : CostEstimate{};
+    b.priceUnknown = !price || (usage.reported && !known.known);
+    if (price && model != asked) {
+        const auto first = prices.find(asked);
+        const auto higher = [](const std::optional<double>& x, const std::optional<double>& y) { return x && (!y || *x > *y); };
+        b.dearer = !first || higher(price->inputPerMTok, first->inputPerMTok) || higher(price->outputPerMTok, first->outputPerMTok) ||
+                   higher(price->cacheWritePerMTok, first->cacheWritePerMTok) || higher(price->cacheReadPerMTok, first->cacheReadPerMTok);
+    }
+    if (known.known) {
+        b.cost = known;
+        return b;
+    }
+    // The reservation, or more: at the prices that the answer can have had.
+    std::vector<std::string> models{asked};
+    if (b.priceUnknown) {
+        for (const auto& [name, p] : prices.all()) models.push_back(name);
+    } else {
+        models.push_back(model);
+    }
+    const bool stored = heldAsStored(reserved, prices, asked);
+    b.cost = reserved.cost;
+    for (const std::string& m : models) {
+        CostEstimate c;
+        if (usage.reported) {
+            c = estimateCost(usage, prices, m);
+        } else {
+            PreflightEstimate at = reserved;
+            if (m != asked) at.cost = heldAt(reserved, prices, m, stored);
+            c = worstCaseWith(at, usage, prices, m).cost;
+        }
+        if (c.known && (!b.cost.known || c.amount > b.cost.amount)) b.cost = c;
+    }
+    return b;
+}
+
 // ---------------- limits ----------------
 BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     auto lim = [](auto x, auto y) { return x <= 0 ? y : (y <= 0 ? x : std::min(x, y)); };
@@ -174,6 +256,7 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     r.maxRetryWaitMs = std::min(a.maxRetryWaitMs, b.maxRetryWaitMs);
     r.requestsPerMinute = lim(a.requestsPerMinute, b.requestsPerMinute);
     r.unconfirmed = a.unconfirmed.empty() ? b.unconfirmed : a.unconfirmed;  // MG-4379: a lost limit stays lost
+    r.songReadOnly = a.songReadOnly.empty() ? b.songReadOnly : a.songReadOnly;  // MG-4650: a read-only song stays refused
     return r;
 }
 
@@ -200,9 +283,8 @@ std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& o
     if (over.reason == kOpenBatchCostUnknown)  // opening the studio again would not help: the open batch is counted there too
         return limit + " cannot be checked: an open batch has no known price; nothing was sent. Get its results in the Provider studio, or remove the limit in " + place;
     if (over.reason == kEarlierCostUnknown)
-        return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place +
-               ", or open the studio again to start a new count";
-    return "it could go past " + limit + " (used " + amount(over.used) + " since this window opened, this request up to " + amount(over.worstCase) +
+        return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place;  // MG-4650 (FR-012)
+    return "it could go past " + limit + " (used " + amount(over.used) + " since this window opened or since its newest new count, this request up to " + amount(over.worstCase) +
            (including.empty() ? including : ", with " + including) + "); nothing was sent. The limit is set in " + place;
 }
 
@@ -634,6 +716,39 @@ ProviderFailure priceMissing(const std::string& model) {
 }
 }  // namespace
 
+std::string songReadOnlyText() {
+    return "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. "
+           "If another window or program has the song open, send from that window, or close the window or program. Then close this "
+           "window too, start the studio again and open the song";
+}
+
+std::string withoutCountFilePath(const std::string& text) {
+    static const std::string kFile = "song-limit-count.txt";
+    std::string out = text;
+    for (std::size_t end = out.find(kFile); end != std::string::npos; end = out.find(kFile, end)) {
+        // The path starts after "count in " or "written to " (the qt layer's two sentences); without one, the text is kept.
+        std::size_t start = std::string::npos;
+        for (const char* lead : {"count in ", "written to "}) {
+            const std::size_t at = out.rfind(lead, end);
+            if (at != std::string::npos && (start == std::string::npos || at + std::strlen(lead) > start)) start = at + std::strlen(lead);
+        }
+        if (start == std::string::npos || start > end) {
+            end += kFile.size();
+            continue;
+        }
+        const std::string plain = kFile + " beside the studio settings";
+        out.replace(start, end + kFile.size() - start, plain);
+        end = start + plain.size();
+    }
+    return out;
+}
+
+std::optional<ProviderFailure> BudgetedProvider::readOnlyRefusal() const {
+    if (!limits_.songReadOnly.empty()) return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, limits_.songReadOnly);
+    if (readOnlyNow_ && readOnlyNow_()) return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, songReadOnlyText());  // finding 12
+    return std::nullopt;
+}
+
 std::optional<ProviderFailure> BudgetedProvider::priceRefusal(const std::string& model) const {
     StructuredRequest req;
     req.model = model;
@@ -658,6 +773,8 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     *approvedUnpriced = false;
     if (!limits_.unconfirmed.empty())  // MG-4379: before every other question
         return makeFailure(FailureKind::LimitExceeded, kLimitsUnconfirmedCode, limitsUnconfirmedText(limits_.unconfirmed));
+    if (auto no = readOnlyRefusal())  // MG-4650 (ruling 483, finding 12): nothing is held for a song this window cannot count
+        return no;
     if (unpriced_.billable && !est.cost.known) {
         if (!unpriced_.approvedByPerson) return priceMissing(model);
         *approvedUnpriced = true;
@@ -734,6 +851,13 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     return std::nullopt;
 }
 
+void SpendCount::startNewCount() {
+    std::lock_guard lock(m_);
+    booked_ = BudgetLedger{};
+    addTotals(batchesUsedBefore_, batchesUsed_);  // ruling 485: the finished test batches start again at 0 too
+    batchesUsed_ = BudgetTotals{};
+}
+
 BudgetTotals SpendCount::totals() const {
     std::lock_guard lock(m_);
     return totalsLocked();
@@ -756,7 +880,14 @@ BudgetTotals SpendCount::totalsWithoutBatches() const {
 
 void SpendCount::setBatches(const BudgetTotals& used, const BudgetTotals& open) {
     std::lock_guard lock(m_);
-    batchesUsed_ = used;
+    // The batch books count from the window's start; only what they used after the newest Start a new count counts here.
+    const BudgetTotals& b = batchesUsedBefore_;
+    batchesUsed_ = BudgetTotals{};
+    batchesUsed_.requestsSent = std::max(0, used.requestsSent - b.requestsSent);
+    batchesUsed_.inputTokens = std::max<std::int64_t>(0, used.inputTokens - b.inputTokens);
+    batchesUsed_.outputTokens = std::max<std::int64_t>(0, used.outputTokens - b.outputTokens);
+    batchesUsed_.knownCost = std::max(0.0, used.knownCost - b.knownCost);
+    batchesUsed_.unknownCostAttempts = std::max(0, used.unknownCostAttempts - b.unknownCostAttempts);
     batchesOpen_ = open;
 }
 
@@ -860,7 +991,15 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     const std::string billed = billedModel(prices_, planned, r.model);
     const bool priceUnknown = r.usage.reported && !planned.empty() &&
                               (r.model.empty() ? expectName_ || !learnedModel_.empty() : billed != planned && !estimateCost(r.usage, prices_, billed).known);
-    const std::string& model = priceUnknown || billed == planned ? planned : priced;
+    std::string model = priceUnknown || billed == planned ? planned : priced;
+    std::optional<PreflightEstimate> held;
+    std::optional<AnswerWorstCase> worst;
+    if (!r.usage.reported) {  // MG-5268: the higher price of the two models, never less than was held
+        const std::string asked = planned.empty() ? model : planned;
+        held = preflightEstimate(req, prices_, asked);
+        worst = worstCaseOfAnswer(*held, r.usage, prices_, asked, r.model);
+        model = worst->model;
+    }
     AttemptRecord a;
     a.retryIndex = retryIndex;
     a.model = model;
@@ -884,29 +1023,27 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.chargedOutput = r.usage.outputTokens;
         a.cost = estimateCost(r.usage, prices_, model);
         if (priceUnknown) {  // what was held for the request stays booked
-            const CostEstimate worst = preflightEstimate(req, prices_, model).cost;
+            const CostEstimate reserved = preflightEstimate(req, prices_, model).cost;
             const double used = a.cost.known ? a.cost.amount : 0.0;
-            if (worst.known && used > worst.amount) aboveHeld = roundedUp(used);  // the request's cost record books the same amount
-            if (worst.known) a.cost.amount = std::max(worst.amount, used);
-            a.cost.known = worst.known;
-            a.cost.currency = worst.currency;
+            if (reserved.known && used > reserved.amount) aboveHeld = roundedUp(used);  // the request's cost record books the same amount
+            if (reserved.known) a.cost.amount = std::max(reserved.amount, used);
+            a.cost.known = reserved.known;
+            a.cost.currency = reserved.currency;
             a.cost.reason = "cost unknown: " + (r.model.empty() ? std::string("the answer named no model") : "no price for " + r.model.substr(0, 60) + ", which answered") +
-                            "; worst case counted; " + worst.reason;
+                            "; worst case counted; " + reserved.reason;
         }
     } else if (!r.ok && r.failure.httpStatus >= 400 && keyRingCostWithoutUsage(r.failure) == KeyRingCost::Release) {
         a.cost = {true, 0, {}, "error response (HTTP " + std::to_string(r.failure.httpStatus) + "), no usage reported; assumed not billed"};
     } else {
-        const PreflightEstimate held = preflightEstimate(req, prices_, model);
-        const PreflightEstimate worst = worstCaseWith(held, r.usage, prices_, model);  // MG-5240: one good count can be above its part
-        a.chargedInput = worst.inputTokens;
-        a.chargedOutput = worst.outputTokens;
-        a.cost = worst.cost;
+        a.chargedInput = worst->estimate.inputTokens;
+        a.chargedOutput = worst->estimate.outputTokens;
+        a.cost = worst->estimate.cost;
         if (a.cost.known && !req.cachePrefix) a.cost.reason = "estimate from user prices";
-        if (worst.cost.known && worst.cost.amount > held.cost.amount) aboveHeld = roundedUp(worst.cost.amount);
-        a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
+        if (a.cost.known && (!held->cost.known || a.cost.amount > held->cost.amount)) aboveHeld = roundedUp(a.cost.amount);
+        a.cost.reason = worstCaseReason(*worst, r.model, a.cost.reason);
     }
     const bool sent = a.sent;
-    if (r.failure.kind == FailureKind::LimitExceeded && !a.sent) a.limitText = r.failure.message;
+    if (r.failure.kind == FailureKind::LimitExceeded && !a.sent) a.limitText = withoutCountFilePath(r.failure.message);  // MG-4650: kept with the song
     if (count_) {
         std::lock_guard lock(count_->m_);
         releaseReservationLocked();

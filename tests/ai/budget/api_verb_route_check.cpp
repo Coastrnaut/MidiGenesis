@@ -2,7 +2,7 @@
 // Cases: send (one call, one user turn, no tools, reservation and open record before the call, closed after); consent
 // (missing, other model, other cap); budget over cap; unpriced; key ring refused; no cap; spend refusal stops the route;
 // a 429 does not stop it; cancel; a failed close stays open and is reported; a planted open record is reported and never
-// resent; a re-entrant send is refused busy; the reply is stored nowhere by the route, only returned (MG-3939); CLI and API
+// resent; a re-entrant send is refused busy; the reply is stored in its own file beside the record (MG-5231, replacing MG-3939); CLI and API
 // records never pool; MG-4105: a retired route refuses every later send route.api.retired and a retire during a send cancels
 // it (MG-4227: a complete answer is kept, and a stop by the network mode keeps its own words). Every refusal reaches the
 // provider 0 times.
@@ -165,12 +165,13 @@ void sendCase() {
     EXPECT(p->seen[0].tools.empty() && p->seen[0].system.empty() && p->seen[0].model == "claude-test-model");
     EXPECT(openBefore && reservedBefore);
     const auto ls = lines(d / "projects" / projectKey(kProject) / "calls.jsonl");
-    EXPECT(ls.size() == 2);
-    if (ls.size() == 2) {
+    EXPECT(ls.size() == 3);  // MG-5231: open, answer, close
+    if (ls.size() == 3) {
         EXPECT(ls[0]["route"].asString() == "api" && ls[0]["key_label"].asString() == "studio" && ls[0]["mock"].asBool(false));
         EXPECT(ls[0]["sheet"].asString() == "create-v1" && ls[0]["request_sha256"].asString().size() == 64);
-        EXPECT(ls[1]["event"].asString() == "close" && ls[1]["outcome"].asString() == "ok" && ls[1]["input_tokens"].asInt() == 100 &&
-               ls[1]["output_tokens"].asInt() == 200 && ls[1]["cost_micros"].asInt() == 11000 && ls[1]["request_id"].asString() == "req_mock_1");
+        EXPECT(ls[1]["event"].asString() == "answer" && ls[1]["state"].asString() == "whole" && ls[1]["stored"].asBool(false));
+        EXPECT(ls[2]["event"].asString() == "close" && ls[2]["outcome"].asString() == "ok" && ls[2]["input_tokens"].asInt() == 100 &&
+               ls[2]["output_tokens"].asInt() == 200 && ls[2]["cost_micros"].asInt() == 11000 && ls[2]["request_id"].asString() == "req_mock_1");
     }
     const std::string all = readAll(d / "projects" / projectKey(kProject) / "calls.jsonl");
     EXPECT(all.find("funk song") == std::string::npos && all.find("CHART v1") == std::string::npos && all.find(kKeyText) == std::string::npos);
@@ -596,7 +597,9 @@ void replyIsNotStoredCase() {
     EXPECT(a.ok && a.reply == "CHART v1\nEND");
 
     SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());  // whole in the answer
-    EXPECT(b.ok && b.reply == privateText && !onDisk(d, "someone") && !onDisk(d, "sk-ant") && !onDisk(d, "[email]"));
+    // MG-5231: the answer file holds the answer as it came; the record holds none of it.
+    EXPECT(b.ok && b.reply == privateText && b.answerStored && readAll(pathFromUtf8(b.answerFile)) == privateText);
+    EXPECT(readAll(d / "projects" / projectKey(kProject) / "calls.jsonl").find("someone") == std::string::npos);
 
     SendOutcome c = r->send(kProject, kText, mg::ai::SongContent::noSong());  // a failed call that brought text
     EXPECT(!c.ok && c.failureCode == "http.500" && c.reply == "half a chart");
@@ -606,12 +609,287 @@ void replyIsNotStoredCase() {
 
     SendOutcome f = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(f.ok && f.outcome == "ok" && f.reply == "CHART v2" && f.costMicros.has_value());
-    EXPECT(onDisk(d, f.callRecordId) && !onDisk(d, "CHART v") && !onDisk(d, "half a chart") && !fs::exists(replies));  // the call records only
+    // MG-5231 (replaces MG-3939's "stored nowhere"): every text that came back is in its own file in `replies`, and nowhere else.
+    EXPECT(onDisk(d, f.callRecordId) && onDisk(replies, "CHART v2") && onDisk(replies, "half a chart") && !onDisk(d, "CHART v2\n"));
+    const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
+    EXPECT(readAll(calls).find("CHART v") == std::string::npos && readAll(calls).find("half a chart") == std::string::npos);
+    EXPECT(readAll(calls).find("replies") == std::string::npos && readAll(calls).find("someone") == std::string::npos);
 
     SendOutcome g = r->send(kProject, kText, mg::ai::SongContent::noSong());  // the person sees it; the record gets the code and not the words
     EXPECT(!g.ok && g.failureCode == "response.encoding" && g.reply == refused.refusedText);
-    EXPECT(onDisk(d, "response.encoding") && !onDisk(d, "words that were refused"));
+    EXPECT(onDisk(d, "response.encoding") && readAll(calls).find("words that were refused") == std::string::npos);
+    EXPECT(onDisk(replies, "words that were refused"));  // MG-5231: stored as `refused`, never in the record
     EXPECT(p->seen.size() == 6 && openCalls(d).empty());
+}
+
+// MG-5231: the answer is in a file beside the call record, and an `answer` line says that it arrived, before the settle, the
+// closing line and the return. Nothing that is already there is replaced; a failed write changes nothing else.
+std::vector<Json> callLines(const fs::path& d) { return lines(d / "projects" / projectKey(kProject) / "calls.jsonl"); }
+const Json* answerLine(const std::vector<Json>& ls, const std::string& id) {
+    for (const auto& l : ls)
+        if (l["event"].asString() == "answer" && l["id"].asString() == id) return &l;
+    return nullptr;
+}
+bool hasClose(const std::vector<Json>& ls, const std::string& id) {
+    for (const auto& l : ls)
+        if (l["event"].asString() == "close" && l["id"].asString() == id) return true;
+    return false;
+}
+
+void answerStoredFirstCase() {
+    const fs::path d = freshDir("answer_stored_first");
+    const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
+    auto p = std::make_shared<ScriptProvider>();
+    StructuredResponse cut = okReply("half of it");
+    cut.stopReason = StopReason::MaxTokens;
+    StructuredResponse refused = failReply(FailureKind::MalformedResponse, "response.encoding", 0);
+    refused.refusedText = "refused words";
+    StructuredResponse failedText = failReply(FailureKind::ServerError, "http.500", 500);
+    failedText.text = "broken off";
+    p->script = {okReply("CHART one\r\nwith \xc3\xbc"), okReply("second"), cut, refused, failedText,
+                 failReply(FailureKind::ServerError, "http.503", 503), okReply(""), okReply("not writable"), okReply("cancelled text")};
+    Options o = options(d);
+    bool seamRan = false;
+    std::string seen;
+    o.afterAnswerStoredForTest = [&] {  // (a) the file and the answer line are there, the closing line is not
+        seamRan = true;
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, "api-call-1");
+        EXPECT(a != nullptr && !hasClose(ls, "api-call-1"));
+        seen = readAll(replies / "api-call-1.txt");
+    };
+    auto r = make(p, o);
+    EXPECT(r->grantConsent(kProject).ok());
+    r->failNextCloseForTest();  // the answer line alone must say that it arrived
+    const SendOutcome one = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(seamRan && seen == "CHART one\r\nwith \xc3\xbc");
+    EXPECT(one.answerStored && pathFromUtf8(one.answerFile) == replies / "api-call-1.txt");
+    {
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, "api-call-1");
+        EXPECT(a != nullptr && !hasClose(ls, "api-call-1"));
+        if (a) {
+            EXPECT((*a)["state"].asString() == "whole" && (*a)["stored"].asBool(false));
+            EXPECT((*a)["sha256"].asString() == sha256Hex("CHART one\r\nwith \xc3\xbc") && (*a)["bytes"].asInt() == 18);
+            EXPECT((*a)["call"].asInt() == 1 && a->dump().find("CHART") == std::string::npos && a->dump().find("replies") == std::string::npos);
+        }
+        std::string key;
+        for (const auto& l : ls)
+            if (l["event"].asString() == "open" && l["id"].asString() == "api-call-1") key = l["resend_key"].asString();
+        const std::size_t before = p->seen.size();
+        const SendOutcome again = r->resend(kProject, "api-call-1", key, kText, mg::ai::SongContent::noSong());
+        EXPECT(!again.providerCalled && p->seen.size() == before);  // F1: an answer arrived, so it is never sent again
+    }
+    o.afterAnswerStoredForTest = nullptr;
+    // (b) a file that is there is never replaced: the answer takes the next free name
+    fs::create_directories(replies);
+    { std::ofstream(replies / "api-call-2.txt", std::ios::binary) << "planted"; }
+    r = make(p, options(d));
+    const SendOutcome two = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(two.callRecordId == "api-call-2" && readAll(replies / "api-call-2.txt") == "planted");
+    EXPECT(two.answerStored && pathFromUtf8(two.answerFile) == replies / "api-call-2-2.txt" && readAll(replies / "api-call-2-2.txt") == "second");
+    // (c) the states; a failure with text is stored; a 5xx and an empty reply store nothing and write no answer line
+    const SendOutcome three = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome four = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome five = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome six = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome seven = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    {
+        const auto ls = callLines(d);
+        const Json* a3 = answerLine(ls, three.callRecordId);
+        const Json* a4 = answerLine(ls, four.callRecordId);
+        const Json* a5 = answerLine(ls, five.callRecordId);
+        EXPECT(a3 && (*a3)["state"].asString() == "cut_off" && readAll(replies / (three.callRecordId + ".txt")) == "half of it");
+        EXPECT(a4 && (*a4)["state"].asString() == "refused" && readAll(replies / (four.callRecordId + ".txt")) == "refused words");
+        EXPECT(a5 && (*a5)["state"].asString() == "cut_off" && readAll(replies / (five.callRecordId + ".txt")) == "broken off");
+        EXPECT(!answerLine(ls, six.callRecordId) && !fs::exists(replies / (six.callRecordId + ".txt")) && !six.answerStored);
+        EXPECT(!answerLine(ls, seven.callRecordId) && !fs::exists(replies / (seven.callRecordId + ".txt")) && seven.answerFile.empty());
+    }
+    // (d) ruling 467: a `replies` that can't be made before the send: nothing is sent, said truly
+    fs::remove_all(replies);
+    { std::ofstream(replies, std::ios::binary) << "a file in the folder's place"; }
+    const std::size_t sentBefore = p->seen.size();
+    const SendOutcome blocked = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(!blocked.providerCalled && p->seen.size() == sentBefore && blocked.failureCode == "route.api.answer_folder_unwritable");
+    EXPECT(blocked.failureText.find("nothing was sent") != std::string::npos && blocked.failureText.find(pathToUtf8(replies)) != std::string::npos);
+    fs::remove(replies);
+    // a write that fails after the answer came: the outcome, the booking and the closing line as before; the answer line says so
+    r->failNextAnswerWriteForTest();
+    const SendOutcome eight = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(eight.ok && eight.reply == "not writable" && !eight.answerStored && eight.answerFile.empty() && eight.costMicros.has_value());
+    {
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, eight.callRecordId);
+        EXPECT(a && !(*a)["stored"].asBool(true) && hasClose(ls, eight.callRecordId));
+    }
+    // the person pressed Cancel, and the answer came whole all the same: stored as whole, so it is not called incomplete later
+    p->during = [&] { r->cancel(); };
+    const SendOutcome nine = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    p->during = nullptr;
+    {
+        // T026: the lines stay alive while `a` points into them (red2's SegFault: a pointer into a vector already destroyed)
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, nine.callRecordId);
+        EXPECT(nine.cancelled && nine.answerStored && a && (*a)["state"].asString() == "whole");
+    }
+    // (f) the unused answers, newest first; a used one is skipped; nothing is written
+    const auto before = unusedAnswers(d, kProject);
+    EXPECT(!before.empty() && before.front().callId == nine.callRecordId && before.front().text == "cancelled text");
+    // (e) markAnswerUsed renames only an answer of this route
+    const fs::path nineFile = pathFromUtf8(nine.answerFile);
+    EXPECT(pathFromUtf8(usedAnswerFile(nine.answerFile)) == replies / (nine.callRecordId + ".used.txt"));
+    EXPECT(markAnswerUsed(nine.answerFile) && !fs::exists(nineFile) && fs::exists(replies / (nine.callRecordId + ".used.txt")));
+    EXPECT(unusedAnswers(d, kProject).size() + 1 == before.size());
+    fs::create_directories(replies);
+    { std::ofstream(replies / "call-1.txt", std::ios::binary) << "Claude Code"; }
+    EXPECT(!markAnswerUsed(pathToUtf8(replies / "call-1.txt")) && fs::exists(replies / "call-1.txt"));
+    { std::ofstream(d / "api-call-1.txt", std::ios::binary) << "outside"; }
+    EXPECT(!markAnswerUsed(pathToUtf8(d / "api-call-1.txt")) && fs::exists(d / "api-call-1.txt"));
+    // (g) forgetAnswers removes only this song's answers
+    const fs::path otherReplies = d / "projects" / projectKey("project-B") / "replies";
+    fs::create_directories(otherReplies);
+    { std::ofstream(otherReplies / "api-call-9.txt", std::ios::binary) << "other song"; }
+    forgetAnswers(d, kProject);
+    EXPECT(fs::exists(replies / "call-1.txt") && !fs::exists(replies / (nine.callRecordId + ".used.txt")) && fs::exists(otherReplies / "api-call-9.txt") && fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));  // only api-call-* go
+    EXPECT(unusedAnswers(d, kProject).empty());
+}
+
+// MG-5231 FR-015 (outside reading, fault 3): a kill between the answer file and its answer line leaves the call open with its
+// paid answer on disk. The keyed resend check finds the file and refuses; a `replies` that can't be looked at refuses too.
+void resendAfterAnswerFileCase() {
+    const fs::path d = freshDir("resend_after_answer_file");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {failReply(FailureKind::Cancelled, "cancelled", 0), okReply("never")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    r->failNextCloseForTest();
+    p->during = [&] { r->cancel(); };
+    const SendOutcome first = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    p->during = nullptr;
+    const fs::path project = d / "projects" / projectKey(kProject);
+    std::string key;
+    for (const auto& l : lines(project / "calls.jsonl"))
+        if (l["event"].asString() == "open" && l["id"].asString() == first.callRecordId) key = l["resend_key"].asString();
+    EXPECT(!key.empty() && !answerLine(lines(project / "calls.jsonl"), first.callRecordId));
+    fs::create_directories(project / "replies");
+    { std::ofstream(project / "replies" / (first.callRecordId + ".used.txt"), std::ios::binary) << "paid answer"; }
+    const SendOutcome no = r->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(!no.providerCalled && p->seen.size() == 1 && no.failureCode == "route.api.resend_answered");
+    EXPECT(no.failureText.find("nothing was sent") != std::string::npos);
+    // a `replies` that can't be looked at: a refusal too
+    fs::remove_all(project / "replies");
+    { std::ofstream(project / "replies", std::ios::binary) << "a file in the folder's place"; }
+    const SendOutcome unsure = r->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(!unsure.providerCalled && p->seen.size() == 1 && unsure.failureCode == "route.api.resend_answers_unreadable");
+}
+
+// MG-5231 FR-005 (second look a and the probe gap): an application data folder with a letter outside ASCII ("Müller") works; a
+// `replies` folder that exists but where no file can be made (a folder in the probe's place) refuses before anything is sent.
+// Letters outside the Windows ANSI code page (CJK on a Western system) still stop the route elsewhere (journal and record
+// names use narrow paths): a known limit outside this feature, named in the report.
+void answerFolderProbeCase() {
+    const fs::path d = pathFromUtf8(pathToUtf8(freshDir("answer_folder_probe")) + "/M\xc3\xbcller");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("answer in a named folder"), okReply("never")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    const SendOutcome one = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(one.ok && one.providerCalled && one.answerStored);
+    EXPECT(one.answerStored && readAll(pathFromUtf8(one.answerFile)) == "answer in a named folder");
+    const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
+    EXPECT(fs::is_directory(replies) && !fs::exists(replies / ".write-check"));  // the probe is gone again
+    fs::create_directories(replies / ".write-check" / "inside");  // the folder is there, the probe can't be made
+    const SendOutcome two = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(!two.providerCalled && p->seen.size() == 1 && two.failureCode == "route.api.answer_folder_unwritable");
+    EXPECT(two.failureText.find("nothing was sent") != std::string::npos);
+}
+
+// MG-5231 FR-016 (fault 4): the newest applicable answer comes first; a newer refused or cut-off text never hides it.
+void unusedAnswersOrderCase() {
+    const fs::path d = freshDir("unused_answers_order");
+    auto p = std::make_shared<ScriptProvider>();
+    StructuredResponse refused = failReply(FailureKind::MalformedResponse, "response.encoding", 0);
+    refused.refusedText = "refused words";
+    StructuredResponse cut = okReply("half");
+    cut.stopReason = StopReason::MaxTokens;
+    p->script = {okReply("whole answer"), refused, cut};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    for (int i = 0; i < 3; ++i) (void)r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const auto u = unusedAnswers(d, kProject);
+    EXPECT(u.size() == 3);
+    if (u.size() == 3) {
+        EXPECT(u[0].text == "whole answer" && u[0].applicable && u[0].state == "whole");
+        EXPECT(u[1].callId == "api-call-3" && !u[1].applicable && u[1].state == "cut_off");
+        EXPECT(u[2].callId == "api-call-2" && !u[2].applicable && u[2].state == "refused");
+    }
+    // a file without an answer line (a kill between the two) can't be told: after the whole one, before refused or cut off,
+    // never applicable (second look c)
+    const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
+    { std::ofstream(replies / "api-call-9.txt", std::ios::binary) << "unknown state"; }
+    const auto v = unusedAnswers(d, kProject);
+    EXPECT(v.size() == 4);
+    if (v.size() == 4) {
+        EXPECT(v[0].text == "whole answer" && v[0].applicable);
+        EXPECT(v[1].callId == "api-call-9" && !v[1].applicable && v[1].state.empty());
+        EXPECT(v[2].callId == "api-call-3" && v[3].callId == "api-call-2");
+    }
+    // FR-017: a used mark taken back after a failed apply; never over a file that is there
+    const std::string nine = pathToUtf8(replies / "api-call-9.txt");
+    EXPECT(markAnswerUsed(nine) && unmarkAnswerUsed(usedAnswerFile(nine)) && fs::exists(replies / "api-call-9.txt"));
+    EXPECT(markAnswerUsed(nine));
+    { std::ofstream(replies / "api-call-9.txt", std::ios::binary) << "another"; }
+    EXPECT(!unmarkAnswerUsed(usedAnswerFile(nine)) && !unmarkAnswerUsed(nine));
+    // forgetting removes only this route's answer files
+    { std::ofstream(replies / "notes.txt", std::ios::binary) << "not an answer"; }
+    forgetAnswers(d, kProject);
+    EXPECT(fs::exists(replies / "notes.txt") && unusedAnswers(d, kProject).empty());
+}
+
+// MG-5231 with MG-5239 and MG-5268: an answer of another, dearer model is refused, and its text is stored exactly as it came, as
+// `refused`, before anything is booked. Then the dearer price is booked, with the tokens it reported and also without them.
+void otherModelsAnswerStoredCase() {
+    for (const bool reported : {true, false}) {
+        const fs::path d = freshDir("other_models_answer_stored");
+        const fs::path project = d / "projects" / projectKey(kProject);
+        const std::string text = "CHART of another model\r\nwith \xc3\xbc \n";
+        auto answer = failReply(FailureKind::PolicyRefused, kPinMismatchCode, 200);
+        answer.refusedText = text;
+        answer.model = "claude-dearer";
+        if (reported) answer.usage = okReply("").usage;
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {answer};
+        Options o = options(d);
+        ModelPrice dearer;
+        dearer.model = answer.model;
+        dearer.inputPerMTok = 20.0;
+        dearer.outputPerMTok = 100.0;
+        (void)o.prices.set(dearer);
+        const auto spent = [&] {
+            const auto j = BudgetJournal::readTotalsNoWrite(project / "budget-journal.jsonl");
+            EXPECT(j.ok() && j.value().pots.count(kPot) == 1);
+            return j.ok() && j.value().pots.count(kPot) == 1 ? j.value().pots.at(kPot).settled : std::int64_t(-1);
+        };
+        std::string onDiskFirst;
+        std::int64_t spentThen = -1;
+        o.afterAnswerStoredForTest = [&] {
+            onDiskFirst = readAll(project / "replies" / "api-call-1.txt");
+            spentThen = spent();
+            EXPECT(answerLine(callLines(d), "api-call-1") && !hasClose(callLines(d), "api-call-1"));
+        };
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok());
+        const std::int64_t worst = r->preview(kText).value().worstMicros;
+        const SendOutcome out = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(onDiskFirst == text && spentThen == 0);
+        EXPECT(!out.ok && out.failureCode == kPinMismatchCode && out.reply == text && out.answerStored);
+        const auto ls = callLines(d);
+        const Json* a = answerLine(ls, "api-call-1");
+        EXPECT(a && (*a)["state"].asString() == "refused" && (*a)["sha256"].asString() == sha256Hex(text));
+        EXPECT(reported ? spent() == 22000 : spent() > worst);
+        const auto waiting = unusedAnswers(d, kProject);
+        EXPECT(waiting.size() == 1 && waiting[0].text == text && !waiting[0].applicable);
+    }
 }
 
 // MG-4105: the studio retires a route session dropped after a network change; a kept preview or Proof E transport that
@@ -700,7 +978,8 @@ void retireCase() {
 void keyedResendCase() {
     const fs::path d = freshDir("keyed_resend");
     auto p = std::make_shared<ScriptProvider>();
-    p->script = {okReply("first"), okReply("again"), okReply("answered")};
+    // MG-5231: the first call brings no text (a text would be stored and its answer line would refuse the resend).
+    p->script = {failReply(FailureKind::Cancelled, "cancelled", 0), okReply("again"), okReply("answered")};
     auto r = make(p, options(d));
     EXPECT(r->grantConsent(kProject).ok());
     const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
@@ -757,8 +1036,18 @@ void keyedResendCase() {
         r5->failNextCloseForTest();
         const SendOutcome paid = r5->send(kProject, kText, mg::ai::SongContent::noSong());
         EXPECT(paid.ok && p5->seen.size() == 1);
+        // MG-5231: an older copy of calls.jsonl without the answer line, and no answer file: only the cost record shows the end.
+        const fs::path calls5 = d5 / "projects" / projectKey(kProject) / "calls.jsonl";
+        {
+            std::string kept;
+            for (const auto& l : lines(calls5))
+                if (l["event"].asString() != "answer") kept += l.dump() + "\n";
+            std::ofstream(calls5, std::ios::binary | std::ios::trunc) << kept;
+            std::error_code ec;
+            fs::remove_all(d5 / "projects" / projectKey(kProject) / "replies", ec);
+        }
         std::string paidKey;
-        for (const auto& l : lines(d5 / "projects" / projectKey(kProject) / "calls.jsonl"))
+        for (const auto& l : lines(calls5))
             if (l["event"].asString() == "open" && l["id"].asString() == paid.callRecordId) paidKey = l["resend_key"].asString();
         const SendOutcome no = r5->resend(kProject, paid.callRecordId, paidKey, kText, mg::ai::SongContent::noSong());
         std::printf("resend of an answered call: %s %s\n", no.failureCode.c_str(), no.failureText.c_str());
@@ -818,12 +1107,15 @@ void damagedRecordCase() {
     const auto openOne = [&](const std::shared_ptr<ApiVerbRoute>& r, const fs::path& d) {
         // Uncertain in both records: cancelled during the send (the cost record holds it as uncertain), its closing line fails.
         r->failNextCloseForTest();
+        // MG-5231: no text came (a text that came is stored and answered, so it could never be resent)
+        if (!p->script.empty()) p->script.front() = failReply(FailureKind::Cancelled, "cancelled", 0);
         p->during = [&] { r->cancel(); };
         id = r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId;
         p->during = nullptr;
         std::istringstream in(readAll(file(d)));
         for (std::string line; std::getline(in, line);)
-            if (auto l = Json::parse(line); l.ok() && l.value()["id"].asString() == id) key = l.value()["resend_key"].asString();
+            if (auto l = Json::parse(line); l.ok() && l.value()["event"].asString() == "open" && l.value()["id"].asString() == id)
+                key = l.value()["resend_key"].asString();
         return key.size() == 32;
     };
     const auto resendLine = [&] {
@@ -1779,6 +2071,24 @@ int holdOpenChild(const fs::path& folder, const std::string& projectId, bool son
     return 4;  // only when nobody killed it
 }
 
+// MG-5231: a studio whose answer arrived is killed once the answer is stored, before the closing line and before it is shown.
+int answerKillChild(const fs::path& folder, const std::string& projectId) {
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("CHART kept after a kill")};
+    Options o = options(folder);
+    o.afterAnswerStoredForTest = [] {
+        std::printf("stored\n");
+        std::fflush(stdout);
+        std::this_thread::sleep_for(std::chrono::minutes(10));
+    };
+    auto r = make(p, o);
+    if (!r || !r->grantConsent(projectId).ok()) return 3;
+    (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    std::printf("returned\n");  // the answer was never stored first
+    std::fflush(stdout);
+    return 4;
+}
+
 // MG-4716 T025: a projects folder that cannot be listed never counts the other journals as zero. Windows: a deny-list ACE for
 // Everyone; elsewhere: no permissions. Skipped (said so) where the folder can still be listed (for example as root).
 bool denyListing(const fs::path& dir, bool deny) {
@@ -2209,6 +2519,11 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         uncertainCases();
         busyCase();
         replyIsNotStoredCase();
+        answerStoredFirstCase();
+        resendAfterAnswerFileCase();
+        unusedAnswersOrderCase();
+        answerFolderProbeCase();
+        otherModelsAnswerStoredCase();
         retireCase();
         poolCase();
         mg4716Cases();
@@ -2216,12 +2531,20 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         costRecordLostAmountsCase();
         costRecordClockCase();
         damagedRecordCase();
+    } else if (which == "answer_stored_first") {
+        answerStoredFirstCase();
+        resendAfterAnswerFileCase();
+        unusedAnswersOrderCase();
+        answerFolderProbeCase();
+        otherModelsAnswerStoredCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
     } else if (which == "damaged_record") {
         damagedRecordCase();
     } else if (which == "hold_open" && argc > 3) {
         return holdOpenChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "answer_kill" && argc > 3) {  // MG-5231
+        return answerKillChild(fs::path(argv[2]), argv[3]);
     } else if (which == "hold_open_no_stored_song" && argc > 3) {  // ruling 450: a send of the new-song window, killed
         return holdOpenChild(fs::path(argv[2]), argv[3], false);
     } else if (which == "mg4716") {

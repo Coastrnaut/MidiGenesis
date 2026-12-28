@@ -266,7 +266,8 @@ void TranscriptControlsDialog::deleteRecords() {
     if (readOnly_ || recordCount_ == 0) return;
     const int transcripts = table_->rowCount();
     if (!confirm_(tr("Delete all %1 records of AI exchanges and all %2 transcripts? The music, its history, candidates and what was "
-                     "spent are kept. The song then no longer tells which AI exchange an accepted score came from.")
+                     "spent are kept. The song then no longer tells which AI exchange an accepted score came from. The stored answers of the "
+                     "Claude API for this song are deleted too, also those you didn't use.")
                       .arg(qulonglong(recordCount_))
                       .arg(transcripts))) {
         setStatus(tr("Nothing was deleted."));

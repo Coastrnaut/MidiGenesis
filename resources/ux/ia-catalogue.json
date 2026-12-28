@@ -8240,7 +8240,9 @@
    "keys": "Ctrl+F searches; Enter opens the first result",
    "help": "Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once.",
    "moved_by": "MG-601",
-   "covers": [],
+   "covers": [
+    "dialog:QFileDialog:Folder for new songs"
+   ],
    "reachable_today": true
   }
  ]

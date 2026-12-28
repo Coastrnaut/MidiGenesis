@@ -27,12 +27,14 @@
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
+#include "new_song_folder.h"
 #include "midigenesis/qt/studio_profile.h"
 
 namespace mg::gui {
 
 namespace {
 QString qs(const std::string& s) { return QString::fromStdString(s); }
+constexpr const char* kFilledFolderKey = "quickstart/filledFolder";
 QString nativeDir(const QString& d) { return QDir::toNativeSeparators(QDir::cleanPath(d)); }
 }  // namespace
 
@@ -99,6 +101,9 @@ QuickStartWizard::QuickStartWizard(StudioDocument* doc, QSettings& settings, mg:
     locationNotes_->setObjectName(QStringLiteral("quickStartLocationNotes"));
     locationNotes_->setWordWrap(true);
     l3->addRow(locationNotes_);
+    suggest_ = new QPushButton(p3);
+    suggest_->setObjectName(QStringLiteral("quickStartSuggest"));
+    l3->addRow(suggest_);
     pages_->addWidget(p3);
 
     // 4. review
@@ -142,14 +147,13 @@ QuickStartWizard::QuickStartWizard(StudioDocument* doc, QSettings& settings, mg:
         const QString d = QFileDialog::getExistingDirectory(this, tr("Folder for the new song"), parent_->text());
         if (!d.isEmpty()) parent_->setText(nativeDir(d));
     });
+    connect(suggest_, &QPushButton::clicked, this, [this] { parent_->setText(suggestedSongFolder(parent_->text().trimmed())); });
     connect(parent_, &QLineEdit::textChanged, this, [this] { refreshLocation(); });
     connect(title_, &QLineEdit::textChanged, this, [this] { refreshLocation(); });
 
     loadKeptDraft();
-    if (parent_->text().isEmpty()) {
-        const QString docs = qt::studioDocumentsFolder();
-        if (!docs.isEmpty()) parent_->setText(nativeDir(QDir(docs).filePath(QStringLiteral("MidiGenesis"))));
-    }
+    filled_ = newSongFolder(settings_).path;
+    if (parent_->text().isEmpty()) parent_->setText(filled_);
     showStep();
 }
 
@@ -187,6 +191,9 @@ void QuickStartWizard::refreshLocation() {
     for (const auto& p : c.problems) notes << qs(p.message);
     for (const auto& w : c.warnings) notes << tr("Warning: %1").arg(qs(w.message));
     locationNotes_->setText(notes.join(QLatin1Char('\n')));
+    const QString place = suggestedSongFolder(qs(d.parent));
+    suggest_->setText(tr("Use %1").arg(place));
+    suggest_->setVisible(!place.isEmpty());
 }
 
 void QuickStartWizard::refreshReview() {
@@ -258,6 +265,7 @@ void QuickStartWizard::back() {
 void QuickStartWizard::keepDraft() {
     if (done_) return;
     settings_.setValue(settingsKey(), qs(composer::quickStartToText(draft())));
+    settings_.setValue(QLatin1String(kFilledFolderKey), filled_);
     settings_.sync();
 }
 
@@ -271,7 +279,9 @@ void QuickStartWizard::loadKeptDraft() {
     const auto& k = d.value();
     title_->setText(qs(k.title));
     brief_->setBrief(k.brief);
-    parent_->setText(qs(k.parent));
+    // MG-5250: a folder that was only filled in follows the setting; a draft from before names the default.
+    const QString filled = settings_.value(QLatin1String(kFilledFolderKey), defaultNewSongFolder()).toString();
+    if (nativeDir(qs(k.parent)).compare(nativeDir(filled), Qt::CaseInsensitive) != 0) parent_->setText(qs(k.parent));
     planNow_->setChecked(k.planNow);
     for (int i = 0; i < providers_->count(); ++i)
         if (providers_->item(i)->data(Qt::UserRole).toString() == qs(k.provider.id)) providers_->setCurrentRow(i);
@@ -329,6 +339,7 @@ bool QuickStartWizard::createSong() {
     flow_.created();
     done_ = true;
     settings_.remove(settingsKey());
+    settings_.remove(QLatin1String(kFilledFolderKey));
     settings_.sync();
     createdDir_ = dir;
     status_->setText(tr("Song created and saved in %1.").arg(dir));

@@ -255,6 +255,7 @@ void TestClaudeMessages::aRefusedAnswerKeepsItsCounts() {
             const auto r = p.send(pricedRequest());
             remember(r);
             QCOMPARE(r.failure.kind, FailureKind::MalformedResponse);
+            QVERIFY(!r.model.empty());  // MG-5239 FR-030: paid at the price of the model that it names
             QVERIFY(!r.usage.reported && r.usage.inputTokens == in && r.usage.outputTokens == out);
             const auto t = p.ledger().totals();
             const std::int64_t bookedIn = std::max(worst.inputTokens, in), bookedOut = std::max(worst.outputTokens, out);
@@ -415,6 +416,7 @@ void TestClaudeMessages::malformedBodies() {
         remember(r);
         QVERIFY2(!r.ok, b.left(60).constData());
         QCOMPARE(r.failure.kind, FailureKind::MalformedResponse);
+        QCOMPARE(r.model.empty(), !b.contains("\"model\""));  // MG-5239 FR-030
     }
 }
 

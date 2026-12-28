@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
+#include "midigenesis/ai/provider_profile.h"  // MG-4650: chainProfileText
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/qt/payload.h"
@@ -167,6 +168,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     const std::uint64_t startedBefore = networkRequestsOfThisThread();
     auto outgoing = withCaching(req);
     if (outgoing.content.kind() == mg::ai::SongContent::Kind::Unstated) outgoing.content = statedContent_;  // MG-4338
+    if (!outgoing.lastCheck) outgoing.lastCheck = statedLastCheck_;  // MG-4883
     auto r = top_->send(outgoing);
     mg::ai::SendObservation seen;
     seen.route = cliCfg_ ? mg::ai::SendRoute::ClaudeCode : localCfg_ ? mg::ai::SendRoute::LocalServer : mg::ai::SendRoute::ClaudeApi;
@@ -207,6 +209,10 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     out.model = r.ok ? r.model : planModel_;
     out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
     out.sent = r.ok || !mg::ai::failedBeforeSending(r.failure);  // MG-4051: a local refusal left nothing on the wire
+    if (mg::ai::endsPlanWithoutFallback(r.failure.code)) {  // MG-4883
+        out.locked = r.failure.message;
+        out.lockedCode = r.failure.code;
+    }
     return out;
 }
 
@@ -417,6 +423,10 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     if (o.persistentBudget) {
         mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
                                       chain->planModel_};
+        if (paidDestination) {  // MG-4650
+            binding.span = o.persistentBudget->span;
+            binding.countFrom = o.persistentBudget->countFrom;  // FR-014: read again for every reservation
+        }
         chain->persistentPort_ = o.persistentBudget->port;
         auto layer = std::make_unique<mg::ws::PersistentBudgetProvider>(*cur, *chain->persistentPort_, std::move(binding), o.prices);
         layer->expectNamedModel(namesModel);
@@ -440,11 +450,15 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
              "failover_policy");
     }
     {
-        if (!paidDestination) limits.unconfirmed.clear();
+        if (!paidDestination) {
+            limits.unconfirmed.clear();
+            limits.songReadOnly.clear();  // MG-4650 (ruling 483): a model on this computer and Claude Code are not touched
+        }
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
         b->expectNamedModel(namesModel);
         if (o.spendCount) b->shareCount(std::move(o.spendCount));  // MG-4354
+        if (paidDestination && o.songReadOnlyNow) b->setSongReadOnlyNow(std::move(o.songReadOnlyNow));  // MG-4650 (finding 12)
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
@@ -528,6 +542,17 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (observer_) observer_(rec);
     }
     return Result<std::unique_ptr<ProviderChain>>(std::move(chain));
+}
+
+std::string chainProfileText(const ProviderChainOptions& o) {
+    const auto kind = o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    const std::string name = mg::ai::providerKindName(kind);
+    const QString url = o.claude ? o.claude->baseUrl : o.local ? o.local->baseUrl : QString();
+    const QString model = o.claude ? o.claude->model : o.local ? o.local->model : QString();
+    if (model.trimmed().isEmpty()) return name;
+    const auto origin = mg::ai::canonicalOrigin(url.toStdString());
+    if (!origin.ok()) return name;
+    return name + ":" + mg::ai::deriveProfileId(kind, origin.value(), model.trimmed().toStdString());
 }
 
 }  // namespace mg::qt

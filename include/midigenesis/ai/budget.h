@@ -40,6 +40,7 @@ public:
     Result<bool> set(ModelPrice p);  // budget.price_invalid on an empty model id or a negative/non-finite price
     std::optional<ModelPrice> find(const std::string& model) const;  // exact match
     bool empty() const { return prices_.empty(); }
+    const std::map<std::string, ModelPrice>& all() const { return prices_; }
 
 private:
     std::map<std::string, ModelPrice> prices_;
@@ -85,6 +86,35 @@ PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTab
 // A count above its part of `worst` takes that part's place, and the cost is never below `worst`. It is still an estimate.
 PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& counts, const PriceTable& prices, const std::string& model);
 
+// MG-5268: the worst case of an answer without a full usage, for the studio's limits: the higher of the sums at the prices of the model
+// asked for and of the one that answered (`served`; empty when the answer named none). Never below `held`. When the answering model has
+// no known price, the sum at the asked price stays and `priceUnknown` is set. Contract: specs/5268-mg-5268-unusable-answer-higher-price.
+struct AnswerWorstCase {
+    PreflightEstimate estimate;
+    std::string model;          // whose price counts
+    bool higher = false;        // that of the model that answered
+    bool priceUnknown = false;  // another model answered, without a known price
+};
+AnswerWorstCase worstCaseOfAnswer(const PreflightEstimate& held, const TokenUsage& counts, const PriceTable& prices, const std::string& asked,
+                                  const std::string& served);
+// The reason beside such an amount; `before` is the reason of the estimate.
+std::string worstCaseReason(const AnswerWorstCase& worst, const std::string& served, const std::string& before);
+
+// MG-5239 FR-001: what is booked for an answer, or for an error that isn't free, when `asked` was asked for and reserved with `reserved`.
+// `served` is the name that the answer gave; `nameMissing` says that it should have given one. Whoever calls this has already asked
+// whether the request was refused for free or never sent.
+//  - All counts, known price: the usage at that price.
+//  - All counts, no known price: the reservation, or the usage at the highest known price when that is more.
+//  - Otherwise the worst case with the counts that could be read, at the higher price of the two models (at the highest known price
+//    when the answering model has none).
+struct AnswerBooking {
+    CostEstimate cost;          // unknown only when the reservation had no known cost and nothing else is known
+    bool priceUnknown = false;  // no known price for the model that answered, or no name
+    bool dearer = false;        // another model answered, and one of its prices at least is higher than the asked model's
+};
+AnswerBooking bookAnswer(const PreflightEstimate& reserved, const TokenUsage& usage, const PriceTable& prices, const std::string& asked,
+                         const std::string& served, bool nameMissing);
+
 // RP-179 C12-R1: admission of a billable request without a configured price. A request is billable when it goes to a
 // real (non-mock) provider at a destination other than this machine. When no complete price (input and output) is
 // configured for its model, the preflight cost cannot be estimated, so the request is refused before anything is sent
@@ -116,10 +146,19 @@ struct BudgetLimits {
     // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
     // "no limit". The provider factory clears it for a destination that is not paid per request.
     std::string unconfirmed;
+    // MG-4650 (ruling 483): non-empty when the song is open read-only in this window: a request that would send it to a model paid
+    // per request is refused with kSongReadOnlyCode and this sentence before anything is held. The provider factory clears it for a
+    // destination that is not paid per request (a model on this computer, the Claude Code subscription).
+    std::string songReadOnly;
     // MG-4735: where the person set each limit, in plain words. With a place a refusal reads as limitReachedText.
     std::string requestsPlace, totalTokensPlace, costPlace;
 };
 inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
+inline constexpr const char* kSongReadOnlyCode = "budget.song_read_only";  // MG-4650 (ruling 483)
+std::string songReadOnlyText();  // the sentence for BudgetLimits::songReadOnly: why nothing was sent, and the way out
+// MG-4650 (finding 8): the text with the path of the song count file replaced by "song-limit-count.txt beside the studio settings",
+// for every text that is kept with the song (the path holds the person's user name).
+std::string withoutCountFilePath(const std::string& text);
 // MG-4735: BudgetLimits::unconfirmed when the parameters page cannot be read.
 // MG-4735: OverCapRequest::reason when a cost limit cannot be checked.
 inline constexpr const char* kThisCostUnknown = "cost unknown: this model has no price";
@@ -336,6 +375,10 @@ public:
     BudgetLedger booked() const;  // without batches
     std::string including() const;  // what is held of other work, for limitReachedText(); "" = nothing
     BudgetTotals totalsWithoutBatches() const;
+    // MG-4650 (rulings 480, 485): the person chose Start a new count. What was booked and what finished test batches used are
+    // forgotten (setBatches counts only what the batches use after it); requests that are running and open batches stay held.
+    // The song's count in its ledger starts again at the same place (ProviderBudgetLedger::startNewSongCount).
+    void startNewCount();
 
 private:
     friend class BudgetedProvider;
@@ -345,6 +388,7 @@ private:
     BudgetLedger booked_;
     BudgetTotals reserved_;
     BudgetTotals batchesUsed_, batchesOpen_;
+    BudgetTotals batchesUsedBefore_;  // MG-4650 (ruling 485): what finished batches had used at the newest Start a new count
 };
 void addTotals(BudgetTotals& to, const BudgetTotals& more);
 
@@ -387,6 +431,11 @@ public:
     void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
     // MG-4765: the refusal that every request for `model` (empty: the default one) gets because it has no price. Sends nothing.
     std::optional<ProviderFailure> priceRefusal(const std::string& model = {}) const;
+    // MG-4650 (ruling 483): the refusal every request of this layer gets because the song is open read-only. Sends nothing.
+    std::optional<ProviderFailure> readOnlyRefusal() const;
+    // MG-4650 (finding 12): asked again before every request, so a connection kept from before the song shown became read-only
+    // here (no song open, or a song that could be written) is refused as well, whatever connection is used.
+    void setSongReadOnlyNow(std::function<bool()> now) { readOnlyNow_ = std::move(now); }
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
     // MG-678: precheck a multi-call plan against this session's limits, ledger totals, prices and default model.
     Result<PlanPrecheck> precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const;
@@ -405,6 +454,7 @@ private:
     std::string pricingModel(const StructuredRequest& req, const StructuredResponse* r) const;
     ModelProvider& inner_;
     BudgetLimits limits_;
+    std::function<bool()> readOnlyNow_;  // MG-4650 (finding 12)
     PriceTable prices_;
     OverCapApprover approver_;
     BudgetClock& clock_;

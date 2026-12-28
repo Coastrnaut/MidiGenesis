@@ -301,6 +301,10 @@ ProviderResponse ModelPlanProvider::complete(const std::string& system, const st
     out.model = r.model.empty() ? model_ : r.model;
     out.error = r.ok ? std::string() : describeFailure(r.failure);
     out.sent = r.ok || !failedBeforeSending(r.failure);  // MG-4051
+    if (endsPlanWithoutFallback(r.failure.code)) {  // MG-4883
+        out.locked = r.failure.message;
+        out.lockedCode = r.failure.code;
+    }
     return out;
 }
 
