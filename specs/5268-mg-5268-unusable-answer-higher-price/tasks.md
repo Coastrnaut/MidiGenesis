@@ -33,7 +33,7 @@ A box is ticked only from a log or an outside reader's report; source and versio
 
 **Goal**: the reservation stays and the reason says it. **Independent test**: the same part of the test.
 
-- [ ] T013 [US2] Tests in `tests/core_standalone/cost_counts_enough_check.cpp`: a model without a price, for each limit, with and without a usable count; the reason in session and batch; the cost record without a billed amount; an asked model without a price stays unknown (red until T014)
+- [ ] T013 [US2] Tests in `tests/core_standalone/cost_counts_enough_check.cpp`: a model without a price, for each limit, with and without a usable count; the reason in session and batch; the cost record without a billed amount; an asked model without a price counts the known price of the one that answered (red until T014)
 - [ ] T014 [US2] The mark `priceUnknown`, the reason and the cost record, in `src/ai/keys/budget.cpp` and `src/ai/provider/batch_send.cpp`
 
 ## Phase 5: Check and hand over

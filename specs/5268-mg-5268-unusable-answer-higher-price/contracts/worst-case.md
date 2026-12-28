@@ -14,7 +14,8 @@ It is asked only when the answer gave no full usage, the request was sent, and i
 | another, its worst case costs no more | worst case at the asked price | asked | none |
 | another, its worst case costs more | worst case at its price | the other | `higher` |
 | another, without a complete known price | worst case at the asked price | asked | `priceUnknown` |
-| any, but `held` has no known cost | unknown, as before | asked | none |
+| another with a known price, and `held` has no known cost | worst case at its price, input at the dearer of the plain and the storing price | the other | `higher` |
+| any without a known price, and `held` has no known cost | unknown, as before | asked | none |
 
 "Worst case" always means: the held tokens, with each usable count above its part in that part's place (MG-5240).
 
@@ -33,7 +34,7 @@ What each limit does with it:
 | Single AI action | books the amount in place of the reservation | none is kept |
 | Batch | counts the amount for this request of the batch | yes |
 
-For `priceUnknown` the request's own cost record gets no price list: it books the reservation (or more, with a usable count above its part) and gives no billed amount.
+For `priceUnknown` the request's own cost record books the reservation (or more, with a usable count above its part) and gives no billed amount.
 
 Words of the reason:
 

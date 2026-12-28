@@ -29,7 +29,7 @@ MG-5239 keeps the name of the model that such an answer gives, and repaired the 
 - Q: The model that answered has no known price. Why not the highest known price, as in the paid test client? → A: Rulings 452 and 454: in the studio the reservation stays and the cost is called unknown. The paid test client stops after such an answer; the studio doesn't, and MG-5240 decided this for it.
 - Q: Does the studio stop after a dearer model's answer? → A: No. That isn't part of this feature.
 - Q: What does the reason say when the dearer model's price counts? → A: The words that the batch already uses for a full usage: "another model answered, the higher price is booked". The session uses the same words.
-- Q: The model asked for has no known price, but the one that answered has one. Which amount counts? → A: The cost stays unknown, as today. The request was sent without a known reservation, after the person agreed to that, so there is nothing to compare with.
+- Q: The model asked for has no known price, but the one that answered has one. Which amount counts? → A: The worst case at the price of the model that answered. The session does so today for a good answer, and an amount that is known is better than none. Whether the prompt was to be stored can't be seen from an unknown reservation, so the dearer of the two input prices counts.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -69,7 +69,7 @@ The model that answered has no known price. The musician doesn't lose the reserv
 - The answer names the asked model with a date behind it: it is the asked model.
 - An error that surely cost nothing (the closed list of MG-5240) stays free, whatever name comes with it.
 - A request that never left the computer counts nothing.
-- The model asked for has no known price, and the one that answered has one: the cost stays unknown, as today; nothing is made up.
+- The model asked for has no known price, and the one that answered has one: the worst case at that price counts. If neither has one, the cost stays unknown.
 - A local server without prices: nothing is counted, as today.
 - A stand-in for tests that gives no name: the asked price, as today.
 - A request that sends a stored prompt: it is held at the price for storing. The same holds at the prices of the model that answered.
