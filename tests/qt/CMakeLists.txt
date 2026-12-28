@@ -2341,7 +2341,8 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     # MG-5250: one setting says where new songs are saved (tests/gui/test_new_song_folder.cpp, offscreen, a stand-in for the AI).
     foreach(_nf "ac01_all_three_ways;allThreeWaysUseTheSetting" "ac02_default_stays;defaultStays" "synced_is_named;syncedFolderIsNamed"
-                "unusable_folder;unusableFolderCostsNothing" "kept_draft_follows;keptDraftFollows")
+                "unusable_folder;unusableFolderCostsNothing" "kept_draft_follows;keptDraftFollows"
+                "ac03_change_elsewhere_seen;changeByAnotherProgramIsSeen" "ac03_other_reason_no_save;otherReasonOffersNoSave")
         list(GET _nf 0 _nf_name)
         list(GET _nf 1 _nf_slot)
         add_test(NAME backlog.mg5250.${_nf_name} COMMAND mg_studio_tests test_new_song_folder ${_nf_slot})
@@ -2349,7 +2350,8 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-5279: a take is kept on the track it was played for (tests/gui/test_midi_recording.cpp, offscreen, mock MIDI input).
-    foreach(_tk "kept_after_disarm;keptAfterDisarm" "kept_after_arming_another;keptAfterArmingAnother" "waits_when_gone_or_locked;waitsWhenGoneOrLocked")
+    foreach(_tk "kept_after_disarm;keptAfterDisarm" "kept_after_arming_another;keptAfterArmingAnother" "waits_when_gone_or_locked;waitsWhenGoneOrLocked"
+                "same_number_is_no_track_of_it;newTrackWithTheSameNumber" "kept_in_another_song;keptInAnotherSong" "beats_of_another_song;keptWithTheBeatsOfAnotherSong")
         list(GET _tk 0 _tk_name)
         list(GET _tk 1 _tk_slot)
         add_test(NAME backlog.mg5279.ac01_${_tk_name} COMMAND mg_studio_tests test_midi_recording ${_tk_slot})

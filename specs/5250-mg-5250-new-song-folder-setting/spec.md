@@ -82,7 +82,7 @@ A person has set a folder on a drive that isn't connected now.
 
 1. **Given** the folder can't be used, **When** New song with AI shows its preview, **Then** the window says so before anything is sent.
 2. **Given** the AI's song arrived and the folder can't be made, **When** it is applied, **Then** the text names the folder, the song stays in the window, and nothing is sent again.
-3. **Given** that, **When** the person sets a good folder and applies again, **Then** the song is saved there without a new request.
+3. **Given** that, **When** the person sets a good folder and presses Save the song, **Then** the song is saved there without a new request.
 4. **Given** the folder can't be used, **When** a person tries to set it in the settings, **Then** it isn't stored, the reason is shown, and the earlier folder stays.
 
 ### Edge Cases
@@ -92,7 +92,8 @@ A person has set a folder on a drive that isn't connected now.
 - The set folder was deleted since: it is made again with the next song, as the default folder is today.
 - The folder is itself a song: it isn't stored as the folder for new songs, because a song inside a song would confuse backups and archives.
 - A kept draft from before this feature with Documents\MidiGenesis: it follows the setting. With any other folder: it stays.
-- Two windows of the studio are open: the folder is read again each time it is used, so both use the newest value.
+- Two windows of the studio are open: the folder is read again each time it is used, so both use the newest value. New song with AI shows it again when the person comes back to that window. A program that changes the setting while the person stays in the window isn't noticed before the song is saved; the text after saving names the folder.
+- The song couldn't be saved for another reason than the folder (another song folder was opened in the studio meanwhile, or the reply isn't a chart): the window says why and keeps the AI's answer, as before this feature. It doesn't offer to save again, because another folder can't help.
 - Documents can't be found on this computer: the page New song leaves the location empty as today; New song with AI names the problem and saves nothing.
 - A name such as "OneDrive - Company": known as synced today, and here by the same rule.
 
@@ -108,8 +109,8 @@ A person has set a folder on a drive that isn't connected now.
 - **FR-006**: No existing song or folder MAY be moved, changed or deleted by this feature. The setting's page MUST say that songs made before stay where they are.
 - **FR-007**: When the folder for new songs is synced or a network share, the setting's page, the page New song and the window New song with AI MUST each say so before a song is made. All MUST judge by the same rule as today's warning.
 - **FR-008**: When a folder is synced or a network share, the setting's page and the page New song MUST suggest `MidiGenesis Songs` in the person's user folder with one button, unless that place is synced or a network share as well. On the setting's page the button stores it; on the page New song it fills in the location for this song only. Nothing MAY be chosen without that press.
-- **FR-009**: The window New song with AI MUST name the folder where the song will be saved, from the preview on, and keep it true when the setting changes.
-- **FR-010**: When the folder can't be used (it isn't a folder, or neither it nor any folder above it can be found), the window New song with AI MUST say so before a request is sent. A song that arrived MUST stay in the window when it can't be saved, and applying it again after a change of the setting MUST save it without a new request.
+- **FR-009**: The window New song with AI MUST name the folder where the song will be saved, from the preview on, and keep it true when the setting changes, also when another window of the studio changed it and the person comes back.
+- **FR-010**: When the folder can't be used (it isn't a folder, or neither it nor any folder above it can be found), the window New song with AI MUST say so before a request is sent. A song that arrived MUST stay in the window when the folder is the reason that it can't be saved, and saving it again after a change of the setting MUST need no new request. When the reason is another one, the window MUST NOT advise another folder.
 - **FR-011**: A folder that the person chose on the page New song MUST stay in the kept draft and MUST NOT change the setting. A folder that was only filled in MUST follow the setting.
 - **FR-012**: A stored value that can't be used as a path MUST NOT stop a song: the default is used, and the setting's page says so.
 

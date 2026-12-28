@@ -60,6 +60,9 @@ signals:
 public slots:
     void reject() override;  // MG-4260: Close, Escape and the window's X; asks before a paid answer is lost
 
+protected:
+    bool event(QEvent* e) override;
+
 private:
     // A free song folder in songsFolder named from title (made, not attached); fails when a song is already open.
     static Result<QString> newFolder(StudioDocument* doc, const QString& songsFolder, const QString& title);

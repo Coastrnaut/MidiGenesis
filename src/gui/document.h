@@ -251,6 +251,10 @@ public:
     // MG-4749: which of this session's songs is shown, by its content; an edit keeps the number. A version that Undo, Redo, Restore or
     // another program brings, and that this session has not shown before, may be of another song: it gets a number of its own.
     int shownSong() const;
+    // MG-5279: tells tracks apart that got the same number: Undo takes a new track out, and the next one gets its number. 0: no such
+    // track. An edit keeps the mark of each track that stays; a version seen before brings its marks back; in a version that this
+    // session has not seen and did not make, every track gets a new one.
+    int trackMark(StableId track) const;
     // MG-4749: for a run's thread, which may not read the song. `change` grows with every change of the song, version or branch shown;
     // `underWay` is above 0 while something that can show another song goes on.
     struct ShownMark {
@@ -581,6 +585,11 @@ private:
     std::map<std::uint64_t, int> numberOf_;  // MG-4749: see shownSong()
     std::set<int> unsure_;
     int number_ = 0;
+    using TrackMarks = std::map<StableId, int>;
+    void markTracks(std::uint64_t version, bool fromElsewhere);
+    std::map<std::uint64_t, std::shared_ptr<const TrackMarks>> marksOf_;  // by version, with the names of its tracks
+    std::shared_ptr<const TrackMarks> trackMarks_ = std::make_shared<TrackMarks>();
+    int lastTrackMark_ = 0;
     bool readAgain_ = false;  // the version shown now was read from the history, not made here
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
     bool loadingSong_ = false;  // MG-4044: see otherSongComing()

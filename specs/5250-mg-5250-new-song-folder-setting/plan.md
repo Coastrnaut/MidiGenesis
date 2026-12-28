@@ -57,7 +57,7 @@ After the design: unchanged, no violation to justify.
 8. Settings, a damaged value: "The stored folder \"<value>\" isn't a full path, so the default folder is used."
    Settings, a stored folder that can't be used now: "New songs can't be saved there at the moment: <reason>."
 9. No Documents folder: "No Documents folder was found. Choose a folder for new songs.", in the window New song with AI: "No Documents folder was found. Choose a folder for new songs in Settings > Advanced > Folder for new songs."
-10. New song with AI, the song couldn't be saved: "The song is still here: when the folder can be used, press Save the song. Nothing is sent again.", with the button "Save the song".
+10. New song with AI, the song couldn't be saved because of the folder: "The song is still here: when the folder can be used, press Save the song. Nothing is sent again.", with the button "Save the song".
 11. Settings that can't be written, in text 7 as the reason: "the settings could not be written".
 
 The warning itself is today's: "'OneDrive' is a synchronised folder: syncing a live song database can damage it; prefer a local folder and archive export."
@@ -101,6 +101,8 @@ One Qt test, `test_new_song_folder`, with a named CTest for each acceptance crit
 - `backlog.mg5250.ac02_default_stays`: without a value, `newSongFolder` and the page's location are Documents\MidiGenesis. No song is made there, because it is the person's real folder.
 - `backlog.mg5250.synced_is_named`: the three places warn and suggest; not synced: nothing; a synced user folder: no suggestion.
 - `backlog.mg5250.unusable_folder`: refused in the settings; named before the send; the arrived song is saved after a change with no second request.
+- `backlog.mg5250.ac03_change_elsewhere_seen`: the settings file is written over as by another program; the line is right when the window is active again.
+- `backlog.mg5250.ac03_other_reason_no_save`: a song folder was opened meanwhile; no advice, no button, the answer is kept.
 - `backlog.mg5250.kept_draft_follows`: filled in follows, chosen stays, an old draft with the default follows.
 
 Older tests with the setter keep their meaning, now through the stored value.
