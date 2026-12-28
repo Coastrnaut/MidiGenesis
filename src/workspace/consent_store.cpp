@@ -235,7 +235,8 @@ private:
     bool tooOld(std::chrono::seconds age) const {
         std::error_code ec;
         const auto when = fs::last_write_time(path_, ec);
-        return !ec && fs::file_time_type::clock::now() - when > age;
+        const auto old = fs::file_time_type::clock::now() - when;
+        return !ec && (old > age || old < -age);  // or its time can't be true: the clock was set back since
     }
     // Removes a lock that is too old. False: another program is at it, or the lock is no longer the old one.
     bool takeAway(const ConsentStoreOptions& o) const {
