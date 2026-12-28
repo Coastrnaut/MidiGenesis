@@ -1524,7 +1524,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         appendEvent(run, now(), "cap_usd", 0, 0, "paused", Json(sp.usdEq).dump());
         return true;
     };
-    auto look = [&](double waited) -> int {  // under m: every stop that needs no usage reading; kClosing: another job's song is being closed
+    auto look = [&](double waited, double waitedLog) -> int {  // under m: every stop that needs no usage reading; kClosing: another job's song is being closed
         if (!halt.empty() || next >= work.size()) return kStop;
         bool lockWaits = false;
         if (stops(toldToStop(&lockWaits, waited))) return kStop;
@@ -1532,9 +1532,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (attemptsTold) {  // MG-5245 FR-015: "can't tell" is no answer; before the cost cap, which reads the same files
             const platform::HeldFileWait brief(std::chrono::milliseconds(100));
             if (!attemptsSeen(run, work[next]->number).sure) {
-                if (waited <= kTakeoverSeconds) return kLog;
+                if (waitedLog <= kTakeoverSeconds) return kLog;
                 halt = "stopped"; haltCode = "factory.log_unreadable";
-                haltMessage = "The batch stopped: for " + std::to_string(static_cast<std::int64_t>(waited)) +
+                haltMessage = "The batch stopped: for " + std::to_string(static_cast<std::int64_t>(waitedLog)) +
                               " seconds it could not be told whether the next song was started before, because " + logName + " can't be read." + kSaved + kWhenFree;
                 return kStop;
             }
@@ -1635,10 +1635,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
     // MG-5223: under m: may the next send start? The usage reading can take minutes, and a stop can come meanwhile (another job's
     // reply, a STOP file, Offline, ...), so every stop is looked at again after it, right before the song is booked.
-    auto gate = [&](double waited) -> int {
-        int g = look(waited);
+    auto gate = [&](double waited, double waitedLog) -> int {
+        int g = look(waited, waitedLog);
         if (g != kGo || !rt.usesSubscriptionGuard()) return g;
-        if (g = readUsage(work[next]->number, going, lastSend, sendsBefore + res.sends); g == kGo) g = look(waited);
+        if (g = readUsage(work[next]->number, going, lastSend, sendsBefore + res.sends); g == kGo) g = look(waited, waitedLog);
         if (g != kGo) gateHold.reset();  // a hold found by this reading counts for this look only
         return g;
     };
@@ -1660,7 +1660,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
     auto worker = [&]() {
         std::unique_ptr<RouteSender> sender;
-        double waited = 0;  // MG-5245: seconds that this job has waited at the gate since its last song
+        double waited = 0, waitedLog = 0;  // MG-5245: seconds that this job has waited at the gate since its last song, for the lock and for the log
         while (true) {
             const Cell* cell = nullptr;
             int attempt = 0;
@@ -1685,7 +1685,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     }
                 }
                 const bool halted = !halt.empty();  // after the wait: another song may have set it meanwhile
-                int g = gate(waited);
+                int g = gate(waited, waitedLog);
                 if (!halted) gateMessage = haltMessage;  // MG-4810
                 if (g == kStop) return;
                 if (g == kClosing) continue;  // a reply came during the reading: wait above, then look and read again
@@ -1751,10 +1751,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
             }
             if (waitFile) {  // MG-5245
-                waitRound(waited, waitLog);
+                waitRound(waitLog ? waitedLog : waited, waitLog);
                 continue;
             }
-            waited = waitQuiet ? waited : 0;
+            if (!waitQuiet) waited = waitedLog = 0;
             if (waitQuiet) {  // FR-007: outside the start lock; STOP and PAUSE still end the wait at the next look
                 // MG-4848: in short steps, so a Stop or a Pause is seen at once
                 for (int left = std::max(1, opt.quietPollMs); left > 0; left -= 200) {
@@ -1806,7 +1806,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (booked.quiet) restFor(1000);
                 else waitRound(booked.waited, false, cell->number, attempt);
             }
-            const bool heldBack = booked.waited > 0 && out.response.failure.code == kRunStoppingCode && !out.response.ok;
+            // It waited, and then it didn't start: it counts as no send.
+            const bool heldBack = booked.waited > 0 && !out.response.ok && !out.reachedModel.value_or(!failedBeforeSending(out.response.failure));
             {   // MG-5223: from here to the end of the loop body the song is being closed. No return, continue or break may come between:
                 // the number is taken out as the last step, and other jobs wait for that.
                 std::lock_guard<std::mutex> lock(closingMutex);
@@ -2147,10 +2148,6 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["usage"] = Json(std::move(usageBlock));
             if (!out.identity.isNull()) rec["send_identity"] = out.identity;
             rec["cost_usd_eq"] = out.costUsdEq && std::isfinite(*out.costUsdEq) ? Json(*out.costUsdEq) : Json();  // amendment 002
-            if (heldBack) {  // MG-5245 FR-017: it never started, so nothing is kept back for it
-                rec["cost_usd_eq"] = Json(0);
-                rec["budget"]["settled"] = Json(true);
-            }
             rec["ended_at"] = Json(ended);
             rec["ended_at_utc"] = Json(iso(ended));
             stopUnsavedNow();  // MG-4562 FR-007: every file of the reply is stored by now; before the after-send reading
@@ -2178,6 +2175,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 b["settled"] = Json(settled);
                 if (settled) b["usage_after_source"] = Json(after->source);  // MG-3929
                 rec["budget"] = b;
+            }
+            if (heldBack) {  // MG-5245 FR-017: it never started, so nothing is kept back for it
+                rec["cost_usd_eq"] = Json(0);
+                rec["budget"]["settled"] = Json(true);
             }
             rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, heldUnsaved ? "failed" : state,
                                      oc.cls, out.identity, reachedModel);
