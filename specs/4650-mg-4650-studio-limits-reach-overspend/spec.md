@@ -31,8 +31,17 @@ recorded as a reversible lead decision. Six answers: the sixth (songs without a 
 - Q: Which stored periods of the song count against the person's limits? → A: every studio period of the song (labels that
   start with "studio ", in both the old "studio <second>Z" form and the current "studio <time> <12 hex>" form). Periods of other
   ways in (a CLI batch campaign, `studio provider`) keep their own limits and don't count here.
-- Q: From when does the count start? → A: from the newest renewal (`budget.renewed`) of a studio period in the song's ledger;
-  with no renewal, every studio period of the song counts. Reservations still open count whenever they were made.
+- Q: From when does the count start? → A: (superseded the same day, see the next answer) from the newest renewal
+  (`budget.renewed`) of a studio period; with no renewal, every studio period of the song counts.
+- Q: What does a song with weeks of paid requests behind it meet on its first request after the update? (coordinator, 03:00) →
+  A: with the answer above, its whole history: Claude's limits are on by default (50 requests and 2,000,000 tokens, shown on AI
+  settings "Provider parameters" as "per session", source Default), the studio never renews, so such a song would be refused at
+  once and the refusal names no way out but raising the limit. Rule adopted instead (the gentlest true one, reversible lead
+  decision): the count starts at the newest of (a) the song's newest renewal, (b) the moment the limits that hold for this way
+  were last set or changed, on either page. The moment is kept in the person's settings with the limits it belongs to; limits
+  with no moment kept (every install before this feature, and the defaults) get the moment this studio first checks them, so
+  nothing from before the update ever counts. Changing a limit starts a new count, and the refusal says so (FR-015).
+  Reservations still open count whenever they were made.
 - Q: How does the person get room again when the song's total has reached a limit? → A: by raising the limit where it was set
   (the refusal names the page: Provider studio "Cost and budget" or AI settings "Provider parameters", as MG-4735 names it). The
   studio has no renewal action today; one is proposed as a follow-up id (new words and a confirmation), not built here.
@@ -109,6 +118,9 @@ is sent, with its reason; the stand-in counts 0 requests.
 - Periods written before this feature ("studio <second>Z" and "studio <time> <12 hex>") count as the song's studio periods.
 - A period whose rows can't all be read counts as unreadable (story 2), never as partly zero.
 - Reservations still open (sent, no answer yet) count at their reservation, as the ledger counts them today.
+- A song with weeks of paid requests before the update: none of them count; its first request after the update goes (FR-014).
+- The person's settings lose the kept moment (file deleted or reset): the moment is taken again when the studio next checks, so
+  that one act makes room; named as a known limit. A kept moment that can't be read is unreadable (story 2), never "now".
 - An attempt whose cost is unknown counts as the ledger counts it today (never as zero); a cost limit that can't be judged refuses.
 - The person raises or lowers a limit: the next request is checked against the new limit and the same stored total.
 - A song without a workspace has no stored ledger: known limit (Clarifications); the window's own count still holds.
@@ -141,6 +153,12 @@ is sent, with its reason; the stand-in counts 0 requests.
 - **FR-013**: The song's total MUST be checked only for a destination that is paid per request (FR-008). MG-4735's window tests,
   which send to Claude at this computer's address (not paid per request), therefore keep their expectations, resumeInNewWindow
   included; this feature's own window tests use a paid address.
+- **FR-014**: The song's total MUST count only attempts created at or after the newest of the song's newest renewal and the moment
+  the limits that hold for this way were last set or changed (kept in the person's settings with those limits). Limits with no kept
+  moment get the moment of the first check, so history before the update never counts. A kept moment that can't be read refuses as
+  unreadable (FR-006); open reservations count whenever made (FR-004).
+- **FR-015**: Every refusal by the song's total MUST name the way out: the page where the limit that refused is set, and that
+  changing it there starts a new count.
 - **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,
   words, what it said before) before it joins.
 

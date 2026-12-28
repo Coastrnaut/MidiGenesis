@@ -80,6 +80,13 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
 - [ ] T017 FR-013: the span bound only for a paid destination in src/qt/provider_factory.cpp (with
   include/midigenesis/qt/provider_factory.h); backlog.mg_4735.* run unchanged and green; plant p13-free-span.patch (span for every
   destination) turns backlog.mg_4650.window_free_request_goes red
+- [ ] T023 [US1] Red first (FR-014, FR-015): core cases backlog.mg_4650.core_old_history_not_counted (weeks of rows before the
+  kept moment, limit 50 requests: the first request goes), core_limit_change_restarts (rows after an older moment count, a newer
+  moment frees them), core_open_before_moment_counts, core_refusal_names_way (the sentence names the page and "starts a new count");
+  window case backlog.mg_4650.window_old_song_first_request_goes (a stored song with 60 paid rows from before, default Claude limits:
+  the first request is sent; a restart after 50 more is refused with the way out); red log $H/red-limits-moment.log
+- [ ] T024 [US1] Implement FR-014/FR-015: SongSpan::countFrom; the kept moment per way in the person's settings (written with the
+  limits it belongs to, taken at the first check when missing); the refusal sentence; green log $H/green-limits-moment.log
 - [ ] T018 docs/guides/ai-composer.md: the restart sentence holds for songs with a workspace; known limits (no workspace, test
   batches, no renewal action) named
 - [ ] T019 Words: every new or changed sentence (plan.md §Owner texts 1-4) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md
