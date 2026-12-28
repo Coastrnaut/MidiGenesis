@@ -1038,6 +1038,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         return false;
     }
     orch::SessionConfig cfg;
+    cfg.roleClockMs = roleClock_;  // MG-4649: empty in the product
     cfg.brief = std::move(brief);
     cfg.seed = static_cast<std::uint64_t>(params_.seed);
     cfg.budget.maxSteps = params_.maxSteps;

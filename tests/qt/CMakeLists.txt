@@ -2572,6 +2572,19 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4765.${_rm_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4649: a resumed run whose role loop used up its time stops at that role, says so, sends nothing on reopening, and Resume gives a
+    # new time budget (tests/gui/test_mg4649_loop_time.cpp, offscreen, invented keys, MOCK adapter, a test clock for the roles).
+    foreach(_lt "resumed_stops_by_time;resumedStopsByTime" "reopen_sends_nothing;reopenSendsNothing" "resume_gives_new_time;resumeGivesNewTime"
+                "free_model_words;freeModelWords")
+        list(GET _lt 0 _lt_name)
+        list(GET _lt 1 _lt_slot)
+        add_test(NAME backlog.mg_4649.window_${_lt_name} COMMAND mg_studio_tests test_mg4649_loop_time ${_lt_slot})
+        set_tests_properties(backlog.mg_4649.window_${_lt_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4649_loop_time)
+        set_tests_properties(test_mg4649_loop_time PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     if(TEST test_mg4765_resume_model)
         set_tests_properties(test_mg4765_resume_model PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()

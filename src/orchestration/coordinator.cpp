@@ -502,6 +502,7 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     RoleContext ctx;
     ctx.seed = config_.seed;
     ctx.model = config_.model;
+    if (config_.roleClockMs) ctx.budget.nowMs = config_.roleClockMs;  // MG-4649: a test clock; empty in the product
     const auto* profile = findRoleProfile(role);
     if (!config_.provider || !allowProvider || !profile || !profile->mayUseProvider) return ctx;
     const auto& b = config_.budget;

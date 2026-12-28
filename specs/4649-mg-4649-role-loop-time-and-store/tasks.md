@@ -63,10 +63,11 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
   a paid address; coordinator status Cancelled), reopenSendsNothing (close and reopen: MOCK count unchanged), resumeGivesNewTime
   (one Resume sends again), freeModelWords (loopback model: " Choose Resume interrupted run to go on, with new time.");
   registered in tests/qt/CMakeLists.txt as backlog.mg_4649.window_<slot> with RESOURCE_LOCK qt-offscreen and the offscreen
-  ENVIRONMENT; red log $H/red-window.log
-- [ ] T010 [US3] Implement: coordinator.cpp copies SessionConfig::roleClockMs into each role's ProviderBudget::nowMs when set;
-  src/gui/composer_session.h/.cpp setRoleClock (stored, passed to the SessionConfig at start; empty in the product) and the
-  budget.time branch of the stop sentence (before the generic limit sentence); green log $H/green-window.log
+  ENVIRONMENT; the clock seam goes in with it so the test compiles (SessionConfig::roleClockMs copied into each role's
+  ProviderBudget::nowMs in src/orchestration/coordinator.cpp; ComposerSessionService::setRoleClock in src/gui/composer_session.h/.cpp;
+  no behaviour: empty in the product); red log $H/red-window.log
+- [ ] T010 [US3] Implement the budget.time branch of the stop sentence in src/gui/composer_session.cpp (before the generic limit
+  sentence; paid run: Resume sends paid requests again); green log $H/green-window.log
 - [ ] T011 [P] [US3] Plants $H/plants/p08-resend-on-open.patch (FR-006: the stopped role asked again on reopen without Resume) and
   $H/plants/p09-generic-words.patch (FR-007: budget.time falls to the generic limit sentence)
 
