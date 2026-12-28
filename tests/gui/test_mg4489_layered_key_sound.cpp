@@ -183,16 +183,20 @@ private slots:
         const std::string key = s.pressLayeredKey(64);
         QVERIFY2(has(key, "program:48/channel:1/"), key.c_str());
     }
-    // The roll makes another track active when its own is removed; the key follows it, never the removed one.
+    // The roll makes another track active when its own is removed; the key follows it, never the removed one. That track isn't a piano
+    // here, so its sound can't be taken for the one of no track.
     void removedTrackIsNotHeard() {
         Studio s;
         QVERIFY(s.place(s.track(0), s.track(1)));
-        QVERIFY(s.edit([](Composition& c) { c.tracks.erase(c.tracks.begin() + 1); }));
+        QVERIFY(s.edit([](Composition& c) {
+            c.tracks[0].program = 24;
+            c.tracks.erase(c.tracks.begin() + 1);
+        }));
         const StableId now = s.shell()->rollEditor()->layers().active();
         const std::string key = s.pressLayeredKey(64);
         qInfo("active after the removal: %llu, first track %llu; %s", static_cast<unsigned long long>(now), static_cast<unsigned long long>(s.track(0)), key.c_str());
         QCOMPARE(now, s.track(0));
-        QVERIFY2(has(key, "program:0/channel:0/"), key.c_str());
+        QVERIFY2(has(key, "program:24/channel:0/"), key.c_str());
     }
     void otherTrackRetriggers() {
         Studio s;
