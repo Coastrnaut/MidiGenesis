@@ -6,8 +6,10 @@ Facts read in the gate-13 join (`feat/mg-4803-4666-g13`, d68b11878c), corrected 
 
 ## R1 A middle state instead of moving the rename after the store
 
-- **Decision**: three names: unused `api-call-<n>.txt`, taken `.taken.txt`, used `.used.txt`. Take only when the person presses Apply
-  (`AiAnswerBox::takeForUse`, before `flow_->keep` and before `importChart`), never at the opening (S1, ruling 508); settle after the
+- **Decision**: three names: unused `api-call-<n>.txt`, taken `api-call-<n>.<ms>.taken.txt` (the take time in the name, one rename,
+  N9), used `.used.txt`. Take a brought-back answer only when the person presses Apply (`AiAnswerBox::takeForUse`, before
+  `flow_->keep` and before `importChart`), a fresh edit answer before its candidate is stored as today (N5), never at the opening
+  (S1, ruling 508); the studio marks itself running first and doesn't take when it can't (N1); settle after the
   song holds it; resolve taken files at every opening of a writing window. `answerName` learns the taken name, so `forgetAnswers`
   (privacy), `answerOnDisk`, `giveBackNeverSent`, `resendRefusal` and `storeAnswer`'s name check (money) see it (M2).
 - **Rationale**: the rename before the store is what keeps two windows from applying one answer (MG-5231 FR-017); moving it after the
@@ -52,8 +54,8 @@ Facts read in the gate-13 join (`feat/mg-4803-4666-g13`, d68b11878c), corrected 
 ## R5 New songs
 
 - **Decision**: answers of keys whose opening lines carry `no_stored_song` (ruling 450) and whose `song-stored` mark isn't complete.
-  Each answer carries its key; marks, renames and record lines go there. The New song window writes the mark in two steps for every
-  key whose answers it showed or used: "being stored in <id>" before storing, completed after (S2). `writeSongFolder` gives the stored
+  Each answer carries its key; marks, renames and record lines go there. The New song window writes the mark in two steps for the
+  key of the answer that went into the stored song and for its own key (N4): "being stored in <id>" before storing, completed after (S2). `writeSongFolder` gives the stored
   song an id of its own, so the mark names that id, and the stored song finds the answers through it.
 - **Rationale**: a stop between the folder and the mark is resolved at the next start by looking whether the song <id> exists and holds
   the answer's chart; so the answer is never applied a second time (SC-002). No path stands in the mark.
