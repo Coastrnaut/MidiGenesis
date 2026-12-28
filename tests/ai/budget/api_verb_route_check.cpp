@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <chrono>
 #include <functional>
 #include <map>
@@ -2835,19 +2836,38 @@ void reserveWithoutRecordCase() {
         return d;
     };
     const auto wait = std::chrono::milliseconds(300);
-    {  // Join for gate 14: the run file of an ended studio stays until something is given back, and it never counts as running.
-        // A studio is told running by the named lock of its random token, never by a process number, so a number used again can't
-        // make it look alive: here a planted run file with the earliest start and a token nobody holds doesn't stop the give-back.
+    {  // Join for gate 14: an opening that gives nothing back writes nothing, so the run file of an ended studio stays; it never
+        // counts as running. A studio is told running by the named lock of its random token, never by a process number, so a number
+        // used again can't make it look alive.
         const fs::path d = stopped("reserve_stale_run");
         const fs::path running = d / "running";
-        std::size_t runFiles = 0;
-        std::error_code ec;
-        for (fs::directory_iterator it(running, ec), end; !ec && it != end; it.increment(ec)) ++runFiles;
-        EXPECT(runFiles == 1);  // the exited child's run file is still there: its opening wrote nothing
-        std::ofstream(running / "1-0123456789abcdef01234567.run").flush();
+        const auto runFiles = [&] {
+            std::size_t n = 0;
+            std::error_code ec;
+            for (fs::directory_iterator it(running, ec), end; !ec && it != end; it.increment(ec)) ++n;
+            return n;
+        };
+        EXPECT(runFiles() == 1);  // the exited child's
+        // A studio that still runs and started before the stopped request: another thread holds its lock (on Windows a named lock
+        // belongs to the thread that took it, so not this one).
+        const std::string token = "fedcba9876543210fedcba98";
+        std::ofstream(running / ("1-" + token + ".run")).flush();
+        std::promise<bool> taken;
+        std::promise<void> release;
+        std::thread holder([&] {
+            platform::NamedProcessLock lock("mg-claude-api-run-" + sha256Hex(limitLockName(d) + "|" + token).substr(0, 16));
+            taken.set_value(lock.acquire(false));
+            release.get_future().wait();
+        });
+        EXPECT(taken.get_future().get());
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty() && held(d) == 1);  // nothing given back while it runs
+        EXPECT(runFiles() == 2);  // and nothing written: the ended child's run file is still there
+        release.set_value();
+        holder.join();
+        std::ofstream(running / "1-0123456789abcdef01234567.run").flush();  // a third, of a studio that has ended
         const std::vector<GivenBack> back = giveBackNeverSent(d, kProject, true, wait);
         EXPECT(back.size() == 1 && held(d) == 0);
-        EXPECT(fs::is_empty(running, ec) && !ec);  // both removed, beside the settlement
+        EXPECT(runFiles() == 0);  // all three removed, beside the settlement
     }
     {  // AC-1: named as never sent and given back once, by one settlement line; the call record isn't touched
         const fs::path d = stopped("reserve_stop");
