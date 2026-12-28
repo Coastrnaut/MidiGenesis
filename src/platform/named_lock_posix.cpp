@@ -23,6 +23,19 @@ namespace detail {
 static std::string testFolder;
 void useLockFolderForTest(const std::string& folder) { testFolder = folder; }
 
+struct TestFault {
+    int error = 0;
+    int skip = 0;
+    bool hit() {  // sets errno, once
+        if (error == 0 || skip-- > 0) return false;
+        errno = std::exchange(error, 0);
+        return true;
+    }
+};
+static TestFault testLock, testOpen;
+void failLockCallForTest(int error, int skip) { testLock = {error, skip}; }
+void failOpenForTest(int error, int skip) { testOpen = {error, skip}; }
+
 std::string lockFolder() {
     if (!testFolder.empty()) return testFolder;
 #if defined(__APPLE__)
@@ -57,7 +70,10 @@ struct LockFile {
         // that waits goes on until it has the lock: with a bound of 100 it gave up now and then when five programs took turns.
         // A program that doesn't wait stops after 100.
         for (int attempt = 0; wait || attempt < 100; ++attempt) {
-            const int f = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+            int f;
+            do {
+                f = detail::testOpen.hit() ? -1 : ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+            } while (f < 0 && errno == EINTR);
             if (f < 0) {
                 const int e = errno;
                 const bool none = e == ENOENT || e == ENOTDIR || e == EACCES || e == EPERM || e == EROFS || e == ELOOP;
@@ -65,7 +81,7 @@ struct LockFile {
             }
             int rc;
             do {
-                rc = ::flock(f, LOCK_EX | (wait ? 0 : LOCK_NB));
+                rc = detail::testLock.hit() ? -1 : ::flock(f, LOCK_EX | (wait ? 0 : LOCK_NB));
             } while (rc != 0 && errno == EINTR);
             if (rc != 0) {
                 const bool taken = errno == EWOULDBLOCK;  // any other error, such as no locks left, says nothing about a holder

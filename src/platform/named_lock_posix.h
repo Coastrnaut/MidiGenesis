@@ -12,5 +12,8 @@ bool makeLockFolder(const std::string& folder);
 
 // For the test only: every lock of this process then lies in `folder`; "" goes back to the user's own.
 void useLockFolderForTest(const std::string& folder);
+// For the test only: after `skip` more calls, one lock call (or one open of a lock file) of this process fails with `error`.
+void failLockCallForTest(int error, int skip = 0);
+void failOpenForTest(int error, int skip = 0);
 
 }  // namespace mg::platform::detail

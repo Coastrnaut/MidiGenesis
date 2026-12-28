@@ -100,9 +100,10 @@ Several people use one computer. Nobody can make another person's programs work 
 - The locks of the Claude Code usage readings (MG-5236, MG-5242). They lie in the folder of the shared usage record, which is also a temporary folder, so two runs with different settings share neither the record nor its lock.
 - Programs of different users, and programs on different computers: they don't exclude each other. On Linux two users could until now block each other by accident with one lock name; with a folder for each user this ends.
 - What a program does when a lock can't be made stays with each program. Most refuse and say so. Three go on without the lock, as before and on Windows alike: the note of a decision beside a guarded file, the experiment runner's turn at the audio device, and the spending check of the test tool `real_validation`. FR-004 adds one more cause for this, the untrusted folder. The three belong to MG-5253 and MG-5239.
-- The old place in a temporary folder that several users share, as `/tmp` is on Linux, has two weaknesses. Both were there before, and both end when the old place is taken away:
+- The old place in a temporary folder that several users share, as `/tmp` is on Linux, has three weaknesses. All were there before, and all end when the old place is taken away:
   - Another user who guesses the name of a lock can make that file first and hold it. The program then takes the lock for "taken" and waits or refuses. It never writes without the lock because of this. Many Linux systems refuse to open such a file; then the program goes on, protected by the lock folder.
   - A link in the place of the old lock file is passed over (FR-006). An older program would follow it. So a user who plants a link can make an older and a new program of somebody else miss each other. Two new programs still meet in the lock folder.
+  - Another user can make a folder with the name of the old lock file. Then the program reports "could not be made" and refuses each time, until that folder is gone. It never writes without the lock because of this, except in the three places named above.
 - A program in a container or with a private `/tmp` of its own doesn't see the locks outside it.
 - Taking the old place away again. It can go once no older program is in use; until then it costs one more small file per lock.
 

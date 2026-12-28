@@ -1,7 +1,7 @@
 // MG-5233 core.posix_lock_folder (macOS, Linux): the named process lock lies in one folder per user, whatever TMPDIR says, and a
 // program from before MG-5233, which locks a file in its temporary folder, and a new one keep each other out.
 // Usage: posix_lock_folder_check                                  (the test)
-//        posix_lock_folder_check --try|--try-unset|--wait|--die <name>   (child: 0 got it, 3 taken, 4 could not be made)
+//        posix_lock_folder_check --try|--try-unset|--try-no-files|--wait|--die <name>   (child: 0 got it, 3 taken, 4 could not be made)
 //        posix_lock_folder_check --count <name> <file> <times>    (child: adds to the number in the file under the lock)
 #include "mg_test_main.h"
 
@@ -17,6 +17,7 @@
 
 #include <fcntl.h>
 #include <sys/file.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -45,6 +46,12 @@ void sleepMs(int ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)
 
 int child(const std::string& mode, int argc, char** argv) {
     if (mode == "--try-unset") platform::unsetEnv("TMPDIR");
+    if (mode == "--try-no-files") {  // no further file can be opened
+        struct rlimit none {};
+        if (::getrlimit(RLIMIT_NOFILE, &none) != 0) return 6;
+        none.rlim_cur = 3;
+        if (::setrlimit(RLIMIT_NOFILE, &none) != 0) return 6;
+    }
     NamedProcessLock lock(argv[2]);
     if (mode == "--count") {
         for (int i = 0; argc >= 5 && i < std::atoi(argv[4]); ++i) {
@@ -243,16 +250,19 @@ MG_TEST_MAIN_ARGS(posix_lock_folder_check, int argc, char** argv) {
             check(!makeLockFolder(foreign), std::string("not another user's folder: ") + foreign);
         }
 
-        // The same through the lock itself: it can't be made, nobody holds it, and nothing is written anywhere.
+        // The same through the lock itself: it can't be made, nobody holds it, and nothing is written anywhere. In each of these
+        // folders a file could be made, so only the check keeps the lock out. The folder /tmp belongs to the administrator.
+        // A file and a missing folder above are left to makeLockFolder: there no lock file could be made without the check either.
         fs::create_directory(open);
         ::chmod(open.c_str(), 0755);
-        for (const fs::path& bad : {link, file, open, tmp.path() / "no" / "folder"}) {
+        for (const fs::path& bad : {link, open, fs::canonical("/tmp")}) {
+            if (bad.filename() == "tmp" && ::geteuid() == 0) continue;
             const std::string name = next();
             platform::detail::useLockFolderForTest(bad.string());
             for (const bool wait : {false, true}) {
                 NamedProcessLock lock(name);
                 check(!lock.acquire(wait) && !lock.held() && lock.createFailed(), "no lock in " + bad.filename().string());
-                check(!fs::exists(fileIn(a, name)), "and none in the old place instead");
+                check(!fs::exists(fileIn(bad, name)) && !fs::exists(fileIn(a, name)), "and no file there or in the old place");
             }
             platform::detail::useLockFolderForTest("");
             NamedProcessLock lock(name);
@@ -264,6 +274,13 @@ MG_TEST_MAIN_ARGS(posix_lock_folder_check, int argc, char** argv) {
             const std::string name = next();
             NamedProcessLock lock(name);
             check(lock.acquire(false) && fs::exists(fileIn(good, name)), "a good folder in the same way is used");
+        }
+        const fs::path fresh = tmp.path() / "fresh";
+        platform::detail::useLockFolderForTest(fresh.string());
+        {
+            NamedProcessLock lock(next());
+            struct stat f {};
+            check(lock.acquire(false) && ::lstat(fresh.c_str(), &f) == 0 && (f.st_mode & 07777) == 0700, "acquire makes a missing folder");
         }
         platform::detail::useLockFolderForTest("");
 
@@ -277,6 +294,25 @@ MG_TEST_MAIN_ARGS(posix_lock_folder_check, int argc, char** argv) {
         }
         check(made == 20, "two makers at once are both served: " + std::to_string(made) + " of 20");
     }
+
+    part("errors of the system");
+    for (const int skip : {0, 1}) {  // 0: the file in the lock folder, 1: the one in the old place
+        const std::string where = skip == 0 ? " (lock folder)" : " (old place)";
+        for (const bool wait : {false, true}) {
+            const std::string name = next();
+            NamedProcessLock lock(name);
+            platform::detail::failLockCallForTest(ENOLCK, skip);
+            check(!lock.acquire(wait) && !lock.held() && lock.createFailed(), "no locks left: could not be made, not taken" + where);
+            check(start("--try", name, a) == 0, "nothing stays held after it" + where);
+            platform::detail::failOpenForTest(EMFILE, skip);
+            check(!lock.acquire(wait) && !lock.held() && lock.createFailed(), "no files left: could not be made" + where);
+            check(start("--try", name, a) == 0, "nothing stays held after that" + where);
+            platform::detail::failLockCallForTest(EINTR, skip);
+            platform::detail::failOpenForTest(EINTR, skip);
+            check(lock.acquire(wait) && lock.held() && !lock.createFailed(), "an interrupted call is made again" + where);
+        }
+    }
+    check(start("--try-no-files", next(), b) == 4, "a program that can't open another file: could not be made");
 
     if (failures == 0) std::printf("posix_lock_folder_check: OK\n");
     return failures == 0 ? 0 : 1;

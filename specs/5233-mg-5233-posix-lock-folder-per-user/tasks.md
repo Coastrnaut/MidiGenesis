@@ -30,7 +30,7 @@
 
 **Goal**: no lock in a place that others may change. **Independent test**: the part "untrusted folder".
 
-- [ ] T007 [US3] Write the part "untrusted folder" (link, file, open to others, another user's, missing, two makers at once; and `acquire` with each of them) in tests/core_standalone/posix_lock_folder_check.cpp
+- [ ] T007 [US3] Write the part "untrusted folder" (link, file, open to others, another user's, missing, two makers at once; and `acquire` with a link, a folder open to others, the administrator's `/tmp` and a missing folder), and the part "errors of the system" in tests/core_standalone/posix_lock_folder_check.cpp
 - [ ] T008 [US3] The check of the folder in src/platform/named_lock_posix.cpp
 
 ## Phase 6: Polish

@@ -13,5 +13,6 @@ The public class `NamedProcessLock` (include/midigenesis/core/platform.h) keeps 
 Inside the platform part, for the test (src/platform/named_lock_posix.h):
 
 - `lockFolder()`: the path of the lock folder; empty when the system names none. It reads no environment.
+- `failLockCallForTest(error, skip)`, `failOpenForTest(error, skip)`: let one later lock call or one opening of a lock file in the test's own process fail. The program never calls them.
 - `useLockFolderForTest(path)`: lets the test put the locks of its own process into a folder that can't be trusted. The program never calls it.
 - `makeLockFolder(path)`: makes the folder when it is missing; true only when it is a real folder of this user that nobody else may use.
