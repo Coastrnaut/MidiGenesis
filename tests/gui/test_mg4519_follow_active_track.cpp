@@ -197,6 +197,9 @@ private slots:
         r.layeredStep(false);
         r.singleStep(true);
         r.ctrlClickLane(2);
+        emit r.shell()->findingAudition()->openRequested(1, 0, -1);  // a finding on Bass
+        QVERIFY(r.choose("actionViewBack"));
+        QVERIFY(r.choose("actionViewForward"));
         QCOMPARE(r.doc().revisionToken(), rev);
         QCOMPARE(r.doc().canUndo(), canUndo);
         QCOMPARE(r.json(), before);
