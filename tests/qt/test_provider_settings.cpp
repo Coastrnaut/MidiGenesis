@@ -406,6 +406,11 @@ void TestProviderSettings::migrationLosesNoKeyWhenTheStoreFails() {
     const auto rep = migrateProviderSettings(s, &store, "target");
     QCOMPARE(rep.secretsKept, 2);
     QVERIFY(store.refused && rep.storeRefused);
+    for (const QString& name : {QString("claude/apiKey"), QString("llm/apiKey")}) {  // the notice ends with the last key, not before
+        QVERIFY(keptKeyInFile(s, rep));
+        s.setValue(name, "something-else");
+    }
+    QVERIFY(!keptKeyInFile(s, rep));
 }
 
 // MG-4962: the old key stays under one of the three names that an old file's model ids and address are taken over from, or under

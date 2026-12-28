@@ -287,6 +287,9 @@ void ConsentStore::undoGrant(const ConsentRequest& r) {
     auto s = open(settingsFile_);
     s->remove(settingsKeyFor(key));
     s->sync();
+    // Ruling 493: the permission from before the grant counts again, so nothing was taken back and no running job is stopped.
+    // A withdrawal by the person since then has told the listeners itself.
+    if (last.replaced && stillStands(shared_->withdrawals(), subjectFor(r), last.replaced->after)) return;
     tellRevoked({key});
     tellOver();
 }

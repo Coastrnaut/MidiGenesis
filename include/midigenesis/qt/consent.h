@@ -87,7 +87,8 @@ public:
     WithdrawalResult revokeAll();
     // The undo of this window's last grant() for `r` (connecting failed half-way): no withdrawal by the person, so no entry in the
     // record. It takes only this grant away, also when its saving was reported as failed, puts the grant for this session
-    // back that it replaced, and notifies the listeners as revoke does. lastError(): this grant may still be stored.
+    // back that it replaced, and notifies the listeners as revoke does, unless that earlier grant counts again.
+    // lastError(): this grant may still be stored.
     void undoGrant(const ConsentRequest& r);
     // A check of its own for a job that outlives this object: true while the consent that counts now was not taken back.
     ConsentCheck standaloneCheck(const ConsentRequest& r) const;

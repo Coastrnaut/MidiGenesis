@@ -6,6 +6,7 @@
 #include <QHostAddress>
 #include <QRegularExpression>
 #include <QUrl>
+#include <algorithm>
 #include <atomic>
 
 #include "midigenesis/ai/grammar_decoding.h"
@@ -268,7 +269,7 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
     }
     // Secrets first, whatever the version. MG-4962: a usable key leaves the file only when the store has a usable one or took
     // this one, and nothing is written over a value that can't be read out or isn't a usable key.
-    QStringList kept;
+    QStringList& kept = rep.keptNames;
     for (const auto& k : relevant) {
         const QString v = s.value(k).toString();
         if (!secretKeyName(k) && redactSecrets(v) == v) continue;
@@ -286,7 +287,7 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
                 if (!moved) {
                     ++rep.secretsKept;
                     kept << k;
-                    rep.storeRefused = !stored && held.ok() && !held.value();
+                    rep.storeRefused |= !stored && held.ok() && !held.value();
                     rep.actions << QString("left the secret in %1 in the settings file: %2")
                                        .arg(k, redactSecrets(QString::fromStdString(moved.error().message), {v}));
                     continue;
@@ -315,6 +316,10 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
     }
     if (rep.changed) s.sync();
     return rep;
+}
+
+bool keptKeyInFile(const QSettings& s, const ProviderMigrationReport& rep) {
+    return std::any_of(rep.keptNames.begin(), rep.keptNames.end(), [&s](const QString& name) { return holdsKey(s.value(name).toString()); });
 }
 
 mg::ai::SavedConnection savedConnectionOf(const ProviderSettings& p) {
