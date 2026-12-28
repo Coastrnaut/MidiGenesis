@@ -44,8 +44,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, and the nine of T013 to T021, in src/gui/composer_session.cpp (SC-004)
-- [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: the two texts of FR-009, listed for the owner
+- [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, and one for each of T013 to T023: 13 in all, in src/gui/composer_session.cpp (SC-004)
+- [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: the four texts of FR-009, listed for the owner
 - [x] T012 (`closeout/boxes-gate12.md` at 6ce317f03b; all backlog.mg4749.*, test_mg4147_approval_draft and backlog.mg_4147.ac01 to ac03 green in gate 11, MG-1807 run 20261228T052659Z) The tests of MG-4749 and MG-4147 stay green (tests/gui/test_run_controls_stop_sends.cpp, tests/gui/test_mg4147_approval_draft.cpp)
 
 ## Phase 7: After the outside reading of 2026-12-26
@@ -66,6 +66,7 @@
 
 - [x] T022 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg5022.saved_before_resume green in gate 11, MG-1807 run 20261228T052659Z) [US1] A run that failed is offered for Resume, in `settleResumeRecord` in src/gui/composer_session.cpp; test changesOnlyInMemoryAreSavedFirst (FR-013)
 - [ ] T023 [US1] A run whose window is just taking in an edit waits for it instead of stopping, `settledNote` in src/gui/composer_session.cpp; tests windowBusy (MG-4749) and mg4740 change_under_way
+- [ ] T024 [US1] Test approvedChangeStaysUntilGivenAgain in tests/gui/test_run_controls_stop_sends.cpp, for the edge case of a change approved before the resume (FR-001, FR-004). It guards what the program does already; its plant is `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5022-plant-14-approved-left-out.patch`, not run. Open until a log shows it green
 
 ## Dependencies
 
