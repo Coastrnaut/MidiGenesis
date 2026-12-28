@@ -32,6 +32,24 @@ class WriterQueue;
 inline constexpr std::int64_t kMaxReservedTokens = 1'000'000'000'000;   // per attempt and per limit
 inline constexpr std::int64_t kMaxCostMicros = 1'000'000'000'000'000;   // per attempt and per limit
 
+// MG-4650: the person's limits against what one song used in all its studio windows (contract
+// specs/4650-mg-4650-studio-limits-reach-overspend/contracts/song-span-check.md). A restart opens a new studio period, so a check
+// of the window's own period alone would start the count again. Counted: the session budgets whose label starts with
+// `labelPrefix`; of them the attempts of `way` (profile text equal to the way, or starting with "<way>:") created after the newest
+// budget.renewed of such a budget, and every attempt still open whatever its time; each charged by attemptCharge. A read that fails
+// is the answer (never a total of zero).
+struct SongSpan {
+    std::string labelPrefix = "studio ";  // 1..16 printable bytes
+    std::string way;                      // "claude" or "local_compatible"
+    std::int64_t maxRequests = 0;         // 0 = no limit; same ranges as BudgetLimitValues
+    std::int64_t maxTotalTokens = 0;      // input (with retained context) + output
+    std::int64_t maxCostMicros = 0;
+    std::string currency = "USD";         // 1..8 bytes, for the sentence
+    std::string requestsPlace, tokensPlace, costPlace;  // where each limit is set, plain words, at most 96 bytes each
+};
+inline constexpr const char* kSongExceededCode = "ws.budget.song_exceeded";
+inline constexpr const char* kSongCostUnknownCode = "ws.budget.song_cost_unknown";
+
 struct ReservationRequest {
     std::string sessionLabel;     // the session budget to charge (must exist)
     std::string role;             // 1..32; charged to its role budget too when one exists
@@ -43,6 +61,7 @@ struct ReservationRequest {
     // MG-2529: input tokens the conversation already holds; added to inputTokens for every input-token check and charged
     // with the reservation (0..kMaxReservedTokens).
     std::int64_t retainedContextTokens = 0;
+    std::optional<SongSpan> span;  // MG-4650: absent = admitted as before
 };
 
 
@@ -257,6 +276,7 @@ struct BudgetBinding {
     std::string role;
     std::string providerProfile;
     std::string defaultModel;  // used for pricing and the attempt label when the request names no model
+    std::optional<SongSpan> span;  // MG-4650: copied into every reservation this binding makes
 };
 
 // MG-1134 (FR-030): an attempt that was sent but whose settlement could not be recorded.
