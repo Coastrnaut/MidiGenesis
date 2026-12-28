@@ -541,4 +541,10 @@ Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, cons
     return cp::closeOpenSend(service, send.branch, send.run, person);
 }
 
+std::string closedSendsText(int closed, int left) {
+    std::string text = "Closed " + std::to_string(closed) + " send(s) with no known outcome (uncertain_closed). ";
+    if (left > 0) text += std::string(ai::verbs::kMayBeCharged) + " ";
+    return text + "Nothing was resent; a new run can start.";
+}
+
 }  // namespace mg::orch::sentence

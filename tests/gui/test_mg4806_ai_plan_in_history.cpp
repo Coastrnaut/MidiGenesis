@@ -163,12 +163,23 @@ private slots:
         QCOMPARE(s.mock->calls(), 0);
         QCOMPARE(s.entries().size(), composer::kMaxPromptHistory);
         const QString said = s.flow->statusText();
-        QVERIFY2(said.startsWith("Nothing was asked: The brief is saved as a draft, but it could not be listed in the history: The prompt history is full"), qPrintable(said));
+        QCOMPARE(said, QStringLiteral("Nothing was asked. The brief is saved as a draft, but the history is full (5000 entries): delete entries you no longer need, then ask again."));  // MG-5256
         QVERIFY(composer::loadBriefDraft(s.svc(), "main").value() == std::optional(s.brief));
 
         Studio::press(s.history(), "promptHistoryDelete");  // as the text says
         QVERIFY2(s.ask(), qPrintable(s.flow->statusText()));
         QCOMPARE(s.mock->calls(), 1);
+    }
+
+    // MG-5256: another reason keeps its own words; the advice to delete entries would be wrong there.
+    void anotherReasonIsNamed() {
+        Studio s;
+        s.svc().store().setReadOnly(true);
+        QVERIFY(!s.ask());
+        s.svc().store().setReadOnly(false);
+        QCOMPARE(s.mock->calls(), 0);
+        const QString said = s.flow->statusText();
+        QVERIFY2(said.startsWith("Nothing was asked: ") && !said.contains("delete entries"), qPrintable(said));
     }
 };
 

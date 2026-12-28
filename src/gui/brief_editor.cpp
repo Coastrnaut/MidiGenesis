@@ -993,9 +993,9 @@ bool ProofEPanel::closeOpenSends() {
     auto open = se::openSongSends(*song_);
     if (!open.ok() || open.value().empty()) return false;
     std::set<std::string> done;  // one close per run closes all its open attempts
-    bool requestLeft = false;    // MG-4784
+    std::set<std::string> left;  // MG-4784: the runs of which a request had gone out
     for (const auto& s : open.value()) {
-        requestLeft = requestLeft || s.requestLeft;
+        if (s.requestLeft) left.insert(s.branch + "|" + s.run);
         if (!done.insert(s.branch + "|" + s.run).second) continue;
         auto c = se::closeSend(*song_, s, ws::Actor::user());
         if (!c.ok()) {
@@ -1004,8 +1004,7 @@ bool ProofEPanel::closeOpenSends() {
             return false;
         }
     }
-    setStatus(tr("Closed %1 send(s) with no known outcome (uncertain_closed).").arg(done.size()) + QLatin1Char(' ') +
-              (requestLeft ? q(ai::verbs::kMayBeCharged) + QLatin1Char(' ') : QString()) + tr("Nothing was resent; a new run can start."));
+    setStatus(q(se::closedSendsText(static_cast<int>(done.size()), static_cast<int>(left.size()))));
     updateButtons();
     return true;
 }

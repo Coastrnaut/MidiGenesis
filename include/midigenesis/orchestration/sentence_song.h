@@ -129,6 +129,8 @@ Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service);
 // The person's close of an open send (chartpatch::closeOpenSend: uncertain_closed, never resent). Errors:
 // candidate.person_only, chart.repair.not_open.
 Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, const ws::Actor& person);
+// MG-5256: what the window says after `closed` sends were closed; of `left` of them it is known that the request had gone out.
+std::string closedSendsText(int closed, int left);
 
 // MG-3603: the person's Apply of a kept run. Imports the kept chart onto `main` byte for byte as the person (writer =
 // the run's backend, so the notes stay AI-written) and records a proof_e.apply event on main with the brief, its hash,
