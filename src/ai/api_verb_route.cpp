@@ -1340,11 +1340,13 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
 
 // MG-5284: declared and left empty until the outside reader's yes to the texts of N1 to N5 (T012, T013); until then every case
 // that uses them is red with its own failure.
-TakeResult takeAnswer(const fs::path&, const std::string&, std::int64_t) { return TakeResult::NotUnused; }
-bool settleTaken(const fs::path&, const std::string&, std::int64_t) { return false; }
-bool giveBackTaken(const fs::path&, const std::string&, std::int64_t) { return false; }
-bool giveBackFoundTaken(const fs::path&, const std::string&, std::int64_t) { return false; }
+TakeResult takeAnswer(const fs::path&, const std::string&, const std::string&) { return TakeResult::NotUnused; }
+bool settleTaken(const fs::path&, const std::string&, const std::string&) { return false; }
+bool giveBackTaken(const fs::path&, const std::string&, const std::string&) { return false; }
+bool giveBackFoundTaken(const fs::path&, const std::string&, const std::string&) { return false; }
+void failNextTakeRenameForTest() {}
 std::vector<UnusedAnswer> newSongAnswers(const fs::path&) { return {}; }
+std::vector<UnusedAnswer> storedSongAnswers(const fs::path&, const std::string&) { return {}; }
 Status markSongStoring(const fs::path&, const std::string&, const std::string&) {
     return bad("route.api.not_built", "the song-stored mark isn't built yet");
 }

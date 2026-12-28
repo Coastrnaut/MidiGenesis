@@ -144,28 +144,41 @@ struct UnusedAnswer {
     std::string callId;   // api-call-<n>
     std::string text;     // empty when it can't be read
     std::string problem;  // empty, or why the file can't be read
-    std::string state;    // whole | cut_off | refused from its answer line; empty when the line is missing (can't be told)
+    std::string state;    // whole | cut_off | refused from its answer line; empty when the line is missing (can't be told) or,
+                          // MG-5284 V2, when the text's sha256 isn't the one on that line
     bool applicable = true;  // state whole only; can't-be-told, cut_off and refused texts are never used without the person
     std::string key;          // MG-5284: the record (project key) it lies in; every mark, rename and record line goes there
-    RequestFacts facts;       // MG-5284: read from its request's opening line
+    std::string answer;       // MG-5284 (V2): its own name, `api-call-<n>[-k]`; every take, settle and give-back names it
+    RequestFacts facts;       // MG-5284: read from its request's opening line, only when its text's sha256 equals the answer line's (V2)
     bool factsKnown = false;  // MG-5284: the opening line carries the facts (an older one doesn't)
     bool newSong = false;     // MG-5284: an answer of a new song that was never stored (newSongAnswers)
+    std::string storingIn;    // MG-5284: the song id of its key's incomplete `song-stored` mark; empty when there is none
     bool taken = false;       // MG-5284: taken for use and not yet used (`<call id>.<ms>.taken.txt`)
     std::int64_t takenAt = -1;  // MG-5284: the take time from the name, ms since 1970; -1 when it can't be read
 };
-// MG-5284 (FR-001, FR-009, N1): what takeAnswer did. NotMarked: the studio couldn't mark itself as running, so nothing was taken.
-enum class TakeResult { Taken, NotUnused, NotMarked };
-// MG-5284: unused -> taken by key and call, after the studio marked itself as running; one rename to `<call id>.<ms>.taken.txt`.
-TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, std::int64_t call);
+// MG-5284 (FR-001, FR-009, N1, V4): what takeAnswer did. NotUnused: the file isn't unused (another window has it). NotMarked: the
+// studio couldn't mark itself as running, so nothing was taken. NotRenamed: the file is unused but the rename was refused.
+enum class TakeResult { Taken, NotUnused, NotMarked, NotRenamed };
+// MG-5284 (V2): every function below names one answer by its key and its own name `api-call-<n>[-k]` (`answer`), never by the call
+// alone: a call number can come again after a lost record.
+// unused -> taken, after the studio marked itself as running; one rename to `<answer>.<ms>.taken.txt`, the take time the later of
+// now and this studio's mark (N9).
+TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
 // MG-5284: taken -> used, once the song holds the answer.
-bool settleTaken(const std::filesystem::path& folder, const std::string& key, std::int64_t call);
+bool settleTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
 // MG-5284 (N2): the taker's own give-back, at once (Apply failed, or the window closed without storing): taken -> unused.
-bool giveBackTaken(const std::filesystem::path& folder, const std::string& key, std::int64_t call);
-// MG-5284 (FR-009, ruling 508): a file found taken by another studio: taken -> unused; a new song's answer only when every studio
-// running at its take time has ended; otherwise, or when the take time can't be read, it stays taken.
-bool giveBackFoundTaken(const std::filesystem::path& folder, const std::string& key, std::int64_t call);
+bool giveBackTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
+// MG-5284 (FR-009, ruling 508, V1): a file found taken: taken -> unused. Looks at the file (its take time), then at the running
+// studios, this one included, then renames exactly that file. A new song's answer, or one whose record can't be read, only when every
+// studio running at its take time has ended; otherwise, or when the take time can't be read, it stays taken.
+bool giveBackFoundTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
+// MG-5284 (V4, a test seam): the next rename in takeAnswer is refused as the system would refuse it.
+void failNextTakeRenameForTest();
 // MG-5284 (FR-009): unused and taken answers of new songs that were never stored, newest first. Reads only.
 std::vector<UnusedAnswer> newSongAnswers(const std::filesystem::path& folder);
+// MG-5284 (FR-009, T013): the unused and taken answers of every key whose completed `song-stored` mark names `songId`, newest
+// first: how a stored song finds the answers of the new song it was. Reads only.
+std::vector<UnusedAnswer> storedSongAnswers(const std::filesystem::path& folder, const std::string& songId);
 // MG-5284 (FR-009): the two steps of `projects/<key>/song-stored`: "being stored in <id>", then complete; only the id, no path.
 Status markSongStoring(const std::filesystem::path& folder, const std::string& key, const std::string& songId);
 Status markSongStored(const std::filesystem::path& folder, const std::string& key, const std::string& songId);
