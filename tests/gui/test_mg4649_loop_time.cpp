@@ -5,6 +5,7 @@
 // nothing reaches a provider. The harness follows tests/gui/test_mg4765_resume_model.cpp.
 #include "mg_test_main.h"
 #include <QApplication>
+#include <QPushButton>
 #include <QtTest>
 #include <atomic>
 #include <memory>
