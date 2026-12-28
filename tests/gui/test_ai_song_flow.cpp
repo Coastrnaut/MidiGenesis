@@ -212,6 +212,8 @@ private slots:
     void retryRateLimitedPlanStep();
     void retryIsCheckedLikeTheFirstRequest();
     void retryWithoutGrammarOrConnection();
+    void askForPlanWaitsWhileSavingFails();  // MG-4707 FR-002
+    void startGenerationAfterReopen();       // MG-4871 T012 (user path)
 };
 
 void TestAiSongFlow::journey() {
@@ -1184,6 +1186,63 @@ void TestAiSongFlow::retryWithoutGrammarOrConnection() {
         QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
         QCOMPARE(later->calls(), 0);
     }
+}
+
+// MG-4707 FR-002, route "Ask for a plan": after one refused save the song stays marked as failing although the store works
+// again; nothing is recorded or sent until a save succeeds, and after that nothing is sent by itself.
+void TestAiSongFlow::askForPlanWaitsWhileSavingFails() {
+    Page p(ownSong());
+    QVERIFY(p.doc().saveTracker());
+    p.doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    const auto requests = events(p.svc(), orch::kLlmPlanRequestEvent);
+    QVERIFY(!p.ask());
+    QVERIFY2(p.flow->statusText().contains("saving the song is failing"), qPrintable(p.flow->statusText()));
+    QCOMPARE(p.mock->calls(), 0);
+    QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), requests);
+    p.doc().saveTracker()->clearFailure();  // a save succeeded
+    QTest::qWait(50);
+    QCOMPARE(p.mock->calls(), 0);  // nothing sent by itself
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    QCOMPARE(p.mock->calls(), 1);
+    QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), requests + 1);
+}
+
+// MG-4871 T012 (user path): an approved plan whose run never started is offered Start generation, also after the window is
+// opened again; one press starts one run, the approval itself sends nothing, and a second press starts nothing more.
+void TestAiSongFlow::startGenerationAfterReopen() {
+    Page p(ownSong());
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+    const QString attempt = p.flow->attempt();
+    const int asked = p.mock->calls();
+    // The run's start is refused (saving fails), after the approval was stored in one step.
+    p.doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!p.flow->approvePlan());
+    settle();
+    QCOMPARE(p.mock->calls(), asked);  // the approval sends nothing
+    QVERIFY(orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
+    QVERIFY2(p.flow->canStartGeneration(), qPrintable(p.flow->statusText()));
+    QVERIFY2(p.flow->statusText().contains("Start generation"), qPrintable(p.flow->statusText()));
+    p.doc().saveTracker()->clearFailure();
+    const std::size_t sessionsBefore = events(p.svc(), orch::kLlmPlanAdoptedEvent);
+    QCOMPARE(sessionsBefore, std::size_t(1));
+
+    // Reopen: a new window over the same song folder; nothing is sent on reopen and the button is offered.
+    p.w.reset();
+    p.w = std::make_unique<MainWindow>(opts(p.dir, "locks.mgworkspace"));
+    p.w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(p.w.get()));
+    p.flow = p.w->studioShell()->aiSongFlow();
+    p.flow->setProviderSource([&p] { return AiSongFlow::Connection{p.mock, {}, {}}; });
+    p.w->composeWithAi();
+    settle();
+    QCOMPARE(p.mock->calls(), asked);
+    QVERIFY2(p.flow->canStartGeneration(), qPrintable(p.flow->statusText()));
+    QVERIFY2(p.flow->startGeneration(), qPrintable(p.flow->statusText()));
+    settle();
+    QVERIFY(!p.flow->canStartGeneration());  // the plan has its run now
+    QVERIFY(!p.flow->startGeneration());     // a second press starts nothing
+    QCOMPARE(events(p.svc(), orch::kLlmPlanAdoptedEvent), sessionsBefore);  // no second approval or session
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

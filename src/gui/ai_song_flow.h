@@ -147,6 +147,11 @@ public slots:
     bool retryPlanStep();
     // The person's approval of the reviewed plan; starts the generation through the roles.
     bool approvePlan();
+    // MG-4871: an approved plan whose generation never started (an older record, or the program ended before the run):
+    // "Start generation" starts exactly one run from the stored plan. Nothing is approved again and the approval sends
+    // nothing; the run's own requests follow the usual consent and limits.
+    bool canStartGeneration() const { return startable_; }
+    bool startGeneration();
     void cancel();
 
 signals:
@@ -192,6 +197,10 @@ private:
     std::string branch() const;
     orch::PlanDraft repairBase() const;
     void refreshAdoptedPlan(bool showPlan);  // MG-3775
+    std::optional<orch::CompositionBrief> leadBriefFor(const std::vector<std::string>& roles) const;
+    // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
+    bool startRun(const orch::PlanAdoption& adopted, const QString& mgl, const std::vector<std::string>& roles,
+                  std::optional<orch::CompositionBrief> leadBrief, const QString& decided);
 
     StudioDocument* doc_;
     ComposerSessionService* composer_;
@@ -203,6 +212,7 @@ private:
     SessionsSource sessions_;
     DraftSource review_;
     composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
+    bool startable_ = false;  // MG-4871: an approved plan without a run
     QString status_;
     QString fallbackReason_;
     bool fallbackShown_ = false;

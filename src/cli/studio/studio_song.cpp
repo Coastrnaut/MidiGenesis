@@ -965,6 +965,14 @@ R cmdSongCreate(Invocation& inv) {
                                                      : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user());
             if (!adopted.ok()) return mapped(adopted.error(), "studio.song.plan");
             rec["session"] = adopted->start.session.record.id.str();
+        } else if (!rec["session"].isString()) {
+            // MG-4871: approved in one transaction, but this flow's own record never named its session (it stopped before
+            // saving it). The approved session is taken up again, writing nothing new; a plan whose run has begun is not.
+            orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
+            auto again = planner.resumeApproved(view->attempt, sessions);
+            if (!again.ok()) return mapped(again.error(), "studio.song.plan");
+            rec["session"] = again->start.session.record.id.str();
+            out["note"] = "the plan was already approved; starting its generation";  // owner wording (MG-4871, draft)
         }
         auto bridge = ws::DocumentBridge::attach(svc, draft);
         if (!bridge.ok()) return R(bridge.error());
