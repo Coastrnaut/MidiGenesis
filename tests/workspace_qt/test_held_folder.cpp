@@ -14,6 +14,7 @@
 #include <thread>
 
 #include "held_file.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/restore.h"
@@ -130,6 +131,13 @@ private slots:
         QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
         QVERIFY(store.value()->migrationBackup().has_value());
         QVERIFY2(scanner.wasInTheWay(), "the hold was not in the way of the copy");
+        // The finished copy is read back: a program that lets nobody read it for a moment doesn't make a good copy a bad one.
+        for (const auto* part : {kMigrationBackupDatabaseFile, kMigrationBackupManifestFile}) {
+            const std::string copy = store.value()->migrationBackup()->directory;
+            HeldFile held(mg::pathFromUtf8(copy) / part, Shares::Nothing, std::chrono::milliseconds(ms));
+            const auto checked = verifyMigrationBackupFolder(copy);
+            QVERIFY2(held.held() && checked.ok(), checked.ok() ? part : checked.error().message.c_str());
+        }
     }
     void longHoldNamesTheFile() {
         if (!kHoldsBlock) QSKIP("an open file stops no rename here");

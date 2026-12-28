@@ -73,6 +73,7 @@ struct Drill {
     std::vector<Cell> cells;
     std::atomic<std::int64_t> clock{kT0};
     std::atomic<std::int64_t> steady{500};
+    std::function<void()> resolved;  // the run's files are checked, its lock isn't taken yet
     std::function<void(int)> during;
     std::function<void(int)> booked;  // song n is with the route, its program not yet started; once per song
     std::set<int> wasBooked;
@@ -113,6 +114,7 @@ struct Drill {
             printed.push_back(line);
         };
         const auto route = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
+            if (resolved) resolved();
             return std::unique_ptr<Route>(new PlantedRoute(*this));
         };
         if (usagePercent >= 0) {
@@ -151,6 +153,10 @@ struct Drill {
     std::string state(int n) const {
         auto j = Json::parse(get(record(n)));
         return j.ok() ? j.value()["state"].asString() : "no record";
+    }
+    bool costsNothing(int n) const {
+        auto j = Json::parse(get(record(n)));
+        return j.ok() && j.value()["cost_usd_eq"].isNumber() && j.value()["cost_usd_eq"].asDouble() == 0;
     }
     bool eachOnce() {
         for (const auto& c : cells)
@@ -312,7 +318,7 @@ MG_TEST_MAIN(factory_held_check) {
         check(d.sends[3] == 0 && d.allSends() == 2, name + ": no song starts after 90 s without a renewal");
         check(d.state(2) == "replied", name + ": the song under way is saved, not " + d.state(2));
         check(has(r.message, d.lock().string()) && !has(r.message, "another runner") &&
-                  has(r.message, damaged ? "can't be read" : "another program has had"),
+                  has(r.message, damaged ? "can't be read since " : "another program has had"),
               name + ": the text names the lock file and the reason" + told(r));
         const auto words = r.message.find(" seconds");
         const auto figure = words == std::string::npos ? std::string::npos : r.message.find_last_not_of("0123456789", words - 1);
@@ -421,6 +427,8 @@ MG_TEST_MAIN(factory_held_check) {
                 const std::string code = what == "offline" ? "provider.offline" : what == "stop" ? "factory.stop_asked"
                                          : what == "usage" ? "cli.usage.five_hour_pause" : "factory.reply_unsaved";
                 check(r.code == code && d.sent(jobs) == 0, name + ": the song isn't started" + told(r));
+                if (what == "offline" || what == "usage")
+                    check(r.sends == 0 && d.costsNothing(1), name + ": it counts as no send and keeps no cost back: " + std::to_string(r.sends) + told(r));
             }
         }
     {   // B1: the wait of a booked song is too long; the cost cap is for two songs
@@ -449,6 +457,46 @@ MG_TEST_MAIN(factory_held_check) {
         d.more = [](RunOptions& o) { o.rerunCell = 2; };
         const RunResult rerun = d.go();
         check(rerun.code == "factory.cap_usd" && d.sent(2) == 0, "B1 the cap holds for the rerun" + told(rerun));
+    }
+    {   // B2: two jobs; the one at the gate has waited too long and ends the run, and then the lock is free for the booked song
+        Drill d(root, "ended-itself", 3);
+        std::atomic<bool> damaged{false};
+        d.booked = [&](int n) {
+            if (n != 2) return;
+            check(d.waitFor([&] { return d.sent(1) == 1; }), "B2 song 1 is under way");
+            const std::string mine = get(d.lock());
+            put(d.lock(), "{");
+            damaged = true;
+            std::this_thread::sleep_for(2s);  // song 1 ends, and its job waits at the gate
+            d.clock += 125;
+            std::this_thread::sleep_for(3s);
+            put(d.lock(), mine);
+        };
+        d.during = [&](int n) {
+            if (n == 1) d.waitFor([&] { return damaged.load(); });
+        };
+        const RunResult r = d.go(2);
+        check(r.code == "factory.lock_held" && d.sent(1) == 1 && d.sent(3) == 0, "B2 the run ends itself" + told(r));
+        check(d.sent(2) == 0 && r.sends == 1 && d.state(2) == "refused", "B2 the booked song doesn't start after that" + told(r));
+        check(has(r.message, "Cell 2 was booked and not sent") && has(r.message, "factory rerun --cell 2"), "B2 the text names the song" + told(r));
+    }
+    if (kHoldsBlock) {  // N1: the log is held from the moment at which the run's files are checked: no song is left out silently
+        Drill d(root, "log-at-start", 3);
+        d.more = [](RunOptions& o) { o.onlyCell = 1; };
+        const RunResult first = d.go();
+        check(d.state(1) == "replied" && d.allSends() == 1, "N1 song 1 is made: " + d.state(1) + told(first));
+        d.more = nullptr;
+        d.resolved = [&] {
+            const fs::path log = d.run / "events.log";
+            std::ofstream(log, std::ios::binary | std::ios::app) << "2027-01-15T08:00:00Z\tresume\t0\t0\trunning\t\n";
+            d.hold(log, Shares::Nothing, 60s);
+        };
+        const RunResult r = d.go();
+        d.holds.back()->release();
+        check(r.state == "refused" && has(r.message, "events.log") && d.allSends() == 1, "N1 the start is refused and names the log" + told(r));
+        d.resolved = nullptr;
+        const RunResult again = d.go();
+        check(again.state == "done" && d.eachOnce(), "N1 the next Start makes the other songs" + told(again));
     }
     if (kHoldsBlock) {  // G1: nobody can read the log when the next songs are due
         Drill d(root, "log-unreadable", 3);
@@ -568,6 +616,17 @@ MG_TEST_MAIN(factory_held_check) {
         d.holdsOver();
         const RunResult again = d.go();
         check(again.state == "done" && d.eachOnce(), "C1 the next Start goes on without a new approval" + told(again));
+    }
+    if (kHoldsBlock) {  // C2: the approval is held when a booked song is about to start, and free again soon after
+        Drill d(root, "approval-booked", 2);
+        d.usagePercent = 10;
+        d.booked = [&](int n) {
+            if (n == 1) d.hold(d.run / "consent.json", Shares::Nothing, 3500ms);
+        };
+        const RunResult r = d.go();
+        check(r.state == "paused" && r.code == "consent.unreadable" && d.allSends() == 0 && r.sends == 0 && has(r.message, "another program has it open"),
+              "C2 a held approval ends the run with the true reason" + told(r));
+        check(has(r.message, "Cell 1 was booked and not sent") && has(r.message, "factory rerun --cell 1"), "C2 the text names the song" + told(r));
     }
     if (kHoldsBlock) {  // M8: a hold while the run waits for the usage reset
         Drill d(root, "reset", 2);

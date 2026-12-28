@@ -26,7 +26,7 @@ std::mutex& fileMutex() {
     return m;
 }
 
-std::mutex& lockMutex() {  // runner.lock only, so that its waits hold up no log line; never held while waiting for a held file
+std::mutex& lockMutex() {  // runner.lock only, so that its waits hold up no log line; only takeRunnerLock may wait for a held file with it (up to 2.5 s)
     static std::mutex m;
     return m;
 }
