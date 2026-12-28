@@ -351,6 +351,28 @@ void flowMode() {
             EXPECT(!ran.ok() && ran.error().code == "orch.llmplan.has_run", "MG-4871: a generation by the command counts as this plan's run");
         }
     }
+    // MG-4871 (second reading N3): the song is made, only the note that its plan ran can't be stored. The command says both and what
+    // --resume does; --resume stores the note and makes nothing again. The note is the last commit of the command.
+    {
+        project("counted");
+        const auto before = g_stores["counted"]->publishedCommitsForTest();
+        EXPECT(run(create("counted", brief("01"), "generate")).code == 0, "MG-4871 N3: the same command without a fault");
+        const auto commits = g_stores["counted"]->publishedCommitsForTest() - before;
+        project("unnoted");
+        g_stores["unnoted"]->failCommitAfterForTest(static_cast<int>(commits) - 1);
+        auto r = run(create("unnoted", brief("01"), "generate"));
+        const std::string said = r.result()["plan_run_note"].asString();
+        EXPECT(r.code == 0 && r.result()["revision"]["content_hash"].isString(), "MG-4871 N3: the song is made: " + describe(r));
+        EXPECT(said.rfind("the song is made; ", 0) == 0 && said.find("could not be stored") != std::string::npos && said.find("--resume") != std::string::npos,
+               "MG-4871 N3: the note that failed and the way on: " + said);
+        auto again = run(create("unnoted", brief("01"), "generate", {"--resume"}));
+        EXPECT(again.code == 0 && !again.result().contains("plan_run_note") &&
+                   again.result()["revision"]["id"].asString() == r.result()["revision"]["id"].asString(),
+               "MG-4871 N3: --resume stores the note and keeps the song: " + describe(again));
+        auto svc = WorkspaceService::open(*g_stores["unnoted"]);
+        auto all = svc.ok() ? mg::orch::SongSessionPlanner(svc.value()).history() : mg::Result<std::vector<mg::orch::PlanAttemptView>>(svc.error());
+        EXPECT(all.ok() && all->size() == 1 && all->front().runStarted, "MG-4871 N3: the note is stored now");
+    }
     // Refusals: nothing saved.
     project("bad");
     auto bad = [&](std::vector<std::string> args, int exit, const std::string& code, const std::string& what) {

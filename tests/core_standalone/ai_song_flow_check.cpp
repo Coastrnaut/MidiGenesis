@@ -11,6 +11,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 using namespace mg;
 using namespace mg::composer;
@@ -91,6 +92,28 @@ MG_TEST_MAIN(ai_song_flow_check) {
     AF_CHECK(adopted.ok());
     auto s5 = flowSnapshot(song, "main").take();
     AF_CHECK(s5.step == AiFlowStep::Generate && s5.latest->adoptedPlan);
+
+    // ---- MG-4871 (second outside reading, N1): what else in the song tells that the approved plan's generation has run ----
+    {
+        const std::string mine = s5.latest->session->str();
+        const auto record = [&](const std::string& session, const char* rest) {
+            return ws::saveDraft(song, "main", kRunRecordDraftKey, "{\"session\":\"" + session + "\"," + rest + "}").ok();
+        };
+        AF_CHECK(planRunTrace(song, *s5.latest) == PlanRunTrace::None);
+        AF_CHECK(record(ids.next<ws::IdKind::Session>().take().str(), "\"state\":\"done\"") && planRunTrace(song, *s5.latest) == PlanRunTrace::None);  // another plan's run
+        AF_CHECK(record(mine, "\"state\":\"done\",\"never_ran\":true") && planRunTrace(song, *s5.latest) == PlanRunTrace::None);  // a refused start
+        for (const char* state : {"\"state\":\"running\"", "\"state\":\"interrupted\"", "\"state\":\"done\""})
+            AF_CHECK(record(mine, state) && planRunTrace(song, *s5.latest) == PlanRunTrace::Ran);
+        AF_CHECK(record("", "\"state\":\"done\"") && planRunTrace(song, *s5.latest) == PlanRunTrace::None);
+        // The command line's own record: with a version it has made the song, without one it was only approved.
+        AF_CHECK(ws::saveDraft(song, "main", "studio.song", "{\"session\":\"" + mine + "\"}").ok() && planRunTrace(song, *s5.latest) == PlanRunTrace::None);
+        AF_CHECK(ws::saveDraft(song, "main", "studio.song", "{\"session\":\"" + mine + "\",\"revision\":\"r\"}").ok() && planRunTrace(song, *s5.latest) == PlanRunTrace::Ran);
+        AF_CHECK(ws::saveDraft(song, "main", "studio.song", "{}").ok());
+        // A change that a composer session stored after the approval names no plan: nobody can say whose it is.
+        const auto head = song.snapshot("main").take();
+        AF_CHECK(ws::saveCandidate(song, head, "session/p1", head.envelope, "bassist", "composer session candidate p1 (bass)").ok());
+        AF_CHECK(planRunTrace(song, *s5.latest) == PlanRunTrace::Unclear);
+    }
 
     // ---- generation plan text ----
     const orch::PlanDraft& d = proposed.value().draft;
