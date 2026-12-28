@@ -18,11 +18,11 @@ named log under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489/`. Built in one pa
 **Independent test**: `-R "^test_mg4489_layered_key_sound$"`; red today on the first case.
 
 - [ ] T003 [US1] Case `layeredKeyUsesLayeredTrack`: track 1 in the single-track roll, track 2 active in the layered roll → key text has `program:48/channel:1` (US1 AS1); run it red on the base build and keep the log `mg-4489/red-today.log`
-- [ ] T004 [US1] Cases `velocityLaneUsesLayeredTrack` and `dragSoundUsesLayeredTrack` (drag sound switched on, MG-1560): `program:48/channel:1` (US1 AS2)
-- [ ] T005 [US1] Case `drumTrackGivesDrums`: track 3 active → `channel:9` and the pressed pitch (US1 AS3)
-- [ ] T006 [US1] In src/gui/key_audition.h/.cpp: `press(int pitch, QString* error, int velocity, std::optional<StableId> track = std::nullopt)`; an absent track asks the constructor's question, as today; the early return for "same pitch and velocity" also needs the same track, else `finish("retrigger", true)` and a new sound (contract point 5)
-- [ ] T007 [US1] In src/gui/roll_audition_bridge.h/.cpp: `TransportAuditionOutput(KeyAuditioner*, std::function<StableId()> track = {})`; `noteOn` passes `track()` when given, nothing otherwise
-- [ ] T008 [US1] In src/gui/studio_shell.cpp: build `audition_` with `[this] { return rollEditor_ ? rollEditor_->activeTrack() : StableId{0}; }` (the keyboard, the roll and the velocity lane share it, studio_shell.cpp:562-573)
+- [x] T004 (`closeout/boxes-gate12.md` at 6ce317f03b; test_mg4489_layered_key_sound green in gate 11, MG-1807 run 20261228T052659Z) [US1] Cases `velocityLaneUsesLayeredTrack` and `dragSoundUsesLayeredTrack` (drag sound switched on, MG-1560): `program:48/channel:1` (US1 AS2)
+- [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b; test_mg4489_layered_key_sound green in gate 11, MG-1807 run 20261228T052659Z) [US1] Case `drumTrackGivesDrums`: track 3 active → `channel:9` and the pressed pitch (US1 AS3)
+- [x] T006 (`closeout/boxes-gate12.md` at 6ce317f03b; otherTrackRetriggers in test_mg4489_layered_key_sound, green in gate 11, MG-1807 run 20261228T052659Z) [US1] In src/gui/key_audition.h/.cpp: `press(int pitch, QString* error, int velocity, std::optional<StableId> track = std::nullopt)`; an absent track asks the constructor's question, as today; the early return for "same pitch and velocity" also needs the same track, else `finish("retrigger", true)` and a new sound (contract point 5)
+- [x] T007 (`closeout/boxes-gate12.md` at 6ce317f03b; layeredKeyUsesLayeredTrack in test_mg4489_layered_key_sound, green in gate 11, MG-1807 run 20261228T052659Z) [US1] In src/gui/roll_audition_bridge.h/.cpp: `TransportAuditionOutput(KeyAuditioner*, std::function<StableId()> track = {})`; `noteOn` passes `track()` when given, nothing otherwise
+- [x] T008 (`closeout/boxes-gate12.md` at 6ce317f03b; test_mg4489_layered_key_sound green in gate 11, MG-1807 run 20261228T052659Z) [US1] In src/gui/studio_shell.cpp: build `audition_` with `[this] { return rollEditor_ ? rollEditor_->activeTrack() : StableId{0}; }` (the keyboard, the roll and the velocity lane share it, studio_shell.cpp:562-573)
 - [ ] T009 [US1] Write `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489-plant-01-single-roll-asked.patch` (T008's output made without a track question), apply, build, run: red on T003; revert, green; logs `mg-4489/plant-01-red.log`, `mg-4489/plant-01-green.log`
 
 ## Phase 4: User Story 2 - the single-track strip keeps its track (P1)
@@ -33,7 +33,7 @@ named log under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489/`. Built in one pa
 ## Phase 5: User Story 3 - edges (P2)
 
 - [ ] T012 [US3] Case `noActiveTrackIsPiano`: no active track in the layered roll → `program:0/channel:0` while the single-track roll has track 2 (US3 AS1); the active track removed by an edit → piano; a locked or muted active track still gives its own program (spec edge cases)
-- [ ] T013 [US3] Case `otherTrackRetriggers`: a held key for track 1, then the same pitch and velocity for track 2 → the key text changes to track 2's (US3 AS2)
+- [x] T013 (`closeout/boxes-gate12.md` at 6ce317f03b; test_mg4489_layered_key_sound green in gate 11, MG-1807 run 20261228T052659Z) [US3] Case `otherTrackRetriggers`: a held key for track 1, then the same pitch and velocity for track 2 → the key text changes to track 2's (US3 AS2)
 - [ ] T014 [US3] Case `keyChangesNothing`: undo stack size, the document's revision and the notes are equal before and after every press of this file (US3 AS3, FR-006)
 
 ## Phase 6: Polish
