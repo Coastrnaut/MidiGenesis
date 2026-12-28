@@ -28,7 +28,7 @@ The line of a withdrawal that was not stored stays until one is stored.
 | old entries stayed (added) | An old entry could not be removed from %1. This version no longer uses it; an older version of MidiGenesis might. |
 | a request was stopped (added) | A running request in this window was stopped. It may be charged, and it is not sent again. A request already on its way in another MidiGenesis program is not stopped; it is the last one that program sends without a new yes. |
 | a no to the question of **Get the batch results** | Nothing was contacted: you did not allow it. The batch stays open. |
-| a no to the question of **Stop the batch** | Nothing was contacted: you did not allow it. The batch stays open: Claude goes on working on it, and that costs. |
+| a no to the question of **Stop the batch** | Nothing was contacted: you did not allow it. The batch stays open: Claude may still be working on it, and that costs. |
 | a song batch is running here (added) | The song batch ends before its next song. |
 | an open paid batch (added) | A batch is still with the provider. You can still ask for its answers; the window asks for your consent first. |
 

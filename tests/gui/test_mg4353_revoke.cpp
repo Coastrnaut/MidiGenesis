@@ -861,7 +861,7 @@ void TestMg4353Revoke::openBatchStaysReachable() {
     QCOMPARE(b.asked, 1);
     QCOMPARE(refused, button == "studioBatchCollect"
                           ? QString("Nothing was contacted: you did not allow it. The batch stays open.")
-                          : QString("Nothing was contacted: you did not allow it. The batch stays open: Claude goes on working on it, and that costs."));
+                          : QString("Nothing was contacted: you did not allow it. The batch stays open: Claude may still be working on it, and that costs."));
     QCOMPARE(int(b.server.connections), connections);
     QVERIFY(b.button("studioBatchCollect")->isEnabled() && b.button("studioBatchStop")->isEnabled());
     QVERIFY(b.studio->costText().contains("An open batch"));

@@ -813,7 +813,7 @@ QString ProviderStudio::stopBatches() {
     Batch& b = batch();
     if (!batchConfig()) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
     if (!mayAskAboutBatch(tr("stopping an open batch")))
-        return tr("Nothing was contacted: you did not allow it. The batch stays open: Claude goes on working on it, and that costs.");
+        return tr("Nothing was contacted: you did not allow it. The batch stays open: Claude may still be working on it, and that costs.");
     const auto cfg = batchConfig();
     if (!cfg) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
     if (b.busy || b.open.empty()) return tr("There is no open batch.");
