@@ -234,6 +234,18 @@ void sessionCases(const fs::path& dir) {
         CHECK(read(file).find("k1")->spentMicros == 2 * kUsd && read(file).find("k1")->reservedMicros == 0);
         CHECK(b.snapshot().find("k1")->spentMicros == 2 * kUsd);
     }
+    // Another program saves its old copy of the record while a session is open: refused, and the session's cost stays booked.
+    {
+        const std::string file = newRecord(dir, "stale", {"k1", "k2"});
+        const ai::KeyRingLedger old = read(file);
+        ai::KeyRingSession s(read(file), ai::keyRingStore(file));
+        CHECK(s.preflight(2 * kUsd).ok() && s.settle("k1", 2 * kUsd, kUsd, false, false).ok());
+        const std::string before = bytesOf(file);
+        const auto stale = ai::updateKeyRingLedger(file, change([&](ai::KeyRingLedger& l) { l = old; }));
+        CHECK(!stale.ok() && stale.error().code == "keyring.spend_lowered" && bytesOf(file) == before);
+        CHECK(s.preflight(kUsd).ok() && s.settle("k1", kUsd, kUsd, false, false).ok());
+        CHECK(read(file).find("k1")->spentMicros == 2 * kUsd && read(file).find("k1")->reservedMicros == 0);
+    }
     // Under an open session another program lowers the cap, removes the key, adds a key.
     {
         const std::string file = newRecord(dir, "open", {"k1", "k2", "k3"});

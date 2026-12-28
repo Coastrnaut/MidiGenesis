@@ -59,6 +59,7 @@ private slots:
     void migrationNeverOverwritesStoredKey();
     void migrationLosesNoKeyWhenTheStoredValueIsUnusable();
     void migrationLosesNoKeyWhenTheStoreFails();
+    void aKeptKeyIsMaskedInTexts();
     void aKeptKeyIsNeverReadAsAModelOrAnAddress();
     void migrationLeavesFutureVersionUntouched();
     void migrationIsIdempotent();
@@ -415,6 +416,34 @@ void TestProviderSettings::migrationLosesNoKeyWhenTheStoreFails() {
 
 // MG-4962: the old key stays under one of the three names that an old file's model ids and address are taken over from, or under
 // their names of today. It stays where it is, and nothing reads it as a model id or an address.
+// MG-4962 (FR-004): the program knows a key that stays in the file as a secret, so no later message shows it. The keys have no
+// prefix by which a text would be masked anyway.
+void TestProviderSettings::aKeptKeyIsMaskedInTexts() {
+    class SilentStore : public MemoryStore {
+    public:
+        bool silent = false;
+        std::optional<QString> read(const QString& t) const override { return silent ? std::nullopt : MemoryStore::read(t); }
+        Result<bool> holds(const QString& t) const override {
+            if (silent) return Result<bool>::fail("cred.read_failed", "the store could not be asked (test)");
+            return items.count(t) > 0;
+        }
+    };
+    for (const bool silent : {true, false}) {  // the store can't say, or holds a value that is no usable key
+        const QString key = silent ? "test-key-kept-silent-store-0001" : "test-key-kept-unusable-value-0002";
+        const QString text = "the provider answered: " + key + " is unknown";
+        QCOMPARE(redactSecrets(text), text);
+        QTemporaryDir d;
+        QSettings s(d.filePath("old.ini"), QSettings::IniFormat);
+        s.setValue("claude/apiKey", key);
+        SilentStore store;
+        store.silent = silent;
+        if (!silent) store.items["target"] = "not a key";
+        QCOMPARE(migrateProviderSettings(s, &store, "target").secretsKept, 1);
+        QCOMPARE(s.value("claude/apiKey").toString(), key);
+        QVERIFY(!redactSecrets(text).contains(key));
+    }
+}
+
 void TestProviderSettings::aKeptKeyIsNeverReadAsAModelOrAnAddress() {
     class SilentStore : public MemoryStore {
     public:

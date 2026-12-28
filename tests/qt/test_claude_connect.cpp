@@ -219,6 +219,7 @@ private slots:
     void aPermissionThatCannotBeSavedOrWithdrawnIsNamed();
     void aPermissionThatWasSavedButReportedAsFailedIsTakenBack();
     void anEarlierPermissionOutlivesAFailedConnection();
+    void aSavedPermissionBelowASessionOneIsKept();
     void anUnreadableStoreLosesNoKey();
     void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
@@ -541,6 +542,35 @@ void TestClaudeConnect::anEarlierPermissionOutlivesAFailedConnection() {
 }
 
 // MG-4855: a store that can't be read may hold a key. It is neither replaced nor deleted.
+// The person allowed Claude for good, and later for one session with imported material as well. A connection needs no new permission
+// then: the saved one stays as it was, with its date, whether the connection fails or not, and so does the one for the session.
+void TestClaudeConnect::aSavedPermissionBelowASessionOneIsKept() {
+    const auto newest = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
+    const auto cr = consentForModel("claude-opus-z");
+    auto imported = cr;
+    imported.importedOrigin = "smf-import";
+    imported.rightsConfirmed = true;
+    for (const bool fails : {true, false}) {
+        Fixture fx;
+        fx.consent->grant(cr, ConsentScope::Persistent);
+        fx.consent->grant(imported, ConsentScope::Session);
+        const auto saved = [&] {
+            QFile f(fx.consent->storePath());
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        const QByteArray before = saved();
+        QVERIFY(!before.isEmpty());
+        StepsPort port(*fx.commit);
+        port.profileFails = fails;
+        fx.transport.script = {{200, newest}};
+        const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+        QCOMPARE(r.connected, !fails);
+        QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::Persistent);  // after a restart
+        QCOMPARE(saved(), before);
+        QCOMPARE(fx.consent->grantFor(imported), ConsentScope::Session);
+    }
+}
+
 void TestClaudeConnect::anUnreadableStoreLosesNoKey() {
     const QString earlier = "sk-ant-api03-fake-earlier-key-3333333333";
     for (const bool silent : {true, false}) {

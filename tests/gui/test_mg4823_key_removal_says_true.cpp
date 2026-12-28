@@ -42,8 +42,10 @@ void tryToSend(StudioWindow& s) {
     if (QTest::currentTestFailed()) return;
     s.w->providerStudio()->findChild<QPushButton*>("studioCheck")->click();
 }
-// Every request carried this owner's key, and there was at least one: Compose may send more than one.
-bool onlyOwner(const QStringList& owners, const QString& owner) { return !owners.isEmpty() && owners.count(owner) == owners.size(); }
+// Every request carried this owner's key. Before the send the person reads that at most one more request follows an answer that can't be used.
+bool onlyOwner(const QStringList& owners, const QString& owner) {
+    return !owners.isEmpty() && owners.size() <= 2 && owners.count(owner) == owners.size();
+}
 const QString kOff = QStringLiteral("Claude stays off until you add a key.");
 }  // namespace
 

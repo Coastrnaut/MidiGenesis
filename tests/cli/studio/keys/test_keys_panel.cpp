@@ -343,6 +343,8 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     label->setText("k4");
     QVERIFY(mgtest::whileAnotherProgramChanges(record, capTo("k1", 40'000'000), [&] { panel.addFromClipboard(); }));
     QVERIFY(now().find("k4") && now().find("k1")->capMicros == 40'000'000);
+    QVERIFY(rowOf(t, "k4") >= 0);
+    QCOMPARE(t->item(rowOf(t, "k1"), 4)->text(), QString("40.000000 USD"));
 
     // Set the cap and remove, each while another program changes k1.
     t->selectRow(rowOf(t, "k2"));
@@ -353,6 +355,8 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     t->selectRow(rowOf(t, "k4"));
     QVERIFY(mgtest::whileAnotherProgramChanges(record, capTo("k1", 20'000'000), [&] { panel.removeSelected(); }));
     QVERIFY(now().find("k4")->removed && !vault->has("k4") && now().find("k1")->capMicros == 20'000'000);
+    QVERIFY(t->item(rowOf(t, "k4"), 5)->text().contains("removed"));
+    QCOMPARE(t->item(rowOf(t, "k1"), 4)->text(), QString("20.000000 USD"));
 
     // The table still offers a key that another program removed: refused with the reason, and the table is fresh.
     t->selectRow(rowOf(t, "k2"));

@@ -87,6 +87,7 @@ struct Bench {
         Run r;
         r.exit = mg::studio::run(args, host, out, err, in);
         r.text = out.str() + err.str();
+        check(!has(r.text, "pretend-key"), "no output shows a key: " + args[2]);
         if (auto j = Json::parse(out.str()); j.ok()) r.env = j.value();
         return r;
     }
@@ -314,6 +315,31 @@ void lostRecord(const fs::path& dir) {
         const auto same = b.run({"import", "--file", one});
         check(same.exit == 0 && b.now().find("key-64") && has(same.text, "was already stored under"), "the key's own label: " + same.text);
     }
+    // MG-4683: "KEY-1" and "key-1" are one name in the key store. An import passes over it, also when that entry is removed.
+    {
+        Bench b(dir / "other-case");
+        check(b.run({"add", "KEY-1", "--key-from", "stdin"}, key('5')).exit == 0, "KEY-1 is in the ring");
+        const auto r = b.run({"import", "--file", one});
+        check(r.exit == 0 && b.now().find("key-2") && !b.now().find("key-1") && b.vault->text("key-2") == key('7'), "import passes over KEY-1: " + r.text);
+        check(b.vault->text("KEY-1") == key('5'), "the key of KEY-1 is unchanged");
+        check(b.run({"remove", "KEY-1"}).exit == 0, "KEY-1 is removed");
+        const auto after = b.run({"import", "--file", file("eight.txt", key('8') + "\n")});
+        check(after.exit == 0 && b.now().find("key-3") && !b.now().find("key-1") && !b.vault->has("KEY-1"), "import passes over the removed KEY-1: " + after.text);
+    }
+    // MG-4683: what the store could not say. The list names the labels; a removal keeps a key that can't be compared, and says so.
+    {
+        Bench b(dir / "cannot-say");
+        b.vault->silent = true;
+        const auto list = b.run({"list"});
+        check(list.exit == 0 && has(list.text, "could not say whether keys are stored under") && has(list.text, "\\\"k1\\\", \\\"k2\\\""), "the list says what it does not know: " + list.text);
+        b.vault->silent = false;
+        b.vault->unreadable = true;
+        const auto r = b.run({"remove", "k1"});
+        check(r.exit == 0 && has(r.text, "could not be compared") && has(r.text, "was kept") && b.vault->text("k1") == key('1') && b.now().find("k1")->removed,
+              "remove, a key that can't be compared: " + r.text);
+    }
+    // Both answers of a store that can't be used now end with the exit code for reading and writing.
+    for (const char* code : {"keyring.store_unreadable", "keyring.store_busy"}) check(mg::studio::exitCodeFor(code) == 3, std::string("the exit code of ") + code);
     // An entry from an older version: its removal is explained first, and nothing happens without the flag.
     {
         Bench b(dir / "older-entry");
