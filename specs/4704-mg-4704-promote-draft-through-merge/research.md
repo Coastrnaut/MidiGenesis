@@ -29,6 +29,14 @@
   `orch::ProposalAuthor`), optional for compatibility (FR-007).
 - **Open owner decision**: wording for old records ("author not recorded") instead of today's label.
 
+## Code names behind the spec's answers (moved from the spec, 2026-12-28)
+
+- "The same step as Edit > Merge from branch" is `ws::commitMerge`; the promotion that both modes share is `promoteDraft`. `commitMerge` takes an
+  optional promotion (the rationale) and then records decision kind Promote. MCP and the command line reach it through `runMergeAction`.
+- The author is filled where the session record is built (`src/gui/composer_session.cpp:1090-1110` at 3fc1a5524d); the live announcement took its
+  provider and model at `:878-882`.
+- The MG-2011 check ran for each merge parent at `src/workspace/service.cpp:681-684`.
+
 ## Code facts at 3fc1a5524d (moved from the spec, 2026-12-28)
 
 Part A, Promote draft:

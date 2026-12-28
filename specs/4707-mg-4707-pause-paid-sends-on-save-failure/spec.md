@@ -71,7 +71,7 @@ Autonomous run: each question is answered with a documented default (lead decisi
 - Q: Does the pause also cover the studio's Provider studio test call? → A: Yes when it would reach the Claude API (a
   real billable call); the mock test call is not paused.
 - Q: Which Provider studio sends does that cover? → A (lead decision 2026-12-25, reversible; the batch send added by the
-  outside review on the same reading): the real test call (`runProvider`) and the batch send (`sendBatch`), both
+  outside review on the same reading): the Provider studio's real test call and its batch send, both
   through the same check, refused `persistence.paused` before the payload approval and consent steps; the mock test
   call is not paused. FR-008.
 

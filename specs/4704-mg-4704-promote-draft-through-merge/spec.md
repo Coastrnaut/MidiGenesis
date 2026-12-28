@@ -32,7 +32,7 @@ The code facts behind this are in research.md, "Code facts at 3fc1a5524d".
 Autonomous run: each question is answered with a documented default (lead decision, reversible).
 
 - Q: How does Promote draft answer semantic findings, given the button has no accept step? → A: It refuses with
-  `ws.merge.semantic` (the commitMerge text, listing the findings), stores nothing, and the studio says to review them with
+  `ws.merge.semantic` (the text lists the findings), stores nothing, and the studio says to review them with
   Edit > Merge from branch, where they can be accepted. Promote never accepts findings by itself.
 - Q (2026-12-28, area run): Edit > Merge from branch has no accept step in the studio (only the command line has one), and
   drafts from the generators often have findings, so with the answer above such a draft could never reach main. What
@@ -40,26 +40,26 @@ Autonomous run: each question is answered with a documented default (lead decisi
   the default answer. This replaces the pointer to Edit > Merge from branch. That dialog's own missing accept step is
   MG-5288.
 - Q: How is the promotion still recorded as a promotion (decision kind Promote, the person's rationale) when
-  `commitMerge` records a merge decision? → A: `commitMerge` takes an optional promotion (rationale) and then records
-  decision kind Promote with it, as `promoteDraft` does today; every other caller is unchanged.
+  the shared step records a merge? → A: Promote draft stores through the same step as Edit > Merge from branch. That step
+  takes the person's reason for a promotion as an option and then records a promotion, as before; every other caller is unchanged.
 - Q: What does a fast-forward promotion commit? → A: Exactly the draft's song, as today (MG-834: "a main that has not moved
-  since the merge base takes the draft exactly"), now through `commitMerge`.
+  since the merge base takes the draft exactly"), now through the same step as Edit > Merge from branch.
 - Q: When parts of the draft are left out (locked on main, or outside scope), is the promotion refused or stored as
   partial? → A: Stored as a partial merge (one parent, the settled items remembered), as Edit > Merge from branch does, and
   the studio line names what was left out and why. The draft therefore stays mergeable for the rest.
 - Q: What does a reopened session say for a proposal saved before this change (no author)? → A: It keeps today's label
   from the session's provider mode. Only records written after this change carry the author. Open decision for the
   owner: show "author not recorded" instead (new text).
-- Q: Does the autonomous mode's promote get the same change? → A: Yes; both modes call the one `promoteDraft`, so both
+- Q: Does the autonomous mode's promote get the same change? → A: Yes; both modes share one promotion, so both
   change together, and `core.autonomous_mode` runs as the second regression.
 - Q: Where is the author written into the saved record and with which field name? → A: As an optional object `author`
   (`kind` offline_engine|provider|person, `provider`, `model`, `mock`) on each proposal, filled from the coordinator
-  proposal when the record is built (`composer_session.cpp:1090-1110`); bounded like the other text fields (64 bytes
+  proposal when the record is built; bounded like the other text fields (64 bytes
   for kind, 128 for provider and model). The saved provider and model are the ones the live announcement uses (the
-  proposal's own, else the exchange's profile and model, `composer_session.cpp:878-882`), so the live and the reopened
+  proposal's own, else the profile and model of the request that made it), so the live and the reopened
   approval give the same label (outside review 2026-12-25).
-- Q: A partial promotion has one parent, so the service's MG-2011 check (which runs per merge parent,
-  `src/workspace/service.cpp:681-684`) would not see the draft. Is a rejected draft still refused? → A (lead decision
+- Q: A partial promotion has one parent, so the service's MG-2011 check (which runs per merge parent)
+  would not see the draft. Is a rejected draft still refused? → A (lead decision
   2026-12-25, reversible): Yes. Every promotion, partial or not, runs the MG-2011 rejected-candidate refusal on the
   draft head in the same save as the commit (`ws.promote.rejected`, unchanged text): the change request names the draft
   head it promotes from even when it is not a parent, and the service refuses it there. Nothing is stored.
@@ -184,7 +184,7 @@ Words used below: a *partial merge* is a merge that left parts of the draft out.
 - **FR-008**: A partial (one-parent) promotion MUST still run the MG-2011 rejected-candidate refusal on the draft head,
   in the same save as the commit. Given main moved, a note locked on main and the draft's candidate rejected, When the
   person promotes, Then it is refused `ws.promote.rejected` and main's head is unchanged. Planted-fault test: running the
-  refusal only on merge parents again (today's `service.cpp:681-684`) turns the partial-rejected case of
+  refusal only on merge parents again (as before this change) turns the partial-rejected case of
   `core.collaborative_mode` red.
 
 - **FR-009** (judge 2026-12-26): The promoted version and the session's promotion record MUST be stored in one step, so
@@ -226,7 +226,7 @@ Words used below: a *partial merge* is a merge that left parts of the draft out.
 - The session record schema keeps its name; the author is an optional new field, so older programs ignore it and older
   records load (FR-007).
 - New person-visible text (the left-out line, the question about musical findings) is owner wording.
-- No change to MCP or CLI promotion paths: they already use `runMergeAction`/`commitMerge`. They gain FR-008's
+- No change to MCP or CLI promotion paths: they already use the same step as Edit > Merge from branch. They gain FR-008's
   partial-promotion refusal through the same service check.
 - Privacy and sending: no provider call, send or resend is added; the saved author holds labels only; a restored
   approval never contacts a provider (MG-4147 behaviour kept), and no maker is switched silently (the announcement
@@ -234,4 +234,4 @@ Words used below: a *partial merge* is a merge that left parts of the draft out.
 - Evidence: the CTest output of the tests named in the FRs (part targeted run and the batch gate's run folder) and the
   planted-fault outcomes in the implementing commit messages.
 - Overlaps: MG-834 (promotion), MG-2011 (rejected-candidate refusal), MG-2547 (Promote decision on merges), MG-4263 (Edit
-  > Merge from branch through `commitMerge`), MG-4147 (approval of a restored session), MG-4207 (session record).
+  > Merge from branch through the shared step), MG-4147 (approval of a restored session), MG-4207 (session record).

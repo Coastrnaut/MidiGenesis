@@ -27,7 +27,7 @@ T021 → (T022, T023, T026, T030) → T024 → T025. T014 comes with the gate. T
 - [ ] T021 [US3] Cases in tests/core_standalone/role_loop_resume_check.cpp (MG-4708 block): first write fails and second works (answer used, 1 send, one answered record); first write stored though reported failed (read back, one answered record); both fail (toolloop.record, answer and tokens kept, 1 send, none stored)
 - [ ] T022 [US3] In src/workspace/durable_tool_loop.cpp `afterResponse`: read back (`answeredOnRecord`) and write once more; the crash seam is not retried
 - [ ] T023 [US3] In src/ai/provider/toolloop.cpp and include/midigenesis/ai/toolloop.h: keep the answer in `ToolLoopResult::unrecordedAnswer` and count its usage when the journal refuses it
-- [ ] T024 Plants (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4708/plant-tool-turn.md): no second write → scenario 1 red; no read-back → scenario 2 red; use not counted → scenario 3 red; each restored green
+- [ ] T024 Plants (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4708/plant-tool-turn.md): no second write → scenario 1 red; no read-back → scenario 2 red; answer not kept → scenario 3 red ("the paid answer is kept in memory"); plant-t026-write-after-failed-read.patch → StoredThenReadsFail red; each restored green
 - [ ] T025 Targeted tests: `ctest -R "core\.role_tool_loop_resume|core\.resume_routing|core\.run_trace"` and the studio resume suites (test_composer_resume_run, test_mg4735_one_count, test_run_controls_stop_sends)
 
 - [ ] T026 FR-007 read-back: a failed read writes nothing (src/workspace/durable_tool_loop.cpp); case StoredThenReadsFail in core.role_tool_loop_resume

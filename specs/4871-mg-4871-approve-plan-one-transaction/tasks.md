@@ -53,6 +53,10 @@ User Story 1 (T002-T008).
 
 - [ ] T017 Outside reading of 2026-12-28 (S3): the event `plan.llm.run` for every generation, studio and command line (src/orchestration/llm_song_plan.cpp noteRunStarted, src/gui/ai_song_flow.cpp noteRun, src/cli/studio/studio_song.cpp); window case finishedOfflineRunIsNotOffered, core case (c) in tests/core_standalone/llm_song_plan_check.cpp, tests/cli/studio/song/song_flow_check.cpp
 - [ ] T018 Outside reading of 2026-12-28 (S4): a run that can't be resumed names what can be done; window case runWithoutResumeNamesTheWay
+- [ ] T019 Second outside reading of 2026-12-28 (N1): `planRunTrace` in src/composer/ai_song_flow.cpp, the `never_ran` field in src/gui/composer_session.cpp, the offer and the question in src/gui/ai_song_flow.cpp; core cases in tests/core_standalone/ai_song_flow_check.cpp; window cases olderRunIsNotOfferedAgain, refusedStartOfAPaidRunIsOffered, unclearRunIsAskedOnce
+- [ ] T020 Second outside reading of 2026-12-28 (N2): a note that fails twice is told in the window (src/gui/ai_song_flow.cpp composerUpdated); window case runThatCouldNotBeNotedIsTold
+- [ ] T021 Second outside reading of 2026-12-28 (N3): the command line's words for a note that could not be stored (src/cli/studio/studio_song.cpp, `plan_run_note`); the "unnoted" case in tests/cli/studio/song/song_flow_check.cpp
+- [ ] T022 Second outside reading of 2026-12-28 (N4): an unfinished run has words of its own (src/gui/ai_song_flow.cpp ranAlreadyText); window case runWithoutResumeNamesTheWay
 
 ## How to go on (2026-12-27)
 

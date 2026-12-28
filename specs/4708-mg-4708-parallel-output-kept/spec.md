@@ -7,8 +7,8 @@
 **Status**: Draft
 
 **Input**: MG-4708 (reserve, changed by R254 to: HIGH paid output lost, second read 12 of MG-373). Allocation note:
-`C:/GIT/MidiGenesis-tmp/alloc-after-q.md`, 23:46 and 23:48 entries; lead briefs 2026-12-24 (settle cap; no-limit
-reservation at `provider_budget.cpp:815`).
+`C:/GIT/MidiGenesis-tmp/alloc-after-q.md`, 23:46 and 23:48 entries; lead briefs 2026-12-24 (settle cap; reservation
+of a request without a limit).
 
 
 ## Scope (narrowed by the lead, 2026-12-25)
@@ -28,11 +28,10 @@ MG-4723's own folder exists:
 | FR-005 | the workspace budget layer reserves the same worst case |
 | FR-006, SC-002..SC-004 | full-song and concurrent window requests always carry an output limit (User Story 2) |
 
-Facts for the kept part (research recheck at af1599c324): when the record of a tool turn's answer fails, `afterResponse`
-returns only a failure (`src/workspace/durable_tool_loop.cpp:356-383`) and `runToolLoop` returns at once
-(`src/ai/provider/toolloop.cpp:110-112, 156`), before the text and the tokens are copied (`:163`). The answer exists
-nowhere afterwards, and a resume waits for the person, who may pay for the same turn again. The single-request path
-keeps its answer in memory (`src/orchestration/durable_role_loops.cpp`, `sendRecorded`); the tool path did not.
+Before this change, a tool turn whose answer could not be recorded ended at once, before its text and its tokens were taken over. The answer existed
+nowhere afterwards, and a resume waited for the person, who could pay for the same turn again. A request without tools already kept its answer in
+memory. The code behind this is in research.md, "Code facts at af1599c324".
+
 ## Background
 
 The background for the moved parts is in MG-4723's spec. For this part: the durable tool loop wrote a turn's answered
@@ -49,11 +48,10 @@ These answers concern FR-001..FR-006 and moved with them to MG-4723 (its spec ca
 - Q: When the answer's record fails, is it written again? → A: Once. Before the second write the loop reads whether the
   first write is stored after all, so a turn never has two answered records. Nothing is resent either way (agreed with
   MG-4749's agent, 2026-12-25).
-- Q: Which failure code ends the turn when both writes fail? → A: `toolloop.record`, unchanged:
-  `durable_role_loops.cpp` tells the run of the loss only for that code, and MG-4749 then ends the run so the next role
-  sends nothing. `replyNotRecorded` is true only when both writes failed.
+- Q: Which failure code ends the turn when both writes fail? → A: `toolloop.record`, unchanged: the run is told of the loss only
+  for this code, and only when both writes failed. MG-4749 then ends the run, so the next role sends nothing.
 - Q: Who tells the person? → A: MG-4749's message at the end of the run. It says that the run ended because the answer could not be stored,
-  and that this answer is lost.
+  and that this answer is lost. Asking for that answer again is a new request and is paid again; nothing asks again by itself.
 - Q: Is the box that shows the lost answer part of this id? → A (ruling 497, 2026-12-28, replacing the judge's answer of 2026-12-26): No. It is
   MG-5292. Its text would say the opposite of MG-4749's "That answer is lost", so the owner has to read both together. Built here: the look
   whether the answer is stored after all, the one second write and the counted use.
@@ -102,7 +100,9 @@ FR-001..FR-006 moved to MG-4723 (same folder).
   record is another case: nothing is written again (its test uses the code `toolloop.interrupted`). Given User Story 3,
   When each scenario runs, Then its outcome holds (`core.role_tool_loop_resume`, MG-4708 cases). Planted-fault test: without
   the second write scenario 1 turns red; without the read-back scenario 2 turns red; writing again after a failed read
-  turns the StoredThenReadsFail case red; not counting the usage turns scenario 3 red (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4708/plant-tool-turn.md).
+  turns the StoredThenReadsFail case red; not keeping the answer turns scenario 3 red ("the paid answer is kept in memory").
+  Plants (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4708/): plant-tool-turn.md 1 → scenario 1, 2 → scenario 2, 3 → scenario 3 (kept in memory);
+  plant-t026-write-after-failed-read.patch → StoredThenReadsFail. The counted use has a test (scenario 3) and no plant.
 
 ### Key Entities
 
