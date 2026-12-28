@@ -114,7 +114,9 @@ The person lets the resumed run go on to the end.
 - A change was rejected before the resume: it stays rejected in the list until the run gives it again.
 - A change was approved before the resume: it is in the song, so the song isn't the version of the run any more and Resume isn't offered; the
   reason says so. When the person goes back to that version with Undo or the history, Resume is offered again, and the change stays listed as
-  approved until the run gives it again (FR-001: with its decision).
+  approved until the run gives it again (FR-001: with its decision). When the run stops before that, the change is still listed as approved
+  although it isn't in the song after Undo, and the list doesn't approve it a second time: Redo, while it is offered, or restoring the version
+  with it from the history brings it back.
 - The run ends because its budget is used up, or with an error: as with Cancel, the earlier changes stay.
 - The run is resumed several times: each time what was not replaced stays.
 - A change that was never stored in the song isn't an earlier change in this sense; Resume saves it first or doesn't start (FR-012).
