@@ -835,7 +835,7 @@ void TestVerbReplyKept::newSongThatCannotBeStored() {
     QVERIFY(sendAndWait(*win.panel()));
     QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
     QVERIFY(win.savedFolder().isEmpty() && !doc.workspaceService());
-    QVERIFY2(win.statusText().contains("cannot be created in") && win.statusText().endsWith(kOnlyHere), qPrintable(win.statusText()));
+    QVERIFY2(win.statusText().contains("cannot be created in") && win.statusText().contains(kOnlyHere) && win.statusText().endsWith("press Save the song. Nothing is sent again."), qPrintable(win.statusText()));
     QCOMPARE(win.panel()->keptReplyText().toStdString(), reply);
     QVERIFY(win.isVisible());
     auto* close = win.findChild<QPushButton*>("aiNewSongClose");
