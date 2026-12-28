@@ -64,3 +64,16 @@
 ## Implementation Strategy
 
 US1 alone is already useful: the notice can be ended. US1 and US2 are the feature's core (AC-2). US3 is the part to move out if the three hours aren't enough.
+
+## How to go on (2026-12-27)
+
+Nothing is built. The spec was read from outside (judge-4666-spec.md, against main 69ac74aed6); its eight findings are not worked in yet:
+
+1. F1: an answer counts as arrived when the call has an `answer` line or its closing line holds a fingerprint (MG-5231); FR-001 must not depend on how
+   the amount was booked, because MG-5240 books a server error at its reserve. Order of the joins: MG-5240, MG-5231, MG-4803, then this.
+2. F2: a stop between the reservation and the open line leaves an amount that no line names. It stays counted, so it errs on the safe side. Name it in the
+   edge cases, give it an id of its own, and add a test row.
+3. F3: "Out of scope" needs a row: requests of the AI verbs through Claude Code get no choice here.
+4. F5: MG-4558 is pending, not done. F6: scenarios without a When (US1 3 and 5, US2 3, US3 1 to 3); test rows for FR-003 and FR-013.
+5. F8: this window's own running request isn't in the list; the time of a decision line is never before the last line's.
+6. F4 and F7 are the lead's: the acceptance in the ledger, and which route MG-5228 covers.
