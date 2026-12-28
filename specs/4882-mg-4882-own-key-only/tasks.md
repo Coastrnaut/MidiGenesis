@@ -12,16 +12,16 @@ A box is ticked only when the thing is built and its test has passed.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the rule `ownKeyStored` with the code `keyring.other_key` and its message in `include/midigenesis/ai/key_ring.h` and `src/ai/keys/key_ring.cpp` (FR-001, FR-003, FR-006)
+- [x] T002 Add the rule `ownKeyStored` with the code `keyring.other_key` and its message in `include/midigenesis/ai/key_ring.h` and `src/ai/keys/key_ring.cpp` (FR-001, FR-003, FR-006)
 
 ## Phase 3: User Story 1 - No one else's account pays (P1)
 
 **Goal**: a request that another ring's key would pay is not sent. **Independent test**: `core.r6_multikey_own_key`.
 
-- [ ] T003 [US1] Give the ring session the key store (`setKeyStore`), ask the rule in `preflight` inside the locked change, and make it a policy refusal, in `src/ai/keys/key_ring.cpp` (FR-001, FR-002)
+- [x] T003 [US1] Give the ring session the key store (`setKeyStore`), ask the rule in `preflight` inside the locked change, and make it a policy refusal, in `src/ai/keys/key_ring.cpp` (FR-001, FR-002)
 - [ ] T004 [P] [US1] Compare the key that is read for the send in `src/qt/key_ring_vault.cpp` (FR-004)
 - [ ] T005 [US1] Use `setKeyStore` at the three places of the paid-run tool in `tests/tools/real_validation.cpp` (FR-001)
-- [ ] T006 [P] [US1] Test the key in use, the next key, an entry without a check value and a missing key in `tests/ai/multikey/multikey_check.cpp` and `tests/ai/multikey/multikey.cmake`
+- [x] T006 [P] [US1] Test the key in use, the next key, an entry without a check value and a missing key in `tests/ai/multikey/multikey_check.cpp` and `tests/ai/multikey/multikey.cmake`
 - [ ] T007 [P] [US1] Test a key replaced after the check in `tests/qt/test_credentials_multikey.cpp`
 
 ## Phase 4: User Story 2 - The check before a run says it too (P2)

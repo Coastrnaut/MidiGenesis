@@ -12,24 +12,24 @@ A box is ticked only when the thing is built and its test has passed.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Let `rollback` return a status in `include/midigenesis/ai/claude_connect.h`, and change its implementers in `src/gui/ai_connection.cpp` and `tests/gui/test_connect_claude_dialog.cpp` (FR-003)
+- [x] T002 Let `rollback` return a status in `include/midigenesis/ai/claude_connect.h`, and change its implementers in `src/gui/ai_connection.cpp` and `tests/gui/test_connect_claude_dialog.cpp` (FR-003)
 
 ## Phase 3: User Story 1 - A failed connection never loses a key silently (P1)
 
 **Goal**: the message names what could not be put back. **Independent test**: `test_claude_connect`.
 
-- [ ] T003 [US1] Check the withdrawal, the settings and the key in `rollback`, and name each, in `src/qt/claude_connect_service.cpp` (FR-003)
-- [ ] T004 [US1] Build the message from that result, without "Nothing was changed", in `src/ai/provider/claude_connect.cpp` (FR-003, FR-006)
-- [ ] T005 [US1] Fail when the permission wasn't saved in `src/qt/claude_connect_service.cpp` (FR-002)
-- [ ] T006 [US1] Test the write back, the delete, the permission (both ways), the settings and the good case in `tests/qt/test_claude_connect.cpp`
-- [ ] T016 [US1] Undo a key also when storing it was reported as failed, and judge by what the store holds afterwards, in `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` (FR-003, story 1 scenarios 6 and 7)
-- [ ] T017 [US1] Withdraw a permission also when saving it was reported as failed, only this one, and put back a permission for this session, in `src/qt/consent.cpp`, `src/workspace/consent_store.cpp` and `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` and `tests/qt/test_consent.cpp` (FR-003, edge cases)
+- [x] T003 [US1] Check the withdrawal, the settings and the key in `rollback`, and name each, in `src/qt/claude_connect_service.cpp` (FR-003)
+- [x] T004 [US1] Build the message from that result, without "Nothing was changed", in `src/ai/provider/claude_connect.cpp` (FR-003, FR-006)
+- [x] T005 [US1] Fail when the permission wasn't saved in `src/qt/claude_connect_service.cpp` (FR-002)
+- [x] T006 [US1] Test the write back, the delete, the permission (both ways), the settings and the good case in `tests/qt/test_claude_connect.cpp`
+- [x] T016 [US1] Undo a key also when storing it was reported as failed, and judge by what the store holds afterwards, in `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` (FR-003, story 1 scenarios 6 and 7)
+- [x] T017 [US1] Withdraw a permission also when saving it was reported as failed, only this one, and put back a permission for this session, in `src/qt/consent.cpp`, `src/workspace/consent_store.cpp` and `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` and `tests/qt/test_consent.cpp` (FR-003, edge cases)
 
 ## Phase 4: User Story 2 - A key store that can't be read loses no key (P1)
 
 **Goal**: 0 writes and 0 deletes. **Independent test**: `test_claude_connect`.
 
-- [ ] T007 [US2] Ask the store before anything is stored in `src/qt/claude_connect_service.cpp` (FR-001)
+- [x] T007 [US2] Ask the store before anything is stored in `src/qt/claude_connect_service.cpp` (FR-001)
 - [ ] T008 [US2] Test both refusals in `tests/qt/test_claude_connect.cpp`, and that a locked keyring sees no write in `tests/qt/key_custody_recovery_check.cpp`
 
 ## Phase 5: User Story 3 - "No key" is said only when there is none (P2)
@@ -40,7 +40,7 @@ A box is ticked only when the thing is built and its test has passed.
 - [ ] T010 [US3] Add the state and the key test's answer in `include/midigenesis/qt/ai_account.h` and `src/qt/ai_account.cpp` (FR-005)
 - [ ] T011 [US3] Show it in `src/gui/ai_settings_page.cpp`, `src/gui/panels.h`, `src/gui/panels.cpp` and `src/gui/ai_connection.cpp` (FR-004, FR-005)
 - [ ] T012 [P] [US3] Test the state and the key test in `tests/qt/test_ai_account.cpp`
-- [ ] T013 [P] [US3] Test the four places in `tests/gui/claude_key_routes_check.cpp`
+- [x] T013 [P] [US3] Test the four places in `tests/gui/claude_key_routes_check.cpp`
 
 ## Phase 6: Polish
 
