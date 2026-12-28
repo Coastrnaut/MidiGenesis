@@ -100,6 +100,10 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
 - [ ] T020 Targeted tests: the feature's cases, the workspace/orchestration and qt area tests, backlog.mg_4735.*, through the test
   token with the NOT-OUTSIDE-THE-GATE.txt pattern and the key-store list excluded; `ctest --preset agent-ninja-product` (tests/
   and CMake changed); log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/targeted.log, and the left-out tests named
+- [ ] T025 The part's user path with a kill (cycle-time rule 2(d)): backlog.mg_4650.window_kill_and_restart, a separate studio
+  process sends 2 requests under a limit of 2 and is killed after the second is stored; a new window on the same song sends
+  nothing on opening, counts both requests once, refuses the next before sending, and sends again only after Start a new
+  count; log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/
 - [ ] T021 speckit-converge through the Skill tool; implement anything it appends
 - [ ] T022 Renew the generated lists in a separate last commit
 

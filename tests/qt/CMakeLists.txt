@@ -2230,12 +2230,13 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     # MG-4650: the person's limits hold against what the song used in all its studio windows since the newest renewal
     # (tests/gui/test_mg4650_song_limits.cpp, offscreen, invented keys, MOCK adapter behind Claude at a paid address).
+    # kill_and_restart is the part's user path (cycle-time rule 2(d)): its child studio process is killed after its second request.
     foreach(_sl "restart_refused;restartRefused" "own_period_rows;ownPeriodRows" "renewal_counts_after;renewalCountsAfter"
                 "local_own_count;localOwnCount" "unreadable_between_sends;unreadableBetweenSends" "free_request_goes;freeRequestGoes"
                 "rows_name_profile;rowsNameProfile" "old_song_first_request_goes;oldSongFirstRequestGoes" "new_count_button;newCountButton"
                 "damaged_count_refused;damagedCountRefused" "clock_behind_refused;clockBehindRefused" "scope_words;scopeWords"
                 "lower_limit_no_room;lowerLimitNoRoom" "same_limit_no_room;sameLimitNoRoom" "raise_limit_room;raiseLimitRoom"
-                "new_count_this_song_only;newCountThisSongOnly")
+                "new_count_this_song_only;newCountThisSongOnly" "kill_and_restart;killAndRestart")
         list(GET _sl 0 _sl_name)
         list(GET _sl 1 _sl_slot)
         add_test(NAME backlog.mg_4650.window_${_sl_name} COMMAND mg_studio_tests test_mg4650_song_limits ${_sl_slot})

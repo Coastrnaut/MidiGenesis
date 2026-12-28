@@ -9,7 +9,10 @@
 #include <QSqlQuery>
 #include <QtTest>
 
+#include <QDirIterator>
 #include <QFile>
+#include <QProcess>
+#include <QSaveFile>
 #include <QLabel>
 #include <QPushButton>
 #include <QSpinBox>
@@ -86,6 +89,8 @@ private slots:
     void sameLimitNoRoom();
     void raiseLimitRoom();
     void newCountThisSongOnly();
+    void killAndRestart();
+    void childSendsThenWaits();
 };
 
 // US1 AS2, FR-001/FR-002/FR-006: two requests under a limit of 2, the studio closed and the song opened again: the next request
@@ -432,6 +437,77 @@ void TestMg4650SongLimits::newCountThisSongOnly() {
     const QString said = send(s);
     QVERIFY2(said.startsWith("budget.persistent_refused: "), qPrintable(said));  // A's count did not start again
     QCOMPARE(s.requests.count(), 3);
+}
+
+// Cycle-time rule 2(d), the part's user path with a kill: a separate studio process sends 2 requests under a limit of 2 and is
+// killed (TerminateProcess: no Save, no close, no destructor) right after the second is stored. A new studio window opens the
+// same song folder: opening sends nothing, the song's count holds both stored requests once (nothing written twice, nothing
+// older written back), the next request is refused before anything is sent, and only the person's Start a new count makes room.
+void TestMg4650SongLimits::killAndRestart() {
+    QTemporaryDir t;
+    QVERIFY(t.isValid());
+    const QString ready = QDir(t.path()).filePath("child-sent.txt");
+    QProcess child;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("MG_4650_KILL_DIR"), t.path());
+    // The killed child can't remove its own folder, so it makes it inside this test's folder, which is removed at the end.
+    for (const char* name : {"TEMP", "TMP", "TMPDIR"}) env.insert(QString::fromLatin1(name), QDir::toNativeSeparators(t.path()));
+    child.setProcessEnvironment(env);
+    child.setProcessChannelMode(QProcess::ForwardedChannels);
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_mg4650_song_limits"), QStringLiteral("childSendsThenWaits")});
+    QVERIFY2(child.waitForStarted(30000), qPrintable(child.errorString()));
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(ready) || child.state() == QProcess::NotRunning, 240000);
+    QVERIFY2(QFile::exists(ready), "the child studio ended before it sent its two requests");
+    child.kill();
+    QVERIFY(child.waitForFinished(30000));
+    QVERIFY2(child.exitStatus() == QProcess::CrashExit || child.exitCode() != 0, "the child studio was not killed");
+    QFile f(ready);
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QString childDir = QString::fromUtf8(f.readAll()).trimmed();
+    QVERIFY2(QFileInfo(childDir).isDir(), qPrintable(childDir));
+
+    StudioWindow s;
+    // Every file the killed studio left (the store with its journal files, the settings, the start of the count) as it left it.
+    QDirIterator it(childDir, QDir::Files | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString from = it.next();
+        const QString to = s.d.filePath(QDir(childDir).relativeFilePath(from));
+        QVERIFY(QDir().mkpath(QFileInfo(to).absolutePath()));
+        QVERIFY2(QFile::copy(from, to), qPrintable(from));
+    }
+    s.open(paid(2));
+    if (QTest::currentTestFailed()) return;
+    QTest::qWait(1500);
+    QCOMPARE(s.requests.count(), 0);  // nothing is sent on reopening
+    const QString said = send(s);
+    QCOMPARE(s.requests.count(), 0);
+    QVERIFY2(said.startsWith("budget.persistent_refused: ") && said.contains("your request limit of 2 (this song used 2 in its studio windows since "),
+             qPrintable(said));  // both stored requests count, once
+    QCOMPARE(s.songRecord().size(), std::size_t(0));  // the refusal reserved nothing
+    auto* button = s.w->providerStudio()->findChild<QPushButton*>("studioNewCount");
+    QVERIFY(button);
+    QTest::qWait(5);
+    button->click();
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(s.requests.count(), 1);
+}
+
+// The child of killAndRestart only (it skips unless MG_4650_KILL_DIR is set): sends 2 requests, says where its folder is, waits.
+void TestMg4650SongLimits::childSendsThenWaits() {
+    const QString dir = qEnvironmentVariable("MG_4650_KILL_DIR");
+    if (dir.isEmpty()) QSKIP("the child of killAndRestart; started only by it");
+    StudioWindow s;
+    s.d.setAutoRemove(false);
+    s.open(paid(2));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QSaveFile f(QDir(dir).filePath("child-sent.txt"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(s.d.path().toUtf8());
+    QVERIFY(f.commit());
+    QTest::qWait(240000);  // killed here
+    QFAIL("the child studio was not killed");
 }
 
 MG_QTEST_MAIN(test_mg4650_song_limits, TestMg4650SongLimits)
