@@ -53,11 +53,14 @@ Composition piece() {
 struct Person {
     QString press;  // the words on a button; "Enter" or "Escape" for the key
     QStringList asked;
+    QPointer<QMessageBox> answered;
     QTimer watch;
     Person() {
         QObject::connect(&watch, &QTimer::timeout, &watch, [this] {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
             if (!box || !box->isVisible() || box->objectName() != QLatin1String("recordedTakeDropBox")) return;
+            if (box == answered) return;  // on macOS Escape presses the button with a short animation; a second press would start it anew
+            answered = box;
             asked << box->text();
             if (press == QLatin1String("Enter") || press == QLatin1String("Escape")) {
                 QTest::keyClick(box, press == QLatin1String("Enter") ? Qt::Key_Return : Qt::Key_Escape);

@@ -853,10 +853,11 @@ void TestMg4353Revoke::heldFileDelaysNothing() {
     std::atomic<qint64> stored{-1}, stopped{-1};
     std::atomic<bool> answered{false};
     std::thread watch([&] {
-        while (!answered && (stored < 0 || stopped < 0)) {
+        for (bool last = false; !last && (stored < 0 || stopped < 0);) {
+            last = answered;  // one more look after the answer: where nothing waits for the file, all is done within a few ms
             if (stored < 0 && QFileInfo::exists(entry)) stored = t.elapsed();
             if (stopped < 0 && st.claude->cancels > 0) stopped = t.elapsed();
-            QThread::msleep(5);
+            if (!last) QThread::msleep(5);
         }
     });
     const QString said = st.press(which);
