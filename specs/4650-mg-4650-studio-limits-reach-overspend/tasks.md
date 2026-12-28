@@ -159,6 +159,19 @@ targets touched so far.
 - Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-run-4650-4649.log, green-run-4650-4649.log (first, 5 red),
   green-run2-4650-4649.log, green-run3-4650-4649.log (71 of 71).
 
+- Log names (outside reading of 12-28): the tasks name planned logs; the runs went into combined logs of MG-4650 and MG-4649 in
+  C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/. red-core.log, red-window.log, red-us2.log, red-us3.log = red-run-4650-4649.log
+  (build red-build-4650-4649.log); green-us1.log, green-us2.log, green-us3.log = green-run-4650-4649.log, green-run2-… and
+  green-run3-4650-4649.log (71 of 71; build green-build-4650-4649.log); red-limits-moment.log and green-limits-moment.log
+  (rulings 480 and 481) = the runs in targeted-rest2.log and rerun-rest2.log; targeted.log = targeted-now.log, targeted-rest.log,
+  targeted-rest2.log and rerun-rest2.log; wording-red.log and wording-green2.log as named (A39-A44); the outside reading of 12-28
+  (rulings 483-485, findings 1-9): red3-build.log, red3-run.log, green4-build.log, green4-run.log.
+- The two red `visualhost` rows in targeted-now.log (visualhost.probe_refuses_relative, visualhost.render_missing_package) say
+  "exit code no such file or directory": the midigenesis_visualhost program was not built in that tree yet (it was built at
+  04:56, BUILD-ORDER entry 11). They are not from this work; they passed in the later runs once it was built.
+- Written after the code, so green only (guards): window_rows_profile_fallback (T013, finding of 12-28), and as before
+  window_free_request_goes, both window_kill_and_restart, window_params_new_count, window_new_count_no_song.
+
 ## Phase 7: Convergence
 
 - [ ] T026 List the two failure sentences of Start a new count ("The song's record cannot be opened (<reason>). Nothing was changed." and "The song's record cannot be written (<reason>). Nothing was changed.", src/gui/mainwindow.cpp startNewSongCount) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md per FR-009 (partial)
