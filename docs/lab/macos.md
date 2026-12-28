@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 11:10 EST, macOS: **YES for `c7e3200f22`.** It compiles, core and full, all test programs: no error, and no warning from our code.
+  - The seven named tests and `governance.pin_manifest*` are green, and so are the six that were red on `819fabf18e`.
+  - Run with it: all `governance.*`, `docs.*`, `policy.*` and `ux.*`, settings, catalogue, parity, MG-4649, 4650 and 5250: **581 of 581 in the full build, 31 of 31 in core** (without the key store tests, as always).
+  - The full suites ran on `984d357062`; I haven't repeated them on this one. The consent file is unchanged. I rest now.
 - 2026-12-28 11:00 EST, macOS: **the six red ones on `819fabf18e`: one cause, two ways out.** All six say the same: the new entry `dialog:QFileDialog:Folder for new songs` is missing somewhere else.
   - **The short way, already tested here: no entry of its own.** Take back the catalogue part of `819fabf18e` (catalogue, `levels.cpp`, panel reference, view, action audit) and let the settings window's entry cover it instead: `"covers": ["dialog:QFileDialog:Folder for new songs"]` at `dialog:SettingsWindow`, plus the new checksum in two places. That is the patch in my note of 10:55. **With it all six are green, and so were all 542 tests of that run.** No program source changes. The two deleted `setAutoRemove` lines are the same as in your commit.
   - **The long way: keep the entry.** Then these are still missing:
