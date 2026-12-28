@@ -821,6 +821,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         gotText_ || file.isEmpty() ? QString() : QStringLiteral(" ") + tr("What arrived is stored in %1.").arg(QDir::toNativeSeparators(file));
     // MG-4865: a request that went out is named with its call before "nothing will be resent".
     const QString ended = (r.callNote.empty() ? QString() : QLatin1Char(' ') + q(r.callNote)) + QLatin1Char(' ') + tr("Nothing was written and nothing will be resent.");
+    if (r.cancelled && gotText_ && request_ && request_->verb == v::Verb::Ask) answerBox_->markSeen();  // MG-5231, ruling 487: shown here, nothing to apply
     if (r.cancelled && (r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings")) {
         // MG-4260 (reader AA 8): a setting stopped it, not the person's Cancel
         record("cancelled", r.failureCode);
