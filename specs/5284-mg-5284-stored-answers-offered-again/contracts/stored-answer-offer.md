@@ -6,25 +6,37 @@
   std::vector<std::string> lanes; std::optional<std::pair<std::int64_t, std::int64_t>> ticks; std::vector<std::string> fields;
   std::string dialect; };` (verb `create|ask|section_edit|global_change|brief`)
 - `send(..., const RequestFacts& facts = {})`: the opening line carries the facts of data-model.md; codes and numbers, no text, no path.
-- `TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, std::int64_t call)` with `enum class TakeResult
-  { Taken, NotUnused, NotMarked }`: first marks the studio as running (MG-5306's `markStudioRunning`, which now says whether it worked);
-  `NotMarked` when it can't, and nothing is taken (N1). Then one rename unused → `api-call-<n>[-k].<ms>.taken.txt`, the take time in
-  the name and never earlier than the mark (N9); `NotUnused` when the file isn't unused (another window has it). The claim follows key
-  and call, not the file name.
-- `bool settleTaken(folder, key, call)`: taken → used.
-- `bool giveBackTaken(folder, key, call)`: the taker's own give-back, at once, after a failed Apply or a window closed without storing
-  (N2): taken → unused.
-- `bool giveBackFoundTaken(folder, key, call)`: a file found taken by another studio: taken → unused; for a new song's answer only when
-  every studio running at its take time has ended (MG-5277's `earliestRunningStart`, own studio left out); otherwise, or when the take
-  time can't be read from the name, false and it stays taken.
-- `unusedAnswers(folder, projectId)`: also lists taken files (`taken` true, `takenAt`), the key and the facts; the order of plan.md
+- Every function below names one answer by its key and its own name `api-call-<n>[-k]` (`answer`), never by the call alone: a call
+  number can come again after a lost record, and then `api-call-7.txt` and `api-call-7-2.txt` lie side by side (V2). The claim
+  follows the key and that name.
+- `TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, const std::string& answer)` with `enum class
+  TakeResult { Taken, NotUnused, NotMarked, NotRenamed }`: first marks the studio as running (MG-5306's `markStudioRunning`, which
+  now says whether it worked); `NotMarked` when it can't, and nothing is taken (N1). Then one rename unused →
+  `api-call-<n>[-k].<ms>.taken.txt`, the take time in the name: the later of now and this studio's own mark, so a clock set back does
+  no harm (N9). `NotUnused` when the file isn't unused (another window has it); `NotRenamed` when it is unused but the system refused
+  the rename (V4). For a song with a folder a failed mark or rename never stops the answer from being kept or applied (FR-009).
+- `bool settleTaken(folder, key, answer)`: taken → used.
+- `bool giveBackTaken(folder, key, answer)`: the taker's own give-back, at once, after a failed Apply or a window closed without
+  storing (N2): taken → unused.
+- `bool giveBackFoundTaken(folder, key, answer)`: a file found taken: taken → unused, in this order: look at the file and read the take
+  time from its name, then look at the running studios (MG-5277's `earliestRunningStart`, **this studio included**, V1), then rename
+  exactly the file that was looked at. A new song's answer, and an answer whose record can't be read (treated as a new song's), is
+  given back only when every studio running at its take time has ended; otherwise, when that can't be told, or when the take time
+  can't be read from the name, false and it stays taken. A song's answer with a folder is guarded by the song's lock and given back.
+- `unusedAnswers(folder, projectId)`: also lists taken files (`taken` true, `takenAt`, -1 when the time can't be read), the key, the
+  answer's own name (`answer`) and the facts. A file gets the state and the facts of a request only when its text's sha256 equals the
+  sha256 on that request's answer line; otherwise both are unknown (state empty, `factsKnown` false) (V2). The order of plan.md
   Design 5 is decided in the window after the check.
 - `std::vector<UnusedAnswer> newSongAnswers(const std::filesystem::path& folder)`: unused and taken answers of new songs, newest
-  first.
+  first, under the same sha256 rule (V2); `storingIn` holds the id of an incomplete `song-stored` mark, empty when there is none.
+- `std::vector<UnusedAnswer> storedSongAnswers(const std::filesystem::path& folder, const std::string& songId)`: the unused and taken
+  answers of every key whose completed `song-stored` mark names `songId`, newest first, under the same rule: how a stored song finds
+  the answers of the new song it was through its mark.
 - `Status markSongStoring(folder, key, songId)` and `Status markSongStored(folder, key, songId)`: the two steps of the `song-stored`
   mark; only the id, no path.
-- `answerName` knows `.<ms>.taken.txt`: `forgetAnswers` removes it; `answerOnDisk`, `giveBackNeverSent`, `resendRefusal` and
-  `storeAnswer`'s name check see it.
+- `answerName` knows `.<ms>.taken.txt`, and also a taken name whose time can't be read (`api-call-<n>[-k].taken.txt`, or anything
+  but digits between the name and `.taken.txt`); its take time is then unknown (V3). So `forgetAnswers` removes both, and
+  `answerOnDisk`, `giveBackNeverSent`, `resendRefusal` and `storeAnswer`'s name check see both.
 
 None of them sends, books, settles or closes; the only record line is MG-4803's kept line (`recordAnswer`), written by the window; no
 closing line is written (N6). `openCallsInKey` lets a booked call with a kept line leave the open list also
@@ -38,7 +50,9 @@ when its file is stored; its amount stays booked (ruling 498).
 | Opening, taken file not held | offered like an unused answer (a new song's only when the give-back rule allows) |
 | Opening, a new song's taken file, not certain that every studio of its take time has ended | stays taken; only shown there, with the reason (US3 scenario 4) |
 | Opening, any brought-back answer that can be applied | only checked and shown; nothing kept, taken or written |
-| Apply, but the studio can't mark itself as running | nothing taken; the window says so (N1) |
+| Apply on a new song's answer, but the studio can't mark itself as running or the rename is refused | nothing taken; the window says so (N1, V4) |
+| A fresh edit of a song with a folder whose mark or rename fails | the candidate is stored as today; the next opening finds the answer held (FR-002, V4) |
+| The song or the songs folder is there but can't be read (damaged, in use, drive not connected) | the `song-stored` mark is left as it is; the answer is shown, Apply off, and the window says why |
 | Apply failed, or the New song window closed without storing | the taker gives the file back at once (N2) |
 | Brought-back whole Create or edit, facts known, check accepts it | Apply on; Apply gives the normal preview, locks and question before replacing the song |
 | Edit, song changed since; branch not open or gone | said at the opening beside the answer; Apply off; the answer stays |
@@ -79,15 +93,20 @@ Neither consent words nor words before a Send. Two speak about privacy and wait 
   or delete it." (%1 is the branch's name, while the branch exists)
 - Branch gone: "This answer was made for a branch that this song no longer has, so it can't be applied. You can show, copy, save or
   delete it." (the reader's wording)
-- A new song's answer another studio may be using: "Another studio window may be using an earlier answer for a new song (%1). It is
-  left alone for now. Close the other studio windows and start again to get it back." (the reader's wording)
+- A new song's answer another window may be using: "Another New song window or another studio may be using an earlier answer for a new song (%1). It is
+  left alone for now. Close all studio windows and start again to get it back." (the reader's wording, third reading: this studio too, V1)
 - Kind, place and time (FR-003), for example: "Section edit, Chorus 2, drums, asked 28 December 14:05." (Create: "Create, asked …";
   Global change: "Global change, tempo and key, asked …")
-- What wasn't checked (N7): "Not checked: whether it does what you asked for, because the studio doesn't keep your request."
-  **(privacy, owner's yes: it says the request isn't kept)**
-- The studio can't mark itself (N1): "This answer can't be used right now. Nothing was changed. Try again, or start the studio again."
+- What wasn't checked (N7): "Not checked: whether it does what you asked for. Your request isn't stored with this answer."
+  **(privacy, owner's yes: it says the request isn't stored with the answer; the reader's wording, third reading)**
+- The studio can't mark itself, or the rename is refused (N1, V4): "This answer can't be used right now. Nothing was changed. Try again,
+  or start the studio again."
+- The song or the songs folder can't be read: "The studio can't read the song this answer went into (%1), so it can't tell whether
+  the answer is in it. The answer is only shown; nothing was changed." (builder's default, for the reader)
 - "Put aside", when the pointer rests on it: "Put this answer aside. It won't be offered again; its file stays until you delete it."
   **(privacy, owner's yes: it says the file stays)**
 
 Also about privacy: Decision 1 in wording-gate-12 changes here (the file is renamed only once the song holds it; a brought-back answer
-can be applied), and the opening line gets new facts; the guide's privacy page says so (T026).
+can be applied), and the opening line gets new facts; the guide's privacy page says so (T026): "The record of requests also holds which action asked,
+the branch, the version, the bars, the lanes, what was allowed to change and the chart's format. It holds no text." (the reader's
+wording, third reading) **(privacy, owner's yes)**

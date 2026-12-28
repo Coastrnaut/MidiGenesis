@@ -107,19 +107,20 @@ tests/core/CMakeLists.txt, tests/qt/CMakeLists.txt   test registration
    Global change `fields` (the permitted field names), for Create `dialect`. Codes and numbers only. `model` and `request_sha256` are
    on the line already and are used. An older open line without the facts reads as "facts unknown". The brief part (`ProofEPanel`)
    sends with `brief` (M4).
-2. **Taken state** (FR-001, FR-002, S1). `takeAnswer(key, call)` first marks the studio as running (MG-5306) and refuses when it
-   can't (N1); then one rename `api-call-<n>[-k].txt` to `api-call-<n>[-k].<ms>.taken.txt` holds the take time in the name, never
-   earlier than the mark (N9). `settleTaken` renames taken to `.used.txt`; `giveBackTaken` is the taker's own give-back, at once
+2. **Taken state** (FR-001, FR-002, S1). Every function names one answer by its key and its own name `api-call-<n>[-k]` (V2).
+   `takeAnswer(key, answer)` first marks the studio as running (MG-5306) and refuses when it can't (N1), `NotRenamed` when the rename
+   is refused (V4); for a song with a folder a failed mark or rename never stops a fresh edit's candidate being stored; then one rename `api-call-<n>[-k].txt` to `api-call-<n>[-k].<ms>.taken.txt` holds the take time in the name, never
+   earlier than the mark: the later of now and the mark (N9). `settleTaken` renames taken to `.used.txt`; `giveBackTaken` is the taker's own give-back, at once
    (N2); `giveBackFoundTaken` is the give-back of a file found taken, under FR-009's rule. The panel takes a brought-back answer only
    when the person presses Apply; a fresh edit answer is taken before its candidate is stored, as today (N5). It settles only after the song holds the answer: after `flow_->keep` returns ok for a candidate, after `importChart`
    for a song with a folder, after the New song window stored the song for a song in memory. A failure gives it back (MG-5231 FR-017
-   unchanged). `answerName` knows `.<ms>.taken.txt`, so `forgetAnswers` removes it (privacy) and `answerOnDisk`, `giveBackNeverSent`,
+   unchanged). `answerName` knows `.<ms>.taken.txt` and a taken name without a readable time (V3), so `forgetAnswers` removes it (privacy) and `answerOnDisk`, `giveBackNeverSent`,
    `resendRefusal` and `storeAnswer`'s name check see it (money) (FR-015, M2).
 3. **Resolve at opening** (FR-002, FR-005, S8). In a writing window, before the offer, each unused or taken file of the song (N5) is held when a
    candidate in the song names its request (call **and** request sha256 equal; a discarded candidate counts), or, for Create, when a
    version of the song's history on the recorded branch (for a new song's Create, the main branch of the song its mark names, N3) holds the
    answer's chart byte for byte; held → settle (a taken one) or mark used (an unused one), not held → give back and offer. A new
-   song's taken file found by another studio is given back (`giveBackFoundTaken`) only when `earliestRunningStart` (MG-5277) shows that every studio running at its
+   song's taken file found taken is given back (`giveBackFoundTaken`: the file, then the running studios, then that file renamed) only when `earliestRunningStart` (MG-5277) shows that every studio, this one included (V1), running at its
    take time has ended; when that can't be told it stays taken and the window says so (S3, ruling 508). Read-only: nothing renamed; a
    taken file is shown as taken by another window or left by a stop, never applied. The same test refuses a second keep or apply.
 4. **Brought-back answer checked and shown** (FR-003, S1, S6). At the opening `showKeptAnswer` builds the request from the recorded

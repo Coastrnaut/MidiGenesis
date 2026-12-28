@@ -153,6 +153,21 @@ the sentence, M2's `.taken.txt`).
   window gets neither the used mark nor `told`; the contract's "nothing written" row is for answers that can be applied; plants wait
   for the owner's own yes.
 
+### Session 2026-12-28 (third outside reading, converge-5284-g15.md "Third short reading", V1 to V4)
+
+- Q: Does this studio count when a taken new-song answer is found (V1)? → A: Yes. Every studio that was running at the take time
+  counts, this one included, so a second New song window never gets back an answer the first still holds (FR-009, US3 scenario 4).
+- Q: What names one answer when a call number comes again (V2)? → A: Its key and its own name, the call and the number after the
+  dash. A file gets a request's state and facts only when its text's sha256 equals the sha256 on that request's answer line;
+  otherwise they are unknown (FR-010, FR-004).
+- Q: Is a taken name without a readable time known (V3)? → A: Yes; its take time is unknown and it stays taken, and "Delete all
+  records" removes it (FR-015).
+- Q: What if the rename is refused, and does the running mark guard a song with a folder (V4)? → A: A refused rename has its own
+  answer and the window says the answer can't be used right now. The running mark is for a new song's answer; a song with a folder
+  is guarded by its lock, so there a failed mark or rename never stops the answer being kept or applied (FR-009).
+- Q: What if the song or the songs folder is there but can't be read? → A: The mark is left as it is, the answer is shown, Apply is
+  off and the window says why (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A brought-back answer can be applied (Priority: P1)
@@ -253,7 +268,16 @@ named by nobody.
   gives it back at once (N2). After a stop instead, it is given back and offered by the next New song window once FR-009's
   give-back rule allows.
 - The studio can't mark itself as running when the person presses Apply: nothing is taken, and the window says so (N1).
-- A taken file whose take time can't be read stays taken (N9).
+- A taken file whose take time can't be read stays taken (N9), and "Delete all records" still removes it (V3).
+- A second New song window of the same studio finds the first window's answer taken: it stays taken while this studio runs (V1).
+- The rename at Apply is refused although the file is unused: nothing is taken, and the window says the answer can't be used right
+  now (V4).
+- A fresh edit of a song with a folder whose mark or rename fails: the candidate is stored as today, and the next opening finds the
+  answer held (V4).
+- An old `api-call-7.txt` lies beside a new `api-call-7-2.txt` after a lost record: only the file whose text matches the answer
+  line's sha256 gets the request's facts; the other's facts are unknown, so it can't be applied (V2).
+- The song a mark names, or the songs folder, is there but can't be read: the mark stays, the answer is shown, Apply is off, and
+  the window says why.
 - An older version of the studio doesn't see a taken file; the newer one finds it again.
 - A call number repeats after a new cost record: an old candidate with that number doesn't count as holding the new answer, because
   the request's sha256 differs (FR-002).
@@ -313,11 +337,14 @@ named by nobody.
   found in either: the song wasn't stored, and the answer is offered (N4). No path stands in the mark. Before it takes an answer, the
   studio marks itself as running. If it can't, it doesn't take the answer and says so. The take time is never earlier than that mark
   (N1). A taken file that someone else finds taken MUST be given back only when it is certain that no studio that was running when
-  it was taken still runs; when that isn't certain, it stays taken and the window says so (ruling 508). The panel that took the
-  answer may give it back at once, when its Apply failed or its window closed without storing (N2). Answers of songs without a workspace (MG-5231 FR-014) stay counted only. A new song's answer MUST never
+  it was taken still runs, this studio included (V1); when that isn't certain, it stays taken and the window says so (ruling 508). The panel that took the
+  answer may give it back at once, when its Apply failed or its window closed without storing (N2). The running mark holds for a new song's answer. For a song with a folder, a failed mark or rename never stops the answer from being
+  kept or applied; the next opening finds it held (FR-002) (V4). When the song a mark names, or the songs folder, is there but can't
+  be read (damaged, in use, drive not connected), the mark MUST be left as it is and the answer shown with Apply off and the reason.
+  Answers of songs without a workspace (MG-5231 FR-014) stay counted only. A new song's answer MUST never
   be offered in a song's panel, and a song's answer never in the New song window.
 - **FR-010**: One stored answer MUST be held by at most one panel of a studio at a time, also by a panel made later. A claim follows
-  the answer (its key and call), not the file name.
+  the answer (its key and its own name, the call and the number after the dash, V2), not the file's present name.
 - **FR-011**: A read-only window MUST offer and show, and MUST NOT apply or mark. A taken answer is shown there as taken by
   another window or left by a stop, never applied, and its file keeps its name.
 - **FR-012**: Nothing in this feature may send, resend, book or settle a request; the only call record lines it writes are those of
@@ -330,13 +357,15 @@ named by nobody.
   written: ruling 508 allowed one, and it is left out, since the kept line already takes the call off the open list (N6). A booked call with such a line leaves the
   open list, also when its file is stored; its amount stays booked (ruling 498).
 - **FR-015**: The taken name MUST be known wherever an answer's name is read: "Delete all records" removes a taken answer's text, and
-  the checks that look for an answer on disk before a resend, a give-back of amounts or a store see it.
+  the checks that look for an answer on disk before a resend, a give-back of amounts or a store see it. This holds also for a taken
+  name whose take time can't be read (V3).
 - **FR-016**: The outcome line of a brought-back answer MUST go to the key it lies in.
 
 ### Key Entities
 
 - **Stored answer**: a file in the answers folder of the key its record lies in, named after its request; unused, taken (by a window
-  about to keep or apply it, or left so by a stop, with the time it was taken), or marked used. It carries its key and call.
+  about to keep or apply it, or left so by a stop, with the time it was taken), or marked used. It carries its key and its own name
+  (call and the number after the dash); a request's state and facts belong to it only when its text's sha256 matches (V2).
 - **Request facts**: on the opening line, the facts of FR-004; codes and numbers, no text.
 - **Song-stored mark**: per key, "being stored in <id>", then completed; it ends the key's answers being a new song's.
 - **Song's record of an answer**: the line in the song's own record that names the request a kept candidate or an applied change came

@@ -10,14 +10,16 @@ Facts read in the gate-13 join (`feat/mg-4803-4666-g13`, d68b11878c), corrected 
   N9), used `.used.txt`. Take a brought-back answer only when the person presses Apply (`AiAnswerBox::takeForUse`, before
   `flow_->keep` and before `importChart`), a fresh edit answer before its candidate is stored as today (N5), never at the opening
   (S1, ruling 508); the studio marks itself running first and doesn't take when it can't (N1); settle after the
-  song holds it; resolve taken files at every opening of a writing window. `answerName` learns the taken name, so `forgetAnswers`
+  song holds it; resolve taken files at every opening of a writing window. `answerName` learns the taken name, with or without a
+  readable time (V3), so `forgetAnswers`
   (privacy), `answerOnDisk`, `giveBackNeverSent`, `resendRefusal` and `storeAnswer`'s name check (money) see it (M2).
 - **Rationale**: the rename before the store is what keeps two windows from applying one answer (MG-5231 FR-017); moving it after the
   store would lose that. A stop now leaves a visible taken file, which the next opening resolves against the song.
 - **Alternatives**: a journal of uses (a new file kind, more to keep consistent); marking after the store only (two windows could both
   apply).
 - **Limit**: for a song with a folder, a second studio opens it read-only and renames nothing. For a new song (no lock) a taken file
-  is given back only when every studio running at its take time has ended (MG-5277's `earliestRunningStart`, the take time beside the
+  is given back only when every studio running at its take time has ended, this studio included (V1) (MG-5277's
+  `earliestRunningStart`, the take time beside the
   file); when that can't be told it stays taken and is named (S3, ruling 508).
 
 ## R2 How the song tells that it holds an answer
