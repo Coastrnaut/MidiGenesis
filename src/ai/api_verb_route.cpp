@@ -511,7 +511,7 @@ OpenCall openCallOf(const Json& j) {
 // offers it again when its song opens (ruling 487), so it isn't named as not kept.
 struct AnswerLines {
     std::map<std::int64_t, Json> open, arrived;
-    std::set<std::int64_t> kept, stored;
+    std::set<std::int64_t> kept, stored, unstored;  // unstored: MG-5231's line says the answer came and its file wasn't written
     void take(const Json& r) {
         const std::string event = r["event"].asString();
         const std::int64_t call = r["call"].asInt();
@@ -519,6 +519,7 @@ struct AnswerLines {
         else if (event == "close" && r["answer"].asString() == "arrived") arrived[call] = r;  // no `answer`: an earlier version
         else if (event == "answer" && r["way"].isString()) kept.insert(call);
         else if (event == "answer" && r["stored"].asBool(false)) stored.insert(call);
+        else if (event == "answer" && r["stored"].isBool()) unstored.insert(call);
     }
     void addTo(std::vector<AnswerNotKept>& out, const std::string& project) const {
         for (const auto& [call, close] : arrived) {
@@ -736,6 +737,16 @@ OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
             }
             continue;
         }
+        // g14 reading P1: the answer came and its file couldn't be written, then the studio stopped before its settlement (held,
+        // or no known outcome). Its amount stays listed under MG-4716's rule, and the answer is named as not kept as well, once
+        // (the person's `told` line ends that), because the record tells that it came.
+        if ((c.group == OpenCallGroup::Held || c.group == OpenCallGroup::NoKnownOutcome) && j["answers_recorded"].asBool(false) &&
+            answers.unstored.count(n) == 1 && answers.kept.count(n) == 0) {
+            AnswerNotKept a{c.id, key, c.model, c.keyLabel, c.at};
+            a.mock = c.mock;
+            a.noStoredSong = c.noStoredSong;
+            out.answersNotKept.push_back(std::move(a));
+        }
         out.calls.push_back(std::move(c));
     }
     // T065 (RECHECK c 6): amounts the song's own journal still holds for requests this record doesn't list.
@@ -934,10 +945,13 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
     if (!open && read.answersNotKept.empty() && read.givenBack.empty()) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
-    // Ruling 329: one title for every open call. MG-4803: without one the title names the answers, also beside a damaged or newer line.
-    std::string text = open                         ? "Claude API requests whose record wasn't closed"
-                       : !read.answersNotKept.empty() ? "Claude API answers with no record that they were kept"
-                                                      : "Claude API amounts given back";  // MG-5277
+    // Ruling 329: one title for every open call. MG-4803 (FR-005, as 2d6d019ddf): with no request listed the title names the
+    // answers, also beside a damaged or newer line or an unreadable folder; an amount held for an unlisted request and a missing
+    // record speak of amounts that may have been sent, so they keep MG-4716's title.
+    const bool requests = !read.calls.empty() || read.unlistedHeld > 0 || !read.missingRecord.empty();
+    std::string text = !requests && !read.answersNotKept.empty() ? "Claude API answers with no record that they were kept"
+                       : open                                    ? "Claude API requests whose record wasn't closed"
+                                                                 : "Claude API amounts given back";  // MG-5277
     // RECHECK c 4: every group with calls is named; the 20 listed lines go to the newest calls, newest first in each group,
     // and a group says how many older ones it has.
     constexpr std::size_t kListed = 20;
