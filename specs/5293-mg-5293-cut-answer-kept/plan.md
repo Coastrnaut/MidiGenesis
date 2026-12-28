@@ -89,7 +89,8 @@ tests/core_standalone/*_check.cpp (four files above), tests/gui/test_cut_answer_
 
 1. **Which texts may be stored.** `StructuredResponse::refusedRaw` (new, false) is set in the two places of `src/qt/claude.cpp` that hand over a
    server's body as it came. A text may go into the song when the reply isn't `isolationDenied` and not `refusedRaw`.
-2. **The switch.** `SongSessionPlanner::setKeepUnusedText(bool)`, off by default. `AiSongFlow` switches it on for its planner. Off: byte for
+2. **The switch.** `SongSessionPlanner::setKeepUnusedText(bool)`, off by default. `AiSongFlow` switches it on in one helper that makes its planner; today it is
+   made in three places. Off: byte for
    byte today's records and results. That holds for the command line, whose result says that the song doesn't keep the text (MG-4131).
 3. **What is kept (switch on)**, set as `out.refusedMgl` in `receive()` before `storeResult`:
    - *failed*, no whole plan before it: the cut-off part and this reply's words, joined. This covers the stop codes, a refused reservation, a lock, Cancel or
@@ -107,7 +108,8 @@ tests/core_standalone/*_check.cpp (four files above), tests/gui/test_cut_answer_
    a usable plan empties it; otherwise it keeps what the kept text doesn't cover: all of a reply over 64 KiB, a denied or raw reply (with
    the parts before it), or the part of a failed repair answer when the first plan is the kept text. With the switch off it is emptied as before.
 6. **Compose with AI.** After an outcome with something in `unstoredText`, the box shows it with `storeFailed` false, `setUnused()` and one note (U6 to
-   U9). The message gets one of U1 to U4 after its words of today, also in the branches about a lock and after Cancel. "Show refused
+   U9). The message gets one of U1 to U4b after its words of today, also in the branches that word their own message (a lock, a rate
+   limit, a request held back, Cancel). "Show refused
    plan" is offered when `planTextCanBeRepaired`. The dialog shows U5 above the reasons of a failed attempt. `flowSnapshot` adds the sentence that a refused
    plan has. "The reply held no MGL text to keep" stays for an empty reply only.
 7. **The role's text.** `ToolLoopResult::unusedAnswer`: the text of the last reply when the loop ends without an answer because of that reply (cut off,

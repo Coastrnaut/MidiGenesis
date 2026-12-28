@@ -17,6 +17,7 @@ English texts for the owner's yes, listed with the texts of today in `closeout/w
 | U1 | Compose with AI, after the message about a failed request; the text is kept | Its text is kept in this song: choose Show refused plan to read and repair it locally. |
 | U2 | the same, only the beginning is kept | The beginning of its text (64 KiB) is kept in this song: choose Show refused plan. You can read, copy or save all of it above. |
 | U3 | the same, nothing is kept | Its text isn't kept in the song. You can read, copy or save it above. |
+| U3b | the same, a safety check refused the rest or the rest could not be read; the part before it is kept | The part of its text that came first is kept in this song: choose Show refused plan. You can read, copy or save all of it above. |
 | U4 | the same, the repair request failed; the first plan is kept | The plan that came first is kept in this song: choose Show refused plan to read and repair it locally. |
 | U4b | after U4, when a part of the second answer came | The part of the second answer that came is above. |
 | U5 | dialog "Show refused plan", a failed attempt | The plan request failed (%1, %2). This is the text that had come. |
@@ -32,4 +33,4 @@ English texts for the owner's yes, listed with the texts of today in `closeout/w
 | U13 | after the song is opened again, a failed attempt with a kept text | Its text is kept in this song: choose Show refused plan to read and repair it. (in use today for a refused plan) |
 | P2 to P4 | guides (privacy words) | see the list |
 
-The part of U2, U3, U4b, U12 and U12b that points to the box goes when the box becomes empty, as in MG-5292.
+The part of U2, U3, U3b, U4b, U12 and U12b that points to the box goes when the box becomes empty, as in MG-5292.

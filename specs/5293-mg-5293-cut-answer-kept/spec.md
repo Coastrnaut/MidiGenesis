@@ -154,7 +154,7 @@ copies it or saves it.
   without a request, as for a refused plan.
 - **FR-003**: The message of the tab, also after the song is opened again, MUST say that the text is kept and where, and when only its beginning is.
 - **FR-004**: The attempt's outcome and its failure codes MUST stay as they are (MG-1128): a cut-off plan is no refused plan in the record, in
-  counts or in the command line's result.
+  counts or in the command line's result. The command line MUST behave as before: its records and its result don't change.
 - **FR-005**: When a role's answer brought text and the run didn't use it because it was cut off, declined, refused by a check, failed after a part
   (also on the network in a resumed run), or couldn't be read, the Session tab MUST show the text in MG-5292's answer box when the run has ended, under the role's name.
   The same answer MUST appear once, also when MG-5292 shows it because the song took no record of it.
