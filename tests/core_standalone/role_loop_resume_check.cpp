@@ -513,9 +513,11 @@ MG_TEST_MAIN(role_loop_resume_check) {
         runSession(first, p1);
         const std::size_t before = eventCount(f);
         ai::ScriptedModelProvider model("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        int gateAsked = 0;
         const auto look = [&](const std::string& run, const std::string& modelId) {
             auto cfg = resumed(model, f.policy(run));
             cfg.model = modelId;
+            cfg.mayStartRole = [&] { return ++gateAsked > 0; };  // MG-4707
             return rolesAskedAgain(project(), cfg, f.records(run));
         };
         auto same = look("ck", "");
@@ -527,6 +529,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
         auto none = look("cn", "another-model");
         check(none.ok() && none.value().empty(), "a run without answers has nothing to ask again");
         check(model.calls() == 0 && eventCount(f) == before, "the look sends and records nothing");
+        check(gateAsked == 0, "the look never asks the gate of the run");
 
         std::vector<int> asked;  // the calls that were left
         bool yes = false;

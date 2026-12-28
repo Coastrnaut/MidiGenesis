@@ -411,6 +411,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
     config.looksOnly = true;
     config.resumed = false;
     config.mayGoOn = [left] { return !left->empty(); };  // every loop that sent something was looked at
+    config.mayStartRole = {};                            // MG-4707: the run's own gate is not asked here, so mayGoOn also ends the look before a role
     auto state = CompositionState::create(std::move(song));
     if (!state.ok()) return R::fail(state.error.code, state.error.message);
     Coordinator(*state.state, std::move(config)).run();
