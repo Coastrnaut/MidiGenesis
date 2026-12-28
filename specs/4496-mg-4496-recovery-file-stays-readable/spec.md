@@ -87,6 +87,7 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 3. **Given** scenario 1, **When** the person works on and the computer stops, **Then** the next start offers that work.
 4. **Given** a recovery file with a whole song that another program holds longer than the wait, **When** the studio starts, **Then** the file stays under its name, unchanged, the status bar says that it can't be opened now, and the next start offers the song.
 5. **Given** a recovery file that is kept where it is (it can't be moved, can't be opened now, or was written by a newer version) and a window that wrote its work beside it, **When** the computer stops and the studio starts again, **Then** that work is offered, unless a running window still uses its file; the kept file stays unchanged and is named.
+6. **Given** two recovery files with songs that no running window uses, **When** the studio starts, **Then** the one written last is offered, the other stays unchanged and is named, and after Discard the next start offers the other.
 
 ### Edge Cases
 
@@ -97,7 +98,9 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 - A good file that another program holds longer than the wait (0.25 s in the window), or that this user may not read: it is not moved and the status line says that it can't be opened now; the next start tries it again (FR-006).
 - The file is gone when the move is tried (another window moved it first): nothing is said, and the window goes on with the usual file.
 - A file written by a newer version stays where it is and is named (FR-006).
-- Several files beside the usual one hold songs: the newest is offered and the others stay and are named. A file that a running window writes is not offered while it runs.
+- Several files beside the usual one hold songs: the one written last (the time of the file) is offered and the others stay and are named (FR-010).
+- A file beside the usual one that a running window writes is not offered while it runs. The usual file is offered even then, as before. That a second start offers the usual file of a running window is MG-5305, not this feature.
+- Two studios that start together never take the same file beside the usual one.
 - Another window writes its first autosave in the very instant of this start, and this window sees a torn record: it is moved aside. The other window's next autosave writes into the usual file again (FR-005 compares with the end of the file).
 - A cut stopped by a crash may leave a temporary file beside the recovery file, up to the size of two songs. It is not read.
 - The status line at the start can be replaced by a later status message; the moved file stays where the line said.
@@ -118,7 +121,7 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 - **FR-007**: A song whose record is larger than 256 MiB, or that the limits of a project file can't read back (12,000,000 elements), MUST be refused with an error before any cut, and the file MUST stay as it was.
 - **FR-008**: The form of the records and the rule for damaged records MUST stay as they are.
 - **FR-009**: Reading the end of a recovery file that another program holds for a moment MUST wait for it, as saving does.
-- **FR-010**: At its start the studio MUST look at the usual recovery file and at every recovery file beside it (`recovery-<number>.mgj`) that no running window uses, and MUST offer the newest readable song; the other files MUST stay unchanged and be named.
+- **FR-010**: At its start the studio MUST look at the usual recovery file, and at every recovery file beside it (`recovery-<number>.mgj`) that no running window uses, and MUST offer the readable song of the one written last (the time of the file); the other files MUST stay unchanged and be named.
 
 ### Key Entities
 
