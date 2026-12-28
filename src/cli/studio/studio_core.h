@@ -91,6 +91,9 @@ struct KeyRingAccess {
     std::shared_ptr<ai::KeyVault> vault;
     std::string defaultLedger;
     std::function<Result<std::string>()> readClipboard;
+    std::string testNotice;  // MG-4831: set only for a test's store; every key command shows it as a warning
+    std::string testFolder;    // MG-4831: with a test's store, the only folder whose records are opened (`testNotice` is set)
+    std::string personRecord;  // MG-4831: where the person's own record is; never opened with a test's store
 };
 
 // MG-1140: the render path of `studio listen packet`. The midigenesis_ws host loads the user's FluidSynth library from

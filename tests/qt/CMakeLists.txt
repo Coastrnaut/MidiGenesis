@@ -441,9 +441,7 @@ if(MIDIGENESIS_BUILD_QT)
         mg_apply_flags(mg_real_run)
     endif()
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
-    # Writes to the real Windows Credential Manager (targets named by process id and time, removed afterwards), so it holds
-    # the same lock as the other credential tests. Every file it writes is in its own temporary folder.
-    set_tests_properties(test_real_validation_connect PROPERTIES RESOURCE_LOCK windows-credential-store TIMEOUT 300)
+    set_tests_properties(test_real_validation_connect PROPERTIES TIMEOUT 300)  # its keys stay in memory (MG-4831)
     # MG-642: the real song production mode of the same tool, mock adapters only. The tests in this family write only to
     # their own temporary folders (QTemporaryDir), so they run beside other tests unless a comment names another reason.
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
@@ -547,7 +545,8 @@ if(MIDIGENESIS_BUILD_QT)
     target_compile_definitions(fsa_route PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
     set_target_properties(fsa_route PROPERTIES AUTOMOC ON)
     mg_apply_flags(fsa_route)
-    foreach(_fsa IN ITEMS mock_route:mockRoute dry_run_w:dryRunW song_cap:songCap strict_options:strictOptions resume_identity:resumeIdentity comparison:comparison)
+    foreach(_fsa IN ITEMS mock_route:mockRoute dry_run_w:dryRunW song_cap:songCap strict_options:strictOptions resume_identity:resumeIdentity comparison:comparison
+                         other_program:otherProgram)
         string(REPLACE ":" ";" _fsa_pair "${_fsa}")
         list(GET _fsa_pair 0 _fsa_name)
         list(GET _fsa_pair 1 _fsa_slot)
@@ -2204,6 +2203,20 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     if(TEST test_mg4362_song_changed_refusal)
         set_tests_properties(test_mg4362_song_changed_refusal PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    endif()
+    # MG-4823: after "Remove key" the page never says that Claude is off while another key still works
+    # (tests/gui/test_mg4823_key_removal_says_true.cpp, offscreen, invented keys and a MOCK adapter).
+    foreach(_kr "removed_key_names_the_key_file;removedKeyNamesTheKeyFile" "stopped_file_names_the_stored_key;stoppedFileNamesTheStoredKey"
+                "without_a_file_as_before;withoutAFileTheTextIsAsBefore" "loaded_file_not_used;loadedFileThatIsNotUsed"
+                "old_message_goes;oldMessageGoesWhenAFileIsChosen" "claude_code_stays_on;claudeCodeStaysOn")
+        list(GET _kr 0 _kr_name)
+        list(GET _kr 1 _kr_slot)
+        add_test(NAME backlog.mg_4823.${_kr_name} COMMAND mg_studio_tests test_mg4823_key_removal_says_true ${_kr_slot})
+        set_tests_properties(backlog.mg_4823.${_kr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4823_key_removal_says_true)
+        set_tests_properties(test_mg4823_key_removal_says_true PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
     endif()
     # MG-4287: every request follows the limits and is entered in the song's cost record, or the cost view says that it is not
     # (tests/gui/test_mg4287_every_send_booked.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).

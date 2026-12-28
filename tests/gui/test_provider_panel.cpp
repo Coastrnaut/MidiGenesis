@@ -16,6 +16,7 @@
 #include <QtTest>
 #include <map>
 
+#include "../support/mg4741_counting_stores.h"
 #include "../support/mock_http_server.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
@@ -157,16 +158,11 @@ void TestProviderPanel::apiKeyFieldUsesCredentialStoreOnly() {
 }
 
 void TestProviderPanel::apiKeyWindowsCredentialManagerRoundTrip() {
-#if !defined(_WIN32)
-    QSKIP("Windows Credential Manager only: off Windows no test writes to a real Keychain or Secret Service; "
-          "apiKeyFieldUsesCredentialStoreOnly covers the panel with an in-memory store");
-#endif
     QTemporaryDir d;
     const QString target = "MidiGenesis/test/mg172-" + QUuid::createUuid().toString(QUuid::Id128);
-    auto store = std::make_shared<qt::WindowsCredentialStore>();
+    auto store = std::make_shared<qt::WindowsCredentialStore>(std::make_shared<mgtest::CountingWindowsApi>());  // MG-4831: in memory
     auto o = opts(d, store);
     o.credentialTarget = target;
-    const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });  // also after a failed check (MG-4741)
     {
         MainWindow w(o);
         QVERIFY(!w.models()->hasApiKey());

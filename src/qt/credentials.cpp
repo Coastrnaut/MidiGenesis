@@ -11,6 +11,7 @@
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/qt/studio_profile.h"
@@ -91,6 +92,16 @@ public:
         SecureZeroMemory(blob.data(), static_cast<SIZE_T>(blob.size()));
         return ok ? 0 : (err ? err : ERROR_GEN_FAILURE);
     }
+    unsigned long find(const QString& target) override {  // MG-4683: a damaged or empty value counts as found
+        PCREDENTIALW cred = nullptr;
+        if (CredReadW(reinterpret_cast<LPCWSTR>(target.utf16()), CRED_TYPE_GENERIC, 0, &cred)) {
+            if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+            CredFree(cred);
+            return 0;
+        }
+        const DWORD err = GetLastError();
+        return err ? err : ERROR_GEN_FAILURE;
+    }
     unsigned long remove(const QString& target) override {
         if (CredDeleteW(reinterpret_cast<LPCWSTR>(target.utf16()), CRED_TYPE_GENERIC, 0)) return 0;
         const DWORD err = GetLastError();
@@ -103,11 +114,24 @@ std::shared_ptr<WindowsCredentialApi> makeWindowsCredentialApi() { return std::m
 std::shared_ptr<WindowsCredentialApi> makeWindowsCredentialApi() { return nullptr; }
 #endif
 
+namespace {
+constexpr unsigned long kNotFound = 1168;  // ERROR_NOT_FOUND
+}
+
 WindowsCredentialStore::WindowsCredentialStore(std::shared_ptr<WindowsCredentialApi> api) : api_(std::move(api)) {}
 
 std::optional<QString> WindowsCredentialStore::read(const QString& target) const {
     if (!api_ || mg::ai::credentialRefusal(target.toStdString())) return std::nullopt;
     return api_->read(target);
+}
+
+Result<bool> WindowsCredentialStore::holds(const QString& target) const {
+    if (!api_) return Result<bool>::fail("cred.unsupported", "secure credential storage is only available on Windows");
+    if (mg::ai::credentialRefusal(target.toStdString())) return false;  // MG-4741: as for a read, "nothing stored"
+    const unsigned long err = api_->find(target);
+    if (err == 0) return true;
+    if (err == kNotFound) return false;
+    return Result<bool>::fail("cred.read_failed", "the Windows Credential Manager could not be asked (error " + std::to_string(err) + ")");
 }
 
 Result<bool> WindowsCredentialStore::write(const QString& target, const QString& secret) {
@@ -123,7 +147,6 @@ Result<bool> WindowsCredentialStore::write(const QString& target, const QString&
 Result<bool> WindowsCredentialStore::remove(const QString& target) {
     if (!api_) return false;
     if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
-    constexpr unsigned long kNotFound = 1168;  // ERROR_NOT_FOUND
     const unsigned long err = api_->remove(target);
     if (err == 0) return true;
     if (err == kNotFound) return false;
@@ -131,17 +154,45 @@ Result<bool> WindowsCredentialStore::remove(const QString& target) {
 }
 
 namespace {
-std::function<std::shared_ptr<CredentialStore>()>& platformStoreForTests() {
-    static std::function<std::shared_ptr<CredentialStore>()> make;
+using MakeStore = std::function<std::shared_ptr<CredentialStore>()>;
+MakeStore& platformStoreForTests() {
+    static MakeStore make;
     return make;
 }
+MakeStore& computersStoreForTests() {
+    static MakeStore make;
+    return make;
+}
+
+#ifdef _WIN32
+// MG-4831: holds nothing and keeps nothing; Windows is not asked.
+class ClosedCredentialApi final : public WindowsCredentialApi {
+public:
+    std::optional<QString> read(const QString&) override { return std::nullopt; }
+    unsigned long write(const QString&, const QString&) override { return ERROR_NOT_SUPPORTED; }
+    unsigned long remove(const QString&) override { return kNotFound; }
+};
+#endif
+
+std::shared_ptr<CredentialStore> closedStore() {
+#ifdef _WIN32
+    return std::make_shared<WindowsCredentialStore>(std::make_shared<ClosedCredentialApi>());
+#elif defined(__APPLE__)
+    return std::make_shared<KeychainCredentialStore>(nullptr);
+#else
+    return std::make_shared<SecretServiceCredentialStore>(nullptr);
+#endif
+}
 }  // namespace
-void setPlatformCredentialStoreForTests(std::function<std::shared_ptr<CredentialStore>()> make) { platformStoreForTests() = std::move(make); }
+void setPlatformCredentialStoreForTests(MakeStore make) { platformStoreForTests() = std::move(make); }
+void setComputersCredentialStoreForTests(MakeStore make) { computersStoreForTests() = std::move(make); }
 
 // MG-989: the one place that picks the platform's credential store.
 std::shared_ptr<CredentialStore> makePlatformCredentialStore() {
     if (const StudioProfile* own = studioProfile()) return own->keys;  // MG-5234: never the computer's
     if (const auto& make = platformStoreForTests()) return make();
+    if (mg::ai::noLiveCalls()) return closedStore();  // MG-4831: a test run gets no real store, also not for a test name
+    if (const auto& make = computersStoreForTests()) return make();
 #ifdef _WIN32
     return std::make_shared<WindowsCredentialStore>();
 #elif defined(__APPLE__)

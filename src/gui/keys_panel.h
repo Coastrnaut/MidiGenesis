@@ -31,9 +31,10 @@ public:
     QString summaryText() const;  // the window's summary: what the ring governs and what governs the studio's own sends
 
     QString statusText() const;
+    // Asks before a removal (MG-4864, MG-4683); empty: a question box, with "Keep the key" as the default answer.
+    void setConfirm(std::function<bool(const QString& question)> confirm) { confirm_ = std::move(confirm); }
     QTableWidget* table() const { return table_; }
     QListWidget* rolloverLog() const { return log_; }
-    void setRemoveAsk(std::function<bool(const QString& label)> ask) { removeAsk_ = std::move(ask); }  // empty: a question box
 
 public slots:
     void refresh();
@@ -43,15 +44,15 @@ public slots:
 
 private:
     QString selectedLabel() const;
-    bool askRemove(const QString& label);
+    bool askRemove(const QString& label, const std::string& more);
     void setStatus(const QString& text);
     bool recordNamed();  // MG-4741: false, with a status line, when there is no key-ring record to change
 
     std::shared_ptr<mg::ai::KeyVault> vault_;
     QString ledgerPath_;
     std::function<QString()> clipboard_;
-    std::function<bool(const QString&)> removeAsk_;
     std::function<QDateTime()> now_;
+    std::function<bool(const QString&)> confirm_;
     QTableWidget* table_ = nullptr;
     QLabel* combined_ = nullptr;
     QListWidget* log_ = nullptr;

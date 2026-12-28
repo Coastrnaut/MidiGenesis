@@ -2,7 +2,7 @@
 // driven in process with MOCKS ONLY. The Claude model list is a scripted MOCK transport, the provider adapter is a
 // scripted MOCK installed through the provider factory's test seam, and the local server is a scripted LOOPBACK MOCK
 // (tests/support/mock_http_server.h) on a random 127.0.0.1 port - never port 1234 and never the Claude API. The test
-// credential goes to a unique test-scoped Windows Credential Manager target and must be gone afterwards. Every result
+// credential goes to the practice runs' store in memory (MG-4831) and must be gone afterwards. Every result
 // of these runs is labelled mock; none is a real model result.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
@@ -206,7 +206,7 @@ void TestRealValidationConnect::connectSelectsNewestOpusAndDeletesTestCredential
     const QString target = QString::fromStdString(c["credential"]["target"].asString());
     QVERIFY(target.startsWith("MidiGenesis/test/mg-607-connect-"));
     QVERIFY(target != QString::fromLatin1(qt::kClaudeCredentialTarget));
-    QVERIFY(!qt::WindowsCredentialStore().read(target).has_value());  // a fresh store agrees: nothing left behind
+    QVERIFY(!mgrv::testing::practiceCredentialStore()->read(target).has_value());  // nothing left behind
     // No key text and no account label anywhere in the result; the masked key is not the key.
     QFile rf(QDir(out).filePath("result.json"));
     QVERIFY(rf.open(QIODevice::ReadOnly));
@@ -796,7 +796,7 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     QVERIFY(!ledger.isEmpty());
     const QString prefix = QStringLiteral("MidiGenesis/test/c27-") + QString::number(QDateTime::currentMSecsSinceEpoch()) + QStringLiteral("/ring/");
     const std::string mockKey = "sk-ant-mock-c27-" + std::string(28, '7') + "WXYZ";
-    auto store = std::make_shared<qt::WindowsCredentialStore>();
+    const auto store = mgrv::testing::practiceCredentialStore();
     const QString target = prefix + QStringLiteral("k1");
     const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });  // also after a failed check (MG-4741)
     QVERIFY(store->write(target, QString::fromStdString(mockKey)).ok());

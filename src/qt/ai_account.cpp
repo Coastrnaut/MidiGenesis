@@ -59,23 +59,25 @@ Result<bool> AiAccountService::removeKey() {
     if (!r.ok() && r.error().code == mg::ai::kCredentialRefusedCode) return r;  // MG-4741: a refused read looked like "no key"
     if (store_->read(target_).has_value())
         return Result<bool>::fail("cred.remove_failed", keyStoreWords(QStringLiteral("the stored key is still present after the delete; remove it in Windows Credential Manager")).toStdString());
-    if (!r.ok() && had) return Result<bool>::fail("cred.remove_failed", r.error().message);
+    if (!r.ok()) return Result<bool>::fail("cred.remove_failed", r.error().message);  // MG-4823: also when a locked store cannot be read
     return had;
 }
 
-ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, bool* tokenDeleted) {
-    bool deleted = false;
+ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, TokenRemoval* token) {
+    TokenRemoval outcome = TokenRemoval::None;
     if (!s.localEndpoint.trimmed().isEmpty()) {
         const QString target = compatibleTokenTarget(s.localEndpoint.trimmed());
         const bool had = store_->read(target).has_value();
-        (void)store_->remove(target);
-        deleted = had && !store_->read(target).has_value();
+        const auto removed = store_->remove(target);
+        if (!removed.ok() || store_->read(target).has_value()) outcome = TokenRemoval::StillStored;
+        else if (had || removed.value()) outcome = TokenRemoval::Deleted;
     }
+    if (token) *token = outcome;
     if (s.provider == ProviderChoice::LocalCompatible) s.provider = ProviderChoice::Offline;
+    if (outcome == TokenRemoval::StillStored) return s;
     s.localEndpoint.clear();
     s.localModel.clear();
     s.local = LocalModelSettings{};
-    if (tokenDeleted) *tokenDeleted = deleted;
     return s;
 }
 

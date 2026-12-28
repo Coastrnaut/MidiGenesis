@@ -32,6 +32,12 @@ mg::Result<bool> CredentialKeyVault::remove(const std::string& label) {
 
 bool CredentialKeyVault::has(const std::string& label) const { return read(label).has_value(); }
 
+mg::Result<bool> CredentialKeyVault::stored(const std::string& label) const {
+    if (auto s = mg::ai::validateKeyLabel(label); !s.ok()) return s.error();
+    if (!store_) return mg::Result<bool>::fail("cred.unsupported", "no secure credential store is available");
+    return store_->holds(targetFor(label));
+}
+
 bool CredentialKeyVault::holdsSecret(const std::string& label, const std::string& secret) const {
     auto k = read(label);
     if (!k) return false;
@@ -41,6 +47,16 @@ bool CredentialKeyVault::holdsSecret(const std::string& label, const std::string
     unsigned char diff = 0;
     for (std::size_t i = 0; same && i < stored.size(); ++i) diff |= static_cast<unsigned char>(stored[i] ^ secret[i]);
     same = same && diff == 0;
+    mg::ai::wipeString(stored);
+    return same;
+}
+
+std::optional<bool> CredentialKeyVault::holdsMarked(const std::string& label, const std::string& mark) const {
+    auto k = read(label);
+    if (!k) return std::nullopt;
+    std::string stored = k->toStdString();
+    k->fill(QChar(u'x'));
+    const bool same = mg::ai::keyHasMark(stored, mark);
     mg::ai::wipeString(stored);
     return same;
 }

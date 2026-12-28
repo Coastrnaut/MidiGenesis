@@ -56,6 +56,15 @@ mg_apply_flags(key_ring_busy_check)
 add_test(NAME cli.mg5239_busy_key_ring COMMAND mg_core_tests key_ring_busy_check "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/busy")
 set_tests_properties(cli.mg5239_busy_key_ring PROPERTIES PASS_REGULAR_EXPRESSION "key_ring_busy_check: OK" TIMEOUT 300)
 
+# MG-4756: the five commands while another program changes the same key ring (host double, vault in memory).
+mg_test_program(mg_core_tests keys_race_check "${_mg872_dir}/keys_race_check.cpp")
+target_link_libraries(keys_race_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(keys_race_check)
+add_test(NAME backlog.mg_4756.commands COMMAND mg_core_tests keys_race_check "${CMAKE_CURRENT_BINARY_DIR}/mg_4756/commands")
+set_tests_properties(backlog.mg_4756.commands PROPERTIES PASS_REGULAR_EXPRESSION "keys_race_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg_4683.commands COMMAND mg_core_tests keys_race_check "${CMAKE_CURRENT_BINARY_DIR}/mg_4683/commands" lost-record)
+set_tests_properties(backlog.mg_4683.commands PROPERTIES PASS_REGULAR_EXPRESSION "keys_race_check: OK" TIMEOUT 300)
+
 # The keys panel (offscreen; fake in-memory vault and clipboard; scratch ledger).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests test_r6_keys_panel "${_mg872_dir}/test_keys_panel.cpp")

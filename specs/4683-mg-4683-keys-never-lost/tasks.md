@@ -1,0 +1,79 @@
+# Tasks: A stored Claude key is never lost silently
+
+**Input**: Design documents from `specs/4683-mg-4683-keys-never-lost/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/key-store.md, quickstart.md; MG-4756 merged
+
+**Tests**: requested. Every test uses a key store in memory and records in its own folder; T019 alone writes entries of its own below
+`MidiGenesis/test/<random>` in the Windows Credential Manager, and only the gate runs it.
+
+## Phase 1: Setup
+
+- [ ] T001 Declare `KeyVault::stored`, `StoredCredential` ("made only for keys this call stored; wiped after use"), `AddedKey` ("alreadyStored: the store held exactly this key before"), `askStore` and `storeNewCredential` in include/midigenesis/ai/key_ring.h
+
+## Phase 2: Foundational
+
+- [ ] T002 [P] Add `CredentialStore::holds` for the Windows, Secret Service and Keychain stores in include/midigenesis/qt/credentials.h, src/qt/credentials.cpp, src/qt/credentials_secret_service.cpp and src/qt/credentials_keychain.cpp: true, false for "not found", a fault for anything else; test in tests/qt/key_custody_recovery_check.cpp
+- [ ] T003 Answer `stored` in src/qt/key_ring_vault.cpp and in the three vaults of src/cli_ws/studio_host.cpp
+- [ ] T004 [P] Map `keyring.store_unreadable` and `keyring.store_busy` to the input/output exit code in src/cli/studio/studio_core.cpp
+- [ ] T005 [P] Let the vault double of tests/support/key_ring_writer.h refuse to answer, and report a fault although it stored or deleted
+
+## Phase 3: User Story 1 - Adding a key never replaces another (P1)
+
+**Goal**: the store is asked first, and only an empty label is written
+
+**Independent test**: `backlog.mg_4683.store`, `.race` and `.commands`
+
+- [ ] T006 [P] [US1] Write the `store` and `race` parts of tests/ai/multikey/key_store_check.cpp: another key, the same key (with spaces), a damaged value, a store that cannot answer, a busy store lock, two programs with two records and one label 20 times
+- [ ] T007 [P] [US1] Write the part for a lost record in tests/cli/studio/keys/keys_race_check.cpp: add, dry run and import against stored keys, and no key text in any output
+- [ ] T008 [US1] Implement `askStore`, `storeNewCredential` and `addKeyToRing` in src/ai/keys/key_ring.cpp
+- [ ] T009 [US1] Use them in `keys add` and `keys import` of src/cli/studio/studio_keys.cpp, with the notice of owner text 4
+- [ ] T010 [US1] Show the refusal and the notice in src/gui/keys_panel.cpp, and add both cases to tests/cli/studio/keys/test_keys_panel.cpp
+
+## Phase 4: User Story 2 - Undoing takes back only its own key (P1)
+
+**Goal**: an undo deletes only a value this call stored
+
+**Independent test**: the undo cases of `backlog.mg_4683.store` and `.commands`
+
+- [ ] T011 [P] [US2] Add undo cases to tests/ai/multikey/key_store_check.cpp and tests/cli/studio/keys/keys_race_check.cpp: a key stored before, a key changed by another program, a store that reports a fault although it stored, a third key refused
+- [ ] T012 [US2] Compare before deleting in `takeBackCredentials` in src/ai/keys/key_ring.cpp and pass it label and key from src/cli/studio/studio_keys.cpp
+
+## Phase 5: User Story 3 - Removing never loses the key without its entry (P1)
+
+**Goal**: the answer of the store decides whether a key is gone
+
+**Independent test**: the `remove` part of tests/ai/multikey/key_store_check.cpp
+
+- [ ] T013 [P] [US3] Write the `remove` part of tests/ai/multikey/key_store_check.cpp: a fault although deleted, "nothing deleted" from a store that cannot answer, a damaged value under a removed entry
+- [ ] T014 [US3] Ask `stored` after a deletion that did not say "deleted" in src/ai/keys/key_ring.cpp, and for the leftover notice in src/cli/studio/studio_keys.cpp and src/gui/keys_panel.cpp
+
+## Phase 6: Polish
+
+- [ ] T015 Register `backlog.mg_4683.store|remove|race` in tests/ai/multikey/multikey.cmake and `backlog.mg_4683.commands` in tests/cli/studio/keys/keys.cmake
+- [ ] T016 Build the touched targets and run the tests of quickstart.md
+- [ ] T017 Plant today's behaviour and record that each plant turns its test red: replace a stored key, undo by label, ignore a store that cannot answer, no store lock, no question after a deletion, import by the record only
+- [ ] T018 Renew the generated lists in a separate last commit
+- [ ] T019 Test the Windows stores' own answer below `MidiGenesis/test/<random>`, never below the person's prefix, and remove the entries at the end: the case `theStoreSaysWhetherAnythingIsStored` of tests/qt/test_credentials_multikey.cpp (nothing, a key, a damaged value, another key refused) and scenario 11 of `cli.r6_studio_keys` in tests/cli/studio/keys/keys_cli_check.cpp (lost record). Run by the gate only, not by agents; done when a gate log shows both
+
+## Phase 7: Repairs after the outside reading (2026-12-25)
+
+- [ ] T020 [US2] Build the texts of a failed add or import from the store's answer per label (`stillStoredText`, `stillListedText`) in src/ai/keys/key_ring.cpp and src/cli/studio/studio_keys.cpp; cases in tests/ai/multikey/key_store_check.cpp
+- [ ] T021 [US1] Refuse a label that differs only in upper and lower case, pass over it in an import, and let the test store ignore case (src/ai/keys/key_ring.cpp, src/cli/studio/studio_keys.cpp, tests/support/key_ring_writer.h)
+- [ ] T022 [US3] Put `key_mark` into the entry, compare before deleting, and take the store's lock for a removal, in src/ai/keys/key_ring.cpp; `holdsMarked` in src/qt/key_ring_vault.cpp and the three vaults of src/cli_ws/studio_host.cpp
+- [ ] T023 [US3] Say what happened to the stored key after a removal, and what the store could not say, in src/cli/studio/studio_keys.cpp and src/gui/keys_panel.cpp; cases in tests/cli/studio/keys/keys_race_check.cpp and test_keys_panel.cpp
+- [ ] T025 [US3] Ask before an entry without a check value is removed: `removalQuestion` in src/ai/keys/key_ring.cpp, `--confirm-delete` in src/cli/studio/studio_keys.cpp, the question in src/gui/keys_panel.cpp; cases in tests/cli/studio/keys/keys_race_check.cpp and test_keys_panel.cpp
+- [ ] T024 Plant each of these faults and record its red test: advice without asking the store, exact comparison of labels, deletion without comparison, deletion while "K1" is live, a silent list
+
+## Dependencies
+
+T001 → T002, T003, T008. T006, T007, T011 and T013 can be written once T001 is done. T008 → T009, T010, T012. T014 is independent of T008.
+T020 to T025 come before T016. T015 to T018 come last, in order. T019 is written with T003 and ticked from the gate log.
+
+## Parallel examples
+
+T002 and T004; T006 and T007 (different files).
+
+## Implementation strategy
+
+Phases 1 to 4 belong together: a store that is asked but undone by label would still lose keys. Phase 5 can follow by itself.

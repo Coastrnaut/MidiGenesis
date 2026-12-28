@@ -17,6 +17,7 @@
 #include "write_guard.h"
 
 #include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -27,6 +28,7 @@
 #include <cstdlib>
 #include <cwchar>
 #include <sstream>
+#include <string_view>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -44,6 +46,7 @@
 
 #include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/send_rights.h"
@@ -196,10 +199,18 @@ std::string envText(const char* name) { return mg::platform::getEnv(name).value_
 
 // The isolated test prefix, only when it starts with MidiGenesis/test/ and ends with '/' (it can never point at the
 // production ring prefix or another program's credentials).
-[[maybe_unused]] std::string testPrefix() {
+std::string testPrefix() {
     const std::string p = envText("MIDIGENESIS_KEYRING_TEST_PREFIX");
     if (ai::isTestCredentialTarget(p) && p.back() == '/') return p;
     return {};
+}
+
+// MG-4831: a store below a test name, a file or the real one, takes only made-up keys. Wipes `key` when it is refused.
+constexpr std::string_view kMadeUpKey = "sk-ant-test-";
+Status madeUpKeyOnly(std::string& key) {
+    if (key.compare(0, kMadeUpKey.size(), kMadeUpKey) == 0) return okStatus();
+    std::fill(key.begin(), key.end(), '\0');
+    return Status::fail("cred.test_keys_only", "this test key store takes only made-up keys that start with " + std::string(kMadeUpKey) + "; the key was not stored");
 }
 
 #ifdef _WIN32
@@ -220,6 +231,8 @@ public:
         if (!v.ok()) return v.error();
         std::string blob = std::move(v).take();
         ai::registerSessionSecret(blob);
+        if (ai::isTestCredentialTarget(prefix_))
+            if (auto s = madeUpKeyOnly(blob); !s.ok()) return s;
         const std::wstring target = wide(prefix_ + label);
         std::wstring user = L"MidiGenesis";
         CREDENTIALW c{};
@@ -258,6 +271,19 @@ public:
         CredFree(cred);
         return ok;
     }
+    Result<bool> stored(const std::string& label) const override {  // MG-4683
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        const std::wstring target = wide(prefix_ + label);
+        PCREDENTIALW cred = nullptr;
+        if (CredReadW(target.c_str(), CRED_TYPE_GENERIC, 0, &cred)) {
+            if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+            CredFree(cred);
+            return true;
+        }
+        const DWORD err = GetLastError();
+        if (err == ERROR_NOT_FOUND) return false;
+        return Result<bool>::fail("cred.read_failed", "the Windows Credential Manager could not be asked (error " + std::to_string(err) + ")");
+    }
     // Chore C34: compares the stored blob with `secret` in constant time over the stored length; wipes the copy.
     bool holdsSecret(const std::string& label, const std::string& secret) const override {
         if (!ai::validateKeyLabel(label).ok()) return false;
@@ -270,6 +296,18 @@ public:
             for (DWORD i = 0; i < cred->CredentialBlobSize; ++i) diff |= static_cast<unsigned char>(cred->CredentialBlob[i] ^ static_cast<unsigned char>(secret[i]));
             same = diff == 0;
         }
+        if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+        CredFree(cred);
+        return same;
+    }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {  // MG-4683
+        if (!ai::validateKeyLabel(label).ok()) return std::nullopt;
+        const std::wstring target = wide(prefix_ + label);
+        PCREDENTIALW cred = nullptr;
+        if (!CredReadW(target.c_str(), CRED_TYPE_GENERIC, 0, &cred)) return std::nullopt;
+        std::string k(reinterpret_cast<const char*>(cred->CredentialBlob), cred->CredentialBlob ? cred->CredentialBlobSize : 0);
+        const bool same = ai::keyHasMark(k, mark);
+        SecureZeroMemory(k.data(), k.size());
         if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
         CredFree(cred);
         return same;
@@ -358,6 +396,16 @@ public:
         });
         return ok;
     }
+    Result<bool> stored(const std::string& label) const override {  // MG-4683
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        KeychainQuiet quiet;
+        CfHold q(query(label));
+        CFDictionarySetValue((CFMutableDictionaryRef)q.ref, kSecMatchLimit, kSecMatchLimitOne);
+        const OSStatus st = SecItemCopyMatching((CFDictionaryRef)q.ref, nullptr);
+        if (st == errSecSuccess) return true;
+        if (st == errSecItemNotFound) return false;
+        return refusal(st, "cred.read_failed", "the macOS Keychain could not be asked", "Nothing was changed.").error();
+    }
     // Chore C34: constant-time comparison over the stored length; the local copy is wiped.
     bool holdsSecret(const std::string& label, const std::string& secret) const override {
         bool same = false;
@@ -367,6 +415,11 @@ public:
             for (std::size_t i = 0; i < n; ++i) diff |= static_cast<unsigned char>(p[i] ^ secret[i]);
             same = diff == 0;
         });
+        return same;
+    }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {  // MG-4683
+        std::optional<bool> same;
+        withStored(label, [&](const char* p, std::size_t n) { same = ai::keyHasMark(std::string_view(p, n), mark); });
         return same;
     }
 
@@ -413,13 +466,9 @@ private:
 };
 #endif
 
-#if !defined(_WIN32)
-// Test-only key store off Windows (integrated platform round F3): Linux has no secure key store, and on macOS a test
-// run must never write planted keys into the person's real login Keychain (lead rule 2026-12-07). It exists only
-// for an isolated test run: a valid MIDIGENESIS_KEYRING_TEST_PREFIX (MidiGenesis/test/..., never the production ring
-// prefix) together with MIDIGENESIS_KEYRING_TEST_LEDGER. Each credential is one owner-only file (0600) named by the
-// hex of prefix + label in the folder "<test ledger>.test-vault", so the planted fake keys of the CLI tests never touch
-// a desktop keyring. Without both variables the host still refuses with studio.host.no_key_store (cli.r7_linux_hosts).
+// MG-4831: the key store of a test run, on every platform: a test never writes to this computer's key store. openTestKeyRing()
+// below opens it only with all three settings of a test. Each key is one file in the folder "<test record>.test-vault" (0600
+// off Windows). It takes only made-up keys, so a real key can never end up in such a file.
 class TestFileKeyVault : public ai::KeyVault {
 public:
     TestFileKeyVault(std::string prefix, std::filesystem::path dir) : prefix_(std::move(prefix)), dir_(std::move(dir)) {}
@@ -429,6 +478,7 @@ public:
         if (!v.ok()) return v.error();
         std::string blob = std::move(v).take();
         ai::registerSessionSecret(blob);
+        if (auto s = madeUpKeyOnly(blob); !s.ok()) return s;
         std::error_code ec;
         std::filesystem::create_directories(dir_, ec);
         std::filesystem::permissions(dir_, std::filesystem::perms::owner_all, std::filesystem::perm_options::replace, ec);
@@ -459,6 +509,13 @@ public:
         std::fill(k.begin(), k.end(), '\0');
         return ok;
     }
+    Result<bool> stored(const std::string& label) const override {  // MG-4683
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        std::error_code ec;
+        const bool there = std::filesystem::exists(file(label), ec);
+        if (ec) return Result<bool>::fail("cred.read_failed", "the test key store could not be asked");
+        return there;
+    }
     bool holdsSecret(const std::string& label, const std::string& secret) const override {
         if (!ai::validateKeyLabel(label).ok()) return false;
         std::string k = read(label);
@@ -471,16 +528,20 @@ public:
         std::fill(k.begin(), k.end(), '\0');
         return same;
     }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {  // MG-4683
+        if (!ai::validateKeyLabel(label).ok()) return std::nullopt;
+        std::string k = read(label);
+        if (k.empty()) return std::nullopt;
+        const bool same = ai::keyHasMark(k, mark);
+        std::fill(k.begin(), k.end(), '\0');
+        return same;
+    }
 
 private:
-    std::filesystem::path file(const std::string& label) const {
-        static const char* hexDigits = "0123456789abcdef";
-        std::string name;
-        for (unsigned char c : prefix_ + label) {
-            name += hexDigits[c >> 4];
-            name += hexDigits[c & 15];
-        }
-        return dir_ / name;
+    // Labels that differ only in case are one key, as in the Windows store. A short name keeps the path short on Windows.
+    std::filesystem::path file(std::string label) const {
+        std::transform(label.begin(), label.end(), label.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return dir_ / sha256Hex(prefix_ + label).substr(0, 32);
     }
     std::string read(const std::string& label) const {
         std::ifstream in(file(label), std::ios::binary);
@@ -491,7 +552,6 @@ private:
     std::string prefix_;
     std::filesystem::path dir_;
 };
-#endif
 
 #ifdef _WIN32
 // CF_UNICODETEXT of the clipboard as UTF-8, read without a window; the local copy is wiped by the caller.
@@ -512,63 +572,74 @@ Result<std::string> readClipboardText() {
 }
 #endif
 
+#ifdef _WIN32
+std::shared_ptr<ai::KeyVault> windowsKeyVault(const std::string& prefix) { return ai::guardedKeyVault(std::make_shared<Win32KeyVault>(prefix), prefix); }
+#endif
+
+// The studio's record (QStandardPaths::AppLocalDataLocation of organisation MidiGenesis, application MidiGenesis Studio).
+std::string personRecordPath() {
+#ifdef _WIN32
+    const std::string base = envText("LOCALAPPDATA");
+    if (base.empty()) return {};
+    const fs::path data = pathFromUtf8(base);
+#else
+    const std::string home = envText("HOME");
+    if (home.empty()) return {};
+#ifdef __APPLE__
+    const fs::path data = pathFromUtf8(home) / "Library" / "Application Support";
+#else
+    const std::string xdg = envText("XDG_DATA_HOME");
+    const fs::path data = xdg.empty() ? pathFromUtf8(home) / ".local" / "share" : pathFromUtf8(xdg);
+#endif
+#endif
+    return pathToUtf8(data / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
+}
+
+// MG-4831: a valid test prefix never opens the person's keys or record. No clipboard: a test must not read the person's.
+Result<studio::KeyRingAccess> openTestKeyRing(const std::string& prefix) {
+    using R = Result<studio::KeyRingAccess>;
+    if (!ai::noLiveCalls()) return R::fail("studio.host.no_key_store", "a test key prefix works only in a test run (MG_NO_LIVE_CALLS=1)");
+    studio::KeyRingAccess a;
+    a.testNotice = "this is a test key store: its keys are made up and none of your own keys are shown or changed. If you did not start a test, "
+                   "remove MIDIGENESIS_KEYRING_TEST_PREFIX from the environment";
+    a.personRecord = personRecordPath();
+    a.defaultLedger = envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
+    if (!a.defaultLedger.empty()) {
+        std::error_code ec;
+        a.testFolder = pathToUtf8(fs::absolute(pathFromUtf8(a.defaultLedger), ec).parent_path());
+        a.vault = std::make_shared<TestFileKeyVault>(prefix, pathFromUtf8(a.defaultLedger + ".test-vault"));
+        return a;
+    }
+#ifdef _WIN32
+    // Only the test real.windows_credential_store asks for this: the real store, below the test prefix, no default record.
+    // The setting names the test's own folder; the record is named with --ledger and must lie in it.
+    if (a.testFolder = envText("MIDIGENESIS_KEYRING_TEST_REAL_STORE"); !a.testFolder.empty()) {
+        a.vault = windowsKeyVault(prefix);
+        return a;
+    }
+#endif
+    return R::fail("studio.host.no_key_store", "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; tests never use this computer's key store");
+}
+
 Result<studio::KeyRingAccess> openKeyRing() {
+    if (const std::string test = testPrefix(); !test.empty()) return openTestKeyRing(test);
 #ifdef _WIN32
     studio::KeyRingAccess a;
-    const std::string test = testPrefix();
-    // MG-4741: with MG_NO_LIVE_CALLS=1 only a test prefix reaches the Credential Manager, and without one there is no
-    // default record: the command asks for --ledger.
-    const std::string prefix = test.empty() ? std::string(kRingPrefix) : test;
-    a.vault = ai::guardedKeyVault(std::make_shared<Win32KeyVault>(prefix), prefix);
-    // The studio's ledger (QStandardPaths::AppLocalDataLocation of organisation MidiGenesis, application MidiGenesis
-    // Studio). With a valid test prefix, MIDIGENESIS_KEYRING_TEST_LEDGER replaces it so tests never read the person's.
-    const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
-    if (!testLedger.empty()) {
-        a.defaultLedger = testLedger;
-    } else if (!test.empty()) {
-        a.defaultLedger.clear();  // a test run without a test ledger must pass --ledger
-    } else {
-        const std::string base = envText("LOCALAPPDATA");
-        if (!base.empty() && ai::defaultKeyRingRecordAllowed(prefix)) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
-    }
+    // MG-4741: with MG_NO_LIVE_CALLS=1 the person's store and record stay closed: the command asks for --ledger.
+    const std::string prefix(kRingPrefix);
+    a.vault = windowsKeyVault(prefix);
+    if (ai::defaultKeyRingRecordAllowed(prefix)) a.defaultLedger = personRecordPath();
     a.readClipboard = readClipboardText;
     return a;
 #elif defined(__APPLE__)
     // docs/lab/macos.md MAC-SEC-001: the macOS Keychain (MacKeyVault above; one generic password per label under the
     // same ring prefix). The ledger is where the studio keeps it (AppLocalDataLocation of organisation
     // MidiGenesis, application MidiGenesis Studio). No clipboard reader: `--key-from clipboard` is refused on macOS.
-    // A test run (valid test prefix) never reaches the Keychain: with MIDIGENESIS_KEYRING_TEST_LEDGER it gets the
-    // test-only file store above, without it the host refuses (lead rule 2026-12-07, integrated platform round F3).
     studio::KeyRingAccess a;
-    const std::string test = testPrefix();
-    const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
-    if (!test.empty() && testLedger.empty())
-        return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store",
-                                                   "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; tests never use the Keychain");
-    if (!test.empty()) {
-        a.vault = std::make_shared<TestFileKeyVault>(test, pathFromUtf8(testLedger + ".test-vault"));
-        a.defaultLedger = testLedger;
-        return a;
-    }
     a.vault = ai::guardedKeyVault(std::make_shared<MacKeyVault>(std::string(kRingPrefix)), std::string(kRingPrefix));  // MG-4741
-    {
-        const std::string home = envText("HOME");
-        if (!home.empty() && ai::defaultKeyRingRecordAllowed(kRingPrefix))
-            a.defaultLedger = pathToUtf8(pathFromUtf8(home) / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" /
-                                         "keyring-ledger.json");
-    }
+    if (ai::defaultKeyRingRecordAllowed(kRingPrefix)) a.defaultLedger = personRecordPath();
     return a;
 #else
-    // No secure key store on this platform. An isolated test run (valid test prefix and test ledger) gets the test-only
-    // file store above; everything else is refused as before.
-    const std::string test = testPrefix();
-    const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
-    if (!testLedger.empty()) {
-        studio::KeyRingAccess a;
-        a.vault = std::make_shared<TestFileKeyVault>(test, pathFromUtf8(testLedger + ".test-vault"));
-        a.defaultLedger = testLedger;
-        return a;
-    }
     return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store", "no secure key store on this platform");
 #endif
 }

@@ -20,8 +20,26 @@ add_test(NAME core.key_ring_file COMMAND mg_core_tests key_ring_file_check run $
          "${CMAKE_CURRENT_BINARY_DIR}/key_ring_file")
 set_tests_properties(core.key_ring_file PROPERTIES PASS_REGULAR_EXPRESSION "key_ring_file_check: OK" TIMEOUT 600)
 
+# MG-4756: one change to the key-ring record under its lock (vault in memory, record in the test's own folder).
+mg_test_program(mg_core_tests key_ring_update_check "${_mg871_dir}/key_ring_update_check.cpp")
+target_link_libraries(key_ring_update_check PRIVATE mg_core)
+mg_apply_flags(key_ring_update_check)
+foreach(_part update session processes)
+    add_test(NAME backlog.mg_4756.${_part} COMMAND mg_core_tests key_ring_update_check ${_part} "${CMAKE_CURRENT_BINARY_DIR}/mg_4756/${_part}")
+    set_tests_properties(backlog.mg_4756.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "key_ring_update_check: OK ${_part}" TIMEOUT 300)
+endforeach()
+
+# MG-4683: the key store is asked before a key is stored, and only a key this call stored is taken back.
+mg_test_program(mg_core_tests key_store_check "${_mg871_dir}/key_store_check.cpp")
+target_link_libraries(key_store_check PRIVATE mg_core)
+mg_apply_flags(key_store_check)
+foreach(_part store remove race)
+    add_test(NAME backlog.mg_4683.${_part} COMMAND mg_core_tests key_store_check ${_part} "${CMAKE_CURRENT_BINARY_DIR}/mg_4683/${_part}")
+    set_tests_properties(backlog.mg_4683.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "key_store_check: OK ${_part}" TIMEOUT 300)
+endforeach()
+
 # Planted-key scan over the ledger, the workspace journal, notices, failure texts and a portable archive (Qt: the
-# Windows credential store and the SQLite workspace).
+# credential store and the SQLite workspace).
 if(MIDIGENESIS_BUILD_QT)
     mg_test_program(mg_qt_tests r6_multikey_redaction_check "${_mg871_dir}/multikey_redaction_check.cpp")
     target_link_libraries(r6_multikey_redaction_check PRIVATE mg_core mg_qtsupport mg_workspace_qt Qt6::Core Qt6::Sql)
@@ -30,11 +48,4 @@ if(MIDIGENESIS_BUILD_QT)
              "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/redaction")
     set_tests_properties(governance.r6_multikey_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_multikey_redaction_check: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # Both use the Windows credential store (each under its own UUID prefix) and failed once when run beside each other
-    # under a full parallel run (test_credentials_multikey is registered by tests/qt/CMakeLists.txt). MG-1198: the store is
-    # the shared resource, so the two hold RESOURCE_LOCK windows-credential-store (one at a time with respect to each
-    # other) instead of RUN_SERIAL, and the rest of the suite runs beside them. test_credentials (tests/qt) writes the
-    # same store and failed beside them in gate 2 of 2026-12-23, so it holds the same lock.
-    set_tests_properties(governance.r6_multikey_redaction test_credentials_multikey test_credentials PROPERTIES
-                         RESOURCE_LOCK windows-credential-store)
 endif()
