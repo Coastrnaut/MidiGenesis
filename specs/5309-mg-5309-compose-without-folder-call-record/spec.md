@@ -173,8 +173,10 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - Two studios start at the same moment: both may show the notice. No request is lost and none counts twice.
 - The answer arrived, but its use couldn't be entered: the request keeps its highest possible cost and is named at the next start. Its plan
   is in Kept AI plans.
-- The data folder is moved: the record moves with the kept plans, because both are in the same folder. If the record isn't moved with it, it is
-  missing (User Story 3).
+- The whole application data folder is moved, or deleted: the record, its sign and the kept plans go together. After a move the count goes on; after
+  a deletion the studio is as on a new computer, and the count starts at zero.
+- The person deletes the folder of the locks while a studio runs: another studio can then name a request that still runs. The request keeps its
+  highest possible cost, so the limits are never too wide.
 
 ## Requirements *(mandatory)*
 
@@ -225,7 +227,8 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - **Request row**: model, way, state (entered, leaving, ended, not sent, end unknown), highest possible and real use, times.
 - **Told mark**: says that the person has closed the notice about a request.
 - **Sign of life**: one lock per studio window, held as long as the window or one of its requests lives.
-- **Sign of earlier entries**: a small file beside the person's settings. It says that the record existed, so a missing record is noticed.
+- **Sign of earlier entries**: a small file in the application data folder, outside the record's own folder. It says that the record existed, so
+  a missing record is noticed.
 
 ## Success Criteria *(mandatory)*
 
