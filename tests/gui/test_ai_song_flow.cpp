@@ -280,6 +280,7 @@ private slots:
     void approvalFailureStoresNothing();     // MG-4871 T008
     void readOnlySongStartsNothing();        // MG-4871 T012, FR-006
     void interruptedRunIsNotStartedAgain();  // MG-4871 T016
+    void journalsRefuseWhileSavingFails();   // MG-4707 FR-003 (T008, T018, T019)
 };
 
 void TestAiSongFlow::journey() {
@@ -1407,6 +1408,41 @@ void TestAiSongFlow::interruptedRunIsNotStartedAgain() {
     QVERIFY2(p.flow->statusText().contains("Choose Resume"), qPrintable(p.flow->statusText()));
     QCOMPARE(model->calls.load(), sent);
     QCOMPARE(events(p.svc(), orch::kLlmPlanAdoptedEvent), std::size_t(1));
+}
+
+// MG-4707 FR-003: the request journals that the window hands to its AI pages (the composer tabs and the Compare dock) refuse a
+// new paid request while saving the song fails, and nothing of it is stored; when saving works again they take one.
+void TestAiSongFlow::journalsRefuseWhileSavingFails() {
+    Page p(ownSong());
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    p.doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!p.flow->approvePlan());  // approved, not started: the session's tasks have no request yet
+    settle();
+    const auto sessions = orch::SessionService(p.svc().store()).list().value();
+    QCOMPARE(sessions.size(), std::size_t(1));
+    const auto view = orch::SessionService(p.svc().store()).load(sessions.front().id);
+    QVERIFY(view.ok() && !view.value().tasks.empty());
+    const auto stored = [&p] { return std::move(p.svc().store().read()).take()->attempts(std::nullopt, 100).value().size(); };
+    ws::IntentInput paid;
+    paid.task = view.value().tasks.front().record.id;
+    paid.requestDigest = std::string(64, 'a');
+    paid.reserveMicros = 1000;
+    const auto journals = p.w->findChildren<ComposerServicesProvider*>();
+    QVERIFY2(journals.size() >= 2, "the composer tabs and the Compare dock each have their services");
+    const std::size_t before = stored();
+    for (auto* j : journals) {
+        QVERIFY(j->services());
+        const auto refused = j->services()->journal.recordIntent(paid);
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("ws.journal.persistence"));
+    }
+    QCOMPARE(stored(), before);
+    p.doc().saveTracker()->clearFailure();
+    for (auto* j : journals) {
+        const auto taken = j->services()->journal.recordIntent(paid);
+        QVERIFY2(taken.ok(), taken.ok() ? "" : taken.error().message.c_str());
+    }
+    QCOMPARE(stored(), before + static_cast<std::size_t>(journals.size()));
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)
