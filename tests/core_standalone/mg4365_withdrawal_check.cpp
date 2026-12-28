@@ -153,6 +153,7 @@ int childWriter(const std::vector<std::string>& a) {
             g.provider = "openai-compatible@" + a[5];
             g.destination = "https://" + a[5] + ":443";
             g.model = "m";
+            g.textVersion = kConsentTextVersion;
             g.actor = "studio";
             g.source = "recorded";
             g.recordedAt = "2026-01-01T00:00:00.000Z";

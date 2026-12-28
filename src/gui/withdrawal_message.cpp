@@ -38,7 +38,8 @@ QString withdrawalText(const WithdrawalSaid& s) {
 
 void sayOn(QLabel* line, const QString& text) {
     line->setText(text);
-    line->setAccessibleDescription(text);  // the line has a name of its own, which would hide its text from a screen reader
+    // A name of its own hides the text from a screen reader. In the window the line has none (exposeLabelText): its text is read already.
+    if (!line->accessibleName().isEmpty()) line->setAccessibleDescription(text);
     line->setVisible(!text.isEmpty());
     if (text.isEmpty() || !QAccessible::isActive()) return;
     QAccessibleAnnouncementEvent ev(line, text);

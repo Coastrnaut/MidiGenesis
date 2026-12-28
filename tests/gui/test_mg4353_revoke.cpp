@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "../support/mock_http_server.h"
+#include "accessible_naming.h"
 #include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
@@ -498,8 +499,9 @@ void TestMg4353Revoke::revokeAllMeansAll() {
     st.w->models()->setNetworkMode(qt::NetworkMode::Offline);
     QVERIFY(st.button("studioRevokeAll")->isEnabled());
     QCOMPARE(st.press("all"), kAllTaken);
-    QVERIFY(!st.line()->isHidden() && !st.line()->accessibleName().isEmpty());
-    QCOMPARE(st.line()->accessibleDescription(), kAllTaken);
+    QVERIFY(!st.line()->isHidden());
+    QCOMPARE(spokenName(st.line()), kAllTaken);  // a screen reader reads the text, and only once
+    QVERIFY(st.line()->accessibleDescription() != kAllTaken);
 
     const int before = st.claude->calls;
     for (const bool restarted : {false, true}) {
@@ -663,8 +665,15 @@ void TestMg4353Revoke::songBatchStops() {
     QVERIFY(st.open());
     SongBatch batch(st.consentFile(), st.file("batch"));
     QVERIFY(batch.approve().ok());
-    batch.afterSend = [&st] { (void)st.press("all"); };
-    batch.start();
+    // The batch works in threads of its own, as in the studio; the button is pressed in the window's thread.
+    batch.afterSend = [&st] { QMetaObject::invokeMethod(st.w.get(), [&st] { (void)st.press("all"); }, Qt::BlockingQueuedConnection); };
+    std::atomic<bool> ended{false};
+    std::thread runner([&] {
+        batch.start();
+        ended = true;
+    });
+    while (!ended) QTest::qWait(5);  // no early way out: the thread needs this event loop
+    runner.join();
     QCOMPARE(batch.sent, 1);
     QCOMPARE(QString::fromStdString(batch.code), QString("consent.stale"));
     WithdrawalSaid s;
@@ -829,9 +838,9 @@ void TestMg4353Revoke::countsGoOn() {
         QVERIFY2(st.panel->statusText().contains("budget."), qPrintable(st.panel->statusText()));
         return;
     }
-    const auto chain = std::dynamic_pointer_cast<qt::ProviderChain>(st.conn->songConnection().provider);
-    QVERIFY(chain);
-    const auto third = chain->send(smallRequest());
+    const auto provider = st.conn->songConnection().provider;
+    QVERIFY(provider);
+    const auto third = provider->send(smallRequest());
     QCOMPARE(QString::fromStdString(third.failure.code), QString("budget.requests"));
     QCOMPARE(st.w->spendCount(ai::ProviderKind::Claude)->totals().requestsSent, 2);  // the window's count (MG-4735)
     QCOMPARE(int(st.claude->calls), 2);

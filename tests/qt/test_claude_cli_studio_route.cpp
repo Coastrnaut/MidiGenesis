@@ -382,6 +382,9 @@ private slots:
         Json after = readJson(file);
         QVERIFY(after["consents"]["proj-1"]["withdrawn"].asBool(false));
         after["consents"]["proj-1"]["withdrawn"] = false;
+        // The settings log gets one line more, as before MG-4365.
+        QVERIFY(after["settings_log"].asArray().size() == before["settings_log"].asArray().size() + 1);
+        after["settings_log"] = before["settings_log"];
         QCOMPARE(after.dump(), before.dump());
     }
     // MG-4398: the whole text, letter by letter; the end is what the owner approved on 2026-12-23, the rest is unchanged.
