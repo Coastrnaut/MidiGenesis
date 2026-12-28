@@ -53,7 +53,7 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
   (ws.budget.text / ws.budget.limits); nothing inserted on a refusal
 - [x] T007 [US1] Decorator in src/workspace/provider_budget.cpp: reservationFor copies binding_.span; reserve's refusal mapping sends
   ws.budget.song_exceeded / song_cost_unknown to budget.persistent_refused (LimitExceeded) with the ledger's sentence unchanged
-- [ ] T008 [US1] Window in src/gui/mainwindow.cpp enterInSongRecord: span from o.budget (maxRequests, maxTotalTokens, maxCost to
+- [x] T008 [US1] Window in src/gui/mainwindow.cpp enterInSongRecord: span from o.budget (maxRequests, maxTotalTokens, maxCost to
   micros rounded down), its places, the chain's way and the currency; the window's own period stays record-only
 - [x] T009 [US1] Green run of T003/T004 logged in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-us1.log
 
@@ -77,7 +77,7 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
 
 - [x] T016 FR-012: limitReachedText's earlier-cost sentence without "or open the studio again to start a new count" in
   src/ai/keys/budget.cpp, and every test that expects the old words updated; plant p12-restart-advice.patch
-- [ ] T017 FR-013: the span bound only for a paid destination in src/qt/provider_factory.cpp (with
+- [x] T017 FR-013: the span bound only for a paid destination in src/qt/provider_factory.cpp (with
   include/midigenesis/qt/provider_factory.h); backlog.mg_4735.* run unchanged and green; plant p13-free-span.patch (span for every
   destination) turns backlog.mg_4650.window_free_request_goes red
 - [x] T023 [US1] Red first (FR-014, FR-015, FR-016; rulings 480 and 481): core cases backlog.mg_4650.core_old_history_not_counted
@@ -89,13 +89,13 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
   once), window_damaged_count_refused, window_clock_behind_refused, window_scope_words, window_lower_limit_no_room,
   window_same_limit_no_room (the page's "Use these limits" again), window_raise_limit_room, window_new_count_this_song_only (two
   songs of one install: the press in one leaves the other refused); red log $H/red-limits-moment.log
-- [ ] T024 [US1] Implement FR-014/FR-015/FR-016: SongSpan::countFrom (the kept first-check moment per way beside the person's
+- [x] T024 [US1] Implement FR-014/FR-015/FR-016: SongSpan::countFrom (the kept first-check moment per way beside the person's
   settings, written once when missing, never moved by a limit); ProviderBudgetLedger::startNewSongCount (a person only; one
   `budget.count_restarted` event of the window's period) counted by the song's total like a renewal; the refusal sentences; the
   button and its sentence on both pages, acting on the window's own song and window count; green log $H/green-limits-moment.log
-- [ ] T018 docs/guides/ai-composer.md: the restart sentence holds for songs with a workspace; known limits (no workspace, test
+- [x] T018 docs/guides/ai-composer.md: the restart sentence holds for songs with a workspace; known limits (no workspace, test
   batches, no renewal action) named
-- [ ] T019 Words: every new or changed sentence (plan.md §Owner texts 1-4) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md
+- [x] T019 Words: every new or changed sentence (plan.md §Owner texts 1-4) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md
   (when shown, words, before)
 - [ ] T020 Targeted tests: the feature's cases, the workspace/orchestration and qt area tests, backlog.mg_4735.*, through the test
   token with the NOT-OUTSIDE-THE-GATE.txt pattern and the key-store list excluded; `ctest --preset agent-ninja-product` (tests/
@@ -193,19 +193,26 @@ targets touched so far.
 
 ## Phase 9: Second reading of 12-28 (findings 12-14, CHK004)
 
-- [x] T030 Red first: window cases backlog.mg_4650.window_read_only_after_no_song_verbs (AI verbs session kept with no song, then a song opened read-only, then Ask, Prepare, Send: 0 requests, nothing held, the panel names why), window_read_only_held_connection (a song-flow connection kept while the window had no song folder, so its song could still be written, sends nothing once the held song is opened there read-only; the song flow and Compose too; a window keeps its song, so the way back is the one the refusal names: the other window lets go, and the song opened again sends and is counted) and window_read_only_new_count_words; the words of finding 14 in core_read_only and window_read_only_nothing_paid; red log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red6-run.log
+- [x] T030 Red first: window cases backlog.mg_4650.window_read_only_after_no_song_verbs (AI verbs session kept with no song, then a song opened read-only, then Ask, Prepare, Send: 0 requests, nothing held, the panel names why), window_read_only_held_connection (a song-flow connection kept while the window had no song folder, so its song could still be written, sends nothing once the held song is opened there read-only; the song flow and Compose too; then the refusal's way out walked as it names it: that window closed, this one closed too, the studio started again and the song opened, which sends and is counted; finding 15) and window_read_only_new_count_words; the words of finding 14 in core_read_only and window_read_only_nothing_paid; red log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red6-run.log
 - [x] T031 Finding 12: openSongKey() (src/gui/ai_connection.cpp) answers "read-only <id>" for a read-only song; every paid connection of the window asks before each request whether the song shown is read-only here (ProviderChainOptions::songReadOnlyNow, BudgetedProvider::setSongReadOnlyNow, src/gui/mainwindow.cpp); green log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green6-run.log
 - [x] T032 Finding 13: the AI verbs panel shows the reason the Claude API route keeps (VerbRoute::unavailable, src/gui/ai_verb_panel.cpp); green log as T031
 - [ ] T033 Finding 14: the read-only sentence true for every cause (A48), Start a new count in a read-only window says so, the guide's two sentences (A44); the words in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md and wording-gate-12.md; green log as T031
-- [ ] T034 CHK004: spec.md says how an uncertain request counts (Edge Cases); read only
+- [x] T034 CHK004: spec.md says how an uncertain request counts (Edge Cases); read only
 
-Note for the reader (12-28, 09:25 EST), in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/: red6-run.log (5 red, each on its own
-check; window_read_only_held_connection red with provider.live_refused: the kept connection reached the adapter, finding 12 itself)
-and red6b-run.log (window_read_only_after_no_song_verbs, after its set-up fix 47f5349f2c, red on 1 request sent by Ask); green6-run.log
+Note for the reader (12-28, 09:25 EST), in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/: red6-run.log (6 run, 5 red: four on
+their own check, window_read_only_held_connection among them with provider.live_refused: the kept connection reached the adapter,
+finding 12 itself; window_read_only_after_no_song_verbs only on its missing cost limit) and red6b-run.log (that case after its
+set-up fix 47f5349f2c, red on its own check: 1 request sent by Ask); green6-run.log
 (118 of 118 at w-4783 a3e773d45a, which holds 989ba18381: window_read_only_held_connection's second half had attached a second song
 to a window that already had one and was repaired, its first half, the one that was red, unchanged) and green6b-run.log;
-area6-run.log (1995 of 1997: core.mcp_usability_standalone and core.mcp_authoring_standalone red only because test-temp's lane
+area6-run.log (1997 selected: 1994 passed, 1 skipped (fullsong.fsc_qualify_local), 2 red: core.mcp_usability_standalone and core.mcp_authoring_standalone red only because test-temp's lane
 folders had been emptied to free disk; area6b-run.log after the folders were made again: both pass). test_held_folder passes in
 area6 with its repair bd267aefa5. T033's tests are green in green6; its guide sentences are text for the reader. T020 stays open:
 the build token refuses a full build outside an integ-* or perf-* folder, so `agent-ninja-product` is left to the integration
 build and the gate.
+
+Third reading of 12-28 (findings 15 and 16), repaired in 97751902c6: the refusal's way out, the guide (with the damaged song and
+File > Restore Backup as New Workspace), the contract, the spec clarification, the two tests that quote the words, and
+window_read_only_held_connection walking the way out; test_held_folder shortHolds got upgradeCopy's bounded second try. Only a
+syntax check here (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/syntax7.log); built and run in slot-4 with the candidate. T033
+waits for a reader to see this repair.
