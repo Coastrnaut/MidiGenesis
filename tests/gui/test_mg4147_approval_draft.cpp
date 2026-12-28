@@ -214,6 +214,14 @@ std::optional<ws::SessionProposalRecord> storedDraft(StudioDocument& doc, const 
         if (QString::fromStdString(p.id) == id && p.candidateRevision) return p;
     return std::nullopt;
 }
+// MG-4704 T024: the open change that ResumeResponder proposed through its tool.
+int providerRow(const ComposerSessionService& s) {
+    const auto rows = s.proposalRows();
+    for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+        if (rows[static_cast<std::size_t>(i)].approvable && rows[static_cast<std::size_t>(i)].summary.contains(QStringLiteral("draft-check bass colour"))) return i;
+    return -1;
+}
+
 // MG-4319: while this lives, the song takes everything except a draft of the composer session (another program's rule in
 // the song file).
 class NoSessionDrafts {
@@ -763,6 +771,51 @@ private slots:
             QVERIFY(!spy.isEmpty());
             QVERIFY2(spy.last().at(1).toString().contains(QStringLiteral("offline engines")), qPrintable(spy.last().at(1).toString()));
         }
+    }
+
+    // MG-4704 T024: the same with a change that a model proposed: approved after reopening, without touching the saved record,
+    // it is announced with the same provider and model as when it is approved in the window that asked for it.
+    void reopenProviderAuthorUntouched() {
+        QString said[2];
+        for (const bool reopen : {false, true}) {
+            QTemporaryDir dir;
+            QVERIFY(dir.isValid());
+            const auto approve = [&](ComposerSessionService& svc) {
+                QSignalSpy spy(&svc, &ComposerSessionService::aiChangeDecided);
+                const int row = providerRow(svc);
+                QVERIFY2(row >= 0, qPrintable("the model's change is not open: " + svc.statusText()));
+                ComposerSessionPanel view(&svc);
+                QVERIFY2(view.approveRow(row), qPrintable(svc.statusText()));
+                QVERIFY(!spy.isEmpty());
+                said[reopen ? 1 : 0] = spy.last().at(1).toString();
+            };
+            {
+                StudioDocument doc;
+                QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok());
+                ComposerSessionService svc(&doc);
+                ComposerSessionService::StartParams p;
+                p.useProvider = true;
+                p.useTools = true;
+                p.providerCalls = 32;
+                p.roles = orch::aiSongSessionRoles();
+                QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kSessionPlan), p, std::make_shared<ResumeResponder>(-1), QStringLiteral("author-model")),
+                         qPrintable(svc.statusText()));
+                waitIdle(svc);
+                if (!reopen) approve(svc);
+                if (QTest::currentTestFailed()) return;
+                waitIdle(svc);
+                QVERIFY(doc.flushAutosave());
+            }
+            if (!reopen) continue;
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok());
+            ComposerSessionService svc(&doc);
+            svc.restoreFromWorkspace();
+            approve(svc);
+            if (QTest::currentTestFailed()) return;
+        }
+        QVERIFY2(said[0].contains(QStringLiteral("author-model")), qPrintable(said[0]));
+        QCOMPARE(said[1], said[0]);
     }
 
     // (c) After an approval in the window the studio closes; reopened, the other open changes are approved from the saved
