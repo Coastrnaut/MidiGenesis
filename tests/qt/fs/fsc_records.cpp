@@ -1174,17 +1174,23 @@ void TestFscRecords::missingAmount() {
 // MG-5239 FR-027 (ruling 477): the program ended before a dear answer was on its key, and the line about the answer was cut off. The next
 // start stops, a person corrects the records, and the run after that books the missing part, once.
 void TestFscRecords::missingAfterADamagedLine() {
-    const auto back = qScopeGuard([] { mgrv::testing::setMockAnswerModel({}); });
-    const auto go = [&](const QString& ledger, const QString& asked, const char* answers) {
-        mgrv::testing::setMockAnswerModel(answers);
-        return run(setOption(ringMock(ledger, fresh("cut"), "window_ok", oneKey(), "5"), "--model", asked));
-    };
+    const auto go = [&](const QString& ledger) { return run(ringMock(ledger, fresh("cut"), "window_ok", oneKey(), "5")); };
     const auto spent = [](const QString& file) {
         const auto l = ai::loadKeyRingLedger(file.toStdString());
         return l.ok() ? l.value().find("k1")->spentMicros : std::int64_t(-1);
     };
     const QString ledger = ring(), spend = spendOf(ledger), control = ring();
-    QCOMPARE(go(ledger, "claude-sonnet-5-5", "claude-opus-5-5"), 3);
+    // One request of a run; a dearer model answers with more output than was reserved, so the key's reservation isn't enough.
+    ai::StructuredResponse dear;
+    dear.ok = true;
+    dear.text = "an invented answer";
+    dear.model = "claude-opus-5-5";
+    dear.stopReason = ai::StopReason::EndTurn;
+    dear.usage = {100, 5000, 0, 0, true};
+    mgrv::testing::setProbeAnswer(dear);
+    const auto sent = mgrv::testing::wireProbe({"--mock", "yes", "--model", "claude-sonnet-5-5", "--share", "research", "--key-ring-ledger", ledger, "--now-utc", kMockNowUtc,
+                                                "--through-ring", "yes", "--out", fresh("cut-first")}, 1, mgrv::testing::WireProbeMode::Given);
+    QCOMPARE(QString::fromStdString(sent[0].code), QString("ok"));
     const std::int64_t whole = spent(ledger);
     Json request, result, booked;
     for (const Json& line : readLines(spend)) {
@@ -1209,12 +1215,12 @@ void TestFscRecords::missingAfterADamagedLine() {
         file.value().ledger.find("k1")->reservedMicros = held;
         QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), file.value().ledger).ok());
     }
-    QCOMPARE(go(ledger, "claude-opus-5-5", ""), 3);
+    QCOMPARE(go(ledger), 3);
     QVERIFY(spyZero() && spent(ledger) == 0);
     QCOMPARE(run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", strOf(request["id"])}, "spend-total"), 0);
     for (int i = 0; i < 2; ++i) {
-        QCOMPARE(go(control, "claude-opus-5-5", ""), 0);
-        QCOMPARE(go(ledger, "claude-opus-5-5", ""), 0);
+        QCOMPARE(go(control), 0);
+        QCOMPARE(go(ledger), 0);
         QCOMPARE(spent(ledger), spent(control) + missing);
     }
 }
