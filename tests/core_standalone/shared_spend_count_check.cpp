@@ -251,8 +251,9 @@ int said() {
     CHECK(text == "your cost limit of 1 cannot be checked: this model has no price; nothing was sent. The limit is set in the Provider studio (Cost and budget)");
     CHECK(unlimited.budget.send(request("no-price")).ok);
     text = page.budget.send(request()).failure.message;
+    // MG-4650 (FR-012): no sentence advises opening the studio again to start a new count.
     CHECK(text == "your cost limit of 1 USD cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in the "
-                  "Provider studio (Cost and budget), or open the studio again to start a new count");
+                  "Provider studio (Cost and budget)");
     // An open batch without a price: opening the studio again would load it again, so the way out is its results.
     BudgetTotals open;
     open.requestsSent = open.unknownCostAttempts = 1;

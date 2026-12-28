@@ -514,9 +514,11 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   two pages never pass a limit together; the second one is refused, not kept waiting.
   With a connected Claude model you have a limit without setting one: 50 requests and 2,000,000 tokens for all pages together.
   Raise them in the advanced parameters if a long composer run needs more.
-  The count begins when you open the studio and ends when you close it. A changed limit, price, account, model or song does not start it again;
+  The window's count begins when you open the studio. A changed limit, price, account, model or song does not start it again;
   a composer run that is going keeps the limits it started with. A second window has a count of its own, and so has a local model.
-  With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit or open the studio again.
+  A paid request in a song with a song folder also counts what the song used in its earlier studio windows since the last renewal,
+  so closing and opening the studio makes no room (see Cost and token view below).
+  With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit.
   A test batch that is still open counts until you get its results, also after you open the studio and its song again.
   When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
   Claude Code has its own usage limits.
