@@ -117,6 +117,7 @@ private slots:
     void newCountButton();
     void damagedCountRefused();
     void clockBehindRefused();
+    void readOnlyNothingPaid();
     void scopeWords();
     void lowerLimitNoRoom();
     void sameLimitNoRoom();
@@ -396,6 +397,38 @@ void TestMg4650SongLimits::clockBehindRefused() {
     static const QRegularExpression readable(R"(count \(\d{4}-\d\d-\d\d \d\d:\d\d UTC\))");  // A40: as a person reads it
     QVERIFY2(readable.match(said).hasMatch(), qPrintable(said));
     QCOMPARE(s.requests.count(), 1);
+    // Ruling 484 (outside reading of 12-28, finding 2): the clock is right and only the kept moment was ahead; the sentence names the
+    // button, and after the press the song is not blocked, because the press counts by its place in the song's record.
+    QVERIFY2(said.contains("Set the clock right, or choose Start a new count beside your limits to count this song again from 0"), qPrintable(said));
+    auto* button = s.w->providerStudio()->findChild<QPushButton*>("studioNewCount");
+    QVERIFY(button);
+    button->click();
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(s.requests.count(), 2);
+}
+
+// Ruling 483 (outside reading of 12-28, finding 1): a second window has the song open read-only. Nothing that would send the song to a
+// model paid per request goes from there: it is refused before anything is held, with the reason and the way out. The window that
+// can write still sends, and the song's count holds what it sent.
+void TestMg4650SongLimits::readOnlyNothingPaid() {
+    StudioWindow s;
+    s.open(paid(5));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    auto first = std::move(s.w);
+    s.open(paid(5));  // the same song in a second window, while the first one holds it
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(s.w->document()->workspaceReadOnly(), "precondition: the second window has the song open read-only");
+    const QString said = send(s);
+    QVERIFY2(said.startsWith("budget.song_read_only: this song is open read-only in this window") &&
+                 said.contains("Send from the window that can write the song, or close that window and open the song again here"),
+             qPrintable(said));
+    (void)s.compose();  // Generate > Compose with "plan with a model"
+    QCOMPARE(s.requests.count(), 1);  // nothing left the read-only window
+    s.w = std::move(first);
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(s.requests.count(), 2);
+    QCOMPARE(int(s.songRecord().size()), 2);
 }
 
 // Ruling 480 (1): the pages say what counts now; "per session" is gone from the limits.

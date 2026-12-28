@@ -1117,9 +1117,10 @@ void newCountThisSongCase() {
     auto elsewhere = lo.reserve(request(kNow, "claude", sp));
     expect(!elsewhere.ok() && elsewhere.error().code == ws::kSongExceededCode, "another song's count did not start again");
     c.ms -= 3600'000;  // the clock set back an hour, behind the new count
+    // Ruling 484: the press counts by its place in the song's record, so the requests after it still count and nothing makes room.
     auto behind = l.reserve(request(kNow, "claude", sp));
-    expect(!behind.ok() && behind.error().code == ws::kSongCountUnknownCode, "a clock behind the new count never makes room");
-    if (!behind.ok()) expect(behind.error().message.find("this computer's clock is behind the start of their count") != std::string::npos, behind.error().message);
+    expect(!behind.ok() && behind.error().code == ws::kSongExceededCode,
+           std::string("a clock behind the new count never makes room (") + (behind.ok() ? std::string("admitted") : behind.error().code) + ")");
 }
 
 // FR-004 with FR-014: a reservation still open from before the start counts whatever its time.
@@ -1185,9 +1186,11 @@ void countUnknownCase(bool clockBehind) {
     expect(attemptsIn(store, kNow) == 0, "nothing reserved");
     if (r.ok()) return;
     const std::string& m = r.error().message;
-    expect(m.find(clockBehind ? "nothing was sent. Set the clock right" : "nothing was sent. Repair or remove that file") != std::string::npos,
+    // Ruling 484: after a press the count starts at its place in the record, so the press is a true way out of a clock refusal.
+    expect(m.find(clockBehind ? "nothing was sent. Set the clock right, or choose Start a new count beside your limits to count this song again from 0"
+                              : "nothing was sent. Repair or remove that file") != std::string::npos,
            "the sentence names nothing sent and the way out: " + m);
-    expect(m.find("Start a new count") == std::string::npos, "the button is not offered where it makes no room: " + m);
+    if (!clockBehind) expect(m.find("Start a new count") == std::string::npos, "the button is not offered where it makes no room: " + m);
     expect(m.find(clockBehind ? "this computer's clock is behind the start of their count" : "song-limit-count.txt is damaged") != std::string::npos,
            "the sentence names the cause: " + m);
     auto verdict = l.check(request(kNow, "claude", sp));
@@ -1205,6 +1208,65 @@ void countUnknownCase(bool clockBehind) {
                                     "(Access is denied); nothing was sent. Make sure that MidiGenesis can write to that folder",
                "unwritable: the sentence: " + w.error().message);
     expect(attemptsIn(store, kNow) == 0, "unwritable: nothing reserved");
+}
+
+// Ruling 484 (outside reading of 12-28, finding 2): a clock that was ahead when the count's start was kept, or when Start a new count
+// was pressed, never blocks the song once the clock is right again: the press counts by its place in the song's record.
+void clockAheadThenRightCase() {
+    Clock c;
+    ws::MemoryWorkspaceStore store;
+    expect(setUp(store), "store");
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), c.fn());
+    earlierWindow(l, c, kOld1, "claude", 2);
+    expect(l.openSession(kNow, {}).ok(), "the new window's period");
+    ws::SongSpan sp = span();
+    sp.maxRequests = 2;
+    sp.countFrom = ws::UtcTime{c.ms + 86'400'000};  // kept while the clock was a day ahead; now it is right
+    auto kept = l.reserve(request(kNow, "claude", sp));
+    expect(!kept.ok() && kept.error().code == ws::kSongCountUnknownCode, "only the kept moment says where the count starts: refused");
+    if (!kept.ok())
+        expect(kept.error().message.find("Set the clock right, or choose Start a new count beside your limits") != std::string::npos,
+               "the way out is named truthfully: " + kept.error().message);
+    c.ms += 1000;
+    expect(l.startNewSongCount(kNow, ws::Actor::user()).ok(), "the person presses Start a new count");
+    c.ms += 1000;
+    auto after = l.reserve(request(kNow, "claude", sp));
+    expect(after.ok(), std::string("after the press the song is not blocked (") + (after.ok() ? "ok" : after.error().message) + ")");
+    if (after.ok()) {
+        expect(l.markDispatched(after->id).ok(), "dispatched");
+        expect(l.settle(after->id, ws::Settlement{ws::SettleOutcome::Completed, true, kIn, kOut, kCost, ""}).ok(), "settled");
+    }
+    // A press made while the clock is two days ahead, then the clock set right: the request before the press no longer counts.
+    c.ms += 2 * 86'400'000;
+    expect(l.startNewSongCount(kNow, ws::Actor::user()).ok(), "a press with the clock ahead");
+    c.ms -= 2 * 86'400'000;
+    c.ms += 1000;
+    auto first = l.reserve(request(kNow, "claude", sp));
+    auto second = l.reserve(request(kNow, "claude", sp));
+    expect(first.ok() && second.ok(), "the clock set right after a press never blocks the song");
+    auto third = l.reserve(request(kNow, "claude", sp));
+    expect(!third.ok() && third.error().code == ws::kSongExceededCode, "the requests after the newest press count");
+}
+
+// Finding 5: the clock check knows a stored renewal; a clock behind it is refused and never makes room.
+void renewalClockBehindCase() {
+    Clock c;
+    ws::MemoryWorkspaceStore store;
+    expect(setUp(store), "store");
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), c.fn());
+    const ws::UtcTime kept{c.ms - 7200'000};  // kept two hours earlier, so the clock set back below stays after it
+    earlierWindow(l, c, kOld1, "claude", 2);
+    c.ms += 1000;
+    expect(l.renewSession(kOld1, kOld2, {}, ws::Actor::user()).ok(), "renewal");
+    expect(l.openSession(kNow, {}).ok(), "the new window's period");
+    c.ms -= 3600'000;  // the clock set back an hour, behind the renewal
+    ws::SongSpan sp = span();
+    sp.maxRequests = 50;
+    sp.countFrom = kept;
+    auto r = l.reserve(request(kNow, "claude", sp));
+    expect(!r.ok() && r.error().code == ws::kSongCountUnknownCode,
+           std::string("a clock behind the stored renewal is refused (") + (r.ok() ? std::string("admitted") : r.error().code) + ")");
+    expect(attemptsIn(store, kNow) == 0, "nothing reserved");
 }
 
 }  // namespace song_span
@@ -1232,6 +1294,8 @@ int songSpanCase(const std::string& c) {
     else if (c == "refusal_names_way") wayOutCase();
     else if (c == "count_unreadable_refused") countUnknownCase(false);
     else if (c == "clock_behind_refused") countUnknownCase(true);
+    else if (c == "clock_ahead_then_right") clockAheadThenRightCase();
+    else if (c == "renewal_clock_behind") renewalClockBehindCase();
     else return 2;
     return 0;
 }

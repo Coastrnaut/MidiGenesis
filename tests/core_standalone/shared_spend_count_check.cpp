@@ -281,11 +281,64 @@ int said() {
     CHECK(("budget: provider failed: limit_exceeded (budget.cost): " + text).size() <= 300);  // one line of the session's log
     return 0;
 }
+// MG-4650, outside reading of 12-28, finding 1 (ruling 483): a song open read-only in a window is never sent to a model paid per
+// request; the budget layer refuses before anything is held, with the sentence that names why and the way out. Finding 8: the path
+// of the count file (which holds the person's user name) is taken out of every text that is kept with the song.
+int readOnly() {
+    BudgetLimits l;
+    l.maxRequests = 5;
+    l.songReadOnly = songReadOnlyText();
+    auto count = std::make_shared<SpendCount>();
+    Way w(l, count);
+    const auto r = w.budget.send(request());
+    CHECK(!r.ok && r.failure.code == kSongReadOnlyCode && w.inner.sends == 0);
+    CHECK(r.failure.message == songReadOnlyText());
+    CHECK(r.failure.message == "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. "
+                               "Send from the window that can write the song, or close that window and open the song again here");
+    CHECK(count->totals().requestsSent == 0);  // nothing held
+    CHECK(w.budget.readOnlyRefusal() && w.budget.readOnlyRefusal()->code == kSongReadOnlyCode);
+    CHECK(stricterLimits(BudgetLimits{}, l).songReadOnly == l.songReadOnly && stricterLimits(l, BudgetLimits{}).songReadOnly == l.songReadOnly);
+    Way free(BudgetLimits{}, count);
+    CHECK(!free.budget.readOnlyRefusal() && free.budget.send(request()).ok);
+    CHECK(withoutCountFilePath("your limits cannot be checked: the start of their count cannot be written to C:\\Users\\Jane Doe\\AppData\\Roaming\\"
+                               "MidiGenesis\\song-limit-count.txt (Access is denied); nothing was sent. Make sure that MidiGenesis can write to that folder") ==
+          "your limits cannot be checked: the start of their count cannot be written to song-limit-count.txt beside the studio settings (Access is "
+          "denied); nothing was sent. Make sure that MidiGenesis can write to that folder");
+    CHECK(withoutCountFilePath("the start of their count in /home/jane/.config/MidiGenesis/song-limit-count.txt is damaged") ==
+          "the start of their count in song-limit-count.txt beside the studio settings is damaged");
+    CHECK(withoutCountFilePath("it could go past your request limit of 3") == "it could go past your request limit of 3");
+    return 0;
+}
+
+// MG-4650, finding 3 (ruling 485): Start a new count starts this window's whole count again, finished test batches included; a batch
+// that is still open keeps counting, as a request on its way does.
+int newCountBatches() {
+    BudgetLimits l;
+    l.maxRequests = 2;
+    auto count = std::make_shared<SpendCount>();
+    BudgetTotals used;
+    used.requestsSent = 2;
+    count->setBatches(used, {});
+    Way w(l, count);
+    CHECK(!w.budget.send(request()).ok);  // the finished batches fill the window's limit
+    count->startNewCount();
+    CHECK(count->totals().requestsSent == 0);
+    CHECK(w.budget.send(request()).ok);  // room again
+    used.requestsSent = 3;  // the Provider studio sets its books again: one more batch request finished after the press
+    count->setBatches(used, {});
+    CHECK(count->totals().requestsSent == 2);  // the request above and the batch request after the press
+    BudgetTotals open;
+    open.requestsSent = 1;
+    count->setBatches(used, open);
+    count->startNewCount();
+    CHECK(count->totals().requestsSent == 1);  // the open batch is still held
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(shared_spend_count_check, int argc, char** argv) {
     const std::string part = argc > 1 ? argv[1] : "";
-    const int rc = part == "threads" ? threads() : part == "held" ? held() : part == "booked" ? booked() : part == "batch" ? batch() : part == "said" ? said() : 2;
+    const int rc = part == "threads" ? threads() : part == "held" ? held() : part == "booked" ? booked() : part == "batch" ? batch() : part == "said" ? said() : part == "read_only" ? readOnly() : part == "new_count_batches" ? newCountBatches() : 2;
     if (rc == 0) std::printf("shared_spend_count_check: OK\n");
     return rc;
 }

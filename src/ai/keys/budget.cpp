@@ -680,6 +680,15 @@ ProviderFailure priceMissing(const std::string& model) {
 }
 }  // namespace
 
+std::string songReadOnlyText() {
+    return "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. "
+           "Send from the window that can write the song, or close that window and open the song again here";
+}
+
+std::string withoutCountFilePath(const std::string& text) { return text; }  // interface first (MG-4650 finding 8)
+
+std::optional<ProviderFailure> BudgetedProvider::readOnlyRefusal() const { return std::nullopt; }  // interface first (ruling 483)
+
 std::optional<ProviderFailure> BudgetedProvider::priceRefusal(const std::string& model) const {
     StructuredRequest req;
     req.model = model;

@@ -132,10 +132,19 @@ struct BudgetLimits {
     // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
     // "no limit". The provider factory clears it for a destination that is not paid per request.
     std::string unconfirmed;
+    // MG-4650 (ruling 483): non-empty when the song is open read-only in this window: a request that would send it to a model paid
+    // per request is refused with kSongReadOnlyCode and this sentence before anything is held. The provider factory clears it for a
+    // destination that is not paid per request (a model on this computer, the Claude Code subscription).
+    std::string songReadOnly;
     // MG-4735: where the person set each limit, in plain words. With a place a refusal reads as limitReachedText.
     std::string requestsPlace, totalTokensPlace, costPlace;
 };
 inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
+inline constexpr const char* kSongReadOnlyCode = "budget.song_read_only";  // MG-4650 (ruling 483)
+std::string songReadOnlyText();  // the sentence for BudgetLimits::songReadOnly: why nothing was sent, and the way out
+// MG-4650 (finding 8): the text with the path of the song count file replaced by "song-limit-count.txt beside the studio settings",
+// for every text that is kept with the song (the path holds the person's user name).
+std::string withoutCountFilePath(const std::string& text);
 // MG-4735: BudgetLimits::unconfirmed when the parameters page cannot be read.
 // MG-4735: OverCapRequest::reason when a cost limit cannot be checked.
 inline constexpr const char* kThisCostUnknown = "cost unknown: this model has no price";
@@ -406,6 +415,8 @@ public:
     void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
     // MG-4765: the refusal that every request for `model` (empty: the default one) gets because it has no price. Sends nothing.
     std::optional<ProviderFailure> priceRefusal(const std::string& model = {}) const;
+    // MG-4650 (ruling 483): the refusal every request of this layer gets because the song is open read-only. Sends nothing.
+    std::optional<ProviderFailure> readOnlyRefusal() const;
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
     // MG-678: precheck a multi-call plan against this session's limits, ledger totals, prices and default model.
     Result<PlanPrecheck> precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const;

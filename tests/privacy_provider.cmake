@@ -240,6 +240,12 @@ foreach(_part threads held booked batch said)
     add_test(NAME core.mg_4735_shared_count.${_part} COMMAND mg_core_tests shared_spend_count_check ${_part})
     set_tests_properties(core.mg_4735_shared_count.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "shared_spend_count_check: OK" TIMEOUT 300)
 endforeach()
+# MG-4650 (outside reading of 12-28): a song open read-only is never sent to a paid model (finding 1, with finding 8's path rule);
+# Start a new count starts the window's whole count again, finished test batches included (finding 3).
+foreach(_part read_only new_count_batches)
+    add_test(NAME backlog.mg_4650.core_${_part} COMMAND mg_core_tests shared_spend_count_check ${_part})
+    set_tests_properties(backlog.mg_4650.core_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "shared_spend_count_check: OK" TIMEOUT 300)
+endforeach()
 
 # MG-2380 (R8-107, extends MG-220): output headroom for the request preview; the context summary's schema and version.
 mg_test_program(mg_core_tests mg2380_output_headroom_check core_standalone/mg2380_output_headroom_check.cpp)
