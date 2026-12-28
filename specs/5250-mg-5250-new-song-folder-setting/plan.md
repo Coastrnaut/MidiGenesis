@@ -50,12 +50,15 @@ After the design: unchanged, no violation to justify.
 1. Settings entry: "Folder for new songs". Below: "Where new songs are saved, by New song and by New song with AI. Songs made before stay where they are."
 2. Buttons: "Choose another folder...", "Use the default folder", "Use <suggested folder>".
 3. Window New song with AI: "The song will be saved in a new folder in <folder>."
-4. There with a synced folder, after today's warning: "You can change it in Settings > Advanced > Folder for new songs."
+4. There with a synced folder: "Warning: <today's warning> You can change it in Settings > Advanced > Folder for new songs."
 5. There when the folder can't be used: "The song can't be saved in <folder> at the moment: <reason>. Choose another one in Settings > Advanced > Folder for new songs."
-6. Reasons: "it can't be found, and no folder above it either", "it is a file, not a folder", "it is the folder of a song".
+6. Reasons: "it can't be found, and no folder above it either", "it is a file, not a folder", "it is in the folder of a song", "it isn't a full path", or today's sentence of the page New song.
 7. Settings, a refused choice: "<folder> isn't used for new songs: <reason>. The folder stays <folder in use>."
 8. Settings, a damaged value: "The stored folder \"<value>\" isn't a full path, so the default folder is used."
-9. No Documents folder: "No Documents folder was found. Choose a folder for new songs."
+   Settings, a stored folder that can't be used now: "New songs can't be saved there at the moment: <reason>."
+9. No Documents folder: "No Documents folder was found. Choose a folder for new songs.", in the window New song with AI: "No Documents folder was found. Choose a folder for new songs in Settings > Advanced > Folder for new songs."
+10. New song with AI, the song couldn't be saved: "The song is still here: when the folder can be used, press Save the song. Nothing is sent again.", with the button "Save the song".
+11. Settings that can't be written, in text 7 as the reason: "the settings could not be written".
 
 The warning itself is today's: "'OneDrive' is a synchronised folder: syncing a live song database can damage it; prefer a local folder and archive export."
 
