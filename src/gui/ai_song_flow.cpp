@@ -440,11 +440,12 @@ void AiSongFlow::onReply() {
         // the song fails, the repair is recorded as not sent and the outcome below says why.
         if (const auto paused = mg::qt::paidWorkPause()) {
             reply = ai::failedResponse(*inFlight_, ai::makeFailure(ai::FailureKind::PolicyRefused, mg::qt::kPersistencePausedCode,
-                                                                   *paused + "; the repair request was not sent"));
+                                                                   *paused + " The repair request was not sent"));
             step = planner_->receive(*ask_, reply);
             if (!step.ok()) {
                 ask_.reset();
                 inFlight_.reset();
+                requestLeft_ = false;
                 setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
                 return;
             }
