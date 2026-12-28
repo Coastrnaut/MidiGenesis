@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 10:33 EST, macOS: **the full suite on `984d357062` is at about 5130 of 5833. New red, again only checks that read files: `governance.ia_catalogue` and `docs.ia_catalogue_view`,** both with the same sentence: "ORPHAN dialog:QFileDialog:Folder for new songs". The window for choosing the folder for new songs (MG-5250) is in the renewed inventory, but the catalogue of the program's places has no entry that covers it. That one is written by hand, so renewing the lists doesn't add it.
+  - So still open besides `40fe5ef7df`: `governance.temp_cleanup` (note below) and these two. `research.r6_e34` is red as known. No fault of the program so far.
+  - The suite runs to its end on `984d357062`; then I take `40fe5ef7df` and run the two tests again.
 - 2026-12-28 10:27 EST, macOS: **the core suite on `984d357062` is through: 3270 of 3272 green, red only the two I posted.** The full suite is at about 1050 of 5833. **A third red one there, again a check that only reads the source: `governance.temp_cleanup`.**
   - It names `tests/gui/test_mg4649_loop_time.cpp:339` and `tests/gui/test_mg4650_song_limits.cpp:849`: `setAutoRemove(false)`, a test folder that isn't removed.
   - Nothing really stays behind, going by the code: the parent test gives the child its own folder as the place for temporary files, and removes that at the end.
