@@ -2232,7 +2232,8 @@ if(MIDIGENESIS_BUILD_QT)
     # (tests/gui/test_mg4650_song_limits.cpp, offscreen, invented keys, MOCK adapter behind Claude at a paid address).
     foreach(_sl "restart_refused;restartRefused" "own_period_rows;ownPeriodRows" "renewal_counts_after;renewalCountsAfter"
                 "local_own_count;localOwnCount" "unreadable_between_sends;unreadableBetweenSends" "free_request_goes;freeRequestGoes"
-                "rows_name_profile;rowsNameProfile")
+                "rows_name_profile;rowsNameProfile" "old_song_first_request_goes;oldSongFirstRequestGoes" "new_count_button;newCountButton"
+                "damaged_count_refused;damagedCountRefused" "clock_behind_refused;clockBehindRefused" "scope_words;scopeWords")
         list(GET _sl 0 _sl_name)
         list(GET _sl 1 _sl_slot)
         add_test(NAME backlog.mg_4650.window_${_sl_name} COMMAND mg_studio_tests test_mg4650_song_limits ${_sl_slot})

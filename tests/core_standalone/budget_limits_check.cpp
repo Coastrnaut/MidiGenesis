@@ -1049,6 +1049,120 @@ void adoptedSpanCase() {
            "the person reads the ledger's sentence unchanged: " + sent.failure.message);
 }
 
+// FR-014 (ruling 480): weeks of paid requests before the start of the count don't count; the first request after it goes.
+void oldHistoryCase() {
+    Clock c;
+    ws::MemoryWorkspaceStore store;
+    expect(setUp(store), "store");
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), c.fn());
+    earlierWindow(l, c, kOld1, "claude", 60);  // weeks of history, more than the default 50
+    c.ms += 14LL * 24 * 3600 * 1000;
+    expect(l.openSession(kNow, {}).ok(), "the new window's period");
+    ws::SongSpan sp = span();
+    sp.maxRequests = 50;
+    sp.countFrom = ws::UtcTime{c.ms};  // the first check after the update
+    c.ms += 1000;
+    auto first = l.reserve(request(kNow, "claude", sp));
+    expect(first.ok(), std::string("the history before the count's start doesn't count (") + (first.ok() ? "ok" : first.error().message) + ")");
+    sp.maxRequests = 1;
+    auto second = l.reserve(request(kNow, "claude", sp));
+    expect(!second.ok() && second.error().code == ws::kSongExceededCode, "the requests after the start count");
+    if (!second.ok()) {
+        const std::string& m = second.error().message;
+        expect(m.find("(this song used 1 in its studio windows since " + ws::formatUtc(*sp.countFrom).substr(0, 10)) != std::string::npos,
+               "the sentence names the start of the count: " + m);
+    }
+}
+
+// FR-014: a newer start (a limit changed, or Start a new count) frees what came before it; an older one doesn't.
+void limitChangeCase() {
+    Clock c;
+    ws::MemoryWorkspaceStore store;
+    expect(setUp(store), "store");
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), c.fn());
+    const ws::UtcTime older{c.ms};
+    earlierWindow(l, c, kOld1, "claude", 2);
+    expect(l.openSession(kNow, {}).ok(), "the new window's period");
+    ws::SongSpan sp = span();
+    sp.maxRequests = 2;
+    sp.countFrom = older;
+    auto refused = l.reserve(request(kNow, "claude", sp));
+    expect(!refused.ok() && refused.error().code == ws::kSongExceededCode, "the 2 requests after the older start count");
+    c.ms += 1000;
+    sp.countFrom = ws::UtcTime{c.ms};
+    c.ms += 1000;
+    expect(l.reserve(request(kNow, "claude", sp)).ok(), "a newer start frees them");
+}
+
+// FR-004 with FR-014: a reservation still open from before the start counts whatever its time.
+void openBeforeStartCase() {
+    Clock c;
+    ws::MemoryWorkspaceStore store;
+    expect(setUp(store), "store");
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), c.fn());
+    expect(l.openSession(kOld1, {}).ok(), "open");
+    auto open = l.reserve(request(kOld1, "claude", std::nullopt));
+    expect(open.ok() && l.markDispatched(open->id).ok(), "sent, no answer yet");
+    c.ms += 1000;
+    expect(l.openSession(kNow, {}).ok(), "the new window's period");
+    ws::SongSpan sp = span();
+    sp.maxRequests = 1;
+    sp.countFrom = ws::UtcTime{c.ms};
+    c.ms += 1000;
+    auto r = l.reserve(request(kNow, "claude", sp));
+    expect(!r.ok() && r.error().code == ws::kSongExceededCode, "the open reservation from before the start still counts");
+}
+
+// FR-015: every refusal by the song's total names the page and the way out, in the words of the control.
+void wayOutCase() {
+    Clock c;
+    ws::MemoryWorkspaceStore store;
+    expect(setUp(store), "store");
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), c.fn());
+    earlierWindow(l, c, kOld1, "claude", 1);
+    expect(l.openSession(kNow, {}).ok(), "the new window's period");
+    for (const char* dim : {"requests", "tokens", "cost", "cost_unknown"}) {
+        ws::SongSpan sp = span();
+        sp.countFrom = ws::UtcTime{1};
+        const std::string d = dim;
+        if (d == "requests") sp.maxRequests = 1;
+        if (d == "tokens") sp.maxTotalTokens = kIn + kOut;
+        if (d == "cost" || d == "cost_unknown") sp.maxCostMicros = kCost;
+        auto r = l.reserve(request(kNow, "claude", sp, d == "cost_unknown" ? std::nullopt : std::optional<std::int64_t>(kCost)));
+        expect(!r.ok(), d + ": refused");
+        if (r.ok()) continue;
+        const std::string page = d == "requests" || d == "tokens" ? "AI settings (Provider parameters)" : "the Provider studio (Cost and budget)";
+        expect(r.error().message.find("The limit is set in " + page + "; change it there, or choose Start a new count beside it") != std::string::npos,
+               d + ": the way out: " + r.error().message);
+        expect(r.error().message.find("open the studio again") == std::string::npos, d + ": no restart advice");
+    }
+}
+
+// Ruling 480 (3, 4): a start that can't be read, or a clock behind it, refuses with the cause and reserves nothing.
+void countUnknownCase(bool clockBehind) {
+    Clock c;
+    ws::MemoryWorkspaceStore store;
+    expect(setUp(store), "store");
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), c.fn());
+    expect(l.openSession(kNow, {}).ok(), "the new window's period");
+    ws::SongSpan sp = span();
+    sp.maxRequests = 50;
+    if (clockBehind) sp.countFrom = ws::UtcTime{c.ms + 3600'000};  // written before the clock was set back an hour
+    else sp.countFromError = "the start of their count in C:\\settings\\song-limit-count.txt is damaged";
+    auto r = l.reserve(request(kNow, "claude", sp));
+    expect(!r.ok() && r.error().code == ws::kSongCountUnknownCode, std::string(clockBehind ? "clock behind" : "unreadable") + ": refused (" +
+                                                                       (r.ok() ? std::string("admitted") : r.error().code) + ")");
+    expect(attemptsIn(store, kNow) == 0, "nothing reserved");
+    if (r.ok()) return;
+    const std::string& m = r.error().message;
+    expect(m.find("nothing was sent") != std::string::npos && m.find("choose Start a new count in AI settings (Provider parameters)") != std::string::npos,
+           "the sentence names nothing sent and the way out: " + m);
+    expect(m.find(clockBehind ? "this computer's clock is behind the start of their count" : "song-limit-count.txt is damaged") != std::string::npos,
+           "the sentence names the cause: " + m);
+    auto verdict = l.check(request(kNow, "claude", sp));
+    expect(verdict.ok() && !verdict->admitted && verdict->code == ws::kSongCountUnknownCode, "check() gives the same verdict");
+}
+
 }  // namespace song_span
 
 int songSpanCase(const std::string& c) {
@@ -1068,6 +1182,12 @@ int songSpanCase(const std::string& c) {
     else if (c == "no_span_unchanged") noSpanUnchangedCase();
     else if (c == "unreadable_refuses") unreadableCase();
     else if (c == "adopted_span") adoptedSpanCase();
+    else if (c == "old_history_not_counted") oldHistoryCase();
+    else if (c == "limit_change_restarts") limitChangeCase();
+    else if (c == "open_before_start_counts") openBeforeStartCase();
+    else if (c == "refusal_names_way") wayOutCase();
+    else if (c == "count_unreadable_refused") countUnknownCase(false);
+    else if (c == "clock_behind_refused") countUnknownCase(true);
     else return 2;
     return 0;
 }
