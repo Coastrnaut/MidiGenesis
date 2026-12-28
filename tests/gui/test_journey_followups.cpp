@@ -434,6 +434,45 @@ private slots:
         QVERIFY(bar->statusText().contains(QStringLiteral("Promoted")));
     }
 
+    // MG-4704 FR-002, the window's line: a draft note that is locked in main is left out and named by track and bar.
+    void promoteNamesWhatIsLeftOut() {
+        QTemporaryDir d;
+        MainWindow w(opts(d, true));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(storeSong(w));
+        auto& song = *w.document()->workspaceService();
+        QVERIFY(song.createBranch("draft-together", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        orch::SessionService sessions(song.store());
+        QVERIFY(mgtest::createModeSession(sessions, ws::SessionMode::Collaborative, "draft-together").ok());
+        {
+            auto draft = ws::DocumentBridge::attach(song, "draft-together").take();
+            Composition c = draft.score();
+            c.tracks[0].notes[2].pitch = 50;
+            c.tracks[0].notes[5].pitch = 52;
+            QVERIFY(draft.edit(c, "two notes").ok());
+        }
+        QVERIFY(w.document()->apply(QStringLiteral("lock"), [](Composition& c) {
+            c.tracks[0].notes[2].locked = true;
+            return okStatus();
+        }));
+        QVERIFY(w.document()->flushAutosave());
+        const int kept = w.document()->comp().tracks[0].notes[2].pitch;
+        QVERIFY(showTab(composerTabs(w), "run_controls"));
+        auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
+        QVERIFY(bar);
+        auto* promote = bar->findChild<QPushButton*>("sessionPromote");
+        QVERIFY(promote && promote->isEnabled());
+        bar->setConfirmer([](const QString&) { return true; });
+        promote->click();
+        QCoreApplication::processEvents();
+        const QString said = bar->statusText();
+        QVERIFY2(said.contains(QStringLiteral("left out: track ")) && said.contains(QStringLiteral(" bar 1, 1 change (locked)")) && !said.contains(QStringLiteral("note:")),
+                 qPrintable(said));
+        QCOMPARE(w.document()->comp().tracks[0].notes[2].pitch, kept);
+        QCOMPARE(w.document()->comp().tracks[0].notes[5].pitch, 52);
+    }
+
     // MG-4132 FR-007 (the person's way): Approve in the Approvals tab with an edit not yet stored. The studio's shared
     // step stores it first (studio_shell.cpp wires it into the inbox), so it is in the song afterwards; the approval
     // then either lands on top or is refused with its reason, never over the edit.
