@@ -469,6 +469,7 @@ private slots:
     void init() { ws::ConsentWithdrawals::forgetAllForTest(); }
     void revokeAllMeansAll();
     void revokeOneTakesWhatBuildsOnIt();
+    void revokeLocalServerNamesNoVerbs();
     void runningRequestsStop_data();
     void runningRequestsStop();
     void planningJobStops();
@@ -560,6 +561,23 @@ void TestMg4353Revoke::revokeOneTakesWhatBuildsOnIt() {
     QCOMPARE(st.press("claude code"), kClaudeCodeTaken);
     QVERIFY(st.claudeCodeAsksAgain() && !batch.approvalStands());
     QVERIFY(st.consentFor(kOtherModel) == ConsentScope::Persistent && st.conn->verbsHaveConsent(kOtherModel) && apiBatchStands(kOtherModel));
+    QCOMPARE(int(st.claude->calls), 0);
+}
+
+// A local server: the AI verbs have no consent there, so the line names none, and the consent of the Claude model stays.
+void TestMg4353Revoke::revokeLocalServerNamesNoVerbs() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.conn->buildVerbApiRoute().isEmpty() && st.conn->verbApiRoute()->grantConsent("song").ok());
+    auto* m = st.w->models();
+    m->setProvider(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(m->setProviderModel("local-test-model"));
+    m->setProviderEndpoint("http://127.0.0.1:1/v1");  // never contacted
+    const auto local = qt::consentRequestFor(m->providerSettings());
+    st.w->consentStore().grant(local, ConsentScope::Session);
+    st.w->providerStudio()->refresh();
+    QCOMPARE(st.press("one"), QString("The consent for %1 (model '%2') was taken back. The next request asks again.").arg(local.providerName, local.model));
+    QVERIFY(st.w->consentStore().grantFor(local) == ConsentScope::None && st.conn->verbsHaveConsent(kModel));
     QCOMPARE(int(st.claude->calls), 0);
 }
 
@@ -841,7 +859,9 @@ void TestMg4353Revoke::openBatchStaysReachable() {
     b.yes = ConsentScope::None;
     const QString refused = b.press(name.constData());
     QCOMPARE(b.asked, 1);
-    QCOMPARE(refused, QString("Nothing was contacted: you did not allow it. The batch stays open."));
+    QCOMPARE(refused, button == "studioBatchCollect"
+                          ? QString("Nothing was contacted: you did not allow it. The batch stays open.")
+                          : QString("Nothing was contacted: you did not allow it. The batch stays open: Claude goes on working on it, and that costs."));
     QCOMPARE(int(b.server.connections), connections);
     QVERIFY(b.button("studioBatchCollect")->isEnabled() && b.button("studioBatchStop")->isEnabled());
     QVERIFY(b.studio->costText().contains("An open batch"));

@@ -337,8 +337,8 @@ these files.
 - **Revoke all** in the Provider studio takes everything back: AI providers, AI verbs, Claude Code and approved song batches. It also
   works while you are Offline. **Revoke consent** takes back the consent for the provider and model shown, and what builds on it: the AI
   verbs with that model. **Withdraw consent** in AI settings takes back Claude Code, for songs and song batches.
-- A line below the buttons says what happened. When the withdrawal can't be stored, it says why. The consents
-  are then removed from the files of the studio all the same, and in that window nothing is sent without a new yes. An approved song
+- A line below the buttons says what happened. When the withdrawal can't be stored, it says why. The studio
+  then tries to remove the consents from its own files, and in that window nothing is sent without a new yes. An approved song
   batch, or another MidiGenesis program that is open, may still use the old consent: press the button again when the cause is gone.
 - A request that is running in this window is stopped, also one of Claude Code. It may be charged, and it is not sent again. An answer
   of Claude Code that had arrived whole is kept. A song batch ends before its next song.
@@ -599,7 +599,7 @@ outermost first, built by one provider factory:
    (`privacy.raw_media`). A text that is too long is refused before sending and never cut (`privacy.text_too_long`).
 4. **Budget.** Limits are checked before sending; with a workspace project the worst case is reserved first.
 5. **Consent.** Claude and servers on other computers are contacted only with your consent for that destination and
-   model. Revoking cancels this window's request in flight and its queued ones (`consent.revoked`). A request already on its way
+   model; revoking cancels this window's request in flight and its queued ones (`consent.revoked`). A request already on its way
    in another MidiGenesis program is not stopped.
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected (HTTP 401 or 403).
 7. **Adapter and guarded transport.** The network policy (allowlist, TLS, no redirects) is applied before any

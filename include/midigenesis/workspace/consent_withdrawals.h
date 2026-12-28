@@ -26,6 +26,10 @@ inline constexpr const char* kWithdrawalsFolderName = "consent-withdrawals";
 // The folder can't be listed: no consent counts. Nothing was stored: the withdrawal holds in this program only.
 inline constexpr const char* kWithdrawalsUnreadable = "ws.consent.withdrawals_unreadable";
 inline constexpr const char* kWithdrawalNotStored = "ws.consent.withdrawal_not_stored";
+// `why` for the person whose request was refused for it: that nothing was sent, and what to do.
+inline std::string withNothingSent(const Error& why) {
+    return why.message + (why.code == kWithdrawalsUnreadable ? ". Nothing was sent. Make the folder readable again, then try once more" : "; nothing was sent");
+}
 
 struct Withdrawal {
     enum class Covers { All, ClaudeCode, Provider };

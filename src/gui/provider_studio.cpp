@@ -812,7 +812,8 @@ QString ProviderStudio::stopBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
     if (!batchConfig()) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
-    if (!mayAskAboutBatch(tr("stopping an open batch"))) return tr("Nothing was contacted: you did not allow it. The batch stays open.");
+    if (!mayAskAboutBatch(tr("stopping an open batch")))
+        return tr("Nothing was contacted: you did not allow it. The batch stays open: Claude goes on working on it, and that costs.");
     const auto cfg = batchConfig();
     if (!cfg) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
     if (b.busy || b.open.empty()) return tr("There is no open batch.");
@@ -1298,9 +1299,10 @@ void ProviderStudio::revokeConsent() {
     const QString model = mode() == Mode::Claude ? req->model : QString();  // the AI verbs build on the Claude consent of their model
     const bool other = !model.isEmpty() && otherWays_.hasConsent && otherWays_.hasConsent(model);
     const auto r = consent_->revoke(*req);
-    sayRevoked(r, tr("The consent for %1 (model '%2') was taken back, also for the AI verbs with this model. The next request asks again.")
-                      .arg(req->providerName, req->model),
-               model, other, false);
+    const QString taken = model.isEmpty()  // a local server: the AI verbs have no consent there
+                              ? tr("The consent for %1 (model '%2') was taken back. The next request asks again.")
+                              : tr("The consent for %1 (model '%2') was taken back, also for the AI verbs with this model. The next request asks again.");
+    sayRevoked(r, taken.arg(req->providerName, req->model), model, other, false);
 }
 
 void ProviderStudio::revokeAllConsent() {

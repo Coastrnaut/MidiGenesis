@@ -601,6 +601,9 @@ int inDoubtAsks(const fs::path& work) {
         EXPECT(!providerCounts(p.file) && !mockCounts(p.file), std::string(d.name) + ": no old consent of the shared file counts");
         EXPECT(!p.verbs.sends(), std::string(d.name) + ": no AI verb is sent");
         EXPECT(!batch.sends() && batch.code == "consent.stale", std::string(d.name) + ": no song of the batch is sent, " + batch.code);
+        // "number_missing": entry 3 reads and takes Claude Code back itself.
+        EXPECT(batch.message.find(std::string(d.name) == "number_missing" ? "the approval was taken back" : "the approval's own note or an entry of the withdrawals is missing or damaged") != std::string::npos,
+               std::string(d.name) + ": the batch says why, " + batch.message);
         // A new yes counts; a gap at the end is closed first with an entry that covers everything.
         p.sayYesToAll();
         EXPECT(batch.approve().ok(), std::string(d.name) + ": approved anew");
@@ -636,8 +639,10 @@ int inDoubtAsks(const fs::path& work) {
         p.file.withdrawals().setTestSwitches(t);
         const auto g = p.file.findProvider(kProvider, kDest, kModel);
         EXPECT(!g.ok() && g.error().code == kWithdrawalsUnreadable && g.error().message.find("no consent counts") != std::string::npos, "the reader is told why");
-        EXPECT(!p.verbs.sends() && !batch.sends() && batch.code == "consent.stale" && batch.message.find("can't be read") != std::string::npos,
-               "nothing is sent: " + batch.message);
+        EXPECT(withNothingSent(g.error()).ends_with(". Nothing was sent. Make the folder readable again, then try once more"), "and what to do: " + withNothingSent(g.error()));
+        EXPECT(!p.verbs.sends() && !batch.sends() && batch.code == "consent.stale" && batch.message.find("Repair access to the folder consent-withdrawals first") != std::string::npos &&
+                   batch.message.find("approve it again") == std::string::npos,
+               "nothing is sent, and no new approval is asked for, which would be refused as well: " + batch.message);
         const std::string before = readAll(p.store);
         const auto yes = p.file.recordProvider(kProvider, kDest, kModel, "studio", at("2026-01-02T00:00:00.000Z"));
         EXPECT(!yes.ok() && yes.error().code == kWithdrawalsUnreadable && readAll(p.store) == before, "a new yes is not stored");

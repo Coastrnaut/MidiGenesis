@@ -359,7 +359,7 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
                                                           request_.destination.toStdString() + "; nothing was sent"));
         if (store_.grantFor(request_) == ConsentScope::None) {
             if (const auto why = store_.withdrawalsProblem())  // MG-4365: a yes would not count either; say what is wrong
-                return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, why->code, why->message + "; nothing was sent"));
+                return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, why->code, mg::ws::withNothingSent(*why)));
             // MG-2530: a grant exists but does not record the person's rights confirmation for this imported material.
             ConsentRequest own = request_;
             own.importedOrigin.clear();

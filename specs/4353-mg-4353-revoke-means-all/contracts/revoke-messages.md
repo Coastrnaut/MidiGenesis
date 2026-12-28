@@ -20,12 +20,15 @@ The line of a withdrawal that was not stored stays until one is stored.
 |---|---|
 | **Revoke all**, stored | All consents were taken back: AI providers, AI verbs, Claude Code and approved song batches. The next request asks again. |
 | **Revoke consent**, stored | The consent for %1 (model '%2') was taken back, also for the AI verbs with this model. The next request asks again. |
+| **Revoke consent**, stored, for a local server | The consent for %1 (model '%2') was taken back. The next request asks again. |
 | **Withdraw consent**, stored | Claude Code consent withdrawn for every project. The next send asks again. *(as today)* |
 | nothing to take back | There was no consent to take back. |
 | not stored, but the old entries were removed (new on 2026-12-25) | The withdrawal could not be recorded: %1. The consents were removed from the files of this studio, and in this window nothing is sent without a new yes. An approved song batch, or another MidiGenesis program that is open, may still use the old consent. When the cause is gone, press the button again. |
 | neither | The consent could not be taken back for good: %1. In this window nothing is sent without a new yes. After a restart, or in another MidiGenesis program, the old consent may still count. When the cause is gone, press the button again. |
 | old entries stayed (added) | An old entry could not be removed from %1. This version no longer uses it; an older version of MidiGenesis might. |
 | a request was stopped (added) | A running request in this window was stopped. It may be charged, and it is not sent again. A request already on its way in another MidiGenesis program is not stopped; it is the last one that program sends without a new yes. |
+| a no to the question of **Get the batch results** | Nothing was contacted: you did not allow it. The batch stays open. |
+| a no to the question of **Stop the batch** | Nothing was contacted: you did not allow it. The batch stays open: Claude goes on working on it, and that costs. |
 | a song batch is running here (added) | The song batch ends before its next song. |
 | an open paid batch (added) | A batch is still with the provider. You can still ask for its answers; the window asks for your consent first. |
 

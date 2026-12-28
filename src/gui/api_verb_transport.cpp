@@ -11,6 +11,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
+#include "midigenesis/workspace/consent_withdrawals.h"
 
 namespace mg::gui {
 
@@ -185,7 +186,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
         if (auto s = route_->grantConsent(project); !s.ok()) {
             out.failureCode = s.error().code;
             // MG-4365: a record of withdrawals that can't be read says so; a yes would not count then.
-            out.failureText = s.error().code.rfind("ws.consent.", 0) == 0 ? s.error().message + "; nothing was sent"
+            out.failureText = s.error().code.rfind("ws.consent.", 0) == 0 ? ws::withNothingSent(s.error())
                                                                           : std::string("the consent could not be saved; nothing was sent");
             return out;
         }

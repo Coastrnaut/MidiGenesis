@@ -570,8 +570,8 @@ Status checkConfigDir(const std::filesystem::path& runDir, const Arm& arm);
 // MG-3675 FR-003: "" when the consent still covers a send, else the reason: plan, cli_version, age or binary.
 std::string consentStale(const Json& consent, const std::string& planSha, const std::string& cliVersion,
                          const std::string& binarySha256, std::int64_t now, std::int64_t maxAgeSeconds);
-// MG-4365: "" when nothing took the approval back since it was given, else `withdrawn`, `withdrawn_unclear` (entries of the
-// record are missing or damaged) or `withdrawals_unreadable`. The record of withdrawals is read at every call.
+// MG-4365: "" when nothing took the approval back since it was given, else `withdrawn`, `withdrawn_unclear` (the
+// approval's own note or an entry of the record is missing or damaged) or `withdrawals_unreadable`. The record of withdrawals is read at every call.
 std::string consentTakenBack(const Json& consent, const std::filesystem::path& runDir, const std::filesystem::path& consentStore);
 // The reason of consent.stale in words, for the message.
 std::string consentStaleText(const std::string& reason);

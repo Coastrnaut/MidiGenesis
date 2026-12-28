@@ -226,8 +226,8 @@ Result<WithdrawalsView> ConsentWithdrawals::read() const {
     v.notStored_ = notStored_;
     v.yes_ = yes_;
     const auto unreadable = [](const std::string& why) {
-        return R(Error{kWithdrawalsUnreadable, "the withdrawals of consents (folder " + std::string(kWithdrawalsFolderName) +
-                                                   ") cannot be read, so no consent counts: " + why});
+        return R(Error{kWithdrawalsUnreadable, "the record of withdrawn consents (folder " + std::string(kWithdrawalsFolderName) +
+                                                   ") can't be read, so no consent counts: " + why});
     };
     if (test_.cannotList) return unreadable("test switch");
     std::error_code ec;

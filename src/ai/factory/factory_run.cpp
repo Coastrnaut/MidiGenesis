@@ -763,9 +763,16 @@ std::string consentTakenBack(const Json& consent, const fs::path& runDir, const 
 
 std::string consentStaleText(const std::string& reason) {
     if (reason == "withdrawn") return "the approval was taken back";
-    if (reason == "withdrawn_unclear") return "whether the approval was taken back can't be known, because entries of the withdrawals are missing or damaged";
-    if (reason == "withdrawals_unreadable") return "the withdrawals of consents can't be read, so no consent counts";
+    if (reason == "withdrawn_unclear") return "whether the approval was taken back can't be known, because the approval's own note or an entry of the withdrawals is missing or damaged";
     return reason;
+}
+// `about`: "this send" or "a send"; `after`: what comes after the approval, before "nothing was sent".
+static std::string consentStaleMessage(const std::string& reason, const std::string& about, const std::string& after) {
+    if (reason == "withdrawals_unreadable")  // a new approval would be refused as well
+        return "the withdrawals of consents can't be read, so no approval counts. Repair access to the folder consent-withdrawals first, then run again; "
+               "this song was not sent";
+    return "the consent no longer covers " + about + " (" + consentStaleText(reason) + "); read the plan and approve it again with "
+           "`factory consent --run DIR --plan-sha256 SHA`" + after + "; nothing was sent";
 }
 
 Result<std::string> cliConfigDir() {
@@ -1485,9 +1492,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (why.empty()) why = consentTakenBack(*c, run, opt.consentStore);  // MG-4365
         if (!why.empty())
             return Stop{"paused", "consent.stale",
-                        "the consent no longer covers this send (" + consentStaleText(why) + "); read the plan and approve it again with "
-                        "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent",
-                        "consent_stale", why};
+                        consentStaleMessage(why, "this send", ""), "consent_stale", why};
         if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty())
             return Stop{"paused", "factory.config_dir_changed", other, "config_dir_changed", ""};  // MG-3911: approved anew for another login
         return std::nullopt;
@@ -2521,8 +2526,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!why.empty()) {
                         appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
                         return end("paused", "consent.stale",
-                                   "usage has reset, but the consent no longer covers a send (" + consentStaleText(why) + "); read the plan and approve it "
-                                   "again with `factory consent --run DIR --plan-sha256 SHA`, then run again; nothing was sent");
+                                   "usage has reset, but " + consentStaleMessage(why, "a send", ", then run again"));
                     }
                     if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {
                         appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");  // MG-3911
