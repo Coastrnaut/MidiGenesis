@@ -69,22 +69,23 @@ first new turn is sent; the time budget is measured from that first new request.
 
 ---
 
-### User Story 3 - A loop stopped by time waits for the person (Priority: P2)
+### User Story 3 - No more paid turns without the person (Priority: P2)
 
-A loop stopped by its time budget stays open in the song's record. It does not go on by itself: not on reopening the song, not on
-the next start. Only the person's Resume goes on with it; that Resume gives the loop a new time budget, and its text says that it
-sends paid requests.
+A loop stopped by its time budget never sends again by itself: not on reopening the song, not on the next start. In a first run the
+role is then done offline and named among the roles a limit stopped, and the run goes on without that loop. In a resumed run the run
+stops at that role and stays open in the song's record; only the person's Resume goes on with it, with a new time budget, and its
+text says that it sends paid requests.
 
 **Why this priority**: the person decides whether more money is spent; nothing resends on its own (constitution: no automatic
 resend).
 
-**Independent Test**: stop a loop by time, close and reopen the song: nothing is sent. The run's status names the role and that
-its time ran out; the Resume text names paid requests. After Resume the loop sends again with a fresh time budget.
+**Independent Test**: stop a resumed run's loop by time, close and reopen the song: nothing is sent. The run's status names the
+role and that its time ran out; the Resume text names paid requests. After Resume the loop sends again with a fresh time budget.
 
 **Acceptance Scenarios**:
 
-1. **Given** a loop stopped by time, **When** the song is closed and opened again, **Then** nothing is sent and the loop is still
-   open in the record.
+1. **Given** a resumed run stopped at a role by time, **When** the song is closed and opened again, **Then** nothing is sent and
+   the run is still open in the record.
 2. **Given** a resumed run stopped at a role by time, **When** the person reads the run's status, **Then** it names the role, that
    its time ran out, that nothing more was sent and that the run is kept. **Given** a first run, **Then** the role is listed among
    the roles a limit stopped, with the time sentence.
