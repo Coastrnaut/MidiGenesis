@@ -273,7 +273,8 @@ Status admitSong(StoreReader& t, const ReservationRequest& r, UtcTime now, std::
     };
     // FR-014: a count with no known start is no count. (Start a new count makes no room here, so it is not offered.)
     if (limited && !sp.countFromError.empty())
-        return refuse("your limits cannot be checked: " + sp.countFromError + "; nothing was sent. Repair or remove that file");
+        return refuse("your limits cannot be checked: " + sp.countFromError + "; nothing was sent. " +
+                      (sp.countFromUnwritable ? "Make sure that MidiGenesis can write to that folder" : "Repair or remove that file"));
     auto total = songTotal(t, *r.span);
     if (!total.ok()) return total.error();
     // Ruling 480 (4): a clock behind the kept moment or the song's newest Start a new count never makes room.
@@ -1006,7 +1007,10 @@ ReservationRequest PersistentBudgetProvider::reservationFor(const mg::ai::Struct
     if (r.span && binding_.countFrom) {  // FR-014: read again for every reservation
         auto from = binding_.countFrom();
         if (from.ok()) r.span->countFrom = from.value();
-        else r.span->countFromError = from.error().message.substr(0, 300);
+        else {
+            r.span->countFromError = from.error().message.substr(0, 300);
+            r.span->countFromUnwritable = from.error().code == "params.song_count_unwritable";  // A40
+        }
     }
     return r;
 }

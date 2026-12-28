@@ -241,14 +241,19 @@ Result<std::optional<std::map<QString, CountLine>>> readCountFile(const QString&
     }
     return std::optional<std::map<QString, CountLine>>(std::move(lines));
 }
+// A40: mostly there is no file yet; the way out (named by the refusal) is a folder MidiGenesis can write to.
+Status unwritable(const QString& path, const QString& why) {
+    return Status::fail("params.song_count_unwritable",
+                        QStringLiteral("the start of their count cannot be written to %1 (%2)").arg(QDir::toNativeSeparators(path), why).toStdString());
+}
 Status writeCountFile(const QString& path, const std::map<QString, CountLine>& lines) {
     QDir().mkpath(QFileInfo(path).absolutePath());
     QSaveFile f(path);
-    if (!f.open(QIODevice::WriteOnly)) return Status::fail("params.song_count", ("the start of the count cannot be written to " + path + ": " + f.errorString()).toStdString());
+    if (!f.open(QIODevice::WriteOnly)) return unwritable(path, f.errorString());
     QByteArray text;
     for (const auto& [way, line] : lines) text += (way + QLatin1Char(' ')).toUtf8() + mg::ws::formatUtc(line.from).c_str() + '\n';
     f.write(text);
-    if (!f.commit()) return Status::fail("params.song_count", ("the start of the count cannot be written to " + path + ": " + f.errorString()).toStdString());
+    if (!f.commit()) return unwritable(path, f.errorString());
     return okStatus();
 }
 QString wayName(ProviderKind k) { return QString::fromStdString(mg::ai::providerKindName(k)); }
