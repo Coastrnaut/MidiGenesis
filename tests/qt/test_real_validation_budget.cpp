@@ -687,6 +687,7 @@ struct BookingRow {
     const char* served = nullptr;       // the model that the answer names, where `answer` came from the real reader
 };
 // FR-030: a whole answer of Claude with a damaged part (a tool call whose input is a text), as the program's own reader gives it.
+// Its counts can still be read (MG-5240): one that is above its reserved part counts, so rows about the price alone name few tokens.
 ai::StructuredResponse unusable(const char* model, std::int64_t in, std::int64_t out) {
     return qt::parseMessagesResponse(QString(R"({"type":"message","id":"m","role":"assistant","model":"%1","stop_reason":"tool_use","content":[{"type":"tool_use","id":"t","name":"x","input":"text"}],"usage":{"input_tokens":%2,"output_tokens":%3}})")
                                          .arg(model).arg(in).arg(out).toUtf8());
