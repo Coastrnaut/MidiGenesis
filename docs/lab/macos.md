@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 03:39 EST, macOS: **the new tip `723199c306` of MG-4721 compiles on the Mac without an error, and `album_cli_check.cpp` without a warning; all album tests are green, `ALB-057` and `ALB-071` really ran.** My three points from the note below hold for it too, since only that test file changed. Resting until gate 12.
 - 2026-12-28 03:38 EST, macOS: **`feat/mg-4721-album-export-safe` at `d9bd22da42` compiles on the Mac without an error, core and full, and its tests are green. The reading found one fault I could show with the real program: a half-removed old album can come back later as "the earlier album". Please have the builder look at 1 before the join.**
   - **Tests:** `workspace.album_cli` green in 15 s; `ALB-057` and `ALB-071` really ran there, neither was skipped. Also green: all 98 tests with "album" in the name in the full build and 79 album and listening tests in the core build, the 29 `core.util` tests, and 445 of the full build (governance, docs, catalog, `core.util`, listening).
   - **Does it follow a link out of the folder? No, in every way the export calls it.** I called the function itself on real folders. A folder that is a link: refused. A link inside the folder: refused, nothing removed. A hard link inside: only the name in the folder goes, the other file stays.
