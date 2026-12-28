@@ -65,7 +65,8 @@ const QString kOtherModel = QStringLiteral("claude-test-model-2");
 const QString kAllTaken =
     QStringLiteral("All consents were taken back: AI providers, AI verbs, Claude Code and approved song batches. The next request asks again.");
 const QString kNoneThere = QStringLiteral("There was no consent to take back.");
-const QString kStopped = QStringLiteral("A running request was stopped. It may be charged, and it is not sent again.");
+const QString kStopped = QStringLiteral("A running request in this window was stopped. It may be charged, and it is not sent again. A request already on "
+                                        "its way in another MidiGenesis program is not stopped; it is the last one that program sends without a new yes.");
 const QString kClaudeCodeTaken = QStringLiteral("Claude Code consent withdrawn for every project. The next send asks again.");
 QString oneTaken(const QString& provider, const QString& model) {
     return QStringLiteral("The consent for %1 (model '%2') was taken back, also for the AI verbs with this model. The next request asks again.")
@@ -684,7 +685,7 @@ void TestMg4353Revoke::notStoredIsSaid() {
     WithdrawalSaid neither;
     neither.notStored = "consent-withdrawals: no space";
     neither.leftovers << "consent-store.json";
-    QCOMPARE(withdrawalText(neither), QString("The consent was not taken back for good: consent-withdrawals: no space. In this window nothing is sent without a "
+    QCOMPARE(withdrawalText(neither), QString("The consent could not be taken back for good: consent-withdrawals: no space. In this window nothing is sent without a "
                                               "new yes. After a restart, or in another MidiGenesis program, the old consent may still count. When the cause is "
                                               "gone, press the button again."));
     QVERIFY2(!said.contains(taken) && !said.contains(st.d.path()) && !said.contains(QDir::toNativeSeparators(st.d.path())) && !said.contains(inventedKey()) &&

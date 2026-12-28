@@ -187,7 +187,7 @@ A person sends, revokes, changes their mind, says yes in the question of the nex
   feature lets the buttons write it, says what happened, and lets a new yes work. MG-4337 adds the account. The one rule for all three stands in
   [consent-rule.md](../4365-mg-4365-withdrawn-consent-stays-withdrawn/contracts/consent-rule.md).
 - **AC-2 of the ledger** speaks of a write-protected consent file. With MG-4365 a withdrawal has a place of its own, so a protected consent file alone
-  no longer stops it: the withdrawal counts, and the message only names the leftover entry. The message "not taken back for good" comes when the
+  no longer stops it: the withdrawal counts, and the message only names the leftover entry. The message "could not be taken back for good" comes when the
   withdrawal itself cannot be stored. Both cases are tested.
 - "Every consent" means every consent of this consent place. A window started with a settings file of its own has its own place, as today (MG-4365).
 - The rights answer for imported material stays, as documented for MG-1290. Consents of the command line for the mock and the replay, which send

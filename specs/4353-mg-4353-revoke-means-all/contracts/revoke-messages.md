@@ -23,12 +23,14 @@ The line of a withdrawal that was not stored stays until one is stored.
 | **Withdraw consent**, stored | Claude Code consent withdrawn for every project. The next send asks again. *(as today)* |
 | nothing to take back | There was no consent to take back. |
 | not stored, but the old entries were removed (new on 2026-12-25) | The withdrawal could not be recorded: %1. The consents were removed from the files of this studio, and in this window nothing is sent without a new yes. An approved song batch, or another MidiGenesis program that is open, may still use the old consent. When the cause is gone, press the button again. |
-| neither | The consent was not taken back for good: %1. In this window nothing is sent without a new yes. After a restart, or in another MidiGenesis program, the old consent may still count. When the cause is gone, press the button again. |
+| neither | The consent could not be taken back for good: %1. In this window nothing is sent without a new yes. After a restart, or in another MidiGenesis program, the old consent may still count. When the cause is gone, press the button again. |
 | old entries stayed (added) | An old entry could not be removed from %1. This version no longer uses it; an older version of MidiGenesis might. |
-| a request was stopped (added) | A running request was stopped. It may be charged, and it is not sent again. |
+| a request was stopped (added) | A running request in this window was stopped. It may be charged, and it is not sent again. A request already on its way in another MidiGenesis program is not stopped; it is the last one that program sends without a new yes. |
 | a song batch is running here (added) | The song batch ends before its next song. |
 | an open paid batch (added) | A batch is still with the provider. You can still ask for its answers; the window asks for your consent first. |
 
+- Changed on 2026-12-28 as proposed in the owner's wording list for gate 12 (A7): "neither" and "a request was stopped". The stop reaches only the
+  requests of this window's own connection. Another program looks at the withdrawal before its next request.
 - `%1` of "not stored" is the system's reason with the file's name, never a full path, a key or an account name.
 - Place: a line of its own below the consent buttons of the Provider studio, and the status line of the Claude Code panel. Both have an accessible
   name and are announced.

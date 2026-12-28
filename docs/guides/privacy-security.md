@@ -48,7 +48,8 @@ Each request then passes these layers, outermost first:
    raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused. A text that is too long is
    refused too; it is never cut (see [Long texts](#long-texts)).
 4. **Budget.** Limits are checked, and the worst case reserved, before sending.
-5. **Consent.** Revoking cancels the request in flight and queued ones. The studio looks at your withdrawals before each request
+5. **Consent.** Revoking cancels this window's request in flight and its queued ones. A request already on its way in another
+   MidiGenesis program is not stopped. The studio looks at your withdrawals before each request
    (see [Withdrawing a consent](#withdrawing-a-consent)).
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
 7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists. When the connection

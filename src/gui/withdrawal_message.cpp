@@ -20,7 +20,7 @@ QString withdrawalText(const WithdrawalSaid& s) {
                             "consent. When the cause is gone, press the button again.")
                     .arg(*s.notStored);
     else if (s.notStored)
-        said << QObject::tr("The consent was not taken back for good: %1. In this window nothing is sent without a new yes. After a restart, or in another "
+        said << QObject::tr("The consent could not be taken back for good: %1. In this window nothing is sent without a new yes. After a restart, or in another "
                             "MidiGenesis program, the old consent may still count. When the cause is gone, press the button again.")
                     .arg(*s.notStored);
     else
@@ -28,7 +28,8 @@ QString withdrawalText(const WithdrawalSaid& s) {
     if (!s.notStored && !s.leftovers.isEmpty())
         said << QObject::tr("An old entry could not be removed from %1. This version no longer uses it; an older version of MidiGenesis might.")
                     .arg(s.leftovers.join(QStringLiteral(", ")));
-    if (s.stopped) said << QObject::tr("A running request was stopped. It may be charged, and it is not sent again.");
+    if (s.stopped) said << QObject::tr("A running request in this window was stopped. It may be charged, and it is not sent again. A request already on its way in "
+                                         "another MidiGenesis program is not stopped; it is the last one that program sends without a new yes.");
     if (s.songBatchRuns) said << QObject::tr("The song batch ends before its next song.");
     if (s.batchAtProvider)
         said << QObject::tr("A batch is still with the provider. You can still ask for its answers; the window asks for your consent first.");
