@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 #include <QAction>
 #include <QComboBox>
+#include <QLabel>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTemporaryDir>
@@ -85,6 +86,56 @@ void recordTake(MainWindow& w, MockMidiInputPort* mock) {
     QCoreApplication::processEvents();
     QVERIFY(rec->stop());
 }
+// MG-5279: the window with a song of three tracks, the input connected, and the person's menu actions and review buttons.
+struct Desk {
+    QTemporaryDir d;
+    MockMidiInputPort* mock = nullptr;
+    MainWindow w{opts(d, &mock)};
+    StudioDocument* doc = w.document();
+    MidiRecorder* rec = w.midiRecorder();
+    StableId piano = 0, bass = 0;
+    Desk() {
+        gRecorder = rec;
+        Composition c = piece();
+        c.title = "First song";
+        c.tracks[0].notes.pop_back();  // no locked note: the track can be deleted
+        Track b;
+        b.id = c.allocateId();
+        b.name = "Bass";
+        b.channel = 2;
+        c.tracks.push_back(b);
+        piano = c.tracks[0].id;
+        bass = b.id;
+        doc->setComposition(c, "test");
+        (void)w.midiInput()->choose("Keys A");
+    }
+    void press(const char* action) { w.findChild<QAction*>(QLatin1String(action))->trigger(); }
+    void arm(StableId track) {  // the menu's switch: off first when a track is armed
+        if (rec->armed()) press("actionRecordArm");
+        w.pianoRoll()->setTrack(track);
+        press("actionRecordArm");
+    }
+    void playThree() {
+        press("actionRecord");
+        const auto o = rec->originMs();
+        play(mock, o, 60, 0, 400);
+        play(mock, o, 62, 500, 900, 90);
+        play(mock, o, 64, 1000, 1400, 80);
+        QCoreApplication::processEvents();
+    }
+    QWidget* review() { return w.takeReviewDialog(); }
+    void click(const char* button) { review()->findChild<QPushButton*>(QLatin1String(button))->click(); }
+    QString said() {
+        QStringList all;
+        for (const QLabel* l : review()->findChildren<QLabel*>()) all << l->text();
+        return all.join(QLatin1Char('\n'));
+    }
+    std::size_t notes(StableId track) const {
+        for (const auto& t : doc->comp().tracks)
+            if (t.id == track) return t.notes.size();
+        return 999;
+    }
+};
 }  // namespace
 
 class TestMidiRecording : public QObject {
@@ -419,6 +470,99 @@ private slots:
         QVERIFY(!dlg->isVisible());
         arm->trigger();  // disarm
         QVERIFY(!w.midiRecorder()->armed());
+    }
+
+    void keptAfterDisarm() {  // MG-5279 US1, FR-001..FR-003, FR-007
+        Desk s;
+        s.arm(s.piano);
+        const std::string before = json(s.doc);
+        // Switched off while the recording runs: it ends, waits, and is kept as one step.
+        s.playThree();
+        s.press("actionRecordArm");
+        QVERIFY(!s.rec->armed() && !s.rec->recording() && s.rec->hasPendingTake());
+        s.click("takeKeep");
+        QVERIFY2(!s.rec->hasPendingTake(), qPrintable(s.said()));
+        QCOMPARE(s.notes(s.piano), std::size_t(1 + 3));
+        QVERIFY(!s.rec->armed());
+        s.doc->undo();
+        QCOMPARE(json(s.doc), before);
+        // Switched off while the take waits: kept quantized.
+        s.arm(s.piano);
+        s.playThree();
+        s.press("actionRecord");
+        s.press("actionRecordArm");
+        QVERIFY(!s.rec->armed() && s.rec->hasPendingTake());
+        s.click("takeKeepQuantized");
+        QVERIFY2(!s.rec->hasPendingTake(), qPrintable(s.said()));
+        QCOMPARE(s.notes(s.piano), std::size_t(1 + 3));
+        QVERIFY(!s.rec->armed());
+    }
+
+    void keptAfterArmingAnother() {  // MG-5279 US2, FR-002, FR-003, FR-006
+        Desk s;
+        s.arm(s.piano);
+        s.playThree();
+        s.press("actionRecord");
+        s.arm(s.bass);
+        QCOMPARE(s.rec->armedTrack(), s.bass);
+        s.click("takeKeep");
+        QCOMPARE(s.notes(s.piano), std::size_t(1 + 3));
+        QCOMPARE(s.notes(s.bass), std::size_t(0));
+        QCOMPARE(s.rec->armedTrack(), s.bass);
+        // Another track armed while the recording runs: the text at its end names the track of the take.
+        s.arm(s.piano);
+        s.playThree();
+        QVERIFY(s.rec->arm(s.bass));
+        s.press("actionRecord");
+        QVERIFY2(s.rec->statusText().contains("Piano") && !s.rec->statusText().contains("Bass"), qPrintable(s.rec->statusText()));
+        s.click("takeKeep");
+        QCOMPARE(s.notes(s.piano), std::size_t(1 + 6));
+        QCOMPARE(s.notes(s.bass), std::size_t(0));
+    }
+
+    void waitsWhenGoneOrLocked() {  // MG-5279 US3, FR-004, FR-005
+        Desk s;
+        const auto refused = [&s](const char* words) {
+            const std::string before = json(s.doc);
+            s.click("takeKeep");
+            return s.said().contains(QLatin1String(words)) && json(s.doc) == before && s.rec->pendingTake().size() == 3 ? QString() : s.said();
+        };
+        const auto keptNow = [&s] {
+            s.click("takeKeep");
+            const bool ok = !s.rec->hasPendingTake() && s.notes(s.piano) == 1 + 3;
+            s.doc->undo();
+            return ok ? QString() : s.said();
+        };
+        // The track is deleted; Undo brings it back. Another track is armed meanwhile and gets nothing.
+        s.arm(s.piano);
+        s.playThree();
+        s.press("actionRecord");
+        QVERIFY(s.doc->apply("delete track", [](Composition& c) { c.tracks.erase(c.tracks.begin()); return okStatus(); }));
+        s.arm(s.bass);
+        QCOMPARE(refused("The track \"Piano\" is no longer in the song. The recording waits"), QString());
+        s.doc->undo();
+        QCOMPARE(keptNow(), QString());
+        // The track is locked, then unlocked.
+        s.arm(s.piano);
+        s.playThree();
+        s.press("actionRecord");
+        QVERIFY(s.doc->apply("lock", [](Composition& c) { c.tracks[0].locked = true; return okStatus(); }));
+        s.press("actionRecordArm");
+        QCOMPARE(refused("The track is locked: the recording was not written."), QString());
+        s.doc->undo();
+        QCOMPARE(keptNow(), QString());
+        // Another song with a track of the same number; Undo brings the first one back.
+        s.arm(s.piano);
+        s.playThree();
+        s.press("actionRecord");
+        Composition other = piece();
+        other.title = "Second song";
+        QVERIFY(s.doc->loadSong(other, "open").ok());
+        QCOMPARE(s.doc->comp().tracks[0].id, s.piano);
+        QCOMPARE(refused("This recording was played for \"First song\", and another song is open now."), QString());
+        s.doc->undo();
+        QCOMPARE(QString::fromStdString(s.doc->comp().title), QStringLiteral("First song"));
+        QCOMPARE(keptNow(), QString());
     }
 };
 

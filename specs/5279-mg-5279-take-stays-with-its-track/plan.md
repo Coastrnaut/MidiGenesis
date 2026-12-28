@@ -18,7 +18,7 @@ The recorder notes the track, its name and the song when a recording starts. Kee
 **Project Type**: desktop program
 **Performance Goals**: none
 **Constraints**: the tests of MG-522 pass unchanged
-**Scale/Scope**: `src/gui/midi_recorder.{h,cpp}`, one test file, one sentence in the guide
+**Scale/Scope**: `src/gui/midi_recorder.{h,cpp}`, one test file, one paragraph in the guide
 
 ## Constitution Check
 
@@ -38,7 +38,7 @@ After the design: unchanged, no violation to justify.
    - the track isn't in the song: refused, `record.no_track`.
    - otherwise `applyTake(c, takeTrack_, notes)`, as today. A locked track is refused there with today's words.
 3. `stop()` names the take's track.
-4. The guide's sentence about recording says where the notes go.
+4. docs/guides/professional.md says how a recording is kept; it said nothing about recording before.
 
 `shownSong()` keeps its number for an edit and gives an unknown version from the history a number of its own. That is the rule of the spec's edge case.
 
@@ -70,7 +70,7 @@ specs/5279-mg-5279-take-stays-with-its-track/
 src/gui/midi_recorder.{h,cpp}       the take's track and song
 tests/gui/test_midi_recording.cpp   new slots
 tests/qt/CMakeLists.txt             named tests
-docs/guides/                        one sentence
+docs/guides/professional.md         how a recording is kept
 ```
 
 **Structure Decision**: in the recorder, because it alone holds the take.

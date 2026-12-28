@@ -37,7 +37,7 @@ A box is ticked only from a log or an outside reader's written report.
 
 ## Phase 6: Polish
 
-- [ ] T009 [P] One sentence in the guide about recording in docs/guides/
+- [ ] T009 [P] How a recording is kept, and that closing drops one that waits, in docs/guides/professional.md
 - [ ] T010 The tests of MG-522 and `test_midi_recording` as a whole pass, the older slots unchanged (SC-004), in tests/gui/test_midi_recording.cpp
 - [ ] T011 The planted fault of plan.md as a patch, run only on the lead's order
 - [ ] T012 Generated lists in a last commit of their own

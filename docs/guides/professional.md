@@ -897,6 +897,12 @@ test notes (channel 16) to the output and counts what comes back on the input: r
 the input first (a cable or a virtual loopback port). The check refuses while the output plays or a recording runs,
 opens no other device and never changes the song (MG-2554; tested on mock ports by `test_midi_loopback_check`).
 
+**Transport > Record arm active track** says which track the next recording is for; **Transport > Record**
+(<kbd>Ctrl+Shift+R</kbd>) starts and ends it. A recording then waits in its own window until you keep or discard it. **Keep
+recording** always writes into the track that was armed when the recording started, also when you switched the arm off or armed
+another track meanwhile. When that track is gone or locked, or another song is open, nothing is written and the recording waits.
+Closing the studio drops a recording that waits, without a question.
+
 ### Piano roll
 
 The Edit workspace shows the layered piano roll with a piano keyboard strip on its left. It draws the notes of every

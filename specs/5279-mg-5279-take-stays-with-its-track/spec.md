@@ -70,7 +70,7 @@ A person records a part and presses "Record arm active track" to end. The review
 ### Edge Cases
 
 - The same project file was opened again: it is the same song, and Keep works. (A song folder can't be opened a second time in one window.)
-- Undo, Redo or the history bring a version that this session has not shown before: it may be another song, so Keep is refused and the take waits. An edit stays in the song.
+- Undo, Redo, the history or another branch bring a version that this session has not shown before: it may be another song, so Keep is refused and the take waits until the version of the take, or one made from it, is back. An edit stays in the song.
 - The input was lost while recording: as today; the take belongs to its track.
 - The take is discarded: as today, in every state above.
 - No note was played: as today, nothing waits.
@@ -103,7 +103,6 @@ A person records a part and presses "Record arm active track" to end. The review
 ## Assumptions
 
 - Numbers of tracks don't change within a song.
-- A branch of the same song is the same song (as in MG-4499).
 
 ## Limits
 
