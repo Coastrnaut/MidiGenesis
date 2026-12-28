@@ -38,10 +38,10 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Register the tests in tests/qt/CMakeLists.txt; the guide line in docs/guides/troubleshooting.md. Merge distance, measured on 2026-12-27: MG-4441 is on feat/mg-4434-close-keeps-the-song (0b9648ae67) and not in this branch. The common commit is 16b7b6c742; that branch is 36 commits ahead of it. A merge conflicts in 8 files, among them src/gui/mainwindow.cpp in 10 places: the calls of `startProviderComposeJob` differ in one argument; the place where the song is put in is not touched by both.
+- [x] T010 Register the tests in tests/qt/CMakeLists.txt; the guide line in docs/guides/troubleshooting.md. Merge distance, measured on 2026-12-27: MG-4441 is on feat/mg-4434-close-keeps-the-song (0b9648ae67) and not in this branch. The common commit is 16b7b6c742; that branch is 36 commits ahead of it. A merge conflicts in 8 files, among them src/gui/mainwindow.cpp in 10 places: the calls of `startProviderComposeJob` differ in one argument; the place where the song is put in is not touched by both.
 - [x] T013 [US2] The text for the same song that was opened again, in src/gui/mainwindow.cpp; test same_song_opened_again
 - [x] T011 Build; run `^backlog\.mg_4843\.`, test_song_not_replaced, test_save_keeps_the_song and the area tests
-- [ ] T012 Planted fault of quickstart.md, red, then restored
+- [x] T012 Planted fault of quickstart.md, red, then restored
 
 ## Dependencies
 
@@ -56,4 +56,4 @@ US1 with US2 is the smallest useful step: a song that is not placed must be kept
 ## Phase 7: Convergence
 
 - [x] T014 Build and run backlog.mg_4843.compose_ends_during_a_run (tests/gui/test_run_controls_stop_sends.cpp): the song is kept and the session goes on, per FR-009 and US1/AC6 (partial)
-- [ ] T015 Plant the fault of the sixth case (quickstart.md), red, then restored, per SC-004 (partial)
+- [x] T015 Plant the fault of the sixth case (quickstart.md), red, then restored, per SC-004 (partial)
