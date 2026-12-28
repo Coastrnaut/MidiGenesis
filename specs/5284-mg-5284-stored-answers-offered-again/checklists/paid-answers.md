@@ -15,17 +15,17 @@ implementation work is complete.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the moment an answer counts as used defined for every way the song can hold it (kept candidate, applied edit, applied Create, a new song stored later)? [Completeness, Spec §FR-001]
+- [x] CHK001 Is the moment an answer counts as used defined for every way the song can hold it (kept candidate, applied edit, applied Create, a new song stored later)? [Completeness, Spec §FR-001]
 - [ ] CHK002 Are both stops defined, before the song holds the answer and after it holds it but before the mark, with what the next opening does in each? [Completeness, Spec §FR-002, §US2]
-- [ ] CHK003 Is it defined which request facts a brought-back answer needs before it may be applied, and what happens when they are missing? [Completeness, Spec §FR-004]
+- [x] CHK003 Is it defined which request facts a brought-back answer needs before it may be applied, and what happens when they are missing? [Completeness, Spec §FR-004]
 - [ ] CHK004 Are the answers of a new song that was never stored, and of one applied but not stored, both given a place where they are offered? [Completeness, Spec §FR-009, §Edge Cases]
-- [ ] CHK005 Is what Discard and Delete each do with the stored file stated, including whether anything is asked? [Completeness, Spec §FR-006]
+- [x] CHK005 Is what Discard and Delete each do with the stored file stated, including whether anything is asked? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "the song holds the answer" defined in terms a reader can check against the song (a candidate naming the request, the newest chart equal to the answer's)? [Clarity, Spec §FR-002, §Assumptions]
-- [ ] CHK007 Is "a new song's answer" defined without ambiguity, including when it stops being one? [Clarity, Spec §FR-009, §Clarifications]
-- [ ] CHK008 Is the order of offered answers stated so that a question, declined, refused or cut-off answer can never hide an applicable one? [Clarity, Spec §FR-007]
+- [x] CHK006 Is "the song holds the answer" defined in terms a reader can check against the song (a candidate naming the request, the newest chart equal to the answer's)? [Clarity, Spec §FR-002, §Assumptions]
+- [x] CHK007 Is "a new song's answer" defined without ambiguity, including when it stops being one? [Clarity, Spec §FR-009, §Clarifications]
+- [x] CHK008 Is the order of offered answers stated so that a question, declined, refused or cut-off answer can never hide an applicable one? [Clarity, Spec §FR-007]
 - [ ] CHK009 Is "applicable" defined (state, verb, facts) consistently between the spec and the data model? [Clarity, Spec §FR-003, data-model]
 
 ## Requirement Consistency
@@ -37,22 +37,22 @@ implementation work is complete.
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is an edit brought back after the song changed covered, with what the person keeps? [Coverage, Spec §FR-003, §US1]
+- [x] CHK014 Is an edit brought back after the song changed covered, with what the person keeps? [Coverage, Spec §FR-003, §US1]
 - [ ] CHK015 Are two studio windows on one song, and another studio opening the song between a take and a store, addressed? [Edge Case, Spec §Edge Cases, research R1]
-- [ ] CHK016 Is a song record that can't be read, a stored file that vanished or can't be read, and a file that can't be renamed after the store covered, each on the safe side? [Edge Case, Spec §Edge Cases]
+- [x] CHK016 Is a song record that can't be read, a stored file that vanished or can't be read, and a file that can't be renamed after the store covered, each on the safe side? [Edge Case, Spec §Edge Cases]
 - [x] CHK017 Is a whole answer that came after Cancel covered? [Coverage, Spec §FR-008]
 - [ ] CHK018 Is the stop between storing a new song's folder and its mark named, with its effect? [Edge Case, research R5, contract]
 
 ## Money, Privacy and Measurability
 
-- [x] CHK019 Is it stated that nothing in this feature sends, resends, books, settles or closes a request? [Completeness, Spec §FR-012]
-- [ ] CHK020 Is what the opening line may newly hold listed, and is it free of text? [Measurability, Spec §FR-004, data-model]
+- [ ] CHK019 Is it stated that nothing in this feature sends, resends, books, settles or closes a request? [Completeness, Spec §FR-012]
+- [x] CHK020 Is what the opening line may newly hold listed, and is it free of text? [Measurability, Spec §FR-004, data-model]
 - [x] CHK021 Can each success criterion be measured from the files, the song and the shown text alone? [Measurability, Spec §SC-001..SC-005]
 - [x] CHK022 Are the tests required to use the scripted stand-in and real process stops at the planted points? [Measurability, Spec §FR-013]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK023 Are the dependencies on MG-5231, MG-4803 and ruling 450 named, and the Claude Code route and the song's task record stated as outside? [Dependency, Spec §Assumptions]
+- [x] CHK023 Are the dependencies on MG-5231, MG-4803 and ruling 450 named, and the Claude Code route and the song's task record stated as outside? [Dependency, Spec §Assumptions]
 - [x] CHK024 Are the words the person sees listed for the owner and marked as defaults? [Assumption, contract]
 
 ## Notes
