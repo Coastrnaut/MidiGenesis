@@ -231,6 +231,7 @@ void AiAnswerBox::markUsed() {
     if (!answer_ || answer_->routeFile.isEmpty()) return;
     const std::string file = answer_->routeFile.toUtf8().toStdString();
     if (!ai::apiroute::markAnswerUsed(file)) return;  // not an answer of that route, or the rename failed: offered again
+    tookUse_ = true;
     answer_->routeFile = QString::fromStdString(ai::apiroute::usedAnswerFile(file));
     updateWhere();
 }

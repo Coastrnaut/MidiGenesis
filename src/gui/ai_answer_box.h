@@ -9,6 +9,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 
 class QLabel;
 class QPlainTextEdit;
@@ -48,8 +49,9 @@ public:
     QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
     void setApplied(bool on) {
-        applied_ = on;
+        const bool was = std::exchange(applied_, on);
         if (on) markUsed();
+        else if (was) giveBackUse();  // MG-5231 FR-017: what was applied isn't stored after all, so it is offered again
     }
     bool applied() const { return applied_; }
     void setKeptInSong(bool on) {  // its edit is a kept candidate of the song

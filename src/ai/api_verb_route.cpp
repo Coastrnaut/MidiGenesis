@@ -946,7 +946,7 @@ struct AnswerName {
     bool used = false;
 };
 std::optional<AnswerName> answerName(const std::string& name) {
-    const std::string head = "api-call-", tail = ".txt", usedTail = ".used.txt";
+    const std::string head = "api-call-", tail = ".txt";
     if (name.rfind(head, 0) != 0 || name.size() <= head.size() + tail.size() || name.compare(name.size() - tail.size(), tail.size(), tail) != 0)
         return std::nullopt;
     AnswerName a;
@@ -962,7 +962,6 @@ std::optional<AnswerName> answerName(const std::string& name) {
     a.call = std::stoll(n);
     if (!k.empty()) a.k = std::stoll(k);
     if (a.call < 1 || (dash != std::string::npos && a.k < 2)) return std::nullopt;
-    (void)usedTail;
     return a;
 }
 // MG-5231 FR-015: whether `replies` holds a file of this call (used or not); Unknown when the folder can't be looked at.
