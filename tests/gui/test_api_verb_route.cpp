@@ -728,7 +728,7 @@ private slots:
         // The new-song window's panel marks its send (answered here: its record is closed, so it is never listed).
         {
             MainWindow w(windowOptions(d));
-            AiNewSongWindow win(w.document(), d.filePath("songs"));
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; });
             auto p1 = provider(fixture("replies/create_valid.txt"));
             QVERIFY(ask(*win.panel(), p1, apiFolder));
             QCOMPARE(p1->calls(), 1);

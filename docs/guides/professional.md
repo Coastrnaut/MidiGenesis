@@ -190,6 +190,8 @@ before a crash can be lost.
 **File > Back Up Now**, **File > Create Named Backup...** and scheduled backups (by default every 24 hours, keep 7)
 each write a verified copy under the song's `backups/` folder; **File > Backup Status...** shows the last success, any
 failure and when the next backup is due. Manual and named backups are never removed.
+Name the folder for new songs in **Settings > Advanced > Folder for new songs**. When it is in a synced folder such as OneDrive, the page suggests
+one that isn't. Songs made before stay where they are.
 **File > Export Portable Archive...** writes one `.mgarchive` file to move a song; keep the song folder itself on a local drive, not a network
 share or cloud-sync folder.
 
@@ -894,6 +896,14 @@ test notes (channel 16) to the output and counts what comes back on the input: r
 20 ms) and the 95th-percentile delay, ending in `loopback OK`, `loopback SLOW` or `loopback FAILED`. Wire the output to
 the input first (a cable or a virtual loopback port). The check refuses while the output plays or a recording runs,
 opens no other device and never changes the song (MG-2554; tested on mock ports by `test_midi_loopback_check`).
+
+**Transport > Record arm active track** says which track the next recording is for; **Transport > Record**
+(<kbd>Ctrl+Shift+R</kbd>) starts and ends it. A recording then waits in its own window until you keep or discard it. **Keep
+recording** always writes into the track that was armed when the recording started, also when you switched the arm off or armed
+another track meanwhile. When that track is gone or locked, or another song is open, nothing is written and the recording
+waits. If the track or the song doesn't come back, arm another track and press **Use the armed track**; then Keep recording
+writes there, on the same beats.
+Closing the studio asks about a recording that waits.
 
 ### Piano roll
 

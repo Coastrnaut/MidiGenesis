@@ -146,6 +146,7 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
             const auto [it, unseen] = numberOf_.try_emplace(key, again ? songs_ + 1 : number_);
             if (unseen && again) unsure_.insert(++songs_);
             number_ = it->second;
+            markTracks(key, again || loadingSong_);
         }
         followImportMark();  // MG-4036
     });
@@ -691,6 +692,29 @@ bool StudioDocument::otherSongComing() const {
 int StudioDocument::shownSong() const {
     const auto it = numberOf_.find(versionKey(comp()));
     return it == numberOf_.end() ? number_ : it->second;
+}
+
+int StudioDocument::trackMark(StableId track) const {
+    const auto it = trackMarks_->find(track);
+    return it == trackMarks_->end() ? 0 : it->second;
+}
+
+// `fromElsewhere`: read from the history or a file, so its numbers of tracks say nothing. Two new tracks without notes differ in their
+// names only, so the names count here.
+void StudioDocument::markTracks(std::uint64_t version, bool fromElsewhere) {
+    for (const Track& t : comp().tracks) version = version * 0x9E3779B97F4A7C15ull + std::hash<std::string>{}(t.name);
+    auto& kept = marksOf_[version];
+    if (kept && (fromElsewhere || !editing_)) {
+        trackMarks_ = kept;
+        return;
+    }
+    TrackMarks now;
+    for (const Track& t : comp().tracks) {
+        const int before = fromElsewhere ? 0 : trackMark(t.id);
+        now[t.id] = before ? before : ++lastTrackMark_;
+    }
+    if (now != *trackMarks_) trackMarks_ = std::make_shared<TrackMarks>(std::move(now));
+    kept = trackMarks_;
 }
 
 bool StudioDocument::sureOfSong(int number) const { return !unsure_.count(number); }

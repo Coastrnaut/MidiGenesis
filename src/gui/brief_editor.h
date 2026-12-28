@@ -141,6 +141,7 @@ public:
     void settingsChanged(const QString& note);  // MG-4260 FR-032: a send that still runs on the old AI settings says so
     bool paidSend() const { return sending_ && runTransport_ && !runTransport_->isMock(); }
     void resultStored(bool briefToo);            // the window stored the applied song in a folder, with its brief or without
+    void resultAppliedAgain();                    // MG-5250: before a second try to store it
     void resultNotStored(const QString& reason);  // it could not
 
 signals:
