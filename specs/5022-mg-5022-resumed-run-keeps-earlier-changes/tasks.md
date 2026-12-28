@@ -66,7 +66,7 @@
 
 - [x] T022 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg5022.saved_before_resume green in gate 11, MG-1807 run 20261228T052659Z) [US1] A run that failed is offered for Resume, in `settleResumeRecord` in src/gui/composer_session.cpp; test changesOnlyInMemoryAreSavedFirst (FR-013)
 - [x] T023 (`closeout/boxes-gate12.md`, T023 met; `closeout/small-g14-runs/names-ctest.log` at 41fc77d7d2: backlog.mg4749.window_busy and .change_under_way green) [US1] A run whose window is just taking in an edit waits for it instead of stopping, `settledNote` in src/gui/composer_session.cpp; tests windowBusy and backlog.mg4749.change_under_way (both MG-4749)
-- [ ] T024 [US1] Test approvedChangeStaysUntilGivenAgain in tests/gui/test_run_controls_stop_sends.cpp, for the edge case of a change approved before the resume (FR-001, FR-004). It guards what the program does already; its plant is `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5022-plant-14-approved-left-out.patch`, not run. Open until a log shows it green
+- [x] T024 (`closeout/reading-5022-row.md`, question 5; `closeout/small-g14-runs/F1-run.log` at 41fc77d7d2: three runs, three rows each, green) [US1] Test approvedChangeStaysUntilGivenAgain in tests/gui/test_run_controls_stop_sends.cpp, for the edge case of a change approved before the resume (FR-001, FR-004), with the rows "cancelled before its role", "cancelled while its role starts" and "the resumed run finishes". It guards what the program does already; its plant is `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5022-plant-14-approved-left-out.patch`, not run (T010)
 
 ## Dependencies
 
