@@ -2654,6 +2654,28 @@ set_tests_properties(backlog.mg_5277.reserve_without_record PROPERTIES PASS_REGU
 add_test(NAME backlog.mg_5306.running_mark COMMAND mg_core_tests api_verb_route_check running_mark)
 set_tests_properties(backlog.mg_5306.running_mark PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(running_mark\\)" TIMEOUT 300
                      ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+# MG-5284: a stored paid answer is offered again until the person uses or discards it (route cases, Qt-free).
+add_test(NAME backlog.mg_5284.request_facts COMMAND mg_core_tests api_verb_route_check request_facts)
+set_tests_properties(backlog.mg_5284.request_facts PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(request_facts\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+add_test(NAME backlog.mg_5284.taken_state COMMAND mg_core_tests api_verb_route_check taken_state)
+set_tests_properties(backlog.mg_5284.taken_state PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(taken_state\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+add_test(NAME backlog.mg_5284.taken_name_known COMMAND mg_core_tests api_verb_route_check taken_name_known)
+set_tests_properties(backlog.mg_5284.taken_name_known PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(taken_name_known\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+add_test(NAME backlog.mg_5284.whole_after_cancel COMMAND mg_core_tests api_verb_route_check whole_after_cancel)
+set_tests_properties(backlog.mg_5284.whole_after_cancel PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(whole_after_cancel\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+add_test(NAME backlog.mg_5284.new_song_answers COMMAND mg_core_tests api_verb_route_check new_song_answers)
+set_tests_properties(backlog.mg_5284.new_song_answers PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(new_song_answers\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+add_test(NAME backlog.mg_5284.kept_line_open_list COMMAND mg_core_tests api_verb_route_check kept_line_open_list)
+set_tests_properties(backlog.mg_5284.kept_line_open_list PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(kept_line_open_list\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+add_test(NAME backlog.mg_5284.taken_give_back COMMAND mg_core_tests api_verb_route_check taken_give_back)
+set_tests_properties(backlog.mg_5284.taken_give_back PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(taken_give_back\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
 # MG-3449: the send rights rule (material of a request, the check before any send, the record line, a failed write
 # refused). Qt-free, no provider; its own work folder in the build tree.
 mg_test_program(mg_core_tests send_rights_check ai/send_rights_check.cpp)

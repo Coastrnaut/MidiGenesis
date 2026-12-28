@@ -3070,6 +3070,354 @@ void runningMarkCase() {
     }
 }
 
+// MG-5284: a stored paid answer is offered again until the person uses or discards it. Route cases (Qt-free), written before the
+// code: each goes red on the code before its task and green after it.
+namespace m5284 {
+const Json* openLineOf(const std::vector<Json>& ls, const std::string& id) {
+    for (const auto& l : ls)
+        if (l["event"].asString() == "open" && l["id"].asString() == id) return &l;
+    return nullptr;
+}
+std::vector<std::string> strings(const Json& a) {
+    std::vector<std::string> out;
+    if (a.isArray())
+        for (const auto& v : a.asArray()) out.push_back(v.asString());
+    return out;
+}
+std::int64_t nowMsHere() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+const UnusedAnswer* byCall(const std::vector<UnusedAnswer>& v, const std::string& callId) {
+    for (const auto& u : v)
+        if (u.callId == callId) return &u;
+    return nullptr;
+}
+}  // namespace m5284
+
+// T003 (FR-004, S5, M4): the opening line carries the request's facts, codes and numbers only; an older line without them reads as
+// facts unknown.
+void requestFactsCase() {
+    std::printf("case request_facts\n");
+    using namespace m5284;
+    const fs::path d = freshDir("mg5284_request_facts");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("CHART create"), okReply("CHART section"), okReply("CHART global"), okReply("an answer"),
+                 okReply("brief answer"), okReply("CHART old")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    const std::string typedName = "My Own Lead Guitar";  // a track name the person typed: never on the record
+    const std::string text = "Change the part called " + typedName + ".\nBEGIN CHART..END CHART";
+    RequestFacts create;
+    create.verb = "create";
+    create.branch = "main";
+    create.dialect = "mgchart-1";
+    RequestFacts section;
+    section.verb = "section_edit";
+    section.branch = "b-2";
+    section.baseRevision = "r-17";
+    section.occurrence = 2;
+    section.lanes = {"bass", "drums"};
+    section.ticks = std::make_pair(std::int64_t{960}, std::int64_t{1919});
+    RequestFacts global;
+    global.verb = "global_change";
+    global.branch = "main";
+    global.baseRevision = "r-18";
+    global.fields = {"tempo", "key"};
+    RequestFacts ask;
+    ask.verb = "ask";
+    RequestFacts brief;
+    brief.verb = "brief";
+    const SendOutcome c = r->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, create);
+    const SendOutcome s = r->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, section);
+    const SendOutcome g = r->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, global);
+    const SendOutcome a = r->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, ask);
+    const SendOutcome b = r->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, brief);
+    const SendOutcome old = r->send(kProject, text, mg::ai::SongContent::noSong());  // no facts given: as an older line
+    EXPECT(c.ok && s.ok && g.ok && a.ok && b.ok && old.ok && p->seen.size() == 6);
+    const auto ls = callLines(d);
+    if (const Json* l = openLineOf(ls, c.callRecordId)) {
+        EXPECT((*l)["verb"].asString() == "create" && (*l)["branch"].asString() == "main" && (*l)["dialect"].asString() == "mgchart-1");
+        EXPECT(!l->contains("base_revision") && !l->contains("occurrence") && !l->contains("lanes") && !l->contains("fields"));
+    } else {
+        EXPECT(false);
+    }
+    if (const Json* l = openLineOf(ls, s.callRecordId)) {
+        EXPECT((*l)["verb"].asString() == "section_edit" && (*l)["branch"].asString() == "b-2" && (*l)["base_revision"].asString() == "r-17");
+        EXPECT((*l)["occurrence"].asInt() == 2 && strings((*l)["lanes"]) == (std::vector<std::string>{"bass", "drums"}));
+        EXPECT((*l)["ticks"].isArray() && (*l)["ticks"].size() == 2);
+        if ((*l)["ticks"].isArray() && (*l)["ticks"].size() == 2)
+            EXPECT((*l)["ticks"].asArray()[0].asInt() == 960 && (*l)["ticks"].asArray()[1].asInt() == 1919);
+    } else {
+        EXPECT(false);
+    }
+    if (const Json* l = openLineOf(ls, g.callRecordId)) {
+        EXPECT((*l)["verb"].asString() == "global_change" && (*l)["base_revision"].asString() == "r-18");
+        EXPECT(strings((*l)["fields"]) == (std::vector<std::string>{"tempo", "key"}));
+    } else {
+        EXPECT(false);
+    }
+    if (const Json* l = openLineOf(ls, a.callRecordId)) EXPECT((*l)["verb"].asString() == "ask" && !l->contains("branch"));
+    else EXPECT(false);
+    if (const Json* l = openLineOf(ls, b.callRecordId)) EXPECT((*l)["verb"].asString() == "brief" && !l->contains("branch"));
+    else EXPECT(false);
+    if (const Json* l = openLineOf(ls, old.callRecordId)) EXPECT(!l->contains("verb"));
+    else EXPECT(false);
+    const std::string record = readAll(d / "projects" / projectKey(kProject) / "calls.jsonl");
+    EXPECT(record.find(typedName) == std::string::npos && record.find("BEGIN CHART") == std::string::npos);
+    EXPECT(record.find("replies") == std::string::npos && record.find(pathToUtf8(d)) == std::string::npos);  // no path
+    // what unusedAnswers reads back
+    const auto un = unusedAnswers(d, kProject);
+    if (const UnusedAnswer* u = byCall(un, s.callRecordId)) {
+        EXPECT(u->factsKnown && u->facts.verb == "section_edit" && u->facts.branch == "b-2" && u->facts.baseRevision == "r-17");
+        EXPECT(u->facts.occurrence == std::optional<std::int64_t>(2) && u->facts.lanes == (std::vector<std::string>{"bass", "drums"}));
+        EXPECT(u->facts.ticks == std::make_optional(std::make_pair(std::int64_t{960}, std::int64_t{1919})));
+        EXPECT(u->key == projectKey(kProject));
+    } else {
+        EXPECT(false);
+    }
+    if (const UnusedAnswer* u = byCall(un, c.callRecordId)) EXPECT(u->factsKnown && u->facts.verb == "create" && u->facts.dialect == "mgchart-1");
+    else EXPECT(false);
+    if (const UnusedAnswer* u = byCall(un, old.callRecordId)) EXPECT(!u->factsKnown && u->facts.verb.empty());
+    else EXPECT(false);
+}
+
+// T004 (FR-001, FR-002, S1): unused -> taken -> used, and taken -> unused, by key and call; no record line, no journal change.
+void takenStateCase() {
+    std::printf("case taken_state\n");
+    using namespace m5284;
+    const fs::path d = freshDir("mg5284_taken_state");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("CHART one")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    const SendOutcome one = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(one.ok && one.answerStored);
+    const std::string key = projectKey(kProject);
+    const fs::path project = d / "projects" / key, replies = project / "replies";
+    const std::string record = readAll(project / "calls.jsonl"), journal = readAll(project / "budget-journal.jsonl");
+    const std::int64_t before = nowMsHere();
+    EXPECT(takeAnswer(d, key, 1));
+    const std::int64_t after = nowMsHere();
+    EXPECT(!fs::exists(replies / "api-call-1.txt") && fs::exists(replies / "api-call-1.taken.txt"));
+    EXPECT(readAll(replies / "api-call-1.taken.txt") == "CHART one");
+    EXPECT(!takeAnswer(d, key, 1));       // not unused any more: another window has it
+    EXPECT(!takeAnswer(d, key, 7));       // no such answer
+    EXPECT(!settleTaken(d, key, 7) && !giveBackTaken(d, key, 7));
+    {
+        const auto un = unusedAnswers(d, kProject);
+        const UnusedAnswer* u = byCall(un, "api-call-1");
+        EXPECT(u && u->taken && u->key == key && u->takenAt >= before - 2000 && u->takenAt <= after + 2000);
+    }
+    EXPECT(giveBackTaken(d, key, 1));  // not a new song's: given back at once
+    EXPECT(fs::exists(replies / "api-call-1.txt") && !fs::exists(replies / "api-call-1.taken.txt"));
+    {
+        const auto un = unusedAnswers(d, kProject);
+        const UnusedAnswer* u = byCall(un, "api-call-1");
+        EXPECT(u && !u->taken);
+    }
+    EXPECT(takeAnswer(d, key, 1) && settleTaken(d, key, 1));
+    EXPECT(fs::exists(replies / "api-call-1.used.txt") && !fs::exists(replies / "api-call-1.taken.txt"));
+    EXPECT(!settleTaken(d, key, 1) && !giveBackTaken(d, key, 1) && unusedAnswers(d, kProject).empty());
+    EXPECT(readAll(project / "calls.jsonl") == record && readAll(project / "budget-journal.jsonl") == journal);
+    EXPECT(p->seen.size() == 1);
+}
+
+// T005 (FR-015, M2): a taken answer's name is known everywhere an answer's name is: privacy (Delete all records) and money (the
+// disk checks before a resend, a give-back of amounts and a store).
+void takenNameKnownCase() {
+    std::printf("case taken_name_known\n");
+    using namespace m5284;
+    const std::string key = projectKey(kProject);
+    {  // forgetAnswers removes a taken answer's text
+        const fs::path d = freshDir("mg5284_taken_forget");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("CHART private")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).answerStored);
+        EXPECT(takeAnswer(d, key, 1));
+        forgetAnswers(d, kProject);
+        EXPECT(!fs::exists(d / "projects" / key / "replies" / "api-call-1.taken.txt"));
+    }
+    {  // a resend of an open call whose taken answer is on disk is refused
+        const fs::path d = freshDir("mg5284_taken_resend");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {failReply(FailureKind::Cancelled, "cancelled", 0), okReply("never")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        r->failNextCloseForTest();
+        p->during = [&] { r->cancel(); };
+        const SendOutcome first = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        p->during = nullptr;
+        const fs::path project = d / "projects" / key;
+        std::string resendKey;
+        for (const auto& l : lines(project / "calls.jsonl"))
+            if (l["event"].asString() == "open" && l["id"].asString() == first.callRecordId) resendKey = l["resend_key"].asString();
+        fs::create_directories(project / "replies");
+        { std::ofstream(project / "replies" / (first.callRecordId + ".taken.txt"), std::ios::binary) << "paid answer"; }
+        const SendOutcome no = r->resend(kProject, first.callRecordId, resendKey, kText, mg::ai::SongContent::noSong());
+        EXPECT(!no.providerCalled && p->seen.size() == 1 && no.failureCode == "route.api.resend_answered");
+    }
+    {  // a store never takes the name of a taken answer
+        const fs::path d = freshDir("mg5284_taken_store");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("first"), okReply("second")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).answerStored);
+        const fs::path replies = d / "projects" / key / "replies";
+        { std::ofstream(replies / "api-call-2.taken.txt", std::ios::binary) << "an older taken answer"; }
+        const SendOutcome two = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(two.answerStored && pathFromUtf8(two.answerFile) == replies / "api-call-2-2.txt");
+        EXPECT(readAll(replies / "api-call-2.taken.txt") == "an older taken answer");
+    }
+    if (!g_self.empty()) {  // an amount whose request has a taken answer on disk is not given back
+        const fs::path d = freshDir("mg5284_taken_give_back_amount");
+        const auto c = runChild({"reserve_stop", pathToUtf8(d), kProject});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9);
+        fs::create_directories(d / "projects" / key / "replies");
+        { std::ofstream(d / "projects" / key / "replies" / "api-call-1.taken.txt", std::ios::binary) << "paid answer"; }
+        const std::string journal = readAll(d / "projects" / key / "budget-journal.jsonl");
+        EXPECT(giveBackNeverSent(d, kProject, true, std::chrono::milliseconds(300)).empty());
+        EXPECT(readAll(d / "projects" / key / "budget-journal.jsonl") == journal);
+    } else {
+        EXPECT(false);
+    }
+}
+
+// T006 (FR-008, M1; built by MG-5231, a guard only): an answer that ended with the model's own end of turn is whole also after
+// Cancel; one cut by the output limit stays cut off.
+void wholeAfterCancelCase() {
+    std::printf("case whole_after_cancel\n");
+    const fs::path d = freshDir("mg5284_whole_after_cancel");
+    auto p = std::make_shared<ScriptProvider>();
+    StructuredResponse cut = okReply("half of it");
+    cut.stopReason = StopReason::MaxTokens;
+    p->script = {okReply("CHART whole"), cut};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    p->during = [&] { r->cancel(); };
+    const SendOutcome whole = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const SendOutcome half = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    p->during = nullptr;
+    const auto ls = callLines(d);
+    const Json* w = answerLine(ls, whole.callRecordId);
+    const Json* h = answerLine(ls, half.callRecordId);
+    EXPECT(whole.cancelled && whole.answerStored && w && (*w)["state"].asString() == "whole");
+    EXPECT(half.answerStored && h && (*h)["state"].asString() == "cut_off");
+}
+
+// T007 (FR-009, S2): the answers of new songs that were never stored are listed until the song-stored mark is complete; songs
+// without a workspace are never listed.
+void newSongAnswersCase() {
+    std::printf("case new_song_answers\n");
+    using namespace m5284;
+    const fs::path d = freshDir("mg5284_new_song_answers");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("CHART new one"), okReply("CHART new two"), okReply("shared song answer"), okReply("stored song answer")};
+    auto r = make(p, options(d));
+    const std::string first = "new-song-1", second = "new-song-2";
+    EXPECT(r->grantConsent(first).ok() && r->grantConsent(second).ok() && r->grantConsent(kSharedSongKey).ok() && r->grantConsent(kProject).ok());
+    const SendOutcome one = r->send(first, kText, mg::ai::SongContent::noSong(), false);
+    std::this_thread::sleep_for(std::chrono::milliseconds(1100));  // the second is newer by its time
+    const SendOutcome two = r->send(second, kText, mg::ai::SongContent::noSong(), false);
+    const SendOutcome shared = r->send(kSharedSongKey, kText, mg::ai::SongContent::noSong(), false);
+    const SendOutcome stored = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(one.answerStored && two.answerStored && shared.answerStored && stored.answerStored);
+    const std::string k1 = projectKey(first), k2 = projectKey(second);
+    {
+        const auto list = newSongAnswers(d);
+        EXPECT(list.size() == 2);
+        if (list.size() == 2) {
+            EXPECT(list[0].key == k2 && list[1].key == k1 && list[0].newSong && list[1].newSong);  // newest first
+            EXPECT(list[0].text == "CHART new two" && list[1].text == "CHART new one");
+        }
+    }
+    EXPECT(takeAnswer(d, k1, 1));  // a taken answer of a new song is still listed, as taken
+    {
+        const auto list = newSongAnswers(d);
+        EXPECT(list.size() == 2 && list[1].taken);
+    }
+    const fs::path mark = d / "projects" / k1 / "song-stored";
+    EXPECT(markSongStoring(d, k1, "song-0042").ok());
+    EXPECT(readAll(mark).find("being stored in song-0042") != std::string::npos);
+    EXPECT(newSongAnswers(d).size() == 2);  // not complete yet
+    EXPECT(markSongStored(d, k1, "song-0042").ok());
+    const std::string done = readAll(mark);
+    EXPECT(done.find("song-0042") != std::string::npos && done.find("being stored") == std::string::npos);
+    EXPECT(done.find('/') == std::string::npos && done.find('\\') == std::string::npos);  // only the id, no path
+    {
+        const auto list = newSongAnswers(d);
+        EXPECT(list.size() == 1 && list[0].key == k2);
+    }
+}
+
+// T008 (FR-014, FR-016, S4, ruling 498, ruling 508): a booked call whose answer file is stored and that has a kept line leaves the
+// open list, its amount still booked; its closing line is written when it has none.
+void keptLineOpenListCase() {
+    std::printf("case kept_line_open_list\n");
+    const fs::path d = freshDir("mg5284_kept_line_open_list");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("CHART kept")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    r->failNextCloseForTest();  // booked, answer stored, no closing line
+    const SendOutcome one = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(one.answerStored && !hasClose(callLines(d), one.callRecordId));
+    const std::string key = projectKey(kProject);
+    const fs::path journalFile = d / "projects" / key / "budget-journal.jsonl";
+    const std::string journal = readAll(journalFile);
+    EXPECT(openCallsOf(d, kProject).calls.size() == 1);
+    EXPECT(recordAnswer(d, key, one.callRecordId, kInSong).ok());
+    EXPECT(openCallsOf(d, kProject).calls.empty());
+    EXPECT(hasClose(callLines(d), one.callRecordId));
+    EXPECT(readAll(journalFile) == journal);  // the amount stays booked
+    EXPECT(p->seen.size() == 1);
+}
+
+// T009 (FR-009, S3, ruling 508): a new song's taken answer is given back only when every studio running at its take time has ended;
+// when that can't be told it stays taken.
+void takenGiveBackCase() {
+    std::printf("case taken_give_back\n");
+    using namespace m5284;
+    EXPECT(!g_self.empty());
+    if (g_self.empty()) return;
+    const std::string song = "new-song-give-back";
+    const std::string key = projectKey(song);
+    {
+        const fs::path d = freshDir("mg5284_taken_give_back");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("CHART new")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(song).ok());
+        EXPECT(r->send(song, kText, mg::ai::SongContent::noSong(), false).answerStored);
+        platform::BoundedResult running;
+        std::thread t([&] { running = runChild({"studio_running", pathToUtf8(d)}); });
+        EXPECT(waitForFile(d / "running.flag"));
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        EXPECT(takeAnswer(d, key, 1));  // the child studio was running when it was taken
+        const fs::path replies = d / "projects" / key / "replies";
+        EXPECT(!giveBackTaken(d, key, 1) && fs::exists(replies / "api-call-1.taken.txt"));  // it still runs: stays taken
+        std::ofstream(stopFlag(d)) << "1";
+        t.join();
+        EXPECT(running.kind == platform::RunKind::Exited && running.exitCode == 0);
+        EXPECT(giveBackTaken(d, key, 1) && fs::exists(replies / "api-call-1.txt") && !fs::exists(replies / "api-call-1.taken.txt"));
+    }
+    {  // which studios run can't be told: stays taken
+        const fs::path d = freshDir("mg5284_taken_give_back_unknown");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("CHART new")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(song).ok());
+        EXPECT(r->send(song, kText, mg::ai::SongContent::noSong(), false).answerStored);
+        EXPECT(takeAnswer(d, key, 1));
+        std::error_code ec;
+        fs::remove_all(d / "running", ec);
+        { std::ofstream(d / "running", std::ios::binary) << "a file in the folder's place"; }
+        EXPECT(!giveBackTaken(d, key, 1) && fs::exists(d / "projects" / key / "replies" / "api-call-1.taken.txt"));
+    }
+}
+
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
     if (argc > 0 && argv[0]) g_self = argv[0];  // MG-5277: the runner starts its own children
@@ -3106,6 +3454,13 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         reserveWithoutRecordCase();
         answerStoppedBeforeSettleCase();
         runningMarkCase();
+        requestFactsCase();  // MG-5284
+        takenStateCase();
+        takenNameKnownCase();
+        wholeAfterCancelCase();
+        newSongAnswersCase();
+        keptLineOpenListCase();
+        takenGiveBackCase();
     } else if (which == "answer_stored_first") {
         answerStoredFirstCase();
         resendAfterAnswerFileCase();
@@ -3129,6 +3484,20 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         return studioMarkedOnThreadChild(fs::path(argv[2]));
     } else if (which == "running_mark") {
         runningMarkCase();
+    } else if (which == "request_facts") {  // MG-5284
+        requestFactsCase();
+    } else if (which == "taken_state") {
+        takenStateCase();
+    } else if (which == "taken_name_known") {
+        takenNameKnownCase();
+    } else if (which == "whole_after_cancel") {
+        wholeAfterCancelCase();
+    } else if (which == "new_song_answers") {
+        newSongAnswersCase();
+    } else if (which == "kept_line_open_list") {
+        keptLineOpenListCase();
+    } else if (which == "taken_give_back") {
+        takenGiveBackCase();
     } else if (which == "answers") {
         answersCase();
         answersWithoutClosingLineCase();
