@@ -101,7 +101,7 @@ struct Field {
 const Field kFields[] = {{"studioMaxRequests", "Max requests", false},
                          {"studioMaxTokens", "Max tokens", false},
                          {"studioMaxCost", "Max cost", false},
-                         {"providerMaxRequests", "Requests/session", true}};
+                         {"providerMaxRequests", "Max requests", true}};
 QAbstractSpinBox* find(StudioWindow& s, const Field& f) {
     return (f.panel ? static_cast<QWidget*>(s.w->models()) : static_cast<QWidget*>(s.w->providerStudio()))->findChild<QAbstractSpinBox*>(f.name);
 }
@@ -349,7 +349,7 @@ private slots:
         end(field, End::Click);
         QCOMPARE(stored(s).at("providers/limits/maxRequestsPerSession"), before.at("providers/limits/maxRequestsPerSession"));
         QCOMPARE(lineOf(field)->text(), shown);
-        QCOMPARE(panelNote(s), n1("0.", "Requests/session", shown == "0" ? QStringLiteral("no limit") : shown));
+        QCOMPARE(panelNote(s), n1("0.", "Max requests", shown == "0" ? QStringLiteral("no limit") : shown));
     }
     void refusedTextLeavesNoTrace() {
         StudioWindow s;

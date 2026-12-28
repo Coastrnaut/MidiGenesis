@@ -352,6 +352,7 @@ SettingsWindow* installSettingsWindow(MainWindow* window) {
         if (!w) return nullptr;
         auto store = std::make_shared<qt::ProviderParameterStore>(w->settingsFile());
         auto* page = new ProviderParametersPanel(store, mg::ai::ProviderKind::Claude, parent);
+        page->setNewSongCount([w] { return w ? w->startNewSongCount() : QString(); });  // MG-4650 (FR-016): this window's song
         if (ModelManager* m = w->models())  // MG-4318: the Models panel shows and uses the new limits at once
             QObject::connect(page, &ProviderParametersPanel::applied, m, &ModelManager::reloadProviderSettings);
         return page;

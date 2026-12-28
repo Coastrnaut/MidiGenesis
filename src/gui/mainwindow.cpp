@@ -276,9 +276,40 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     enterInSongRecord(o, role);
 }
 
+namespace {
+// MG-4650 (FR-001): the person's limits of this chain against what the song used in all its studio windows.
+ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimits& l, const std::string& currency) {
+    ws::SongSpan sp;
+    sp.labelPrefix = "studio ";
+    sp.way = ai::providerKindName(o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible);
+    sp.maxRequests = std::max(0, l.maxRequests);
+    sp.maxTotalTokens = std::max<std::int64_t>(0, l.maxTotalTokens);
+    sp.maxCostMicros = l.maxCost > 0 ? ws::costToMicros(ai::CostEstimate{true, l.maxCost, currency, {}}, false).value_or(0) : 0;
+    if (l.maxCost > 0 && sp.maxCostMicros == 0) sp.maxCostMicros = 1;  // a limit too small to hold in micro-units still holds
+    sp.currency = currency.empty() ? std::string("USD") : currency.substr(0, 8);
+    sp.requestsPlace = l.requestsPlace;
+    sp.tokensPlace = l.totalTokensPlace;
+    sp.costPlace = l.costPlace;
+    return sp;
+}
+}  // namespace
+
 void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const {
     // MG-4735: the song's record cannot hold the limits: there may be no song, and another song has another record.
     o.spendCount = spendCount(o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible);
+    // MG-4650 (ruling 483): every way that sends the song comes here (applySpendSafety). A song open read-only in this window can't
+    // be counted, so a model paid per request is refused before anything is held (the factory leaves local models and Claude Code
+    // alone). The connection test and Check status don't belong to a song: they stay allowed and count in the window.
+    songReadOnlyNow_->store(doc_->workspaceReadOnly());
+    if (role != "connection_test" && role != "status_check") {
+        if (doc_->workspaceReadOnly()) {
+            if (!o.budget) o.budget = ai::BudgetLimits{};
+            o.budget->songReadOnly = ai::songReadOnlyText();
+        }
+        // Finding 12: asked again before every request, so a connection kept from before the song became read-only here (no song,
+        // or a song that could be written) sends nothing either, whatever connection is in use.
+        o.songReadOnlyNow = [now = songReadOnlyNow_] { return now->load(); };
+    }
     if (auto open = doc_->workerStoreFactory()) {
         std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
@@ -294,10 +325,43 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
         pb.port = std::move(port);
         pb.sessionLabel = spendPeriod_.toStdString();
         pb.role = role;
-        pb.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
+        pb.providerProfile = qt::chainProfileText(o);  // MG-4650 (FR-007)
+        // MG-4650: the window's own period stays record-only; the person's limits reach the song's total in every studio window.
+        const auto prefs = qt::loadStudioProviderPrefs(*s);
+        const ai::BudgetLimits limits = o.budget ? *o.budget
+                                                 : qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude
+                                                                                                                            : ai::ProviderKind::LocalCompatible));
+        pb.span = songSpanFor(o, limits, prefs.currency.toStdString());
+        // FR-014 (ruling 480): the start of the song's count, read again before every reservation.
+        pb.countFrom = [file = settingsPath(), kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible] {
+            return qt::songCountFrom(file, kind);  // ruling 481: no limit moves it
+        };
         o.persistentBudget = std::move(pb);
     }
     applySessionRecord(o, role);  // MG-4207
+}
+
+QString MainWindow::startNewSongCount() {
+    if (doc_->workspaceService() && doc_->workspaceReadOnly())  // MG-4650 (finding 14)
+        return tr("This song is open read-only in this window, so its count can't be started again here. Nothing was changed.");
+    const QString nothing = tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
+    auto open = doc_->workerStoreFactory();
+    if (!open) return nothing;
+    auto st = open();
+    if (!st.ok()) return tr("The song's record cannot be opened (%1). Nothing was changed.").arg(QString::fromStdString(st.error().message));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
+    ws::BudgetLimitValues recordOnly;  // as enterInSongRecord opens this window's period
+    recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
+    ws::ProviderBudgetLedger ledger(*st.value());
+    if (auto p = ledger.openSession(spendPeriod_.toStdString(), recordOnly); !p.ok())
+        return tr("The song's record cannot be written (%1). Nothing was changed.").arg(QString::fromStdString(p.error().message));
+    const ws::UtcTime at = ws::utcNow();
+    if (auto r = ledger.startNewSongCount(spendPeriod_.toStdString(), ws::Actor::user()); !r.ok())
+        return tr("The song's record cannot be written (%1). Nothing was changed.").arg(QString::fromStdString(r.error().message));
+    claudeSpend_->startNewCount();  // otherwise this window's own count would refuse at once
+    localSpend_->startNewCount();
+    const std::string t = ws::formatUtc(at);
+    return tr("A new count of this song and this window started at %1 UTC.").arg(QString::fromStdString(t.substr(0, 10) + " " + t.substr(11, 5)));
 }
 
 namespace {
@@ -341,7 +405,7 @@ void MainWindow::applySessionRecord(qt::ProviderChainOptions& o, const std::stri
     pa.port = std::make_shared<TellingAuditPort>(inner, tell);
     pa.sessionLabel = spendPeriod_.toStdString();
     pa.role = role;
-    pa.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
+    pa.providerProfile = qt::chainProfileText(o);  // MG-4650 (FR-007); the row's providerKind still names the kind
     pa.onRecorded = [inner, tell](std::int64_t seq, const mg::ai::StructuredRequest& req, const mg::ai::StructuredResponse& resp,
                                   const mg::ai::PrivacyPolicy& policy) {
         if (!mg::ai::exchangeHasText(req, resp)) return;  // nothing to keep (Edge Cases)
@@ -423,7 +487,8 @@ QString MainWindow::spendSafetyKey() const {
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
         .arg(doc_->workerStoreFactory()  // the id too (MG-4260): a song opened later can get the address of a closed one
                  ? QString::number(quintptr(doc_->workspaceService()), 16) + QLatin1Char(' ') + QString::fromStdString(doc_->workspaceService()->info().id.str())
-                 : QStringLiteral("none"))
+                 : doc_->workspaceReadOnly() ? QStringLiteral("read-only")  // MG-4650 (ruling 483): never a chain kept from before the song
+                                             : QStringLiteral("none"))
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
         + p.unconfirmed.join(QLatin1Char('+')) + QLatin1Char('|')  // MG-4379: a lost or confirmed limit makes a new chain
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok)  // MG-1330
@@ -717,6 +782,7 @@ void MainWindow::build() {
     providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
     providerStudio_->setProviderFactory(providerFactory_);  // MG-482
     providerStudio_->setSpendCount([this](ai::ProviderKind way) { return spendCount(way); });  // MG-4735
+    providerStudio_->setNewSongCount([this] { return startNewSongCount(); });  // MG-4650 (FR-016)
     providerStudio_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
@@ -902,6 +968,8 @@ void MainWindow::build() {
                                      .arg(bytes / (1024 * 1024)));
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    for (auto signal : {&StudioDocument::changed, &StudioDocument::projectOpened, &StudioDocument::songLoaded})  // MG-4650 (finding 12)
+        connect(doc_, signal, this, [this] { songReadOnlyNow_->store(doc_->workspaceReadOnly()); });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::sayNewPrivatePlaces);
     // MG-3802: the batches of the open song (read from its folder; nothing is contacted).
     connect(doc_, &StudioDocument::changed, providerStudio_, [this] { providerStudio_->setSongFolder(doc_->workspaceFolder(), doc_->workspaceReadOnly()); });
@@ -2479,6 +2547,7 @@ void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions
     o.persistentBudget = prepared.persistentBudget;
     o.prices = prepared.prices;
     o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
+    o.songReadOnlyNow = prepared.songReadOnlyNow;    // MG-4650 (finding 12)
 }
 
 static_assert(std::string_view(qt::kPersistencePausedCode) == ai::kSavePausedCode, "MG-4707: the save pause has one code");
@@ -2703,6 +2772,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
+    pricing.local = *cfg;  // MG-4650 (FR-007): the song's rows name the local model's profile id, as Claude's do
     applySpendSafety(pricing, "generate_compose");  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();

@@ -251,11 +251,11 @@ void ProviderStudio::build() {
     pricesNote_->setWordWrap(true);
     pricesNote_->setVisible(false);
     costForm->addRow(pricesNote_);
-    maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Session request limit (0 = unlimited)"));
+    maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Request limit, this window and the open song (0 = unlimited)"));
     maxRequests_->setRange(0, qt::kMaxStudioRequests);
-    maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Session token limit (0 = unlimited)"));
+    maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Token limit, this window and the open song (0 = unlimited)"));
     maxTokens_->setRange(0, static_cast<int>(qt::kMaxStudioTokens));
-    maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Session cost limit (0 = unlimited)"));
+    maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Cost limit, this window and the open song (0 = unlimited)"));
     maxCost_->setRange(0, qt::kMaxStudioCost);
     maxCost_->setDecimals(4);
     // MG-4396 and MG-4692: a typed limit counts when the typing ends, and only as a finished number (N1 otherwise).
@@ -265,9 +265,21 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
-    auto* scope = named(new QLabel(qt::limitScopeText(), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
+    auto* scope = named(new QLabel(qt::limitScopeText(settingsFile_), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
     scope->setWordWrap(true);
     costForm->addRow(scope);
+    // MG-4650 (FR-016, rulings 480 and 481): a person content with the limits goes on without inventing another number; the
+    // sentence of what it does stands beside it before it is pressed. It acts on the song open in this window only.
+    auto* newCount = named(new QPushButton(tr("Start a new count"), costBox), "studioNewCount", tr("Start a new count for the open song"));
+    auto* newCountSays = named(new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent."), costBox), "studioNewCountSays",
+                               tr("What Start a new count does"));
+    newCountSays->setWordWrap(true);
+    costForm->addRow(newCount, newCountSays);
+    connect(newCount, &QPushButton::clicked, this, [this, scope, newCountSays] {
+        newCountSays->setText(newSongCount_ ? newSongCount_()
+                                            : tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed."));
+        scope->setText(qt::limitScopeText(settingsFile_));
+    });
     limitsRefused_ = named(new QLabel(costBox), "studioLimitsRefused", tr("Typed limits that were not taken"));  // MG-4692
     limitsRefused_->setWordWrap(true);
     limitsRefused_->setTextFormat(Qt::PlainText);
@@ -515,7 +527,7 @@ QString ProviderStudio::costText() const {
     const auto way = mode() == Mode::Local ? mg::ai::ProviderKind::LocalCompatible : mg::ai::ProviderKind::Claude;
     mg::ai::BudgetTotals used = countOf(way)->totalsWithoutBatches();
     if (way == mg::ai::ProviderKind::Claude) mg::ai::addTotals(used, batchUsed_);
-    s += tr(" Used since this window opened, on all pages: %1 requests sent, %2 tokens, known cost %3 %4%5.")
+    s += tr(" Used since this window opened or since its newest new count, on all pages: %1 requests sent, %2 tokens, known cost %3 %4%5.")
              .arg(used.requestsSent)
              .arg(used.inputTokens + used.outputTokens)
              .arg(QString::number(used.knownCost, 'f', 6), prefs_.currency,

@@ -84,6 +84,7 @@ void showOpenCallsNotice(QWidget* parent, const std::string& text);
 // (cached state only, null when not built or not available); probe() builds it on the person's click.
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
                              std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner = {},
-                             ApiRouteVerbTransport::LimitReached limitReached = {}, ApiRouteVerbTransport::ModelHeld modelHeld = {});
+                             ApiRouteVerbTransport::LimitReached limitReached = {}, ApiRouteVerbTransport::ModelHeld modelHeld = {},
+                             std::function<std::string()> unavailable = {});
 
 }  // namespace mg::gui

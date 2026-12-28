@@ -708,7 +708,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     };
     maxTokens_ = spin("providerMaxTokens", tr("Maximum output tokens per request"), tr("Max tokens"), 1, 64000);
     timeout_ = spin("providerTimeout", tr("Request timeout in seconds"), tr("Timeout (s)"), 1, 600);
-    maxRequests_ = spin("providerMaxRequests", tr("Maximum requests per session (0 = no limit)"), tr("Requests/session"), 0, 10000);
+    maxRequests_ = spin("providerMaxRequests", tr("Maximum requests, this window and the open song (0 = no limit)"), tr("Max requests"), 0, 10000);
     for (auto* sb : {maxTokens_, timeout_}) storeWhenTyped(sb);  // MG-4396 (their minimum is 1: no "no limit")
     // MG-4692: 0 means no limit here, so only a finished number is taken; N1 under the row otherwise.
     limitsRefused_ = new QLabel(this);
@@ -717,7 +717,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     limitsRefused_->setWordWrap(true);
     limitsRefused_->setTextFormat(Qt::PlainText);
     limitsRefused_->setVisible(false);
-    storeWhenTypedNoLimit(maxRequests_, tr("Requests/session"), [this](QAbstractSpinBox*, const QString& text) {
+    storeWhenTypedNoLimit(maxRequests_, tr("Max requests"), [this](QAbstractSpinBox*, const QString& text) {
         limitsRefused_->setText(text);
         limitsRefused_->setAccessibleDescription(text);
         limitsRefused_->setVisible(!text.isEmpty());

@@ -32,6 +32,36 @@ class WriterQueue;
 inline constexpr std::int64_t kMaxReservedTokens = 1'000'000'000'000;   // per attempt and per limit
 inline constexpr std::int64_t kMaxCostMicros = 1'000'000'000'000'000;   // per attempt and per limit
 
+// MG-4650: the person's limits against what one song used in all its studio windows (contract
+// specs/4650-mg-4650-studio-limits-reach-overspend/contracts/song-span-check.md). A restart opens a new studio period, so a check
+// of the window's own period alone would start the count again. Counted: the session budgets whose label starts with
+// `labelPrefix`; of them the attempts of `way` (profile text equal to the way, or starting with "<way>:") created after the newest
+// budget.renewed of such a budget, and every attempt still open whatever its time; each charged by attemptCharge. A read that fails
+// is the answer (never a total of zero).
+struct SongSpan {
+    std::string labelPrefix = "studio ";  // 1..16 printable bytes
+    std::string way;                      // "claude" or "local_compatible"
+    std::int64_t maxRequests = 0;         // 0 = no limit; same ranges as BudgetLimitValues
+    std::int64_t maxTotalTokens = 0;      // input (with retained context) + output
+    std::int64_t maxCostMicros = 0;
+    std::string currency = "USD";         // 1..8 bytes, for the sentence
+    std::string requestsPlace, tokensPlace, costPlace;  // where each limit is set, plain words, at most 96 bytes each
+    // FR-014 (rulings 480, 481): the moment this studio first checked the person's limits for this way (kept beside the person's
+    // settings; never moved by a change of a limit). Only attempts created at or after the newest of it, the newest renewal and
+    // the song's newest Start a new count (kSongCountRestartedKind) count. Absent: from the newest renewal or restart, as before.
+    // A check whose own clock is behind it, or behind the song's newest restart, is refused (a clock set back never makes room).
+    std::optional<UtcTime> countFrom;
+    std::string countFromError;  // non-empty: the moment could not be read (the cause); refused, never "now"
+    bool countFromUnwritable = false;  // A40: the first check could not keep its moment (the way out is the folder, not the file)
+};
+inline constexpr const char* kSongExceededCode = "ws.budget.song_exceeded";
+inline constexpr const char* kSongCostUnknownCode = "ws.budget.song_cost_unknown";
+inline constexpr const char* kSongCountRestartedKind = "budget.count_restarted";  // FR-016: the person's Start a new count
+inline constexpr const char* kSongCountUnknownCode = "ws.budget.song_count_unknown";  // FR-014: moment unreadable or clock behind it
+inline bool isSongRefusal(const std::string& code) {
+    return code == kSongExceededCode || code == kSongCostUnknownCode || code == kSongCountUnknownCode;
+}
+
 struct ReservationRequest {
     std::string sessionLabel;     // the session budget to charge (must exist)
     std::string role;             // 1..32; charged to its role budget too when one exists
@@ -43,6 +73,7 @@ struct ReservationRequest {
     // MG-2529: input tokens the conversation already holds; added to inputTokens for every input-token check and charged
     // with the reservation (0..kMaxReservedTokens).
     std::int64_t retainedContextTokens = 0;
+    std::optional<SongSpan> span;  // MG-4650: absent = admitted as before
 };
 
 
@@ -167,6 +198,10 @@ public:
     // MG-2529: closes the breaker: a person only; writes `budget.breaker_reset` (subject = the session budget); the
     // consecutive failure count restarts after it. Sends nothing. Errors: ws.budget.not_permitted, ws.budget.no_session.
     Status resetBreaker(std::string_view label, const Actor& actor);
+    // MG-4650 (FR-016, ruling 481): the person's "Start a new count" for this song: one `budget.count_restarted` event of the
+    // session budget `label`. The song's total then counts from it, like a renewal (open reservations still count). Sends
+    // nothing; another song's ledger is untouched. Errors: ws.budget.not_permitted (not the person), ws.budget.no_session.
+    Status startNewSongCount(std::string_view label, const Actor& actor);
     // MG-2529: read-only: N calls of the request's shape, admitted cumulatively by the reserve() rule (breaker, cost
     // policy, role, session). N = 1 gives reserve()'s verdict and code. Never implies a later admission.
     // Errors: ws.budget.plan (calls outside 1..10000), ws.budget.text, ws.budget.reservation, ws.budget.no_session.
@@ -257,6 +292,10 @@ struct BudgetBinding {
     std::string role;
     std::string providerProfile;
     std::string defaultModel;  // used for pricing and the attempt label when the request names no model
+    std::optional<SongSpan> span;  // MG-4650: copied into every reservation this binding makes
+    // FR-014 (ruling 480): read again before every reservation (two windows or programs may start a new count); its answer
+    // fills span->countFrom, its error span->countFromError.
+    std::function<Result<std::optional<UtcTime>>()> countFrom;
 };
 
 // MG-1134 (FR-030): an attempt that was sent but whose settlement could not be recorded.

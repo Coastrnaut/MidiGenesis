@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <limits>
 #include <utility>
 
@@ -130,7 +131,208 @@ Status validRequest(const ReservationRequest& r) {
         r.retainedContextTokens < 0 || r.retainedContextTokens > kMaxReservedTokens ||
         (r.costMicros && (*r.costMicros < 0 || *r.costMicros > kMaxCostMicros)))
         return Status::fail("ws.budget.reservation", "reservation values are out of range");
+    if (r.span) {  // MG-4650
+        const SongSpan& sp = *r.span;
+        const auto place = [](const std::string& t) { return t.empty() || cleanLabel(t, 96); };
+        if (!cleanLabel(sp.labelPrefix, 16) || !cleanLabel(sp.way, 32) || sp.way.find(':') != std::string::npos || !cleanLabel(sp.currency, 8) ||
+            !place(sp.requestsPlace) || !place(sp.tokensPlace) || !place(sp.costPlace))
+            return Status::fail("ws.budget.text", "the song's limits need a bounded label prefix, way, currency and places (no '@', '/', '\\' or ':' in the way)");
+        if (sp.maxRequests < 0 || sp.maxRequests > kMaxReservedTokens || sp.maxTotalTokens < 0 || sp.maxTotalTokens > kMaxReservedTokens ||
+            sp.maxCostMicros < 0 || sp.maxCostMicros > kMaxCostMicros)
+            return Status::fail("ws.budget.limits", "the song's limits must be between 0 (no limit) and the documented maximum");
+    }
     return okStatus();
+}
+
+// ---------------- MG-4650: the song span ----------------
+
+// A row counts for the way when its profile text is the way, or "<way>:<profile id>".
+bool ofWay(const std::string& profile, const std::string& way) {
+    return profile == way || (profile.size() > way.size() && profile.compare(0, way.size(), way) == 0 && profile[way.size()] == ':');
+}
+
+struct SongTotal {
+    BudgetUsage used;
+    std::optional<UtcTime> renewal;  // the newest renewal of a studio period, when there is one
+    std::optional<UtcTime> restart;  // FR-016: the person's newest Start a new count of this song (its time, for the sentence)
+    enum class From { All, Renewal, Restart, Moment } from = From::All;  // FR-014: where the count starts
+    std::optional<UtcTime> start;
+    // Ruling 484: the newest press is placed in the song's record (the attempts each period held at it), so no clock moves it.
+    bool placed = false;
+};
+
+// Ruling 484: Start a new count, as stored: the number of attempts each session budget held at the press (in sessionBudgets()
+// order) and the number of renewals of the studio periods then. A press stored without them (before ruling 484) has no place.
+struct Press {
+    UtcTime at;
+    std::vector<std::int64_t> attempts;
+    std::int64_t renewals = 0;
+    std::int64_t held = 0;  // the sum of `attempts`: a later press never holds fewer
+};
+std::optional<Press> placedPress(const EventRecord& e) {
+    auto j = Json::parse(e.payload);
+    if (!j.ok() || !j.value()["attempts"].isArray() || !j.value()["renewals"].isInt()) return std::nullopt;
+    Press p;
+    p.at = e.createdAt;
+    p.renewals = j.value()["renewals"].asInt();
+    for (const auto& n : j.value()["attempts"].asArray()) {
+        if (!n.isInt() || n.asInt() < 0) return std::nullopt;
+        p.attempts.push_back(n.asInt());
+        p.held += n.asInt();
+    }
+    return p;
+}
+
+// Every session budget whose label starts with the span's prefix; their rows of the span's way after the newest press (by place),
+// or else created at or after the newest of the renewal and the kept moment, and every row still open. Any read error is the
+// answer: an unreadable ledger is never a total of zero.
+Result<SongTotal> songTotal(StoreReader& t, const SongSpan& sp) {
+    auto budgets = t.sessionBudgets();
+    if (!budgets.ok()) return budgets.error();
+    std::vector<std::pair<std::size_t, const ProviderBudgetRecord*>> studio;  // with its place among all session budgets
+    for (std::size_t i = 0; i < budgets.value().size(); ++i) {
+        const auto& b = budgets.value()[i];
+        if (b.kind == BudgetKind::Session && b.sessionLabel.compare(0, sp.labelPrefix.size(), sp.labelPrefix) == 0) studio.emplace_back(i, &b);
+    }
+    SongTotal total;
+    std::optional<Press> press;
+    std::int64_t renewals = 0;
+    for (const auto& [i, b] : studio) {
+        auto ev = t.eventsFor(b->id.str());
+        if (!ev.ok()) return ev.error();
+        for (const auto& e : ev.value()) {
+            if (e.kind == "budget.renewed") {
+                ++renewals;
+                if (!total.renewal || *total.renewal < e.createdAt) total.renewal = e.createdAt;
+            }
+            if (e.kind != kSongCountRestartedKind) continue;
+            if (auto p = placedPress(e)) {
+                if (!press || press->held <= p->held) press = std::move(p);
+            } else if (!total.restart || *total.restart < e.createdAt) {
+                total.restart = e.createdAt;  // a press stored before ruling 484: by its time, as then
+            }
+        }
+    }
+    if (press && press->renewals >= renewals) {  // no renewal came after the newest press
+        total.placed = true;
+        total.from = SongTotal::From::Restart;
+        total.restart = total.start = press->at;
+    } else {
+        const auto later = [&total](const std::optional<UtcTime>& at, SongTotal::From from) {
+            if (at && (!total.start || *total.start < *at)) {
+                total.start = at;
+                total.from = from;
+            }
+        };
+        later(total.renewal, SongTotal::From::Renewal);
+        later(sp.countFrom, SongTotal::From::Moment);
+        later(total.restart, SongTotal::From::Restart);
+    }
+    const std::optional<UtcTime>& start = total.start;
+    std::vector<ProviderAttemptRecord> counted;
+    for (const auto& [i, b] : studio) {
+        auto rows = t.providerAttempts(b->id);
+        if (!rows.ok()) return rows.error();
+        const std::int64_t before = total.placed && i < press->attempts.size() ? press->attempts[i] : 0;
+        for (std::size_t n = 0; n < rows.value().size(); ++n) {
+            auto& a = rows.value()[n];
+            if (!ofWay(a.providerProfile, sp.way)) continue;
+            const bool after = total.placed ? static_cast<std::int64_t>(n) >= before : (!start || !(a.createdAt < *start));
+            if (attemptStateOpen(a.state) || after) counted.push_back(std::move(a));
+        }
+    }
+    total.used = sumUsage(counted);
+    return total;
+}
+
+std::string grouped(std::int64_t v) {
+    std::string s = std::to_string(v);
+    for (int i = static_cast<int>(s.size()) - 3; i > 0; i -= 3) s.insert(static_cast<std::size_t>(i), ",");
+    return s;
+}
+std::string money(std::int64_t micros) {
+    char buf[64];
+    std::snprintf(buf, sizeof buf, "%.6g", static_cast<double>(micros) / 1e6);
+    return buf;
+}
+
+// A moment as a person reads it: "2026-12-28 09:00 UTC" (formatUtc gives the stored form 2026-12-28T09:00:00.000Z).
+std::string readableUtc(UtcTime at) {
+    const std::string t = formatUtc(at);
+    return t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
+}
+
+// The person's limits against the song's total (contract song-span-check.md); the words follow mg::ai::limitReachedText.
+Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRequest& r, std::string* dimension, std::string* budget) {
+    const auto when = readableUtc;
+    std::string since = "so far";
+    if (total.from == SongTotal::From::Moment) since = "since " + when(*total.start);
+    else if (total.from == SongTotal::From::Restart) since = "since you started a new count on " + when(*total.start);
+    else if (total.from == SongTotal::From::Renewal) since = "since the renewal of " + when(*total.start);
+    // FR-015 (ruling 481): the way out, in the words of the control; changing a limit starts nothing, raising one gives room.
+    const auto setIn = [](const std::string& place) {
+        return place.empty() ? std::string(". Raise the limit, or choose Start a new count beside it to count this song again from 0")
+                             : ". The limit is set in " + place + "; raise it there, or choose Start a new count beside it to count this song again from 0";
+    };
+    const auto refuse = [&](const char* dim, const char* code, std::string message) {
+        if (dimension) *dimension = dim;
+        if (budget) *budget = "song";
+        return Status::fail(code, std::move(message));
+    };
+    const auto over = [&](const std::string& name, const std::string& limit, const std::string& used, const std::string& add, const std::string& place) {
+        return "it could go past your " + name + " limit of " + limit + " (this song used " + used + " in its studio windows " + since +
+               ", this request up to " + add + "); nothing was sent" + setIn(place);
+    };
+    const BudgetUsage& u = total.used;
+    if (sp.maxRequests > 0 && u.requests + 1 > sp.maxRequests)
+        return refuse("requests", kSongExceededCode, over("request", grouped(sp.maxRequests), grouped(u.requests), "1", sp.requestsPlace));
+    const std::int64_t add = r.inputTokens + r.retainedContextTokens + r.outputTokens;
+    if (sp.maxTotalTokens > 0 && u.inputTokens + u.outputTokens + add > sp.maxTotalTokens)
+        return refuse("total_tokens", kSongExceededCode,
+                      over("token", grouped(sp.maxTotalTokens), grouped(u.inputTokens + u.outputTokens), grouped(add), sp.tokensPlace));
+    if (sp.maxCostMicros > 0) {
+        const std::string limit = "your cost limit of " + money(sp.maxCostMicros) + " " + sp.currency;
+        // A39: with a price unknown, raising the limit does not help; the sentence names what does.
+        const std::string removeIt = sp.costPlace.empty() ? std::string("remove the limit") : "remove the limit in " + sp.costPlace;
+        const std::string studio = "the Provider studio (Cost and budget)";  // where prices are entered
+        if (!r.costMicros)
+            return refuse("cost", kSongCostUnknownCode,
+                          limit + " cannot be checked: this model has no price; nothing was sent. " +
+                              (sp.costPlace == studio ? "Enter a price, or remove the limit, in " + studio : "Enter a price in " + studio + ", or " + removeIt));
+        if (u.unknownCostAttempts > 0)
+            return refuse("cost", kSongCostUnknownCode,
+                          limit + " cannot be checked: an earlier request of this song has no known price; nothing was sent. R" + removeIt.substr(1) +
+                              ", or choose Start a new count beside it to count this song again from 0");
+        if (u.knownCostMicros + *r.costMicros > sp.maxCostMicros)
+            return refuse("cost", kSongExceededCode,
+                          over("cost", money(sp.maxCostMicros) + " " + sp.currency, money(u.knownCostMicros) + " " + sp.currency,
+                               money(*r.costMicros) + " " + sp.currency, sp.costPlace));
+    }
+    return okStatus();
+}
+
+Status admitSong(StoreReader& t, const ReservationRequest& r, UtcTime now, std::string* dimension, std::string* budget) {
+    if (!r.span) return okStatus();
+    const SongSpan& sp = *r.span;
+    const bool limited = sp.maxRequests > 0 || sp.maxTotalTokens > 0 || sp.maxCostMicros > 0;
+    const auto refuse = [&](std::string message) {
+        if (dimension) *dimension = "count";
+        if (budget) *budget = "song";
+        return Status::fail(kSongCountUnknownCode, std::move(message));
+    };
+    // FR-014: a count with no known start is no count. (Start a new count makes no room here, so it is not offered.)
+    if (limited && !sp.countFromError.empty())
+        return refuse("your limits cannot be checked: " + sp.countFromError + "; nothing was sent. " +
+                      (sp.countFromUnwritable ? "Make sure that MidiGenesis can write to that folder" : "Repair or remove that file"));
+    auto total = songTotal(t, *r.span);
+    if (!total.ok()) return total.error();
+    // Ruling 480 (4), ruling 484: where only a time says where the count starts (the kept moment, a stored renewal), a clock behind
+    // it never makes room. After a press the count starts at its place in the record, so the press is a true way out.
+    const std::optional<UtcTime> mustBePast = total.value().placed ? std::nullopt : total.value().start;
+    if (limited && mustBePast && now < *mustBePast)
+        return refuse("your limits cannot be checked: this computer's clock is behind the start of their count (" + readableUtc(*mustBePast) +
+                      "); nothing was sent. Set the clock right, or choose Start a new count beside your limits to count this song again from 0");
+    return admitSpan(*r.span, total.value(), r, dimension, budget);
 }
 
 // The whole admission of one reservation (order: breaker, cost policy, role, session).
@@ -332,6 +534,7 @@ Result<ProviderAttemptRecord> ProviderBudgetLedger::reserve(const ReservationReq
     const AdmissionContext& c = ctx.value();
     const BudgetUsage roleUsed = c.role ? sumUsage(ofRoleBudget(c.attempts, c.role->id)) : BudgetUsage{};
     if (auto s = admitAll(c, sumUsage(c.attempts), roleUsed, r, nullptr, nullptr); !s.ok()) return s.error();
+    if (auto s = admitSong(t, r, now(), nullptr, nullptr); !s.ok()) return s.error();  // MG-4650, in the same transaction
     const auto& roleBudget = c.role;
     auto id = ids_->next<IdKind::ProviderAttempt>();
     if (!id.ok()) return id.error();
@@ -365,6 +568,14 @@ Result<AdmissionCheck> ProviderBudgetLedger::check(const ReservationRequest& r) 
     if (auto s = admitAll(c, sumUsage(c.attempts), roleUsed, r, &verdict.dimension, &verdict.budget); !s.ok()) {
         verdict.admitted = false;
         verdict.code = s.error().code;
+        verdict.message = s.error().message;
+        return verdict;
+    }
+    if (auto s = admitSong(*rd.value(), r, now(), &verdict.dimension, &verdict.budget); !s.ok()) {  // MG-4650
+        const std::string& code = s.error().code;
+        if (!isSongRefusal(code)) return s.error();  // a read that fails is no verdict
+        verdict.admitted = false;
+        verdict.code = code;
         verdict.message = s.error().message;
     }
     return verdict;
@@ -526,6 +737,42 @@ Status ProviderBudgetLedger::resetBreaker(std::string_view label, const Actor& a
     Json payload = Json::object();
     payload["actor"] = actor.label();
     if (auto st = w.appendEvent(EventRecord{evtId.value(), "budget.breaker_reset", session.value()->id.str(), payload.dump(), now()}); !st.ok())
+        return st;
+    return w.commit();
+}
+
+Status ProviderBudgetLedger::startNewSongCount(std::string_view label, const Actor& actor) {
+    if (actor.kind != ActorKind::User)
+        return Status::fail("ws.budget.not_permitted", "only the person can start a new count of the song; nothing was changed");
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto session = w.sessionBudget(label);
+    if (!session.ok()) return session.error();
+    if (!session.value()) return Status::fail("ws.budget.no_session", "no session budget '" + std::string(label) + "'");
+    Json payload = Json::object();
+    payload["actor"] = actor.label();
+    // Ruling 484: the press is placed in the song's record: what each session budget held at it, and the renewals of the periods
+    // with this label's prefix ("studio "). What stands after it counts, whatever the clock says.
+    auto all = w.sessionBudgets();
+    if (!all.ok()) return all.error();
+    const std::string prefix = std::string(label.substr(0, label.find(' ') == std::string_view::npos ? label.size() : label.find(' ') + 1));
+    JsonArray held;
+    std::int64_t renewals = 0;
+    for (const auto& b : all.value()) {
+        auto rows = w.providerAttempts(b.id);
+        if (!rows.ok()) return rows.error();
+        held.push_back(Json(static_cast<std::int64_t>(rows.value().size())));
+        if (b.sessionLabel.compare(0, prefix.size(), prefix) != 0) continue;
+        auto ev = w.eventsFor(b.id.str());
+        if (!ev.ok()) return ev.error();
+        for (const auto& e : ev.value()) renewals += e.kind == "budget.renewed" ? 1 : 0;
+    }
+    payload["attempts"] = Json(std::move(held));
+    payload["renewals"] = Json(renewals);
+    if (auto st = w.appendEvent(EventRecord{evtId.value(), std::string(kSongCountRestartedKind), session.value()->id.str(), payload.dump(), now()}); !st.ok())
         return st;
     return w.commit();
 }
@@ -823,6 +1070,15 @@ ReservationRequest PersistentBudgetProvider::reservationFor(const mg::ai::Struct
     r.inputTokens = worst.inputTokens;
     r.outputTokens = worst.outputTokens;
     r.costMicros = costToMicros(preflightEstimate(req, prices_, model).cost, true);
+    r.span = binding_.span;  // MG-4650: reservations made ahead of an explicit send (MG-494) meet it too
+    if (r.span && binding_.countFrom) {  // FR-014: read again for every reservation
+        auto from = binding_.countFrom();
+        if (from.ok()) r.span->countFrom = from.value();
+        else {
+            r.span->countFromError = from.error().message.substr(0, 300);
+            r.span->countFromUnwritable = from.error().code == "params.song_count_unwritable";  // A40
+        }
+    }
     return r;
 }
 
@@ -875,6 +1131,8 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
     auto reserved = port_.reserve(r);
     if (!reserved.ok()) {
         const auto& code = reserved.error().code;
+        if (isSongRefusal(code))  // MG-4650: the ledger's sentence is the person's
+            return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "budget.persistent_refused", reserved.error().message));
         if (code == "ws.budget.exceeded" || code == "ws.budget.cost_unknown")
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "budget.persistent_refused",
                                                       "workspace provider budget: " + reserved.error().message));
