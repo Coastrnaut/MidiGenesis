@@ -76,3 +76,7 @@ T019 beside T017.
 ## Implementation Strategy
 
 User story 3 can be delivered alone if MG-4365 is late: it needs only T003 and T004. Stories 1 and 2 need the stored withdrawal.
+
+## How to go on (2026-12-27)
+
+See "How to go on" in the tasks of MG-4365: both are one part.

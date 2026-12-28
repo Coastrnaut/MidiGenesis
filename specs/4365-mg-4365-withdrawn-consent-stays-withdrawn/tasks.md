@@ -88,3 +88,13 @@ T017 beside T016.
 ## Implementation Strategy
 
 User story 1 first; it alone closes the privacy fault. Best as one group with MG-4353 and MG-4337 and one gate.
+
+## How to go on (2026-12-27)
+
+MG-4365 and MG-4353 are joined by hand on f161d67781 (check/g11-a with MG-5234). Nothing of the join is built or run.
+
+1. Merge the tip of check/g11-a, then configure and build in the slot.
+2. Run `^(backlog\.mg_4365\..*|backlog\.mg_4353\..*|core\.mg4201_.*|test_consent|test_consent_gate|test_studio_profile|test_claude_cli_studio_route|test_api_verb_route|test_provider_studio|test_mg4735_one_count)$`,
+   with the list of tests that nobody runs outside the gate. New and never compiled: T026 and T027.
+3. Tick from the log, then an outside reading. The generated lists are renewed by the lead.
+4. It doesn't join main before the owner's yes to the texts (T017, T021 to T023, and T023 of MG-4353).
