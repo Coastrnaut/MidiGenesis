@@ -384,8 +384,9 @@ std::optional<std::string> cpuBrand();
 std::vector<std::string> otherProcessExeNames();
 
 // A lock shared by the processes of this user on this machine, named by `name` (letters, digits, '-' and '_').
-// Windows: the named mutex Local\<name>. POSIX: flock on <temp directory>/midigenesis-<name>.lock (removed by the holder
-// when it releases, so no file is left). Released by the destructor (or when the process ends).
+// Windows: the named mutex Local\<name>. POSIX: flock on midigenesis-<name>.lock in one folder per user that doesn't depend on
+// the environment (MG-5233), and on the same name in the temporary folder, where older programs look (both removed by the
+// holder when it releases, so no file is left). Released by the destructor (or when the process ends).
 class NamedProcessLock {
 public:
     explicit NamedProcessLock(std::string name);

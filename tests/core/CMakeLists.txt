@@ -2399,6 +2399,20 @@ foreach(_r7seam r7_platform_seam_check r7_campaign_identity_check)
 endforeach()
 add_test(NAME core.r7_platform_seam COMMAND mg_core_tests r7_platform_seam_check)
 set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300)
+# MG-5233: off Windows the named process lock lies in one folder per user, whatever TMPDIR says (Windows: a mutex without a folder).
+if(NOT WIN32)
+  mg_test_program(mg_core_tests posix_lock_folder_check core_standalone/posix_lock_folder_check.cpp)
+  target_link_libraries(posix_lock_folder_check PRIVATE mg_core)
+  mg_apply_flags(posix_lock_folder_check)
+  add_test(NAME core.posix_lock_folder COMMAND mg_core_tests posix_lock_folder_check)
+  set_tests_properties(core.posix_lock_folder PROPERTIES PASS_REGULAR_EXPRESSION "posix_lock_folder_check: OK" TIMEOUT 300)
+  # MG-5242: is the process that a record names by its id and start time still alive?
+  mg_test_program(mg_core_tests process_life_check core_standalone/process_life_check.cpp)
+  target_link_libraries(process_life_check PRIVATE mg_core)
+  mg_apply_flags(process_life_check)
+  add_test(NAME core.process_life COMMAND mg_core_tests process_life_check)
+  set_tests_properties(core.process_life PROPERTIES PASS_REGULAR_EXPRESSION "process_life_check: OK" TIMEOUT 60)
+endif()
 # MG-1200 (FR-018): runCommand from 4 threads at once, each child with its own working directory and environment value;
 # this process's current directory and environment stay unchanged. Qt-free; every preset incl. core-only.
 mg_test_program(mg_core_tests platform_run_command_threads core_standalone/platform_run_command_threads.cpp)

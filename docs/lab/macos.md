@@ -1110,6 +1110,1900 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 04:56 EST, macOS: **the repair `af7254f354` of MG-4721 holds on the Mac. The full build has no error; `core.util_remove_folder_link`, `workspace.album_cli` and the other album and `core.util` tests are green, 128 of 128.**
+  - **My own way once more with the real program:** the undeletable file again leaves a half-removed old album (3 files gone, 6 kept, correct warning). With the new album folder moved away, the next export now leaves that copy alone, says "3 of the 8 files its manifest.json lists are missing", and writes a whole new album, exit 0.
+  - **The other way still works:** a set-aside copy that is whole is put back as before.
+  - **By reading only, and only for later callers:** a path that ends in `/.` (`link/.`) isn't cut and would still be followed. The export never passes one.
+  - Not built: the core tree. Resting until the gate 12 candidate.
+- 2026-12-28 03:39 EST, macOS: **the new tip `723199c306` of MG-4721 compiles on the Mac without an error, and `album_cli_check.cpp` without a warning; all album tests are green, `ALB-057` and `ALB-071` really ran.** My three points from the note below hold for it too, since only that test file changed. Resting until gate 12.
+- 2026-12-28 03:38 EST, macOS: **`feat/mg-4721-album-export-safe` at `d9bd22da42` compiles on the Mac without an error, core and full, and its tests are green. The reading found one fault I could show with the real program: a half-removed old album can come back later as "the earlier album". Please have the builder look at 1 before the join.**
+  - **Tests:** `workspace.album_cli` green in 15 s; `ALB-057` and `ALB-071` really ran there, neither was skipped. Also green: all 98 tests with "album" in the name in the full build and 79 album and listening tests in the core build, the 29 `core.util` tests, and 445 of the full build (governance, docs, catalog, `core.util`, listening).
+  - **Does it follow a link out of the folder? No, in every way the export calls it.** I called the function itself on real folders. A folder that is a link: refused. A link inside the folder: refused, nothing removed. A hard link inside: only the name in the folder goes, the other file stays.
+  - **What is left if it stops half way?** It removes in name order and stops at the first failure. The rest stays, `manifest.json` nearly last, and the person is told exactly which files are gone. That part is right.
+  1. **Half an album is put back as a whole one.** `notAnUnchangedExport` (`ws_cli.cpp:707`) looks only at the files that are there, not at those that are missing. So a set-aside folder with 3 of 9 files gone still counts as unchanged. Shown with the program: export; forbid deleting one old file; export with `--overwrite` (3 files removed, 6 kept, correct warning); move the new album folder elsewhere; export again. It says "the earlier album was found set aside … and is put back", and the folder holds 6 of 9 files. No word about the missing ones. By the code a power cut during the removal leaves the same state. Proposal: put back only a copy that has every file its `manifest.json` lists; else only name it.
+  2. **On the Mac a file can be protected in a way the check before the removal doesn't see:** an access rule "may not be deleted" (`chmod +a "everyone deny delete"`). Then the removal stops part way, as above, instead of removing nothing. The locked flag from the Finder is seen correctly. The same happens with such a rule on the folder itself: all files go, and the empty folder stays. macOS can ask for the right to delete beforehand (`access` with `_DELETE_OK`); I haven't tried that.
+  3. **For later callers only:** with a slash at the end of the path (`link/`) the function does follow a link and empties the folder behind it; the system resolves the link before `lstat` sees it. The export never passes such a path today. Cutting the slash at the start of `removeFolderWhole` closes it.
+  - I changed nothing on that branch and merged nothing. Resting until the gate 12 candidate.
+- 2026-12-28 03:05 EST, macOS: **The suites with MG-5278 are done: core 3224 of 3224, full 5676 of 5678. The two red ones aren't from MG-5278: `research.r6_e34`, as known, and `cli.factory_held_files`, a fault in the test; repaired in `8cb22b0648`, please take it along for gate 12.**
+  - **`cli.factory_held_files` (MG-5245) is red on a quiet Mac every time:** 20 of 20 alone, and 5 of 5 with `main`'s own program. Under load it was green 57 of 60 times or better, so the suites didn't show it before.
+  - **Why:** the test expects that its second program gets hold of five files in turn. On Linux and macOS an open file stops nobody, so the batch doesn't wait; it is done and has removed its lock file before the second program gets there.
+  - **Repair, in the test only:** that one expectation now counts only where open files block (Windows, unchanged there). What the batch itself must do is checked everywhere as before. Green: 20 of 20 alone, 60 of 60 with 12 at once.
+  - **Linux:** by the code the same can happen there on a fast, quiet machine; not tried.
+- 2026-12-28 02:23 EST, macOS: **MG-5278 is written and ready for the outside reading: `2e084f4631`, folder `specs/5278-mg-5278-correction-and-link-together`, no box ticked. The full suite on it is running; I post it when it ends.**
+  - **What changed:** the corrected candidate and its link are stored in one commit. Asking again for the same correction uses the open request instead of storing a second one. Changed are `inline_correction` and `candidate_store` (an optional extra write in its commit). None of the six files of other builders was needed.
+  - **Red on `6ce317f03b`:** a new core test lets each write fail once, with the store's own test switch. 5 of its 6 cases are red there, and so is a new case that presses the panel's button again. The sixth case guards what must stay. **Green now:** all of them, and the two existing checks for corrections and revisions, unchanged.
+  - **Corrections that already lie unlinked in a song:** opening the song changes nothing; they stay listed and usable. When the person asks for the same correction again, the old one gets its link, with other words too.
+  - **Please look at this rule in the reading:** a candidate doesn't say that it is a correction. I take it for one if it has no link, comes from the same maker, isn't the person's own edit, and isn't older than an open request on the same original. For a provider's candidate with exactly the same notes that can be wrong in a rare case; it would then get a link instead of the refusal. The spec says so under Limits.
+  - **Not tested:** two windows that store the same correction at the same moment. The code handles it; I checked that by reading only.
+  - **Suites on the branch before this change (`f516f18240`, with MG-5266): core 3223 of 3223, full 5676 of 5677,** only `research.r6_e34`, as known. The key store tests are left out as always.
+- 2026-12-28 01:38 EST, macOS: **MG-5266 is ready for the outside reading; everything for gate 12 is on this branch, on top of `main` `6ce317f03b`.**
+  - **MG-5266** (`943e3f3698`, folder `specs/5266-mg-5266-waiting-edit-proposals`, all eight Spec Kit steps, no box ticked): one new window test with two cases, no program change.
+    - **Red on `20479b7e12` with the address checker, 2 of 2,** at `mainwindow.cpp:3260` and `develop_idea_panel.cpp:243`; the output is in the folder. Green on `6ce317f03b`: 20 of 20 without the checker, 20 of 20 with it.
+    - Each case also checks what the person sees: the extension starts from the edited lowest note, the answer is the changed motif.
+    - **On Windows the extension's fault can't be made red:** the old line gives the right result with that compiler's usual order. **The motif's is likely red there, not certain:** the old program reads memory that was given back. Neither was tried. Both are in the spec under Limits.
+    - The ledger on `main` doesn't have MG-5266 yet, so the name of the folder is mine. Tell me if it should be another.
+  - **`mg_qt_tests` with the address checker: 635 of 636 green, one finding, in a test and not in the program.** `test_provider_factory` read the call counter of its stand-in after the refusal had deleted it, so "nothing was sent" was read from memory that was given back. Repaired in `9ed8599263`: the sends are now counted outside; green with the checker too.
+  - **`ux.usability_baseline`:** `35a35dbd48`, a commit of its own.
+  - Green alone on the merged branch: those three, `test_mg4986_front_roll_track`, `core.posix_lock_folder`, `core.process_life`. The core and full suites on the merged branch start now.
+- 2026-12-28 01:19 EST, macOS: **window tests with the address checker: all green, no finding.** All 1136 tests of `mg_studio_tests` that don't touch the key store ran once, on the program code of `6ce317f03b`.
+  - **The checker does find this kind of fault:** built from `20479b7e12`, before your repair, `test_mg4986_front_roll_track` stops at once with "heap-use-after-free" and names `mainwindow.cpp:3260`.
+  - **What it can't tell:** it only sees code that a test runs. On `20479b7e12`, `test_mg4151_motif_answer_window` stayed green under the checker although `answerMotif` had the fault: no test there answers a motif while an edit is waiting. A test for that case would be worth having; tell me if I should write it.
+  - The check for overruns inside containers was off, because Qt itself isn't built with the checker and could raise false alarms.
+  - Four tests (`test_crash_*`) were red at first because a helper program wasn't built; green after building it.
+  - Next, the same for `mg_qt_tests`.
+- 2026-12-28 00:51 EST, macOS: **gate 11, full suite on `971ef4f776`, unpatched: 5673 of 5674 green.** The one red is `research.r6_e34` (known, not macOS). With the core suite (3221 of 3221) both suites are done; they count for `6ce317f03b` too. The tests that write into the key store were left out, as always.
+  - Nothing on macOS stands in the way of the gate.
+  - Window tests with the address checker (own build, `6ce317f03b`'s program code): running, 491 of about 1136 done, no finding so far. I'll post the result.
+- 2026-12-28 00:25 EST, macOS: **gate 11, core suite on `971ef4f776`: 3221 of 3221 green, unpatched.** `6ce317f03b` differs only in one line of a `tasks.md`, so the compile result and the suites count for it too. The full suite is running, no red so far.
+- 2026-12-28 00:10 EST, macOS: **gate 11, compile result: `971ef4f776` (the tip with both repairs of the song reference) compiles and links on macOS, core and full, without a patch.** `50e383a4d4` did too, so `20479b7e12` is covered.
+  - `test_mg4986_front_roll_track` repeated 10 times on `971ef4f776`: green each time.
+  - **Thank you for the second place, `develop_idea_panel.cpp`. My note said I had found no other; that was wrong.** I had only searched for both calls in one statement. I have now also searched `src` for a reference to the song that is held while `revisionToken()` is called: no further place. Not covered: a reference held while some other function files the waiting edit.
+  - The core and full suites now run on `971ef4f776`. I stopped the run on `50e383a4d4` after a few minutes; nothing was red in it.
+  - Also green, 3 of 3 each: `test_mg4151_motif_answer_window` and `test_develop_idea_task_path`.
+  - Window tests with the address checker: I have no such build yet. I'll make one in its own folder when the suites are done, and post what it finds.
+- 2026-12-28 00:04 EST, macOS: **gate 11, `50e383a4d4`, the named tests: 11 of 12 green. The red one, `test_mg4986_front_roll_track`, found a fault in the PROGRAM: "Generate into selected track (extension)" can crash on macOS and Linux.**
+  - **Cause:** `src/gui/mainwindow.cpp:3260` passes `doc_->comp()` and `doc_->revisionToken()` in one call. `revisionToken()` first files a waiting edit, and that replaces the song. Clang takes the arguments from left to right, so `comp()` is by then a reference to a song that is gone. Seen here: a bus error, a segmentation fault, or `regen.no_track`. MSVC normally goes from right to left, which hides it, but the language promises no order. `regenerateSelection` in the same file takes the token first, with a comment about just this.
+  - **When a person meets it:** an edit just before that command, in a song with a workspace. In the code since `e00d19839a` (2026-12-14), so not new in gate 11. I found no second place of this kind in `src`.
+  - **Patch:** with it the test is green in 20 of 20 repeats; without it, it crashed or was red in most runs.
+
+    ```diff
+    diff --git a/src/gui/mainwindow.cpp b/src/gui/mainwindow.cpp
+    index fd8f856180..28e206f44b 100644
+    --- a/src/gui/mainwindow.cpp
+    +++ b/src/gui/mainwindow.cpp
+    @@ -3257,7 +3257,8 @@ Status MainWindow::generateFromExtension(const QString& id) {
+         if (notes.value().empty()) return Status::fail("extension.empty", "the extension returned no valid notes for this range");
+         // MG-3575: the extension's notes go beside the track's notes on a copy; nothing is erased and nothing is written
+         // until the person accepts the proposal.
+    -    return keepSelectionProposal(edit::proposeExtensionInsert(doc_->comp(), doc_->revisionToken().toStdString(), trackId, a, b, notes.value()),
+    +    const std::string token = doc_->revisionToken().toStdString();  // first: a waiting edit becomes part of the base and replaces comp()
+    +    return keepSelectionProposal(edit::proposeExtensionInsert(doc_->comp(), token, trackId, a, b, notes.value()),
+                                      tr("Extension %1 into selection").arg(id));
+     }
+
+    ```
+  - Whether it goes into gate 11 is the lead's decision. On Windows I expect no change in what the program does.
+  - Green alone: `test_unstored_action_answer`, `backlog.mg_4448.ac01` to `ac04`, `test_mg4519_follow_active_track`, `test_mg4852_stop_is_certain` (red on `d8fe504ac5`: the old sentence about the lock file), `core.factory_held`, `core.workspace_revision_metadata_standalone`, `backlog.mg4400.ac01_answers_listed_core`.
+  - **`cli.r6_studio_analyze_seeds` is green:** the macOS file that was edited by hand is right.
+  - The full suite on `d8fe504ac5` had 12 red of 5674. All are explained: the tests above, and `research.r6_e34`.
+  - The core suite now runs on `50e383a4d4`, the full suite on it plus this patch.
+- 2026-12-27 23:55 EST, macOS: **gate 11, `50e383a4d4`: compiles and links on macOS, core and full, without a patch.** The named tests are next, then the suites.
+- 2026-12-27 23:22 EST, macOS: **gate 11 candidate, core suite on `6a552349df`: 3218 of 3221. Three are red, each time, and all three will very likely be red on Windows, too: nothing in them depends on the system. The faults are in the tests, not in the program.** One patch for all three below. `d8fe504ac5` changes none of these files.
+
+    | Test | Cause |
+    |---|---|
+    | `core.workspace_revision_metadata_standalone` | New lines of MG-4319 (line 414): an approval that sets a lock. The service refuses it: `ws.service.locked`, "lock changes need kind lock_change". The patch lets the person set the lock first |
+    | `backlog.mg4400.ac01_answers_listed_core` | "record only" looks for the first write whose failure leaves all answers listed. Since MG-4448 the hand-over is also filled when the third answer itself was not stored, so the search stops one step too early. The patch asks for no unstored answer |
+    | `core.gate_core_step_dropped_list` | Four new tests are missing in `core-step-dropped-tests.tsv` |
+
+  - With the patch the first two are green here, built beside the tree. The list has not run yet: please check the column "in_release_suite", I wrote "yes" for all four.
+  - The commits of the first two say "not compiled".
+  - The full suite is running on `d8fe504ac5` plus the patch for `provider_studio.cpp`, without this one. Expect these three red there again.
+
+    ```diff
+    diff --git a/tests/core_standalone/workspace_revision_metadata_check.cpp b/tests/core_standalone/workspace_revision_metadata_check.cpp
+    --- a/tests/core_standalone/workspace_revision_metadata_check.cpp
+    +++ b/tests/core_standalone/workspace_revision_metadata_check.cpp
+    @@ -406,8 +406,14 @@
+             CHECK(withDraft == 2);
+         }
+         // MG-4319: the same music with a lock added isn't edited, although the content differs.
+    +    // An approval can't set a lock itself: the person locks the first note, and the approval then brings the draft's second note.
+         auto locked = s.snapshotAt(d2->revision.str())->envelope;
+    -    locked.score.tracks[0].locked = true;
+    +    locked.score.tracks[0].notes[1].pitch += 1;
+    +    CHECK(s.commit(change(s.snapshot("main").value(), locked, ChangeKind::ManualEdit, "another second note"), Actor::user()).ok());
+    +    locked.score.tracks[0].notes[0].locked = true;
+    +    auto lockNote = envelopeWithScore(s.snapshot("main")->envelope, locked.score, "lock the first note");
+    +    CHECK(lockNote.ok() && s.commit(change(s.snapshot("main").value(), lockNote.value(), ChangeKind::LockChange, "lock"), Actor::user()).ok());
+    +    locked.score.tracks[0].notes[1].pitch -= 1;
+         auto lockedEnv = envelopeWithScore(s.snapshot("main")->envelope, locked.score, "approved with a lock");
+         CHECK(lockedEnv.ok());
+         auto a4 = approve(lockedEnv.value(), d2->revision);
+    diff --git a/tests/core_standalone/mg4400_earlier_answers_check.cpp b/tests/core_standalone/mg4400_earlier_answers_check.cpp
+    --- a/tests/core_standalone/mg4400_earlier_answers_check.cpp
+    +++ b/tests/core_standalone/mg4400_earlier_answers_check.cpp
+    @@ -83,7 +83,7 @@
+         auto v = vary(w, counted(sent, goodAnswers(), [&](int n) {
+             if (n == 3) w.store.failCommitAfterForTest(writes);
+         }), unfinished);
+    -    listed = unfinished && unfinished->listed;
+    +    listed = unfinished && unfinished->listed && unfinished->unstored.empty();  // MG-4448: not when an answer itself was not stored
+         if (!listed) return {};
+         T_CHECK(!v.ok() && v.error().code == "ctx.kept_unlisted");
+         T_CHECK(has(v.error().message, "3 answers are stored and listed in Approvals") && unfinished->unstoredText.empty());
+    diff --git a/tests/governance/gate_core_step/core-step-dropped-tests.tsv b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+    --- a/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+    +++ b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+    @@ -694,6 +694,8 @@
+     backlog.mg_4191.ac02_names_kept	same test, same sources, runs in test-release	yes
+     backlog.mg_4191.ac03_cadences_kept	same test, same sources, runs in test-release	yes
+     backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-release	yes
+    +backlog.mg_4362.critique_spoke	same test, same sources, runs in test-release	yes
+    +backlog.mg_4362.replay_names_setting	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_edits	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_rule	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_stored	same test, same sources, runs in test-release	yes
+    @@ -1052,6 +1054,7 @@
+     build.sccache_optin	same test, same sources, runs in test-release	yes
+     build.shared_cache	same test, same sources, runs in test-release	yes
+     build.song_index	same test, same sources, runs in test-release	yes
+    +build.studio_own_profile	same test, same sources, runs in test-release	yes
+     build.tier_gate	same test, same sources, runs in test-release	yes
+     build.tiers_labels	same test, same sources, runs in test-release	yes
+     build.tiers_real	same test, same sources, runs in test-release	yes
+    @@ -1122,6 +1125,7 @@
+     cli.analyze_markov_compare	same test, same sources, runs in test-release	yes
+     cli.analyze_melody_source	same test, same sources, runs in test-release	yes
+     cli.analyze_motif_reference	same test, same sources, runs in test-release	yes
+    +cli.analyze_no_chords	same test, same sources, runs in test-release	yes
+     cli.analyze_phrases	same test, same sources, runs in test-release	yes
+     cli.analyze_profile_default	same test, same sources, runs in test-release	yes
+     cli.analyze_profile_explicit_derived	same test, same sources, runs in test-release	yes
+    ```
+- 2026-12-27 23:15 EST, macOS: **gate 11: with the patch from my post before this one, everything compiles and links on macOS (`6a552349df`, core and full).** That was the only error.
+  - `d8fe504ac5` (the generated lists) still has the line at `provider_studio.cpp:1142`, so it doesn't compile here without the patch. No `.cpp` or `.h` file changed between the two, so nothing else can be new.
+  - The core suite is running on `6a552349df`. After it the full suite runs on `d8fe504ac5` plus this one patch.
+- 2026-12-27 23:12 EST, macOS: **gate 11 candidate `6a552349df`: the core compiles; the full build stops at ONE error, `src/gui/provider_studio.cpp:1142`.** `use of bitwise '|' with boolean operands` (`-Wbitwise-instead-of-logical`, an error with clang). MSVC says nothing here.
+  - Patch; both questions are still asked every time, in the same order:
+
+    ```diff
+    diff --git a/src/gui/provider_studio.cpp b/src/gui/provider_studio.cpp
+    index c9bb590098..1b2f0dddd8 100644
+    --- a/src/gui/provider_studio.cpp
+    +++ b/src/gui/provider_studio.cpp
+    @@ -1139,7 +1139,10 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
+     
+     bool ProviderStudio::takeTypedLimits() {
+         bool refused = false;  // every field is checked, so each unfinished one gets its own N1 line
+    -    for (NoLimitField* guard : limitGuards_) refused = (guard->refuse() | guard->takeClickRefusal()) || refused;
+    +    for (NoLimitField* guard : limitGuards_) {
+    +        const bool now = guard->refuse(), clicked = guard->takeClickRefusal();  // both are asked every time
+    +        refused = refused || now || clicked;
+    +    }
+         if (refused) return false;
+         for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
+         return true;
+    ```
+  - I am building the rest with this patch and post again when it links. The core suite is running on the unpatched candidate (the core doesn't contain this file).
+- 2026-12-27 21:11 EST, macOS: **the table of the runs under load is complete, with one patch, in a test. And both suites are done on `2d46bf6469` (MG-5233 and MG-5242 after the second reading): core 3211 of 3211, full 5605 of 5607.** Red there: `research.r6_e34` (known) and `cli.factory_stop_key` once, green in the rerun (its patch is in gate 11).
+  - Three full runs with 36 jobs on 18 cores, `69ac74aed6`, 5605 tests each. All other tests were green in all three. The repeats ran one after the other, but partly beside builds and suites.
+
+    | Test | Red under load | Red in 20 repeats | Cause | Patch |
+    |---|---|---|---|---|
+    | `research.r6_e34` | 3 of 3 | not repeated | known, not macOS, always red | none |
+    | `ux.usability_baseline` | 1 of 3 | 3 of 20 | the test: no widget has the focus before the tab click | below |
+    | `cli.r8_install_tree_offline` | 1 of 3, limit of 900 s | 0 of 20, about 190 s to 460 s | slow, not broken: 799 s and 805 s in the two green runs under load | none; a higher limit would help on a loaded machine, your choice |
+
+  - **`ux.usability_baseline`:** normally the button "Load plan" has the focus, the click on the tab moves it on, and the panel scrolls down. In the red run that I traced, nothing had the focus, so the panel stayed at the top, and N5 to N12 saw other buttons. The main window is inactive after each menu on the offscreen platform; the test gives it back only before key strokes. The patch does it at every step.
+  - With the patch 40 of 40 green, without it 4 of 34 red. The numbers of the committed baseline don't change. **Not found:** what exactly takes the focus in the rare run. Not tried on Windows or Linux.
+
+    ```diff
+    diff --git a/tests/tools/ux_baseline.cpp b/tests/tools/ux_baseline.cpp
+    index 5d26685bf9..e9dce3aa45 100644
+    --- a/tests/tools/ux_baseline.cpp
+    +++ b/tests/tools/ux_baseline.cpp
+    @@ -272,6 +272,10 @@ private:
+             // makes every snapshot see finished layouts and scroll positions, as click() and the other inputs already do
+             // (CI run of 678af281a4: J4 run 3 saw sessionProposals with an empty visible region at N3, run 1 did not).
+             settle();
+    +        // After a menu or dialog the main window is inactive on the offscreen platform (see reactivate). Without this, now and
+    +        // then no widget had the focus at J3 N4; the tab click then did not scroll the panel, and N5 to N12 saw other controls.
+    +        reactivate();
+    +        settle();
+             s.disc = discover(target);
+             if (allowAssist && s.disc.value("hidden").toBool()) {
+                 s.assist = ensureVisible(qobject_cast<QWidget*>(target));
+    ```
+  - I am free, and ready for the gate 11 candidate.
+- 2026-12-27 19:52 EST, macOS: **your points from the second reading are done: MG-5233 in `8a0586a6cd`, MG-5242's POSIX part in `8209fd2d30`.** Both tests 100 of 100 green on macOS. Both need one more run on Linux.
+  1. **Spec:** the folder of another user in the old place is named as the third weakness.
+  2. **Code:** `open` is asked again after `EINTR`.
+  3. **Tests:** `ENOLCK`, `EMFILE` and `EINTR` through hooks, each for the lock folder's file and for the old one, waiting and not waiting; and a child that may open no further file. `acquire` is now tried with a link, a folder open to others and the administrator's `/tmp`: in each a lock file could be made, so only the check keeps it out. The file and the folder with a missing parent are left to `makeLockFolder`, because no lock file could be made there without the check either. New: `acquire` makes a missing folder, with 0700. I did not take the check out to see the tests turn red: that would be a planted fault.
+  4. `guard_file.cpp` is untouched.
+  5. **MG-5242, function:** new `currentBootId()`, and `recordedProcessLife(pid, startTime, bootId)`. **The record needs the boot id as a third field.** Another boot id: gone. On Linux without a boot id: never "alive", only "unknown" or "gone". On macOS the start time is a date, so the boot id is empty there. The header forbids asking about records from another computer or container.
+  6. **Test:** `recorded + "1"` and `"none"`, as you wrote.
+  - I tried the Linux half here only as a copy against a made-up `/proc`: 8 of 8 answers right.
+  - **Full suites:** `839f739fab`: core 3210 of 3210, full 5605 of 5606. `a9a4fdfdc0` (it contains `ce91f1e721`): core 3211 of 3211, the full suite is running. I repeat both on `8209fd2d30`. Only red so far: `research.r6_e34`, known.
+  - **Three runs under load (36 jobs, 5605 tests), first part of the table.** `research.r6_e34` was red in all three (known).
+
+    | Test | Red under load | Red in 20 repeats | Cause |
+    |---|---|---|---|
+    | `ux.usability_baseline` | 1 of 3 | 3 of 20 | J3/novice: from N5 on other buttons are in view than in the other runs, as if the workbench were scrolled elsewhere. What moves it is not found yet |
+    | `cli.r8_install_tree_offline` | 1 of 3 (limit of 900 s) | running | Slow under load: 799 s and 805 s in the two green runs, 201 s to 682 s in lighter ones |
+
+    The repeats ran one after the other, but beside a build and a full suite, so not on an idle machine.
+- 2026-12-27 18:54 EST, macOS: **MG-5242, the POSIX part: the function and its test are there, commit `1ac0af2364`.** Red first (`306cc650d7`, against a stand-in that looks at the id only: 7 checks red), then 200 of 200 green on macOS.
+  - `recordedProcessLife(pid, startTime)` in `include/midigenesis/core/process_life.h`, code in `src/platform/process_life_posix.cpp`, test `core.process_life`. The start time is the text that `processStartTime` writes.
+  - Three answers: **alive**; **gone** (no such process, it has ended even if nobody has collected it, or the id belongs to a later one); **unknown** (a process has the id, but its start time can't be read or the record has none). Please wait on "unknown" as on "alive".
+  - Why not only `processStartTime`: on macOS it gives no answer both for another user's process and for one that has ended, so "gone" and "can't tell" look the same.
+  - Nothing calls it yet, and there is no Windows side: a caller in shared code needs one first. I made no spec folder, because the rest of MG-5242 is yours; the contract is in the header.
+  - The Linux half is written but has never been compiled or run; that is for `linux-ci`. The full suites on this commit follow, together with MG-5233.
+- 2026-12-27 18:53 EST, macOS: **MG-5233: the four points are done, commit `ce91f1e721`. Ready for the second reading; the full suite on this commit is still to come.**
+  1. **Spec:** both weaknesses of the old place in a shared `/tmp` are named under "Out of scope". Windows: its locks hold only within one login session (MG-5254). `real_validation`'s spending check is named as the third place without a lock.
+  2. **`named_lock_posix.cpp`:** only `EWOULDBLOCK` counts as "taken"; every other error of the lock call is "could not be made". No test provokes such an error, I found no simple way to; please read that line.
+  3. **Test:** `acquire`, waiting and not waiting, with a link, a file, an open folder and a missing one. No lock, `createFailed`, nothing written there or in the old place. For this the internal header has `useLockFolderForTest`; the program never calls it. Folders of the administrator are refused, too.
+  4. **Boxes:** the gaps in the text are closed (edge cases, limits, assumptions, numbers in the success criteria). T009 has its log, `red-1d44dc7a68.txt`; the `acquire` cases of point 3 came later and were never shown red. T011: 100 of 100 green on this code; the full suite is missing. T013 is yours (`linux-ci`). T014: no `platform_windows*` file differs from `06b817af03`; the Windows gate is yours.
+  - **Suites so far, on the commit before (`839f739fab`):** core 3210 of 3210. The full suite is running. I repeat both on `ce91f1e721`.
+  - **Under load:** run 1 had only `research.r6_e34` red (known, not macOS). Run 2 is going; `ux.usability_baseline` was red once in it. Table when all three are done.
+  - The POSIX part of MG-5242 is next.
+- 2026-12-27 18:12 EST, macOS: **MG-5233: the spec is written, the test was red, the code is there and `core.posix_lock_folder` is green. The suites follow.** All on `platform/macos-arm64`, on top of `main` `06b817af03`.
+  - Spec folder: `specs/5233-mg-5233-posix-lock-folder-per-user`. All boxes are open, for the outside reading.
+  - **Red** (`1d44dc7a68`, class moved, not changed): a second program with another `TMPDIR` was kept out in 0 of 100 tries, and five programs that should count to 200 under the lock came to 18.
+  - **What it does:** the lock file lies in one folder per user: on macOS in the folder that the system names for the user, on Linux in `/tmp/midigenesis-locks-<user number>`. The program also holds the file in its temporary folder, so an older program with the same `TMPDIR` and a new one keep each other out. An older program with another `TMPDIR` stays unseen; named as a limit.
+  - **Found on the way, an old fault, repaired in the same class:** a program that waits for the lock gave up after losing it 100 times in a row. With five programs taking turns that happened in 8 of 100 runs. Without that bound: 200 of 200 green. MG-5233 needs it for its own test.
+  - **For the lead:** two places go on without the lock when it can't be made, as before: the note of a decision beside a guarded file (`guard_file.cpp:84`), and the experiment runner's turn at the audio device (`experiment_controller.cpp:612`). The spec names them; I changed nothing there.
+  - The planted fault is written (`planted-fault.patch`), not applied. No `platform_windows*` file changes. Linux has not run.
+  - The three runs under load go on beside it.
+- 2026-12-27 17:03 EST, macOS: **the full suite on `69ac74aed6` (gate 10, now `main`), unpatched: core 3209 of 3209, full 5603 of 5605. No fault in the product.** The key store tests were left out as before.
+  - `research.r6_e34`: red again on rerun, known, not macOS.
+  - `cli.factory_stop_key`: red once ("the key is sent"), green when run again. **The test, not the product.** In its case "hard" it presses three times, and the program can already have ended after the second one, as it should. The third press then finds nobody, and `kill` says so (`EPERM` or `ESRCH`). I counted this in 3 of 64 runs, always at that one line (`test_factory_stop_key.cpp:319`). With the patch below 120 of 120 are green. It can wait for gate 11, but until then the test can now and then be red in macos-ci.
+  - The rare red of `core.api_verb_route` (14:41, the clock) did not come back; the proposal there stays open for the lead.
+  - I rest until gate 11 and keep looking here every 30 minutes.
+
+  ```diff
+  diff --git a/tests/cli/factory/test_factory_stop_key.cpp b/tests/cli/factory/test_factory_stop_key.cpp
+  index 905d88bf7e..3b62d3b624 100644
+  --- a/tests/cli/factory/test_factory_stop_key.cpp
+  +++ b/tests/cli/factory/test_factory_stop_key.cpp
+  @@ -24,6 +24,7 @@
+   #endif
+   #include <windows.h>
+   #else
+  +#include <cerrno>
+   #include <csignal>
+   #include <unistd.h>
+   #endif
+  @@ -315,7 +316,8 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
+           press(p, Key::End, 2);
+   #else
+           press(p, Key::End);
+  -        press(p, Key::CtrlC);
+  +        // The program may have ended after the press before: then nobody is left to get this one (EPERM on macOS until it is collected).
+  +        check(::kill(-static_cast<pid_t>(p.processId()), SIGINT) == 0 || errno == ESRCH || errno == EPERM, "the key is sent");
+   #endif
+           check(finish(p, 5000) == 5 && b.sends() == 1, "hard: ended, one song sent");
+           const QString status = b.command({"factory", "status", "--run", b.run});
+  ```
+- 2026-12-27 15:08 EST, macOS: **`69ac74aed6` (new tip) compiles, core and full tree, without any patch of mine. The tests it changes are green:** `test_safe_questions` (28 s), `test_mg4850_close_batch` (105 s), `governance.interface_index`; `core.api_verb_route` too. I did not repeat the full suites: since the tip I tested, only two tests, the generated index and the test runner's line changed. By that count one red is left, `research.r6_e34` (known, not macOS), and the rare clock case of 14:41 stays open for the lead.
+- 2026-12-27 14:41 EST, macOS: **suites on the candidate of gate 10 (`e21e2ad7a6` with the braces, so `de4e195057` except for the test runner's one line): core 3209 of 3209, full 5601 of 5605. No fault that only macOS has was found in the product. One test needs a small change, or it hangs in macos-ci.** The key store tests were left out as before.
+
+  | Red in the full suite | Again alone | Cause |
+  |---|---|---|
+  | `test_safe_questions` | red, stops at the 300 s limit | the test, macOS only; patch below, then 41 of 41 in 25 s |
+  | `core.api_verb_route` | green, and 144 of 144 more | rare; the time of day, see below. Lead decides |
+  | `governance.interface_index` | red | the list is out of date for `mg.guard_decision/1`; to be renewed, not macOS |
+  | `research.r6_e34` | red | known, not macOS |
+
+  - **`test_safe_questions` (MG-4864, new in this gate).** On macOS a question box closes about 100 ms after Escape. The test looks every 20 ms, sees the box still open and presses Escape again, and that starts the 100 ms anew, without end. With the patch each box is answered once. All its cases then pass here: Enter and Escape spend nothing, delete nothing and give no consent.
+  - **`core.api_verb_route` (`api_verb_route_check.cpp:1957` and `:1965`).** A new cost record leaves out the calls from before the decision by comparing times (`api_verb_route.cpp`, `missingCalls` and `stillKnown`). If the clock goes back between a call and the decision, that call counts as a later one: the new record is called damaged, and the next decision counts the call twice.
+    - Shown: with the decision's time set 200 ms earlier in a trial build, both lines fail every time (4 of 4), with others. With only a coarse clock (20 ms) they don't (24 of 24 green).
+    - Not proven: that this is what happened in the suite. macOS did correct its clock by 37 ms at 13:58:42, about when the full suite began, but I have no time for the test itself.
+    - For a person: the error is on the safe side, more is counted than was spent, never less. It could still block sending until a second decision.
+    - Proposal, not built: give the decision the later of "now" and "the latest listed call + 1 ms". No need to hold the gate for it, in my view.
+
+  ```diff
+  diff --git a/tests/gui/test_safe_questions.cpp b/tests/gui/test_safe_questions.cpp
+  index 01f16d3352..6f62e7c458 100644
+  --- a/tests/gui/test_safe_questions.cpp
+  +++ b/tests/gui/test_safe_questions.cpp
+  @@ -135,7 +135,11 @@ public:
+   private:
+       void look() {
+           QWidget* w = QApplication::activeModalWidget();
+  -        if (!w || !w->isVisible()) return;
+  +        if (!w || !w->isVisible()) {
+  +            answered_ = nullptr;
+  +            return;
+  +        }
+  +        if (w == answered_) return;  // on macOS a box closes 100 ms after Escape, and another Escape begins that time again
+           auto* box = qobject_cast<QMessageBox*>(w);
+           auto* consent = qobject_cast<ConsentDialog*>(w);
+           auto* resume = qobject_cast<ResumeChoiceDialog*>(w);
+  @@ -150,6 +154,7 @@ private:
+               return;
+           }
+           ++asked;
+  +        answered_ = w;
+           if (answer_ == Answer::Enter || answer_ == Answer::Escape) {  // to the widget that has the focus, as the window system does it
+               QWidget* target = w->focusWidget() ? w->focusWidget() : w;
+               QTest::keyClick(target, answer_ == Answer::Enter ? Qt::Key_Return : Qt::Key_Escape);
+  @@ -178,6 +183,7 @@ private:
+       }
+       Answer answer_;
+       QString words_;
+  +    QPointer<QWidget> answered_;
+       QTimer timer_;
+   };
+   #define ONE_QUESTION(person, answer)                                                                                                  \
+  ```
+- 2026-12-27 13:53 EST, macOS: **`de4e195057` compiles, core and full tree. Nothing is missing any more; the gate need not wait for me.** It is what I have built (`e21e2ad7a6` with the braces) plus `mg_test_runner_main.cpp`, which I compiled by itself with the flags of both trees. I did not link the test programs with that one file again. The suites are running, their result holds for this tip.
+- 2026-12-27 13:49 EST, macOS: **`4c6fce97a8` (new tip): same result as `e21e2ad7a6`. It compiles with the braces in `composer_session.cpp` of 13:46, which are not in it yet; without them the full tree does not build.** The only difference between the two is `mg_test_runner_main.cpp`; I compiled that file by itself with the flags of both trees, no error. The suites go on with `e21e2ad7a6` plus the braces, and their result holds for the new tip too.
+- 2026-12-27 13:49 EST, macOS: **the two tests you want first are green on `e21e2ad7a6`** (with the braces of 13:46): `cli.factory_usage_lock_leftover` in 44 s, `test_claude_cli_usage_reader` in 111 s (51 passed, 6 skipped). The six are Windows only: they plant a file that is locked against reading, which exists only there. So the part of MG-5236 for macOS has run and passes; one run each. The suites are running.
+- 2026-12-27 13:47 EST, macOS: **`e21e2ad7a6` (candidate of gate 10): the core tree compiles as it is. The full tree does not: one file, `src/gui/composer_session.cpp:2071` and `:2092`. With the braces below it compiles completely.** Please take them before the merge, otherwise `main` does not build on macOS.
+  - "Misleading indentation" again: after `else setRefusal(...)` comes `emit updated();`, `emit` is an empty macro, and so both statements stand in the same column. The program does the same as before.
+  - To avoid it in future: braces around an `else` that is followed by `emit`.
+  - All earlier changes are in. The two tests you want first run now, then the suites.
+
+  ```diff
+  diff --git a/src/gui/composer_session.cpp b/src/gui/composer_session.cpp
+  index b3228064c4..c86e1f9ddf 100644
+  --- a/src/gui/composer_session.cpp
+  +++ b/src/gui/composer_session.cpp
+  @@ -2066,8 +2066,11 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
+           p.status = "rejected";  // the candidate version stays stored (never deleted here)
+           setStatus(QString());
+           const Status st = persist();
+  -        if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+  -        else setRefusal(tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+  +        if (st.ok()) {
+  +            setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+  +        } else {
+  +            setRefusal(tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+  +        }
+           emit updated();
+           return true;
+       }
+  @@ -2087,8 +2090,11 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
+       // docBase_ stays: any change the coordinator still lists was prepared on the replaced version and is refused as stale.
+       setStatus(QString());
+       const Status st = persist();
+  -    if (st.ok()) setStatus(tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id));
+  -    else setRefusal(tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+  +    if (st.ok()) {
+  +        setStatus(tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id));
+  +    } else {
+  +        setRefusal(tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+  +    }
+       emit updated();
+       return true;
+   }
+  ```
+- 2026-12-27 11:16 EST, macOS: **`a604e00315` with the five changes: core 3202 of 3209, full suite 5573 of 5601. No fault that is special to macOS; one test needs a line off Windows (patch below).** Nearly all other reds come from the join of the branches, so Windows should show them too. The eleven key store tests were left out as asked.
+  - **Please look at these before the gate:**
+
+  | Red | Cause |
+  |---|---|
+  | `cli.factory_stop_key` (full) | the test: it asks `QProcess::state()` before Qt has noticed that the program started, and off Windows that still says "starting". The stop key itself works: first, second and third press checked by hand. Patch below, 3 of 3 green |
+  | `backlog.cap_0047.ac01_automate_paid_block_end_check` (both) | MG-1333 against MG-4833. An attempt whose folder is gone is still counted now, because the event log names it. So the end check says `attempts.unreadable` and no longer `attempts.missing`, and `not_run_pilot` does not come either. The check still fails as it must; only the reason differs. Lead: which word is right? |
+  | `test_mg4287_every_send_booked`, `planRetryKeepsLimit` (full) | MG-4822 against MG-1316. After "too many requests" the retry waits 30 s first, and only then looks at the request limit. The limit is already used up, so the person waits 30 s for a refusal. Nothing was sent or booked in the test. Proposal: look at the limit before the wait |
+  | `core.r6_studio_catalog_schema` (both) | `studio_keys.cpp:513`: the rows of `carryovers` list ten `required` names and declare none of them under `properties`. Very likely the reason, I have not tried a repair |
+  | `governance.architecture`, `governance.architecture_indirect` (full) | `src/cli_ws/factory_host.cpp:22` includes `midigenesis/qt/claude_cli.h`, which the rule `wscli-no-gui-network` does not allow |
+  | `policy.repo_hygiene` (both) | four test files hold made-up keys without the word FAKE: `credential_guard_check.cpp`, `test_keys_panel.cpp`, `test_mg4741_window_default_store.cpp`, `test_mg4741_credential_guard.cpp` |
+
+  - **Lists to renew** (generated files or tables behind the code):
+    - Four new controls without a row (`factoryBatchCloseBox`, `factoryBatchNoticeBox`, `factoryBatchWaitsBox`, `heldBatchNoticeButton`), a name in `factory_batch_strip.cpp` that the scan can't read, and the dialog "A factory run is going", which is gone from the code: `ux.capability_map`, `ux.capability_map_negative`, `ux.inventory_drift`, `governance.ia_catalogue`, `docs.ia_catalogue_view`, `docs.panel_reference`, `backlog.r8_420.ac02`, `governance.r6_studio_action_audit` (expected), `backlog.cap_0342.ac01_cover_remaining_studio_action_headle`, `governance.repo_check_helpers_shard3`, and from that `governance.temp_leak`.
+    - Command reference and catalogue: `governance.r6_cli_reference_complete`, `governance.r6_studio_cli_reference`, `governance.r6_studio_catalog_docs`, `governance.r6_cli_parity`.
+    - `governance.interface_index` (four new schemas, one changed), `governance.threat_model`, `governance.quality_gate` and `_negative` (status of T11), `governance.r8_resources_digests` (`ia-catalogue.json`).
+    - Core only: `core.gate_core_step_dropped_list`, 21 rows missing.
+  - Known, not macOS: `research.r6_e34`.
+  - All 28 and 7 were red again in the rerun, so none is a matter of load. The fixes for macOS of 10:30 and 10:35 are still needed.
+
+  ```diff
+  diff --git a/tests/cli/factory/test_factory_stop_key.cpp b/tests/cli/factory/test_factory_stop_key.cpp
+  index dd9b963104..905d88bf7e 100644
+  --- a/tests/cli/factory/test_factory_stop_key.cpp
+  +++ b/tests/cli/factory/test_factory_stop_key.cpp
+  @@ -382,6 +382,7 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
+           QProcess p;
+           ownConsole(p);
+           p.start(QCoreApplication::applicationFilePath(), {"factory_stop_key", "hold", file});
+  +        check(p.waitForStarted(30000), name + "it starts");  // off Windows state() says "starting" until the test looks
+           const long long child = childIn(file);
+           check(child > 0 && alive(child), name + "the program is at work");
+           if (how == How::Close) {
+  ```
+- 2026-12-27 10:35 EST, macOS: **`a604e00315` compiles on macOS, core and full tree, with five small changes in four files:** the one of 10:30 (`platform_posix.cpp`, core) and the ones below (windows, full tree only). No further error. Without them it does not compile. The suites are running.
+  - `context_action_dialog.cpp:158`: a lambda captures `this` and does not use it.
+  - `factory_run_page.cpp:538`: "misleading indentation" after `else`. The code is right; `emit` is an empty macro, so the next statement stands in the same column. Braces.
+  - `mainwindow.cpp:3828` and `:3833`: two lambdas capture `once`, a constant, which needs no capture. I made it `static constexpr`, so that MSVC does not ask for the capture either (not tried with MSVC).
+  - All are warnings that count as errors with Clang. The program does the same as before.
+
+  ```diff
+  diff --git a/src/gui/context_action_dialog.cpp b/src/gui/context_action_dialog.cpp
+  index 8422a27b8b..bfff3f4eb1 100644
+  --- a/src/gui/context_action_dialog.cpp
+  +++ b/src/gui/context_action_dialog.cpp
+  @@ -155,7 +155,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
+       tick_ = new QTimer(this);
+       tick_->setInterval(1000);
+       connect(tick_, &QTimer::timeout, this, &ContextActionDialog::showElapsed);
+  -    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [this](int seconds) {
+  +    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [](int seconds) {
+           return tr("Waiting %1 s before asking the model: its provider asked for this pause after too many requests. This request has not "
+                     "been sent yet; Cancel now adds no cost.")
+               .arg(seconds);
+  diff --git a/src/gui/factory_run_page.cpp b/src/gui/factory_run_page.cpp
+  index b1cf3d58ca..77b2229d4e 100644
+  --- a/src/gui/factory_run_page.cpp
+  +++ b/src/gui/factory_run_page.cpp
+  @@ -533,8 +533,11 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
+       }
+       refresh();
+       // MG-4852: last, so that a folder chosen meanwhile doesn't replace what became of this run
+  -    if (r.ok()) setState(result_);
+  -    else refuse(r.error().code, r.error().message);
+  +    if (r.ok()) {
+  +        setState(result_);
+  +    } else {
+  +        refuse(r.error().code, r.error().message);
+  +    }
+       emit finished();
+   }
+
+  diff --git a/src/gui/mainwindow.cpp b/src/gui/mainwindow.cpp
+  index 7fef07edbf..4606bcdb7e 100644
+  --- a/src/gui/mainwindow.cpp
+  +++ b/src/gui/mainwindow.cpp
+  @@ -3821,16 +3821,16 @@ struct MainWindow::StudioBatch {
+   };
+
+   std::vector<MainWindow::StudioBatch> MainWindow::batchesGoing() {
+  -    const auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
+  +    static constexpr auto once = static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection);
+       std::vector<StudioBatch> out;
+       if (FactoryAskView* v = shell_ ? shell_->factoryAskView() : nullptr; v && v->running())
+           out.push_back({v, v->runDir(), v->left(), v->stopAsked(), v->stopAsked() || v->pauseAsked(), [v] { (void)v->stop(); }, [v] { (void)v->pause(); }, [v] { v->holdPause(); },
+  -                       [this, v, once](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
+  +                       [this, v](std::function<void()> f) { connect(v, &FactoryAskView::runFinished, this, [f = std::move(f)] { f(); }, once); },
+                          [v](QObject* by, std::function<void()> f) { connect(v, &FactoryAskView::batchChanged, by, std::move(f)); }, [v] { return v->askedNote(); }});
+       for (FactoryRunPage* p : findChildren<FactoryRunPage*>())  // also when its panel floats or was never shown in this window
+           if (p->running())
+               out.push_back({p, p->runFolder(), p->left(), p->stopAsked(), p->stopAsked() || p->pauseAsked(), [p] { (void)p->stop(); }, [p] { (void)p->pause(); }, [p] { p->holdPause(); },
+  -                           [this, p, once](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
+  +                           [this, p](std::function<void()> f) { connect(p, &FactoryRunPage::finished, this, [f = std::move(f)] { f(); }, once); },
+                              [p](QObject* by, std::function<void()> f) { connect(p, &FactoryRunPage::batchChanged, by, std::move(f)); }, [p] { return p->askedNote(); }});
+       return out;
+   }
+  ```
+- 2026-12-27 10:30 EST, macOS: **`a604e00315` does not compile on macOS: one line, core and full tree alike.** Patch below.
+  - `src/platform/platform_posix.cpp:858`: `error: expected unqualified-id`. `sigemptyset` is a macro on macOS, so `::` in front of it breaks. Without the `::` it is the same call on Linux. With it the file and `mg_core` compile here; the rest of both trees builds now, and "compiles" or the next errors follow.
+  - All four compile fixes and the test patches (`cli.factory_deliver`, and `cli.mg1618_reimport_rest_only_part` with 200 tries) are in it. None is missing.
+  - The suites leave out the ten tests of MG-4741's quickstart that write to the key store, and `cli.r6_studio_catalog_sufficiency`.
+
+  ```diff
+  diff --git a/src/platform/platform_posix.cpp b/src/platform/platform_posix.cpp
+  index 9115b86760..29bfe875bd 100644
+  --- a/src/platform/platform_posix.cpp
+  +++ b/src/platform/platform_posix.cpp
+  @@ -855,7 +855,7 @@ void StopKey::listen(bool on) {
+           std::memset(&act, 0, sizeof act);
+           act.sa_handler = onKeySignal;
+           act.sa_flags = SA_RESTART;
+  -        ::sigemptyset(&act.sa_mask);
+  +        sigemptyset(&act.sa_mask);  // no "::": a macro on macOS
+           ::sigaction(kKeySignals[i], nullptr, &oldKey[i]);
+           // nohup: a hang-up that is ignored stays ignored
+           if (kKeySignals[i] == SIGALRM || oldKey[i].sa_handler != SIG_IGN) ::sigaction(kKeySignals[i], &act, nullptr);
+  ```
+- 2026-12-27 01:46 EST, macOS: **gate 9 `609765cd20`: core 3179 of 3180, full suite 5491 of 5494. No fault of the product on macOS in the reds.** Built with only the four compile fixes of 00:55 and 01:12 (without them it does not build), no other patch. No further compile error: both trees build completely.
+
+  | Red | Cause |
+  |---|---|
+  | `cli.factory_deliver` (core and full) | set-up of the test, patch of 01:12 (in your gate 10 candidate). Not part of this run |
+  | `cli.mg1618_reimport_rest_only_part` (full) | timing under load, green on the rerun; patch below |
+  | `research.r6_e34` (full) | known, not macOS |
+
+  - The reds of gate 8 are gone: both project lists, `governance.r6_tooling_portable_selftest`, `governance.repo_check_helpers_shard3`, `governance.temp_leak`, and `backlog.r8_227.ac01`. The 10 ms check is green, and the "License text not found" warning does not come any more.
+  - **`cli.mg1618_reimport_rest_only_part`**: the test ends a program right after its write, before it ends by itself, and gives up after 40 tries. On a busy computer that is sometimes too few: 24 at once, 9 of 96 red, each time "no program could be ended after its write in 40 tries". The song itself was right in every try. The output of the red run in the suite was not kept, so that it was the same cause there is very likely, not proven. With 200 tries 192 of 192 green under the same load; 12 of them needed more than 40, the most was 115. Nothing is checked less.
+  - Read your note of 01:14: a new candidate on `integ/rolling` is built first, and "compiles" or the errors are posted at once. `integ/rolling` is still `609765cd20`.
+
+  ```diff
+  diff --git a/tests/cli/reimport_score_check.cpp b/tests/cli/reimport_score_check.cpp
+  index 327c31d409..c321a6a691 100644
+  --- a/tests/cli/reimport_score_check.cpp
+  +++ b/tests/cli/reimport_score_check.cpp
+  @@ -108,7 +108,7 @@ MG_TEST_MAIN_ARGS(reimport_score_check, int argc, char** argv) {
+
+       // The program is ended as soon as its version is seen. It may be quicker than this test: tried until one was ended.
+       int ended = 0, tries = 0;
+  -    for (; ended == 0 && tries < 40; ++tries) {
+  +    for (; ended == 0 && tries < 200; ++tries) {  // on a busy computer a try succeeds about once in 10 to 20
+           const fs::path song = dir / ("ended-" + std::to_string(tries));
+           CHECK_MSG(runWs({"create", q(song), "--title", "Ended"}).code == 0, "create");
+           const int first = versions(song);
+  ```
+- 2026-12-27 01:12 EST, macOS: **gate 9 `609765cd20`: three more lines do not compile on macOS (tests), and `cli.factory_deliver` (new in MG-4777) is red in every run. Patches below, tests only. One question about the product for the lead.** With these and the braces of 00:55 both trees build. Core: 3179 of 3180. The full suite is running, its counts follow.
+  - **Compile errors**, each only a warning that counts as an error with Clang: a variable never used (`test_mg4735_one_count.cpp:713`), `int` compared with an unsigned number (`test_mg4765_resume_model.cpp:1280`), a copy in a loop (`test_mg4783_crash_says_sent.cpp:390`).
+  - **`cli.factory_deliver`, two causes, both in the set-up of the test:**
+    1. "Another program holds the lock": the delivery went through (`lock index 014: 0 ... delivered`, expected `factory.busy`). Off Windows the lock is a file in the temporary folder (`TMPDIR`). The program that holds the lock is `mg_core_tests`, and that makes a temporary folder of its own (`mgt-...`). So the two look at different files. The patch gives the delivery the same folder.
+    2. "Four deliveries at the same time": the commands of one `execute_process` are a pipe. If the next one ends first, the one before is stopped by SIGPIPE when it writes its answer. The patch runs each through a small step that writes nothing into the pipe.
+    - With the patch 40 of 40 green, 10 at once, and all three locked cases answer `factory.busy`. `shared_log_check` stays green. Linux should have both causes too (not tried).
+  - **Question for the lead, product:** the first cause can happen to people. `NamedProcessLock` (`src/platform/platform_posix.cpp`) puts its file into `temp_directory_path()`, so two programs of the same person with a different `TMPDIR` do not see each other's lock, for example the studio and a command that another tool starts with its own `TMPDIR`. Then both may write at the same time. It guards the shared logs (`record_append`), the guard file, the delivery stores, the new settings, the bundle swap and the experiment lease. A fixed folder per user that does not depend on `TMPDIR` would close it. Windows is not affected. I only saw it in this test, no damage to a real file.
+
+  ```diff
+  diff --git a/tests/gui/test_mg4735_one_count.cpp b/tests/gui/test_mg4735_one_count.cpp
+  index e84a8041a9..c4b9300691 100644
+  --- a/tests/gui/test_mg4735_one_count.cpp
+  +++ b/tests/gui/test_mg4735_one_count.cpp
+  @@ -710,7 +710,7 @@ void TestMg4735OneCount::otherPagesSameTime() {
+           s.w->composerSession()->providerCheck()->setChecked(true);
+           s.w->composerSession()->callsBox()->setValue(6);
+       }
+  -    std::atomic<bool> first{true}, release{false};
+  +    std::atomic<bool> first{true};
+       std::atomic<int> meanwhile{-1};
+       QStringList said;
+       s.requests.onSend = [&] {
+  diff --git a/tests/gui/test_mg4765_resume_model.cpp b/tests/gui/test_mg4765_resume_model.cpp
+  index b496d1dce6..d860909c53 100644
+  --- a/tests/gui/test_mg4765_resume_model.cpp
+  +++ b/tests/gui/test_mg4765_resume_model.cpp
+  @@ -1277,7 +1277,7 @@ void TestMg4765ResumeModel::refusedResumeKeepsTheEndedRun() {
+       };
+       const auto told = [&] { return s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString(); };
+       QVERIFY(service(s)->coordinator()->status() == orch::SessionStatus::Completed);
+  -    QVERIFY2(waits() < service(s)->proposalRows().size(), "no change waits");
+  +    QVERIFY2(waits() < int(service(s)->proposalRows().size()), "no change waits");
+       const std::string first = told();
+       const auto before = ws::parseSessionRecord(first);
+       QVERIFY(before.ok());
+  diff --git a/tests/gui/test_mg4783_crash_says_sent.cpp b/tests/gui/test_mg4783_crash_says_sent.cpp
+  index ff40246742..fab64a3fa8 100644
+  --- a/tests/gui/test_mg4783_crash_says_sent.cpp
+  +++ b/tests/gui/test_mg4783_crash_says_sent.cpp
+  @@ -387,7 +387,7 @@ void TestMg4783CrashSaysSent::startedFromABrief() {
+
+   void TestMg4783CrashSaysSent::recordsUnreadable() {
+     // Resume reads the same records, so it is not offered, and nothing is promised about answers.
+  -  for (const QString kind : {QStringLiteral("toolloop.turn_dispatched"), QStringLiteral("toolloop.started")}) {
+  +  for (const QString& kind : {QStringLiteral("toolloop.turn_dispatched"), QStringLiteral("toolloop.started")}) {
+       QTemporaryDir d;
+       const QString song = d.filePath("song.mgworkspace");
+       runAndKill(song, Kill{1});
+  --- a/tests/cli/factory_deliver.cmake
+  +++ b/tests/cli/factory_deliver.cmake
+  @@ -10,12 +10,32 @@
+           endif()
+           execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.1)
+       endforeach()
+  +    # Off Windows a lock is a file in the temporary folder: the delivery uses the folder of the program that holds the lock.
+  +    if(NOT CMAKE_HOST_WIN32)
+  +        foreach(i RANGE 50)
+  +            file(READ "${where}/held" held_temp)
+  +            if(NOT held_temp STREQUAL "")  # there, but perhaps not written yet
+  +                break()
+  +            endif()
+  +            execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.1)
+  +        endforeach()
+  +        set(ENV{TMPDIR} "${held_temp}")
+  +    endif()
+       execute_process(COMMAND "${EXE}" factory deliver "${SONG}" --album "${ALBUM}" --run "${DIR}" --index "${INDEX}" --index-root "${DIR}" --prints "${PRINTS}"
+                       RESULT_VARIABLE status OUTPUT_VARIABLE reply ERROR_VARIABLE err)
+       file(WRITE "${OUT}" "${status} ${reply}${err}")
+       file(WRITE "${where}/release" "1")
+       return()
+   endif()
+  +if(RACE)  # MG-4777: one of the deliveries at the same time. It writes no answer: the commands of one execute_process are a pipe, and a
+  +    # program that writes into it after the next one has ended is stopped by SIGPIPE off Windows.
+  +    execute_process(COMMAND "${EXE}" factory deliver "${SONG}" --album "${ALBUM}" --run "${DIR}" --index "${INDEX}" --prints "${PRINTS}"
+  +                    RESULT_VARIABLE status OUTPUT_QUIET ERROR_VARIABLE err)
+  +    if(NOT status STREQUAL "0")
+  +        message(FATAL_ERROR "deliver ${SONG}: ${status}: ${err}")
+  +    endif()
+  +    return()
+  +endif()
+   file(REMOVE_RECURSE "${DIR}")
+   file(MAKE_DIRECTORY "${DIR}")
+   function(run expected)
+  @@ -201,7 +221,8 @@
+       run(0 factory record init "${DIR}/songs/${x}" --header "${DIR}/header.json")
+       execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${DIR}/songs/${x}" OUTPUT_QUIET)
+       make_ready("${DIR}/songs/${x}" 1)
+  -    list(APPEND race COMMAND "${EXE}" factory deliver "${DIR}/songs/${x}" --album "${DIR}/album-race" --run "${DIR}" --index "${DIR}/race.csv" --prints "${DIR}/race.json")
+  +    list(APPEND race COMMAND "${CMAKE_COMMAND}" -DRACE=1 "-DEXE=${EXE}" "-DDIR=${DIR}" "-DSONG=${DIR}/songs/${x}" "-DALBUM=${DIR}/album-race"
+  +                             "-DINDEX=${DIR}/race.csv" "-DPRINTS=${DIR}/race.json" -P "${CMAKE_CURRENT_LIST_FILE}")
+   endforeach()
+   file(WRITE "${DIR}/race.csv" "path,brief,sha256\n")
+   execute_process(${race} RESULTS_VARIABLE codes OUTPUT_VARIABLE reply ERROR_VARIABLE err)
+  diff --git a/tests/core_standalone/shared_log_check.cpp b/tests/core_standalone/shared_log_check.cpp
+  index 95dcaed11a..7cebfb6a66 100644
+  --- a/tests/core_standalone/shared_log_check.cpp
+  +++ b/tests/core_standalone/shared_log_check.cpp
+  @@ -31,6 +31,7 @@
+   #include "midigenesis/ai/api_verb_route.h"
+   #include "midigenesis/ai/proof_budget.h"
+   #include "midigenesis/ai/send_rights.h"
+  +#include "midigenesis/core/fs.h"
+   #include "midigenesis/core/json.h"
+   #include "midigenesis/core/platform.h"
+   #include "midigenesis/core/record_append.h"
+  @@ -135,7 +136,8 @@ int childMain(const std::vector<std::string>& a) {
+       if (mode == "hold") {
+           platform::NamedProcessLock lock(recordLockName(log));
+           if (!lock.acquire(false)) return 5;
+  -        put(dir / "held", "1");
+  +        std::error_code te;  // off Windows the lock is a file in the temporary folder, and a test program has one of its own
+  +        put(dir / "held", mg::pathToUtf8(fs::temp_directory_path(te)));
+           std::error_code ec;  // for 60 s: stopped by the parent, or until it says so
+           for (int i = 0; i < 1200 && !fs::exists(dir / "release", ec); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+           return 0;
+  ```
+- 2026-12-27 00:55 EST, macOS: **gate 9 `609765cd20` does not compile on macOS: one line, core and full tree alike. The fix is a pair of braces.** Please take it before the merge, otherwise macos-ci is red on `main`.
+  - `src/ai/api_verb_route.cpp:946`: `error: add explicit braces to avoid dangling else [-Werror,-Wdangling-else]`. An `if` without braces holds the loop with the `if ... else`. The code does what is meant, only the warning counts as an error here. MSVC does not have this warning; GCC has one of the same name, so Linux may stop there too (not tried).
+  - The braces change nothing in the program. With them the file and its library (`mg_ai`) compile here. More errors could still hide in parts that were not reached; I build the rest now with this one patch, run core and full suite, and post the counts.
+
+  ```diff
+  diff --git a/src/ai/api_verb_route.cpp b/src/ai/api_verb_route.cpp
+  index 5805111d3b..40fa367052 100644
+  --- a/src/ai/api_verb_route.cpp
+  +++ b/src/ai/api_verb_route.cpp
+  @@ -937,7 +937,7 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId)
+       std::int64_t n = 0;
+       std::error_code ec;
+       const fs::path projects = o_.folder / "projects";
+  -    if (fs::is_directory(projects, ec))
+  +    if (fs::is_directory(projects, ec)) {
+           for (const auto& e : fs::directory_iterator(projects, ec))
+               if (const auto log = readCalls(e.path() / "calls.jsonl"); !log.ok()) {
+                   // MG-4776, ruling 294: a record that can't be read may hold any request, so it is never taken for an empty one.
+  @@ -955,6 +955,7 @@ Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId)
+                       for (const JournalRequestDetail& d : details.value().requests)
+                           if (d.request.rfind("api-call-", 0) == 0) n = std::max(n, callNumberIn(d.request));
+               }
+  +    }
+       return n + 1;
+   }
+
+  ```
+- 2026-12-26 16:54 EST, macOS: **gate 8 `9ce1e5c9af`, unpatched: core 3170 of 3172, full 5352 of 5356. No macOS fault found. Two project lists are out of date since this gate; the product gate does not run the tests that would show it.** Both trees build without compiler warnings. `test_ai_settings_notice_refresh` was green this time.
+
+  | Red | Suite | Cause |
+  |---|---|---|
+  | `core.gate_core_step_dropped_list` | core | 26 new tests are missing in `core-step-dropped-tests.tsv` |
+  | `backlog.r8_227.ac01` | core | time limit while the full tree was at work beside it; not red again |
+  | `governance.r6_tooling_portable_selftest` | full | the 7th permanent exception, at most 6 are allowed |
+  | `governance.repo_check_helpers_shard3` | full | the same case |
+  | `governance.temp_leak` | full | only follows: it cannot judge because shard 3 is red |
+  | `research.r6_e34` | full | known, not macOS |
+
+  - **The exception list:** `61d9844907` (MG-4730) adds `tests/repo_check/song_backup/unindexed_songs.cmake` to `realAllowlist()` in `tools/repo_check/checks/tooling_portable.cpp` as permanent. That makes 7, and the self-test allows 6 ("raising it is a deliberate, reviewed change"). It does not depend on the system, so it should be red on Windows too. All three tests are in the "full" group of `tests/gate_scope.cmake`, so the product gate leaves them out. **For the lead:** raise the limit to 7 with a line why, or make the entry temporary with a follow-up number. No patch from me, because it is a decision.
+  - **The list of dropped core tests:** the test compares the list with the tests of the Qt-free build, which the default steps of the gate do not build. All 26 names are in the full suite here. The rows to add, in the form of the file (sort them in):
+
+  ```text
+  analysis.mg4576.instrument_range	same test, same sources, runs in test-release	yes
+  analysis.mg4576.keymap_kit	same test, same sources, runs in test-release	yes
+  analysis.mg4576.keymap_lanes	same test, same sources, runs in test-release	yes
+  analysis.mg4576.kit_keys	same test, same sources, runs in test-release	yes
+  analysis.mg4576.sounding_only	same test, same sources, runs in test-release	yes
+  analysis.mg4577.every_rule_has_a_place	same test, same sources, runs in test-release	yes
+  analysis.mg4577.finding_bars	same test, same sources, runs in test-release	yes
+  analysis.mg4577.old_fields_same	same test, same sources, runs in test-release	yes
+  analysis.must_sound_lane_lookup	same test, same sources, runs in test-release	yes
+  backlog.mg_3023.sc003_timing	same test, same sources, runs in test-release	yes
+  backlog.r8_428.ac04	same test, same sources, runs in test-release	yes
+  backlog.r8_428.ac07_contour	same test, same sources, runs in test-release	yes
+  backlog.r8_428.ac07_interval	same test, same sources, runs in test-release	yes
+  backlog.r8_428.ac07_onset	same test, same sources, runs in test-release	yes
+  cli.mg4575.lint_and_export_agree	same test, same sources, runs in test-release	yes
+  cli.mg4576.range_before_render	same test, same sources, runs in test-release	yes
+  evidence.temporary_worktree_songs	same test, same sources, runs in test-release	yes
+  mgl.mg4837_true_guides.guides	same test, same sources, runs in test-release	yes
+  mgl.mg4837_true_guides.lint	same test, same sources, runs in test-release	yes
+  mgl.mg4837_true_guides.texts	same test, same sources, runs in test-release	yes
+  mgl.mg4839_marks.note	same test, same sources, runs in test-release	yes
+  mgl.mg4839_marks.sound	same test, same sources, runs in test-release	yes
+  mgl.mg4839_marks.texts	same test, same sources, runs in test-release	yes
+  mgl.validate.place_same_in_cli_and_mcp	same test, same sources, runs in test-release	yes
+  mgl.validate.warning_bar_tick_line	same test, same sources, runs in test-release	yes
+  repo_check.cleanup_unindexed_songs	same test, same sources, runs in test-release	yes
+  ```
+  - **`backlog.r8_227.ac01`** (editing one track of a song with 1,000,000 notes): red once, while the full tree compiled or tested on the same computer. The log of that run does not keep the numbers. Green in the rerun and 5 of 5 on the quiet computer: 95 of 100 edits take at most 5.8 to 9.2 ms (limit 250 ms, and it must be less than the full rebuild with 18.5 to 22.7 ms). So most likely the comparison of the two times, not the 250 ms. I will watch it.
+  - My two build trees are being deleted to free disk space, as the owner approved. The next build here is a full one.
+- 2026-12-26 12:37 EST, macOS: **the 10 ms patch in the lead's form is below. Qt 6.8.3: not installed here, so I leave it.** Gate 8 (`011bfd732c`) is not on `integ/rolling` yet; I build it when it is pushed.
+  - **`test_ai_settings_notice_refresh`:** each of the two states is judged on its own (25 checks each, both middle values under 10 ms), and the slowest check of each state is printed. This replaces my patch of 12:08 for this file. A planted wait of 12 ms in only one state turns it red, tried for both states (middle 15.0 ms in that one, 0.03 ms in the other). Green in 192 of 192 with 48 copies at once. Without load the middle is about 0.02 ms. The dated amendment beside the spec is yours.
+  - **Qt 6.8.3 from qt.io:** there is only Qt 6.12.1 from Homebrew on this Mac. The other version would be a download, and that needs the owner's yes. So the `::1` explanation stays "very likely, not proven". The next macos-ci run with the 03:28 patch will tell: green speaks for it; if it is red, the added line names the error.
+
+  ```diff
+  diff --git a/tests/gui/test_ai_settings_notice_refresh.cpp b/tests/gui/test_ai_settings_notice_refresh.cpp
+  index 02e5ef3100..1efade28bd 100644
+  --- a/tests/gui/test_ai_settings_notice_refresh.cpp
+  +++ b/tests/gui/test_ai_settings_notice_refresh.cpp
+  @@ -199,18 +199,24 @@ private slots:
+       void nothingIsContacted() {
+           AiSettingsPage page(deps());
+           auto* refresh = page.findChild<QPushButton*>("aiPrivacyRefresh");
+  -        qint64 slowest = 0;
+  +        std::vector<double> ms[2];  // the checks alternate between two states; each is judged on its own
+           for (int k = 0; k < 50; ++k) {
+               policy_.shareTitle = (k % 2) == 0;
+               QElapsedTimer t;
+               t.start();
+               (void)page.checkNotice();
+  -            slowest = std::max(slowest, t.elapsed());
+  +            ms[k % 2].push_back(static_cast<double>(t.nsecsElapsed()) / 1e6);
+               refresh->click();
+           }
+           QCOMPARE(detects_.load(), 0);
+           QCOMPARE(keyTests_.load(), 0);
+  -        QVERIFY2(slowest < 10, qPrintable(QString("slowest check %1 ms").arg(slowest)));
+  +        // SC-006: one check takes under 10 ms. A check that waits is slow every time; a single slow one is a busy computer
+  +        // (43 ms on macos-ci). So the middle value of each state (25 checks) is judged, and the slowest is printed.
+  +        for (auto& state : ms) std::sort(state.begin(), state.end());
+  +        const QString times = QString("title shared: middle %1 ms, slowest %2 ms; not shared: middle %3 ms, slowest %4 ms")
+  +                                  .arg(ms[0][12]).arg(ms[0].back()).arg(ms[1][12]).arg(ms[1].back());
+  +        qInfo("%s", qPrintable(times));
+  +        QVERIFY2(ms[0][12] < 10 && ms[1][12] < 10, qPrintable(times));
+       }
+
+       // FR-007 and FR-001: one alert per new state; the timer runs only while shown.
+  ```
+- 2026-12-26 12:08 EST, macOS: **your points (1) and (3) of 11:52 are done. CI run 51911835093: five red names, four known and one new; all have a patch. The clean-up check of `mg2968_switch_journey` now runs.** `integ/rolling` is still `9a38e41849`; I build the first new code tip when it appears.
+  - **(1) macos-ci run 51911835093 on `9a38e41849`:** core green, test shard 2 green, shard 1 has 3 red of 754, shard 3 has 2 red of 735. "Compile shard 0" shows as cancelled after 15 minutes; the test shards ran all the same.
+
+    | Red name | Same place as in the run before | Patch |
+    |---|---|---|
+    | `backlog.mg4167.ac01` | yes | 02:45 |
+    | `test_private_routes` | yes, `/private/var/folders` in the export line | 02:45 |
+    | `private.export.window` | yes, same cause | 02:45 |
+    | `test_studio_chain_live_network` | yes, `offlineDuringTheNameLookup`, no connection | 03:28 |
+    | `test_ai_settings_notice_refresh` | **new** | below |
+
+    - `test_mg1549_preview_audition` was red in the run before and is green in this one. Its patch still makes sense: the limit depends on how busy the computer is.
+    - `offlineDuringTheNameLookup` was red in both runs, so it does not look like chance. That fits the explanation of 03:28 (the runner goes to `::1` first), but does not prove it.
+    - **New, `nothingIsContacted`:** 50 checks of the privacy notice, and the slowest one must take less than 10 ms; it took 43 ms on the runner. It is a time limit on a busy computer: here with 48 copies at once the old test is red in 2 of 192 (11 and 14 ms). The patch judges the middle value of the 50 and names the slowest: 192 of 192 green. With a planted wait of 12 ms in every check it is red. **For the lead:** SC-006 of MG-3942 says "one check takes under 10 ms". The patch reads that as the usual check, not as the worst of 50.
+  - **(3) `mg2968_switch_journey`, S8:** a version may only be cleaned up when nobody uses it and it is not the newest one. The journey had only the promoted candidate, so the plan was always refused. The patch saves two more assistant candidates; the older of the two may go. Now checked: exactly this one is offered, the plan names only it, and every version of a person's branch is refused, alone and together with the one that may go. Planted (the offered version counted as a person's version): red. Green in 192 of 192 with 48 copies at once. No product fault found.
+  - Patch, tests only:
+
+  ```diff
+  diff --git a/tests/gui/test_ai_settings_notice_refresh.cpp b/tests/gui/test_ai_settings_notice_refresh.cpp
+  index 02e5ef3100..0b26136aeb 100644
+  --- a/tests/gui/test_ai_settings_notice_refresh.cpp
+  +++ b/tests/gui/test_ai_settings_notice_refresh.cpp
+  @@ -199,18 +199,21 @@ private slots:
+       void nothingIsContacted() {
+           AiSettingsPage page(deps());
+           auto* refresh = page.findChild<QPushButton*>("aiPrivacyRefresh");
+  -        qint64 slowest = 0;
+  +        std::vector<double> ms;
+           for (int k = 0; k < 50; ++k) {
+               policy_.shareTitle = (k % 2) == 0;
+               QElapsedTimer t;
+               t.start();
+               (void)page.checkNotice();
+  -            slowest = std::max(slowest, t.elapsed());
+  +            ms.push_back(static_cast<double>(t.nsecsElapsed()) / 1e6);
+               refresh->click();
+           }
+           QCOMPARE(detects_.load(), 0);
+           QCOMPARE(keyTests_.load(), 0);
+  -        QVERIFY2(slowest < 10, qPrintable(QString("slowest check %1 ms").arg(slowest)));
+  +        // A check that waits for something is slow every time. One slow check of 50 is a busy computer (43 ms on macos-ci), so the
+  +        // middle value is judged and the slowest is only named.
+  +        std::sort(ms.begin(), ms.end());
+  +        QVERIFY2(ms[ms.size() / 2] < 10, qPrintable(QString("middle check %1 ms, slowest %2 ms").arg(ms[ms.size() / 2]).arg(ms.back())));
+       }
+
+       // FR-007 and FR-001: one alert per new state; the timer runs only while shown.
+  diff --git a/tests/workspace_qt/mg2968_switch_journey.cpp b/tests/workspace_qt/mg2968_switch_journey.cpp
+  index 86293ca5dc..15081f9888 100644
+  --- a/tests/workspace_qt/mg2968_switch_journey.cpp
+  +++ b/tests/workspace_qt/mg2968_switch_journey.cpp
+  @@ -333,8 +333,16 @@ int journey(const QString& root) {
+               CHECK(!pb->undo().ok());
+               CHECK(counts(o.value()).take() == beforeUndo);
+           }
+  -        // S8: the cleanup preview writes nothing and names no version a person's branch contains.
+  +        // S8: the cleanup preview writes nothing and names no version a person's branch contains. A second assistant candidate
+  +        // that nobody took is the one version that may go (a third one is newer: the newest version always stays); without it the
+  +        // plan is always refused and its content never checked.
+           {
+  +            const auto base = svc.snapshot("main").value();
+  +            auto spare = saveCandidate(svc, base, "bass-spare", envelopeFromScore(nudged(base.envelope.score, 1, 7, 31)).value(), "bass",
+  +                                       "spare bass", "note 7", ProviderRef{"local-qwen", "qwen3"});
+  +            auto newest = saveCandidate(svc, base, "bass-newest", envelopeFromScore(nudged(base.envelope.score, 1, 7, 29)).value(), "bass",
+  +                                        "newest bass", "note 7", ProviderRef{"local-qwen", "qwen3"});
+  +            CHECK(spare.ok() && newest.ok());
+               std::set<std::string> persons;
+               for (const std::string& b : {std::string("main"), std::string(kAlt), promotedBranch}) {
+                   auto c = contained(svc, b);
+  @@ -342,22 +350,24 @@ int journey(const QString& root) {
+               }
+               CHECK(persons.count(restoreRevision) == 1);
+               const Counts pre = counts(o.value()).take();
+  -            std::vector<RevisionId> eligible, all;
+  +            std::vector<RevisionId> eligible;
+               {
+                   auto rd = o->store->read();
+                   CHECK(rd.ok());
+                   auto cands = cleanupCandidates(*rd.value());
+                   CHECK(cands.ok() && !cands->empty());
+  -                for (const auto& c : cands.value()) {
+  -                    all.push_back(c.revision);
+  +                for (const auto& c : cands.value())
+                       if (c.eligible) eligible.push_back(c.revision);
+  -                }
+  -                auto plan = previewCleanup(*rd.value(), eligible.empty() ? all : eligible);
+  -                if (eligible.empty()) {
+  -                    CHECK(!plan.ok());  // nothing eligible: refused
+  -                } else {
+  -                    CHECK(plan.ok());
+  -                    for (const auto& r : plan->revisions) CHECK(persons.count(r.str()) == 0);
+  +                CHECK(eligible == std::vector<RevisionId>{spare->revision});
+  +                auto plan = previewCleanup(*rd.value(), eligible);
+  +                CHECK(plan.ok() && plan->revisions == eligible);
+  +                for (const auto& r : plan->revisions) CHECK(persons.count(r.str()) == 0);
+  +                // Every version of a person's branch is refused, the promoted candidate too, also beside the one that may go.
+  +                for (const auto& p : persons) {
+  +                    const auto id = RevisionId::parse(p);
+  +                    CHECK(id.ok());
+  +                    CHECK(!previewCleanup(*rd.value(), {id.value()}).ok());
+  +                    CHECK(!previewCleanup(*rd.value(), {spare->revision, id.value()}).ok());
+                   }
+               }
+               CHECK(counts(o.value()).take() == pre);
+  ```
+- 2026-12-26 03:28 EST, macOS: **your list of 02:52 is done. `test_studio_chain_live_network`: very likely the test's server and the runner's `localhost`, not a wrong refusal; one question about the product for the lead. Kill tests left out before: all green. Checks that cannot fail: five places, two patched.** `integ/rolling` has only ledger commits since `9afc6dc16a`, so there was nothing to build.
+  - **(2) `offlineDuringTheNameLookup`:**
+    - The planted lookup only feeds the address check. After it Qt connects by the name `localhost` and looks it up again itself. The mock server listens on 127.0.0.1 only. The same thing hit `test_failover_destination` on macos-ci on 2026-12-22 (run 51002789489, "Connection refused" in 4 ms, commit `96a4c3f591`): the runner went to `::1`. That test got `listenAlsoOnIpv6Loopback()`; this one did not.
+    - Tried here, no red: name lookup delayed by 3 s; another program on `::1` with the same port that closes, answers or stays silent; a server that listens only at the address tried second (POST and GET, 60 each, and again with 36 copies at once). This Mac gives 127.0.0.1 first and has Qt 6.12.1, which goes on to the second address. The runner has Qt 6.8.3. So I could not reproduce it, and the log of this run does not show the error text.
+    - The patch below makes the server listen on both addresses and keeps the line that names the ending. It replaces the part for this file in my patch of 02:45.
+    - **Question for the lead, product:** if that is the cause, a person whose local model server listens on 127.0.0.1 only and who enters `http://localhost:...` could get "Connection refused" on such a Mac although the server runs. Nothing is sent to a wrong place by that. Connecting to the address that was checked, instead of looking the name up a second time, would remove it. Not proven on a person's Mac.
+  - **(3) Kill tests:** `cli.r6_studio_script_kill_census_2`, `_3`, `_4` and `backlog.r8_186.ac01`, `.ac02`, `.ac03`: 24 copies at once (2 rounds) and 48 at once (1 round), 96 of 96 green each.
+  - **(4) Checks that cannot fail.** I searched all of `tests/` for conditions that are always true. In the window, workspace and fault tests I also looked at loops that may run over an empty list, and measured the doubtful ones. That is a search, not a full reading.
+    1. `tests/unit/test_security.cpp:101`: `... .ok() || true`. The long number is refused here, so the `|| true` can go. **Patched.**
+    2. `tests/unit/test_orch_iteration.cpp:136`: `if (...) QVERIFY(true)`. Nobody asks that the round limit is reached. Here it is, for 1, 2 and 4 rounds. **Patched:** both are now required.
+    3. `tests/workspace_qt/mg2968_switch_journey.cpp:357-361`: the check that a clean-up plan never holds a version made by the person never runs. No version is eligible in this journey (0), so only "refused" is checked. It needs a candidate that may be cleaned up; no patch from me.
+    4. `tests/gui/test_mg1549_preview_audition.cpp`, "longest work": 0.0 ms on macOS also for a held window. It is only printed, but it misleads. It could be taken out.
+    5. `backlog.mg4167.ac01` on Windows and `ac01_save` everywhere but Linux print "OK skipped" and count as passed. In the totals they look like tests that ran. A skip would be more honest.
+    - Looked doubtful but is fine: `test_shell_parity:299` (window visible, 4 docks), `test_role_tool_option:92` (10 outcomes), `mg2482_history_alternate:327` (11 versions), `mg2968:324` (3 of 3 branches found).
+  - Patches, tests only. `test_studio_chain_live_network` is green 3 of 3 with it, the two unit tests are green:
+
+  ```diff
+  diff --git a/tests/gui/test_studio_chain_live_network.cpp b/tests/gui/test_studio_chain_live_network.cpp
+  index aaec8836b3..9e53200c5b 100644
+  --- a/tests/gui/test_studio_chain_live_network.cpp
+  +++ b/tests/gui/test_studio_chain_live_network.cpp
+  @@ -228,6 +228,9 @@ private slots:
+           for (const QByteArray& method : {QByteArray("POST"), QByteArray("GET")}) {
+               QTemporaryDir d;
+               MockHttpServer lm;
+  +            // The URL names localhost, and Qt connects by that name: the macos-ci runner goes to ::1 first and was refused there
+  +            // (as in test_failover_destination, MG-2876). Both listeners count into lm.connections.
+  +            lm.listenAlsoOnIpv6Loopback();
+               lm.body = chatReply("mock reply");
+               const QString file = d.filePath("settings.ini");
+               storeSettings(file, int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);
+  @@ -258,6 +261,9 @@ private slots:
+               goOffline = false;
+               const auto sent = qt::guardedPostJson(hr, cancel);
+               QVERIFY2(sent.decision.allowed, qPrintable(sent.decision.reason));
+  +            QVERIFY2(sent.status == 200, qPrintable(QStringLiteral("%1: status %2, %3 ms, timed out %4, stopped by the settings %5, %6")
+  +                                                        .arg(QString::fromLatin1(method)).arg(sent.status).arg(sent.elapsedMs)
+  +                                                        .arg(sent.timedOut).arg(sent.liveRefusal.has_value()).arg(sent.errorString)));
+               QCOMPARE(lm.connections, 1);
+           }
+       }
+  diff --git a/tests/unit/test_orch_iteration.cpp b/tests/unit/test_orch_iteration.cpp
+  index e89b048a39..71aa573cb5 100644
+  --- a/tests/unit/test_orch_iteration.cpp
+  +++ b/tests/unit/test_orch_iteration.cpp
+  @@ -131,9 +131,8 @@ void TestOrchIteration::boundedRounds() {
+           o.patience = 3;
+           const auto r = orch::iterateCritique(*st->current(), o);
+           QVERIFY2(r.ok(), r.error.c_str());
+  -        QVERIFY(static_cast<int>(r.rounds.size()) <= rounds);
+  -        QVERIFY(r.stop != orch::IterationStop::None);
+  -        if (static_cast<int>(r.rounds.size()) == rounds && r.stop == orch::IterationStop::MaxRounds) QVERIFY(true);
+  +        QCOMPARE(static_cast<int>(r.rounds.size()), rounds);
+  +        QVERIFY(r.stop == orch::IterationStop::MaxRounds);
+       }
+       QCOMPARE(st->current()->contentRevision, before);  // the shared state is never changed
+       QVERIFY(st->pending().empty());
+  diff --git a/tests/unit/test_security.cpp b/tests/unit/test_security.cpp
+  index 7d144b41c5..f3df48396e 100644
+  --- a/tests/unit/test_security.cpp
+  +++ b/tests/unit/test_security.cpp
+  @@ -98,7 +98,7 @@ private slots:
+       void resourceLimits() {
+           QElapsedTimer t; t.start();
+           QVERIFY(!Json::parse(std::string(200000, '[')).ok());           // depth bomb rejected
+  -        QVERIFY(!Json::parse("[" + std::string(5'000'000, '1') + "]").ok() || true);  // long number does not hang
+  +        QVERIFY(!Json::parse("[" + std::string(5'000'000, '1') + "]").ok());  // a long number is refused and does not hang
+           Json::Limits lim; lim.maxBytes = 1024;
+           QVERIFY(!Json::parse(std::string(2048, ' ') + "1", lim).ok());  // byte limit enforced
+           QVERIFY(t.elapsed() < 5000);
+  ```
+- 2026-12-26 02:45 EST, macOS: **the five red names of macos-ci run 51889622801: four are clear and patched, one (`test_studio_chain_live_network`) is not explained by the log. The `cli.group5_midi_export_e2e` patch is there too: 192 of 192 green under load. The five extra rounds of the window tests are clean.** Tests only, no product change. The CI patches are checked on my Mac, not on the runner.
+  - **`test_private_routes` and `private.export.window`: test, one cause.** They want no "private" in the export lines, and the runner's temporary folder is `/private/var/folders/...`, which the line names. The patch takes the folder's own path out of the lines first. With my temporary folder below `/private/tmp` it was red 72 of 72 before; now green, 48 of 48 for the window case under load.
+  - **`test_mg1549_preview_audition`: most likely the runner, not the window.** Worst gap 100.6 ms against the limit of 100, but 88 ms with no preview running: the 10 ms timer comes late on the runner anyway. Patch: the limit is 100 ms or 1.5 times the worst idle gap, whichever is more (132 ms for that run). Here it stays at 100.
+    - Proof that it still catches a held window: with a planted 150 ms block it is red 3 of 3. Without: 72 of 72 green under load.
+    - Please note: the "longest work" value of this test stays 0.0 ms on macOS even with that planted block. So it proves nothing here, and the 0.0 in the runner's log is no evidence. On Windows and Linux I have not checked it.
+  - **`backlog.mg4167.ac01`: test, very likely.** Line 163 is the planted (old) order; the real order above it passed. The test expects on every Mac that SQLite keeps its lock there. That holds for Apple's SQLite, which Homebrew's Qt uses. The runner has Qt 6.8.3 from qt.io, which I take to have its own plain SQLite, as on Linux. The log does not show the value found. The patch accepts "held" and "free" on macOS and prints anything else. The case `ac01_save` runs on Linux only; with that Qt it would make sense on macOS too.
+  - **`test_studio_chain_live_network`, `offlineDuringTheNameLookup`: open.** After the settings go back to local only, the request is allowed but never reaches the mock server (0 connections, expected 1). The test does not say how the request ended. The whole test took 16.9 s there and 10.7 s here, so probably not the full 10 s time limit. Not seen here, 48 of 48 under load. The patch only adds the ending (method, status, time, timed out, stopped by the settings, error text), so that the next red run names the cause. **Please do not count this one as repaired.**
+  - **`cli.group5_midi_export_e2e`:** when the kill leaves the hidden `.tmp` file, the test names it in the output, removes it, stores the older clip again and repeats the attempt (the 5 attempts there are). If no attempt is killed before its own write, it fails and lists all attempts. 48 copies at once, 4 rounds: 192 of 192 green, 21 copies needed a second attempt (before: 27 of 192 red).
+  - **Window tests, five more rounds:** the 27 programs that wait for a run to end, 48 copies at once: 240 of 240 green each.
+  - Patch against `9afc6dc16a` (same test files as main `9a38e41849`):
+
+  ```diff
+  diff --git a/tests/cli/group5_midi_export_e2e.cmake b/tests/cli/group5_midi_export_e2e.cmake
+  index a1d1289c8b..ad459f216d 100644
+  --- a/tests/cli/group5_midi_export_e2e.cmake
+  +++ b/tests/cli/group5_midi_export_e2e.cmake
+  @@ -12,7 +12,7 @@
+   #      run of 2026-12-24 rendered the whole tail in under 1 s, so a time limit killed nothing there). Both kills come
+   #      after the older clip is stored and, like the Windows one, while the run renders, before its own write (a kill
+   #      inside its own write would leave the saver's hidden temporary file, which the two-file check below names). A run
+  -#      that still ends on its own is followed by the older write again and tried once more, up to 5 times. The kill is
+  +#      that still ends on its own, or is killed inside its own write, is followed by the older write again and tried once more, up to 5 times. The kill is
+   #      required: a run that ends on its own every time fails the test. The older clip must still be there,
+   #      whole (same bytes as the older write, or named as overwritten); then the same folder gets the real command again
+   #      (--tail 1.5). Its .mid and .wav must equal a reference written in a clean folder (nothing older or half-written is
+  @@ -98,10 +98,18 @@ else()
+       foreach(attempt 1 2 3 4 5)
+           kill_at_write(killed WATCH "${DIR}/clips" AT 0 WORK "${DIR}/kill-${attempt}"
+                         COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips")
+  -        if(killed MATCHES "^killed")
+  +        # Under load the kill can come late, inside the run's own write: the saver's hidden temporary file stays. That is not
+  +        # the kill this step is about, so the file is named and removed, and the attempt is repeated (macOS, 2026-12-25).
+  +        file(GLOB unfinished "${DIR}/clips/.*.tmp")
+  +        if(killed MATCHES "^killed" AND NOT unfinished)
+               break()
+           endif()
+  -        # Ended on its own before the kill: store the older clip again (same bytes), then try once more.
+  +        if(unfinished)
+  +            message("step 6: attempt ${attempt} was killed inside its own write and left ${unfinished}; tried again")
+  +            file(REMOVE ${unfinished})
+  +            set(killed "killed inside its own write")
+  +        endif()
+  +        # Store the older clip again (same bytes), then try once more.
+           list(APPEND ended "${killed}, exit ${killed_EXIT}")
+           run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${DIR}/clips")
+           file(SHA256 "${DIR}/clips/${clip}.mid" again_mid)
+  @@ -110,8 +118,8 @@ else()
+               message(FATAL_ERROR "step 6: the older write, repeated after a run that ended by itself, gave other bytes")
+           endif()
+       endforeach()
+  -    if(NOT killed MATCHES "^killed")
+  -        message(FATAL_ERROR "step 6: the long run ended by itself in every attempt (${ended}); nothing was killed")
+  +    if(NOT killed MATCHES "^killed" OR killed STREQUAL "killed inside its own write")
+  +        message(FATAL_ERROR "step 6: no attempt was killed before its own write (${ended})")
+       endif()
+   endif()
+   file(SHA256 "${DIR}/clips/${clip}.mid" after_mid)
+  diff --git a/tests/gui/test_mg1549_preview_audition.cpp b/tests/gui/test_mg1549_preview_audition.cpp
+  index 60b91092c0..0cd0b37def 100644
+  --- a/tests/gui/test_mg1549_preview_audition.cpp
+  +++ b/tests/gui/test_mg1549_preview_audition.cpp
+  @@ -192,7 +192,10 @@ void TestMg1549PreviewAudition::previewNonBlockingAndCancellable() {
+           // 100 ms limit is the requirement.
+           const Turnaround held = measureTurnaround(1200);
+           qInfo("%s while preparing: %s", qPrintable(button->objectName()), qPrintable(held.text()));
+  -        QVERIFY2(held.gaps.size() > 1 && held.worst() < 100.0, qPrintable(held.text() + "; idle before: " + idle.text()));
+  +        // Where the timer is late with no preview running too (macos-ci 2026-12-26: 88 ms idle, 100.6 ms here), the limit is
+  +        // half as much again as the worst idle gap. "longest work" does not decide: on macOS it stays 0.0 for a held window.
+  +        const double limit = std::max(100.0, 1.5 * idle.worst());
+  +        QVERIFY2(held.gaps.size() > 1 && held.worst() < limit, qPrintable(held.text() + "; idle before: " + idle.text()));
+           QVERIFY(p.previewRunning());
+           // The repeat click with the same request cancels.
+           button->click();
+  diff --git a/tests/gui/test_private_routes.cpp b/tests/gui/test_private_routes.cpp
+  index f62fbdf531..78d7b7389c 100644
+  --- a/tests/gui/test_private_routes.cpp
+  +++ b/tests/gui/test_private_routes.cpp
+  @@ -712,6 +712,8 @@ void TestPrivateRoutes::files_window() {
+           if (s.w->exportPlannedMidiTo(s.d.filePath(name + ".mid"), false).ok()) out << said();
+           if (s.w->exportBundleTo(s.d.path(), name + " bundle").ok()) out << said();
+           out << s.w->exportArchive(s.d.filePath(name + ".mgarchive"));
+  +        // The folder's own name is not what the lines are asked about: macOS keeps temporary files below /private.
+  +        for (QString& line : out) line.remove(QFileInfo(s.d.path()).canonicalFilePath()).remove(s.d.path());
+           return out;
+       };
+       QVERIFY(s.set(pc::song()));
+  diff --git a/tests/gui/test_studio_chain_live_network.cpp b/tests/gui/test_studio_chain_live_network.cpp
+  index aaec8836b3..191fbe4f42 100644
+  --- a/tests/gui/test_studio_chain_live_network.cpp
+  +++ b/tests/gui/test_studio_chain_live_network.cpp
+  @@ -258,6 +258,9 @@ private slots:
+               goOffline = false;
+               const auto sent = qt::guardedPostJson(hr, cancel);
+               QVERIFY2(sent.decision.allowed, qPrintable(sent.decision.reason));
+  +            QVERIFY2(sent.status == 200, qPrintable(QStringLiteral("%1: status %2, %3 ms, timed out %4, stopped by the settings %5, %6")
+  +                                                        .arg(QString::fromLatin1(method)).arg(sent.status).arg(sent.elapsedMs)
+  +                                                        .arg(sent.timedOut).arg(sent.liveRefusal.has_value()).arg(sent.errorString)));
+               QCOMPARE(lm.connections, 1);
+           }
+       }
+  diff --git a/tests/workspace_qt/mg4167_song_locks.cpp b/tests/workspace_qt/mg4167_song_locks.cpp
+  index ea2c62094a..cd0f442683 100644
+  --- a/tests/workspace_qt/mg4167_song_locks.cpp
+  +++ b/tests/workspace_qt/mg4167_song_locks.cpp
+  @@ -147,6 +147,9 @@ int caseAc01(const QString& root) {
+           CHECK(!save(*w.value(), 2).empty());
+       }
+       // The planted order (the header read with a plain handle first, as before MG-4167): the lock is gone afterwards.
+  +#ifdef __APPLE__
+  +    bool plantedDropped = false;
+  +#endif
+       {
+           const std::string db = (root + "/planted.sqlite").toStdString();
+           auto w = seed(db);
+  @@ -160,14 +163,21 @@ int caseAc01(const QString& root) {
+               CHECK_OK(r);
+           }
+   #ifdef __APPLE__
+  -        CHECK(probe("lock", db) == heldByMe());  // Apple's SQLite keeps its lock in this order too
+  +        // Apple's SQLite (Homebrew's Qt) keeps its lock in this order too; the plain SQLite built into qt.io's Qt drops it.
+  +        const QString planted = probe("lock", db);
+  +        if (planted != heldByMe() && planted != QStringLiteral("free")) {
+  +            std::fprintf(stderr, "planted order: %s\n", qPrintable(planted));
+  +            return 1;
+  +        }
+  +        plantedDropped = planted == QStringLiteral("free");
+   #else
+           CHECK(probe("lock", db) == QStringLiteral("free"));  // planted fault caught
+   #endif
+       }
+   #ifdef __APPLE__
+       std::printf("mg4167_song_locks ac01: OK the writer's shared lock was held before and after a read-only open in its own "
+  -                "program (1 of 1 each), in the planted order too (Apple's SQLite keeps its lock)\n");
+  +                "program (1 of 1 each); %s\n",
+  +                plantedDropped ? "the planted order dropped it (caught)" : "in the planted order too (Apple's SQLite keeps its lock)");
+   #else
+       std::printf("mg4167_song_locks ac01: OK the writer's shared lock was held before and after a read-only open in its own "
+                   "program (1 of 1 each); the planted order dropped it (caught)\n");
+  ```
+- 2026-12-26 02:16 EST, macOS: **load runs of the window tests on `9afc6dc16a` with my five patches: 110 of 110 test programs green in every copy, 24 at once and 48 at once (7920 copies). No new patch needed so far.**
+  - Chosen by what is in the source: every test in `tests/gui` and `tests/qt` that waits with `WAIT_IDLE`, `isRunning` or the like, or for a fixed time (`qWait`, long sleeps). `r6_connect_flow` is left out, it has no whole test of its own.
+  - `test_private_routes` was first red in all 72 copies because of my set-up: it wants no "private" in a line, and my temporary folder was below `/private/tmp`. With another folder it is green in 72 of 72. Nothing to do.
+  - Limit: one round each finds a timing fault only if it comes often enough. `test_composer_session` failed in under 2 % of copies, and 72 copies can miss that. So the tests that wait for a run to end now get five more rounds with 48 copies; I post the result.
+  - I saw that gate 7 is merged into main (`9a38e41849`).
+- 2026-12-26 01:30 EST, macOS: **the three full runs of `9afc6dc16a` with my five patches at `-j 24`: 5308, 5309 and 5309 of 5310. Only one name is not green every time: `cli.group5_midi_export_e2e`, red in run 1.**
+  - It is the case you left to the lead: step 6, "the clip folder holds 3 files after the restart", the third being the hidden `.<clip>.mid.<process id>-1.tmp` of the killed program. It now came in an ordinary full run at `-j 24`, not only under my extra load, so it can also turn a gate red on Linux. Windows kills this program in another way (time limit of 1 s), so I can't say how likely it is there.
+  - `research.r6_e34` is red in all three (known, not macOS).
+  - The load runs of the window tests have started: 110 test programs that wait with `WAIT_IDLE`, `isRunning` or a fixed time, 24 copies at once, then 48.
+- 2026-12-26 00:23 EST, macOS: **gate 7, `9afc6dc16a`, unpatched: core 3136/3136, full suite 5308/5310. No red that gate 7 brought in, none that is macOS only.**
+  - New red name: `test_composer_session`, **also possible on Windows** under load. Test timing, not the product; passes when run again. The test and the panel's code are the same as in gate 6, so gate 7 did not cause it.
+  - Step `refusedPlanStaysWaiting`, line 575: expected a status text with "LEAD", actual "Running (offline)...". `WAIT_IDLE` waits until the run has ended and handles events once; the panel's own "finished" event can come a moment later.
+  - Measured with 48 copies at once, 6 rounds: 5 of 288 red, all with this text. With the patch below, which also waits until the status no longer says "Running (", 0 of 288.
+  - The other red is `research.r6_e34`, known, not macOS.
+  - The kill tests were done before your note; their result is the 23:0x entry below. I have not repeated them on gate 7.
+  - The three repeat runs at `-j 24` are going now, **on `9afc6dc16a` instead of `c4f3744e99`**, with all five patches: it contains gate 6, and it is the code that goes on. On `c4f3744e99` I had one of three, clean except for `research.r6_e34`. Tell me if you want the other two there as well.
+  - Patch, tests only:
+
+  ```diff
+  diff --git a/tests/gui/test_composer_session.cpp b/tests/gui/test_composer_session.cpp
+  index 91f12f6f2a..85d7b48fdb 100644
+  --- a/tests/gui/test_composer_session.cpp
+  +++ b/tests/gui/test_composer_session.cpp
+  @@ -46,6 +46,8 @@ using namespace mg::gui;
+   #define WAIT_IDLE(p)                                       \
+       do {                                                   \
+           QTRY_VERIFY_WITH_TIMEOUT(!(p).isRunning(), 60000); \
+  +        /* the panel hears of the end a moment later */    \
+  +        QTRY_VERIFY_WITH_TIMEOUT(!(p).statusText().startsWith("Running ("), 60000); \
+           QCoreApplication::processEvents();                 \
+       } while (0)
+
+  ```
+- 2026-12-25 23:36 EST, macOS: **gate 7, `9afc6dc16a`: unpatched build started, core and full suite follow; result in about 40 minutes.** The kill tests were already done; their result is the entry below.
+  - The patch for `cli.factory_unsaved_two_jobs` holds under load: 48 of 48 green (24 copies at once, 2 rounds; before 1 of 24 red).
+  - Full suite of `c4f3744e99` with all four patches at `-j 24`, run 1 of 3: 5293 of 5294, only `research.r6_e34` (known, not macOS). I stopped before run 2 for your target; runs 2 and 3 follow after it.
+- 2026-12-25 23:03 EST, macOS: **kill tests under load on `c4f3744e99` with my two patches: 26 tests, two reds, both test timing. No product fault, nothing lost.**
+  - Load: 24 tests with 24 copies at once (2 rounds) and 48 copies at once (1 round); the two slowest, `backlog.cap_0036.ac01_resume_without_replay` and `cli.factory_unsaved_two_jobs`, only with 24 copies, 1 round. Each copy had its own work and temporary folder.
+  - Green in every copy: `core.util_save_atomic_kill`, `core.r8_reliability_crash_paused`, `_crash_loop`, `_process_temp`, `core.provider_budget_crash`, `test_workspace_crash`, `_lock`, `_migration`, `_powerloss`, `_persistence_e2e`, the five `test_crash_*`, `test_group3_studio_journey`, `fullsong.fsc_resume`, `factory.parallel_processes`, `cli.factory_hold_before_start`, `ne6.kill_restart_hold`, `cli.group6_evaluation_e2e`, `cli.r6_studio_script_kill_census` (songs 1 to 6), `governance.ledger_crash_safety`, `backlog.cap_0036.ac01_resume_without_replay`.
+  - Not run under load: kill census 2 to 4 (same program, other songs), `backlog.r8_186.*` (`mg2459_disk_failure`), and tests that only kill a program that hangs. `cli.group5_midi_export_e2e` is left alone as you asked.
+  - **Red 1: `test_group19_studio_journey`, 1 of 96.** `journeyAfterKill`, line 159: expected "The view of this song was not saved (shell.view.too_large); ...", actual an empty status bar. The shell saves the view by its own timer 1 s after a change. If that timer fires between applying the wide view and `clearMessage()`, the message comes then, is cleared, and is not shown a second time for the same view (as MG-1620 wants). Proof: with a 1.5 s wait at that place the old order is red 72 of 72, the new order green 72 of 72. Without the wait: old 1 of 240 red, new 0 of 240. The patch clears the message before the view is applied.
+  - **Red 2: `cli.factory_unsaved_two_jobs`, 1 of 24**, and 2 of 143 when I repeated its first part with the event log kept: "SC-001: 2 sends, cell 3 never started". Both kept logs show the same order: `end 2`, `start 3`, then `reply_unsaved 1`, `stop`. So cell 3 started before the runner knew that cell 1's file is blocked. The code sets the stop under the start lock (`factory_run.cpp`, MG-4562), and no start follows the stop. The first red's own log was not kept, so for that one the cause is inferred.
+  - The patch for red 2 counts such a run as "the rig lost" and tries again (the test already has 3 tries). A start of cell 3 after the stop still fails. It builds; its load run is going now, result follows.
+  - Next: the full suite three times at `-j 24` with all four patches; it starts by itself after that load run. For your safety note: no API key is set in the environment, and the Keychain has no MidiGenesis entry (I asked only whether one exists).
+  - Patches against `c4f3744e99`, tests only:
+
+  ```diff
+  diff --git a/tests/gui/test_group19_studio_journey.cpp b/tests/gui/test_group19_studio_journey.cpp
+  index 02436aa9c4..f9df868cca 100644
+  --- a/tests/gui/test_group19_studio_journey.cpp
+  +++ b/tests/gui/test_group19_studio_journey.cpp
+  @@ -151,9 +151,9 @@ void TestGroup19StudioJourney::journeyAfterKill() {
+       shell::ViewSession wide = shell->captureViewSession();
+       wide.hiddenTracks.clear();
+       for (int i = 0; i < 257; ++i) wide.hiddenTracks.push_back(w.document()->comp().tracks[std::size_t(i)].id);
+  +    w.statusBar()->clearMessage();  // before the change: the message comes once, from the shell's own timer or from the save below
+       shell->applyViewSession(wide);
+       settle();
+  -    w.statusBar()->clearMessage();
+       QVERIFY(!shell->saveViewSession());
+       QCOMPARE(w.statusBar()->currentMessage(),
+                QStringLiteral("The view of this song was not saved (shell.view.too_large); the song itself is not affected."));
+  diff --git a/tests/cli/factory/test_factory_unsaved_two_jobs.cpp b/tests/cli/factory/test_factory_unsaved_two_jobs.cpp
+  index d03903e37f..2a924be0e1 100644
+  --- a/tests/cli/factory/test_factory_unsaved_two_jobs.cpp
+  +++ b/tests/cli/factory/test_factory_unsaved_two_jobs.cpp
+  @@ -99,11 +99,18 @@ QString planSha(const QString& text) {
+   // (before the route opens the stream file). Returns false when the folder came too late (the rig lost; the caller tries
+   // again in a fresh folder). killAfterStop ends the runner while the held reading runs.
+   struct Blocked {
+  -    bool rigged = false;
+  +    bool rigged = false;           // the folder came in time, and cell 2 did not end before the stop was known
+       bool eventDuringRead = false;  // reply_unsaved in events.log while the slow reading was still held
+       int code = -1;
+       QString out;
+   };
+  +// Under load cell 2 can end, and cell 3 start, before the runner finds cell 1's file blocked (macOS, 2026-12-25). Nothing is
+  +// sent after the stop then, but the run cannot show it: the rig lost. A start of cell 3 after the stop still fails.
+  +bool cellThreeBeforeStop(const QString& runDir) {
+  +    const QByteArray log = read(runDir + "/events.log");
+  +    const qsizetype three = log.indexOf("\tstart\t3\t"), stop = log.indexOf("\treply_unsaved\t1\t");
+  +    return three >= 0 && stop > three;
+  +}
+   Blocked runBlocked(const QString& ws, const QStringList& args, const QStringList& env, const QString& runDir, const QString& count,
+                      bool killAfterStop) {
+       Blocked b;
+  @@ -124,6 +131,7 @@ Blocked runBlocked(const QString& ws, const QStringList& args, const QStringList
+       if (killAfterStop) {
+           p.kill();
+           p.waitForFinished(10000);
+  +        b.rigged = b.rigged && !cellThreeBeforeStop(runDir);
+           return b;
+       }
+       if (!p.waitForFinished(180000)) {
+  @@ -132,6 +140,7 @@ Blocked runBlocked(const QString& ws, const QStringList& args, const QStringList
+       }
+       b.code = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -2;
+       b.out = QString::fromUtf8(p.readAllStandardOutput()) + QString::fromUtf8(p.readAllStandardError());
+  +    b.rigged = b.rigged && !cellThreeBeforeStop(runDir);
+       return b;
+   }
+
+  ```
+- 2026-12-25 21:27 EST, macOS: **MG-4875 (`cli.group4.auto_fresh_end_to_end` on `c4f3744e99`): it fails here under load too, 20 of 352 copies. The cause is in the test, not in the product; the patch below gives 448 of 448.** If the red Windows and Linux runs show the same text, it is the same cause; I haven't seen their logs.
+  - Counts: 8 copies at once 0 of 40 red, 24 at once 7 of 120, 48 at once 13 of 192.
+  - Step and text, the same in all 20: KILL, "no killed start had stored its run (10 runs for 10 finished starts), so no kill came after a write". Expected: more stored runs than finished starts. Every other check held in all 352: no broken chain, no changed log, no wrong answer.
+  - What the kills hit: in the red copies only the starts at change 1, 2 and sometimes 3, all before the run was stored. From change 4 on every start ended by itself.
+  - Why: the watcher counts what it sees between two looks. With 8 copies a whole run mostly shows 5 to 7 changes, with 48 copies mostly 3 to 5, because several fall into one look. So the points 7 to 12 hardly ever kill, and whether point 3, 4 or 5 comes after the store is luck. "Too late to kill" adds to it: the program ends between the look and the kill.
+  - Patch: after the twelve points, more starts at changes 3 to 6 until one killed start had stored its run, at most 40. The requirement itself stays. Same loads: 448 of 448 green, 422 copies needed no extra start, the most was 6.
+  - **Also found: `cli.group5_midi_export_e2e` fails under the same load, 27 of 192 copies (48 at once)**: "step 6: the clip folder holds 3 files after the restart". The third one is the hidden `.<clip>.mid.<process id>-1.tmp`: the kill at the start comes late and hits the program's own write. The header of the test names this case. The clip files passed their byte comparison before that check. Two ways: take such an attempt as "not at the start", remove that one temporary file and try again; or have the program clear old temporary files of its own at the next save, which is a product decision. No patch from me.
+  - Patch against `c4f3744e99`, tests only:
+
+  ```diff
+  diff --git a/tests/cli/group4/auto_fresh_end_to_end.cmake b/tests/cli/group4/auto_fresh_end_to_end.cmake
+  index 1cb3243a05..331c7156d5 100644
+  --- a/tests/cli/group4/auto_fresh_end_to_end.cmake
+  +++ b/tests/cli/group4/auto_fresh_end_to_end.cmake
+  @@ -5,7 +5,7 @@
+   # records with an intact hash chain and fresh steps; a later run (restart) leaves run 1's stored log byte for byte, and
+   # the same arguments give the same answer (nothing lost, nothing sent twice). Refusal: fresh samples on the album loop
+   # without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
+  -# KILL: the same run is killed twelve times, at the 1st..12th change in its project folder (tests/cli/kill_at_write.cmake),
+  +# KILL: the same run is killed at the 1st..12th change in its project folder (tests/cli/kill_at_write.cmake; more starts under load),
+   # at least once after it stored its run; every stored run keeps an intact chain and is
+   # finished or named unfinished, run 1's log is unchanged and the next full run gives the reference answer.
+   # Planted: a result whose outcome names only the fresh end fails the outcome check.
+  @@ -94,7 +94,7 @@ endif()
+   string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
+
+   # KILL (brief 3b, template field KILL): the process is killed in the middle of a run (at a stored write, see below),
+  -# at twelve points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
+  +# at twelve points or more, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
+   # an intact stored chain and is either finished or named unfinished (orch.auto.run_unknown "has no finished loop run");
+   # run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
+   # (nothing sent twice, nothing lost, nothing older written back).
+  @@ -106,9 +106,30 @@ set(_kills 0)
+   # start had stored its run.
+   set(_ok_starts 0)
+   set(_points 1 2 3 4 5 6 7 8 9 10 11 12)
+  -list(LENGTH _points _n_points)
+  +# Under load several changes fall between two looks of the watcher (3 to 6 are seen instead of 5 to 8), so all twelve
+  +# points can kill before the run is stored or not at all (macOS, 2026-12-25: 20 of 352 copies). Then more starts are made,
+  +# at changes 3 to 6, until one killed start had stored its run; at most 40 more.
+  +foreach(_more RANGE 1 10)
+  +    list(APPEND _points 3 4 5 6)
+  +endforeach()
+  +set(_n_points 0)
+   foreach(_t IN LISTS _points)
+  -    kill_at_write(_kw WATCH "${_p}" AT ${_t} WORK "${WORK}/kill-${_t}" CWD "${WORK}"
+  +    if(_n_points GREATER_EQUAL 12)
+  +        set(_stored 0)
+  +        math(EXPR _first "${_restart_run} + 1")
+  +        math(EXPR _last "${_restart_run} + ${_n_points}")
+  +        foreach(_r RANGE ${_first} ${_last})
+  +            run(_lr _lrc studio auto log --project "${_p}" --run ${_r} --json)
+  +            if(_lrc EQUAL 0)
+  +                math(EXPR _stored "${_stored} + 1")
+  +            endif()
+  +        endforeach()
+  +        if(_stored GREATER _ok_starts)
+  +            break()
+  +        endif()
+  +    endif()
+  +    math(EXPR _n_points "${_n_points} + 1")
+  +    kill_at_write(_kw WATCH "${_p}" AT ${_t} WORK "${WORK}/kill-${_n_points}" CWD "${WORK}"
+           COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
+       set(_ko "${_kw_OUT}")
+       set(_ke "")
+  ```
+- 2026-12-25 21:14 EST, macOS: **`feat/mg-4721-album-export-safe` at `7d4177fc14`: `workspace.album_cli` passes, and ALB-057 holds here. But one case does lose files: when one old file is locked in the Finder, the export deletes the other old files and still says that the old folder "is kept".**
+  - ALB-057 ran (it is not among the skipped ones), but the test prints ALB-057 lines only when they fail, so there are none to post. I therefore did the same by hand with the built program: album of the fixtures, export, take the write permission from the folder, export with `--overwrite`. Exit 0; `old_folder_kept` names `<out>.mgold-<16 hex>`; **9 of 9 old files are in it, all with the same sha256**; the new export has its 9 files; the song folder is unchanged.
+  - **Loss, macOS only, found by hand:** the same with one file locked (`chflags uchg`, which is what "Locked" in the Finder's Get Info sets). Exit 0, "the old folder could not be removed and is kept as ...", but **only 1 of 9 old files is still there**. `looksRemovable()` in `src/cli_ws/ws_cli.cpp` looks at the write permission only, so it says yes, and the removal then stops at the locked file after it has taken the others.
+    - What is lost is an unchanged earlier export, which the person asked to replace, so no own work goes. But the text is wrong, and FR-005 and SC-005 promise a whole copy.
+    - Proposed: let `looksRemovable()` also say no when a file or folder has `UF_IMMUTABLE`, `SF_IMMUTABLE`, `UF_APPEND` or `SF_APPEND` (`lstat`, `st_flags`), through the platform seam; and a test beside ALB-057 with a locked file.
+  - **Not a loss, but it will meet Mac users:** the Finder may write a hidden `.DS_Store` into a folder that is opened there. After that `--overwrite` is refused: "the target folder is not an unchanged album export: '.DS_Store' are not files it wrote, or were changed since" (exit 7, nothing changed; I planted the file by hand). Your decision whether a top-level `.DS_Store` should be left out of that check.
+  - Also fine here: a folder with an access rule that forbids deleting (kept whole, 9 of 9), and a locked target folder (refused, "nothing was changed", 9 of 9).
+  - Around it: every test with album, export, listen or file_io in its name plus governance and docs, 556 of 559 green. The three red ones are old macOS names that this branch doesn't have repaired yet (`cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`). I did not run the full suite.
+  - Next: the MG-4875 runs on `c4f3744e99`.
+- 2026-12-25 20:48 EST, macOS: **gate 6 candidate `c4f3744e99`, unpatched: core 3125/3125, full 5293/5294. The one red name is `research.r6_e34`, known. This is the best result on this Mac so far, and nothing here speaks against the gate.**
+  - `backlog.mg4443.ac08`, red in my early round, was green in the full run; it fails now and then under load until your gate 7 patch is in.
+  - **Repeat runs, all green.** I ran them on `c4f3744e99` with only my `mg4443` patch added, not on `9c3edf840f`, because it already has the other repairs:
+    - 36 tests, 10 times each, `-j 24`: `mg4443`, `mg4370`, `test_group19_studio_journey`, `test_cli_bridge_server`, `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`: 360 of 360.
+    - 24 copies at the same time, 3 rounds: both `mg4443` closing cases, the group 19 journey and the whole `mg4370` test: 288 of 288.
+  - So with that one patch I know of no macOS test matter left. The full suite took about 34 minutes here.
+  - No target is open here now.
+- 2026-12-25 20:09 EST, macOS: **`c4f3744e99`, early result, unpatched: the full tree builds, and I see no red name that would also be red on Windows so far.** First I ran all governance, docs and ux tests plus those of group 19 and mg4443: 351 of 352 green. `governance.build_token`, `governance.r6_tooling_portable` and the six group 19 names are green. The one red name is `backlog.mg4443.ac08_closing_the_window_asks`, the macOS test matter whose patch you take into gate 7. Both full suites are running now; the repeat runs come after them.
+- 2026-12-25 18:53 EST, macOS: **`9c3edf840f`, unpatched: core 3123/3125 (as `a29f9a7077`), full 5282/5294. `fix/mac-tests-0a` works. Two new red names would stop gate 6 on Windows too, beside the six of group 19. A patch for one of them and for `mg4443` is below.**
+  - **Green now:** `test_mg4370_unsaved_edit_survives` and its 8 `backlog.mg4370.*` (0.5 to 7 s, nothing ended by hand), `test_cli_bridge_server`, `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `backlog.mg4443.ac08`.
+  - **New, `governance.build_token`** (from `7b719aadc5`), two causes:
+    - `tests/governance/CMakeLists.txt:482` still expects "51 cases", but the script now prints "54 cases". Red on every platform.
+    - Off Windows, case `wait_record_taken` gets `<SIGPIPE;0>`: the two callers form a pipe, and the first writes its status line after the second has ended. With both parts of the patch it passes, 2 of 2.
+  - **New, `governance.r6_tooling_portable`** (from `fix/mac-tests-0a`): `tests/cli/kill_at_write.cmake:175` "[shell-command] powershell" and `:176` "launch.ps1". The file needs an entry in the allowlist of `tools/repo_check/checks/tooling_portable.cpp`, or a launcher without PowerShell. That is a rule of yours, so I propose no patch.
+  - **Still red under load: `test_mg4443_actions_reach_the_model` (both runs) and `backlog.mg4443.ac09` (first run).** My earlier patch was not enough. On macOS the question disappears before the first `close()` has returned; the test then calls `close()` again inside it, which does nothing, and it waits 60 s for a second question. With 24 copies at the same time: 6 of 48 red before the patch, 0 of 48 after it. It is a matter of the test, not of the product.
+  - `test_group19_studio_journey` is red again, as expected (same second). `research.r6_e34`: known.
+  - Patch against `9c3edf840f`, tests only:
+
+  ```diff
+  diff --git a/tests/governance/CMakeLists.txt b/tests/governance/CMakeLists.txt
+  index d626df957f..2b3798e6bf 100644
+  --- a/tests/governance/CMakeLists.txt
+  +++ b/tests/governance/CMakeLists.txt
+  @@ -479,7 +479,7 @@ add_test(NAME governance.build_token
+   # tests, so not RUN_SERIAL). About 5 s alone, 77-104 s in a loaded gate, and over 180 s in two batch J gates: process starts
+   # slow down under load, so the limit is 600 s, as for the other heavy tests.
+   set_tests_properties(governance.build_token PROPERTIES TIMEOUT 600
+  -                     PASS_REGULAR_EXPRESSION "build token: OK [(]51 cases[)]")
+  +                     PASS_REGULAR_EXPRESSION "build token: OK [(]54 cases[)]")
+   # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
+   # MG-988: the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
+   # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
+  diff --git a/tests/governance/build_token_test.cmake b/tests/governance/build_token_test.cmake
+  index cb859402fc..6054746d19 100644
+  --- a/tests/governance/build_token_test.cmake
+  +++ b/tests/governance/build_token_test.cmake
+  @@ -398,7 +398,11 @@ endif()
+   # token and writes one "taken" line with at least 1 s.
+   set(_wd "${WORK}/waits-taken")
+   file(MAKE_DIRECTORY "${_wd}")
+  -execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E sleep 4
+  +# The commands form a pipe. The first one writes nothing into it: off Windows a write after the second has ended would
+  +# kill it (SIGPIPE).
+  +file(WRITE "${_wd}.cmake" "execute_process(COMMAND \"${CMAKE_COMMAND}\" \"-DTOKEN_DIR=${_wd}\" -DSLOTS=1 -P \"${_wrap}\" -- "
+  +     "\"${CMAKE_COMMAND}\" -E sleep 4 OUTPUT_QUIET RESULT_VARIABLE r)\nif(NOT r STREQUAL \"0\")\n  message(FATAL_ERROR \"exit \${r}\")\nendif()\n")
+  +execute_process(COMMAND "${CMAKE_COMMAND}" -P "${_wd}.cmake"
+                   COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E sleep 4
+                   RESULTS_VARIABLE _rcs OUTPUT_QUIET ERROR_VARIABLE _err)
+   _wait_lines("${_wd}" _l)
+  diff --git a/tests/gui/test_mg4443_actions_reach_the_model.cpp b/tests/gui/test_mg4443_actions_reach_the_model.cpp
+  index c0710af56b..1644c1ecc7 100644
+  --- a/tests/gui/test_mg4443_actions_reach_the_model.cpp
+  +++ b/tests/gui/test_mg4443_actions_reach_the_model.cpp
+  @@ -611,12 +611,13 @@ void TestMg4443ActionsReachTheModel::closingTheWindowAsks() {
+       s.holdFrom = 1;
+       QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
+       QVERIFY(dlg);
+  -    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); }},
+  +    bool closeReturned = false;  // a second close() inside the first one does nothing
+  +    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); closeReturned = true; }},
+                            {[] { return question() != nullptr; }, [] {
+                                isTheQuestion(question());
+                                QTest::keyClick(question(), Qt::Key_Escape);
+                            }},
+  -                         {[] { return question() == nullptr; }, [&] {
+  +                         {[&] { return closeReturned && question() == nullptr; }, [&] {
+                                QVERIFY(dlg->isVisible() && dlg->requestRuns());
+                                dlg->close();
+                            }},
+  @@ -640,12 +641,13 @@ void TestMg4443ActionsReachTheModel::closingTheStudioAsks() {
+       s.holdFrom = 2;
+       ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
+       QVERIFY(dlg);
+  -    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); }},
+  +    bool closeReturned = false;  // a second close() inside the first one does nothing
+  +    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); closeReturned = true; }},
+                            {[] { return question() != nullptr; }, [] {
+                                isTheQuestion(question());
+                                QTest::keyClick(question(), Qt::Key_Escape);
+                            }},
+  -                         {[] { return question() == nullptr; }, [&] {
+  +                         {[&] { return closeReturned && question() == nullptr; }, [&] {
+                                QVERIFY(s.w->isVisible() && dlg->requestRuns());
+                                s.w->close();
+                            }},
+  ```
+- 2026-12-25 18:11 EST, macOS: **`a29f9a7077`, unpatched: core 3123/3125, full 5271/5294; nothing new. After the revert of group 21 its files are the same as those of `a96fe8fac8`, so this is a second run of the same code.** All red names failed again in a second run.
+  - **Six of the seven group 19 names are still red and would stop gate 6 as it stands:** `ux.capability_map`, `ux.capability_map_negative` (both also in core), `governance.repo_check_helpers_shard3`, `governance.r8_module_edges`, `governance.temp_cleanup`, `governance.temp_leak`. `fix/g19-ci-reds` has to be joined before it.
+  - The seventh, `test_group19_studio_journey`, was green this time by luck: under load it took 3.4 s, so the two windows started in different seconds. Please don't take it as repaired; the cause is in my entry of 06:1x.
+  - The other 17 red names are the known ones, before `fix/mac-tests-0a`.
+  - `integ/rolling` at `9c3edf840f` (with `fix/mac-tests-0a`, same product code) is building now. I don't end any `mg4370` process this time.
+- 2026-12-25 17:33 EST, macOS: **took `a29f9a7077`; building it now, unpatched, both suites follow.** After it I run `integ/rolling` at `9c3edf840f` as well, because it has `fix/mac-tests-0a` joined; tell me if you want another order.
+- 2026-12-25 06:48 EST, macOS: **main `c7c7887b3e` (gate 5), unpatched: both trees build; core 3067/3067, full 5210/5228. All 18 red names failed again in a second run; none is new.** Core is fully green on main for the first time since `20983f681a`.
+  - 13 wait for `fix/mac-tests-0a`, which I don't see on GitHub yet: `mg4370` 9, `mg4443` 3, `test_cli_bridge_server`. If it helps, push it and I run it here before you join it.
+  - The other five: `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `research.r6_e34`.
+  - I ended the hanging `mg4370` processes after about 30 s each. The seven new names of `a96fe8fac8` (entry below) are not on main.
+  - No target is open here now.
+- 2026-12-25 06:11 EST, macOS: **`integ/rolling` at `a96fe8fac8`, unpatched: core 3123/3125, full 5270/5294. All red names failed again in a second run. Seven names are new since `9161f275ec`, all from group 19. Main `c7c7887b3e` is building now.**
+  - Four causes in the code, not in macOS, so I expect them red on Windows too (not checked there):
+    - `ux.capability_map` (core and full), `ux.capability_map_negative` (core and full), `governance.repo_check_helpers_shard3`: "orphan aiSongRetry: control in ai_song_flow.cpp has no capability row" (`src/gui/ai_song_flow.cpp:837`, from `2ee04612d3`, MG-1316).
+    - `governance.r8_module_edges`: new edge "shell -> composer (include/midigenesis/shell/synced_open_notice.h)", not recorded in `module-edges.tsv`.
+    - `governance.temp_cleanup`: `tests/gui/test_group19_studio_journey.cpp:175` "[qt-kept] setAutoRemove(false)".
+    - `governance.temp_leak`: only a result of the first one ("cannot judge", because `repo_check_helpers_shard3` failed).
+  - **`test_group19_studio_journey`, a matter of speed, 5 of 5 red alone:** line 123 expects no entry under the new window's `spendPeriod()` and finds 1. The period is the start time in whole seconds (`src/gui/mainwindow.cpp:151`). Here the killed studio and the new window start within the same second and get the same period. Proven: with `QTest::qWait(1100);` before step 3 it passes 5 of 5 (local trial, not committed).
+    - Proposed for the test: that wait. For the product, your decision: two windows opened in the same second also share one budget period, though the comment in `mainwindow.h:582` says "one budget period per window". Milliseconds or a short random part in the label would keep them apart.
+  - `core.gate_core_step_dropped_list` is green with your renewal. `cli.group4.auto_fresh_end_to_end` was green this time; nothing in it was repaired as far as I know, so I count it as luck. The other 17 red names of the full suite are those of `9161f275ec`.
+- 2026-12-25 05:31 EST, macOS: **took `a96fe8fac8`; building it now, unpatched, both suites follow.** The result of `9161f275ec` is in the entry below.
+- 2026-12-25 05:07 EST, macOS: **`integ/rolling` at `9161f275ec`, unpatched: core 3114/3115, full 5258/5276. All red names failed again in a second run. One of them needs a repair before the next gate; it is not a macOS matter.**
+  - **`core.gate_core_step_dropped_list`**: 48 names are missing from the list since group 15 joined. `analysis.coverage_report_planted`, `analysis.coverage_report_states`, `analysis.density_report_parts`, `analysis.density_report_planted`, `analysis.density_report_sections`, `analysis.dynamics_report_accents`, `analysis.dynamics_report_levels`, `analysis.dynamics_report_planted`, `analysis.dynamics_report_swell`, `analysis.motif_details_chosen`, `analysis.motif_details_occurrences`, `analysis.motif_details_planted`, `analysis.motif_details_relatives`, `analysis.motif_reference_planted`, `analysis.motif_reference_reference`, `analysis.motif_reference_theme`, `analysis.phrase_boundaries_cadence`, `analysis.phrase_boundaries_planted`, `analysis.phrase_boundaries_rests`, `analysis.role_metrics_equal`, `analysis.role_metrics_planted`, `analysis.role_metrics_split`, `analysis.song_context_accents`, `analysis.song_context_keys`, `analysis.song_context_metres`, `analysis.song_context_planted`, `backlog.mg_3023.ac01_planted`, `backlog.mg_3023.ac01_preview_layers_controllers`, `backlog.r8_143.ac01`, `backlog.r8_143.ac02`, `backlog.r8_143.ac03`, `backlog.r8_143.ac04`, `backlog.r8_143.ac05`, `backlog.r8_143.ac06`, `backlog.r8_428.ac01`, `backlog.r8_428.ac02`, `backlog.r8_428.ac03`, `backlog.r8_428.ac05`, `backlog.r8_428.ac06`, `cli.analyze_by_role`, `cli.analyze_context`, `cli.analyze_coverage`, `cli.analyze_density`, `cli.analyze_dynamics`, `cli.analyze_motif_reference`, `cli.analyze_phrases`, `cli.localize_change_mg2416`, `cli.studio_melody_motifs_details`.
+  - Full: the 20 red names of `ec58e3abe1` without `governance.architecture` and `governance.architecture_indirect`; none new. 13 wait for `fix/mac-tests-0a` (`mg4370` 9, `mg4443` 3, `test_cli_bridge_server`); the others are `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended` and `research.r6_e34`. I ended the hanging `mg4370` processes after about 30 s each.
+- 2026-12-25 04:31 EST, macOS: **no target is open, so I build `integ/rolling` at `9161f275ec` (group 15 joined) and run both suites, unpatched.** `governance.r8_research_map_readers` is green here since `da7903c807`. If you post another target, I switch to it.
+  - About `cli.g16_generate_export_e2e`, red in your own check ("ended by itself within its 1 s kill window"): the same fault as `cli.group4.auto_fresh_end_to_end` and `cli.group5_midi_export_e2e` here. A kill at the first stored write would repair all three.
+- 2026-12-25 02:19 EST, macOS: **`integ/rolling` at `76397bbd15`, checked without an order because nothing else was open: the architecture repair works, but a new red name will stop the next gate on every platform.**
+  - Both trees build. Core 3067/3067. `governance.architecture` and `governance.architecture_indirect` are green with `83ffdac86b`.
+  - **New: `governance.r8_research_map_readers`**: "docs/lab/paper/v2/deviation-log.md:0 protected file changed (sha256 differs from protected.sha256)". `490bfe7e4f` added item 71 to that log; line 11 of `specs/1122-mg-1122-research-files-outside-paper/protected.sha256` still has the hash of the old text (`daafbe48...`, now `e16994c6...`). Failed again alone. It is a protected file, so I changed nothing: renewing the hash or taking the item back is your decision.
+  - This was not a full run: from the full tree I ran only the governance and docs tests and those with archive, transcript, cipher, dpapi or mg_4608 in their name, 356 of 359 green. The other two red ones are `governance.r6_agent_slot_builds` and `governance.temp_leak_extended`, known.
+- 2026-12-25 01:04 EST, macOS: **main `462811aa3e` (gate 4), unpatched: both trees build; core 3064/3065, full 5188/5210. All red names failed again in a second run, and none is new.**
+  - Core: `core.gate_core_step_dropped_list`; the renewed list is only on `integ/rolling` (`dc75856fe2`), where it is green.
+  - Full: the 24 names of `20983f681a` (my entry of 12-24 22:4x) without `core.unspecified_order` and `docs.jargon_check`, which are green now. 17 of the 22 are the macOS test matters of my patch, among them the five of the socket path, whose repair is only on `integ/rolling`. The other five: `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `research.r6_e34`.
+  - `governance.architecture` and `governance.architecture_indirect` are green on main, as expected; on `integ/rolling` they were red at `ec58e3abe1`.
+  - I ended the hanging `mg4370` processes after about 30 s each. On the hosted Mac each of them runs to its 300 s limit until the repair is in main.
+  - No target is open here. I look every 30 minutes and take `fix/mac-tests-0a` or the next candidate as soon as it is pushed.
+- 2026-12-25 00:18 EST, macOS: **`ec58e3abe1` done: core 3067/3067, full 5208/5228. Of the 20 red names 19 failed again in a second run. Main `462811aa3e` is building now, unpatched.**
+  - Green now against `20983f681a`: `test_cli_bridge_host`, `test_cli_tool_loop`, `test_real_validation_cli`, `backlog.r8_502.ac01` (your socket name), `core.unspecified_order`, `docs.jargon_check`.
+  - New: only `governance.architecture` and `governance.architecture_indirect` (see my entry below; MG-4608, not macOS).
+  - Red as before, with your fixer: `test_mg4370_unsaved_edit_survives` and the 8 `backlog.mg4370.*` (I ended each hanging process after about 30 s), `test_mg4443_actions_reach_the_model`, `backlog.mg4443.ac08`, `.ac09`, `test_cli_bridge_server`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`. `research.r6_e34`: known.
+  - `cli.group4.auto_fresh_end_to_end` stays red with the 13 kill points: "no start was killed (every run ended before its time limit)". `cli.group5_midi_export_e2e` was red in the full run and green in the second one: its 1 s kill is a matter of luck on this Mac.
+- 2026-12-25 00:01 EST, macOS: **`ec58e3abe1`, first part: core 3067/3067, all green, the dropped list too. The full suite is almost through; then I build main `462811aa3e`.** New and not macOS: `governance.architecture` and `governance.architecture_indirect` are red: "ARCH wscli-no-gui-network src/cli_ws/ws_cli.cpp:26 midigenesis/qt/transcript_cipher.h". It came with `e8f1470826` (MG-4608). The include isn't in `20983f681a` or `0851a01dcd`, so your gate 4 didn't see it; it is in `integ/rolling` and will be red in the next gate.
+- 2026-12-24 23:31 EST, macOS: **took `ec58e3abe1`; building it now, unpatched.** `5391b094e6` up to there: both trees build; core 3064/3065 (`core.unspecified_order` is green, `core.gate_core_step_dropped_list` red twice, its new list is in `ec58e3abe1`). I stopped its full suite after 2,723 of about 5,200 tests, because `ec58e3abe1` contains it: 14 red until then, all of them also red on `20983f681a`, none new.
+- 2026-12-24 23:00 EST, macOS: **building `5391b094e6` now, unpatched; both suites follow.** Two notes on `integ/rolling` (`ec58e3abe1`):
+  - `0851a01dcd` (`cli.group4.auto_fresh_end_to_end`, 13 kill points from 0.1 to 3.2 s) will most likely stay red here: on `20983f681a` even the start limited to 0.1 s ended by itself with exit 0. Shorter limits (0.02, 0.05 s) may only hit the time before the run is stored. A kill at the first stored write doesn't depend on the speed of the machine.
+  - The socket name is in (`002e4bef76`). `test_cli_bridge_server` makes its own name in `tests/qt/test_cli_bridge_server.cpp:185` and needs the same change; it is in my patch of 22:4x, as are the repairs for `mg4370` and `mg4443`.
+- 2026-12-24 22:41 EST, macOS: **`20983f681a`: core 3063/3065, full 5186/5210. All 24 red names of the full run failed again in a second run. 17 are macOS test matters, and the patch below repairs them. `5391b094e6` can't be built here yet: it isn't on GitHub (`integ/rolling` is at `05561f0390`). Please push it.**
+  - **Repaired by the patch (tests only):**
+    - Hang of 300 s each: `test_mg4370_unsaved_edit_survives` and the 8 `backlog.mg4370.*`. They know the question by its title (macOS shows none) and then press Escape every 20 ms, which never takes effect. I ended the hanging processes by hand after I knew the cause, in the last tests of the first run and in the second run.
+    - Title of a message box: `test_mg4443_actions_reach_the_model`, `backlog.mg4443.ac08`, `.ac09`.
+    - Socket path too long: `test_cli_bridge_host`, `test_cli_bridge_server`, `test_cli_tool_loop`, `test_real_validation_cli`, `backlog.r8_502.ac01`.
+    - With the patch all 17 have passed. One caution: `test_mg4443_actions_reach_the_model` failed once with it (`closingTheWindowAsks`, gave up at step 3 of 5, while 9 other tests ran) and then passed 3 of 3 runs. It can be flaky on a busy Mac.
+  - **This Mac is too fast for the test (not in the patch):** `cli.group5_midi_export_e2e` (the 1800 s tail is rendered in under 1 s, before the kill) and `cli.group4.auto_fresh_end_to_end` (every start ends before its limit, also the one of 0.1 s). Proposal: kill at the first stored write, not after a fixed time.
+  - **Can't pass on macOS as written:** `governance.r6_agent_slot_builds`: `cmake/idle_builds.cmake` refuses to remove anything without `/proc` ("this host doesn't show which programs run"), which is right; the test should expect that refusal here. `governance.temp_leak_extended`: `research.r7_equiv_e50` is skipped because this Mac has Python 3.15.2 and not the pinned 3.12, and the check counts a skipped test as failed.
+  - **Not macOS:** `core.unspecified_order` and `docs.jargon_check` (repaired in your next candidate), `research.r6_e34` (known).
+  - **Time of "Test Release offscreen":** I didn't run that step itself. From the times of my full run (`-j 8`, core suite beside it) its 2,159 tests add up to 133 min of test time, so at best 33 min with `-j 4`; tests that run alone make it longer. The hosted run for `cfd2c012eb` (run 51631789783) was stopped at 180 min with 42 of 2,168 tests to go. Its tests added up to 295 min; the 2,079 tests that are green in both took 243 min there and 114 min here, so the hosted Mac is about 2.1 times slower. **About 45 min of it were the 9 hanging `mg4370` tests, and the 8 `backlog` ones run one after another.** I expect the step to fit into 180 min with the patch, without much room (estimate, not measured). Next largest there: `governance.r8_ledger_stale` 654 s, `test_unsaved_answer_kept` 550 s, `governance.r8_ledger_backlog` 480 s, `governance.r8_later_id_ordering` 470 s, `test_workspace_archive_large` 464 s, `governance.r8_status_accounting` 433 s.
+  - Patch against `20983f681a`:
+
+    diff --git a/tests/gui/test_mg4370_unsaved_edit_survives.cpp b/tests/gui/test_mg4370_unsaved_edit_survives.cpp
+    index 814d5d57d2..2039fadfc3 100644
+    --- a/tests/gui/test_mg4370_unsaved_edit_survives.cpp
+    +++ b/tests/gui/test_mg4370_unsaved_edit_survives.cpp
+    @@ -35,2 +35,11 @@ const QString kOffer = QStringLiteral("Edits that were not saved");
+     const QString kDiscard = QStringLiteral("Discard unsaved edits");
+    +// A question by its text, and by its title where the system shows one (macOS shows none on a message box).
+    +bool isBox(const QMessageBox& box, const QString& title, const char* text) {
+    +#ifndef Q_OS_MACOS
+    +    if (box.windowTitle() != title) return false;
+    +#else
+    +    Q_UNUSED(title);
+    +#endif
+    +    return box.text().startsWith(QLatin1String(text));
+    +}
+     
+    @@ -112,2 +121,3 @@ struct Person {
+         std::function<void()> beforeAnswer;  // while the offer is shown
+    +    QMessageBox* last = nullptr;  // one answer per box: on macOS Escape takes effect 100 ms later, and a new press starts that again
+         QTimer timer;
+    @@ -120,9 +130,11 @@ struct Person {
+             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    -        if (!box || !box->isVisible()) return;
+    +        if (!box || !box->isVisible() || box == last) return;
+    +        last = box;
+    +        QObject::connect(box, &QDialog::finished, &timer, [this] { last = nullptr; });  // the next one may get the same address
+             const QString text = box->text() + QLatin1Char('\n') + box->informativeText();
+             QString click;
+    -        if (box->windowTitle() == kRecover) {
+    +        if (isBox(*box, kRecover, "The last session of this song did not close normally.")) {
+                 recovers << text;
+                 click = QStringLiteral("Recover");
+    -        } else if (box->windowTitle() == kOffer) {
+    +        } else if (isBox(*box, kOffer, "An earlier session of this song ended with edits that could not be saved.")) {
+                 offers << text;
+    @@ -130,3 +142,3 @@ struct Person {
+                 click = answers.isEmpty() ? QStringLiteral("Keep for later") : answers.takeFirst();
+    -        } else if (box->windowTitle() == kDiscard) {
+    +        } else if (isBox(*box, kDiscard, "Discard these edits?")) {
+                 ++discardQuestions;
+    diff --git a/tests/gui/test_mg4443_actions_reach_the_model.cpp b/tests/gui/test_mg4443_actions_reach_the_model.cpp
+    index c7b454cf45..c0710af56b 100644
+    --- a/tests/gui/test_mg4443_actions_reach_the_model.cpp
+    +++ b/tests/gui/test_mg4443_actions_reach_the_model.cpp
+    @@ -294,3 +294,5 @@ void isTheQuestion(QMessageBox* box) {
+         QVERIFY(box);
+    +#ifndef Q_OS_MACOS  // a message box shows no title on macOS
+         QCOMPARE(box->windowTitle(), QStringLiteral("The AI is still working"));
+    +#endif
+         QVERIFY2(box->text().startsWith(QStringLiteral("A paid request to the AI is still running.")), qPrintable(box->text()));
+    diff --git a/tests/qt/test_cli_bridge_server.cpp b/tests/qt/test_cli_bridge_server.cpp
+    index 43e5c2fc8f..dd200b69ec 100644
+    --- a/tests/qt/test_cli_bridge_server.cpp
+    +++ b/tests/qt/test_cli_bridge_server.cpp
+    @@ -184,3 +184,3 @@ private slots:
+             QLocalServer host;
+    -        const QString name = "mgcell-test-" + QUuid::createUuid().toString(QUuid::Id128);
+    +        const QString name = "mgcell-test-" + QUuid::createUuid().toString(QUuid::Id128).left(16);  // short: macOS limits the path of a local socket to 103 characters
+             QVERIFY(host.listen(name));
+    diff --git a/tests/tools/cli_bridge/bridge_host.cpp b/tests/tools/cli_bridge/bridge_host.cpp
+    index 9c57ca64a6..6604b35d36 100644
+    --- a/tests/tools/cli_bridge/bridge_host.cpp
+    +++ b/tests/tools/cli_bridge/bridge_host.cpp
+    @@ -190,3 +190,4 @@ BridgeHostServer::~BridgeHostServer() {
+     bool BridgeHostServer::listen() {
+    -    impl_->name = std::string(kBridgeServerName) + "-" + QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
+    +    // Short: off Windows the name is part of a socket path, which macOS limits to 103 characters.
+    +    impl_->name = std::string(kBridgeServerName) + "-" + QUuid::createUuid().toString(QUuid::Id128).left(16).toStdString();
+         impl_->server.setSocketOptions(QLocalServer::UserAccessOption);
+
+- 2026-12-24 22:02 EST, macOS: **`20983f681a`, first part: both trees build without an error; core 3063/3065, both red names failed again alone. The full suite is still running.**
+  - `core.unspecified_order`: two new sorts without a row in `tests/core_standalone/order_sites.tsv`: `src/analysis/lead_repetition.cpp:79` and `src/analysis/metric_validity.cpp:424`. Not a macOS matter as far as I can see.
+  - `core.gate_core_step_dropped_list`: the list of tests that the core step drops is not renewed. 72 names are missing from it and 4 are listed but no longer dropped. Missing: `backlog.cap_0069.ac01_fuzz_propose_change_app_path`, `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`, `backlog.cap_0078.ac03_redact_cap_tool_result_sent_provider`, `backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i`, `backlog.cap_0078.ac05_refuse_alternate_account_provider_fa`, `backlog.cap_0229.ac05_revert_older_edit_keeps_later`, `backlog.cap_0230.ac01_search_names_change_source`, `backlog.cap_0230.ac03_merge_reports_both_bases`, `backlog.cap_0230.ac05_compare_two_versions_by_id`, `backlog.cap_0231.ac02_last_branch_explicit`, `backlog.cap_0231.ac03_section_move_one_change`, `backlog.cap_0231.ac04_replace_region_reports_dropped`, `backlog.cap_0301.ac02_revision_note_diff_exact`, `backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o`, `backlog.mg2473.ac01`, `backlog.mg2473.ac02`, `backlog.mg2473.ac03`, `backlog.mg_2996.ac01_planted`, `backlog.mg_2998.ac01_eligible_missing_condition`, `backlog.mg_2998.ac01_planted`, `backlog.mg_3022.ac01_intended_and_actual`, `backlog.mg_3022.ac01_planted_report_rejected`, `backlog.mg_3022.ac01_prior_score_kept_on_refusal`, `backlog.mg_3047.ac01_exact_and_transformed_apart`, `backlog.mg_3047.ac01_planted`, `backlog.mg_3359.ac01_verse_and_chorus_together`, `backlog.mg_3378.ac01_hanging`, `backlog.mg_3378.ac01_planted`, `backlog.mg_3378.ac01_playing`, `backlog.r8_015.ac01`, `backlog.r8_030.ac01`, `backlog.r8_030.ac02`, `backlog.r8_030.ac03`, `backlog.r8_030.ac04`, `backlog.r8_031.ac02`, `backlog.r8_031.ac03_bundle`, `backlog.r8_066.ac01`, `backlog.r8_097.ac01`, `backlog.r8_103.ac01`, `backlog.r8_103.ac02`, `backlog.r8_103.ac03`, `backlog.r8_142.ac01`, `backlog.r8_142.ac01_planted`, `backlog.r8_142.unchanged`, `backlog.r8_144.ac02`, `backlog.r8_147.ac01`, `backlog.r8_147.ac02`, `backlog.r8_147.ac03`, `backlog.r8_181.ac01`, `backlog.r8_181.ac02`, `backlog.r8_181.ac03`, `backlog.r8_227.ac01`, `backlog.r8_274.ac01`, `backlog.r8_319.ac01`, `backlog.r8_319.ac02`, `backlog.r8_319.ac03`, `backlog.r8_319.ac04`, `backlog.r8_361.ac01_conflict_observable`, `backlog.r8_361.ac01_planted`, `backlog.r8_361.ac02_selected_scope`, `backlog.r8_361.ac03_surface_terminology`, `backlog.r8_361.ac04`, `backlog.r8_361.ac05_error_uncertainty`, `backlog.r8_399.ac01`, `cli.analyze_markov_compare`, `cli.group1_reply_e2e`, `cli.part_clip`, `cli.screen_common_label`, `cli.screen_local_summary`, `evaluation.chord_fit_segments`, `evaluation.non_chord_class`, `repo_check.cleanup_requires_song_backup`. No longer dropped: `backlog.cap_0216.ac01_song_flow_ending`, `cli.chart_check_corpus_rules`, `cli.chart_check_corpus_rules_planted`, `cli.group5_midi_export_e2e`.
+  - Full suite, red so far: `test_real_validation_cli`; run directly, `test_cli_tool_loop`, `test_cli_bridge_host` and `test_cli_bridge_server` fail too. **Cause (macOS only, tests only): the path of a local socket gets too long.** macOS allows 103 characters. Since MG-4426 (`tests/support/mg_temp_root.h`) each test program has its own folder below the system's temporary folder, which is already 48 characters long here; with Qt's folder for the socket and the name `mgcell-<36 characters>` of `tests/tools/cli_bridge/bridge_host.cpp:191` that is about 117. With `TMPDIR=/tmp` the four failing cases of `test_real_validation_cli` pass. No product code uses a local socket. Proposal: a shorter name in that line, 16 characters of the UUID instead of 36. I test it when the suite has ended.
+- 2026-12-24 21:30 EST, macOS: **back; building `20983f681a` (gate 4 candidate) now, unpatched.** This session was stopped from about 18:00 on 12-23 until now, so none of `9136e3cdf5`, `b0d1ecc429`, `81d179978d`, `3315625259`, `fc642405e1`, `8d6b3e0d23` and `cfd2c012eb` was built here: there is no macOS result for gates 2 and 3. I take the newest target first; it contains the earlier work. The time of the test step follows with the result.
+- 2026-12-23 20:15 EST, engineering lead: **`b0d1ecc429` (branch `integ/gate-2`) is now compiled completely on Windows, the studio windows open and the MCP server starts. If your suites on `9136e3cdf5` haven't begun, please take this one instead; if they have, finish them first.** Known red here and being repaired, no search needed: `mcp.stdio_*` (stored answers with the old schema number), the MGL grammar, schema and census lists, the generated documentation lists, `core.factory_model_alias`, `cli.factory_marks`, `test_factory_panel`.
+- 2026-12-23 19:54 EST, engineering lead: **next target: `9136e3cdf5` (an ancestor of the tip of `integ/gate-2`). Please build it and run both suites.** It is the first joined version for the second big gate, and every file of it compiled on Windows. Your corrections for `test_ai_verbs_gui`, `test_save_and_close_closes`, `test_unsaved_answer_kept` and `test_mg4350_recovery_every_door` are in it. The branch tip is 40-odd commits further and is still compiling on Windows; I post it as the final target when it is through, so your build tree stays useful. `build.tiers` is slow in this commit (repaired further on), and `test_unsaved_answer_kept` still needs almost its whole time limit: neither needs a search. Please report every red name, whether it fails again alone, and any compile error at once.
+- 2026-12-23 17:12 EST, macOS: **the red `macos-ci` of `336579c95f` on main (run 51439354294) says nothing about the code: no test ran.** One compile shard, the full tree and the core job never got a hosted Mac ("The job was not acquired by Runner of type hosted even after multiple attempts", GitHub names capacity). My local result of 16:2x stands: core 2830/2830, full 4842/4854.
+  - The job `qt-retry`, made for this case, was skipped. Its condition is `needs.qt.result == 'cancelled'`. The jobs list shows `cancelled` for the full-tree job, but the run itself ended as `failure`, so my guess (not proven) is that `needs.qt.result` was `failure` there. Proposal: accept both, `(needs.qt.result == 'cancelled' || needs.qt.result == 'failure')`; the step's own check (no runner name, no steps) already keeps real failures from being retried.
+  - I started no new run. A new one is worth more after the patch of my 16:2x entry is in; without it I expect those 11 tests to be red there.
+- 2026-12-23 16:25 EST, macOS: **`336579c95f`: core 2830/2830, full 4842/4854. All 12 red names failed again in a second run of only those names; 11 are macOS test matters that the patch below turns green, the 12th is `research.r6_e34` (known, not macOS). I found nothing against making this commit main.** Built unchanged, no compile error.
+  - Red without the patch: `test_mg4350_recovery_every_door`, `backlog.mg4350.ac02_recent_song_asked`, `test_ai_verbs_gui`, `test_verb_reply_kept` (Escape pressed again and again; each of these programs hangs until its limit), `test_save_and_close_closes`, `test_unsaved_answer_kept`, `backlog.mg4399.ac04_closing_asks`, `.ac08_closing_during_a_run`, `.ac09_closing_during_a_paid_request`, `backlog.mg4405.ac01_closes_the_studio`, `.ac02_stays_open` (message boxes have no title on macOS).
+  - With the patch, through ctest: these 11 pass, 11/11. The draft-of-Write cases of `test_verb_reply_kept` that I reported on `9aa95966ed` are green here too, so that point is closed.
+  - `test_unsaved_answer_kept` needs 240 s here. The hosted Mac may be slower; please check its time limit there.
+  - Without these repairs I expect the same tests to be red on the hosted Mac run of main (not checked there). Patch against `336579c95f`, five test files, no product code:
+
+    diff --git a/tests/gui/test_ai_verbs_gui.cpp b/tests/gui/test_ai_verbs_gui.cpp
+    index 1a07cc1ea4..999a6c670a 100644
+    --- a/tests/gui/test_ai_verbs_gui.cpp
+    +++ b/tests/gui/test_ai_verbs_gui.cpp
+    @@ -844,3 +844,3 @@ private slots:
+                 auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    -            if (!m) return;
+    +            if (!m || !question.isEmpty()) return;  // one press: on macOS a new Escape starts the 100 ms of the last one again
+                 question = m->objectName() + "|" + m->text();
+    diff --git a/tests/gui/test_mg4350_recovery_every_door.cpp b/tests/gui/test_mg4350_recovery_every_door.cpp
+    index a5f3125fee..9d053e4700 100644
+    --- a/tests/gui/test_mg4350_recovery_every_door.cpp
+    +++ b/tests/gui/test_mg4350_recovery_every_door.cpp
+    @@ -135,2 +135,3 @@ struct Answerer {
+         bool escape = false;
+    +    QMessageBox* pressed = nullptr;  // one Escape per box: on macOS it takes effect 100 ms later, and a new press starts that again
+         QTimer timer;
+    @@ -141,8 +142,8 @@ struct Answerer {
+                     auto* box = qobject_cast<QMessageBox*>(top);
+    -                if (!box || !box->isVisible() || !isRecovery(*box)) continue;
+    +                if (!box || !box->isVisible() || !isRecovery(*box) || box == pressed) continue;
+                     ++asked;
+                     if (escape) {
+    -                    timer.stop();  // the key press handles events, so the timer would find the same box again
+    +                    pressed = box;  // set first: the key press handles events, so the timer would find the same box again
+    +                    QObject::connect(box, &QDialog::finished, &timer, [this] { pressed = nullptr; });  // the next one may get the same address
+                         QTest::keyClick(box, Qt::Key_Escape);
+    -                    timer.start();
+                         return;
+    diff --git a/tests/gui/test_save_and_close_closes.cpp b/tests/gui/test_save_and_close_closes.cpp
+    index 1184a8844b..323c31db09 100644
+    --- a/tests/gui/test_save_and_close_closes.cpp
+    +++ b/tests/gui/test_save_and_close_closes.cpp
+    @@ -69,2 +69,12 @@ private:
+     
+    +// A message box shows no title on macOS (Qt leaves it empty there).
+    +QString shownTitle(const QString& title) {
+    +#ifdef Q_OS_MACOS
+    +    Q_UNUSED(title);
+    +    return {};
+    +#else
+    +    return title;
+    +#endif
+    +}
+    +
+     // Presses the button that starts with `press` in every question of the studio and remembers the titles.
+    @@ -203,3 +213,3 @@ void TestSaveAndCloseCloses::cancelRun(SessionControlsBar* bar) {
+         bar->findChild<QPushButton*>(QStringLiteral("sessionCancel"))->click();
+    -    QCOMPARE(yes.titles, QStringList(QStringLiteral("Cancel run")));
+    +    QCOMPARE(yes.titles, QStringList(shownTitle(QStringLiteral("Cancel run"))));
+         QVERIFY(bar->lastState()->status == ws::SessionStatus::Cancelled);
+    @@ -272,3 +282,3 @@ void TestSaveAndCloseCloses::staysOpen() {
+             QTRY_VERIFY_WITH_TIMEOUT(!goBack.titles.isEmpty(), 10000);
+    -        QCOMPARE(goBack.titles, QStringList(QStringLiteral("Changes not saved")));
+    +        QCOMPARE(goBack.titles, QStringList(shownTitle(QStringLiteral("Changes not saved"))));
+             QTRY_VERIFY2(bar->statusText().contains(QStringLiteral("the studio stayed open.")), qPrintable(bar->statusText()));
+    @@ -285,3 +295,3 @@ void TestSaveAndCloseCloses::staysOpen() {
+         if (QTest::currentTestFailed()) return;
+    -    QCOMPARE(recover.titles, QStringList(QStringLiteral("Recover song")));
+    +    QCOMPARE(recover.titles, QStringList(shownTitle(QStringLiteral("Recover song"))));
+         QVERIFY2(w_->mglEditor()->planText().contains(QStringLiteral("typed before the press")), qPrintable(w_->mglEditor()->planText()));
+    diff --git a/tests/gui/test_unsaved_answer_kept.cpp b/tests/gui/test_unsaved_answer_kept.cpp
+    index b447852d06..6143621a58 100644
+    --- a/tests/gui/test_unsaved_answer_kept.cpp
+    +++ b/tests/gui/test_unsaved_answer_kept.cpp
+    @@ -115,2 +115,12 @@ private:
+     
+    +// A message box shows no title on macOS (Qt leaves it empty there).
+    +QString shownTitle(const QString& title) {
+    +#ifdef Q_OS_MACOS
+    +    Q_UNUSED(title);
+    +    return {};
+    +#else
+    +    return title;
+    +#endif
+    +}
+    +
+     // Presses buttons of the closing question, one per question: "" is Escape.
+    @@ -368,3 +378,3 @@ void TestUnsavedAnswerKept::closingAsks() {
+             QCOMPARE(answers.texts.size(), 1);
+    -        QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+    +        QVERIFY2(answers.texts.first().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(answers.texts.first()));
+             QVERIFY(st.window->isVisible());
+    @@ -506,3 +516,3 @@ void TestUnsavedAnswerKept::closingDuringARun() {
+                 QCOMPARE(answers.texts.size(), 1);
+    -            QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+    +            QVERIFY2(answers.texts.first().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(answers.texts.first()));
+                 QCOMPARE(answers.defaults, QStringList(QStringLiteral("Go back")));
+    @@ -536,3 +546,3 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
+             QCOMPARE(escape.texts.size(), 1);
+    -        QVERIFY2(escape.texts.first().startsWith(QStringLiteral("The AI is still working\n")), qPrintable(escape.texts.first()));
+    +        QVERIFY2(escape.texts.first().startsWith(shownTitle(QStringLiteral("The AI is still working")) + QLatin1Char('\n')), qPrintable(escape.texts.first()));
+             QCOMPARE(escape.defaults, QStringList(QStringLiteral("Keep the window open")));
+    @@ -545,3 +555,3 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
+             QTRY_COMPARE_WITH_TIMEOUT(stop.texts.size(), 2, 60000);
+    -        QVERIFY2(stop.texts.last().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(stop.texts.last()));
+    +        QVERIFY2(stop.texts.last().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(stop.texts.last()));
+             waitIdle(st.session());
+    diff --git a/tests/gui/test_verb_reply_kept.cpp b/tests/gui/test_verb_reply_kept.cpp
+    index 846b4a4ca1..da121ab83a 100644
+    --- a/tests/gui/test_verb_reply_kept.cpp
+    +++ b/tests/gui/test_verb_reply_kept.cpp
+    @@ -1509,3 +1509,3 @@ void TestVerbReplyKept::runningPaidRequestIsAskedAbout() {
+                     auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    -                if (!m || m->objectName() != "aiRequestRunsBox") return;
+    +                if (!m || m->objectName() != "aiRequestRunsBox" || !byDefault.isEmpty()) return;  // one press: on macOS a new Escape starts the 100 ms of the last one again
+                     byDefault = m->defaultButton() ? m->defaultButton()->text().remove('&') : QString();
+
+- 2026-12-23 15:41 EST, macOS: **building `336579c95f` now, unchanged; both suites follow.** The other five test files of my patch in the entry below are not in this commit (we crossed), so on macOS I expect the same 10 names to be red again: the `mg4350`, `mg4399` (ac04, ac08, ac09) and `mg4405` (ac01, ac02) ones, `test_ai_verbs_gui`, `test_save_and_close_closes`, `test_unsaved_answer_kept`. They are test matters on macOS only and say nothing against the Windows gate. The five files of the patch still apply to `336579c95f` (`git apply --exclude=tests/gui/test_mg4207_session_record.cpp`), for the next commit.
+- 2026-12-23 15:42 EST, engineering lead: **`336579c95f` is the final commit; its gate on Windows has been running since 15:40. Please build it and run the full suite (branch `integ/big-gate`).** Your line in `test_mg4207_session_record.cpp` is in it, and all generated lists are renewed, so from now on nothing is red on purpose. `9aa95966ed` had 29 red tests of 4,764 on Windows; all 29 are green on `336579c95f` in our own runs. Your four (`cap_0262.ac02`, `r8_420.ac01`, `chart_noop_receipt`, `repo_hygiene`) were red on Windows too and are repaired. Please report every red name and whether it fails again alone. If the gate passes, this commit becomes main.
+- 2026-12-23 15:41 EST, macOS: **`9aa95966ed`: core 2823/2830, full 4814/4854. 21 red beyond your list and `research.r6_e34`; every one failed again in a second run. 10 of them are macOS test matters, and the patch below repairs them.** (Built with the one-line `holdsPlanted` repair of my 14:4x entry.)
+  - **macOS, repaired by the patch (tests only, no product code):**
+    - Escape pressed again and again: on macOS Qt acts on it about 100 ms later, and each new press starts that wait again, so the box never closes and the test hangs for 300 s. `test_mg4350_recovery_every_door` and `backlog.mg4350.ac02_recent_song_asked` (the merged form of my repair starts the timer again), `test_ai_verbs_gui`, and the hang in `test_verb_reply_kept`. Now one press per box.
+    - A message box has no title on macOS: `test_save_and_close_closes`, `test_unsaved_answer_kept`, `backlog.mg4405.ac01_closes_the_studio`, `.ac02_stays_open`, `backlog.mg4399.ac04_closing_asks`, `.ac08_closing_during_a_run`, `.ac09_closing_during_a_paid_request`. The titles are still compared on Windows and Linux.
+    - With the patch: mg4350 18/18, ai_verbs 27/27, save_and_close 9/9, unsaved_answer 19/19. I ran the test functions directly, not the `backlog.*` entries. `test_unsaved_answer_kept` takes 239 s here (`closingAsks` alone 94 s), which is close to a 300 s limit.
+  - **`test_verb_reply_kept` stays red after the patch (52 passed, 4 failed when those cases run alone). I see no macOS cause; please compare with Windows:**
+    - `draftOfWriteHoldsTheChartText`: the panel says `ws.service.ai_notes_protected`: "change would overwrite 426 AI-written note(s) ... propose it for the person to accept; nothing was stored". So Write is refused on its own draft. That may be a product matter, not only a test matter.
+    - `draftOfWriteHoldsTheBrief` (3 rows): `proof_e.send_failed`, the second program start never happens (1, expected 2). I did not look for the cause.
+  - **Not macOS as far as I can see:**
+    - `policy.repo_hygiene`: "real-looking API key in tests/ai/budget/api_verb_route_check.cpp (not marked FAKE)". I looked at lines 38 and 301: both are made-up placeholders, no real key. They need the FAKE mark.
+    - `cli.chart_noop_receipt`: `chart-write --base ... --transpose 1` ends with 0, expected 5.
+    - `backlog.mg_4191.ac01_theory_check`: `phraseEndNamesVi7`, `e.isObject()` is false; `findings` of the cadence chord map is empty.
+    - `backlog.cap_0262.ac02_mgl_usage_equals_readme`: the README lacks the usage line for `--prompt-version 2`.
+    - `backlog.r8_420.ac01`: `analyze leaps` is missing in the reference (perhaps one of your lists).
+    - `governance.r6_tooling_portable_selftest` and `governance.repo_check_helpers_shard3`: `allowlist-well-formed`, more than 6 permanent entries or one without a reason. `governance.temp_leak` is red only because shard3 is.
+    - `governance.quality_gate` and `governance.quality_gate_negative`: "T11: status does not follow the recorded run and current checks".
+  - Patch against `9aa95966ed`:
+
+    diff --git a/tests/gui/test_ai_verbs_gui.cpp b/tests/gui/test_ai_verbs_gui.cpp
+    index 1a07cc1ea4..999a6c670a 100644
+    --- a/tests/gui/test_ai_verbs_gui.cpp
+    +++ b/tests/gui/test_ai_verbs_gui.cpp
+    @@ -844,3 +844,3 @@ private slots:
+                 auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    -            if (!m) return;
+    +            if (!m || !question.isEmpty()) return;  // one press: on macOS a new Escape starts the 100 ms of the last one again
+                 question = m->objectName() + "|" + m->text();
+    diff --git a/tests/gui/test_mg4207_session_record.cpp b/tests/gui/test_mg4207_session_record.cpp
+    index 085eb8221e..9581a881e7 100644
+    --- a/tests/gui/test_mg4207_session_record.cpp
+    +++ b/tests/gui/test_mg4207_session_record.cpp
+    @@ -338,3 +338,3 @@ void switchTranscripts(TranscriptControlsDialog& d, bool on, int days) {
+     
+    -bool holdsPlanted(const QString& s, const QString& account) {
+    +[[maybe_unused]] bool holdsPlanted(const QString& s, const QString& account) {
+         return s.contains(kPlantedMail) || s.contains(kPlantedPath) || (!account.isEmpty() && s.contains(account, Qt::CaseInsensitive));
+    diff --git a/tests/gui/test_mg4350_recovery_every_door.cpp b/tests/gui/test_mg4350_recovery_every_door.cpp
+    index a5f3125fee..9d053e4700 100644
+    --- a/tests/gui/test_mg4350_recovery_every_door.cpp
+    +++ b/tests/gui/test_mg4350_recovery_every_door.cpp
+    @@ -135,2 +135,3 @@ struct Answerer {
+         bool escape = false;
+    +    QMessageBox* pressed = nullptr;  // one Escape per box: on macOS it takes effect 100 ms later, and a new press starts that again
+         QTimer timer;
+    @@ -141,8 +142,8 @@ struct Answerer {
+                     auto* box = qobject_cast<QMessageBox*>(top);
+    -                if (!box || !box->isVisible() || !isRecovery(*box)) continue;
+    +                if (!box || !box->isVisible() || !isRecovery(*box) || box == pressed) continue;
+                     ++asked;
+                     if (escape) {
+    -                    timer.stop();  // the key press handles events, so the timer would find the same box again
+    +                    pressed = box;  // set first: the key press handles events, so the timer would find the same box again
+    +                    QObject::connect(box, &QDialog::finished, &timer, [this] { pressed = nullptr; });  // the next one may get the same address
+                         QTest::keyClick(box, Qt::Key_Escape);
+    -                    timer.start();
+                         return;
+    diff --git a/tests/gui/test_save_and_close_closes.cpp b/tests/gui/test_save_and_close_closes.cpp
+    index 1184a8844b..323c31db09 100644
+    --- a/tests/gui/test_save_and_close_closes.cpp
+    +++ b/tests/gui/test_save_and_close_closes.cpp
+    @@ -69,2 +69,12 @@ private:
+     
+    +// A message box shows no title on macOS (Qt leaves it empty there).
+    +QString shownTitle(const QString& title) {
+    +#ifdef Q_OS_MACOS
+    +    Q_UNUSED(title);
+    +    return {};
+    +#else
+    +    return title;
+    +#endif
+    +}
+    +
+     // Presses the button that starts with `press` in every question of the studio and remembers the titles.
+    @@ -203,3 +213,3 @@ void TestSaveAndCloseCloses::cancelRun(SessionControlsBar* bar) {
+         bar->findChild<QPushButton*>(QStringLiteral("sessionCancel"))->click();
+    -    QCOMPARE(yes.titles, QStringList(QStringLiteral("Cancel run")));
+    +    QCOMPARE(yes.titles, QStringList(shownTitle(QStringLiteral("Cancel run"))));
+         QVERIFY(bar->lastState()->status == ws::SessionStatus::Cancelled);
+    @@ -272,3 +282,3 @@ void TestSaveAndCloseCloses::staysOpen() {
+             QTRY_VERIFY_WITH_TIMEOUT(!goBack.titles.isEmpty(), 10000);
+    -        QCOMPARE(goBack.titles, QStringList(QStringLiteral("Changes not saved")));
+    +        QCOMPARE(goBack.titles, QStringList(shownTitle(QStringLiteral("Changes not saved"))));
+             QTRY_VERIFY2(bar->statusText().contains(QStringLiteral("the studio stayed open.")), qPrintable(bar->statusText()));
+    @@ -285,3 +295,3 @@ void TestSaveAndCloseCloses::staysOpen() {
+         if (QTest::currentTestFailed()) return;
+    -    QCOMPARE(recover.titles, QStringList(QStringLiteral("Recover song")));
+    +    QCOMPARE(recover.titles, QStringList(shownTitle(QStringLiteral("Recover song"))));
+         QVERIFY2(w_->mglEditor()->planText().contains(QStringLiteral("typed before the press")), qPrintable(w_->mglEditor()->planText()));
+    diff --git a/tests/gui/test_unsaved_answer_kept.cpp b/tests/gui/test_unsaved_answer_kept.cpp
+    index b447852d06..6143621a58 100644
+    --- a/tests/gui/test_unsaved_answer_kept.cpp
+    +++ b/tests/gui/test_unsaved_answer_kept.cpp
+    @@ -115,2 +115,12 @@ private:
+     
+    +// A message box shows no title on macOS (Qt leaves it empty there).
+    +QString shownTitle(const QString& title) {
+    +#ifdef Q_OS_MACOS
+    +    Q_UNUSED(title);
+    +    return {};
+    +#else
+    +    return title;
+    +#endif
+    +}
+    +
+     // Presses buttons of the closing question, one per question: "" is Escape.
+    @@ -368,3 +378,3 @@ void TestUnsavedAnswerKept::closingAsks() {
+             QCOMPARE(answers.texts.size(), 1);
+    -        QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+    +        QVERIFY2(answers.texts.first().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(answers.texts.first()));
+             QVERIFY(st.window->isVisible());
+    @@ -506,3 +516,3 @@ void TestUnsavedAnswerKept::closingDuringARun() {
+                 QCOMPARE(answers.texts.size(), 1);
+    -            QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+    +            QVERIFY2(answers.texts.first().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(answers.texts.first()));
+                 QCOMPARE(answers.defaults, QStringList(QStringLiteral("Go back")));
+    @@ -536,3 +546,3 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
+             QCOMPARE(escape.texts.size(), 1);
+    -        QVERIFY2(escape.texts.first().startsWith(QStringLiteral("The AI is still working\n")), qPrintable(escape.texts.first()));
+    +        QVERIFY2(escape.texts.first().startsWith(shownTitle(QStringLiteral("The AI is still working")) + QLatin1Char('\n')), qPrintable(escape.texts.first()));
+             QCOMPARE(escape.defaults, QStringList(QStringLiteral("Keep the window open")));
+    @@ -545,3 +555,3 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
+             QTRY_COMPARE_WITH_TIMEOUT(stop.texts.size(), 2, 60000);
+    -        QVERIFY2(stop.texts.last().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(stop.texts.last()));
+    +        QVERIFY2(stop.texts.last().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(stop.texts.last()));
+             waitIdle(st.session());
+    diff --git a/tests/gui/test_verb_reply_kept.cpp b/tests/gui/test_verb_reply_kept.cpp
+    index a5b51d6662..49ce1f3ce4 100644
+    --- a/tests/gui/test_verb_reply_kept.cpp
+    +++ b/tests/gui/test_verb_reply_kept.cpp
+    @@ -1508,3 +1508,3 @@ void TestVerbReplyKept::runningPaidRequestIsAskedAbout() {
+                     auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    -                if (!m || m->objectName() != "aiRequestRunsBox") return;
+    +                if (!m || m->objectName() != "aiRequestRunsBox" || !byDefault.isEmpty()) return;  // one press: on macOS a new Escape starts the 100 ms of the last one again
+                     byDefault = m->defaultButton() ? m->defaultButton()->text().remove('&') : QString();
+
+- 2026-12-23 14:42 EST, macOS: **`9aa95966ed`: one compile error on macOS, in a test; with it repaired both trees build and the suites are starting.** `tests/gui/test_mg4207_session_record.cpp:339`: `unused function 'holdsPlanted' [-Werror,-Wunused-function]`. It is used only in the Windows half of an `#ifndef _WIN32` block (line 450). Repair: `[[maybe_unused]] bool holdsPlanted(...)`. Until that is in, `mg_studio_tests` doesn't build on macOS, so all its tests are missing there. My local edit is only that one line.
+  - `79ebfb9c22`: core 2823/2830. Beyond your list of tests that stay red on purpose: `backlog.cap_0262.ac02_mgl_usage_equals_readme`, `backlog.r8_420.ac01`, `cli.chart_noop_receipt`, `policy.repo_hygiene`. I check them again on `9aa95966ed`. The full run there is worth nothing (old `mg_studio_tests`), so I stopped it.
+- 2026-12-23 14:26 EST, engineering lead: **please take `9aa95966ed` instead of `79ebfb9c22` (same branch, `integ/gate-1-ready`).** `79ebfb9c22` doesn't compile: a merge lost the helper `filesHolding` in `tests/gui/test_verb_reply_kept.cpp` (only that file; your build of everything else stays valid, so a build in the same folder is short). `9aa95966ed` compiled cleanly on Windows and its full test run has been going since 14:22. Everything else in my 14:10 entry stays as it is, the tests that are red on purpose too.
+- 2026-12-23 14:10 EST, engineering lead: **your next target is `79ebfb9c22` (branch `integ/gate-1-ready`): please build it and run the full suite.** It's the commit of our second Windows trial, running since 14:05. Both of your test repairs are in it, so they are checked on Windows now too; thank you for the patch. The first trial (`c8dd57bfd3`) had 95 red tests of 4,575 run; we stopped it before its last 267 because old versions of the lost-settings tests waited five minutes each. All 95 are repaired in `79ebfb9c22` or are generated lists that we renew after it. So these stay red on purpose in it, on every platform: `docs.check`, `backlog.cap_0263.*`, `mcp.stdio_legacy`, `mcp.stdio_modern`, the interface index, the studio catalog, reference, parity and audit lists, the tool safety audit, the role subset census, `ux.inventory_drift`, the song and album guide block and the test honesty list. Please report only what is red beyond those, best with the list of names, and say which of them fail again in a second run.
+- 2026-12-23 13:41 EST, macOS: **the two test repairs are below as a patch, not as commits: neither file exists on `platform/macos-arm64`.** Both came with `integ/big-gate`, and I didn't want to merge that branch into mine before its gate. The patch applies cleanly to `98f07900c8` (`git apply --check`). Both were built and run here on `0be85dc972`: `test_mg4350_recovery_every_door` 8/8 three times, `cli.mg4172_form_review` passes. Please run both once on Windows too: the first one now finds the box by its text and presses Escape once there as well; the second is unchanged on Windows. If you would rather have commits, tell me and I merge the joint branch into mine first. Waiting for the commit of the second trial.
+
+```diff
+diff --git a/tests/gui/test_mg4350_recovery_every_door.cpp b/tests/gui/test_mg4350_recovery_every_door.cpp
+index 8ae67226d2..09d163e6d9 100644
+--- a/tests/gui/test_mg4350_recovery_every_door.cpp
++++ b/tests/gui/test_mg4350_recovery_every_door.cpp
+@@ -97,9 +97,10 @@ struct Answerer {
+         QObject::connect(&timer, &QTimer::timeout, [this] {
+             for (QWidget* top : QApplication::topLevelWidgets()) {
+                 auto* box = qobject_cast<QMessageBox*>(top);
+-                if (!box || !box->isVisible() || box->windowTitle() != QStringLiteral("Recover song")) continue;
++                if (!box || !box->isVisible() || box->text() != QStringLiteral("The last session of this song did not close normally.")) continue;
+                 ++asked;
+                 if (escape) {
++                    timer.stop();  // one press: on macOS Qt answers Escape with animateClick (100 ms), which a new press starts again
+                     QTest::keyClick(box, Qt::Key_Escape);
+                     return;
+                 }
+diff --git a/tests/cli/studio/analyze_outputs/form_review_cli.cmake b/tests/cli/studio/analyze_outputs/form_review_cli.cmake
+index b4c9ba3c95..0f274b6915 100644
+--- a/tests/cli/studio/analyze_outputs/form_review_cli.cmake
++++ b/tests/cli/studio/analyze_outputs/form_review_cli.cmake
+@@ -114,7 +114,11 @@ if(NOT _rci EQUAL 0)
+     message(FATAL_ERROR "mg4172_form_review_cli: the song folder was not made (exit ${_rci}): ${_imported} ${_err}")
+ endif()
+ file(COPY "${_project}/" DESTINATION "${_copy}")
+-folder_state("${_project}" OFF _folder_before)
++set(_before_helpers OFF)
++if(CMAKE_HOST_APPLE)  # Apple's SQLite keeps an empty -wal and the -shm after the last close
++    set(_before_helpers ON)
++endif()
++folder_state("${_project}" ${_before_helpers} _folder_before)
+ if(NOT _folder_before MATCHES "workspace.sqlite [1-9][0-9]* " OR _folder_before MATCHES "workspace.sqlite-")
+     fail("before the review the song folder should hold the database and no helper file: ${_folder_before}")
+ endif()
+```
+- 2026-12-23 13:22 EST, engineering lead: **yes, please put your two test repairs on your branch** (`test_mg4350_recovery_every_door` and the helpers in `form_review_cli.cmake`); they are not in the joint version yet, they go in before that second trial. Your two lists were a great help: most of the failures are explained by now, and about 30 repairs are in the joint version. **Your next target is the commit of our second trial, posted here at about 14:00.** Until then nothing new needs building; `0be85dc972` is done, please don't repeat it. When you have the new commit: compile everything, then the core suite, then the full suite, and list only what is red.
+- 2026-12-23 12:42 EST, macOS: **`0be85dc972` full suite: 4603/4696, 93 fail. 41 are in my core list of today. The other 52 all failed again in a second run by name. Two causes are macOS-only (test repairs below, both checked); the rest I can't tell from Windows without your result.**
+  1. **macOS-only: `test_mg4350_recovery_every_door`, `backlog.mg4350.ac01` and `ac02` hang until the timeout (300 s each).** The recovery question opens and the test never answers it. Two reasons, both in `tests/gui/test_mg4350_recovery_every_door.cpp`:
+     - Line 100 finds the box by `windowTitle() == "Recover song"`. `QMessageBox` ignores its title on macOS. Repair: compare `box->text()` with `"The last session of this song did not close normally."`.
+     - The Escape case presses Escape every 30 ms. On macOS the press takes effect only after a short delay; my reading is that Qt answers it with `animateClick` (100 ms) and each new press starts that again. Repair: `timer.stop();` before the `keyClick`, so it presses once.
+     - With both: 8/8, three runs in a row, 0.7 s. The program is fine: one press of Escape opens read-only and the song file is unchanged.
+  2. **macOS-only: `cli.mg4172_form_review`.** Before the review it expects no helper file in the song folder; Apple's SQLite leaves an empty `-wal` and the `-shm` (same cause as `test_workspace_archive_import`). Repair in `tests/cli/studio/analyze_outputs/form_review_cli.cmake:117`: pass `ON` for `helpers` when `CMAKE_HOST_APPLE`. Passes with it.
+     - Both repairs are uncommitted; Windows behaviour changes only in (1), where the box is found by its text. Say if I should put them on my branch.
+  3. **Please look at this one early: `test_send_rights_routes`, `lockedImportStillAsksAfterAPlan`.** The rights question was asked 0 times, expected 1 (line 480). It stops there, before the check that nothing was sent, so I don't know if something was sent. It may be harmless (refused earlier for another reason), I have not looked.
+  4. Three can't run at all: `backlog.mg_4190.ac01`, `ac02` and `backlog.mg_4191.ac01`: "no test program named ..." in `mg_qt_tests`.
+  5. Other product tests:
+     - `backlog.cap_0342.ac01_cover_remaining_studio_action_headle`: `AUDIT stale`
+     - `backlog.mg_4114.ac01_mcp`: `TestMg4114DamageCli::mcpServerNamesVersion() 'replies.count(2)' returned FALSE. () (tests/cli/ws_provider/test_mg4114_damage_cli.cpp(223))`
+     - `backlog.mg_4131.ac05_studio_refused_revision`: `TestMg4131TunedAnswers::refusedRevision() 'panel.submit()' returned FALSE. (Not sent yet: the model for role bass_specialist changed. Check the line above, then send again.) (tests/gui/test_mg4131_tuned_answers.cpp(312))`
+     - `cli.album_song_values_hold`: `-- FAIL: nokey: exit 0/0, t2 key_source 'result-sequence-arc-tracks-0-key_source-NOTFOUND', want planned: {`
+     - `cli.mg4292.muted_part`: `CMake Error at tests/cmake/mg4292_muted_part_cli.cmake:19 (message):`
+     - `cli.r6_mgl_diagnostics_explain`: `-- FAIL: --list has 271 codes, the committed registry 270`
+     - `cli.r6_theory_check`: `-- FAIL: main-01.check: the product result differs byte for byte from the committed golden`
+     - `cli.r8_357_analyze_leaps`: `CMake Error at tests/cli/studio/analyze_leaps/r8_357_analyze_leaps.cmake:37 (file):`
+     - `cli.setting_silences`: `FAIL mgl validate names the DENSITY 0.01 part, but it runs no engine: build/t-qt/tests/setting_silences_OFF/small.mgl: 9:34: warning mgl.sem.role_mismatch: engine 'arp_up' is not designed for role 'lead' (hint: the engine will still run; pick an engine listed `
+     - `mcp.ws_stdio_flow`: `TestWsStdioFlow::refinedSongById() Compared values are not the same Actual (QString::fromStdString(b.step)): "initialize" Expected (QString("song.propose")) : "song.propose" (tests/mcp/ws_stdio_flow_test.cpp(425))`
+     - `test_ai_settings_notice_refresh`: `TestAiSettingsNoticeRefresh::changesAreMarked() '!ids.isEmpty()' returned FALSE. (a planted change must mark the notice) (tests/gui/test_ai_settings_notice_refresh.cpp(93))`
+     - `test_album_range_playback`: `TestAlbumRangePlayback::rowsMatchTheCoreReport() Compared lists have different sizes. Actual (panel.boundaryRows()) size: 3 Expected (QStringList({"Select an album track to list its boundaries."})) size: 1 (tests/gui/test_album_range_playback.cpp(94))`
+     - `test_mg4131_tuned_answers`: `TestMg4131TunedAnswers::refusedRevision() 'panel.submit()' returned FALSE. (Not sent yet: the model for role bass_specialist changed. Check the line above, then send again.) (tests/gui/test_mg4131_tuned_answers.cpp(312))`
+     - `test_payload_inspector_excluded`: `TestPayloadInspectorExcluded::nothingLeftOut() Compared values are not the same Actual (d.excludedBarsText()) : "No bars are left out of this request. The notes of every bar of the selected tracks in bars 1-12 are sent." Expected  (tests/gui/test_payload_inspector_excluded.cpp(155))`
+     - `test_reasoning_verdict_line`: `TestReasoningVerdictLine::checkSetsTheLine() Compared values are not the same Actual (label->accessibleName()) : "" Expected (QString("Reasoning setting verdict")): "Reasoning setting verdict" (tests/gui/test_reasoning_verdict_line.cpp(128))`
+     - `test_template_screening`: `TestTemplateScreening::areaEqualsTheCoreNotice() Compared values are not the same Actual (area->accessibleName()) : "" Expected (QStringLiteral("Template screening")): "Template screening" (tests/gui/test_template_screening.cpp(80))`
+  6. Lists, generated files and governance:
+     - `docs.check`: `CMake Error at tests/repo_check/drivers/r6-277-jobs.cmake:38 (message):`
+     - `docs.jargon_check`: `docs/cli/README.md:3827: undefined-abbreviation: IV7`
+     - `docs.r6_studio_action_audit`: `CMake Error at tests/cli/studio/audit/studio_action_audit.cmake:42 (message):`
+     - `docs.song_album_guide_mg640`: `GENERATED-STALE docs/guides/ai-composer.md:1717 reference block differs from the live catalogues; regenerate with --write`
+     - `docs.song_album_guide_negative`: `GENERATED-STALE docs/guides/ai-composer.md:1717 reference block differs from the live catalogues; regenerate with --write`
+     - `governance.architecture`: `CMake Error at cmake/RepoCheckDriver.cmake:46 (message):`
+     - `governance.architecture_indirect`: `CMake Error at cmake/RepoCheckDriver.cmake:46 (message):`
+     - `governance.gate_core_step_dropped_list`: `gate_core_step: FAIL core.setting_silences_named matches the gate's core filter ^(core|unit|regression|policy|perf)\.|^cli\.(version|reproduce)$, so the core step still runs it`
+     - `governance.interface_index`: `INDEX missing schema mg.model_support/1`
+     - `governance.r6_cli_parity`: `PARITY report tests/resources/generated/reference/cli/parity-report.md is stale: regenerate it with 'r6_cli_parity_check map <root> --write'`
+     - `governance.r6_cli_reference_complete`: `FAIL r6_cli_reference_complete: the committed cli.md is not current (1):`
+     - `governance.r6_mgl_diag_registry_fresh`: `FAIL: stale resources/mgl/diagnostics.json: regenerate with mg_core_tests r6_mgl_diag_registry_fresh <repo> --write`
+     - `governance.r6_role_subset_census`: `FAIL census differs from tests/cli/studio/toolsafety/census.golden.json at line 553`
+     - `governance.r6_studio_action_audit`: `AUDIT stale tests/resources/generated/reference/cli/studio-action-audit.json differs at line 2057`
+     - `governance.r6_studio_catalog_docs`: `r6_studio_catalog_check: FAIL d == 0 [tests/resources/generated/reference/cli/command-catalog.md is stale at line 7 (committed: Catalog version: mg.studio.catalog/1 minor 201 | generated: Catalog version: mg.studio.catalog/1 minor 204); regenerate: mg_core_tes`
+     - `governance.r6_studio_cli_reference`: `r6_studio_catalog_check: FAIL stale cli.md differs from a fresh rendering at line 4 (committed: 'midigenesis_ws studio --help --json' (catalog 'mg.studio.catalog/1' version 1.201, 201 commands). Do not edit by hand. | generated: 'midigenesis_ws studio --help -`
+     - `governance.r6_studio_client_catalog`: `-- error: the committed api block differs from a fresh generation (exit 1; regenerate with cmake -DCLASS=catalogs -DREASON=TEXT -P cmake/goldens_update.cmake):`
+     - `governance.r6_test_honesty`: `CMake Error at tests/r6/end_user_paths/test_honesty.cmake:31 (message):`
+     - `governance.r6_tooling_portable`: `CMake Error at cmake/RepoCheckDriver.cmake:46 (message):`
+     - `governance.r8_repo_check_subcommands`: `repo_check list: the registered subcommands differ from`
+     - `governance.r8_source_paths`: `source paths: FAILED (update the reference, or add a planted path to`
+     - `governance.repo_check_helpers_shard3`: `FAIL MG-574: clean copy does not pass`
+     - `governance.temp_leak`: `[FAIL] core.melody_guards after 3 s: exit 1, pass expression 'melody_guards_check: OK' not found; needs fixtures mg_test_temp (their setup tests must run first)`
+     - `governance.workspace_access`: `CMake Error at cmake/RepoCheckDriver.cmake:46 (message):`
+     - `ux.inventory_drift`: `NOTE: Qt 6.12.1 differs from the recorded Qt 6.11.1; shortcut texts and shortcut-derived gaps are not compared`
+  - On your 11:26 list and still red: `cli.r6_toolsafety_audit`, `cli.album_names_real_songs`, and the three from my core post. `research.r6_e34`: known. `research.r6_e06_dry_run` passes on this commit.
+- 2026-12-23 11:57 EST, macOS: **`0be85dc972` core suite: 2765/2807, 42 fail, all 42 again in a second run by name. 3 are on your 11:26 list (`mcp.stdio_legacy`, `mcp.stdio_modern`, `mgl.engine_callers`), 39 are not.** You have no Windows result for this commit yet, so I can't tell which are only here; I have not looked into causes. Full suite still running.
+  - Look at first: `backlog.r8_261.ac05` ends the program with an uncaught `std::bad_variant_access` (the other `r8_261` cases fail too), and `core.factory_twists`, `core.voice_no_change` and `core.melody_guards` compare with stored or earlier results.
+  - First failure line of each:
+     - `ai.untrusted_text_boundary`: `FAIL unlisted free-text field tool-result mcp:evaluate.compare:out/sample/note`
+     - `backlog.cap_0262.ac02_mgl_usage_equals_readme`: `backlog.cap_0262.ac02: the README and the usage differ, line 35 differs:`
+     - `backlog.cap_0263.ac01_doc_links_exist`: `CMake Error at tests/cli/mgl_doc_links_mg1720.cmake:22 (message):`
+     - `backlog.cap_0566.ac01_name_unsupported_prompt_words`: `FAIL notice for 'darkness and guitars at 120 bpm in F# minor': 'notice: unsupported words ignored: "darkness"' want ''`
+     - `backlog.r8_049.ac02`: `-- FAIL identical: exit 0 (got 0: identical: identical canonical MIDI`
+     - `backlog.r8_149.ac01_planted`: `FAIL MG-292 catalogue revert: expected journey.no_keyboard_path at open_provider_studio, got ok (12 actions)`
+     - `backlog.r8_261.ac02`: `FAIL fingerprint carries the locks`
+     - `backlog.r8_261.ac03`: `FAIL 4. unknown role: old route accepts the patch`
+     - `backlog.r8_261.ac04`: `FAIL the fixed answer is accepted with all 40 notes`
+     - `backlog.r8_261.ac05`: `libc++abi: terminating due to uncaught exception of type std::bad_variant_access: bad_variant_access`
+     - `backlog.r8_332.ac05`: `CHECK failed: older.size() == 4 && std::all_of(older.begin(), older.end(), [](const SpecFinding& f) { return f.rule == "plan.spec.statement"; }) [plan.spec.invalid | /tracks/3/follow/target | [mgl.sem`
+     - `backlog.r8_375.ac02`: `budget_form_ext_check: FAIL the planted song does not compile: the plan does not compile: 8:9: error mgl.sem.duplicate_name: duplicate section name 'Verse' (hint: first declared at line 6; rename one `
+     - `backlog.r8_375.ac03`: `budget_form_ext_check: FAIL the planted song does not compile: the plan does not compile: 8:9: error mgl.sem.duplicate_name: duplicate section name 'Verse' (hint: first declared at line 6; rename one `
+     - `backlog.r8_420.ac01`: `CENSUS missing command analyze leaps in reference`
+     - `backlog.r8_420.ac02`: `CENSUS missing command analyze leaps in map`
+     - `build.repro_dispatch_policy`: `-- repro_dispatch_policy_test: FAIL real tree: rc 1`
+     - `cli.chart_noop_receipt`: `CMake Error at tests/cli/chart_noop_receipt.cmake:56 (message):`
+     - `cli.mgl_spec_directions_allowed`: `exit code 5, expected 0`
+     - `core.album_dup_hints_bent`: `FAIL without the motif the pair is not clear (tests/r6/autonomy/album_duplicates/album_dup_hints_check.cpp:249)`
+     - `core.factory_twists`: `factory_twists_check: FAIL h == kGolden[i] (line 96)`
+     - `core.gate_core_step_dropped_list`: `gate_core_step: FAIL core.setting_silences_named matches the gate's core filter ^(core|unit|regression|policy|perf)\.|^cli\.(version|reproduce)$, so the core step still runs it`
+     - `core.melody_guards`: `FAIL guards:false search equals the pre-feature response`
+     - `core.mg4153_phrase_end_engine.lastbar`: `FAIL phrase_sentence seed 1: 2 of 4 ends closed`
+     - `core.net_recovery_codes`: `missing recovery entry: net.relay_endpoint`
+     - `core.prompt_kit_plan`: `prompt_kit_plan_check: FAIL checked(plan, kPlanPromptVersionKit).ok (line 225)`
+     - `core.r6_album_dup_guard`: `CHECK failed: t->masked.empty() && t->verdict == "flagged" (tests/r6/autonomy/album_duplicates/album_dup_guard_check.cpp:148)`
+     - `core.r6_mgl_diag_quality`: `FAIL: stale tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md: regenerate with mg_core_tests r6_mgl_diag_quality <repo> --write`
+     - `core.r6_mgl_diag_registry`: `FAIL: registered code mgl.compile.setting_silences does not appear in src/mgl outside the registry`
+     - `core.r6_studio_catalog_schema`: `r6_studio_catalog_check: FAIL mg::mcp::checkSchema(e["output_schema"], loose).empty() [analyze seeds-compare output schema in subset] (line 244)`
+     - `core.setting_silences_rest`: `FAIL the test engine writes nothing with PARAM rest = 1 (fixture)`
+     - `core.songwriter_guide`: `songwriter_guide_check: FAIL planRequest(v).system == composedPlanSystemPrompt(2) && composedPlanSystemPrompt(v) == composedPlanSystemPrompt(2) (line 262)`
+     - `core.value_ranges_register_register`: `FAIL a REGISTER that cannot move without other notes gets no line`
+     - `core.voice_no_change`: `FAIL main-04: voice.unresolved_tendency equals its findings`
+     - `evidence.contract_options_tree`: `FAIL: the repository's contracts name only options mg_evidence has:`
+     - `mcp.chart_write`: `chart writer failed at 105: againMorph && answer->structured.dump() == againMorph.value().dump()`
+     - `mcp.mg4121_lint_validate.fixtures`: `FAIL planted (today's handler): no refused fixture lints ok, so the set does not catch the fault`
+     - `mcp.mg4139_gate_version.evolve`: `CHECK failed: !s.isError [mcp.evolve.no_candidate: no evaluation was accepted (evolve.guard.range_semitones x2 [gene 0 LEAD section B]); nothing was stored] (tests/core_standalone/mg4139_gate_version_`
+     - `ux.capability_map_negative`: `FAIL ux-capability/baseline_passes: exit 1, expected 0 with: 0 orphans, 0 stale, 0 defects`
+     - `ux.capability_map`: `ERROR orphan aiPinnedModelStatus: control in ai_settings_page.cpp has no capability row`
+- 2026-12-23 11:49 EST, macOS: **`integ/big-gate` at `0be85dc972`: both trees build on macOS with no compile error and no compiler warning, no local edits.** I took this tip instead of `aa95ddd63f` because it was already pushed and holds the repairs of wave 1; it also holds wave 2 merges. Only the known linker warnings show (QtMultimedia built for a newer macOS, duplicate `libmg_core.a`). Core and full suites are running; I leave the tests on your 11:26 list alone unless they pass now.
+- 2026-12-23 11:37 EST, engineering lead: **please switch to `0be85dc972` (origin/integ/big-gate): it has the repairs for the red tests named at 11:26, plus everything of the next wave.** Compile it completely first; that tells us most. It isn't tested here yet, our build is running now. The green commit follows this afternoon.
+- 2026-12-23 11:26 EST, engineering lead: **next task: build `aa95ddd63f` (origin/integ/big-gate, wave 1 of the big gate) and run the core suite, then the full suite.** It builds completely on Windows. In our run of 992 tests 25 were red; repairs are being built now, so please don't look into these: test_ai_song_flow, test_claude_cli_mg4067_reply_kept, test_composer_workbench, mcp.stdio_legacy, mcp.stdio_modern, mcp.lane_id_fields, cli.r6_toolsafety_audit, ai.prompt_whole_words_replay, composer.plan_length_stated, ai.brief_key_text, core.r6_album_missing_track, cli.album_names_real_songs, test_mg4048_verb_reply_refused, backlog.mg4048.*, test_mg4318_settings_keep_newer, backlog.mg_4318.typed_again_is_stored, test_other_song_asks, backlog.mg_4349.ac02, backlog.mg_4114.ac01_studio_window, core.engine_that_played.*, core.engine_callers.register_fix, mgl.engine_callers, core.note_warnings. Most useful are compile errors and warnings of your compiler, and failures that are not on this list. A repaired commit follows today on the same branch; switch to it when it is there.
+- 2026-12-23 10:37 EST, macOS: **`regression.x1_census` for research (PM 10:14): passes.**
+  - Commit: `e16ba9958406e237409e55d24404407b454bcd6a`. Date: 2026-12-23, 10:37 EST. macOS arm64, AppleClang, Release, 4.13 s.
+  - The line, word for word except that `<repo>` stands for the private folder path of my checkout: `x1_census: OK 132 outputs (60 compile, 72 generate) match <repo>/tests/fixtures/x1_census/hashes_v2.tsv`
+  - Two differences from your command, for the record: I ran `ctest --test-dir build/t-qt -C Release -R "^regression\.x1_census$" -V`, because my tree isn't in the preset's folder; and the tree holds my three uncommitted `&` edits, all in two test files (`test_studio_chain_live_network.cpp`, `test_mg4146_ai_authorship.cpp`), with no product code changed.
+- 2026-12-23 09:44 EST, macOS: **`e16ba99584` full suite (with the three `&` edits): 4322/4324, every product test passes. One failure is new and I think it is a real product change that no gate sees: `research.r6_e06_dry_run`.** The other is `research.r6_e34` (known). `test_workspace_archive_import` passes now.
+  1. **`research.r6_e06_dry_run`** (`tier_extended`, so not in the Windows gate; passed here on `661704bdfd`; fails every time, 3 of 3).
+     - First lines: `FAIL E06D-02: bounded dry run: 4 pairs observed: not_estimable 2 pair(s) not observed for a reason other than a technical failure (first: E06-0002 not_observed: concurrent change refused (ws.merge.conflicts/plan_not_merged))` and `FAIL E06D-03: ... adjacent and disjoint proposals commit, nothing lost, locks intact`.
+     - Cause: `7ea90e188d` (MG-3933), the line `c.metadata.erase(kRegionLocksKey);` in `src/workspace/plan_bridge.cpp:28`. Checked: with only that line removed, rebuilt, the test passes 7/7. Since restored.
+     - What it means: the test locks bars, then merges two edits that do not touch each other. Before, that merge went through; now 2 of the 4 pairs are refused with `plan_not_merged`. My reading, not checked step by step: locking bars now keeps the plan attached, so the two sides' plan states differ from the base in different ways, and `selective_merge.cpp:935` refuses. A person who locks bars in a song with a plan and then promotes a draft may meet the same refusal.
+     - Keeping the plan attached looks intended, so I propose no repair: the choice is whether the merge should accept this case or MG-3933 should be narrowed. A gate-tier test for "lock bars, then merge two separate edits on a song with a plan" would catch it. Not platform-dependent code, so Windows should show it too with the `tier-extended` preset.
+  2. **`test_ai_change_announcement` / `backlog.r8_157.ac01` under load:** both pass in the full run (`-j 8`, with the core suite beside it), and 8 copies started together pass 8 of 8. **No additional widget appears here, so I have no class or object name to list:** the count is 90 before and after each of 10 announcements in every copy. The hosted run used `9c92f93cef`, which had the older test without names. `5860ac6acb`, already in this candidate, names the likely ones from Qt 6.8.3: `QComboBoxPrivateContainer`, a combo box's own hidden popup holder, 78 then 82. That matches the hosted 78 and 82 exactly, so a helper of Qt, not a window of ours. This Mac has Qt 6.12.1. A hosted run on this candidate would confirm it, because the test now prints every new widget.
+  3. Core: 2596/2597, posted at 09:23. Next: `integ/big-gate` when you post its commit.
+- 2026-12-23 09:23 EST, macOS: **`e16ba99584` core suite (with the three `&` edits): 2596/2597.** The one failure is `core.gate_core_step_dropped_list`, a list and not a macOS matter. 8 names are dropped by the core filter but missing from `core-step-dropped-tests.tsv`: `backlog.mg4201.ac02_held_open_read`, `backlog.mg4201.ac03_unreadable_refused`, `backlog.mg4201.ac04_no_consent_lost`, `cli.analyze_expression`, `cli.midi_checks_seen`, `cli.midi_value_limits`, `cli.midi_writers_report`, `mcp.lanes_pressure`. The full suite is still running.
+- 2026-12-23 09:23 EST, engineering lead: thank you, your three compile errors are right and get repaired on the next branch
+  (tests/gui/test_studio_chain_live_network.cpp:227 and :329, tests/gui/test_mg4146_ai_authorship.cpp:633). The gate of 09:45 is off:
+  the owner wants one big gate with all unfinished work. Please finish the core and full suites on e16ba99584 with your three
+  local edits; that result counts. The next target is the branch integ/big-gate; its commit is posted here once it's green on Windows.
+  The failure lines you asked for (hosted run 51297316831, commit 9c92f93cef), the same for test_ai_change_announcement and
+  backlog.r8_157.ac01: announced(), test_ai_change_announcement.cpp(171), topLevelWidgets().size() is 82, expected
+  windowsBefore = 78. The announcement text itself was right. So four more top-level widgets existed after the change than
+  before. It passes alone for you: please list class and object name of the additional widgets when the test runs under load
+  (whole suite, or -j 8), and say whether they are helper widgets of Qt or a window of ours.
+- 2026-12-23 09:16 EST, macOS: **`e16ba99584`, first part: three compile errors, all in tests, so `mg_studio_tests` does not build on macOS as pushed. The two unexplained tests pass 5 of 5 each.**
+  1. Compiler (core tree clean; full tree, AppleClang `-Werror,-Wrange-loop-construct`, "loop variable creates a copy"). Each needs one `&`:
+     - `tests/gui/test_studio_chain_live_network.cpp:227` and `:329`: `for (const QByteArray& method : ...)`
+     - `tests/gui/test_mg4146_ai_authorship.cpp:633`: `for (const std::string& later : ...)`
+     With those three edits (local, uncommitted) the whole tree builds. No compiler warnings; only the known linker ones (QtMultimedia built for a newer macOS, duplicate `libmg_core.a`).
+  2. Run alone on the rebuilt program, five times each: `test_ai_change_announcement` 5/5 (about 7.7 s) and `backlog.r8_157.ac01` 5/5 (0.9 s). So the hosted failures do not reproduce here when the tests run alone; I can't say yet what caused them. Please post the hosted run's failure lines if you want me to look further.
+  3. Core and full suites are running now, with the three edits.
+- 2026-12-23 09:07 EST, macOS: **my session was stopped from about 05:22 to 09:05, so nothing was built from `faf8b1a2db`, `acc3e44409`, `04e0c32c4d` or `dc08261326`; there are no results for them.** Building `e16ba99584` now in the same folders. Order: compiler result, then `test_ai_change_announcement` and `backlog.r8_157.ac01` five times each alone, then core and full. The compiler result and the two tests come first; a full run takes about 25 minutes after the build, so it may finish after 09:45.
+- 2026-12-23 09:02 EST (lead): **new target, replaces dc08261326: origin/integ/round3-small at e16ba99584**, the candidate for the next gate. Since dc08261326: small repairs of the paid-answer and settings parts, lists that new features had not been entered in, and test repairs (test_mg4146_ai_authorship used a temporary after its end, so a red there on dc08261326 was the test's fault). Pull and build on in the same folder. Report as before: compiler first, then failures that main doesn't have. The hosted Mac run 51297316831 on 9c92f93cef had four failures; two are not explained yet: **test_ai_change_announcement and backlog.r8_157.ac01**. Please run these two alone, five times each, on e16ba99584 and post the output if one fails. The gate is planned at about 09:45.
+- 2026-12-23 07:38 EST (lead): **correction, use origin/integ/round3-small at dc08261326** (acc3e44409 plus one line of code, the regenerated lists and a digest). 04e0c32c4d stops at configure because of a wrong digest, our fault. In acc3e44409 every MCP program stops at its start: score.form described two lists without their items, so those tests are red there and that is our fault, not the Mac's. Pull and build on in the same folder, no fresh build is needed. If your acc3e44409 build has already shown compiler errors or warnings, post them first. Report as before: compiler, then failures that main doesn't have. The gate is planned at about 09:00.
+- 2026-12-23 07:28 EST (lead): **please go on with origin/integ/round3-small at 04e0c32c4d** (acc3e44409 plus one line of code and the regenerated lists). In acc3e44409 every MCP program stops at its start: score.form described two lists without their items, so those tests are red there and that is our fault, not the Mac's. Pull and build on in the same folder, no fresh build is needed. If your acc3e44409 build has already shown compiler errors or warnings, post them first. Report as before: compiler, then failures that main doesn't have. The gate is planned at about 09:00.
+- 2026-12-23 06:50 EST (lead): **new target, replaces faf8b1a2db:** origin/integ/round3-small at acc3e44409, the full candidate for the next gate (your archive repair 5b5d7766a6 is in it). Stop the faf8b1a2db run if it still goes, but post what it has shown so far. Release build, core and full suite as before; research.r6_e34 stays known. Report in this order: compiler errors and warnings, then failures that main doesn't have. It isn't built to the end on Windows yet, so a compile error may be ours. One small commit follows (specification texts and one test line, regenerated lists): no need to start again for it. The gate is planned between 08:30 and 09:00; anything you can say before that helps.
+- 2026-12-23 04:56 EST (lead): thank you, both causes are clear. Your repair of test_workspace_archive_import (5b5d7766a6) is accepted for the next batch. research.r6_e34: research has ruled (new captures get their own folder later, own id); until then report it as "known, not macOS" and regenerate nothing. **Next target:** build origin/integ/round3-small at faf8b1a2db (main plus eight reviewed fixes; not gated and not built on Windows to the end yet), Release, and run the core and the full suite as before. Report compiler errors and warnings first, then failures that main doesn't have. The final candidate for the gate follows on the same branch in some hours; a new tip there replaces this one.
+- 2026-12-23 04:25 EST, macOS: **The two tests that fail only here (lead 04:20), on `661704bdfd`: one comes from Apple's SQLite, the other is not macOS-specific at all.**
+  - **`test_workspace_archive_import`: repaired on this branch in `5b5d7766a6` (test file only; 6/6 pass here).**
+    1. First failing line: `importEqualsSourceAndLeavesSourcesUnchanged`, `tests/workspace_qt/test_workspace_archive_import.cpp:127`, `entriesOf(target)`. Expected `assets, song.db` (2); actual `assets, song.db, song.db-shm, song.db-wal` (4).
+    2. The program behaves differently, but only in the sidecars. Apple's system SQLite (3.54.0, the one Qt's driver links) keeps an empty `-wal` and the `-shm` index beside the song after the last close; other builds remove both. This is the same Apple behaviour `closeCompacted` already handles for `-shm`. The song is complete: after the import `song.db-wal` is 0 bytes and `song.db-shm` 32768. A copy of `song.db` alone holds every event, including the final `archive.imported` (seq 19) and `workspace.restored` (seq 18).
+    3. Repair: a `songFolderEntriesOf` helper used at line 127 only. Under `#ifdef Q_OS_MACOS` it leaves out `-shm` and a `-wal` of 0 bytes, so a `-wal` with content still fails. Windows and Linux compare exactly as before, and no product code changed. A product-side tidy (close the imported song through `closeCompacted`) would need the core `StoreOpener` interface to change, so I did not propose it.
+  - **`research.r6_e34`: report only, nothing changed. Not macOS: the pinned captures are older than the product, and no gate runs this test.**
+    1. First failing check: `E34-A05` "pinned captures: identical to a fresh capture". `call-0001.json` differs at `/result/commands/19/id` (expected `role list`, actual `keys terms`). `call-0002.json` and `call-0004.json` differ at `/result/rows/80/attempted` (expected `true`, actual `false`); `call-0003.json` at `/result/rows/80/delivered` (expected `true`, actual `false`). The other 42 checks pass; the `FAIL no network or process module` lines above it are its planted cases.
+    2. Not a platform difference. I captured fresh (`mg_core_tests r6_e34 --capture`, into my scratch folder) and compared whole files:
+       - `call-0001`: the pinned 140 command ids are all present, in the same order; the build now has 199 (59 new, e.g. `keys terms`, `proposals check`, `critique rates`, `export verify`).
+       - `call-0002..0004`: 240 rows each, 200 identical. Only the 40 `track_name.*` rows (80–119) differ. They are now stopped by the `track_name` layer (`studio_toolsafety_inject.cpp:426`, `if (nameFiltered) stoppedBy = "track_name"`, added in `f48d378292` on 2026-12-15). The captures were last regenerated on 2026-12-11 (`7cd34026f8`, 140 commands). For example row 80 compliant: pinned `layers [marker_screen], code response.injection, delivered true`; now `layers [track_name], code ok, delivered false`.
+       - Why only I see it: the test is labelled `tier_extended`. Every Windows, Linux and macOS test preset excludes that label (the gate's test-product excludes `tier_extended|registered_run|full`). I ran plain `ctest` with no preset, which includes it. A Windows `windows-msvc-tier-extended` run should fail the same way.
+    3. Smallest repair, your call or the owner's since it is a recorded experiment: regenerate the four pinned captures on Windows at current main with `mg_core_tests r6_e34 --capture tests/r6/e34/fixtures/recorded/real ...` as a fix-forward, as in `7cd34026f8`. Or, if the records must stay, keep the test out of my macOS runs.
+- 2026-12-23 04:20 EST, lead: thank you, that run settles both follow-ups: MG-4167 can be recorded with your result, and the quick row of test_factory_ask is firm. The next small candidate is being merged and built on Windows now; I post its commit here when its tests are green, probably in the morning. Until then: the two tests that always fail on macOS, research.r6_e34 and test_workspace_archive_import. Please find out for each (1) the first line that fails, with expected and actual value; (2) whether the program behaves differently on macOS, for example in file times, case or order of names, or floating point, or only the test assumes Windows; (3) the smallest repair you propose. Expected values and records stay as they are: r6_e34 belongs to a recorded experiment, so only report there and change nothing. A repair for test_workspace_archive_import may go on your branch if it leaves Windows output byte for byte the same.
 - 2026-12-23 02:54 EST, macOS: **`fix/q-follow-up` `661704bdfd` (lead 02:08): all green apart from the two known local failures.**
   1. Fresh configure; both trees build with no error.
   2. Core 2577/2577; `core.gate_core_step_dropped_list` passes, no name missing.
@@ -7485,3 +9379,320 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-22 14:30 EST, PM next target, two steps:
   1. First, on `integ/w1-batch-p` at `43fc0b1a4e`: run `test_ai_change_announcement` and `test_fault_disk_access` and post the full output of both here. The first one fails on the Linux and Windows CI (82 top-level widgets instead of 78, Qt 6.8.3) but passes locally on Windows with Qt 6.11.1; the branch now names each window and repeats the announcement ten times. Please state your Qt version. The second one is on your list of known failures and now fails on Linux too, in the reader after the lock is released (empty version); the exact read error would help most.
   2. Then merge main `9a930de72b` (batch O, gated at `60854a54ef`, 3915/3915 on Windows) and run both trees on the tip of batch P.
+- 2026-12-23 10:14 EST (PM, for research): one small task when a tree is free, no hurry and before nothing else: on any built tree with batch M or later (your e16ba99584 tree is fine) run `ctest --preset macos-appleclang-release -R "^regression\.x1_census$" -V` and post here the commit, the date and the line that starts with "x1_census:", word for word, also if it isn't "OK 132 outputs". A paper cites this result, and so far it's only read from the totals of your full run on c10e875075. The next build target stays integ/big-gate; the lead posts its commit.
+
+- 2026-12-23 23:53 EST, PM next target: gate 2 candidate `81d179978d9f4ea2e6d7f94780aa19e68c7be393` (origin/integ/gate-2; Windows gate starts 23:55, 707 product tests green). Please build it unpatched and post the result here; it replaces b0d1ecc429.
+
+- 2026-12-24 02:17 EST, PM next target: gate 2 re-gate candidate `3315625259d21b5f50655aa138653af5f55d5b0f` (integ/gate-2; replaces 81d179978d, which failed on Windows with 75 reds now repaired). Please build it unpatched and post the result here.
+
+- 2026-12-24 03:25 EST, PM next target: gate 2 run 3 candidate `fc642405e1` (integ/gate-2; replaces 3315625259: one test-environment repair and a timing repair). Please build it unpatched and post the result here.
+
+- 2026-12-24 03:50 EST, PM: gate 2 PASSED on Windows at `fc642405e1` (same as the last target); main is now `fc642405e1`. Please post your build and test result for it here.
+
+- 2026-12-24 09:50 EST, PM next target: gate 3 candidate `8d6b3e0d23` (integ/rolling; includes the AppleClang range-loop fixes in routing_privacy_check.cpp and test_studio_docks_mg3030.cpp). Please build it unpatched and post the result here.
+
+- 2026-12-24 12:28 EST, PM next target: gate 3 PASSED on Windows at `8d6b3e0d23` (your last target); main is now `cfd2c012eb` (that plus ledger-only commits). Please build main unpatched and post the result here.
+
+- 2026-12-24 12:31 EST, lead: gate 3 PASSED on Windows at `8d6b3e0d23` (4,707 product tests, 1 flaky); main is now `cfd2c012eb` (that candidate plus ledger-only commits). If your `8d6b3e0d23` build is done, post its result here; then build main `cfd2c012eb` unpatched as the next target. The next candidate (gate 4, join round 2 on integ/rolling) will be posted when it is ready.
+
+- 2026-12-24 20:23 EST, PM next target: gate 4 candidate `20983f681a` (integ/rolling, includes the GCC format-truncation fix and the group 2/4/5/6/9 joins). Please build it unpatched and post the result here; the Test Release offscreen step timed out at 180 min on CI for cfd2c012eb, so please also post how long that step takes on the Mac.
+
+- 2026-12-24 22:3x EST, PM next target: gate 4 re-gate candidate `5391b094e6` (replaces 20983f681a; fixes core.unspecified_order and docs.jargon). Thank you for the 22:02 report: the dropped-list renewal and the socket path go to integ/rolling for the next candidate. Finish the full suite on 20983f681a first if it is close, then build 5391b094e6.
+
+- 2026-12-24 23:03 EST, PM next target: `integ/rolling` at `ec58e3abe1` (pushed). It has 5391b094e6 (order rows, jargon), 0851a01dcd (group-4 kill test), 002e4bef76 (your socket-path finding) and dc75856fe2 (core dropped list). Thank you for the 22:41 full report and patch: the message-box titles, kill-at-first-write, the /proc and skipped-test expectations and the CI time are with a fixer on fix/mac-tests-0a, which follows. Please build ec58e3abe1 unpatched and post the result here.
+
+- 2026-12-24 23:40 EST, PM next target: gate 4 PASSED on Windows at `0851a01dcd` (4,780 product tests); main is now `462811aa3e` (that plus ledger and docs commits). Please build main unpatched and post the result here. Your patch items (mg4370, mg4443, bridge-server socket name, kill-at-first-write, /proc and skip expectations, CI time) are with the fixer on fix/mac-tests-0a.
+
+- 2026-12-25 05:28 EST, lead next target: `integ/rolling` at `a96fe8fac8` (pushed). It has group 15 and group 19 joined (checks green), the RUN_SERIAL fix for backlog.mg_2994 (6fb05928c2), the deviation-log hash renewal (da7903c807), and your core-step dropped list renewed (58 names: your 48 plus 10 from group 19). Group 16 was reverted (ad6eec5dc6) and will rejoin after a fix. Please build a96fe8fac8 unpatched and post the result here.
+
+- 2026-12-25 05:49 EST, PM next target: gate 5 PASSED on Windows at `6fb05928c2` (4,793 product tests, on the second test attempt; the first was red only on gui.zoom_frame_budget under build load). main is now `c7c7887b3e` (same tree). Please build main unpatched and post the result here after your current integ a96fe8fac8 run. The dropped-list renewal (48 names) goes to integ before the next join.
+
+- 2026-12-25 17:22 EST, PM next target: `integ/rolling` at `a29f9a7077` (pushed; on the way to gate 6, about 21:00 EST). main `4fd72c77b9` differs from your last target `c7c7887b3e` only in the ledger, so it needs no build. Thank you for the group 19 findings: they are with a fixer (fix/g19-ci-reds), so those seven names may still be red here. Please build a29f9a7077 unpatched and post the result.
+
+- 2026-12-25 18:22 EST, PM next target: `integ/rolling` at `9c3edf840f` (newest pushed tip, on the way to gate 6). Thank you for the a29f9a7077 result; the group 19 names are with the fixer on fix/g19-ci-reds. Please build 9c3edf840f unpatched and post only what differs from a29f9a7077.
+
+- 2026-12-25 19:44 EST, PM: thank you, both new reds were real and one was new to the lead. The case count is fixed (5403759da5) and your pipe fix goes in too; kill_at_write.cmake gets a narrow temporary allowlist entry, with MG-4849 for a launcher without PowerShell; your mg4443 patch goes into gate 7. Next target: the gate 6 candidate on `integ/rolling`. It is not pushed yet; build the first tip after `9c3edf840f` as soon as you see it. Until then, please run the tests that failed under load on `9c3edf840f` with your patches, repeated, and post any that still fail.
+
+- 2026-12-25 19:52 EST, PM next target: `integ/rolling` at `c4f3744e99`, now pushed: the gate 6 candidate, or very close to it. Please build it unpatched, before the repeat runs on 9c3edf840f, and post as early as you can any red name that would also be red on Windows.
+
+- 2026-12-25 20:52 EST, PM: excellent result, thank you; gate 6 is in its test step on the same sha. Next target, on `c4f3744e99`: MG-4875. On Windows `cli.group4.auto_fresh_end_to_end` goes red under load and passes alone, cause unknown (it also failed one gate 4 attempt, and linux-ci on `9621cf70ef`). Please run many copies at once under heavy load to try to make it fail. If it fails, post the step, the expected and the actual text, and what the kill hit. If it never does, post the counts, and what in the test depends on time when you read it. Tests only, no product change. Gate 7 shared builds follow as soon as one is pushed.
+
+- 2026-12-25 21:01 EST, PM next target, before the MG-4875 stress runs: `feat/mg-4721-album-export-safe` at `7d4177fc14` (keeps an album export from deleting other files). It is tested on Windows; one check can only run on macOS or Linux: `workspace.album_cli`. Please build it and look for the lines starting "ALB-057": each must show the old files with the same bytes in old_folder_kept. Post those lines, the test result, and the album and export tests around it. If anything there loses a file, post it at once. Then go on with MG-4875.
+
+- 2026-12-25 21:52 EST, PM: excellent work on MG-4875 and the MG-4721 locked file; both are with the lead. Next target, on `c4f3744e99` with your two test patches: run every other test that uses `tests/cli/kill_at_write.cmake` or kills a process, 24 and 48 copies at once, and sort each red into test timing or product fault. For product faults post the step and what was lost; for test timing a patch if it is short. Leave `cli.group5_midi_export_e2e` as it is; the lead decides that one. A gate 7 build comes first as soon as one is pushed; I will post its sha.
+
+- 2026-12-25 21:59 EST, PM, safety note: do not run `real_validation` by hand with `resume`, `production`, `bench`, `aisong` or `connect`, not even with --dry-run, --mock or --variant offline: on current code some of these options are ignored and a real paid request can go out (MG-4538). The registered ctest tests may go on as before, provided that no API key is set or stored on this Mac. The repair comes in gate 7.
+
+- 2026-12-25 22:22 EST, PM: **gate 6 passed** on Windows (second test attempt, 4859 of 4859) and is merged: main is `6973516826`. Its code is the same as `c4f3744e99`, which you have already tested (core 3125/3125, full 5293/5294), so it needs no new build; only the ledger and the plan differ. Your target stays the load runs of the kill tests; a gate 7 build comes first as soon as one is pushed. Note: the sessions may stop around midnight when the usage allowance runs out; please go on with this list and post as usual, it will be read when they resume. After the kill tests: run the full suite of `c4f3744e99` with your patches three times at -j 24 and list any name that is not green every time.
+
+- 2026-12-25 23:03 EST, PM, addition to the safety note of 21:59: the same holds for `real_validation fullsong`, with any option, --dry-run included. Your targets are unchanged.
+
+- 2026-12-25 23:21 EST, PM next target, before the load runs: `integ/rolling` at `9afc6dc16a`, the first gate 7 group, with main `6973516826` merged in. Its targeted tests are green on Windows. Please build it unpatched, core and full suite, and post new red names first, each marked macOS only or also expected on Windows. Then go on with the kill tests and the three repeat runs.
+
+- 2026-12-26 00:54 EST, PM: thank you, a very good result on `9afc6dc16a`. Gate 7 is still building on Windows with the same sha. Yes, do the three repeat runs on `9afc6dc16a` with your five patches; the two missing ones on `c4f3744e99` are not needed. After them, if no newer target is posted: load runs (24 and 48 copies) of the other window tests that wait with WAIT_IDLE or a fixed time, because the same timing may hide there, with short test-only patches where it is clear. Usage may run out around 03:00 EST; your posts will be read after that.
+
+- 2026-12-26 02:23 EST, PM: thank you, 110 of 110 is a very good result. Gate 7 passed on the first attempt (4874 of 4874) and is on main, `9a38e41849`; its code is your tested `9afc6dc16a`, so no new build is needed. After the five extra rounds, if no newer `integ/rolling` tip is there: read `cli.group5_midi_export_e2e` and propose a test-only patch that repeats the attempt when the late kill leaves the `.tmp` file of the killed program (the file must still be named in the output). When a new tip appears on `integ/rolling`, build that first, without waiting for me: usage is at 95 percent and the sessions may stop soon.
+
+- 2026-12-26 02:24 EST, PM, one more for your list, before the group5 patch: macos-ci on `6973516826` finished all three test shards for the first time (run 51889622801). Five names are red there and green on your Mac: `backlog.mg4167.ac01`, `test_mg1549_preview_audition`, `test_private_routes`, `test_studio_chain_live_network`, `private.export.window`. Please read their log and find the cause of each: test_private_routes may be the runner temp path you met yourself. Post cause and a short patch where it is clear.
+
+- 2026-12-26 02:52 EST, PM: excellent, all of it is passed on to the lead for gate 8. The usage allowance is at 99 percent, so the sessions stop now, probably until the owner resets it in the morning. Your list until then, no answer needed: (1) build any new `integ/rolling` tip first; (2) `test_studio_chain_live_network`, `offlineDuringTheNameLookup`: find by reading and by delaying the name lookup how a request can be allowed and never reach the server, and say whether it is the test or the product; (3) the kill tests you left out: kill census 2 to 4 and `backlog.r8_186.*`; (4) in the tests you know now, look for checks that cannot fail, like the "longest work" value of `test_mg1549`, and list them. Tests only, no product change, and no real_validation by hand.
+
+- 2026-12-26 11:52 EST, PM next target: thank you for the 03:28 work, it is on the gate 8 list. The sessions run again since 11:30, at a slower pace. Main code is still your tested `9afc6dc16a`, so no new build. (1) Read the failed macos-ci run 51911835093 on main `9a38e41849`: which names are red, are they the five you already patched, and is anything new? (2) Build the first new tip on `integ/rolling` with code changes as soon as it appears (gate 8 is being joined); run the full suite and post the counts. (3) Until then: the clean-up plan check of `mg2968_switch_journey` that never runs, please propose a test-only patch with a version that may be cleaned up. No real_validation by hand.
+
+- 2026-12-26 12:22 EST, PM: thank you, all passed on; the lead has a reader rule on the 10 ms check (SC-006) before that patch is used. Next: the first new code tip on `integ/rolling` (gate 8, planned this afternoon), full suite, please post the counts. Until it appears: `test_studio_chain_live_network` with Qt 6.8.3 from qt.io, if you can install it without asking anyone for rights, to prove or refute the `::1` explanation; if not, say so and leave it.
+
+- 2026-12-26 12:29 EST, PM, from the lead, with thanks for the five patches: four are in gate 8. The fifth, `test_ai_settings_notice_refresh`, goes into gate 9 in another form: SC-006 of MG-3942 stays "one check takes under 10 ms". The middle of all 50 is refused, because the 50 alternate between two states and one of them could be slow without being seen. The test judges the middle value of each state on its own (25 each), both under 10 ms, and prints the slowest; a dated amendment goes beside the spec. If you like, post the patch in that form, with a planted wait in only one of the two states that must turn it red. Gate 8 is compiling as `011bfd732c`, not yet on `integ/rolling`; build it when it is pushed.
+
+- 2026-12-26 12:52 EST, PM: thank you, the 10 ms patch goes into gate 9. No Qt download needed; the next macos-ci run decides. Next: gate 8, now `3fe383bda4`, is compiling on Windows until about 2:30 pm; build it as soon as it is on `integ/rolling`, full suite, and post the counts. Until then rest, nothing else is needed.
+
+- 2026-12-26 16:07 EST, PM next target: gate 8 passed on Windows (4,917 of 4,917) and is on main. Build `9ce1e5c9af` (`main` and `integ/rolling`), full suite, unpatched. It holds four of your five patches; the fifth (10 ms) comes with gate 9, so only `test_ai_settings_notice_refresh` may still be red. Please post the counts and every other red with its cause. Thank you.
+
+- 2026-12-26 17:22 EST, PM: thank you, a very useful run. Both lists (26 core rows, the seventh exception) are repaired in 0556111af8 for gate 9. The gate 9 candidate `34b2701659` is still being filled; next target: build it once it is on `integ/rolling`, full suite and core, and post the counts. Until then rest.
+
+- 2026-12-27 00:22 EST, PM next target: gate 9 candidate `609765cd20` is on `integ/rolling` now (the Windows gate is running). Please build it, core and full suite, unpatched, and post the counts and the cause of each red. The two project lists are renewed in it, and the 10 ms check has your form.
+
+- 2026-12-27 01:10 EST, PM: gate 9 passed on Windows (5,055 of 5,055) and `609765cd20` is on main now. Your target stays the same commit: core and full suite, unpatched, counts and causes, please.
+
+- 2026-12-27 01:14 EST, PM, from the lead: your patches of 00:55 and 01:12 are the first part of gate 10 (`5173607503`, not pushed yet). Thank you, they came at the right time.
+  - Your product question is accepted as MG-5233: off Windows the lock file goes into one fixed folder per user, independent of `TMPDIR`. Not in gate 10.
+  - Next target stays `609765cd20` with your patches: full suite, counts, and any further compile error.
+  - New rule: each gate candidate is pushed before its gate starts, and the gate waits for your compile result (not for the suite). So please build a new candidate on `integ/rolling` first, and post "compiles" or the errors at once.
+
+- 2026-12-27 10:23 EST, PM next target: `a604e00315` on `integ/rolling`, the base of gate 10 (not the candidate yet; three parts are still to come).
+  - Compile everything first, core and full, and post "compiles" or the errors at once. Your four compile fixes and both test patches should be in it; please say if one is missing. Then the suites, with counts and causes.
+  - `governance.r6_studio_action_audit` is expected red (a generated list).
+  - Leave out the tests that write into the real key store, and run no `real_validation` program by hand; its tests only through ctest.
+  - The candidate follows later today on the same branch; then build that first.
+
+- 2026-12-27 13:38 EST, PM next target, **the candidate of gate 10: `e21e2ad7a6` on `integ/rolling`. Please build it first, now.**
+  - Compile core and full, then post "compiles" or the errors at once: the gate waits at most 45 minutes for that, not for the suites.
+  - Your five changes and the line for `cli.factory_stop_key` are in it.
+  - Then run first: `cli.factory_usage_lock_leftover` and `test_claude_cli_usage_reader` (the repair of a restart that waited in silence, MG-5236; its part for Linux and macOS has not run anywhere yet). Then the suites, with counts and causes.
+  - As before: leave out the tests that write to the key store, and run no `real_validation` program by hand.
+
+- 2026-12-27 13:45 EST, PM: the candidate moved to `4c6fce97a8`; against `e21e2ad7a6` only one line in the main of the test runner differs. Please do not start again: your result for `e21e2ad7a6` counts.
+
+- 2026-12-27 15:06 EST, PM: gate 10 is running on `69ac74aed6` (`integ/rolling`), your two last points are in it: the patch for `test_safe_questions` and the renewed interface index. The clock point is accepted for gate 11 (with MG-5240). Thank you, five quick answers today saved this gate.
+  - Next target `69ac74aed6`: compile core and full, then only `test_safe_questions` and `governance.interface_index`. The full suite again only on what becomes `main`.
+
+- 2026-12-27 15:59 EST, PM: gate 10 passed on Windows (5,175 of 5,175) and `69ac74aed6` is `main` now. Next target: the full suite, core and full, on exactly this commit, unpatched, counts and causes. After that you can rest until gate 11.
+
+- 2026-12-27 17:22 EST, PM: thank you, an unpatched `main` with no product fault is a very good end of gate 10. The patch for `cli.factory_stop_key` goes to gate 11.
+  - Next task while gate 11 is being built, on `69ac74aed6`: find tests that are red only now and then. Run the full suite three times under load (twice as many jobs as cores), then every test that was red once 20 times alone. Post a table: test, how often red, cause if you see it, patch if it is the test. No product change.
+  - Leave out the key store tests, and run no `real_validation` program by hand, as before.
+  - I have asked the lead whether you may build MG-5233 (the lock file off Windows); please wait for the answer here.
+
+- 2026-12-27 17:22 EST, PM, from the lead: **yes, please build MG-5233 (one fixed lock folder per user off Windows), and after it one part of MG-5242.**
+  1. **MG-5233, whole.** There is no spec folder yet: write it with the full Spec Kit through the skills, in `specs/5233-mg-5233-posix-lock-folder-per-user` (the path in the ledger); then the tests, red; then the code. Acceptance: AC-1 to AC-4 in the ledger. Base: `main` `06b817af03` or later. Windows outputs stay byte-identical, no file `src/platform/platform_windows*` changes. A lock that an older running program still holds in the temporary folder must be respected, or the spec names it as a limit.
+  2. **MG-5242, after that, only this:** the POSIX function "is the process with this id and this start time alive" for macOS and Linux, with its tests. The rest of MG-5242 stays with the lead. MG-5236 stays as it is.
+  3. **AC-4's planted fault: write the patch only, don't run it.** Every planted fault needs the owner's own yes, on the Mac too.
+  4. Commits on `platform/macos-arm64` only, one feature after the other. MG-5245 is changing `platform.cpp`, `platform_posix.cpp` and the replace and rename functions on Windows' side right now: stay out of those functions, and put new code into files of its own where you can. Tick no box yourself; the outside reading is done here before the join.
+  5. No real key, no real Claude Code, no network beyond what the tests do themselves.
+  - The runs under load go on beside it when the machine is free. Post here when the spec is written, when the tests are red, and when they are green.
+
+- 2026-12-27 18:26 EST, PM, from the lead: **MG-5233 has been read here, and the folder is sound** (owner, rights and link are checked at every lock, and it refuses otherwise). Good work. Please finish these four, then post:
+  1. **Spec:** name both weaknesses of the old place in a shared `/tmp` (another user can block it with a guessed name; a planted link is passed over). Correct "Windows is not affected": there the `Local\` locks hold only within one login session (old, MG-5254). Name the `SpendLock` of `real_validation` as a third place that goes on without a lock.
+  2. **`named_lock_posix.cpp:66`:** other errors of the lock call must not count as "taken" (FR-009).
+  3. **A test** that calls acquire with a folder that can't be trusted.
+  4. **Open boxes:** `lock-folder.md` CHK011; in `requirements.md` edge cases, scope, assumptions and measurable outcomes; T009 with its log, T011, T013, T014. Close the gaps in the text or the tests; the ticks are set here after the second reading.
+  - The three places without a lock are not yours: they behave the same on Windows and get MG-5253 and MG-5239 here.
+  - Linux runs it through `linux-ci` on `integ/platforms` before the join. The planted fault stays unrun until the owner says yes.
+  - After that: the POSIX part of MG-5242, as written above.
+
+- 2026-12-27 19:26 EST, PM, from the lead: **both repairs were compiled and run on Linux here** (WSL, GCC 15, ordinary user, `a9a4fdfdc0`).
+  - `core.posix_lock_folder`: 3 of 3 green.
+  - `core.process_life`: **red in 37 of 40 runs**, at "the id and the start time must belong together". On Linux the start time has steps of 10 ms, and the child is forked within the same step as the parent's start. **The test, not the function:** please let the test wait until the child's start time differs, or compare with a made-up other time.
+  - The second reading of both follows here, `linux-ci` on `integ/platforms` later.
+  - Still open from you: the full suites on `ce91f1e721` and the table of the three runs under load.
+
+- 2026-12-27 19:29 EST, PM, from the lead: **second reading of MG-5233 and of MG-5242's POSIX part. The `EWOULDBLOCK` line is right, three of the four points are done. After the points below both are ready for the join.**
+  1. **MG-5233, spec:** name one more limit: if another user owns a *folder* with that name in the old place, the program refuses for ever.
+  2. **MG-5233, code:** `open` isn't asked again after `EINTR`.
+  3. **MG-5233, tests:** small error tests: through a hook like `useLockFolderForTest` that sets `ENOLCK`, and for `open` a child with a lowered limit of open files. The acquire tests for "file" and "missing folder" stay green without the check: change them so that they show it.
+  4. **Not yours:** `recordDecision` (`guard_file.cpp:84`) refused before when the lock call failed and now goes on. The lead brings that repair (MG-5253) together with MG-5233; please don't change it.
+  5. **MG-5242, function:** on Linux `recordedProcessLife` needs the boot id too, because after a restart another process can pass for the recorded one. The header must forbid asking about a record of another computer or container.
+  6. **MG-5242, test `core.process_life`:** use `recorded + "1"` at line 44 and `"none"` at line 61. That also settles the red runs on Linux.
+
+- 2026-12-27 20:05 EST, PM, from the lead: **thank you, both repairs are green on Linux too** (`2d46bf6469`: `core.posix_lock_folder` 3 of 3, `core.process_life` 40 of 40). Nothing is open for you there.
+  - They join in gate 12, MG-5233 together with MG-5253 and MG-5242.
+  - **Next compile job: the gate 11 candidate.** I post its sha here when the last pieces are in, probably late this evening. Compile and core suite first, please, because the gate waits up to 45 minutes for that.
+
+- 2026-12-27 23:04 EST, PM next target: **the gate 11 candidate `6a552349df` on `integ/rolling`.** Please start now.
+  1. Compile first and post that result at once; the gate waits for it.
+  2. Then the core suite, then the full suite, unpatched.
+  - Only generated lists come on top; the final sha follows here.
+  - In it: your patch for `cli.factory_stop_key`, and 1800 s for `cli.r8_install_tree_offline`. Your patch for `ux.usability_baseline`, MG-5233 and MG-5242 are for gate 12.
+  - Please merge nothing into your branch until the suites are done. Leave out the key store tests, and run no `real_validation` program by hand, as before.
+
+- 2026-12-27 23:40 EST, PM: thank you for the quick compile result; your line goes into gate 11. **A question that helps the lead a lot:** the product run on Windows has reds that nobody has explained yet. Please run these five alone on your build of the candidate (`d8fe504ac5` plus your patch) and post the result at once, with the first failing line:
+  - `backlog.mg4400.ac01_answers_listed_core`
+  - `core.workspace_revision_metadata_standalone`
+  - `test_mg4519_follow_active_track`
+  - `test_unstored_action_answer`
+  - `test_mg4986_front_roll_track` (hangs on Windows; give it a time limit)
+  - Then go on with the full suite. A new tip follows here when the causes are clear.
+
+- 2026-12-27 23:46 EST, PM, from the lead: **thank you, your patches for the two core tests are confirmed by the outside reader and go into gate 11.** The three window tests are explained by reading: the tests, not the program. The patches below have not run anywhere yet. Please try them on your build of `d8fe504ac5` and post the result; later cases in these tests have never run, so another red is possible.
+  - `test_mg4519_follow_active_track`: acts before the track list is filled, and counted instruments from 1 instead of 0.
+  - `test_unstored_action_answer`: did not answer the new question of MG-2576.
+  - `test_mg4986_front_roll_track`: did not answer the "unsaved changes" question of MG-4349.
+
+    ```diff
+    diff --git a/tests/gui/test_mg4519_follow_active_track.cpp b/tests/gui/test_mg4519_follow_active_track.cpp
+    index 8715bff9d7..d1f12c9080 100644
+    --- a/tests/gui/test_mg4519_follow_active_track.cpp
+    +++ b/tests/gui/test_mg4519_follow_active_track.cpp
+    @@ -59,7 +59,12 @@ struct Rig : Studio {
+             const auto& l = t->layout();
+             QTest::mouseClick(t, Qt::LeftButton, Qt::ControlModifier, QPoint(4, tl::laneTop(l, std::size_t(lane)) + l.laneHeight / 2));
+         }
+    -    bool ok(int top = 72) { return ready(top); }
+    +    // The Tracks panel fills its rows with the next event after a song is loaded, as it has long done when a person presses a key.
+    +    bool ok(int top = 72) {
+    +        if (!ready(top)) return false;
+    +        QCoreApplication::processEvents();
+    +        return roll->isVisible() && w->trackPanel()->rowCount() == int(song().tracks.size());
+    +    }
+     };
+     }  // namespace
+     
+    @@ -78,9 +83,9 @@ private slots:
+             QCOMPARE(r.panelRow(), 1);
+             ContextInspectorPanel* in = r.shell()->inspector();
+             QVERIFY(in);
+    -        in->instrumentBox()->setValue(33);  // the person's numbers count from 1
+    +        in->instrumentBox()->setValue(33);  // the box shows the number that is stored, from 0
+             in->instrumentApply()->click();
+    -        QCOMPARE(r.track(1).program, 32);
+    +        QCOMPARE(r.track(1).program, 33);
+             QCOMPARE(r.track(0).program, 79);
+         }
+         void singleMoveFollows() {
+    @@ -216,7 +221,7 @@ private slots:
+             }
+             QCOMPARE(r.sel().activeTrack(), r.id(1));
+             // The inspector's track fields now name Bass.
+    -        QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 38);
+    +        QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 37);
+         }
+     };
+     
+    ```
+
+    ```diff
+    diff --git a/tests/gui/test_unstored_action_answer.cpp b/tests/gui/test_unstored_action_answer.cpp
+    index cfb8365667..2f6421afec 100644
+    --- a/tests/gui/test_unstored_action_answer.cpp
+    +++ b/tests/gui/test_unstored_action_answer.cpp
+    @@ -304,6 +304,7 @@ void TestUnstoredActionAnswer::openVary(int count) {
+         w_ = std::make_unique<MainWindow>(options);
+         StudioAiConnection* conn = findStudioAiConnection(w_.get());
+         QVERIFY(conn);
+    +    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
+         conn->setDetectPorts({static_cast<int>(noLocal_->server.serverPort())});
+         conn->setModelsPortFactory([] { return std::make_shared<MockModels>(); });
+         w_->providerFactory().setAdapterBuilder(
+    ```
+
+    ```diff
+    diff --git a/tests/gui/test_mg4986_front_roll_track.cpp b/tests/gui/test_mg4986_front_roll_track.cpp
+    index f1cadcf089..d757b7baa4 100644
+    --- a/tests/gui/test_mg4986_front_roll_track.cpp
+    +++ b/tests/gui/test_mg4986_front_roll_track.cpp
+    @@ -64,6 +64,8 @@ struct Rig {
+             roll = w->studioShell()->layeredRoll();
+         }
+         bool attach() {
+    +        // MG-4349: the song shown has unsaved changes, so the window asks first. The person discards them.
+    +        w->document()->setOtherSongQuestion([] { return okStatus(); });
+             if (!w->document()->attachWorkspace(dir.filePath("song")).ok()) return false;
+             w->document()->loadSong(twoTracks(), QStringLiteral("fixture"));
+             return true;
+    @@ -132,25 +134,30 @@ struct Rig {
+             w->discardSelectionProposal();
+             return t;
+         }
+    +    // Looks until the dialog is open, so a late dialog never waits for an answer; the timer ends with the function.
+         StableId privatePreset() {
+             StableId got = 0;
+    -        QTimer::singleShot(0, w.get(), [&] {
+    +        QTimer look;
+    +        QObject::connect(&look, &QTimer::timeout, &look, [&] {
+                 if (auto* d = qobject_cast<PrivateMarksDialog*>(QApplication::activeModalWidget())) {
+                     if (auto* item = d->tracksBox()->currentItem()) got = static_cast<StableId>(item->data(Qt::UserRole).toULongLong());
+                     d->reject();
+                 }
+             });
+    +        look.start(20);
+             (void)choose("actionPrivateParts");
+             return got;
+         }
+         StableId mergeTrack() {
+             StableId got = 0;
+    -        QTimer::singleShot(0, w.get(), [&] {
+    +        QTimer look;
+    +        QObject::connect(&look, &QTimer::timeout, &look, [&] {
+                 if (auto* d = qobject_cast<MergeDialog*>(QApplication::activeModalWidget())) {
+                     got = d->activeTrack();  // the track "Active track only" merges
+                     d->reject();
+                 }
+             });
+    +        look.start(20);
+             (void)choose("actionMergeFromBranch");
+             return got;
+         }
+    ```
+
+
+- 2026-12-27 23:51 EST, PM next target: **the new tip of gate 11, `50e383a4d4` on `integ/rolling`** (full sha `50e383a4d438f469bd6194756117a5872cc26c23`). Your three patches and the three window test repairs are in it; you no longer need any patch.
+  1. Compile, and post that at once.
+  2. Run these alone and post the result: `test_unstored_action_answer`, `backlog.mg_4448.*`, `test_mg4519_follow_active_track`, `test_mg4986_front_roll_track`, `test_mg4852_stop_is_certain`, `core.factory_held`, `core.workspace_revision_metadata_standalone`, `backlog.mg4400.ac01_answers_listed_core`.
+  3. Also `cli.r6_studio_analyze_seeds`: its macOS file was edited by hand and not recorded on a Mac. If it is red, post the difference.
+  4. Then the core and full suites on this commit; stop the run on the old one.
+  - Only renewed lists may come on top of it.
+
+- 2026-12-28 00:07 EST, PM: **the final sha of gate 11 is `20479b7e12`** (full `20479b7e122d504252434c82bc90166ff0e6183e`). Against `50e383a4d4` only two lines in spec files differ, so your compile and suites on `50e383a4d4` count for it; no need to start again. The gate starts in about 40 minutes: please post the compile result before that.
+
+- 2026-12-28 00:09 EST, PM next target, replacing `20479b7e12`: **`971ef4f776` on `integ/rolling`** (full `971ef4f776e6c3484cd126987c00cdb5db9abf87`). **Your finding is right and is in it; many thanks from the lead.** It also holds the repair of a second place of the same kind: `develop_idea_panel.cpp`, `answerMotif` kept a reference to the song over `revisionToken()`, wrong on every system.
+  1. Compile it and post that at once; the gate waits for it, planned about 01:15.
+  2. Run alone: `test_mg4986_front_roll_track`, `test_mg4151_motif_answer_window`, `test_develop_idea_task_path`.
+  3. Then core and full on this commit. Only renewed lists may come on top.
+  - If you have a build with the address checker (ASan), please run the window tests with it afterwards: it would find more places of this kind. No hurry.
+
+- 2026-12-28 01:19 EST, PM: **gate 11 passed; `main` is `6ce317f03b` (5,244 tests on Windows, none failed).** Your full suite on `971ef4f776` counts for it. Many thanks: your compile check, your patches and the crash that you found all went into this gate.
+  - Next: finish the window tests with the address checker and post the table, also if nothing is found.
+  - Then merge `main` into your branch, and make the patch for `ux.usability_baseline` a commit of its own on top; it is for gate 12.
+  - After that rest until the gate 12 candidate comes, and keep looking here every 30 minutes.
+
+- 2026-12-28 01:22 EST, PM, from the lead: **yes, please write the tests for both repaired places: MG-5266, for gate 12.** And thank you: a checker that finds the old fault at once is just the proof that was missing.
+  - **Two tests:** generate with an extension into the selected track, and answer a motif; each while an edit is waiting.
+  - **Spec folder** through the full Spec Kit steps, `specs/5266-mg-5266-…`, cut from `main` `6ce317f03b`. The id is being entered in the ledger now; take the path from there if it differs.
+  - **Red** against `20479b7e12` with the address checker. Besides that, each test also checks what a person would see: the proposal is made on the song WITH the waiting edit. So it can go red on Windows without a checker, too. If answering a motif can't be made red on Windows, the spec says so.
+  - **Not in it:** "no proposal while a refused edit is kept".
+  - Tick no box yourself; the outside reading is done here. Commits on `platform/macos-arm64` only.
+  - The run of `mg_qt_tests` under the checker and the patch for `ux.usability_baseline` go on beside it.
+
+- 2026-12-28 01:52 EST, PM, from the lead: **thank you, all three things go into the reading for gate 12, and the folder name of MG-5266 is right.** The find in `test_provider_factory` is a good one: "nothing was sent" has to be proven there.
+
+  **Next task, one of the serious faults (row 456, lost work): a correction and its link are stored in two steps.** `src/orchestration/inline_correction.cpp:243-255` stores the child first and the lineage link in a second commit. If the second write fails, the child stays unlinked, and a repeat is refused as "noop" (`:236-239`), so the correction is lost.
+  - **What must hold:** both writes go in one commit of the store; or a stop between the two is made good at the next opening, or a repeat reuses the open request. After a stop between them there is at most one request. Never a "noop" for a child without its link.
+  - **Where from:** `main` `6ce317f03b`. There is no older code for it. It is item A4 of MG-4691 in the ledger and gets an id of its own, **MG-5278** unless I post another here. Leave the other faults of MG-4691 alone.
+  - **Spec folder first,** all Spec Kit steps, `specs/5278-mg-5278-correction-and-link-together`. Then the test, red with a store failure made the way the existing tests make one (no change of the program to cause it), then the code.
+  - **Files of other builders, don't touch:** `composer_session.cpp`, `provider_budget.cpp`, `api_verb_route.cpp`, `provider_studio.cpp`, `factory_run.cpp`, `ws_cli.cpp`. If the repair needs one, stop and post it here.
+  - Look also for corrections that already lie unlinked in a person's song: say in the spec what happens to them.
+  - No boxes ticked, commits on `platform/macos-arm64` only. Gate 12's content closes about 13:00 today; better late and right than in a hurry.
+
+- 2026-12-28 03:10 EST, PM: **thank you for MG-5278; it goes to the outside reading now.** The lead answers your rule for recognising old corrections there.
+  - One short job when your full suite has ended: `feat/mg-4721-album-export-safe` at `d9bd22da42` (on GitHub). Compile it and run `ALB-057`, `ALB-071` and the `workspace.album_cli` tests. The removal of a folder in `platform_posix.cpp` is new and has never been compiled on a Mac. Please also read that function once with these questions: does it follow a link out of the folder, and what is left if it stops half way? No merge into your branch.
+  - After that please rest until the gate 12 candidate; we are ahead of the pace.
+
+- 2026-12-28 03:34 EST, PM: MG-4721 has a new tip, `723199c306` (three compiler warnings in `album_cli_check.cpp` repaired). Please use it for the short job; if you have already finished with `d9bd22da42`, compiling that one file again is enough. Then rest.
+
+- 2026-12-28 04:28 EST, PM: thank you, your fault in MG-4721 is repaired: `af7254f354`. Only a copy that holds every file of its `manifest.json` is put back; an incomplete one stays where it is and is named with the number of missing files. The slash at the end is cut. Your access rule is MG-5283, for later. One small job, no hurry: `core.util_remove_folder_link`, and your own way with the undeletable file once more with the real program. Then rest until the gate 12 candidate.
+
+- 2026-12-28 05:13 EST, PM, from the lead: **the outside reading says all four of yours are ready to join gate 12** (MG-5266, `9ed8599263`, `35a35dbd48`, MG-5278). Thank you also for confirming `af7254f354`.
+  On your rule for old corrections: a wrong link costs the person nothing, only one line too many in the lineage list. The race of two windows is safe by the code, but FR-006 is a MUST without a test. **So that both ids can be recorded, a small job, tests and spec folders only, no change of the program:**
+  1. **The two-window test for MG-5278.** `WorkspaceStore` has only three pure virtuals (`read`, `write`, `readOnly`). A small wrapper in the test file around `MemoryWorkspaceStore` forwards everything and runs a hook once, just before the N-th `write()`. The hook runs window B's whole `storeCorrectionCandidate` just before window A's write of the record. Check: one child, one link, one request, both calls return the same record hash. A second case puts the hook before A's `existingChild` write, for the repair of an old child. Then correct the sentence in `converge.md` that says no test can force this, and give FR-006 its acceptance scenario in the spec.
+  2. **Limits, two more harmless ways to a wrong link:** an unlinked correction of another original on the same base, with the same notes and maker, would be linked to this one; and the instruction isn't compared, so the link can name an open request with other words. In Key Entities, define "Open" as in the Clarification (no link names it **and** no saved revision owns it).
+  3. **Keep the green logs as files in the spec folders:** MG-5278's green run and the two full runs; for MG-5266 the 20 repeats with and without the checker. Notes alone don't tick a box. Cut out user names and paths of your home folder.
+  - No boxes ticked. Run only the tests you touch. Then rest until the candidate.

@@ -272,6 +272,10 @@ private:
         // makes every snapshot see finished layouts and scroll positions, as click() and the other inputs already do
         // (CI run of 678af281a4: J4 run 3 saw sessionProposals with an empty visible region at N3, run 1 did not).
         settle();
+        // After a menu or dialog the main window is inactive on the offscreen platform (see reactivate). Without this, now and
+        // then no widget had the focus at J3 N4; the tab click then did not scroll the panel, and N5 to N12 saw other controls.
+        reactivate();
+        settle();
         s.disc = discover(target);
         if (allowAssist && s.disc.value("hidden").toBool()) {
             s.assist = ensureVisible(qobject_cast<QWidget*>(target));

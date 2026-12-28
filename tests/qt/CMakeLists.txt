@@ -1876,6 +1876,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4151: the Develop idea panel answers a motif as a pending proposal with its relation report, and refuses empty
     # source bars and locked answer bars with the reason (tests/gui/test_mg4151_motif_answer_window.cpp, offscreen).
     set_tests_properties(test_mg4151_motif_answer_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    # MG-5266: an extension's proposal and a motif's answer are made on the song with the edit that still waits to be stored
+    # (tests/gui/test_mg5266_waiting_edit_proposals.cpp, offscreen).
+    set_tests_properties(test_mg5266_waiting_edit_proposals PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
     # MG-4048: Vary with AI keeps the answers already paid for (tests/gui/test_mg4048_vary_keeps_paid.cpp, offscreen,
     # MOCK models list and MOCK Claude adapter behind the real chain; no network).
     add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)
