@@ -58,6 +58,7 @@ own in a temporary folder.
 
 - [ ] T015 [US3] Test `lock_has_an_owner`: the first writer stands still, its lock is taken over, the second writes, a third waits; the first wakes: `ws.consent.store_busy`, the file has the second's bytes, the lock of the second is there, the third did not get in beside it; two writers at one dead lock, before and after the second look (MG-4642) (FR-008, SC-005), tests/core_standalone/mg4365_withdrawal_check.cpp
 - [ ] T016 [US3] The owner's word in the lock, read before the replacement and before the removal; a look and a removal are one step for all programs, src/workspace/consent_store.cpp
+- [ ] T028 [US3] Session 2026-12-28: a program is killed while it holds the lock, or an older version left its lock: the last part of `lock_has_an_owner`; a withdrawal holds at once, a yes gets in when the lock is older than 60 seconds or its time lies in the future (the clock was set back) (FR-006, FR-008), tests/core_standalone/mg4365_withdrawal_check.cpp, src/workspace/consent_store.cpp
 
 ## Phase 5b: User Story 4 - Withdraw on the command line (P2)
 

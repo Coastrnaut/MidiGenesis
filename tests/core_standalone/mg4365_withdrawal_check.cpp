@@ -167,6 +167,13 @@ int childWriter(const std::vector<std::string>& a) {
     return 0;
 }
 
+// child-killed <store>: ends like a killed program while it holds the lock of the shared file.
+int childKilled(const std::vector<std::string>& a) {
+    ConsentStoreFile store(pathFromUtf8(a[1]));
+    (void)store.update([](ConsentSnapshot&) -> Status { platform::terminateNow(9); });
+    return 0;
+}
+
 // ---- the ways on which something goes to an AI ----
 
 class Keeper final : public ai::ModelProvider {
@@ -738,6 +745,42 @@ int lockHasAnOwner(const std::string& self, const fs::path& work) {
         EXPECT(record(first, "first-waiter") == "ok" && meanwhile == "ws.consent.store_busy", "only one takes the dead lock away: " + meanwhile);
         EXPECT(modelCounts("first-waiter") && !modelCounts("between") && !fs::exists(lock), "its consent is there and its lock is gone");
     }
+    // A program was killed while it held the lock, or an older version left its lock ("<number>\r\n"): a withdrawal holds at
+    // once all the same, and a yes gets in as soon as the lock is older than 60 seconds or its time can't be true.
+    struct Left {
+        const char* name;
+        std::function<void()> leave;
+    };
+    const std::vector<Left> leftLocks{
+        {"killed", [&] {
+             OtherProgram dead(self, {"child-killed", pathToUtf8(store)});
+             EXPECT(dead.wait().exitCode == 9, "the other program is killed while it holds the lock");
+         }},
+        {"older version", [&] { writeAll(lock, "4242\r\n"); }},
+        {"older version, no Windows", [&] { writeAll(lock, "4242\n"); }},
+        {"a word with the line end of Windows", [&] { writeAll(lock, "4242 0123456789abcdef0123456789abcdef\r\n"); }},
+        {"empty", [&] { writeAll(lock, ""); }},
+    };
+    for (const Left& l : leftLocks) {
+        const std::string name = l.name;
+        std::error_code ec;
+        fs::remove(lock, ec);
+        EXPECT(record(file, "before") == "ok" && modelCounts("before"), name + ": a consent stands");
+        l.leave();
+        EXPECT(fs::exists(lock), name + ": the lock is left");
+        const auto w = file.withdraw(Withdrawal::all("cli"));
+        EXPECT(w.stored.ok() && !modelCounts("before"), name + ": a withdrawal holds at once, beside the lock");
+        EXPECT(record(file, "early") == "ws.consent.store_busy", name + ": a new lock may belong to a program that is writing");
+        for (const auto age : {std::chrono::seconds(61), std::chrono::seconds(-7200)}) {  // the second: the clock was set back since
+            const std::string when = name + (age.count() > 0 ? ", old" : ", from the future");
+            if (!fs::exists(lock)) l.leave();
+            fs::last_write_time(lock, fs::file_time_type::clock::now() - age, ec);
+            EXPECT(!ec, when + ": the lock has that time");
+            const std::string model = "after " + std::to_string(age.count());
+            EXPECT(record(file, model.c_str()) == "ok" && modelCounts(model.c_str()) && !fs::exists(lock), when + ": a yes takes the lock over");
+            EXPECT(file.withdraw(Withdrawal::all("cli")).cleared.ok() && !modelCounts(model.c_str()), when + ": and a withdrawal clears the file again");
+        }
+    }
     return g_failures;
 }
 
@@ -958,6 +1001,7 @@ MG_TEST_MAIN_ARGS(mg4365_withdrawal_check, int argc, char** argv) {
     const std::vector<std::string> a(argv + 1, argv + argc);
     if (a.size() == 4 && a[0] == "child-withdraw") return childWithdraw(a);
     if (a.size() == 6 && a[0] == "child-writer") return childWriter(a);
+    if (a.size() == 2 && a[0] == "child-killed") return childKilled(a);
     if (a.size() < 2) return 2;
     const std::string self = argv[0], which = a[0];
     const fs::path work = pathFromUtf8(a[1]) / which;

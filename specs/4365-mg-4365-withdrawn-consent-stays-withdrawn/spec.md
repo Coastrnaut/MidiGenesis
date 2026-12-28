@@ -79,6 +79,16 @@ At the join with MG-5234, by the lead.
 - Q: Does a studio with a profile of its own (MG-5234) share the withdrawals of the person? → A: No. The record lies beside the consent file, so it is
   in the profile. "Revoke all" there takes nothing from the person, and the other way round (FR-001).
 
+### Session 2026-12-28
+
+By the lead, after the first build.
+
+- Q: A program is killed while it holds the lock. Is the store busy for good? → A: No. A withdrawal is stored without the lock and holds at once. A yes is
+  refused as "busy" for at most 60 seconds; then the next writer takes the lock over. The age decides, not the process number: a number can belong to
+  another program by then (FR-006, FR-008).
+- Q: And a lock with a time in the future, because the clock was set back? → A: It is taken over too, when that is more than 60 seconds. Its writer, if it
+  still lives, sees that the lock is no longer its own and writes nothing (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Withdrawn stays withdrawn (Priority: P1)
@@ -174,7 +184,9 @@ A person works on the command line, or on a computer without a window. They take
 - The person deletes the record of withdrawals by hand, or restores an old backup of the folder: consents that were given after a withdrawal show that
   some are missing, and then no consent in the same file counts. A consent from before every withdrawal can't show it. This stays a limit
   (Assumptions). The same holds when the folder is replaced by a plain file.
-- A program died while it held the store: its lock is taken over after 60 seconds, by one waiting program only. Where the system can't give programs a
+- A program died while it held the store: its lock is taken over after 60 seconds, by one waiting program only, whatever the lock says, also one of an
+  older version. A lock whose time lies more than 60 seconds in the future (the clock was set back) is taken over as well. A withdrawal waits for none
+  of this. Where the system can't give programs a
   shared lock, the old lock stays, and every yes is refused as "busy" until the lock file is removed by hand; withdrawals need no lock.
 - An older version of the program removes an old lock in its own way and can still take a new one away; both programs have to be of this version.
 - An older version of the program: it doesn't know the record. What it writes counts here as given before every withdrawal. What it sends itself can't
