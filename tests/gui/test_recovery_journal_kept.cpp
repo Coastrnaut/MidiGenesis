@@ -240,8 +240,7 @@ private slots:
             MainWindow w(opts(d));
             QVERIFY(!w.checkRecovery());
             if constexpr (mg::test::kHoldsBlock) {
-                QVERIFY2(w.statusText().contains("can't be moved aside") && w.statusText().contains("a later crash is not offered"),
-                         qPrintable(w.statusText()));
+                QVERIFY2(w.statusText().contains("can't be moved aside") && w.statusText().contains("recovery.mgj"), qPrintable(w.statusText()));
                 QVERIFY(QDir(d.path()).entryList({"recovery.unreadable-*"}, QDir::Files).isEmpty());
                 w.document()->setComposition(song(5), "new work");
                 QVERIFY(w.document()->autosave().ok());

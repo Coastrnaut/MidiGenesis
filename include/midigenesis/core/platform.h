@@ -136,6 +136,9 @@ std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder);
 // Renames a finished folder; `to` must not exist. Waits for a held file in it, on the window's thread up to 1 s (ruling 463). io.rename:
 // "another program has <file name> open", else the system's reason. Messages name no folder.
 mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to);
+// MG-4496 (N2): renames a file only when no file has the name `to`, in one system step where the system offers one. Waits for a held
+// file (this thread's limit). io.exists: the name is taken; io.rename: "another program has it open", else the system's reason.
+mg::Status renameFileNoReplace(const std::filesystem::path& from, const std::filesystem::path& to);
 
 // ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
 // One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<pid>-<counter>.tmp` in

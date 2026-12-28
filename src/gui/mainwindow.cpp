@@ -1785,47 +1785,83 @@ void MainWindow::applyFollowPlayhead(bool on) {
 }
 
 bool MainWindow::checkRecovery() {
-    if (!doc_->hasRecovery()) {
-        // MG-4496: a file that can't be read is said plainly and kept, never written or deleted. Ruling 510 (R1): it is moved aside, so
-        // the usual journal goes on and a later crash is offered; only when it can't be moved does this window write beside it.
-        if (const auto why = doc_->unreadableRecovery()) {
-            const QString path = QDir::toNativeSeparators(doc_->journalPath());
-            const QString reason = QString::fromStdString(why->message);
-            const QString aside = doc_->setAsideUnreadableJournal();
-            QString said;
-            if (!aside.isEmpty()) {
-                said = tr("The recovery file %1 can't be read (%2). It is moved to %3 and kept; delete it if you don't need it.")
-                           .arg(path, reason, QDir::toNativeSeparators(aside));
-            } else {
-                said = tr("The recovery file %1 can't be read (%2). It is kept; delete it if you don't need it.").arg(path, reason);
-                if (!doc_->keepJournalForLater()) said += " " + tr("Autosave is off in this window because no free journal name was found.");
-            }
-            statusBar()->showMessage(said);
+    using Look = StudioDocument::RecoveryLook;
+    if (doc_->workspaceService() || doc_->journalPath().isEmpty()) return false;
+    const auto native = [](const QString& p) { return QDir::toNativeSeparators(p); };
+    // MG-4496: every file is read once (second reading, F1). An io.* error never moves a file; a damaged one is moved aside (ruling 510,
+    // R1); one of a newer version stays (N3).
+    QStringList said;
+    const QString home = doc_->journalPath();
+    const Look first = StudioDocument::lookAtRecovery(home);
+    bool homeKept = false;
+    if (first.kind == Look::Kind::Damaged) {
+        bool gone = false;
+        const QString aside = StudioDocument::setAsideUnreadableJournal(home, &gone);
+        if (!aside.isEmpty()) {
+            said << tr("The recovery file %1 can't be read (%2). It is moved to %3 and kept; delete it if you don't need it.")
+                        .arg(native(home), first.reason, native(aside));
+        } else if (!gone) {  // N1: gone means another window moved it first; nothing to say
+            said << tr("The recovery file %1 can't be read (%2) and can't be moved aside. It is kept; delete it if you don't need it.")
+                        .arg(native(home), first.reason);
+            homeKept = true;
         }
+    } else if (first.kind == Look::Kind::CantOpenNow) {
+        said << tr("The recovery file %1 can't be opened now (%2). It is kept; the next start tries it again.").arg(native(home), first.reason);
+        homeKept = true;
+    } else if (first.kind == Look::Kind::Newer) {
+        said << tr("The recovery file %1 was written by a newer version of the studio (%2). It is kept where it is.").arg(native(home), first.reason);
+        homeKept = true;
+    }
+    // Ruling 511: the files that windows wrote beside a kept one are offered too, unless a running window uses them; the newest song
+    // is offered, the others stay and are named.
+    std::vector<Look> songs;
+    if (first.kind == Look::Kind::Song) songs.push_back(first);
+    QStringList others;
+    for (const QString& beside : doc_->besideJournals()) {
+        Look look = StudioDocument::lookAtRecovery(beside);
+        if (look.kind == Look::Kind::Song) songs.push_back(std::move(look));
+        else if (look.kind != Look::Kind::Missing) others << native(beside);
+    }
+    std::size_t newest = 0;
+    for (std::size_t k = 1; k < songs.size(); ++k)
+        if (songs[k].written > songs[newest].written) newest = k;
+    for (std::size_t k = 0; k < songs.size(); ++k)
+        if (k != newest) others << native(songs[k].path);
+    if (!others.isEmpty()) said << tr("Other recovery files are kept: %1.").arg(others.join(", "));
+    const auto show = [&](const QString& outcome) {
+        QStringList all = said;
+        if (!outcome.isEmpty()) all.prepend(outcome);
+        if (!all.isEmpty()) statusBar()->showMessage(all.join(" "));
+    };
+    if (songs.empty()) {
+        if (homeKept && !doc_->keepJournalForLater()) said << tr("Autosave is off in this window because no free journal name was found.");
+        show(QString());
         return false;
     }
+    const Look& offered = songs[newest];
+    if (offered.path != home) doc_->useJournal(offered.path);  // this window takes over the file it offers
     // MG-1632: Restore, Keep for later (Escape, close) or a confirmed Discard; the outcome goes to the status line.
     const JournalOffer answer = recoveryOffer_ ? recoveryOffer_() : JournalOffer::Keep;
     if (answer == JournalOffer::Restore) {
-        auto st = doc_->recover();
-        statusBar()->showMessage(st ? tr("Restored the last autosaved state from the recovery journal.")
-                                    : tr("Could not restore the recovery journal: %1. The journal is kept.").arg(QString::fromStdString(st.error().message)));
+        auto st = doc_->recoverFrom(*offered.song);
+        show(st ? tr("Restored the last autosaved state from the recovery journal.")
+                : tr("Could not restore the recovery journal: %1. The journal is kept.").arg(QString::fromStdString(st.error().message)));
         return st.ok();
     }
     if (answer == JournalOffer::Discard) {
         const QString path = doc_->journalPath();
         doc_->clearJournal(true);  // the person confirmed the discard (or code declined the offer)
         if (!QFileInfo::exists(path)) {
-            statusBar()->showMessage(tr("Discarded the recovery journal."));
+            show(tr("Discarded the recovery journal."));
             return false;
         }
-        statusBar()->showMessage(tr("The recovery journal could not be deleted; it is kept."));
+        show(tr("The recovery journal could not be deleted; it is kept."));
     }
     // Kept: this window autosaves beside it, so the kept journal is offered unchanged at the next start.
     if (doc_->keepJournalForLater())
-        statusBar()->showMessage(tr("Kept the recovery journal for later; it will be offered again at the next start."));
+        show(tr("Kept the recovery journal for later; it will be offered again at the next start."));
     else
-        statusBar()->showMessage(tr("Kept the recovery journal for later; autosave is off in this window because no free journal name was found."));
+        show(tr("Kept the recovery journal for later; autosave is off in this window because no free journal name was found."));
     return false;
 }
 

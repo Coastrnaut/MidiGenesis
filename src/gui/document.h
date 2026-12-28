@@ -131,15 +131,33 @@ public:
     Status save(const QString& path);
     Status load(const QString& path);
     // Recovery journal (autosave, legacy mode). Cleared on successful save and on clean shutdown.
-    void setJournalPath(const QString& p) { journalPath_ = p; }
+    // MG-4496 (ruling 511): the window also marks the path as in use (this process and, by a named lock, the others), so that no other
+    // start offers a file a running window writes.
+    void setJournalPath(const QString& p);
     QString journalPath() const { return journalPath_; }
     Status autosave();
     bool hasRecovery() const;
-    // MG-4496: why a recovery journal that exists and isn't empty gives no song; nothing when it gives one or there is none.
-    std::optional<Error> unreadableRecovery() const;
-    // MG-4496 (ruling 510, R1): moves that file aside, bytes unchanged, under a name no file has ("recovery.unreadable-<UTC>.mgj"), so this
-    // window and later ones go on with the usual journal and a later crash is offered. Returns the new path; empty when it couldn't be moved.
-    QString setAsideUnreadableJournal();
+    // MG-4496: what the start finds in one recovery file, read once (second reading, F1). CantOpenNow: an io.* error (another program has
+    // it open, or the right is missing): never moved. Newer: written by a newer version (N3): never moved. Damaged: no song for any other
+    // reason (journal.empty, json.*, schema.*): moved aside.
+    struct RecoveryLook {
+        enum class Kind { Missing, Song, CantOpenNow, Damaged, Newer };
+        Kind kind = Kind::Missing;
+        QString path;
+        QString reason;
+        QDateTime written;
+        std::optional<Composition> song;
+    };
+    static RecoveryLook lookAtRecovery(const QString& path);
+    // MG-4496 (ruling 511): the files `<stem>-N<ext>` beside the usual journal that no running window uses, N from 2 to 99.
+    QStringList besideJournals() const;
+    // MG-4496 (ruling 510, R1; N1, N2): moves a damaged file aside, bytes unchanged, under a name no file has
+    // ("recovery.unreadable-<UTC>.mgj"). Returns the new path; empty when it couldn't be moved, with `gone` true when the file isn't there
+    // any more (another window moved it first).
+    static QString setAsideUnreadableJournal(const QString& path, bool* gone);
+    // MG-4496: this window takes over the file it offers, and restores from what was read at the start.
+    void useJournal(const QString& path) { setJournalPath(path); }
+    Status recoverFrom(const Composition& song);
     Status recover();
     // MG-345: the journal path is shared by studio windows of the same user, so a window clears it only when it wrote
     // (or recovered) it itself during this run, unless `force` (the person explicitly declined the recovery offer).
@@ -600,6 +618,8 @@ private:
     bool offThreadAllowed_ = true;  // MG-547
     MemoryBudget budget_;           // MG-548
     bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
+    struct JournalClaim;
+    std::shared_ptr<JournalClaim> journalClaim_;  // MG-4496 (ruling 511): the journal path in use by this window
     std::uint64_t legacySeq_ = 1;
     std::string importMark_;  // MG-4036: the current import's mark (memory only)
     // MG-4036 (reader finding 2026-12-22): set while an edit of the song shown is applied (apply, setComposition, an

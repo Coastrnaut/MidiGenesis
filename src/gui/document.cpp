@@ -1007,33 +1007,121 @@ Status StudioDocument::autosave() {
 
 bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty() && QFileInfo::exists(journalPath_) && RecoveryJournal(journalPath_.toStdString()).recoverLatest().ok(); }
 
-std::optional<Error> StudioDocument::unreadableRecovery() const {
-    const QFileInfo file(journalPath_);
-    if (ws_ || journalPath_.isEmpty() || !file.isFile() || file.size() == 0) return std::nullopt;
-    const auto song = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
-    return song.ok() ? std::nullopt : std::optional<Error>(song.error());
+// ---- MG-4496: the recovery files at the start --------------------------------------------------------------------------
+namespace {
+QString journalKey(const QString& path) { return QDir::cleanPath(QFileInfo(path).absoluteFilePath()).toLower(); }
+std::mutex& claimsMutex() {
+    static std::mutex m;
+    return m;
+}
+std::multiset<QString>& claimsHere() {  // the journal paths that windows of this process use
+    static std::multiset<QString> s;
+    return s;
+}
+std::string journalLockName(const QString& key) { return "mg-journal-" + sha256Hex(key.toStdString()).substr(0, 16); }
+// The stem without a trailing "-N" (N 2..99): "recovery-3" gives "recovery".
+QString journalStem(const QFileInfo& file) {
+    const QString base = file.baseName();
+    const int dash = base.lastIndexOf('-');
+    bool number = false;
+    const int n = dash > 0 ? base.mid(dash + 1).toInt(&number) : 0;
+    return number && n >= 2 && n <= 99 ? base.left(dash) : base;
+}
+}  // namespace
+
+struct StudioDocument::JournalClaim {
+    QString key;
+    platform::NamedProcessLock lock;
+    explicit JournalClaim(QString k) : key(std::move(k)), lock(journalLockName(key)) {
+        {
+            const std::lock_guard<std::mutex> hold(claimsMutex());
+            claimsHere().insert(key);
+        }
+        (void)lock.acquire(false);  // another process may hold it already: then both use it, as before this feature
+    }
+    ~JournalClaim() {
+        const std::lock_guard<std::mutex> hold(claimsMutex());
+        if (const auto it = claimsHere().find(key); it != claimsHere().end()) claimsHere().erase(it);
+    }
+};
+
+void StudioDocument::setJournalPath(const QString& p) {
+    journalPath_ = p;
+    journalClaim_.reset();
+    if (!p.isEmpty()) journalClaim_ = std::make_shared<JournalClaim>(journalKey(p));
 }
 
-QString StudioDocument::setAsideUnreadableJournal() {
-    if (ws_ || journalPath_.isEmpty()) return {};
-    const QFileInfo file(journalPath_);
+StudioDocument::RecoveryLook StudioDocument::lookAtRecovery(const QString& path) {
+    RecoveryLook look;
+    look.path = path;
+    const QFileInfo file(path);
+    if (path.isEmpty() || !file.isFile() || file.size() == 0) return look;
+    look.written = file.lastModified();
+    auto song = RecoveryJournal(path.toStdString()).recoverLatest();
+    if (song.ok()) {
+        look.kind = RecoveryLook::Kind::Song;
+        look.song = std::move(song).take();
+        return look;
+    }
+    const Error& e = song.error();
+    if (e.code.rfind("io.", 0) == 0) {
+        if (!QFileInfo::exists(path)) return look;  // gone in between (N1): nothing to say
+        look.kind = RecoveryLook::Kind::CantOpenNow;
+        const bool held = !platform::heldFile(mg::pathFromUtf8(path.toStdString())).empty();
+        look.reason = held ? QString::fromUtf8(platform::kHeldText.data(), int(platform::kHeldText.size())) : QString::fromStdString(e.message);
+        return look;
+    }
+    look.kind = e.code == "schema.unknown_version" ? RecoveryLook::Kind::Newer : RecoveryLook::Kind::Damaged;
+    look.reason = QString::fromStdString(e.message);
+    return look;
+}
+
+QStringList StudioDocument::besideJournals() const {
+    QStringList found;
+    if (ws_ || journalPath_.isEmpty()) return found;
+    const QFileInfo home(journalPath_);
+    const QString suffix = home.completeSuffix().isEmpty() ? QString() : "." + home.completeSuffix();
+    const QString stem = journalStem(home);
+    const QString own = journalKey(journalPath_);
+    for (int n = 2; n <= 99; ++n) {
+        const QString candidate = home.dir().filePath(stem + "-" + QString::number(n) + suffix);
+        if (!QFileInfo::exists(candidate)) continue;
+        const QString key = journalKey(candidate);
+        if (key == own) continue;
+        {
+            const std::lock_guard<std::mutex> hold(claimsMutex());
+            if (claimsHere().count(key) > 0) continue;  // a window of this process writes it
+        }
+        platform::NamedProcessLock probe(journalLockName(key));
+        if (!probe.acquire(false) && !probe.createFailed()) continue;  // a running window of another process writes it
+        found << candidate;
+    }
+    return found;
+}
+
+QString StudioDocument::setAsideUnreadableJournal(const QString& path, bool* gone) {
+    if (gone) *gone = false;
+    if (path.isEmpty()) return {};
+    const QFileInfo file(path);
     const QString suffix = file.completeSuffix().isEmpty() ? QString() : "." + file.completeSuffix();
     const QString stamp = QDateTime::currentDateTimeUtc().toString("yyyyMMdd'T'HHmmss'Z'");
+    const auto from = mg::pathFromUtf8(path.toStdString());
     for (int n = 1; n <= 99; ++n) {
         const QString target =
-            file.dir().filePath(file.baseName() + ".unreadable-" + stamp + (n > 1 ? "-" + QString::number(n) : QString()) + suffix);
-        if (QFileInfo::exists(target)) continue;
-        const auto from = mg::pathFromUtf8(journalPath_.toStdString());
-        const auto to = mg::pathFromUtf8(target.toStdString());
-        std::error_code ec;
-        const bool moved = platform::tryWhileHeld({from}, [&] {  // a scanner may hold it for a moment (MG-5245)
-            ec.clear();
-            std::filesystem::rename(from, to, ec);
-            return !ec;
-        });
-        return moved ? target : QString();
+            file.dir().filePath(journalStem(file) + ".unreadable-" + stamp + (n > 1 ? "-" + QString::number(n) : QString()) + suffix);
+        const Status st = platform::renameFileNoReplace(from, mg::pathFromUtf8(target.toStdString()));  // N2: never over a file
+        if (st.ok()) return target;
+        if (st.error().code == "io.exists") continue;
+        break;
     }
+    if (gone) *gone = !QFileInfo::exists(path);
     return {};
+}
+
+Status StudioDocument::recoverFrom(const Composition& song) {
+    if (auto st = loadSong(song, "recovered from journal"); !st.ok()) return st;
+    journalWritten_ = true;  // MG-345: the recovered journal is now this window's
+    return okStatus();
 }
 
 Status StudioDocument::recover() {
@@ -1054,15 +1142,26 @@ bool StudioDocument::keepJournalForLater() {
     if (journalPath_.isEmpty()) return false;
     const QFileInfo kept(journalPath_);
     const QString suffix = kept.completeSuffix().isEmpty() ? QString() : "." + kept.completeSuffix();
+    const QString stem = journalStem(kept);  // MG-4496: beside "recovery-3.mgj" too the names are "recovery-N.mgj"
     for (int n = 2; n <= 99; ++n) {
-        const QString candidate = kept.dir().filePath(kept.baseName() + "-" + QString::number(n) + suffix);
-        if (!QFileInfo::exists(candidate)) {
-            journalPath_ = candidate;
+        const QString candidate = kept.dir().filePath(stem + "-" + QString::number(n) + suffix);
+        if (QFileInfo::exists(candidate)) continue;
+        bool claimed = false;
+        {
+            const std::lock_guard<std::mutex> hold(claimsMutex());
+            claimed = claimsHere().count(journalKey(candidate)) > 0;
+        }
+        if (!claimed) {
+            platform::NamedProcessLock probe(journalLockName(journalKey(candidate)));
+            claimed = !probe.acquire(false) && !probe.createFailed();  // another studio chose it and hasn't written yet
+        }
+        if (!claimed) {
+            setJournalPath(candidate);
             journalWritten_ = false;
             return true;
         }
     }
-    journalPath_.clear();  // no free name: no autosave rather than writing into the kept journal
+    setJournalPath(QString());  // no free name: no autosave rather than writing into the kept journal
     journalWritten_ = false;
     return false;
 }
