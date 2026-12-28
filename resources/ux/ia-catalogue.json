@@ -1572,7 +1572,9 @@
    "keys": "Ctrl+1",
    "help": "Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline.",
    "moved_by": "MG-592",
-   "covers": [],
+   "covers": [
+    "dialog:QMessageBox:Start generation"
+   ],
    "reachable_today": true
   },
   {
