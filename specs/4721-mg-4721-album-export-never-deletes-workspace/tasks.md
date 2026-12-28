@@ -219,3 +219,12 @@ top-level `.DS_Store` does not count against an unchanged export (FR-013).
 - [ ] T071 [US2] In tests/scripts/album_cli_check.cpp add ALB-073: a file added to the set-aside copy during the removal pause keeps the copy whole, the file with its bytes (FR-016, research S1)
 - [ ] T072 [US2] In src/cli_ws/ws_cli.cpp run `notAnUnchangedExport` on the set-aside copy just before `removeFolderWhole`; a failure keeps it whole and named (FR-016)
 - [ ] T073 Plant p23 (the S1 check off: ALB-073 red) with T067
+
+## Phase: the Mac run at 723199c306 (FR-017, FR-012 trailing separator)
+
+- [ ] T074 [US2] In tests/scripts/album_cli_check.cpp add ALB-082 (a set-aside copy missing 3 of its 8 listed files is not put back, named with "3 of the 8", its 6 files unchanged, a whole album written) and ALB-083 (no manifest.json: not put back, named, unchanged) (FR-017)
+- [ ] T075 [US2] In tests/scripts/album_cli_check.cpp add ALB-084: `removeFolderWhole` given a link written as `link/` (and `link\` on Windows) refuses it as a link, the folder behind it keeps its file (FR-012)
+- [ ] T076 [US2] In src/cli_ws/ws_cli.cpp put the only set-aside copy back only when every file its manifest.json lists is there; otherwise print the owner-wording note with the missing count, or the no-manifest note, and go on (FR-017)
+- [ ] T077 [P] [US2] In src/platform/platform_windows.cpp and src/platform/platform_posix.cpp cut a trailing separator from the folder path at the start of `removeFolderWhole` (FR-012)
+- [ ] T078 Plant patches p24 (the completeness check off: ALB-082/083 red) and p25 (the trailing-separator cut off: ALB-084 red on macOS and Linux) in MidiGenesis-tmp/spec-handover/mg-4721/plants; written, not run
+- [ ] T079 Red run before T076/T077 and green run after, through the test token: `workspace.album_cli` and the other MG-4721 tests; logs in MidiGenesis-tmp/spec-handover/mg-4721/

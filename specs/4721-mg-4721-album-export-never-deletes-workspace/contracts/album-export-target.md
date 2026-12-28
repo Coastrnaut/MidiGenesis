@@ -40,6 +40,14 @@
   **owner wording**: "warning: the album is exported; the old folder could not be removed whole and is kept as
   '<set-aside name>': <N> of its files were removed (<up to three names> and <M> more) and <K> are kept". JSON adds
   `"old_folder_kept"` and `"old_files_removed": [<every removed name>]` (FR-005).
+- Before step 1, a stopped export's only set-aside copy with T missing (MG-4458 FR-002) is put back only when it holds every
+  file its manifest.json lists, each unchanged (FR-017). Otherwise it stays where it is and the command goes on as for a
+  missing T; stderr notice, **owner wording**: "note: the earlier album set aside as '<set-aside name>' is not put back: <N>
+  of the <M> files its manifest.json lists are missing, so it is kept where it is", or, with no readable manifest, "note:
+  the earlier album set aside as '<set-aside name>' is not put back: it has no readable manifest.json, so it is not known to
+  be whole; it is kept where it is".
+- The removal at 4 cuts a trailing `/` (and `\` on Windows) from the folder path first, so a link written as `link/` is
+  refused like `link` (FR-012).
 - Never removed or renamed: DIR, any folder that existed before the run other than T itself when it is an unchanged
   earlier export (FR-013), and never a link or the folder
   it points to (FR-012 refuses a link target first).
@@ -53,7 +61,7 @@ changed", "the folder that should hold the export does not exist; create it firs
 
 ## Planted tests (workspace.album_cli)
 
-ALB-047..ALB-072, listed with their expected results in [quickstart.md](../quickstart.md).
+ALB-047..ALB-072, listed with their expected results in [quickstart.md](../quickstart.md); ALB-073..ALB-084 in the spec (FR-012, FR-015..FR-017).
 
 ## The FR-013 walk and .DS_Store (J4721d)
 

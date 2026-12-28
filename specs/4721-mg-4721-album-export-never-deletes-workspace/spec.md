@@ -106,6 +106,25 @@ decisions; research's reading of the ledger texts (MidiGenesis-tmp/research-r/JP
 - Q: Must the set-aside copy be checked once more right before it is removed? → A: Yes (research S1, relayed by the lead): the FR-013 check runs on the set-aside copy just before the removal; a file added or changed between the second check and the move keeps the copy whole and named (FR-016).
 - Q: Which of research's ledger-text findings (J.md) does MG-4721 cover at its tip? → A: Met at the tip: a person's `mix.wav` beside the manifest stops the export (FR-013); a folder that contains the workspace is refused (FR-001); a failed put-back names both folders and never says "nothing was changed" (FR-005); a target that appears without `--overwrite` is refused (FR-014). Left to MG-4458, built next on this branch: a stop between the two moves that leaves the only old copy under its set-aside name (it must be found, named and put back, never removed unasked), and the lock and second check of the swap. Changed files written by `studio album export` are MG-4478.
 
+### Session 2026-12-28 (lead after the Mac run at 723199c306)
+
+The Mac ran the real program: an export with `--overwrite` whose final removal of the old copy stopped after 3 of 9 files
+(one file could not be deleted) kept the other 6 under the set-aside name, with the right notice. Once the new folder was
+moved away, the next export put those 6 back as the album and said nothing about the 3 missing files. A power cut during the
+removal leaves the same state. Answered with reversible lead decisions.
+
+- Q: When may a stopped export's set-aside copy be put back as the album? → A: Only when it holds every file its
+  manifest.json lists, each unchanged (FR-017). A copy with any listed file missing, or with no readable manifest, is never
+  put back: it is kept where it is, named with how many listed files are missing (or that it has no readable manifest), and
+  the export goes on as for a missing target. The sentence is owner wording (contracts/album-export-target.md).
+- Q: Do the other users of the FR-013 check need the same completeness rule? → A: No. The `--overwrite` check of T, its
+  repeat just before T is set aside, and the FR-016 check before the final removal decide whether a folder may be replaced
+  or removed; a folder that lost some of its own files still holds nothing a person wrote, so replacing or removing it loses
+  no work. Only the put-back presents a folder as the album, so only the put-back needs it whole.
+- Q: How does the removal call treat a folder path written with a trailing separator? → A: The trailing `/` (and `\` on
+  Windows) is cut first, so a link or junction written as `link/` is refused like `link` and never followed (FR-012). Locked
+  folders on macOS that the check beforehand does not see ("may not be deleted" access rules) are MG-5283, not this feature.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An album export never deletes the workspace (Priority: P1)
@@ -212,6 +231,11 @@ key are as before and the marker is unchanged.
 - The final removal of the set-aside old target fails (a file in it is open or a folder in it is protected): the new album is
   in place, what is left of the old copy stays under its set-aside name, and the command names that folder (no silent
   leftover). Some old files may already be gone.
+- A stopped export's only set-aside copy lacks some of the files its manifest.json lists (its removal stopped part way, or
+  the power was cut during it), or has no readable manifest: it is not put back; it is kept where it is and named with how
+  many listed files are missing, and the export goes on as for a missing target (FR-017).
+- The final removal is given a set-aside folder written with a trailing separator that is a link or junction: refused like
+  the link without it, nothing behind it touched (FR-012).
 - A case-sensitive drive where DIR and a differently cased target are two folders: the target is not refused for case alone;
   the test states which rule it checked.
 
@@ -326,7 +350,18 @@ key are as before and the marker is unchanged.
   junction), with `ws.cli.exists`, before any workspace is opened; it MUST never rename, remove or write through the link or
   the folder it points to. The refusal text is owner wording (contracts/album-export-target.md). The link check is made again
   right before T is renamed (same refusal, nothing changed), and the final removal never follows a set-aside folder that is
-  itself a link or junction (FR-015 keeps it whole and named). (Outside reading of 12-28, finding 2.)
+  itself a link or junction (FR-015 keeps it whole and named). (Outside reading of 12-28, finding 2.) The removal call cuts a
+  trailing `/` (and `\` on Windows) from the folder path first, so `link/` is refused like `link` (Mac run at 723199c306;
+  planted test ALB-084).
+- **FR-017** (Mac run at 723199c306): A stopped export's only set-aside copy MUST be put back as T only when it holds every
+  file its manifest.json lists, each unchanged (the FR-013 check passes as well). When any listed file is missing, or the
+  copy has no readable manifest, it MUST NOT be put back: it stays under its set-aside name, untouched, and the command names
+  it with how many of the listed files are missing, or that it has no readable manifest (owner wording,
+  contracts/album-export-target.md); the export then goes on as for a missing target. The other users of the FR-013 check
+  (the `--overwrite` check of T, its repeat before T is set aside, FR-016) keep their rule: a folder that lost some of its
+  own files holds no person's work. Planted tests (FR-009): (v) ALB-082, 3 of the 8 listed files removed from the copy: not
+  put back, named with "3 of the 8", its 6 files unchanged, a whole album written; (w) ALB-083, manifest.json removed: not
+  put back, named, unchanged.
 
 ### Key Entities
 
