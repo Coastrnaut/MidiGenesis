@@ -35,10 +35,10 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 
 - Q: One window for all lost answers, or the box in each place? → A: The box in the place where the person was working: the Session tab
   and the Compose with AI tab. The person sees it beside the message about it.
-- Q: Which actions count as "a new paid request in that place"? → A: In the Session tab: starting a session with a model that can charge,
-  and resuming one. In Compose with AI: asking for a plan, asking for a new plan, and retrying a rate-limited request. Going on offline,
-  approving a plan and starting an offline session don't ask and leave the box alone. (Approving a plan can start a paid session; that start
-  asks about the Session tab's own box.)
+- Q: Which actions count as "a new request to a model in that place"? → A: In the Session tab: starting a session with a model, and
+  resuming one. (A free local model asks too: its run could bring an answer that needs the box.) In Compose with AI: asking for a plan, asking for a new plan, and retrying a rate-limited request. Going on offline,
+  approving a plan and starting an offline session don't ask and leave the box alone. (Approving a plan can start a session with a model;
+  that start asks about the Session tab's own box.)
 - Q: What happens to the box after the question before a new request? → A: Save writes the file and goes on, Discard goes on; both empty the
   box when the request begins. Go back changes nothing. So a box only ever holds answers of one run or one plan question.
 - Q: The run took a single answer but its checks then refused it, so no change is listed. Is it shown? → A: Yes. Only an answer with at least
@@ -107,7 +107,7 @@ tab, copies it or saves it.
    before anything is closed: save it as a file, discard it, or go back. Go back is the default and Escape, and keeps the studio open with
    the answer in it.
 2. **Given** the answer was saved as a file that still holds all of it, **When** the person closes the studio, **Then** nothing is asked.
-3. **Given** an answer in a box that isn't saved, **When** the person starts what would send a new paid request in that place, **Then** the
+3. **Given** an answer in a box that isn't saved, **When** the person starts what would send a new request to a model in that place, **Then** the
    same question comes first. After Go back nothing is sent and the answer stays.
 4. **Given** an answer in a box, **When** the person opens, imports or starts another song in this window, changes the branch, or
    uses Undo, **Then** the answer stays in the box: nothing that was only shown is lost by it.
@@ -124,7 +124,7 @@ tab, copies it or saves it.
 - The answer holds something like a key or a mail address: the box says so above Save, as today.
 - Saving the copy fails: the box says why; the answer is still there, and closing still asks.
 - The person deletes the answer in the box: it is asked first when no file holds it.
-- A stand-in model's answer: shown the same way; no sentence says that a stand-in was charged.
+- A stand-in model's answer: shown the same way, with the same question.
 - The program or the computer stops: the answer is lost. The box says so before.
 - A song without a folder: the composer session keeps its changes in the window as today (MG-4399); this feature adds nothing there.
 - The failure also stops the run or the plan request from being marked as ended: the record keeps an unknown outcome, as today, and nothing
@@ -150,8 +150,8 @@ tab, copies it or saves it.
 - **FR-007**: The program MUST NOT write the answer to any file or record by itself. Only the person's Save writes it, where they choose.
 - **FR-008**: Closing the studio MUST ask about each such answer before anything is closed, unless a file that the person saved holds all of
   it. Go back MUST be the default and Escape and MUST leave everything open. When Windows ends its session nothing is asked.
-- **FR-009**: Before a new paid request in the same place (a session start or resume with a model that can charge; a plan request, a new
-  plan request or a retry), the same question MUST come first when no saved file holds the answer. After Go back nothing MUST be recorded,
+- **FR-009**: Before a new request to a model in the same place (a session start or resume with a model; a plan request, a new plan request
+  or a retry), the same question MUST come first when no saved file holds the answer. After Go back nothing MUST be recorded,
   booked or sent. Otherwise the box MUST be empty when the request begins.
 - **FR-010**: Another song in the same window, another branch, Undo and Redo MUST NOT remove the answer from the box.
 - **FR-011**: This feature MUST NOT send, resend, book or settle anything, and MUST NOT change the song.
@@ -172,7 +172,7 @@ tab, copies it or saves it.
   continuation) the text that the stand-in gave can be read in the window, copied and saved without a missing character.
 - **SC-002**: After such a failure 0 further requests leave, in each place.
 - **SC-003**: Closing asks exactly 1 question per unsaved answer box and 0 for a saved one; Go back keeps the answer in every case.
-- **SC-004**: 0 sentences on the screen say that an answer is lost or not shown while it is in a box.
+- **SC-004**: While an answer is in a box, 0 messages of that tab say that it is lost or not shown.
 - **SC-005**: 0 files hold an answer's text that the person didn't save, checked over the song folder and the application data folder of the
   tests.
 
