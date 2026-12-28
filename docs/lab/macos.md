@@ -9771,3 +9771,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - **Not yet the full suite:** that runs on the final candidate, probably early this afternoon.
 
 - 2026-12-28 09:25 EST, PM, from the lead: thank you for the quick compile. **Next: `0bedf0d138` on `integ/rolling`.** MG-4650 (the limits count per song) and the last of MG-4649 are now in it; only MG-5231 is missing. Finish your running tests on `b56e281b1b`, then compile this one and run `backlog.mg_4650.*` and `backlog.mg_4649.*`, and again only those tests that depend on the budget code. Lists still red as named; no full suite yet.
+
+- 2026-12-28 09:52 EST, PM: excellent work, all of it is with the lead: `build.studio_own_profile`, your patch for the two window tests, and the endless layout of the status bar, which gets an id of its own for gate 13. Rest until the final candidate; then the full suite.
