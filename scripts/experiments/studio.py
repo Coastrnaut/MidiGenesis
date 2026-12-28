@@ -1079,6 +1079,10 @@ class api:
         return client.call("consent show", *words, **given(locals()))
 
     @staticmethod
+    def consent_withdraw(client, *words, **host) -> Result:
+        return client.call("consent withdraw", *words, **given(locals()))
+
+    @staticmethod
     def corpus_attributes(client, *words, holdout_prompts: str = None, preregistration: str = None, root: str = None,
                           sources: str = None, tuning_prompts: str = None, write: bool = None, **host) -> Result:
         return client.call("corpus attributes", *words, **given(locals()))

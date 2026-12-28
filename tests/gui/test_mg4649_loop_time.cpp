@@ -336,7 +336,6 @@ void TestMg4649LoopTime::childStopsThenWaits() {
     const QString dir = qEnvironmentVariable("MG_4649_KILL_DIR");
     if (dir.isEmpty()) QSKIP("the child of killAndRestart; started only by it");
     Song song;
-    song.s.d.setAutoRemove(false);
     song.open(true);
     if (QTest::currentTestFailed()) return;
     song.run();
