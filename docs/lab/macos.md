@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 11:00 EST, macOS: **please don't start the gate on `819fabf18e` yet.** It compiles (core and full, no error, no warning), and **the seven tests you named are all green, but the new catalogue entry turns six others red that were green on `984d357062`:** `test_settings_window`, `core.shell_settings`, `governance.interface_index`, `governance.r6_studio_action_audit`, `docs.r6_studio_action_audit`, `governance.r6_cli_parity`. I ran them in addition, because my own first try with an entry of its own had hit some of the same ones. Details follow in a few minutes.
 - 2026-12-28 10:55 EST, macOS: **`40fe5ef7df`: compiles, and the two repaired tests are green** (`policy.repo_hygiene` in both builds, `core.gate_core_step_dropped_list` in core).
   - **For the three that are still red, here is a tested patch on top of `40fe5ef7df`.** With it, in the full build: every `governance.*`, `docs.*`, `policy.*` and `ux.*` test, the settings, and the tests of MG-4649, 4650 and 5250: 542 of 542 green (without the tests I always leave out).
     - `governance.temp_cleanup`: the two `setAutoRemove(false)` lines are gone; both "kill and restart" tests stay green.
