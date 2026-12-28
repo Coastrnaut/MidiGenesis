@@ -3,11 +3,13 @@
 // Usage: mg5271_killed_check <midigenesis> <plan.mgl> <work folder>. Prints "mg5271_killed_check: OK".
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -38,6 +40,8 @@ std::string revision(const fs::path& plan, const fs::path& project) {
     return r.exitCode == 0 ? r.out : "no revision: " + r.err;
 }
 
+bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+
 fs::path writePatch(const fs::path& file, const std::string& base, int program) {
     std::ofstream(file, std::ios::binary) << "{\"mgl_patch\":1,\"base_revision\":\"" << base
                                           << "\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"BASS\",\"program\":" << program << "}]}";
@@ -58,6 +62,19 @@ Song copyTo(const Song& from, const fs::path& folder) {
     fs::copy_file(from.plan, to.plan);
     fs::copy_file(from.project, to.project);
     return to;
+}
+
+// The names and the content of every file beside the song.
+std::string contents(const Song& song) {
+    std::vector<std::string> all;
+    for (const auto& e : fs::directory_iterator(song.plan.parent_path())) {
+        std::ifstream in(e.path(), std::ios::binary);
+        all.push_back(mg::pathToUtf8(e.path().filename()) + "\n" + std::string(std::istreambuf_iterator<char>(in), {}));
+    }
+    std::sort(all.begin(), all.end());
+    std::string text;
+    for (const auto& one : all) text += one;
+    return text;
 }
 
 // Runs the patch and stops it once the plan's time of change moves. False when it had ended by itself before that.
@@ -113,24 +130,35 @@ MG_TEST_MAIN_ARGS(mg5271_killed_check, int argc, char** argv) {
     const std::string after = revision(whole.plan, whole.project);
     check(before != after, "the change changes the song");
 
-    int stopped = 0, split = 0;
+    int stopped = 0, split = 0, told = 0;
     const int tries = 20;
     for (int i = 0; i < tries && !failures; ++i) {
         const Song song = copyTo(start, work / ("try" + std::to_string(i)));
         stopped += stopOnceThePlanIsNew(song, patch);
+        // Stopped between the two: the reading commands say so and write nothing; the next change says that it finished the save.
+        const bool between = has(run({"mgl", "revision", mg::pathToUtf8(song.plan), mg::pathToUtf8(song.project)}).err, "[mgl.pair.unfinished]");
         const std::string now = revision(song.plan, song.project);
         if (now != before && now != after) {
             ++split;
             continue;
         }
-        const auto next = run(song.patch(writePatch(work / "next.json", now, 41)));
+        writePatch(work / "next.json", now, 41);
+        if (between) {
+            ++told;
+            const std::string files = contents(song);
+            const auto dry = run({"mgl", "patch", mg::pathToUtf8(song.plan), mg::pathToUtf8(song.project), mg::pathToUtf8(work / "next.json"), "--dry-run"});
+            check(dry.exitCode == 0 && has(dry.err, "[mgl.pair.unfinished]"), "the dry run works with the finished state and says so: " + dry.err);
+            check(contents(song) == files, "the reading commands write nothing");
+        }
+        const auto next = run(song.patch(work / "next.json"));
+        check(has(next.err, "[mgl.pair.finished]") == between, "the next change says whether it finished the save: " + next.err);
         check(next.exitCode == 0, "the next change can be made: " + next.err);
         const std::string last = revision(song.plan, song.project);
         check(last != before && last != after && last.rfind("no revision", 0) != 0, "the next change is saved: " + last);
         for (const auto& e : fs::directory_iterator(song.plan.parent_path()))
             check(mg::pathToUtf8(e.path().filename()).find("unfinished-save") == std::string::npos, "no unfinished save is left");
     }
-    std::printf("stopped %d of %d, split pairs %d\n", stopped, tries, split);
+    std::printf("stopped %d of %d, between the two files %d, split pairs %d\n", stopped, tries, told, split);
     check(stopped > 0, "at least one try was stopped before its end");
     check(split == 0, "a new plan stands beside an old project");
     if (failures) return 1;

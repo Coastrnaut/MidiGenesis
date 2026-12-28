@@ -8,7 +8,7 @@
 
 - [ ] T001 [US1] tests/cli/mgl/mg5271_failed_save.cmake and its registration in tests/mgl/CMakeLists.txt: the project, then the plan, can't be replaced; patch and fill; no plan there before; the same command again; the same file for both (FR-001, FR-002, FR-010)
 - [ ] T002 [US2] tests/core_standalone/mg5271_killed_check.cpp: the real `mgl patch` is stopped as soon as the plan is new, many times; then `mgl revision` (SC-002)
-- [ ] T003 Red: T001 and T002 on the unchanged program, output kept beside this file (SC-001)
+- [ ] T003 Red: T001 and T002 on the unchanged program, output kept beside this file (SC-001). Done: project, plan, same and the stopped command red, 20 of 20 pairs split; `whole` guards today's behaviour; [red-f1f396e88e.txt](red-f1f396e88e.txt)
 
 ## Phase 2: Repair
 
@@ -21,11 +21,15 @@
 
 - [ ] T008 [US2] tests/core_standalone/mg5271_pair_check.cpp: a child program ends itself after each step; every row of the table in data-model.md; another plan; a damaged note; a moved folder; two programs (FR-003 to FR-008)
 - [ ] T012 The list of song writers (MG-3936) knows the new way to save: tests/core_standalone/locks_before_saving_check.cpp, tests/cli/song_writers.tsv
-- [ ] T009 [US3] Green: T001, T002, T008 and the existing tests of the commands, unchanged (FR-009, SC-003, SC-004)
-- [ ] T010 Core and full suites on macOS
+- [ ] T009 [US3] Green: T001, T002, T008 and the existing tests of the commands, unchanged (FR-009, SC-003, SC-004). Done on macOS: 15 of 15; [green-macos.txt](green-macos.txt)
+- [ ] T010 Core and full suites on macOS. Done: core 3278 of 3278, full 5820 of 5822, both red ones explained; [green-suites-9f0ef3330f.txt](green-suites-9f0ef3330f.txt)
 - [ ] T011 Windows and Linux: the lead's gate (not possible on the Mac)
 
 ## Order
 
 T001 and T002 before T003, all before T004. T005 to T007 after T004. T008 after T004. T001 and T002 can be written side by side.
 The smallest useful part is US1 (T001, T004, T005).
+
+## Phase 4: Convergence
+
+- [ ] T013 Check what the real commands say after a stop, and that `mgl revision` and the dry run change no file, in tests/core_standalone/mg5271_killed_check.cpp per FR-004, FR-005 (partial). Done: 20 of 20 stopped between the two files; [green-macos.txt](green-macos.txt)

@@ -729,7 +729,7 @@ endforeach()
 foreach(_mg5271 IN ITEMS project plan same whole)
     add_test(NAME cli.mg5271.${_mg5271} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_MGL_OUT}/mg5271"
              "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${_mg5271} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg5271_failed_save.cmake")
-    set_tests_properties(cli.mg5271.${_mg5271} PROPERTIES PASS_REGULAR_EXPRESSION "mg5271 ${_mg5271}: OK" TIMEOUT 600)
+    set_tests_properties(cli.mg5271.${_mg5271} PROPERTIES TIMEOUT 600)
 endforeach()
 mg_test_program(mg_core_tests mg5271_pair_check core_standalone/mg5271_pair_check.cpp)
 target_link_libraries(mg5271_pair_check PRIVATE mg_core)

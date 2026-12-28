@@ -1,0 +1,5 @@
+Suites on macOS arm64, 2026-12-28, commit 9f0ef3330f; without the tests that use the real key store.
+core: 100% tests passed out of 3278 13:23
+qt: 99% tests passed, 2 tests failed out of 5822 13:44
+Red in the full suite: research.r6_e34 (known, not from this feature) and governance.r6_test_honesty (the four new script tests passed on their text alone; since then their exit code decides, and it is green).
+After that change and T013: governance, docs and the tests of the commands, full build: 378 of 378.
