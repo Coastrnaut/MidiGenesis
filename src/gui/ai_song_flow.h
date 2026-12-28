@@ -94,6 +94,10 @@ public:
     composer::AiFlowStep step() const { return step_; }
     QString statusText() const { return status_; }
     bool isBusy() const;
+    // MG-4441: a plan is asked of an AI that isn't a stand-in, until its end is stored; heldBack: the provider asked for a wait, so the
+    // request hasn't been sent.
+    bool paidRequestRuns() const { return ask_ && !ask_->who.mock; }
+    bool requestHeldBack() const { return inFlight_ && inFlight_->waitBeforeSendMs() > 0; }
     // MG-5292: the words of a plan's answer that the song could not store. In memory only, until the person deletes them or the next
     // request for a plan is recorded.
     const std::optional<AiAnswerBox::Answer>& unstoredAnswer() const { return unstoredAnswer_; }
@@ -167,6 +171,8 @@ public slots:
     void cancel();
 
 signals:
+    // MG-4441: a plan request has ended and its outcome is stored, or its words are in the box: `answersKept` is false then.
+    void requestEnded(bool answersKept);
     void unstoredAnswerChanged();  // MG-5292
     void stepChanged(mg::composer::AiFlowStep step);
     void statusChanged(const QString& text);

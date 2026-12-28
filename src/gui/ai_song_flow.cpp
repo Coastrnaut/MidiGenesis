@@ -14,6 +14,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSpinBox>
 #include <QThread>
 #include <QTimer>
@@ -501,6 +502,9 @@ std::optional<orch::PlanStep> AiSongFlow::takeReply(const ai::StructuredResponse
 
 void AiSongFlow::onReply() {
     waitNotice_->stop();
+    const auto endTold = qScopeGuard([this] {  // MG-4441: at every way out, or closing would wait for ever
+        if (!ask_) emit requestEnded(!unstoredAnswer_);
+    });
     if (!ask_ || !planner_) return;
     ai::StructuredResponse reply = watcher_->result();
     requestLeft_ = requestLeft_ || reply.ok || reply.usage.reported || !ai::failedBeforeSending(reply.failure);  // MG-4784
