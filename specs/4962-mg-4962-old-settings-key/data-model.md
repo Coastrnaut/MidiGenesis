@@ -19,4 +19,6 @@
 
 `secretsKept`: how many usable keys stayed. Its lines name the setting and the store's reason, never the value.
 
-`storeRefused`: the store said "nothing stored" and then did not take the key. Only then does the notice keep blaming the store while the store holds nothing.
+`keptNames`: the settings in which these keys stand. The notice is shown only while one of them still holds a key.
+
+`storeRefused`: the store said "nothing stored" and then did not take one of the keys. Only then does the notice keep blaming the store while the store holds nothing.

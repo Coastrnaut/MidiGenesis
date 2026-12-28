@@ -163,7 +163,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
   anywhere else MUST report it as skipped without starting its program; this MUST be enforced by the build files, whatever preset or
   filter is used.
 - **FR-007**: The real program MAY use the real Windows store below a test name only when this test asks for it with a setting of its
-  own, which names the test's own folder. That setting MUST have no effect without a valid test name prefix, so it can never lead to the person's keys.
+  own, which names the test's own folder. That setting MUST have no effect without a valid test name prefix, so it can never lead to the person's keys. The
+  test-run mark (`MG_NO_LIVE_CALLS=1`) is needed too: without it, the prefix alone already leads to the refusal of FR-003.
 - **FR-008**: The test MUST check, for the studio's store and for the command line's store: save, find, compare, remove, and the answers
   "nothing stored" and "a key is stored"; and that another key for a taken name is refused. For the studio's store also "a damaged value is
   stored", and that Windows takes `k1` and `K1` for one name; for the command line's store also that the stored key is kept after the record was

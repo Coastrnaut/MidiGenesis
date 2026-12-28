@@ -9,18 +9,18 @@
 | - the new key | | `the key you just entered could not be deleted and may still be stored; remove the stored key in the AI settings` |
 | - the permission | | `the permission to contact Claude may have been saved; to take it back, press Revoke all in the Provider studio` |
 | - the settings | | `the earlier AI settings could not be written back; check the provider, the model and the network mode` |
-| Saving the permission was reported as failed | the permission store's code | `saving the permission to contact Claude failed` |
-| Connecting, store not readable | `cred.read_failed` | `this computer's key store can't be read right now, so an earlier key could be lost; REASON` |
+| Saving the permission was reported as failed | the permission store's code | `saving the permission to contact Claude failed; try to connect again` |
+| Connecting, store not readable | `cred.read_failed` | `this computer's key store can't be read right now, so an earlier key could be lost; try to connect again later (REASON)` |
 | Connecting, value not readable | `cred.unreadable` | `something is stored in the place of the Claude key and can't be read, so it could not be put back; remove the stored key first` |
 | Reading, store not readable | `cred.read_failed` | `this computer's key store can't be read right now, so it is not known whether a Claude key is stored; try again later (REASON)` |
-| AI settings, and the key test (`key.unreadable`) | | `This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read.` |
+| AI settings, and the key test (`key.unreadable`) | | `This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read. Try again later.` |
 
 **"May still be stored":** the text for the new key says "may" in both cases: when the store still shows a key after the delete, and when it can't say. There is no
 text with "is stored", because the store has just refused a request, and the next step is the same in both cases.
 
-**Next steps:** three texts name none: "saving the permission to contact Claude failed", "this computer's key store can't be read right now, so an earlier key could be
-lost" and the text in the AI settings about a store that can't be read. After the first two the message also says "Nothing was changed.", so the person can press Connect
-again; the third says until when nothing is sent. Whether they should say so in words is open.
+**Next steps:** each new text of this table names one. When the program could not put something back, the message names what the person does about that first; the reason
+in brackets comes after it. **Revoke all** is named and not the narrower **Revoke consent**: that one takes back the permission for the provider and model that are
+chosen, and after a failed connection the earlier choice is back, which can be another one than the permission that may still be stored.
 
 **Compared with the neighbours:**
 

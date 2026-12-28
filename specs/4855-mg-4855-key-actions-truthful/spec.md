@@ -95,7 +95,8 @@ The person opens the AI settings or starts a request while the key store can't b
 - Saving the permission reports a failure, although it was saved: this permission is withdrawn like one that was saved, no other one is, and the message says
   "Nothing was changed". If it can't be withdrawn either, the message is the one of story 1, scenario 5 (lead's ruling 490, 2026-12-28, after the outside
   reader's finding; before, it stayed and the message said that it could not be saved).
-- The person had allowed Claude for this session only: that permission counts again after a failed connection, unless it was withdrawn meanwhile.
+- The person had allowed Claude for this session only: that permission counts again after a failed connection, unless it was withdrawn meanwhile. While
+  it counts, undoing the connection is no withdrawal: no AI request that is running under it is stopped (lead's ruling 493, 2026-12-28).
 - The settings can't be written back: the message names the settings to check.
 - Several things can't be put back: the message names each of them.
 - A computer without a supported key store: the texts are as before.

@@ -164,10 +164,10 @@ or refused, the table shows the ring as it is now.
 
 ### Functional Requirements
 
-- **FR-001**: Every program that changes the key-ring record MUST do so through one shared operation that takes the record's lock,
-  reads the record again, applies one change to that fresh copy, checks the ring's rules, saves atomically and releases the lock.
-  This covers `studio keys add`, `remove`, `caps`, `terms` and `import`, the three actions of the Keys panel, and every write of a
-  paid session on the key ring. A session that follows the file does the same steps itself, under the same lock (MG-5239).
+- **FR-001**: Every program that changes the key-ring record MUST take the record's lock, read the record again, apply one change to that
+  fresh copy, check the ring's rules, save atomically and release the lock. This covers `studio keys add`, `remove`, `caps`, `terms` and
+  `import`, the three actions of the Keys panel, and every write of a paid session on the key ring. All of them MUST use one shared
+  operation for these steps, except a paid session that follows the file: it does them itself, under the same lock (MG-5239).
 - **FR-002**: The lock MUST NOT be held while a person types, pastes or is asked something, nor while a request is sent.
 - **FR-003**: A change MUST be refused, with the record unchanged, when it would lower a key's recorded spend, drop a key or a
   rollover entry, or make a removed key live again. A key's reservation may only go down when a cost is settled.
@@ -192,7 +192,10 @@ or refused, the table shows the ring as it is now.
 
 1. Busy lock: `another program is using the key list; nothing was changed. Try again`. A lock that can't be made:
    `the lock of the key list could not be made on this computer; nothing was changed`. Both are MG-5239's words. From inside another change:
-   `the key ring is already being changed by this program; nothing was changed`
+   `the key ring is already being changed by this program; nothing was changed`.
+   Before a request of a paid run, a busy lock or one that can't be made stops the run, so the text doesn't say "Try again". It is MG-5239's (its contract
+   `booking-and-refusals.md`): `Paid Claude work stopped: another program is using the key list. The run was stopped; this request was not sent.`, or
+   `Paid Claude work stopped: the lock of the key list could not be made on this computer. The run was stopped; this request was not sent.`
 2. `...; the key you gave was not stored` (added to the reason of a refused add)
 3. `the change would lower recorded spend or bring back a removed key; nothing was changed`. The same text stands for every loss that this guard finds: also
    a key or an entry of the rollover log that would be missing, and a reservation that would get smaller without a booking. Only a fault in the program can

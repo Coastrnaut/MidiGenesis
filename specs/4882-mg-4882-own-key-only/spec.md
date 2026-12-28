@@ -66,6 +66,8 @@ The person runs the free check before a paid run (`--preflight yes`), or lists t
 - The entry is from before the check value (MG-4683): the program can't tell, and the run goes on as before.
 - No key, or no usable key, lies under the name: the answers from before stay.
 - The ring's own key was stored again: the run goes on.
+- The person adds their key again under a new label, as the message says: the new label starts with a cap of its own and no spend, while the removed entry
+  keeps its spend.
 - The run uses made-up keys (practice run) and names no test vault: there is no store to compare with, and nothing real is sent.
 
 ## Requirements *(mandatory)*
