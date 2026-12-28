@@ -1439,6 +1439,22 @@ Status writeSongStoredMark(const fs::path& folder, const std::string& key, const
     const bool keyOk = key.size() == 16 && key.find_first_not_of("0123456789abcdef") == std::string::npos;
     if (!keyOk || songId.empty() || songId.size() > 200 || songId.find_first_of("/\\\r\n:") != std::string::npos)
         return bad("route.api.mark_refused", "the song-stored mark takes a song id only, never a path");
+    // Core reading section 2, gap 3: a mark that names another song, or that can't be read, is never replaced while the key still has
+    // a taken answer (a window may be storing it into that song). A key whose answers folder can't be looked at counts as having one.
+    if (const SongStoredMark now = songStoredMark(folder, key);
+        now.state == SongStoredMark::State::Unreadable || (now.state != SongStoredMark::State::None && now.songId != songId)) {
+        bool taken = false;
+        std::error_code de;
+        const fs::path dir = folder / "projects" / key / kAnswerFolder;
+        if (fs::exists(dir, de) || de) {
+            fs::directory_iterator it(dir, de), end;
+            for (; !de && it != end && !taken; it.increment(de))
+                if (const auto a = answerName(pathToUtf8(it->path().filename())); a && a->taken) taken = true;
+            taken = taken || bool(de);
+        }
+        if (taken)
+            return bad("route.api.mark_refused", "the song-stored mark names another song, or can't be read, while one of its answers is taken; it is left as it is");
+    }
     std::error_code ec;
     fs::create_directories(folder / "projects" / key, ec);
     return platform::saveAtomic(folder / "projects" / key / kSongStored, head + songId + "\n");

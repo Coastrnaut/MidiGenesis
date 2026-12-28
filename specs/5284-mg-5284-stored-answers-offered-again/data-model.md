@@ -50,7 +50,8 @@ for a new song's Create), for an edit the song is unchanged since its base revis
 ## Song-stored mark
 
 `projects/<key>/song-stored`, written atomically in two steps by the New song window for the key of the answer that went into the
-stored song and for the window's own key (N4): "being stored in <id>" before the song is stored, then completed after it. <id> is the stored song's id; no path. A completed mark ends
+stored song and for the window's own key (N4): "being stored in <id>" before the song is stored, then completed after it. <id> is the stored song's id; no path. A mark that names another song, or can't be read, is never
+replaced while the key still has a taken answer. A completed mark ends
 the key's answers being a new song's; they are then found through the mark when the song <id> opens (`storedSongAnswers`). An incomplete mark is resolved at
 the next start: the id is looked for in the songs folder and among the recent songs; found with the answer's chart, the mark is
 completed; found without it, or not found, the song wasn't stored and the answer is offered (N4). A mark that is there but can't be

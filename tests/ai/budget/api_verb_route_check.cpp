@@ -3538,6 +3538,13 @@ void newSongAnswersCase() {
         EXPECT(list.size() == 2 && list[1].key == k1 && list[1].storingIn == "song-0042");
     }
     EXPECT(storedSongAnswers(d, "song-0042").empty());  // only a completed mark names a stored song
+    // core reading section 2, gap 3: while k1 has a taken answer, its mark is never replaced with another song's id
+    {
+        const std::string before = readAll(mark);
+        EXPECT(!markSongStoring(d, k1, "song-0099").ok() && !markSongStored(d, k1, "song-0099").ok());
+        EXPECT(readAll(mark) == before);
+        EXPECT(markSongStoring(d, k1, "song-0042").ok());  // the same id may be written again
+    }
     EXPECT(markSongStored(d, k1, "song-0042").ok());
     const std::string done = readAll(mark);
     EXPECT(done.find("song-0042") != std::string::npos && done.find("being stored") == std::string::npos);

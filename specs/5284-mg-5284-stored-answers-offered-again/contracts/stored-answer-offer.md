@@ -45,7 +45,8 @@
   answers of every key whose completed `song-stored` mark names `songId`, newest first, under the same rule: how a stored song finds
   the answers of the new song it was through its mark.
 - `Status markSongStoring(folder, key, songId)` and `Status markSongStored(folder, key, songId)`: the two steps of the `song-stored`
-  mark; only the id, no path.
+  mark; only the id, no path. A mark that names another song, or can't be read, is never replaced while its key still has a taken
+  answer (`route.api.mark_refused`); the same id may be written again.
 - `answerName` knows `.<ms>.taken.txt`, and also a taken name whose time can't be read (`api-call-<n>[-k].taken.txt`, or anything
   but digits between the name and `.taken.txt`); its take time is then unknown (V3). So `forgetAnswers` removes both, and
   `answerOnDisk`, `giveBackNeverSent`, `resendRefusal` and `storeAnswer`'s name check see both.
