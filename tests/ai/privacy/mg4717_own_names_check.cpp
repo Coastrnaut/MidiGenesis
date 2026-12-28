@@ -184,6 +184,12 @@ MG_TEST_MAIN(mg4717_own_names_check) {
         policy.personalTerms = {"max"};
         check(has(redactText(words, policy), "[personal]"), "replaced: " + words);
     }
+    // A user name that is itself joined with '_' is the person's word, although it looks like a name of the program.
+    {
+        PrivacyPolicy policy;
+        policy.personalTerms = {"max_power"};
+        check(redactText("made by max_power, max_velocity 90", policy) == "made by [personal], max_velocity 90", "a user name with an underscore");
+    }
     // A shared track name in small letters looks like a name of the program, but the request knows it as the person's.
     {
         Composition c;
