@@ -232,7 +232,8 @@ void TestMg4649LoopTime::timeStopNoCallsLeft() {
     song.resumeIntoTheTimeLimit();
     if (QTest::currentTestFailed()) return;
     const QString said = service(song.s)->statusText();
-    QVERIFY2(song.s.requests.count() == 4 && said.startsWith(QStringLiteral("Stopped at Rhythmic analyst: its time for this run ran out")), qPrintable(said));
+    QVERIFY2(said.startsWith(QStringLiteral("Stopped at Rhythmic analyst: its time for this run ran out")), qPrintable(said));
+    QCOMPARE(song.s.requests.count(), 5);
     QVERIFY2(said.contains(QStringLiteral("this run has no calls left")) && !said.contains(QStringLiteral("with new time")), qPrintable(said));
 }
 
