@@ -72,7 +72,8 @@ Session tab, copies it or saves it as a file.
    the changes are listed and closing asks about them as before (MG-4399).
 4. **Given** the answer came from another model and the song can't keep it as a refused answer, **When** the run ends, **Then** its text
    is shown the same way.
-5. **Given** two answers of one run that can't be stored, **When** the run ends, **Then** both are shown, each under the name of its role.
+5. **Given** an answer that the song couldn't store, **When** the run goes on to its end, **Then** no further request leaves. So one run never
+   has more than one such answer.
 
 ---
 
@@ -160,8 +161,7 @@ An answer is in the box. The person closes the studio or asks for something new,
   record of the repair request holds all of its text.
 - **FR-004**: The box MUST be the one of MG-4260 and MG-5231, with its words and its actions: show or hide, copy, save as a file, delete.
   No second kind of box is added. One sentence of it changes: for a model that costs nothing, its question doesn't say that the answer was paid for.
-- **FR-005**: The shown text MUST hold the answer's words unchanged. Tool calls MUST follow with their name and content. With more than one
-  answer, each MUST stand under the name of its role. The model's private reasoning MUST NOT be in it.
+- **FR-005**: The shown text MUST hold the answer's words unchanged. Tool calls MUST follow with their name and content. The model's private reasoning MUST NOT be in it.
 - **FR-006**: The message beside the box MUST say that the song couldn't store the answer (with the reason, where the program has one) and
   that nothing more is sent, and MUST NOT say that the answer is lost or not shown. When no text arrived, the message MUST NOT speak of an answer.
   A message about the composer session's box MUST name the Session tab, because Compose with AI repeats it. When the box becomes empty, the part of
@@ -181,8 +181,8 @@ An answer is in the box. The person closes the studio or asks for something new,
 
 ### Key Entities
 
-- **Unstored answer**: the text of one or more answers of one run or one plan question, in memory only, with the place it belongs to, the
-  roles (composer session) and whether a real model gave it. It ends when the person deletes or discards it, or the studio closes.
+- **Unstored answer**: the text of one answer of a run, or of the answers of one plan question, in memory only, with the place it belongs to, the
+  role (composer session) and whether a real model gave it. It ends when the person deletes or discards it, or the studio closes.
 
 ## Success Criteria *(mandatory)*
 

@@ -6,8 +6,8 @@ Nothing is stored. Both entries live in memory.
 
 | Field | Session tab | Compose with AI tab |
 |---|---|---|
-| text | one answer: its text; more: each under a line with its role's title | the parts of this plan question that no store holds, joined in order |
-| whose | the titles of the roles | empty |
+| text | the answer's text | the parts of this plan question that no store holds, joined in order |
+| whose | the role's title | empty |
 | paid | the run's model can cost money (`ai::mayCharge`) | the same for the plan request's model |
 | name for the file | `session-<run id>` | `plan-<attempt id>` |
 
@@ -21,7 +21,7 @@ Nothing is stored. Both entries live in memory.
 
 ## What a run notes about an answer that the song didn't record
 
-`role`, `reply` (a request had gone out), `text` (may be empty), `mock`, `used` (the run got the answer all the same), `changes` (ids of the
+`role`, `reply` (a request had gone out), `text` (may be empty), `used` (the run got the answer all the same), `changes` (ids of the
 changes that a model made from this answer). Shown when `text` isn't empty, and not when one of `changes` is in the run's list as a staged change.
 Decided once, when the run's thread ends.
 

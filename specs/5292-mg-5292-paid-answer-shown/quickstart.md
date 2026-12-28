@@ -11,5 +11,5 @@ Prerequisites: a configured Ninja build tree that the lead names; builds through
    answer; Copy and Save give the same bytes; the next request and closing ask once; Go back sends and closes nothing; a saved answer
    isn't asked about; another branch, a new song, Undo and decisions about changes leave the box; a deleted answer
    doesn't come back; no file of the song folder or the settings folder holds the text.
-4. Red first: the new tests' window cases on the sources of 35bed319c2 (the texts and the missing box), before the change.
+4. Red first: the new tests' window cases on the sources of 87a1b92643 (the commit before the tests 317f50c6fc) (the texts and the missing box), before the change.
 5. The plants of plan.md are patches. They run only after the owner's own yes.
