@@ -1860,7 +1860,8 @@ void TestComposerSession::cancelWhileTheRunWaitsForASave() {
     p.cancel();
     WAIT_IDLE(p);
     QCOMPARE(p.coordinator()->status(), orch::SessionStatus::Cancelled);
-    QVERIFY2(p.statusText().startsWith("Cancelled: no further role runs."), qPrintable(p.statusText()));
+    // The run went on after the approval and waited at its first request, so the text also says that the change is in the song.
+    QVERIFY2(p.statusText().endsWith("Cancelled: no further role runs."), qPrintable(p.statusText()));
     doc.saveTracker()->clearFailure();
     QTest::qWait(700);
     QCOMPARE(counter->load(), before);
