@@ -240166,7 +240166,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -240181,7 +240181,9 @@
         "Research 2026-12-25 (outside read, group N, READY AFTER THESE SENTENCES): If a consent file can't be read, nothing is sent on its route, Revoke all says \"not withdrawn: the file can't be read\", and the file is not overwritten.",
         "Research 2026-12-25 (outside read, group N, READY AFTER THESE SENTENCES): Tests: three stores each with a yes, Revoke all, then 0 sends on three routes [planted: each store left out in turn]; write-protected file per store [planted: silence; planted: old yes counts again]; limit 3 example [planted: a new count, total 5]; a kill between two of the three withdrawals: after the restart the message lists what is still allowed.",
         "Research 2026-12-25 (outside read, group N, READY AFTER THESE SENTENCES): A yes that can't be stored doesn't count: the window says so and nothing is sent.",
-        "Order 2026-12-25 (research): MG-4365 before MG-4353 and MG-4337"
+        "Order 2026-12-25 (research): MG-4365 before MG-4353 and MG-4337",
+        "Owner decision 472 (2026-12-28 18:32 EST, typed by the owner in the lead session; question 1 of gate 12, \"Should \u201cRevoke all\u201d take back every consent everywhere, from the next build on?\", MG-4365 with MG-4353, texts A7-A9, A33-A36): \"Yes, with the command\". Not recorded passed because of the answer alone.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A7, A9, A33-A36 (Decision 2, choice A; A8 belongs to choice B). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -240575,7 +240577,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -240587,7 +240589,9 @@
         "Research 2026-12-25 (outside read, group EE, READY AFTER THESE SENTENCES): When the withdrawal's entry can't be stored, the program still tries to remove the consents it covers from every consent file, and says what was removed and what was not.",
         "Research 2026-12-25 (outside read, group EE, READY AFTER THESE SENTENCES): Two writers wait on one dead lock. At most one writes at a time; the other writes after it or says busy; no withdrawal is lost and no yes is lost silently.",
         "Research 2026-12-25 (outside read, group EE, READY AFTER THESE SENTENCES): T018 runs on the merged tree and names every reader of a consent that main has gained since 23 December.",
-        "Order 2026-12-25 (research): MG-4365 before MG-4353 and MG-4337"
+        "Order 2026-12-25 (research): MG-4365 before MG-4353 and MG-4337",
+        "Owner decision 472 (2026-12-28 18:32 EST, typed by the owner in the lead session; question 1 of gate 12, \"Should \u201cRevoke all\u201d take back every consent everywhere, from the next build on?\", MG-4365 with MG-4353, texts A7-A9, A33-A36): \"Yes, with the command\". Not recorded passed because of the answer alone.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A7, A9, A33-A36 (Decision 2, choice A; A8 belongs to choice B). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241690,7 +241694,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:52:08+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -241703,7 +241707,8 @@
         "outside converge on fc642405e1, 2026-12-24: 1 gaps (report-01.tsv); records after its gaps are closed",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "Research 2026-12-25 (outside read, group UUU, READY): T016 planted: ctx.kept_unlisted or success when only refused answers were kept; expected: the reason, and no 'listed' sentence.",
-        "Research 2026-12-25: on main, open: T016, T011 and T014."
+        "Research 2026-12-25: on main, open: T016, T011 and T014.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A37. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -243570,13 +243575,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: B11. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249229,7 +249235,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249240,7 +249246,8 @@
         "Research 2026-12-25 (outside read, group L, SPLIT): Move AC-2 into MG-4454, or build it directly after MG-4454 on the same branch. After both, no paid role loop runs in memory while a song folder is open. Without a song folder the run goes on as today and says \"in memory (not durable)\".",
         "Research 2026-12-25 (outside read, group L, SPLIT): FR: The log says \"turns are stored in the song\" only after the store was opened and the loop's start was written. Before that it says nothing about storing.",
         "Research 2026-12-25 (outside read, group L, SPLIT): AC-1 becomes: \"A role's loop has a time budget: maxLoopMillis, 0 meaning maxMillis times the turns of the loop, as the token budget is made. Before each request the time since the loop's first request is compared with it. At or over the budget nothing is sent, the role ends with budget.time, and proposals already staged are kept. One late turn alone never stops a loop (MG-832). [planted: no check; planted: the check against maxMillis of one request]\"",
-        "Research 2026-12-25 (outside read, group L, SPLIT): FR: The time counts from the first request of this run; replayed turns count no time. A loop stopped by time stays open in the record. Only the person's Resume goes on with it, with a new time budget, and the Resume text says that it sends paid requests."
+        "Research 2026-12-25 (outside read, group L, SPLIT): FR: The time counts from the first request of this run; replayed turns count no time. A loop stopped by time stays open in the record. Only the person's Resume goes on with it, with a new time budget, and the Resume text says that it sends paid requests.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A46. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249260,13 +249267,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:30:01+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "d451-008 MG-485 money, reserved 2026-12-24"
+        "d451-008 MG-485 money, reserved 2026-12-24",
+        "Owner decision 473 (2026-12-28 18:35 EST, typed by the owner in the lead session; question 2 of gate 12, \"Should Claude's built-in limits count per song, also after a restart?\", texts A39-A45, A48): \"Per song\". Not recorded passed because of the answer alone.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A39-A45, A48 (Decision 3, choice A). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250209,7 +250218,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250220,7 +250229,8 @@
         "Lead 2026-12-26 01:40: merge only MG-4683 (7b16b8d355, which holds MG-4756), then repair in it \"key removed without question when a same-named entry goes at that moment\"; the new sha is judged by three readers. Owner texts for MG-4683 and MG-4962 in the builder's report and specs.",
         "Ruling 404 (reversible): removing a key asks first, names its label, and Cancel is the default; test Delete then Enter = key still there (keys_panel.cpp:77, 93, 171).",
         "Research 2026-12-26: c08c9526e5 not ready (paperwork, two tests).",
-        "Lead 2026-12-26: d678fc60f4 (research's points in; unbuilt; needs gui.r6_keys_panel and a last judge look). Wording branch now 03778c188a (owner); never use 956762f90d."
+        "Lead 2026-12-26: d678fc60f4 (research's points in; unbuilt; needs gui.r6_keys_panel and a last judge look). Wording branch now 03778c188a (owner); never use 956762f90d.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A15, A16 (on the branch of MG-4962). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251406,7 +251416,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -251418,7 +251428,8 @@
         "Research 2026-12-25, replaces the acceptance text: AC-1: A target that contains the workspace, or that itself holds the database file of a song, is refused with ws.cli.inside_workspace before anything is opened, moved or written. Links are followed and letter case follows the drive. A target equal to the workspace stays refused. A neighbour whose name begins with the workspace's name is not refused. [planted: the check of the containing folder removed]",
         "Research 2026-12-25, replaces the acceptance text: AC-3: Before the old folder is deleted it is checked again with the rule of MG-4458; if it no longer passes it is kept and named. (Until MG-4458 is built: if it holds the database file of a song it is kept and named.)",
         "Research 2026-12-25, replaces the acceptance text: Order: MG-4721 first, then MG-4458, then MG-4478.",
-        "Research outside read 2026-12-25 (J-code): NOT READY to record at 7d4177fc14; the code is sound and may go to the gate. Needs T026, T027/T059, T029 and sentence S1. The full text stays with research."
+        "Research outside read 2026-12-25 (J-code): NOT READY to record at 7d4177fc14; the code is sound and may go to the gate. Needs T026, T027/T059, T029 and sentence S1. The full text stays with research.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: B12. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252561,7 +252572,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:37:37+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -252569,7 +252580,8 @@
       "notes": [
         "research sweep D, reserved 2026-12-25; money; comes before MG-4683",
         "Addition 2026-12-25: an import that fails halfway keeps the entry of a key it couldn't delete.",
-        "Join 2026-12-26: MG-4756 with MG-4683 in one go, then MG-4874."
+        "Join 2026-12-26: MG-4756 with MG-4683 in one go, then MG-4874.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A17 (on the branch of MG-4962). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254791,14 +254803,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:34:57+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "sweep R-4, reserved 2026-12-25; money",
-        "Owner wording 2026-12-25: the full before/after text is in its builder's report."
+        "Owner wording 2026-12-25: the full before/after text is in its builder's report.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A10, A11 (on the branch of MG-4962). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254818,7 +254831,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:52:08+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254826,7 +254839,8 @@
       "notes": [
         "sweep R-3, reserved 2026-12-25; privacy",
         "Owner wording 2026-12-25: the full before/after text is in its builder's report.",
-        "Order 2026-12-25 (research): MG-4058 (split), MG-4613, MG-4824 (\"Remove\" deletes all three stored names)"
+        "Order 2026-12-25 (research): MG-4058 (split), MG-4613, MG-4824 (\"Remove\" deletes all three stored names)",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A18 (on the branch of MG-4962). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -255732,7 +255746,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -255744,7 +255758,8 @@
         "Research 2026-12-26: 5ec12b04c6 ready after two sentences (FR-003, FR-004; research recheck MG-4855-c); bind specs/4855-mg-4855-key-actions-truthful.",
         "Lead 2026-12-26: 5a7bb1cee3; its FR-003 sentence matches today's code, while research's file still says not ready; research confirms or insists on the code change.",
         "Ruling 408 (research, 2026-12-26): its sentence.",
-        "Research 2026-12-26: ready."
+        "Research 2026-12-26: ready.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A12, A13 (on the branch of MG-4962). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256491,13 +256506,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:33:43+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "found with MG-4683, reserved 2026-12-25; money"
+        "found with MG-4683, reserved 2026-12-25; money",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A14 (on the branch of MG-4962). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256517,14 +256533,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T02:25:05+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "judge of MG-4740, reserved 2026-12-25; money and lost work",
-        "Addition 2026-12-25: it also covers local and compatible models (half of MG-4835). Rulings 315, 316 and 317 apply."
+        "Addition 2026-12-25: it also covers local and compatible models (half of MG-4835). Rulings 315, 316 and 317 apply.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A47 (counts only if MG-4883 is ready). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258626,14 +258643,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:44:23+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-25; loss",
-        "Lead 2026-12-26: bb24a07673 needs the owner's yes first."
+        "Lead 2026-12-26: bb24a07673 needs the owner's yes first.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A10-A18 stand on its branch (texts of MG-4823, MG-4855, MG-4882, MG-4683, MG-4756, MG-4824). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265816,14 +265834,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:24+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; money, first of the five",
-        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt]\". For the AI verbs through the Claude API the receipt is the answer's file with the \"answer\" line of the call record (its state and fingerprint), written before the answer is used. What became of the answer is MG-4803's half."
+        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt]\". For the AI verbs through the Claude API the receipt is the answer's file with the \"answer\" line of the call record (its state and fingerprint), written before the answer is used. What became of the answer is MG-4803's half.",
+        "Owner decision 474 (2026-12-28 18:36 EST, typed by the owner in the lead session; question 3 of gate 12, \"May paid Claude answers be saved as plain text on this PC, and CLAUDE.md say so?\", Decision 1 choice A with A1-A6): \"Plain text, add rule\". The exception is in CLAUDE.md since 8b94a9fa79. Not recorded passed because of the answer alone.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A1-A6 (Decision 1, choice A). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265956,7 +265976,7 @@
       "attempts": 1,
       "source_revision": "6ce317f03b3feb5a32aebf568a7b2719024c850c",
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:26:40+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [
         {
           "name": "configure",
@@ -265997,7 +266017,8 @@
       "notes": [
         "from the start check reading of 2026-12-27; reserved 2026-12-27",
         "Gate 11 (MG-1807 run 20261228T052659Z, gated commit 6ce317f03b): 5244 passed, 8 skipped, none failed; known-flaky cli.group5_midi_export_e2e (not one of its tests, now MG-5269). Its own tests (test_mg5235_ask_before_upgrade and the neighbours of its quickstart, 30 in all) passed on the first attempt. Outside second look at 1a18cab198: converged, all open boxes met, requirements.md met; T009 by the outside reader's look at 167224fa36. No open box at the gated commit.",
-        "Pass recorded from gate 11 (MG-1807 run 20261228T052659Z, gated commit 6ce317f03b); reasons in the note above."
+        "Pass recorded from gate 11 (MG-1807 run 20261228T052659Z, gated commit 6ce317f03b); reasons in the note above.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: B1. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266131,13 +266152,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T14:56:35+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the outside reading of the cost places (O1, b, O6, O7); before the real_validation ban is ever lifted; reserved 2026-12-27"
+        "from the outside reading of the cost places (O1, b, O6, O7); before the real_validation ban is ever lifted; reserved 2026-12-27",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A19-A29 (with MG-5268). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266456,13 +266478,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "first after MG-5245; reserved 2026-12-27"
+        "first after MG-5245; reserved 2026-12-27",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A38, B7-B9. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266827,13 +266850,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:25:18+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-27 from the outside reading of the gate-11 reds"
+        "reserved 2026-12-27 from the outside reading of the gate-11 reds",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: B2. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266907,13 +266931,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:25:18+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28"
+        "reserved 2026-12-28",
+        "Owner decision 475 (2026-12-28 18:36 EST, typed by the owner in the lead session; question 4 of gate 12, \"Should song text files keep instrument numbers 0 to 127?\", B3): \"Keep 0-127\". Not recorded passed because of the answer alone.",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: B3. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266935,13 +266961,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:25:18+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 (ruling 477); after MG-5239 on the same branch, gate 12; binds to its spec folder only once that folder is on main"
+        "reserved 2026-12-28 (ruling 477); after MG-5239 on the same branch, gate 12; binds to its spec folder only once that folder is on main",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A19-A29 (with MG-5239). Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267228,13 +267255,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:57:11+00:00",
+      "updated_utc": "2026-12-28T23:49:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 (row 522), lost work; moved out of MG-4667; planted fault: the take goes to the track armed today"
+        "reserved 2026-12-28 (row 522), lost work; moved out of MG-4667; planted fault: the take goes to the track armed today",
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: B10. Not recorded passed because of the answer alone."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267998,7 +268026,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T23:46:19+00:00",
+  "updated_utc": "2026-12-28T23:50:03+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
