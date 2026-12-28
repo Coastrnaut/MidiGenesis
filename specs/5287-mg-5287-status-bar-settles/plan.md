@@ -11,8 +11,12 @@ on a narrow bar each run changes the controls' texts twice (all full, then the l
 layout. The repair keeps a key of everything the fit's result depends on, taken when a fit ends; a fit whose key is the
 same as at the end of the last fit returns at once and changes nothing. The rule that chooses the texts is untouched, so
 the bar shows the texts of today. A test first: a new offscreen Qt test counts the bar's layout requests in one second at
-several widths, after a text change, with longer texts and after a resize back to wide, after each trigger that must still refit (FR-003), and in a real studio window at
-420 px; it also checks every control's text, tooltip, accessible description and accessible name against the rule.
+several widths, after a text change, with longer texts and after a resize back to wide, after each trigger that must still refit (FR-003), and in a real studio window asked for
+420 px (it stops at its least width, printed and checked); it also checks every control's text, tooltip, accessible
+description and accessible name against the rule. It checks the texts before the counts, so a count failure never hides
+a text failure. Its bounds are stricter than FR-001 where that is safe: the test bar, which has no timers, may be laid out
+at most once in the counted second; the studio window's bar at most 5 times; and in the studio window every widget of the
+application together at most 10 times (room for the transport timers), with the busiest receiver printed.
 
 ## Technical Context
 

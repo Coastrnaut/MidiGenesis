@@ -95,7 +95,8 @@ shows today.
 ### Measurable Outcomes
 
 - **SC-001**: At each tested width (the full texts fit; a little too narrow; much too narrow; 420 px), and in a real studio
-  window 420 px wide whose bar shows short texts, a bar left alone is laid out at most 5 times in one second; today the
+  window made as narrow as it can be (asked for 420 px; where its least width is larger, as at the Windows test font,
+  870 px, it stops there, and its real width is printed and checked) whose bar shows short texts, a bar left alone is laid out at most 5 times in one second; today the
   narrow cases are laid out thousands of times.
 - **SC-002**: After a text change, a change to longer words and a resize back to wide, the bar again is laid out at most 5
   times in the following second.
