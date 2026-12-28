@@ -1110,6 +1110,32 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 00:04 EST, macOS: **gate 11, `50e383a4d4`, the named tests: 11 of 12 green. The red one, `test_mg4986_front_roll_track`, found a fault in the PROGRAM: "Generate into selected track (extension)" can crash on macOS and Linux.**
+  - **Cause:** `src/gui/mainwindow.cpp:3260` passes `doc_->comp()` and `doc_->revisionToken()` in one call. `revisionToken()` first files a waiting edit, and that replaces the song. Clang takes the arguments from left to right, so `comp()` is by then a reference to a song that is gone. Seen here: a bus error, a segmentation fault, or `regen.no_track`. MSVC normally goes from right to left, which hides it, but the language promises no order. `regenerateSelection` in the same file takes the token first, with a comment about just this.
+  - **When a person meets it:** an edit just before that command, in a song with a workspace. In the code since `e00d19839a` (2026-12-14), so not new in gate 11. I found no second place of this kind in `src`.
+  - **Patch:** with it the test is green in 20 of 20 repeats; without it, it crashed or was red in most runs.
+
+    ```diff
+    diff --git a/src/gui/mainwindow.cpp b/src/gui/mainwindow.cpp
+    index fd8f856180..28e206f44b 100644
+    --- a/src/gui/mainwindow.cpp
+    +++ b/src/gui/mainwindow.cpp
+    @@ -3257,7 +3257,8 @@ Status MainWindow::generateFromExtension(const QString& id) {
+         if (notes.value().empty()) return Status::fail("extension.empty", "the extension returned no valid notes for this range");
+         // MG-3575: the extension's notes go beside the track's notes on a copy; nothing is erased and nothing is written
+         // until the person accepts the proposal.
+    -    return keepSelectionProposal(edit::proposeExtensionInsert(doc_->comp(), doc_->revisionToken().toStdString(), trackId, a, b, notes.value()),
+    +    const std::string token = doc_->revisionToken().toStdString();  // first: a waiting edit becomes part of the base and replaces comp()
+    +    return keepSelectionProposal(edit::proposeExtensionInsert(doc_->comp(), token, trackId, a, b, notes.value()),
+                                      tr("Extension %1 into selection").arg(id));
+     }
+
+    ```
+  - Whether it goes into gate 11 is the lead's decision. On Windows I expect no change in what the program does.
+  - Green alone: `test_unstored_action_answer`, `backlog.mg_4448.ac01` to `ac04`, `test_mg4519_follow_active_track`, `test_mg4852_stop_is_certain` (red on `d8fe504ac5`: the old sentence about the lock file), `core.factory_held`, `core.workspace_revision_metadata_standalone`, `backlog.mg4400.ac01_answers_listed_core`.
+  - **`cli.r6_studio_analyze_seeds` is green:** the macOS file that was edited by hand is right.
+  - The full suite on `d8fe504ac5` had 12 red of 5674. All are explained: the tests above, and `research.r6_e34`.
+  - The core suite now runs on `50e383a4d4`, the full suite on it plus this patch.
 - 2026-12-27 23:55 EST, macOS: **gate 11, `50e383a4d4`: compiles and links on macOS, core and full, without a patch.** The named tests are next, then the suites.
 - 2026-12-27 23:22 EST, macOS: **gate 11 candidate, core suite on `6a552349df`: 3218 of 3221. Three are red, each time, and all three will very likely be red on Windows, too: nothing in them depends on the system. The faults are in the tests, not in the program.** One patch for all three below. `d8fe504ac5` changes none of these files.
 
