@@ -2339,6 +2339,15 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4692_half_typed_limit)
         set_tests_properties(test_mg4692_half_typed_limit PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-5250: one setting says where new songs are saved (tests/gui/test_new_song_folder.cpp, offscreen, a stand-in for the AI).
+    foreach(_nf "ac01_all_three_ways;allThreeWaysUseTheSetting" "ac02_default_stays;defaultStays" "synced_is_named;syncedFolderIsNamed"
+                "unusable_folder;unusableFolderCostsNothing" "kept_draft_follows;keptDraftFollows")
+        list(GET _nf 0 _nf_name)
+        list(GET _nf 1 _nf_slot)
+        add_test(NAME backlog.mg5250.${_nf_name} COMMAND mg_studio_tests test_new_song_folder ${_nf_slot})
+        set_tests_properties(backlog.mg5250.${_nf_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4318: a settings page changes only what the person changed there
     # (tests/gui/test_mg4318_settings_keep_newer.cpp, offscreen, invented keys, a second program played by writing the settings file).
     foreach(_kn "ai_settings_keep_newer;aiSettingsKeepNewer" "local_save_changed_field_only;localSaveChangedFieldOnly" "detected_limit_must_fit;detectedLimitMustFit"
