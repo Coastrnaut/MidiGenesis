@@ -873,7 +873,10 @@ void MainWindow::build() {
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt. MG-4370: edits that the song
     // still refuses are kept in a file and offered when the song is opened again.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
-        holdBatchesAtSessionEnd();
+        holdBatchesAtSessionEnd();  // it also says that the session ends (sessionEnds_) and takes that back after a minute
+        // MG-4448: one more try to store an action's answer; Windows waits for no question. Another program can still stop the end of
+        // the session, so closing asks again after that minute.
+        for (auto* action : findChildren<ContextActionDialog*>()) (void)action->storeAnswer();
         (void)doc_->shutdown([this] {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
         });
@@ -4010,6 +4013,12 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         e->ignore();
         return;
     }
+    for (auto* action : findChildren<ContextActionDialog*>())  // MG-4448: after the request of an action, before the session's answer
+        if (!sessionEnds_ && !action->mayLoseAnswer()) {
+            statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+            e->ignore();
+            return;
+        }
     if (!mayLoseSessionAnswer()) {
         statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
         e->ignore();

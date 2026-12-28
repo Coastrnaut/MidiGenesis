@@ -1067,8 +1067,9 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4146.${_mg4146_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
-    # MG-4147: approvals name the draft they came from, and the version shows it (offscreen, offline).
-    foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited composerApproveNamesDraft resumedOtherNotesStoredAgain resumedClosedReopenedCommitsShown reopenAfterApprovalNotStale lockAfterDraftTakesOtherPath lockThenUnlockNamesDraft" "ac02:commandsShowDraft" "ac03:reopenShowsSame")
+    # MG-4147, MG-4319: approvals name the draft they came from, and the version shows it (offscreen, offline).
+    target_link_libraries(test_mg4147_approval_draft PRIVATE Qt6::Sql)  # MG-4319: the test is another program that holds the song
+    foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited composerApproveNamesDraft resumedOtherNotesStoredAgain resumedClosedReopenedCommitsShown resumedAnswerNotStored approvalStoresItsDraftFirst reopenAfterApprovalNotStale lockAfterDraftTakesOtherPath lockThenUnlockNamesDraft" "ac02:commandsShowDraft unreadableDraftLeavesEditedOut" "ac03:reopenShowsSame")
         string(FIND "${_mg4147}" ":" _mg4147_at)
         string(SUBSTRING "${_mg4147}" 0 ${_mg4147_at} _mg4147_ac)
         math(EXPR _mg4147_at "${_mg4147_at} + 1")
@@ -1992,7 +1993,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4843: a composed song takes only the place of the song it was made for (tests/gui/test_mg4843_song_for_its_song.cpp, offscreen).
     foreach(_cs "another_folder;anotherFolder" "another_project;anotherProject" "new_song;newSong" "another_branch;anotherBranch"
-                "an_edit;anEdit" "unchanged_song;unchangedSong" "classic_layout;classicLayout" "same_song_opened_again;sameSongOpenedAgain")
+                "an_edit;anEdit" "unchanged_song;unchangedSong" "classic_layout;classicLayout" "same_song_opened_again;sameSongOpenedAgain"
+                "undo_to_before_the_restart;undoToAVersionFromBeforeTheRestart")
         list(GET _cs 0 _cs_name)
         list(GET _cs 1 _cs_slot)
         add_test(NAME backlog.mg_4843.${_cs_name} COMMAND mg_studio_tests test_mg4843_song_for_its_song ${_cs_slot})
@@ -2343,6 +2345,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_el_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4448: an action's answer that the song can't take stays in the window (tests/gui/test_unstored_action_answer.cpp, as above).
+    target_link_libraries(test_unstored_action_answer PRIVATE Qt6::Sql)
+    foreach(_un "backlog.mg_4448.ac01;onlyAnswerStaysAndIsStoredLater refusedAnswerStaysToo cutReplyShowsItsOwnText replyWithoutTextSaysSo refusedAnswerEndNotRecorded noOtherFile keyLikeTextIsNotWritten anotherSongMeanwhile" "backlog.mg_4448.ac02;thirdOfThreeStaysAndJoins"
+                "backlog.mg_4448.ac03;closingTheWindowAsks closingTheWindowStoresFirst closingTheStudioAsks endOfTheWindowsSession" "backlog.mg_4448.ac04;noNewRequestMeanwhile")
+        list(GET _un 0 _un_name)
+        list(GET _un 1 _un_slots)
+        separate_arguments(_un_slots)
+        add_test(NAME ${_un_name} COMMAND mg_studio_tests test_unstored_action_answer ${_un_slots})
+        set_tests_properties(${_un_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4443: the AI actions on a selection reach the connected model with the window's thread named as main() does
     # (tests/gui/test_mg4443_actions_reach_the_model.cpp, offscreen, stand-in server on 127.0.0.1 behind the real transport).
     target_link_libraries(test_mg4443_actions_reach_the_model PRIVATE Qt6::Sql)  # tests/support/studio_accounts.h
@@ -2423,6 +2436,16 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _sc 1 _sc_slot)
         add_test(NAME backlog.mg4749.${_sc_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_sc_slot})
         set_tests_properties(backlog.mg4749.${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-5022: a resumed run that ends early keeps the changes of the roles it had not reached (same file).
+    foreach(_case "earlier_changes_stay;resumedRunKeepsEarlierChanges" "no_model_no_change;resumeWithoutItsModelChangesNothing"
+            "lead_composer_not_offered;leadComposerRunIsNotOffered" "saved_before_resume;changesOnlyInMemoryAreSavedFirst"
+            "offline_work_stays_apart;offlineWorkDoesNotReplaceAnEarlierChange" "storing_fails;earlierChangesStayWhenStoringFails")
+        list(GET _case 0 _name)
+        list(GET _case 1 _slot)
+        add_test(NAME backlog.mg5022.${_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_slot})
+        set_tests_properties(backlog.mg5022.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4783: after a crash the Session tab says what the interrupted AI run sent, from the run's own send records

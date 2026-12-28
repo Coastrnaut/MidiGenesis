@@ -703,7 +703,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                       : TaskRegion::section(std::string(contextTargetName(req.target)) + " " + barsText(p.target.fromBar, p.target.toBar),
                                             p.target.fromBar, p.target.toBar);
     task.role = p.role;
-    auto added = addEdit(branch, std::move(task), req.seed, actor);
+    auto added = addEdit(branch, task, req.seed, actor);
     if (!added.ok()) return added.error();
     const ws::SessionId sid = added.value().first;
     const ws::TaskId tid = added.value().second;
@@ -726,19 +726,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     if (!listed.ok()) return listed.error();
     const std::string actionId = listed.value().back().id;
 
-    GuidedMode guided(*song_, *sessions_, *ids_, clock_);
-    if (auto d = guided.decidePlan(sid, DecisionChoice::Approve, actor, "created by the person after the preview of a contextual AI action"); !d.ok())
-        return d.error();
-    auto move = [&](TaskState from, TaskState to, const std::string& why) -> Status {
-        auto v = sessions_->load(sid);
-        if (!v.ok()) return v.error();
-        const auto* t = v.value().task(tid);
-        auto r = guided.transition(tid, from, t->transitionCount(), to, TaskActor::systemActor(), why);
-        if (!r.ok()) return r.error();
-        return okStatus();
-    };
-    if (auto s = move(TaskState::Queued, TaskState::Ready, "contextual AI action created"); !s.ok()) return s.error();
-    if (auto s = move(TaskState::Ready, TaskState::Running, "contextual AI action started"); !s.ok()) return s.error();
+    if (auto s = startTask(sid, tid, actor); !s.ok()) return s.error();
 
     // 3. Results.
     std::vector<std::string> stored;
@@ -747,7 +735,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     std::string failure;  // MG-4048: the code that ended a stored action early
     std::string reason;   // MG-4131: why the first refused answer was refused, in words
     std::string failureReason;  // MG-4400: why an answer could not be stored
-    int unstored = 0;           // MG-4400: answers that arrived and could not be stored
+    std::vector<UnstoredAnswer> waiting;  // MG-4400, MG-4448: answers that arrived and could not be stored
     int refused = 0, refusedWithNotes = 0;  // MG-4131: received answers that were refused and kept
     std::int64_t requests = 0;
     std::int64_t tokens = 0;
@@ -817,15 +805,18 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         std::optional<Error> storeError;
         std::size_t judged = 0;
         // MG-4131: an answer that was received but refused is kept in the song too, at the same moment as an accepted one.
-        auto keepRefused = [&](RefusedAnswer r, const std::string& served) -> Status {
+        // MG-4448: after the first store error the later answers wait beside it; they are not tried one by one.
+        auto keepRefused = [&](RefusedAnswer r, const std::string& served, const std::string& text) -> Status {
             r.of = actionId;
             r.task = tid;
             r.title = contextActionLabel(req.action, req.target) + ": " + p.target.label;
             r.model = served.empty() && r.code != ai::kPinNotReportedCode ? req.model : served;  // MG-4969: no model was named
             r.mock = req.mock;
-            if (auto s = keepRefusedAnswer(*song_, *ids_, r, now()); !s.ok()) {
-                storeError = s.error();
-                return s;
+            if (!storeError)
+                if (auto s = keepRefusedAnswer(*song_, *ids_, r, now()); !s.ok()) storeError = s.error();
+            if (storeError) {
+                waiting.push_back({text, {}, {}, std::move(r)});
+                return *storeError;
             }
             ++refused;
             refusedWithNotes += r.notes ? 1 : 0;
@@ -842,18 +833,21 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             }
             if (r.outcome != IngestOutcome::Accepted || !r.candidate) {
                 if (code.empty()) code = r.issues.empty() ? "ingest.refused" : r.issues.front().code;
-                return keepRefused(describeRefusedAnswer(base, answer, r.issues), served);
+                return keepRefused(describeRefusedAnswer(base, answer, r.issues), served, rr.dump(2));
             }
+            const CandidateProvenance from = withServedModel({p.role, req.providerProfile, req.model, req.mock}, served);
             CandidateStoreOptions o;
             o.requireTaskRow = true;
-            auto stored1 = storeIngestedCandidate(*song_, *ids_, tid, withServedModel({p.role, req.providerProfile, req.model, req.mock}, served), snap.value(),
-                                                  r, now(), o);
-            if (!stored1.ok()) {
+            if (!storeError) {
+                auto stored1 = storeIngestedCandidate(*song_, *ids_, tid, from, snap.value(), r, now(), o);
+                if (stored1.ok()) {
+                    keep(stored1.value().recordHash);
+                    return okStatus();
+                }
                 storeError = stored1.error();
-                return stored1.error();
             }
-            keep(stored1.value().recordHash);
-            return okStatus();
+            waiting.push_back({rr.dump(2), from, std::move(r), {}});
+            return *storeError;
         };
         call.onAnswer = judge;
         call.stillAllowed = [&]() -> Status {  // MG-4740: the consent questions and earlier answers take time
@@ -862,14 +856,9 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             return lockInTheWay(head.value().envelope.score, p.target, instruction.notes);
         };
         auto reply = seam(call);
-        // MG-4400: storing an answer failed. What was kept before still ends as usual below; with nothing kept this is the error.
-        const auto keptNothing = [&] { return stored.empty() && refused == 0; };
-        if (storeError) {
-            if (keptNothing()) return *storeError;
-            requests = reply.ok() ? reply.value().requests : static_cast<std::int64_t>(judged);
-            tokensKnown = reply.ok() && reply.value().tokens.has_value();
-            if (tokensKnown) tokens = *reply.value().tokens;
-            unstored = 1;
+        if (!reply.ok() && storeError) {
+            requests = static_cast<std::int64_t>(judged);
+            tokensKnown = false;
         } else if (!reply.ok()) {
             outcome = "failed";
             code = reply.error().code;
@@ -882,13 +871,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             for (std::size_t i = 0; i < reply.value().roleResults.size(); ++i) {
                 const std::string served = i < reply.value().servedModels.size() ? reply.value().servedModels[i] : std::string();
                 (void)judge(reply.value().roleResults[i], served);
-                if (storeError) {
-                    if (keptNothing()) return *storeError;
-                    unstored = static_cast<int>(reply.value().roleResults.size() - i);  // this one and those after it
-                    break;
-                }
             }
-            if (reply.value().failure && !storeError) {
+            if (reply.value().failure) {
                 failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
                 const ContextProviderFailure& why = *reply.value().failure;
                 if (why.otherModel || contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
@@ -896,10 +880,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                     if (why.answer) unread = describeRefusedAnswer(base, *why.answer, {});  // MG-4969: its notes
                     unread.code = failure;
                     unread.reasons = {reply.value().failure->message};
-                    if (auto s = keepRefused(std::move(unread), why.servedModel); !s.ok()) {
-                        if (keptNothing()) return s.error();
-                        unstored = 1;
-                    }
+                    (void)keepRefused(std::move(unread), why.servedModel, why.replyText);
                 }
                 if (stored.empty()) {
                     outcome = "failed";
@@ -912,7 +893,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 reason = "the model sent no answer";
             }
         }
-        if (storeError) {
+        if (storeError) {  // MG-4400: what was kept before still ends as usual below
+            if (!unfinished && stored.empty() && refused == 0) return *storeError;  // nobody to hand the answer to
             failure = storeError->code;
             failureReason = storeError->message;
             if (stored.empty()) {
@@ -929,7 +911,6 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     } else {
         if (outcome != "failed") outcome = "refused";
         if (code.empty()) code = "ctx.no_change";
-        if (auto s = move(TaskState::Running, TaskState::Failed, "contextual AI action " + outcome + ": " + code); !s.ok()) return s.error();
     }
     Json res = Json::object();
     res["schema"] = Json(kContextResultSchema);
@@ -948,8 +929,27 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     res["requests"] = Json(requests);
     res["tokens"] = tokensKnown ? Json(tokens) : Json(nullptr);
     if (!failureReason.empty()) res["failureReason"] = Json(failureReason);  // MG-4400; absent in older records, as the next
-    if (unstored > 0) res["unstored"] = Json(unstored);
-    UnfinishedAction end{actionId, sid, stored, false, res.dump(), req.count, unstoredSentence(unstored, failureReason), {}};
+    if (!waiting.empty()) res["unstored"] = Json(static_cast<int>(waiting.size()));
+    UnfinishedAction end;
+    end.id = actionId;
+    end.session = sid;
+    end.candidates = stored;
+    end.result = res.dump();
+    end.asked = req.count;
+    end.unstoredText = unstoredSentence(static_cast<int>(waiting.size()), failureReason);
+    end.unstoredReason = failureReason;
+    end.task = tid;
+    if (!stored.empty()) end.stage = stored.front();
+    end.plan = std::move(task);
+    end.branch = branch;
+    end.seed = req.seed;
+    end.base = std::move(snap).take();
+    const bool handOver = unfinished && !waiting.empty();  // MG-4448
+    if (handOver) end.unstored = std::move(waiting);
+    if (handOver && stored.empty()) {
+        *unfinished = std::move(end);
+        return Error{"ctx.answer_unstored", "the answer arrived but is not stored in the song: " + failureReason};
+    }
     if (auto s = finish(end); !s.ok()) {
         if (stored.empty()) return s.error();
         const std::string said = std::to_string(stored.size()) + (stored.size() == 1 ? " answer is" : " answers are") +
@@ -958,7 +958,27 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         if (unfinished) *unfinished = std::move(end);
         return Error{"ctx.kept_unlisted", said};
     }
+    if (handOver) *unfinished = std::move(end);
     return load(actionId);
+}
+
+Status ContextActionService::moveTask(const ws::SessionId& session, const ws::TaskId& task, TaskState from, TaskState to, const std::string& why) {
+    auto v = sessions_->load(session);
+    if (!v.ok()) return v.error();
+    const auto* t = v.value().task(task);
+    if (!t || t->state != from) return okStatus();
+    GuidedMode guided(*song_, *sessions_, *ids_, clock_);
+    auto r = guided.transition(task, from, t->transitionCount(), to, TaskActor::systemActor(), why);
+    if (!r.ok()) return r.error();
+    return okStatus();
+}
+
+Status ContextActionService::startTask(const ws::SessionId& session, const ws::TaskId& task, const TaskActor& actor) {
+    GuidedMode guided(*song_, *sessions_, *ids_, clock_);
+    if (auto d = guided.decidePlan(session, DecisionChoice::Approve, actor, "created by the person after the preview of a contextual AI action"); !d.ok())
+        return d.error();
+    if (auto s = moveTask(session, task, TaskState::Queued, TaskState::Ready, "contextual AI action created"); !s.ok()) return s;
+    return moveTask(session, task, TaskState::Ready, TaskState::Running, "contextual AI action started");
 }
 
 Status ContextActionService::finish(UnfinishedAction& action) {
@@ -966,15 +986,111 @@ Status ContextActionService::finish(UnfinishedAction& action) {
         action.reason = why.message;
         return Status(why);
     };
-    if (!action.candidates.empty() && !action.listed) {
-        ApprovalInboxActions inbox(*song_, *sessions_, *ids_, clock_);
-        if (auto st = inbox.stageResult(action.session, action.candidates.front()); !st.ok()) return failed(st.error());
-        action.listed = true;
-    }
+    if (action.recorded) return okStatus();
     auto result = Json::parse(action.result);
     if (!result.ok()) return Status::fail("ctx.record", "the action's result is unreadable");
+    if (!action.candidates.empty() && !action.listed) {
+        ApprovalInboxActions inbox(*song_, *sessions_, *ids_, clock_);
+        if (auto st = inbox.stageResult(action.session, action.stage); !st.ok()) return failed(st.error());
+        action.listed = true;
+    }
+    if (action.candidates.empty()) {
+        if (!action.unstored.empty()) return failed({"ctx.answer_unstored", "an answer of the action is not stored yet"});
+        const Json& r = result.value();
+        if (auto st = moveTask(action.session, action.task, TaskState::Running, TaskState::Failed,
+                               "contextual AI action " + r["outcome"].asString() + ": " + r["code"].asString()); !st.ok())
+            return failed(st.error());
+    }
     if (auto st = append(kContextResultEvent, result.value()); !st.ok()) return failed(st.error());
+    action.recorded = true;
     return okStatus();
+}
+
+// The action's own task while it runs or waits for approval. Once its other answers are decided it takes no more candidates.
+Status ContextActionService::openTaskFor(UnfinishedAction& a) {
+    if (!a.stage.empty() && !a.listed) return okStatus();  // finish() still has to list what this task holds
+    auto v = sessions_->load(a.session);
+    if (!v.ok()) return v.error();
+    const auto* t = v.value().task(a.task);
+    if (t && v.value().record.status == ws::SessionStatus::Active) {
+        if (t->state == TaskState::Running || t->state == TaskState::WaitingApproval) return okStatus();
+        if (t->state == TaskState::Queued || t->state == TaskState::Ready) return startTask(a.session, a.task, TaskActor::user());  // begun by an earlier try
+    }
+    auto added = addEdit(a.branch, a.plan, a.seed, TaskActor::user());
+    if (!added.ok()) return added.error();
+    a.session = added.value().first;
+    a.task = added.value().second;
+    a.listed = false;
+    a.stage.clear();
+    return startTask(a.session, a.task, TaskActor::user());
+}
+
+Status ContextActionService::storeLate(UnfinishedAction& a, const UnstoredAnswer& answer, Json& record) {
+    if (answer.refused) {
+        const RefusedAnswer& r = *answer.refused;
+        if (auto s = keepRefusedAnswer(*song_, *ids_, r, now()); !s.ok()) return s;
+        record["refused"] = Json(record["refused"].asInt(0) + 1);
+        record["refusedWithNotes"] = Json(record["refusedWithNotes"].asInt(0) + (r.notes ? 1 : 0));
+        if (record["reason"].asString().empty()) record["reason"] = Json(refusalText(r.reasons));
+        if (a.candidates.empty() && record["requests"].asInt(0) >= a.asked) {
+            record["outcome"] = Json(contextFailureIsRefusedReply(r.code) ? "failed" : "refused");
+            record["code"] = Json(r.code);
+        }
+        return okStatus();
+    }
+    if (auto s = openTaskFor(a); !s.ok()) return s;
+    CandidateStoreOptions o;
+    o.requireTaskRow = true;
+    auto stored = storeIngestedCandidate(*song_, *ids_, a.task, answer.provenance, *a.base, answer.accepted, now(), o);
+    if (!stored.ok()) return stored.error();
+    const std::string& hash = stored.value().recordHash;
+    if (std::find(a.candidates.begin(), a.candidates.end(), hash) == a.candidates.end()) a.candidates.push_back(hash);
+    if (!a.listed && a.stage.empty()) a.stage = hash;
+    Json all = Json::array();
+    for (const auto& c : a.candidates) all.push(Json(c));
+    record["candidates"] = all;
+    if (record["outcome"].asString() != "stored") {
+        record["failure"] = Json(record["code"].asString());
+        record["outcome"] = Json("stored");
+        record["code"] = Json("");
+    }
+    return okStatus();
+}
+
+Status ContextActionService::storeUnstored(UnfinishedAction& action) {
+    auto record = Json::parse(action.result);
+    if (!record.ok()) return Status::fail("ctx.record", "the action's result is unreadable");
+    Json& r = record.value();
+    Status tried = okStatus();
+    bool progress = false;
+    while (!action.unstored.empty()) {
+        tried = storeLate(action, action.unstored.front(), r);
+        if (!tried.ok()) break;
+        action.unstored.erase(action.unstored.begin());
+        progress = true;
+    }
+    if (!tried.ok()) action.unstoredReason = tried.error().message;
+    const int left = static_cast<int>(action.unstored.size());
+    action.unstoredText = unstoredSentence(left, action.unstoredReason);
+    if (progress) {
+        action.recorded = false;
+        r["unstored"] = Json(left);
+        if (left > 0) r["failureReason"] = Json(action.unstoredReason);
+        else r.mutObject().erase("failureReason");
+        if (left == 0 && r["requests"].asInt(0) >= action.asked) r.mutObject().erase("failure");  // nothing is missing any more
+        action.result = r.dump();
+        if (left == 0 || !action.candidates.empty())
+            if (auto s = finish(action); !s.ok() && tried.ok()) return s;
+    } else if (left == 0) {
+        return finish(action);
+    }
+    return tried;
+}
+
+Status ContextActionService::discardUnstored(UnfinishedAction& action) {
+    action.unstored.clear();
+    action.unstoredText.clear();
+    return finish(action);
 }
 
 bool contextFailureIsRefusedReply(const std::string& code) {

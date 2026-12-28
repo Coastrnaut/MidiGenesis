@@ -3,12 +3,16 @@
 #include "accessible_alerts.h"
 #include "private_line.h"
 
+#include <algorithm>
 #include <filesystem>
 
+#include <QClipboard>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialogButtonBox>
+#include <QFileDialog>
 #include <QFormLayout>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
@@ -16,6 +20,7 @@
 #include <QPointer>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QSaveFile>
 #include <QScopeGuard>
 #include <QSpinBox>
 #include <QStandardPaths>
@@ -134,6 +139,47 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     status_->setAccessibleName(tr("Status"));
     lay->addWidget(status_);
 
+    answerRow_ = new QWidget(this);  // MG-4448
+    auto* answers = new QVBoxLayout(answerRow_);
+    answers->setContentsMargins(0, 0, 0, 0);
+    answerBox_ = new QPlainTextEdit(answerRow_);
+    answerBox_->setObjectName(QStringLiteral("contextActionAnswer"));
+    answerBox_->setReadOnly(true);
+    answerBox_->setTabChangesFocus(true);
+    answerBox_->setMaximumHeight(120);
+    answerBox_->setAccessibleName(tr("The AI's answer that is not stored"));
+    answers->addWidget(answerBox_);
+    answerNote_ = new QLabel(answerRow_);
+    answerNote_->setObjectName(QStringLiteral("contextActionAnswerNote"));
+    answerNote_->setTextFormat(Qt::PlainText);
+    answerNote_->setWordWrap(true);
+    answers->addWidget(answerNote_);
+    auto* answerButtons = new QHBoxLayout;
+    answers->addLayout(answerButtons);
+    const auto answerButton = [&](const QString& text, const char* name) {
+        auto* b = new QPushButton(text, answerRow_);
+        b->setObjectName(QString::fromUtf8(name));
+        b->setAutoDefault(false);
+        answerButtons->addWidget(b);
+        return b;
+    };
+    storeAnswer_ = answerButton(tr("&Store the answer"), "contextActionStoreAnswer");
+    connect(storeAnswer_, &QPushButton::clicked, this, [this] {
+        const bool stored = storeAnswer();
+        announce(this, stored ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());  // MG-4866
+    });
+    copyAnswer_ = answerButton(tr("Cop&y the answer"), "contextActionCopyAnswer");
+    connect(copyAnswer_, &QPushButton::clicked, this,
+            [this] { QGuiApplication::clipboard()->setText(answerBox_->toPlainText()); });
+    saveAnswer_ = answerButton(tr("Save to &file..."), "contextActionSaveAnswer");
+    connect(saveAnswer_, &QPushButton::clicked, this, &ContextActionDialog::saveAnswerToFile);
+    answerButtons->addStretch(1);
+    auto* createOff = new QLabel(tr("Store or discard the answer first."), answerRow_);  // why Create candidate is off
+    createOff->setObjectName(QStringLiteral("contextActionCreateOff"));
+    answerButtons->addWidget(createOff);
+    answerRow_->hide();
+    lay->addWidget(answerRow_);
+
     lay->addWidget(new PrivateLine(song_->privateMarksSource(), this));  // MG-4341
     progressRow_ = new QWidget(this);  // MG-4443: shown while a model is asked
     auto* row = new QHBoxLayout(progressRow_);
@@ -235,6 +281,7 @@ ContextActionRequest ContextActionDialog::request() const {
 }
 
 bool ContextActionDialog::refreshPreview() {
+    if (answerWaits()) return false;  // MG-4448: no new request is prepared, and the status keeps saying what waits
     preview_.reset();
     create_->setEnabled(false);
     const ContextActionRequest req = request();
@@ -362,7 +409,7 @@ bool ContextActionDialog::mayStopRequest() {
 
 void ContextActionDialog::reject() {
     if (!asking_) {
-        QDialog::reject();
+        if (mayLoseAnswer()) QDialog::reject();
         return;
     }
     if (closesWhenEnded_) return;  // it closes when the request has stopped
@@ -374,6 +421,13 @@ void ContextActionDialog::reject() {
 // MG-4400: the answers are in the song, but the song could not be written any more to list them, or to record the action's end.
 void ContextActionDialog::showUnfinished() {
     candidatesStored_ = false;
+    if (unfinished_->candidates.empty()) {  // MG-4448: only refused answers
+        status_->setText(tr("The answer is stored under Refused AI answers in AI activity, but the end of the action isn't recorded yet: %1. "
+                            "Open approvals records it when the song can be written. The song has not changed.")
+                             .arg(QString::fromStdString(unfinished_->reason)));
+        approvals_->setEnabled(true);
+        return;
+    }
     const QString said = unfinished_->listed
         ? tr("%1 of %2 answers are stored in the song and listed in Approvals, but the end of the action isn't recorded yet: %3. "
              "Open approvals records it when the song can be written.")
@@ -381,8 +435,119 @@ void ContextActionDialog::showUnfinished() {
              "the song can be written; opening the song again lists them too.");
     QString text = said.arg(unfinished_->candidates.size()).arg(unfinished_->asked).arg(QString::fromStdString(unfinished_->reason));
     if (!unfinished_->unstoredText.empty()) text += QLatin1Char(' ') + QString::fromStdString(unfinished_->unstoredText);
-    status_->setText(text + tr(" Nothing was sent again. The song has not changed."));
+    text += tr(" Nothing was sent again. The song has not changed.");
+    if (answerWaits()) text += waitingText(static_cast<int>(unfinished_->unstored.size()));
+    status_->setText(text);
     approvals_->setEnabled(true);
+}
+
+QString ContextActionDialog::waitingText(int n) const {
+    return n == 1 ? tr(" It is only in this window. Store the answer tries again; nothing is sent again.")
+                  : tr(" They are only in this window. Store the answer tries again; nothing is sent again.");
+}
+
+void ContextActionDialog::showAnswers() {
+    QStringList texts, notes;
+    if (answerWaits())
+        for (const auto& a : unfinished_->unstored) {
+            if (!a.text.empty()) texts << QString::fromStdString(a.text);
+            if (!a.refused || a.refused->notes) continue;
+            const QString why = QString::fromStdString(orch::refusalText(a.refused->reasons));
+            notes << (a.text.empty() ? tr("The reply has no text to show. Only the reason can be stored: %1.").arg(why)
+                                     : tr("The reply could not be used: %1. The song stores only this reason; copy the text or save it to a file to keep it.").arg(why));
+        }
+    answerBox_->setPlainText(texts.join(QStringLiteral("\n\n")));
+    for (QWidget* w : std::initializer_list<QWidget*>{answerBox_, copyAnswer_, saveAnswer_}) w->setVisible(!texts.isEmpty());
+    answerNote_->setText(notes.join(QLatin1Char('\n')));
+    answerNote_->setVisible(!notes.isEmpty());
+    answerRow_->setVisible(answerWaits());
+    if (!answerWaits()) return;
+    create_->setEnabled(false);
+    refresh_->setEnabled(false);
+}
+
+void ContextActionDialog::answersGone() {
+    unfinished_.reset();
+    answersKept_ = true;
+    showAnswers();
+    refresh_->setEnabled(true);
+}
+
+bool ContextActionDialog::storeAnswer() {
+    if (asking_) return false;
+    if (!answerWaits()) return true;
+    const auto& waiting = unfinished_->unstored;
+    const std::size_t before = waiting.size();
+    const bool usable = std::any_of(waiting.begin(), waiting.end(), [](const UnstoredAnswer& a) { return !a.refused; });
+    SessionService sessions(song_->store());
+    ContextActionService svc(*song_, sessions);
+    const Status st = svc.storeUnstored(*unfinished_);
+    const QString id = QString::fromStdString(unfinished_->id);
+    const std::size_t left = unfinished_->unstored.size();
+    if (left > 0) {
+        const QString why = QString::fromStdString(unfinished_->unstoredReason);
+        status_->setText(left == 1 ? tr("Still not stored: %1. The answer stays in this window.").arg(why)
+                                   : tr("Still not stored: %1. %2 answers stay in this window.").arg(why).arg(left));
+        showAnswers();
+        if (left < before) emit created(id);  // an open Approvals tab shows what is stored now
+        return false;
+    }
+    if (!st.ok()) {  // stored, but not listed or its end not recorded: as after a request
+        answersKept_ = true;
+        showAnswers();
+        refresh_->setEnabled(true);
+        showUnfinished();
+        if (unfinished_->listed) emit created(id);
+        return true;
+    }
+    const bool toApprove = !unfinished_->candidates.empty();
+    answersGone();
+    if (!usable)
+        status_->setText(tr("The answer is stored under Refused AI answers in AI activity. The song has not changed."));
+    else
+        status_->setText(before == 1 ? tr("The answer is stored; it waits in Approvals. The song has not changed.")
+                                     : tr("%1 answers are stored; they wait in Approvals or under Refused AI answers. The song has not changed.").arg(before));
+    if (toApprove) approvals_->setEnabled(true);
+    candidatesStored_ = toApprove;
+    emit created(id);
+    return true;
+}
+
+// The question of the other AI windows (MG-4260, MG-4399), after one more try to store the answer.
+bool ContextActionDialog::mayLoseAnswer() {
+    if (!answerWaits() || storeAnswer()) return true;
+    QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"),
+                    tr("An answer of %1 could not be stored in the song: %2. If you close now, it is lost.")
+                        .arg(QString::fromStdString(contextActionLabel(base_.action, base_.target)), QString::fromStdString(unfinished_->unstoredReason)),
+                    QMessageBox::NoButton, this);
+    box.setObjectName("actionAnswerDropBox");
+    box.setInformativeText(answerBox_->toPlainText().isEmpty() ? tr("Go back lets you store it when the song can be written.")
+                                                              : tr("Go back lets you store it when the song can be written, or copy it."));
+    auto* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
+    auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
+    box.setDefaultButton(back);
+    box.setEscapeButton(back);
+    box.exec();
+    if (box.clickedButton() != discard) return false;
+    SessionService sessions(song_->store());
+    ContextActionService svc(*song_, sessions);
+    (void)svc.discardUnstored(*unfinished_);  // an end that can't be written now is recovered when the song is opened again
+    answersGone();
+    status_->setText(tr("You discarded the answer. Nothing was sent again. The song has not changed."));
+    return true;
+}
+
+// A copy for the person. The answer stays here: a file is not the song.
+void ContextActionDialog::saveAnswerToFile() {
+    const QString path = fileChooser_ ? fileChooser_()
+                                      : QFileDialog::getSaveFileName(this, tr("Save the AI's answer"), QStringLiteral("ai-answer.txt"), tr("Text (*.txt)"));
+    if (path.isEmpty()) return;
+    const QByteArray text = answerBox_->toPlainText().toUtf8();
+    QSaveFile f(path);
+    if (f.open(QIODevice::WriteOnly) && f.write(text) == text.size() && f.commit())
+        status_->setText(tr("A copy of the answer is in %1. The answer itself is still not stored in the song.").arg(path));
+    else
+        status_->setText(tr("The copy could not be written: %1. The answer stays in this window.").arg(f.errorString()));
 }
 
 bool ContextActionDialog::listUnfinished() {
@@ -394,15 +559,19 @@ bool ContextActionDialog::listUnfinished() {
         return false;
     }
     const std::string id = unfinished_->id;
-    unfinished_.reset();
-    candidatesStored_ = true;
-    if (const auto v = svc.load(id); v.ok()) status_->setText(storedStatusText(v.value()));
+    const QString waits = answerWaits() ? waitingText(static_cast<int>(unfinished_->unstored.size())) : QString();
+    if (waits.isEmpty()) unfinished_.reset();  // MG-4448: otherwise it still holds the answer that waits
+    if (const auto v = svc.load(id); v.ok()) {
+        candidatesStored_ = v.value().state == ContextActionState::Stored;
+        status_->setText((v.value().state == ContextActionState::Stored ? storedStatusText(v.value()) : QString::fromStdString(v.value().stateText())) + waits);
+    }
     emit created(QString::fromStdString(id));
     return true;
 }
 
 void ContextActionDialog::openApprovals() {
-    const bool all = listUnfinished();
+    const bool nothingToList = answerWaits() && (unfinished_->recorded || unfinished_->candidates.empty());
+    const bool all = nothingToList || listUnfinished();
     if (!all) announce(this, AlertLevel::Assertive, status_->text());  // MG-4866: answers that still can't be listed or recorded
     if (all || unfinished_->listed) emit approvalsRequested();
 }
@@ -449,6 +618,7 @@ bool ContextActionDialog::confirmRights(QString* why) {
 bool ContextActionDialog::createCandidates() {
     if (asking_) return false;
     if (beforeRead_) beforeRead_();
+    if (answerWaits()) return sayResult(false);  // MG-4448: the status says what waits; nothing new is asked for
     if (!preview_) return false;
     if (!listUnfinished()) return sayResult(false);  // MG-4400: nothing new is asked for before the paid answers are listed
     stopped_ = false;
@@ -509,7 +679,15 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
         return svc.create(branch_.toStdString(), p.request, p.digest, TaskActor::user(), seam, &unfinished_);
     }();
     // An answer that arrived and is nowhere in the song: the window stays open and says so (MG-4443).
-    answersKept_ = v.ok() ? v.value().unstored == 0 : unfinished_ ? unfinished_->unstoredText.empty() : asked_ == 0;
+    answersKept_ = !answerWaits() && (v.ok() || unfinished_ || asked_ == 0);
+    showAnswers();  // MG-4448
+    if (!v.ok() && answerWaits() && unfinished_->candidates.empty()) {  // no usable answer is in the song
+        const int n = static_cast<int>(unfinished_->unstored.size());
+        const QString why = QString::fromStdString(unfinished_->unstoredReason);
+        status_->setText((n == 1 ? tr("The AI's answer arrived but is not stored in the song: %1.").arg(why)
+                                 : tr("%1 answers of the AI arrived but are not stored in the song: %2.").arg(n).arg(why)) + waitingText(n));
+        return false;
+    }
     if (!v.ok() && unfinished_) {  // MG-4400: stored, so never "Not created", and not to be asked and paid for again
         create_->setEnabled(false);
         showUnfinished();
@@ -524,7 +702,8 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     create_->setEnabled(false);
     const auto& view = v.value();
     if (view.state == ContextActionState::Stored) {
-        status_->setText(stopped_ && !view.failure.empty() ? cancelledText(view) : storedStatusText(view));
+        status_->setText((stopped_ && !view.failure.empty() ? cancelledText(view) : storedStatusText(view)) +
+                         (answerWaits() ? waitingText(view.unstored) : QString()));
         approvals_->setEnabled(true);
     } else {
         status_->setText(stopped_ ? cancelledText(view) : QString::fromStdString(view.stateText()));

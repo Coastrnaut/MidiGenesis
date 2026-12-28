@@ -205,6 +205,10 @@ In a song session of a workspace project:
 - **Several alternatives, and the song can't be saved any more.** The answers stored before are listed in Approvals at once. The
   window says how many of how many are stored, why the rest stopped, and that the last answer arrived but could not be stored.
   If the song is still locked, it says that they are not listed yet, and **Open approvals** tries again. Nothing is sent again.
+- **An answer that can't be stored** stays in the action's window with its text. **Store the answer** tries again and sends nothing;
+  you can also copy the text or save a copy to a file. Of a reply that was cut off, the song stores only the reason, so copy its text first. Until the answer is stored or discarded the window sends no new request.
+  Closing the window or the studio tries once more to store it. If that fails, you are asked; **Discard the answer** loses it.
+  A copy in a file is not the song, so closing still asks. When Windows ends its session, the studio only tries once and asks nothing.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
