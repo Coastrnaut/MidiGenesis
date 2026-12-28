@@ -304,9 +304,9 @@ Result<std::string> lastBytes(const std::string& path, std::size_t count) {
 }
 
 // MG-4496: a journal above the reading limit is read from its end, where the newest song stands.
-Result<std::string> journalText(const std::string& path) {
-    auto text = readText(path, kMaxProjectFileBytes);
-    if (!text && text.error().code == "io.too_large") return lastBytes(path, kMaxProjectFileBytes);
+Result<std::string> journalText(const std::string& path, std::size_t limit) {
+    auto text = readText(path, limit);
+    if (!text && text.error().code == "io.too_large") return lastBytes(path, limit);
     return text;
 }
 
@@ -346,7 +346,7 @@ std::string_view newestJournalBody(std::string_view all) {
 // MG-4496: an unchanged song is not written again, and a file above the trim limit keeps its newest record and the new one.
 Status RecoveryJournal::append(const Composition& c) {
     const std::string record = journalRecord(toJson(c).dump());
-    if (record.size() > kMaxProjectFileBytes)
+    if (record.size() > readLimit_)
         return Status::fail("journal.too_large", "the song is too large for the recovery journal");
     std::error_code ec;
     const std::uint64_t onDisk = std::filesystem::file_size(mg::pathFromUtf8(path_), ec);
@@ -357,7 +357,7 @@ Status RecoveryJournal::append(const Composition& c) {
     }
     if (size > 0 && size + record.size() > kRecoveryTrimBytes) {
         // The new file replaces the old one in one step: a stop at any moment leaves one of the two whole.
-        if (const auto text = journalText(path_)) {
+        if (const auto text = journalText(path_, readLimit_)) {
             const std::string_view newest = newestJournalBody(text.value());
             if (!newest.empty()) {
                 const Status st = writeTextAtomic(path_, journalRecord(newest) + record, false);
@@ -375,7 +375,7 @@ Status RecoveryJournal::append(const Composition& c) {
 }
 
 Result<Composition> RecoveryJournal::recoverLatest() const {
-    const auto text = journalText(path_);
+    const auto text = journalText(path_, readLimit_);
     if (!text) return text.error();
     const std::string_view newest = newestJournalBody(text.value());
     if (newest.empty()) return Result<Composition>::fail("journal.empty", "no complete snapshot in recovery journal");

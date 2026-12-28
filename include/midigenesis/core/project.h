@@ -94,7 +94,9 @@ private:
 inline constexpr std::uint64_t kRecoveryTrimBytes = 64u * 1024u * 1024u;
 class RecoveryJournal {
 public:
-    explicit RecoveryJournal(std::string path) : path_(std::move(path)) {}
+    // `readLimit`: how much of the file reading takes back, and the largest record append() accepts (FR-007). The product uses
+    // kMaxProjectFileBytes; tests make it small.
+    explicit RecoveryJournal(std::string path, std::size_t readLimit = kMaxProjectFileBytes) : path_(std::move(path)), readLimit_(readLimit) {}
     Status append(const Composition& c);
     Result<Composition> recoverLatest() const;
     Status clear();
@@ -102,6 +104,7 @@ public:
 
 private:
     std::string path_;
+    std::size_t readLimit_ = kMaxProjectFileBytes;
 };
 
 }  // namespace mg
