@@ -167,7 +167,7 @@ QTableWidget* makeTable(QWidget* parent, const QStringList& headers, const QStri
 bool awaiting(orch::ProposalStatus s) { return s == orch::ProposalStatus::Staged || s == orch::ProposalStatus::Restaged; }
 
 // MG-611 follow-up: the resume record of a durable run (workspace draft; no provider, consent or credential data).
-constexpr const char* kResumeDraftKey = "composer.resume";
+constexpr const char* kResumeDraftKey = composer::kRunRecordDraftKey;
 constexpr const char* kResumeSchema = "mg.composer.resume/1";
 constexpr std::size_t kMaxResumePlanBytes = 256 * 1024;
 
@@ -2337,7 +2337,8 @@ void ComposerSessionService::putBackRecord(std::optional<ResumeRecord> before) {
     if (before) {
         resume_ = std::move(before);
     } else {
-        resume_->state = "done";  // it never ran
+        resume_->state = "done";
+        resume_->neverRan = true;  // MG-4871: names the session, but is no run of its plan
     }
     // Kept for the next save that works, in place of the record of the run that did not go on.
     if (recordBranch_ == doc_->activeBranchId()) (void)doc_->setDraftDirty(QString::fromUtf8(kResumeDraftKey), q(resumeRecordText(*resume_)));
@@ -2351,6 +2352,7 @@ std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record)
     j["plan"] = record.plan.size() <= kMaxResumePlanBytes ? record.plan : std::string();
     j["origin"] = record.origin;
     j["state"] = record.state;
+    if (record.neverRan) j["never_ran"] = true;  // MG-4871: absent in older records
     j["base_token"] = record.baseToken;
     j["base_song"] = record.baseSong;  // MG-4749: absent in older records
     j["base_music"] = record.baseMusic;
@@ -2416,6 +2418,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.plan = v["plan"].asString();
     r.origin = v["origin"].asString();
     r.state = v["state"].asString();
+    r.neverRan = v["never_ran"].asBool();
     r.baseToken = v["base_token"].asString();
     r.baseSong = v["base_song"].asString();
     r.baseMusic = v["base_music"].asString();
@@ -2567,6 +2570,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
     i.runId = q(resume_->run);
     i.session = q(resume_->session);
     i.state = q(resume_->state);
+    i.neverRan = resume_->neverRan;
     if (resume_->state == "done") {
         i.reason = tr("the last AI run finished");
         return i;

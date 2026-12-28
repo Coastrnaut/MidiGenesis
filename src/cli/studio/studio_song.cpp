@@ -1001,7 +1001,9 @@ R cmdSongCreate(Invocation& inv) {
     // MG-4871 FR-009: the song is made from the approved plan, so the studio doesn't offer to start its generation (which could
     // cost). After the flow's own record, and also for a flow whose earlier call didn't get this far.
     if (!view->runStarted)
-        if (auto noted = planner.noteRunStarted(view->attempt); !noted.ok()) return R(noted.error());
+        if (auto noted = planner.noteRunStarted(view->attempt); !noted.ok())  // owner wording (draft)
+            out["plan_run_note"] = "the song is made; the note that its plan's generation has run could not be stored (" + noted.error().message +
+                                   "); run the same command with --resume to store the note: it makes nothing again and asks no provider";
     copySwaps(rec, out);
     auto head = svc.snapshot(draft);
     if (!head.ok()) return R(head.error());
@@ -1155,6 +1157,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
+    "plan_run_note": {"type": "string", "description": "only when the song is made and the note that its plan's generation has run could not be stored: why, and that --resume stores it"},
     "provider": {"type": "object", "description": "class, name, is_mock (absent offline)"},
     "fallback": {"type": "object", "required": ["used"], "properties": {"used": {"type": "boolean"}}},
     "names_checked": {"type": "integer", "description": "how many names of the person's private name list the plan was checked for (absent without a list; also in the error result of a refused plan)"},
