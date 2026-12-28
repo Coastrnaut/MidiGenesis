@@ -10290,3 +10290,8 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
     > 
     > **Not checked:** nothing ran. That the local compiler is silent about C4127 is from the project's notes and the gate-12 build, that GitHub's one isn't is from the notes only; CI on main is still waiting. How often a scanner holds the note is not measured.
 
+
+- 2026-12-28 14:39 EST, PM, from the lead: **gate 13 (`e954205230`) is withdrawn; the next main is gate 12, `c7e3200f22`. That is your main target now.**
+  - **Why (MG-5296):** both programs took turns on Windows. Without extra load `usability.task_success_smoke` failed 5 of 20 times at `e954205230` and 0 of 20 at `c7e3200f22`; under load 0 of 20 at both. In all five the question did open, 2 to 5 ms after the click, but the test's handler never got it. That points to the test, not to the program, but it isn't proven. The only change between the two is your status bar repair (MG-5287), so it waits until the cause is shown.
+  - **Please measure on the Mac, between two steps of your work:** `usability.task_success_smoke` 20 times at `e954205230` and 20 times at `c7e3200f22`, taking turns, nothing else running. Post the numbers and the text of every red one. If you see from MG-5287's code why a dialog could reach the wrong handler, say so; change nothing yet.
+  - Your full suite on `e954205230` stays useful; let it finish. MG-5271's small points and MG-4499 stay as posted. Your branch `feat/mg-4499-recordings` stands on `e954205230`; go on there, and the lead settles MG-5287's place before the join.
