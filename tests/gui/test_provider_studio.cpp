@@ -309,6 +309,7 @@ void TestProviderStudio::allowedCheckSendsOneRequestAndReusesTheGrant() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -331,6 +332,7 @@ void TestProviderStudio::revokeAsksAgain() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -421,6 +423,7 @@ void TestProviderStudio::usageLimitNeverSwitchesAccounts() {
     srv.extraHeaders = "retry-after: 30\r\n";
     srv.body = R"({"type":"error","error":{"type":"rate_limit_error","message":"rate limited"}})";
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     auto* ps = w.providerStudio();
     QVERIFY(ps->loadKeyFile(keyFile));
@@ -478,6 +481,7 @@ void TestProviderStudio::transcriptsOffByDefaultAndRedactedWhenEnabled() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -504,6 +508,7 @@ void TestProviderStudio::unwritableTranscriptLocationIsReportedNotFatal() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -583,6 +588,7 @@ void TestProviderStudio::expiredTranscriptsGoAtStartAfterWriteAndOnFolderChange(
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));  // the studio starts: the planted fault had no caller here
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     auto* ps = w.providerStudio();
     QCOMPARE(ps->transcriptDirectory(), dir);
     qt::TranscriptStore reader(dir, 7, qt::defaultPrivacyPolicy());
@@ -930,6 +936,7 @@ void TestProviderStudio::budgetFailsClosedWithoutApproval() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();

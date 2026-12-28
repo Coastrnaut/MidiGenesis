@@ -6,6 +6,7 @@
 #include <map>
 
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
@@ -48,6 +49,7 @@ QString statusAfter(const QByteArray& served, bool pinned) {
     o.credentialStore = std::make_shared<MemoryStore>();
     o.credentialTarget = "MidiGenesis/test-mg3798-memory";
     MainWindow window(o);
+    if (!window.document()->attachWorkspace(dir.filePath("song"), "Song").ok()) return "no song folder";  // MG-4707 ruling 369: a Claude request needs a song with a folder
     auto* m = window.models();
     auto* studio = window.providerStudio();
     studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });

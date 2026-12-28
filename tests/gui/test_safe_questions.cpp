@@ -1135,6 +1135,7 @@ void TestSafeQuestions::consentDialogOfTheProviderStudio() {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg4864-memory";
         MainWindow w(o);
+        QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
         w.models()->setProvider(qt::ProviderChoice::Claude);
         QVERIFY(w.models()->setProviderModel("test-model"));
         w.models()->setProviderEndpoint(QStringLiteral("http://127.0.0.1:%1").arg(server.server.serverPort()));

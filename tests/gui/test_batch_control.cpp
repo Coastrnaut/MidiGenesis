@@ -43,6 +43,7 @@ struct Bench {
     std::unique_ptr<MainWindow> window;
     ProviderStudio* studio = nullptr;
     std::vector<ai::BatchRecord> saved;
+    bool attached = false;
 
     Bench() {
         MainWindow::Options o;
@@ -54,6 +55,7 @@ struct Bench {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg3801-memory";
         window = std::make_unique<MainWindow>(o);
+        attached = window->document()->attachWorkspace(dir.filePath("song"), "Song").ok();  // MG-4707 ruling 369: a Claude request needs a song with a folder
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         studio->setBatchSave([this](const ai::BatchRecord& r) {
@@ -64,6 +66,7 @@ struct Bench {
     QString address() const { return QString("http://127.0.0.1:%1").arg(server.port()); }
     // Claude at the stand-in, priced, opted in, with consent from one status check (1000 + 100 tokens, 0.0045 USD).
     void ready() {
+        QVERIFY(attached);
         auto* m = window->models();
         m->setProvider(qt::ProviderChoice::Claude);
         QVERIFY(m->setProviderModel("test-model"));
@@ -303,7 +306,6 @@ private slots:
     // after saving works again nothing is sent by itself, and the person's next acceptance sends the batch once.
     void batchSendWaitsWhileSavingFails() {
         Bench b;
-        QVERIFY(b.window->document()->attachWorkspace(b.dir.filePath("song"), "Song").ok());
         b.ready();
         QVERIFY(b.studio->setBudget(3, 0, 1.0));
         QVERIFY(b.window->document()->saveTracker());
