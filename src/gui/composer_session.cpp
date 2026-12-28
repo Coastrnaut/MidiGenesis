@@ -2437,6 +2437,9 @@ QString ComposerSessionService::withoutAnswerText() const {
     const bool noneLeft = std::max(sent.ok() ? sent.value().counted : 0, coordinator_->usage().providerCalls) >= params_.providerCalls;
     if (no->code == "ws.toolloop.changed")
         return tr("Stopped at %1: its settings changed too often in this run, so it can't be asked again. Nothing more was sent and the run is kept.").arg(at);
+    if (no->code == "budget.time")  // MG-4649: the role's loop used up its time; Resume gives it new time
+        return tr("Stopped at %1: its time for this run ran out. Nothing more was sent and the run is kept.").arg(at) +
+               (paidRun_ ? tr(" Resume interrupted run sends paid requests again, with new time.") : tr(" Choose Resume interrupted run to go on, with new time."));
     if (no->code == "budget.calls" && !noneLeft)
         return tr("Stopped at %1: its calls for this run are used up. Nothing more was sent and the run is kept.").arg(at);
     if (no->code == orch::kRunLimitCode || no->code == "budget.calls" || no->code == "tool.budget_exhausted")  // ruling 412: the run's own limit
