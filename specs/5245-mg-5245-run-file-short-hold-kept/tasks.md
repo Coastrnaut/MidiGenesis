@@ -11,6 +11,7 @@ A box is ticked only from a log or an outside reader's written report. Source of
 - T008: `q2-red.log`, the commit note of ff6e8e734d, `q13-area.log`
 - T020: 489b23f8c4 and `q13-area.log`
 - T026, T027: 9d3ec550e1 and `q13-area.log`
+- T025: the last commit of fix/g11-words, "Gate 11: generated lists"
 - T022: the reader's report, and for the last line of docs/guides/troubleshooting.md the commit 7c673796b6 with the owner's yes (`owner-yes-wording-2.txt`)
 - T010, T013, T023: the same report, "Second look", with `g3.log`
 - T008a: `t008a-red.log`: M0, M1, M3 and C1 are red with the runner of 851ca8d32c, before the change, and M2, M4 and M7 green; all green in `g3.log`. No planted fault
@@ -80,7 +81,7 @@ A box is ticked only from a log or an outside reader's written report. Source of
 - [x] T022 The guide's lines about a stopped batch in docs/cli/README.md and the user guide's page about song batches
 - [x] T023 The plan's wording list equals the product's texts in specs/5245-mg-5245-run-file-short-hold-kept/plan.md
 - [ ] T024 Planted faults of plan.md, only on the lead's order: limit 31 ms, one failure as a takeover, Unreadable as Mine, no claim, no 90 s; each turns its named test red (AC-5, SC-005)
-- [ ] T025 Generated lists in a last commit of their own
+- [x] T025 Generated lists in a last commit of their own
 
 ## Dependencies
 

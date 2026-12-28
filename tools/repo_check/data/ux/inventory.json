@@ -2464,10 +2464,12 @@
       "title": "Save the AI's answer",
       "modal": true,
       "entries": [
-        "function:AiAnswerBox::save"
+        "function:AiAnswerBox::save",
+        "function:ContextActionDialog::saveAnswerToFile"
       ],
       "files": [
-        "src/gui/ai_answer_box.cpp"
+        "src/gui/ai_answer_box.cpp",
+        "src/gui/context_action_dialog.cpp"
       ],
       "controls": []
     },
@@ -2626,6 +2628,7 @@
         "function:CliSendPreviewDialog::pressSend",
         "function:ComposerSessionService::confirmSendRights",
         "function:ContextActionDialog::confirmRights",
+        "function:ContextActionDialog::mayLoseAnswer",
         "function:ContextActionDialog::mayStopRequest",
         "function:ExportAssistantDialog::askReplace",
         "function:FactoryBatchNotice::open",
