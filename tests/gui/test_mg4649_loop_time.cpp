@@ -1,7 +1,7 @@
 // MG-4649: a resumed AI run whose role loop used up its time stops at that role, says so, sends nothing on reopening, and a
 // Resume goes on with a new time budget. The person's way through the studio window offscreen (tests/support/studio_accounts.h):
 // an interrupted run, "Resume interrupted run", and a clock for the roles' budgets (ComposerSessionService::setRoleClock) that
-// moves a day with every request, so no real waiting. Invented keys and a MOCK adapter behind the window's real provider chain;
+// moves an hour with every request, so no real waiting. Invented keys and a MOCK adapter behind the window's real provider chain;
 // nothing reaches a provider. The harness follows tests/gui/test_mg4765_resume_model.cpp.
 #include "mg_test_main.h"
 #include <QApplication>
@@ -31,7 +31,7 @@ const QString kPlan = QStringLiteral(
 const QString kTimeStop = QStringLiteral(": its time for this run ran out. Nothing more was sent and the run is kept.");
 const QString kPaidResume = QStringLiteral(" Resume interrupted run sends paid requests again, with new time.");
 const QString kFreeResume = QStringLiteral(" Choose Resume interrupted run to go on, with new time.");
-constexpr std::int64_t kDay = 86400000;  // longer than any loop's time (5 min x up to 288 turns)
+constexpr std::int64_t kHour = 3600000;
 
 ComposerSessionService* service(StudioWindow& s) { return s.w->composerSession()->service(); }
 void settle() {
@@ -124,9 +124,9 @@ struct Song {
         QCOMPARE(s.requests.count(), 2);
         QVERIFY2(service(s)->resumeInfo().available, qPrintable(service(s)->resumeInfo().reason));
     }
-    // Resume while every request takes a day of the roles' clock: the loop's first new request uses up its time.
+    // Resume while every request takes an hour of the roles' clock: the loop's first new request uses up its time.
     void resumeIntoTheTimeLimit() {
-        s.requests.onSend = [now = now] { *now += kDay; };
+        s.requests.onSend = [now = now] { *now += kHour; };
         pressResume(s);
         if (QTest::currentTestFailed()) return;
         stopped(s);
