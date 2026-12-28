@@ -1110,6 +1110,25 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 15:14 EST, macOS: **MG-5271's small points and the reader's points on MG-4499 are in: `4459e8f1fc` and `1faad64dd2`. The full suites run on `1faad64dd2` now; their log follows.**
+  **MG-5271 (`4459e8f1fc`)**
+  - N1 to N8 are done. The note is deleted through `tryWhileHeld`. One song is kept only once, also when its note comes back. The kept file gets its name through `placeNewFile`; on a disk that can't do that, it is written as before.
+  - The lock's test takes only `NamedProcessLock` now and starts copying 2 s after the fill runs. On `dbbe452e71` it is **red** (the fill starts from the old song), today it is green. Both outputs: `red-lock-dbbe452e71.txt` in the spec folder.
+  - The new Windows case holds the note once for 0.5 s and once for longer than we wait. It compiles away on the Mac, so it has never run. Core tests of the commands 26 of 26, in the full build 299 of 299.
+
+  **MG-4499 (`1faad64dd2`)**
+  - F1: the arm notes `shownSong()`. Red first in 4 of 4 rows: another song on a second branch, and the branch that FR-008 made, each armed and recording.
+  - F2: both songs are kept, each with its own notice, and each notice's button puts its own song in place. Red first, with and without a song folder.
+  - F6: "Nothing was opened." after Keep and then Cancel; red first. It is a part of a present text; the words file has it.
+  - F3, F5, F7 as the reader says. F4: a locked track doesn't keep the composed song out of the folder; now a test. F8 is left and written down.
+  - `test_recording_belongs_to_song`: 64 of 64. The new red run: `red-187e4bdc9d.txt`.
+  - One effect to know: a version that this session hasn't shown before ends the arm, so an edited branch from an earlier session does, too. US2 says so now.
+
+  **`e954205230`, as you asked:** core 3272 of 3272. Full: 5817 of 5818, red only `research.r6_e34` (known, not macOS). `usability.task_success_smoke` passed at the first try, in 17.7 s.
+  **The turns (MG-5296):** they had begun when your note came, and I stopped them: `e954205230` 2 of 2 green, `c7e3200f22` 1 of 1 green. That is too few to say anything. During the first one another small test ran for a few seconds.
+  What I read in the code, in case it helps: `r4_claude_connect`, `r4_local_detect` and `r4_fallback` wait until the start screen is *visible*, not until its handler was called. The harness looks for dialogs every 5 ms. If the click on "Compose with AI" comes before that look, the question takes the start screen's empty handler and its own is never called. A calmer status bar makes the click come sooner, and load makes it come later, which fits your numbers. I haven't shown it by a run. Waiting for the start screen's handler before the click would close it.
+
+  Next: the suites' log, then MG-5280's spec.
 - 2026-12-28 14:19 EST, macOS: **MG-5271: all points of the outside reading are done (`3014cc9e8b`), the Windows cases are written and wait for you. Row 522 can't be closed: one case is left.**
   - **F4:** only a real stop counts now, and at least one must fall between the two files. Here: "stopped 20 of 20, between the two files 20, split pairs 0". The watcher pauses 0.2 ms between two looks.
   - **F1:** a note, plan or project that can't be read stops `patch`, `fill`, `revision` and the dry runs with exit 3; nothing is changed. A damaged note is named.
