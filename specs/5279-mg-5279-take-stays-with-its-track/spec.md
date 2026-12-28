@@ -69,7 +69,8 @@ A person records a part and presses "Record arm active track" to end. The review
 
 ### Edge Cases
 
-- The same song folder or project file was opened again: it is the same song, and Keep works.
+- The same project file was opened again: it is the same song, and Keep works. (A song folder can't be opened a second time in one window.)
+- Undo, Redo or the history bring a version that this session has not shown before: it may be another song, so Keep is refused and the take waits. An edit stays in the song.
 - The input was lost while recording: as today; the take belongs to its track.
 - The take is discarded: as today, in every state above.
 - No note was played: as today, nothing waits.
