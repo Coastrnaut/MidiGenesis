@@ -27,7 +27,7 @@ contracts/promote-and-record.md, quickstart.md)
 
 - [ ] T007a [US1] Add `std::optional<RevisionId> promotedFrom` to `ChangeRequest` (include/midigenesis/workspace/service.h:123); in src/workspace/service.cpp next to `:681-684` run `refuseRejectedCandidate(rd, *promotedFrom)` when the decision is Promote (non-Promote with it set → `ws.service.merge`); `commitMerge` sets it from the draft head when `promoteRationale` is set. Planted test in tests/core_standalone/collaborative_mode_check.cpp: main moved, a note locked on main, the draft's candidate rejected → promote refused `ws.promote.rejected`, main head unchanged; a reinstated candidate promotes as a partial merge (FR-008); run red first
 - [ ] T008 [US2] In tests/core_standalone/collaborative_mode_check.cpp add the semantic case: a draft whose merge yields one semantic finding (as in the `ws.merge.semantic` cases of the merge-action tests) → promote refused `ws.merge.semantic`, main head unchanged (FR-003)
-- [ ] T009 [US2] Where the studio shows a promote refusal (src/gui/studio_shell.cpp:1484), add for `ws.merge.semantic` the hint to review in Edit > Merge from branch (owner wording)
+- Replaced by T025 (FR-011: Promote draft asks instead of the hint), was T009 [US2]: Where the studio shows a promote refusal (src/gui/studio_shell.cpp:1484), add for `ws.merge.semantic` the hint to review in Edit > Merge from branch (owner wording)
 
 ## Phase 5: User Story 3 - A reopened session names who made each change (P2)
 
