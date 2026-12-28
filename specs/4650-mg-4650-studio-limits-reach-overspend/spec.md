@@ -1,0 +1,134 @@
+# Feature Specification: The person's spending limits reach the song's stored spending, so a restart never makes room for more money
+
+**Feature Branch**: `feat/mg-4650-limits-reach-stored-period`
+**Created**: 2026-12-28
+**Status**: Draft
+**Ledger id**: MG-4650 (gap row MG-485, money)
+**Input**: "The person's spending limits reach the stored spend period check, so a restart of the studio never makes room for more
+money." Built on feat/mg-5239-paid-client 69dca78e4a (MG-5239/5268 change the spending code; this feature builds on that tip).
+
+## Background (read at 69dca78e4a)
+
+- Every studio window opens its own budget period in the song's provider ledger, named "studio <start time> <12 hex>"
+  (src/gui/mainwindow.cpp:162), so two windows never mix their rows (MG-833).
+- That period is opened with record-only limits (mainwindow.cpp:276-293): it keeps what was reserved and spent, but refuses nothing.
+- The person's limits (requests, tokens, cost: Provider studio "Cost and budget" and AI settings "Provider parameters", MG-4735)
+  are checked only by the window's own count in memory. It holds for every paid page of one window (MG-4735), and starts at zero
+  when the studio starts again.
+- So after a restart the person's limits allow the same amount again, although the song's ledger already holds what earlier
+  windows spent. The guide promises the opposite: "Restarting the app or switching provider does not reset it; only an explicit
+  renewal opens a new period" (docs/guides/ai-composer.md:276-277).
+- Attempts and audit rows name the provider kind ("claude", "local_compatible"), not the provider profile id of MG-483
+  (mainwindow.cpp:291, :338).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A restart doesn't reset the person's limits (Priority: P1)
+
+The person set a cost limit of 2.00 and a request limit of 10. Earlier studio windows of the same song spent 1.80 and 9 requests.
+They close the studio and open the song again. The next paid request that would cross either limit is not sent, and the person is
+told which limit stopped it and where to change or renew it.
+
+**Why this priority**: it is the money rule: a restart never makes room for more money.
+
+**Independent Test**: a song whose ledger holds periods of two earlier windows (planted rows, no provider); a new window with the
+person's limits; a request that fits the window's own count but not the song's total is refused before anything is sent, with the
+stand-in provider counting 0 requests.
+
+**Acceptance Scenarios**:
+
+1. **Given** earlier windows of the song spent less than the person's limits, **When** a new window sends a request whose
+   reservation still fits, **Then** it is sent as today and its period keeps its own rows.
+2. **Given** earlier windows of the song spent so much that the reservation of the next request would cross a limit of the person,
+   **When** a new window is asked to send it, **Then** nothing is sent, nothing is reserved, and the person sees which limit
+   (requests, tokens or cost), what was spent since the last renewal, and where to change the limit or renew the period.
+3. **Given** two windows of the same song are open, **When** both send, **Then** each request is checked against everything
+   reserved and spent in both windows' periods since the last renewal, so together they never cross the limit.
+4. **Given** the person renewed the budget (MG-494) after the earlier windows, **When** a new window sends, **Then** only what was
+   reserved and spent since that renewal counts.
+
+---
+
+### User Story 2 - A ledger that can't be read is never counted as zero (Priority: P1)
+
+**Why this priority**: an unreadable record must never make room for money.
+
+**Independent Test**: the song's ledger can't be read (the store refuses the read); a paid request is refused before anything
+is sent, with its reason; the stand-in counts 0 requests.
+
+**Acceptance Scenarios**:
+
+1. **Given** the song's stored spending can't be read, **When** a paid request is asked for, **Then** nothing is sent and the
+   person is told that the spending of this song can't be read, so nothing paid is sent until it can.
+2. **Given** a request that costs nothing (a local model on this computer, or a stand-in), **When** the ledger can't be read,
+   **Then** it goes as today; only requests that can cost money are held back.
+
+---
+
+### User Story 3 - The record names the provider profile (Priority: P2)
+
+**Why this priority**: AC-2 of the ledger; the record must say which configured profile spent the money.
+
+**Independent Test**: one send through a profile; its attempt and audit rows name that profile's id.
+
+**Acceptance Scenarios**:
+
+1. **Given** the person sends through a provider profile (MG-483), **When** its attempt and audit rows are written, **Then** both
+   name the profile id; the provider kind stays where it is today.
+2. **Given** no profile id is known for the send, **When** the rows are written, **Then** they name the provider kind as today and
+   nothing is refused for that.
+
+### Edge Cases
+
+- Periods written before this feature ("studio <second>Z" and "studio <time> <12 hex>") count as the song's studio periods.
+- A period whose rows can't all be read counts as unreadable (story 2), never as partly zero.
+- Reservations still open (sent, no answer yet) count at their reservation, as the ledger counts them today.
+- An attempt whose cost is unknown counts as the ledger counts it today (never as zero); a cost limit that can't be judged refuses.
+- The person raises or lowers a limit: the next request is checked against the new limit and the same stored total.
+- A song without a workspace has no stored ledger (see Assumptions and the open point).
+- A read-only window sends nothing paid already; nothing changes there.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Before a paid request is reserved, the person's limits MUST be checked against everything reserved and spent in all
+  studio periods of the song since its last explicit renewal, including the request's own reservation.
+- **FR-002**: A request that would cross a limit MUST NOT be reserved or sent; the person MUST be told which limit, what was spent
+  since the last renewal and where to change the limit or renew.
+- **FR-003**: Each window MUST keep its own period for its rows (MG-833); only the check spans the periods.
+- **FR-004**: When the song's stored spending can't be read (a store error, a damaged row, a period that can't be summed), a
+  request that can cost money MUST NOT be sent, and the person MUST be told why. It MUST never be counted as zero.
+- **FR-005**: The check and the reservation MUST be one step, so that two windows of one song can't both pass the check with
+  room for only one of them.
+- **FR-006**: An explicit renewal (MG-494) MUST be the only thing that starts the count again; a restart, a new window or a
+  provider switch MUST NOT.
+- **FR-007**: Attempt and audit rows MUST name the MG-483 provider profile id when one is known, beside the provider kind.
+- **FR-008**: Nothing in this feature sends, resends or settles a request by itself; requests that cost nothing are unchanged.
+- **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,
+  words, what it said before) before it joins.
+
+### Key Entities
+
+- **Studio period**: a session budget of the song's provider ledger opened by one studio window; holds that window's attempts.
+- **Renewal**: the person's explicit opening of a new period (MG-494, `budget.renewed`); the point from which spending counts.
+- **Song total since renewal**: the sum of requests, tokens and cost of all studio periods of the song after the last renewal,
+  counted by the ledger's own rule (open reservations at their reservation, unknown costs never as zero).
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: With earlier windows' spending planted so that one more request would cross a limit, 0 of 1 such requests is sent
+  after a restart, for each of the three limits (requests, tokens, cost).
+- **SC-002**: With the stored spending unreadable, 0 paid requests are sent and the reason is shown, in 1 of 1 attempts.
+- **SC-003**: Two windows of one song sending at once never reserve more than the limit allows (0 of 20 runs over the limit).
+- **SC-004**: 1 of 1 attempt row and 1 of 1 audit row of a send through a profile name its profile id.
+- **SC-005**: Each requirement has a planted fault that its own test turns red (record-only limits among them).
+
+## Assumptions
+
+- Built on feat/mg-5239-paid-client 69dca78e4a; MG-5239/5268 change the booking of answers, not where limits are checked.
+- The ledger's admission rule (MG-485, MG-1319) already counts open reservations and unknown costs safely; this feature feeds it
+  the person's limits and the song's total instead of a single window's period.
+- Songs without a workspace: decided in clarify.
