@@ -218,23 +218,25 @@ void TestMg4649LoopTime::freeModelWords() {
     QVERIFY2(said.contains(kTimeStop + kFreeResume) && !said.contains(QStringLiteral("paid")), qPrintable(said));
 }
 
-// FR-007 (outside reading of 12-28, finding 10): when the run has no calls left at the time stop, the words don't promise that
-// Resume sends again; they say the run has no calls left.
+// FR-007 (outside reading of 12-28, finding 10): when the run has no calls left as the time runs out, the words don't promise that
+// Resume sends again. Probes of 12-28 (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4649/probe3-run.log, mg-4650/red3c-run.log):
+// with 5 calls the rhythm specialist meets its time limit with calls left (3 requests), so the Resume sentence is true; with 3
+// calls its one request is its last, and the role's own call check, which stands before the time check, stops it first, so the
+// run says "this run has no calls left". The time stop with no calls left (8840978fad) is therefore not reached through the
+// window; this case guards the reachable one: the stop never offers Resume with new time when no call is left.
 void TestMg4649LoopTime::timeStopNoCallsLeft() {
     Song song;
     song.open(true);
     if (QTest::currentTestFailed()) return;
-    // 5 calls: the interrupted run counts 2 requests and the theorist's resumed request (with its 2 replayed turns) counts 2 more
-    // (red run of 12-28: with 4 the run's own limit stopped before the rhythm specialist's request); the rhythm specialist's
-    // request is the fifth and last, it takes an hour, and its next turn meets the time limit with no calls left.
-    song.run(5);
+    song.run(3);
     if (QTest::currentTestFailed()) return;
     song.resumeIntoTheTimeLimit();
     if (QTest::currentTestFailed()) return;
     const QString said = service(song.s)->statusText();
-    QVERIFY2(said.startsWith(QStringLiteral("Stopped at Rhythmic analyst: its time for this run ran out")), qPrintable(said));
-    QCOMPARE(song.s.requests.count(), 5);
-    QVERIFY2(said.contains(QStringLiteral("this run has no calls left")) && !said.contains(QStringLiteral("with new time")), qPrintable(said));
+    QVERIFY2(said.startsWith(QStringLiteral("Stopped at Rhythmic analyst: this run has no calls left. Nothing more was sent and the run is kept.")) &&
+                 !said.contains(QStringLiteral("with new time")),
+             qPrintable(said));
+    QCOMPARE(song.s.requests.count(), 3);
 }
 
 // FR-003, FR-007 (converge T018): in a first run (not resumed) a role whose loop uses up its time is done offline and named among
