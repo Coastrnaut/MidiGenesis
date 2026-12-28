@@ -9261,7 +9261,7 @@
       "attempts": 1,
       "source_revision": "73375e6104bf7d0327edb829fb0cc8dd1bd15001",
       "started_utc": null,
-      "updated_utc": "2026-11-30T03:45:01+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -9340,7 +9340,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "suite test_sandbox green Debug+Release"
+        "suite test_sandbox green Debug+Release",
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"nothing runs the sandbox; 4673 becomes a condition for its first use.\" Condition: MG-4673 before the sandbox's first use. Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -34841,7 +34842,7 @@
       "attempts": 1,
       "source_revision": "951e68c88e2a91745d0cdb521b33bc32f132093a",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -34920,7 +34921,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Gap row decided once gate 14 is on main (ruling 504 with ruling 514, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"the song's loop record, the ledger and the stored answers count as the journal; withdraw 5230 for Session roles.\" Until gate 14 is on main the row stays open. Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -34942,7 +34944,7 @@
       "attempts": 1,
       "source_revision": "951e68c88e2a91745d0cdb521b33bc32f132093a",
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:54:35+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -35021,7 +35023,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4509"
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4509",
+        "Gap row NOT closed by a note (ruling 514, 2026-12-28, lead): ruling 504 does not hold here. MG-4707 leaves Compose with Claude out on purpose (FR-010): in a song without a song folder Compose still sends and keeps no record, so after a crash nothing says that a request may have been billed. The row stays half; the repair is MG-5309."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -38058,7 +38061,7 @@
       "attempts": 1,
       "source_revision": "6f541b2f773cbab5de8b9f3804f8849b3701abcb",
       "started_utc": null,
-      "updated_utc": "2026-12-01T08:32:52+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -38136,7 +38139,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"only the offline laboratory reaches the retry policy, and product sends stop through run_send_gate; mark both 'not reachable'. 4647 shrinks to its rest.\" Not reachable. Counted as decided or not reachable, never as repaired."
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -38157,7 +38162,7 @@
       "attempts": 1,
       "source_revision": "601707d4860e1a90bda6fbf2f390906f8562be11",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:19:41+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -38236,7 +38241,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Lead note 2026-12-23: called by nobody: the code is on main and tested, but no window, command or other product code uses it (read by the reader of older features, round3-older-risk-1.md). The pass record stays. Only a lab command uses it; the studio's connection has a policy of its own. Wire it or remove it: MG-4418 decides."
+        "Lead note 2026-12-23: called by nobody: the code is on main and tested, but no window, command or other product code uses it (read by the reader of older features, round3-older-risk-1.md). The pass record stays. Only a lab command uses it; the studio's connection has a policy of its own. Wire it or remove it: MG-4418 decides.",
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"only the offline laboratory reaches the retry policy, and product sends stop through run_send_gate; mark both 'not reachable'. 4647 shrinks to its rest.\" Not reachable. Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -38258,7 +38264,7 @@
       "attempts": 1,
       "source_revision": "601707d4860e1a90bda6fbf2f390906f8562be11",
       "started_utc": null,
-      "updated_utc": "2026-12-01T12:53:43+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -38336,7 +38342,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"not reachable for paid answers in the product; make 4723 and part of 4652 a condition for any paid full-song command.\" Condition: MG-4723 and part of MG-4652 come before any paid full-song command; also a condition for lifting the real_validation ban. Counted as decided or not reachable, never as repaired."
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -38357,7 +38365,7 @@
       "attempts": 1,
       "source_revision": "601707d4860e1a90bda6fbf2f390906f8562be11",
       "started_utc": null,
-      "updated_utc": "2026-12-01T12:53:46+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -38435,7 +38443,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"not reachable for paid answers in the product; make 4723 and part of 4652 a condition for any paid full-song command.\" Condition: MG-4723 and part of MG-4652 come before any paid full-song command; also a condition for lifting the real_validation ban. Counted as decided or not reachable, never as repaired."
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -49743,7 +49753,7 @@
       "attempts": 1,
       "source_revision": "48f6299519aaee27e2d59a36093c3580e60921d6",
       "started_utc": null,
-      "updated_utc": "2026-12-01T01:50:31+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -49821,7 +49831,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Gap row settled by the PM (2026-12-28 14:10, reversible), with the reader's sentence from the gap groups of 12-28: \"the private gate refuses such a send, which is stricter than leaving tracks out; withdraw 5215.\" Decided; MG-5215 withdrawn. Condition: whoever later builds a send that leaves out tracks or bars, or uses the grant alone, must bring the old requirement back first. Counted as decided or not reachable, never as repaired."
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -86417,7 +86429,7 @@
       "attempts": 1,
       "source_revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
       "started_utc": "2026-12-06T05:06:36+00:00",
-      "updated_utc": "2026-12-24T08:54:35+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -86488,7 +86500,8 @@
       "notes": [
         "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
         "amendment note: specs/871-mg-871-multi-key-claude-credential-store-and-announced-key/amendments/001.md (what a failed request costs the key, a decision per failure kind, a ledger that could not be written); named under the owner approval of 2026-12-14 10:13 EST, decision 89: \"yes approve all three as recommended\"",
-        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4535"
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4535",
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"the key ring is for the paid test client only; say so. 4881 stays for the journal there.\" Condition for lifting the real_validation ban: MG-4881. Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -110568,7 +110581,7 @@
       "attempts": 1,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-11T22:17:40+00:00",
-      "updated_utc": "2026-12-12T03:42:07+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -110637,7 +110650,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B."
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group B.",
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"a recorded difference of an experiment tool; accept it with the note of 5232.\" Condition for lifting the real_validation ban (MG-5232's note). Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -117620,7 +117634,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -117628,7 +117642,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0034 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-full-review:35)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G014 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Correction 2026-12-28: the earlier notes that say nothing is built are out of date. Code of this feature is on main (from 2aa444d084, the consent entry point register) and the rest stands in the gate 14 candidate b8af58b861 (joined through 2f04504404). It is recorded only from a gate, under the usual conditions."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119289,7 +119304,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119297,7 +119312,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0079 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: split (codex-pcps-full-review:80). Corrected AC text pending",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G020 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Correction 2026-12-28: the earlier notes that say nothing is built are out of date. Code of this feature is on main (from 82c799755b, FR-003 and FR-004) and the rest stands in the gate 14 candidate b8af58b861 (joined through 2f04504404). It is recorded only from a gate, under the usual conditions."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119345,7 +119361,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119353,7 +119369,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0081 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: split (codex-pcps-full-review:82). Corrected AC text pending",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G020 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Correction 2026-12-28: the earlier notes that say nothing is built are out of date. Code of this feature is on main (from e0125ff795, AC-2 and AC-5) and the rest stands in the gate 14 candidate b8af58b861 (joined through 2f04504404). It is recorded only from a gate, under the usual conditions."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -150520,7 +150537,7 @@
       "attempts": 1,
       "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-23T07:39:40+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -150562,7 +150579,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0534 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-617. Split part 2 of CAP-0534 by the full review",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G140 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Research 2026-12-22: accepted bars lose the record of the engine that wrote them when the song has no plan (191 of 191).",
-        "Recorded 2026-12-23: the note of 2026-12-22 is a separate finding, not a hold (lead)."
+        "Recorded 2026-12-23: the note of 2026-12-22 is a separate finding, not a hold (lead).",
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"MG-4156 replaces FR-001 and FR-008: without the option the merge goes on and says that the check was skipped; 4661 stays as an improvement.\" Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -164596,7 +164614,7 @@
       "attempts": 1,
       "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-22T12:21:17+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -164638,7 +164656,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-257 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-486 (pass). Full review: AC-1 not_covered. Full review adds AC-2 from covered codex-wave-009:198. Full review adds AC-3 from covered codex-wave-009:218. Full review adds AC-4 from r8_covered R-IDEA-6133",
         "[on MG-486] full review 2026-12-12: full review covered codex-wave-009:198 (full-review-a2:99): partial; residual allocated as a new id: offline continuation after decline || full review covered codex-wave-009:218 (full-review-a2:112): partial; residual allocated as a new id: project reopen with queued background tasks after revocation (tasks shown waiting for explicit start, none auto-started) unasserted; needs new id || full review r8_covered R-IDEA-6133 (codex-handoff-2-review:49): partial; residual allocated as a new id: Consent failure and named action tests do not establish all grant paths or byte identity. || full review research_a R-IDEA-6252 (research-a-review-10:34): delivered; covered by MG-486 tests/qt/test_consent_gate.cpp:83-285 (everyEntryPointSendsNothingWithoutConsent, defaultPolicyKeepsLoopbackExemption, modelListingNeedsConsentUnderRequire, revocationIsFinalEvenAfterRegrant, resumeNeverReauthorizes); tests/qt/test_consent.cpp:195 (revokeCancelsInFlightAndQueuedWork); tools/repo_check/checks/architecture.cpp:363",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; AC-2, AC-3, AC-4 and the consent dialog's confirmation control moved to MG-3870"
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; AC-2, AC-3, AC-4 and the consent dialog's confirmation control moved to MG-3870",
+        "Gap row settled by the PM (2026-12-28 14:10, reversible), with the reader's sentence from the gap groups of 12-28: \"the rights answer is asked and stored by MG-4036; the second record in the grant is withdrawn.\" Decided; the second record withdrawn. Condition: whoever later builds a send that leaves out tracks or bars, or uses the grant alone, must bring the old requirement back first. Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -164660,7 +164679,7 @@
       "attempts": 1,
       "source_revision": "fb5dd0b012e49100939810d310d6db1741dccef4",
       "started_utc": null,
-      "updated_utc": "2026-12-23T00:31:29+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -164701,7 +164720,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-258 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-487 (pass). Full review: AC-1 partial. Full review adds AC-2 from covered RR04-0004. Full review adds AC-3 from covered codex-wave-009:201. Full review adds AC-4 from covered codex-wave-009:219. Full review adds AC-5 from covered CX013-0236. Full review adds AC-6 from covered CX013-0237. Full review adds AC-7 from r8_covered R-IDEA-6263",
         "[on MG-487] full review 2026-12-12: full review covered RR03-0032 (full-review-a:72): delivered; covered by MG-487 tests/qt/test_payload_inspector.cpp:82; tests/gui/test_payload_inspector_dialog.cpp:120 studioInspectorCancelSendsNothingSendTransmitsShownBytes || full review covered RR04-0004 (full-review-a:88): partial; residual allocated as a new id: preview vs audit-record byte equality for a plan request || full review covered codex-wave-009:201 (full-review-a2:102): partial; residual allocated as a new id: LAN vs loopback preview rendering unasserted in the payload inspector tests; needs new id; LAN destination preview distinct from loopback || full review covered codex-wave-009:219 (codex-handoff-2-review:356): partial; residual allocated as a new id: MG-487 rejects changed bytes and disarms; proof that the actual share-track toggle rebuilds those bytes is separate. || full review covered CX013-0236 (a-review-l2:78): partial; residual allocated as a new id: reconnection case; previous take offline; reconnection notice and offline availability of the previous take not covered; reconnection notice stating the earlier take is available offline || full review covered CX013-0237 (a-review-l2:79): partial; residual allocated as a new id: scoped role-task payload preview; task-level consent preview with toggles for a real scoped bass task not tested; preview of a real scoped role-task payload (notes in scope) with context toggles || full review r8_covered R-IDEA-6263 (r8-full-review-2:296): partial; residual allocated as a new id: redaction wrapper, 8000-char summary, context minimization, raw-media refusal, network-code-outside-transport test; redaction wrapper, musical summary limit, context minimisation, raw-media refusal, retention disclosure and the transport architecture check are outside MG-487",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G009 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G009 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Gap row settled by the PM (2026-12-28 14:10, reversible), with the reader's sentence from the gap groups of 12-28: \"no product request leaves out bars, so there is nothing to list; 'not reachable'.\" Not reachable. Condition: whoever later builds a send that leaves out tracks or bars, or uses the grant alone, must bring the old requirement back first. Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -181933,7 +181953,7 @@
       "attempts": 1,
       "source_revision": "60854a54ef0e50b42c484e6f6d215d459d6ca52f",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:19:41+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [
         {
           "name": "configure",
@@ -181974,7 +181994,8 @@
       "notes": [
         "full review bundle: pending_amend CX012-0039",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G135 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: not kept on main (read, not reproduced, round3-older-risk-1.md). The pass record stays on its gated tests. The repair is MG-4362: the allowance of each role is never shown, and nothing calls the function."
+        "Lead note 2026-12-23: not kept on main (read, not reproduced, round3-older-risk-1.md). The pass record stays on its gated tests. The repair is MG-4362: the allowance of each role is never shown, and nothing calls the function.",
+        "Gap row closed by decision (ruling 504, 2026-12-28, lead, reversible; reader's sentence from the gap groups of 12-28): \"your note of 12-24 already says 'no caller in this version'; close it with that note, the limit per request belongs to 4710.\" Counted as decided or not reachable, never as repaired."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249732,7 +249753,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:24+00:00",
+      "updated_utc": "2026-12-28T23:51:39+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249747,7 +249768,8 @@
         "Order 2026-12-25 (research): MG-4774, MG-4716, MG-4776, MG-4803, MG-4666",
         "Ruling 478 (lead, 2026-12-28): the acceptance is narrowed to AC-2. The acceptance before was, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt] | AC-2: an uncertain send is offered Retry or Abandon and is never resent by itself | AC-3: a failed call-record write stops further sends and is named | AC-4: a dry run never takes a live lane's lock\". AC-1 went to MG-5231 with MG-4803, AC-3 to MG-5228, AC-4 to MG-5229; AC-2 for requests of the AI verbs through Claude Code went to MG-5272, and for role tasks to MG-5230.",
         "Where the other items of the scope are: MG-558, MG-559, MG-575 and MG-341: here for the AI verbs through the Claude API, MG-5230 for the request journal of role tasks; MG-339: MG-5231 with MG-4803, and MG-5230; MG-3588 and MG-4067: MG-5228; MG-2986: MG-5230; MG-1078: MG-5229; MG-1211, MG-3592, MG-682, MG-3662 and MG-4048: MG-5232; the count in the status bar (MG-2451): MG-4558; the \"dispatched\" mark before the consent gate and \"also with no writable song folder\": MG-5230.",
-        "Predecessors to set by ruling 478 (mg_ledger has no command that changes predecessors, so they stand here as a note): MG-5240, MG-5231, MG-4803 (all change src/ai/api_verb_route.cpp; the order of the joins is 5240, 5231, 4803, 4666)"
+        "Predecessors to set by ruling 478 (mg_ledger has no command that changes predecessors, so they stand here as a note): MG-5240, MG-5231, MG-4803 (all change src/ai/api_verb_route.cpp; the order of the joins is 5240, 5231, 4803, 4666)",
+        "Ledger 2026-12-28: main and the gate 14 candidate b8af58b861 hold only its spec; no code calls the retry functions yet."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268052,7 +268074,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T23:51:30+00:00",
+  "updated_utc": "2026-12-28T23:52:11+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
