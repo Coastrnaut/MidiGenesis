@@ -72,8 +72,11 @@ NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* c
 // From the window start to the last bar the window's (clipped) notes touch, never beyond the section.
 IngestScope windowScope(const Composition& reference, const StudyWindow& w);
 // MG-4717: the `task` a window request sends: "track<i>@<from>-<to>", i the position of the window's track (by id) in `base`,
-// or "track@<from>-<to>" when it is not there. Never built from a name; callers that match requests to windows use this.
+// or "track@<from>-<to>" when it is not there. Never built from a name.
 std::string windowSentTask(const Composition& base, const StudyWindow& w);
+// The one way back: the window whose request sends this task, or null when none or more than one does. Whatever reads a request
+// (records, tool log, checkpoint, test mocks) names its window by this window's key.
+const StudyWindow* windowOfSentTask(const Composition& base, const std::vector<StudyWindow>& windows, const std::string& task);
 // The canonical request text of a window (user turn); `repair` > 0 adds the attempt and the issue codes, and MG-3817 the lines
 // with the place of every issue when there are any. MG-4717: `base` is the song the request is built from; the `track` field
 // is windowTrackWords(base, window) and the `task` field is built from those words, never from the window's name string.

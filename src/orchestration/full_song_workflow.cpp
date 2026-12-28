@@ -219,6 +219,16 @@ std::string windowSentTask(const Composition& base, const StudyWindow& w) {
     return task + "@" + std::to_string(w.fromBar) + "-" + std::to_string(w.toBar);
 }
 
+const StudyWindow* windowOfSentTask(const Composition& base, const std::vector<StudyWindow>& windows, const std::string& task) {
+    const StudyWindow* found = nullptr;
+    for (const auto& w : windows) {
+        if (windowSentTask(base, w) != task) continue;
+        if (found) return nullptr;
+        found = &w;
+    }
+    return found;
+}
+
 std::string windowRequestText(const Composition& base, const StudyWindow& w, int repair, const std::vector<std::string>& issues,
                               const std::vector<std::string>& issueLines) {
     // MG-4717: the track is named by its model-facing words (never the window's name string). The sent task never carries a

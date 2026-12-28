@@ -701,6 +701,13 @@ struct ShareConfig {
 };
 ShareConfig g_share;
 // MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
+// MG-4717: a window's request names its track by position ("track0@1-4"). The run's records, tool log and checkpoint name the
+// window by the plan's key, one form for all, so an answer always leads back to its window. Set at the start of a fullsong run.
+std::map<std::string, std::string> g_planKeys;  // sent task -> the plan's window key
+std::string planKeyOf(const std::string& task) {
+    const auto it = g_planKeys.find(task);
+    return it == g_planKeys.end() ? task : it->second;
+}
 std::optional<ai::BudgetProfile> g_profile;
 bool g_paidClient = false;  // MG-4742: true only in the program mg_real_run (runPaidClient)
 std::string g_shareRefusal;  // MG-1079b: the budget.* code of the last resolveShare refusal (the wire probe reports it)
@@ -1540,7 +1547,7 @@ public:
         }
         if (!req.turns.empty())
             if (auto pj = Json::parse(req.turns.front().text); pj.ok() && pj.value().isObject() && pj.value()["task"].isString())
-                o["window"] = pj.value()["task"].asString();
+                o["window"] = planKeyOf(pj.value()["task"].asString());
         o["wall_ms"] = static_cast<std::int64_t>(ms);
         o["charged_usd"] = booking.usd;
         if (booking.priceUnknown) o["price_unknown"] = true;  // MG-5239: response_model names the model, or none
@@ -3092,7 +3099,7 @@ private:
     static std::string cellKeyOf(const ai::StructuredRequest& req) {
         if (req.turns.empty()) return "request";
         auto j = Json::parse(req.turns.front().text);
-        if (j.ok() && j.value().isObject() && j.value()["task"].isString()) return j.value()["task"].asString();
+        if (j.ok() && j.value().isObject() && j.value()["task"].isString()) return planKeyOf(j.value()["task"].asString());
         return "request";
     }
     void writeMockFixture(const ai::StructuredRequest& req) {
@@ -4200,9 +4207,9 @@ public:
         ai::StructuredRequest req = in;
         req.model = model_;
         auto j = Json::parse(req.turns.front().text);
-        const std::string key = j.ok() ? j.value()["task"].asString() : std::string();
+        const std::string key = j.ok() ? planKeyOf(j.value()["task"].asString()) : std::string();
         for (const auto& w : windows_)
-            if (orch::windowSentTask(reference_, w) == key) req.system = systemFor(w) + systemSuffix_;  // MG-4717: the sent task
+            if (w.key == key) req.system = systemFor(w) + systemSuffix_;
         return p_->send(req);
     }
     std::string systemSuffix_;  // e.g. " /no_think" (Qwen3 soft switch), identical for every window and variant
@@ -4576,7 +4583,7 @@ private:
 std::string windowKeyOf(const ai::StructuredRequest& req) {
     if (req.turns.empty()) return "unknown";
     auto j = Json::parse(req.turns.front().text);
-    return j.ok() ? j.value()["task"].asString() : std::string("unknown");
+    return j.ok() ? planKeyOf(j.value()["task"].asString()) : std::string("unknown");
 }
 
 // MG-1134: what the fullsong workflow's windows sent and received (requests and tool calls), for the record blocks.
@@ -6517,6 +6524,8 @@ int cmdFullSong(const Args& a) {
     if (!refR.ok()) return 4;
     const Composition reference = refR.value();
     const auto windows = orch::studyWindows(reference);
+    g_planKeys.clear();
+    for (const auto& w : windows) g_planKeys[orch::windowSentTask(reference, w)] = w.key;
     if (!fullsongCheckKeys(fo, windows)) return 2;
     const QString selection = fo.windows;
 
@@ -6682,7 +6691,7 @@ int cmdFullSong(const Args& a) {
             req.model = model;
             const std::string key = windowKeyOf(req);
             for (const auto& w : windows)
-                if (orch::windowSentTask(reference, w) == key) req.system = windowSystemText(reference, w) + systemSuffix;
+                if (w.key == key) req.system = windowSystemText(reference, w) + systemSuffix;
             return runCliLoopCell(key, req, tools, opts, cliWire, model, cliTimeout);
         };
     }
@@ -6696,12 +6705,12 @@ int cmdFullSong(const Args& a) {
             run = [](ai::ModelProvider& p, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
                 return ai::runToolLoop(p, req, tools, opts);
             };
-        o.toolLoopRunner = [run, recorder, logTools, cliLoop, &windows, &reference, cp = checkpoint](ai::ModelProvider& p, const ai::StructuredRequest& req,
+        o.toolLoopRunner = [run, recorder, logTools, cliLoop, &windows, cp = checkpoint](ai::ModelProvider& p, const ai::StructuredRequest& req,
                                                                                        const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
             const std::string key = windowKeyOf(req);
             std::string track;
             for (const auto& w : windows)
-                if (orch::windowSentTask(reference, w) == key) track = w.track;
+                if (w.key == key) track = w.track;
             const int replayedBefore = cp ? cp->loopsReplayed : 0;
             const auto start = std::chrono::steady_clock::now();
             ai::ToolLoopResult lr = run(p, req, logTools ? FullsongRecorder::logged(recorder, key, track, tools) : tools, opts);
@@ -7089,7 +7098,7 @@ private:
         }
         if (s_->reference && task.isObject())
             for (const auto& w : orch::studyWindows(*s_->reference))
-                if (orch::windowSentTask(*s_->reference, w) == task["task"].asString()) {  // MG-4717: the sent task
+                if (w.key == planKeyOf(task["task"].asString())) {
                     orch::NotePatch patch = orch::windowPatch(*s_->reference, w);
                     // MG-1144: the fsd_* scripts answer the first draft of a window (first attempt, first request) with planted
                     // issues and later drafts validly; fsd_all_invalid plants them in every draft. fsd_invalid_then_valid
