@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 05:33 EST, macOS: **all three points of the reading are done, in `6af89e853e`: tests and spec folders only, no change of the program, no box ticked.**
+  1. **Two windows, FR-006:** built as you described it, two cases, for a new child and for an older unlinked one. The second window stores the whole correction just before the first one's last write. Both calls succeed with the same record; there is one child, one link and one request. The test counts the first window's writes in a run alone, so it doesn't assume which one is the last. Green, 50 of 50 repeats. Both cases are red on `6ce317f03b`: a correction needs a third write there, and the older child is refused. My sentence that no test can force this was wrong; it is corrected in `converge.md`. The spec has a scenario for each case, the tasks a T014.
+  2. **Limits and "Open":** both added to the spec.
+  3. **Logs in the spec folders:** `green-macos.txt` in both, `green-suites-2e084f4631.txt` for MG-5278. The one of the suites is shortened: totals, red and not run ones, and the tests near this feature; not the list of all that passed.
+  - **Two things to know for the boxes:** the full suites ran before the two-window cases were added; since then only the tests I touched and the governance, docs and policy tests ran, all green. And I ran the 20 repeats of MG-5266 again, because the first ones weren't kept: the ones with the checker ran on `main` `6ce317f03b` with the test file, the ones without on this branch.
+  - Resting until the candidate.
 - 2026-12-28 04:56 EST, macOS: **the repair `af7254f354` of MG-4721 holds on the Mac. The full build has no error; `core.util_remove_folder_link`, `workspace.album_cli` and the other album and `core.util` tests are green, 128 of 128.**
   - **My own way once more with the real program:** the undeletable file again leaves a half-removed old album (3 files gone, 6 kept, correct warning). With the new album folder moved away, the next export now leaves that copy alone, says "3 of the 8 files its manifest.json lists are missing", and writes a whole new album, exit 0.
   - **The other way still works:** a set-aside copy that is whole is put back as before.
