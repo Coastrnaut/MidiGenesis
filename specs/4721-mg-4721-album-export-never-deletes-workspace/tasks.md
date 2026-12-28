@@ -253,3 +253,7 @@ top-level `.DS_Store` does not count against an unchanged export (FR-013).
   behind the link removed) and wsl-alb084-green.log (refused, nothing removed); the Mac's run is the macOS proof.
 - Logs: red-mac.log, green-mac.log (ALB-082/083 path spelling), green-mac2.log (70 of 70), green-mac-album-verbose.log
   (skips ALB-071 and ALB-057 only), in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/.
+
+## Phase 12: Convergence
+
+- [ ] T088 Run `core.util_remove_folder_link` (ALB-084) and `workspace.album_cli` (ALB-078, ALB-079, ALB-082, ALB-083) on Linux and macOS at the gate-12 candidate and keep the logs in MidiGenesis-tmp/spec-handover/mg-4721/: ALB-084's red exists only as a WSL stand-alone call, and the Mac last built 723199c306, before 23798604c5 changed src/platform/platform_posix.cpp, per FR-012 and FR-017 (partial)

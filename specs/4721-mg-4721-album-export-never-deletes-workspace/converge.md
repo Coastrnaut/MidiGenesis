@@ -112,3 +112,50 @@ The owner may reword these without a new id:
   workspace.cli_option_*, core.util_paths, core.r8_reliability_paths_* and listen.cli_*.
 - OD-4721-1 (reversible lead default): the studio's exact-case inside-project checks are out of scope. A follow-up
   note is in spec.md under Assumptions.
+
+## Run of 2026-12-28 (T070, after the Mac run at 723199c306 and the two outside readings)
+
+Read on feat/mg-4721-album-export-safe-g12 after af7254f354 and the spec round of the second outside reading (25fc0ddf6c).
+Nothing was built or run for this record; the logs named are those of the runs before it, in
+MidiGenesis-tmp/spec-handover/mg-4721/.
+
+### Findings (speckit-converge)
+
+| ID | Gap | Severity | Source | Evidence | Task |
+|----|-----|----------|--------|----------|------|
+| F4 | partial | MEDIUM | FR-012, FR-017, SC-005 | ALB-084 (`core.util_remove_folder_link`) passes on Windows before and after the fix; its red exists only as a WSL stand-alone call (wsl-alb084-red/green.log). The Mac last built 723199c306, before 23798604c5 changed platform_posix.cpp. | T088 (new) |
+| F5 | partial | MEDIUM | FR-009 (e), SC-005 | ALB-057 has no Linux run; the macOS row ran at 723199c306 (Mac notes 5821fef600, 879091e26a). | T029 (open) |
+| F6 | partial | LOW | FR-015, FR-016 | Plants p21, p22 and p23 are written, not run (they need the owner's yes). | T067, T073 (open) |
+| F7 | partial | LOW | T026 | `agent-ninja-product` is left to gate 12. | T026 (open) |
+
+Checked: FR-001..FR-017, SC-001..SC-005, US1-US3 scenarios, the edge cases, research R1-R11 and S1, and Constitution
+I-VII (the core stays Qt-free; the platform seam holds the link and removal code). No contradicting or unrequested code was
+found.
+
+### Requirements added or changed since the first record
+
+| Item | Entry point | Test | State |
+|---|---|---|---|
+| FR-012 (re-check, link refusal, trailing separator) | ws_cli.cpp: the link check again right before T is renamed; platform_windows.cpp / platform_posix.cpp `removeFolderWhole`: a trailing separator is cut, a folder that is itself a link or junction is refused and held while its files are removed | ALB-078, ALB-079 (red-findings.log, green-findings.log), ALB-084 (Windows green; WSL red/green) | passes on Windows; Linux and macOS at the candidate (T088) |
+| FR-015 | `removeFolderWhole` all or nothing (Windows marks every file first; POSIX checks every flag first) | ALB-069, ALB-070, ALB-071 (macOS), ALB-072 | passes on Windows; ALB-071 ran on the Mac at 723199c306 |
+| FR-016 | ws_cli.cpp: `notAnUnchangedExport` on the set-aside copy just before the removal | ALB-073 | passes; plant p23 written (T073) |
+| FR-017 | ws_cli.cpp: the only set-aside copy goes back only when every file its manifest.json lists is there (`albumListedFiles`) | ALB-082, ALB-083 (red-mac.log, green-mac2.log) | passes; plants p30-p32 written |
+| FR-009 (z), (aa) (MG-4458 rules) | ws_cli.cpp: the leftover notice also when the put-back is refused; a leftover in other letter case is named | ALB-080, ALB-081 (Windows) | passes |
+
+### Owner wording added since the first record (contracts/album-export-target.md)
+
+- the old copy stopped part way (FR-015, J4721d): "warning: the album is exported; the old folder could not be removed whole
+  and is kept as '<set-aside name>': <N> of its files were removed (<up to three names> and <M> more) and <K> are kept"
+- a set-aside copy not put back, files missing (FR-017): "note: the earlier album set aside as '<set-aside name>' is not put
+  back: <N> of the <M> files its manifest.json lists are missing, so it is kept where it is"
+- a set-aside copy not put back, no manifest (FR-017): "note: the earlier album set aside as '<set-aside name>' is not put
+  back: it has no readable manifest.json, so it is not known to be whole; it is kept where it is"
+- the link check right before the rename (FR-012) reuses the existing link sentence; no new words.
+
+### Skips and open items
+
+- Printed skips on Windows: ALB-057 and ALB-071 (green-mac-album-verbose.log). ALB-078 and ALB-079 print a skip only where
+  links cannot be made; on Windows they made a junction and ran.
+- Mac point 2 (a macOS "deny delete" access rule can stop the removal part way) is outside this spec and was sent to
+  MG-5283; the outside reading notes that MG-5283 is not yet in the ledger (the lead allocates it).
+- The test changes after a run are listed for the reader at the end of tasks.md.
