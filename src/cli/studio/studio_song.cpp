@@ -970,7 +970,12 @@ R cmdSongCreate(Invocation& inv) {
             // saving it). The approved session is taken up again, writing nothing new; a plan whose run has begun is not.
             orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
             auto again = planner.resumeApproved(view->attempt, sessions);
-            if (!again.ok()) return mapped(again.error(), "studio.song.plan");
+            if (!again.ok()) {
+                if (again.error().code != "orch.llmplan.has_run") return mapped(again.error(), "studio.song.plan");
+                return fail("studio.song.plan", "[" + again.error().code + "] " + again.error().message +
+                                                    ", so it is not started a second time; nothing was changed. Open the song in the studio: Plan card shows "
+                                                    "the plan, and Start from MGL plan in the Session tab generates from its text again");
+            }
             rec["session"] = again->start.session.record.id.str();
             out["note"] = "the plan was already approved; starting its generation";  // owner wording (MG-4871, draft)
         }
@@ -993,6 +998,10 @@ R cmdSongCreate(Invocation& inv) {
         if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
     }
+    // MG-4871 FR-009: the song is made from the approved plan, so the studio doesn't offer to start its generation (which could
+    // cost). After the flow's own record, and also for a flow whose earlier call didn't get this far.
+    if (!view->runStarted)
+        if (auto noted = planner.noteRunStarted(view->attempt); !noted.ok()) return R(noted.error());
     copySwaps(rec, out);
     auto head = svc.snapshot(draft);
     if (!head.ok()) return R(head.error());

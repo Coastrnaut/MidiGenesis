@@ -347,7 +347,7 @@ void flowMode() {
             auto again = run(create(name, brief("01"), "generate", {"--resume"}));
             EXPECT(again.code == 0 && !again.result().contains("note") && sessions.list()->size() == 1, "MG-4871: a repeated call starts nothing: " + describe(again));
             // Outside reading S3: the song is made, so the studio must not offer to start this plan's generation.
-            const auto ran = planner.resumeApproved(all->front().attempt, sessions);
+            const auto ran = planner.resumeApproved(all.ok() && !all->empty() ? all->front().attempt : std::string(), sessions);
             EXPECT(!ran.ok() && ran.error().code == "orch.llmplan.has_run", "MG-4871: a generation by the command counts as this plan's run");
         }
     }

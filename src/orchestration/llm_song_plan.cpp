@@ -1502,6 +1502,8 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
                 v.session = sid.value();
                 v.provenance.session = sid.value();
             }
+        } else if (e.kind == kLlmPlanRunEvent) {
+            v.runStarted = true;
         }
     }
     return out;
@@ -1631,12 +1633,34 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
     return out;
 }
 
+Status SongSessionPlanner::noteRunStarted(std::string_view attemptId) {
+    if (song_->readOnly()) return Status::fail("ws.service.read_only", "the workspace is open read-only; nothing was saved");
+    auto found = attempt(attemptId);
+    if (!found.ok()) return found.error();
+    if (!found.value()) return Status::fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
+    const PlanAttemptView& view = *found.value();
+    if (!view.adoptedPlan || !view.session) return Status::fail("orch.llmplan.not_adopted", "this plan is not approved yet; approve it first");
+    if (view.runStarted) return okStatus();
+    auto tx = song_->store().write();
+    if (!tx.ok()) return tx.error();
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    Json p = Json::object();
+    p["schema"] = Json(kLlmPlanEventSchema);
+    p["attempt"] = Json(view.attempt);
+    p["session"] = Json(view.session->str());
+    if (auto st = tx.value()->appendEvent(ws::EventRecord{eid.value(), kLlmPlanRunEvent, song_->info().id.str(), p.dump(), now()}); !st.ok())
+        return st;
+    return tx.value()->commit();
+}
+
 Result<PlanAdoption> SongSessionPlanner::resumeApproved(std::string_view attemptId, SessionService& sessions) {
     auto found = attempt(attemptId);
     if (!found.ok()) return found.error();
     if (!found.value()) return fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
     const PlanAttemptView& view = *found.value();
     if (!view.adoptedPlan || !view.session) return fail("orch.llmplan.not_adopted", "this plan is not approved yet; approve it first");
+    if (view.runStarted) return fail("orch.llmplan.has_run", "the approved plan's generation has already run");  // offline ones too
     auto session = sessions.load(*view.session);
     if (!session.ok()) return session.error();
     const SessionView& sv = session.value();
@@ -1660,7 +1684,7 @@ Result<PlanAdoption> SongSessionPlanner::resumeApproved(std::string_view attempt
             if (!evs.ok()) return evs.error();
             for (const auto& e : evs.value())
                 if (e.kind.rfind("toolloop.", 0) == 0)
-                    return fail("orch.llmplan.has_run", "the approved plan's generation has already sent requests; resume it instead");
+                    return fail("orch.llmplan.has_run", "the approved plan's generation has already sent requests");
         }
     }
     PlanEditor editor(*song_, *ids_, clock_);

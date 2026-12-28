@@ -204,6 +204,8 @@ bool AiSongFlow::begin() {
             if (startable_)  // MG-4871 (owner wording, draft)
                 setStatus(tr("Step 4 of 5: the plan is approved, but its generation has not started. Choose Start generation; "
                              "nothing is sent until then."));
+            else if (ran_ && !(composer_ && composer_->resumeInfo().available))
+                setStatus(tr("Step 4 of 5: %1").arg(ranAlreadyText()));
             return true;
         case composer::AiFlowStep::Approve:
             setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));
@@ -836,6 +838,8 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const QString& mgl,
     const bool started = composer_->startFromPlanText(mgl, p, roleProvider, roleModel);
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
     if (started) startedRoles_ = p.roles;
+    runToNote_ = started ? adopted.provenance.attempt : std::string();
+    noteRun();
     if (!started) {
         // MG-4871: the plan stays approved; the step moves on and offers Start generation instead of a second approval.
         const QString why = composer_->statusText();
@@ -857,6 +861,24 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const QString& mgl,
     emit planValueChoicesChanged();
     emit generationStarted();
     return true;
+}
+
+// MG-4871 FR-009: that this plan's generation has started is stored, also of an offline one, which leaves no other record. Tried again
+// when the run ends if the song could not store it at the start.
+void AiSongFlow::noteRun() {
+    if (runToNote_.empty() || !planner_) return;
+    if (planner_->noteRunStarted(runToNote_).ok()) runToNote_.clear();
+}
+
+// MG-4871 (outside reading S3, S4): the plan's generation has run and can't be resumed; what can be done (owner wording, draft).
+QString AiSongFlow::ranAlreadyText() const {
+    QString text = tr("the generation of this plan has already run.");
+    if (composer_)
+        if (const auto r = composer_->resumeInfo(); !r.runId.isEmpty() && !r.available && r.state != QLatin1String("done") && !r.reason.isEmpty())
+            text += QLatin1Char(' ') + tr("It can't be resumed: %1.").arg(r.reason);
+    return text + QLatin1Char(' ') +
+           tr("Its open changes, if there are any, are in the Session tab. To generate again, open Plan card, choose Advanced, copy the plan's text "
+              "into the MGL plan panel, and choose Start from MGL plan in the Session tab.");
 }
 
 // MG-4871: Start generation for an approved plan whose run never started. It approves nothing again and sends nothing
@@ -893,7 +915,8 @@ bool AiSongFlow::startGeneration() {
     auto adopted = planner_->resumeApproved(v.attempt, *sessions);
     if (!adopted.ok()) {
         startable_ = false;
-        setStatus(tr("Not started: %1. Nothing was sent.").arg(qs(adopted.error().message)));
+        setStatus(adopted.error().code == "orch.llmplan.has_run" ? tr("Not started: %1 Nothing was sent.").arg(ranAlreadyText())
+                                                                 : tr("Not started: %1. Nothing was sent.").arg(qs(adopted.error().message)));
         return false;
     }
     auto roles = orch::aiSongRolesFor(chosenRoles());
@@ -940,7 +963,7 @@ void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
 
 // MG-3775: the adopted plan's sections and their states, read from the stored records (nothing is sent).
 void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
-    startable_ = false;
+    startable_ = ran_ = false;
     planSections_.clear();
     planSectionsNote_.clear();
     if (showPlan) planTextNote_.clear();
@@ -965,8 +988,11 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
                         sessions = own.get();
                     }
                     // MG-4871: an approved plan whose generation never started offers Start generation (nothing is sent).
-                    startable_ = planner_ && !generating_ && !(composer_ && composer_->isRunning()) &&
-                                 planner_->resumeApproved(v.attempt, *sessions).ok();
+                    if (planner_ && !generating_ && !(composer_ && composer_->isRunning())) {
+                        const auto unused = planner_->resumeApproved(v.attempt, *sessions);
+                        startable_ = unused.ok();
+                        ran_ = !unused.ok() && unused.error().code == "orch.llmplan.has_run";
+                    }
                     // MG-4871 (judge): a run of this session that was interrupted is resumed, never started again.
                     if (startable_ && composer_) {
                         const auto r = composer_->resumeInfo();
@@ -998,6 +1024,7 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
 void AiSongFlow::composerUpdated() {
     if (!composer_ || !composer_->isRunning()) refreshAdoptedPlan(false);  // MG-3775: a decision or a finished run changes the states
     if (!generating_ || !composer_ || composer_->isRunning()) return;
+    noteRun();
     generating_ = false;
     GenerationEnd end;
     for (const auto& r : composer_->proposalRows()) end.open += r.approvable ? 1 : 0;

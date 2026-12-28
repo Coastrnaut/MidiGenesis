@@ -213,6 +213,10 @@ private:
     DraftSource review_;
     composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
     bool startable_ = false;  // MG-4871: an approved plan without a run
+    bool ran_ = false;        // MG-4871: the approved plan's generation has run (or left requests)
+    std::string runToNote_;   // MG-4871: the attempt whose started run isn't stored yet
+    void noteRun();
+    QString ranAlreadyText() const;
     QString status_;
     QString fallbackReason_;
     bool fallbackShown_ = false;
