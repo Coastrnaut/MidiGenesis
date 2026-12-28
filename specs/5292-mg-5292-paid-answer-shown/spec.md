@@ -48,7 +48,7 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 - Q: Does the box show an answer while the run is still ending? → A: It is shown when the run or the plan question has ended, together with
   the message. What it shows is decided once, at that moment: later decisions about changes, Cancel or another song don't change it, and a
   deleted answer doesn't come back. In the Session tab a running paid request is asked about first when the studio closes, as today. Closing
-  during a plan request of Compose with AI cancels it without a question; that is MG-5294.
+  during a plan request of Compose with AI cancels it without a question; that is MG-5294, written as amendment 001 of MG-4441.
 
 ## User Scenarios & Testing *(mandatory)*
 
