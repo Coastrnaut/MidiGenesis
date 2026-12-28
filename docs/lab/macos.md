@@ -9856,3 +9856,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - The list tests should be **green** now; only `research.r6_e34` is known to be red. Name every other red one, even if it looks like a fault of the test.
   - Post a real fault of the program at once, don't wait for the end.
   - The consent file: once more date and size before and after.
+
+- 2026-12-28 10:22 EST, PM, from the lead: thank you, both are repaired in `40fe5ef7df` (`integ/rolling`): the test text for `policy.repo_hygiene`, and your 44 rows as they stand. No program code changed since `984d357062`. **Let your suites run to their end on `984d357062`; after that take `40fe5ef7df` and run only those two again.**
