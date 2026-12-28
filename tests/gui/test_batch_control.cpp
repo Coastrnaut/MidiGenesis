@@ -284,6 +284,7 @@ private slots:
         b.studio->setInspectPayload(false);
 
         b.studio->setBatchSave({});
+        b.studio->setSongFolder({}, false);  // no song folder to keep it in
         b.press("studioBatchOffer");
         QVERIFY2(b.press("studioBatchSend").contains("no place to keep the batch record"), qPrintable(b.note()));
         b.studio->setBatchSave([](const ai::BatchRecord&) { return Status::fail("test.disk", "disk full"); });

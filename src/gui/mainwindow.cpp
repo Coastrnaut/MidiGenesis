@@ -610,7 +610,7 @@ void MainWindow::build() {
         // MG-4707 ruling 369: without a song folder an answer that may cost money has no stored place (owner wording, draft).
         if (note->now().hasFolder) return std::nullopt;
         return std::string(qt::kNoFolderPauseText);
-    });
+    }, [note = doc_->saveNote()] { return note->now().readOnly; });
     doc_->setJournalPath(opt_.journalPath);
     doc_->setSecondKeptEditsFolder(QFileInfo(opt_.journalPath).absolutePath());  // MG-4370: when the song folder takes no file
     // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).

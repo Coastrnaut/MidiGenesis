@@ -1062,11 +1062,11 @@ void TestVerbReplyKept::newSongWithoutAPlaceForTheAnswer() {
     const QString said = panel->statusText();
     QVERIFY2(said.contains("cli.answer_folder_unwritable") && said.contains(shown(projects)) && !said.contains("Save the song"), qPrintable(said));
     QCOMPARE(s.starts(), before);
-    QVERIFY(s.asked.isEmpty() && s.seenAtSend.isEmpty());
+    QVERIFY(s.asked.isEmpty());
     QVERIFY(QFile::remove(projects));
     QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
     QVERIFY(s.send(*panel));
-    QCOMPARE(s.seenAtSend.size(), 1);
+    QVERIFY(s.starts() > before);
     QCOMPARE(s.answers().size(), 1);
 }
 

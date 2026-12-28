@@ -1341,7 +1341,9 @@ ProviderStudio::Outcome ProviderStudio::checkStatus() {
         setLastCheck(tr("Not sent: %1.").arg(why));
         return Outcome::Gated;
     }
-    if (const auto paused = qt::paidWorkPause()) {  // MG-4707 FR-008: a real test call waits before consent; the mock one runs
+    // MG-4707 FR-008: a real test call waits before consent; the mock one runs. MG-4650 ruling 483: two fixed sentences, not the song,
+    // so a read-only song doesn't hold it.
+    if (const auto paused = qt::pauseUnlessReadOnly(false)) {
         setLastCheck(QString::fromStdString(*paused));
         return Outcome::Failed;
     }
@@ -1372,7 +1374,7 @@ ProviderStudio::Outcome ProviderStudio::runMock() {
 
 ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     // MG-4707 ruling 369: a Claude call also waits while the song has no folder; a local one asks only about saving.
-    if (const auto paused = m == Mode::Claude ? qt::paidRequestPause() : qt::paidWorkPause()) {  // FR-008: before payload approval and consent
+    if (const auto paused = qt::pauseUnlessReadOnly(m == Mode::Claude)) {  // FR-008: before payload approval and consent
         setLastCheck(QString::fromStdString(*paused));
         return Outcome::Failed;
     }
@@ -1489,7 +1491,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         }
     }
     // MG-4707 FR-008 (research recheck): asked again after the consent and payload windows, directly before the call leaves.
-    if (const auto paused = m == Mode::Claude ? qt::paidRequestPause() : qt::paidWorkPause()) {
+    if (const auto paused = qt::pauseUnlessReadOnly(m == Mode::Claude)) {
         setLastCheck(QString::fromStdString(*paused));
         return Outcome::Gated;
     }

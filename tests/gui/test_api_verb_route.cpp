@@ -1270,6 +1270,7 @@ private slots:
         QTemporaryDir d;
         Song s;
         MainWindow w(windowOptions(d));
+        QVERIFY(w.document()->attachWorkspace(d.filePath("song"), QStringLiteral("Song")).ok());  // ruling 369: a paid request needs a song with a folder
         w.show();
         AiVerbPanel panel(*s.svc, "main", &w);
         int asked = 0;

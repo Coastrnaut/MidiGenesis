@@ -25,6 +25,7 @@ struct PaidWorkGate {
     std::mutex m;
     PaidWorkCheck check;
     PaidWorkCheck folderCheck;  // MG-4707 ruling 369: the open song has no folder
+    std::function<bool()> readOnlyCheck;  // the open song is read-only here (MG-4650 ruling 483)
     const void* owner = nullptr;
 };
 inline PaidWorkGate& paidWorkGate() {
@@ -34,11 +35,13 @@ inline PaidWorkGate& paidWorkGate() {
 }  // namespace detail
 
 // The newest window that opens a song sets the check; it clears it when it closes (only if it is still the owner).
-inline void setPaidWorkCheck(PaidWorkCheck check, const void* owner = nullptr, PaidWorkCheck folderCheck = nullptr) {
+inline void setPaidWorkCheck(PaidWorkCheck check, const void* owner = nullptr, PaidWorkCheck folderCheck = nullptr,
+                             std::function<bool()> readOnlyCheck = nullptr) {
     auto& g = detail::paidWorkGate();
     std::lock_guard lock(g.m);
     g.check = std::move(check);
     g.folderCheck = std::move(folderCheck);
+    g.readOnlyCheck = std::move(readOnlyCheck);
     g.owner = owner;
 }
 inline void clearPaidWorkCheck(const void* owner) {
@@ -47,6 +50,7 @@ inline void clearPaidWorkCheck(const void* owner) {
     if (g.owner != owner) return;
     g.check = nullptr;
     g.folderCheck = nullptr;
+    g.readOnlyCheck = nullptr;
     g.owner = nullptr;
 }
 
@@ -72,6 +76,20 @@ inline std::optional<std::string> paidRequestPause() {
         folder = g.folderCheck;
     }
     return folder ? folder() : std::nullopt;
+}
+
+// MG-4650 ruling 483: a read-only song holds back what is paid per request and would send the song. For a request that isn't one of
+// those (Check status, the connection test, a model on this computer) and for a chain that has asked this itself: the same pause,
+// except that a song that is only read-only doesn't hold it. A read-only song has a folder and no failing save.
+inline std::optional<std::string> pauseUnlessReadOnly(bool mayCost) {
+    std::function<bool()> readOnly;
+    {
+        auto& g = detail::paidWorkGate();
+        std::lock_guard lock(g.m);
+        readOnly = g.readOnlyCheck;
+    }
+    if (readOnly && readOnly()) return std::nullopt;
+    return mayCost ? paidRequestPause() : paidWorkPause();
 }
 
 }  // namespace mg::qt

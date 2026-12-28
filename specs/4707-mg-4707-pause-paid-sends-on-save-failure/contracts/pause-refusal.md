@@ -13,6 +13,8 @@
 | Song factory cell send | record.json (existing), start event (new) | run stops `factory.event_unsaved` |
 | Workbench Approve / Audition candidate | preview saved as candidate | buttons disabled |
 
-"Song save" in every row includes a read-only song folder (FR-009). Draft texts (owner wording): "Not sent: the song
-folder is read-only, so the answer could not be saved. Open the song from a folder you can write to, then try again." and "Not sent: saving the song is failing. Retry the save (File menu or the save status), then
+"Song save" in every row includes a song that is open read-only (FR-009), except Check status, the connection test and a request
+that isn't paid over the AI connection; a paid one there is refused with MG-4650's `budget.song_read_only`. Draft texts (owner
+wording): "Not sent: this song is open read-only in this window, so the answer could not be saved. If another window or program has the
+song open, go on there; otherwise open the song from a folder you can write to, then try again." and "Not sent: saving the song is failing. Retry the save (File menu or the save status), then
 try again." and "Not sent: the last Claude Code call record could not be saved; nothing more is sent until it can be."

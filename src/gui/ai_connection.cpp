@@ -644,8 +644,15 @@ public:
             sending_ = true;
         }
         // MG-4707 FR-002: right before the send; nothing is queued. Ruling 369: a Claude request also waits without a song folder.
-        if (const auto paused = (chain_->capabilities().kind == mg::ai::ProviderKind::Claude || chain_->capabilities().remote) ? mg::qt::paidRequestPause()
-                                                                                                                  : mg::qt::paidWorkPause()) {
+        // MG-4650 ruling 483: whether a read-only song holds it, the chain itself says, with the way out; one that isn't paid goes.
+        const bool mayCost = chain_->capabilities().kind == mg::ai::ProviderKind::Claude || chain_->capabilities().remote;
+        const auto* own = dynamic_cast<const mg::qt::ProviderChain*>(chain_.get());
+        if (auto readOnly = own ? own->readOnlyRefusal() : std::nullopt) {
+            std::lock_guard lock(m_);
+            sending_ = false;
+            return mg::ai::failedResponse(*this, std::move(*readOnly));
+        }
+        if (const auto paused = own ? mg::qt::pauseUnlessReadOnly(mayCost) : mayCost ? mg::qt::paidRequestPause() : mg::qt::paidWorkPause()) {
             std::lock_guard lock(m_);
             sending_ = false;
             return mg::ai::failedResponse(*this, mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, mg::qt::kPersistencePausedCode, *paused));

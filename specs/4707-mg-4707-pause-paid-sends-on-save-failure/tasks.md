@@ -77,6 +77,8 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 
 - [ ] T036 FR-010 (ruling 488): a send of the new-song window goes without a song folder when the place for its answer can be written: `answerKeptBesideSongs` in src/qt/cli_studio_route.cpp (set by src/gui/cli_verb_transport.cpp), `answerPlaceProblem` in src/ai/api_verb_route.cpp (asked by src/gui/api_verb_transport.cpp before the consent); the three tests named in FR-010
 
+- [ ] T037 FR-009 with MG-4650 FR-017: `pauseUnlessReadOnly` in include/midigenesis/qt/paid_work_gate.h, used by the AI connection (after the chain's own read-only refusal) and by Check status; the read-only cases of tests/gui/test_mg4650_song_limits.cpp, unchanged, are the check
+
 ## How to go on (2026-12-27)
 
 MG-4688, MG-4704, MG-4707, MG-4708 (without the box) and MG-4871 are joined by hand on f161d67781. Nothing of the join is built or run.
@@ -84,9 +86,9 @@ MG-4688, MG-4704, MG-4707, MG-4708 (without the box) and MG-4871 are joined by h
 1. After MG-4365 and MG-4353: merge the tip, then configure and build in the slot.
 2. First the five programs that were red on the old branch (spec-handover/tests-18.log): test_mg4735_one_count (crash), test_provider_studio with
    `budgetFailsClosedWithoutApproval`, test_composer_session, test_composer_resume_run, test_run_controls_stop_sends.
-3. The crash isn't explained. It came in the test's own thread, in `resumeRequestLimit`, less than a second after its start. So reading the song from a
-   worker thread, which the join ends (`StudioDocument::SaveNote`), is probably not its cause. Look first for a missing song folder
-   (`workspaceService()` is null in `makeDurable`). The test must be green several times, and the cause named.
+3. The crash is explained (2026-12-28): the linker map of that build puts its address in the test's own helper `recordOn`. The helper looked for the
+   session service among the panel's children, but the main window owns it, so it used a null pointer. 1c3d036991 repaired the helper; the old
+   branch didn't have that commit. The product had no part in it.
 4. `goingOnAfterThePlanWaitsWhileSavingFails` must be seen red with the old way of asking (the window's check instead of the run's own document).
 5. Compose asks no folder question (ruling 472). The condition for leaving out `folderWithAnotherSongIsRefused`:
    `answerNeverLandsInAnotherSong` in tests/gui/test_mg4802_paid_plan_kept.cpp is green. It is new and was never compiled. If it stays red, the refusal comes back.
