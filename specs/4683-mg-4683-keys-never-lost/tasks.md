@@ -15,7 +15,7 @@
 
 - [ ] T002 [P] Add `CredentialStore::holds` for the Windows, Secret Service and Keychain stores in include/midigenesis/qt/credentials.h, src/qt/credentials.cpp, src/qt/credentials_secret_service.cpp and src/qt/credentials_keychain.cpp: true, false for "not found", a fault for anything else; test in tests/qt/key_custody_recovery_check.cpp
 - [ ] T003 Answer `stored` in src/qt/key_ring_vault.cpp and in the three vaults of src/cli_ws/studio_host.cpp
-- [ ] T004 [P] Map `keyring.store_unreadable` and `keyring.store_busy` to the input/output exit code in src/cli/studio/studio_core.cpp
+- [x] T004 [P] Map `keyring.store_unreadable` and `keyring.store_busy` to the input/output exit code in src/cli/studio/studio_core.cpp
 - [x] T005 [P] Let the vault double of tests/support/key_ring_writer.h refuse to answer, and report a fault although it stored or deleted
 
 ## Phase 3: User Story 1 - Adding a key never replaces another (P1)
@@ -25,7 +25,7 @@
 **Independent test**: `backlog.mg_4683.store`, `.race` and `.commands`
 
 - [x] T006 [P] [US1] Write the `store` and `race` parts of tests/ai/multikey/key_store_check.cpp: another key, the same key (with spaces), a damaged value, a store that cannot answer, a busy store lock, two programs with two records and one label 20 times
-- [ ] T007 [P] [US1] Write the part for a lost record in tests/cli/studio/keys/keys_race_check.cpp: add, dry run and import against stored keys, and no key text in any output
+- [x] T007 [P] [US1] Write the part for a lost record in tests/cli/studio/keys/keys_race_check.cpp: add, dry run and import against stored keys, and no key text in any output
 - [x] T008 [US1] Implement `askStore`, `storeNewCredential` and `addKeyToRing` in src/ai/keys/key_ring.cpp
 - [x] T009 [US1] Use them in `keys add` and `keys import` of src/cli/studio/studio_keys.cpp, with the notice of owner text 4
 - [x] T010 [US1] Show the refusal and the notice in src/gui/keys_panel.cpp, and add both cases to tests/cli/studio/keys/test_keys_panel.cpp
@@ -59,9 +59,9 @@
 ## Phase 7: Repairs after the outside reading (2026-12-25)
 
 - [x] T020 [US2] Build the texts of a failed add or import from the store's answer per label (`stillStoredText`, `stillListedText`) in src/ai/keys/key_ring.cpp and src/cli/studio/studio_keys.cpp; cases in tests/ai/multikey/key_store_check.cpp
-- [ ] T021 [US1] Refuse a label that differs only in upper and lower case, pass over it in an import, and let the test store ignore case (src/ai/keys/key_ring.cpp, src/cli/studio/studio_keys.cpp, tests/support/key_ring_writer.h)
+- [x] T021 [US1] Refuse a label that differs only in upper and lower case, pass over it in an import, and let the test store ignore case (src/ai/keys/key_ring.cpp, src/cli/studio/studio_keys.cpp, tests/support/key_ring_writer.h)
 - [ ] T022 [US3] Put `key_mark` into the entry, compare before deleting, and take the store's lock for a removal, in src/ai/keys/key_ring.cpp; `holdsMarked` in src/qt/key_ring_vault.cpp and the three vaults of src/cli_ws/studio_host.cpp
-- [ ] T023 [US3] Say what happened to the stored key after a removal, and what the store could not say, in src/cli/studio/studio_keys.cpp and src/gui/keys_panel.cpp; cases in tests/cli/studio/keys/keys_race_check.cpp and test_keys_panel.cpp
+- [x] T023 [US3] Say what happened to the stored key after a removal, and what the store could not say, in src/cli/studio/studio_keys.cpp and src/gui/keys_panel.cpp; cases in tests/cli/studio/keys/keys_race_check.cpp and test_keys_panel.cpp
 - [x] T025 [US3] Ask before an entry without a check value is removed: `removalQuestion` in src/ai/keys/key_ring.cpp, `--confirm-delete` in src/cli/studio/studio_keys.cpp, the question in src/gui/keys_panel.cpp; cases in tests/cli/studio/keys/keys_race_check.cpp and test_keys_panel.cpp
 - [x] T026 [US3] Say what happened to the stored key also when the disk did not confirm the record of a removal, in `removeKey` in src/ai/keys/key_ring.cpp, which the command and the panel both show; one case each in tests/ai/multikey/key_store_check.cpp, tests/cli/studio/keys/keys_race_check.cpp and tests/cli/studio/keys/test_keys_panel.cpp (FR-009)
 - [x] T027 [US3] Decide on the record under the lock whether to ask, in `removeKey` in src/ai/keys/key_ring.cpp, and let the command and the panel ask on its refusal; one case each in key_store_check.cpp, keys_race_check.cpp and test_keys_panel.cpp (FR-009, story 3 scenario 14)

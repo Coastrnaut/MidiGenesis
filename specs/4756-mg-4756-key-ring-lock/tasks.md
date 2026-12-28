@@ -34,7 +34,7 @@
 
 **Independent test**: `backlog.mg_4756.session`
 
-- [ ] T010 [P] [US2] Write the `session` part of tests/ai/multikey/key_ring_update_check.cpp: two sessions booking on one key, a cap lowered and a key removed under an open session, a busy lock while booking, a stale copy refused
+- [x] T010 [P] [US2] Write the `session` part of tests/ai/multikey/key_ring_update_check.cpp: two sessions booking on one key, a cap lowered and a key removed under an open session, a busy lock while booking, a stale copy refused
 - [x] T011 [US2] Run every `KeyRingSession` change through `KeyRingStore`, or under the lock of the file it follows, in src/ai/keys/key_ring.cpp, with the decision of `preflight` on the fresh record
 - [ ] T012 [US2] Let the paid session of tests/tools/real_validation.cpp follow the file (MG-5239), keeping its record-failure note; the slot `otherProgram` of tests/qt/fs/fsa_route.cpp (`fullsong.fsa_other_program`) lowers a cap during a mock run
 
@@ -53,7 +53,7 @@
 
 **Independent test**: `gui.r6_keys_panel`
 
-- [ ] T015 [P] [US4] Add to tests/cli/studio/keys/test_keys_panel.cpp: add, remove and set cap against another writer; a refused cap for a key removed elsewhere; the table after each
+- [x] T015 [P] [US4] Add to tests/cli/studio/keys/test_keys_panel.cpp: add, remove and set cap against another writer; a refused cap for a key removed elsewhere; the table after each
 - [x] T016 [US4] Move the three actions to the shared update and refresh after refusals in src/gui/keys_panel.cpp
 
 ## Phase 7: Polish

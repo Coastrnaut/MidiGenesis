@@ -25,7 +25,7 @@ A box is ticked only when the thing is built and its test has passed.
 
 **Goal**: 0 usable keys disappear; the panel names a key that stayed. **Independent test**: `test_provider_settings`, `test_provider_panel`.
 
-- [ ] T005 [US2] Leave a usable key in the file when it wasn't moved, register it as a secret, and remove unusable values as before, in `src/qt/providersettings.cpp` (FR-002, FR-004, FR-005)
+- [x] T005 [US2] Leave a usable key in the file when it wasn't moved, register it as a secret, and remove unusable values as before, in `src/qt/providersettings.cpp` (FR-002, FR-004, FR-005)
 - [x] T006 [US2] Test "can't say" with an empty store and "refuses the write", the next start, an unusable value, and that no report line holds the key, in `tests/qt/test_provider_settings.cpp` (SC-001, SC-002, SC-004)
 - [ ] T007 [US2] Show the line below the state of the key in `src/gui/panels.cpp` (FR-003)
 - [ ] T008 [US2] Test through the window that nothing is written, that the line is there, and that it is gone after a start with a working store, in `tests/gui/test_provider_panel.cpp`

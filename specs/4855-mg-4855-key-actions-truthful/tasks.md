@@ -22,8 +22,8 @@ A box is ticked only when the thing is built and its test has passed.
 - [x] T004 [US1] Build the message from that result, without "Nothing was changed", in `src/ai/provider/claude_connect.cpp` (FR-003, FR-006)
 - [x] T005 [US1] Fail when the permission wasn't saved in `src/qt/claude_connect_service.cpp` (FR-002)
 - [x] T006 [US1] Test the write back, the delete, the permission (both ways), the settings and the good case in `tests/qt/test_claude_connect.cpp`
-- [x] T016 [US1] Undo a key also when storing it was reported as failed, and judge by what the store holds afterwards, in `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` (FR-003, story 1 scenarios 6 and 7)
-- [x] T017 [US1] Withdraw a permission also when saving it was reported as failed, only this one, and put back a permission for this session, in `src/qt/consent.cpp`, `src/workspace/consent_store.cpp` and `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` and `tests/qt/test_consent.cpp` (FR-003, edge cases)
+- [x] T016 [US1] Undo a key also when storing it was reported as failed, and judge by what the store holds afterwards, in `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` (FR-003, story 1 scenarios 6 and 7) (test_claude_connect passed again after the last code change: mg-4962-g13/key-test.log and key-cases.log at 3ecb35dab8)
+- [x] T017 [US1] Withdraw a permission also when saving it was reported as failed, only this one, and put back a permission for this session, in `src/qt/consent.cpp`, `src/workspace/consent_store.cpp` and `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` and `tests/qt/test_consent.cpp` (FR-003, edge cases) (both passed again after the last code change: mg-4962-g13/key-test.log and key-cases.log at 3ecb35dab8)
 
 ## Phase 4: User Story 2 - A key store that can't be read loses no key (P1)
 
