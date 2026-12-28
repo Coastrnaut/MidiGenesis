@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <exception>
 #include <fstream>
 #include <iterator>
 #include <random>
@@ -297,28 +298,33 @@ std::string withSystem(std::string message, const std::string& sys) {
 
 // MG-4970: the temporary files `.<name>.<this computer's mark>.<pid>-<n>.tmp` of earlier saves of `target` that were stopped
 // inside their write. Only plain files of exactly that name, of a process known gone and not this one, and at least 7 days old: a
-// save stopped right before its rename leaves the newest bytes only there. Every error is ignored.
+// save stopped right before its rename leaves the newest bytes only there. Every error is ignored. Names are compared as the system
+// gives them: on Windows a name with half a character pair has no UTF-8 form.
 constexpr auto kKeepStoppedSave = std::chrono::hours(7 * 24);
 
-void clearStoppedSaves(const std::filesystem::path& target) {
+void clearStoppedSaves(const std::filesystem::path& target) try {
     namespace fs = std::filesystem;
+    using Name = fs::path::string_type;
     const std::string mark = computerMark();
     if (mark.empty()) return;  // another computer's file could not be told apart
-    const std::string prefix = "." + nativeUtf8(target.filename()) + "." + mark + ".";
+    fs::path start = ".";
+    start += target.filename();
+    start += "." + mark + ".";
+    const Name prefix = start.native(), ending = fs::path(".tmp").native();
     const long long self = static_cast<long long>(detail::currentProcessId());
     std::error_code ec;
     const fs::path folder = target.parent_path().empty() ? fs::path(".") : target.parent_path();
     fs::directory_iterator it(folder, ec), end;
     std::vector<fs::path> stale;
     for (; !ec && it != end; it.increment(ec)) {
-        const std::string n = nativeUtf8(it->path().filename());
-        if (n.size() <= prefix.size() + 4 || n.compare(0, prefix.size(), prefix) != 0 || n.compare(n.size() - 4, 4, ".tmp") != 0) continue;
-        const std::string mid = n.substr(prefix.size(), n.size() - prefix.size() - 4);  // <pid>-<n>
-        const std::size_t dash = mid.find('-');
-        const auto digits = [](const std::string& s) {
-            return !s.empty() && s.size() <= 18 && std::all_of(s.begin(), s.end(), [](char c) { return c >= '0' && c <= '9'; });
+        const Name n = it->path().filename().native();
+        if (n.size() <= prefix.size() + 4 || n.compare(0, prefix.size(), prefix) != 0 || n.compare(n.size() - 4, 4, ending) != 0) continue;
+        const Name mid = n.substr(prefix.size(), n.size() - prefix.size() - 4);  // <pid>-<n>
+        const std::size_t dash = mid.find(Name::value_type('-'));
+        const auto digits = [](const Name& s) {
+            return !s.empty() && s.size() <= 18 && std::all_of(s.begin(), s.end(), [](Name::value_type c) { return c >= '0' && c <= '9'; });
         };
-        if (dash == std::string::npos || !digits(mid.substr(0, dash)) || !digits(mid.substr(dash + 1))) continue;
+        if (dash == Name::npos || !digits(mid.substr(0, dash)) || !digits(mid.substr(dash + 1))) continue;
         std::error_code sec;
         if (!fs::is_regular_file(fs::symlink_status(it->path(), sec))) continue;
         const auto written = fs::last_write_time(it->path(), sec);
@@ -330,6 +336,7 @@ void clearStoppedSaves(const std::filesystem::path& target) {
         std::error_code rec;
         fs::remove(p, rec);
     }
+} catch (const std::exception&) {  // the save goes on, with nothing or not everything cleared
 }
 
 }  // namespace
