@@ -224,12 +224,15 @@ void TestMg4649LoopTime::timeStopNoCallsLeft() {
     Song song;
     song.open(true);
     if (QTest::currentTestFailed()) return;
-    song.run(4);
+    // 5 calls: the interrupted run counts 2 requests and the theorist's resumed request (with its 2 replayed turns) counts 2 more
+    // (red run of 12-28: with 4 the run's own limit stopped before the rhythm specialist's request); the rhythm specialist's
+    // request is the fifth and last, it takes an hour, and its next turn meets the time limit with no calls left.
+    song.run(5);
     if (QTest::currentTestFailed()) return;
     song.resumeIntoTheTimeLimit();
     if (QTest::currentTestFailed()) return;
     const QString said = service(song.s)->statusText();
-    QCOMPARE(song.s.requests.count(), 4);
+    QVERIFY2(song.s.requests.count() == 4 && said.startsWith(QStringLiteral("Stopped at Rhythmic analyst: its time for this run ran out")), qPrintable(said));
     QVERIFY2(said.contains(QStringLiteral("this run has no calls left")) && !said.contains(QStringLiteral("with new time")), qPrintable(said));
 }
 
