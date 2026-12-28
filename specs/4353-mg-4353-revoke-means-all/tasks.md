@@ -61,6 +61,7 @@ Claude Code stand-in.
 - [ ] T021 The five planted faults of quickstart.md: each turns exactly its test red, quickstart.md
 - [ ] T022 The tests of the changed areas and of lists, guides and rules pass with current programs; no test contacts a provider or starts Claude Code (FR-013), tests/gui/test_mg4353_revoke.cpp
 
+- [ ] T024 [US1] Session 2026-12-28: `manyOldEntries`: 273 old entries of the shared store, mock and replay only, and a damaged file: one press of **Revoke all** takes everything back at once and says so in one sentence; it never says "There was no consent to take back." while mock or replay consents stood there (FR-001, FR-003), src/qt/consent.cpp, tests/gui/test_mg4353_revoke.cpp
 - [ ] T023 After the owner's yes: the messages of contracts/revoke-messages.md and the guide passages (FR-003, FR-004, FR-007, FR-012, FR-014), from the commit that holds them, src/gui/withdrawal_message.cpp, docs/guides/privacy-security.md, docs/guides/ai-composer.md
 
 ## Dependencies & Execution Order

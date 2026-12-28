@@ -5,6 +5,7 @@
 // the key is invented and built at run time. No provider is contacted and the real Claude Code never starts.
 #include "mg_test_main.h"
 
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QLabel>
@@ -22,6 +23,7 @@
 #include <vector>
 
 #include "../support/mock_http_server.h"
+#include "../support/old_consents.h"
 #include "accessible_naming.h"
 #include "ai_answer_box.h"
 #include "ai_connection.h"
@@ -478,6 +480,8 @@ private slots:
     void notStoredIsSaid_data();
     void notStoredIsSaid();
     void oldEntryStaysIsSaid();
+    void manyOldEntries_data();
+    void manyOldEntries();
     void newYesWorks_data();
     void newYesWorks();
     void countsGoOn_data();
@@ -779,6 +783,39 @@ void TestMg4353Revoke::oldEntryStaysIsSaid() {
     QVERIFY(st.restart() && st.connectClaudeCode());
     QCOMPARE(readAll(st.consentFile()), entry);
     QVERIFY(st.consentFor(kModel) == ConsentScope::None && !st.conn->verbsHaveConsent({}) && !st.claudeCode->hasConsent("proj-1"));
+}
+
+// US1: a store that grew for weeks. One press takes everything back, at once, and the window says it in one sentence.
+void TestMg4353Revoke::manyOldEntries_data() {
+    QTest::addColumn<QString>("store");
+    for (const char* store : {"provider too", "mock and replay only", "damaged"}) QTest::newRow(store) << QString(store);
+}
+void TestMg4353Revoke::manyOldEntries() {
+    QFETCH(QString, store);
+    const auto old = testsupport::oldConsents(store != "mock and replay only");
+    const QByteArray whole = QByteArray::fromStdString(old.text);
+    Studio st;
+    QVERIFY(writeFile(st.consentFile(), store == "damaged" ? whole.left(whole.size() / 2) : whole));
+    QVERIFY(st.open());
+    const auto standing = [&] {
+        const auto s = ws::ConsentStoreFile(st.consentFile().toStdWString()).load();
+        return s.ok() ? static_cast<int>(s.value().grants.size()) : -1;
+    };
+    QCOMPARE(standing(), store == "damaged" ? -1 : old.songs + (store == "provider too" ? 1 : 0));
+    QElapsedTimer t;
+    t.start();
+    const QString said = st.press("all");
+    const qint64 ms = t.elapsed();
+    qInfo("pressed and said in %lld ms", static_cast<long long>(ms));
+    QVERIFY(ms < 2000);
+    QCOMPARE(said, store == "damaged" ? kAllTaken + QStringLiteral(" An old entry could not be removed from consent-store.json. This version no longer uses it; "
+                                                                   "an older version of MidiGenesis might.")
+                                      : kAllTaken);
+    QVERIFY(writeFile(st.consentFile(), whole));  // an older copy of the file comes back, or the damaged one is repaired
+    QCOMPARE(standing(), 0);
+    QVERIFY(st.restart());
+    QCOMPARE(standing(), 0);
+    QCOMPARE(st.press("all"), kNoneThere);
 }
 
 // US3, FR-008, FR-009, SC-003: send, revoke, yes, send: the second answer comes, on each way that keeps a connection.

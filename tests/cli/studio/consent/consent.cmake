@@ -44,7 +44,7 @@ endif()
 
 # MG-4365: `studio consent withdraw` of the built program on a consent place of its own; no song, no provider, no question.
 if(TARGET midigenesis_ws)
-    foreach(_case command_withdraws_all command_names_what_was_not_stored given_place_is_never_left)
+    foreach(_case command_withdraws_all command_names_what_was_not_stored given_place_is_never_left many_old_entries)
         add_test(NAME backlog.mg_4365.${_case} COMMAND mg_core_tests mg4365_withdrawal_check ${_case}
                  "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work" "$<TARGET_FILE:midigenesis_ws>")
         set_tests_properties(backlog.mg_4365.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK ${_case}" TIMEOUT 300

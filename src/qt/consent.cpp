@@ -207,7 +207,9 @@ WithdrawalResult ConsentStore::revokeAll() {
     if (auto pg = shared_->providerGrants(); pg.ok())
         for (const auto& g : pg.value())
             keys.push_back(QString::fromStdString(g.provider + "|" + g.destination + "|" + g.model));
-    bool had = !keys.empty() || shared_->withdrawals().holdsUnstored();
+    // Mock and replay consents of the command line count too. A file that can't be read may hold some: "there was none" would be a guess.
+    const auto stored = shared_->load();
+    bool had = !stored.ok() || !stored.value().grants.empty() || shared_->withdrawals().holdsUnstored();
     const auto w = shared_->withdraw(mg::ws::Withdrawal::all("studio"));  // MG-4365: before anything else
     {
         std::lock_guard<std::mutex> l(sessionMutex_);

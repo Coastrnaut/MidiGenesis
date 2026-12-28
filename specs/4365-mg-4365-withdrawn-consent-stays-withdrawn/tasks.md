@@ -68,6 +68,8 @@ own in a temporary folder.
 
 - [ ] T021 [US4] Test `command_withdraws_all`: each kind of consent given; the command runs without input and asks nothing; its answer names each kind with its number; then none of the five ways sends, in an open window neither; without a consent: exit 0 and the words for it; `--dry-run` writes nothing; no key, account, song name or path in the answer (FR-015, FR-016, SC-007), tests/cli/studio/consent/consent.cmake, tests/core_standalone/mg4365_withdrawal_check.cpp
 - [ ] T022 [US4] Test `command_names_what_was_not_stored`: a place that can't be written: exit 8, `studio.consent.withdrawal_not_stored`, the answer names what was removed and what still counts; a write-protected consent file: exit 0, the old entries are named, and nothing sends (FR-016, SC-007), tests/core_standalone/mg4365_withdrawal_check.cpp
+- [ ] T029 [US4] Test `given_place_is_never_left`: a place given by `MIDIGENESIS_CONSENT_STORE` whose folder is missing is made there, one that can't be written is refused with 8; a planted user's own place is neither written nor counted (FR-014, FR-015), src/cli/studio/studio_provider.cpp, tests/core_standalone/mg4365_withdrawal_check.cpp; governance.own_consent_store: every test has a place of its own, tools/repo_check/checks/own_consent_store.cpp
+- [ ] T030 [US4] Test `many_old_entries`: 273 old entries, some of which this version can't read, and a damaged file: everything is withdrawn, at once, in one short answer (FR-015, FR-016), tests/core_standalone/mg4365_withdrawal_check.cpp
 - [ ] T023 [US4] The command as in contracts/withdraw-command.md, with its row in the list of commands, src/cli/studio/studio_provider.cpp
 
 ## Phase 6: Polish

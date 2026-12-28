@@ -38,6 +38,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/consent_withdrawals.h"
+#include "../support/old_consents.h"
 
 namespace fs = std::filesystem;
 using namespace mg;
@@ -999,6 +1000,61 @@ int commandLineObeys(const std::string& exe, const std::string& mockFile, const 
     return g_failures;
 }
 
+// A store that grew for weeks: one command takes all of it back, at once and in one short sentence.
+int manyOldEntries(const std::string& exe, const fs::path& work) {
+    const auto old = testsupport::oldConsents();
+    EXPECT(old.songs == 170 && old.unreadable == 102, "the planted store");
+    const auto rawGrants = [](const fs::path& store) {
+        const auto j = Json::parse(readAll(store));
+        return j.ok() ? static_cast<int>(j.value()["grants"].size()) : -1;
+    };
+    const auto standing = [](const ConsentStoreFile& s) {
+        const auto all = s.load();
+        return all.ok() ? static_cast<int>(all.value().grants.size()) : -1;
+    };
+    const auto shortAnswer = [](const Run& r) {
+        const std::string text = r.env["result"]["text"].asString();
+        EXPECT(!text.empty() && text.size() < 600 && text.find('\n') == std::string::npos && r.out.size() < 4000, "the answer is short: " + describe(r));
+    };
+    {
+        const fs::path dir = fresh(work, "many_command"), file = dir / kConsentStoreFileName;
+        writeAll(file, old.text);
+        const ConsentStoreFile open(file);  // another program that was open all the time
+        EXPECT(standing(open) == old.songs + 1 && rawGrants(file) == 273, "they count before");
+        const Run r = Command(exe, dir).run({"studio", "consent", "withdraw", "--json"});
+        const std::map<std::string, std::optional<std::int64_t>> want{{"provider", 1}, {"mock_replay", old.songs}, {"song_batch", std::nullopt}};
+        EXPECT(r.code == 0 && r.env["result"]["withdrawn"].asBool(false) && r.env["result"]["not_stored"].asArray().empty() && kindsOf(r) == want,
+               "all are withdrawn: " + describe(r));
+        shortAnswer(r);
+        EXPECT(standing(open) == 0 && rawGrants(file) == 0, "none is left, not even those that this version can't read");
+        EXPECT(entriesOf(file).size() == 1, "one entry for all of them");
+        writeAll(file, old.text);  // an older copy of the file comes back
+        EXPECT(standing(open) == 0 && standing(ConsentStoreFile(file)) == 0, "the old entries stay withdrawn");
+    }
+    {   // The time, without the start of a program.
+        const fs::path file = fresh(work, "many_time") / kConsentStoreFileName;
+        writeAll(file, old.text);
+        ConsentStoreFile store(file);
+        const auto from = std::chrono::steady_clock::now();
+        const auto done = store.withdraw(Withdrawal::all("studio"));
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - from).count();
+        std::printf("273 old entries withdrawn in %lld ms\n", static_cast<long long>(ms));
+        EXPECT(done.stored.ok() && done.cleared.ok() && ms < 2000, "it takes no noticeable time");
+    }
+    {   // The file can't be read at all: the withdrawal holds, and the answer names what stayed.
+        const fs::path dir = fresh(work, "many_damaged"), file = dir / kConsentStoreFileName;
+        const std::string half = old.text.substr(0, old.text.size() / 2);
+        writeAll(file, half);
+        const Run r = Command(exe, dir).run({"studio", "consent", "withdraw", "--json"});
+        EXPECT(r.code == 0 && r.env["result"]["withdrawn"].asBool(false) && r.env["result"]["not_stored"].size() == 2, "withdrawn: " + describe(r));
+        shortAnswer(r);
+        EXPECT(readAll(file) == half, "the damaged file is left as it is");
+        writeAll(file, old.text);  // it is repaired by hand
+        EXPECT(standing(ConsentStoreFile(file)) == 0, "and nothing in it counts");
+    }
+    return g_failures;
+}
+
 // A consent place given by MIDIGENESIS_CONSENT_STORE is the only one: the command never writes to, and never counts in, the
 // place of the user who runs it. That user is planted here: every folder of their own that a program could ask for.
 int givenPlaceIsNeverLeft(const std::string& exe, const fs::path& work) {
@@ -1075,6 +1131,7 @@ MG_TEST_MAIN_ARGS(mg4365_withdrawal_check, int argc, char** argv) {
     if (which == "command_withdraws_all" && a.size() == 3) failed = commandWithdrawsAll(a[2], work);
     if (which == "command_names_what_was_not_stored" && a.size() == 3) failed = commandNamesWhatWasNotStored(a[2], work);
     if (which == "given_place_is_never_left" && a.size() == 3) failed = givenPlaceIsNeverLeft(a[2], work);
+    if (which == "many_old_entries" && a.size() == 3) failed = manyOldEntries(a[2], work);
     if (which == "command_line_obeys" && a.size() == 4) failed = commandLineObeys(a[2], a[3], work);
     if (failed < 0) return 2;
     if (failed == 0) std::printf("%s: OK %s\n", kName, which.c_str());

@@ -821,7 +821,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4353: a person takes consents back in the window (scripted MOCK, loopback stand-in, planted Claude Code; offscreen).
     foreach(_mg4353 IN ITEMS "revoke_all_means_all|revokeAllMeansAll" "revoke_one_takes_what_builds_on_it|revokeOneTakesWhatBuildsOnIt"
                              "running_requests_stop|runningRequestsStop|planningJobStops|songBatchStops" "not_stored_is_said|notStoredIsSaid"
-                             "old_entry_stays_is_said|oldEntryStaysIsSaid" "new_yes_works|newYesWorks" "counts_go_on|countsGoOn"
+                             "old_entry_stays_is_said|oldEntryStaysIsSaid" "many_old_entries|manyOldEntries" "new_yes_works|newYesWorks" "counts_go_on|countsGoOn"
                              "open_batch_stays_reachable|openBatchStaysReachable")
         string(REPLACE "|" ";" _mg4353 "${_mg4353}")
         list(POP_FRONT _mg4353 _name)
