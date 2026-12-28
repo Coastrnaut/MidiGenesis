@@ -12,6 +12,15 @@ void KeyRingSession::followFile(std::string pathUtf8, std::chrono::milliseconds 
 struct PauseResolution { PauseChoice choice; std::string targetProfile; bool consentConfirmed; ai::PriceTable prices; };
 ```
 
+```cpp
+// budget.h: FR-001 for an answer or an error; the closed list and "not sent" are asked before it
+struct AnswerBooking { CostEstimate cost; bool priceUnknown; bool dearer; };
+AnswerBooking bookAnswer(const PreflightEstimate& reserved, const TokenUsage& usage, const PriceTable& prices, const std::string& asked, const std::string& served, bool nameMissing);
+
+// key_ring.h: called with the key's label and the part of an answer's cost above its reservation, before the file is taken (booked = false) and after it is written (booked = true)
+void KeyRingSession::setExtraRecord(std::function<Status(const std::string& label, std::int64_t extraMicros, bool booked)> record);
+```
+
 Whoever saves a key ring file holds it: `holdKeyRing`, change `ledger`, `saveKeyRingLedger`, let go. One thread never holds the same file twice; a session that follows a file takes the lock itself.
 
 ## Error codes
@@ -24,14 +33,33 @@ Whoever saves a key ring file holds it: `holdKeyRing`, change `ledger`, `saveKey
 | `real.spend_lock` at the start | the money lock couldn't be made, before a key is read | "the lock that keeps two paid runs apart could not be made on this computer; no key was read and nothing was sent" |
 | `real.spend_lock` before a later request | the same, in the middle of a run | "the lock that keeps two paid runs apart could not be made on this computer; this request was not sent" |
 | `real.spend_lock` when records are compared or corrected | the same | "the lock that keeps two paid runs apart could not be made on this computer; nothing was changed or sent" |
+| `keyring.ledger_busy`, `keyring.lock_failed` in a run, before a request | the same two cases | "Paid Claude work stopped: another program is using the key list. The run was stopped; this request was not sent." or "... the lock of the key list could not be made on this computer. ..." |
+| the same in a run, after an answer that cost more than was reserved | the amount can't be booked on the key | "Paid Claude work stopped: the cost of a request could not be recorded: another program is using the key list. 0.011306 USD are missing on key "k1"; the next paid run books them first. The run was stopped." |
+| the same in a run, after an answer that cost no more than was reserved | the reservation stays | "Paid Claude work stopped: the cost of a request could not be recorded: another program is using the key list. Its worst case stays reserved on key "k1". The run was stopped." |
+| `real.key_amount_missing` | a paid run starts and an earlier missing amount can't be booked | "0.011306 USD of an earlier answer are missing on key "k1" and can't be booked now: <reason>. No key was read and nothing was sent" |
+| `real.other_model` | a dearer model answered | "this run asked for claude-sonnet-5-5, and claude-opus-5-5 answered, which costs more. 0.020612 USD were booked for the answer. The answer is kept; the run was stopped" |
+| `real.other_model` | a model without a known price answered, or the answer names none | "this run asked for claude-sonnet-5-5, and claude-invented-9 answered (or: the answer names no model): cost unknown. 0.020612 USD were booked for the answer, at the highest known price or as reserved. The answer is kept; the run was stopped" |
+| `real.other_model` for each later request | the run has stopped | "another model answered an earlier request of this run; this request was not sent" |
+| `budget.share_unreadable` | another share's spend file can't be read or holds a damaged line | "the spend file "r6-share-engineering.jsonl" of another share can't be read" (or "... holds a damaged line (line 3)") "; what it holds can't be counted. Nothing was sent" |
 | (no code, as today) | the lock for one key ring run at a time couldn't be made | "blocked: the lock that lets only one key-ring run go at a time could not be made on this computer; nothing was sent" (or "nothing was changed", for a correction) |
 | `ws.pause.price` | "wait and try again" without today's price for a request that had one | "the price of this model isn't known now, so the request can't be reserved; the pause stays open" |
 
-A paid run that meets one of the three `keyring` codes or `real.spend_lock` stops: no further request, exit 3 (for the key list `real.record_write` names the file).
+A paid run that meets one of the three `keyring` codes, `real.spend_lock`, `real.other_model` or `budget.share_unreadable` stops: no further request, exit 3 (for the key list `real.record_write` names the file). In these texts of a run "nothing was changed" never stands once a request was sent (FR-029).
 
 ## What the paid client books
 
 The table of FR-001 in [spec.md](../spec.md). `charged_usd` in the result line is that amount.
+
+## Missing amounts in the spend file
+
+Two more kinds of line, written by the paid client only. Their amounts aren't part of the share's sum: the result line holds the full cost.
+
+```text
+{"event":"key_missing","id":"<id>","key":"k1","missing_usd":0.011306,"utc":"..."}
+{"event":"key_booked","id":"<the same id>","key":"k1","utc":"..."}
+```
+
+A `key_missing` line without its `key_booked` line is what FR-027 looks for. The order at an answer: result line, `key_missing`, key ring file, `key_booked`. The order at the next start: key ring file, `key_booked`.
 
 ## Which command lines need a record
 
@@ -51,5 +79,5 @@ As in MG-4538's contract, with one change: `--preflight yes` without `--mock yes
 
 ## New and changed words for the owner
 
-- The sentences in the table of error codes.
+- The sentences in the table of error codes. New with ruling 469: `real.other_model` (three), `real.key_amount_missing`, `budget.share_unreadable`, and the three of the key list in a run.
 - Nothing else. No confirmation text names a number that this feature finds wrong.

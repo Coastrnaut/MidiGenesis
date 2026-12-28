@@ -16,6 +16,9 @@
 - [ ] CHK006 Is a price that holds only for short prompts covered? [Edge Case, Spec §Edge Cases]
 - [ ] CHK007 Is it said that old files stay as they are and are still accepted? [Coverage, Spec §FR-003, §Assumptions]
 
+- [ ] CHK029 Is it said for a dearer, a cheaper, an unknown and an unnamed answering model whether the run goes on, and why? [Completeness, Spec §FR-024, §Clarifications]
+- [ ] CHK030 Is it clear at which price a single good count of another model is booked? [Clarity, Spec §FR-001]
+
 ## Key ring file
 
 - [ ] CHK008 Are all programs that change the file named, and is each covered? [Completeness, Spec §FR-006]
@@ -25,6 +28,10 @@
 - [ ] CHK012 Is it said what holds when an older program writes without the lock, and what can't be prevented? [Assumption, Spec §Assumptions]
 - [ ] CHK013 Is the order of secret and file given for a failure in between? [Exception Flow, Spec §FR-010]
 - [ ] CHK014 Can "nothing is lost" be measured? [Measurability, Spec §SC-002]
+
+- [ ] CHK031 Is it said where an amount stands that can't be booked on the key, who books it later, and what happens when that fails too? [Exception Flow, Spec §FR-026, §FR-027]
+- [ ] CHK032 Is it said what a spend file of another share does that can't be read or is damaged, and what differs for the run's own share? [Coverage, Spec §FR-028, §Clarifications]
+- [ ] CHK033 Is the reach of the locks named, with the item that repairs its gap? [Assumption, Spec §Assumptions]
 
 ## Refusals before a key is read
 

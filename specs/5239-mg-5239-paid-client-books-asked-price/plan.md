@@ -7,7 +7,7 @@
 ## Summary
 
 Five parts. (1) The paid client's send guard books by the shared rule of MG-4969 and MG-5240. (2) The key ring file gets a lock by its path; a session follows the file, and the panel and the commands hold it while they change it. (3) "Wait and try again" reserves at today's price. (4) `--preflight yes` needs a record, and one test runs every command
-with every safe-looking option. (5) Without the money lock nothing is sent, and no key is read (ruling 466).
+with every safe-looking option. (5) Without the money lock nothing is sent, and no key is read (ruling 466). (6) Ruling 469: the run stops after an answer from a dearer or unknown model; an amount that can't be booked on the key stands in the run's spend file until the next run books it; another share's spend file that can't be read stops the run.
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ with every safe-looking option. (5) Without the money lock nothing is sent, and 
 
 **Constraints**: offline; no request, resend or switch is added; no confirmation text changes; the ban on the paid client stays (FR-019); no price is added
 
-**Scale/Scope**: 6 source files, 2 headers, the paid client's file, 1 new test file, 5 changed test files, 1 runbook page
+**Scale/Scope**: 7 source files, 3 headers, the paid client's file, 1 new test file, 5 changed test files, 1 runbook page
 
 ## Constitution Check
 
@@ -55,7 +55,11 @@ After design: unchanged, no violation.
 | `src/gui/keys_panel.cpp` | the same for adding, removing and the limit. The question about removing is asked before the file is held |
 | `include/midigenesis/workspace/provider_pause.h`, `src/workspace/provider_pause.cpp` | `PauseResolution::prices`; the amount of FR-012; `ws.pause.price`; the retained tokens are taken over (research.md R6) |
 | `tests/tools/real_validation.cpp`, `driverPrices` | every confirmed Claude price without a prompt limit, and the asked model's (research.md R1) |
-| the same, `WireGuard::send` | asks one new function `bookedFor(request, answer, worst)`; the amount goes to the spend file, the run total and the journal; `price_unknown` in the result line |
+| `include/midigenesis/ai/budget.h`, `src/ai/keys/budget.cpp` | `bookAnswer`: the table of FR-001 once, for the key ring and the paid client (research.md R1) |
+| `src/ai/keys/key_ring.cpp`, `KeyRolloverProvider::send` and `settle` | books by `bookAnswer`; `setExtraRecord` is called before and after the file is changed when the cost is above the reservation; the texts of a run (research.md R9) |
+| `tests/tools/real_validation.cpp`, `WireGuard::send` | asks one new function `bookedFor(request, answer, worst)`, which calls `bookAnswer`; the amount goes to the spend file, the run total and the journal; `price_unknown` in the result line; after a dearer or unknown model the whole run is marked as stopped, and each later request is refused |
+| the same, start of a run | `sharesGate`, after the lock for one key ring run and before the first key: reads every spend file of another share beside the key ring file, then books missing amounts |
+| the same, limit over all shares and dry run | a file that can't be read or holds a damaged line refuses instead of counting as 0 |
 | the same, `journalSettle` | gets the booked amount and the mark "free"; 0 only as research.md R2 says |
 | the same, `ensureRing` | the session follows the ledger file; the notice that the session stopped marks the record as failed, so the run ends with exit 3 |
 | the same, `authorizationGate` | `--preflight yes` without practice answers needs a Claude record; it wins over a dry run, a local provider, `--claude no` and giving up |
@@ -63,7 +67,7 @@ After design: unchanged, no violation.
 | the same, test part | the probe can answer as another model, without a name, or with one good count, and can run through a key ring |
 | `docs/lab/engineering/runs/cli-backend-runbook.md` | its key check line needs `--authorization` |
 
-Unchanged on purpose: `KeyRolloverProvider::send` (point b is repaired in the base), `compareSpendRecords`, the order in `removeKey` (MG-4683), every price.
+Unchanged on purpose: the studio's session and project limits (`BudgetGuardedProvider`, `PersistentBudgetProvider`: MG-5240's rule), `compareSpendRecords`, the order in `removeKey` (MG-4683), every price.
 
 ## Order and overlap
 
@@ -91,6 +95,7 @@ specs/5239-mg-5239-paid-client-books-asked-price/
 
 ```text
 include/midigenesis/ai/key_ring.h, include/midigenesis/workspace/provider_pause.h
+include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp
 src/ai/keys/key_ring.cpp, src/workspace/provider_pause.cpp
 src/cli/studio/studio_keys.cpp, src/gui/keys_panel.cpp
 tests/tools/real_validation.cpp, real_validation.h

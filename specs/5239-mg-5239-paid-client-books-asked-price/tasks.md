@@ -78,11 +78,29 @@
 - [ ] T041 [US5] Run T038 to T040 on the commit with only the tests; keep the red log
 - [ ] T042 [US5] In tests/tools/real_validation.cpp let `SpendLock` say whether it holds the lock, ask it at every use, add `spendLockGate` after `authorizationGate`, and tell busy from failed in `RingRunLock` (FR-021 to FR-023)
 
+## Phase 5c: Ruling 469 - after another model's answer, a missing amount, another share's file (P1)
+
+**Goal**: no limit counts too little after an answer that nobody expected.
+
+**Independent test**: `test_real_validation_budget`, `fullsong.fsc_other_model`, `fullsong.fsc_missing_amount`, `fullsong.fsc_damaged_share`, `core.key_ring_file`
+
+- [ ] T043 [US1] Change `booksTheAnsweringModel` in tests/qt/test_real_validation_budget.cpp to one data row for each case, so that every row is seen red by itself; amounts at the highest known price; new rows one good count of a dearer, a cheaper and an unknown model, a cheaper asked model with an answer without a known price, and an answer of a dearer model that broke off; rows that were right before are named "guard" (FR-001, FR-025). The same for `anErrorThatIsNotFreeKeepsItsWorstCase`
+- [ ] T044 [US1] Write `theRunStopsAfterAnotherModelsAnswer` there: three requests, a dearer model, one without a known price, no name on a real connection; one request sent, the answer kept, both names, the amount and "cost unknown" in the text; a cheaper model and the asked model go on (FR-024, FR-025, SC-008); and `otherModel` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_other_model`): a whole practice run ends with exit 3
+- [ ] T045 [US2] Write `aDearAnswerWhileTheKeyListIsBusy` there: the key list held, and its lock not to be made; the `key_missing` line, the reservation on the key, the text with key and amount and without "nothing was changed"; and `missingAmount` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_missing_amount`): the next run is refused while the list is held, before a key is read, and books the amount afterwards, once, also for another share's line (FR-026, FR-027, FR-029, SC-009)
+- [ ] T046 [US2] Add to tests/ai/multikey/key_ring_file_check.cpp: `setExtraRecord` is called before and after the file is changed, only above the reservation; the texts of a run before and after a request (FR-026, FR-029)
+- [ ] T047 [US2] Write `anotherSharesFileCantBeRead` in tests/qt/test_real_validation_budget.cpp and `damagedShare` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_damaged_share`): a folder in place of the file, a damaged line, a cut-off last line; nothing sent, file and line named; the dry run says refused; a file that doesn't exist counts as 0 (FR-028)
+- [ ] T048 [US3] In `noSafeLookingOptionReachesAKey` try each line with a share first, so that the dangerous line is the first one seen red (T022)
+- [ ] T049 Run T043 to T048 on the commit with only the tests; keep the red log, its first line names the commit
+- [ ] T050 [US1] Write `bookAnswer` in include/midigenesis/ai/budget.h and src/ai/keys/budget.cpp and use it in `KeyRolloverProvider::send` and `bookedFor` (FR-001)
+- [ ] T051 [US1] Stop the run in `WireGuard::send` in tests/tools/real_validation.cpp after another model's answer (FR-024, FR-025)
+- [ ] T052 [US2] Write `setExtraRecord` and the texts of a run in src/ai/keys/key_ring.cpp, the two lines in `ensureRing` and `sharesGate` in tests/tools/real_validation.cpp (FR-026, FR-027, FR-029)
+- [ ] T053 [US2] Let the reader of the spend file say that a file can't be read, and refuse in `sharesGate`, in the limit over all shares and in the dry run; show it in `spend-total` (FR-028)
+
 ## Phase 6: Together
 
 - [ ] T029 Syntax check of every changed .cpp in the quick pool, after gate 10 has ended
 - [ ] T030 Build `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests` on the lead's word; run the line of quickstart.md; keep the log (SC-001 to SC-006)
-- [ ] T031 Write one patch for each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021 and FR-022 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
+- [ ] T031 Write one patch for each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027 and FR-028 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
 - [ ] T032 Run the planted faults, after the owner has agreed; each turns its test red (FR-020)
 - [ ] T033 An outside reader compares the new words with contracts/booking-and-refusals.md and hands the list to the owner (FR-018)
 - [ ] T034 An outside reader converges this folder with the code after the last change and adds what is missing as tasks
@@ -94,8 +112,10 @@
 - Phase 1 comes first. Phases 2, 4 and 5 don't depend on each other. Phase 2's run through a key ring (T004, T005) uses the ring as it is today and holds after Phase 3 too.
 - In each phase the tests are one commit, the change is the next one.
 - Phases 2 to 4 all touch tests/tools/real_validation.cpp, so one agent does them in turn. T013 and T024 can be done beside them.
-- The first useful parts are Phase 4 and Phase 5b: the ban waits for them.
+- Phase 5c changes the tests of T005 and T006 and the texts of T040, so its red run (T049) replaces their old expectations. Its change builds on Phases 2, 3 and 5b.
+- The first useful parts are Phase 4 and Phase 5b: the ban waits for them. It waits for MG-5254 too, or for the rule that paid runs come from one login session only; the engineering lead decides (T036).
 
 ## Notes on progress
 
-- 2026-12-27: written by the author of this branch; not read by an outside reader yet.
+- 2026-12-27: written by the author of this branch.
+- 2026-12-27: an outside reader read the folder at 67a2e13183 (`C:/GIT/MidiGenesis-tmp/closeout/judge-5239-spec.md`); ruling 469 settles its points O1 to O5. Phase 5c and the changes in spec.md, plan.md, research.md, data-model.md, quickstart.md and the contract come from it and haven't been read yet.

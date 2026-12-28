@@ -7,7 +7,7 @@
 **Status**: Draft
 
 **Input**: MG-5239: "The paid client books the price of the model that answered, under a key ring lock." Source: `C:/GIT/MidiGenesis-tmp/closeout/cost-places.md`,
-points b, O1, O6 and O7; and ruling 466 (`judge-5233.md` there, point 1): no lock means no. The rule of rulings 452, 454, 455 and 457 holds here too: what isn't known is booked at the highest it could have cost, never lower.
+points b, O1, O6 and O7; ruling 466 (`judge-5233.md` there, point 1): no lock means no; and ruling 469 on the outside reading of this folder (`judge-5239-spec.md` there, its points O1 to O5). The rule of rulings 452, 454, 455 and 457 holds here too: what isn't known is booked at the highest it could have cost, never lower.
 
 ## Background (facts at 5ecd1ebe8f)
 
@@ -20,8 +20,11 @@ Words used below:
   `studio keys ...` and the paid client all change it.
 - **Closed list**: the errors that surely cost nothing, from MG-5240 (FR-002 there).
 - **Record**: the owner's approval file for one paid run.
-- **Safe-looking option**: an option that a person would take for "this sends nothing": a dry run, practice answers, a key check, "consent denied", an offline
-  variant, giving up a held request, or asking for help.
+- **Safe-looking option**: an option that a person would take for "this sends nothing" or "this costs nothing". These fifteen, and no others:
+  `--dry-run yes`, `--preflight yes` (the key check), `--consent denied`, `--variant offline`, `--provider local`, `--claude no --local no`, `--choice abandon`, `--resolve ID --choice abandon`,
+  `--finish-offline yes`, `--require-authorization no`, `--billable no`, `--acknowledge-duplicate-charge no`, `--cap 0`, `--allowance-usd 0`, `--budget 0`.
+  The test holds the same list. Practice answers (`--mock yes`) aren't one of them: such a run never uses a real key. `--help` has its own row in the contract.
+- **Dearer model**: a model of which at least one price (input, output, stored input written or read) is higher than that of the model asked for.
 
 What is wrong today:
 
@@ -35,6 +38,9 @@ What is wrong today:
   and beside giving up a held request. The tests don't show it, because their safety stop ends such a run first.
 - **No lock**: before each paid request the client checks the money limit and writes down what it may cost, under a lock that keeps other paid runs out. If the computer can't make this lock, the client goes on without it. Two runs
   can then both see the same free amount and both send.
+- **After another model's answer**: the run goes on. Each next request is again reserved at the price of the model asked for and can cost many times that. When the price of the answering model isn't known, nobody can say what the answer cost.
+- **The key list is busy when a dear answer is booked**: the key keeps the reserved amount. What the answer cost above it is never booked on the key.
+- **Another share's spend file that can't be read counts as 0**, and a damaged line in it is passed over. The limit over all shares of a budget profile then has too much room.
 
 ## Clarifications
 
@@ -47,6 +53,11 @@ What is wrong today:
 - Q: The price went down before "wait and try again". Why keep the old amount? → A: Too much is allowed, too little isn't. The amount is only reserved; the booking after the answer uses the real price.
 
 - Q: The lock can't be made. Why does the run stop before it reads a key, and not only before it sends? → A: Ruling 466. A run that can't send safely has no use for the key, and the person learns it at once instead of in the middle of a run.
+- Q: Another model answered. Why does the run stop, instead of reserving at the higher price from then on? → A: Ruling 469. The owner approved a run with one model. Nobody can reserve rightly for a model whose price isn't known, and the person should see at once that another model answers.
+- Q: And a cheaper model? → A: The run goes on. Each next request is reserved at the higher price that was asked for, so no limit counts too little.
+- Q: An amount couldn't be booked on the key. Who brings it in later? → A: The next paid run, before it reads a key. The amount stands in the spend file of the run that couldn't book it, whichever share that was. If the next run can't book it either, it doesn't start.
+- Q: What if the program ends between booking the amount on the key and noting that it is booked? → A: The next run books it once more. Too much is allowed, too little isn't.
+- Q: May a spend file of another share have a line that was cut off when a program or the computer stopped? → A: No. Nobody can say what the line held. The refusal names the file and the line; the person looks at it. The run's own share is compared with its journal, as today, so a cut-off line there is noticed when it matters.
 - Q: Does a practice run need the lock too? → A: Yes, when it books as a paid run does: it goes the same way, so the tests show the real way. Dry runs, offline runs, the local model and giving up don't need it.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -63,10 +74,11 @@ The owner makes a paid test run. The service lets another model answer than the 
 
 1. **Given** a run that asks for a cheaper model, **When** a dearer model with a known price answers, **Then** the spend file, the journal, the run's total and the key's
    amount all show the usage at the dearer price.
-2. **Given** the same run, **When** a model without a known price answers, or a real connection gives no name, **Then** each of the four shows the higher of its own worst case and the usage at the asked price.
-3. **Given** an answer with only one usable count, **When** that count is above its part of the worst case, **Then** each of the four shows its worst case with that part replaced by the count.
+2. **Given** the same run, **When** a model without a known price answers, or a real connection gives no name, **Then** each of the four shows the higher of its own worst case and the usage at the highest known price.
+3. **Given** an answer with only one usable count, **When** that count is above its part of the worst case, **Then** each of the four shows its worst case with that part replaced by the count, at the higher price of the two models.
 4. **Given** a refusal, **When** it isn't on the closed list, **Then** none of the four shows 0.
-5. **Given** a cheaper model with a known price answers, **When** the answer is booked, **Then** the books show the cheaper price: it is what was really paid.
+5. **Given** a cheaper model with a known price answers, **When** the answer is booked, **Then** the books show the cheaper price: it is what was really paid. The run goes on.
+6. **Given** a run with more requests to come, **When** a dearer model answers, or one without a known price, or a real connection gives no name, **Then** the answer is kept and booked, no further request is sent, the run ends with exit 3, and the person reads which model was asked for, which one answered and the amount booked. Without a known price the text says "cost unknown".
 
 ---
 
@@ -84,8 +96,11 @@ A paid run is going on. Meanwhile the person adds a key, raises a limit or remov
 2. **Given** the Keys panel is open, **When** a run books an answer and the person then changes a limit, **Then** the file holds the booked amount and the new limit.
 3. **Given** the person removes a key during the run, **When** the run sends its next request, **Then** that key isn't used, and it stays removed in the file.
 4. **Given** the person lowers a limit during the run, **When** the run's next request would go over it, **Then** it isn't sent on that key.
-5. **Given** another program holds the file, **When** a change waits longer than 5 seconds, **Then** nothing is changed and the person is told why; a paid run sends nothing more.
+5. **Given** another program holds the file, **When** a person's change waits longer than 5 seconds, **Then** nothing is changed and the person is told why.
 6. **Given** the file was damaged, removed or put back to an older copy during a run, **When** the run wants to book or reserve, **Then** it stops before the next request and doesn't write over the file.
+7. **Given** an answer that cost more than was reserved for it, **When** the file is held by another program or its lock can't be made at that moment, **Then** the answer is kept, the part above the reservation stands in the run's own spend file, the run stops, and the person reads the name of the key and the amount that is missing on it.
+8. **Given** such a missing amount, **When** the next paid run starts, of any share, **Then** it books the amount on that key first. If it can't, it ends with exit 3 before it reads a key, and names the key and the amount again.
+9. **Given** a budget profile and a spend file of another share that can't be read or holds a damaged line, **When** a paid run starts or wants to send, **Then** nothing is sent, and the person reads the name of the file.
 
 ---
 
@@ -151,6 +166,11 @@ The computer can't make the lock that keeps two paid runs apart. The owner start
 - The same key ring file reached by two spellings of its path is one file.
 - A dry run beside `--preflight yes`: the key check counts, so a record is needed.
 - Another run holds the money lock: the client waits for it, as today. Only a lock that can't be made is a refusal.
+- Two requests of one run are under way when another model answers one of them: the other one is still booked when its answer comes; no new one is sent.
+- The last answer of a run comes from a dearer model: the results are kept, and the run still ends with exit 3 and the text.
+- The key with a missing amount was removed in the meantime: the amount is booked on it, because a removed key keeps its amounts. If the key isn't in the list at all, the run doesn't start.
+- The answer cost no more than was reserved, and the key list is busy: the key keeps the reserved amount, which is enough. Nothing is missing; the run stops.
+- An error of the service names no model: it isn't an answer. It is booked by the row for errors and stops the run as today.
 
 ## Requirements *(mandatory)*
 
@@ -158,21 +178,23 @@ The computer can't make the lock that keeps two paid runs apart. The owner start
 
 Booking (O1, b)
 
-- **FR-001**: The paid client MUST book an answer in the spend file, the spend journal, the run's total and the key's amount by one rule, the one that MG-4969 and MG-5240 set for the studio:
+- **FR-001**: The paid client MUST book an answer in the spend file, the spend journal, the run's total and the key's amount by one rule. It is the one that MG-4969 and MG-5240 set for the studio, with the highest known price for a price that isn't known (ruling 469):
 
   | What came back | Booked |
   |---|---|
   | both counts usable, the answering model has a known price | the usage at that price |
-  | both counts usable, but no known price, or a real connection gave no name | the higher of the worst case and the usage at the asked price |
-  | one count usable | the worst case; the usable count replaces its part when it is higher |
-  | no usable count, or an error that isn't on the closed list | the worst case |
+  | both counts usable, but no known price, or a real connection gave no name | the higher of the worst case and the usage at the highest known price |
+  | one count usable | the worst case; the usable count replaces its part when it is higher. Both parts at the higher price of the asked and the answering model, or at the highest known price when the answering model has none |
+  | no usable count, or an error that isn't on the closed list | the worst case, at the same price as in the row above when the answer names a model |
   | an error on the closed list | the key's amount: 0. The journal: 0 for a rate or spend refusal, and the worst case for the others. The spend file and the run's total keep the worst case. All as today (FR-003) |
 
 - **FR-002**: With both counts usable and a known price, the four amounts of one answer MUST be equal, apart from rounding by one millionth of a dollar. In the other rows each book uses the worst case that it reserved itself: the paid client reserves a little more than the key ring does, so the amounts differ by that margin and none is below its own worst case.
 - **FR-003**: The journal MUST book 0 only for an error on the closed list. The spend file keeps such a refusal at the worst case until the owner's reconciliation, as today, and the existing
   comparison of both files MUST still accept this difference and no other.
 - **FR-004**: The result line of an answer whose price is unknown MUST say so, with the name that the answer gave (or that it gave none).
-- **FR-005**: What the paid client reserves before a request doesn't change.
+- **FR-005**: What the paid client reserves before a request doesn't change. FR-024 keeps that safe: after an answer that costs more than the asked model, no further request is reserved.
+- **FR-024**: After an answer from a dearer model, from one without a known price, or without a name from a real connection, a run MUST NOT send another request with any of its parts. The answer is kept, booked and used like any other. The run ends with exit 3, also when no request was left.
+- **FR-025**: The text of FR-024 MUST name the model asked for, the model that answered (or that it gave no name) and the amount booked. Without a known price it MUST say "cost unknown" beside the amount.
 
 Key ring (O6)
 
@@ -180,7 +202,11 @@ Key ring (O6)
   holds for the paid client, the Keys panel and every `studio keys` command that changes the file.
 - **FR-007**: A paid run MUST decide on the file as it is at that moment: which key is active, its limit, whether it is removed, and all limits taken together. A change by the person counts from the run's next request.
 - **FR-008**: A change MUST wait at most 5 seconds for the lock; the window waits at most 2 seconds, as for its other records. Then nothing is changed and the person sees that another program is using the key list and that they can try again (or, if the lock can't be made at all, that: FR-023). A paid run treats this like a file that can't be
-  written: it sends nothing more.
+  written: it sends nothing more, and its text says that the run was stopped.
+- **FR-026**: When an answer cost more than was reserved for it, the part above the reservation MUST be written into the run's own spend file, with the name of the key, before the key ring file is asked for. When it is booked on the key, that MUST be noted there too. If it can't be booked, the run stops, and its text names the key and the missing amount, never the key itself.
+- **FR-027**: A paid run MUST look for such missing amounts in the spend files of all shares beside its key ring file, and book them on their keys, before it opens a key file or the key store. If one can't be booked, the run ends with exit 3 and names the key and the amount. This also holds for a practice run with a share, and not for a dry run or the key check, which send nothing.
+- **FR-028**: A spend file of another share beside the key ring file that exists and can't be read, or that holds a damaged or cut-off line, MUST NOT count as 0. A paid run ends with exit 3 before it reads a key, a run that meets it later sends nothing more, and a dry run says that a real run would be refused. The text names the file, and the line if there is one.
+- **FR-029**: From the moment that a run has sent a request, no text of it may say that nothing was changed.
 - **FR-009**: Before it writes, a paid run MUST check that the file still holds every key that it last saw, that no removed key is back, and that no amount spent or reserved is lower than it last saw. If one of these fails, or the file is gone or can't be read, the run MUST leave the file as it is, say so, and send nothing more.
 - **FR-010**: When a key is added or removed, the key's secret and the file MUST not come apart: a failed file change leaves no new secret behind, and removing keeps today's order.
 - **FR-011**: Commands and panels that only show the key ring MUST work without waiting for the lock.
@@ -194,7 +220,7 @@ Refusals before a key is read
 
 - **FR-014**: `--preflight yes` without practice answers MUST need a record like a paid run of that command, on every command, also beside a dry run, an offline variant, `--claude no`, a local provider or giving up a held request. Without a fitting record it ends with exit 3 before the
   key ring file, a key file or the key store is opened.
-- **FR-015**: The tests MUST run every command of the program with every safe-looking option, alone and in pairs, without a record and without practice answers, and MUST show for each: 0 reads of the pretend key store, 0 key files opened, 0 connections at the counting server, 0 requests built, and that
+- **FR-015**: The tests MUST run every command of the program with every safe-looking option that it takes, alone and in pairs, without a record and without practice answers, and MUST show for each: 0 reads of the pretend key store, 0 key files opened, 0 connections at the counting server, 0 requests built, and that
   the tests' own safety stop wasn't what ended the run.
 - **FR-016**: The list of commands and switches in that test MUST be compared with the program, so that a new one makes the test fail.
 - **FR-017**: The test MUST include a control that shows that both counters count.
@@ -203,6 +229,7 @@ No lock (ruling 466)
 
 - **FR-021**: A command that may use Claude MUST take the money lock once and let it go again before it opens the key ring file, a key file or the key store. If the lock can't be made, it ends with exit 3 and says so. This holds for the key check and
   for a practice run that books like a paid one, and not for a dry run, an offline run, the local model, the CLI backend or giving up.
+  `resolve` needs the lock too, unless it gives up the request, although it can't send: it decides about a request that may have cost money.
 - **FR-022**: If the lock can't be made for a later request, that request MUST NOT be sent, reserved or booked, the run sends nothing more and ends with exit 3. If it can't be made for comparing or correcting the spend records, nothing is changed and the command ends with exit 3.
 - **FR-023**: Where a lock can't be made, the text MUST say that, and not that another program or run is busy. This holds for the money lock, the key ring file and the lock that lets only one key ring run go at a time.
 
@@ -210,12 +237,13 @@ Limits
 
 - **FR-018**: No confirmation text changes, except a number in it that is wrong. Every new or changed text is listed in the plan for the owner.
 - **FR-019**: Nobody runs the paid client outside its automatic tests, with any option, until this feature has passed and the engineering lead lifts the ban (rulings 456 and before). Passing the tests doesn't lift it by itself.
-- **FR-020**: For each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021 and FR-022 a planted fault MUST be prepared that turns that rule's test red. They are run only after the owner has agreed.
+- **FR-020**: For each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027 and FR-028 a planted fault MUST be prepared that turns that rule's test red. They are run only after the owner has agreed.
 
 ### Key Entities
 
 - **Booked amount**: what one request adds to a book; has the request, the amount, and whether the price was known.
 - **Key ring file**: keys by name with limit, amount spent, amount reserved, removed or not; changed only under the lock.
+- **Missing amount**: the part of an answer's cost above its reservation that isn't on the key yet; has the key's name, the amount, and whether it has been booked since. It stands in the spend file of the run.
 - **Pause**: a stopped request with its token estimate and the amount that was reserved for it.
 
 ## Success Criteria *(mandatory)*
@@ -228,13 +256,19 @@ Limits
 - **SC-004**: After a price rise the reservation of "wait and try again" is never below the old token estimate at the new price.
 - **SC-005**: All tests of the paid client, the key ring, the Keys panel and `studio keys` that were green before are green after, apart from those that this spec names as changed.
 - **SC-007**: With a money lock that can't be made, 0 keys are read and 0 requests are built in every command line that may use Claude; with a lock that can be made, each of these lines gets past this check.
+- **SC-008**: After an answer from a dearer or unknown model, 0 further requests are sent, in a run with several requests to come.
+- **SC-009**: With the key list held while a dear answer is booked, the key's amount after the next run's start is the full cost of the answer, to the millionth of a dollar.
 - **SC-006**: No test connects to a provider or opens the computer's own key store.
 
 ## Assumptions
 
 - MG-5240 (5ecd1ebe8f) is merged first; its closed list and its rule for one usable count are used, not copied.
 - The confirmed prices in the paid client stay as they are; this feature adds no price.
-- One confirmed price holds only up to 100,000 input tokens, and the paid client refuses a longer request to that model before sending. If the service still reports more, the true price isn't known: the spend file, the journal and the run's total book at least the worst case, the key ring books the usage at the known price. If this model answers for another one, the key ring always takes the row "no known price", because it can't see the limit.
+- One confirmed price holds only up to 100,000 input tokens, and the paid client refuses a longer request to that model before sending. If the service still reports more, the true price isn't known: the spend file, the journal and the run's total take the row "no known price", the key ring books the usage at the known price. The run stops then (FR-024). If this model answers for another one, the key ring always takes the row "no known price", because it can't see the limit; it then books too much, never too little.
+- The highest known price is the highest among the prices that the program knows. A model that is dearer than all of them can still cost more than was booked. That is why the run stops and the text says "cost unknown".
+- Windows locks hold for one login session only: a scheduled job and the desktop, or two people logged in at once, each get a lock of their own. The money lock, the lock for one key ring run and the lock of the key list are of this kind. MG-5254 repairs it. Until then paid runs must come from one login session.
+- The studio itself doesn't look for missing amounts. Until the next paid run books them, the studio's own limit for that key has too much room by that amount.
+- The studio's other limits (session, project) still use the asked price where a price isn't known (MG-5240). Only the key's amount, which both programs share, follows FR-001 here.
 - Old spend files and journals stay as they are; nothing is booked again.
 - Programs built before this feature don't know the lock. They mustn't run beside a new one; FR-009 finds the harm but can't prevent it.
 - On Linux and macOS the lock works between programs of one user. The known gap of its folder is MG-5233.

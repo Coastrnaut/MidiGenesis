@@ -5,7 +5,7 @@ All facts were read in the source at 5ecd1ebe8f. Nothing was run. No page of a s
 
 ## R1. One rule for the booking
 
-**Decision**: the paid client's send guard asks the functions that the studio's limits use: `billedModel` and `estimateCost` for a full usage, `worstCaseWith` for a single good count, `keyRingCostWithoutUsage` for an error without usage. One small function in the paid client puts them together and returns the amount and whether the price was known.
+**Decision**: the paid client's send guard asks the functions that the studio's limits use: `billedModel` and `estimateCost` for a full usage, `worstCaseWith` for a single good count, `keyRingCostWithoutUsage` for an error without usage. Ruling 469 changed the price for two rows (highest known price; the higher price of two models), so the row's choice of price now stands in one shared function, `bookAnswer`, that the key ring and the paid client both ask.
 
 **Why**: the key ring already books this way (MG-4969, MG-5240). A second set of rules is how O1 came about.
 
@@ -18,6 +18,9 @@ All facts were read in the source at 5ecd1ebe8f. Nothing was run. No page of a s
 - The amount reserved before a request comes from `wireWorstUsd` (400 tokens more than the shared estimate). It stays. So the spend file and the key ring have two slightly different worst cases (FR-002).
 
 **Not chosen**: booking in the guard whatever the key ring booked. Practice runs and runs of the tests have no key ring.
+
+- **Highest known price**: the cost of the answer's counts is worked out at every price of the table, and the highest one counts. No single model has to be the dearest in all four prices.
+- **Which table**: the paid client's table holds every confirmed Claude price, so "highest known" is the same in the guard and in the key ring, apart from the model whose price ends at a prompt size.
 
 ## R2. What the journal does with an error
 
@@ -32,6 +35,8 @@ kinds. Both are unchanged, so old files stay readable. A single good count above
 - Inside one program: that lock lets the same thread in twice on Windows and doesn't keep two threads apart in a sure way everywhere, so a lock of the program's own, one per name, is taken first. Its wait has the same limit.
 - Wait: 5 seconds. A step takes milliseconds; the paid client waits 3 seconds for the spend file's lock in the same way, and the wait must cover several programs in a row.
 - A program that ends in the middle gives its lock back (the system does it). The write goes to a second file that then takes the place of the first, so the file is whole.
+
+On Windows such a lock holds for one login session only, like the money lock and the lock for one key ring run. That is MG-5254.
 
 **The panel** waits on the thread of the window, at most 2 seconds (the wait that ruling 368 set for the window) and only when another program is stuck. That is rare enough to need no extra thread.
 
@@ -64,6 +69,21 @@ Read for every command: where is a key read? `credentialStore()` and the key fil
 The tests' safety stop (`setRealRunBarrier`) ends a real run after the record check with exit 99 and counts it. The new test therefore asks for "not 99" and "not counted": a run that only the safety stop ended is a hole. On today's code this turns red for `--preflight yes --share research` on every command.
 
 The CLI backend has no key ring share; its key check ends as a wrong command line today and stays so.
+
+## R9. Ruling 469: where a run stops and what it leaves behind
+
+**After another model's answer.** The guard around the connection is the only place that sees every answer with its full price table. It already has a way to stop its own chain (`halted`) and a mark for the whole program (a record that couldn't be written). **Decision**: a second mark for the whole program, set at the booking, asked before every request, reset at the start of a command. One mark, because a
+command can build more than one chain. The command ends with exit 3, as after a record that couldn't be written.
+
+**A missing amount.** The reservation is in the key ring file before the request leaves; only the part above it can go missing. It could go missing in three ways: the file is busy, its lock can't be made, or the program ends while it waits. **Decision**: write the line before the file is asked for, whenever the cost is above the reservation, and a second line after the file is written. So the
+third way is covered by the same two lines. The result line with the full cost is written before both. The line goes through the same durable write as every line of the spend file. It is written outside the session's own lock, because the guard takes the money lock first and the session second.
+
+**At the next start.** Every spend file beside the key ring file is read, because the key is shared by all shares. The place is after the lock for one key ring run: then no other paid run can be between its two lines. The amount is added to what the key has spent; the reservation of the lost step stays, as today.
+
+**Not chosen**: a new field in the key ring file (an older program would refuse the file); trying again at the end of the same run (the other program may hold the file just as long; and the next start is needed anyway for a program that ended).
+
+**Another share's spend file.** The reader of the sums gives 0 for a file that can't be opened and passes over a line that it can't read. **Decision**: it says so, and the three places that read other shares refuse. For the run's own share nothing changes: there a cut-off line can be left by a crash, the next line starts on a new line, and the comparison with the journal finds what is missing.
+`spend-total` shows the fault beside the sum.
 
 ## R8. A lock that can't be made (ruling 466)
 
