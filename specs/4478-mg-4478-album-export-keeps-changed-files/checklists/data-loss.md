@@ -16,7 +16,7 @@ it does not mean the code is done.
 ## Scope
 
 - [ ] CHK004 Is `--replace-changed` limited to exactly the named changed files, with names that are not changed or not written ignored? [Clarity, Spec §FR-003, §Edge Cases]
-- [ ] CHK005 Are files the export does not write (mix.wav, a DAW project) stated as neither read, named nor changed? [Completeness, Spec §FR-004, §Story 2 scenario 2]
+- [x] CHK005 Are files the export does not write (mix.wav, a DAW project) stated as neither read, named nor changed? [Completeness, Spec §FR-004, §Story 2 scenario 2]
 - [ ] CHK006 Is the case without `--overwrite` stated as unchanged? [Consistency, Spec §Edge Cases, contract]
 - [ ] CHK007 Are the JSON parameter (`replace_changed`) and the window panel's behaviour stated? [Completeness, Clarifications, contract]
 
@@ -24,14 +24,14 @@ it does not mean the code is done.
 
 - [ ] CHK008 Does the refusal state its code, exit code and that nothing is written, a dry run included? [Completeness, Spec §FR-002, §Edge Cases]
 - [ ] CHK009 Is the refusal text marked as owner wording, for one name and for several (singular and plural forms)? [Clarity, Spec §Story 1, §FR-002, contract]
-- [ ] CHK010 Is the naming order and limit defined (sorted, three, then "and <N> more")? [Clarity, Spec §FR-002]
+- [x] CHK010 Is the naming order and limit defined (sorted, three, then "and <N> more")? [Clarity, Spec §FR-002]
 
 ## Consistency and acceptance
 
 - [ ] CHK011 Do the spec and the contract give the same cases, texts, parameter and tests? [Consistency, contract]
 - [ ] CHK012 Does each planted test name the plant that turns it red (name-only comparison, option ignored)? [Measurability, Spec §FR-006, §SC-003]
-- [ ] CHK013 Is the shared comparison rule named so the album commands cannot drift apart? [Consistency, Spec §FR-005]
-- [ ] CHK014 Are the success criteria measurable (0 changed files lost unnamed; unchanged re-export same output and exit)? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK013 Is the shared comparison rule named so the album commands cannot drift apart? [Consistency, Spec §FR-005]
+- [x] CHK014 Are the success criteria measurable (0 changed files lost unnamed; unchanged re-export same output and exit)? [Measurability, Spec §SC-001, §SC-002]
 
 ## Notes
 
