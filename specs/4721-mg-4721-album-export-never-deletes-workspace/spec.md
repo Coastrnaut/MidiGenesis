@@ -308,7 +308,11 @@ key are as before and the marker is unchanged.
   the target's parent folder MUST be exactly those before the run (no run-owned folder left). Planted folders sit under a
   sub-folder of the test's work folder. A case that needs links, a second path or a removal failure the platform cannot
   plant (for example (e) on Windows, or a run as an administrator or root) MUST print why it was skipped; it is never
-  counted as passed there.
+  counted as passed there. They MUST also cover the leftover rules of MG-4458 FR-001 and FR-002 (outside reading of 12-28,
+  findings 5a and 5b), on Windows: (z) ALB-080, the put-back of a stopped export's set-aside copy fails (a file in it is
+  held open): the refusal comes with the leftover notice, which names the other leftover too; (aa) ALB-081, a set-aside
+  copy in other letter case (`EXPORT.mgold-<16 hex>` beside `--out export`) is named. Cases (x) and (y) are ALB-078 and
+  ALB-079 (FR-012), (u) is ALB-073 (FR-016) and (v) and (w) are ALB-082 and ALB-083 (FR-017).
 - **FR-010**: Planted tests through the real `studio listen packet` (the `listen.cli_packet` test) MUST show that a
   pre-existing `<key-dir>/staging/marker.txt` survives a successful build, that a pre-existing staging folder survives a
   build that fails while rendering (US3 scenario 2), and that a file in the person's staging folder with the same name as
@@ -352,7 +356,12 @@ key are as before and the marker is unchanged.
   right before T is renamed (same refusal, nothing changed), and the final removal never follows a set-aside folder that is
   itself a link or junction (FR-015 keeps it whole and named). (Outside reading of 12-28, finding 2.) The removal call cuts a
   trailing `/` (and `\` on Windows) from the folder path first, so `link/` is refused like `link` (Mac run at 723199c306;
-  planted test ALB-084, `core.util_remove_folder_link` in tests/core/util/file_io_check.cpp).
+  planted test ALB-084, `core.util_remove_folder_link` in tests/core/util/file_io_check.cpp). Planted tests (FR-009), each
+  set up at a test-only pause and skipped with a printed reason where links cannot be made: (x) ALB-078, between the second
+  check and the set-aside, T is swapped for a link (a junction on Windows) to a byte-identical copy: refused with the link
+  sentence, the link and the copy unchanged, no run-owned folder left; (y) ALB-079, between the third check and the final
+  removal, the set-aside folder is swapped for a link to a byte-identical copy: the album is exported, the link is kept and
+  named, and the copy stays whole.
 - **FR-017** (Mac run at 723199c306): A stopped export's only set-aside copy MUST be put back as T only when it holds every
   file its manifest.json lists, each unchanged (the FR-013 check passes as well). When any listed file is missing, or the
   copy has no readable manifest, it MUST NOT be put back: it stays under its set-aside name, untouched, and the command names
