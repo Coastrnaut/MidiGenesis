@@ -33,6 +33,8 @@ What each limit does with it:
 | Single AI action | books the amount in place of the reservation | none is kept |
 | Batch | counts the amount for this request of the batch | yes |
 
+For `priceUnknown` the request's own cost record gets no price list: it books the reservation (or more, with a usable count above its part) and gives no billed amount.
+
 Words of the reason:
 
 - higher: `usage not reported; worst case charged; <as before>; another model answered, the higher price is booked`

@@ -3,7 +3,7 @@
 Everything runs on stand-ins. Nothing connects, no key store is opened, and no paid program is started by hand.
 
 ```text
-cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release --target core_standalone_cost_counts_enough_check
+cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release --target mg_core_tests
 ctest --preset agent-ninja-release -R "^core\.mg5(240|268)_" --timeout 900
 ```
 
