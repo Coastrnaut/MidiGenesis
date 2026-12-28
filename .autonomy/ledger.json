@@ -244729,12 +244729,12 @@
       "slug": "mg-4499-recording-belongs-to-its-song",
       "spec_path": "specs/4499-mg-4499-a-recording-belongs-to-its-song",
       "scope": "LOST WORK. MG-522: the arm ends when another song is opened, keep() never writes into another song, an unreviewed or running recording is asked about before closing or opening",
-      "acceptance": "AC-1: opening another song ends the arm | AC-2: keep() never writes into another song [planted] | AC-3: an unreviewed or running recording is asked about before closing or opening",
+      "acceptance": "AC-1: opening another song ends the arm | AC-2: keep() never writes into another song [planted] | AC-3: a waiting or running recording is asked about with the question of MG-4461 before another song is opened (closing is asked in MG-4461), and composed songs that end during a recording wait beside it and are all kept",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-28T23:56:53+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -244745,7 +244745,9 @@
         "Research 2026-12-25 (outside read, group X, READY AFTER THESE SENTENCES): Ledger AC-3: \"an unreviewed or running recording is asked about before another song is opened (closing: MG-4461)\". Ledger predecessors: MG-4461.",
         "Research 2026-12-25 (outside read, group X, READY AFTER THESE SENTENCES): Build MG-4461 first. MG-4499 then replaces that edge case: \"Keep is refused (the track was locked or deleted): nothing is lost; the studio stays open and says why; the recording still waits. Switching the arm off doesn't refuse Keep.\"",
         "Research 2026-12-25 (outside read, group X, READY AFTER THESE SENTENCES): FR-006, add: \"A version reached by Undo, Redo or History that this session has not shown before MUST be treated as another song: Keep is refused and the recording waits. A new edit stays in the song shown.\" Test: a version of an earlier session with other tracks [planted: unknown counts as the song shown].",
-        "Research 2026-12-25 (outside read, group X, READY AFTER THESE SENTENCES): Replace \":186\" by \":139\" and \":195-213\" by \":150-167\"."
+        "Research 2026-12-25 (outside read, group X, READY AFTER THESE SENTENCES): Replace \":186\" by \":139\" and \":195-213\" by \":150-167\".",
+        "AC-3 was old: closing moved to MG-4461 (the spec's clarification), and ruling 512 (2026-12-28, lead; F2) keeps two compositions that end during a recording. The acceptance before was, word for word: \"AC-1: opening another song ends the arm | AC-2: keep() never writes into another song [planted] | AC-3: an unreviewed or running recording is asked about before closing or opening\".",
+        "Ledger 2026-12-28: predecessors to set (mg_ledger has no command for them): MG-4461 and MG-5279; its spec says it is built after both, because they changed what it found (MG-4461 asks the question, MG-5279 decides what Keep refuses). The research note of 2026-12-25 naming MG-4461 alone is old. Ruling 506: row MG-522 is repaired here (a take is turned into beats with the tempo map that the click and the playback used while it was recorded); a tempo change during the recording is MG-5302."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268076,7 +268078,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T23:55:49+00:00",
+  "updated_utc": "2026-12-28T23:57:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
