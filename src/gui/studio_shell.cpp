@@ -1524,7 +1524,7 @@ void StudioShell::consolidateDocks() {
                                     return Error{r.error().code, "you kept main as it is because of the places that may sound wrong"};
                                 r = promote(shown);
                                 if (!r.ok() && r.error().code == "ws.merge.semantic")
-                                    return Error{r.error().code, "the draft or main changed meanwhile, so other places may sound wrong now; promote again to see them"};
+                                    return Error{r.error().code, "the draft changed meanwhile, so your yes does not count for it; promote again to see its places now"};
                             }
                             if (!r.ok()) return r.error();
                             followStoredSong();
