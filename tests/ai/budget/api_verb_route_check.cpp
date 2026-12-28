@@ -2835,6 +2835,20 @@ void reserveWithoutRecordCase() {
         return d;
     };
     const auto wait = std::chrono::milliseconds(300);
+    {  // Join for gate 14: the run file of an ended studio stays until something is given back, and it never counts as running.
+        // A studio is told running by the named lock of its random token, never by a process number, so a number used again can't
+        // make it look alive: here a planted run file with the earliest start and a token nobody holds doesn't stop the give-back.
+        const fs::path d = stopped("reserve_stale_run");
+        const fs::path running = d / "running";
+        std::size_t runFiles = 0;
+        std::error_code ec;
+        for (fs::directory_iterator it(running, ec), end; !ec && it != end; it.increment(ec)) ++runFiles;
+        EXPECT(runFiles == 1);  // the exited child's run file is still there: its opening wrote nothing
+        std::ofstream(running / "1-0123456789abcdef01234567.run").flush();
+        const std::vector<GivenBack> back = giveBackNeverSent(d, kProject, true, wait);
+        EXPECT(back.size() == 1 && held(d) == 0);
+        EXPECT(fs::is_empty(running, ec) && !ec);  // both removed, beside the settlement
+    }
     {  // AC-1: named as never sent and given back once, by one settlement line; the call record isn't touched
         const fs::path d = stopped("reserve_stop");
         EXPECT(openCallsOf(d, kProject).unlistedHeld == 1);
