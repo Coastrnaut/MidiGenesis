@@ -1175,7 +1175,7 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
 #endif
             for (const auto& p : spellings) {
                 const mg::platform::FolderRemoval r = mg::platform::removeFolderWhole(p);
-                check(!r.folderGone && r.removed.empty() && r.reason.find("link or junction") != std::string::npos, "ALB-084",
+                check(!r.folderGone && r.removed.empty() && r.reason.find("never followed") != std::string::npos, "ALB-084",
                       "ALB-084 '" + text(p) + "' is refused as a link: " + r.reason + " removed=" + pyStrList(r.removed));
                 check(fs::is_regular_file(real / "keep.txt", ec) && isLink(link), "ALB-084",
                       "ALB-084 after '" + text(p) + "' the link and the file behind it are kept");
