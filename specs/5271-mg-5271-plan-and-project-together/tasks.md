@@ -1,0 +1,30 @@
+# Tasks: The plan and the project of a change are saved together
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts](contracts/plan-project-pair.md)
+
+**Boxes**: left open by the author; the lead has them ticked from outside. What was done stands at the end of a line once it is there.
+
+## Phase 1: Tests that need no new module
+
+- [ ] T001 [US1] tests/cli/mgl/mg5271_failed_save.cmake and its registration in tests/mgl/CMakeLists.txt: the project, then the plan, can't be replaced; patch and fill; no plan there before; the same command again; the same file for both (FR-001, FR-002, FR-010)
+- [ ] T002 [US2] The case `killed` in tests/core_standalone/mg5271_pair_check.cpp: the real `mgl patch` is stopped as soon as the plan is new, many times; then `mgl revision` (SC-002)
+- [ ] T003 Red: T001 and T002 on the unchanged program, output kept beside this file (SC-001)
+
+## Phase 2: Repair
+
+- [ ] T004 [US1] [US2] include/midigenesis/core/plan_project_pair.h and src/core/plan_project_pair.cpp (FR-001 to FR-008, FR-010)
+- [ ] T005 [US1] `mgl patch` and `mgl fill` save through it, src/cli/mgl_cli.cpp (FR-001, FR-002, FR-009)
+- [ ] T006 [US2] `mgl patch`, `mgl fill` and `mgl revision` look for an unfinished save, src/cli/mgl_cli.cpp (FR-004, FR-005)
+- [ ] T007 docs/mgl/README.md: what holds after a failure and after a stop
+
+## Phase 3: Proof
+
+- [ ] T008 [US2] The case `steps` in tests/core_standalone/mg5271_pair_check.cpp: a child program ends itself after each step; every row of the table in data-model.md; another plan; a damaged note; a moved folder; two programs (FR-003 to FR-008)
+- [ ] T009 [US3] Green: T001, T002, T008 and the existing tests of the commands, unchanged (FR-009, SC-003, SC-004)
+- [ ] T010 Core and full suites on macOS
+- [ ] T011 Windows and Linux: the lead's gate (not possible on the Mac)
+
+## Order
+
+T001 and T002 before T003, all before T004. T005 to T007 after T004. T008 after T004. T001 and T002 can be written side by side.
+The smallest useful part is US1 (T001, T004, T005).
