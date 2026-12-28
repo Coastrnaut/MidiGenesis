@@ -31,7 +31,7 @@ stopped, the note is what the next command finishes the save from. `mgl patch`, 
 | III Separate modules | the module knows files and fingerprints, nothing of music |
 | IV Verified correctness | a stop at every step, and a kill of the real program |
 | V, VI Honest verification | red first on the unchanged program; no planted fault |
-| VII Privacy | the note holds only what the project and its place hold; it is readable for the owner only and is removed at the end; no network |
+| VII Privacy | the note holds only what the project and its place hold; it gets the same access rights as the new project file and is removed at the end; no network |
 
 No violation. Checked again after the design: the same.
 
@@ -41,8 +41,12 @@ No violation. Checked again after the design: the same.
 include/midigenesis/core/plan_project_pair.h             new: the three functions
 src/core/plan_project_pair.cpp                           new
 src/cli/mgl_cli.cpp                                      patch, fill, revision
-tests/core_standalone/mg5271_pair_check.cpp              new: core.mg5271_pair, core.mg5271_killed_command
-tests/cli/mgl/mg5271_failed_save.cmake                   new: cli.mg5271_failed_save
+include/midigenesis/core/project.h, src/core/project.cpp  a project read from its text
+tests/core_standalone/mg5271_pair_check.cpp              new: core.mg5271_pair
+tests/core_standalone/mg5271_killed_check.cpp            new: core.mg5271_killed_command
+tests/cli/mgl/mg5271_failed_save.cmake                   new: cli.mg5271.project, .plan, .same, .whole
+tests/core_standalone/locks_before_saving_check.cpp      knows the new way to save a song (MG-3936's list of writers)
+tests/cli/song_writers.tsv                               the same
 docs/mgl/README.md                                       what holds after a failure or a stop
 ```
 

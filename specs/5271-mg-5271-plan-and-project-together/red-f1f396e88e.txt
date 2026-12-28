@@ -1,0 +1,53 @@
+Test project <repo>/build/t-core
+    Start 2614: cli.mg5271.project
+1/5 Test #2614: cli.mg5271.project ...............***Failed  Required regular expression not found. Regex=[mg5271 project: OK
+]  0.17 sec
+CMake Error at <repo>/tests/cli/mgl/mg5271_failed_save.cmake:100 (message):
+  mg5271 project:
+    patch: the message says that both files are as before
+    patch: the old plan is as before
+    patch: the message says that both files are as before
+    patch: no plan is left where there was none
+    patch: nothing else is left: new.mgl;new.mgproj
+    fill: the message says that both files are as before
+    fill: the old plan is as before
+    fill: the message says that both files are as before
+    fill: no plan is left where there was none
+    fill: nothing else is left: new.mgl;new.mgproj
+    Start 2615: cli.mg5271.plan
+2/5 Test #2615: cli.mg5271.plan ..................***Failed  Required regular expression not found. Regex=[mg5271 plan: OK
+]  0.05 sec
+CMake Error at <repo>/tests/cli/mgl/mg5271_failed_save.cmake:100 (message):
+  mg5271 plan:
+    patch: the message says that both files are as before
+    fill: the message says that both files are as before
+    Start 2616: cli.mg5271.same
+3/5 Test #2616: cli.mg5271.same ..................***Failed  Required regular expression not found. Regex=[mg5271 same: OK
+]  0.10 sec
+CMake Error at <repo>/tests/cli/mgl/mg5271_failed_save.cmake:100 (message):
+  mg5271 same:
+    patch: one file for both is a usage error, not exit 0
+    patch: nothing is written
+    patch: one file for both is a usage error, not exit 0
+    patch: nothing is written
+    fill: one file for both is a usage error, not exit 0
+    fill: nothing is written
+    fill: one file for both is a usage error, not exit 0
+    fill: nothing is written
+    Start 2617: cli.mg5271.whole
+4/5 Test #2617: cli.mg5271.whole .................   Passed    0.08 sec
+    Start 2618: core.mg5271_killed_command
+5/5 Test #2618: core.mg5271_killed_command .......***Failed  Required regular expression not found. Regex=[mg5271_killed_check: OK
+]  0.75 sec
+FAIL a new plan stands beside an old project
+stopped 20 of 20, split pairs 20
+20% tests passed, 4 tests failed out of 5
+Label Time Summary:
+tier_gate    =   1.14 sec*proc (5 tests)
+Total Test time (real) =   1.26 sec
+The following tests FAILED:
+	2614 - cli.mg5271.project (Failed)                       tier_gate
+	2615 - cli.mg5271.plan (Failed)                          tier_gate
+	2616 - cli.mg5271.same (Failed)                          tier_gate
+	2618 - core.mg5271_killed_command (Failed)               tier_gate
+Errors while running CTest

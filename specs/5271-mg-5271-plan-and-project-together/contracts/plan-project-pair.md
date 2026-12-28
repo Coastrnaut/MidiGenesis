@@ -5,6 +5,7 @@
   "both files are as before", "both files are new" or "'<plan>' is new and '<project>' is as before".
   Codes: `pair.same_file`, `pair.busy`, and those of the writer.
 - `finishUnfinishedSave(plan, project)`: for commands that write. Finishes the save if it belongs to these two files. Value as above.
+  A failure leaves the note, and the command ends with exit 3 before it does anything else.
 - `unfinishedSave(plan, project)`: for commands that only read. The new project, if a save of these two files was stopped between
   them; writes nothing.
 - `PairOptions::reached(step)`: for tests; called after the note, after the plan and after the project were written.

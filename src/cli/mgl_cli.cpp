@@ -24,6 +24,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/paths.h"
+#include "midigenesis/core/plan_project_pair.h"
 #include "midigenesis/core/plan_size.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -321,14 +322,15 @@ std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode, st
     return doc;
 }
 
-std::optional<Composition> loadComposition(const std::string& path, int& exitCode) {
+// With `text`, that is taken for the content of the file (MG-5271).
+std::optional<Composition> loadComposition(const std::string& path, int& exitCode, const std::string* text = nullptr) {
     std::error_code ec;
-    if (!std::filesystem::is_regular_file(pathFromUtf8(path), ec)) {
+    if (!text && !std::filesystem::is_regular_file(pathFromUtf8(path), ec)) {
         std::cerr << "error: cannot read '" << path << "' (no such file)\n";
         exitCode = code(CliExit::Io);
         return std::nullopt;
     }
-    auto c = loadProject(path);
+    auto c = text ? loadProjectText(*text) : loadProject(path);
     if (!c) {
         std::cerr << path << ": error [" << c.error().code << "] " << c.error().message << "\n";
         exitCode = code(c.error().code.rfind("io.", 0) == 0 ? CliExit::Io : CliExit::Parse);
@@ -857,18 +859,50 @@ int cmdInspect(const Args& a) {
     return code(mgl::cliExitCode(r.diagnostics));
 }
 
-std::optional<mgl::Project> loadProjectPair(const std::string& plan, const std::string& project, int& ec) {
+void printPairNews(const PairNews& news) {
+    if (!news.message.empty()) std::cerr << "note: [" << news.code << "] " << news.message << "\n";
+}
+
+// MG-5271: a save of these two files that was stopped between them is finished first by a command that writes; one that only
+// reads works with the finished project and leaves the files alone.
+std::optional<mgl::Project> loadProjectPair(const std::string& plan, const std::string& project, bool writes, int& ec) {
+    std::optional<std::string> finished;
+    if (writes) {
+        const auto news = finishUnfinishedSave(pathFromUtf8(plan), pathFromUtf8(project));
+        if (!news.ok()) {
+            std::cerr << "error: " << news.error().message << "\n";
+            ec = code(CliExit::Io);
+            return std::nullopt;
+        }
+        printPairNews(news.value());
+    } else {
+        auto unfinished = unfinishedSave(pathFromUtf8(plan), pathFromUtf8(project));
+        printPairNews(unfinished.news);
+        finished = std::move(unfinished.projectText);
+    }
     auto doc = loadPlan(plan, ec);
     if (!doc) return std::nullopt;
-    auto score = loadComposition(project, ec);
+    auto score = loadComposition(project, ec, finished ? &*finished : nullptr);
     if (!score) return std::nullopt;
     return mgl::Project{std::move(*doc), std::move(*score)};
+}
+
+// MG-5271: both files are new or both are as before.
+int savePair(const Args& a, const std::string& plan, const Composition& song) {
+    const auto saved = savePlanAndProject({pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project")), plan, projectText(song)});
+    if (saved.ok()) {
+        printPairNews(saved.value());
+        return 0;
+    }
+    if (saved.error().code == "pair.same_file") return usage(saved.error().message);
+    std::cerr << "error: " << saved.error().message << "\n";
+    return code(CliExit::Io);
 }
 
 int cmdRevision(const Args& a) {
     if (a.positional.size() != 2) return usage("revision takes PLAN and PROJECT");
     int ec = 0;
-    auto p = loadProjectPair(a.positional[0], a.positional[1], ec);
+    auto p = loadProjectPair(a.positional[0], a.positional[1], false, ec);
     if (!p) return ec;
     std::cout << mgl::revisionOf(*p) << "\n";
     return 0;
@@ -881,7 +915,7 @@ int cmdPatch(const Args& a) {
     if (dry == outs || (dry && (a.has("out-plan") || a.has("out-project"))))
         return usage("patch needs either --dry-run or both --out-plan and --out-project");
     int ec = 0;
-    auto p = loadProjectPair(a.positional[0], a.positional[1], ec);
+    auto p = loadProjectPair(a.positional[0], a.positional[1], !dry, ec);
     if (!p) return ec;
     auto text = readInput(a.positional[2], ec);
     if (!text) return ec;
@@ -906,11 +940,7 @@ int cmdPatch(const Args& a) {
     if (int rc = refuseLocked(before, p->score); rc != 0) return rc;  // MG-3558: before the plan and the song are written
     auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
     if (!planOut) return ec;
-    if (int w = writeText(a.get("out-plan"), *planOut)) return w;
-    if (auto ps = saveProject(a.get("out-project"), p->score); !ps) {
-        std::cerr << "error: cannot write '" << a.get("out-project") << "': " << ps.error().message << "\n";
-        return code(CliExit::Io);
-    }
+    if (int w = savePair(a, *planOut, p->score)) return w;
     Json receipt = Json::object();
     receipt["ok"] = true;
     receipt["beforeRevision"] = r.beforeRevision;
@@ -1193,7 +1223,7 @@ int cmdFill(const Args& a) {
     }
     if (a.has("strategy")) req.strategy = a.get("strategy");
     int ec = 0;
-    auto p = loadProjectPair(a.positional[0], a.positional[1], ec);
+    auto p = loadProjectPair(a.positional[0], a.positional[1], !dry, ec);
     if (!p) return ec;
     auto plan = mgl::planFill(*p, req);
     if (!plan.ok()) {
@@ -1216,11 +1246,7 @@ int cmdFill(const Args& a) {
     if (!dry) {
         auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
         if (!planOut) return ec;
-        if (int w = writeText(a.get("out-plan"), *planOut)) return w;
-        if (auto ps = saveProject(a.get("out-project"), p->score); !ps) {
-            std::cerr << "error: cannot write '" << a.get("out-project") << "': " << ps.error().message << "\n";
-            return code(CliExit::Io);
-        }
+        if (int w = savePair(a, *planOut, p->score)) return w;
     }
     Json receipt = Json::object();
     receipt["ok"] = true;

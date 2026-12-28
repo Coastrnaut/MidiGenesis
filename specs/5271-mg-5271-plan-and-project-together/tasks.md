@@ -7,7 +7,7 @@
 ## Phase 1: Tests that need no new module
 
 - [ ] T001 [US1] tests/cli/mgl/mg5271_failed_save.cmake and its registration in tests/mgl/CMakeLists.txt: the project, then the plan, can't be replaced; patch and fill; no plan there before; the same command again; the same file for both (FR-001, FR-002, FR-010)
-- [ ] T002 [US2] The case `killed` in tests/core_standalone/mg5271_pair_check.cpp: the real `mgl patch` is stopped as soon as the plan is new, many times; then `mgl revision` (SC-002)
+- [ ] T002 [US2] tests/core_standalone/mg5271_killed_check.cpp: the real `mgl patch` is stopped as soon as the plan is new, many times; then `mgl revision` (SC-002)
 - [ ] T003 Red: T001 and T002 on the unchanged program, output kept beside this file (SC-001)
 
 ## Phase 2: Repair
@@ -19,7 +19,8 @@
 
 ## Phase 3: Proof
 
-- [ ] T008 [US2] The case `steps` in tests/core_standalone/mg5271_pair_check.cpp: a child program ends itself after each step; every row of the table in data-model.md; another plan; a damaged note; a moved folder; two programs (FR-003 to FR-008)
+- [ ] T008 [US2] tests/core_standalone/mg5271_pair_check.cpp: a child program ends itself after each step; every row of the table in data-model.md; another plan; a damaged note; a moved folder; two programs (FR-003 to FR-008)
+- [ ] T012 The list of song writers (MG-3936) knows the new way to save: tests/core_standalone/locks_before_saving_check.cpp, tests/cli/song_writers.tsv
 - [ ] T009 [US3] Green: T001, T002, T008 and the existing tests of the commands, unchanged (FR-009, SC-003, SC-004)
 - [ ] T010 Core and full suites on macOS
 - [ ] T011 Windows and Linux: the lead's gate (not possible on the Mac)

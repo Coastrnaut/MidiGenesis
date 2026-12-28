@@ -1343,6 +1343,10 @@ cli.mg4284.preview_tempo_equals_file	same test, same sources, runs in test-relea
 cli.mg4575.lint_and_export_agree	same test, same sources, runs in test-release	yes
 cli.mg4576.range_before_render	same test, same sources, runs in test-release	yes
 cli.mg5239_busy_key_ring	same test, same sources, runs in test-release	yes
+cli.mg5271.plan	same test, same sources, runs in test-release	yes
+cli.mg5271.project	same test, same sources, runs in test-release	yes
+cli.mg5271.same	same test, same sources, runs in test-release	yes
+cli.mg5271.whole	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes
