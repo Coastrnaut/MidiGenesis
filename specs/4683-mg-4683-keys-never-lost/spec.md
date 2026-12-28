@@ -99,6 +99,7 @@ lost or another record is in use.
 9. **Given** any add, import, removal or list, **When** its output and the record are read, **Then** they hold no part of a key.
 10. **Given** a record from before this feature, **When** it is read, **Then** it loads and works. **Given** a record with a key added by
     this feature, **When** a program from before it reads that record, **Then** that program refuses it and changes nothing.
+11. **Given** another key is stored under each of the 64 labels an import may try, **When** a file is imported, **Then** it is refused with `keyring.no_free_label`, and nothing is stored or changed.
 
 ---
 

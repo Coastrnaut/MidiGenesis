@@ -178,6 +178,9 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
   one test (`qt.r7_credential_store`) may create the default store to look at its type, and asks that store nothing;
   the test of FR-015 (`test_mg4741_credential_guard`) may create it over a stand-in.
 - **FR-011**: MG-4741's rule, its codes and its refusals MUST stay unchanged.
+- **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before
+  this feature (integ/rolling at c7e3200f22, apart from what MG-4683 and MG-4756 change on purpose). The key commands' tests over a store in memory
+  give none of the settings and keep their expected answers; which store the installed program opens then is read from the code (see below).
 - **FR-013**: While a test store is in use, every key command MUST say so in a warning, with the name of the setting to remove, so that a
   made-up key can't pass for a real one.
 - **FR-014**: While a test store is in use, a key command MUST open only a key-ring record that really lies inside the test's own folder
@@ -186,9 +189,6 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **FR-015**: In a run marked as a test run, the program's default store MUST be one that holds nothing, saves nothing and never asks the
   computer's store, whatever the name. MG-4741's refusals for the person's names stay the same. On Windows only FR-006's test
   reaches the real store.
-- **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before
-  this feature (integ/rolling at c7e3200f22, apart from what MG-4683 and MG-4756 change on purpose). The key commands' tests over a store in memory
-  give none of the settings and keep their expected answers; which store the installed program opens then is read from the code (see below).
 
 ### Key Entities
 
@@ -206,10 +206,10 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **SC-004**: In a run outside the gate and CI, the real-store test starts 0 programs.
 - **SC-005**: After a run of the real-store test, 0 of its entries remain: counted by the test itself at its end, in the gate. For a killed run
   the same is required (FR-009), but it is read from the code and not counted (see "What this feature does not show").
+- **SC-006**: Each new rule has a planted fault that turns a named test red, without reaching a real store.
 - **SC-007**: With a test store on, 0 of the five key commands that a test runs on a record outside the test's folder, and on a made-up record in the
   person's place, show or change it.
 - **SC-008**: In a test run without a given store, 0 questions reach the computer's store for a test name, counted on a stand-in in its place.
-- **SC-006**: Each new rule has a planted fault that turns a named test red, without reaching a real store.
 
 ## If the test settings are switched on outside a test
 

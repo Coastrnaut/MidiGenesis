@@ -40,7 +40,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: What happens when a cost cannot be booked because the lock is busy? → A: As for any booking that cannot be written today: the worst case stays reserved in the record, the session says so and sends nothing more. A busy lock before a request stops the run too: that request is not sent, the session says so, and nothing is lost. (Changed 2026-12-28 for the join of gate 13, see below; before, only that request was refused.)
 - Q: What does a paid session do when a booking is in place but the disk did not confirm it? → A: It says that the cost is booked and stops, because the next change could be lost the same way. A reservation that is not confirmed sends nothing; it stays reserved, and the message names the amount and the key.
 - Q: Is the real-validation tool, which keeps a paid session on the ring, in scope? → A: Yes. It is the only program that opens such a session today, so without it the largest gap would stay.
-- Q: How long is a short wait? → A: 5 seconds for every writer. A change holds the lock for milliseconds; the time covers a slow disk or a virus scanner.
+- Q: How long is a short wait? → A: 5 seconds for every writer (the window waits 2 seconds since the join of 2026-12-28). A change holds the lock for milliseconds; the time covers a slow disk or a virus scanner.
 
 ### Session 2026-12-28 (join for gate 13)
 
@@ -189,6 +189,8 @@ or refused, the table shows the ring as it is now.
 - **FR-010**: The record's format and bytes for the same content MUST stay the same. No message, record or lock name holds key text.
 
 ### Owner texts (wait for the owner's yes)
+
+Text 6, the add/import form of text 7, and the removal form of text 7 are replaced by MG-4683's texts 5, 7 and 13.
 
 1. Busy lock: `another program is using the key list; nothing was changed. Try again`. A lock that can't be made:
    `the lock of the key list could not be made on this computer; nothing was changed`. Both are MG-5239's words. From inside another change:

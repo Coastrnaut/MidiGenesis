@@ -132,8 +132,8 @@ The person opens the AI settings or starts a request while the key store can't b
 - It doesn't protect against a program that ends while it connects (crash, power): the earlier key is only in memory until then, so it can be
   lost without a message. By that time Claude has accepted the new key. At the next start the person sees "A Claude key is stored"; it is the
   new one, with the earlier model and settings or the new ones, depending on the moment. To use the earlier key they enter it again.
-- It doesn't change how an old settings file is taken over: that can write its key over a stored one when the store can't be read. That is
-  MG-4962.
+- It doesn't change how an old settings file is taken over: that could write its key over a stored one when the store can't be read (repaired by
+  MG-4962).
 - The key ring's commands are covered by MG-4683, and removing the single key by MG-4823.
 
 ## Assumptions
