@@ -216,6 +216,8 @@ public:
     std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override;
     // MG-4765: the refusal that every request of this chain gets because its model has no price. Sends nothing.
     std::optional<mg::ai::ProviderFailure> priceRefusal() const { return budget_ ? budget_->priceRefusal() : std::nullopt; }
+    // MG-4650 (ruling 483): the refusal that every request of this chain gets because the song is open read-only. Sends nothing.
+    std::optional<mg::ai::ProviderFailure> readOnlyRefusal() const { return budget_ ? budget_->readOnlyRefusal() : std::nullopt; }
     void cancel() override;
     // MG-832: a cancel stops one request; the send it stopped resets every layer (resetCancel) when it ends.
     void resetCancel() override;

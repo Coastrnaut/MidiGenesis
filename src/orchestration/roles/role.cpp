@@ -130,8 +130,11 @@ private:
 };
 
 // MG-4379, MG-4735: a limit that stopped the request is named in the run log with its value and place, not only by its code.
+// MG-4650 (finding 8): the run log is kept with the song, so the count file's path (with the person's user name) is left out.
 std::string limitText(const ai::ProviderFailure& f) {
-    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f) ? f.message : std::string();
+    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f)
+               ? ai::withoutCountFilePath(f.message)
+               : std::string();
 }
 std::string limitReason(const ai::ProviderFailure& f) {
     const std::string text = limitText(f);

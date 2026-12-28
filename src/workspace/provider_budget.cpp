@@ -153,44 +153,92 @@ bool ofWay(const std::string& profile, const std::string& way) {
 struct SongTotal {
     BudgetUsage used;
     std::optional<UtcTime> renewal;  // the newest renewal of a studio period, when there is one
-    std::optional<UtcTime> restart;  // FR-016: the person's newest Start a new count of this song
-    enum class From { All, Renewal, Restart, Moment } from = From::All;  // FR-014: the newest of the three starts
+    std::optional<UtcTime> restart;  // FR-016: the person's newest Start a new count of this song (its time, for the sentence)
+    enum class From { All, Renewal, Restart, Moment } from = From::All;  // FR-014: where the count starts
     std::optional<UtcTime> start;
+    // Ruling 484: the newest press is placed in the song's record (the attempts each period held at it), so no clock moves it.
+    bool placed = false;
 };
 
-// Every session budget whose label starts with the span's prefix; their rows of the span's way created at or after the newest
-// renewal of such a budget, and every row still open. Any read error is the answer: an unreadable ledger is never a total of zero.
+// Ruling 484: Start a new count, as stored: the number of attempts each session budget held at the press (in sessionBudgets()
+// order) and the number of renewals of the studio periods then. A press stored without them (before ruling 484) has no place.
+struct Press {
+    UtcTime at;
+    std::vector<std::int64_t> attempts;
+    std::int64_t renewals = 0;
+    std::int64_t held = 0;  // the sum of `attempts`: a later press never holds fewer
+};
+std::optional<Press> placedPress(const EventRecord& e) {
+    auto j = Json::parse(e.payload);
+    if (!j.ok() || !j.value()["attempts"].isArray() || !j.value()["renewals"].isInt()) return std::nullopt;
+    Press p;
+    p.at = e.createdAt;
+    p.renewals = j.value()["renewals"].asInt();
+    for (const auto& n : j.value()["attempts"].asArray()) {
+        if (!n.isInt() || n.asInt() < 0) return std::nullopt;
+        p.attempts.push_back(n.asInt());
+        p.held += n.asInt();
+    }
+    return p;
+}
+
+// Every session budget whose label starts with the span's prefix; their rows of the span's way after the newest press (by place),
+// or else created at or after the newest of the renewal and the kept moment, and every row still open. Any read error is the
+// answer: an unreadable ledger is never a total of zero.
 Result<SongTotal> songTotal(StoreReader& t, const SongSpan& sp) {
     auto budgets = t.sessionBudgets();
     if (!budgets.ok()) return budgets.error();
-    std::vector<const ProviderBudgetRecord*> studio;
-    for (const auto& b : budgets.value())
-        if (b.kind == BudgetKind::Session && b.sessionLabel.compare(0, sp.labelPrefix.size(), sp.labelPrefix) == 0) studio.push_back(&b);
+    std::vector<std::pair<std::size_t, const ProviderBudgetRecord*>> studio;  // with its place among all session budgets
+    for (std::size_t i = 0; i < budgets.value().size(); ++i) {
+        const auto& b = budgets.value()[i];
+        if (b.kind == BudgetKind::Session && b.sessionLabel.compare(0, sp.labelPrefix.size(), sp.labelPrefix) == 0) studio.emplace_back(i, &b);
+    }
     SongTotal total;
-    for (const auto* b : studio) {
+    std::optional<Press> press;
+    std::int64_t renewals = 0;
+    for (const auto& [i, b] : studio) {
         auto ev = t.eventsFor(b->id.str());
         if (!ev.ok()) return ev.error();
         for (const auto& e : ev.value()) {
-            if (e.kind == "budget.renewed" && (!total.renewal || *total.renewal < e.createdAt)) total.renewal = e.createdAt;
-            if (e.kind == kSongCountRestartedKind && (!total.restart || *total.restart < e.createdAt)) total.restart = e.createdAt;
+            if (e.kind == "budget.renewed") {
+                ++renewals;
+                if (!total.renewal || *total.renewal < e.createdAt) total.renewal = e.createdAt;
+            }
+            if (e.kind != kSongCountRestartedKind) continue;
+            if (auto p = placedPress(e)) {
+                if (!press || press->held <= p->held) press = std::move(p);
+            } else if (!total.restart || *total.restart < e.createdAt) {
+                total.restart = e.createdAt;  // a press stored before ruling 484: by its time, as then
+            }
         }
     }
-    const auto later = [&total](const std::optional<UtcTime>& at, SongTotal::From from) {
-        if (at && (!total.start || *total.start < *at)) {
-            total.start = at;
-            total.from = from;
-        }
-    };
-    later(total.renewal, SongTotal::From::Renewal);
-    later(sp.countFrom, SongTotal::From::Moment);
-    later(total.restart, SongTotal::From::Restart);
+    if (press && press->renewals >= renewals) {  // no renewal came after the newest press
+        total.placed = true;
+        total.from = SongTotal::From::Restart;
+        total.restart = total.start = press->at;
+    } else {
+        const auto later = [&total](const std::optional<UtcTime>& at, SongTotal::From from) {
+            if (at && (!total.start || *total.start < *at)) {
+                total.start = at;
+                total.from = from;
+            }
+        };
+        later(total.renewal, SongTotal::From::Renewal);
+        later(sp.countFrom, SongTotal::From::Moment);
+        later(total.restart, SongTotal::From::Restart);
+    }
     const std::optional<UtcTime>& start = total.start;
     std::vector<ProviderAttemptRecord> counted;
-    for (const auto* b : studio) {
+    for (const auto& [i, b] : studio) {
         auto rows = t.providerAttempts(b->id);
         if (!rows.ok()) return rows.error();
-        for (auto& a : rows.value())
-            if (ofWay(a.providerProfile, sp.way) && (attemptStateOpen(a.state) || !start || !(a.createdAt < *start))) counted.push_back(std::move(a));
+        const std::int64_t before = total.placed && i < press->attempts.size() ? press->attempts[i] : 0;
+        for (std::size_t n = 0; n < rows.value().size(); ++n) {
+            auto& a = rows.value()[n];
+            if (!ofWay(a.providerProfile, sp.way)) continue;
+            const bool after = total.placed ? static_cast<std::int64_t>(n) >= before : (!start || !(a.createdAt < *start));
+            if (attemptStateOpen(a.state) || after) counted.push_back(std::move(a));
+        }
     }
     total.used = sumUsage(counted);
     return total;
@@ -277,12 +325,12 @@ Status admitSong(StoreReader& t, const ReservationRequest& r, UtcTime now, std::
                       (sp.countFromUnwritable ? "Make sure that MidiGenesis can write to that folder" : "Repair or remove that file"));
     auto total = songTotal(t, *r.span);
     if (!total.ok()) return total.error();
-    // Ruling 480 (4): a clock behind the kept moment or the song's newest Start a new count never makes room.
-    std::optional<UtcTime> mustBePast = sp.countFrom;
-    if (total.value().restart && (!mustBePast || *mustBePast < *total.value().restart)) mustBePast = total.value().restart;
+    // Ruling 480 (4), ruling 484: where only a time says where the count starts (the kept moment, a stored renewal), a clock behind
+    // it never makes room. After a press the count starts at its place in the record, so the press is a true way out.
+    const std::optional<UtcTime> mustBePast = total.value().placed ? std::nullopt : total.value().start;
     if (limited && mustBePast && now < *mustBePast)
         return refuse("your limits cannot be checked: this computer's clock is behind the start of their count (" + readableUtc(*mustBePast) +
-                      "); nothing was sent. Set the clock right");
+                      "); nothing was sent. Set the clock right, or choose Start a new count beside your limits to count this song again from 0");
     return admitSpan(*r.span, total.value(), r, dimension, budget);
 }
 
@@ -705,6 +753,24 @@ Status ProviderBudgetLedger::startNewSongCount(std::string_view label, const Act
     if (!session.value()) return Status::fail("ws.budget.no_session", "no session budget '" + std::string(label) + "'");
     Json payload = Json::object();
     payload["actor"] = actor.label();
+    // Ruling 484: the press is placed in the song's record: what each session budget held at it, and the renewals of the periods
+    // with this label's prefix ("studio "). What stands after it counts, whatever the clock says.
+    auto all = w.sessionBudgets();
+    if (!all.ok()) return all.error();
+    const std::string prefix = std::string(label.substr(0, label.find(' ') == std::string_view::npos ? label.size() : label.find(' ') + 1));
+    JsonArray held;
+    std::int64_t renewals = 0;
+    for (const auto& b : all.value()) {
+        auto rows = w.providerAttempts(b.id);
+        if (!rows.ok()) return rows.error();
+        held.push_back(Json(static_cast<std::int64_t>(rows.value().size())));
+        if (b.sessionLabel.compare(0, prefix.size(), prefix) != 0) continue;
+        auto ev = w.eventsFor(b.id.str());
+        if (!ev.ok()) return ev.error();
+        for (const auto& e : ev.value()) renewals += e.kind == "budget.renewed" ? 1 : 0;
+    }
+    payload["attempts"] = Json(std::move(held));
+    payload["renewals"] = Json(renewals);
     if (auto st = w.appendEvent(EventRecord{evtId.value(), std::string(kSongCountRestartedKind), session.value()->id.str(), payload.dump(), now()}); !st.ok())
         return st;
     return w.commit();

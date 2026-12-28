@@ -3,6 +3,7 @@
 #include "midigenesis/ai/budget.h"
 
 #include <algorithm>
+#include <cstring>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -221,6 +222,7 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     r.maxRetryWaitMs = std::min(a.maxRetryWaitMs, b.maxRetryWaitMs);
     r.requestsPerMinute = lim(a.requestsPerMinute, b.requestsPerMinute);
     r.unconfirmed = a.unconfirmed.empty() ? b.unconfirmed : a.unconfirmed;  // MG-4379: a lost limit stays lost
+    r.songReadOnly = a.songReadOnly.empty() ? b.songReadOnly : a.songReadOnly;  // MG-4650: a read-only song stays refused
     return r;
 }
 
@@ -685,9 +687,31 @@ std::string songReadOnlyText() {
            "Send from the window that can write the song, or close that window and open the song again here";
 }
 
-std::string withoutCountFilePath(const std::string& text) { return text; }  // interface first (MG-4650 finding 8)
+std::string withoutCountFilePath(const std::string& text) {
+    static const std::string kFile = "song-limit-count.txt";
+    std::string out = text;
+    for (std::size_t end = out.find(kFile); end != std::string::npos; end = out.find(kFile, end)) {
+        // The path starts after "count in " or "written to " (the qt layer's two sentences); without one, the text is kept.
+        std::size_t start = std::string::npos;
+        for (const char* lead : {"count in ", "written to "}) {
+            const std::size_t at = out.rfind(lead, end);
+            if (at != std::string::npos && (start == std::string::npos || at + std::strlen(lead) > start)) start = at + std::strlen(lead);
+        }
+        if (start == std::string::npos || start > end) {
+            end += kFile.size();
+            continue;
+        }
+        const std::string plain = kFile + " beside the studio settings";
+        out.replace(start, end + kFile.size() - start, plain);
+        end = start + plain.size();
+    }
+    return out;
+}
 
-std::optional<ProviderFailure> BudgetedProvider::readOnlyRefusal() const { return std::nullopt; }  // interface first (ruling 483)
+std::optional<ProviderFailure> BudgetedProvider::readOnlyRefusal() const {
+    if (limits_.songReadOnly.empty()) return std::nullopt;
+    return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, limits_.songReadOnly);
+}
 
 std::optional<ProviderFailure> BudgetedProvider::priceRefusal(const std::string& model) const {
     StructuredRequest req;
@@ -713,6 +737,8 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     *approvedUnpriced = false;
     if (!limits_.unconfirmed.empty())  // MG-4379: before every other question
         return makeFailure(FailureKind::LimitExceeded, kLimitsUnconfirmedCode, limitsUnconfirmedText(limits_.unconfirmed));
+    if (!limits_.songReadOnly.empty())  // MG-4650 (ruling 483): nothing is held for a song this window cannot count
+        return makeFailure(FailureKind::LimitExceeded, kSongReadOnlyCode, limits_.songReadOnly);
     if (unpriced_.billable && !est.cost.known) {
         if (!unpriced_.approvedByPerson) return priceMissing(model);
         *approvedUnpriced = true;
@@ -792,6 +818,8 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
 void SpendCount::startNewCount() {
     std::lock_guard lock(m_);
     booked_ = BudgetLedger{};
+    addTotals(batchesUsedBefore_, batchesUsed_);  // ruling 485: the finished test batches start again at 0 too
+    batchesUsed_ = BudgetTotals{};
 }
 
 BudgetTotals SpendCount::totals() const {
@@ -816,7 +844,14 @@ BudgetTotals SpendCount::totalsWithoutBatches() const {
 
 void SpendCount::setBatches(const BudgetTotals& used, const BudgetTotals& open) {
     std::lock_guard lock(m_);
-    batchesUsed_ = used;
+    // The batch books count from the window's start; only what they used after the newest Start a new count counts here.
+    const BudgetTotals& b = batchesUsedBefore_;
+    batchesUsed_ = BudgetTotals{};
+    batchesUsed_.requestsSent = std::max(0, used.requestsSent - b.requestsSent);
+    batchesUsed_.inputTokens = std::max<std::int64_t>(0, used.inputTokens - b.inputTokens);
+    batchesUsed_.outputTokens = std::max<std::int64_t>(0, used.outputTokens - b.outputTokens);
+    batchesUsed_.knownCost = std::max(0.0, used.knownCost - b.knownCost);
+    batchesUsed_.unknownCostAttempts = std::max(0, used.unknownCostAttempts - b.unknownCostAttempts);
     batchesOpen_ = open;
 }
 
@@ -966,7 +1001,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
     const bool sent = a.sent;
-    if (r.failure.kind == FailureKind::LimitExceeded && !a.sent) a.limitText = r.failure.message;
+    if (r.failure.kind == FailureKind::LimitExceeded && !a.sent) a.limitText = withoutCountFilePath(r.failure.message);  // MG-4650: kept with the song
     if (count_) {
         std::lock_guard lock(count_->m_);
         releaseReservationLocked();

@@ -302,6 +302,13 @@ ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimi
 void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const {
     // MG-4735: the song's record cannot hold the limits: there may be no song, and another song has another record.
     o.spendCount = spendCount(o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible);
+    // MG-4650 (ruling 483): every way that sends the song comes here (applySpendSafety). A song open read-only in this window can't
+    // be counted, so a model paid per request is refused before anything is held (the factory leaves local models and Claude Code
+    // alone). The connection test and Check status don't belong to a song: they stay allowed and count in the window.
+    if (doc_->workspaceReadOnly() && role != "connection_test" && role != "status_check") {
+        if (!o.budget) o.budget = ai::BudgetLimits{};
+        o.budget->songReadOnly = ai::songReadOnlyText();
+    }
     if (auto open = doc_->workerStoreFactory()) {
         std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer

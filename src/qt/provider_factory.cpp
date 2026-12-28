@@ -444,7 +444,10 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
              "failover_policy");
     }
     {
-        if (!paidDestination) limits.unconfirmed.clear();
+        if (!paidDestination) {
+            limits.unconfirmed.clear();
+            limits.songReadOnly.clear();  // MG-4650 (ruling 483): a model on this computer and Claude Code are not touched
+        }
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
         b->expectNamedModel(namesModel);

@@ -1414,6 +1414,8 @@ QString StudioAiConnection::buildVerbApiRoute() {
     if (!w) return verbApiProblem_ = tr("the studio window is closing");
     Route r = route(qt::ProviderEntryPoint::StudioVerbApi, tr("an AI verb on the song"));
     if (!r.provider) return verbApiProblem_ = r.unavailable;
+    if (auto* chain = dynamic_cast<qt::ProviderChain*>(r.provider.get()))  // MG-4650 (ruling 483): before the route keeps any record
+        if (const auto no = chain->readOnlyRefusal()) return verbApiProblem_ = QString::fromStdString(no->message);
     const qt::ProviderSettings ps = providerSettings();
     auto s = openSettings(settingsFile_);
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);

@@ -361,8 +361,9 @@ public:
     BudgetLedger booked() const;  // without batches
     std::string including() const;  // what is held of other work, for limitReachedText(); "" = nothing
     BudgetTotals totalsWithoutBatches() const;
-    // MG-4650 (ruling 480): the person chose Start a new count. What was booked is forgotten; requests that are running and
-    // batches stay held. The song's count in its ledger starts again at the same moment (songCountFrom).
+    // MG-4650 (rulings 480, 485): the person chose Start a new count. What was booked and what finished test batches used are
+    // forgotten (setBatches counts only what the batches use after it); requests that are running and open batches stay held.
+    // The song's count in its ledger starts again at the same place (ProviderBudgetLedger::startNewSongCount).
     void startNewCount();
 
 private:
@@ -373,6 +374,7 @@ private:
     BudgetLedger booked_;
     BudgetTotals reserved_;
     BudgetTotals batchesUsed_, batchesOpen_;
+    BudgetTotals batchesUsedBefore_;  // MG-4650 (ruling 485): what finished batches had used at the newest Start a new count
 };
 void addTotals(BudgetTotals& to, const BudgetTotals& more);
 
