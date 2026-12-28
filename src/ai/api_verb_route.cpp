@@ -1248,6 +1248,8 @@ std::optional<RequestFacts> readRequestFacts(const Json& open) {
 struct AnswerName {
     std::int64_t call = 0, k = 1;
     bool used = false;
+    bool taken = false;       // MG-5284: `.<ms>.taken.txt`, or a taken name without a readable time (V3)
+    std::int64_t takenAt = -1;  // MG-5284: the take time from the name; -1 when it can't be read
 };
 std::optional<AnswerName> answerName(const std::string& name) {
     const std::string head = "api-call-", tail = ".txt";
@@ -1292,30 +1294,37 @@ bool answerFolderUsable(const fs::path& dir) {
     fs::remove(probe, ec);
     return true;
 }
-}  // namespace
-
-std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::string& projectId) {
+// MG-5284: the unused (and, MG-5284, taken) answers in one key's answers folder. V2: a file gets a request's state and facts only
+// when its text's sha256 equals the sha256 on that request's answer line; otherwise both are unknown.
+std::vector<std::pair<AnswerName, UnusedAnswer>> answersIn(const fs::path& folder, const std::string& key) {
     std::vector<std::pair<AnswerName, UnusedAnswer>> found;
     std::error_code ec;
-    const fs::path dir = folder / "projects" / projectKey(projectId) / kAnswerFolder;
-    std::map<std::string, std::string> states;  // call id -> state of its answer line (FR-016)
-    std::map<std::string, Json> opens;          // MG-5284: call id -> its opening line, for the request's facts
-    if (const auto log = readCalls(folder / "projects" / projectKey(projectId) / "calls.jsonl"); log.ok())
+    const fs::path dir = folder / "projects" / key / kAnswerFolder;
+    struct Line {
+        std::string sha256, state;
+        Json open;  // the request's opening line before it; null when there was none
+    };
+    std::map<std::string, std::vector<Line>> lines;  // call id -> its answer lines, in the record's order
+    if (const auto log = readCalls(folder / "projects" / key / "calls.jsonl"); log.ok()) {
+        std::map<std::string, Json> opens;
         for (const auto& rec : log.value().records) {
-            if (rec.json["event"].asString() == "answer" && rec.json["state"].isString()) states[rec.json["id"].asString()] = rec.json["state"].asString();
-            if (rec.json["event"].asString() == "open") opens[rec.json["id"].asString()] = rec.json;
+            const std::string event = rec.json["event"].asString(), id = rec.json["id"].asString();
+            if (event == "open") opens[id] = rec.json;
+            if (event == "answer" && rec.json["state"].isString())
+                lines[id].push_back({rec.json["sha256"].asString(), rec.json["state"].asString(), opens.count(id) ? opens[id] : Json()});
         }
+    }
     for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
-        const auto a = answerName(pathToUtf8(it->path().filename()));
+        const std::string name = pathToUtf8(it->path().filename());
+        const auto a = answerName(name);
         if (!a || a->used || !it->is_regular_file(ec)) continue;
         UnusedAnswer u;
         u.file = pathToGenericUtf8(it->path());
         u.callId = "api-call-" + std::to_string(a->call);
-        if (const auto st = states.find(u.callId); st != states.end()) u.state = st->second;
-        u.applicable = u.state == "whole";  // FR-016: without an answer line it can't be told
-        u.key = projectKey(projectId);      // MG-5284
-        if (const auto o = opens.find(u.callId); o != opens.end())
-            if (auto f = readRequestFacts(o->second)) u.facts = std::move(*f), u.factsKnown = true;
+        u.answer = u.callId + (a->k > 1 ? "-" + std::to_string(a->k) : std::string());
+        u.key = key;
+        u.taken = a->taken;
+        u.takenAt = a->takenAt;
         std::ifstream in(it->path(), std::ios::binary);
         if (!in) {
             u.problem = "it can't be opened";
@@ -1325,8 +1334,72 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
             if (in.bad()) u.problem = "it can't be read";
             else u.text = bytes.str();
         }
+        if (u.problem.empty())
+            if (const auto l = lines.find(u.callId); l != lines.end()) {
+                const std::string sha = sha256Hex(u.text);
+                for (auto line = l->second.rbegin(); line != l->second.rend(); ++line)
+                    if (line->sha256 == sha) {
+                        u.state = line->state;
+                        if (auto f = readRequestFacts(line->open)) u.facts = std::move(*f), u.factsKnown = true;
+                        break;
+                    }
+            }
+        u.applicable = u.state == "whole";  // FR-016: without its answer line it can't be told
         found.emplace_back(*a, std::move(u));
     }
+    return found;
+}
+std::vector<UnusedAnswer> newestFirst(std::vector<std::pair<AnswerName, UnusedAnswer>> found) {
+    std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
+        return x.first.call != y.first.call ? x.first.call > y.first.call : x.first.k > y.first.k;
+    });
+    std::vector<UnusedAnswer> out;
+    for (auto& f : found) out.push_back(std::move(f.second));
+    return out;
+}
+// MG-5284 (FR-009): `projects/<key>/song-stored`. "being stored in <id>" (Storing) or "stored in <id>" (Stored); None when there is
+// none or it can't be read: an unreadable mark never ends a new song's answers being offered.
+struct SongStoredMark {
+    enum class State { None, Storing, Stored } state = State::None;
+    std::string songId;
+};
+const char* const kSongStored = "song-stored";
+SongStoredMark songStoredMark(const fs::path& folder, const std::string& key) {
+    SongStoredMark m;
+    std::ifstream in(folder / "projects" / key / kSongStored, std::ios::binary);
+    std::string line;
+    if (!in || !std::getline(in, line)) return m;
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    for (const auto& [head, state] : {std::pair<std::string, SongStoredMark::State>{"being stored in ", SongStoredMark::State::Storing},
+                                      std::pair<std::string, SongStoredMark::State>{"stored in ", SongStoredMark::State::Stored}})
+        if (line.rfind(head, 0) == 0 && line.size() > head.size()) {
+            m.state = state;
+            m.songId = line.substr(head.size());
+            return m;
+        }
+    return m;
+}
+// Whether a key's record says that its requests were made without a stored song (ruling 450's `no_stored_song`); false when the
+// record can't be read.
+bool newSongKey(const fs::path& folder, const std::string& key) {
+    const auto log = readCalls(folder / "projects" / key / "calls.jsonl");
+    if (!log.ok()) return false;
+    for (const auto& rec : log.value().records)
+        if (rec.json["event"].asString() == "open" && rec.json["no_stored_song"].asBool(false)) return true;
+    return false;
+}
+Status writeSongStoredMark(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& head) {
+    const bool keyOk = key.size() == 16 && key.find_first_not_of("0123456789abcdef") == std::string::npos;
+    if (!keyOk || songId.empty() || songId.size() > 200 || songId.find_first_of("/\\\r\n:") != std::string::npos)
+        return bad("route.api.mark_refused", "the song-stored mark takes a song id only, never a path");
+    std::error_code ec;
+    fs::create_directories(folder / "projects" / key, ec);
+    return platform::saveAtomic(folder / "projects" / key / kSongStored, head + songId + "\n");
+}
+}  // namespace
+
+std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::string& projectId) {
+    auto found = answersIn(folder, projectKey(projectId));
     std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
         // FR-016: whole ones first, then those that can't be told (no answer line), then refused or cut-off texts
         const auto rank = [](const UnusedAnswer& u) { return u.applicable ? 0 : u.state.empty() ? 1 : 2; };
@@ -1338,20 +1411,48 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
     return out;
 }
 
-// MG-5284: declared and left empty until the outside reader's yes to the texts of N1 to N5 (T012, T013); until then every case
-// that uses them is red with its own failure.
+// MG-5284: declared and left empty until T012; until then every case that uses them is red with its own failure.
 TakeResult takeAnswer(const fs::path&, const std::string&, const std::string&) { return TakeResult::NotUnused; }
 bool settleTaken(const fs::path&, const std::string&, const std::string&) { return false; }
 bool giveBackTaken(const fs::path&, const std::string&, const std::string&) { return false; }
 bool giveBackFoundTaken(const fs::path&, const std::string&, const std::string&) { return false; }
 void failNextTakeRenameForTest() {}
-std::vector<UnusedAnswer> newSongAnswers(const fs::path&) { return {}; }
-std::vector<UnusedAnswer> storedSongAnswers(const fs::path&, const std::string&) { return {}; }
-Status markSongStoring(const fs::path&, const std::string&, const std::string&) {
-    return bad("route.api.not_built", "the song-stored mark isn't built yet");
+
+// MG-5284 T013 (FR-009, N4): the answers of new songs that were never stored, and of a stored song through its mark.
+std::vector<UnusedAnswer> newSongAnswers(const fs::path& folder) {
+    std::vector<std::pair<AnswerName, UnusedAnswer>> found;
+    const std::string shared = projectKey(kSharedSongKey);  // songs without a workspace: counted only (MG-5231 FR-014)
+    std::error_code ec;
+    for (fs::directory_iterator it(folder / "projects", ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string key = pathToUtf8(it->path().filename());
+        if (key == shared || !it->is_directory(ec)) continue;
+        const SongStoredMark mark = songStoredMark(folder, key);
+        if (mark.state == SongStoredMark::State::Stored || !newSongKey(folder, key)) continue;
+        for (auto& f : answersIn(folder, key)) {
+            f.second.newSong = true;
+            if (mark.state == SongStoredMark::State::Storing) f.second.storingIn = mark.songId;
+            found.push_back(std::move(f));
+        }
+    }
+    return newestFirst(std::move(found));
 }
-Status markSongStored(const fs::path&, const std::string&, const std::string&) {
-    return bad("route.api.not_built", "the song-stored mark isn't built yet");
+std::vector<UnusedAnswer> storedSongAnswers(const fs::path& folder, const std::string& songId) {
+    std::vector<std::pair<AnswerName, UnusedAnswer>> found;
+    if (songId.empty()) return {};
+    std::error_code ec;
+    for (fs::directory_iterator it(folder / "projects", ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string key = pathToUtf8(it->path().filename());
+        if (!it->is_directory(ec)) continue;
+        if (const SongStoredMark mark = songStoredMark(folder, key); mark.state != SongStoredMark::State::Stored || mark.songId != songId) continue;
+        for (auto& f : answersIn(folder, key)) found.push_back(std::move(f));
+    }
+    return newestFirst(std::move(found));
+}
+Status markSongStoring(const fs::path& folder, const std::string& key, const std::string& songId) {
+    return writeSongStoredMark(folder, key, songId, "being stored in ");
+}
+Status markSongStored(const fs::path& folder, const std::string& key, const std::string& songId) {
+    return writeSongStoredMark(folder, key, songId, "stored in ");
 }
 
 bool markAnswerUsed(const std::string& file) {
