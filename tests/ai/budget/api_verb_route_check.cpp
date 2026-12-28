@@ -14,9 +14,11 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <chrono>
 #include <functional>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -2622,7 +2624,9 @@ void answersWithoutClosingLineCase() {
         EXPECT(newSongAnswersNotKept(d).answersNotKept.empty());
         EXPECT(recordAnswer(d, key, lost, kInSong).ok());  // kept: off the open list, its amount stays booked (ruling 498)
         read = openCallsOf(d, kProject);
-        EXPECT(read.calls.empty() && read.answersNotKept.empty() && openCalls(d).empty() && reopenNoticeText(read).empty());
+        // The raw list of open lines without a closing line still holds it (its record was not closed, so the route never sends
+        // it again); the notice's list doesn't (ruling 498).
+        EXPECT(read.calls.empty() && read.answersNotKept.empty() && openCalls(d).size() == 1 && reopenNoticeText(read).empty());
     }
     {
         const fs::path d = freshDir("answers_unclosed_new");
@@ -2638,11 +2642,12 @@ void answersWithoutClosingLineCase() {
         }
         const OpenCallsRead read = newSongAnswersNotKept(d);
         EXPECT(read.answersNotKept.size() == 1 && read.answersNotKept[0].id == ids[0]);
-        // Join of gate 13: the request without a closing line is named at every opening of any song (ruling 450), not at the
-        // start; the refused one cost nothing.
+        // Join of gate 13: the requests without a closing line are named at every opening of any song (ruling 450), not at the
+        // start, in MG-4716's groups as for a stored song: the refused one cost nothing and is named as ended without a charge.
         EXPECT(read.calls.empty());
         const OpenCallsRead other = openCallsOf(d, "another-song");
-        EXPECT(other.calls.size() == 1 && other.calls[0].id == ids[1] && other.calls[0].group == OpenCallGroup::NoKnownOutcome && other.calls[0].noStoredSong);
+        EXPECT(other.calls.size() == 2 && other.calls[0].id == ids[1] && other.calls[0].group == OpenCallGroup::NoKnownOutcome && other.calls[0].noStoredSong);
+        if (other.calls.size() == 2) EXPECT(other.calls[1].id == ids[2] && other.calls[1].group == OpenCallGroup::NoCharge && other.calls[1].noStoredSong);
         EXPECT(other.answersNotKept.empty());  // the answer is named once, at the start
         const std::string text = reopenNoticeText(read);
         EXPECT(text.rfind("Claude API answers with no record that they were kept\n\nThese requests were made in the New song with AI window for a song that had no folder then. "
@@ -2792,6 +2797,14 @@ int reserveHoldChild(const fs::path& folder, const std::string& projectId) {  //
     if (!r || !r->grantConsent(projectId).ok()) return 3;
     return r->send(projectId, kText, mg::ai::SongContent::noSong()).ok ? 0 : 5;
 }
+// MG-5306: a studio whose send (and so its mark) ran on a thread that has ended since, as a pool thread does after 30 s idle.
+int studioMarkedOnThreadChild(const fs::path& folder) {
+    std::thread send([&] { markStudioRunning(folder); });
+    send.join();
+    std::ofstream(folder / "running.flag") << "1";
+    waitForStop(folder);
+    return 0;
+}
 int studioRunningChild(const fs::path& folder) {  // a studio that could still send, running until told
     markStudioRunning(folder);
     std::ofstream(folder / "running.flag") << "1";
@@ -2832,6 +2845,39 @@ void reserveWithoutRecordCase() {
         return d;
     };
     const auto wait = std::chrono::milliseconds(300);
+    {  // Join for gate 14: an opening that gives nothing back writes nothing, so the run file of an ended studio stays; it never
+        // counts as running. A studio is told running by the named lock of its random token, never by a process number, so a number
+        // used again can't make it look alive.
+        const fs::path d = stopped("reserve_stale_run");
+        const fs::path running = d / "running";
+        const auto runFiles = [&] {
+            std::size_t n = 0;
+            std::error_code ec;
+            for (fs::directory_iterator it(running, ec), end; !ec && it != end; it.increment(ec)) ++n;
+            return n;
+        };
+        EXPECT(runFiles() == 1);  // the exited child's
+        // A studio that still runs and started before the stopped request: another thread holds its lock (on Windows a named lock
+        // belongs to the thread that took it, so not this one).
+        const std::string token = "fedcba9876543210fedcba98";
+        std::ofstream(running / ("1-" + token + ".run")).flush();
+        std::promise<bool> taken;
+        std::promise<void> release;
+        std::thread holder([&] {
+            platform::NamedProcessLock lock("mg-claude-api-run-" + sha256Hex(limitLockName(d) + "|" + token).substr(0, 16));
+            taken.set_value(lock.acquire(false));
+            release.get_future().wait();
+        });
+        EXPECT(taken.get_future().get());
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty() && held(d) == 1);  // nothing given back while it runs
+        EXPECT(runFiles() == 2);  // and nothing written: the ended child's run file is still there
+        release.set_value();
+        holder.join();
+        std::ofstream(running / "1-0123456789abcdef01234567.run").flush();  // a third, of a studio that has ended
+        const std::vector<GivenBack> back = giveBackNeverSent(d, kProject, true, wait);
+        EXPECT(back.size() == 1 && held(d) == 0);
+        EXPECT(runFiles() == 0);  // all three removed, beside the settlement
+    }
     {  // AC-1: named as never sent and given back once, by one settlement line; the call record isn't touched
         const fs::path d = stopped("reserve_stop");
         EXPECT(openCallsOf(d, kProject).unlistedHeld == 1);
@@ -2931,6 +2977,99 @@ void answerStoppedBeforeSettleCase() {
     EXPECT(read.calls.size() == 1 && read.answersNotKept.empty());  // told once; the amount stays listed
 }
 
+// MG-5306: another studio's running mark, held on its own thread (on Windows a named lock is the thread's own) until the object
+// goes away, also when a check fails first. The name is the route's: limitLockName(folder) and the token.
+class HeldRunMark {
+public:
+    HeldRunMark(const fs::path& folder, const std::string& token) {
+        std::promise<bool> taken;
+        std::future<bool> got = taken.get_future();
+        std::future<void> released = release_.get_future();
+        const std::string name = "mg-claude-api-run-" + sha256Hex(limitLockName(folder) + "|" + token).substr(0, 16);
+        thread_ = std::thread([name, &taken, released = std::move(released)]() mutable {
+            platform::NamedProcessLock lock(name);
+            taken.set_value(lock.acquire(false));
+            released.wait();
+        });
+        held_ = got.get();
+    }
+    ~HeldRunMark() {
+        release_.set_value();
+        thread_.join();
+    }
+    HeldRunMark(const HeldRunMark&) = delete;
+    HeldRunMark& operator=(const HeldRunMark&) = delete;
+    bool held() const { return held_; }
+
+private:
+    std::promise<void> release_;
+    std::thread thread_;
+    bool held_ = false;
+};
+
+// MG-5306: a running studio stays marked as running for as long as it runs; stray files in running/ don't stop a give-back and
+// stay; a studio that marks itself removes the run files of studios that have ended.
+void runningMarkCase() {
+    std::printf("case running_mark\n");
+    EXPECT(!g_self.empty());
+    if (g_self.empty()) return;
+    const std::string key = projectKey(kProject);
+    const auto held = [&](const fs::path& d) {
+        const auto details = journalRequestDetails(readAll(d / "projects" / key / "budget-journal.jsonl"));
+        std::size_t n = 0;
+        if (details.ok())
+            for (const auto& r : details.value().requests) n += r.state == JournalRequestState::Dispatched ? 1 : 0;
+        return n;
+    };
+    const auto names = [](const fs::path& dir) {
+        std::set<std::string> out;
+        std::error_code ec;
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) out.insert(pathToUtf8(it->path().filename()));
+        return out;
+    };
+    const auto wait = std::chrono::milliseconds(300);
+    {  // US1 (FR-001, SC-001): the studio marked itself on a thread that has ended, and still runs; a reservation made after its start
+        // stays booked while it runs, and is given back once after it ended. On Windows the old mark went with its thread.
+        const fs::path d = freshDir("running_mark_thread");
+        platform::BoundedResult running;
+        std::thread t([&] { running = runChild({"studio_marked_on_thread", pathToUtf8(d)}); });
+        EXPECT(waitForFile(d / "running.flag"));
+        const auto c = runChild({"reserve_stop", pathToUtf8(d), kProject});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9 && held(d) == 1);
+        const auto before = names(d / "running");
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty() && held(d) == 1);
+        EXPECT(names(d / "running") == before);  // nothing written
+        std::ofstream(stopFlag(d)) << "1";
+        t.join();
+        EXPECT(running.kind == platform::RunKind::Exited && running.exitCode == 0);
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).size() == 1 && held(d) == 0);
+    }
+    {  // US2 (FR-002, SC-002): stray names beside an ended studio's run file don't stop the give-back and are never removed
+        const fs::path d = freshDir("running_mark_stray");
+        const auto c = runChild({"reserve_stop", pathToUtf8(d), kProject});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9 && held(d) == 1);
+        { std::ofstream(d / "running" / "notes.txt", std::ios::binary) << "a note"; }
+        std::ofstream(d / "running" / "x.run").flush();
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).size() == 1 && held(d) == 0);
+        const auto left = names(d / "running");
+        EXPECT(left == (std::set<std::string>{"notes.txt", "x.run"}));  // the ended studio's file went beside the settlement
+        EXPECT(readAll(d / "running" / "notes.txt") == "a note");
+    }
+    {  // US3 (FR-004, SC-004): a studio that marks itself removes an ended studio's run file and leaves a running one's and a stray file
+        const fs::path d = freshDir("running_mark_tidy");
+        fs::create_directories(d / "running");
+        const std::string ended = "1-0123456789abcdef01234567.run", live = "2-fedcba9876543210fedcba98.run";
+        std::ofstream(d / "running" / ended).flush();
+        std::ofstream(d / "running" / live).flush();
+        { std::ofstream(d / "running" / "notes.txt", std::ios::binary) << "a note"; }
+        const HeldRunMark other(d, "fedcba9876543210fedcba98");
+        EXPECT(other.held());
+        markStudioRunning(d);  // this process, in a folder of its own
+        const auto left = names(d / "running");
+        EXPECT(left.count(ended) == 0 && left.count(live) == 1 && left.count("notes.txt") == 1 && left.size() == 3);  // and its own
+    }
+}
+
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
     if (argc > 0 && argv[0]) g_self = argv[0];  // MG-5277: the runner starts its own children
@@ -2966,6 +3105,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         damagedRecordCase();
         reserveWithoutRecordCase();
         answerStoppedBeforeSettleCase();
+        runningMarkCase();
     } else if (which == "answer_stored_first") {
         answerStoredFirstCase();
         resendAfterAnswerFileCase();
@@ -2985,6 +3125,10 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         return answerUnstoredStopChild(fs::path(argv[2]), argv[3]);
     } else if (which == "studio_running" && argc > 2) {
         return studioRunningChild(fs::path(argv[2]));
+    } else if (which == "studio_marked_on_thread" && argc > 2) {  // MG-5306
+        return studioMarkedOnThreadChild(fs::path(argv[2]));
+    } else if (which == "running_mark") {
+        runningMarkCase();
     } else if (which == "answers") {
         answersCase();
         answersWithoutClosingLineCase();

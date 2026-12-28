@@ -701,6 +701,7 @@ private slots:
             Song s("in-memory");
             AiVerbPanel panel(*s.svc, "main");
             panel.setSongInMemory(true);
+            panel.setSongStored(false);  // join of gate 13: as the New song with AI window does (ruling 450's marker)
             QString why = QStringLiteral("the disk is full");
             connect(&panel, &AiVerbPanel::resultApplied, &panel, [&] {
                 if (why.isEmpty()) panel.answerStored(false);
@@ -712,7 +713,13 @@ private slots:
             QCOMPARE(ar::newSongAnswersNotKept(pathOf(api)).answersNotKept.size(), std::size_t(1));
             panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
             why.clear();
-            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
+            // Join for gate 14: another song than the first answer's, so that its Apply changes the version (the same chart again
+            // is refused as ws.service.noop).
+            std::string second = fixture("replies/create_valid.txt");
+            const std::size_t title = second.find("SONG \"Iron Sentence\"");
+            QVERIFY(title != std::string::npos);
+            second.replace(title, std::string("SONG \"Iron Sentence\"").size(), "SONG \"Iron Sentence Again\"");
+            QVERIFY(sendWith(panel, apiTransport(paid(second), api), v::Verb::Create, kSong));
             QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});  // the first answer, by the person's choice
             QVERIFY(panel.applyResult());
             QCOMPARE(waysOf(api, s.id()), (QStringList{QStringLiteral("dropped"), QStringLiteral("in_song")}));
