@@ -2236,7 +2236,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "rows_name_profile;rowsNameProfile" "old_song_first_request_goes;oldSongFirstRequestGoes" "new_count_button;newCountButton"
                 "damaged_count_refused;damagedCountRefused" "clock_behind_refused;clockBehindRefused" "scope_words;scopeWords"
                 "lower_limit_no_room;lowerLimitNoRoom" "same_limit_no_room;sameLimitNoRoom" "raise_limit_room;raiseLimitRoom"
-                "new_count_this_song_only;newCountThisSongOnly" "kill_and_restart;killAndRestart")
+                "new_count_this_song_only;newCountThisSongOnly" "kill_and_restart;killAndRestart"
+                "params_new_count;paramsNewCount" "new_count_no_song;newCountNoSong")
         list(GET _sl 0 _sl_name)
         list(GET _sl 1 _sl_slot)
         add_test(NAME backlog.mg_4650.window_${_sl_name} COMMAND mg_studio_tests test_mg4650_song_limits ${_sl_slot})

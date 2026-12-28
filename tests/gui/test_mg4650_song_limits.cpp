@@ -8,6 +8,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QtTest>
+#include <atomic>
 
 #include <QDirIterator>
 #include <QFile>
@@ -22,6 +23,10 @@
 #include "provider_studio.h"
 #include "ai_connection.h"
 #include "ai_song_flow.h"
+#include "ai_connection_wiring.h"
+#include "midigenesis/qt/local_detect.h"
+#include "provider_parameters_panel.h"
+#include "settings_window.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -59,6 +64,21 @@ void restart(StudioWindow& s, const Start& how) {
     s.w.reset();
     s.open(how);
 }
+// No local model on this computer: the AI settings page looks for one when it opens; nothing is reached.
+qt::LocalDetectResult noLocalModel(const qt::LocalDetectOptions& o, const std::atomic<bool>&) {
+    qt::LocalDetectResult r;
+    r.trigger = o.trigger;
+    r.state = qt::DetectState::NoServer;
+    return r;
+}
+// Settings > AI > Provider parameters of the window, as the person opens it (the window's own settings window and page factory).
+ProviderParametersPanel* parametersPage(StudioWindow& s) {
+    auto* wiring = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring");
+    if (!wiring) return nullptr;
+    wiring->setDetectRunner(noLocalModel);
+    if (!wiring->openAiSettings()) return nullptr;
+    return qobject_cast<ProviderParametersPanel*>(settingsWindowFor(s.w.get())->page(QStringLiteral("providerParameters")));
+}
 std::optional<ws::BudgetId> budgetOf(StudioWindow& s, const std::string& period) {
     auto store = ws::SqliteWorkspaceStore::open(s.database().toStdString(), ws::SqliteOptions{});
     if (!store.ok()) return std::nullopt;
@@ -89,6 +109,8 @@ private slots:
     void sameLimitNoRoom();
     void raiseLimitRoom();
     void newCountThisSongOnly();
+    void paramsNewCount();
+    void newCountNoSong();
     void killAndRestart();
     void childSendsThenWaits();
 };
@@ -441,6 +463,64 @@ void TestMg4650SongLimits::newCountThisSongOnly() {
     const QString said = send(s);
     QVERIFY2(said.startsWith("budget.persistent_refused: "), qPrintable(said));  // A's count did not start again
     QCOMPARE(s.requests.count(), 3);
+}
+
+// FR-016 (converge T027): the button on AI settings "Provider parameters" acts like the one in the Provider studio: its sentence
+// stands beside it before the press, and one press makes room once for the song open in this window.
+void TestMg4650SongLimits::paramsNewCount() {
+    StudioWindow s;
+    s.open(paid(2));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    restart(s, paid(2));  // the window's own count is new: what refuses is the song's
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(send(s).startsWith("budget.persistent_refused: "));
+    auto* page = parametersPage(s);
+    QVERIFY(page);
+    auto* button = page->findChild<QPushButton*>("paramsNewCount");
+    auto* says = page->findChild<QLabel*>("paramsNewCountSays");
+    QVERIFY(button && says);
+    QVERIFY(!button->isHidden() && !says->isHidden());
+    QCOMPARE(button->text(), QStringLiteral("Start a new count"));
+    QCOMPARE(says->text(), QStringLiteral("The count for this song starts again at 0; what was spent stays spent."));
+    QVERIFY(send(s).startsWith("budget.persistent_refused: "));  // opening the page started nothing
+    QTest::qWait(5);  // the new count starts after the last row
+    button->click();
+    QVERIFY2(says->text().startsWith("A new count of this song started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QVERIFY(send(s).startsWith("budget."));  // once
+    QCOMPARE(s.requests.count(), 4);
+}
+
+// FR-016, edge case (converge T027): a window with no song that has a stored record: the press on either page changes nothing
+// (the window's own count still refuses) and the page says so.
+void TestMg4650SongLimits::newCountNoSong() {
+    StudioWindow s;
+    Start how = paid(1);
+    how.workspace = false;
+    s.open(how);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QVERIFY(send(s).startsWith("budget.requests: "));  // the window's own count of 1
+    const QString nothing = QStringLiteral("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
+    auto* studio = s.w->providerStudio();
+    QVERIFY(studio);
+    auto* studioButton = studio->findChild<QPushButton*>("studioNewCount");
+    auto* studioSays = studio->findChild<QLabel*>("studioNewCountSays");
+    QVERIFY(studioButton && studioSays);
+    studioButton->click();
+    QCOMPARE(studioSays->text(), nothing);
+    auto* page = parametersPage(s);
+    QVERIFY(page);
+    auto* button = page->findChild<QPushButton*>("paramsNewCount");
+    auto* says = page->findChild<QLabel*>("paramsNewCountSays");
+    QVERIFY(button && says);
+    button->click();
+    QCOMPARE(says->text(), nothing);
+    QVERIFY(send(s).startsWith("budget.requests: "));  // nothing changed
+    QCOMPARE(s.requests.count(), 1);
 }
 
 // Cycle-time rule 2(d), the part's user path with a kill: a separate studio process sends 2 requests under a limit of 2 and is
