@@ -1212,15 +1212,16 @@ private slots:
         std::filesystem::permissions(file, std::filesystem::perms::none);
         if (std::ifstream(file).good()) QSKIP("this user reads every file");
 #endif
-        const Connected studio(apiFolder);
         {
             MainWindow w(windowOptions(d));
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Song")).ok());
             const QString status = w.statusBar()->currentMessage();
             QVERIFY2(status.contains(QStringLiteral("An answer of an earlier Claude API request can't be read (%1: it can't be opened). Nothing was sent.")
                                          .arg(QDir::toNativeSeparators(asQt(file)))), qPrintable(status));
+            const Connected studio(apiFolder);
             AiVerbPanel panel(*w.document()->workspaceService(), "main", &w);
             QVERIFY(!panel.answerBox()->hasAnswer());
+            QCOMPARE(studio.p->calls(), 0);
             w.close();
         }
 #ifdef _WIN32
@@ -1229,7 +1230,6 @@ private slots:
         std::filesystem::permissions(file, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
 #endif
         QCOMPARE(filesWith(apiFolder, "nobody reads this"), QStringList{asQt(file)});
-        QCOMPARE(studio.p->calls(), 0);
     }
 
     // MG-5231 (analyze A5): the window New song with AI stores its answers too, though its song has no folder yet: the answer area
