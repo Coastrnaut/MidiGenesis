@@ -114,3 +114,7 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
 - Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-run-4650-4649.log and green-run2-4650-4649.log (red, 4 requests),
   C:/GIT/MidiGenesis-tmp/spec-handover/mg-4649/debug-run.log (the request log; the debug line was never committed),
   green-window2.log (the title), C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-run3-4650-4649.log (71 of 71).
+
+## Phase 7: Convergence
+
+- [ ] T018 Add window case backlog.mg_4649.window_first_run_offline_named in tests/gui/test_mg4649_loop_time.cpp (registered in tests/qt/CMakeLists.txt): a first (not resumed) run whose role loop uses up its time finishes, the role is among ComposerSessionService::offlineRoles() with the reason "the role's time for this run is used up (...); nothing more was sent", and the role's next turn is not sent, per FR-003 and FR-007 (partial)
