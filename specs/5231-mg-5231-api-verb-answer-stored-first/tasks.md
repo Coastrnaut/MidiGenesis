@@ -39,6 +39,12 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 - [ ] T015 [US3] Records dialog hook in src/gui/mainwindow.cpp also calls `forgetAnswers`
 - [ ] T016 [US3] Those tests green (log green-gui.log)
 
+## Phase 5b: the six faults of the outside reading (judge-5231-spec.md)
+
+- [ ] T021 [US2] Red tests: core `resend_after_answer_file` (an open call without an `answer` line, its file planted: the keyed resend is refused, 0 requests; `replies` that can't be listed refuses too); core `unusedAnswers` order (a newer refused text and an older whole answer: the whole one first, states read from the answer lines); window `sharedKeyNotBroughtBack` (an answer under `studio-song`, another plain song opened: nothing shown, the folder named); window `secondPanelDoesNotShowIt` (two panels built late: only the first shows it); window `refusedShownOnceThenSeen`
+- [ ] T022 [US2] Code: resendRefusal looks in `replies`; UnusedAnswer gains `state` and `applicable`, applicable first; the shared key is never brought back (window and transport); one claim per file per opening; a non-applicable text shown is marked seen except read-only; forgetAnswers removes only `api-call-*` files
+- [ ] T023 Plants P1-P5 as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ (not run)
+
 ## Phase 6: Plants and polish
 
 - [ ] T017 Write plants R1-R7 (plan.md) as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ with the test each must turn red; not run here (coordinator's order)

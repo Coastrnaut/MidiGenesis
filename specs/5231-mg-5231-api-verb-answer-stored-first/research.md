@@ -32,11 +32,12 @@ Read at c1f967a2ef (origin/main 06b817af03 with MG-5240 ca42fe2193) on 2026-12-2
   closing line, so a kill at any later moment leaves the file.
 - **Alternatives**: store in the transport after the route returns: the closing line would be written before the file.
 
-## 5. Decision: a failed write doesn't refuse
+## 5. Decision (ruling 467): `replies` not writable refuses before a send
 
-- **Rationale**: the coordinator's limit: the answer stays in the window and closing asks. The money was spent already.
-- **Alternatives**: refuse before sending when `replies` can't be made (the ruling's strict letter): refuses work the person paid
-  nothing for yet, but a later write can still fail; named as an open point for the lead.
+- **Rationale**: an answer that can't be kept is not paid for. Checked before the reservation and the provider call (make the
+  folder, create and remove a new file). A write that still fails after the answer came (a full disk at that moment) leaves the
+  answer in the window and closing asks.
+- **Alternatives**: send and keep it only in the window (first plan): pays for an answer that may be lost.
 
 ## 6. Privacy
 

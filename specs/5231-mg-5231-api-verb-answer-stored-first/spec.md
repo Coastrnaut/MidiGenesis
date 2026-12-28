@@ -100,6 +100,26 @@ Autonomous run, careful defaults (lead decision, reversible).
 - Q: How long do used answers stay? → A: Until the person deletes them: Delete in the answer area removes the answer's file
   (used or not), deleting the song's AI exchanges removes all of them, or by hand. Nothing deletes them by time.
 
+### Session 2026-12-27 (outside reading of the spec, closeout/judge-5231-spec.md at 8de61947c5, six faults accepted)
+
+- Q: Songs without a workspace share the key `studio-song`. → A: Answers stored under that key are never put back into a song;
+  the opening only names their folder. (A copied song folder keeps its workspace id, so both copies see the same answers; that
+  is MG-5251's case.)
+- Q: The check before a send? → A: Before the reservation and the provider call: `replies` can be made and a new file can be
+  created and removed in it; otherwise nothing is sent, nothing is booked and no line is written. Only a write that fails
+  after the answer came leaves the answer in the window.
+- Q: A kill between the file and the `answer` line? → A: The keyed resend check also looks in `replies`: a file of that call
+  (used or not) means an answer arrived, and the resend is refused. If the folder can't be looked at, that is a refusal too.
+- Q: Which answer comes back? → A: The newest one that can be applied (state `whole`, or a file whose `answer` line is
+  missing). A refused or cut-off text is put in the answer area only when no applicable one waits; shown once, it is marked
+  seen (renamed as used) so it does not come back; in a read-only window nothing is renamed. Every other waiting text is
+  named in the status line. Delete removes any of them.
+- Q: Two panels? → A: Once per opening, the first AI verbs panel that is shown or built takes the answer; another panel of the
+  same studio never shows the same file, so it can't be applied twice.
+- Known limits: an answer is stored when the provider call returns; a kill during a long or streamed transfer loses the part
+  that had arrived (the open-call notice names that call). Studio builds from before gate 9 (before MG-4776, 117a0c3f97) read
+  an `answer` line as damaged: their resend check then refuses with "line N ... is damaged" and nothing is sent.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A paid answer is on disk before the person sees it (Priority: P1)
@@ -118,11 +138,14 @@ already written to a file beside the song's call record, and the answer area nam
    it, and the answer area says "The full reply is saved in <file>."
 2. **Given** that answer is shown, **When** the person closes the window or sends again without using it, **Then** the studio
    does not ask about losing it (it is on disk).
-3. **Given** the file can't be written (a folder without write rights, a full disk), **When** the answer arrives, **Then** it is
-   shown as today, the answer area says it is only in this window, and closing or a new send asks first; the money is booked as
-   before.
-4. **Given** text came with a failure, before a cancel, or was refused by a check, **Then** it is stored the same way.
-5. **Given** a file of that name is already there, **Then** it is left as it is and the new answer gets the next free name.
+3. **Given** the `replies` folder can't be made or written, **When** the person sends, **Then** nothing is sent, nothing is
+   booked and the refusal says why. **Given** the file can't be written after the answer came (a full disk at that moment),
+   **When** the answer arrives, **Then** it is shown, the answer area says it is only in this window, and closing or a new
+   send asks first; the money is booked as before.
+4. **Given** text came with a failure, before a cancel, or was refused by a check, **When** it arrives, **Then** it is stored
+   the same way, and its `answer` line says `cut_off` or `refused`.
+5. **Given** a file of that name is already there, **When** an answer arrives, **Then** that file is left as it is and the new
+   answer gets the next free name.
 
 ---
 
@@ -140,12 +163,16 @@ song is opened again in a new studio.
 
 1. **Given** a stored answer not marked used, **When** the song opens, **Then** the newest such answer is in the answer area as
    an answer that wasn't used, its file is named, and the stand-in counts 0 requests after the restart.
-2. **Given** two or more such answers, **Then** the newest is shown and the status line says how many there are and names the
-   folder.
+2. **Given** two or more such answers, **When** the song opens, **Then** the newest applicable one is shown and the status line
+   says how many there are and names the folder; a refused or cut-off text never hides an applicable one.
+7. **Given** a song without a workspace and answers stored under the shared key, **When** any song without a workspace opens,
+   **Then** no answer is put in its answer area; the status line names the folder only.
+8. **Given** an answer brought back in one AI verbs panel, **When** a second panel is built, **Then** it doesn't show it.
 3. **Given** the person applied the answer or kept it as a candidate, **When** the song opens again, **Then** it is not brought
    back (its file is marked used).
 4. **Given** the person deleted it in the answer area, **When** the song opens again, **Then** it is not brought back.
-5. **Given** the song opens read-only, **Then** the answer is shown the same way and nothing is renamed or written.
+5. **Given** the song opens read-only, **When** it opens, **Then** the answer is shown the same way and nothing is renamed or
+   written.
 6. **Given** the kill came after the answer arrived but before the closing line, **Then** the answer is brought back, the call
    stays in MG-4716's notice as before (its outcome is still not recorded), and its `answer` line marks that an answer arrived.
 
@@ -162,7 +189,7 @@ song is opened again in a new studio.
 1. **Given** a stored answer in the answer area, **When** the person presses Delete and confirms, **Then** its file is gone and
    the song and the call record stay.
 2. **Given** the song's records of AI exchanges are deleted, **Then** the song's stored answers are deleted with them.
-3. **Given** a song archive or a song backup is made, **Then** it holds no stored answer.
+3. **Given** a song archive or a song backup is made, **When** it is written, **Then** it holds no stored answer.
 
 ### Edge Cases
 
@@ -213,6 +240,19 @@ song is opened again in a new studio.
   holds the proposal). The feature replaces MG-3939's and MG-4260 FR-010's contract for this route and joins main only after the
   owner's yes to plain-text answers and to the guide sentence (ruling 467).
 - **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection; window tests run offscreen.
+- **FR-013**: Stored answers, used and unused, MUST stay until the person deletes them (Delete in the answer area, deleting
+  the song's AI exchanges, or by hand); nothing deletes them by time. Deleting the song's AI exchanges deletes only this
+  route's answer files (`api-call-*`), not other files in the folder.
+- **FR-014**: Answers stored under the shared key of songs without a workspace (`studio-song`) MUST NOT be put back into any
+  song; the opening names their folder only.
+- **FR-015**: The keyed resend check MUST treat a stored answer file of the call (used or not) as an answer that arrived and
+  refuse; a `replies` folder that can't be looked at MUST refuse too.
+- **FR-016**: The answer brought back MUST be the newest applicable one (state `whole`, or a file without an `answer` line). A
+  refused or cut-off text MUST be shown only when no applicable one waits, and once shown it MUST be marked seen (renamed as
+  used), except in a read-only window. The others MUST be named in the status line.
+- **FR-017**: Once per opening, a brought-back answer MUST be shown in one AI verbs panel only: the first one shown or built
+  after the opening, also when it is built late. No second panel of the studio shows the same file.
+- **FR-018**: The file MUST be written in full and flushed (with its folder) before the `answer` line says `stored: true`.
 
 ### Key Entities
 

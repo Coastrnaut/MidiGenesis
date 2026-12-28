@@ -117,6 +117,14 @@ tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used;
 - R7: renames a Claude Code reply file (pattern check removed) → the core pattern case red.
 - R8: no `answer` line (or written after the close line) → the core order case and the keyed resend check of a stored call red.
 
+## Notes from the outside reading
+
+- AC-3 "shown first" maps to R1/R2: the panel shows only what `send` returns, as long as the transport never forwards partial
+  text.
+- Builds from before gate 9 read an `answer` line as damaged; their resend check refuses and nothing is sent.
+- Plants for the six faults: P1 bring back under `studio-song`; P2 the pre-send check skipped; P3 the file check removed from
+  the resend check; P4 newest by number only (a refused text hides a whole one); P5 no claim (two panels show it).
+
 ## Complexity Tracking
 
 None.
