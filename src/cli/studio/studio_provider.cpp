@@ -842,6 +842,8 @@ R cmdConsentRecord(Invocation& inv) {
     return j;
 }
 
+using WhenHeld = ws::ConsentStoreFile::WhenHeld;
+
 // MG-4365: what `studio consent withdraw` found of one kind; count: nothing when it can't be known.
 struct WithdrawnKind {
     const char* kind;
@@ -856,9 +858,9 @@ std::string songsFor(std::optional<int> n, const char* what) {
 
 // The kinds of consents that count in this consent place, before a withdrawal. The approvals of song batches lie in the
 // folders of the batches and can't be counted from here.
-std::vector<WithdrawnKind> consentsThatCount(const ws::ConsentStoreFile& store) {
+std::vector<WithdrawnKind> consentsThatCount(const ws::ConsentStoreFile& store, WhenHeld held) {
     std::optional<int> providers, songs;
-    if (const auto s = store.load(); s.ok()) {
+    if (const auto s = store.load(held); s.ok()) {
         providers = songs = 0;
         for (const auto& g : s.value().grants) ++*(g.kind == "provider" ? providers : songs);
     }
@@ -881,7 +883,8 @@ std::vector<WithdrawnKind> consentsThatCount(const ws::ConsentStoreFile& store) 
 
 R cmdConsentWithdraw(Invocation& inv) {
     ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-    const auto kinds = consentsThatCount(store);
+    // Counting comes first, so it doesn't wait: another program that has the file in use must not delay the withdrawal.
+    const auto kinds = consentsThatCount(store, inv.dryRun ? WhenHeld::Wait : WhenHeld::GiveUp);
     ws::ConsentStoreFile::Withdrawn done;
     if (!inv.dryRun) done = store.withdraw(ws::Withdrawal::all("cli"));
     if (!done.stored.ok())
@@ -914,7 +917,7 @@ R cmdConsentWithdraw(Invocation& inv) {
     Json notStored = Json::array();
     if (!done.cleared.ok()) {
         const std::string reason = std::string(ws::kConsentStoreFileName) + ": " + done.cleared.error().message;
-        const auto stayed = store.loadWithoutWithdrawals();
+        const auto stayed = store.loadWithoutWithdrawals(WhenHeld::GiveUp);
         const auto has = [&](const char* kind) {
             return !stayed.ok() || std::any_of(stayed.value().grants.begin(), stayed.value().grants.end(), [&](const ws::ConsentGrant& g) { return g.kind == kind; });
         };

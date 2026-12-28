@@ -597,7 +597,7 @@ void MainWindow::build() {
         ++*epoch;
         std::lock_guard<std::mutex> l(asked->m);
         for (const auto& [provider, consent] : asked->providers) {
-            if (consent != key) continue;
+            if (!key.isEmpty() && consent != key) continue;
             provider->cancel();  // MG-4353: the request that is running now, too
             store->noteStoppedRequest();
         }

@@ -81,7 +81,8 @@ public:
     explicit ConsentStore(QString settingsFile = {});  // empty: per-user default settings
     ConsentScope grantFor(const ConsentRequest& r) const;
     void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: the shared store
-    // Stores the withdrawal, removes session and persistent grants, notifies the listeners.
+    // Stores the withdrawal, tells the listeners at once, then removes the persistent grants (that can wait for a program that
+    // has the shared store in use).
     WithdrawalResult revoke(const ConsentRequest& r);
     WithdrawalResult revokeAll();
     // The undo of a grant that this program has just stored (connecting failed half-way): no withdrawal by the person, so
@@ -110,7 +111,8 @@ public:
     // The last store error ("" when none): a failed persistent write leaves no grant.
     QString lastError() const { return lastError_; }
     // Listeners run on the thread that revokes. `key` (optional): the consent this listener is about; Revoke all then names
-    // it also when no stored consent does.
+    // it also when no stored consent does. An empty key: every consent (Revoke all while the shared store can't be read, so
+    // which ones it holds is not known).
     int addRevocationListener(std::function<void(const QString& key)> fn, const QString& key = {});
     // MG-4353: called once, after every other listener has heard of a withdrawal. Here a listener may let go of providers
     // that listen themselves.
@@ -139,7 +141,9 @@ private:
     std::map<int, Listener> listeners_;
     int nextListener_ = 1;
     bool stoppedRequest_ = false;  // of the withdrawal that is being told to the listeners
-    void notify(const std::vector<QString>& keys);
+    std::vector<int> listenerIds() const;  // under listenersMutex_
+    void tellRevoked(std::vector<QString> keys);  // the revocation listeners, each key once
+    void tellOver();                              // the withdrawal is over
     void importLegacy();
     std::optional<SessionGrant> sessionGrant(const QString& key) const;
 };

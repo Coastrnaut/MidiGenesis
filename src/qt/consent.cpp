@@ -17,6 +17,7 @@ namespace mg::qt {
 
 using mg::ai::FailureKind;
 using mg::ai::makeFailure;
+using WhenHeld = mg::ws::ConsentStoreFile::WhenHeld;
 
 QStringList defaultDataCategories() {
     return {QStringLiteral("Your request text (prompt)"),
@@ -184,53 +185,66 @@ QString errorCodeOf(const mg::ws::ConsentStoreFile::Withdrawn& w) {
 
 WithdrawalResult ConsentStore::revoke(const ConsentRequest& r) {
     const QString key = consentKey(r);
-    const bool had = grantFor(r) != ConsentScope::None || shared_->withdrawals().holdsUnstored();  // MG-4353: pressed again
     const auto p = partsOf(r);
-    const auto w = shared_->withdraw(mg::ws::Withdrawal::of(p.provider, p.destination, p.model, "studio"));  // MG-4365: before anything else
-    {
-        std::lock_guard<std::mutex> l(sessionMutex_);
-        session_.erase(key);
-    }
+    // MG-4365: nothing before the withdrawal waits. A file that can't be read at this moment may hold the consent.
+    const auto session = sessionGrant(key);
+    const auto kept = shared_->findProvider(p.provider, p.destination, p.model, r.textVersion, WhenHeld::GiveUp);
+    const bool had = !kept.ok() || kept.value() || (session && stillStands(shared_->withdrawals(), subjectFor(r), session->after)) ||
+                     shared_->withdrawals().holdsUnstored();  // MG-4353: pressed again
+    stoppedRequest_ = false;
+    // What runs is stopped as soon as the withdrawal is in force, before the old entry is removed: that can wait for another program.
+    const auto w = shared_->withdraw(mg::ws::Withdrawal::of(p.provider, p.destination, p.model, "studio"), [&] {
+        {
+            std::lock_guard<std::mutex> l(sessionMutex_);
+            session_.erase(key);
+        }
+        tellRevoked({key});
+    });
     lastError_ = errorCodeOf(w);
     auto s = open(settingsFile_);
     s->remove(settingsKeyFor(key));  // an older build must not honour a revoked grant either
     s->sync();
-    stoppedRequest_ = false;
-    notify({key});
+    tellOver();
     auto result = resultOf(w, *shared_, had);
     result.stopped = stoppedRequest_;
     return result;
 }
 
 WithdrawalResult ConsentStore::revokeAll() {
+    // MG-4365: nothing before the withdrawal waits. Mock and replay consents of the command line count too. A file that can't be read
+    // at this moment may hold some: "there was none" would be a guess, and the listeners hear the empty key.
+    const auto stored = shared_->load(WhenHeld::GiveUp);
     std::vector<QString> keys;
-    if (auto pg = shared_->providerGrants(); pg.ok())
-        for (const auto& g : pg.value())
-            keys.push_back(QString::fromStdString(g.provider + "|" + g.destination + "|" + g.model));
-    // Mock and replay consents of the command line count too. A file that can't be read may hold some: "there was none" would be a guess.
-    const auto stored = shared_->load();
-    bool had = !stored.ok() || !stored.value().grants.empty() || shared_->withdrawals().holdsUnstored();
-    const auto w = shared_->withdraw(mg::ws::Withdrawal::all("studio"));  // MG-4365: before anything else
-    {
-        std::lock_guard<std::mutex> l(sessionMutex_);
-        for (const auto& [k, v] : session_) keys.push_back(k);
-        had = had || !session_.empty();
-        session_.clear();
+    if (stored.ok()) {
+        for (const auto& g : stored.value().grants)
+            if (g.kind == "provider") keys.push_back(QString::fromStdString(g.provider + "|" + g.destination + "|" + g.model));
+    } else {
+        keys.push_back(QString());
     }
+    bool had = !stored.ok() || !stored.value().grants.empty() || shared_->withdrawals().holdsUnstored();
+    stoppedRequest_ = false;
+    // What runs is stopped as soon as the withdrawal is in force, before the old entries are removed: that can wait for another program.
+    const auto w = shared_->withdraw(mg::ws::Withdrawal::all("studio"), [&] {
+        {
+            std::lock_guard<std::mutex> l(sessionMutex_);
+            for (const auto& [k, v] : session_) keys.push_back(k);
+            had = had || !session_.empty();
+            session_.clear();
+        }
+        {
+            std::lock_guard<std::recursive_mutex> l(listenersMutex_);
+            for (const auto& [id, listener] : listeners_)
+                if (!listener.key.isEmpty()) keys.push_back(listener.key);
+        }
+        tellRevoked(keys);
+    });
     lastError_ = errorCodeOf(w);
     auto s = open(settingsFile_);
     s->beginGroup("consent");
-    for (const auto& k : s->childKeys()) keys.push_back(s->value(k).toString());
-    s->remove("");
+    s->remove("");  // read at the start (importLegacy); an older build must not honour them either
     s->endGroup();
     s->sync();
-    {
-        std::lock_guard<std::recursive_mutex> l(listenersMutex_);
-        for (const auto& [id, listener] : listeners_)
-            if (!listener.key.isEmpty()) keys.push_back(listener.key);
-    }
-    stoppedRequest_ = false;
-    notify(keys);
+    tellOver();
     auto result = resultOf(w, *shared_, had);
     result.stopped = stoppedRequest_;
     return result;
@@ -248,7 +262,8 @@ void ConsentStore::undoGrant(const ConsentRequest& r) {
     auto s = open(settingsFile_);
     s->remove(settingsKeyFor(key));
     s->sync();
-    notify({key});
+    tellRevoked({key});
+    tellOver();
 }
 
 // MG-4218 FR-008: no window asks for a mock or replay grant today. The studio's own consents per song, for Claude Code and for the
@@ -317,19 +332,27 @@ void ConsentStore::removeRevocationListener(int id) {
     listeners_.erase(id);
 }
 
-void ConsentStore::notify(const std::vector<QString>& revoked) {
-    std::vector<QString> keys = revoked;
+std::vector<int> ConsentStore::listenerIds() const {
+    std::vector<int> ids;
+    for (const auto& [id, listener] : listeners_) ids.push_back(id);
+    return ids;
+}
+
+// MG-4353: a listener can remove others, so each is looked up again; its function is copied, because it can remove itself.
+void ConsentStore::tellRevoked(std::vector<QString> keys) {
     std::sort(keys.begin(), keys.end());
     keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
     std::lock_guard<std::recursive_mutex> l(listenersMutex_);
-    std::vector<int> ids;
-    for (const auto& [id, listener] : listeners_) ids.push_back(id);
-    // MG-4353: a listener can remove others, so each is looked up again; its function is copied, because it can remove itself.
+    const auto ids = listenerIds();
     for (const auto& key : keys)
         for (const int id : ids)
             if (const auto it = listeners_.find(id); it != listeners_.end())
                 if (const auto fn = it->second.revoked) fn(key);
-    for (const int id : ids)
+}
+
+void ConsentStore::tellOver() {
+    std::lock_guard<std::recursive_mutex> l(listenersMutex_);
+    for (const int id : listenerIds())
         if (const auto it = listeners_.find(id); it != listeners_.end())
             if (const auto fn = it->second.over) fn();
 }
