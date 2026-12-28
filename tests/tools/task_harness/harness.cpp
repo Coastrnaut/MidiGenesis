@@ -383,6 +383,11 @@ QWidget* Harness::keyTarget() {
 
 void Harness::expectDialog(std::function<void(QWidget*)> handler, const QString& name) { handlers_.push_back({std::move(handler), name}); }
 
+void Harness::ownDialog(QWidget* w) {
+    for (Own& o : own_)
+        if (w && !o.known && o.name == w->objectName()) o = {o.name, w, true};
+}
+
 void Harness::pollModal() {
     QWidget* w = QApplication::activeModalWidget();
     if (!w || inHandler_ || inSetup_ || w == lastModal_.data()) return;  // setup handles its own dialogs (MG-606)
@@ -395,8 +400,13 @@ void Harness::pollModal() {
     for (const auto& known : handledModals_)
         if (known.data() == w) return;
     handledModals_.push_back(w);
-    if (own_.contains(w->objectName())) return;
-    if (handlers_.empty() || (!handlers_.front().name.isEmpty() && handlers_.front().name != w->objectName())) {
+    ownDialog(w);
+    bool named = false;
+    for (const Own& o : own_) {
+        if (o.widget == w) return;
+        named = named || o.name == w->objectName();
+    }
+    if (named || handlers_.empty() || (!handlers_.front().name.isEmpty() && handlers_.front().name != w->objectName())) {
         error(QStringLiteral("unexpected dialog %1 '%2'").arg(QString::fromLatin1(w->metaObject()->className()), w->windowTitle()));
         if (auto* d = qobject_cast<QDialog*>(w)) d->done(QDialog::Rejected);
         return;

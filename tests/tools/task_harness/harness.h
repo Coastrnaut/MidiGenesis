@@ -115,8 +115,10 @@ public:
     // The next dialog goes to this handler. With `name`, its objectName, any other dialog is an error (MG-5296).
     void expectDialog(std::function<void(QWidget*)> handler, const QString& name = {});
     // MG-5296: a dialog that the journey opens and looks at itself. The poll may miss it when another one soon covers it, so it takes
-    // no handler.
-    void ownDialog(const QString& name) { own_ << name; }
+    // no handler. The name stands for one widget: the first that the poll sees, or the one that the journey names once it has it.
+    // Another one with that name is unexpected.
+    void ownDialog(const QString& name) { own_.push_back({name, {}, false}); }
+    void ownDialog(QWidget* w);
     bool waitFor(const std::function<bool()>& pred, int ms, const QString& what);  // not an interaction
     QWidget* keyTarget();
     // ---- oracles
@@ -153,7 +155,12 @@ private:
         QString name;
     };
     std::deque<Handler> handlers_;
-    QStringList own_;
+    struct Own {
+        QString name;
+        QPointer<QWidget> widget;
+        bool known;
+    };
+    std::vector<Own> own_;
     std::vector<QPointer<QWidget>> handledModals_;  // MG-606: modals handled in this run
     StepRecord* open();
     void closeOpen();
