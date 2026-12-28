@@ -10,6 +10,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -86,6 +87,8 @@ private:
 class ProofEPanel : public QWidget {
     Q_OBJECT
 public:
+    // Ruling 450: false while the song has no stored folder (set by the AI panel of the new-song window).
+    void setSongStored(bool stored) { songStored_ = stored; }
     ProofEPanel(ws::WorkspaceService& song, QWidget* parent = nullptr);
     ~ProofEPanel() override;
 
@@ -180,6 +183,7 @@ private:
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();
     std::vector<SavedReply> replies_;
+    QString callNote_;          // MG-4865: the call of a stopped send, with its number
     QStringList repeatsNotes_;  // MG-4369: Claude Code's own repeats in the sends of the running send, in plain words
     QString replyFolder_;
     std::function<bool(const QString&)> openFolder_;
@@ -191,12 +195,17 @@ private:
     CopyNotice* copyNotice_ = nullptr;
 
     ws::WorkspaceService* song_;
+    bool songStored_ = true;  // ruling 450
     std::shared_ptr<VerbTransport> transport_;
     bool pinned_ = false;
     std::function<bool(const QString&)> repairConfirm_;
     std::function<ai::personal::Choice(const QString&)> personalChoice_;  // MG-3450
     std::function<bool()> padBassGuard_;  // MG-1544
     std::function<QString()> beforeWrite_;
+    Status lockBeforeSend(const orch::sentence::Run& run) const;  // MG-4740: with the newest edits stored
+    bool lockedNow();  // MG-4740: true: a lock is in the way of the run, and the status says so
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
+    bool storedForSend();  // MG-4740: false: the edits could not be stored, and the status says so
     std::shared_ptr<orch::sentence::Run> run_;  // M2: a running send holds its own reference
     std::shared_ptr<VerbTransport> runTransport_;
     std::optional<orch::sentence::PreparedSend> pending_;
@@ -209,6 +218,8 @@ private:
     };
     std::optional<Offline> offline_;
     bool sending_ = false, stopped_ = false;
+    bool personStopped_ = false;  // MG-4866: the send ended by Cancel or Stop, not by a setting
+    std::shared_ptr<std::atomic<bool>> stopNow_ = std::make_shared<std::atomic<bool>>(false);  // MG-4805: stopped_ for the sending thread
 
     QLabel* route_ = nullptr;
     QPlainTextEdit* sentence_ = nullptr;

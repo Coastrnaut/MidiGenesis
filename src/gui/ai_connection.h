@@ -22,6 +22,7 @@
 #include <QPointer>
 #include <QString>
 #include <atomic>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -32,6 +33,7 @@
 #include "ai_connection_wiring.h"
 #include "ai_song_flow.h"
 #include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/contextual_actions.h"
@@ -57,6 +59,9 @@ class ContextAiActions;
 mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p);
 // The target accepted while looking for a local model (before a model is chosen).
 mg::ai::ProviderTarget localSearchTarget();
+// MG-4716: the Claude API route's data folder (`claude-api` beside the settings file, or in the app data folder when the
+// settings file is the default one). The route and the reopen notice both use it.
+std::filesystem::path verbApiFolder(const QString& settingsFile);
 
 class StudioAiConnection : public QObject {
     Q_OBJECT
@@ -101,6 +106,7 @@ public:
         Unchanged,      // "Local only" or Approved remote is stored: the model can be used as it is
         SetsLocalOnly,  // Offline is stored, or no mode: the model needs "Local only"
         AskWhich,       // the same, but the person has turned on Claude Code, which "Local only" refuses: they decide
+        AskWhichUnknown, // MG-4793: as AskWhich, but the settings file of Claude Code cannot be read, so it is not known
         EndsClaudeCode, // as SetsLocalOnly; Claude Code was turned off, but a song or request of it still runs and would end
     };
     LocalOfferMode localOfferMode() const;
@@ -112,6 +118,23 @@ public:
     // The MG-587 dialog bound to this window (settings file, credential store, consent store, MG-588 parameters). The
     // models port only answers while `contactAllowed()` (the person accepted Claude in this session).
     ConnectClaudeDialog* createConnectDialog(QWidget* parent);
+    // MG-2576 (T010): the reopen check of the saved Claude model against the model list kept at the last connect. Sends
+    // nothing. Old route (no kept list) and offline/local settings give no announcement.
+    mg::ai::ReopenCheck savedModelCheck() const;
+    // The person's answer to the reopen question: Yes stores the offered model (pinned when the retired one was pinned) and
+    // its MG-588 parameters; No changes nothing and the next AI step stays held (connect.saved_model_retired).
+    Result<qt::ProviderSettings> answerSavedModelCheck(const mg::ai::ReopenCheck& check, bool accept);
+    // MG-2576 (T014): asks whether the studio may look for a model server on this computer (objectName localLookQuestion:
+    // Allow, Do not allow; the default and Escape are Do not allow). Nothing is contacted before the answer; nothing is stored.
+    void askLocalLook(QWidget* parent, std::function<void(bool)> answered);
+    void setLocalLookAsk(std::function<bool()> a) { localLookAsk_ = std::move(a); }  // test seam: answers without the question
+    // Shows the announcement (objectName savedModelRetiredQuestion; Yes/No with an offer, OK without) when the check finds a
+    // retired saved model; called once when the studio opens.
+    void askSavedModelOnReopen();
+    // MG-2576 (T012): the steps of the last connect (File > Connect AI), built by connectFlowSteps; a local offer only for a
+    // loopback server. The settings AI section has no connect button until T014 decides what is asked before the local search.
+    mg::ai::ConnectFlow planConnectFlow(const std::optional<mg::ai::DetectedLocal>& detected);
+    const mg::ai::ConnectFlow& lastConnectFlow() const { return lastConnectFlow_; }
     // Claude accepted by the person in this session (set by the flow and by route()); read on worker threads.
     bool contactAllowedForClaude() const { return claudeAccepted_->load(); }
     void noteClaudeAccepted() { claudeAccepted_->store(true); }
@@ -128,6 +151,8 @@ public:
     // The same chain without touching the policy or asking anything (for labels); null provider when not configured.
     Route peek(qt::ProviderEntryPoint entry);
     AiSongFlow::Connection songConnection();
+    // MG-4443: `chain` for one user of it: its requests take turns with those of every other user.
+    std::shared_ptr<mg::ai::ModelProvider> oneAtATime(std::shared_ptr<mg::ai::ModelProvider> chain) const;
     // MG-3538: the answer limit and the cost estimate of a plan with this many layers, for the person to read before anything
     // is sent. Reads the settings only.
     QString planLimitsText(int layers) const;
@@ -196,7 +221,7 @@ private:
     std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
     QString chainKey_;
     Route chainRoute_;
-    std::shared_ptr<std::timed_mutex> chainTurn_;  // MG-4443: held by the one request that chain_ is sending
+    std::shared_ptr<std::timed_mutex> chainTurn_ = std::make_shared<std::timed_mutex>();  // MG-4443: held by the one request that chain_ is sending
     QString chainNetKey_;  // MG-4071: the network settings the kept chain was built with
     // MG-3655: the verb chain (entry studio_verb_api) is cached apart from the compose chain.
     std::shared_ptr<mg::ai::ModelProvider> verbChain_;
@@ -213,6 +238,7 @@ private:
     bool retireStaleVerbApiRoute();  // MG-4106: drops a kept session built with other settings; true if it did
     // MG-4260 FR-032: a dropped session sends nothing new, but its running request goes on under the settings it was sent with.
     // It is stopped only when the stored settings don't allow it any more (Offline, Local only, its host no longer approved).
+    void showPanelLimit(bool reached);  // MG-4866: the note in the status bar
     void leaveVerbApiRoute();
     void stopForbiddenVerbApiSends();
     void tellSendsAboutNewSettings() const;  // the panels say that a running request keeps its old settings
@@ -226,6 +252,8 @@ private:
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;
     QPointer<ContextAiActions> actions_;
+    mg::ai::ConnectFlow lastConnectFlow_;
+    std::function<bool()> localLookAsk_;  // MG-2576 (T014)
 };
 
 // "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected. MG-4279: it says

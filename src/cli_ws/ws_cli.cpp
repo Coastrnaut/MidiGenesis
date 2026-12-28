@@ -603,7 +603,7 @@ int cmdValidate(Ctx& c, const Args& a) {
     std::size_t branchCount = 0, versions = 0;
     auto svc = WorkspaceService::open(*store.value());
     if (!svc.ok()) {
-        problems.push_back(svc.error().code + ": " + svc.error().message);
+        problems.push_back(unreadableHistory(svc.error()));
     } else {
         auto branches = svc->branches();
         if (!branches.ok()) {
@@ -814,7 +814,8 @@ int cmdExport(Ctx& c, const Args& a) {
 }
 
 // ---------------- writable open (lock first) ----------------
-Result<OpenedWorkspace> openForWrite(const std::string& dir) {
+// MG-5235: an opening that upgraded an older song says so in one line on `err`.
+Result<OpenedWorkspace> openForWrite(const std::string& dir, std::ostream& err) {
     using R = Result<OpenedWorkspace>;
     auto opened = openWorkspaceDirectory(dir, kAppVersion);
     if (!opened.ok()) return opened.error();
@@ -823,13 +824,14 @@ Result<OpenedWorkspace> openForWrite(const std::string& dir) {
         return R::fail("ws.cli.in_use", "the workspace is open in " + who +
                                             "; nothing was written. Close it there (or wait until it is closed) and run the command again");
     }
+    if (const auto& copy = opened->store->migrationBackup()) err << songUpgradeLine(copy->manifest, copy->directory) << "\n";
     return opened;
 }
 
 // MG-878: write commands other than create and import never start a workspace. They refuse a missing folder or a
 // folder without the workspace database file (kDatabaseFileName) before the writable open (which takes the lock
 // and creates the database).
-Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
+Result<OpenedWorkspace> openExistingForWrite(const std::string& dir, std::ostream& err) {
     using R = Result<OpenedWorkspace>;
     std::error_code ec;
     const fs::path p = pathFromUtf8(dir);
@@ -837,7 +839,7 @@ Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
         return R::fail("ws.cli.not_found", "'" + dir + "' is not a song workspace directory; nothing was created (run create first for a new workspace)");
     if (!fs::is_regular_file(p / kDatabaseFileName, ec))
         return R::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created (run create first for a new workspace)");
-    return openForWrite(dir);
+    return openForWrite(dir, err);
 }
 
 // ---------------- backup, whole-song archive, restore (MG-1644) ----------------
@@ -874,7 +876,7 @@ int refuseCopy(Ctx& c, const Error& e) {
 int cmdBackup(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     const std::string dir = a.positional[0];
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     BackupRequest request;
     request.root = a.get("into", pathToUtf8(pathFromUtf8(dir) / kBackupDirectoryName));
@@ -900,7 +902,7 @@ int cmdBackup(Ctx& c, const Args& a) {
 }
 
 int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite, bool compact) {
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     ArchiveRequest request;
     request.target = pathToUtf8(target);
@@ -1061,7 +1063,7 @@ int cmdCreate(Ctx& c, const Args& a) {
     } else if (!fs::create_directories(p, ec) || ec) {
         return refuse(c, {"ws.cli.io", "cannot create the directory: " + ec.message()}, kExitIo);
     }
-    auto opened = openForWrite(dir);
+    auto opened = openForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto svc = WorkspaceService::create(*opened->store, a.get("title"));
     if (!svc.ok()) return refuse(c, svc.error());
@@ -1160,7 +1162,7 @@ int cmdHealth(Ctx& c, const Args& a) {
             svc.emplace(std::move(s).take());
         } else {  // MG-4050 (reader W): a history that cannot be read at all is a problem, never "ok"
             facts.integrity = IntegrityState::Problems;
-            facts.problems.push_back("history: " + s.error().code + ": the history cannot be read (" + s.error().message + ")");
+            facts.problems.push_back(unreadableHistory(s.error()));
         }
     }
     if (svc) {  // MG-4050: damage in the history stops saving like any other integrity problem
@@ -1244,6 +1246,14 @@ int cmdImport(Ctx& c, const Args& a) {
     }
     std::optional<LegacyFormat> format;
     if (!a.positional.empty()) {
+        // MG-1607: a zip archive (any name) is refused with what to do, before any folder is made; a missing or shorter file
+        // goes on to the errors of before.
+        if (auto head = midi::readFileBytes(a.positional[0], 64u * 1024u * 1024u); head.ok() && head.value().size() >= 4 && head.value()[0] == 'P' &&
+            head.value()[1] == 'K' && ((head.value()[2] == 3 && head.value()[3] == 4) || (head.value()[2] == 5 && head.value()[3] == 6)))
+            return refuse(c, {"ws.import.zip", "'" + pathToUtf8(pathFromUtf8(a.positional[0]).filename()) +
+                                                   "' is a zip archive, which is not imported; unzip it and import each .mid, .musicxml, .mgproj or .mgl file "
+                                                   "(a .mgarchive opens with midigenesis_ws restore); nothing was created"},
+                          kExitUsage);
         format = a.has("format") ? legacyFormatFromName(a.get("format")) : legacyFormatForPath(a.positional[0]);
         if (!format || *format == LegacyFormat::Journal)
             return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi, mgl or songtext (journals go to --journal)"},
@@ -1293,7 +1303,7 @@ int cmdImport(Ctx& c, const Args& a) {
     std::string workspaceId;
     std::optional<ImportOutcome> outcome;
     {
-        auto opened = openForWrite(dir);
+        auto opened = openForWrite(dir, c.err);
         if (!opened.ok()) {
             failure = opened.error();
         } else {
@@ -1448,7 +1458,7 @@ int cmdCandidate(Ctx& c, const Args& a) {
     if (!parsed.ok()) return refuse(c, {"ws.cli.usage", "the score file is not JSON (write one with midigenesis_ws candidate export " + dir + " --id " + parent + " --out FILE); nothing was kept"}, kExitUsage);
     auto score = compositionFromJson(parsed.value());
     if (!score.ok()) return refuse(c, {"ws.cli.usage", "the score file is not a score (" + score.error().message + "); nothing was kept"}, kExitUsage);
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -1497,7 +1507,7 @@ int cmdReimport(Ctx& c, const Args& a) {
     const std::string dir = a.positional[0], file = a.positional[1];
     if (sameOrInside(pathFromUtf8(file), pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace", "the MIDI file lies inside the song's folder; save it elsewhere. Nothing was changed"});
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -1585,7 +1595,7 @@ int cmdReference(Ctx& c, const Args& a) {
             return refuse(c, {"ws.cli.usage", std::string("--add needs --base, --reference, --licence, --declared-by, --url and --date (missing --") + k + "); nothing was written"},
                           kExitUsage);
     const LicenceDeclaration d{a.get("reference"), a.get("licence"), a.get("declared-by"), a.get("url"), a.get("date")};
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -1936,11 +1946,11 @@ struct AlbumSession {
     std::optional<WorkspaceService> service;
 };
 
-Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, bool write, const Args& a) {
+Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, bool write, const Args& a, std::ostream& err) {
     auto s = std::make_unique<AlbumSession>();
     WorkspaceStore* target = nullptr;
     if (write) {
-        auto o = openExistingForWrite(dir);
+        auto o = openExistingForWrite(dir, err);
         if (!o.ok()) return o.error();
         s->opened = std::move(o).take();
         s->store = s->opened.store;
@@ -2013,7 +2023,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (!fs::is_directory(fs::absolute(target, ec).parent_path(), ec))
             return refuse(c, {"ws.cli.io", "the folder that should hold the export does not exist; create it first"}, kExitIo);
     }
-    auto session = openAlbumSession(dir, write, a);
+    auto session = openAlbumSession(dir, write, a, c.err);
     if (!session.ok()) return refuse(c, session.error());
     WorkspaceService& svc = *session.value()->service;
     AlbumService albums(svc);
@@ -2445,7 +2455,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.usage", "--rounds must lie in 0..3"}, kExitUsage);
     if (custom) o.request = req;
     const std::string dir = a.positional[0];
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -2576,7 +2586,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     std::unique_ptr<HealthGuardedStore> guard;
     WorkspaceStore* target = nullptr;
     if (apply) {
-        auto o = openExistingForWrite(dir);
+        auto o = openExistingForWrite(dir, c.err);
         if (!o.ok()) return refuse(c, o.error());
         opened = std::move(o).take();
         store = opened.store;
@@ -2692,7 +2702,7 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     std::unique_ptr<HealthGuardedStore> guard;
     WorkspaceStore* target = nullptr;
     if (isWriteCommand(name)) {
-        auto o = openExistingForWrite(dir);
+        auto o = openExistingForWrite(dir, c.err);
         if (!o.ok()) return refuse(c, o.error());
         opened = std::move(o).take();
         store = opened.store;

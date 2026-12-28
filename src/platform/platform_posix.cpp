@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstring>
+#include <iterator>
 #include <thread>
 #include <vector>
 
@@ -47,6 +48,14 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
                       const std::function<void()>& check) {
     if (check) check();
     return replaceFile(tmp, target);
+}
+
+std::filesystem::path heldFile(const std::filesystem::path&) { return {}; }  // an open file stops nothing here (MG-5245)
+
+// A rename replaces read-only and open files here; only a folder stays in the way.
+Status checkReplaceable(const std::filesystem::path& target) {
+    std::error_code ec;
+    return std::filesystem::is_directory(target, ec) ? Status::fail("io.rename", "it is a folder") : okStatus();
 }
 
 std::optional<std::string> getEnv(std::string_view name) {
@@ -411,6 +420,9 @@ int flushNaming(const std::filesystem::path& target, std::string& sys) {
     sys = std::generic_category().message(e);
     return 2;
 }
+
+enum class Standing { Missing, Refused, Free, Held };  // as in platform.cpp; nobody asks here
+Standing standingOf(const std::filesystem::path&) { return Standing::Free; }
 
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (std::rename(tmp.c_str(), target.c_str()) != 0) {
@@ -834,6 +846,51 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0) return errno == ESRCH ? StopOutcome::not_alive : StopOutcome::failed;
     for (int i = 0; i < 500 && processStartTime(pid); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
     return StopOutcome::stopped;
+}
+
+// MG-4848: the stop key. The handler does only what a signal handler may do.
+static const int kKeySignals[] = {SIGINT, SIGHUP, SIGTERM, SIGALRM, SIGPIPE};
+static struct sigaction oldKey[std::size(kKeySignals)];
+
+static void onKeySignal(int signal) {
+    const int kept = errno;
+    // Of `... | tee log`, tee ends at the first Ctrl+C. The next line that this program prints must not end it.
+    if (signal == SIGPIPE) return;
+    if (signal == SIGALRM) StopKey::timeIsUp();
+    else StopKey::pressed(signal == SIGINT ? StopKey::Press::Key : StopKey::Press::Close);
+    errno = kept;
+}
+
+void StopKey::listen(bool on) {
+    if (!on) ::alarm(0);
+    for (std::size_t i = 0; i < std::size(kKeySignals); ++i) {
+        if (!on) {
+            ::sigaction(kKeySignals[i], &oldKey[i], nullptr);
+            continue;
+        }
+        struct sigaction act;
+        std::memset(&act, 0, sizeof act);
+        act.sa_handler = onKeySignal;
+        act.sa_flags = SA_RESTART;
+        sigemptyset(&act.sa_mask);  // no "::": a macro on macOS
+        ::sigaction(kKeySignals[i], nullptr, &oldKey[i]);
+        // nohup: a hang-up that is ignored stays ignored
+        if (kKeySignals[i] == SIGALRM || oldKey[i].sa_handler != SIG_IGN) ::sigaction(kKeySignals[i], &act, nullptr);
+    }
+}
+
+void StopKey::say(const char* text, std::size_t size) {
+    if (::write(STDERR_FILENO, text, size) < 0) return;  // nobody is left to read it
+}
+
+void StopKey::quitLater() { ::alarm(8); }
+void StopKey::quit() {
+    for (const auto& g : groups_)
+        if (const auto pid = static_cast<pid_t>(g.load()); pid > 0) {
+            ::kill(-pid, SIGKILL);
+            ::kill(pid, SIGKILL);  // it may not have made its group yet
+        }
+    ::_exit(5);
 }
 
 }  // namespace mg::platform

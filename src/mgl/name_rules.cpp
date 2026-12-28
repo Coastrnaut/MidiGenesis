@@ -196,7 +196,8 @@ std::vector<NameFinding> nameFindings(const Document& doc, const Document* paren
 std::vector<Diagnostic> nameDiagnostics(const std::vector<NameFinding>& findings) {
     std::vector<Diagnostic> out;
     for (const auto& f : findings) {
-        Diagnostic d;
+        // Filled in place, not copied in: GCC 15 (-Werror=maybe-uninitialized) misreads a local Diagnostic here.
+        Diagnostic& d = out.emplace_back();
         d.severity = Severity::Warning;
         d.code = f.code;
         d.message = f.message;
@@ -204,7 +205,6 @@ std::vector<Diagnostic> nameDiagnostics(const std::vector<NameFinding>& findings
         d.location = f.location;
         d.hint = f.code == kNameInvisibleCode ? "delete the invisible character; a workspace commit refuses it"
                                               : "rename the " + f.kind + "; a workspace commit refuses a reserved name";
-        out.push_back(std::move(d));
     }
     return out;
 }

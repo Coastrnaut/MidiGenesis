@@ -567,6 +567,7 @@ private slots:
     void mainWindowClosesAfterTheStop();
     void briefPartSaysWhereTheSongIs();
     void twoAnswersOfOneWrite();
+    void paidWriteWithAnUnsentRepair();
     void unusedBriefAnswerOutlivesOtherWrites();
     void briefAnswerWhoseSongIsGone_data();
     void briefAnswerWhoseSongIsGone();
@@ -574,6 +575,7 @@ private slots:
     void briefPartStoresTheNewSong();
     void storedSongKeepsTheWindowForOtherAnswers();
     void stoppedWholeAnswerThatWasNotSaved();
+    void stoppedAnswerFileIsNamed();  // MG-4865
     void cliCutOffReplyNotUsed();     // MG-4619
     void cliEmptyReplyNotDeclined();  // MG-4619
     void askNoStopReasonMarked();     // MG-4619
@@ -1194,7 +1196,16 @@ void TestVerbReplyKept::deleteTheReply() {
     apiPerson.answers(apiPanel);
     apiPanel.setTransport(api.transport);
     apiPanel.show();
+    // MG-4774: the outcome after a cut-off line stands on a line of its own.
+    const QString apiOutcomes = api.project(*s.svc) + "/outcomes.jsonl";
+    QVERIFY(QDir().mkpath(api.project(*s.svc)));
+    {
+        QFile f(apiOutcomes);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"arm\":") == 7);
+    }
     QVERIFY(prepareSection(apiPanel, *s.svc) && sendAndWait(apiPanel));
+    const QByteArray apiOutcome = cli::readAll(apiOutcomes);
+    QVERIFY2(apiOutcome.startsWith("{\"arm\":\n{") && Json::parse(apiOutcome.split('\n')[1].toStdString()).ok(), apiOutcome.constData());
     const QString apiRecord = api.project(*s.svc) + "/calls.jsonl";
     const QByteArray apiCalls = cli::readAll(apiRecord);
     QCOMPARE(apiCalls.count('\n'), 2);
@@ -1420,9 +1431,10 @@ void TestVerbReplyKept::stoppedCodeSendKeepsThePlace() {
         QVERIFY(panel.prepareAiBrief());
         QVERIFY(!panel.confirmSend());
         const QString text = panel.statusText();
-        QVERIFY2(text.contains("proof_e.send_cancelled"), qPrintable(text));
-        QVERIFY2(text.startsWith(reply == Reply::None ? "The AI brief did not arrive (" : "The AI brief was not used ("), qPrintable(text));
-        const QString end = saved ? lastWords(file) : reply == Reply::NotSaved ? QStringLiteral(" The reply could not be saved.") : QStringLiteral("It is not resent.");
+        QCOMPARE(panel.run()->code, std::string("proof_e.send_cancelled"));
+        const QString said = QStringLiteral("Cancelled. It is never sent again. Press \"Close the open send\" when you have checked it.");  // MG-5256
+        QVERIFY2(text.startsWith(QStringLiteral("Call 1 was started with Claude Code and counts as a call. ")) && text.contains(said), qPrintable(text));  // MG-4865
+        const QString end = saved ? lastWords(file) : reply == Reply::NotSaved ? QStringLiteral(" The reply could not be saved.") : said;
         QVERIFY2(text.endsWith(end), qPrintable(text));
         QCOMPARE(panel.replyFolderButton()->isHidden(), !saved);
     }
@@ -1804,6 +1816,38 @@ void TestVerbReplyKept::twoAnswersOfOneWrite() {
     QVERIFY(!inAnyFile(tmp.path(), noRepair));
 }
 
+// MG-4865: a paid Write brings a chart with errors; the person agrees to a repair and closes its send window. The words about the
+// repair don't deny the Write. Planted fault: "so nothing was sent".
+void TestVerbReplyKept::paidWriteWithAnUnsentRepair() {
+    QTemporaryDir tmp;
+    Song s(false);
+    Cli code(tmp, *s.svc, "unused");
+    QVERIFY(code.ok);
+    int windows = 0;
+    auto cli = std::make_shared<CliRouteVerbTransport>(code.route, tmp.filePath("data"), [&](CliSendPreviewDialog&) -> std::optional<qt::CliSendOutcome> {
+        if (++windows > 1) return std::nullopt;  // closed before Send
+        qt::CliSendOutcome o;
+        o.started = true;
+        o.callNumber = 1;
+        o.response.ok = true;
+        o.response.text = proofFile("write_industrial_error.txt");
+        return o;
+    });
+    AiVerbPanel panel(*s.svc, "main");
+    panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    ProofEPanel* brief = panel.proofE();
+    int repairs = 0;
+    brief->setRepairConfirm([&](const QString&) { return repairs++ == 0; });
+    panel.setTransport(cli);
+    brief->setSentence(kMetal);
+    QVERIFY(brief->localBrief() && brief->write());
+    QVERIFY(!brief->confirmSend());
+    QCOMPARE(windows, 2);
+    const QString said = brief->statusText();
+    QVERIFY2(said.contains("The window was closed before Send, so this request was not sent."), qPrintable(said));
+    QVERIFY2(!said.contains("nothing was sent", Qt::CaseInsensitive), qPrintable(said));
+}
+
 // Carried over from MG-3939's briefReplyAskedBeforeWriteOrDiscard: an AI brief that could not be used stays in the window through
 // a refused Write (brief.unresolved), an offline Write and the Discard of that offline song, none of which drops it, so none asks.
 void TestVerbReplyKept::unusedBriefAnswerOutlivesOtherWrites() {
@@ -1987,6 +2031,33 @@ void TestVerbReplyKept::storedSongKeepsTheWindowForOtherAnswers() {
     QCOMPARE(person.asked.size(), 2);
 }
 
+// MG-4865 US2.2: a stopped call names the file with what had arrived: the reply, or the raw stream when there is no reply.
+void TestVerbReplyKept::stoppedAnswerFileIsNamed() {
+    QTemporaryDir tmp;
+    Song s;
+    Cli code(tmp, *s.svc, "unused");
+    QVERIFY(code.ok);
+    for (const bool whole : {false, true}) {
+        const QString reply = tmp.filePath("replies/call-7.txt"), stream = tmp.filePath("replies/call-7.stream.jsonl");
+        auto stopped = std::make_shared<CliRouteVerbTransport>(code.route, tmp.filePath("data"), [&](CliSendPreviewDialog&) -> std::optional<qt::CliSendOutcome> {
+            qt::CliSendOutcome o;
+            o.started = true;
+            o.callNumber = 7;
+            o.response.failure.kind = ai::FailureKind::Cancelled;
+            o.streamPath = stream;
+            if (whole) o.replyPath = reply;
+            return o;
+        });
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(stopped);
+        QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+        const QString said = panel.statusText();
+        QVERIFY2(said.startsWith("Cancelled. Call 7 was started with Claude Code and counts as a call."), qPrintable(said));
+        QCOMPARE(said.contains(shown(stream)), !whole);
+        QCOMPARE(said.contains(shown(reply)), whole);
+    }
+}
+
 // Claude Code: the answer was whole when the person stopped the request, and its file could not be written.
 // Planted fault: the text is not handed over.
 void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
@@ -2010,7 +2081,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     panel.setTransport(stopped);
     const std::string before = dumpOf(*s.svc);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
-    QVERIFY2(panel.statusText().startsWith("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
+    QVERIFY2(panel.statusText().startsWith("Cancelled. Call 1 was started with Claude Code and counts as a call. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
              qPrintable(panel.statusText()));
     QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
     QVERIFY(!panel.preview()->applyEnabled());
@@ -2019,6 +2090,8 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     panel.proofE()->setSentence(kBand);
     QVERIFY(panel.proofE()->prepareAiBrief() && !panel.proofE()->confirmSend());
     QVERIFY2(panel.proofE()->statusText().endsWith(QStringLiteral(" The reply could not be saved. ") + kOnlyHere), qPrintable(panel.proofE()->statusText()));
+    // MG-4865: the call comes first, before "nothing is resent". Planted fault: the reason comes first.
+    QVERIFY2(panel.proofE()->statusText().startsWith("Call 1 was started with Claude Code and counts as a call. "), qPrintable(panel.proofE()->statusText()));
     QCOMPARE(panel.proofE()->findChild<AiAnswerBox*>("proofEAnswerBox1")->shownText().toStdString(), reply);
     QCOMPARE(dumpOf(*s.svc), before);
 }
@@ -2219,8 +2292,30 @@ void TestVerbReplyKept::askNoStopReasonMarked() {
     }
 }
 
-// MG-4619 FR-012: Write over Claude Code with a reply cut at the output limit: no song on the draft, the reason said, and Claude
-// Code started once. Planted fault P12: the dispatcher sends again on route.cli.reply_cut_off.
+// Passes everything on and counts the sends. The count of program starts alone does not show
+// a second send (plant P12 stayed green on it).
+class CountingTransport : public VerbTransport {
+public:
+    explicit CountingTransport(std::shared_ptr<VerbTransport> inner) : inner_(std::move(inner)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    bool keptInSongRecord() const override { return inner_->keptInSongRecord(); }
+    bool replaced() const override { return inner_->replaced(); }
+    VerbSendResult send(const ai::verbs::VerbRequest& request) override {
+        ++sends;
+        return inner_->send(request);
+    }
+    void cancel() override { inner_->cancel(); }
+    void recordOutcome(const ai::verbs::VerbOutcome& outcome) override { inner_->recordOutcome(outcome); }
+    void setProject(const std::string& projectId, const QString& projectDir) override { inner_->setProject(projectId, projectDir); }
+    std::atomic<int> sends{0};
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+};
+
+// MG-4619 FR-012: Write over Claude Code with a reply cut at the output limit: no song on the draft, the reason said, one send and
+// one start of Claude Code. Planted fault P12: the dispatcher sends again on route.cli.reply_cut_off.
 void TestVerbReplyKept::cutOffWriteNotResent() {
     QTemporaryDir tmp;
     Song s(false);
@@ -2233,12 +2328,14 @@ void TestVerbReplyKept::cutOffWriteNotResent() {
     QVERIFY(code.ok);
     const std::string before = dumpOf(*s.svc);
     ProofEPanel panel(*s.svc);
-    panel.setTransport(code.transport);
+    const auto counted = std::make_shared<CountingTransport>(code.transport);
+    panel.setTransport(counted);
     panel.setSentence(QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break"));
     QVERIFY2(panel.localBrief(), qPrintable(panel.statusText()));
     QVERIFY2(panel.write(), qPrintable(panel.statusText()));
     panel.setRepairConfirm([](const QString&) { return true; });
     QVERIFY(!panel.confirmSend());
+    QCOMPARE(counted->sends.load(), 1);
     const QString status = panel.statusText();
     // the core names a failed write send (proof_e.send_failed); the cut reason of the transport is not shown there (open: T019 wants
     // route.cli.reply_cut_off in the status, which needs a new sentence)

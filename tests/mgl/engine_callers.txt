@@ -42,7 +42,7 @@ src/gui/brief_editor.cpp | 1 | warns | the lines of the generator in the result 
 src/gui/composer_session.cpp | 6 | tells | behind the status of the session, at the start and after a resume; three calls only ask for a lock in the way or make the fixed first plan
 src/gui/composer_workbench.cpp | 1 | tells | after a plan is loaded
 src/gui/document.cpp | 1 | tells | keeps the list for the plan editor
-src/gui/mainwindow.cpp | 3 | warns | one notice for each part after composing
+src/gui/mainwindow.cpp | 4 | warns | one notice for each part after composing, also from a kept plan (MG-4802)
 src/gui/mgl_editor.cpp | 1 | tells | after a plan is applied
 src/mcp/protocol/schema_pattern.cpp | 3 | other function | compiles a search pattern
 src/mcp/studio/studio_lab_propose_fuzz.cpp | 1 | nobody | the built-in probe song of studio lab propose-fuzz; its notes are only compared before and after each argument

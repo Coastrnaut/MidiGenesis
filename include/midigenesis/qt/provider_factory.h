@@ -100,9 +100,12 @@ struct ProviderChainOptions {
     std::optional<mg::ai::PrivacyPolicy> privacy;
     // MG-176: nullopt -> unlimited, ledger only, no automatic rate-limit retry.
     std::optional<mg::ai::BudgetLimits> budget;
-    // MG-4280: when set, the budget layer starts from the session's `used` ledger. The caller holds the session's `turn`
-    // while it builds and uses the chain, and stores budgetLedger() back afterwards.
-    std::shared_ptr<mg::ai::BudgetSession> budgetSession;
+    // MG-4822: after a rate limit the chain keeps its next request back until the wait that the provider named has passed
+    // (MG-1363's RetryPolicy::holdNextAfterRateLimit; at most maxRetryWaitMs, else budget.rate_limit_wait). Nothing is resent.
+    // Useful only for a chain that sends more than one request.
+    bool holdNextAfterRateLimit = false;
+    // MG-4354: the count the limits are checked against, shared by every chain that is given it, also at the same time.
+    std::shared_ptr<mg::ai::SpendCount> spendCount;
     mg::ai::PriceTable prices;
     mg::ai::OverCapApprover approver;
     // RP-179 C12-R1: the person's recorded approval (Provider studio, "Send to a billable model without a price") to
@@ -111,6 +114,8 @@ struct ProviderChainOptions {
     // endpoint); without this approval such a request is refused before sending with budget.price_missing.
     bool unpricedApproved = false;
     std::function<std::string()> accountLabel;
+    // MG-1337: the per-request cost record sink of the budget layer (real_validation --spend-records); empty = no record.
+    mg::ai::SpendRecorder spendRecorder;
     // Key-file account failover (Claude only).
     std::shared_ptr<mg::ai::AccountPool> accounts;
     mg::ai::AccountFailoverProvider::NoticeSink accountNotices;
@@ -204,9 +209,13 @@ public:
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;  // never throws
     // MG-4314: what this chain's privacy step would refuse; asks no other layer and sends nothing.
     std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override;
+    // MG-4765: the refusal that every request of this chain gets because its model has no price. Sends nothing.
+    std::optional<mg::ai::ProviderFailure> priceRefusal() const { return budget_ ? budget_->priceRefusal() : std::nullopt; }
     void cancel() override;
     // MG-832: a cancel stops one request; the send it stopped resets every layer (resetCancel) when it ends.
     void resetCancel() override;
+    std::int64_t waitBeforeSendMs() const override;  // MG-4822: asked of the budget layer, the only one that holds a request
+    std::int64_t pauseBeforeNextMs() const override;
     // Same semantics as OpenAiCompatibleProvider::complete: the configured model and output limit; on failure the
     // configured model is reported.
     mg::ai::ProviderResponse complete(const std::string& system, const std::string& user) override;

@@ -1,11 +1,14 @@
 // MG-3023: the section energy preview lists, per section, the parts entering and leaving and the controller motions,
 // beside the energy curve's target and measured energy. Modes: layers (the planted four-section song and the edge
-// cases) and planted (a preview with the motions or the exits removed must be rejected). The song is made up.
+// cases), planted (a preview with the motions or the exits removed must be rejected) and timing (SC-003, wall clock: its
+// own serial test outside the gate). The songs are made up.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/arrange/energy_curve.h"
@@ -70,6 +73,24 @@ bool matchesPlanted(const std::vector<SectionPreviewRow>& rows) {
     return m.part == "Pad 1" && m.name == "volume" && m.number == 7 && m.first == 70 && m.last == 110 && m.lowest == 70 && m.highest == 110 && m.direction == "up";
 }
 
+// 25 sections of 8 bars, 16 parts, an expression event in every bar of every part.
+Composition bigSong() {
+    Composition big;
+    for (int i = 0; i < 25; ++i) {
+        Section s;
+        s.label = "s" + std::to_string(i);
+        s.startBar = i * 8;
+        s.bars = 8;
+        big.sections.push_back(s);
+    }
+    for (int t = 0; t < 16; ++t) {
+        auto tr = part("T" + std::to_string(t), TrackRole::Piano, (t * 8) % 200, 200);
+        for (int b = 0; b < 200; ++b) tr.controls.push_back({b * kBar, ControlType::ControlChange, 11, (b * 7) % 128});
+        big.tracks.push_back(tr);
+    }
+    return big;
+}
+
 int layers() {
     const auto song = planted();
     const std::string curveBefore = buildEnergyCurve(song).value().text();
@@ -104,32 +125,37 @@ int layers() {
     Composition none = planted();
     none.sections.clear();
     EP_CHECK(sectionEnergyPreview(none).value().empty() && sectionEnergyPreviewText({}) == "no declared sections\n");
-    // 200 bars x 16 tracks under 100 ms.
-    Composition big;
-    for (int i = 0; i < 25; ++i) {
-        Section s;
-        s.label = "s" + std::to_string(i);
-        s.startBar = i * 8;
-        s.bars = 8;
-        big.sections.push_back(s);
+    // A stored song may hold its sections and controller events in any order: the rows still come in song order, with the
+    // same parts entering and leaving and the same motion.
+    auto mixed = planted();
+    std::swap(mixed.sections[0], mixed.sections[2]);
+    std::swap(mixed.sections[1], mixed.sections[3]);
+    std::reverse(mixed.tracks[2].controls.begin(), mixed.tracks[2].controls.end());
+    const auto inOrder = sectionEnergyPreview(mixed).value();
+    EP_CHECK(matchesPlanted(inOrder) && sectionEnergyPreviewText(inOrder) == text);
+    EP_CHECK(inOrder[0].label == "intro" && inOrder[0].index == 2 && inOrder[3].label == "outro" && inOrder[3].index == 1);
+    // A 200-bar, 16-track song: one row per section, the same with a curve already built; its time is the timing mode's.
+    const auto big = bigSong();
+    const auto bigRows = sectionEnergyPreview(big).value();
+    EP_CHECK(bigRows.size() == 25 && bigRows[24].startBar == 192 && bigRows[24].motions.size() == 16);
+    EP_CHECK(sectionEnergyPreviewText(bigRows) == sectionEnergyPreviewText(sectionEnergyPreview(big, buildEnergyCurve(big).value())));
+    return 0;
+}
+
+int timing() {
+    const auto big = bigSong();
+    double best = 1e9, bestCurve = 1e9;
+    for (int run = 0; run < 5; ++run) {
+        const auto t0 = std::chrono::steady_clock::now();
+        const auto rows = sectionEnergyPreview(big);  // the energy curve included, as SC-003 reads
+        best = std::min(best, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+        EP_CHECK(rows.ok() && rows.value().size() == 25);
+        const auto t1 = std::chrono::steady_clock::now();
+        EP_CHECK(buildEnergyCurve(big).ok());
+        bestCurve = std::min(bestCurve, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count());
     }
-    for (int t = 0; t < 16; ++t) {
-        auto tr = part("T" + std::to_string(t), TrackRole::Piano, (t * 8) % 200, 200);
-        for (int b = 0; b < 200; ++b) tr.controls.push_back({b * kBar, ControlType::ControlChange, 11, (b * 7) % 128});
-        big.tracks.push_back(tr);
-    }
-    // SC-003: the preview's own work beside the curve the panel already holds (the MG-441 curve is timed apart).
-    const auto t1 = std::chrono::steady_clock::now();
-    const auto bigCurve = buildEnergyCurve(big);
-    const auto curveMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
-    EP_CHECK(bigCurve.ok());
-    const auto t0 = std::chrono::steady_clock::now();
-    const auto bigRows = sectionEnergyPreview(big, bigCurve.value());
-    const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    EP_CHECK(bigRows.size() == 25);
-    EP_CHECK(sectionEnergyPreviewText(bigRows) == sectionEnergyPreviewText(sectionEnergyPreview(big).value()));
-    std::printf("energy_preview_check: 200 bars x 16 tracks: preview %.1f ms beside the energy curve's %.1f ms\n", ms, curveMs);
-    EP_CHECK(ms < 100.0);
+    std::printf("energy_preview_check: 200 bars x 16 tracks, best of 5: preview with its energy curve %.1f ms, the curve alone %.1f ms\n", best, bestCurve);
+    EP_CHECK(best < 100.0);
     return 0;
 }
 
@@ -158,6 +184,11 @@ MG_TEST_MAIN_ARGS(energy_preview_check, int argc, char** argv) {
         return 0;
     }
     if (mode == "planted") return plantedMode();
+    if (mode == "timing") {
+        if (timing() != 0) return 1;
+        std::printf("energy_preview_check: OK timing\n");
+        return 0;
+    }
     std::printf("energy_preview_check: unknown mode '%s'\n", mode.c_str());
     return 2;
 }

@@ -3069,6 +3069,57 @@ Output schema (`result`):
     "active": {
       "type": "string"
     },
+    "carryovers": {
+      "description": "MG-1377: requests a key refused for credit, one row each; absent when none",
+      "items": {
+        "properties": {
+          "charged_usd": {
+            "type": "number"
+          },
+          "from": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "refused_at": {
+            "type": "string"
+          },
+          "released_usd": {
+            "type": "number"
+          },
+          "reserved_usd": {
+            "type": "number"
+          },
+          "state": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "used_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "state",
+          "refused_at",
+          "used_at",
+          "released_usd",
+          "reserved_usd",
+          "charged_usd",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "combined_cap_usd": {
       "type": "number"
     },
@@ -3926,6 +3977,41 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "call_limit": {
+      "description": "not in a dry run: requests counted at the provider against the run's own count, the reserved requests and the limit (max turns plus one final request without tools); reasons holds a code for each mismatch, and a failed check changes nothing else",
+      "properties": {
+        "at_provider": {
+          "type": "integer"
+        },
+        "counted": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reserved": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ok",
+        "limit",
+        "at_provider",
+        "counted",
+        "reserved",
+        "reasons"
+      ],
+      "type": "object"
+    },
     "content_scope": {
       "enum": [
         "literal_notes",
@@ -4877,8 +4963,14 @@ Output schema (`result`):
     "role": {
       "type": "string"
     },
+    "role_answer": {
+      "type": "string"
+    },
     "schema": {
       "type": "string"
+    },
+    "spoke": {
+      "type": "boolean"
     },
     "state": {
       "enum": [
@@ -4908,6 +5000,12 @@ Output schema (`result`):
         "metrics"
       ],
       "type": "object"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "why_not": {
+      "type": "string"
     }
   },
   "required": [
@@ -4986,6 +5084,9 @@ Output schema (`result`):
             "type": "string"
           },
           "role": {
+            "type": "string"
+          },
+          "role_answer": {
             "type": "string"
           },
           "state": {
@@ -5125,8 +5226,14 @@ Output schema (`result`):
     "role": {
       "type": "string"
     },
+    "role_answer": {
+      "type": "string"
+    },
     "schema": {
       "type": "string"
+    },
+    "spoke": {
+      "type": "boolean"
     },
     "state": {
       "enum": [
@@ -5156,6 +5263,12 @@ Output schema (`result`):
         "metrics"
       ],
       "type": "object"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "why_not": {
+      "type": "string"
     }
   },
   "required": [

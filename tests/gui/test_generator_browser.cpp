@@ -225,11 +225,11 @@ void TestGeneratorBrowser::keyboardPreviewCompareApplyUndo() {
     QVERIFY(doc.canUndo());
     doc.undo();
     QCOMPARE(dump(doc.comp()), original);
-    // Reset parameters (Alt+R) restores declared defaults.
+    // Reset parameters (Alt+Z) restores declared defaults.
     auto* density = p.findChild<QDoubleSpinBox*>("generatorParam_density");
     QVERIFY(density);
     density->setValue(density->minimum());
-    QTest::keyClick(&p, Qt::Key_R, Qt::AltModifier);
+    QTest::keyClick(&p, Qt::Key_Z, Qt::AltModifier);
     gen::ParamSpec spec{};
     const auto archInfo = gen::GeneratorRegistry::builtin().info("contour_arch").value();
     for (const auto& ps : archInfo.params) if (ps.name == "density") spec = ps;
@@ -360,7 +360,7 @@ void TestGeneratorBrowser::accessibleNamesAndDock() {
     // MAC-TEST-022: the description uses native key text, which on macOS is the symbol form (for example ⌥P).
     const std::pair<const char*, Qt::Key> buttonKeys[] = {{"generatorPreview", Qt::Key_P}, {"generatorKeepA", Qt::Key_K},
                                                           {"generatorKeepB", Qt::Key_B},   {"generatorApply", Qt::Key_A},
-                                                          {"generatorExport", Qt::Key_X},  {"generatorResetParams", Qt::Key_R}};
+                                                          {"generatorExport", Qt::Key_X},  {"generatorResetParams", Qt::Key_Z}};
     for (const auto& [name, key] : buttonKeys) {
         auto* b = p.findChild<QAbstractButton*>(name);
         QVERIFY2(b && b->accessibleDescription().contains(QKeySequence(Qt::ALT | key).toString(QKeySequence::NativeText)), name);

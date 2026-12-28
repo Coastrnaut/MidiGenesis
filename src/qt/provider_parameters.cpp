@@ -188,4 +188,37 @@ Result<mg::ai::DerivedParameters> ProviderParameterStore::applyChanges(ProviderK
 
 Result<mg::ai::DerivedParameters> ProviderParameterStore::reset(ProviderKind k) { return applyOverrides(k, {}); }
 
+QString limitScopeText() {
+    return QStringLiteral("The limits count what all pages of this window used since this window opened. A composer run that is going keeps the limits it "
+                          "started with. Claude Code is not counted here; it has its own usage limits.");
+}
+
+std::optional<mg::ai::BudgetLimits> parameterLimits(const QString& settingsFile, mg::ai::ProviderKind k) {
+    const ProviderParameterStore store(settingsFile);
+    const auto p = store.current(k);
+    std::optional<mg::ai::BudgetLimits> l;
+    if (p) l = mg::ai::budgetLimitsFrom(*p);
+    // What is stored and cannot be read is not "no limit": a paid request is refused until the person connects again.
+    const auto s = qt::openUserSettings(settingsFile);
+    const auto readable = [&s, k](const char* name, auto read) {
+        if (!s->contains(key(k, name))) return true;
+        const auto j = readJson(*s, key(k, name));
+        return j && read(*j).ok();
+    };
+    if ((!p && (s->contains(key(k, "metadata")) || s->contains(key(k, "derived")))) || !readable("overrides", mg::ai::overridesFromJson)) {
+        if (!l) l.emplace();
+        l->unconfirmed = mg::ai::kParametersUnreadable;
+    }
+    return l;
+}
+
+QString parameterLimitsKey(const QString& settingsFile) {
+    QString key;
+    for (const auto k : {ProviderKind::Claude, ProviderKind::LocalCompatible})
+        if (const auto l = parameterLimits(settingsFile, k))
+            key += QStringLiteral("%1 %2 %3;").arg(l->maxRequests).arg(l->maxTotalTokens).arg(QString::fromStdString(l->unconfirmed));
+        else key += QLatin1Char(';');
+    return key;
+}
+
 }  // namespace mg::qt

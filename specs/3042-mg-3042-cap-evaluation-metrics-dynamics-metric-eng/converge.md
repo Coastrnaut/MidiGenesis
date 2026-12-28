@@ -26,3 +26,15 @@ NOT    analyze --all shows no dynamics key
 TEST   cli.analyze_dynamics (gate tier), runs the binary
 ```
 Planted fault: planted-mg3042-controller-swell-ignored.patch.
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, SC-005 | src/cli/main.cpp | cli.analyze_dynamics (t1.log:89), cli.analyze_all_metrics (t1.log:148), core.metrics_identity_w1 (t1.log:210), cli.r6_studio_analyze_seeds (t1.log:211) |
+| FR-002, FR-003, SC-001 | dynamics_report.cpp: hasSwell, controller readings by time | analysis.dynamics_report_swell (t1.log:123) |
+| FR-004, SC-002 | dynamics_report.cpp: onsets | analysis.dynamics_report_accents (t1.log:126) |
+| FR-005, SC-003 | dynamics_report.cpp: role loops | analysis.dynamics_report_levels (t1.log:125) |
+| FR-006, SC-004 | dynamics_report_check.cpp planted | analysis.dynamics_report_planted (t1.log:129) |

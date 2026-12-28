@@ -36,9 +36,13 @@ struct EarlierSend {
     std::string at;  // UTC, as recorded
     std::string to;  // the AI and its model
 };
-Result<std::vector<EarlierSend>> earlierSends(WorkspaceStore& store, const std::string& folder);
+struct EarlierSends {
+    std::vector<EarlierSend> sends;
+    std::size_t damagedLines = 0;  // MG-4774: lines of the Claude Code record that can't be read, each perhaps one more send
+};
+Result<EarlierSends> earlierSends(WorkspaceStore& store, const std::string& folder);
 // What a person reads when they mark something: what the mark does, what it doesn't, and the earlier sends (at most 5, the newest first).
-std::string privateMarkNotice(const Result<std::vector<EarlierSend>>& sends);
+std::string privateMarkNotice(const Result<EarlierSends>& sends);
 
 // The present marks through a store opened just for this question. Never fails: see above.
 PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open);

@@ -1939,12 +1939,14 @@ Result<MigrationBackupInfo> writeMigrationBackup(SqliteWorkspaceStore& store, co
         out.flush();
         if (!out) return refuse("the manifest cannot be written");
     }
-    fs::rename(staging, finalDir, ec);
-    if (ec) return refuse("the copy could not be published");
+    if (const auto s = platform::renameFolder(staging, finalDir); !s.ok())  // MG-5245
+        return refuse("the copy could not be finished: " + s.error().message);
     cleanup.armed = false;
     auto verified = verifyMigrationBackupFolder(pathToUtf8(finalDir));
     if (!verified.ok() || !(verified.value() == m)) {
-        fs::remove_all(finalDir, ec);  // an unverified copy is not kept as if it were one
+        // An unverified copy is not kept as if it were one. MG-5245: it loses its final name first, so that no part of it can stay under that.
+        if (platform::renameFolder(finalDir, staging).ok()) cleanup.armed = true;
+        else fs::remove_all(finalDir, ec);
         return refuse("the published copy does not verify");
     }
     return MigrationBackupInfo{pathToUtf8(finalDir), m};

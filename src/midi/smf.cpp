@@ -1162,6 +1162,22 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             tr.sourceChannel = ch;
             tr.sourceTrack = static_cast<int>(ti);  // MG-2177
             rep.sourceTracks.push_back({tr.id, static_cast<int>(ti), name});
+            // MG-1606: a later instrument on this channel cannot become its own part here; each change after the first note is told.
+            if (!tr.notes.empty()) {
+                Tick firstNote = tr.notes.front().start;
+                for (const Note& n : tr.notes) firstNote = std::min(firstNote, n.start);
+                std::vector<const ControlEvent*> programs;
+                for (const ControlEvent& ce : tr.controls)
+                    if (ce.type == ControlType::ProgramChange) programs.push_back(&ce);
+                std::stable_sort(programs.begin(), programs.end(), [](const ControlEvent* a, const ControlEvent* b) { return a->tick < b->tick; });
+                int current = tr.program;
+                for (const ControlEvent* ce : programs) {
+                    if (ce->tick > firstNote && ce->a != current)
+                        rep.warnings.push_back({kChannelInstrumentChange, "channel " + std::to_string(ch + 1) + " changes instrument; its notes stay in one part",
+                                                static_cast<int>(ti), ce->tick, "instrument " + std::to_string(current + 1) + " -> " + std::to_string(ce->a + 1)});
+                    current = ce->a;
+                }
+            }
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
         }
@@ -1249,6 +1265,8 @@ bool isPlausibilityWarning(const std::string& code) {
     return code == "import.tempo_out_of_range" || code == "import.meter_zero_numerator" ||
            code == "import.meter_denominator_out_of_range" || code == "import.too_long";
 }
+
+bool isPlacedImportWarning(const std::string& code) { return isPlausibilityWarning(code) || code == kChannelInstrumentChange; }
 
 std::string describeImportWarning(const ImportWarning& w) {
     std::string s = w.code;

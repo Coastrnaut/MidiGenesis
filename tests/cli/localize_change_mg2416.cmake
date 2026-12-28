@@ -2,7 +2,10 @@
 # cluster C#5 D5 F#5 G#5 in bar 6 on the BELL part), then `metric_tool localize-change` (the test tool route the spec
 # names) prints where the change landed: bar index 5 (0-based, as MG-272 numbers bars) is the only changed bar, four notes
 # were added there, it is ranked first for harmony.dissonance_rate and forms one region; an unknown metric is refused
-# with localization.unknown_metric. Nothing is written: both projects keep their bytes. Inputs: -DEXE -DTOOL -DWORK.
+# with localization.unknown_metric and an audio metric with localization.unsupported_family. Then `metric_tool
+# motif-search`: for the stored plan of tests/fixtures/mg2416 the report equals the one stored before MG-2416, byte for
+# byte; with --limits it is the same report plus how far the search looked (8 voices from the top and the bottom, 4 of the
+# 20 chord pitches skipped). Nothing is written: both projects keep their bytes. Inputs: -DEXE -DTOOL -DFIX -DWORK.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
@@ -70,7 +73,46 @@ execute_process(COMMAND ${TOOL} localize-change "${WORK}/before.mgproj" "${WORK}
 if(rc EQUAL 0 OR NOT err MATCHES "localization.unknown_metric")
     fail("an unknown metric gave exit ${rc}: ${err}")
 endif()
-foreach(v before after)
+execute_process(COMMAND ${TOOL} localize-change "${WORK}/before.mgproj" "${WORK}/after.mgproj" audio.rms_dbfs
+                RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(rc EQUAL 0 OR NOT err MATCHES "localization.unsupported_family")
+    fail("an audio metric gave exit ${rc}: ${err}")
+endif()
+
+execute_process(COMMAND "${EXE}" mgl compile "${FIX}/motif-plan.mgl" --out "${WORK}/motif.mid" --project "${WORK}/motif.mgproj" --seed 1
+                RESULT_VARIABLE rc OUTPUT_VARIABLE ignored ERROR_VARIABLE err)
+if(NOT rc EQUAL 0)
+    fail("mgl compile of the stored plan failed (${rc}): ${err}")
+endif()
+file(SHA256 "${WORK}/motif.mgproj" _sha_motif)
+execute_process(COMMAND ${TOOL} motif-search "${WORK}/motif.mgproj" MEL 1 1 OUTPUT_FILE "${WORK}/plain.json" RESULT_VARIABLE rc ERROR_VARIABLE err)
+if(NOT rc EQUAL 0)
+    fail("motif-search failed (${rc}): ${err}")
+endif()
+file(STRINGS "${FIX}/motif-report-mg687.json" _stored)
+file(STRINGS "${WORK}/plain.json" _plain)
+if(NOT _plain STREQUAL _stored)
+    fail("the motif report differs from the one stored before MG-2416")
+endif()
+execute_process(COMMAND ${TOOL} motif-search "${WORK}/motif.mgproj" MEL 1 1 --limits RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 0)
+    fail("motif-search --limits failed (${rc}): ${err}")
+endif()
+string(JSON _rank GET "${out}" limits voiceRankLimit)
+string(JSON _reached GET "${out}" limits limitReached)
+string(JSON _track GET "${out}" limits skippedRanks 1 trackIndex)
+string(JSON _skipped GET "${out}" limits skippedRanks 1 skipped)
+if(NOT _rank EQUAL 8 OR NOT _reached OR NOT _track EQUAL 1 OR NOT _skipped EQUAL 4)
+    fail("limits: rank ${_rank}, reached ${_reached}, track ${_track} skipped ${_skipped}")
+endif()
+string(JSON _rest REMOVE "${out}" limits)
+file(READ "${FIX}/motif-report-mg687.json" _storedText)
+string(JSON _same EQUAL "${_rest}" "${_storedText}")
+if(NOT _same)
+    fail("--limits changed more than the limits block")
+endif()
+
+foreach(v before after motif)
     file(SHA256 "${WORK}/${v}.mgproj" _now)
     if(NOT _now STREQUAL _sha_${v})
         fail("${v}.mgproj changed")

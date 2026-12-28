@@ -357,6 +357,14 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionKeptPlans",
+      "kind": "action",
+      "name": "Kept AI plans",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionKeyboardReference",
       "kind": "action",
       "name": "Keyboard reference",
@@ -781,6 +789,14 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionUseComposedSong",
+      "kind": "action",
+      "name": "Use the composed song",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionViewBack",
       "kind": "action",
       "name": "Previous view",
@@ -874,6 +890,14 @@
       "name": "Import preview",
       "task": "song",
       "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:KeptPlansWindow",
+      "kind": "dialog",
+      "name": "Kept AI plans",
+      "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
       "coverage": "none",
@@ -1209,14 +1233,6 @@
       "kind": "dialog",
       "name": "Confirmations (general)",
       "task": "edit",
-      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
-    },
-    {
-      "coverage": "none",
-      "id": "dialog:QMessageBox:A factory run is going",
-      "kind": "dialog",
-      "name": "A factory run is going",
-      "task": "create",
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
@@ -2872,7 +2888,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 108,
+        "none": 110,
         "studio": 54
       },
       "legacy": {
@@ -2887,7 +2903,7 @@
       }
     },
     "experiments": 18,
-    "ia": 162,
+    "ia": 164,
     "legacy": 133,
     "mcp": 103,
     "unmapped": 0,

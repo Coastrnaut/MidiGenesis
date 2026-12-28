@@ -55,7 +55,7 @@ The same person sees the first cell after the intro named as the theme, and the 
 **Acceptance Scenarios**:
 
 1. **Given** the planted song of story 1, **When** it is analysed, **Then** the report names the first cell of bar 5 as the theme, gives a mean edit distance of 0 to it for the three later statements, and counts three repeats.
-2. **Given** the same song, **When** it is analysed, **Then** the registry value of `development.motif_edit_distance` equals the mean edit distance of the later cells to the opening cell (cell 0, in the intro), as the metric has always measured it, and the report says so.
+2. **Given** the same song, **When** it is analysed, **Then** the raw value of `development.motif_edit_distance` equals the mean edit distance of the later cells to the opening cell (cell 0, in the intro), as the metric has always measured it (the listed value is it divided by 4), and the report says so.
 
 ---
 

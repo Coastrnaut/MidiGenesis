@@ -21,11 +21,13 @@
 #include <QObject>
 #include <QStringList>
 #include <QWidget>
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
 
+#include "lock_in_the_way.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
@@ -37,10 +39,12 @@ class QPushButton;
 class QCheckBox;
 class QSpinBox;
 class QListWidget;
+class QTimer;
 
 namespace mg::gui {
 
 class RefusedPlanDialog;
+class WaitNotice;
 class StudioDocument;
 class ComposerSessionService;
 
@@ -174,7 +178,13 @@ private:
     std::optional<Connection> clearedToSend(const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question,
                                             QString* namesNote = nullptr);
     void announceFallback(const QString& reason);
+    void sayNotAsked(const LockInTheWay& lock);  // MG-4740, MG-4043
     void sendAsync();
+    // MG-4822: calls `go` at once, or after the pause that the provider asked for. Until then nothing of the request is stored or
+    // sent, so Cancel, another song or the end of the program leave the flow as it was.
+    bool afterThePause(const std::shared_ptr<ai::ModelProvider>& provider, const QString& who, std::function<bool()> go);
+    void lookAtThePause();
+    void dropHeld(const QString& why);
     void onReply();
     void showOutcome(const orch::LlmPlanOutcome& out, const QString& detail = {});  // detail: added to a failed request's reason
     void composerUpdated();
@@ -199,8 +209,15 @@ private:
     std::optional<orch::PlanDraft> base_;
     std::string briefHash_;
     std::unique_ptr<orch::SongSessionPlanner> planner_;
+    // MG-4043: the locks of the open song that a plan from `base` cannot keep; empty when there are none.
+    LockInTheWay lockInTheWayOf(const orch::PlanDraft& base) const;
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
+    LockInTheWay repairLock_;  // MG-4740: why the repair request of the last answer was not sent
+    LockInTheWay sendLock_;    // MG-4362: what the last check before a send found; the failure that comes back holds only its text
     std::shared_ptr<ai::ModelProvider> inFlight_;
     std::optional<orch::PlanAsk> ask_;
+    bool requestLeft_ = false;  // MG-4784: a request of this question has gone out
+    bool cancelled_ = false;  // MG-4749: the person cancelled the plan request; no repair is asked for
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;
     std::optional<std::vector<std::string>> chosenRoles_;  // MG-1589: unset = the default choice
@@ -212,6 +229,17 @@ private:
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822: a request that is already recorded and held back in send()
+    struct Held {  // MG-4822: a question that waits, not yet recorded
+        std::shared_ptr<ai::ModelProvider> provider;
+        QString who;
+        std::function<bool()> go;
+        ws::WorkspaceService* song = nullptr;
+        std::string branch;
+    };
+    std::optional<Held> held_;
+    QTimer* pause_ = nullptr;
+    bool cancelledWait_ = false;              // MG-4822: Cancel was pressed while the request was held back after a rate limit
 };
 
 class NetworkModeButton;

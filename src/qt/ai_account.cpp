@@ -4,17 +4,19 @@
 
 #include <QUrl>
 
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/lmstudio_log.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/studio_profile.h"
 
 namespace mg::qt {
 
 QString keyStateText(KeyState s) {
     switch (s) {
         case KeyState::None: return QStringLiteral("No Claude key is stored. Claude stays off until you add one.");
-        case KeyState::Stored: return QStringLiteral("A Claude key is stored in Windows Credential Manager. It is never shown.");
+        case KeyState::Stored: return keyStoreWords(QStringLiteral("A Claude key is stored in Windows Credential Manager. It is never shown."));
         case KeyState::Invalid: return QStringLiteral("The stored value is not a usable Claude key and is never sent. Replace or remove it.");
     }
     return {};
@@ -54,8 +56,9 @@ KeyTestResult AiAccountService::testKey(const KeyTester& tester) const {
 Result<bool> AiAccountService::removeKey() {
     const bool had = store_->read(target_).has_value();
     auto r = store_->remove(target_);
+    if (!r.ok() && r.error().code == mg::ai::kCredentialRefusedCode) return r;  // MG-4741: a refused read looked like "no key"
     if (store_->read(target_).has_value())
-        return Result<bool>::fail("cred.remove_failed", "the stored key is still present after the delete; remove it in Windows Credential Manager");
+        return Result<bool>::fail("cred.remove_failed", keyStoreWords(QStringLiteral("the stored key is still present after the delete; remove it in Windows Credential Manager")).toStdString());
     if (!r.ok() && had) return Result<bool>::fail("cred.remove_failed", r.error().message);
     return had;
 }

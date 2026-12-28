@@ -1,12 +1,14 @@
 // MG-180 session audit and replay: canonical hashes, recording wrapper, JSON form and offline replay.
 // Core module: no Qt, no network, no I/O.
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/cache_marks.h"
 
 #include <algorithm>
 #include <chrono>
 #include <map>
 #include <set>
 #include <optional>
+#include <utility>
 
 #include "midigenesis/ai/model_support.h"
 #include "midigenesis/ai/record_text.h"
@@ -214,6 +216,7 @@ std::string requestHash(const StructuredRequest& r, int version) {
     if (!r.reasoning.empty()) o["reasoning"] = Json(r.reasoning);  // MG-625: only when set, so earlier hashes stay
     if (r.grammar) o["grammar_sha256"] = Json(r.grammar->sha256);  // MG-1254: only when attached
     if (r.cachePrefix) o["cache_prefix"] = Json(true);  // MG-1330: only when asked for
+    if (r.cachePrefix && r.stableContextTurn) o["stable_turn"] = Json(static_cast<std::int64_t>(*r.stableContextTurn));  // MG-1368
     return sha256Hex(Json(std::move(o)).dump());
 }
 
@@ -248,6 +251,8 @@ Json auditToJson(const SessionAudit& a) {
                      {"request_id", Json(r.requestId)},
                      {"usage", usageJson(r.usage)}};
         if (r.latencyMs) o["latency_ms"] = Json(*r.latencyMs);  // unknown latency (format 1) is omitted, never 0
+        if (r.connectMs) o["connect_ms"] = Json(*r.connectMs);         // MG-1357: only when measured
+        if (r.firstByteMs) o["first_byte_ms"] = Json(*r.firstByteMs);
         if (r.transcript) {
             const auto& t = *r.transcript;
             o["transcript"] = Json(JsonObject{{"request", Json(t.request)},
@@ -258,6 +263,7 @@ Json auditToJson(const SessionAudit& a) {
                                               {"redaction_altered", Json(t.redactionAltered)}});
         }
         if (!r.requestedModel.empty()) o["requested_model"] = Json(r.requestedModel);
+        if (r.cache) o["cache"] = *r.cache;  // MG-1368: only on a Claude call with caching on
         if (!r.modelReported) o["model_reported"] = Json(false);  // MG-3798
         o["selection"] = Json(r.selection);
         o["pinned_model"] = Json(r.pinnedModel);
@@ -371,6 +377,7 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.mock = v["mock"].asBool();
         r.model = v["model"].asString();
         if (v["requested_model"].isString()) r.requestedModel = v["requested_model"].asString();
+        if (v.contains("cache") && v["cache"].isObject()) r.cache = v["cache"];  // MG-1368: absent = no cache settings
         r.modelReported = v["model_reported"].asBool(true);  // MG-3798: absent = reported
         if (v["effort_sent"].isString()) r.effortSent = v["effort_sent"].asString();  // MG-2620: absent or null = none
         if (v["effort_accepted"].isString()) {  // MG-2596: absent = no verdict; only the three words are read
@@ -393,6 +400,8 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.stopReason = v["stop_reason"].asString();
         r.stopReasonRaw = v["stop_reason_raw"].asString();  // absent in format 1: unknown (empty)
         if (v.contains("latency_ms") && v["latency_ms"].isNumber()) r.latencyMs = v["latency_ms"].asInt();
+        if (v.contains("connect_ms") && v["connect_ms"].isNumber()) r.connectMs = v["connect_ms"].asInt();  // MG-1357
+        if (v.contains("first_byte_ms") && v["first_byte_ms"].isNumber()) r.firstByteMs = v["first_byte_ms"].asInt();
         r.failureCode = v["failure_code"].asString();
         r.failureKind = v["failure_kind"].asString();
         r.failureStatus = static_cast<int>(v["failure_status"].asInt());
@@ -443,6 +452,10 @@ ProviderFailure pinFailure(PinStopReason why, std::string message) {
     return f;
 }
 }  // namespace
+
+bool answeredByOtherModel(const StructuredResponse& r) {
+    return !r.ok && r.failure.httpStatus != 0 && (r.failure.code == kPinMismatchCode || r.failure.code == kPinNotReportedCode);
+}
 
 RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, bool recordTranscript, PrivacyPolicy policy)
     : inner_(inner), audit_(audit), transcript_(recordTranscript), policy_(std::move(policy)) {
@@ -534,7 +547,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         r.isMock = inner_.isMock();
         r.failure = *capRefusal;
         r.failure.retryable = false;
-    } else if (pinned && req.model != sel.pinnedModel) {
+    } else if (pinned && !req.model.empty() && req.model != sel.pinnedModel) {  // no name: the connection's own model, which is the pin
         r.ok = false;
         r.model = req.model;
         r.providerName = inner_.name();
@@ -554,18 +567,19 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         r = inner_.send(req);
         noteRunSetup(req, r);
         served = !(r.ok && r.model.empty());
-        // MG-1329: only an answer that names exactly the pinned model is kept. Its tokens stay counted (it was billed).
+        // MG-1329: only an answer that names exactly the pinned model is used. Its tokens stay counted (it was billed).
         if (pinned && r.ok && r.model != sel.pinnedModel) {
             const auto why = served ? PinStopReason::Mismatch : PinStopReason::NotReported;
             if (!audit_.pinStop) audit_.pinStop = std::make_shared<PinStop>(PinStopReason::None);
             audit_.pinStop->store(why);
             r.ok = false;
-            r.text.clear();
+            r.refusedText = std::exchange(r.text, {});  // MG-4969: paid for, so the caller keeps it as refused
             r.toolCalls.clear();
             r.contentBlocks.clear();
             r.failure = pinFailure(why, "this run is pinned to " + sel.pinnedModel + "; the answer " +
                                             (served ? "came from " + boundedRedacted(r.model, kRecordIdBytes) : std::string("did not name its model")) +
-                                            " and was not kept. Nothing was sent again");
+                                            " and was not used. Nothing was sent again");
+            r.failure.httpStatus = 200;  // MG-4969: it was answered, so no layer takes it for a request that never left
         }
     }
     // MG-1356: the provider's time only; the adapter's key lookup (secure storage) is not provider latency.
@@ -585,9 +599,10 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.mock = inner_.isMock() || r.isMock;
     rec.providerClass = providerClassFor(rec.providerKind, innerCaps.remote, rec.mock, rec.provider);
     stampTelemetry(rec, audit_.localModel);
-    rec.model = r.model.empty() ? req.model : r.model;
+    const std::string asked = pinned && req.model.empty() ? sel.pinnedModel : req.model;  // MG-4969: no name asks for the connection's own
+    rec.model = r.model.empty() ? asked : r.model;
     rec.modelReported = served;  // MG-3798: false when the requested id above is not a served one
-    if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
+    if (!r.model.empty() && !asked.empty() && r.model != asked) rec.requestedModel = asked;  // served != requested
     rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
     if (rec.providerKind == providerKindName(ProviderKind::LocalCompatible) && !rec.mock)
         rec.effortAccepted = reasoningVerdict(rec.effortSent, r.usage);  // MG-2596
@@ -598,7 +613,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.previousCapabilityFingerprint = previousFingerprint;
     if (pinned) {
         // MG-1331: an answer that named no model proves nothing about the pin (`model` then holds the requested id).
-        rec.pinHeld = rec.modelReported && req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
+        rec.pinHeld = rec.modelReported && asked == sel.pinnedModel && rec.model == sel.pinnedModel;
         if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
     }
     rec.schemaHash = requestSchemaHash(req);
@@ -606,9 +621,17 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.requestHash = requestHash(req, rec.requestHashVersion);
     rec.requestHashV1 = requestHash(req, 1);  // FR-008: lets a diverged replay name the cause
     for (const auto& t : req.tools) rec.tools.push_back(t.name);
+    if (req.cachePrefix && rec.providerKind == providerKindName(ProviderKind::Claude)) {  // MG-1368: what was marked
+        JsonArray marked;
+        for (const auto& m : cacheBreakpoints(req)) marked.push_back(Json(m));
+        rec.cache = Json(JsonObject{{"prefix", Json(true)}, {"kind", Json("ephemeral")}, {"marked", Json(std::move(marked))}});
+    }
     rec.stopReason = stopReasonName(r.stopReason);
     rec.stopReasonRaw = boundedRedacted(r.stopReasonRaw, kRecordIdBytes);  // MG-1080 T010: provider text, bounded
     rec.latencyMs = static_cast<std::int64_t>(latency);
+    // MG-1357: the transport's figures, kept in order and never past the latency (the key lookup is in none of them).
+    if (r.transportFirstByteMs) rec.firstByteMs = std::clamp<std::int64_t>(*r.transportFirstByteMs, 0, *rec.latencyMs);
+    if (r.transportConnectMs) rec.connectMs = std::clamp<std::int64_t>(*r.transportConnectMs, 0, rec.firstByteMs ? *rec.firstByteMs : *rec.latencyMs);
     rec.usage = r.usage;
     rec.requestId = boundedRedacted(r.requestId, kRecordIdBytes);  // MG-1080 T010 (same value under 128 bytes)
     if (r.ok) {
@@ -736,6 +759,56 @@ Json auditComparisonJson(const AuditComparison& c) {
 }
 
 // ---------------- replay ----------------
+namespace {
+// MG-4362 US6: the settings of a request that differ from the recorded one. A record keeps no setting in plain form, only the
+// fingerprint they went into, so a difference is named only when the request with that recorded setting has the stored fingerprint.
+struct SettingDifference {
+    bool proven = false;     // nothing else differs, except a tool call or tool result when `toolToo`
+    bool toolToo = false;
+    std::vector<std::string> named;
+};
+std::string outputLimitText(int recorded, int now) {
+    return "output limit (" + std::to_string(recorded) + " recorded, " + std::to_string(now) + " now)";
+}
+SettingDifference settingDifference(const StructuredRequest& req, const AuditRecord& rec, std::optional<int> runLimit) {
+    std::vector<int> limits{req.maxTokens};
+    if (runLimit && *runLimit != req.maxTokens) limits.push_back(*runLimit);
+    std::vector<std::string> reasonings{req.reasoning};
+    for (const std::string& r : {std::string(), rec.effortSent, std::string("off"), std::string("low"), std::string("medium"), std::string("high"), std::string("xhigh"), std::string("max")})
+        if (std::find(reasonings.begin(), reasonings.end(), r) == reasonings.end()) reasonings.push_back(r);
+    const auto orNone = [](const std::string& s) { return s.empty() ? std::string("none") : s; };
+    StructuredRequest t = req;
+    for (const int limit : limits)
+        for (const bool dropGrammar : {false, true}) {
+            if (dropGrammar && !req.grammar) continue;
+            for (const bool otherMark : {false, true})
+                for (const std::string& reasoning : reasonings) {
+                    t.maxTokens = limit;
+                    t.grammar = dropGrammar ? std::nullopt : req.grammar;
+                    t.cachePrefix = req.cachePrefix != otherMark;
+                    t.reasoning = reasoning;
+                    SettingDifference d;
+                    if (requestHash(t, rec.requestHashVersion) == rec.requestHash) d.proven = true;
+                    else if (rec.requestHashVersion >= 2 && !rec.requestHashV1.empty() && requestHash(t, 1) == rec.requestHashV1) d.proven = d.toolToo = true;
+                    else continue;
+                    if (limit != req.maxTokens) d.named.push_back(outputLimitText(limit, req.maxTokens));
+                    if (reasoning != req.reasoning) d.named.push_back("reasoning setting (" + orNone(reasoning) + " recorded, " + orNone(req.reasoning) + " now)");
+                    if (dropGrammar) d.named.push_back("grammar (none recorded, one now)");
+                    if (otherMark) d.named.push_back(req.cachePrefix ? "cache mark (not set recorded, set now)" : "cache mark (set recorded, not set now)");
+                    return d;
+                }
+        }
+    SettingDifference none;
+    if (limits.size() > 1) none.named.push_back(outputLimitText(limits.back(), req.maxTokens));
+    return none;
+}
+std::string joinedWithAnd(const std::vector<std::string>& parts) {
+    std::string out;
+    for (std::size_t i = 0; i < parts.size(); ++i) out += (i == 0 ? "" : i + 1 == parts.size() ? " and " : ", ") + parts[i];
+    return out;
+}
+}  // namespace
+
 ReplayProvider::ReplayProvider(SessionAudit audit) : audit_(std::move(audit)) {
     name_ = "replay:" + (audit_.records.empty() ? std::string("empty") : audit_.records.front().provider);
 }
@@ -770,13 +843,19 @@ StructuredResponse ReplayProvider::send(const StructuredRequest& req) {
                                                 "password was replaced), so the replay sends the replaced text back and the request can differ "
                                                 "even if the song is unchanged"
                                               : "";
+        // The run's output limit is the one of its first request, so it says nothing sure about a later record; a fingerprint proves it.
+        const SettingDifference d = settingDifference(req, rec, audit_.runSetup ? std::optional<int>(audit_.runSetup->maxOutputTokens) : std::nullopt);
+        if (d.proven && !d.named.empty())
+            return fail("replay.diverged", "the request differs from record " + seq + " only in its " + joinedWithAnd(d.named) +
+                                               (d.toolToo ? " and in a tool call or tool result" : "") + " (request hash mismatch, fingerprint version " + version +
+                                               (d.toolToo ? "; prompt and text match)" + redacted : "; prompt, text, model and tools match)") + "; replay stopped");
         // With the version-1 values equal, only a tool call or tool result differs.
-        if (rec.requestHashVersion >= 2 && !rec.requestHashV1.empty() && requestHash(req, 1) == rec.requestHashV1)
+        if (d.proven)
             return fail("replay.diverged", "the request differs from record " + seq + " only in a tool call or tool result (request hash mismatch, fingerprint version " +
                                                version + "; prompt and text match)" +
                                                (altered_ ? redacted : "; a tool that returns a new id or revision on each run causes this") + "; replay stopped");
-        return fail("replay.diverged", "the request differs from record " + seq + " in its prompt, text, model or offered tools (request hash mismatch, fingerprint version " +
-                                           version + ")" + redacted + "; replay stopped");
+        return fail("replay.diverged", "the request differs from record " + seq + " in its prompt, text, model or offered tools, or in a setting (output limit, reasoning setting, grammar or cache mark) (request hash mismatch, fingerprint version " +
+                                           version + ")" + (next_ == 0 && !d.named.empty() ? "; it differs in its " + joinedWithAnd(d.named) : "") + redacted + "; replay stopped");
     }
     ++next_;
     const auto& t = *rec.transcript;

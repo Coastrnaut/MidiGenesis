@@ -47,7 +47,7 @@ int journey() {
     check(steps[0].accessKey == 'O', "Compose offline is Alt+O");
     for (const auto& item : startItems())
         if (item.id == "compose_offline") check(item.description.find("No AI provider is contacted") != std::string::npos, "its description says nothing is contacted");
-    check(steps[2].announcement.find("Nothing is contacted") != std::string::npos && steps[1].path == "tab:dockProviders/providerStudio",
+    check(steps[2].announcement.find("nothing is contacted") != std::string::npos && steps[1].path == "tab:dockProviders/providerStudio",
           "the provider studio says in words that nothing is contacted");
     const IaItem* studio = cat.value().find("tab:dockProviders/providerStudio");
     check(studio && isKeyboardPath(studio->keys) && studio->keys.rfind("Ctrl+K", 0) == 0, "the provider studio's way in is the palette route");
@@ -98,7 +98,7 @@ int planted(const std::string& entryFile) {
     steps = offlineJourney();
     steps[0].accessKey = 'F';
     expect(checkJourney(steps, cat.value(), startItems()), "journey.key_clash", "start_compose_offline", "an access key equal to Alt+F");
-    expect(checkJourney(offlineJourney(), cat.value(), startItems(), 10), "journey.too_long", "export_midi", "a bound of 10 actions");
+    expect(checkJourney(offlineJourney(), cat.value(), startItems(), 10), "journey.too_long", "save", "a bound of 10 actions");
     steps = offlineJourney();
     steps[3].path = "action:actionNoSuchCommand";
     expect(checkJourney(steps, cat.value(), startItems()), "journey.unknown_path", "new_song", "an unknown catalogue id");

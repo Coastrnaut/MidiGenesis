@@ -25,7 +25,7 @@ struct ControllerMotion {
 };
 
 struct SectionPreviewRow {
-    std::size_t index = 0;
+    std::size_t index = 0;  // the section's place in Composition::sections; the rows themselves are in start-bar order
     std::string label;
     int startBar = 0, bars = 0;
     double target = 0;

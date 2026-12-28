@@ -6,6 +6,7 @@
 // that link no mg_core (mg_ledger, mg_job_run) may link mg_platform alone. Per-platform answers:
 // specs/986-mg-986-platform-seam-process-env/contracts/platform-seam.md. Windows behaviour is byte-identical to the
 // inline code it replaced; nothing here logs or prints environment values or command lines.
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <ctime>
@@ -96,6 +97,31 @@ std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::s
 // possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
 std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
 
+// ---- a file that another program has open (MG-5245) -----------------------------------------------------------------
+// A sync program or a virus scanner often holds a file for a moment. On Windows a held file can't be replaced or removed, whatever the
+// other program shares, a folder with a held file in it can't be renamed, and sometimes the file can't even be read.
+// tryWhileHeld does `step` until it says true ("finished", also for a failure that no hold explains) or the time is over: this thread's
+// limit while one of `files` is held, 31 ms when they are there and not held, no second try otherwise. Linux and macOS: one try.
+inline constexpr std::string_view kHeldText = "another program has it open";  // the reason that a save or a reading then gives
+bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::function<bool()>& step);
+// This thread's limit: 2.5 s, and 0.25 s on the window's thread (jobs::registerUiThread). Returns the earlier one.
+std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit);
+class HeldFileWait {  // another limit until the end of the scope
+public:
+    explicit HeldFileWait(std::chrono::milliseconds limit) : before_(setHeldFileWait(limit)) {}
+    ~HeldFileWait() { setHeldFileWait(before_); }
+    HeldFileWait(const HeldFileWait&) = delete;
+    HeldFileWait& operator=(const HeldFileWait&) = delete;
+
+private:
+    std::chrono::milliseconds before_;
+};
+// The file that somebody has open: the path itself, or the first file in that folder. Empty: none (always on Linux and macOS).
+std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder);
+// Renames a finished folder; `to` must not exist. Waits for a held file in it, on the window's thread up to 1 s (ruling 463). io.rename:
+// "another program has <file name> open", else the system's reason. Messages name no folder.
+mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to);
+
 // ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
 // One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<mark>.<pid>-<counter>.tmp`
 // (MG-4970: <mark> is computerMark(); without a mark the name is `.<target name>.<pid>-<counter>.tmp`) in
@@ -110,6 +136,7 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
 // Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
 // replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
 // Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws.
+// MG-5245: a target that another program has open is waited for (tryWhileHeld); after that the reason is "another program has it open".
 enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaced, then fails
 struct SaveOptions {
     bool keepBackup = false;
@@ -124,6 +151,11 @@ struct SaveOptions {
     bool noExclusiveRename = false;
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
+
+// MG-4811: could saveAtomic replace `target` at this moment? Nothing is changed. Ok when there is no such file. Refused
+// (io.rename, with the system's reason): a folder and, on Windows, a read-only file or one that another program holds open; it
+// is waited for as long as the real replacement would (MG-5245).
+mg::Status checkReplaceable(const std::filesystem::path& target);
 
 // MG-3838: on macOS each flush of a durable save (the temporary file, flushFileDurably, the folder) first asks the drive to
 // empty its write cache (fcntl F_FULLFSYNC) and falls back to fsync when that is refused; Linux uses fsync; Windows is
@@ -162,16 +194,17 @@ mg::Status checkPlaceNewFile(const std::filesystem::path& probe, const std::file
 bool folderFlushUnsupported(int error);
 
 // Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
-// io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never
+// io.too_large (no content read), io.open (a held file is waited for first, MG-5245), io.read (short read). An empty file is an empty success; a failure is never
 // returned as "".
 mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size_t maxBytes);
 
 // ---- durable append (MG-1079 amendment 003) ------------------------------------------------------------------------
-// Appends `bytes` to the end of `path` (created when missing) and flushes the file to the device before returning
-// (Windows: FlushFileBuffers; POSIX: fsync). Codes: io.open, io.write (failed or short write), io.flush, io.disk_full
+// Appends `bytes` to the end of `path` (created when missing), written through to the device before returning (Windows:
+// FILE_FLAG_WRITE_THROUGH; POSIX: O_DSYNC). Codes: io.open, io.write (failed or short write), io.flush, io.disk_full
 // (Windows ERROR_DISK_FULL / ERROR_HANDLE_DISK_FULL, POSIX ENOSPC). On a write failure part of `bytes` may be in the
-// file; callers that need whole records detect a partial last line. Not atomic between processes: callers serialize
-// with their own lock. Never throws.
+// file; callers that need whole records detect a partial last line. MG-4774: every write lands at the end the file has at
+// that moment (Windows: append access only; POSIX: O_APPEND), so two programs on a local disk never write over each other.
+// A log that needs a check, or a fresh line after a cut-off one, uses appendRecordLine (record_append.h). Never throws.
 enum class AppendFault { None, Open, Write, ShortWrite, Flush, DiskFull };
 struct AppendOptions {
     // Test switch only (no product caller sets it): fail at this step as if the system call had failed. ShortWrite
@@ -383,6 +416,42 @@ private:
     bool createFailed_ = false;
     std::string name_;
     std::unique_ptr<Impl> impl_;
+};
+
+// MG-4848: Ctrl+C for a command whose work costs money, while this object lives (one at a time; a second one does nothing).
+// The first press sets `stop` and writes `first` to the error channel: the caller starts nothing new and finishes what is under
+// way. A second press, Ctrl+Break or the closing of the console also sets endNow() and writes `second`: the caller ends what is
+// under way and records it. If it is not done after 8 seconds, or at a third press, the program ends at once with exit code 5, and
+// the started programs with it. A key that is held down is one press. A closing that comes again changes nothing.
+// Windows gives a closed console about 5 seconds. POSIX: SIGINT is the key, SIGHUP and SIGTERM are the closing; a signal that was
+// set to be ignored stays ignored.
+class StopKey {
+public:
+    StopKey(std::atomic<bool>& stop, std::string first, std::string second);  // `stop` outlives this object
+    ~StopKey();
+    StopKey(const StopKey&) = delete;
+    StopKey& operator=(const StopKey&) = delete;
+    static bool asked();   // a press came; false when no key is held
+    static bool endNow();  // what is under way has to end now; false when no key is held
+
+    // Linux and macOS: the process group of a started program, ended before this program ends at once. False: no room is left.
+    static bool holdGroup(long long pid);
+    static void releaseGroup(long long pid);
+
+    // For the platform's handler only; both may run inside a signal handler.
+    enum class Press { Key, End, Close };  // Ctrl+C; Ctrl+Break; the closing of the console
+    static void pressed(Press press);
+    static void timeIsUp();
+
+private:
+    static void take(Press press, std::atomic<bool>& stop);
+    static void listen(bool on);
+    static void say(const char* text, std::size_t size);
+    static void quitLater();  // after 8 seconds, if the key is still held then
+    [[noreturn]] static void quit();  // ends the groups first
+    static std::atomic<long long> groups_[64];
+    bool mine_ = false;
+    std::string first_, second_;
 };
 
 }  // namespace mg::platform

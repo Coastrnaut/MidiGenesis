@@ -3,7 +3,7 @@
 **Input**: spec.md, plan.md, data-model.md, contracts/motif-reference.md, research.md
 **Tests**: requested by the ledger (planted run must be rejected).
 
-**Feature CTest regex**: `^(analysis\.motif_reference_(intro|plain|planted)|core\.metrics_identity_w1|cli\.analyze_motif_reference)$`
+**Feature CTest regex**: `^(analysis\.motif_reference_(reference|theme|planted)|core\.metrics_identity_w1|cli\.analyze_motif_reference)$`
 
 **Planted faults (each must be rejected by `analysis.motif_reference_planted`)**:
 - PF-1 the theme reported at bar 1 (the intro figure) for the planted song with a 4-bar leading intro (true: bar 5).
@@ -24,14 +24,14 @@ The test builds the correct report, applies each fault to a copy of its JSON, an
 
 ## Phase 3: User Story 1 - the reference is in the intro (P1)
 
-**Independent test**: `analysis.motif_reference_intro` and `analysis.motif_reference_plain`
+**Independent test**: `analysis.motif_reference_reference`
 
 - [x] T006 (test-a2.log: analysis.motif_reference_reference passed; the intro case is named `reference`) [US1] In `tests/analysis/motif_reference_check.cpp` case `intro`: sections intro (bars 1-4, type "intro", a 6-note figure) and verse (bars 5-8, the four-note theme four times from the same pitch plus a closing note on it: 17 notes) → `reference.bar` 1, `inIntro` true, `introEndBar` 5; case `plain`: the same verse alone with one section of type "verse" → `theme.isReference` true, `introEndBar` null
 - [x] T007 (test-a2.log: analysis.motif_reference_reference passed) [US1] Reference cell in `src/analysis/motif_reference.cpp`: bar = `tickToBar(first note).bar + 1`; `inIntro` = first note start < intro end tick; "no full cell" when fewer than 4 intervals
 
 ## Phase 4: User Story 2 - the theme after the intro (P1)
 
-**Independent test**: `analysis.motif_reference_intro`
+**Independent test**: `analysis.motif_reference_theme`
 
 - [x] T008 (test-a2.log: analysis.motif_reference_theme passed; the theme checks are in case `theme`) [US2] In case `intro` of `tests/analysis/motif_reference_check.cpp`: `theme.bar` 5, `laterCells` 3, `meanDistance` 0, `exactRepeats` 3; the registry value of `development.motif_edit_distance` (from `registryReport(c).values`, as `analyze --all` prints it, src/cli/main.cpp:1010) equals the mean Levenshtein distance of cells 1..m to cell 0 computed in the test, and the JSON `note` names the development metrics; edge cases: "intro" then "Intro 2" → theme after both; an intro after a verse is not skipped; no sections → theme = reference; line ending in the intro → theme unknown "no full cell after the intro", `meanDistance` null; a line of 3 notes → reference and theme unknown, reason "no full cell"
 - [x] T009 (test-a2.log: analysis.motif_reference_theme passed) [US2] Theme in `src/analysis/motif_reference.cpp`: with a leading intro and `inIntro`, cut cells from the first melody note whose start is >= intro end tick; theme = first cell, later cells = following full cells; mean distance over later cells (none when 0 later cells), exact repeats = later cells with equal intervals; without a leading intro, theme = reference cell and its later cells
@@ -55,3 +55,10 @@ T001 → T002, T003 → T006/T007 → T008/T009 → T010 → T011 → T012, T013
 ## Implementation strategy
 
 MVP = US1 + T010-T011; then US2 and the planted case. About 2 hours. Shares `src/cli/main.cpp` cmdAnalyze and `tests/analysis/CMakeLists.txt`/`tests/cli/CMakeLists.txt` with MG-3000 (additive, adjacent lines). Not planned (needs research or owner ruling): a `@2` development metric that skips the intro.
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [x] T016 (t1.log: analysis.motif_reference_planted passed) PF-2 uses a melody that ends inside the intro and a written `meanDistance` of 0; the checker in `analysis.motif_reference_planted` decides by the intro's end
+- [x] T017 (t1.log: analysis.motif_reference_theme passed) The label rule of FR-002 ("INTRO riff" with type verse) and Intro followed by Intro 2 tested in `analysis.motif_reference_theme`
+- [x] T018 (t1.log: analysis.motif_reference_theme and cli.analyze_motif_reference passed) A `meanDistance` of 0.3333 (rounded) tested in `analysis.motif_reference_theme`; `--melody-track` leaves the report unchanged (FR-011) in `cli.analyze_motif_reference`
+- [x] T019 (t1.log: the regex ran analysis.motif_reference_reference, _theme and _planted) The feature regex of this file and quickstart.md names the registered tests (`reference`, `theme`, `planted`)

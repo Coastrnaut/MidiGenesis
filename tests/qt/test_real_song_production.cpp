@@ -10,7 +10,9 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "../support/counting_key_store.h"
 #include "../tools/real_validation.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
 
 using namespace mg;
@@ -54,6 +56,7 @@ class TestRealSongProduction : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
+    void cleanupTestCase();
     void dryRunAcceptedWithoutWorkspaceOrProvider();
     void dryRunRefusedNearTheCap();
     void albumLeftOutWhenOnlyTheSongFits();
@@ -66,6 +69,7 @@ private slots:
 
 private:
     QTemporaryDir dir_;
+    std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
     QString keyFile_;
     int run(const QStringList& args) { return mgrv::run(QStringList{QStringLiteral("real_validation"), QStringLiteral("production")} + args); }
     QString path(const QString& name) const { return dir_.filePath(name); }
@@ -76,9 +80,19 @@ private:
 };
 
 void TestRealSongProduction::initTestCase() {
+    QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
     QVERIFY(dir_.isValid());
+    mgrv::testing::setCredentialStore(keys_);
+    mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
     keyFile_ = path("keys.txt");
     writeText(keyFile_, (account() + "\n" + fakeKey() + "\n").toUtf8());
+}
+
+void TestRealSongProduction::cleanupTestCase() {
+    QCOMPARE(mgrv::testing::realRunsStopped(), 0);  // none got that far
+    QCOMPARE(keys_->reads, 0);                      // and nobody asked for a stored key
+    mgrv::testing::setRealRunBarrier(false);
+    mgrv::testing::setCredentialStore(nullptr);
 }
 
 void TestRealSongProduction::dryRunAcceptedWithoutWorkspaceOrProvider() {
@@ -249,7 +263,14 @@ void TestRealSongProduction::heldRequestIsNeverResentAndCanBeAbandoned() {
     // Retry of a dispatched Claude request needs the acknowledgement; abandon does not.
     const QString request = QString::fromStdString(s2["held"].asArray()[0]["request"].asString());
     QCOMPARE(run(a + QStringList{"--resolve", request, "--choice", "retry"}), 3);
-    QCOMPARE(run(a + QStringList{"--resolve", request, "--choice", "abandon"}), 0);
+    // MG-4538: giving up needs no approval, no yes for the cloud, no key file and no room under the cap; no lane is built.
+    const QStringList giveUp{"--out", path("held-give-up"), "--spend-file", spend, "--mock", "yes", "--require-authorization", "yes", "--consent", "denied",
+                             "--cap", "0", "--resolve", request, "--choice", "abandon"};
+    QCOMPARE(run(giveUp + QStringList{"--work", path("held-no-campaign")}), 3);
+    QVERIFY(!QFileInfo::exists(path("held-no-campaign")));
+    QCOMPARE(run(giveUp + QStringList{"--work", path("held-work")}), 0);
+    QCOMPARE(mgrv::transportSpy().chainBuilds, std::int64_t(0));
+    QCOMPARE(mgrv::transportSpy().adapterSends, std::int64_t(0));
     QCOMPARE(run(a), 3);
     const Json s3 = readJson(QDir(path("held-out")).filePath("summary.json"));
     QCOMPARE(s3["mock_adapter_calls"].asInt(), std::int64_t(0));

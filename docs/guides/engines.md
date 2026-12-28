@@ -672,7 +672,7 @@ default.
 | Alt+K / Alt+B | Keep as A / B |
 | Alt+A | Apply |
 | Alt+X | Export MIDI |
-| Alt+R | Reset parameters |
+| Alt+Z | Reset parameters |
 | Tab / Shift+Tab | Every control, in visual order |
 
 Every interactive control has an accessible name; action buttons also carry their shortcut in the label and in
@@ -755,7 +755,7 @@ Each stage defines one layer named by its `id` (`[a-z0-9_]{1,32}`) and may refer
 | rhythm | `groove` | `template` (groove template name), `amount` 0..1 | both |
 | expression | `velocity` | `scale` 0..4 (default 1), `offset` -127..127 (default 0) | both |
 | expression | `humanize` | `amount` 0..1 (seeded) | both |
-| expression | `articulation` | `value` normal, staccato, legato, accent, tenuto, marcato | both |
+| expression | `articulation` | `value` normal, staccato, legato, accent, tenuto, marcato (a mark; length and velocity stay) | both |
 | arrangement | `double_octave` | `octaves` -3..3, not 0 | pitched |
 | arrangement | `clamp_range` | `low`, `high` (high - low >= 11), octave folding | pitched |
 

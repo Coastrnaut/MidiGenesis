@@ -50,7 +50,7 @@ function(released_check text label out_ok out_why)
     endif()
 endfunction()
 
-execute_process(COMMAND "${STUDIO}" --smoke-window --workspace "${song}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err
+execute_process(COMMAND "${STUDIO}" --smoke-window --workspace "${song}" --profile "${WORK}/profile" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err
                 TIMEOUT 50)
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "studio_startup_workspace: the studio exited ${rc}: ${out}${err}")

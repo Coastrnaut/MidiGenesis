@@ -204,9 +204,10 @@ ContextActionDialog* ContextAiActions::openAction(QWidget* editor, ContextAction
     const QString branch = branch_ ? branch_() : QStringLiteral("main");
     auto* dlg = new ContextActionDialog(*svc, branch, r, provider_, dialogParent_ ? dialogParent_.data() : editor);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
-    connect(dlg, &ContextActionDialog::created, this, [this](const QString& id) {
+    dlg->setBeforeRead(flush_);
+    connect(dlg, &ContextActionDialog::created, this, [this, dlg](const QString& id) {
         emit actionCreated(id);
-        post(tr("AI action stored; its candidates wait in Approvals."));
+        if (dlg->candidatesStored()) post(tr("AI action stored; its candidates wait in Approvals."));  // MG-4866: else the window says why not
     });
     connect(dlg, &ContextActionDialog::approvalsRequested, this, &ContextAiActions::approvalsRequested);
     lastDialog_ = dlg;
@@ -311,7 +312,7 @@ ContextAiActions* installContextAiActions(MainWindow* w) {
         w->showPanel(QStringLiteral("dockComposer"));
     });
     QObject::connect(acts, &ContextAiActions::statusPosted, w, [w](const QString& text) {
-        if (auto* alerts = w->alertCenter()) alerts->post(AlertKind::Provider, AlertLevel::Polite, text);
+        if (auto* alerts = w->alertCenter()) alerts->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-4866: every time, also with the same words
     });
     // Round 4 integration: the provider route is the studio's connection chain (consent, budget, audit; MG-590 status).
     if (StudioAiConnection* c = findStudioAiConnection(w)) c->bindContextActions(acts);

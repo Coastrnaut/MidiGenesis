@@ -44,10 +44,18 @@ public:
     // Runs the process to its end; `pump` is called often while it runs (the bridge host is served from it).
     virtual CliRun run(const CliInvocation& inv, const std::function<void()>& pump) = 0;
 };
-// Interim QProcess invoker: wall-clock limit, kills only its own child.
+// MG-4742: which program ProcessCliInvoker may start. A real one only where the caller asks for it by name: the consented
+// runs of `mg_real_run ... --backend cli --cli-program FILE` without `--mock yes` (tests/tools/real_validation.cpp).
+enum class CliPrograms { StandInsOnly, RealAllowed };
+// Interim QProcess invoker: wall-clock limit, kills only its own child. A program without the planted marker is refused
+// with provider.live_refused unless RealAllowed was given and MG_NO_LIVE_CALLS is not 1.
 class ProcessCliInvoker : public CliInvoker {
 public:
+    explicit ProcessCliInvoker(CliPrograms allowed = CliPrograms::StandInsOnly) : allowed_(allowed) {}
     CliRun run(const CliInvocation& inv, const std::function<void()>& pump) override;
+
+private:
+    CliPrograms allowed_;
 };
 
 struct CliRunnerOptions {

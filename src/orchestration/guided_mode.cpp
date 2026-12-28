@@ -63,7 +63,14 @@ std::optional<DecisionChoice> decisionChoiceFromName(std::string_view n) {
     return std::nullopt;
 }
 
-std::string planDigest(const TaskGraph& graph) { return sha256Hex(graph.toJson().dump()); }
+std::string planDigest(const TaskGraph& graph) {
+    Json plan = graph.toJson();
+    Json work = Json::array();
+    for (const auto& t : plan["tasks"].asArray())
+        if (!isAnswerTask(t["key"].asString())) work.push(t);  // MG-4749: added after the person approved the plan
+    plan["tasks"] = std::move(work);
+    return sha256Hex(plan.dump());
+}
 
 Status checkPersonDecision(const TaskActor& actor, std::string_view rationale, std::string_view area) {
     const std::string prefix = "orch." + std::string(area) + ".";

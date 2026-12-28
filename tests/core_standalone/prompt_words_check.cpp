@@ -30,6 +30,7 @@
 #include "midigenesis/ai/brief_readback.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/theory/theory.h"
 
 namespace {
 using namespace mg;
@@ -347,6 +348,18 @@ void refusalTable(const Reader& read) {
         {"without a doubt, heavy drums", {TrackRole::Drums}, {}, ""},
         {"not too much bass", {TrackRole::Bass}, {}, ""},
         {"no drums at first, drums later", {TrackRole::Drums}, {}, ""},
+        // Only blanks or one hyphen stand between the refusal and the part (research's finding of 25 December).
+        {"house at 120 bpm, no, drums up front", {TrackRole::Drums}, {}, ""},
+        {"no. Drums and bass", {TrackRole::Drums, TrackRole::Bass}, {}, ""},
+        {"a no-drums intro", {}, {TrackRole::Drums}, "\"no drums\""},
+        {"ballad without\ndrums", {}, {TrackRole::Drums}, "\"without drums\""},
+        // A refused two-word name does not ask for the part its last word names.
+        {"jazz without electric bass", {}, {TrackRole::Bass}, "\"without electric bass\""},
+        {"jazz without an acoustic piano", {}, {TrackRole::Piano}, "\"without an acoustic piano\" is not understood: the text cannot leave a part out, so acoustic piano may still play"},
+        {"rock, no violin lead", {}, {TrackRole::Lead, TrackRole::Strings}, "\"no violin lead\""},
+        {"jazz without electric bass, more bass later", {TrackRole::Bass}, {}, "\"without electric bass\""},
+        {"no sitar", {}, {TrackRole::Guitar}, "\"no sitar\""},
+        {"no violin at first, violin later", {}, {}, ""},
     };
     for (const auto& row : rows) {
         const auto c = read(row.text);
@@ -361,6 +374,40 @@ void refusalTable(const Reader& read) {
     auto plan = ai::planFromConstraints(read("ambient without an arpeggio"), 1);
     check(plan.ok() && std::none_of(plan.value().tracks.begin(), plan.value().tracks.end(), [](const ai::TrackPlan& t) { return t.notes == "added from prompt"; }),
           "no part is added from the text for 'without an arpeggio'");
+    // Every catalogued instrument, refused with "without" and with "no": the plan is the one of the same text without the
+    // name, no request is made and one line names the refusal.
+    auto plain = read("ambient piece");
+    ai::readAsNewBrief(plain);
+    const auto base = ai::planFromConstraints(plain, 1);
+    int names = 0;
+    for (const auto& i : theory::instruments()) {
+        std::string name = i.name;
+        std::replace(name.begin(), name.end(), '_', ' ');
+        ++names;
+        for (const char* refusal : {"without ", "no "}) {
+            const std::string text = "ambient piece " + std::string(refusal) + name;
+            auto c = read(text);
+            ai::readAsNewBrief(c);
+            const auto got = ai::planFromConstraints(c, 1);
+            check(c.instrumentRequests.empty() && c.instruments.empty(), "'" + text + "' asks for no instrument");
+            bool same = got.ok() && base.ok() && got.value().tracks.size() == base.value().tracks.size();
+            for (std::size_t t = 0; same && t < got.value().tracks.size(); ++t)
+                same = got.value().tracks[t].role == base.value().tracks[t].role && got.value().tracks[t].instrument == base.value().tracks[t].instrument;
+            check(same, "'" + text + "' plans the parts of 'ambient piece'");
+            const int lines = linesWith(c, "is not understood: the text cannot leave a part out");
+            check(lines == 1, "'" + text + "': " + std::to_string(lines) + " refusal line(s), want 1");
+        }
+    }
+    check(names == 20, std::to_string(names) + " catalogued names read, want 20");
+    // The names that are only reported (no catalogued program) and one asked for again.
+    for (const char* n : {"sitar", "banjo", "harp", "mandolin", "ukulele", "organ", "accordion", "saxophone", "sax", "oboe", "bassoon", "harmonica",
+                          "bagpipes", "marimba", "xylophone", "tuba", "trombone"})
+        for (const char* refusal : {"without ", "no "}) {
+            const auto c = read(std::string("ambient piece ") + refusal + n);
+            check(c.instrumentRequests.empty() && linesWith(c, std::string("\"") + refusal + n + "\" is not understood") == 1, std::string("'") + refusal + n + "' is refused and named");
+        }
+    const auto later = read("no violin at first, violin later");
+    check(later.instrumentRequests.size() == 1 && later.instrumentRequests.front().instrument == "violin", "a name asked for again is a request");
 }
 
 // US3: corrections.

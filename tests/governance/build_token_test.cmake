@@ -1,6 +1,10 @@
 # governance.build_token: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05).
-# Inputs: ROOT (source dir), WORK (scratch dir), RUNNER (this build's mg_job_run; Windows). Uses its own TOKEN_DIR so it
-# never touches the real tokens.
+# The cases are split into three CTest tests, because one took 517 s of its 600 s under load (2026-12-25). PART names the
+# one to run: `basics` (cases 1-16), `pools` (17-34) or `reserve` (35-54). Each case stands in exactly one branch of the
+# one if() below, and tests/governance/CMakeLists.txt registers each part with its own count of results. Every part
+# checks this itself: see "No case is lost".
+# Inputs: PART, ROOT (source dir), WORK (scratch dir, one per part), RUNNER (this build's mg_job_run; Windows). Uses its
+# own TOKEN_DIR so it never touches the real tokens.
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 # Chore C25: the wrappers below run their commands under this build's runner (MG_JOB_RUNNER), not one the lookup finds
 # by build-tree name: CI builds in build/windows-msvc-ci-ninja, so the lookup found nothing there and the fail-closed
@@ -15,6 +19,11 @@ set(_dir "${WORK}/tokens")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${_dir}")
 
+# Every case ends in _passed, through _case or directly: the name is kept for the count at the end of this file.
+function(_passed name text)
+    message(STATUS "build_token case '${name}': ${text}")
+    set_property(GLOBAL APPEND PROPERTY _ran "${name}")
+endfunction()
 function(_case name expect)
     # _case_cwd, when set by the caller, is the folder the command starts in (cases 35-48).
     set(cwd "")
@@ -25,9 +34,73 @@ function(_case name expect)
     if(NOT rc STREQUAL "${expect}")
         message(FATAL_ERROR "build_token case '${name}': expected exit ${expect}, got ${rc}\n${out}\n${err}")
     endif()
-    message(STATUS "build_token case '${name}': exit ${rc} as expected")
+    _passed(${name} "exit ${rc} as expected")
 endfunction()
 
+# No case is lost: read this file and refuse, before anything runs, a case that stands outside the parts and a part that
+# is not registered. After the run, every case written in this part must have reported.
+set(_registrations "${ROOT}/tests/governance/CMakeLists.txt")
+file(READ "${CMAKE_CURRENT_LIST_FILE}" _text)
+file(READ "${_registrations}" _registered)
+# In file order: the start of each part, the end of the last one, and each case.
+string(REGEX MATCHALL
+       "\n(if|elseif)[(]PART STREQUAL \"[a-z]+\"|\nendif[(][)]  # end of the parts|\n *_(case|passed)[(][a-zA-Z0-9_\${}]+"
+       _marks "${_text}")
+set(_in "")
+set(_written "")
+set(_parts "")
+foreach(_mark IN LISTS _marks)
+    if(_mark MATCHES "PART STREQUAL \"([a-z]+)")
+        set(_in "${CMAKE_MATCH_1}")
+        list(APPEND _parts ${_in})
+        string(FIND "${_registered}" "-DPART=${_in}\"" _at)
+        if(_at EQUAL -1)
+            message(FATAL_ERROR "build token parts: '${_in}' is not registered in ${_registrations}; its cases would never run")
+        endif()
+    elseif(_mark MATCHES "end of the parts")
+        set(_in "")
+    else()
+        string(REGEX REPLACE "^[^(]*[(]" "" _name "${_mark}")
+        if(_name STREQUAL "\${name}")
+            continue()  # inside _case itself
+        elseif(_in STREQUAL "")
+            message(FATAL_ERROR "build token parts: case '${_name}' belongs to no part")
+        elseif(_in STREQUAL "${PART}")
+            list(APPEND _written "${_name}")
+        endif()
+    endif()
+endforeach()
+if(NOT PART IN_LIST _parts)
+    message(FATAL_ERROR "build token parts: PART must be one of ${_parts}, got '${PART}'")
+endif()
+
+# Wrapped commands used by more than one part. gate_hold.cmake stands in for a gate: it holds gate.lock (as
+# cmake/gate.cmake does) and runs its command. _w: build pool, _wt: test pool; _try and _tryt do not wait.
+file(WRITE "${WORK}/gate_hold.cmake" [=[
+file(LOCK "${TOKEN_DIR}/gate.lock" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE r)
+if(NOT r STREQUAL "0")
+    message(FATAL_ERROR "gate_hold: gate.lock not free: ${r}")
+endif()
+set(_cmd "")
+set(_seen FALSE)
+math(EXPR _last "${CMAKE_ARGC} - 1")
+foreach(i RANGE 0 ${_last})
+    if(_seen)
+        list(APPEND _cmd "${CMAKE_ARGV${i}}")
+    elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
+        set(_seen TRUE)
+    endif()
+endforeach()
+execute_process(COMMAND ${_cmd} RESULT_VARIABLE rc)
+cmake_language(EXIT ${rc})
+]=])
+set(_w "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --)
+set(_try "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DMODE=try -P "${_wrap}" --)
+set(_hold "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${WORK}/gate_hold.cmake" --)
+set(_wt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -P "${_wrap}" --)
+set(_tryt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DMODE=try -P "${_wrap}" --)
+
+if(PART STREQUAL "basics")
 # 1. A command that succeeds passes its exit code 0 through.
 _case(success 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
 # 2. A failing command's exit code is passed through, not swallowed.
@@ -60,30 +133,8 @@ _case(start_program_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
 _case(cmd_without_start_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "call slot2-build.cmd")
 # 13-15. Gate share (chore C12): while a gate holds gate.lock, agents get only GATE_SLOTS (default 4) of the 6 build
-# tokens when no critical-path folder is named. gate_hold.cmake stands in for a gate: it holds gate.lock (as
-# cmake/gate.cmake does) and runs its command. Four nested wrappers take tokens 1-4; a fifth in try mode then gets exit 2
-# and says why (gate held, no owner: 4 builds for the others).
-file(WRITE "${WORK}/gate_hold.cmake" [=[
-file(LOCK "${TOKEN_DIR}/gate.lock" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE r)
-if(NOT r STREQUAL "0")
-    message(FATAL_ERROR "gate_hold: gate.lock not free: ${r}")
-endif()
-set(_cmd "")
-set(_seen FALSE)
-math(EXPR _last "${CMAKE_ARGC} - 1")
-foreach(i RANGE 0 ${_last})
-    if(_seen)
-        list(APPEND _cmd "${CMAKE_ARGV${i}}")
-    elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
-        set(_seen TRUE)
-    endif()
-endforeach()
-execute_process(COMMAND ${_cmd} RESULT_VARIABLE rc)
-cmake_language(EXIT ${rc})
-]=])
-set(_w "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --)
-set(_try "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DMODE=try -P "${_wrap}" --)
-set(_hold "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${WORK}/gate_hold.cmake" --)
+# tokens when no critical-path folder is named. Four nested wrappers under the stand-in gate take tokens 1-4; a fifth in
+# try mode then gets exit 2 and says why (gate held, no owner: 4 builds for the others).
 execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS ${_hold} ${_w} ${_w} ${_w} ${_w} ${_try}
                         "${CMAKE_COMMAND}" -E true
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
@@ -92,7 +143,7 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "gate running: agents limited to 4 t
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'gate_share_busy': exit 2 with the gate message as expected")
+_passed(gate_share_busy "exit 2 with the gate message as expected")
 # 14. With the gate gone, all 6 build tokens are open: five wrappers hold tokens 1-5 and a sixth gets token 6.
 _case(gate_released_token6 0 ${_w} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
 # 15. MG_BUILD_TOKEN_GATE_SLOTS widens the gate share: with 5, the fifth wrapper runs under the gate.
@@ -128,7 +179,7 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} "-DWRAP=${_wrap}"
 if(NOT _rcs STREQUAL "0;0")
     message(FATAL_ERROR "build_token case 'probe_concurrent_no_gate': expected exits 0;0, got ${_rcs}\n${_out}\n${_err}")
 endif()
-message(STATUS "build_token case 'probe_concurrent_no_gate': exits 0;0 as expected")
+_passed(probe_concurrent_no_gate "exits 0;0 as expected")
 # 16. Chore C17: on Windows a missing job runner is refused (exit 1), never run unwrapped, because unwrapped
 # children show a modal 0xC0000142 dialog on every failed start. JOB_RUNNER=OFF still runs the command on purpose.
 if(CMAKE_HOST_WIN32)
@@ -136,12 +187,12 @@ if(CMAKE_HOST_WIN32)
           "${CMAKE_COMMAND}" -E true)
     _case(runner_off 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DJOB_RUNNER=OFF -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
 else()
-    message(STATUS "build_token case 'runner_missing': exit 1 as expected (not Windows: no runner needed)")
+    _passed(runner_missing "not Windows: no runner needed")
+    _passed(runner_off "not Windows: no runner needed")
 endif()
+elseif(PART STREQUAL "pools")
 # 17-24. Pools (owner 2026-12-07: build tokens plus 3 test tokens; 6 build tokens since 2026-12-20): -DPOOL=test is a separate pool (test-N.lock, 3 tokens,
 # gate share 2 from MG_TEST_TOKEN_GATE_SLOTS). The pools never block each other; gate.lock limits both.
-set(_wt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -P "${_wrap}" --)
-set(_tryt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DMODE=try -P "${_wrap}" --)
 # 17. A held test pool does not block a build: test-1 (the only test slot) is held, a one-slot build try still runs.
 _case(test_held_build_runs 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DSLOTS=1 -P "${_wrap}" --
       "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=1 -DMODE=try -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
@@ -156,7 +207,7 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 6 tokens are taken")
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'build_limit_holds': exit 2 as expected (6 build tokens)")
+_passed(build_limit_holds "exit 2 as expected (6 build tokens)")
 # 20. The test-pool limit holds: three test runs held, a fourth is busy with the test-token message.
 execute_process(COMMAND ${_wt} ${_wt} ${_wt} ${_tryt} "${CMAKE_COMMAND}" -E true
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
@@ -165,7 +216,7 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 3 test tokens are taken")
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'test_limit_holds': exit 2 with the test-token message as expected")
+_passed(test_limit_holds "exit 2 with the test-token message as expected")
 # 21. gate.lock limits the test pool to 2: under a gate, two test runs held, a third is busy and says why.
 execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=MG_TEST_TOKEN_GATE_SLOTS ${_hold} ${_wt} ${_wt} ${_tryt}
                         "${CMAKE_COMMAND}" -E true
@@ -175,7 +226,7 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "gate running: agents limited to 2 t
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'gate_limits_test_pool': exit 2 with the gate message as expected")
+_passed(gate_limits_test_pool "exit 2 with the gate message as expected")
 # 22. MG_TEST_TOKEN_GATE_SLOTS widens the test gate share: with 3, the third test run goes ahead under the gate.
 _case(test_gate_share_env 0 "${CMAKE_COMMAND}" -E env MG_TEST_TOKEN_GATE_SLOTS=3 ${_hold} ${_wt} ${_wt} ${_tryt}
       "${CMAKE_COMMAND}" -E true)
@@ -202,7 +253,7 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "[(]gate: run MG-000 at abc123, star
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'gate_owner_named': exit 2 naming the gate as expected")
+_passed(gate_owner_named "exit 2 naming the gate as expected")
 # 26-30. Quick pool (owner 2026-12-10, "Yes, add it"): -DPOOL=quick, 2 tokens (quick-N.lock), not reduced by gate.lock,
 # each command stopped after QUICK_LIMIT seconds (default and maximum 900) with exit 124.
 set(_wq "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -P "${_wrap}" --)
@@ -217,7 +268,7 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 2 quick tokens are taken")
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'quick_limit_holds': exit 2 with the quick-token message as expected")
+_passed(quick_limit_holds "exit 2 with the quick-token message as expected")
 # 28. gate.lock does not reduce the quick pool: under a gate, both quick tokens are taken and the command runs.
 _case(quick_not_gated 0 "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS --unset=MG_TEST_TOKEN_GATE_SLOTS
       ${_hold} ${_wq} ${_tryq} "${CMAKE_COMMAND}" -E true)
@@ -231,7 +282,7 @@ if(NOT _rc STREQUAL "124" OR NOT _out MATCHES "quick pool limit: the command ran
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'quick_time_limit': exit 124 with the limit message as expected")
+_passed(quick_time_limit "exit 124 with the limit message as expected")
 _case(quick_released_after_limit 0 ${_tryq} ${_tryq} "${CMAKE_COMMAND}" -E true)
 # 30. The limit cannot be raised above 900 s (or set to nonsense): usage error before any token is taken.
 _case(quick_limit_too_high 1 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -DQUICK_LIMIT=901 -P "${_wrap}" --
@@ -251,7 +302,7 @@ foreach(_pool IN ITEMS build test quick)
 ${_out}
 ${_err}")
     endif()
-    message(STATUS "build_token case 'quiet_try_${_pool}': exit 2 with the quiet message as expected")
+    _passed(quiet_try_${_pool} "exit 2 with the quiet message as expected")
 endforeach()
 # 32. Wait mode gives up after MAX_WAIT as usual.
 _case(quiet_wait_timeout 3 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DMAX_WAIT=0 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
@@ -268,11 +319,12 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "older than 4 hours")
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'quiet_old': exit 2 with the age remark as expected")
+_passed(quiet_old "exit 2 with the age remark as expected")
 # 34. A running command is not stopped when the file appears, and without the file everything starts again.
 _case(quiet_running_goes_on 0 ${_w} "${CMAKE_COMMAND}" -E touch "${_dir}/QUIET")
 file(REMOVE "${_dir}/QUIET")
 _case(quiet_over 0 ${_try} "${CMAKE_COMMAND}" -E true)
+elseif(PART STREQUAL "reserve")
 # 35-42. Reserved critical-path token: critical.owner names a folder; build token 6 is kept for commands started in it
 # or below it. The planted folders sit beside the token folder, as the slots sit beside build-tokens.
 foreach(_folder slot-1 perf-gs/sub/dir perf-gs2 integ-1218)
@@ -289,7 +341,7 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "is reserved for the critical path")
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'critical_refused_outsider': exit 2 with the reserve message as expected")
+_passed(critical_refused_outsider "exit 2 with the reserve message as expected")
 # 36. The owner's folder gets token 6 with tokens 1-5 held by outsiders.
 _case(critical_served_owner 0 ${_w} ${_w} ${_w} ${_w} ${_w} ${_chdir_owner} ${_try} "${CMAKE_COMMAND}" -E true)
 # 37. So does a folder inside it.
@@ -310,7 +362,7 @@ if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "gate running: agents limited to 3 t
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'critical_gate_others_3': exit 2 with the gate message as expected")
+_passed(critical_gate_others_3 "exit 2 with the gate message as expected")
 # 40-42. Nothing is reserved without the file, with an empty file, or when the named folder does not exist: an
 # outsider takes token 6 as before.
 file(REMOVE "${_dir}/critical.owner")
@@ -350,7 +402,7 @@ if(NOT _rc STREQUAL "0" OR _at EQUAL -1)
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'arguments_whole': five arguments arrived unchanged")
+_passed(arguments_whole "five arguments arrived unchanged")
 # 50-51. MG-4425: while the command runs, token-1.owner holds the folder it was started in and the command; afterwards
 # the record is gone, also when the command fails. record.cmake prints the record while it is the wrapped command.
 file(WRITE "${WORK}/record.cmake" [=[
@@ -375,7 +427,7 @@ foreach(_fail OFF ON)
         message(FATAL_ERROR "build_token case 'record_fail_${_fail}': expected exit ${_want}, a record with the folder and "
                             "the command, and no record afterwards; got ${_rc}\n${_out}\n${_err}")
     endif()
-    message(STATUS "build_token case 'record_fail_${_fail}': record there during the command and gone afterwards")
+    _passed(record_fail_${_fail} "record there during the command and gone afterwards")
 endforeach()
 # 52-54. Wait record (B15.5): a wait-mode caller that waited appends one line to waits.log (end time, pool, seconds,
 # taken or timeout, folder, reason); one that got a token at once writes nothing. Each case has its own token folder.
@@ -411,7 +463,7 @@ if(NOT _rcs STREQUAL "0;0" OR NOT _n EQUAL 1 OR NOT _l MATCHES "^[0-9T:-]+Z\tbui
     message(FATAL_ERROR "build_token case 'wait_record_taken': expected exits 0;0 and one taken line, got <${_rcs}> "
                         "<${_l}>\n${_err}")
 endif()
-message(STATUS "build_token case 'wait_record_taken': one line <${_l}>")
+_passed(wait_record_taken "one line <${_l}>")
 # 54. A caller that gives up after MAX_WAIT writes one "timeout" line; the holder, which did not wait, writes none.
 set(_wd "${WORK}/waits-timeout")
 file(MAKE_DIRECTORY "${_wd}")
@@ -422,5 +474,18 @@ list(LENGTH _l _n)
 if(NOT _n EQUAL 1 OR NOT _l MATCHES "\tbuild\t(1[5-9]|[2-9][0-9])\ttimeout\t")
     message(FATAL_ERROR "build_token case 'wait_record_timeout': expected one timeout line of 15 s or more, got <${_l}>")
 endif()
-message(STATUS "build_token case 'wait_record_timeout': one line <${_l}>")
-message(STATUS "build token: OK (54 cases)")
+_passed(wait_record_timeout "one line <${_l}>")
+endif()  # end of the parts
+
+get_property(_ran GLOBAL PROPERTY _ran)
+foreach(_name IN LISTS _written)
+    string(REGEX REPLACE "[$][{][a-z_]+[}]" "[A-Za-z]+" _pattern "${_name}")  # a case in a loop has a variable in its name
+    set(_hits ${_ran})
+    list(FILTER _hits INCLUDE REGEX "^${_pattern}$")
+    if(_hits STREQUAL "")
+        message(FATAL_ERROR "build token parts: case '${_name}' is written in part ${PART} but did not run")
+    endif()
+endforeach()
+list(REMOVE_DUPLICATES _ran)  # some cases check twice: the exit code, then the record
+list(LENGTH _ran _count)
+message(STATUS "build token: OK (${PART}, ${_count} results)")

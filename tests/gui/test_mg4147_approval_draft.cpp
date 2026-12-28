@@ -12,7 +12,10 @@
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QElapsedTimer>
+#include <QDir>
 #include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QTreeWidget>
 #include <QtTest>
@@ -21,6 +24,7 @@
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -47,6 +51,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/workbench_bridge.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -207,6 +212,28 @@ std::optional<ws::SessionProposalRecord> storedDraft(StudioDocument& doc, const 
         if (QString::fromStdString(p.id) == id && p.candidateRevision) return p;
     return std::nullopt;
 }
+// MG-4319: while this lives, the song takes everything except a draft of the composer session (another program's rule in
+// the song file).
+class NoSessionDrafts {
+public:
+    explicit NoSessionDrafts(const QString& song) {
+        db_ = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4319_other"));
+        db_.setDatabaseName(QDir(song).filePath(QString::fromUtf8(ws::kDatabaseFileName)));
+        ok = db_.open() && QSqlQuery(db_).exec(QStringLiteral(
+                               "CREATE TRIGGER mg4319 BEFORE INSERT ON branches WHEN NEW.name LIKE 'session/%' BEGIN SELECT RAISE(ABORT, 'full'); END"));
+    }
+    bool run(const QString& sql) { return QSqlQuery(db_).exec(sql); }
+    ~NoSessionDrafts() {
+        run(QStringLiteral("DROP TRIGGER IF EXISTS mg4319"));
+        db_.close();
+        db_ = QSqlDatabase();
+        QSqlDatabase::removeDatabase(QStringLiteral("mg4319_other"));
+    }
+    bool ok = false;
+
+private:
+    QSqlDatabase db_;
+};
 bool namesNoDraft(const Json& j) {
     return j.isObject() && !j.contains("draft") && !j.contains("draft_role") && !j.contains("draft_model") && !j.contains("edited");
 }
@@ -441,13 +468,14 @@ class Mg4147ApprovalDraft : public QObject {
             svc.restoreFromWorkspace();
             if (!svc.resumeInfo().available) return false;
             if (!svc.resumeRun(std::make_shared<ResumeResponder>(-1))) return false;
+            if (afterStart && !afterStart(doc)) return false;
             QElapsedTimer t;
             t.start();
             while (svc.isRunning() && t.elapsed() < 120000) QTest::qWait(20);
             QCoreApplication::processEvents();
-            (void)doc;
             return !svc.isRunning();
         }
+        std::function<bool(StudioDocument&)> afterStart;  // MG-4319: what the person does right after pressing Resume
         int rowOf(const ComposerSessionService& svc) const {
             const auto rows = svc.proposalRows();
             for (int i = 0; i < static_cast<int>(rows.size()); ++i)
@@ -753,6 +781,97 @@ private slots:
         r.checkShownNotes(head.envelope.score);
     }
 
+    // MG-4319: a resumed run gets other notes than the draft kept under the same id, and the song can't take the new draft.
+    // The old draft never stands for the new answer: the answer counts as not saved, is stored when the song takes it again,
+    // also when the song has moved on since, and is there after the studio was closed. An Approve before that names no draft.
+    void resumedAnswerNotStored_data() {
+        QTest::addColumn<bool>("songChanged");
+        QTest::addColumn<bool>("approveAtOnce");
+        QTest::newRow("stored later") << false << false;
+        QTest::newRow("stored later, the song has moved on") << true << false;
+        QTest::newRow("approved before it could be stored") << false << true;
+    }
+    void resumedAnswerNotStored() {
+        QFETCH(bool, songChanged);
+        QFETCH(bool, approveAtOnce);
+        Resumed r;
+        plantResumed(r);
+        if (QTest::currentTestFailed()) return;
+        const QString id = QString::fromStdString(r.shown.id);
+        if (songChanged)
+            r.afterStart = [](StudioDocument& doc) {
+                return doc.apply(QStringLiteral("a track of my own"), [](Composition& c) {
+                    Track t;
+                    t.id = c.allocateId();
+                    t.name = "Mine";
+                    c.tracks.push_back(t);
+                    return okStatus();
+                });
+            };
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(r.dirB.path()).ok());
+            ComposerSessionService svc(&doc);
+            auto full = std::make_unique<NoSessionDrafts>(r.dirB.path());
+            QVERIFY(full->ok);
+            QVERIFY2(r.resume(doc, svc), qPrintable(svc.statusText()));
+            if (!songChanged) QVERIFY2(r.rowOf(svc) >= 0, qPrintable(svc.statusText()));
+            const auto kept = storedDraft(doc, id);
+            QVERIFY2(!kept || kept->candidateRevision->str() != r.planted, "the old draft stands for the new answer");
+            if (approveAtOnce) {
+                ComposerSessionPanel view(&svc);
+                QVERIFY2(view.approveRow(r.rowOf(svc)), qPrintable(view.statusText()));
+                const auto head = doc.workspaceService()->snapshot("main").value();
+                const auto m = doc.workspaceService()->revisionMetadata(head.revision.id.str()).value();
+                QCOMPARE(m.operation, std::string("approval"));
+                QVERIFY2(!m.draftSource, "the approval names a draft with other notes");
+                r.checkShownNotes(head.envelope.score);
+                return;
+            }
+            QVERIFY2(!svc.saveUnsavedAnswers(), "an answer that is not stored counts as saved");
+            full.reset();
+            QVERIFY2(svc.saveUnsavedAnswers(), qPrintable(svc.statusText()));
+        }  // the studio closes
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(r.dirB.path()).ok());
+        const auto kept = storedDraft(doc, id);
+        QVERIFY2(kept, "after closing, the answer has no draft");
+        QVERIFY(kept->candidateRevision->str() != r.planted);
+        QCOMPARE(kept->role, r.shown.role);
+        QCOMPARE(kept->summary, r.shown.summary);
+        QVERIFY(!kept->status.empty());
+        r.checkShownNotes(doc.workspaceService()->snapshotAt(kept->candidateRevision->str()).value().envelope.score);
+    }
+
+    // MG-4319: a change whose draft could not be stored is stored first when it is approved; when that still fails the
+    // approval goes on and names no draft.
+    void approvalStoresItsDraftFirst_data() {
+        QTest::addColumn<bool>("storedNow");
+        QTest::newRow("the song takes it now") << true;
+        QTest::newRow("the song still does not take it") << false;
+    }
+    void approvalStoresItsDraftFirst() {
+        QFETCH(bool, storedNow);
+        Song s;
+        QVERIFY(s.ok);
+        ComposerSessionService svc(s.doc.get());
+        svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
+        auto full = std::make_unique<NoSessionDrafts>(s.dir.filePath(QStringLiteral("song")));
+        QVERIFY(full->ok);
+        ComposerSessionPanel view(&svc);
+        QVERIFY(view.startFromPlan());
+        waitIdle(svc);
+        const int row = firstApprovable(svc);
+        QVERIFY2(row >= 0, qPrintable(svc.statusText()));
+        QVERIFY(!storedDraft(*s.doc, svc.proposalRows()[static_cast<std::size_t>(row)].id));
+        if (storedNow) full.reset();
+        QVERIFY2(view.approveRow(row), qPrintable(svc.statusText()));
+        const auto m = s.meta(s.head().revision.id.str());
+        QCOMPARE(m.operation, std::string("approval"));
+        QCOMPARE(m.draftSource.has_value(), storedNow);
+        QVERIFY(!m.editedBeforeApproval);
+    }
+
     // Locks with the exact path: a draft is stored on the current version, then the person sets a lock (each kind, on a
     // part the draft changes and, where the draft leaves one alone, on that one). Setting a lock is its own version (lock_change), so the stored
     // draft is no longer on the current version and Approve cannot take it exactly: it gives the answer of the other
@@ -833,6 +952,7 @@ private slots:
                     const auto m = s.meta(s.head().revision.id.str());
                     QVERIFY2(m.draftSource && m.draftSource->revision.str() == stored->candidateRevision->str(),
                              qPrintable(name + ": the approval does not name the draft stored before the lock"));
+                    QVERIFY2(m.editedKnown && !m.editedBeforeApproval, qPrintable(name + ": a lock counts as an edit"));  // MG-4319
                     const auto after = orch::lockSummaryOf(s.head().envelope.score);
                     QVERIFY2(after.tracks == locksBefore.tracks && after.notes == locksBefore.notes && after.chords == locksBefore.chords &&
                                  after.sections == locksBefore.sections && after.regions == locksBefore.regions,
@@ -857,7 +977,7 @@ private slots:
 
     // T010 (reader round 2, 7b fault 1): after the person sets a lock and takes it away again, the song is the version
     // the draft was made on in music and locks, but its token moved on, so Approve commits the music shown, not the
-    // draft exactly. It still names the stored draft (AC-1: every Approve names its draft), with edited as it is.
+    // draft exactly. It still names the stored draft (AC-1: every Approve names its draft); the music is the same, so it is not edited.
     void lockThenUnlockNamesDraft() {
         Song s;
         QVERIFY(s.ok);
@@ -883,7 +1003,7 @@ private slots:
         const auto m = s.meta(s.head().revision.id.str());
         QVERIFY2(m.draftSource.has_value(), "after a lock and its removal the approval names no draft");
         QCOMPARE(m.draftSource->revision.str(), stored->candidateRevision->str());
-        qInfo("lockThenUnlockNamesDraft: edited %s", m.editedBeforeApproval ? "yes" : "no");
+        QVERIFY2(m.editedKnown && !m.editedBeforeApproval, "a lock and its removal count as an edit");  // MG-4319
     }
 
     void commandsShowDraft() {
@@ -915,6 +1035,22 @@ private slots:
         }
         QCOMPARE(named, 2);
         QVERIFY(rows >= 3);
+    }
+
+    // MG-4319: the draft of an edited approval is damaged. Whether the music was edited can't be told, so nothing is said.
+    void unreadableDraftLeavesEditedOut() {
+        Song s;
+        QVERIFY(s.ok);
+        Approved a;
+        QVERIFY(approveBoth(s, &a));
+        {
+            NoSessionDrafts other(s.dir.filePath(QStringLiteral("song")));
+            QVERIFY(other.run(QStringLiteral("UPDATE blobs SET data = zeroblob(size) WHERE hash = (SELECT score_hash FROM revisions WHERE id = '%1')")
+                                  .arg(QString::fromStdString(a.draft2))));
+        }
+        Json part;
+        QVERIFY(!s.cli({"revision", "show", "--revision", a.part}, &part).empty());
+        QVERIFY2(part["draft"]["revision"].asString() == a.draft2 && !part.contains("edited"), part.dump().c_str());
     }
 
     void reopenShowsSame() {

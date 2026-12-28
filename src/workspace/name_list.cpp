@@ -36,7 +36,7 @@ Result<NameList> readNameList(const std::string& settingsFileUtf8) {
     bool mustExist = false;
     if (!settingsFileUtf8.empty()) {
         path = pathFromUtf8(settingsFileUtf8).parent_path() / kNameListFileName;
-    } else if (const std::optional<fs::path> named = environmentPath(kNameListEnv)) {
+    } else if (const std::optional<fs::path> named = environmentPath(kNameListEnv); named && !userSettingsFolderIsSet()) {
         if (*named == fs::path(kNameListEnvNone)) return NameList{};
         path = *named;
         mustExist = true;

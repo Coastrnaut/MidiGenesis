@@ -213,7 +213,7 @@ bool ExportAssistantDialog::askReplace(const std::vector<std::string>& existing)
                     tr("Do you want to replace these %1 files in %2?").arg(existing.size()).arg(name_->text()), QMessageBox::NoButton, this);
     box.setInformativeText(tr("Other files in the folder are not changed."));
     box.setDetailedText(names.join('\n'));
-    auto* replace = box.addButton(tr("&Replace files"), QMessageBox::DestructiveRole);
+    auto* replace = box.addButton(tr("Replace &files"), QMessageBox::DestructiveRole);
     auto* cancel = box.addButton(QMessageBox::Cancel);
     box.setDefaultButton(cancel);  // risky action: the safe choice is the default (S606)
     box.exec();

@@ -95,8 +95,14 @@ Result<std::pair<std::string, std::uint64_t>> sha256File(const std::string& path
         if (!ec && std::filesystem::exists(st) && !std::filesystem::is_regular_file(st))
             return R::fail("io.read", "not a regular file");
     }
-    std::ifstream in(pathFromUtf8(path), std::ios::binary);
-    if (!in) return R::fail("io.read", "the file cannot be opened");
+    std::ifstream in;
+    const auto file = pathFromUtf8(path);
+    const bool open = platform::tryWhileHeld({file}, [&] {  // MG-5245
+        in.clear();
+        in.open(file, std::ios::binary);
+        return static_cast<bool>(in);
+    });
+    if (!open) return R::fail("io.read", "the file cannot be opened");
     Sha256 s;
     std::vector<char> buf(std::size_t(1) << 20);
     std::uint64_t total = 0;

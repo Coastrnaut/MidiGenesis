@@ -228,6 +228,7 @@ bool DevelopIdeaPanel::accompany() {
 
 bool DevelopIdeaPanel::answerMotif() {
     StudioDocument* doc = w_->document();
+    const std::string token = doc->revisionToken().toStdString();  // first: a waiting edit becomes part of the base and replaces comp()
     const Composition& base = doc->comp();
     const int row = tracks_->currentRow() >= 0 ? tracks_->currentRow() : 0;
     if (row >= static_cast<int>(base.tracks.size())) {
@@ -240,7 +241,7 @@ bool DevelopIdeaPanel::answerMotif() {
     request.endBar = answerTo_->value();
     request.atBar = answerAt_->value() - 1;
     request.semitones = answerInterval_->value();
-    auto made = gen::motif::answerProposal(base, doc->revisionToken().toStdString(), request);
+    auto made = gen::motif::answerProposal(base, token, request);
     if (!made) {
         status_->setText(tr("No answer: %1. Nothing was changed.").arg(QString::fromStdString(made.error().message)));
         return false;

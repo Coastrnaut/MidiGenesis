@@ -49,6 +49,8 @@ public:
     void setLocalChecker(Checker c) { localChecker_ = std::move(c); }
     // Applies one factory outcome (normally queued from the observer); public for tests.
     void apply(const qt::ChainOutcome& o);
+    // MG-4866: whether the cost limit of the Claude API had no room for the last request of the AI panel.
+    void panelLimitReached(bool reached);
     int checksStarted() const { return checks_; }
     // MG-4558: reads the open song folder's requests with no known outcome (uncertain attempts of every budget period,
     // never resent) and shows their count in the status. Run at folder open, at each connection status change and

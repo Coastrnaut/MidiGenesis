@@ -4,8 +4,8 @@
 # compiled again in slot-2. A second sccache server (cmake/shared_cache_settings.cmake) keys by the fully preprocessed
 # text instead, which is the same in every worktree unless the code really contains the folder.
 #
-# Only Release objects of targets under src/ and tools/ use it. Tests, Debug objects and every checkout that is not in
-# MG_SHARED_CACHE_FOLDERS keep the normal launcher, server and cache, unchanged.
+# Only Release objects of targets under src/ and tools/ use it. Tests, Debug objects and every checkout that
+# cmake/shared_cache_settings.cmake does not name keep the normal launcher, server and cache, unchanged.
 #
 # The preprocessor leaves two words as they are: source_location and __builtin_FILE. The compiler fills in the folder
 # afterwards, so sccache cannot see it and would hand out another folder's path (measured 2026-12-12). A target that
@@ -99,15 +99,25 @@ function(_mg_share_product_objects main)
     message(STATUS "MidiGenesis: shared compiler cache active for ${shared} product targets: ${main}/.sccache-shared")
 endfunction()
 
-if(MIDIGENESIS_SCCACHE_SHARED AND MG_COMPILER_CACHE_STATUS STREQUAL "active")
+if(MG_COMPILER_CACHE_STATUS STREQUAL "active")
     # <main>/.claude/worktrees/<folder>
     cmake_path(GET PROJECT_SOURCE_DIR FILENAME _mg_folder)
     cmake_path(GET PROJECT_SOURCE_DIR PARENT_PATH _mg_worktrees)
     cmake_path(GET _mg_worktrees PARENT_PATH _mg_claude)
     cmake_path(GET _mg_claude PARENT_PATH _mg_main)
-    if(_mg_folder IN_LIST MG_SHARED_CACHE_FOLDERS AND _mg_worktrees STREQUAL "${_mg_main}/.claude/worktrees")
+    set(_mg_may_share FALSE)
+    if(_mg_worktrees STREQUAL "${_mg_main}/.claude/worktrees")
+        mg_shared_cache_folder_may_share("${_mg_folder}" _mg_may_share)
+    endif()
+    if(_mg_may_share AND NOT MIDIGENESIS_SCCACHE_SHARED)
+        # Only a message: a folder that is already configured keeps its setting.
+        message(STATUS "MidiGenesis: shared compiler cache OFF in ${_mg_folder}: product code that another folder already "
+                       "compiled is compiled again here. For a new build folder, configure with "
+                       "-DMIDIGENESIS_SCCACHE_SHARED=ON. In a folder that is already built, that recompiles its product "
+                       "files once.")
+    elseif(_mg_may_share)
         cmake_language(EVAL CODE "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL _mg_share_product_objects [[${_mg_main}]])")
-    else()
+    elseif(MIDIGENESIS_SCCACHE_SHARED)
         message(STATUS "MidiGenesis: shared compiler cache off: ${PROJECT_SOURCE_DIR} is not a listed build folder")
     endif()
 endif()

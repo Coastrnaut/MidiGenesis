@@ -19,6 +19,12 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: How is a person offered the preview? → A: As a Qt-free view with a text form, read by the check program now and by the studio panel later (GUI split); no CLI or MCP surface in this feature.
 - Q: Which controller events count? → A: Control changes and pitch bend count as motion; program changes are listed separately as changes; channel and poly pressure are ignored.
 
+### Session 2026-12-27
+
+Repair of the outside reader's finding (gate 9, requirements-read.md), no question asked, no requirement changed.
+
+- Q: What happens in User Story 1 scenarios 2, 3 and 4 before the result is read? → A: The preview is built, as in scenario 1.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The MG-441 energy curve shows, per section, the planned target and the measured energy. A producer previewing a
@@ -39,9 +45,9 @@ in the chorus.
 **Acceptance Scenarios**:
 
 1. **Given** the planted song, **When** the preview is built, **Then** each section row lists its entering parts, exiting parts and controller motions in that order.
-2. **Given** a section where nothing enters, leaves or moves, **Then** its row says "no change" for each list.
-3. **Given** a controller that only holds one value in a section, **Then** it is not listed as motion.
-4. **Given** the existing energy curve text, **Then** it is unchanged; the preview is a separate read-only view.
+2. **Given** a section where nothing enters, leaves or moves, **When** the preview is built, **Then** its row says "no change" for each list.
+3. **Given** a controller that only holds one value in a section, **When** the preview is built, **Then** it is not listed as motion.
+4. **Given** the existing energy curve text, **When** the preview is built, **Then** it is unchanged; the preview is a separate read-only view.
 
 ### Edge Cases
 
@@ -72,7 +78,7 @@ in the chorus.
 
 - **SC-001**: The planted song's four rows match the planted entries, exits and the single chorus volume motion exactly (backlog.mg_3023.ac01_preview_layers_controllers).
 - **SC-002**: A planted run that drops the controller motions (or the exits) is rejected by the test (backlog.mg_3023.ac01_planted).
-- **SC-003**: The preview of a 200-bar, 16-track song is built in under 100 ms.
+- **SC-003**: The preview of a 200-bar, 16-track song, its energy curve included, is built in under 100 ms (backlog.mg_3023.sc003_timing, run alone and outside the gate).
 
 ## Assumptions
 
@@ -81,4 +87,4 @@ in the chorus.
 
 ## Notes
 
-- **GUI split (studio window slot)**: showing the preview in the energy curve panel of the studio (src/gui) is a separate split for the studio window slot; this feature delivers the Qt-free view and its text.
+- **GUI split (studio window slot)**: showing the preview in the energy curve panel of the studio (src/gui) is split MG-4729 (reserved, studio window slot); this feature delivers the Qt-free view and its text.

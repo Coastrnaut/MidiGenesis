@@ -84,6 +84,9 @@ X38 deviation.
 ### 3. MG-642 real song (Phase B)
 `real_validation production` builds a Claude lane and a Qwen lane in one campaign (S0-S8); it cannot run the local
 stages without the Claude lane, so it waits for Phase B. Then:
+
+**Warning (2026-12-25, MG-4538): the second command starts a paid run. It is a record of 2026-12-08; do not copy it.**
+
 ```
 mg_qt_tests.exe real_validation production --share research --cap <remaining> --dry-run yes ...   (preflight first)
 mg_qt_tests.exe real_validation production --share research --cap <remaining> --out $RUN --work $RUN/work ...

@@ -7,6 +7,8 @@ cmake_minimum_required(VERSION 3.25)
 #           exit 5; the honest line passes; an honest-only file exits 0; a missing file exits 7.
 #   record  a copied record is refused (exit 5, evidence.job_timing.provider_copied) and nothing is written; an honest
 #           record is appended once; the same job attempt again is refused as duplicate and the file is unchanged.
+#           marks that contradict each other are refused with their reason; a second attempt, more jobs and a job cancelled
+#           during a call are added and the first line stays byte for byte.
 #   show    a refused line shows `refused: <reason>` and no numbers; a folder without the file is `timing: not_recorded`.
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
@@ -110,6 +112,67 @@ ev(rc_ok job-timing check --file "${WORK}/run-a/job-timing.jsonl")
 check_eq("${rc_ok_RC}" "0" "record: the recorded line passes check")
 ev(nm job-timing record --marks "${WORK}/marks/none.jsonl" --run "${WORK}/run-a")
 check_eq("${nm_RC}|${nm_CODE}" "7|evidence.job_timing.input" "record: a missing marks file exits 7")
+
+# ---- record: marks that refuse, each with its own reason, and nothing written ----
+file(WRITE "${WORK}/marks/attempt2.jsonl"
+     "{\"job\":\"song-01\",\"attempt\":2,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":5000}\n{\"mark\":\"started\",\"t_ms\":5000}\n{\"mark\":\"provider_send\",\"t_ms\":5000}\n{\"mark\":\"provider_answer\",\"t_ms\":5400}\n{\"mark\":\"write_started\",\"t_ms\":5400}\n{\"mark\":\"written\",\"t_ms\":5410}\n")
+file(WRITE "${WORK}/marks/second.jsonl"
+     "{\"job\":\"song-02\",\"attempt\":1,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":0}\n{\"mark\":\"started\",\"t_ms\":100}\n{\"mark\":\"write_started\",\"t_ms\":860}\n{\"mark\":\"written\",\"t_ms\":900}\n")
+file(WRITE "${WORK}/marks/mock.jsonl"
+     "{\"job\":\"song-03\",\"attempt\":1,\"provider_mock\":true,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":0}\n{\"mark\":\"started\",\"t_ms\":100}\n{\"mark\":\"provider_send\",\"t_ms\":100}\n{\"mark\":\"provider_answer\",\"t_ms\":300}\n{\"mark\":\"write_started\",\"t_ms\":300}\n{\"mark\":\"written\",\"t_ms\":340}\n")
+file(WRITE "${WORK}/marks/open.jsonl"
+     "{\"job\":\"song-04\",\"attempt\":1,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":0}\n{\"mark\":\"started\",\"t_ms\":100}\n{\"mark\":\"provider_send\",\"t_ms\":200}\n{\"mark\":\"cancelled\",\"t_ms\":700}\n")
+file(WRITE "${WORK}/marks/cancelled.jsonl"
+     "{\"job\":\"song-05\",\"attempt\":1,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":0}\n{\"mark\":\"started\",\"t_ms\":100}\n{\"mark\":\"provider_send\",\"t_ms\":100}\n{\"mark\":\"provider_answer\",\"t_ms\":400}\n{\"mark\":\"cancelled\",\"t_ms\":450}\n")
+file(WRITE "${WORK}/marks/open-written.jsonl"
+     "{\"job\":\"song-06\",\"attempt\":1,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":0}\n{\"mark\":\"started\",\"t_ms\":100}\n{\"mark\":\"provider_send\",\"t_ms\":200}\n{\"mark\":\"write_started\",\"t_ms\":600}\n{\"mark\":\"written\",\"t_ms\":700}\n")
+file(WRITE "${WORK}/marks/two-open.jsonl"
+     "{\"job\":\"song-06\",\"attempt\":1,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":0}\n{\"mark\":\"started\",\"t_ms\":100}\n{\"mark\":\"provider_send\",\"t_ms\":200}\n{\"mark\":\"provider_send\",\"t_ms\":300}\n{\"mark\":\"cancelled\",\"t_ms\":700}\n")
+file(WRITE "${WORK}/marks/pair.jsonl"
+     "{\"job\":\"song-06\",\"attempt\":1,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":1000}\n{\"mark\":\"started\",\"t_ms\":1200}\n{\"mark\":\"provider_send\",\"t_ms\":1300}\n{\"mark\":\"provider_answer\",\"t_ms\":1250}\n{\"mark\":\"provider_send\",\"t_ms\":1400}\n{\"mark\":\"provider_answer\",\"t_ms\":2000}\n{\"mark\":\"write_started\",\"t_ms\":2000}\n{\"mark\":\"written\",\"t_ms\":2100}\n")
+file(WRITE "${WORK}/marks/late-answer.jsonl"
+     "{\"job\":\"song-06\",\"attempt\":1,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":0}\n{\"mark\":\"started\",\"t_ms\":100}\n{\"mark\":\"provider_send\",\"t_ms\":600}\n{\"mark\":\"provider_answer\",\"t_ms\":1100}\n{\"mark\":\"write_started\",\"t_ms\":900}\n{\"mark\":\"written\",\"t_ms\":1000}\n")
+file(WRITE "${WORK}/marks/late-open.jsonl"
+     "{\"job\":\"song-06\",\"attempt\":1,\"provider_mock\":false,\"provider_called\":true}\n{\"mark\":\"queue_entered\",\"t_ms\":0}\n{\"mark\":\"started\",\"t_ms\":100}\n{\"mark\":\"provider_send\",\"t_ms\":200}\n{\"mark\":\"provider_answer\",\"t_ms\":300}\n{\"mark\":\"provider_send\",\"t_ms\":800}\n{\"mark\":\"cancelled\",\"t_ms\":700}\n")
+foreach(c IN ITEMS "pair|not_monotonic" "late-answer|provider_outside_job" "late-open|provider_outside_job" "open-written|malformed" "two-open|malformed")
+    string(REPLACE "|" ";" c "${c}")
+    list(GET c 0 name)
+    list(GET c 1 reason)
+    ev(rf job-timing record --marks "${WORK}/marks/${name}.jsonl" --run "${WORK}/run-b")
+    check_eq("${rf_RC}|${rf_CODE}" "5|evidence.job_timing.${reason}" "record: ${name} is refused as ${reason}")
+endforeach()
+line_count("${WORK}/run-b/job-timing.jsonl" rf_n)
+check_eq("${rf_n}" "absent" "record: nothing is written for refused marks")
+execute_process(COMMAND "${EXE}" job-timing record --marks "${WORK}/marks/pair.jsonl" --run "${WORK}/run-b" --json OUTPUT_VARIABLE pair_out ERROR_QUIET)
+check_match("${pair_out}" "provider call 1 has its answer \\(1250 ms\\) before its send \\(1300 ms\\)" "record: the refusal names the pair (got '${pair_out}')")
+
+# ---- record: later attempts and jobs are added, earlier lines stay as written (FR-010) ----
+foreach(name IN ITEMS attempt2 second mock open cancelled)
+    execute_process(COMMAND "${EXE}" job-timing record --marks "${WORK}/marks/${name}.jsonl" --run "${WORK}/run-a" RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
+    check_eq("${rc}" "0" "record: ${name} is appended")
+endforeach()
+file(READ "${WORK}/run-a/job-timing.jsonl" all)
+string(LENGTH "${before}" n)
+string(SUBSTRING "${all}" 0 ${n} kept)
+check_eq("${kept}" "${before}" "record: the first record is still there, byte for byte")
+line_count("${WORK}/run-a/job-timing.jsonl" a_n)
+check_eq("${a_n}" "6" "record: one line per job and attempt")
+ev(all_ok job-timing check --file "${WORK}/run-a/job-timing.jsonl")
+check_eq("${all_ok_RC}" "0" "record: every recorded line passes check")
+
+# ---- show: unknown values are "-" with their source, and the totals count what is measured (FR-011) ----
+execute_process(COMMAND "${EXE}" job-timing show --file "${WORK}/run-a" RESULT_VARIABLE rc OUTPUT_VARIABLE table ERROR_QUIET)
+check_eq("${rc}" "0" "show: the recorded run")
+foreach(row IN ITEMS
+        "song-01 +1 +1550 +300 +1200 +1200 +50 +0 +measured +no"
+        "song-01 +2 +410 +0 +400 +400 +10 +0 +measured +no"
+        "song-02 +1 +900 +100 +- +- +40 +760 +unavailable +no"
+        "song-03 +1 +340 +100 +200 +200 +40 +0 +measured +yes"
+        "song-04 +1 +700 +100 +- +- +- +600 +open_call +no"
+        "song-05 +1 +450 +100 +300 +300 +- +50 +measured +no"
+        "total \\(measured\\) +4010 +600 +1900 +1900 +100 +1410 +unknown rows: 2 provider, 2 write. mock rows not counted: 1")
+    check_match("${table}" "${row}" "show: the row '${row}' (got '${table}')")
+endforeach()
 
 # ---- show ----
 ev(sh job-timing show --file "${PLANTED}")

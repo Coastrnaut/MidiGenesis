@@ -147,7 +147,7 @@ function(mg_finalize_test_runners)
             # platform and the configured Qt plugins folder when QT_QPA_PLATFORM / QT_PLUGIN_PATH are unset, and
             # reports a fatal Qt error on stderr instead of a dialog (governance.qt_tests_headless).
             if(NOT runner STREQUAL "mg_core_tests")
-                target_link_libraries(${runner} PRIVATE Qt6::Core)
+                target_link_libraries(${runner} PRIVATE Qt6::Core mg_qtsupport)  # MG-5234: the test documents folder
                 target_compile_definitions(${runner} PRIVATE MG_TEST_RUNNER_QT=1)
                 if(MG_QT_PLUGINS_DIR)
                     target_compile_definitions(${runner} PRIVATE "MG_QT_PLUGINS_DIR=\"${MG_QT_PLUGINS_DIR}\"")

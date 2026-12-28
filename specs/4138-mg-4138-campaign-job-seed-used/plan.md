@@ -22,6 +22,17 @@ before any file is written, and their copy campaign.json and result.json hold no
 checkpoint and report schemas keep version 1; no MGL schema or grammar change
 **Scale/Scope**: about 50 lines in src/evolution/campaign.cpp and campaign.h, 5 lines in src/cli/main.cpp, one test, build.md
 
+## Code places read for the spec
+
+Moved here from spec.md on 2026-12-25 (Input and Assumptions), read at fb5dd0b012:
+
+- src/evolution/campaign.cpp:153: the campaign runner gives each job's `evolutionSeed` to the evolution.
+- src/evolution/evolution.cpp:35: the evolution replaces the job's request seed by its own seed for every candidate.
+- src/evolution/campaign.cpp:250: any version other than 1 is refused with `campaign.bad_version`, exit 4.
+- docs/guides/build.md:454-461: the guide shows `seed` and `evolutionSeed` without saying which counts.
+- tests/core/CMakeLists.txt (core.r7_campaign_identity, MG-986) and cmake/campaign.cmake (the fixed list of report keys).
+- src/evolution/staged_campaign.cpp: staged campaigns with their own `seed`, out of scope.
+
 ## Constitution Check
 
 - Qt-free core: the change is in src/evolution (mg_core) and src/cli; no Qt include. PASS

@@ -1,6 +1,6 @@
 // MG-1329 FR-012 and FR-013 (Qt-free, backlog.cap_0043.us4_batch_answer_other_model): a batch answer from another model than the one asked for is
 // paid for, so it is kept and used; the batch record names the model that answered; nothing is sent again; the budget books
-// the higher of the two prices. Mock route only: nothing can be sent.
+// the higher of the two prices, or the worst case when the other price is not known (MG-4969). Mock route only: nothing can be sent.
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -123,7 +123,7 @@ void higherPriceIsBooked() {
     check(near(bookedFirst("m", t, &why), 4.5) && why.find("another model") == std::string::npos, "the model asked for: its price");
     check(near(bookedFirst("dear", t, &why), 15.0) && why.find("higher price") != std::string::npos, "a dearer model: its price");
     check(near(bookedFirst("cheap", t, &why), 4.5), "a cheaper model: never less than the price asked for");
-    check(near(bookedFirst("unpriced", t, &why), 4.5) && why.find("not known") != std::string::npos, "no price: the price asked for, and it says so");
+    check(near(bookedFirst("unpriced", t, &why), 4.5) && why.find("cost unknown") == 0, "MG-4969: no price: the worst case, never less than the price asked for, and it says so");
 }
 
 void wording() {

@@ -167,3 +167,4 @@ windows-only-labels
 workspace-access
 workspace-adr
 workspace-scale
+worktree-removal-guarded

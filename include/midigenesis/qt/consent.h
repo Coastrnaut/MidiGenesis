@@ -42,6 +42,7 @@ struct ConsentRequest {
     // text; not part of the consent key.
     bool otherComputer = false;
     bool unencrypted = false;
+    std::string requestsPlace;  // MG-4735: the page that set maxRequestsPerSession, when it is not the Models panel; only for the refusal
 };
 
 // The categories MidiGenesis sends to a model provider (never audio, files, keys or personal data).
@@ -122,6 +123,8 @@ public:
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    std::int64_t waitBeforeSendMs() const override { return inner_.waitBeforeSendMs(); }  // MG-4822
+    std::int64_t pauseBeforeNextMs() const override { return inner_.pauseBeforeNextMs(); }
     bool revoked() const { return revoked_; }
     int requestsSent() const { return sent_; }
     const ConsentRequest& request() const { return request_; }
@@ -133,7 +136,7 @@ private:
     int listener_ = 0;
     bool alwaysRequire_ = false;
     bool revoked_ = false;
-    int sent_ = 0;
+    std::atomic<int> sent_{0};
 };
 
 // Sequential queue of provider requests. Each request re-checks consent just before it starts; a revocation

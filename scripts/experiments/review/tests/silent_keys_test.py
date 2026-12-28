@@ -33,7 +33,7 @@ def smf(fx, pad):
 
 
 KEYMAP = {"schema": "mg.kit.keymap/1", "note": "synthetic two-lane map, no kit data",
-          "lanes": {"FX": {"keys": [60]}, "09 Pad": {"shift": -12, "ranges": [[40, 72]], "probed": [[30, 90]]}}}
+          "lanes": {"23 FX hits": {"keys": [60]}, "09 Pad": {"shift": -12, "ranges": [[40, 72]], "probed": [[30, 90]]}}}
 parent = smf([(0, 60), (480, 60)], [(0, 60), (480, 50)])          # pad triggers 48 and 38 (38 already silent)
 child = smf([(0, 28), (481, 60)], [(0, 104), (480, 49)])         # FX 60 -> 28; pad 60 -> 104 (trigger 92, unknown)
 u = ev.silent_new(KEYMAP, child, parent)
@@ -66,7 +66,7 @@ assert e["refusals"] == ["silent_new: broken output, 1 newly silent notes {'23 F
 assert ev.silent_new(KEYMAP, child, parent)["codes"] == ["silent_new", "needs_probe"]
 assert ev.silent_new(KEYMAP, child, parent)["pairing"].startswith("event ids")
 # Unknown alone blocks under its own code; a lane the map does not list is unknown on a key the reference never plays.
-only = ev.silent_new({"schema": "mg.kit.keymap/1", "lanes": {"FX": {"keys": [60]}}}, smf([(0, 60)], [(0, 47)]),
+only = ev.silent_new({"schema": "mg.kit.keymap/1", "lanes": {"23 FX hits": {"keys": [60]}}}, smf([(0, 60)], [(0, 47)]),
                      smf([(0, 60)], [(0, 48)]))
 assert only["codes"] == ["needs_probe"] and only["unknown_lanes"] == {"09 Pad": 1} and only["silent_new"] == 0
 # Steps are attributed along the recorded parent chain, never by step number.
@@ -82,6 +82,15 @@ for broken in ({"a": {"parent": "b"}, "b": {"parent": "a"}}, {"a": {"parent": "z
         pass
     else:
         raise AssertionError("broken chain accepted")
+# MG-4847: a lane is found by its exact name, its exact code or its number, never by words, and no lane of a map of the
+# other dialect is used (its numbers mean other instruments).
+FUNK = ["09 Synth bass", "11 Chord chops guitar", "20 Tenor sax"]
+assert ev.keymap_lane({"GTR": {}, "BASS": {}}, "11 Chord chops guitar", FUNK) == "GTR"
+assert ev.keymap_lane({"BASS": {}, "Bass": {}, "SAX": {}}, "09 Synth bass", FUNK) is None
+assert ev.keymap_lane({"11 Made-up guitar": {}, "9 Guitar": {}}, "11 Chord chops guitar", FUNK) == "11 Made-up guitar"
+assert ev.keymap_lane({"11 One": {}, "011 Two": {}}, "11 Chord chops guitar", FUNK) is None
+assert ev.keymap_lane({"09 Picked bass": {}, "11 Sequenced synth bass": {}}, "11 Chord chops guitar", FUNK) is None
+assert ev.keymap_lane({"FX": {}}, "23 FX hits", ["23 FX hits"]) is None
 for bad in ({"lanes": {"FX": {"keys": [60]}}}, dict(KEYMAP, lanes={"FX": {"keys": [128]}}),
             dict(KEYMAP, lanes={"Pad": {"ranges": [[72, 40]]}}), dict(KEYMAP, lanes={"Pad": {"range": [[1, 2]]}})):
     try:
@@ -123,7 +132,7 @@ assert sorted(ea[i]["pitch"] for i in left_a) == [64, 67, 69] and sorted(eb[j]["
 assert ev.pair_events(ea, eb, tolerance=0)[0].get(1) is None                                   # no nudge at tolerance 0
 # Group bound: a chord moved off the kit with no unique counterparts is newly silent when the parent's chord at that
 # onset had no silent note and the same size; otherwise it needs review.
-CH = {"schema": "mg.kit.keymap/1", "lanes": {"Pad": {"ranges": [[40, 80]]}}}
+CH = {"schema": "mg.kit.keymap/1", "lanes": {"09 Pad": {"ranges": [[40, 80]]}}}
 before = smf([(0, 60)], [(0, 60), (0, 64), (0, 67)])
 after = smf([(0, 60)], [(0, 85), (0, 88), (0, 90)])               # 64 -> 88 pairs by pitch class; 2 have no pair
 g = ev.silent_new(CH, after, before)

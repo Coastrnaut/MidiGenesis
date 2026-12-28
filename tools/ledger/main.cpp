@@ -28,6 +28,7 @@
 //   mg_ledger [--root DIR] allocate --from-tsv FILE [--apply] | amend-acceptance --from-tsv FILE [--apply]
 //                                 | note --from-tsv FILE [--apply]
 //                                 many entries or acceptance amendments, one load and one write (backlog.h)
+//   mg_ledger [--root DIR] respec --from-tsv FILE [--apply]   correct the spec_path of features not passed (backlog.h)
 //   mg_ledger [--root DIR] spec-history map|show|verify|audit ...   reachable spec history (MG-1003, spec_history.h)
 //   mg_ledger [--root DIR] spec-lifecycle status|plan|dry-run|apply ...   feature lifecycle, staged spec deletion
 //                                                                   (MG-1086, spec_lifecycle.h; apply needs an owner
@@ -85,6 +86,7 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] allocate --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] amend-acceptance --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] note --from-tsv FILE [--apply]\n"
+                         "       mg_ledger [--root DIR] respec --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] compact --parent REV [--path P] [--keep ID]... [--dry-run]\n"
                          "       mg_ledger [--root DIR] restore ID\n", why.c_str());
     return 2;
@@ -210,7 +212,7 @@ std::optional<long long> intArg(const std::string& s) {
 // MG-3434: true for a command line that writes the ledger; it takes the ledger's lock before it loads.
 bool writesLedger(const std::string& cmd, const std::vector<std::string>& rest) {
     auto has = [&rest](const char* flag) { return std::find(rest.begin(), rest.end(), flag) != rest.end(); };
-    if (cmd == "allocate" || cmd == "amend-acceptance" || cmd == "note") return has("--apply");
+    if (cmd == "allocate" || cmd == "amend-acceptance" || cmd == "note" || cmd == "respec") return has("--apply");
     if (cmd == "extend") return !has("--dry-run") && !has("--write-manifest") && !has("--check-manifest");
     static const std::set<std::string> always = {"record", "set", "wording", "repath", "current", "real"};
     return always.count(cmd) > 0;
@@ -320,6 +322,7 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
     if (cmd == "allocate") return cmdAllocate(paths, rest);  // CR-19
     if (cmd == "amend-acceptance") return cmdAmendAcceptance(paths, rest);  // chore ledger-batch-amend
     if (cmd == "note") return cmdNote(paths, rest);                          // chore ledger-batch-amend
+    if (cmd == "respec") return cmdRespec(paths, rest);
     if (cmd == "compact") return cmdCompact(paths, rest);  // owner decision 97: archived rows (takes its own lock)
     if (cmd == "restore") return cmdRestore(paths, rest);  // owner decision 97: full row back from archived_from
     if (cmd == "summary") {  // MG-870
@@ -359,7 +362,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "registration-paths", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate", "amend-acceptance", "note", "compact", "restore"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "registration-paths", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate", "amend-acceptance", "note", "respec", "compact", "restore"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");

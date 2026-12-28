@@ -4,6 +4,7 @@
 // (local OpenAI-compatible, Claude Messages API) live in the optional Qt service layer and implement
 // ModelProvider. Mock providers test protocols only and are never reported as real model results.
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -68,6 +69,9 @@ struct ChatTurn {
     // tool_use) in the order returned, kept so the next request sends the turn back unchanged. Empty unless the answer
     // had a thinking or redacted_thinking block. Opaque: never logged, hashed, shown or written to a file.
     std::vector<Json> contentBlocks;
+    // MG-5240: with contentBlocks, how many output tokens the service counted for that answer (its output limit when it gave no
+    // usage). Read by the input estimate alone. In memory only: not sent, not hashed, not logged, not stored.
+    std::int64_t answerTokens = 0;
 };
 // MG-611/MG-179 privacy fix: one track of the song a request is about, in track order. Read only by the privacy layer
 // (PrivacyFilteredProvider): with track names withheld it replaces `name` by `alias` ("<role> <n>", as in the score
@@ -76,6 +80,11 @@ struct TrackAlias {
     std::string name;
     std::string alias;
 };
+// MG-4749: a request of a run that the person can pause or cancel. `Waits`: the layer waits for its turn; the request doesn't count
+// as under way (Yes: go on waiting). `Now`: its turn has come. Yes: send it at once; Wait: the run is paused, give the turn back and
+// ask `WhenAllowed`, which waits until the person resumes or cancels. No: the run was stopped.
+enum class SendAsk { Waits, Now, WhenAllowed };
+enum class SendAnswer { Yes, Wait, No };
 struct StructuredRequest {
     std::string model;
     std::string system;
@@ -108,11 +117,26 @@ struct StructuredRequest {
     // Claude adapter marks the system block and the last tool as a cache breakpoint; the local adapter sends nothing for
     // it. Hashed only when true.
     bool cachePrefix = false;
+    // MG-1368: the last turn whose content stays the same across the calls of one conversation (the song context). With
+    // cachePrefix the Claude adapter also marks that turn's last block as a cache breakpoint; no later turn is marked.
+    // Unset: MG-1330's marking. Never serialised; hashed ("stable_turn") only when cachePrefix is true.
+    std::optional<std::size_t> stableContextTurn;
     // MG-4036: the opened song this request carries material of (origin and identity), set by the way that builds it
     // from a song; absent = a way that sends no opened song (or one checked by its caller, MG-3449). Read only by the
     // send-rights check of the provider chain and the consent gate: never serialised, shown to a model or hashed.
     std::optional<sendrights::Material> material;
+    // MG-4749: for a layer that waits before it sends this request; see SendAsk. False: end the request, nothing is sent.
+    // Empty = no question. Never serialised or hashed.
+    std::function<SendAnswer(SendAsk)> askToSend;
+    // MG-4749: asked last, directly before the request leaves: after its turn, a wait, a question about the cost, stop and pause
+    // (MG-4740: the locks). An error ends this request only, with its code and message; nothing was sent. Asked again after each
+    // Resume, on the sending thread. Empty = no question. Never serialised or hashed.
+    std::function<Status()> lastCheck;
+    // MG-4749: the song already holds a record of this request, where its answer goes. Never serialised or hashed.
+    bool recorded = false;
 };
+struct ProviderFailure;
+std::optional<ProviderFailure> refusedAtLast(const StructuredRequest& req);  // MG-4749: the answer of lastCheck; nothing = send it
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
 enum class StopReason { None, EndTurn, MaxTokens, StopSequence, ToolUse, PauseTurn, Refusal, ContextWindowExceeded, Unknown };
@@ -137,6 +161,10 @@ struct TokenUsage {
     // false = not reported, so no message may name hidden reasoning as the cause of a cut-off. In memory only.
     bool reasoningReported = false;
 };
+// MG-5240: a count of at least one token shows that the request ran, also when the usage as a whole isn't given.
+inline bool namesTokens(const TokenUsage& u) {
+    return u.inputTokens > 0 || u.outputTokens > 0 || u.cacheCreationInputTokens > 0 || u.cacheReadInputTokens > 0;
+}
 // A reported tier name, or "" for text that is none of the three documented names.
 inline std::string knownServiceTier(const std::string& reported) {
     return reported == "standard" || reported == "priority" || reported == "batch" ? reported : std::string();
@@ -160,10 +188,16 @@ struct ProviderFailure {
     bool retryable = false;
     int retryAfterMs = -1;  // -1: none given
     bool held = false;  // MG-2354: sent and possibly processed; not repeated unless the person chooses to retry
+    bool knownFree = false;  // MG-5240: true only when the service is known not to bill this failure; in memory only
+    TokenUsage usage;        // MG-5240: what the service said about the cost, in an error or in an answer that is refused; in memory only
 };
 ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus = 0, int retryAfterMs = -1);
 std::string describeFailure(const ProviderFailure& f);  // "[kind] code: message"
 
+// MG-4765: the model that gave a stored answer, as the run named it then: its name and the kind of provider (providerKindName).
+struct AnsweredBy {
+    std::string model, provider;
+};
 struct StructuredResponse {
     bool ok = false;
     std::string text;
@@ -184,6 +218,10 @@ struct StructuredResponse {
     // more than once), 0 when no key was read. Latency timers subtract it; it is never serialised, hashed, logged,
     // written to a transcript or shown.
     std::int64_t credentialReadMs = 0;
+    // MG-1357: copied from the transport of the attempt whose answer is returned: ms from its start to the connection
+    // accepting the request, and to the first answer byte. Unset when not measured (nothing reached the network). Never
+    // serialised to a provider, hashed or shown as model text.
+    std::optional<std::int64_t> transportConnectMs, transportFirstByteMs;
     // MG-2620: the provider-native effort value the request carried when it was handed to the transport (Claude
     // output_config.effort; local reasoning_effort or "off"); empty when none was sent or nothing was handed over.
     // Copied into the audit record; never serialised to a provider, hashed or shown as model text.
@@ -192,6 +230,8 @@ struct StructuredResponse {
     // was stored; nullopt when none was stored. A record annotation, not part of the answer: never sent, hashed, shown or
     // written to a transcript. It lets a result say which exchange it came from.
     std::optional<std::int64_t> recordedExchange;
+    std::optional<AnsweredBy> answeredBy;  // MG-4765: set only when the answer was stored by an earlier part of the run
+    int earlierCalls = 0;  // MG-4765: further requests that earlier parts of the run made for it; they count towards the call limits
     // MG-4260: the words of a reply that arrived and was then refused by the outermost checks (MG-489), or the part of one that
     // came before its stream broke, so `text` is empty.
     // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or
@@ -218,13 +258,25 @@ public:
     // media), or nothing. Budgets, consent questions and call records outside the privacy step ask this first. Decorators
     // forward it to their inner provider. It sends, books and changes nothing; nothing also means "not known here".
     virtual std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest&) const { return std::nullopt; }
+    // MG-4822: how long the attempt now in send() is still held back on this computer because the provider asked for a pause after
+    // too many requests, in milliseconds. Above 0: nothing of this attempt has left. 0: it isn't held, or not known here.
+    // Thread-safe, unlike send().
+    virtual std::int64_t waitBeforeSendMs() const { return 0; }
+    // MG-4822: how long a send() called now would first be held back for such a pause, in milliseconds. 0: not at all, not known here,
+    // or send() would refuse at once (the pause is too long, or no request is left). A caller that waits this out before it stores the
+    // request leaves no record of a request that never left. Sends nothing; thread-safe.
+    virtual std::int64_t pauseBeforeNextMs() const { return 0; }
 };
+// MG-4749: a request may cost money: a real model that is not on this computer or that uses the person's account. A model on
+// this computer and a stand-in are free.
+bool mayCharge(const ModelProvider& p);
 
 // MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer
 // inside it is asked, so a refusal costs nothing.
 class PrivateGateProvider : public ModelProvider {
 public:
-    explicit PrivateGateProvider(ModelProvider& inner) : inner_(inner) {}
+    // `last` (MG-4749): the gate next to the connection. It also asks lastCheck, after consent and every change of key or account.
+    explicit PrivateGateProvider(ModelProvider& inner, bool last = false) : inner_(inner), last_(last) {}
     ModelProvider& inner() const { return inner_; }  // for reading a provider's records; a request goes through send()
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
@@ -236,6 +288,7 @@ public:
 
 private:
     ModelProvider& inner_;
+    bool last_ = false;
 };
 // The refusal as a failure of the kind "refused by a rule" (failedBeforeSending: nothing was sent), or nothing.
 std::optional<ProviderFailure> privateFailure(const SongContent& content);
@@ -243,7 +296,7 @@ std::optional<ProviderFailure> privateFailure(const SongContent& content);
 std::optional<Error> privateWords(const StructuredRequest& req);
 
 // Response skeleton carrying the provider identity and a failure.
-StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f);
+StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f);  // with the usage that the failure names
 
 // Always fails with kind Offline; never touches the network (FR-006).
 class OfflineProvider : public ModelProvider {

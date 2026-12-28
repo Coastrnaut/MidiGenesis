@@ -158,7 +158,7 @@ private slots:
     void failedStoreIsNotImported();
     void composedSongIsKept();
     void pageOffersTheKeptSong();
-    void classicWindowPromisesNothing();
+    void classicWindowKeepsTheSong();
 };
 
 void TestSongNotReplaced::fiveCommandsOnALockedSong() {
@@ -460,7 +460,7 @@ void TestSongNotReplaced::pageOffersTheKeptSong() {
     QVERIFY(!page->exportButton()->isHidden());
 }
 
-void TestSongNotReplaced::classicWindowPromisesNothing() {
+void TestSongNotReplaced::classicWindowKeepsTheSong() {
     QTemporaryDir dir;
     const auto o = options(dir, "classic");
     MainWindow w(o);
@@ -471,10 +471,14 @@ void TestSongNotReplaced::classicWindowPromisesNothing() {
     const std::string before = dump(doc->comp());
     (void)run(w, dir, "Compose");
     QTRY_VERIFY_WITH_TIMEOUT(w.statusText().startsWith("Compose: the song was not replaced: track 'Bass' is locked"), 10000);
-    QVERIFY(w.statusText().endsWith("Then compose again."));
-    QVERIFY(!w.statusText().contains("kept"));
-    QVERIFY(!w.keptSongJob().has_value());
+    // MG-4843: it has no notices, so its status line and the menu lead to the kept song.
+    QVERIFY(w.statusText().endsWith("Generate > \"Use the composed song\" puts it in place."));
+    QVERIFY(w.keptSongJob().has_value());
     QCOMPARE(dump(doc->comp()), before);
+    QVERIFY(doc->apply("unlock", [](Composition& c) { lockBass(c, false); return okStatus(); }));
+    w.findChild<QAction*>("actionUseComposedSong")->trigger();
+    QCOMPARE(dump(doc->comp()), dump(song("Composed", 72)));
+    QVERIFY(!w.keptSongJob().has_value());
 }
 
 MG_QTEST_MAIN(test_song_not_replaced, TestSongNotReplaced)

@@ -333,6 +333,71 @@ int modeRun(const fs::path& dir) {
     return 0;
 }
 
+// ---------------- mode spoke (MG-4362 US2) ----------------
+// A record names the role that was asked; whether it answered and whether the answer is in the record is said beside it.
+int modeSpoke(const fs::path& dir) {
+    Song song;
+    const auto run = [&](const fs::path& script, bool dry) {
+        std::vector<std::string> args{"studio", "critique", "run", "--critic", "role", "--provider", "mock:" + script.generic_string(), "--project", "p"};
+        if (dry) args.push_back("--dry-run");
+        return runStudio(args, song.host);
+    };
+    const auto said = [&](const RunOut& r, bool spoke, bool used, const std::string& why, const std::string& what) {
+        const Json& j = r.result();
+        EXPECT(j["role"].asString() == "independent_critic" && j["spoke"].isBool() && j["spoke"].asBool() == spoke && j["used"].isBool() && j["used"].asBool() == used &&
+                   (why.empty() ? j["why_not"].asString().empty() : j["why_not"].asString().find(why) != std::string::npos),
+               what + " " + describe(r));
+    };
+    const fs::path good = mockScript(dir / "good.mock.json", "Bar 6 carries the loudest notes.");
+    const fs::path heard = mockScript(dir / "heard.mock.json", "I listened to it and it sounds great by ear.");
+    const RunOut used = run(good, false);
+    EXPECT(used.code == 0, "the role critic runs " + describe(used));
+    said(used, true, true, "", "an answer that is used");
+    const RunOut dropped = run(heard, false);
+    EXPECT(dropped.code == 0, "a thrown-away answer is recorded " + describe(dropped));
+    said(dropped, true, false, "listening", "an answer that is thrown away");
+    said(run(good, true), false, false, "dry run", "a dry run");
+    const RunOut failed = run(mockScript(dir / "timeout.mock.json", "never delivered", "timeout"), false);
+    EXPECT(failed.code == 10, "a failed call exits 10 " + describe(failed));
+    said(failed, false, false, "provider failed", "a failed call");
+    const RunOut alone = runStudio({"studio", "critique", "run", "--project", "p"}, song.host);
+    EXPECT(alone.code == 0 && !alone.result().contains("spoke") && !alone.result().contains("used"), "no role was asked, so nothing is said about one " + describe(alone));
+
+    // A record of before the fields: the same payload without them.
+    {
+        Json old = Json::object();
+        for (const auto& [k, v] : used.result().asObject())
+            if (k != "report" && k != "spoke" && k != "used" && k != "why_not" && k != "recorded" && k != "main_head" && k != "main_unchanged") old[k] = v;
+        ws::IdGenerator ids;
+        const auto id = ids.next<ws::IdKind::Event>().value();
+        old["id"] = id.str();
+        old["schema"] = "mg.studio.critique/1";
+        const auto at = ws::utcNow();
+        old["at"] = ws::formatUtc(at);
+        auto tx = song.store->write();
+        EXPECT(tx.ok() && tx.value()->appendEvent(ws::EventRecord{id, "studio.critique.recorded", used.result()["revision"].asString(), old.dump(), at}).ok() &&
+                   tx.value()->commit().ok(),
+               "the old record is stored");
+    }
+    const RunOut list = runStudio({"studio", "critique", "list", "--project", "p"}, song.host);
+    std::map<std::string, std::string> byId;
+    std::string oldId;
+    for (const auto& c : list.result()["critiques"].asArray()) {
+        byId[c["id"].asString()] = c["role_answer"].asString();
+        if (c["critic"].asString() == "role") oldId = c["id"].asString();  // stored last
+        else EXPECT(!c.contains("role_answer"), "the independent critic asks no role");
+    }
+    EXPECT(byId.size() == 4, "four records " + describe(list));
+    EXPECT(byId[used.result()["id"].asString()] == "used", "list: used");
+    EXPECT(byId[dropped.result()["id"].asString()].rfind("not used: ", 0) == 0, "list: not used " + byId[dropped.result()["id"].asString()]);
+    EXPECT(byId[oldId] == "not known", "an old record says not known, never no: " + byId[oldId]);
+    const RunOut shown = runStudio({"studio", "critique", "show", dropped.result()["id"].asString(), "--project", "p"}, song.host);
+    EXPECT(shown.code == 0 && shown.result()["role_answer"].asString().rfind("not used: ", 0) == 0, "show says it too " + describe(shown));
+    if (g_failures) return 1;
+    std::printf("r6_studio_critique_check: OK spoke\n");
+    return 0;
+}
+
 // ---------------- mode cli (midigenesis_ws) ----------------
 std::string quoteArg(const std::string& s) {
     std::string o = "\"";
@@ -584,6 +649,12 @@ MG_TEST_MAIN_ARGS(r6_studio_critique_check, int argc, char** argv) {
             fs::create_directories(dir, ec);
             return modeRun(dir);
         }
+        if (mode == "spoke" && argc == 3) {
+            const fs::path dir = fs::path(argv[2]) / mode;
+            fs::remove_all(dir, ec);
+            fs::create_directories(dir, ec);
+            return modeSpoke(dir);
+        }
         if (mode == "local" && argc == 3) {
             const fs::path dir = fs::path(argv[2]) / mode;
             fs::remove_all(dir, ec);
@@ -600,6 +671,6 @@ MG_TEST_MAIN_ARGS(r6_studio_critique_check, int argc, char** argv) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_studio_critique_check run <scratch> | local <scratch> | cli <midigenesis_ws|none> <work> <transcript>\n");
+    std::printf("usage: r6_studio_critique_check run <scratch> | spoke <scratch> | local <scratch> | cli <midigenesis_ws|none> <work> <transcript>\n");
     return 2;
 }

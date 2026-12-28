@@ -3,6 +3,7 @@
 // Standard C++20 only (portable rule, owner 2026-12-04); no Qt, no mg_core.
 #include "backlog.h"
 
+#include "archive.h"
 #include "clock.h"
 #include "commands.h"
 #include "json.h"
@@ -723,6 +724,46 @@ int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& p
     }
 }
 
+// Appends one note to the record's notes, which are created when they are missing.
+void appendNote(Value& rec, const std::string& note) {
+    Value* notes = rec.find("notes");
+    if (!notes || !notes->isArray()) {
+        Value n;
+        n.kind = Value::Kind::Array;
+        rec.set("notes", std::move(n));
+        notes = rec.find("notes");
+    }
+    notes->arr.push_back(Value::str(note));
+}
+
+// The reason why `path` cannot be the spec_path of `id`, judged by its text alone; "" when the form is right.
+std::string specPathFormProblem(const std::string& path, const std::string& id) {
+    const std::string prefix = "specs/";
+    if (path.empty()) return "the new spec_path is empty";
+    if (path.find('\\') != std::string::npos) return "the new spec_path must use / and not a backslash";
+    if (path[0] == '/' || path.find(':') != std::string::npos)
+        return "the new spec_path must be relative to the repository, not absolute (got " + path + ")";
+    if (path.find("..") != std::string::npos) return "the new spec_path must not contain .. (got " + path + ")";
+    const std::string name = path.rfind(prefix, 0) == 0 ? path.substr(prefix.size()) : std::string();
+    if (name.empty() || name.find('/') != std::string::npos)
+        return "the new spec_path must have the form specs/<name> (got " + path + ")";
+    if (!mgid::isCanonical(id) || name.rfind(id.substr(3) + "-", 0) != 0)
+        return "the folder name must start with the number of " + id + " and a hyphen (got " + name + ")";
+    return {};
+}
+
+// The reasons why the folder `path` (form checked) cannot hold the spec of a feature. `folders` holds the names in
+// specs/ as they are written on disk, because Windows would also find a name with other upper and lower case.
+std::vector<std::string> specFolderProblems(const Paths& P, const std::set<std::string>& folders, const std::string& path) {
+    if (!folders.count(path.substr(path.find('/') + 1))) return {"the folder " + path + " does not exist"};
+    std::vector<std::string> problems;
+    std::error_code ec;
+    for (const char* doc : {"spec.md", "plan.md", "tasks.md", "checklists/requirements.md"})  // as validate asks of a pass
+        if (!fs::is_regular_file(P.root / pathFromUtf8(path) / pathFromUtf8(doc), ec))
+            problems.push_back("the folder " + path + " lacks " + doc);
+    return problems;
+}
+
 // `allocate --from-tsv FILE [--apply]` (chore ledger-batch-amend): the rows of FILE (key, name, slug, deps, scope,
 // acceptance, note[, phase]) get the ids, plan entries and records that the same rows given one by one to
 // `allocate --apply` would give, with one ledger load and one write. All or nothing.
@@ -852,14 +893,7 @@ int cmdAmendAcceptance(const Paths& P, const std::vector<std::string>& rest) {
         if (errs.size() != before) continue;
         const std::string cur = str(rec.find("acceptance"));
         rec.set("acceptance", Value::str(mode == "replace" || trimmed(cur).empty() ? text : cur + " | " + text));
-        Value* notes = rec.find("notes");
-        if (!notes || !notes->isArray()) {
-            Value n;
-            n.kind = Value::Kind::Array;
-            rec.set("notes", std::move(n));
-            notes = rec.find("notes");
-        }
-        notes->arr.push_back(Value::str(note));
+        appendNote(rec, note);
         shown.push_back(id + "\t" + mode);
     }
     if (!errs.empty()) return refuseRows("amend-acceptance", errs);
@@ -900,6 +934,90 @@ int cmdNote(const Paths& P, const std::vector<std::string>& rest) {
     }
     if (!errs.empty()) return refuseRows("note", errs);
     return cmdNoteBatch(P, pairs, a->flags.count("--apply") > 0);
+}
+
+// `respec --from-tsv FILE [--apply]`; see backlog.h.
+int cmdRespec(const Paths& P, const std::vector<std::string>& rest) {
+    std::string why;
+    auto a = parseArgs(rest, {"--from-tsv"}, {"--apply"}, why);
+    if (!a) return usageError("respec", why);
+    if (!a->opts.count("--from-tsv")) return usageError("respec", "the following arguments are required: --from-tsv");
+    const bool apply = a->flags.count("--apply") > 0;
+    const auto rows = readTsv(pathFromUtf8(a->opts.at("--from-tsv")), why);
+    if (!rows) return usageError("respec", why);
+    if (rows->empty()) return usageError("respec", a->opts.at("--from-tsv") + " has no rows");
+    LoadedLedger L = loadLedger(P.ledger);
+    Value doc = L.doc;
+    Value* feats = doc.find("features");
+    if (!feats || !feats->isArray()) throw PythonError("TypeError: features is not a list");
+    std::map<std::string, size_t> at;
+    for (size_t i = 0; i < feats->arr.size(); ++i) at.emplace(str(feats->arr[i].find("id")), i);
+    std::map<std::string, std::set<std::string>> owners;  // spec_path -> ids, archived features included
+    for (const Value& f : resolvedFeatures(L.doc, P.root))
+        if (const std::string sp = str(f.find("spec_path")); !sp.empty()) owners[sp].insert(str(f.find("id")));
+    std::set<std::string> folders;
+    std::error_code ec;
+    for (fs::directory_iterator it(P.root / "specs", ec), end; !ec && it != end; it.increment(ec))
+        folders.insert(pathToUtf8(it->path().filename()));
+
+    std::vector<std::string> errs, shown;
+    std::set<std::string> seen;
+    for (const auto& [lineNo, f] : *rows) {
+        const std::string where = "line " + std::to_string(lineNo) + " (" + f[0] + "): ";
+        if (f.size() != 3) {
+            errs.push_back(where + std::to_string(f.size()) + " fields; expected id, new spec_path, note");
+            continue;
+        }
+        const std::string id = trimmed(f[0]), path = trimmed(f[1]), note = trimmed(f[2]);
+        const size_t before = errs.size();
+        if (!seen.insert(id).second) {
+            errs.push_back(where + id + " is named twice");
+            continue;
+        }
+        const auto it = at.find(id);
+        if (it == at.end()) {
+            errs.push_back(where + id + " is not in the ledger");
+            continue;
+        }
+        Value& rec = feats->arr[it->second];
+        const std::string old = str(rec.find("spec_path"));
+        if (isArchivedRow(rec))
+            errs.push_back(where + id + " is an archived pass row; a passed feature never changes its folder");
+        else if (str(rec.find("state")) == "pass")
+            errs.push_back(where + id + " has passed; a passed feature never changes its folder");
+        if (note.empty()) errs.push_back(where + "the note is empty");
+        if (const std::string bad = specPathFormProblem(path, id); !bad.empty()) {
+            errs.push_back(where + bad);
+        } else if (path == old) {
+            errs.push_back(where + "nothing to change; the spec_path of " + id + " is already " + path);
+        } else {
+            for (const auto& bad2 : specFolderProblems(P, folders, path)) errs.push_back(where + bad2);
+            if (const auto o = owners.find(path); o != owners.end())
+                for (const auto& other : o->second)
+                    if (other != id) errs.push_back(where + path + " is already the spec_path of " + other);
+        }
+        if (errs.size() != before) continue;
+        rec.set("spec_path", Value::str(path));
+        appendNote(rec, note + " (spec_path changed from " + orDash(old) + " to " + path + ")");
+        shown.push_back(id + "\t" + orDash(old) + "\t" + path);
+    }
+    if (!errs.empty()) return refuseRows("respec", errs);
+    // the same validator for the dry run and --apply, so a dry run reports what --apply would refuse
+    if (auto added = addedViolations(validateLedger(L.doc, P), validateLedger(doc, P)); !added.empty())
+        return refuseRows("respec", added);
+    for (const auto& s : shown) out(s);
+    if (!apply) {
+        out("dry run: " + std::to_string(shown.size()) + " row(s) would get a new spec_path in " + relShown(P, P.ledger) +
+            "; nothing written; add --apply to write them");
+        std::fflush(stdout);
+        return 0;
+    }
+    saveLedger(P.ledger, doc, L.crlf, nowIso());
+    out("changed the spec_path of " + std::to_string(shown.size()) + " row(s) in " + relShown(P, P.ledger) +
+        " (spec_path and notes only)");
+    out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write");
+    std::fflush(stdout);
+    return 0;
 }
 
 int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {

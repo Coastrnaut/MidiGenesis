@@ -226,6 +226,7 @@ Result<MotifDetails> motifDetails(const Composition& c, const MotifDiscovery& d,
         ChosenMotif cm;
         cm.track = chosen->track;
         cm.start = chosen->start;
+        cm.startText = chosen->text.empty() ? where : chosen->text;
         for (std::size_t k = 0; k < len; ++k) cm.pitches.push_back(line[at + k].pitch);
         cm.detail = detailOf(c, line, places, at, len);
         out.chosen = std::move(cm);
@@ -254,7 +255,7 @@ void addMotifDetailsJson(const Composition& c, const MotifDetails& details, Json
         const auto& ch = *details.chosen;
         Json o = Json::object();
         o["track"] = Json(ch.track);
-        o["start"] = static_cast<std::int64_t>(ch.start);
+        o["start"] = Json(ch.startText);  // BAR:BEAT as given; the ticks are in places
         o["position"] = formatPosition(c.timeMap.positionAt(ch.start));
         o["notes"] = static_cast<std::uint64_t>(ch.pitches.size());
         Json pitches = Json::array();

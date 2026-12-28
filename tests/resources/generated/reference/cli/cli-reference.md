@@ -234,7 +234,7 @@ the Claude key ring: labels, caps, spend, the active key and the rollover log (n
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `active`, `combined_cap_usd`, `combined_remaining_usd`, `combined_reserved_usd`, `combined_spent_usd`, `keys`, `rollovers`
+- Answer fields: `active`, `carryovers`, `combined_cap_usd`, `combined_remaining_usd`, `combined_reserved_usd`, `combined_spent_usd`, `keys`, `rollovers`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 7 refused
 
 ### studio keys add
@@ -306,7 +306,7 @@ run one role task (--task TEXT) on the in-process mock or replay provider (--pro
 
 - Side effect: propose
 - Needs: base revision none
-- Answer fields: `content_scope`, `cost_usd`, `draft_note`, `failure`, `first_reservation`, `is_mock`, `iterations`, `live`, `main_head`, `main_unchanged`, `max_turns`, `outcome`, `price`, `proposals`, `provider`, `provider_attempts`, `provider_calls`, `provider_class`, `read`, `role`, `session`, `task`, `tool_calls`, `tools_offered`
+- Answer fields: `call_limit`, `content_scope`, `cost_usd`, `draft_note`, `failure`, `first_reservation`, `is_mock`, `iterations`, `live`, `main_head`, `main_unchanged`, `max_turns`, `outcome`, `price`, `proposals`, `provider`, `provider_attempts`, `provider_calls`, `provider_class`, `read`, `role`, `session`, `task`, `tool_calls`, `tools_offered`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 9 budget, 10 provider_failure
 
 ### studio proposals list
@@ -360,7 +360,7 @@ the studio's critique of a revision (--revision, else the head of --branch): the
 
 - Side effect: write
 - Needs: base revision none
-- Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `schema`, `state`, `thresholds`
+- Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `role_answer`, `schema`, `spoke`, `state`, `thresholds`, `used`, `why_not`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 10 provider_failure
 
 ### studio critique list
@@ -378,7 +378,7 @@ one recorded critique by id, with its report
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `schema`, `state`, `thresholds`
+- Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `role_answer`, `schema`, `spoke`, `state`, `thresholds`, `used`, `why_not`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse
 
 ### studio critique check

@@ -55,7 +55,8 @@ Result<std::int64_t> recordPrompt(ws::WorkspaceService& service, std::string_vie
     if (!tx.ok()) return tx.error();
     auto existing = tx.value()->promptHistory();
     if (!existing.ok()) return existing.error();
-    if (existing.value().size() >= maxEntries)
+    // MG-4806: a deleted entry is only a marker; it makes room, as the text below says.
+    if (static_cast<std::size_t>(std::count_if(existing.value().begin(), existing.value().end(), [](const ws::PromptRecord& r) { return !r.erasedAt; })) >= maxEntries)
         return err("composer.history.full", "The prompt history is full (" + std::to_string(maxEntries) +
                                                 " entries); delete entries you no longer need. Nothing was started.");
     ws::PromptRecord r;
@@ -140,8 +141,11 @@ Result<BriefTicket> saveForDispatchAndRecord(ws::WorkspaceService& service, std:
     auto ticket = saveForDispatch(service, branch, b);
     if (!ticket.ok()) return ticket.error();
     auto rec = recordPrompt(service, branch, b, source);
+    if (!rec.ok() && rec.error().code == "composer.history.full")  // MG-5256: the owner's words
+        return err(rec.error().code, "The brief is saved as a draft, but the history is full (" + std::to_string(kMaxPromptHistory) +
+                                         " entries): delete entries you no longer need, then ask again.");
     if (!rec.ok())
-        return err(rec.error().code, rec.error().message + " The brief is saved as a draft; nothing was started.");
+        return err(rec.error().code, "The brief is saved as a draft, but it could not be listed in the history: " + rec.error().message);
     return ticket;
 }
 

@@ -12,10 +12,10 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSaveFile>
-#include <QStandardPaths>
 #include <QVBoxLayout>
 
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/qt/studio_profile.h"
 
 namespace mg::gui {
 
@@ -159,6 +159,11 @@ void AiAnswerBox::setCopyNote(const QString& note) {
     updateWhere();
 }
 
+void AiAnswerBox::setSavedFile(const QString& path) {
+    savedFile_ = path;
+    updateWhere();
+}
+
 void AiAnswerBox::updateWhere() {
     if (!answer_) return;
     QStringList t;
@@ -177,7 +182,7 @@ void AiAnswerBox::updateWhere() {
 
 bool AiAnswerBox::save() {
     if (!answer_) return false;
-    const QString suggested = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(suggestedName(answer_->callId));
+    const QString suggested = QDir(qt::studioDocumentsFolder()).filePath(suggestedName(answer_->callId));
     const QString path = savePathRunner_ ? savePathRunner_(suggested)
                                          : QFileDialog::getSaveFileName(this, tr("Save the AI's answer"), suggested, tr("Text (*.txt);;All files (*)"));
     if (path.isEmpty()) return false;  // no place chosen: nothing changes
@@ -187,6 +192,7 @@ bool AiAnswerBox::save() {
     if (ok) savedFile_ = path;
     saveError_ = ok ? QString() : f.errorString();
     updateWhere();
+    if (ok) emit saved(path);
     return ok;
 }
 

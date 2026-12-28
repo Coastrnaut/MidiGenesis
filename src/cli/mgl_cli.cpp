@@ -57,6 +57,7 @@
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/scaffold.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/mgl/warning_place.h"
 #include "midigenesis/orchestration/fix_preview.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "option_table.h"
@@ -181,8 +182,15 @@ std::string quotedLintFinding(const mgl::LintFinding& f, std::string_view text) 
     return at + " \"" + q + "\"" + line.substr(at.size());
 }
 
+// MG-4024: the place in brackets at the very end, so that a line still begins with file and line. Only the messages of
+// `mgl validate` carry one.
+std::string withPlace(std::string line, mgl::Severity severity, const std::optional<mgl::WarningPlace>& place) {
+    if (place && place->complete() && mgl::printsPlace(severity, *place)) line += " " + mgl::placeText(*place);
+    return line;
+}
+
 void printDiagnostics(const std::string& file, const std::vector<mgl::Diagnostic>& ds, std::string_view text = {}) {
-    for (const auto& d : ds) std::cerr << file << ": " << quotedDiagnostic(d, text) << "\n";
+    for (const auto& d : ds) std::cerr << file << ": " << withPlace(quotedDiagnostic(d, text), d.severity, d.place) << "\n";
 }
 
 Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds, std::string_view text = {}) {
@@ -198,6 +206,7 @@ Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds, std::string_view te
         if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);  // MG-750: additive, the shared serialiser
         if (!text.empty())
             if (const std::string q = mgl::diagnosticQuote(d, text); !q.empty()) e["quote"] = q;  // MG-2238: additive
+        if (d.place && d.place->complete()) e["place"] = mgl::placeJson(*d.place);  // MG-4024: only `mgl validate` fills it
         a.push(e);
     }
     return a;
@@ -207,6 +216,7 @@ Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds, std::string_view te
 // hint and fixes when present, and at most 100 diagnostics (the cap MCP uses). Other commands keep diagnosticsJson.
 Json validateDiagnosticsJson(std::vector<mgl::Diagnostic> ds) {
     mgl::boundDiagnostics(ds, 100);
+    mgl::placeClosingLine(ds);
     Json a = Json::array();
     for (const auto& d : ds) {
         Json e = Json::object();
@@ -218,6 +228,7 @@ Json validateDiagnosticsJson(std::vector<mgl::Diagnostic> ds) {
         e["column"] = d.location.column;
         if (!d.hint.empty()) e["hint"] = d.hint;
         if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);
+        if (d.place && d.place->complete()) e["place"] = mgl::placeJson(*d.place);  // MG-4024
         a.push(e);
     }
     return a;
@@ -421,6 +432,11 @@ int cmdValidate(const Args& a) {
                 check.preview->diagnostics.push_back(d);
                 check.diagnostics.push_back(std::move(d));
             }
+        if (check.document && check.preview) {  // MG-4024: the messages about the brief get their place too
+            mgl::PlanPlaces places(&*check.document, *text);
+            places.apply(check.preview->diagnostics);
+            places.apply(check.diagnostics);
+        }
     }
     // MG-1723: `--lint` in text mode prints each problem once and one summary line (printed below, after the lint ran).
     const bool lintText = a.has("lint") && !a.has("json") && check.document.has_value();
@@ -449,7 +465,8 @@ int cmdValidate(const Args& a) {
     if (a.has("lint")) {  // MG-619: plan lint after validation (also when validation failed, so structural findings still show)
         mgl::LintOptions lo;
         lo.engineCells = true;  // MG-3793: every refusing engine cell, not only the first
-        const auto lint = mgl::lintPlan(*doc, lo);
+        auto lint = mgl::lintPlan(*doc, lo);
+        mgl::PlanPlaces(doc, *text).apply(lint.findings);  // MG-4024
         if (a.has("json")) {
             Json out = mgl::lintReportJson(lint);
             out["validation"] = diagnosticsJson(r.diagnostics, *text);
@@ -477,11 +494,11 @@ int cmdValidate(const Args& a) {
                     });
                     if (repeated) continue;
                 }
-                std::cerr << a.positional[0] << ": " << quotedDiagnostic(d, *text) << "\n";
+                std::cerr << a.positional[0] << ": " << withPlace(quotedDiagnostic(d, *text), d.severity, d.place) << "\n";
                 tally(d.severity);
             }
             for (const auto& f : lint.findings) {
-                std::cout << a.positional[0] << ": " << quotedLintFinding(f, *text) << "\n";
+                std::cout << a.positional[0] << ": " << withPlace(quotedLintFinding(f, *text), f.severity, f.place) << "\n";
                 tally(f.severity);
             }
             for (const auto& [rule, why] : lint.rulesSkipped) std::cout << a.positional[0] << ": skipped " << rule << ": " << why << "\n";

@@ -7,6 +7,12 @@
 
 namespace mg::ai {
 
+std::optional<ProviderFailure> refusedAtLast(const StructuredRequest& req) {
+    if (const Status st = req.lastCheck ? req.lastCheck() : okStatus(); !st.ok())
+        return makeFailure(FailureKind::PolicyRefused, st.error().code, st.error().message);
+    return std::nullopt;
+}
+
 std::string providerKindName(ProviderKind k) {
     switch (k) {
         case ProviderKind::LocalCompatible: return "local-compatible";
@@ -39,6 +45,11 @@ ProviderCapabilities claudeCapabilities() {
     c.requiresCredential = true;
     c.requiresConsent = true;
     return c;
+}
+
+bool mayCharge(const ModelProvider& p) {
+    const auto c = p.capabilities();
+    return !p.isMock() && (c.remote || c.requiresCredential || c.kind == ProviderKind::Claude);
 }
 
 StopReason parseStopReason(std::string_view v) {
@@ -211,6 +222,7 @@ StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f) {
     r.providerName = p.name();
     r.providerKind = p.capabilities().kind;
     r.isMock = p.isMock();
+    r.usage = f.usage;
     r.failure = std::move(f);
     return r;
 }
@@ -262,6 +274,8 @@ std::optional<Error> privateWords(const StructuredRequest& req) {
 StructuredResponse PrivateGateProvider::send(const StructuredRequest& req) {
     if (auto no = privateFailure(req.content)) return failedResponse(*this, std::move(*no));
     if (auto no = privateWords(req)) return failedResponse(*this, makeFailure(FailureKind::PolicyRefused, no->code, no->message));
+    if (last_)
+        if (auto no = refusedAtLast(req)) return failedResponse(*this, std::move(*no));
     return inner_.send(req);
 }
 

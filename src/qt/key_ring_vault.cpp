@@ -2,10 +2,11 @@
 // include/midigenesis/qt/key_ring_vault.h.
 #include "midigenesis/qt/key_ring_vault.h"
 
-#include <QStandardPaths>
 
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/qt/studio_profile.h"
 
 namespace mg::qt {
 
@@ -70,7 +71,8 @@ mg::Result<CredentialSource> connectCredentialSource(const QString& keyRingLabel
 }
 
 QString defaultKeyRingLedgerPath() {
-    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/keyring-ledger.json");
+    if (!mg::ai::defaultKeyRingRecordAllowed(kKeyRingCredentialPrefix)) return {};  // MG-4741
+    return studioAppLocalDataFolder() + QStringLiteral("/keyring-ledger.json");
 }
 
 }  // namespace mg::qt

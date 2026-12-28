@@ -3,7 +3,8 @@
 // opened-file ranges come first, unchanged; the result names every range used and the check version; the lookup that
 // makes notes (instrumentInSong, instrumentForTrack) is unchanged. Each case also runs its planted fault and checks that
 // the case would catch it. ac05 (lead ruling 2026-12-22): the export package's quality_report.json names the version
-// beside hardGatePassed.
+// beside hardGatePassed. ac06 (T025, T026, research's outside converge): the MGL lint's gate range (lint.range.role_gate)
+// uses the same lookup, so a plan with a cello in the bass role is linted against the cello's range.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -17,6 +18,8 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
@@ -241,6 +244,37 @@ int ac05() {
     CHECK_MSG(reportVersion(old) == 1 && reportVersion(old) != kRangeCheckVersion, old);
     return 0;
 }
+// ---- T026: the lint's gate range is the range check's (a cello in the bass role is linted as a cello) ----
+std::string plan(int program) {
+    return "MGL 1\nCOMPOSITION \"Lint Range\"\nTEMPO 90\nKEY D_MINOR\nMETER 4/4\nSECTION VERSE 2 BARS { TYPE verse }\nHARMONY { Dm | Bb }\n"
+           "THEME LOW { MOTIF E1 F1 A1 D2; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK BASS { ROLE bass; THEME LOW; PROGRAM " +
+           std::to_string(program) + " }\n";
+}
+std::vector<std::string> lintRangeFindings(int program) {
+    const auto parsed = mgl::parseAny(plan(program));
+    std::vector<std::string> out;
+    if (!parsed.ok()) { out.push_back("parse failed"); return out; }
+    for (const auto& f : mgl::lintPlan(*parsed.document).findings)
+        if (f.rule == "lint.range.role_gate") out.push_back(f.message);
+    return out;
+}
+int ac06() {
+    const auto cello = lintRangeFindings(42);
+    CHECK_MSG(cello.size() == 1, std::to_string(cello.size()));
+    CHECK_MSG(has(cello[0], "(cello C2..E5 (36..76))") && has(cello[0], "E1..D2 (28..38)"), cello[0]);
+    // The hard gate judges the same track by the same range.
+    const GateResult g = hardGate(oneTrack(TrackRole::Bass, 42, {28, 29, 33, 38}), GateConfig{});
+    const auto reasons = rangeReasons(g);
+    CHECK(!reasons.empty() && has(reasons.front(), "cello range C2..E5 (36..76"));
+    const auto synth = lintRangeFindings(38);
+    CHECK_MSG(synth.empty(), synth.empty() ? "" : synth.front());
+    // Planted fault: the old lookup (instrumentForTrack, the role default for PROGRAM 42 in the bass role) accepts the theme.
+    const theory::ResolvedInstrument old = theory::instrumentForTrack(TrackRole::Bass, 42);
+    CHECK(old.source == theory::RangeSource::RoleDefault && old.profile->low <= 28 && old.profile->high >= 38);
+    const theory::ResolvedInstrument now = theory::instrumentForRangeCheck(nullptr, TrackRole::Bass, 42);
+    CHECK(now.source == theory::RangeSource::Program && now.profile->name == "cello");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg4139_range_check_check, int argc, char** argv) {
@@ -251,6 +285,7 @@ MG_TEST_MAIN_ARGS(mg4139_range_check_check, int argc, char** argv) {
     else if (name == "ac03") rc = ac03();
     else if (name == "ac04") rc = ac04();
     else if (name == "ac05") rc = ac05();
+    else if (name == "ac06") rc = ac06();
     else CHECK_MSG(false, "unknown case " + name);
     if (rc != 0) return 1;
     std::printf("mg4139_range_check_check %s: OK\n", name.c_str());
