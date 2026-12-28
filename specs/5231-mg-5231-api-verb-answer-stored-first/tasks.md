@@ -45,6 +45,12 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 - [ ] T022 [US2] Code: resendRefusal looks in `replies`; UnusedAnswer gains `state` and `applicable`, applicable first; the shared key is never brought back (window and transport); one claim per file per opening; a non-applicable text shown is marked seen except read-only; forgetAnswers removes only `api-call-*` files
 - [x] T023 Plants P1-P5 as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ (not run)
 
+## Phase 5c: the second look (judge-5231-spec.md, "Second look")
+
+- [ ] T024 [US1] Red tests: core `answer_folder_probe` (an application data folder with non-ASCII letters: the send goes and the answer is stored; a `replies` folder that exists but where no file can be made (a folder in the probe's place): refused `route.api.answer_folder_unwritable`, 0 requests); window `refusalSentenceShown` (a file in the place of `replies`: the panel shows the refusal sentence, nothing sent); core order with a file without an `answer` line: after the whole one, before refused, `applicable` false, state empty; window `cantTellNotMarked` (its status says it can't be told, the file is not renamed); window `usedInAnotherWindow` (the file renamed by another window before Apply: the panel says so and the song doesn't change; a failed apply takes the mark back)
+- [ ] T025 [US1] Code: `pathToUtf8(probe)` in answerFolderUsable; only `whole` is applicable, can't-tell between whole and refused; panel status texts 5 and 6 of plan.md's owner list; the used mark before applying or keeping, taken back when that fails (text 14); the not-stored text 3; one constant for `studio-song`
+- [ ] T026 Find the cause of red2's SegFault in core.api_verb_route ("all"), name it, and show it gone in the green log
+
 ## Phase 6: Plants and polish
 
 - [x] T017 Write plants R1-R7 (plan.md) as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ with the test each must turn red; not run here (coordinator's order)
