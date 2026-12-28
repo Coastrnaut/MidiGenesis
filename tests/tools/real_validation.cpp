@@ -10706,7 +10706,7 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     req.maxTokens = a.num("max-tokens", 1024);
     const auto price = claudePrice(model);
     const double worst = price ? wireWorstUsd(*price, req) : 0.0;
-    if (std::string why; a.get("through-ring") == "yes" && !ensureRing(why)) return {WireProbeResult{why, 0, 0}};
+    if (std::string why; options.contains("--through-ring") && !ensureRing(why)) return {WireProbeResult{why, 0, 0}};
     std::vector<WireProbeResult> out(static_cast<std::size_t>(std::max(1, threads) * std::max(0, sends)));
     auto lane = [&](int t) {
         auto w = makeWire(a, "claude", model, outDir);

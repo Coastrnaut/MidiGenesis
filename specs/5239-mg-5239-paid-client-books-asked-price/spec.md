@@ -166,7 +166,7 @@ Booking (O1, b)
   | both counts usable, but no known price, or a real connection gave no name | the higher of the worst case and the usage at the asked price |
   | one count usable | the worst case; the usable count replaces its part when it is higher |
   | no usable count, or an error that isn't on the closed list | the worst case |
-  | an error on the closed list | the key's amount and the journal: 0. The spend file and the run's total keep the worst case, as today (FR-003) |
+  | an error on the closed list | the key's amount: 0. The journal: 0 for a rate or spend refusal, and the worst case for the others. The spend file and the run's total keep the worst case. All as today (FR-003) |
 
 - **FR-002**: With both counts usable and a known price, the four amounts of one answer MUST be equal, apart from rounding by one millionth of a dollar. In the other rows each book uses the worst case that it reserved itself: the paid client reserves a little more than the key ring does, so the amounts differ by that margin and none is below its own worst case.
 - **FR-003**: The journal MUST book 0 only for an error on the closed list. The spend file keeps such a refusal at the worst case until the owner's reconciliation, as today, and the existing

@@ -743,10 +743,12 @@ void TestRealValidationBudget::anErrorThatIsNotFreeKeepsItsWorstCase() {
     struct Row {
         const char* what;
         ai::StructuredResponse answer;
-        bool free;
+        bool free;                     // at the key
         std::int64_t aboveWorst = 0;
+        bool freeInJournal = free;
     };
     for (const Row& row : {Row{"429", refused(Kind::RateLimited, 429), true}, Row{"402", refused(Kind::SpendLimit, 402), true},
+                           Row{"404", refused(Kind::InvalidRequest, 404), true, 0, false},
                            Row{"a rate error with 529", refused(Kind::RateLimited, 529), false}, Row{"a spend error with 500", refused(Kind::SpendLimit, 500), false},
                            Row{"500", refused(Kind::ServerError, 500), false}, Row{"an error that names tokens", counted, false, 79520}}) {
         const QString what = row.what, ring = QDir(ringDir()).filePath("keyring-ledger.json"), other = QDir(ringDir()).filePath("keyring-ledger.json");
@@ -759,7 +761,7 @@ void TestRealValidationBudget::anErrorThatIsNotFreeKeepsItsWorstCase() {
         const std::int64_t worst = worstMicros(r[0].worstUsd) + row.aboveWorst;
         const Books b = booksOf(spend, ring);
         QVERIFY2(std::abs(b.spendFile - worst) <= 1, qPrintable(QString("%1: spend file %2, expected %3").arg(what).arg(b.spendFile).arg(worst)));
-        QVERIFY2(std::abs(b.journal - (row.free ? 0 : worst)) <= 1, qPrintable(QString("%1: journal %2").arg(what).arg(b.journal)));
+        QVERIFY2(std::abs(b.journal - (row.freeInJournal ? 0 : worst)) <= 1, qPrintable(QString("%1: journal %2").arg(what).arg(b.journal)));
         QVERIFY2(std::abs(b.ring - (row.free ? 0 : ringWorst + row.aboveWorst)) <= 1, qPrintable(QString("%1: key %2").arg(what).arg(b.ring)));
         QVERIFY2(mgrv::testing::spendDifferencesOf(spend) == 0, qPrintable(what + ": the start check"));
     }
@@ -803,7 +805,7 @@ void TestRealValidationBudget::aCorrectionNeedsTheMoneyLock() {
         int code = -1;
         {
             const mgtest::PrintedText capture(printed.toStdString());
-            code = mgrv::run(QStringList{"real_validation", "spend-total", "--spend-file", spend, "--reconcile-spend", "planted"} + more);
+            code = mgrv::run(QStringList{"real_validation", "spend-total", "--spend-file", spend, "--reconcile-spend", "unlinked"} + more);
         }
         text = readAll(printed);
         return code;
