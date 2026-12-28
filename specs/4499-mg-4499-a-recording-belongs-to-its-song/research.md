@@ -18,12 +18,26 @@
 `stop()` places the notes by the tempo of the song shown at that moment. `changed()` comes before `songLoaded()`, so with an armed number that the new song lacks, today's handler
 stops the take by the new song's tempo. The noted map avoids this on every way.
 
-## To check first when building
+## Found when building (2026-12-28)
 
-- MG-4461 may have given `mayLoseRecordedTake()` another shape. Then its shape counts; only the purpose is added.
-- Loading exactly the version that is shown gives it a new song number (`startSong()`). A take that waits without a question (window without a notice area) could then not return to its
-  song by Undo. If the test shows it, compare the version key as well.
+- MG-5279 already compares song and track by content (`shownSong()`, `trackMark()`), so a version of an earlier session is another song for Keep. The test was green before.
+- The arm goes by `songLoaded` and `projectOpened`: Undo to a version this session hasn't seen keeps the arm if a track of that number is there, because another branch
+  of the same song looks the same. Keep then writes only where the recording was made, so nothing goes wrong.
+- `song_` alone doesn't say whether a take's song is back after the same file was loaded again; MG-5279 compares the path for that.
 
-## Not reproduced
+## What is heard while recording (measured, 2026-12-28)
 
-The fault was read in the code. The first task shows it.
+Slot whatIsHeardKeepsItsTempo: a song at 120 plays while a recording runs, then another song at 60 is shown.
+
+| Way | Song on the MIDI output | Player in the window |
+|---|---|---|
+| Open, Undo, Redo, History | goes on with the old song at 120 to its end | stops at once |
+| A tempo change of the same song (MG-5302) | goes on at the old tempo | stops at once |
+
+The count-in click is made when the recording starts and is over before the first note counts; another song during the count-in stops it, because it ends the recording.
+Nothing changes over to the new tempo, so the map of the start is right for a recording that another song ends (FR-007). After a tempo change of the same song the notes are placed
+with the new tempo, although the output still plays the old one; that stays as it was.
+
+## Shown on the unchanged program
+
+[red-3ac820748b.txt](red-3ac820748b.txt): 36 of 52 rows red.

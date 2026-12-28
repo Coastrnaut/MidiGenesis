@@ -6,7 +6,7 @@
 
 ## Summary
 
-The document already counts the songs it has shown (`song_`, MG-1562). The recorder keeps that number with the arm and with the take. The question of MG-4461 is asked in the one
+The document tells when another song is shown (MG-1562), and the recorder ends the arm then. MG-5279 ties the take to its song and track; its tempo map is added. The question of MG-4461 is asked in the one
 place that nearly all ways of opening already pass (`askBeforeOtherSong`, MG-4349).
 
 ## Technical Context
@@ -15,7 +15,7 @@ place that nearly all ways of opening already pass (`askBeforeOtherSong`, MG-434
 
 **Primary Dependencies**: none new
 
-**Storage**: none
+**Storage**: a composed song that has to wait gets a branch in the open song folder; no new format
 
 **Testing**: CTest, Qt Test in `mg_studio_tests` (offscreen) with the mock MIDI input of `tests/gui/test_midi_recording.cpp`; new `tests/gui/test_recording_belongs_to_song.cpp`
 
@@ -25,9 +25,9 @@ place that nearly all ways of opening already pass (`askBeforeOtherSong`, MG-434
 
 **Performance Goals**: none
 
-**Constraints**: core untouched; nothing is sent
+**Constraints**: the musical core untouched; nothing is sent
 
-**Scale/Scope**: `src/gui/midi_recorder.{h,cpp}`, `src/gui/document.{h,cpp}`, `src/gui/mainwindow.{h,cpp}`, `src/gui/take_review_dialog.cpp`, one test file, one guide page
+**Scale/Scope**: `src/gui/midi_recorder.{h,cpp}`, `src/gui/document.{h,cpp}`, `src/gui/mainwindow.{h,cpp}`, `src/gui/simple_compose_page.cpp`, the notice of `src/shell/notifications.cpp`, one test file, two guide pages
 
 ## Constitution Check
 
@@ -41,23 +41,21 @@ After the design: no change, no violation.
 
 ## Design
 
-**Document.** `int songNumber() const` returns `song_`. `askForOtherSong()` calls the window's question whenever one is set, not only for an unsaved song; the window decides
-what there is to ask. Its answer stays "changes given up" only for an unsaved song without a folder. `load()` calls it in a song folder too, after the file was read;
-`attachWorkspace()` doesn't when a folder is attached already, because that open is refused.
+**Document.** `askForOtherSong()` calls the window's question whenever one is set; the window decides what there is to ask. Its answer stays
+"changes given up" only for an unsaved song without a folder. `load()` calls it in a song folder too, after the file was read; `attachWorkspace()`
+is refused before the question when a folder is attached already. `storeBeside()` stores a song on a new branch of the open folder.
 
-**Recorder.** `arm()` notes the song number. `start()` notes song number, title, track, track name and tempo map for the take. The `changed` handler does nothing while
-`otherSongComing()` is true; otherwise it renews the tempo map of a running take, so a tempo edit counts as today. On `songLoaded` and `projectOpened`, when the
-number differs from the arm's: stop a running take (placed by the noted map), end the arm, status text. `keep()` refuses when the take's song number isn't the one shown;
-otherwise it writes into the take's track, or into the armed one when that track is gone. `ppq()` and the preview use the noted map.
+**Recorder.** MG-5279 notes song, track and mark of a take; this feature adds the tempo map (`Origin::map`), which places the notes. An edit of the
+song shown renews it while recording; nothing does while `otherSongComing()`. On `songLoaded` and `projectOpened`: stop a running take, end the arm, say so.
 
-**Window.** `mayLoseRecordedTake(purpose, parent)` of MG-4461 gets the purpose closing or opening. `askBeforeOtherSong()` calls it first; false returns `doc.open.cancelled` with the text of
-[contracts/words.md](contracts/words.md). `newSongCommand()` calls it after its question about the song folder and before the one about the unsaved song; `useComposedSong()`
-calls it before it places the song. The question lies over the open modal window (start screen, wizard), as the MG-4349 one does.
+**Window.** `askAboutRecordedTake(Closing or Opening)` is the question of MG-4461. `askBeforeOtherSong()` asks it first; `newSongCommand()` after its question
+about the song folder and before the one about the unsaved song; `useComposedSong()` before it places the song. It lies over the open modal window
+(start screen, wizard), as the MG-4349 one does.
 
-**Composed song.** The path for a refused song in `placeComposedSong()` (MG-3935) is also taken when a hub exists and the recorder records or holds a take, with its own
-reason. `useComposedSong()` has asked before, so the recorder is free then.
+**Composed song.** When a job ends while the recorder records or holds a take, the song is stored beside the one shown (`keepBeside()`) and kept as in MG-3935, with
+its own reason and place. `composeRefusal()` stops a second Compose before anything is asked or sent.
 
-**Review window.** Its first line names the track, and the song when it isn't the one shown; Keep buttons stay on, and the refusal appears there as today.
+**Review window.** Unchanged since MG-5279.
 
 ## Same place, other ids
 
@@ -82,9 +80,10 @@ No data-model.md: nothing is stored.
 
 ```text
 src/gui/{midi_recorder,document,mainwindow}.{h,cpp}
-src/gui/take_review_dialog.cpp
+src/gui/simple_compose_page.cpp
+src/shell/notifications.cpp, include/midigenesis/shell/notifications.h
 tests/gui/test_recording_belongs_to_song.cpp   (new)
-docs/guides/professional.md
+docs/guides/professional.md, docs/guides/troubleshooting.md
 ```
 
 **Structure Decision**: the existing studio layout.

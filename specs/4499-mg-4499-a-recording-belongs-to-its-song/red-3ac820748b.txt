@@ -1,0 +1,79 @@
+Before the repair: the program of 3ac820748b with only tests/gui/test_recording_belongs_to_song.cpp added (macOS arm64, 2026-12-28)
+
+PASS   : TestRecordingBelongsToSong::initTestCase()
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(project file) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(recent song) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(library) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(import MIDI) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(song text) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(New) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(New song) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(AI song) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(composed song) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::everyWayAsksAboutTheTake(song folder) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::keptTakeThenSongQuestion() Compared values are not the same
+   Actual   (s.person.asked.size()): 0
+FAIL!  : TestRecordingBelongsToSong::theQuestionNamesNotesAndTrack() Compared values are not the same
+   Actual   (s.person.asked.size()): 0
+FAIL!  : TestRecordingBelongsToSong::goBackOpensNothing(song file, Go back) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::goBackOpensNothing(song folder, Go back) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::goBackOpensNothing(song file, Escape) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::goBackOpensNothing(song folder, Escape) Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::refusedKeepOpensNothing() Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::runningTakeStopsThenAsks() Compared values are not the same
+   Actual   (s.person.takes()): 0
+FAIL!  : TestRecordingBelongsToSong::emptyTakeAsksNothing() '!s.rec()->recording()' returned FALSE. ()
+PASS   : TestRecordingBelongsToSong::noQuestionWhenNothingCanOpen()
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(project file)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(recent song)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(library)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(import MIDI)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(song text)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(New)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(New song)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(AI song)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(composed song)
+PASS   : TestRecordingBelongsToSong::noTakeAsksAsBefore(song folder)
+FAIL!  : TestRecordingBelongsToSong::otherSongEndsTheArm(open) '!s.rec()->armed()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::otherSongEndsTheArm(import) '!s.rec()->armed()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::otherSongEndsTheArm(New) 's.status().contains("Record arm ended: another song is shown.")' returned FALSE. (Record arm cleared: the a
+FAIL!  : TestRecordingBelongsToSong::otherSongEndsTheArm(open in a song folder) '!s.rec()->armed()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::otherSongEndsTheArm(open a song folder) 's.status().contains("Record arm ended: another song is shown.")' returned FALSE. (Song works
+FAIL!  : TestRecordingBelongsToSong::undoToAnotherSongEndsTheArm() '!s.rec()->armed()' returned FALSE. ()
+PASS   : TestRecordingBelongsToSong::sameSongKeepsTheArm()
+FAIL!  : TestRecordingBelongsToSong::keepNeverWritesIntoAnotherSong() '!s.rec()->armed()' returned FALSE. ()
+PASS   : TestRecordingBelongsToSong::versionOfAnEarlierSessionIsAnotherSong()
+FAIL!  : TestRecordingBelongsToSong::notesFollowTheirOwnTempo(half the tempo) '!s.rec()->recording() && !s.rec()->armed()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::notesFollowTheirOwnTempo(other ticks for a beat) '!s.rec()->recording() && !s.rec()->armed()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::notesFollowTheirOwnTempo(no such track) 's.status().contains("Recording stopped: another song is shown.") && s.status().contains("Mor
+PASS   : TestRecordingBelongsToSong::tempoEditOfTheSameSongCounts()
+FAIL!  : TestRecordingBelongsToSong::composedSongWaitsForTheTake(song folder, waits) Compared values are not the same
+   Actual   (dump(s.doc()->comp())): "{\"chords\":[],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":5,\"schema\":\"m
+FAIL!  : TestRecordingBelongsToSong::composedSongWaitsForTheTake(song folder, runs) Compared values are not the same
+   Actual   (dump(s.doc()->comp())): "{\"chords\":[],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":5,\"schema\":\"m
+FAIL!  : TestRecordingBelongsToSong::composedSongWaitsForTheTake(song file, waits) Compared values are not the same
+   Actual   (dump(s.doc()->comp())): "{\"chords\":[],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":5,\"schema\":\"m
+FAIL!  : TestRecordingBelongsToSong::composedSongWaitsForTheTake(song file, runs) Compared values are not the same
+   Actual   (dump(s.doc()->comp())): "{\"chords\":[],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":5,\"schema\":\"m
+FAIL!  : TestRecordingBelongsToSong::composedSongWaitsForTheTake(classic window) Compared values are not the same
+   Actual   (dump(s.doc()->comp())): "{\"chords\":[],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":5,\"schema\":\"m
+FAIL!  : TestRecordingBelongsToSong::secondComposeWhileOneIsMade() Compared values are not the same
+   Actual   (s.compose("Second song")): 2
+FAIL!  : TestRecordingBelongsToSong::folderThatCantBeWrittenSaysSo() 'QString::fromStdString(n->safe).contains("only in this window")' returned FALSE. (The composed song 
+PASS   : TestRecordingBelongsToSong::cleanupTestCase()
+Totals: 16 passed, 36 failed, 0 skipped, 0 blacklisted, 56399ms

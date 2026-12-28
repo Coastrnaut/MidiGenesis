@@ -60,3 +60,13 @@ T007 beside T006; T012 beside any task.
 ## Implementation strategy
 
 US2 and US3 first: they stop a wrong write even on a way nobody thought of. US1 adds the question.
+
+## State when built (2026-12-28; the boxes are ticked from outside)
+
+- Done: T001 (red-3ac820748b.txt), T003 to T006, T008 to T013, T015. T002: the recorder of MG-5279 notes song and track already; the tempo map was added.
+- Not needed: T007, because MG-5279's review window names track and song. The slot takeGoesToItsOwnTrack is MG-5279's keptAfterArmingAnother; backInTheSongKeepWorks is
+  part of keepNeverWritesIntoAnotherSong.
+- Not run: T014. The planted faults wait for the owner's yes.
+
+- [ ] T016 [US3] Store the composed song in the open song folder first and refuse a second Compose (FR-008 as of 2026-12-28), in src/gui/document.cpp, src/gui/mainwindow.cpp,
+  src/gui/simple_compose_page.cpp and src/shell/notifications.cpp; slots composedSongWaitsForTheTake, secondComposeWhileOneIsMade, folderThatCantBeWrittenSaysSo
