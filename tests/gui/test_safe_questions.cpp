@@ -504,6 +504,7 @@ const Question kQuestions[] = {
     {"gui/mainwindow.cpp", "New song", "qobject_cast<QPushButton*>(newSong ? newSong : cancel)", Kind::KeepsWork, "", "cancel"},  // the open song stays
     {"gui/mainwindow.cpp", "Upgrade this song?", "dontOpen", Kind::Risky, "test_mg5235_ask_before_upgrade::startWithSong", "dontOpen"},
     {"gui/mainwindow.cpp", "The AI is still working", "keep", Kind::Risky, "closeStudioDuringASend", "keep"},
+    {"gui/mainwindow.cpp", "A recording isn't decided yet", "back", Kind::Risky, "test_close_asks_about_a_take::goBackKeepsTheTake", "back"},
     {"gui/mainwindow.cpp", "The AI's answer isn't saved", "back", Kind::Risky, "test_unsaved_answer_kept::closingAsks", "back"},
     {"gui/panels.cpp", "Delete composition", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/preference_feedback_panel.cpp", "Reset choices", "No", Kind::Risky, "source only: no send, consent or paid work"},
