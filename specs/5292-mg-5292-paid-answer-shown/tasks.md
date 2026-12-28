@@ -68,7 +68,7 @@ the old code; they have no red run of their own, only the plants, which wait for
 
 ### Tests
 
-- [ ] T019 [US3] Window cases in `tests/gui/test_unstored_paid_answer.cpp`: `closeAsksSession`, `closeAsksPlan` (one question; Go back keeps window and text; Save, then 0 questions; saved file changed: asked again; Discard closes), `closeAsksBothOnce`, `endOfWindowsSessionAsksNothing`, `freeModelQuestion` (a free local stand-in: W8, not "paid for") (FR-004, FR-008, SC-003). `test_verb_reply_kept` and `test_ai_verbs_gui` stay green: their paid answers keep today's question.
+- [ ] T019 [US3] Window cases in `tests/gui/test_unstored_paid_answer.cpp`: `closeAsksSession`, `closeAsksPlan` (one question; Go back keeps window and text; Save, then 0 questions; saved file changed: asked again; Discard closes), `closeAsksBothOnce`, `closeBeforeTheEndIsToldAsks` and `closeDuringTheRunAsks` (reading C1), `endOfWindowsSessionAsksNothing`, `freeModelQuestion` (a free local stand-in: W8, not "paid for") (FR-004, FR-008, SC-003). `test_verb_reply_kept` and `test_ai_verbs_gui` stay green: their paid answers keep today's question.
 - [ ] T020 [US3] Window cases in the same file: `nextSessionAsks`, `resumeAsks`, `nextPlanAsks`, `retryAsks` (Go back: 0 requests, no new record in the song, no booking, text still there; Discard: box empty when the request begins), `offlineStartLeavesTheBox`, `refusedConsentLeavesTheBox` (the start goes on offline), `approvedPlanGoBack` (Approve plan in Compose with AI: the Session tab is in front with the question; Go back: the plan is approved, no run, W7 in both tabs, Start generation offered) (FR-009, FR-011).
 - [ ] T021 [US3] Window case `otherSongLeavesTheBox` in the same file: new song, another branch, Undo and Redo leave both boxes; case `textIsInNoFile`: no file under the song folder or the test's data folder holds a marker word of the answer (FR-007, FR-010, SC-005).
 
@@ -76,14 +76,14 @@ the old code; they have no red run of their own, only the plants, which wait for
 
 - [ ] T022 [US3] `ComposerSessionService::setAnswerDropCheck` in `src/gui/composer_session.{h,cpp}`, set by the panel: when a question is needed, first a signal that brings the Session tab to the front (connected in `src/gui/studio_shell.cpp`), then `mayDrop(Leave::Send)`; asked in `start()` after the check whether saving works and before the consent question (with a model, not resuming), and in `resumeRun()` beside MG-5022's check; status W7; `unstoredAnswer_` is emptied just before `runAsync()` of a start or a resume whose run really has a model (`cfg.provider`), so not when a refused consent goes on offline.
 - [ ] T023 [US3] The same question in `clearedToSend` of `src/gui/ai_song_flow.cpp`, after the check for a busy flow and before the brief is saved, for a plan, a new plan and a retry.
-- [ ] T024 [US3] `mayLoseAnswer()` of both panels and their two calls in `MainWindow::closeEvent` (`src/gui/mainwindow.cpp`), after the AI actions and before `mayLoseSessionAnswer()`, not when Windows ends the session, with the tab brought to the front; "Not closed: an answer of the AI is only in this window."
+- [ ] T024 [US3] `mayLoseAnswer()` of both panels and their two calls in `MainWindow::closeEvent` (`src/gui/mainwindow.cpp`), after the AI actions and before `mayLoseSessionAnswer()`, not when Windows ends the session, with the tab brought to the front; "Not closed: an answer of the AI is only in this window." `mayStopSessionRequest` waits until the run's end is told (`endNotToldYet()`), so that an answer of the last moment is asked about.
 
 ## Phase 6: Polish
 
 - [ ] T025 [P] Rows for the box's controls in the Session tab and the Compose with AI tab in `tools/repo_check/data/ux/capability-map.md`.
-- [ ] T026 [P] User guide paragraph P1 in `docs/guides/ai-composer.md`, after T001.
-- [ ] T027 Plants P1 to P9 of plan.md as patches in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5292/`; `git apply --check` passes. They run only after the owner's own yes; the log then goes beside them.
-- [ ] T028 Red run: the window cases of T006, T014, T019 and T020 on the sources of 87a1b92643 (the program commit 2a90791b90 taken back); log kept. A case that is green at once is named with its plant.
+- [ ] T026 [P] User guide paragraph P1 in `docs/guides/ai-composer.md`, after T001. It isn't in this branch: it goes in a docs commit of its own, because it waits for the owner's yes.
+- [ ] T027 Plants P1 to P15 of plan.md as patches in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5292/`; `git apply --check` passes. They run only after the owner's own yes; the log then goes beside them.
+- [ ] T028 Red run: the window cases of T006, T014, T019 and T020 on the sources of 87a1b92643 (the program commit 2a90791b90 taken back); log kept. The two cases of reading C1 have their red run on the commit of their tests (e625f1b4cc). A case that is green at once is named with its plant.
 - [ ] T029 Green run of quickstart.md steps 2 and 3 on the finished branch; log kept.
 - [ ] T030 The lead renews the generated lists (test audit, interface list, UX inventory) for the names of T003, `answerForThePerson`, `UnrecordedAnswer` and `PlanAsk::unstoredText`; proof: their rows at the gated commit.
 

@@ -4022,7 +4022,9 @@ bool MainWindow::mayStopSessionRequest() {
         return false;
     }
     auto* session = session_ ? session_->service() : nullptr;
-    if (session && !session->isRunning()) session = nullptr;
+    // MG-5292: until its end is told, the window doesn't know yet of an answer that the song couldn't store.
+    const auto goesOn = [](ComposerSessionService* s) { return s->isRunning() || s->endNotToldYet(); };
+    if (session && !goesOn(session)) session = nullptr;
     QPointer<ContextActionDialog> action;
     for (auto* dlg : findChildren<ContextActionDialog*>())
         if (dlg->requestRuns()) action = dlg;
@@ -4032,18 +4034,18 @@ bool MainWindow::mayStopSessionRequest() {
         return false;
     }
     const bool paid = (session && session->paidRequestRuns()) || (action && action->paidRequestRuns());
-    const bool ends = session && session->endsBeforeClose();
+    const bool ends = session && (session->endsBeforeClose() || (!sessionEnds_ && session->endNotToldYet()));
     if (!paid && !action && !ends) return true;
     if (paid && !askToStopRequests()) {
         statusBar()->showMessage(tr("Not closed: an AI request is running."));
         return false;
     }
-    if ((!paid && !ends) || (session && !session->isRunning())) session = nullptr;  // a stand-in's run ends with the song, as before
+    if ((!paid && !ends) || (session && !goesOn(session))) session = nullptr;  // a stand-in's run ends with the song, as before
     if (!session && !action) return true;
     closesWhenRunEnds_ = true;
     auto* waiting = new QObject(this);
-    const auto closeWhenEnded = [this, waiting, session, action] {
-        if (!closesWhenRunEnds_ || (session && session->isRunning()) || (action && action->requestRuns())) return;
+    const auto closeWhenEnded = [this, waiting, session, action, goesOn] {
+        if (!closesWhenRunEnds_ || (session && goesOn(session)) || (action && action->requestRuns())) return;
         waiting->deleteLater();
         closesWhenRunEnds_ = false;
         close();
@@ -4059,7 +4061,7 @@ bool MainWindow::mayStopSessionRequest() {
             closesWhenRunEnds_ = false;
             statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
         }, Qt::QueuedConnection);
-    if (session) session->endForClose();
+    if (session && session->isRunning()) session->endForClose();
     if (action) action->cancelRequest();
     statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
     return false;

@@ -142,6 +142,10 @@ An answer is in the box. The person closes the studio or asks for something new,
 - The program or the computer stops: the answer is lost. The box says so before.
 - A song without a folder: the composer session keeps its changes in the window as today (MG-4399); this feature adds nothing there, also for an
   answer of another model (no paid model runs without a place for its answers, MG-4749).
+- The studio is closed in the moment between the end of a run and the window's word of it: closing waits for that word and then asks (reading C1).
+- A run with a free model or a stand-in still goes on when the studio is closed: it ends with the song, without waiting and without a question.
+  Nothing was paid, and closing must not hang on it (ruling 507). An answer of it that has already arrived is asked about, as above.
+- The person stops a paid request for closing and then chooses Go back at an answer: the window stays, and the run stays stopped.
 - The failure also stops the run or the plan request from being marked as ended: the record keeps an unknown outcome, as today, and nothing
   is sent again by itself.
 

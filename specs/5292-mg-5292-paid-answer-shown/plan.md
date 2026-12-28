@@ -152,6 +152,13 @@ tests/gui/test_unstored_paid_answer.cpp (new), test_run_controls_stop_sends.cpp,
 - P7: an earlier change of the same role counts → `sessionResumedAnswerShown` red.
 - P8: `finishRefresh` makes the box anew → `sessionDeletedStaysDeleted` red.
 - P9: a recorded repair always empties `unstoredText` → the case without "MGL 1" red.
+- P10: `clearedToSend` doesn't ask → `nextPlanAsks` and `retryAsks` red.
+- P11: closing asks also when Windows ends the session → `endOfWindowsSessionAsksNothing` red.
+- P12: the answer is dropped before the consent question, also for a start without a model → `refusedConsentLeavesTheBox` and
+  `offlineStartLeavesTheBox` red.
+- P13: another song or branch empties the box → `otherSongLeavesTheBox` red.
+- P14: the text is also written beside the song's record of its run → `textIsInNoFile` red.
+- P15: the question is always that of a paid answer → `freeModelQuestion` red.
 
 ## Complexity Tracking
 
