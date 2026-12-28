@@ -31,6 +31,15 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 
 - Q: Where are a plan's words kept? → A: In the song, as a refused plan is kept today: a local draft that "Show refused plan" opens and that a
   portable archive leaves out. No new kind of record.
+- Q: Are a role's words written to the song as well? → A: No. The program tells the person today that the song keeps the notes and the reason of a
+  refused answer, never its words (MG-4131, MG-4969). They are kept in the window until the person saves or drops them, with the question of
+  MG-5292. Writing them to the song would be a new privacy decision for the owner.
+- Q: Does an answer that came whole but can't be read count? → A: For a role, yes: the run drops it at the same point and names only a code. For a
+  plan there is nothing to do: an unreadable plan is a refused plan and kept already.
+- Q: May the person repair a cut-off plan? → A: Yes, through the same "Check again" as a refused plan. The text comes from the model and the
+  person completes it, so the plan is marked as repaired by the person, as today.
+- Q: The raw reply of a server that isn't an answer (for example a page with an error)? → A: Shown in the box only, never kept in the song: nobody
+  knows what it holds.
 
 ## User Scenarios & Testing *(mandatory)*
 
