@@ -259,7 +259,7 @@ playing music that cannot be approved, misleads the person.
   because it names the way out. What FR-017 leaves alone isn't held by a read-only song here either: Check status, the
   connection test and a request that isn't paid (ruling 489, 2026-12-28; the composer session,
   Compose and the AI song flow still wait, also with a local model, because their answers belong in the song). Tests: `TestMg4650SongLimits::readOnlyNothingPaid`,
-  `readOnlyFreeGoes`, `readOnlyHeldConnection`.
+  `readOnlyFreeGoes`, `readOnlyHeldConnection`; `TestMg4735OneCount::readOnlySongHoldsLocalWork` (the flow and Compose, local model).
 
 ### Key Entities
 
