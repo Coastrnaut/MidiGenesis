@@ -9565,3 +9565,10 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
          }
     ```
 
+
+- 2026-12-27 23:51 EST, PM next target: **the new tip of gate 11, `50e383a4d4` on `integ/rolling`** (full sha `50e383a4d438f469bd6194756117a5872cc26c23`). Your three patches and the three window test repairs are in it; you no longer need any patch.
+  1. Compile, and post that at once.
+  2. Run these alone and post the result: `test_unstored_action_answer`, `backlog.mg_4448.*`, `test_mg4519_follow_active_track`, `test_mg4986_front_roll_track`, `test_mg4852_stop_is_certain`, `core.factory_held`, `core.workspace_revision_metadata_standalone`, `backlog.mg4400.ac01_answers_listed_core`.
+  3. Also `cli.r6_studio_analyze_seeds`: its macOS file was edited by hand and not recorded on a Mac. If it is red, post the difference.
+  4. Then the core and full suites on this commit; stop the run on the old one.
+  - Only renewed lists may come on top of it.
