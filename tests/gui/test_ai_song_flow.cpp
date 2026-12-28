@@ -48,7 +48,9 @@
 #include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace_qt/project_lock.h"
+#include "mgl_editor.h"
 #include "plan_card_panel.h"
 #include "plan_editor_panel.h"
 #include "composer_tabs.h"
@@ -281,6 +283,8 @@ private slots:
     void readOnlySongStartsNothing();        // MG-4871 T012, FR-006
     void interruptedRunIsNotStartedAgain();  // MG-4871 T016
     void journalsRefuseWhileSavingFails();   // MG-4707 FR-003 (T008, T018, T019)
+    void finishedOfflineRunIsNotOffered();   // MG-4871 FR-009 (outside reading S3)
+    void runWithoutResumeNamesTheWay();      // MG-4871 (outside reading S4)
 };
 
 void TestAiSongFlow::journey() {
@@ -1443,6 +1447,85 @@ void TestAiSongFlow::journalsRefuseWhileSavingFails() {
         QVERIFY2(taken.ok(), taken.ok() ? "" : taken.error().message.c_str());
     }
     QCOMPARE(stored(), before + static_cast<std::size_t>(journals.size()));
+}
+
+// MG-4871 FR-009 (outside reading S3, it can cost money): the plan was paid for, and its generation ran offline to its end because no
+// AI was connected. After a restart with a model connected, and with no saved composer session to tell of the run, the studio
+// doesn't say "has not started", offers no Start generation and starts nothing. The way it names instead works, offline.
+void TestAiSongFlow::finishedOfflineRunIsNotOffered() {
+    Page p(ownSong());
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    const int asked = p.mock->calls();
+    p.connected = false;
+    QVERIFY2(p.flow->approvePlan(), qPrintable(p.flow->statusText()));
+    auto* session = p.w->composerSession();
+    QTRY_VERIFY_WITH_TIMEOUT(!session->service()->isRunning(), 60000);
+    settle();
+    QCOMPARE(p.mock->calls(), asked);  // the roles ran offline
+    QVERIFY(!p.flow->canStartGeneration());
+    QVERIFY(p.doc().saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QStringLiteral("not a session")).ok());
+    QVERIFY(p.doc().flushAutosave());
+
+    p.w.reset();
+    p.connected = true;
+    p.w = std::make_unique<MainWindow>(opts(p.dir, "locks.mgworkspace"));
+    p.w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(p.w.get()));
+    p.flow = p.w->studioShell()->aiSongFlow();
+    p.flow->setProviderSource([&p] { return AiSongFlow::Connection{p.mock, {}, {}}; });
+    p.w->composeWithAi();
+    settle();
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*p.w, "ai_song"));
+    QVERIFY(panel);
+    const QString said = p.flow->statusText();
+    QVERIFY2(!p.flow->canStartGeneration() && panel->primaryButton()->text() != "Start generation", qPrintable(said));
+    QVERIFY2(said.contains("has already run") && !said.contains("has not started"), qPrintable(said));
+    QVERIFY(!p.flow->startGeneration());
+    settle();
+    const QString refused = p.flow->statusText();
+    QVERIFY2(refused.startsWith("Not started: ") && refused.contains("Nothing was sent") && refused.contains("Start from MGL plan"), qPrintable(refused));
+    QVERIFY(!p.w->composerSession()->service()->isRunning());
+    QCOMPARE(p.mock->calls(), asked);
+
+    // The way that the words name: the plan's text from Plan card into MGL plan, then Start from MGL plan.
+    auto* card = qobject_cast<PlanCardPanel*>(tab(*p.w, "plan_card"));
+    QVERIFY(card && !card->advancedText().isEmpty());
+    auto* editor = p.w->findChild<MglEditorPanel*>();
+    QVERIFY(editor);
+    editor->setPlanText(card->advancedText());
+    QVERIFY2(p.w->composerSession()->startFromPlan(), qPrintable(p.w->composerSession()->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning(), 60000);
+    QCOMPARE(p.mock->calls(), asked);
+}
+
+// MG-4871 (outside reading S4): requests of the generation are on record, but the run can't be resumed. Start generation is refused
+// and the words name what can be done, never a Resume that isn't offered.
+void TestAiSongFlow::runWithoutResumeNamesTheWay() {
+    Page p(ownSong());
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    const int asked = p.mock->calls();
+    p.doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!p.flow->approvePlan());  // approved; the run's start is refused
+    p.doc().saveTracker()->clearFailure();
+    settle();
+    const auto sessions = orch::SessionService(p.svc().store()).list().value();
+    QCOMPARE(sessions.size(), std::size_t(1));
+    const auto view = orch::SessionService(p.svc().store()).load(sessions.front().id);
+    QVERIFY(view.ok() && !view.value().tasks.empty());
+    {  // the record that a sent tool turn leaves
+        auto tx = std::move(p.svc().store().write()).take();
+        QVERIFY(tx->appendEvent(ws::EventRecord{ws::processIdGenerator().next<ws::IdKind::Event>().value(), "toolloop.turn_dispatched",
+                                                view.value().tasks.front().record.id.str(), "{}", ws::utcNow()}).ok());
+        QVERIFY(tx->commit().ok());
+    }
+    QVERIFY(!p.w->composerSession()->service()->resumeInfo().available);  // precondition
+    QVERIFY(!p.flow->startGeneration());
+    settle();
+    const QString said = p.flow->statusText();
+    QVERIFY2(said.startsWith("Not started: ") && said.contains("Start from MGL plan") && said.contains("Nothing was sent"), qPrintable(said));
+    QVERIFY2(!said.contains("resume it", Qt::CaseInsensitive) && !said.contains("Choose Resume"), qPrintable(said));
+    QVERIFY(!p.flow->canStartGeneration());
+    QCOMPARE(p.mock->calls(), asked);
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

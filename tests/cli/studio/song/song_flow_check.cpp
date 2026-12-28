@@ -340,12 +340,15 @@ void flowMode() {
                 auto adopted = planner.adoptAndStart(all->front().attempt, *all->front().draft, cfg, sessions, mg::orch::TaskActor::user());
                 EXPECT(adopted.ok(), "MG-4871: approved outside the command's own record");
             }
-            auto r = run(create(name, brief("01"), "generate"));
+            auto r = run(create(name, brief("01"), "generate", {"--resume"}));
             EXPECT(r.code == 0 && r.result()["note"].asString() == "the plan was already approved; starting its generation",
                    "MG-4871: the approved session is taken up: " + describe(r) + " " + r.result()["note"].asString());
             EXPECT(sessions.list().ok() && sessions.list()->size() == 1, "MG-4871: one session");
-            auto again = run(create(name, brief("01"), "generate"));
+            auto again = run(create(name, brief("01"), "generate", {"--resume"}));
             EXPECT(again.code == 0 && !again.result().contains("note") && sessions.list()->size() == 1, "MG-4871: a repeated call starts nothing: " + describe(again));
+            // Outside reading S3: the song is made, so the studio must not offer to start this plan's generation.
+            const auto ran = planner.resumeApproved(all->front().attempt, sessions);
+            EXPECT(!ran.ok() && ran.error().code == "orch.llmplan.has_run", "MG-4871: a generation by the command counts as this plan's run");
         }
     }
     // Refusals: nothing saved.
