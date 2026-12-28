@@ -1,10 +1,13 @@
 // MG-5287: the status bar settles when it is narrow (specs/5287-mg-5287-status-bar-settles; offscreen, no provider).
 // A bar left alone is laid out at most 5 times in one second, counted from 200 ms after it was shown or changed, and it
 // shows the texts of the MG-536 rule (contracts/status-bar-fit.md rules 1-5), checked here against probes of the same type
-// and font, apart from the bar.
+// and font, apart from the bar. Each step counts first, then checks the texts, and the counts are judged at the end of the
+// slot, so a run on code that never settles still compares every text with the rule (reader's finding 3).
 #include "mg_test_main.h"
 
+#include <QHash>
 #include <QLabel>
+#include <QPointer>
 #include <QSizeGrip>
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -20,9 +23,11 @@ using namespace mg::gui;
 
 namespace {
 
-constexpr int kMaxLayouts = 5;  // FR-001
+constexpr int kMaxLayouts = 5;     // FR-001, for the studio window's bar
+constexpr int kTestBarLayouts = 1; // the test bar has nothing else running: a settled bar has none (reader's finding 7)
+constexpr int kWindowLayouts = 60; // every widget of the studio window in the counted second (finding 4; from the green run)
 
-// A failed check in a helper ends the slot there, so the first message is the one that counts.
+// A failed check in a helper ends the slot there.
 #define CHECK(call)                                  \
     do {                                             \
         call;                                        \
@@ -41,13 +46,39 @@ protected:
     }
 };
 
-// The first chance to settle (200 ms), then one counted second with the event loop running.
-int layoutsInASecond(LayoutCounter& counter) {
-    QTest::qWait(200);
-    counter.count = 0;
-    QTest::qWait(1000);
-    return counter.count;
-}
+// Layout requests of every object of the application, by receiver (finding 4).
+class AppLayoutCounter final : public QObject {
+public:
+    AppLayoutCounter() { qApp->installEventFilter(this); }
+    ~AppLayoutCounter() override { qApp->removeEventFilter(this); }
+    void reset() {
+        total = 0;
+        byReceiver.clear();
+        names.clear();
+    }
+    QString busiest() const {
+        QObject* top = nullptr;
+        for (auto it = byReceiver.cbegin(); it != byReceiver.cend(); ++it)
+            if (!top || it.value() > byReceiver.value(top)) top = it.key();
+        return top ? QStringLiteral("%1 (%2 times)").arg(names.value(top)).arg(byReceiver.value(top)) : QStringLiteral("none");
+    }
+    int total = 0;
+
+protected:
+    bool eventFilter(QObject* o, QEvent* e) override {
+        if (e->type() == QEvent::LayoutRequest) {
+            ++total;
+            if (!byReceiver.contains(o))
+                names.insert(o, QStringLiteral("%1 \"%2\"").arg(QLatin1String(o->metaObject()->className()), o->objectName()));
+            ++byReceiver[o];
+        }
+        return false;
+    }
+
+private:
+    QHash<QObject*, int> byReceiver;
+    QHash<QObject*, QString> names;
+};
 
 struct Control {
     QWidget* w = nullptr;
@@ -114,13 +145,12 @@ QList<QWidget*> expectedShort(QStatusBar* bar, const QList<Control>& controls) {
 }
 
 // Rules 1, 3, 4 and 5 for every control.
-void checkTexts(QStatusBar* bar, const QList<Control>& controls, const char* where) {
+void checkTexts(QStatusBar* bar, const QList<Control>& controls, const QString& where) {
     const QList<QWidget*> shortened = expectedShort(bar, controls);
     for (const Control& c : controls) {
         const bool isShort = shortened.contains(c.w);
         const QString want = isShort ? c.compact : c.full;
-        QVERIFY2(shownText(c.w) == want,
-                 qPrintable(QStringLiteral("%1: shows \"%2\", the rule gives \"%3\"").arg(QLatin1String(where), shownText(c.w), want)));
+        QVERIFY2(shownText(c.w) == want, qPrintable(QStringLiteral("%1: shows \"%2\", the rule gives \"%3\"").arg(where, shownText(c.w), want)));
         if (c.spoken) {
             QCOMPARE(c.w->accessibleName(), isShort && c.compact != c.full ? c.full : QString());
         } else {
@@ -128,13 +158,7 @@ void checkTexts(QStatusBar* bar, const QList<Control>& controls, const char* whe
             QCOMPARE(c.w->accessibleDescription(), c.full);
         }
     }
-    QVERIFY2(statusBarCompact(bar) == !shortened.isEmpty(), where);
-}
-
-void checkSettled(LayoutCounter& counter, const char* where) {
-    const int n = layoutsInASecond(counter);
-    QVERIFY2(n <= kMaxLayouts,
-             qPrintable(QStringLiteral("%1: laid out %2 times in one second left alone (at most %3)").arg(QLatin1String(where)).arg(n).arg(kMaxLayouts)));
+    QVERIFY2(statusBarCompact(bar) == !shortened.isEmpty(), qPrintable(where));
 }
 
 // A test bar: a plain label without short text, three ranked labels (two of equal rank), a tool button and a spoken label.
@@ -143,6 +167,7 @@ struct TestBar {
     QLabel* plain = nullptr;
     QList<Control> controls;
     LayoutCounter* counter = nullptr;
+    QStringList overBound;  // steps whose count was above the bound, judged at the end of the slot
 
     TestBar() {
         bar->setSizeGripEnabled(false);
@@ -203,6 +228,19 @@ struct TestBar {
         return QTest::qWaitForWindowExposed(bar.get());
     }
     void resize(int width) { bar->setFixedWidth(width); }
+
+    // The first chance to settle (200 ms), one counted second, then the texts; the count is judged by verdict().
+    void settle(const QString& where) {
+        QTest::qWait(200);
+        counter->count = 0;
+        QTest::qWait(1000);
+        const int n = counter->count;
+        qInfo("%s: %d layouts in the counted second, bar %d px", qPrintable(where), n, bar->width());
+        checkTexts(bar.get(), controls, where);
+        if (n > kTestBarLayouts)
+            overBound << QStringLiteral("%1: laid out %2 times in one second left alone (at most %3)").arg(where).arg(n).arg(kTestBarLayouts);
+    }
+    void verdict() const { QVERIFY2(overBound.isEmpty(), qPrintable(overBound.join(QStringLiteral("; ")))); }
 };
 
 MainWindow::Options windowOptions(QTemporaryDir& d) {
@@ -227,110 +265,119 @@ private slots:
     void settlesAtSeveralWidths() {
         TestBar t;
         QVERIFY(t.show(1600));
-        CHECK(checkSettled(*t.counter, "1600 px"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "1600 px"));
+        CHECK(t.settle(QStringLiteral("1600 px")));
         QVERIFY(expectedShort(t.bar.get(), t.controls).isEmpty());
 
         const int full = t.needAllFull();
         t.resize(t.widthFor(full + 40));
-        CHECK(checkSettled(*t.counter, "the full texts fit"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "the full texts fit"));
+        CHECK(t.settle(QStringLiteral("the full texts fit")));
         QVERIFY(!statusBarCompact(t.bar.get()));
 
         t.resize(t.widthFor(full - 1));
-        CHECK(checkSettled(*t.counter, "a little too narrow"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "a little too narrow"));
+        CHECK(t.settle(QStringLiteral("a little too narrow")));
         const auto few = expectedShort(t.bar.get(), t.controls);
         QVERIFY2(!few.isEmpty() && few.size() < t.controls.size(), "a little too narrow shortens some controls, not all");
 
         t.resize(120);
-        CHECK(checkSettled(*t.counter, "much too narrow"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "much too narrow"));
+        CHECK(t.settle(QStringLiteral("much too narrow")));
         QCOMPARE(expectedShort(t.bar.get(), t.controls).size(), t.controls.size());
 
         t.resize(420);
-        CHECK(checkSettled(*t.counter, "420 px"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "420 px"));
+        CHECK(t.settle(QStringLiteral("420 px")));
         QVERIFY(statusBarCompact(t.bar.get()));
+        t.verdict();
     }
 
     // Scenario 3: a control's text changes on a settled narrow bar.
     void settlesAfterATextChange() {
         TestBar t;
         QVERIFY(t.show(420));
-        CHECK(checkSettled(*t.counter, "420 px before the change"));
+        CHECK(t.settle(QStringLiteral("420 px before the change")));
         t.setTexts(1, QStringLiteral("Free space 7 GB (needs attention), saved at 12:04"), QStringLiteral("7 GB"));
-        CHECK(checkSettled(*t.counter, "after a text change"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "after a text change"));
+        CHECK(t.settle(QStringLiteral("after a text change")));
+        t.verdict();
     }
 
     // Scenario 4: the texts get longer, as a language with longer words gives them.
     void settlesWithLongerWords() {
         TestBar t;
         QVERIFY(t.show(t.widthFor(t.needAllFull() + 40)));
-        CHECK(checkSettled(*t.counter, "wide before the longer words"));
+        CHECK(t.settle(QStringLiteral("wide before the longer words")));
         QVERIFY(!statusBarCompact(t.bar.get()));
         t.setTexts(0, QStringLiteral("Verbindungsstatus: Anbieterauswahl ausstehend"), QStringLiteral("Getrennt"));
         t.setTexts(1, QStringLiteral("Speicherplatzanzeige 120 GB, Sicherungszeitpunkt 12:00"), QStringLiteral("120 GB"));
         t.setTexts(2, QStringLiteral("Stapelverarbeitungsfenster anzeigen (12 Lieder)"), QStringLiteral("Stapel 12"));
         t.setTexts(3, QStringLiteral("Wiedergabe laeuft, Takt 12 von 64"), QStringLiteral("Wiedergabe"));
         t.setTexts(4, QStringLiteral("Kuenstliche Intelligenz: untaetig"), QStringLiteral("KI"));
-        CHECK(checkSettled(*t.counter, "after the longer words"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "after the longer words"));
+        CHECK(t.settle(QStringLiteral("after the longer words")));
         QVERIFY2(statusBarCompact(t.bar.get()), "the longer words don't fit where the shorter ones did");
+        t.verdict();
     }
 
     // Scenario 5: a settled narrow bar made wide again shows every full text.
     void settlesBackToWide() {
         TestBar t;
         QVERIFY(t.show(420));
-        CHECK(checkSettled(*t.counter, "420 px"));
+        CHECK(t.settle(QStringLiteral("420 px")));
         QVERIFY(statusBarCompact(t.bar.get()));
         t.resize(1600);
-        CHECK(checkSettled(*t.counter, "back to 1600 px"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "back to 1600 px"));
+        CHECK(t.settle(QStringLiteral("back to 1600 px")));
         for (const Control& c : t.controls) QCOMPARE(shownText(c.w), c.full);
         QVERIFY(!statusBarCompact(t.bar.get()));
+        t.verdict();
     }
 
-    // FR-003 and the edge cases: each change that must still lead to a fit does, and the bar settles after it.
+    // FR-003 and the edge cases: each change that must still lead to a fit does, and the bar settles after it. Each step
+    // changes which controls the rule shortens, so a missed fit would show (finding 6); the text set straight on a control
+    // is put back instead.
     void refitsOnEachTrigger() {
         TestBar t;
         const int full = t.needAllFull();
         QVERIFY(t.show(t.widthFor(full - 1)));
-        CHECK(checkSettled(*t.counter, "a little too narrow"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "a little too narrow"));
+        CHECK(t.settle(QStringLiteral("a little too narrow")));
+        auto changes = [&t](const QList<QWidget*>& before, const char* step) {
+            QVERIFY2(expectedShort(t.bar.get(), t.controls) != before,
+                     qPrintable(QStringLiteral("%1: the rule shortens the same controls as before, so this step proves nothing here").arg(QLatin1String(step))));
+        };
 
+        auto before = expectedShort(t.bar.get(), t.controls);
         QFont larger = t.bar->font();
-        larger.setPointSizeF(larger.pointSizeF() * 1.5);
+        larger.setPointSizeF(larger.pointSizeF() * 1.2);
         t.bar->setFont(larger);
-        CHECK(checkSettled(*t.counter, "after a larger font"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "after a larger font"));
+        CHECK(t.settle(QStringLiteral("after a larger font")));
+        CHECK(changes(before, "a larger font"));
 
+        before = expectedShort(t.bar.get(), t.controls);
         t.controls[1].w->hide();
-        CHECK(checkSettled(*t.counter, "after a control is hidden"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "after a control is hidden"));
+        CHECK(t.settle(QStringLiteral("after a control is hidden")));
+        CHECK(changes(before, "a control hidden"));
+        before = expectedShort(t.bar.get(), t.controls);
         t.controls[1].w->show();
-        CHECK(checkSettled(*t.counter, "after it is shown again"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "after it is shown again"));
+        CHECK(t.settle(QStringLiteral("after it is shown again")));
+        CHECK(changes(before, "a control shown again"));
 
         // A rank change alone asks for no fit (as today); the next fit, whatever starts it, uses it.
+        before = expectedShort(t.bar.get(), t.controls);
         t.controls[4].rank = -1;
         setStatusBarCompactRank(t.controls[4].w, -1);
         QCoreApplication::postEvent(t.bar.get(), new QEvent(QEvent::LayoutRequest));
-        CHECK(checkSettled(*t.counter, "after a rank change"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "after a rank change"));
+        CHECK(t.settle(QStringLiteral("after a rank change")));
+        CHECK(changes(before, "a rank change"));
 
-        qobject_cast<QLabel*>(t.controls[0].w)->setText(QStringLiteral("Some other text"));
-        CHECK(checkSettled(*t.counter, "after a text set straight on a control"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "after a text set straight on a control"));
+        auto* first = qobject_cast<QLabel*>(t.controls[0].w);
+        first->setText(QStringLiteral("Some other text"));
+        CHECK(t.settle(QStringLiteral("after a text set straight on a control")));
+        QVERIFY(first->text() != QStringLiteral("Some other text"));
 
-        t.plain->setText(QStringLiteral("Ready to record a new take in this window"));
-        CHECK(checkSettled(*t.counter, "after a plain widget's text grew"));
-        CHECK(checkTexts(t.bar.get(), t.controls, "after a plain widget's text grew"));
+        before = expectedShort(t.bar.get(), t.controls);
+        t.plain->setText(QStringLiteral("Ready to record a new take in this window, with the metronome on"));
+        CHECK(t.settle(QStringLiteral("after a plain widget's text grew")));
+        CHECK(changes(before, "a plain widget's text grew"));
+        t.verdict();
     }
 
-    // SC-001: the studio window 420 px wide (the Mac's measurement), its bar showing short texts.
+    // SC-001: the studio window asked for 420 px (the Mac's measurement), its bar showing short texts. Counts the bar and
+    // every widget of the application in the same second (finding 4), then checks the real width (finding 5).
     void studioWindowSettles() {
         QTemporaryDir d;
         QVERIFY(d.isValid());
@@ -341,9 +388,21 @@ private slots:
         QStatusBar* bar = w.statusBar();
         QVERIFY(bar);
         auto* counter = new LayoutCounter(bar);
+        AppLayoutCounter all;
         QTest::qWait(500);  // the window's own start-up work
+        counter->count = 0;
+        all.reset();
+        QTest::qWait(1000);
+        const int n = counter->count;
+        qInfo("studio window: window %d px, bar %d px, compact %d; bar laid out %d times, every widget %d times, busiest %s",
+              w.width(), bar->width(), int(statusBarCompact(bar)), n, all.total, qPrintable(all.busiest()));
         QVERIFY2(statusBarCompact(bar), qPrintable(QStringLiteral("the bar is %1 px wide and shows every full text").arg(bar->width())));
-        CHECK(checkSettled(*counter, "studio window 420 px"));
+        QVERIFY2(w.width() <= 440, qPrintable(QStringLiteral("the window asked for 420 px is %1 px wide").arg(w.width())));
+        QVERIFY2(n <= kMaxLayouts, qPrintable(QStringLiteral("studio window, bar %1 px: laid out %2 times in one second left alone (at most %3)")
+                                                  .arg(bar->width()).arg(n).arg(kMaxLayouts)));
+        QVERIFY2(all.total <= kWindowLayouts,
+                 qPrintable(QStringLiteral("studio window: %1 layouts of all widgets in one second (at most %2); busiest %3")
+                                .arg(all.total).arg(kWindowLayouts).arg(all.busiest())));
     }
 };
 
