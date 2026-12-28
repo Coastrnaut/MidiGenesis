@@ -1174,6 +1174,14 @@ void TestFscRecords::damagedShare() {
             QVERIFY2(code == 3 && spyZero(), qPrintable(QString("%1, exit %2").arg(says).arg(code)));
             QVERIFY2(text.contains("budget.share_unreadable: ") && text.contains(says.toUtf8()), text.constData());
         }
+        if (!row.name.startsWith("r6-")) continue;  // the overview shows the shares of today
+        const QString printed = fresh("printed");
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            run({"--key-ring-ledger", ledger}, "spend-total");
+        }
+        const QByteArray text = readBytes(printed);
+        QVERIFY2(text.contains(("ERROR: the spend file " + row.says + ", so more may be spent").toUtf8()), text.constData());
     }
 }
 
