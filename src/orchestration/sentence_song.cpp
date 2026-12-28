@@ -113,10 +113,12 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
         row["reply_sha256"] = Json(sha256Hex(d.reply));
         row["reply_bytes"] = Json(static_cast<std::int64_t>(d.reply.size()));
     }
+    if (d.status == cp::DispatchStatus::Failed && !d.failureCode.empty()) row["code"] = Json(d.failureCode);  // MG-4374 FR-004
     Json out = Json::object();
     out["run"] = Json(run.id);
     out["attempt"] = Json(attempt);
     out["status"] = row["status"];
+    if (row.contains("code")) out["code"] = row["code"];
     if (row.contains("reply_sha256")) out["reply_sha256"] = row["reply_sha256"];
     if (d.status == cp::DispatchStatus::Cancelled && d.requestLeft) out["request_left"] = Json(true);  // MG-4784
     if (auto st = appendEvent(service, bid.value(), cp::kRepairOutcomeEvent, out); !st.ok()) {
