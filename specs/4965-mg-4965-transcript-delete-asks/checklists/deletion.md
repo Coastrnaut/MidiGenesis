@@ -10,32 +10,32 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are both buttons, and every other way to start the same deletion, covered by the duty to ask? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is every part that the question must name listed? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is the outcome defined for each way to answer, closing included? [Completeness, Spec §FR-003]
+- [x] CHK001 Are both buttons, and every other way to start the same deletion, covered by the duty to ask? [Completeness, Spec §FR-001]
+- [x] CHK002 Is every part that the question must name listed? [Completeness, Spec §FR-002]
+- [x] CHK003 Is the outcome defined for each way to answer, closing included? [Completeness, Spec §FR-003]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is it clear which entries "all" and "kept" mean, also when more entries have expired since the no? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is "delete nothing" stated for the files and for the stored settings? [Clarity, Spec §FR-003]
+- [x] CHK004 Is it clear which entries "all" and "kept" mean, also when more entries have expired since the no? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is "delete nothing" stated for the files and for the stored settings? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK006 Do the rules agree with the questions of MG-4173 (lower retention time, first start)? [Consistency, Spec §Assumptions]
-- [ ] CHK007 Do they agree with ruling 299 and the list of MG-4864? [Consistency, Spec §FR-007]
+- [x] CHK006 Do the rules agree with the questions of MG-4173 (lower retention time, first start)? [Consistency, Spec §Assumptions]
+- [x] CHK007 Do they agree with ruling 299 and the list of MG-4864? [Consistency, Spec §FR-007]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Can the equality of the named and the deleted numbers be measured? [Measurability, Spec §SC-002]
+- [x] CHK008 Can the equality of the named and the deleted numbers be measured? [Measurability, Spec §SC-002]
 
 ## Edge Case Coverage
 
-- [ ] CHK009 Is a change during the open question addressed? [Coverage, Spec §FR-005]
-- [ ] CHK010 Are the empty folder, unreadable files, foreign files and entries without a date addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK009 Is a change during the open question addressed? [Coverage, Spec §FR-005]
+- [x] CHK010 Are the empty folder, unreadable files, foreign files and entries without a date addressed? [Coverage, Spec §Edge Cases]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK011 Is the handover of the list's row to the other branch documented? [Dependency, Spec §Assumptions]
+- [x] CHK011 Is the handover of the list's row to the other branch documented? [Dependency, Spec §Assumptions]
 
 ## Notes
 
