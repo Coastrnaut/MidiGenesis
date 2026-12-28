@@ -240,7 +240,7 @@ public:
     // reserved. A request that can't take the file isn't sent, and neither is a later one of this session.
     void followFile(std::string pathUtf8, std::chrono::milliseconds wait = kKeyRingLockWait);
     // MG-5239 FR-026: called with the key's label and the part of an answer's cost above its reservation, before the file is asked for
-    // (booked = false) and after the amount is in it (booked = true). Set once, before the first request.
+    // (booked = false: is the amount kept elsewhere?) and after the amount is in it (booked = true). Set once, before the first request.
     using ExtraRecord = std::function<Status(const std::string& label, std::int64_t extraMicros, bool booked)>;
     void setExtraRecord(ExtraRecord record);
     KeyRingLedger snapshot() const;
@@ -349,5 +349,15 @@ bool keyRingFailureUnbilled(FailureKind k);
 // MG-1337: the key label of this thread's last KeyRolloverProvider::send, set right after its preflight reserved on that
 // key; "" when this thread made none or its last one was refused before a key was chosen. Read by the cost record.
 std::string keyRingLastUsedLabel();
+
+// MG-5239 FR-026: the request that this thread's KeyRolloverProvider has under way, for the provider that it calls: the key and what is
+// reserved on it. Nothing before and after that call.
+struct KeyRingRequest {
+    std::string label;
+    std::int64_t reservedMicros = 0;
+};
+std::optional<KeyRingRequest> keyRingRequestUnderWay();
+// What the key ring will book for this answer to that request above its reservation; 0 when no request is under way.
+std::int64_t keyRingAboveReservation(const StructuredResponse& answer);
 
 }  // namespace mg::ai

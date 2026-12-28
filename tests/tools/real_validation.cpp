@@ -767,16 +767,29 @@ bool seedOpeningBalance(const QString& path) {
     return recordLine(path, e);
 }
 
-// MG-5239 FR-026, FR-027: a line about an answer's cost above its reservation that its key doesn't hold yet (key_missing), or holds since
-// (key_booked, the same id).
-Json keyAmountLine(const char* event, const std::string& id, const std::string& label) {
+// MG-5239 FR-026, FR-027: a line about the part of an answer's cost above its reservation, with the id of the request. key_booked: it is on
+// its key now. key_missing repeats what the line about the answer says (key_missing_usd), for the version that looks for this line only.
+Json keyAmountLine(const char* event, const char* field, const std::string& id, const std::string& label, std::int64_t micros) {
     Json j = Json::object();
     j["event"] = event;
     j["id"] = id;
     j["key"] = label;
+    j[field] = static_cast<double>(micros) / 1e6;
     j["utc"] = nowUtc();
     return j;
 }
+// Whether a damaged line can have been a key_missing line: not when it still begins as another line of this file does (keys are sorted).
+bool canNameMissingAmount(const QByteArray& line) {
+    for (const char* other : {"{\"attempt", "{\"booked_", "{\"budget_", "{\"cache_", "{\"charged_", "{\"event\":\"d", "{\"event\":\"r", "{\"event\":\"key_b"})
+        if (line.startsWith(other)) return false;
+    return true;
+}
+// The answer that this thread booked last: its id, and whether the line about it, with the missing part, is on disk.
+struct AnswerLine {
+    std::string id;
+    bool kept = false;
+};
+thread_local AnswerLine t_answerLine;
 // The spend files of the other shares beside the key ring's file, those of every budget profile included.
 QStringList otherShareFiles() {
     const QString own = QFileInfo(g_share.spendFile).fileName();
@@ -797,20 +810,54 @@ int sharesGate() {
             return 3;
         }
     for (const QString& path : QStringList{g_share.spendFile} + others) {
-        std::map<std::string, std::pair<std::string, std::int64_t>> missing;  // id -> key, amount
+        struct Request {
+            std::string key;
+            std::int64_t reserved = 0, missing = 0, booked = 0;
+        };
+        std::map<std::string, Request> requests;
+        int number = 0, damaged = 0;  // `damaged`: the first line that can have named an amount that stands nowhere else
+        bool standsBefore = false;    // the line before is about an answer and holds its missing amount
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly)) continue;  // the run's own file: its comparison with the journal follows
         while (!f.atEnd()) {
-            const auto j = Json::parse(f.readLine().trimmed().toStdString());
-            if (!j.ok() || !j.value().isObject()) continue;
+            const QByteArray raw = f.readLine().trimmed();
+            ++number;
+            if (raw.isEmpty()) continue;
+            const auto j = Json::parse(raw.toStdString());
+            if (!j.ok() || !j.value().isObject()) {
+                if (damaged == 0 && !standsBefore && canNameMissingAmount(raw)) damaged = number;
+                standsBefore = false;
+                continue;
+            }
             const Json& line = j.value();
             const std::string event = line["event"].asString(), id = line["id"].asString();
-            if (event == "key_missing") missing[id] = {line["key"].asString(), usdMicros(line["missing_usd"].asDouble())};
-            else if (event == "key_booked") missing.erase(id);
+            standsBefore = event == "result" && !line["key_missing_usd"].isNull();
+            if (event == "dispatch" && line["key"].isString()) {
+                requests[id].key = line["key"].asString();
+                requests[id].reserved = usdMicros(line["key_worst_usd"].asDouble());
+            } else if (event == "result" && requests.contains(id)) {
+                // A person's correction can't know what the key lacks: everything above the reservation on it.
+                requests[id].missing = line["reconciled"].asBool() ? usdMicros(line["charged_usd"].asDouble()) - requests[id].reserved
+                                                                   : usdMicros(line["key_missing_usd"].asDouble());
+            } else if (event == "key_missing") {  // version dcd82139a6 has the amount only here, with an id of its own
+                requests[id].key = line["key"].asString();
+                requests[id].missing = std::max(requests[id].missing, usdMicros(line["missing_usd"].asDouble()));
+            } else if (event == "key_booked") {  // that version names no amount: the whole of it
+                requests[id].booked = line["booked_usd"].isNull() ? requests[id].missing : requests[id].booked + usdMicros(line["booked_usd"].asDouble());
+            }
         }
         f.close();
-        for (const auto& [id, amount] : missing) {
-            const auto& [label, micros] = amount;
+        if (damaged != 0) {  // the run's own file: another share's never gets this far
+            std::fprintf(stderr,
+                         "real.key_amount_missing: the spend file \"%s\" holds a damaged line (line %d) that may name an amount not yet counted on a key. "
+                         "How to repair it: cli-backend-runbook.md, \"A damaged line about a missing amount\". No key was read and nothing was sent\n",
+                         QFileInfo(path).fileName().toUtf8().constData(), damaged);
+            return 3;
+        }
+        for (const auto& [id, request] : requests) {
+            const std::string& label = request.key;
+            const std::int64_t micros = request.missing - request.booked;
+            if (micros <= 0) continue;
             const Status s = [&, &key = label, &extra = micros]() -> Status {
                 auto held = ai::holdKeyRing(g_share.ledgerPath.toStdString());
                 if (!held.ok()) return held.error();
@@ -825,7 +872,7 @@ int sharesGate() {
                 return 3;
             }
             std::printf("real_validation: %s of an earlier answer were booked on key \"%s\"\n", ai::formatMicrosUsd(micros).c_str(), label.c_str());
-            if (!recordLine(path, keyAmountLine("key_booked", id, label))) return 3;
+            if (!recordLine(path, keyAmountLine("key_booked", "booked_usd", id, label, micros))) return 3;
         }
     }
     return 0;
@@ -882,12 +929,9 @@ bool ensureRing(std::string& error) {
         });
     g_ring->followFile(path);  // MG-5239: a person may change the key list during the run
     g_ring->setExtraRecord([](const std::string& label, std::int64_t extraMicros, bool booked) {  // FR-026
-        static std::atomic<int> count{0};
-        thread_local std::string id;  // both calls for one answer come from the thread of its request
-        if (!booked) id = "missing#" + std::to_string(++count) + "@" + nowUtc();
-        Json j = keyAmountLine(booked ? "key_booked" : "key_missing", id, label);
-        if (!booked) j["missing_usd"] = static_cast<double>(extraMicros) / 1e6;
-        return recordLine(g_share.spendFile, j) ? okStatus() : Status::fail("real.record_write", "the amount could not be written");
+        const bool ok = booked ? recordLine(g_share.spendFile, keyAmountLine("key_booked", "booked_usd", t_answerLine.id, label, extraMicros)) : t_answerLine.kept;
+        if (ok && !booked) (void)recordLine(g_share.spendFile, keyAmountLine("key_missing", "missing_usd", t_answerLine.id, label, extraMicros));
+        return ok ? okStatus() : Status::fail("real.record_write", "the amount could not be written");
     });
     if (g_profile) g_ring->setHardStop(g_profile->endUtc, g_profile->endUtc + " (budget profile " + g_profile->profileId + ")");
     return true;
@@ -1427,6 +1471,11 @@ public:
             d["worst_usd"] = worst;
             d["utc"] = nowUtc();
             if (g_profile) d["budget_profile_sha256"] = g_profile->sha256;  // MG-1079b FR-007 (optional dispatch field)
+            if (const auto onKey = ai::keyRingRequestUnderWay()) {  // MG-5239 FR-026
+                d["key"] = onKey->label;
+                d["key_worst_usd"] = static_cast<double>(onKey->reservedMicros) / 1e6;
+            }
+            t_answerLine = {id, false};
             stampRequest(d, t_requestKey);
             recorded = recordLine(s_->wireLog, d) && (s_->provider != "claude" || recordLine(s_->spendFile, d));
         }
@@ -1483,6 +1532,8 @@ public:
         o["wall_ms"] = static_cast<std::int64_t>(ms);
         o["charged_usd"] = booking.usd;
         if (booking.priceUnknown) o["price_unknown"] = true;  // MG-5239: response_model names the model, or none
+        // MG-5239 FR-026: in this line, so that no stop of the program can come between the answer and what its key lacks.
+        if (const std::int64_t above = ai::keyRingAboveReservation(r); above > 0) o["key_missing_usd"] = static_cast<double>(above) / 1e6;
         if (!r.ok) {
             o["failure_code"] = r.failure.code;
             o["failure_kind"] = ai::failureKindName(r.failure.kind);
@@ -1495,7 +1546,7 @@ public:
         o["utc"] = nowUtc();
         stampRequest(o, t_requestKey);  // MG-2775
         recordLine(s_->wireLog, o);
-        if (s_->provider == "claude") recordLine(s_->spendFile, o);
+        if (s_->provider == "claude") t_answerLine.kept = recordLine(s_->spendFile, o);
         // MG-1134: the bound reserved before the send beside the reported usage
         if (recorded && !s_->usageFile.empty()) appendUsageRows(s_->usageFile, orch::usageRow(id, s_->usageLane, worstMicros, r.usage));
         s_->results.push_back(o);

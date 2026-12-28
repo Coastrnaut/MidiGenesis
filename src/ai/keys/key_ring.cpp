@@ -14,6 +14,7 @@
 #include <mutex>
 #include <set>
 #include <sstream>
+#include <utility>
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/claude_connect.h"
@@ -1039,8 +1040,48 @@ std::optional<Carryover> KeyRingSession::openCarryover(const std::string& reques
 // ---------------- decorator ----------------
 namespace {
 thread_local std::string t_lastUsedLabel;  // MG-1337
+
+struct UnderWay {
+    const std::string& label;
+    std::int64_t worst;
+    const PreflightEstimate& reserved;
+    const PriceTable& prices;
+    const std::string& asked;
+    bool mock;
+};
+thread_local const UnderWay* t_underWay = nullptr;
+
+struct KeyCharge {
+    std::optional<std::int64_t> micros;  // the priced usage; empty when no usage or no price is known
+    KeyRingCost cost = KeyRingCost::ChargeWorst;
+};
+// What the key pays for an answer. MG-4969, MG-5240, MG-5239: the price of the model that answered; what isn't known is booked at the
+// highest it could have cost.
+KeyCharge chargeFor(const UnderWay& u, const StructuredResponse& resp) {
+    KeyCharge c;
+    if (!resp.usage.reported && !resp.ok) c.cost = keyRingCostWithoutUsage(resp.failure);
+    if (c.cost == KeyRingCost::Release) return c;
+    const bool nameMissing = resp.model.empty() && !u.mock && (resp.ok || resp.usage.reported);
+    const AnswerBooking b = bookAnswer(u.reserved, resp.usage, u.prices, u.asked, resp.model, nameMissing);
+    if (resp.usage.reported && !b.priceUnknown) {
+        c.micros = chargedMicros(b.cost.amount);
+    } else if (b.cost.amount > u.reserved.cost.amount) {
+        c.micros = std::max(u.worst, worstMicros(b.cost.amount));
+        c.cost = KeyRingCost::ChargeWorst;
+    }
+    return c;
+}
 }  // namespace
 std::string keyRingLastUsedLabel() { return t_lastUsedLabel; }
+std::optional<KeyRingRequest> keyRingRequestUnderWay() {
+    if (!t_underWay) return std::nullopt;
+    return KeyRingRequest{t_underWay->label, t_underWay->worst};
+}
+std::int64_t keyRingAboveReservation(const StructuredResponse& answer) {
+    if (!t_underWay) return 0;
+    const KeyCharge c = chargeFor(*t_underWay, answer);
+    return c.micros && c.cost == KeyRingCost::ChargeWorst ? std::max<std::int64_t>(0, *c.micros - t_underWay->worst) : 0;
+}
 
 StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     t_lastUsedLabel.clear();  // MG-1337
@@ -1057,24 +1098,20 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
         return failedResponse(*this, makeFailure(label.error().code == "keyring.terms_missing" ? FailureKind::PolicyRefused : FailureKind::SpendLimit,
                                                  label.error().code, label.error().message));
     t_lastUsedLabel = label.value();  // MG-1337: the key this request is reserved on
-    StructuredResponse resp = inner_.send(req);  // exactly one call; never repeated here
+    const UnderWay underWay{label.value(), worst, pre, prices_, req.model, inner_.isMock()};
+    StructuredResponse resp;
+    {
+        struct Mark {  // also when the call throws
+            explicit Mark(const UnderWay* now) : before(std::exchange(t_underWay, now)) {}
+            ~Mark() { t_underWay = before; }
+            const UnderWay* before;
+        } mark(&underWay);
+        resp = inner_.send(req);  // exactly one call; never repeated here
+    }
     // Every key loaded in this process is a registered session secret; a failure text never carries one onward.
     if (!resp.ok) resp.failure.message = redactText(resp.failure.message, PrivacyPolicy{});
     const std::string& used = label.value();
-    std::optional<std::int64_t> charged;  // the priced usage; empty when no usage or no price is known
-    KeyRingCost cost = KeyRingCost::ChargeWorst;
-    if (!resp.usage.reported && !resp.ok) cost = keyRingCostWithoutUsage(resp.failure);
-    // MG-4969, MG-5240, MG-5239: the price of the model that answered; what isn't known is booked at the highest it could have cost.
-    if (cost != KeyRingCost::Release) {
-        const bool nameMissing = resp.model.empty() && !inner_.isMock() && (resp.ok || resp.usage.reported);
-        const AnswerBooking b = bookAnswer(pre, resp.usage, prices_, req.model, resp.model, nameMissing);
-        if (resp.usage.reported && !b.priceUnknown) {
-            charged = chargedMicros(b.cost.amount);
-        } else if (b.cost.amount > pre.cost.amount) {
-            charged = std::max(worst, worstMicros(b.cost.amount));
-            cost = KeyRingCost::ChargeWorst;
-        }
-    }
+    const auto [charged, cost] = chargeFor(underWay, resp);
     // A write that fails here never loses the answer: the session remembers it, says so in a notice, keeps the worst case
     // reserved and refuses the next request (keyring.ledger_unsaved) until the program is started again.
     (void)session_.settle(used, worst, charged, cost == KeyRingCost::Release, cost == KeyRingCost::KeepReserved);
