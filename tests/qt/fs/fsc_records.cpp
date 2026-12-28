@@ -17,6 +17,7 @@
 //   fullsong.fsc_other_model     otherModel     MG-5239: a dearer model answers a run
 //   fullsong.fsc_missing_amount  missingAmount  MG-5239: an earlier answer's cost is missing on its key
 //   fullsong.fsc_missing_damaged  missingAfterADamagedLine  MG-5239: the same when the answer's line was cut off
+//   fullsong.fsc_missing_old     missingInOldRecords  MG-5239: the same in the records of version dcd82139a6, whole and damaged
 //   fullsong.fsc_damaged_share   damagedShare   MG-5239: another share's spend file can't be read
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -228,6 +229,7 @@ private slots:
     void otherModel();
     void missingAmount();
     void missingAfterADamagedLine();
+    void missingInOldRecords();
     void damagedShare();
 };
 
@@ -1214,6 +1216,69 @@ void TestFscRecords::missingAfterADamagedLine() {
         QCOMPARE(go(control, "claude-opus-5-5", ""), 0);
         QCOMPARE(go(ledger, "claude-opus-5-5", ""), 0);
         QCOMPARE(spent(ledger), spent(control) + missing);
+    }
+}
+
+// MG-5239 FR-027 (ruling 477): version dcd82139a6 wrote a missing amount in a line of its own only. Such records are still read, and a
+// damaged line that can have been one stops the start.
+void TestFscRecords::missingInOldRecords() {
+    QByteArray text;
+    const auto go = [&](const QString& ledger) {
+        const QString printed = fresh("printed");
+        int code = -1;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            code = run(ringMock(ledger, fresh("old"), "window_ok", oneKey(), "5"));
+        }
+        text = readBytes(printed);
+        return code;
+    };
+    const auto spent = [](const QString& file) {
+        const auto l = ai::loadKeyRingLedger(file.toStdString());
+        return l.ok() ? l.value().find("k1")->spentMicros : std::int64_t(-1);
+    };
+    const QByteArray sent = R"({"event":"dispatch","id":"a","worst_usd":0.01})", answer = R"({"cache_creation_tokens":0,"charged_usd":0.26,"event":"result","id":"a"})",
+                     missing = R"({"event":"key_missing","id":"missing#1@2026-12-27T20:00:00Z","key":"k1","missing_usd":0.25,"utc":"2026-12-27T20:00:00Z"})",
+                     booked = R"({"event":"key_booked","id":"missing#1@2026-12-27T20:00:00Z","key":"k1","utc":"2026-12-27T20:00:01Z"})",
+                     newSent = R"({"event":"dispatch","id":"a","key":"k1","key_worst_usd":0.01,"worst_usd":0.011})",
+                     newAnswer = R"({"cache_creation_tokens":0,"charged_usd":0.26,"event":"result","id":"a","key_missing_usd":0.25})",
+                     newMissing = R"({"event":"key_missing","id":"a","key":"k1","missing_usd":0.25,"utc":"2026-12-28T06:00:00Z"})", nl = "\n";
+    const QString control = ring();
+    QCOMPARE(go(control), 0);
+    const std::int64_t one = spent(control);
+    struct Row {
+        const char* what;
+        QByteArray bytes;
+        std::int64_t extra;  // what the start books on the key; -1: it stops
+        int line = 0;        // the damaged one that is named
+    };
+    const QByteArray before = sent + nl + answer + nl;
+    for (const Row& row : {Row{"an old missing amount", before + missing + nl, 250'000}, Row{"an old one that was booked", before + missing + nl + booked + nl, 0},
+                           Row{"an old one, damaged", before + missing.left(40) + nl, -1, 3}, Row{"an old one, cut off at the end of the file", before + missing.left(40), -1, 3},
+                           Row{"a line of which nothing can be read", before + "x" + nl, -1, 3},
+                           Row{"a damaged line about a request", before + sent.left(30) + nl, 0}, Row{"a damaged line about an answer", before + answer.left(30) + nl, 0},
+                           Row{"a damaged line about a booking", before + missing + nl + booked.left(30) + nl, 250'000},
+                           Row{"both forms", newSent + nl + newAnswer + nl + newMissing + nl, 250'000},
+                           Row{"both forms, booked by the old version", newSent + nl + newAnswer + nl + newMissing + nl + R"({"event":"key_booked","id":"a","key":"k1"})" + nl, 0},
+                           Row{"both forms, the second damaged", newSent + nl + newAnswer + nl + newMissing.left(30) + nl, 250'000}}) {
+        const QString ledger = ring(), spend = spendOf(ledger);
+        QVERIFY(writeBytes(spend, row.bytes));
+        if (row.extra < 0) {
+            QVERIFY2(go(ledger) == 3 && spyZero(), row.what);
+            QVERIFY2(readBytes(spend) == row.bytes && spent(ledger) == 0, row.what);
+            QVERIFY2(text.contains("real.key_amount_missing: the spend file \"" + QFileInfo(spend).fileName().toUtf8() + "\" holds a damaged line (line " + QByteArray::number(row.line) + ") that can name an amount missing on a key") &&
+                         text.contains("No key was read and nothing was sent"), text.constData());
+            continue;
+        }
+        if (row.extra > 0) {
+            const auto held = ai::holdKeyRing(ledger.toStdString());
+            QVERIFY(held.ok());
+            QVERIFY2(go(ledger) == 3 && spyZero() && readBytes(spend) == row.bytes, row.what);
+        }
+        for (int i = 1; i <= 2; ++i) {  // booked at the first start, not again at the second
+            QVERIFY2(go(ledger) == 0, (row.what + QByteArray(": ") + text).constData());
+            QVERIFY2(spent(ledger) == one * i + row.extra, row.what);
+        }
     }
 }
 

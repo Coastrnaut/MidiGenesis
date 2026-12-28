@@ -923,9 +923,12 @@ void TestRealValidationBudget::aDearAnswerWhileTheKeyListIsBusy() {
     QVERIFY(!lines.empty());
     // The line about the answer holds the missing part itself, and the line about the request the key and its reservation (ruling 477).
     const auto inMicros = [](const Json& usd) { return static_cast<std::int64_t>(std::llround(usd.asDouble() * 1e6)); };
-    QCOMPARE(lines.back()["event"].asString(), std::string("result"));
-    QCOMPARE(inMicros(lines.back()["key_missing_usd"]), missing);
-    QVERIFY(lines.size() == 2 && lines[0]["event"].asString() == "dispatch" && lines[0]["id"].asString() == lines[1]["id"].asString());
+    QCOMPARE(lines.size(), std::size_t(3));
+    QVERIFY(lines[0]["event"].asString() == "dispatch" && lines[1]["event"].asString() == "result" && lines[0]["id"].asString() == lines[1]["id"].asString());
+    QCOMPARE(inMicros(lines[1]["key_missing_usd"]), missing);
+    // The same once more in the form that version dcd82139a6 looks for, and nothing says yet that it is booked.
+    QVERIFY(lines[2]["event"].asString() == "key_missing" && lines[2]["id"].asString() == lines[0]["id"].asString() && lines[2]["key"].asString() == "k1");
+    QCOMPARE(inMicros(lines[2]["missing_usd"]), missing);
     QCOMPARE(lines[0]["key"].asString(), std::string("k1"));
     QCOMPARE(inMicros(lines[0]["key_worst_usd"]), reserved);
     const QByteArray text = readAll(printed), named = QString("%1 USD are missing on key \"k1\"").arg(micros(missing)).toUtf8();
