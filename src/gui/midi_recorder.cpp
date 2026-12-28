@@ -191,7 +191,7 @@ bool MidiRecorder::keep(bool quantized, Tick grid, int strengthPercent, QString*
     if (!songOfTakeIsHere())
         return fail("record.other_song", tr("This recording was played for \"%1\", and another song is open now. The recording waits until that song is back, or until you arm a track here and press Use the armed track.").arg(takeFrom_.title), error);
     if (!takeTrackIsHere())
-        return fail("record.no_track", tr("The track \"%1\" is no longer in the song. The recording waits: bring the track back with Undo, or arm another one and press Use the armed track.").arg(takeFrom_.trackName), error);
+        return fail("record.no_track", tr("The track \"%1\" is no longer in the song. The recording waits: bring the track back with Undo or Redo, or arm another one and press Use the armed track.").arg(takeFrom_.trackName), error);
     QString err;
     // Exactly one document step: one undo entry, or one workspace version when attached (locks re-checked there).
     if (!doc_->apply(quantized ? tr("Record notes (quantized)") : tr("Record notes"),

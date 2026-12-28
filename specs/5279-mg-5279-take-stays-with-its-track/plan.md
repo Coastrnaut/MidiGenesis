@@ -48,7 +48,7 @@ After the design: unchanged, no violation to justify.
 
 After today's "The recording was not kept: " in the review window, and alone in the status bar:
 
-1. Track gone: "The track \"<name>\" is no longer in the song. The recording waits: bring the track back with Undo, or arm another one and press Use the armed track."
+1. Track gone: "The track \"<name>\" is no longer in the song. The recording waits: bring the track back with Undo or Redo, or arm another one and press Use the armed track."
 2. Another song: "This recording was played for \"<title>\", and another song is open now. The recording waits until that song is back, or until you arm a track here and press Use the armed track."
 3. The button: "Use the armed track". After it: "The recording is now for the track \"<name>\". Keep it to write it there." Without an armed track, today's "Arm a track first (Transport > Record arm active track)."; with a locked one, today's "The armed track is locked: unlock it to record into it."
 
