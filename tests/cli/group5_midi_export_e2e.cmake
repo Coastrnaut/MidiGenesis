@@ -7,13 +7,13 @@
 #   4. MG-3024  `midigenesis preview contour_arch --response`: the strategy response report (visible); nothing is stored.
 #   5. The import is run again over the stored files: same bytes, one file, nothing doubled.
 #   6. MG-3482 kill and restart: `midigenesis part-clip SONG --part bass --section b --dir clips` stores the clip (older
-#      write, --tail 0.5); a second run with a 1800 s tail (about 8 s of rendering, measured 2026-12-24) is KILLED: on
-#      Windows by a 1 s timeout, elsewhere as soon as it has started (tests/cli/kill_at_write.cmake, AT 0; the macOS
-#      run of 2026-12-24 rendered the whole tail in under 1 s, so a time limit killed nothing there). Both kills come
-#      after the older clip is stored and, like the Windows one, while the run renders, before its own write (a kill
-#      inside its own write leaves the saver's hidden temporary file, which the two-file check below names; off Windows
-#      such an attempt removes only that process's temporary files and is tried again). A run that still ends on its
-#      own, or is killed in its own write, is followed by the older write again and tried once more, up to 5 times. The kill is
+#      write, --tail 0.5); a second run with a 1800 s tail is KILLED as soon as it has started (tests/cli/kill_at_write.cmake,
+#      AT 0). The kill comes after the older clip is stored and before the run's own write. A late kill can land inside
+#      that write and leave the saver's hidden temporary file, which the two-file check below would name; such an attempt
+#      removes only that process's temporary files and is tried again. The helper waits until the program has really
+#      ended: with a time limit on Windows, the file could appear after CMake had reported the kill (2026-12-28: 5 of
+#      324 kills under load, once in gate 11). A run that still ends on its own is followed by the older write again and
+#      tried once more, up to 5 times. The kill is
 #      required: a run that ends on its own every time fails the test. The older clip must still be there,
 #      whole (same bytes as the older write, or named as overwritten); then the same folder gets the real command again
 #      (--tail 1.5). Its .mid and .wav must equal a reference written in a clean folder (nothing older or half-written is
@@ -105,62 +105,36 @@ endif()
 set(clip "${CMAKE_MATCH_1}")
 file(SHA256 "${DIR}/clips/${clip}.mid" older_mid)
 file(SHA256 "${DIR}/clips/${clip}.wav" older_wav)
-if(CMAKE_HOST_WIN32)
-    execute_process(COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips"
-                    TIMEOUT 0.5 RESULT_VARIABLE killed OUTPUT_QUIET ERROR_QUIET)
-    if(killed MATCHES "^[0-9]+$")
-        message(FATAL_ERROR "step 6: the long run ended by itself (exit ${killed}) before the 0.5 s kill; nothing was killed")
-    endif()
-    # The kill can land in the run's own write and leave the saver's hidden .<clip>.<ext>.<process id>-<n>.tmp (2026-12-27:
-    # 1 of 3 runs with a kill after 1 s, because the render takes about 1 s here). Only the killed run has written since
-    # the older clip was stored, so such a file is its own. Remove it by hand: clearing it in the product is MG-4970. The
-    # restart below must still give the reference's bytes and leave nothing else behind.
-    file(GLOB own LIST_DIRECTORIES false "${DIR}/clips/.${clip}.*.tmp")
-    if(own)
-        message(STATUS "step 6: the run was killed inside its own write; removing ${own}")
-        set(tries 0)
-        foreach(old IN LISTS own)
-            while(EXISTS "${old}" AND tries LESS 60) # Windows may hold the killed program's file for a moment
-                file(REMOVE "${old}")
-                if(EXISTS "${old}")
-                    execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.5)
-                    math(EXPR tries "${tries}+1")
-                endif()
-            endwhile()
-        endforeach()
-    endif()
-else()
-    set(ended "")
-    foreach(attempt 1 2 3 4 5)
-        kill_at_write(killed WATCH "${DIR}/clips" AT 0 WORK "${DIR}/kill-${attempt}"
-                      COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips")
-        if(killed MATCHES "^killed")
-            # Under load the kill at the start can come late and land in the run's own write, leaving the saver's hidden
-            # .<clip>.<ext>.<process id>-<n>.tmp (macOS, 48 copies at once, 2026-12-25: 27 of 192). That attempt was not
-            # at the start: remove only that process's own temporary files and try again. Clearing them in the product
-            # is MG-4970.
-            file(STRINGS "${DIR}/kill-${attempt}/pid" kpid LIMIT_COUNT 1)
-            file(GLOB own LIST_DIRECTORIES false "${DIR}/clips/.${clip}.*.${kpid}-*.tmp")
-            if(NOT own)
-                break()
-            endif()
-            message(STATUS "step 6: attempt ${attempt} was killed inside its own write; removing ${own} and trying again")
-            file(REMOVE ${own})
-            set(killed "killed late (attempt ${attempt})")
-        else()
-            list(APPEND ended "${killed}, exit ${killed_EXIT}")
+set(ended "")
+foreach(attempt 1 2 3 4 5)
+    kill_at_write(killed WATCH "${DIR}/clips" AT 0 WORK "${DIR}/kill-${attempt}"
+                  COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips")
+    if(killed MATCHES "^killed")
+        # Under load the kill at the start can come late and land in the run's own write, leaving the saver's hidden
+        # .<clip>.<ext>.<process id>-<n>.tmp (macOS, 48 copies at once, 2026-12-25: 27 of 192). That attempt was not
+        # at the start: remove only that process's own temporary files and try again. Clearing them in the product
+        # is MG-4970.
+        file(STRINGS "${DIR}/kill-${attempt}/pid" kpid LIMIT_COUNT 1)
+        file(GLOB own LIST_DIRECTORIES false "${DIR}/clips/.${clip}.*.${kpid}-*.tmp")
+        if(NOT own)
+            break()
         endif()
-        # Ended on its own or was killed in its own write: store the older clip again (same bytes), then try once more.
-        run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${DIR}/clips")
-        file(SHA256 "${DIR}/clips/${clip}.mid" again_mid)
-        file(SHA256 "${DIR}/clips/${clip}.wav" again_wav)
-        if(NOT again_mid STREQUAL older_mid OR NOT again_wav STREQUAL older_wav)
-            message(FATAL_ERROR "step 6: the older write, repeated after a run that ended by itself, gave other bytes")
-        endif()
-    endforeach()
-    if(NOT killed MATCHES "^killed at")
-        message(FATAL_ERROR "step 6: no attempt was killed at its start (${ended}; last: ${killed}); nothing was killed before its write")
+        message(STATUS "step 6: attempt ${attempt} was killed inside its own write; removing ${own} and trying again")
+        file(REMOVE ${own})
+        set(killed "killed late (attempt ${attempt})")
+    else()
+        list(APPEND ended "${killed}, exit ${killed_EXIT}")
     endif()
+    # Ended on its own or was killed in its own write: store the older clip again (same bytes), then try once more.
+    run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${DIR}/clips")
+    file(SHA256 "${DIR}/clips/${clip}.mid" again_mid)
+    file(SHA256 "${DIR}/clips/${clip}.wav" again_wav)
+    if(NOT again_mid STREQUAL older_mid OR NOT again_wav STREQUAL older_wav)
+        message(FATAL_ERROR "step 6: the older write, repeated after a run that ended by itself, gave other bytes")
+    endif()
+endforeach()
+if(NOT killed MATCHES "^killed at")
+    message(FATAL_ERROR "step 6: no attempt was killed at its start (${ended}; last: ${killed}); nothing was killed before its write")
 endif()
 hash_after_kill("${DIR}/clips/${clip}.mid" after_mid)
 hash_after_kill("${DIR}/clips/${clip}.wav" after_wav)
