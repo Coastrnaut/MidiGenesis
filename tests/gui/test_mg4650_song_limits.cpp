@@ -529,39 +529,34 @@ void TestMg4650SongLimits::readOnlyHeldConnection() {
     holder.open(paid(5));
     if (QTest::currentTestFailed()) return;
     const QString held = holder.d.filePath(QStringLiteral("song.mgworkspace"));
-    StudioWindow s;
-    Start noSong = paid(5);
-    noSong.workspace = false;
-    s.open(noSong);
-    if (QTest::currentTestFailed()) return;
-    const auto kept = findStudioAiConnection(s.w.get())->songConnection();
-    QVERIFY2(kept.provider, qPrintable(kept.unavailable));
-    QVERIFY(s.w->document()->attachWorkspace(held).ok());
-    QVERIFY(s.w->document()->workspaceReadOnly());
-    const auto r = kept.provider->send(request());
-    QVERIFY2(!r.ok && r.failure.code == "budget.song_read_only", r.failure.code.c_str());
-    QVERIFY2(send(s).startsWith("budget.song_read_only: "), "the song flow's connection now");
-    (void)s.compose();
-    QCOMPARE(s.requests.count(), 0);
-    QCOMPARE(int(holder.songRecord().size()), 0);
+    {  // the kept connection ends before its window
+        StudioWindow s;
+        Start noSong = paid(5);
+        noSong.workspace = false;
+        s.open(noSong);
+        if (QTest::currentTestFailed()) return;
+        const auto kept = findStudioAiConnection(s.w.get())->songConnection();
+        QVERIFY2(kept.provider, qPrintable(kept.unavailable));
+        QVERIFY(s.w->document()->attachWorkspace(held).ok());
+        QVERIFY(s.w->document()->workspaceReadOnly());
+        const auto r = kept.provider->send(request());
+        QVERIFY2(!r.ok && r.failure.code == "budget.song_read_only", r.failure.code.c_str());
+        QVERIFY2(send(s).startsWith("budget.song_read_only: "), "the song flow's connection now");
+        (void)s.compose();
+        QCOMPARE(s.requests.count(), 0);
+        QCOMPARE(int(holder.songRecord().size()), 0);
+    }
 
-    StudioWindow t;  // writable, then read-only, then writable again
-    t.open(paid(5));
+    // A window keeps its song, and read-only holds for it, so the connection taken above (while the window's song could still be
+    // written: no song folder) is the "writable, then read-only" case. The way back is the one the refusal names: the other window
+    // lets go and the song is opened again; then it sends and the send is counted.
+    holder.w.reset();  // the other window lets go of the song
+    holder.open(paid(5));
     if (QTest::currentTestFailed()) return;
-    const QString own = t.d.filePath(QStringLiteral("song.mgworkspace"));
-    const auto writable = findStudioAiConnection(t.w.get())->songConnection();
-    QVERIFY(writable.provider);
-    QCOMPARE(send(t), QStringLiteral("answered"));
-    QVERIFY(t.w->document()->attachWorkspace(held).ok());
-    QVERIFY(t.w->document()->workspaceReadOnly());
-    const auto r2 = writable.provider->send(request());
-    QVERIFY2(!r2.ok && r2.failure.code == "budget.song_read_only", r2.failure.code.c_str());
-    QVERIFY2(send(t).startsWith("budget.song_read_only: "), "the song flow's connection now");
-    QCOMPARE(t.requests.count(), 1);
-    QVERIFY(t.w->document()->attachWorkspace(own).ok());
-    QVERIFY(!t.w->document()->workspaceReadOnly());
-    QCOMPARE(send(t), QStringLiteral("answered"));
-    QCOMPARE(t.requests.count(), 2);
+    QVERIFY(!holder.w->document()->workspaceReadOnly());
+    QCOMPARE(send(holder), QStringLiteral("answered"));
+    QCOMPARE(holder.requests.count(), 1);
+    QCOMPARE(int(holder.songRecord().size()), 1);
 }
 
 // Finding 14: Start a new count in a window that has the song read-only says so, and changes nothing.
