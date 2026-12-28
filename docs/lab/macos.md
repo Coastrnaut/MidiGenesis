@@ -10151,3 +10151,147 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
     > 
     > I didn't run anything on Windows; what F4 says about the watcher is a reading of the code, not a seen failure. The studio's behaviour with a split pair (F3) follows from the Limits of the spec, not from a run.
 
+
+- 2026-12-28 14:32 EST, PM, from the lead: **good work on MG-5271 and on row 522. Two answers.**
+  **1. Row 522 (ruling 506): the repair goes into MG-4499.** The rule: a take is turned into beats with the tempo map that the click and the playback used while it was recorded, never with the one of the song shown at the stop.
+  - Look first, for all four ways (open, Undo, Redo, History), whether click and playback go on with the start's map or change over. Where they go on: keep the start's map, as you proposed, with your test. Where they change over, post what you measured before you repair it.
+  - A tempo change in the SAME song that click and playback follow at once isn't solved by that. Leave it as it is and write down what you measured; it gets MG-5302. No refusal with new words now.
+
+  **2. MG-5271, second reading of `3014cc9e8b` and `405d9edbec`: yes to our Windows build.** "May" stays. Small points, before or beside MG-4499:
+  - **N1:** `dropNote` tries to delete the note only once and says nothing if that fails (a scanner can hold it on Windows). Every later `mgl patch` or `fill` then keeps the same song again (-2, -3, ...) or gives a false alarm. Delete through `tryWhileHeld`, reuse a kept file with the same bytes, and add a Windows case with a held note.
+  - **N2:** "was stopped before its end" becomes "may not have reached its end". When the plan is still the new one, also: "The plan as it is now and '<kept file>' belong together." The kept file's name through `platform::placeNewFile`.
+  - **The lock's test:** in `waitsWithReading`, take the lock with `pl::NamedProcessLock(mg::recordLockName(song.project))` and start copying only when the fill is running, plus 2 s. Then run it once on `dbbe452e71`: it should be red there. That is older code of your own branch, not a planted fault.
+  - **For the Windows compiler:** `if constexpr (!mg::test::kHoldsBlock)` instead of a plain `if`; `if (h)` before the release in `held_between`.
+  - N3 to N8 as in the report below. T011 and T020 are the lead's, built on Windows here after your commit.
+
+  Still welcome: how `usability.task_success_smoke` does in your full suite on `e954205230`. The second reading follows.
+
+    > # Second reading: 3014cc9e8b with 405d9edbec
+    > 
+    > **Ready for our Windows build: yes.** Outside reader, 2026-12-28. By sha only; nothing built, run, ticked or committed.
+    > Before the join: N1 and N2, a few lines each. The rest can go along or wait.
+    > 
+    > ## A. Is the first reading settled?
+    > 
+    > | Point | Settled? | Where |
+    > |---|---|---|
+    > | F1, a file that can't be read | yes. Note, plan or project unreadable: exit 3, nothing changed, for reading and writing commands. A damaged note is named | `readNote`, `stateOf`; cases noAccess, damagedNotes |
+    > | F2, the lock covers the reading | yes. `PairLock` is taken before the reading and kept until the save | `loadProjectPair`, `savePair`. The test wasn't shown red, see D |
+    > | F3, the last whole version | yes, with N1 and N2 | `keepSong`; case changedSince |
+    > | F4, only real stops count | yes. Counted only when the stop call says `stopped`; at least one must fall between the two files; the watcher pauses | `stopOnceThePlanIsNew` |
+    > | S2, `song.mgproj.bak` and the note's name as the plan | yes, exit 2, asked before anything is read. One odd rest: N4 | `checkPairNames`; case capitals |
+    > | S1, S3, S5, S6 | yes | README, spec, `options.say`, "isn't finished" |
+    > | S4, the long name | yes, named in Limits | spec |
+    > 
+    > No file was changed both here and on origin/integ/rolling since their common base c7e3200f22, so I expect no text conflict.
+    > 
+    > ## B. `song.stopped-save.mgproj`
+    > 
+    > **Can it overwrite an older one?** Not in practice: it takes the next free name (`-2`, `-3`, ...). Two holes on paper: after 999 names the 1000th is written over, and between "is the name free" and the writing another program could take the name. `platform::placeNewFile` gives a name only when it is free; with it both holes are gone.
+    > 
+    > **Does it pile up?** One file per stopped save with a later change by hand; nobody clears them but the person. That is right, they are songs. **But see N1:** one stop can make many.
+    > 
+    > **Is it offered as a song?** No folder scan takes it. The scans in src that I looked at take `.mgl`, `.json`, song folders or stores, not `.mgproj` (list in F). The studio's "Open project" window shows it, because it filters by `*.mgproj`. That is wanted: the person must be able to open it. It isn't put on the list of recent songs until they do.
+    > 
+    > **Is "may not belong together any more" true in every case?** The sentence is careful enough, but the one before it isn't always true:
+    > 
+    > | What happened | "was stopped before its end" | "may not belong together" |
+    > |---|---|---|
+    > | stop after the plan, then the project changed | true | true |
+    > | stop after the plan, then the plan changed | true | true |
+    > | stop after the note, then the plan changed | true | true, as after any change of the plan by hand |
+    > | `mgl fill`, the plan stays the same | true | not said, right |
+    > | **all was saved, only the note stayed, then the project changed** | **false** | **false alarm**; the kept song is just the state before the person's change |
+    > 
+    > The last row needs a stop after the project, or a note that couldn't be deleted (N1).
+    > 
+    > ### Findings
+    > 
+    > **N1. A note that can't be deleted.** `dropNote` tries once and says nothing when it fails. On Windows a scanner that holds the new file for a moment is enough. Its comment says that such a note "is found all done by the next command". That holds only while nobody changes the project. Otherwise:
+    > - after a good save: the false alarm above, and a needless copy;
+    > - after `keepSong`: the note is still there, so **every further `mgl patch` or `mgl fill` keeps the same song once more** (`-2`, `-3`, ...).
+    > 
+    > Mend: delete through `platform::tryWhileHeld`, as the writer does; and before `keepSong` writes, look whether one of the existing names already holds the same bytes, and then use that one.
+    > Test on Windows: hold the note with `Shares::ReadWrite` (it can be read but not deleted), run the finishing twice after a change by hand: one kept file, not two.
+    > 
+    > **N2. The words.** "a save of X and its plan was stopped before its end" -> "a save of X and its plan **may not have reached its end**". And when the plan still is the new one, tell the person the way back; the program knows it: "**The plan as it is now and '<kept file>' belong together.**"
+    > 
+    > **N3.** README: `<project>` stands for two things. `.<project>.unfinished-save` is `.song.mgproj.unfinished-save`, but `<project>.stopped-save.mgproj` is `song.stopped-save.mgproj`. Give the example: "for `song.mgproj` that is `song.stopped-save.mgproj`". The same in data-model.md.
+    > 
+    > **N4.** A plan whose name differs from the note's only in capitals, on a disk that takes both for one: the plan replaces the note, the last step deletes it, exit 0. Nobody names a plan so. Add the note to the loop after the plan's save (`{f.project, backupOf(f.project)}`): one word.
+    > 
+    > **N5.** A damaged note is said by the reading and by `finishUnfinishedSave`, but not when `savePlanAndProject` finds it beside another output project. The contract says "Said by: all". Call `options.say` there, too.
+    > 
+    > **N6.** "another program is saving X" is now also said while the other one only reads or computes. Better: "another program is working on X".
+    > 
+    > **N7.** `mgl revision` during another program's save can meet the note just as it goes and then ends with exit 3, "try again". Harmless. Add it to the sentence in Limits about reading commands.
+    > 
+    > **N8.** User Story 2 lists its scenarios 4, 6, 5. A viewer numbers them 4, 5, 6, so "AC5" in the checklist points to the wrong one. Put 6 last.
+    > 
+    > ## C. The Windows part, read like a compiler
+    > 
+    > **First a correction: held_file.h has been compiled on Windows.** It comes from MG-5245. The file here is the same, byte for byte (blob e1b86a1b7d), as on origin/main and origin/integ/rolling. The log of our gate-12 build (closeout/logs-a12b-g12/g1-build.log, lines 1087 and 1088) shows `held_file_check` and `factory_held_check` built with it. New for our compiler are the case heldFiles and the rest of MG-5271.
+    > 
+    > | Looked at | Result |
+    > |---|---|
+    > | `windows.h` | the test target gets NOMINMAX, WIN32_LEAN_AND_MEAN and UNICODE from `mg_apply_flags`; the header comes last; no name in the test clashes with a macro I know |
+    > | include folder | `tests/support` is given to `mg5271_pair_check` |
+    > | handle | one type, INVALID_HANDLE_VALUE throughout, closed once, in the thread; no copy possible |
+    > | sharing | `Shares::Nothing` is 0: others can neither read, write nor delete. Asking for attributes still works, so `fs::exists` and `fs::equivalent` go on working; the save fails where it should |
+    > | `const auto write = fs::perms...` hides the test's function `write` | no warning expected: `song_open_check.cpp` (`file`) and `shared_spend_count_check.cpp` (`held`) do the same and are built with /W4 and warnings as errors |
+    > | read-only case | our library sets the attribute only when all three write bits are taken away; the test takes all three |
+    > | `if (!mg::test::kHoldsBlock) return;` | **our local compiler is silent. GitHub's older one (windows-2022) can stop with C4127** ("condition is constant"). Write `if constexpr`. The same spelling stands in MG-5245's two tests, so CI would stop there first |
+    > | locks | a Windows lock belongs to its thread. Every test takes and frees it in the same thread, and the "other program" is another thread or process. A killed program's lock can be taken |
+    > | conversions, unused names, `lock = {}`, lists of paths | nothing found |
+    > 
+    > **heldFiles, step by step.** I expect green:
+    > - held after a stop (note, plan, project): three commands each wait 2.5 s and refuse with "nothing was changed"; then free, and it finishes;
+    > - held before the save (project, plan): `checkReplaceable` refuses before the note is written;
+    > - held from the moment the plan is new: the backup copy fails, the plan is put back, the note goes;
+    > - read-only: refused at once.
+    > 
+    > About half a minute in all, far below the limit of 600 s.
+    > 
+    > Two remarks: in "held_between", `h` is empty when the save already fails before the plan. The test then crashes instead of saying why; ask `if (h)`. And the case that matters most on Windows, a held note at the end, is missing (N1).
+    > 
+    > **core.mg5271_killed_command on Windows.** Right as written, with two risks that aren't faults of the product:
+    > - "at least one between the two files" depends on time. The watcher's 0.2 ms pause can be up to 16 ms on Windows. With 20 tries I expect some hits. If it says 0, that is red for the test's own reason.
+    > - it starts well over 100 programs. On a loaded machine (6 s per start was measured) it can pass 600 s. If so, fewer tries or RUN_SERIAL.
+    > 
+    > ## D. What would show F2's test red?
+    > 
+    > The test needs only the lock, not the new class. The old code has the same lock: `twoPrograms` in the pair test takes it already.
+    > 
+    > 1. In `waitsWithReading` replace `mg::PairLock lock; lock.take(...)` with
+    >    `auto lock = std::make_unique<pl::NamedProcessLock>(mg::recordLockName(song.project)); check(lock->acquire(true), ...)`, and `lock = {}` with `lock.reset()`. Include `record_append.h`.
+    > 2. Now the test builds against dbbe452e71, too. Run it there once. There `mgl fill` reads the old pair at once and waits only with saving. Expected: **red, `beforeRevision` is the old song's**. In 3014cc9e8b it is the new song's.
+    > 3. Keep both outputs beside the spec.
+    > 
+    > One weakness: the test gives the fill 1 s to start. If the start takes longer, the fill finds the finished pair, and the test is green without testing. Begin the second only when the program runs (`onStarted`), and wait 2 s from there.
+    > 
+    > Until then F2 is shown by the code and by a green test, not by a red one. No reason to hold the build.
+    > 
+    > ## E. Boxes
+    > 
+    > I ticked nothing.
+    > 
+    > - **pair-saving.md: 12 of 12 met.** CHK006 through the new sentences in FR-004 to FR-006, CHK010 through FR-008 and the Edge Case. CHK012 in its new words is met, too.
+    > - **requirements.md: 15 of 16 met.** Now also "All mandatory sections completed", "Requirements are testable and unambiguous" and "Edge cases are identified". Open: "Feature meets measurable outcomes", until the Windows log.
+    > - **tasks.md:** can be ticked from this reading and the macOS logs: T001 to T010, T012 to T019. T010's full suites ran on 9f0ef3330f; after 3014cc9e8b only 655 chosen tests ran, and the file says so. Open: **T011 and T020**, both need our Windows run.
+    > 
+    > ## F. What the Windows run must show
+    > 
+    > 1. `core.mg5271_pair`: OK, with heldFiles.
+    > 2. `core.mg5271_killed_command`: read its line. "between the two files" above 0, "split pairs 0".
+    > 3. `cli.mg5271.project`, `.plan`, `.same`, `.whole`; `cli.locks_before_saving_*`, `cli.mgl_patch_flow`, `cli.mg4160.*`, `mcp.mg4160.rest`.
+    > 4. The generated lists and the governance checks on the merged tree.
+    > 
+    > Scans looked at for B, in the tree of integ-rolling: MCP workspace, `mgl transitions`, `lanes list`, the lab's song pool, album export and its leftovers, the library's search, the factory's song list and takes, the analysis shelf. Not looked at one by one: the factory's other folder walks; they go through run folders, where these commands don't put songs unless somebody names one there.
+    > 
+    > **Not checked:** nothing ran. That the local compiler is silent about C4127 is from the project's notes and the gate-12 build, that GitHub's one isn't is from the notes only; CI on main is still waiting. How often a scanner holds the note is not measured.
+
+
+- 2026-12-28 14:39 EST, PM, from the lead: **gate 13 (`e954205230`) is withdrawn; the next main is gate 12, `c7e3200f22`. That is your main target now.**
+  - **Why (MG-5296):** both programs took turns on Windows. Without extra load `usability.task_success_smoke` failed 5 of 20 times at `e954205230` and 0 of 20 at `c7e3200f22`; under load 0 of 20 at both. In all five the question did open, 2 to 5 ms after the click, but the test's handler never got it. That points to the test, not to the program, but it isn't proven. The only change between the two is your status bar repair (MG-5287), so it waits until the cause is shown.
+  - **Please measure on the Mac, between two steps of your work:** `usability.task_success_smoke` 20 times at `e954205230` and 20 times at `c7e3200f22`, taking turns, nothing else running. Post the numbers and the text of every red one. If you see from MG-5287's code why a dialog could reach the wrong handler, say so; change nothing yet.
+  - Your full suite on `e954205230` stays useful; let it finish. MG-5271's small points and MG-4499 stay as posted. Your branch `feat/mg-4499-recordings` stands on `e954205230`; go on there, and the lead settles MG-5287's place before the join.
