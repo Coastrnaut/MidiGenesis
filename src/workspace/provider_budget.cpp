@@ -153,7 +153,9 @@ bool ofWay(const std::string& profile, const std::string& way) {
 struct SongTotal {
     BudgetUsage used;
     std::optional<UtcTime> renewal;  // the newest renewal of a studio period, when there is one
-    bool fromMoment = false;         // FR-014: the count starts at the span's countFrom (newer than any renewal)
+    std::optional<UtcTime> restart;  // FR-016: the person's newest Start a new count of this song
+    enum class From { All, Renewal, Restart, Moment } from = From::All;  // FR-014: the newest of the three starts
+    std::optional<UtcTime> start;
 };
 
 // Every session budget whose label starts with the span's prefix; their rows of the span's way created at or after the newest
@@ -168,14 +170,21 @@ Result<SongTotal> songTotal(StoreReader& t, const SongSpan& sp) {
     for (const auto* b : studio) {
         auto ev = t.eventsFor(b->id.str());
         if (!ev.ok()) return ev.error();
-        for (const auto& e : ev.value())
+        for (const auto& e : ev.value()) {
             if (e.kind == "budget.renewed" && (!total.renewal || *total.renewal < e.createdAt)) total.renewal = e.createdAt;
+            if (e.kind == kSongCountRestartedKind && (!total.restart || *total.restart < e.createdAt)) total.restart = e.createdAt;
+        }
     }
-    std::optional<UtcTime> start = total.renewal;
-    if (sp.countFrom && (!start || *start < *sp.countFrom)) {
-        start = sp.countFrom;
-        total.fromMoment = true;
-    }
+    const auto later = [&total](const std::optional<UtcTime>& at, SongTotal::From from) {
+        if (at && (!total.start || *total.start < *at)) {
+            total.start = at;
+            total.from = from;
+        }
+    };
+    later(total.renewal, SongTotal::From::Renewal);
+    later(sp.countFrom, SongTotal::From::Moment);
+    later(total.restart, SongTotal::From::Restart);
+    const std::optional<UtcTime>& start = total.start;
     std::vector<ProviderAttemptRecord> counted;
     for (const auto* b : studio) {
         auto rows = t.providerAttempts(b->id);
@@ -205,12 +214,13 @@ Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRe
         return t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
     };
     std::string since = "so far";
-    if (total.fromMoment) since = "since " + when(*sp.countFrom);
-    else if (total.renewal) since = "since the renewal of " + when(*total.renewal);
-    // FR-015 (ruling 480): the way out, in the words of the control.
+    if (total.from == SongTotal::From::Moment) since = "since " + when(*total.start);
+    else if (total.from == SongTotal::From::Restart) since = "since you started a new count on " + when(*total.start);
+    else if (total.from == SongTotal::From::Renewal) since = "since the renewal of " + when(*total.start);
+    // FR-015 (ruling 481): the way out, in the words of the control; changing a limit starts nothing, raising one gives room.
     const auto setIn = [](const std::string& place) {
-        return place.empty() ? std::string(". Change the limit, or choose Start a new count beside it")
-                             : ". The limit is set in " + place + "; change it there, or choose Start a new count beside it";
+        return place.empty() ? std::string(". Raise the limit, or choose Start a new count beside it to count this song again from 0")
+                             : ". The limit is set in " + place + "; raise it there, or choose Start a new count beside it to count this song again from 0";
     };
     const auto refuse = [&](const char* dim, const char* code, std::string message) {
         if (dimension) *dimension = dim;
@@ -246,22 +256,23 @@ Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRe
 Status admitSong(StoreReader& t, const ReservationRequest& r, UtcTime now, std::string* dimension, std::string* budget) {
     if (!r.span) return okStatus();
     const SongSpan& sp = *r.span;
-    if (sp.maxRequests > 0 || sp.maxTotalTokens > 0 || sp.maxCostMicros > 0) {  // FR-014: a count with no known start is no count
-        const std::string& place = !sp.requestsPlace.empty() ? sp.requestsPlace : !sp.tokensPlace.empty() ? sp.tokensPlace : sp.costPlace;
-        const std::string way = place.empty() ? "choose Start a new count beside your limits" : "choose Start a new count in " + place;
-        const auto refuse = [&](std::string message) {
-            if (dimension) *dimension = "count";
-            if (budget) *budget = "song";
-            return Status::fail(kSongCountUnknownCode, std::move(message));
-        };
-        if (!sp.countFromError.empty())
-            return refuse("your limits cannot be checked: " + sp.countFromError + "; nothing was sent. Repair or remove that file, then " + way);
-        if (sp.countFrom && now < *sp.countFrom)
-            return refuse("your limits cannot be checked: this computer's clock is behind the start of their count (" + formatUtc(*sp.countFrom) +
-                          "); nothing was sent. Set the clock right, or " + way);
-    }
+    const bool limited = sp.maxRequests > 0 || sp.maxTotalTokens > 0 || sp.maxCostMicros > 0;
+    const auto refuse = [&](std::string message) {
+        if (dimension) *dimension = "count";
+        if (budget) *budget = "song";
+        return Status::fail(kSongCountUnknownCode, std::move(message));
+    };
+    // FR-014: a count with no known start is no count. (Start a new count makes no room here, so it is not offered.)
+    if (limited && !sp.countFromError.empty())
+        return refuse("your limits cannot be checked: " + sp.countFromError + "; nothing was sent. Repair or remove that file");
     auto total = songTotal(t, *r.span);
     if (!total.ok()) return total.error();
+    // Ruling 480 (4): a clock behind the kept moment or the song's newest Start a new count never makes room.
+    std::optional<UtcTime> mustBePast = sp.countFrom;
+    if (total.value().restart && (!mustBePast || *mustBePast < *total.value().restart)) mustBePast = total.value().restart;
+    if (limited && mustBePast && now < *mustBePast)
+        return refuse("your limits cannot be checked: this computer's clock is behind the start of their count (" + formatUtc(*mustBePast) +
+                      "); nothing was sent. Set the clock right");
     return admitSpan(*r.span, total.value(), r, dimension, budget);
 }
 
@@ -667,6 +678,24 @@ Status ProviderBudgetLedger::resetBreaker(std::string_view label, const Actor& a
     Json payload = Json::object();
     payload["actor"] = actor.label();
     if (auto st = w.appendEvent(EventRecord{evtId.value(), "budget.breaker_reset", session.value()->id.str(), payload.dump(), now()}); !st.ok())
+        return st;
+    return w.commit();
+}
+
+Status ProviderBudgetLedger::startNewSongCount(std::string_view label, const Actor& actor) {
+    if (actor.kind != ActorKind::User)
+        return Status::fail("ws.budget.not_permitted", "only the person can start a new count of the song; nothing was changed");
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto session = w.sessionBudget(label);
+    if (!session.ok()) return session.error();
+    if (!session.value()) return Status::fail("ws.budget.no_session", "no session budget '" + std::string(label) + "'");
+    Json payload = Json::object();
+    payload["actor"] = actor.label();
+    if (auto st = w.appendEvent(EventRecord{evtId.value(), std::string(kSongCountRestartedKind), session.value()->id.str(), payload.dump(), now()}); !st.ok())
         return st;
     return w.commit();
 }

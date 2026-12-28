@@ -267,12 +267,17 @@ void ProviderStudio::build() {
     auto* scope = named(new QLabel(qt::limitScopeText(settingsFile_), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
     scope->setWordWrap(true);
     costForm->addRow(scope);
-    // MG-4650 (ruling 480): a person content with the limits goes on without inventing another number.
-    auto* newCount = named(new QPushButton(tr("Start a new count"), costBox), "studioNewCount", tr("Start a new count of the song's paid requests from now"));
-    costForm->addRow(newCount);
-    connect(newCount, &QPushButton::clicked, this, [this, scope] {
-        const auto s = qt::startNewSongCount(settingsFile_);
-        scope->setText(s.ok() ? qt::limitScopeText(settingsFile_) : QString::fromStdString(s.error().message));
+    // MG-4650 (FR-016, rulings 480 and 481): a person content with the limits goes on without inventing another number; the
+    // sentence of what it does stands beside it before it is pressed. It acts on the song open in this window only.
+    auto* newCount = named(new QPushButton(tr("Start a new count"), costBox), "studioNewCount", tr("Start a new count for the open song"));
+    auto* newCountSays = named(new QLabel(tr("The count for this song starts again at 0; what was spent stays spent."), costBox), "studioNewCountSays",
+                               tr("What Start a new count does"));
+    newCountSays->setWordWrap(true);
+    costForm->addRow(newCount, newCountSays);
+    connect(newCount, &QPushButton::clicked, this, [this, scope, newCountSays] {
+        newCountSays->setText(newSongCount_ ? newSongCount_()
+                                            : tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed."));
+        scope->setText(qt::limitScopeText(settingsFile_));
     });
     limitsRefused_ = named(new QLabel(costBox), "studioLimitsRefused", tr("Typed limits that were not taken"));  // MG-4692
     limitsRefused_->setWordWrap(true);

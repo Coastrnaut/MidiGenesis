@@ -516,8 +516,10 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   Raise them in the advanced parameters if a long composer run needs more.
   The window's count begins when you open the studio. A changed limit, price, account, model or song does not start it again;
   a composer run that is going keeps the limits it started with. A second window has a count of its own, and so has a local model.
-  A paid request in a song with a song folder also counts what the song used in its earlier studio windows since the last renewal,
-  so closing and opening the studio makes no room (see Cost and token view below).
+  A paid request in a song with a song folder also counts what the song used in its earlier studio windows since the first check
+  after this update, the last renewal or the last time you pressed Start a new count beside the limits, whichever is latest, so
+  closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new count; raising
+  one gives room. Start a new count counts the open song from 0 again; what was spent stays spent and other songs keep their count.
   With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit.
   A test batch that is still open counts until you get its results, also after you open the studio and its song again.
   When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
@@ -539,8 +541,8 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the studio, opening a new window or switching provider does not
-  make room under your limits: a paid request counts what the song used in all its studio windows since the last
-  renewal. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
+  make room under your limits: a paid request counts what the song used in all its studio windows since the first check
+  after this update, the last renewal or the last Start a new count, whichever is latest. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
   explicit renewal opens a new period, and the old period stays listed.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 

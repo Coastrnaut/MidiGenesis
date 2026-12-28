@@ -202,7 +202,8 @@ QString limitScopeText(const QString& settingsFile) {
                          : since.startsWith(QLatin1Char('(')) ? since
                                                                 : QStringLiteral("since ") + since;
     return QStringLiteral("The limits count what all pages of this window used since it opened, and, for a model paid per request, what the open song "
-                          "used in all its studio windows %1. Changing a limit, or Start a new count, starts the song's count again. A composer "
+                          "used in all its studio windows %1, or since its newest new count if that is later. Changing a limit never starts a new "
+                          "count; raising one gives room. A composer "
                           "run that is going keeps the limits it started with. Claude Code is not counted here; it has its own usage limits.")
         .arg(song);
 }
@@ -215,16 +216,11 @@ QString songCountFile(const QString& settingsFile) {
     return QDir(dir).filePath(QStringLiteral("song-limit-count.txt"));
 }
 
-QString songCountLimits(const mg::ai::BudgetLimits& l, std::int64_t costMicros) {
-    return QStringLiteral("r%1_t%2_c%3").arg(std::max(0, l.maxRequests)).arg(std::max<std::int64_t>(0, l.maxTotalTokens)).arg(std::max<std::int64_t>(0, costMicros));
-}
-
 namespace {
 struct CountLine {
-    QString limits;
     mg::ws::UtcTime from;
 };
-// The file's lines "<way> <limits> <time>"; nullopt = no file; an error = the cause.
+// The file's lines "<way> <time>"; nullopt = no file; an error = the cause.
 Result<std::optional<std::map<QString, CountLine>>> readCountFile(const QString& path) {
     QFile f(path);
     if (!f.exists()) return std::optional<std::map<QString, CountLine>>{};
@@ -238,10 +234,10 @@ Result<std::optional<std::map<QString, CountLine>>> readCountFile(const QString&
     for (const QString& raw : QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
         const QStringList w = raw.trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
         if (w.isEmpty()) continue;
-        const auto t = w.size() == 3 ? mg::ws::parseUtc(w[2].toStdString()) : Result<mg::ws::UtcTime>::fail("x", "x");
-        if (w.size() != 3 || (w[0] != QLatin1String("claude") && w[0] != QLatin1String("local_compatible")) || !t.ok())
+        const auto t = w.size() == 2 ? mg::ws::parseUtc(w[1].toStdString()) : Result<mg::ws::UtcTime>::fail("x", "x");
+        if (w.size() != 2 || (w[0] != QLatin1String("claude") && w[0] != QLatin1String("local_compatible")) || !t.ok())
             return damaged(QStringLiteral("is damaged"));
-        lines[w[0]] = CountLine{w[1], t.value()};
+        lines[w[0]] = CountLine{t.value()};
     }
     return std::optional<std::map<QString, CountLine>>(std::move(lines));
 }
@@ -250,7 +246,7 @@ Status writeCountFile(const QString& path, const std::map<QString, CountLine>& l
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly)) return Status::fail("params.song_count", ("the start of the count cannot be written to " + path + ": " + f.errorString()).toStdString());
     QByteArray text;
-    for (const auto& [way, line] : lines) text += (way + QLatin1Char(' ') + line.limits + QLatin1Char(' ')).toUtf8() + mg::ws::formatUtc(line.from).c_str() + '\n';
+    for (const auto& [way, line] : lines) text += (way + QLatin1Char(' ')).toUtf8() + mg::ws::formatUtc(line.from).c_str() + '\n';
     f.write(text);
     if (!f.commit()) return Status::fail("params.song_count", ("the start of the count cannot be written to " + path + ": " + f.errorString()).toStdString());
     return Status{};
@@ -258,61 +254,17 @@ Status writeCountFile(const QString& path, const std::map<QString, CountLine>& l
 QString wayName(ProviderKind k) { return QString::fromStdString(mg::ai::providerKindName(k)); }
 }  // namespace
 
-Result<std::optional<mg::ws::UtcTime>> songCountFrom(const QString& settingsFile, ProviderKind k, const QString& limits) {
+Result<std::optional<mg::ws::UtcTime>> songCountFrom(const QString& settingsFile, ProviderKind k) {
     const QString path = songCountFile(settingsFile);
     auto read = readCountFile(path);
     if (!read.ok()) return read.error();
     std::map<QString, CountLine> lines = read.value().value_or(std::map<QString, CountLine>{});
     const QString way = wayName(k);
-    const auto it = lines.find(way);
-    if (it != lines.end() && it->second.limits == limits) return std::optional<mg::ws::UtcTime>(it->second.from);
-    // A new count: by the button (its own moment), or limits set or changed, or none kept yet (now).
-    const mg::ws::UtcTime from = it != lines.end() && it->second.limits == QLatin1String("-") ? it->second.from : mg::ws::utcNow();
-    lines[way] = CountLine{limits, from};
+    if (const auto it = lines.find(way); it != lines.end()) return std::optional<mg::ws::UtcTime>(it->second.from);
+    const mg::ws::UtcTime from = mg::ws::utcNow();  // the first check: nothing from before it counts
+    lines[way] = CountLine{from};
     if (auto w = writeCountFile(path, lines); !w.ok()) return w.error();  // a moment that isn't kept would make room at every check
     return std::optional<mg::ws::UtcTime>(from);
-}
-
-namespace {
-struct NewCountListeners {
-    std::mutex m;
-    std::map<int, std::function<void()>> all;
-    int next = 0;
-};
-NewCountListeners& newCountListeners() {
-    static NewCountListeners l;
-    return l;
-}
-}  // namespace
-
-std::shared_ptr<void> listenForNewSongCount(std::function<void()> listener) {
-    auto& l = newCountListeners();
-    const std::lock_guard lock(l.m);
-    const int id = l.next++;
-    l.all[id] = std::move(listener);
-    return std::shared_ptr<void>(nullptr, [id](void*) {
-        auto& l = newCountListeners();
-        const std::lock_guard lock(l.m);
-        l.all.erase(id);
-    });
-}
-
-Status startNewSongCount(const QString& settingsFile) {
-    const QString path = songCountFile(settingsFile);
-    auto read = readCountFile(path);
-    std::map<QString, CountLine> lines;  // a damaged file is replaced: this is the person's own choice to count from now
-    if (read.ok() && read.value()) lines = *read.value();
-    const mg::ws::UtcTime now = mg::ws::utcNow();
-    for (const auto k : {ProviderKind::Claude, ProviderKind::LocalCompatible}) lines[wayName(k)] = CountLine{QStringLiteral("-"), now};
-    if (auto w = writeCountFile(path, lines); !w.ok()) return w;
-    std::vector<std::function<void()>> tell;
-    {
-        auto& l = newCountListeners();
-        const std::lock_guard lock(l.m);
-        for (const auto& [id, f] : l.all) tell.push_back(f);
-    }
-    for (const auto& f : tell) f();
-    return Status{};
 }
 
 QString songCountSinceText(const QString& settingsFile, ProviderKind k) {

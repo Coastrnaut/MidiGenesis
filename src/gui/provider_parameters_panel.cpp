@@ -122,15 +122,26 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
     scope->setAccessibleName(tr("What the limits count"));
     scope->setWordWrap(true);
     lay->addWidget(scope);
-    // MG-4650 (ruling 480): a person content with the limits goes on without inventing another number.
-    auto* newCount = new QPushButton(tr("Start a new count"), this);
-    newCount->setObjectName("paramsNewCount");
-    newCount->setAccessibleName(tr("Start a new count of the song's paid requests from now"));
-    lay->addWidget(newCount, 0, Qt::AlignLeft);
-    connect(newCount, &QPushButton::clicked, this, [this, scope] {
-        const auto s = qt::startNewSongCount(store_->settingsFile());
+    // MG-4650 (FR-016, rulings 480 and 481): a person content with the limits goes on without inventing another number; the
+    // sentence of what it does stands beside it before it is pressed. It acts on the song open in this page's window only.
+    newCount_ = new QPushButton(tr("Start a new count"), this);
+    newCount_->setObjectName("paramsNewCount");
+    newCount_->setAccessibleName(tr("Start a new count for the open song"));
+    newCount_->setAutoDefault(false);
+    newCountSays_ = new QLabel(tr("The count for this song starts again at 0; what was spent stays spent."), this);
+    newCountSays_->setObjectName("paramsNewCountSays");
+    newCountSays_->setAccessibleName(tr("What Start a new count does"));
+    newCountSays_->setWordWrap(true);
+    auto* newCountRow = new QHBoxLayout();
+    newCountRow->addWidget(newCount_);
+    newCountRow->addWidget(newCountSays_, 1);
+    lay->addLayout(newCountRow);
+    newCount_->setVisible(false);
+    newCountSays_->setVisible(false);
+    connect(newCount_, &QPushButton::clicked, this, [this, scope] {
+        if (!newSongCount_) return;
+        newCountSays_->setText(newSongCount_());
         scope->setText(qt::limitScopeText(store_->settingsFile()));
-        if (!s.ok()) message_->setText(QString::fromStdString(s.error().message));
     });
     message_ = new QLabel(this);
     message_->setObjectName("paramsMessage");
@@ -285,6 +296,12 @@ void ProviderParametersPanel::resetToAutomatic() {
     showValues(r.value());
     message_->setText(tr("All parameters are automatic again."));
     emit applied();
+}
+
+void ProviderParametersPanel::setNewSongCount(std::function<QString()> f) {
+    newSongCount_ = std::move(f);
+    newCount_->setVisible(static_cast<bool>(newSongCount_));
+    newCountSays_->setVisible(static_cast<bool>(newSongCount_));
 }
 
 }  // namespace mg::gui

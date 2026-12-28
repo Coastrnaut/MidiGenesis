@@ -325,11 +325,33 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
                                                                                                                             : ai::ProviderKind::LocalCompatible));
         pb.span = songSpanFor(o, limits, prefs.currency.toStdString());
         // FR-014 (ruling 480): the start of the song's count, read again before every reservation.
-        pb.countFrom = [file = settingsPath(), kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible,
-                        kept = qt::songCountLimits(limits, pb.span->maxCostMicros)] { return qt::songCountFrom(file, kind, kept); };
+        pb.countFrom = [file = settingsPath(), kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible] {
+            return qt::songCountFrom(file, kind);  // ruling 481: no limit moves it
+        };
         o.persistentBudget = std::move(pb);
     }
     applySessionRecord(o, role);  // MG-4207
+}
+
+QString MainWindow::startNewSongCount() {
+    const QString nothing = tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
+    auto open = doc_->workerStoreFactory();
+    if (!open) return nothing;
+    auto st = open();
+    if (!st.ok()) return tr("The song's record cannot be opened (%1). Nothing was changed.").arg(QString::fromStdString(st.error().message));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
+    ws::BudgetLimitValues recordOnly;  // as enterInSongRecord opens this window's period
+    recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
+    ws::ProviderBudgetLedger ledger(*st.value());
+    if (auto p = ledger.openSession(spendPeriod_.toStdString(), recordOnly); !p.ok())
+        return tr("The song's record cannot be written (%1). Nothing was changed.").arg(QString::fromStdString(p.error().message));
+    const ws::UtcTime at = ws::utcNow();
+    if (auto r = ledger.startNewSongCount(spendPeriod_.toStdString(), ws::Actor::user()); !r.ok())
+        return tr("The song's record cannot be written (%1). Nothing was changed.").arg(QString::fromStdString(r.error().message));
+    claudeSpend_->startNewCount();  // otherwise this window's own count would refuse at once
+    localSpend_->startNewCount();
+    const std::string t = ws::formatUtc(at);
+    return tr("A new count of this song started at %1 UTC.").arg(QString::fromStdString(t.substr(0, 10) + " " + t.substr(11, 5)));
 }
 
 namespace {
@@ -740,10 +762,7 @@ void MainWindow::build() {
     providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
     providerStudio_->setProviderFactory(providerFactory_);  // MG-482
     providerStudio_->setSpendCount([this](ai::ProviderKind way) { return spendCount(way); });  // MG-4735
-    newCountListen_ = qt::listenForNewSongCount([claude = claudeSpend_, local = localSpend_] {  // MG-4650
-        claude->startNewCount();
-        local->startNewCount();
-    });
+    providerStudio_->setNewSongCount([this] { return startNewSongCount(); });  // MG-4650 (FR-016)
     providerStudio_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab

@@ -165,10 +165,14 @@ public:
     QString spendSafetyKey() const;
     const QString& spendPeriod() const { return spendPeriod_; }
     // MG-4735: what all pages of this window used together since it opened, per way. Every request is held in it before it is
-    // sent. Never reset.
+    // sent. Reset only by the person's Start a new count (startNewSongCount).
     const std::shared_ptr<mg::ai::SpendCount>& spendCount(mg::ai::ProviderKind way) const {
         return way == mg::ai::ProviderKind::Claude ? claudeSpend_ : localSpend_;
     }
+    // MG-4650 (FR-016, ruling 481): the person's Start a new count, from either page: stored in the song open in this window (its
+    // ledger, this window's period) and this window's own counts start again; another song is untouched. Returns the sentence the
+    // page shows: the new count's time, or why nothing was changed.
+    QString startNewSongCount();
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
     const orch::RoutingTable& routingTable() const { return routing_; }
@@ -655,7 +659,6 @@ private:
     std::shared_ptr<std::timed_mutex> composeLocalTurn_ = std::make_shared<std::timed_mutex>();
     std::shared_ptr<mg::ai::SpendCount> claudeSpend_ = std::make_shared<mg::ai::SpendCount>();
     // MG-4650 (ruling 480): Start a new count, from either page, starts this window's own counts again too.
-    std::shared_ptr<void> newCountListen_;
     std::shared_ptr<mg::ai::SpendCount> localSpend_ = std::make_shared<mg::ai::SpendCount>();
     // MG-4287: the part of applySpendSafety that books a request: in the window's count (MG-4735) and in the open song's cost
     // record (nothing without a song workspace). Alone for the panels that read the limits themselves.
