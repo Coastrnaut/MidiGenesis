@@ -505,6 +505,7 @@ void TestMg4650SongLimits::readOnlyAfterNoSongVerbs() {
     StudioWindow s;
     Start noSong = paid(5);
     noSong.workspace = false;
+    noSong.maxCost = 5;  // the Claude API route needs a cost limit
     s.open(noSong);
     if (QTest::currentTestFailed()) return;
     auto* connection = findStudioAiConnection(s.w.get());
