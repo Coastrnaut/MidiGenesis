@@ -776,7 +776,8 @@ bool AiVerbPanel::confirmSend() {
         };
     awaitingReply_ = true;
     copyNotice_->sending();
-    req.branch = branch_;  // MG-5284 (FR-004): recorded on the opening line
+    if (auto head = song_->snapshot(branch_); head.ok())
+        req.branch = head.value().branch.id.str();  // MG-5284 (FR-004): the branch id, recorded on the opening line
     if (song_) {
         t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
         t->setSongStored(songStored_);                      // ruling 450
