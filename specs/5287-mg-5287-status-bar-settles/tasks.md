@@ -1,0 +1,61 @@
+# Tasks: The status bar settles when it is narrow
+
+**Input**: Design documents from `specs/5287-mg-5287-status-bar-settles/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/status-bar-fit.md, quickstart.md
+
+**Tests**: requested (test first; SC-004 asks for a test that fails today and passes after the repair).
+
+**Logs**: `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5287/`. A box is ticked only from its log or a reader's report, the
+source named.
+
+**Limits of this run** (lead's brief): no build until a tree is given after gate 12's wide run has started; syntax check
+only before that; no planted fault; no push; no ledger write.
+
+## Phase 1: Setup
+
+- [ ] T001 Make the log folder `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5287/` and note the branch base (4aab945a0d) in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5287/base.txt`
+
+## Phase 2: Foundational
+
+None: the test and the repair touch one source file and one new test file.
+
+## Phase 3: User Story 1 - A narrow window costs no processor time (Priority: P1) 🎯 MVP
+
+**Goal**: a status bar left alone is laid out at most 5 times in one second at every width, with the texts of today.
+
+**Independent Test**: `test_status_bar_settles` offscreen: counts the bar's layout requests in one second, 200 ms after
+each show or change, and checks every control's texts against the rule in contracts/status-bar-fit.md.
+
+### Tests for User Story 1 (written first, red before the repair)
+
+- [ ] T002 [US1] Write `tests/gui/test_status_bar_settles.cpp`: a test bar (top-level `QStatusBar`, fixed width) with three ranked label controls, one spoken button control and one plain label without short text; a layout-request counter; an oracle for the texts from contracts/status-bar-fit.md rules 1-5 using probe widgets of the same type and font; slots `settlesAtSeveralWidths` (fits, a little too narrow, much too narrow, 420 px), `settlesAfterATextChange`, `settlesWithLongerWords`, `settlesBackToWide`, `studioWindowSettles` (MainWindow offscreen at 420 px, temporary settings and workspace, no audio, checks the bar is compact, then counts); bound `<= 5` per counted second (FR-001, FR-002, FR-003, SC-001..SC-003)
+- [ ] T003 [US1] Add the ledger name `backlog.mg_5287.settles` (runs `test_status_bar_settles`) with `RESOURCE_LOCK qt-offscreen` and `TIMEOUT 300` in `tests/qt/CMakeLists.txt`
+- [ ] T004 [US1] Syntax check the test file through the quick pool (`cl /Zs` from the tree's compile commands); log `syntax1.log`
+- [ ] T005 [US1] Red run, when a build tree is given: build `test_status_bar_settles` only, run `^(test_status_bar_settles|backlog\.mg_5287\.settles)$` offscreen with `--timeout 900`; the counting checks fail on today's code with counts above 5 and the text checks pass; log `red-run.log` (SC-004)
+
+### Implementation for User Story 1
+
+- [ ] T006 [US1] In `src/gui/status_bar_fit.cpp`: build the fit key (data-model.md: the content width; for each counted widget its address, visibility, size hint width and minimum size hint width; for each opted-in control its address, full text, short text, rank, shown text and shown short); take it at the end of each fit; return at the start of `fit()` when the key is the same as the stored one (FR-004); the texts rule itself unchanged (FR-002)
+- [ ] T007 [US1] Syntax check `src/gui/status_bar_fit.cpp` and the test through the quick pool; log `syntax2.log`
+- [ ] T008 [US1] Green run: the same selection as T005 after the repair; every slot passes, each count at most 5; log `green-run.log` (SC-001..SC-004)
+
+## Phase 4: Polish & Cross-Cutting Concerns
+
+- [ ] T009 Area tests (cycle-time rule 2b, touched `tests/gui` and `src/gui`): first the tests of the bar's controls (`test_ai_activity_view`, `test_ai_connection_wiring`, `test_connection_status_indicator`, `test_storage_status`, `test_studio_storage`, and the factory batch tests), then every test registered from `tests/gui` (the `mg_studio_tests` programs and their ledger names), offscreen, `--timeout 900`, selected by name, outside the E list; log `area-run.log`
+- [ ] T010 `ctest --preset agent-ninja-product` is the gate's (CMake changed by T003); left to the integration build and the gate, named in the report
+- [ ] T011 Renew the generated lists in a separate last commit, if any list names test programs or ledger test names
+
+## Dependencies & Execution Order
+
+- T001 → T002 → T003 → T004 → T005 (needs a build tree) → T006 → T007 → T008 → T009 → T010 → T011.
+- T005 is the red run: the coordinator is told when the tree can take it; T006 may be written before T005 runs only if it
+  stays out of the tree the red run builds (it is committed after the red run's log exists).
+
+## Parallel Opportunities
+
+- None worth splitting: one test file and one source file, in order.
+
+## Implementation Strategy
+
+- MVP is the whole story: the test (T002-T005), the repair (T006-T008), then the area run.
+- The list of the same pattern elsewhere is in plan.md (FR-005) and needs no task beyond keeping it current.
