@@ -1192,6 +1192,19 @@ void countUnknownCase(bool clockBehind) {
            "the sentence names the cause: " + m);
     auto verdict = l.check(request(kNow, "claude", sp));
     expect(verdict.ok() && !verdict->admitted && verdict->code == ws::kSongCountUnknownCode, "check() gives the same verdict");
+    if (clockBehind) return;
+    // A40: the first check could not keep its moment: mostly there is no file yet, so the way out is the folder, not the file.
+    ws::SongSpan unwritable = span();
+    unwritable.maxRequests = 50;
+    unwritable.countFromError = "the start of their count cannot be written to C:\\settings\\song-limit-count.txt (Access is denied)";
+    unwritable.countFromUnwritable = true;
+    auto w = l.reserve(request(kNow, "claude", unwritable));
+    expect(!w.ok() && w.error().code == ws::kSongCountUnknownCode, "unwritable: refused");
+    if (!w.ok())
+        expect(w.error().message == "your limits cannot be checked: the start of their count cannot be written to C:\\settings\\song-limit-count.txt "
+                                    "(Access is denied); nothing was sent. Make sure that MidiGenesis can write to that folder",
+               "unwritable: the sentence: " + w.error().message);
+    expect(attemptsIn(store, kNow) == 0, "unwritable: nothing reserved");
 }
 
 }  // namespace song_span

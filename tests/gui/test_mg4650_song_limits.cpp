@@ -360,6 +360,22 @@ void TestMg4650SongLimits::damagedCountRefused() {
     QCOMPARE(s.requests.count(), 1);
     QVERIFY(QFile::remove(qt::songCountFile(s.ini())));
     QCOMPARE(send(s), QStringLiteral("answered"));  // the named limit: a deleted file makes room once
+    // A40: the first check cannot keep its moment (here the settings "folder" is a file): the cause names the file it could not
+    // write and why, and the program's sentence then names the folder (budget_limits_check, count_unreadable_refused).
+    const QString blocker = QFileInfo(s.ini()).absolutePath() + QStringLiteral("/not-a-folder");
+    {
+        QFile b(blocker);
+        QVERIFY(b.open(QIODevice::WriteOnly));
+    }
+    const auto unwritable = qt::songCountFrom(blocker + QStringLiteral("/settings.ini"), ai::ProviderKind::Claude);
+    QVERIFY(!unwritable.ok());
+    if (!unwritable.ok()) {
+        const QString why = QString::fromStdString(unwritable.error().message);
+        QCOMPARE(QString::fromStdString(unwritable.error().code), QStringLiteral("params.song_count_unwritable"));
+        QVERIFY2(why.startsWith(QStringLiteral("the start of their count cannot be written to ") + QDir::toNativeSeparators(blocker)) &&
+                     why.endsWith(QLatin1Char(')')) && why.contains(QStringLiteral("song-limit-count.txt (")),
+                 qPrintable(why));
+    }
 }
 
 // Ruling 480 (4): a start of the count in this computer's future (the clock was set back) never makes room.
