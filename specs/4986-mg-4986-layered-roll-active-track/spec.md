@@ -15,7 +15,7 @@ Six commands that work on "the active track" ask only the single-track roll whic
 4fd72c77b9): Record arm (:1259), Regenerate selection (:3031, :3034), Mark hook (:2758), the extension command (:3007),
 Private parts (:1164) and Merge (:1107). After Alt+Up/Down in the layered roll, or a click on a timeline lane, the two rolls
 name different tracks, so these commands act on a track the person is not looking at. Example: track 2 is active in the
-layered roll, Record arm: the take goes to track 1. The status text names the armed track, and Regenerate and the extension
+layered roll, Record arm: the take goes to track 1. The status bar names the armed track, and Regenerate and the extension
 command only propose, so the fault is visible, but the person has to notice it.
 
 ## Clarifications
@@ -23,7 +23,8 @@ command only propose, so the fault is visible, but the person has to notice it.
 ### Session 2026-12-26
 
 - Q: Is "the roll in front" decided by the shown tab or by where the keyboard focus is? → A: By the shown editor tab. A command started from the menu, a dock or a shortcut while focus is elsewhere still uses the shown tab's roll.
-- Q: Does an armed track move when the person later switches tab or track? → A: No. Record arm fixes the track at the moment of arming, as today; the status text keeps naming it.
+- Q: Does an armed track move when the person later switches tab or track? → A: No. Record arm fixes the track at the moment of arming, as today; a later message of the recorder names the same track.
+- Q: Which text is "the status text" of Record arm? → A: The recorder's message in the main window's status bar, "Armed for recording: Bass" for a track named Bass. Not the transport status line, which keeps naming the single-track roll's track (Edge Cases). (2026-12-28)
 - Q: What counts when the editor shows a tab that is neither roll? → A: The roll tab shown last; before any roll tab has been shown, the layered roll when the shell is present (it is the first tab), else the single-track roll.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -40,7 +41,7 @@ uses is read from its result.
 
 **Acceptance Scenarios**:
 
-1. **Given** that state, **When** the person uses Record arm, **Then** track 2 is armed and the status text names track 2.
+1. **Given** that state, **When** the person uses Record arm, **Then** track 2 is armed and the status bar shows "Armed for recording: " with the name of track 2.
    [planted: the single-track roll's track]
 2. **Given** that state and a selection of bars, **When** the person uses Regenerate selection, **Then** the proposal is for
    track 2. [planted]
@@ -62,16 +63,22 @@ uses is read from its result.
 
 1. **Given** the single-track roll tab in front with track 1, and track 2 active in the layered roll, **When** each of the six
    commands is used, **Then** it takes track 1.
+2. **Given** the layered roll tab in front with no active track, and track 2 in the single-track roll, **When** each of the six commands is
+   used, **Then** none takes track 2, and each does what the Edge Cases say for no track (FR-004).
+3. **Given** track 1 in the single-track roll and track 2 active in the layered roll, **When** a tab that is neither roll is shown and one of the
+   commands is used, **Then** it takes the track of the roll tab that was shown last (FR-001). Today the editor has only the two roll tabs.
 
 ### Edge Cases
 
-- No track active in the roll in front: each command behaves as today with no track (Record arm says there is no track to
-  arm; Regenerate selection says to select a track first; the dialogs open with no track).
+- No track active in the roll in front: each command behaves as today with no track. Record arm says "There is no track to arm."; Regenerate
+  selection and the extension command say "select a track first"; Mark hook says "The hook mark is unchanged: select a track first"; Private
+  parts opens at the top of its list with nothing ticked; Merge opens without a track for "Active track only".
 - An armed track stays armed when the person later switches tab or track (as today).
 - A locked active track in the layered roll: the commands refuse as today (for example "The track is locked: unlock it to record into it.").
 - A main window without the studio shell's editor tabs: the single-track roll is the roll in front, as today.
-- The transport status line and the session view's remembered track keep reading the single-track roll (out of scope).
-- MG-4489 and MG-4519 change the same files and are built first on the same branch.
+- The transport status line and the session view's remembered track keep reading the single-track roll. Out of scope, because neither starts a
+  command on a track: they only tell and keep which track that roll shows. That roll's own key strip keeps its track too (MG-4489).
+- MG-4489 and MG-4519 are built first on the same branch; all three change src/gui/studio_shell.cpp, and MG-4519 also changes studio_shell.h.
 
 ## Requirements *(mandatory)*
 

@@ -15,7 +15,7 @@
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Are program and channel numbers stated with their counting base (from 0 or from 1) everywhere they appear? [Clarity, Spec US1, §FR-003]
+- [x] CHK005 - Are program and channel numbers stated with their counting base (from 0 or from 1) everywhere they appear? [Clarity, Spec US1, §FR-003]
 - [x] CHK006 - Is "piano" defined as a program and channel, not only a word? [Clarity, Spec §FR-003]
 - [x] CHK007 - Is "the drum sound of the key's number" defined by channel and note number? [Clarity, Spec §FR-004]
 
@@ -48,3 +48,4 @@
 - CHK001 to CHK004 and CHK006 to CHK018 ticked by hand from the outside reader's `closeout/boxes-gate12.md` (read at 6ce317f03b).
   The reader's remark on CHK013: an outcome is stated, but the product makes the next track active instead of playing piano.
   CHK005 stays open (not met: the counting base is missing in Background and US1 AS1).
+- CHK005 ticked by hand from the outside reader's `closeout/converge-small-g14.md` (read at df291d4928), after the text was corrected.

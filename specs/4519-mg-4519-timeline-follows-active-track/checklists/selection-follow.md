@@ -25,7 +25,7 @@
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 - Are program numbers in the worked example and in the test stated with one counting base? [Measurability, Spec Background, Plan Testing]
+- [x] CHK009 - Are program numbers in the worked example and in the test stated with one counting base? [Measurability, Spec Background, Plan Testing]
 - [x] CHK010 - Does each of the three plants name the scenario it turns red? [Measurability, Spec §FR-009]
 
 ## Scenario and Edge Case Coverage
@@ -46,3 +46,5 @@
 - CHK002 to CHK005, CHK007, CHK008 and CHK010 to CHK016 ticked by hand from the outside reader's `closeout/boxes-gate12.md`
   (read at 6ce317f03b). The reader's remark on CHK012: covered, but the roll doesn't go to "no track", and the removed track
   does leave the selection. CHK001, CHK006 and CHK009 stay open (not met).
+- CHK009 ticked by hand from the outside reader's `closeout/converge-small-g14.md` (read at df291d4928). The text for CHK001 and CHK006
+  was written after that reading, so both wait for a reader.

@@ -2188,7 +2188,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4965: both buttons that delete transcripts ask first; Enter, Escape, closing and No delete nothing
     # (tests/gui/test_mg4965_transcripts_ask_first.cpp, offscreen, invented transcripts in a fresh temporary folder).
     foreach(_td "all_asks_first;allAsksFirst" "kept_asks_first;keptAsksFirst" "nothing_stored_no_question;nothingStoredNoQuestion"
-                "change_while_open_asks_again;changeWhileOpenAsksAgain" "all_clears_the_kept_count;allClearsTheKeptCount")
+                "change_while_open_asks_again;changeWhileOpenAsksAgain" "all_clears_the_kept_count;allClearsTheKeptCount"
+                "kept_question_reads_well;keptQuestionReadsWell")
         list(GET _td 0 _td_name)
         list(GET _td 1 _td_slot)
         add_test(NAME backlog.mg_4965.${_td_name} COMMAND mg_studio_tests test_mg4965_transcripts_ask_first ${_td_slot})
@@ -2530,7 +2531,9 @@ if(MIDIGENESIS_BUILD_QT)
     # offscreen, MOCK models list and MOCK adapter behind the real chain; no network).
     target_link_libraries(test_mg4400_earlier_answers_listed PRIVATE Qt6::Sql)  # the test is the other program that locks the song
     foreach(_el "backlog.mg4400.ac01_later_store_fails;laterStoreFails" "backlog.mg4400.ac02_hand_over_fails;handOverFails"
-                "backlog.mg4400.ac03_end_not_recorded;endNotRecorded")
+                "backlog.mg4400.ac03_end_not_recorded;endNotRecorded"
+                "backlog.mg4400.only_refused_end_not_recorded;onlyRefusedEndNotRecorded"
+                "backlog.mg4400.refused_before_unstored;refusedBeforeUnstored")
         list(GET _el 0 _el_name)
         list(GET _el 1 _el_slot)
         add_test(NAME ${_el_name} COMMAND mg_studio_tests test_mg4400_earlier_answers_listed ${_el_slot})
@@ -2636,7 +2639,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-5022: a resumed run that ends early keeps the changes of the roles it had not reached (same file).
     foreach(_case "earlier_changes_stay;resumedRunKeepsEarlierChanges" "no_model_no_change;resumeWithoutItsModelChangesNothing"
             "lead_composer_not_offered;leadComposerRunIsNotOffered" "saved_before_resume;changesOnlyInMemoryAreSavedFirst"
-            "offline_work_stays_apart;offlineWorkDoesNotReplaceAnEarlierChange" "storing_fails;earlierChangesStayWhenStoringFails")
+            "offline_work_stays_apart;offlineWorkDoesNotReplaceAnEarlierChange" "storing_fails;earlierChangesStayWhenStoringFails"
+            "approved_stays_until_given_again;approvedChangeStaysUntilGivenAgain")
         list(GET _case 0 _name)
         list(GET _case 1 _slot)
         add_test(NAME backlog.mg5022.${_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_slot})

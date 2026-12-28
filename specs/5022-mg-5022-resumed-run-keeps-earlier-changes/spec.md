@@ -59,6 +59,11 @@ A person resumes an interrupted run, stops it early and wants to approve or reje
 2. **Given** scenario 1, **When** the person rejects one and approves another, **Then** the rejected one is marked rejected, the approved one is in
    the song, and the rest is withdrawn, also what the resumed run gave again, because it was made for the version before.
 3. **Given** scenario 1, **When** the studio is closed and opened again, **Then** the same three rows are listed and can be decided.
+4. **Given** a run ended with an error because the song couldn't store a change, and the song is as it was at the start of the run, **When** the
+   person presses Resume, which is offered as for an interrupted run, **Then** the run goes on with what is missing, and no request whose answer
+   is recorded is sent again (FR-013).
+5. **Given** the plan of one run waits for a decision and another run of the song shown was interrupted, **When** the person presses Resume,
+   **Then** nothing starts, the window says which run's plan waits, both runs stay as they are, and nothing is sent (FR-011).
 
 ### User Story 4 - Resume without the AI model changes nothing (Priority: P1)
 
@@ -107,6 +112,11 @@ The person lets the resumed run go on to the end.
 - A lock or another title was set between the two runs: the earlier changes stay listed. Approving one that no longer fits is refused with the reason,
   as today.
 - A change was rejected before the resume: it stays rejected in the list until the run gives it again.
+- A change was approved before the resume: it is in the song, so the song isn't the version of the run any more and Resume isn't offered; the
+  reason says so. When the person goes back to that version with Undo or the history, Resume is offered again, and the change stays listed as
+  approved until the run gives it again (FR-001: with its decision). When the run stops before that, the change is still listed as approved
+  although it isn't in the song after Undo, and the list doesn't approve it a second time: Redo, while it is offered, or restoring the version
+  with it from the history brings it back.
 - The run ends because its budget is used up, or with an error: as with Cancel, the earlier changes stay.
 - The run is resumed several times: each time what was not replaced stays.
 - A change that was never stored in the song isn't an earlier change in this sense; Resume saves it first or doesn't start (FR-012).

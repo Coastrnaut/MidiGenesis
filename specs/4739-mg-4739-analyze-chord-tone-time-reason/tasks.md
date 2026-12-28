@@ -27,7 +27,7 @@ None. The change has one place and needs nothing before it.
 
 ## Phase 4: Polish
 
-- [ ] T006 Compare the output for one song with chords from the program before and after the change, byte for byte, as in quickstart.md of this feature (SC-002)
+- [x] T006 (`closeout/converge-small-g14.md` at df291d4928; cli.r6_studio_analyze_seeds green in gate 12, MG-1807 run 20261228T161514Z) Compare the output for one song with chords from the program before and after the change, byte for byte, as in quickstart.md of this feature (SC-002)
 - [ ] T007 Plants in src/cli/main.cpp, one at a time: the false 0 is back; the reason is always written. `cli.analyze_no_chords` is red for each and green without
 
 ## Dependencies & Execution Order
