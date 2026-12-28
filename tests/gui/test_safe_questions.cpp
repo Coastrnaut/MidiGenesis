@@ -1367,6 +1367,7 @@ void TestSafeQuestions::localModelOffer() {
                 auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
                 QVERIFY(wiring && wiring->cliRoute() && wiring->cliRoute()->choose(true).ok());
             }
+            conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
             conn->setDetectRunner([](const qt::LocalDetectOptions& opt, const std::atomic<bool>&) {  // scripted: no socket
                 qt::LocalModelOffer offer;
                 offer.model.id = offer.model.displayName = QStringLiteral("test/mock-local-27b");
