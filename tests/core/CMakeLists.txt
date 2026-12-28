@@ -2045,6 +2045,17 @@ foreach(_r6 IN ITEMS cancel_is_per_request role_late_answer_kept)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK" TIMEOUT 120)
 endforeach()
 
+# MG-4649: a role's tool loop keeps its time budget (budget.time before a turn at or over the loop's budget; replayed turns count no
+# time; one late answer alone never stops a loop, MG-832). Scripted providers and an injected clock only, Qt-free, no network, 0 USD.
+mg_test_program(mg_core_tests role_loop_time_check r6/provider_cancel/role_loop_time_check.cpp)
+target_link_libraries(role_loop_time_check PRIVATE mg_mcp)
+mg_apply_flags(role_loop_time_check)
+foreach(_lt IN ITEMS over_budget_refused at_budget_refused under_budget_sent late_single_answer_kept default_budget no_time_set
+                     staged_kept words replayed_no_time replay_only_never_refused clock_back saturating)
+    add_test(NAME backlog.mg_4649.core_${_lt} COMMAND mg_core_tests role_loop_time_check ${_lt})
+    set_tests_properties(backlog.mg_4649.core_${_lt} PROPERTIES PASS_REGULAR_EXPRESSION "role_loop_time_check: OK \\(${_lt}\\)" TIMEOUT 120)
+endforeach()
+
 # MG-833 (plan item 257, RP-178 F5-06): every role request is recorded in the song's provider ledger before it is sent (with the
 # calling role); a save failure before sending sends nothing; an unrecorded answer is uncertain after recovery. Scripted
 # providers only (tests/r6/spend_safety), Qt-free, every preset, no network, 0 USD.
