@@ -80,13 +80,19 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
 - [ ] T017 FR-013: the span bound only for a paid destination in src/qt/provider_factory.cpp (with
   include/midigenesis/qt/provider_factory.h); backlog.mg_4735.* run unchanged and green; plant p13-free-span.patch (span for every
   destination) turns backlog.mg_4650.window_free_request_goes red
-- [ ] T023 [US1] Red first (FR-014, FR-015): core cases backlog.mg_4650.core_old_history_not_counted (weeks of rows before the
-  kept moment, limit 50 requests: the first request goes), core_limit_change_restarts (rows after an older moment count, a newer
-  moment frees them), core_open_before_moment_counts, core_refusal_names_way (the sentence names the page and "starts a new count");
-  window case backlog.mg_4650.window_old_song_first_request_goes (a stored song with 60 paid rows from before, default Claude limits:
-  the first request is sent; a restart after 50 more is refused with the way out); red log $H/red-limits-moment.log
-- [ ] T024 [US1] Implement FR-014/FR-015: SongSpan::countFrom; the kept moment per way in the person's settings (written with the
-  limits it belongs to, taken at the first check when missing); the refusal sentence; green log $H/green-limits-moment.log
+- [ ] T023 [US1] Red first (FR-014, FR-015, FR-016; rulings 480 and 481): core cases backlog.mg_4650.core_old_history_not_counted
+  (weeks of rows before the kept moment, limit 50 requests: the first request goes), core_new_count_this_song (the person's Start a
+  new count stored in the song frees what came before, once; an agent may not; another song's ledger is unchanged; a clock behind
+  it refuses), core_open_before_start_counts, core_refusal_names_way (the page, "raise it there" and the button's name),
+  core_count_unreadable_refused, core_clock_behind_refused; window cases backlog.mg_4650.window_old_song_first_request_goes,
+  window_new_count_button (opening the page starts nothing; the sentence of what it does stands beside it; one press makes room
+  once), window_damaged_count_refused, window_clock_behind_refused, window_scope_words, window_lower_limit_no_room,
+  window_same_limit_no_room (the page's "Use these limits" again), window_raise_limit_room, window_new_count_this_song_only (two
+  songs of one install: the press in one leaves the other refused); red log $H/red-limits-moment.log
+- [ ] T024 [US1] Implement FR-014/FR-015/FR-016: SongSpan::countFrom (the kept first-check moment per way beside the person's
+  settings, written once when missing, never moved by a limit); ProviderBudgetLedger::startNewSongCount (a person only; one
+  `budget.count_restarted` event of the window's period) counted by the song's total like a renewal; the refusal sentences; the
+  button and its sentence on both pages, acting on the window's own song and window count; green log $H/green-limits-moment.log
 - [ ] T018 docs/guides/ai-composer.md: the restart sentence holds for songs with a workspace; known limits (no workspace, test
   batches, no renewal action) named
 - [ ] T019 Words: every new or changed sentence (plan.md §Owner texts 1-4) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md

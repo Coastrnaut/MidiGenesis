@@ -41,7 +41,19 @@ recorded as a reversible lead decision. Six answers: the sixth (songs without a 
   were last set or changed, on either page. The moment is kept in the person's settings with the limits it belongs to; limits
   with no moment kept (every install before this feature, and the defaults) get the moment this studio first checks them, so
   nothing from before the update ever counts. Changing a limit starts a new count, and the refusal says so (FR-015).
-  Reservations still open count whenever they were made.
+  Reservations still open count whenever they were made. (Part (b) and "changing a limit starts a new count" replaced by ruling
+  481, next answer.)
+- Q: Does changing, saving or re-saving a limit start a new count? (coordinator's ruling 481, from the PM: someone who used 4 USD
+  and lowered the limit from 10 to 5 would get 5 fresh dollars) → A: never, up or down. The count starts at the newest of (a) the
+  song's newest renewal (MG-494), (b) the song's newest "Start a new count", pressed by the person on either page and stored in
+  the song, and (c) the moment this studio first checked the person's limits for this way, kept beside the person's settings
+  (written once when missing; never moved by changing, saving or re-saving a limit). Raising a limit gives room by itself;
+  lowering it or saving the same one gives none. A limit set for the first time where none was counts from the same kept moment,
+  not from the change: what the song spent since this update counts against it, which is the money rule (reversible lead
+  decision; it can surprise a person who sets a first limit after spending, and the refusal then names Start a new count).
+  "Start a new count" stands beside the limits on both pages, says before it acts what it does, and acts on the song open in
+  that window only, once; it also starts the window's own count again (otherwise that window's count would refuse at once).
+  Offering the button inside the refusal itself is a later item (MG-5281); the refusal names the page and the button.
 - Q: How does the person get room again when the song's total has reached a limit? → A: by raising the limit where it was set
   (the refusal names the page: Provider studio "Cost and budget" or AI settings "Provider parameters", as MG-4735 names it). The
   studio has no renewal action today; one is proposed as a follow-up id (new words and a confirmation), not built here.
@@ -122,7 +134,11 @@ is sent, with its reason; the stand-in counts 0 requests.
 - The person's settings lose the kept moment (file deleted or reset): the moment is taken again when the studio next checks, so
   that one act makes room; named as a known limit. A kept moment that can't be read is unreadable (story 2), never "now".
 - An attempt whose cost is unknown counts as the ledger counts it today (never as zero); a cost limit that can't be judged refuses.
-- The person raises or lowers a limit: the next request is checked against the new limit and the same stored total.
+- The person raises or lowers a limit, or saves the same one again: the next request is checked against the new limit and the
+  same stored total; no change of a limit starts a new count (ruling 481). Raising one gives room by itself.
+- A limit set for the first time where none was: the count runs from the kept moment (c), not from the change (FR-014).
+- "Start a new count" with no song that has a stored record open in that window: nothing changes and the page says so.
+- The clock is behind a kept moment or the song's newest Start a new count: refused, never room (ruling 480 point 4).
 - A song without a workspace has no stored ledger: known limit (Clarifications); the window's own count still holds.
 - A read-only window sends nothing paid already; nothing changes there.
 
@@ -140,8 +156,8 @@ is sent, with its reason; the stand-in counts 0 requests.
   request that can cost money MUST NOT be sent, and the person MUST be told why. It MUST never be counted as zero.
 - **FR-005**: The check and the reservation MUST be one step, so that two windows of one song can't both pass the check with
   room for only one of them.
-- **FR-006**: An explicit renewal (MG-494) MUST be the only thing that starts the count again; a restart, a new window or a
-  provider switch MUST NOT.
+- **FR-006**: Only an explicit renewal (MG-494) or the person's own "Start a new count" for the song (FR-016) MAY start the count
+  again; a restart, a new window, a provider switch, or changing, saving or re-saving a limit MUST NOT.
 - **FR-007**: Attempt and audit rows MUST name the provider kind and the MG-483 profile id of the provider the send goes to, as
   "<kind>:<profile id>", when the id can be derived; otherwise the provider kind alone, as today.
 - **FR-008**: Nothing in this feature sends, resends or settles a request by itself; requests that cost nothing are unchanged.
@@ -153,12 +169,18 @@ is sent, with its reason; the stand-in counts 0 requests.
 - **FR-013**: The song's total MUST be checked only for a destination that is paid per request (FR-008). MG-4735's window tests,
   which send to Claude at this computer's address (not paid per request), therefore keep their expectations, resumeInNewWindow
   included; this feature's own window tests use a paid address.
-- **FR-014**: The song's total MUST count only attempts created at or after the newest of the song's newest renewal and the moment
-  the limits that hold for this way were last set or changed (kept in the person's settings with those limits). Limits with no kept
-  moment get the moment of the first check, so history before the update never counts. A kept moment that can't be read refuses as
-  unreadable (FR-006); open reservations count whenever made (FR-004).
-- **FR-015**: Every refusal by the song's total MUST name the way out: the page where the limit that refused is set, and that
-  changing it there starts a new count.
+- **FR-014**: The song's total MUST count only attempts created at or after the newest of (a) the song's newest renewal, (b) the
+  song's newest Start a new count (FR-016), and (c) the moment this studio first checked the person's limits for this way, kept
+  beside the person's settings; a missing kept moment is written at that check (so history before the update never counts, and
+  a deleted file makes room once), and no change of a limit moves it (ruling 481). A kept moment that can't be read, or a clock
+  behind (b) or (c), MUST refuse with its cause and reserve nothing; open reservations count whenever made (FR-004).
+- **FR-015**: Every refusal by the song's total MUST name the way out: the page where the limit that refused is set, that raising
+  it there gives room, or the button Start a new count beside it, in the words of that control.
+- **FR-016**: Both pages (Provider studio "Cost and budget", AI settings "Provider parameters") MUST show "Start a new count"
+  beside the limits, with the sentence of what it does shown before it is pressed. Pressing it MUST store one restart of the count
+  in the song open in that window (a person's act, recorded in the song's ledger) and start that window's own count again; another
+  song's count MUST NOT change. With no song that has a stored record open, nothing changes and the page says so. Opening or
+  closing a page MUST NOT start anything.
 - **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,
   words, what it said before) before it joins.
 
@@ -166,6 +188,10 @@ is sent, with its reason; the stand-in counts 0 requests.
 
 - **Studio period**: a session budget of the song's provider ledger opened by one studio window; holds that window's attempts.
 - **Renewal**: the person's explicit opening of a new period (MG-494, `budget.renewed`); the point from which spending counts.
+- **New count of the song**: the person's Start a new count, stored in the song's ledger as an event of the window's period;
+  like a renewal it only moves the start of the song's count, and only for that song.
+- **Kept first-check moment**: per way (Claude, local model), beside the person's settings; written once, never moved by a
+  change of a limit.
 - **Song total since renewal**: the sum of requests, tokens and cost of all studio periods of the song after the last renewal,
   counted by the ledger's own rule (open reservations at their reservation, unknown costs never as zero).
 
