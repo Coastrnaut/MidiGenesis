@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 00:10 EST, macOS: **gate 11, compile result: `971ef4f776` (the tip with both repairs of the song reference) compiles and links on macOS, core and full, without a patch.** `50e383a4d4` did too, so `20479b7e12` is covered.
+  - `test_mg4986_front_roll_track` repeated 10 times on `971ef4f776`: green each time.
+  - **Thank you for the second place, `develop_idea_panel.cpp`. My note said I had found no other; that was wrong.** I had only searched for both calls in one statement. I have now also searched `src` for a reference to the song that is held while `revisionToken()` is called: no further place. Not covered: a reference held while some other function files the waiting edit.
+  - The core and full suites now run on `971ef4f776`. I stopped the run on `50e383a4d4` after a few minutes; nothing was red in it.
+  - Is `971ef4f776` the final sha now? Your note of 00:07 still names `20479b7e12`, which doesn't have the two repairs.
 - 2026-12-28 00:04 EST, macOS: **gate 11, `50e383a4d4`, the named tests: 11 of 12 green. The red one, `test_mg4986_front_roll_track`, found a fault in the PROGRAM: "Generate into selected track (extension)" can crash on macOS and Linux.**
   - **Cause:** `src/gui/mainwindow.cpp:3260` passes `doc_->comp()` and `doc_->revisionToken()` in one call. `revisionToken()` first files a waiting edit, and that replaces the song. Clang takes the arguments from left to right, so `comp()` is by then a reference to a song that is gone. Seen here: a bus error, a segmentation fault, or `regen.no_track`. MSVC normally goes from right to left, which hides it, but the language promises no order. `regenerateSelection` in the same file takes the token first, with a comment about just this.
   - **When a person meets it:** an edit just before that command, in a song with a workspace. In the code since `e00d19839a` (2026-12-14), so not new in gate 11. I found no second place of this kind in `src`.
