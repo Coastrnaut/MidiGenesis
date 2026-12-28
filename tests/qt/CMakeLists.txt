@@ -2491,7 +2491,8 @@ if(MIDIGENESIS_BUILD_QT)
     # offscreen, MOCK models list and MOCK adapter behind the real chain; no network).
     target_link_libraries(test_mg4400_earlier_answers_listed PRIVATE Qt6::Sql)  # the test is the other program that locks the song
     foreach(_el "backlog.mg4400.ac01_later_store_fails;laterStoreFails" "backlog.mg4400.ac02_hand_over_fails;handOverFails"
-                "backlog.mg4400.ac03_end_not_recorded;endNotRecorded")
+                "backlog.mg4400.ac03_end_not_recorded;endNotRecorded"
+                "backlog.mg4400.only_refused_end_not_recorded;onlyRefusedEndNotRecorded")
         list(GET _el 0 _el_name)
         list(GET _el 1 _el_slot)
         add_test(NAME ${_el_name} COMMAND mg_studio_tests test_mg4400_earlier_answers_listed ${_el_slot})

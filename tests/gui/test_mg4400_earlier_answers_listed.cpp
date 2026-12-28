@@ -6,6 +6,8 @@
 //     are stored but not listed; "Open approvals" says so again while the file is locked and lists them when it is free.
 //   - endNotRecorded: the song file refuses only the record of the action's end. The three answers are in Approvals; the window says so
 //     and that the end isn't recorded yet, and "Open approvals" opens. Once the file takes it, the end is recorded.
+//   - onlyRefusedEndNotRecorded: the checks refuse all three answers and the song keeps them as refused. Then the song file refuses the
+//     record of the action's end: the window gives the file's reason.
 // Every provider here is a MOCK; no network, no spend.
 #include "mg_test_main.h"
 #include <QComboBox>
@@ -35,6 +37,7 @@
 #include "mainwindow.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -100,13 +103,14 @@ class VaryMock : public ai::ModelProvider {
 public:
     std::function<void(int)> arrives;
     std::atomic<int> calls{0};
+    int refused = 0;  // so many first answers lie outside the bars that were asked for, so the checks refuse them
     std::string name() const override { return "scripted-claude-mock"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         const int n = ++calls;
         NotePatch p;
-        p.add = {NoteAdd{"Bass", 40 + n, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
+        p.add = {NoteAdd{"Bass", 40 + n, n > refused ? 4 * mgtest::kModeBar + mgtest::kModeBar / 2 : 0, mgtest::kModeBar / 4, 90}};
         ai::StructuredResponse out;
         out.providerName = name();
         out.providerKind = ai::ProviderKind::Claude;
@@ -178,6 +182,7 @@ private slots:
     void laterStoreFails();
     void handOverFails();
     void endNotRecorded();
+    void onlyRefusedEndNotRecorded();
 
 private:
     void openVary();  // the window with a song, connected, and "Vary with AI" open for three alternatives
@@ -368,6 +373,24 @@ void TestMg4400EarlierAnswersListed::endNotRecorded() {
     QVERIFY2(dlg_->statusText().startsWith("3 candidate"), qPrintable(dlg_->statusText()));
     QCOMPARE(approvals()->itemCount(), 3);
     QCOMPARE(model_->calls.load(), 3);
+}
+
+void TestMg4400EarlierAnswersListed::onlyRefusedEndNotRecorded() {
+    model_->refused = 3;
+    openVary();
+    if (QTest::currentTestFailed()) return;
+    const std::string head = song_->snapshot("main").value().revision.id.str();
+    QVERIFY(other_->run(QStringLiteral("CREATE TRIGGER no_end BEFORE INSERT ON events WHEN NEW.kind = '%1' "
+                                       "BEGIN SELECT RAISE(ABORT, 'no space left'); END").arg(QString::fromUtf8(kContextResultEvent))));
+    dlg_->createButton()->click();
+    QCOMPARE(model_->calls.load(), 3);
+    const auto kept = refusedAnswers(song_->store());
+    QVERIFY(kept.ok());
+    QCOMPARE(kept.value().answers.size(), std::size_t(3));
+    const QString said = dlg_->statusText(), start = QStringLiteral("Not created: ");
+    QVERIFY2(said.startsWith(start) && said.mid(start.size()).contains("no space left"), qPrintable(said));
+    QVERIFY(!dlg_->answerWaits());
+    QCOMPARE(song_->snapshot("main").value().revision.id.str(), head);
 }
 
 MG_QTEST_MAIN(test_mg4400_earlier_answers_listed, TestMg4400EarlierAnswersListed)
