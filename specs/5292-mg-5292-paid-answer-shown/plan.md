@@ -23,7 +23,8 @@ Window: `src/gui/ai_answer_box.*`, `src/gui/composer_session.*`, `src/gui/ai_son
 **Storage**: none. The text is in memory only (FR-007).
 
 **Testing**: CTest `core.role_tool_loop_resume`, `core.llm_song_plan` and `core.plan_continuation` (or the names that these checks have);
-a new offscreen window test `test_unstored_paid_answer`; changed expectations in `test_run_controls_stop_sends`. Stand-in models only.
+a new offscreen window test `test_unstored_paid_answer`; changed expectations in `test_run_controls_stop_sends` and, for the renamed
+dialog, in `test_safe_questions`. Stand-in models only.
 
 **Target Platform**: Windows x64 of record; Linux and macOS through the same code.
 
@@ -33,7 +34,7 @@ a new offscreen window test `test_unstored_paid_answer`; changed expectations in
 
 **Constraints**: the core stays Qt-free; no request, booking or file is added; no `else` without braces before `emit`; no unused captures.
 
-**Scale/Scope**: about 9 source files, 180 to 230 lines; tests 300 to 380 lines.
+**Scale/Scope**: about 10 source files, 230 to 290 lines; tests 380 to 470 lines.
 
 ## Constitution Check
 
@@ -74,7 +75,8 @@ include/midigenesis/orchestration/durable_role_loops.h, src/orchestration/durabl
 include/midigenesis/orchestration/llm_song_plan.h, src/orchestration/llm_song_plan.cpp             # PlanAsk::unstoredText
 src/gui/composer_session.{h,cpp}                                  # keeps the texts of the run, the box, the question, the messages
 src/gui/ai_song_flow.{h,cpp}                                      # the same for the plan question
-src/gui/mainwindow.{h,cpp}                                        # closeEvent asks both tabs
+src/gui/ai_answer_box.cpp                                         # the question for a model that costs nothing
+src/gui/mainwindow.{h,cpp}                                        # closeEvent asks both tabs; the Session tab comes to the front
 tools/repo_check/data/ux/capability-map.md                        # the box's controls in two more places
 docs/guides/ai-composer.md                                        # guide words, after the owner's yes
 tests/core_standalone/role_loop_resume_check.cpp, llm_song_plan_check.cpp, plan_continuation_check.cpp
@@ -93,25 +95,42 @@ tests/gui/test_unstored_paid_answer.cpp (new), test_run_controls_stop_sends.cpp
 3. **The hand-over.** `onNotRecorded` becomes `void(const UnrecordedAnswer&)` with `role`, `reply` (as today), `text`, `mock` and `used`. `used` is
    true for a request without tools: `sendRecorded` then gives the answer to the run all the same. The read-only look
    (`rolesAskedAgain`) still clears the callback.
-4. **The composer session.** `NotRecorded::lostAnswers` becomes a list of `{role, text, mock, used}`; `any()` and the stop of the run stay.
+4. **The composer session.** `NotRecorded::lostAnswers` becomes a list of `{role, text, mock, used, changes}`; `any()` and the stop of the run stay.
+   - `changes` holds the ids of the changes made from this answer: `keepAnswerFromRun` gets the changes of each answer right after it, on the
+     same thread. Those with a model as author go to the newest `used` entry of that role that has none yet. Changes that the offline
+     engine made instead, and changes of earlier parts of the run, never count.
    - Another model's answer: `KeepOther` gets the request's role (`StructuredRequest::role`). When `keepOtherModelAnswer` fails, the text goes
      into the same list; a read-only folder counts as a failure instead of a silent success; a song without a folder
      stays as today. The run stops then, as for any unrecorded answer, so that "nothing more was sent" is true. The same role and text is entered once.
-   - In `finishRefresh`, before the message is made: entries with `used` and at least one proposal of that role made by the provider in this
-     run are dropped (FR-002). What is left with text becomes `unstoredAnswer_` = `{text, title of the roles, paid}`. One entry: its
-     text alone. More: each under a line with its role's title.
+   - The list is judged once, in the handler of the run thread's end and before `finishRefresh`. An entry with `used` and at least one of
+     its `changes` in the run's list as a staged change is dropped (FR-002). What is left with text becomes `unstoredAnswer_` =
+     `{text, titles of the roles, paid}`; `paid` is `ai::mayCharge` of the run's model. One entry: its text alone. More: each under a line
+     with its role's title. The judged entries keep their verdict for the message.
+   - `finishRefresh` runs again at each decision, at Cancel and when the song is shown again. It only words the message from the verdicts and
+     neither makes nor empties `unstoredAnswer_`.
+   - The part of the message that points to the box is one function, `unstoredAnswerPlace()`: empty when `unstoredAnswer_` is empty. When the box
+     becomes empty (Delete, the next request), the service takes that part out of its message and says so with a signal;
+     `AiSongFlow` takes the same part out of the message it copied.
+   - `tellLeftSong` leaves out its sentence about stored or lost answers while `unstoredAnswer_` holds something.
+   - The dialog "Answer lost" and the refusal of a resume without that dialog get words that are true beside the box (W9, W10).
    - `ComposerSessionPanel` puts the box above the status label. `refreshViews` calls `setAnswer({text, "session-" + run id, paid, "", true})`,
      `setUnused()` and `setCopyNote` (whose answer it is) once per new `unstoredAnswer_`. Deleting it in the box empties the service's too.
-   - Question: `setAnswerDropCheck(std::function<bool()>)` on the service; the panel sets `box_->mayDrop(Leave::Send)`. `start()` asks when
-     `params_.useProvider` and not resuming, right after the check whether saving works; `resumeRun()` asks beside the check of
-     MG-5022. False: status "Nothing was sent. The earlier reply is kept above." and nothing else happened. Without a panel nothing asks.
-   - `unstoredAnswer_` is emptied just before `runAsync()` of a start or a resume with a model; an offline start and the decision about a
-     plan leave it.
-5. **The plan service.** `PlanAsk::unstoredText`. `receive()` sets it at its start to the cut-off part and this reply's text
-   (`answerForThePerson`), and empties it when it returns a step: a stored result, or a recorded repair with the rejected text beside it. A
-   recorded continuation keeps the first part, because the record doesn't hold it. So after an error, or an exception, it is what no
-   store holds.
-6. **Compose with AI.** `onReply` calls one helper for both receives. It catches `std::exception` as the command line does (MG-4363). On
+   - Question: `setAnswerDropCheck(std::function<bool()>)` on the service. The panel's check does nothing when its box needs no question; else it
+     asks the window to bring the Session tab to the front (a signal of the panel, connected in `MainWindow`) and returns
+     `box_->mayDrop(Leave::Send)`. `start()` asks when `params_.useProvider` and not resuming, right after the check whether saving works;
+     `resumeRun()` asks beside the check of MG-5022. False: status W7 and no run. Without a panel nothing asks.
+   - From Compose with AI (Approve plan, Start generation) the adoption of the plan is stored before `start()`; it stays. That tab then shows its
+     sentence of today with W7 in it, and Start generation is offered again (MG-4871).
+   - `unstoredAnswer_` is emptied just before `runAsync()` of a start or a resume whose run really has a model (`cfg.provider`). An offline
+     start, a start that went on offline after a refused consent, and the decision about a plan leave it.
+   - The box's own question: `AiAnswerBox::ask` says W8 when the answer isn't `paid` and no draft line is named. Its other words stay.
+5. **The plan service.** `PlanAsk::unstoredText`. `receive()` adds this reply's text (`answerForThePerson`) at its start to what is there:
+   directly after a cut-off part, else after an empty line. After a stored result it is empty. After a recorded repair it is empty only when the
+   record holds the whole reply (`check.sentMgl` equals it); otherwise, also when `sentMgl` is empty (no line "MGL 1", or
+   more than 64 KiB), the reply stays. After a recorded continuation the first part stays, because the record doesn't hold it. So after an error, or
+   an exception, it is what no store holds.
+6. **Compose with AI.** `onReply` calls one helper for all three `receive` calls (the reply, after Cancel, and the paused repair with its own
+   copy of today's sentence). It catches `std::exception` as the command line does (MG-4363). On
    an error it takes `ask_->unstoredText`, ends the question as today, and tells W3 or W4 (contract). `AiSongFlowPanel` puts the box above its
    status label. `clearedToSend` asks after the check for a busy flow and before the brief is saved. The text is emptied where `ask_` is
    set for a new question.
@@ -129,6 +148,9 @@ tests/gui/test_unstored_paid_answer.cpp (new), test_run_controls_stop_sends.cpp
 - P4: `closeEvent` doesn't ask → the closing cases red.
 - P5: a start with a model doesn't ask → the "new request" cases red.
 - P6: an answer with a listed change is shown too → the FR-002 case red.
+- P7: an earlier change of the same role counts → `sessionResumedAnswerShown` red.
+- P8: `finishRefresh` makes the box anew → `sessionDeletedStaysDeleted` red.
+- P9: a recorded repair always empties `unstoredText` → the case without "MGL 1" red.
 
 ## Complexity Tracking
 
