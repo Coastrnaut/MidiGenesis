@@ -157,8 +157,8 @@ void TestMg4649LoopTime::resumedStopsByTime() {
     if (QTest::currentTestFailed()) return;
     const QString said = service(song.s)->statusText();
     // The music theorist's loop reaches its own number of turns with the resumed request (its 2 earlier turns replayed), so that
-    // part is made offline; the rhythm specialist's first request then takes an hour, and its next turn is not sent.
-    QVERIFY2(said.startsWith(QStringLiteral("Stopped at Rhythm specialist")) && said.contains(kTimeStop + kPaidResume), qPrintable(said));
+    // part is made offline; the rhythm specialist's (Rhythmic analyst) first request then takes an hour, and its next turn is not sent.
+    QVERIFY2(said.startsWith(QStringLiteral("Stopped at Rhythmic analyst")) && said.contains(kTimeStop + kPaidResume), qPrintable(said));
     QCOMPARE(service(song.s)->coordinator()->status(), orch::SessionStatus::Cancelled);
     QCOMPARE(song.s.requests.count(), 4);  // 2 before, the theorist's resumed request and the rhythm specialist's one request
 }
