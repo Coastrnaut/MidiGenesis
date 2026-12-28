@@ -6,7 +6,14 @@
 - `counts`: what could be read of the usage; 0 means "no usable count".
 - `served`: the name that the answer gave; empty when it gave none.
 
-It is asked only when the answer gave no full usage, the request was sent, and it isn't on the closed list of errors that cost nothing.
+When each limit asks it, always for an ending without a full usage:
+
+| Limit | Asked | An error on the closed list, or a request that never left |
+|---|---|---|
+| Session | always | asked too, but the amount isn't used: 0 counts |
+| Song project | when the request was sent | the error: asked without the name, so the reservation stays. Never sent: not asked |
+| Single AI action | always | asked too, but the amount is used only for an answer that can't be used or an uncertain end: 0 counts |
+| Batch | when there is an answer and it isn't such an error | not asked: 0 counts for the error |
 
 | The model that answered | Amount | `model` | Mark |
 |---|---|---|---|

@@ -82,7 +82,7 @@ The model that answered has no known price. The musician doesn't lose the reserv
 ### Functional Requirements
 
 - **FR-001**: For an answer that names a model and gives no full usage, each of the four limits MUST count the higher of two sums: the worst case of the request, with every usable count that is above its part, at the prices of the model asked for, and the same at the prices of the model that answered.
-- **FR-002**: No limit may count less than was reserved for the request, and none less than it counts today.
+- **FR-002**: For such an answer, no limit may count less than was reserved for the request, and none less than it counts today. What FR-006 names counts as before, also when that is less.
 - **FR-003**: If the model that answered has no known price, each limit MUST keep the sum at the prices of the model asked for. Where a limit keeps a reason beside the amount (session, batch), it MUST say that the cost is unknown and name the model; the request's own cost record then books the reservation and gives no billed amount. When the higher sum is that of the model that answered, the reason MUST say that another model answered and the higher price is booked.
 - **FR-004**: The four limits and the request's own cost record MUST take the amount from one shared rule, so that they can't differ.
 - **FR-005**: The song project's record can't raise a reservation. A higher sum MUST be written as the use of that request, as MG-5240 does for a high count.
@@ -103,7 +103,7 @@ The model that answered has no known price. The musician doesn't lose the reserv
 - **SC-001**: For a damaged answer of a dearer, a cheaper, an unknown and the asked model, with and without a usable count, all four limits show the amount worked out by hand, to the millionth of a dollar.
 - **SC-002**: In none of these cases does a limit count less than the reservation.
 - **SC-003**: After a dearer model's damaged answer, a request that no longer fits the limit isn't sent: 0 requests.
-- **SC-004**: All tests of MG-5240 and MG-5239 that were green stay green, unchanged.
+- **SC-004**: All tests of MG-5240 and MG-5239 that were green stay green. This feature changes one word in them: two checks of MG-5240 expect "worst case counted" instead of "worst case charged" (FR-009).
 - **SC-005**: No test connects to a provider or opens the computer's own key store.
 
 ## Assumptions
