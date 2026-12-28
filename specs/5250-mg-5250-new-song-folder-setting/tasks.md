@@ -40,7 +40,11 @@ A box is ticked only from a log or an outside reader's written report.
 - [ ] T012 [US3] Write `unusableFolderCostsNothing`, `otherReasonOffersNoSave` and `changeByAnotherProgramIsSeen` in tests/gui/test_new_song_folder.cpp and see them red
 - [ ] T013 [US3] The reason in the window's line and on the setting's page in src/gui/ai_new_song_window.cpp and src/gui/new_song_folder.cpp (FR-005, FR-010). The button Save the song comes only when the folder is the reason
 
-## Phase 6: Polish
+## Phase 6: A profile of its own (lead, 2026-12-28)
+
+- [ ] T019 With a profile of its own nothing of the person's is suggested: `ownProfileNamesNothingOfThePerson` in tests/gui/test_new_song_folder.cpp, red before the repair; `qt::studioHomeFolder()` in include/midigenesis/qt/studio_profile.h and src/qt/studio_profile.cpp, used by src/gui/new_song_folder.h; `build.studio_own_profile` green (FR-013). Open until the log of the lead's run exists
+
+## Phase 7: Polish
 
 - [ ] T014 [P] Where the setting is, in docs/guides/quickstart.md and docs/guides/professional.md
 - [ ] T015 Run the tests of the page New song, the settings window, New song with AI, the batch window and the older tests with the setter
@@ -50,7 +54,7 @@ A box is ticked only from a log or an outside reader's written report.
 
 ## Dependencies
 
-T001, T002 → US1 → US2 and US3 (same files). T014 any time. T015 to T017 after all stories. T018 last.
+T001, T002 → US1 → US2 and US3 (same files). T014 any time. T019 after US2. T015 to T017 after all stories and T019. T018 last.
 
 ## Parallel example
 

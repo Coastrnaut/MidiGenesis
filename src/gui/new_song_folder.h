@@ -1,12 +1,12 @@
 #pragma once
 // MG-5250: where new songs are saved. The page New song, New song with AI and a song opened from an AI batch all ask here, each time.
-#include <QDir>
 #include <QSettings>
 #include <QString>
 #include <QWidget>
 #include <functional>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/qt/studio_profile.h"
 
 class QLabel;
 class QPushButton;
@@ -29,14 +29,15 @@ Status setNewSongFolder(QSettings& settings, const QString& folder);
 QString whyFolderUnusable(const QString& folder);  // empty: new songs can be saved there
 QString folderWarning(const QString& folder);      // a synced folder or a network share, in the words of the page New song; else empty
 // A folder in the person's user folder when `folder` is synced or a network share, and that one isn't; else empty.
-QString suggestedSongFolder(const QString& folder, const QString& home = QDir::homePath());
+// With a profile of its own the studio has no user folder to propose (qt::studioHomeFolder), so it is empty, too.
+QString suggestedSongFolder(const QString& folder, const QString& home = qt::studioHomeFolder());
 
 // The page in Settings > Advanced.
 class NewSongFolderPage : public QWidget {
     Q_OBJECT
 public:
     using Picker = std::function<QString(const QString& start)>;
-    explicit NewSongFolderPage(QString settingsFile, QWidget* parent = nullptr, QString home = QDir::homePath());
+    explicit NewSongFolderPage(QString settingsFile, QWidget* parent = nullptr, QString home = qt::studioHomeFolder());
     void setPicker(Picker p) { pick_ = std::move(p); }  // tests: in the place of the system's folder window
 
 signals:

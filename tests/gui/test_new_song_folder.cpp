@@ -15,6 +15,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "../support/mg5234_stand_in_person.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
@@ -138,6 +139,7 @@ private slots:
     void allThreeWaysUseTheSetting();
     void defaultStays();
     void syncedFolderIsNamed();
+    void ownProfileNamesNothingOfThePerson();
     void unusableFolderCostsNothing();
     void keptDraftFollows();
     void changeByAnotherProgramIsSeen();
@@ -318,6 +320,47 @@ void TestNewSongFolder::syncedFolderIsNamed() {
     QVERIFY(part<QLabel>(&syncedHome, "newSongFolderNote")->text().contains(QStringLiteral("Warning: ")));
     QVERIFY(part<QPushButton>(&syncedHome, "newSongFolderSuggest")->isHidden());
     QVERIFY(!QFileInfo::exists(synced));
+}
+
+// FR-013: with a profile of its own in a synced folder, neither the settings nor the page New song proposes the person's user folder.
+void TestNewSongFolder::ownProfileNamesNothingOfThePerson() {
+    mgtest::StandInPerson person;
+    QTemporaryDir d;
+    // The folder and the proposal of the page New song, then those of the settings; a hidden button proposes nothing.
+    const auto shown = [&d](const QString& settingsFile) {
+        MainWindow::Options o = opts(d);
+        o.settingsFile = settingsFile;
+        MainWindow w(o);
+        auto* wizard = qobject_cast<QuickStartWizard*>(w.studioShell()->openNewSongWizard());
+        NewSongFolderPage* page = folderPage(w, nullptr);
+        if (!wizard || !page) return QStringList{QStringLiteral("a page is missing")};
+        const auto proposed = [](const QPushButton* b) { return b->isHidden() ? QString() : b->text(); };
+        const QStringList out{part<QLineEdit>(wizard, "quickStartParent")->text(), proposed(part<QPushButton>(wizard, "quickStartSuggest")),
+                              part<QLabel>(page, "newSongFolderPath")->text(), proposed(part<QPushButton>(page, "newSongFolderSuggest"))};
+        wizard->close();
+        return out;
+    };
+
+    // Without one: as before.
+    const QString persons = d.filePath("settings.ini"), synced = native(d.filePath("OneDrive/songs"));
+    {
+        QSettings settings(persons, QSettings::IniFormat);
+        QVERIFY(setNewSongFolder(settings, synced).ok());
+    }
+    const QString place = native(QDir::home().filePath("MidiGenesis Songs"));
+    const QString use = locationRisk(place.toStdString()) ? QString() : QStringLiteral("Use ") + place;
+    const QStringList before{synced, use, synced, use};
+    QCOMPARE(shown(persons), before);
+
+    const auto own = qt::openStudioProfile(d.filePath("OneDrive/profile"));
+    QVERIFY2(own.ok(), own.ok() ? "" : own.error().message.c_str());
+    qt::useStudioProfile(own.value());
+    const QString songs = native(QDir(own.value().songsDir).filePath("MidiGenesis"));
+    QVERIFY(!folderWarning(songs).isEmpty());  // it is synced, so a proposal would be due
+    QCOMPARE(shown(own.value().settingsFile), (QStringList{songs, QString(), songs, QString()}));
+
+    qt::clearStudioProfileForTests();
+    QCOMPARE(shown(persons), before);
 }
 
 void TestNewSongFolder::unusableFolderCostsNothing() {

@@ -1,6 +1,7 @@
 // MG-5250: where new songs are saved. See new_song_folder.h.
 #include "new_song_folder.h"
 
+#include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -10,7 +11,6 @@
 
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/core/song_location.h"
-#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 

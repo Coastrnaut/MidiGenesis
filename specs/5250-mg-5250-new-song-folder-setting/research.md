@@ -14,7 +14,7 @@ Read on 2026-12-27 in the code of gate 11 (58ee83120f). No outside source was ne
 
 **The folder is asked when a song is saved, not when a window opens.** Rationale: the window New song with AI can stay open for long; a paid song that could not be saved can then go to a new folder. Alternative: a fixed folder and a signal to change it: more code, same result.
 
-**Suggested: `MidiGenesis Songs` in the user folder.** Rationale: always writable for this person, not inside Documents, easy to find. Alternatives: the local application data (hidden; people don't find their songs there); the drive's top folder (often not writable).
+**Suggested: `MidiGenesis Songs` in the user folder.** Rationale: always writable for this person, not inside Documents, easy to find. Alternatives: the local application data (hidden; people don't find their songs there); the drive's top folder (often not writable). With a profile of its own (MG-5234): no suggestion. Alternative: a folder in the profile, but that is as synced as the profile itself.
 
 **A folder counts as synced by its name.** Rationale: the rule of MG-1315, used by the warning and the notice; two rules would disagree. Alternative: asking the cloud service or the file attributes: other results per service, and a network folder can hang.
 

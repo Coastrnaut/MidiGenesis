@@ -182,6 +182,7 @@ private slots:
         QCOMPARE(studioAppDataFolder(), p.value().dataDir);
         QCOMPARE(studioAppLocalDataFolder(), p.value().dataDir);
         QCOMPARE(studioDocumentsFolder(), p.value().songsDir);
+        QVERIFY(studioHomeFolder().isEmpty());
         for (const QString& place : {defaultAuditDirectory(), defaultTranscriptDirectory(), defaultUserSoundFontManifest()})
             QVERIFY2(inside(place, at("own")), qPrintable(place));
 
@@ -280,6 +281,7 @@ private slots:
         QCOMPARE(studioAppDataFolder(), person_->at("roaming/MidiGenesis/MidiGenesis Studio"));
         QCOMPARE(studioAppLocalDataFolder(), person_->at("local/MidiGenesis/MidiGenesis Studio"));
         QCOMPARE(studioDocumentsFolder(), person_->at("documents"));
+        QCOMPARE(studioHomeFolder(), QDir::homePath());
         QVERIFY(makePlatformCredentialStore()->read("MidiGenesis/test/mg5234"));
         QCOMPARE(person_->keys->calls, 1);
         QVERIFY(ws::readNameList({}).value().names.size() == 1);

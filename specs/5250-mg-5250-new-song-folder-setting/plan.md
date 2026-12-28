@@ -35,7 +35,7 @@ After the design: unchanged, no violation to justify.
 1. **`src/gui/new_song_folder.h/.cpp`** (new):
    - `newSongFolder(settings)`: the folder in use, whether the person set it, and a stored value that can't be used.
    - `defaultNewSongFolder()`: Documents\MidiGenesis, empty when there is no Documents folder.
-   - `folderWarning(folder)` and `suggestedSongFolder(folder, home)`: by `composer::checkLocation` and `locationRisk`, the rules of today.
+   - `folderWarning(folder)` and `suggestedSongFolder(folder, home)`: by `composer::checkLocation` and `locationRisk`, the rules of today. `home` comes from `qt::studioHomeFolder()` (studio_profile): the person's user folder, empty with a profile of its own, and an empty one suggests nothing (FR-013).
    - `whyFolderUnusable(folder)`: empty when a song folder can be made there. It looks only, it makes nothing.
    - `setNewSongFolder(settings, folder)`: refuses with the reason (FR-005); an empty folder goes back to the default.
    - `NewSongFolderPage`: the page in Settings, with the folder, the warning, and the buttons.
@@ -81,6 +81,7 @@ specs/5250-mg-5250-new-song-folder-setting/
 
 ```text
 src/gui/new_song_folder.{h,cpp}         new
+include/midigenesis/qt/studio_profile.h, src/qt/studio_profile.cpp   studioHomeFolder()
 src/gui/settings_window.cpp             the page's factory
 src/gui/ai_new_song_window.{h,cpp}      the folder is asked, and named
 src/gui/quick_start_wizard.{h,cpp}      the folder that is filled in, the suggestion
@@ -100,6 +101,7 @@ One Qt test, `test_new_song_folder`, with a named CTest for each acceptance crit
 - `backlog.mg5250.ac01_all_three_ways`: page New song, New song with AI (mock reply) and a batch song land in the set folder; the old folder's files keep their bytes, no request holds the path, and the setting is still there after a new start.
 - `backlog.mg5250.ac02_default_stays`: without a value, `newSongFolder` and the page's location are Documents\MidiGenesis. No song is made there, because it is the person's real folder.
 - `backlog.mg5250.synced_is_named`: the three places warn and suggest; not synced: nothing; a synced user folder: no suggestion.
+- `backlog.mg5250.own_profile_names_nothing`: a profile of its own in a synced folder: both pages show the profile's folder and suggest nothing; without the profile, before and after, they suggest the user folder. `build.studio_own_profile` finds a line of the window code that asks the computer for the user folder itself.
 - `backlog.mg5250.unusable_folder`: refused in the settings; named before the send; the arrived song is saved after a change with no second request.
 - `backlog.mg5250.ac03_change_elsewhere_seen`: the settings file is written over as by another program; the line is right when the window is active again.
 - `backlog.mg5250.ac03_other_reason_no_save`: a song folder was opened meanwhile; no advice, no button, the answer is kept.

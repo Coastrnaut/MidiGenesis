@@ -20,6 +20,7 @@ Unattended run. "Lead" marks the lead's order of this day; the others are the re
 
 - Q: Does the default change when Documents is synced? → A: No (ledger AC-2). The program only suggests another folder; the person decides.
 - Q: Which folder is suggested? → A: `MidiGenesis Songs` in the person's own user folder, for example C:\Users\<name>\MidiGenesis Songs. When that place is synced or a network share as well, no folder is suggested, only the advice to choose one.
+- Q: The studio runs with a profile of its own (MG-5234) whose folder is synced. Which folder is suggested? → A: None (lead, 2026-12-28). The user folder is the person's, and such a studio proposes nothing outside its profile. The warning stays.
 - Q: Are existing songs moved? → A: Never (lead). The setting's text says so.
 - Q: Where is the setting? → A: Settings, section Advanced, "Folder for new songs".
 - Q: Does choosing another folder on the page New song change the setting? → A: No. It counts for this one song, as today.
@@ -66,7 +67,8 @@ A person whose Documents folder is synced sees it before a song is made, with on
 3. **Given** the same, **When** New song with AI shows its preview, **Then** the window names the folder, says that it is synced, and says where to change it, before anything is sent.
 4. **Given** the folder isn't synced, **When** any of the three is shown, **Then** there is no warning and no suggestion.
 5. **Given** the user folder is synced as well, **When** the setting is shown, **Then** there is the warning without a suggested folder.
-6. **Given** a warning is shown, **When** the person goes on, **Then** nothing is refused and no question comes.
+6. **Given** the studio runs with a profile of its own in a synced folder, **When** the setting or the page New song is shown, **Then** there is the warning, the default folder is the one in the profile, and nothing of the person's is suggested.
+7. **Given** a warning is shown, **When** the person goes on, **Then** nothing is refused and no question comes.
 
 ---
 
@@ -113,6 +115,7 @@ A person has set a folder on a drive that isn't connected now.
 - **FR-010**: When the folder can't be used (it isn't a folder, or neither it nor any folder above it can be found), the window New song with AI MUST say so before a request is sent. A song that arrived MUST stay in the window when the folder is the reason that it can't be saved, and saving it again after a change of the setting MUST need no new request. When the reason is another one, the window MUST NOT advise another folder.
 - **FR-011**: A folder that the person chose on the page New song MUST stay in the kept draft and MUST NOT change the setting. A folder that was only filled in MUST follow the setting.
 - **FR-012**: A stored value that can't be used as a path MUST NOT stop a song: the default is used, and the setting's page says so.
+- **FR-013**: With a profile of its own (`--profile`, MG-5234) the default MUST be the songs folder of the profile, and neither the setting's page nor the page New song MAY suggest a folder outside the profile. The warning of FR-007 stays. Without such a profile nothing changes.
 
 ### Key Entities
 
