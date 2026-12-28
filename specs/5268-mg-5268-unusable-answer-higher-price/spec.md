@@ -28,6 +28,8 @@ MG-5239 keeps the name of the model that such an answer gives, and repaired the 
 - Q: Which price is "higher" when one model is dearer for input and the other for output? → A: The whole worst case is worked out at each model's prices, and the higher sum counts. The answer came from one of the two models, never from a mix.
 - Q: The model that answered has no known price. Why not the highest known price, as in the paid test client? → A: Rulings 452 and 454: in the studio the reservation stays and the cost is called unknown. The paid test client stops after such an answer; the studio doesn't, and MG-5240 decided this for it.
 - Q: Does the studio stop after a dearer model's answer? → A: No. That isn't part of this feature.
+- Q: What does the reason say when the dearer model's price counts? → A: The words that the batch already uses for a full usage: "another model answered, the higher price is booked". The session uses the same words.
+- Q: The model asked for has no known price, but the one that answered has one. Which amount counts? → A: The cost stays unknown, as today. The request was sent without a known reservation, after the person agreed to that, so there is nothing to compare with.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -79,13 +81,13 @@ The model that answered has no known price. The musician doesn't lose the reserv
 
 - **FR-001**: For an answer that names a model and gives no full usage, each of the four limits MUST count the higher of two sums: the worst case of the request, with every usable count that is above its part, at the prices of the model asked for, and the same at the prices of the model that answered.
 - **FR-002**: No limit may count less than was reserved for the request, and none less than it counts today.
-- **FR-003**: If the model that answered has no known price, each limit MUST keep the sum at the prices of the model asked for. Where a limit keeps a reason beside the amount (session, batch), it MUST say that the cost is unknown and name the model.
+- **FR-003**: If the model that answered has no known price, each limit MUST keep the sum at the prices of the model asked for. Where a limit keeps a reason beside the amount (session, batch), it MUST say that the cost is unknown and name the model. When the higher sum is that of the model that answered, the reason MUST say that another model answered and the higher price is booked.
 - **FR-004**: The four limits and the request's own cost record MUST take the amount from one shared rule, so that they can't differ.
 - **FR-005**: The song project's record can't raise a reservation. A higher sum MUST be written as the use of that request, as MG-5240 does for a high count.
 - **FR-006**: Errors on the closed list, requests that were never sent, answers with a full usage, answers without a name and servers without prices MUST count as before.
 - **FR-007**: The number of tokens that a limit counts doesn't change: a price changes no count.
 - **FR-008**: For each of the four limits a planted fault MUST be prepared that turns its test red. It is run only after the owner has agreed.
-- **FR-009**: No confirmation text and no other text for the person changes. The words of the reason (FR-003) are those that MG-4969 already uses.
+- **FR-009**: No confirmation text and no other text for the person changes. The words of the reason (FR-003) are those that MG-4969 and MG-1329 already use.
 
 ### Key Entities
 
