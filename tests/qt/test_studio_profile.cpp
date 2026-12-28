@@ -114,7 +114,7 @@ private slots:
     void unusableFolders() {
         mgtest::writeFile(at("file"), "a file");
         mgtest::writeFile(at("taken/data"), "a file where a folder has to be");
-        mgtest::writeFile(at("taken-too/MidiGenesis"), "a file where a folder has to be");
+        mgtest::writeFile(at("taken-too/" + QCoreApplication::organizationName()), "a file where a folder has to be");
         for (const QString& name : {"file", "file/below", "taken", "taken-too"}) {
             const auto p = openStudioProfile(at(name));
             QVERIFY2(code(p) == "profile.folder", qPrintable(name + ": " + code(p)));

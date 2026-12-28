@@ -27,4 +27,4 @@ Made at the start when missing. Kept after the studio closes; the studio deletes
 |---|---|
 | `profile.arguments` | no folder, empty folder, given twice, misspelt |
 | `profile.folder` | a file, can't be made, can't be written |
-| `profile.persons_place` | one of the profile's places is, holds or lies in one of the person's places (links resolved; on Windows without regard to upper and lower case) |
+| `profile.persons_place` | one of the profile's places is, holds or lies in one of the person's places (links resolved; on Windows and macOS without regard to upper and lower case) |
