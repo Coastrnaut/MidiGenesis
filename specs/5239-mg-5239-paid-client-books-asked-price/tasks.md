@@ -108,6 +108,17 @@
 - [ ] T057 Run T054 to T056 on the commit with only the tests; keep the red log, its first line names the commit
 - [ ] T058 [US1] Keep the name in src/qt/claude.cpp, src/ai/provider/stream.cpp and src/qt/llm.cpp; let src/ai/keys/budget.cpp take the higher price; stop the run in `WireGuard::send` for such an answer too, with its own words (FR-024, FR-025, FR-030)
 
+## Phase 5e: Ruling 477 - a missing amount survives every stop (P1)
+
+**Goal**: no moment, and no damaged line, in which a key lacks an amount and nothing says so.
+
+**Independent test**: `test_real_validation_budget`, `fullsong.fsc_missing_amount`
+
+- [ ] T059 [US2] Change `aDearAnswerWhileTheKeyListIsBusy` in tests/qt/test_real_validation_budget.cpp to the new fields: the request line names the key and its reservation, the result line holds the missing part, no `key_booked` line; and an answer that could be booked has its `key_booked` line with the same id and amount (FR-026)
+- [ ] T060 [US2] Change `missingAmount` in tests/qt/fs/fsc_records.cpp to the new lines, with a corrected request, a request that lost nothing and one without an answer; add `missingAfterADamagedLine` (`fullsong.fsc_missing_damaged`): the result line of a dear answer is cut off, the next start stops, the correction is made, and the run after it books the missing part once (FR-027)
+- [ ] T061 Run T059 and T060 on the commit with only the tests, together with T057; keep the red log
+- [ ] T062 [US2] Let src/ai/keys/key_ring.cpp say which key a request under way uses and what an answer costs above its reservation; write the fields in `WireGuard::send` and `ensureRing`, and read them in `sharesGate` in tests/tools/real_validation.cpp (FR-026, FR-027)
+
 ## Phase 6: Together
 
 - [ ] T029 Syntax check of every changed .cpp in the quick pool, after gate 10 has ended
@@ -131,5 +142,5 @@
 
 - 2026-12-27: written by the author of this branch.
 - 2026-12-27: an outside reader read the folder at 67a2e13183 (`C:/GIT/MidiGenesis-tmp/closeout/judge-5239-spec.md`); ruling 469 settles its points O1 to O5. Phase 5c and the changes in spec.md, plan.md, research.md, data-model.md, quickstart.md and the contract come from it and haven't been read yet.
-- 2026-12-28: an outside reader compared the folder with the code at dcd82139a6 (`C:/GIT/MidiGenesis-tmp/closeout/converge-5239.md`). Ruling 477 settles its point F1; Phase 5d comes from it.
+- 2026-12-28: an outside reader compared the folder with the code at dcd82139a6 (`C:/GIT/MidiGenesis-tmp/closeout/converge-5239.md`). Ruling 477 settles its points F1 and F2; Phases 5d and 5e come from it.
 - 2026-12-27: the code of Phases 2, 3, 5b and 5c is in. The boxes of tests that changed with ruling 469 (T005, T006, T012, T019, T038, T040, T043 to T047) stay open for the outside converge, and so do T016, T029, T030 and T042, which no log shows in full.

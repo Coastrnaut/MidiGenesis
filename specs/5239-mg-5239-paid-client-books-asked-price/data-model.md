@@ -1,6 +1,6 @@
 # Data model
 
-No stored form changes, apart from two new kinds of line in the paid client's spend file (`key_missing` and `key_booked`, [contract](contracts/booking-and-refusals.md)). The key ring file, the journal and the workspace keep their formats. Readers of the spend file pass over kinds of line that they don't know.
+No stored form changes, apart from three new optional fields (`key`, `key_worst_usd`, `key_missing_usd`) and one new kind of line (`key_booked`) in the paid client's spend file ([contract](contracts/booking-and-refusals.md)). The key ring file, the journal and the workspace keep their formats. Readers of the spend file pass over kinds of line that they don't know.
 
 | Thing | Where | Change |
 |---|---|---|
@@ -11,7 +11,8 @@ No stored form changes, apart from two new kinds of line in the paid client's sp
 | Result line of the paid client | `wire.jsonl` and the spend file | new optional field `price_unknown`: true. The name is in `response_model` already (empty: none was given). Readers ignore fields they don't know |
 | The command line may use Claude | memory of one run | new: decided in the record check, read by the check of the money lock |
 | The run was stopped by another model's answer | memory of one run | new: set when the answer is booked, asked before every request, exit 3 at the end |
-| Missing amount | spend file of a share | new: `key_missing` until a `key_booked` line with the same id follows |
+| Missing amount | spend file of a share | new: `key_missing_usd` in the result line, until `key_booked` lines with the same id hold as much |
+| The request under way on a key | memory of the thread that sends it | new: the key's name and what is reserved on it; ends with the request |
 
 ## Steps of a change to the key ring file
 
@@ -21,6 +22,6 @@ At every "else" the file is as it was.
 
 ## Steps of an answer that cost more than was reserved
 
-answered -> result line with the full cost -> `key_missing` line -> key ring file changed (else the run stops; the line stays) -> `key_booked` line
+request line with the key and its reservation -> sent -> answered -> journal -> result line with the full cost and the missing part -> key ring file changed (else the run stops; the line stays) -> `key_booked` line
 
-At the next start of a paid run: each `key_missing` line without its `key_booked` line -> key ring file changed (else exit 3) -> `key_booked` line
+At the next start of a paid run: each missing part that no `key_booked` line holds -> key ring file changed (else exit 3) -> `key_booked` line

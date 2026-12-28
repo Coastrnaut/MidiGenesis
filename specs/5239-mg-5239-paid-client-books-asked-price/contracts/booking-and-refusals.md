@@ -54,14 +54,15 @@ The table of FR-001 in [spec.md](../spec.md). `charged_usd` in the result line i
 
 ## Missing amounts in the spend file
 
-Two more kinds of line, written by the paid client only. Their amounts aren't part of the share's sum: the result line holds the full cost.
+New fields in the two lines of a request that went through the key ring, and one new kind of line, written by the paid client only. None of these amounts is part of the share's sum: `charged_usd` holds the full cost.
 
 ```text
-{"event":"key_missing","id":"<id>","key":"k1","missing_usd":0.011306,"utc":"..."}
-{"event":"key_booked","id":"<the same id>","key":"k1","utc":"..."}
+{"event":"dispatch","id":"<id>","worst_usd":0.012,"key":"k1","key_worst_usd":0.0093, ...}
+{"event":"result","id":"<id>","charged_usd":0.020612,"key_missing_usd":0.011312, ...}      key_missing_usd only when it is above 0
+{"event":"key_booked","id":"<id>","key":"k1","booked_usd":0.011312,"utc":"..."}
 ```
 
-A `key_missing` line without its `key_booked` line is what FR-027 looks for. The order at an answer: result line, `key_missing`, key ring file, `key_booked`. The order at the next start: key ring file, `key_booked`.
+What FR-027 looks for, for each request: `key_missing_usd`, or for a result line that a correction added (`reconciled`) its `charged_usd` above `key_worst_usd`; less every `booked_usd` with the same id. The order at an answer: journal, result line, key ring file, `key_booked`. The order at the next start: key ring file, `key_booked`.
 
 ## Which command lines need a record
 
