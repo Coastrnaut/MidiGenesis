@@ -259,6 +259,14 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
         setStatus(no);
         return std::nullopt;
     }
+    // MG-4707 FR-009, ruling 489: said before the brief is saved, because a read-only song refuses that save with a store's error.
+    // A song with damaged records is read-only too; then the damage is the reason to name (MG-4783).
+    if (doc_->workspaceReadOnly())
+        if (const auto paused = doc_->paidWorkPause()) {
+            const QString damaged = composer_ ? composer_->unreadableRecords(true) : QString();
+            setStatus(damaged.isEmpty() ? *paused : damaged);
+            return std::nullopt;
+        }
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
     std::optional<PlanQuestion> q = question(*svc);
     if (!q) return std::nullopt;
