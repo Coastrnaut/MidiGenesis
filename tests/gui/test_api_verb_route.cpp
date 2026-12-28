@@ -243,9 +243,10 @@ std::filesystem::path storedAnswer(const QString& apiFolder, const std::string& 
     const auto project = std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey(id);
     std::filesystem::create_directories(project / "replies");
     const std::string name = "api-call-" + std::to_string(call);
+    // MG-5284 V2: the answer line names the text's real sha256, as the route writes it
     std::ofstream(project / "replies" / (name + ".txt"), std::ios::binary) << text;
     appendLine(project / "calls.jsonl", R"({"schema":"mg.studio_api_call/1","event":"answer","call":)" + std::to_string(call) + R"(,"id":")" + name +
-                                            R"(","state":")" + state + R"(","stored":true,"sha256":"x","bytes":)" + std::to_string(text.size()) + R"(,"at":1})");
+                                            R"(","state":")" + state + R"(","stored":true,"sha256":")" + sha256Hex(text) + R"(","bytes":)" + std::to_string(text.size()) + R"(,"at":1})");
     return project / "replies" / (name + ".txt");
 }
 QString asQt(const std::filesystem::path& p) { return QString::fromStdWString(p.generic_wstring()); }
@@ -941,7 +942,8 @@ private slots:
         std::filesystem::create_directories(project / "replies");
         std::ofstream(project / "replies" / "api-call-2.txt", std::ios::binary) << "refused words";
         appendLine(project / "calls.jsonl",
-                   R"({"schema":"mg.studio_api_call/1","event":"answer","call":2,"id":"api-call-2","state":"refused","stored":true,"sha256":"x","bytes":13,"at":1})");
+                   R"({"schema":"mg.studio_api_call/1","event":"answer","call":2,"id":"api-call-2","state":"refused","stored":true,"sha256":")" +
+                       sha256Hex("refused words") + R"(","bytes":13,"at":1})");  // MG-5284 V2: the text's real sha256
         auto p = provider("CHART v1");
         installApiVerbTransport([] { return true; }, [p, folder = dir.path()] { return route(p, folder); }, [] {});
         releaseKeptAnswerClaims();
