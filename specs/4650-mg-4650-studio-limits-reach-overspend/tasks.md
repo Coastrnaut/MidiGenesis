@@ -188,5 +188,5 @@ targets touched so far.
 
 ## Phase 8: Convergence
 
-- [ ] T028 Add window case backlog.mg_4650.window_read_only_free_goes in tests/gui/test_mg4650_song_limits.cpp (registered in tests/qt/CMakeLists.txt): in the second window, which has the song open read-only, a request to Claude at this computer's address (127.0.0.1, not paid per request) is sent, and the connection test is not refused with budget.song_read_only, per FR-017 (partial)
-- [ ] T029 Add a check to the core part backlog.mg_4650.core_read_only in tests/core_standalone/shared_spend_count_check.cpp: a refusal (LimitExceeded) whose message names the count file's full path leaves an attempt record whose limitText says "song-limit-count.txt beside the studio settings" and holds no folder of the path, per FR-018 and SC-005 (partial)
+- [x] T028 Add window case backlog.mg_4650.window_read_only_free_goes in tests/gui/test_mg4650_song_limits.cpp (registered in tests/qt/CMakeLists.txt): in the second window, which has the song open read-only, a request to Claude at this computer's address (127.0.0.1, not paid per request) is sent, and the connection test is not refused with budget.song_read_only, per FR-017 (partial)
+- [x] T029 Add a check to the core part backlog.mg_4650.core_read_only in tests/core_standalone/shared_spend_count_check.cpp: a refusal (LimitExceeded) whose message names the count file's full path leaves an attempt record whose limitText says "song-limit-count.txt beside the studio settings" and holds no folder of the path, per FR-018 and SC-005 (partial)
