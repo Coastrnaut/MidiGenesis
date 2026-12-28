@@ -10,9 +10,9 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all ways named in which a plan reply with text ends without a usable plan (cut off, continuation not sent or failed, declined, broken connection, failed repair, no line "MGL 1", over 64 KiB)? [Completeness, Spec §FR-001, §FR-001a]
+- [x] CHK001 Are all ways named in which a plan reply with text ends without a usable plan (cut off, continuation not sent or failed, declined, broken connection, failed repair, no line "MGL 1", over 64 KiB)? [Completeness, Spec §FR-001, §FR-001a]
 - [ ] CHK002 Are all ways named in which a role's reply with text isn't used, also in a resumed run? [Completeness, Spec §FR-005]
-- [ ] CHK003 Is it stated what is shown when the song holds only a part of the text, or none? [Completeness, Spec §FR-001b, §FR-003]
+- [x] CHK003 Is it stated what is shown when the song holds only a part of the text, or none? [Completeness, Spec §FR-001b, §FR-003]
 - [ ] CHK004 Is there a sentence for every combination of "kept", "only the beginning kept", "not kept" and "first plan kept"? [Completeness, Contract §Sentences]
 - [ ] CHK005 Are the words about what is stored on the computer listed apart for the owner? [Completeness, Spec §FR-012]
 
@@ -20,33 +20,33 @@
 
 - [ ] CHK006 Is it unambiguous which text is kept when one question had more than one reply? [Clarity, Spec §FR-001, Clarifications]
 - [ ] CHK007 Is the size limit given, and what happens at it? [Clarity, Spec §FR-001a, §FR-001b]
-- [ ] CHK008 Is "the run didn't use it" clear for a role with tools, whose earlier rounds were used? [Clarity, Spec §FR-005, Edge Cases]
-- [ ] CHK009 Is it clear whose words count, so that private reasoning and a server's raw reply are told apart from an answer? [Clarity, Spec §FR-007, §FR-009]
+- [x] CHK008 Is "the run didn't use it" clear for a role with tools, whose earlier rounds were used? [Clarity, Spec §FR-005, Edge Cases]
+- [x] CHK009 Is it clear whose words count, so that private reasoning and a server's raw reply are told apart from an answer? [Clarity, Spec §FR-007, §FR-009]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Do "the outcome stays failed" and "the person can repair it" agree? [Consistency, Spec §FR-002, §FR-004]
-- [ ] CHK011 Do the requirements agree with MG-624's bound and archive rule, and with MG-4131's promise for the command line? [Consistency, Spec §FR-001, Out of scope]
-- [ ] CHK012 Do the rule "a role's words aren't written" and the song's record of a run, which may hold them, agree in what the person reads? [Consistency, Spec §FR-006]
+- [x] CHK010 Do "the outcome stays failed" and "the person can repair it" agree? [Consistency, Spec §FR-002, §FR-004]
+- [x] CHK011 Do the requirements agree with MG-624's bound and archive rule, and with MG-4131's promise for the command line? [Consistency, Spec §FR-001, Out of scope]
+- [x] CHK012 Do the rule "a role's words aren't written" and the song's record of a run, which may hold them, agree in what the person reads? [Consistency, Spec §FR-006]
 - [ ] CHK013 Do the requirements agree with MG-5292, so that one answer appears once and is asked about once? [Consistency, Spec §FR-008]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Can "without a missing character" be measured for joined parts and for a text over the limit? [Measurability, Spec §SC-001]
-- [ ] CHK015 Is it measurable that counts, charges and failure codes stay the same? [Measurability, Spec §SC-004, §SC-005]
-- [ ] CHK016 Is it said where the words of a denied answer must not be found? [Measurability, Spec §SC-003]
+- [x] CHK014 Can "without a missing character" be measured for joined parts and for a text over the limit? [Measurability, Spec §SC-001]
+- [x] CHK015 Is it measurable that counts, charges and failure codes stay the same? [Measurability, Spec §SC-004, §SC-005]
+- [x] CHK016 Is it said where the words of a denied answer must not be found? [Measurability, Spec §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK017 Is it addressed what happens after the song is opened again, and in an older version of the studio? [Coverage, Spec §US1, Edge Cases]
-- [ ] CHK018 Are Cancel, a locked song and paused saving between two requests of one plan addressed? [Coverage, Spec §US1, Edge Cases]
-- [ ] CHK019 Is it addressed that the song can't store the failed plan? [Coverage, Spec §Edge Cases]
-- [ ] CHK020 Is a reply without any words addressed, for a plan and for a role? [Coverage, Spec §US1, §US2, Edge Cases]
+- [x] CHK017 Is it addressed what happens after the song is opened again, and in an older version of the studio? [Coverage, Spec §US1, Edge Cases]
+- [x] CHK018 Are Cancel, a locked song and paused saving between two requests of one plan addressed? [Coverage, Spec §US1, Edge Cases]
+- [x] CHK019 Is it addressed that the song can't store the failed plan? [Coverage, Spec §Edge Cases]
+- [x] CHK020 Is a reply without any words addressed, for a plan and for a role? [Coverage, Spec §US1, §US2, Edge Cases]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK021 Is it stated that MG-5292 comes first, and what is taken from it? [Dependency, Spec §Assumptions]
-- [ ] CHK022 Are the neighbouring items named with the reason why they stay apart (MG-4273, MG-4969, the command line)? [Dependency, Spec §Out of scope]
+- [x] CHK021 Is it stated that MG-5292 comes first, and what is taken from it? [Dependency, Spec §Assumptions]
+- [x] CHK022 Are the neighbouring items named with the reason why they stay apart (MG-4273, MG-4969, the command line)? [Dependency, Spec §Out of scope]
 
 ## Notes
 
@@ -55,3 +55,5 @@
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Add comments or findings inline
+- Ticked items: the outside reader's report `closeout/converge-5293-g15.md`, section 5, read at e1dc6799b8. The open ones got the reader's sentences
+  afterwards and wait for the second reading.
