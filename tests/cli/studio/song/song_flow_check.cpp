@@ -319,6 +319,35 @@ void flowMode() {
                    "parity: draft head content hash, brief " + nn + " cli " + r.result()["revision"]["content_hash"].asString() + " lib " + p.contentHash);
         }
     }
+    // MG-4871 T013: the approval was stored, but the command ended before its own record named the session. The next call
+    // takes the approved session up again, says so, and stores no second plan, session or approval.
+    {
+        const std::string name = "approved-before";
+        project(name);
+        EXPECT(run(create(name, brief("01"), "review")).code == 0, "MG-4871: the plan is reviewed");
+        auto svc = WorkspaceService::open(*g_stores[name]);
+        EXPECT(svc.ok(), "MG-4871: the song opens");
+        if (svc.ok()) {
+            mg::orch::SongSessionPlanner planner(svc.value());
+            mg::orch::SessionService sessions(svc->store());
+            auto all = planner.history();
+            EXPECT(all.ok() && all->size() == 1 && all->front().draft, "MG-4871: one proposed plan");
+            if (all.ok() && all->size() == 1 && all->front().draft) {
+                mg::orch::DurableSessionConfig cfg;
+                cfg.mode = SessionMode::Guided;
+                for (const auto& b : branchNames(name))
+                    if (b.rfind("song-", 0) == 0) cfg.branch = b;
+                auto adopted = planner.adoptAndStart(all->front().attempt, *all->front().draft, cfg, sessions, mg::orch::TaskActor::user());
+                EXPECT(adopted.ok(), "MG-4871: approved outside the command's own record");
+            }
+            auto r = run(create(name, brief("01"), "generate"));
+            EXPECT(r.code == 0 && r.result()["note"].asString() == "the plan was already approved; starting its generation",
+                   "MG-4871: the approved session is taken up: " + describe(r) + " " + r.result()["note"].asString());
+            EXPECT(sessions.list().ok() && sessions.list()->size() == 1, "MG-4871: one session");
+            auto again = run(create(name, brief("01"), "generate"));
+            EXPECT(again.code == 0 && !again.result().contains("note") && sessions.list()->size() == 1, "MG-4871: a repeated call starts nothing: " + describe(again));
+        }
+    }
     // Refusals: nothing saved.
     project("bad");
     auto bad = [&](std::vector<std::string> args, int exit, const std::string& code, const std::string& what) {

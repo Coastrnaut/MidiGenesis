@@ -433,6 +433,28 @@ MG_TEST_MAIN(llm_song_plan_check) {
             LP_CHECK(a.ok() ? (plans == 1 && sess == 1) : (plans == 0 && sess == 0));
             LP_CHECK(a.ok());
         }
+        for (int k = 0; k <= 5; ++k) {  // T004: whichever commit fails, all of the approval is stored or none of it; again gives exactly one
+            World w;
+            SongSessionPlanner pl(w.song, w.ids, StepClock{});
+            SessionService ss(w.song.store(), w.ids, StepClock{});
+            std::shared_ptr<ai::ScriptedModelProvider> inner;
+            const std::string at = propose(w, pl, inner);
+            LP_CHECK(!at.empty());
+            auto prop = pl.attempt(at).take();
+            LP_CHECK(prop && prop->draft);
+            const std::size_t calls = inner->calls();
+            const auto stored = [&] {
+                return std::vector<std::size_t>{PlanEditor(w.song, w.ids, StepClock{}).list().value().size(), ss.list().value().size(),
+                                                countEvents(w.st, kLlmPlanAdoptedEvent)};
+            };
+            w.st.failCommitAfterForTest(k);
+            const bool approved = pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user()).ok();
+            w.st.failCommitAfterForTest(-1);
+            LP_CHECK(approved == (k > 0));  // one commit: only the first can fail
+            LP_CHECK(stored() == (approved ? std::vector<std::size_t>{1, 1, 1} : std::vector<std::size_t>{0, 0, 0}));
+            LP_CHECK(pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user()).ok() == !approved);
+            LP_CHECK(stored() == (std::vector<std::size_t>{1, 1, 1}) && inner->calls() == calls);
+        }
         ++scenarios;
     }
 

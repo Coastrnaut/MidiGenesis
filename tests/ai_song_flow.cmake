@@ -35,6 +35,7 @@ endforeach()
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow)
     # The flow test opens on-disk song workspaces in temporary folders and runs the composer roles in a studio window.
     set_tests_properties(test_ai_song_flow PROPERTIES TIMEOUT 300)
+    target_link_libraries(test_ai_song_flow PRIVATE Qt6::Sql)  # MG-4871: the test is another program that holds the song
 endif()
 # MG-1280: per-field plan value choices in the AI song flow (offscreen studio window on temporary song folders).
 if(MIDIGENESIS_BUILD_QT AND TEST test_plan_value_choice)
