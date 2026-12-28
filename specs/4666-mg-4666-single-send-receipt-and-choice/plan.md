@@ -63,12 +63,12 @@ After design: no violation. No entry in Complexity Tracking.
 1. `readCalls`: `decision` joins the known events.
 2. `openCallsInKey`: a call with a `decision` line, or named by `resend_of` on an open line, is dropped from `calls`. It stays in `listed`, so its held amount doesn't count as "unlisted".
    This ends the mark "sent again by you" of MG-4716. Its two test places (`api_verb_route_check.cpp:999`, `:1198`) change with it; the text and the field stay for a link line without a new open line.
-3. `uncertainCallsOf(folder, projectId)`: the calls of `openCallsOf` plus the closed ones: closing line `failed` or `cancelled`, no answer that arrived, no decision, not asked again, and the
-   reservation settled uncertain. The part of `openCallsInKey` that finds the state of a reservation becomes a function that both use. Each entry says whether it can be asked again, and if not, why.
+3. `uncertainCallsOf(folder, projectId)`: the calls of `openCallsOf` plus the closed ones: closing line `failed` or `cancelled` with `usage_reported` false, no `answer` line, no decision, not asked again, and the
+   reservation not released (settled uncertain, or charged at its reserve as MG-5240 does for a server error). The call that this route is sending at the moment is left out. The part of `openCallsInKey` that finds the state of a reservation becomes a function that both use. Each entry says whether it can be asked again, and if not, why.
 4. `closeCallRecord(folder, projectKey, callId)`: appends the `decision` line. The condition is checked under the file's lock with the callback form of `appendRecordLine`, as the link line does today.
    Codes: `route.api.decision_not_open` (answered, decided or asked again meanwhile, or no such call), `route.api.record_unwritable`.
 5. `resendRefusal`: a closed call passes when it is one of point 3's closed ones. A decided call is refused with `route.api.resend_not_uncertain`. Everything else stays.
-6. `SendOutcome` gets `unknownOutcome` (sent, and settled uncertain without an answer).
+6. `SendOutcome` gets `unknownOutcome`: the request left, no usage was reported and no text came. It doesn't look at how the amount was booked.
 
 ### Window
 
@@ -83,7 +83,8 @@ After design: no violation. No entry in Complexity Tracking.
 ### Order of the writes when asking again
 
 reservation of the new request > link line (`resend`) > open line of the new request (with `resend_of`) > send > closing line. The old request counts as decided from the open line on.
-A stop before it leaves the old one listed, with nothing sent; the link line alone means "used" and refuses a second try with the same key (as today). Then the entry can only be closed, and says why.
+A stop between the reservation and the open line leaves the new amount held without an entry (spec, Edge Cases): too much is counted, never too little.
+A stop before the open line leaves the old one listed, with nothing sent; the link line alone means "used" and refuses a second try with the same key (as today). Then the entry can only be closed, and says why.
 
 ## Project Structure
 
@@ -100,7 +101,8 @@ docs/guides/ai-composer.md
 
 ## Order with other work
 
-- After MG-4803 (`feat/mg-4803-paid-answers-kept`, 2d6d019ddf): it changes the same functions and brings the `answer` field. It isn't in 609765cd20 and conflicts with it in seven files, so its join comes first.
+- MG-5240 is on main since gate 11 (6ce317f03b). Then MG-5231 (`feat/mg-5231-api-verb-answer-stored-first`), then MG-4803 (`feat/mg-4803-paid-answers-kept`), then this one: all four change
+  `src/ai/api_verb_route.cpp`, and the rule "an answer came" reads the `answer` line that MG-5231 writes.
 - MG-4538 and MG-5223 touch none of these files. MG-4647 (`feat/mg-4647-4692-4695-money`) shares only `src/gui/mainwindow.cpp`.
 
 ## Complexity Tracking

@@ -11,6 +11,7 @@ Its text stays. Buttons: "Decide…" and "OK". Enter and Esc: "OK". With no requ
 - Title: "Requests with no known outcome"
 - Above the table: "The studio sent these Claude API requests, or may have sent them, and doesn't know how they ended. They may have been charged. Nothing is sent again unless you ask for it."
 - Columns: Time, Model, Key, Amount held, State. A stand-in: "test request, never charged".
+- A request that this window is still sending isn't in the list.
 - States: "no closing line", "ended without an answer", "booked", "no charge", "not in the spending record", "its entry can't be read", "the spending record can't be read".
 - Buttons: "Ask again…", "Close this record…", "Leave as it is" (Enter and Esc)
 - The newest entry is chosen when the list opens.

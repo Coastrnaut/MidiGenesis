@@ -41,6 +41,11 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: Does the notice at opening also name requests that ended with no known outcome and whose record was closed? → A: No, as today: the person was told when they ended. The list has them.
 - Q: Can several be closed at once? → A: No. Each one is its own decision about money.
 - Q: Is the list also there for a song with nothing to decide? → A: Yes, the menu entry is always there; the list then says "No requests with no known outcome."
+- Q: When has an answer arrived? → A: When the record holds an `answer` line for the request (MG-5231 writes it for every text that came, also with a failure or a Cancel; MG-4803 adds what became
+  of it). Such a request isn't in the list, because its text is already on the disk and asking again would pay twice for it.
+- Q: Does it matter how the amount was booked? → A: No. A server error is booked at its reserved amount (MG-5240), a broken connection is held. Both left the studio and brought no answer and no
+  usage, so both are in the list. A request that never left, a rate limit and a spending refusal are not.
+- Q: Is a request of this window that is still being sent in the list? → A: No. This window knows that it is running. It appears when it ends with no known outcome.
 - Q: What about requests of a new song that was never stored? → A: They can only be closed. No song is there to ask again for.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -55,9 +60,9 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 1. **Given** a song with one open request, **When** the song opens, **Then** the notice has the buttons "Decide…" and "OK", and Enter and Esc press "OK".
 2. **Given** the list, **When** the person chooses "Close this record…" and confirms, **Then** nothing is sent, the entry is gone, and the next opening shows no notice for it.
-3. **Given** the same, **Then** the amount held against the cost limit is the same before and after.
+3. **Given** the same, **When** the record is closed, **Then** the amount held against the cost limit is the same before and after.
 4. **Given** the question before closing, **When** the person presses Enter or Esc, **Then** nothing is written.
-5. **Given** the line can't be written, **Then** the list says so and the entry stays.
+5. **Given** a record that can't be written, **When** the person confirms the closing, **Then** the list says so and the entry stays.
 
 ### User Story 2 - Ask again (Priority: P1)
 
@@ -69,7 +74,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 1. **Given** an open request, **When** the person chooses "Ask again…" and confirms, **Then** nothing is sent yet; the AI panel is shown with a line that names the old request.
 2. **Given** that line, **When** the person prepares and sends a request, **Then** it passes the preview, the consent and the cost check of today, goes out once, and names the old one in its record.
-3. **Given** it was sent, **Then** the old request is decided from the moment the new one's record is opened: it is no longer listed or named, and its amount stays held.
+3. **Given** the prepared request, **When** it is sent, **Then** the old request is decided from the moment the new one's record is opened: it is no longer listed or named, and its amount stays held.
 4. **Given** both amounts don't fit the cost limit, **When** the person sends, **Then** nothing is sent, the reason is named, and the old request is still listed.
 5. **Given** the line, **When** the person presses "Don't ask again", or opens another song, **Then** the next request is an ordinary one.
 6. **Given** the old request was answered, closed or asked again in another window since, **When** the person sends, **Then** it is refused with the reason and nothing is sent.
@@ -82,9 +87,9 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 **Acceptance Scenarios**:
 
-1. **Given** a request that ended with a broken connection, a server error or Cancel after it was sent, **Then** the panel says that it may have been charged and offers "Decide…".
-2. **Given** a request that was refused before it was sent, or a rate limit, **Then** nothing new is shown.
-3. **Given** the list opened from there, **Then** both choices work as in stories 1 and 2, also after a restart.
+1. **Given** a request on its way, **When** it ends with a broken connection, a server error or Cancel and no text came, **Then** the panel says that it may have been charged and offers "Decide…".
+2. **Given** a request, **When** it is refused before it is sent, or meets a rate limit, **Then** nothing new is shown.
+3. **Given** such an end, **When** the person opens the list from the panel, **Then** both choices work as in stories 1 and 2, also after a restart.
 
 ### User paths (B13.6)
 
@@ -112,8 +117,11 @@ TEST      test_uncertain_request_choice (new), gate tier
 - The record can't be read, or a line is damaged or from a newer version: the list says what the notice says today. Asking again is refused as today; closing is allowed for an entry that is shown.
 - The amount of an entry isn't known: "highest possible cost unknown", never 0.
 - An entry whose outcome is known but whose record wasn't closed (booked, or ended without a charge): only "Close this record…".
+- A request that ended without a whole answer, but whose text came in part: not in the list. The panel names the kept text as MG-5231 says.
 - Amounts held for requests that the record doesn't list (the notice gives their number): they can't be decided here, because no entry names them. The list repeats the notice's sentence.
 - An old entry without a saved key: "Ask again…" isn't available, and the list says why: "This request is from an older version; write a new one instead."
+- The studio is stopped, or the disk fails, after the reservation of the new request and before its record is opened: nothing was sent, but the new amount stays held, and no entry of the list names it.
+  It counts too much, never too little. The list then repeats the notice's sentence about amounts without a record. Freeing such an amount is a decision about money with an id of its own (proposed).
 - The studio stopped, or the disk failed, after the link line and before the new request's record: nothing was sent, but the key is used. The entry stays, says so, and can only be closed.
 - Two windows show the same list: the second decision is refused, and the list is read again.
 - The song is open read-only: closing works, because the record isn't in the song. Asking again isn't available.
@@ -127,7 +135,8 @@ TEST      test_uncertain_request_choice (new), gate tier
 ### Functional Requirements
 
 - **FR-001**: The studio MUST show a list "Requests with no known outcome" for the open song: every request that the notice of MG-4716 names, and every request that was closed as failed or
-  cancelled while its amount is still held with no known outcome, if the person hasn't decided about it.
+  cancelled although it had left the studio, with no `answer` line and no reported usage, if the person hasn't decided about it. How its amount was booked MUST NOT matter. A request that this
+  window is still sending MUST NOT be in the list.
 - **FR-002**: Each entry MUST show the time, the model, the key's label, the amount that stays held, and whether it is a stand-in. List, buttons and questions MUST
   be usable with the keyboard alone and have accessible names.
 - **FR-003**: The list MUST be reachable from the notice at opening, from the Tools menu, and from the panel's message of FR-010.
@@ -140,7 +149,7 @@ TEST      test_uncertain_request_choice (new), gate tier
 - **FR-009**: Nothing may be sent, booked, settled or closed without the person's press on the named button. Enter and Esc MUST never choose "Ask again" or "Close this record".
 - **FR-010**: When a request ends with no known outcome, the panel MUST say that it may have been charged and offer the list.
 - **FR-011**: A decision that can't be written MUST be named, and the entry MUST stay. A decision about a request that was answered or decided meanwhile MUST be refused, and the list MUST be read again.
-- **FR-012**: The line of a closing MUST hold no words of a request or answer and no path.
+- **FR-012**: The line of a closing MUST hold no words of a request or answer and no path. Its time MUST be later than that of the record's last line, also when the clock was set back.
 - **FR-013**: The guide MUST say what the two choices do, for which requests, and that the studio doesn't keep the words of a request.
 - **FR-014**: Tests MUST use the scripted provider only and make no outbound connection.
 
@@ -148,13 +157,17 @@ TEST      test_uncertain_request_choice (new), gate tier
 
 | Req | Test (where it runs) | Planted fault |
 |-----|------|------|
-| FR-001, FR-002 | `core.api_verb_route` (extended): each group, a closed one with no known outcome, a decided one | A: closed requests with no known outcome are left out |
+| FR-001, FR-002 | `core.api_verb_route` (extended): each group; closed ones with no known outcome, one held (broken connection) and one booked (server error); one with an `answer` line; one that is on its way; a decided one | A: closed requests with no known outcome are left out |
+| FR-003 | `test_uncertain_request_choice`: the list opens from the notice, from the Tools menu and from the panel's link | none: three presses, each checked |
 | FR-004, FR-005 | the same: journals byte for byte, amount before and after; `test_uncertain_request_choice` | B: closing settles the amount as not sent |
 | FR-006, FR-009 | `test_uncertain_request_choice`: Enter and Esc in each box; sends counted | C: "Ask again" is the default button |
 | FR-007, FR-008 | the same: sent once, linked; refused at the cost limit | D: the panel sends an ordinary request; E: the old one is decided before the send |
 | FR-010 | the same: broken connection, server error, Cancel; rate limit as the counter-case | F: the message is missing |
 | FR-011 | `core.api_verb_route` (extended): answered meanwhile, decided twice, file not writable | G: the check under the file's lock is missing |
-| FR-012 | the same: the line's fields | none: compared with the contract |
+| FR-012 | the same: the line's fields; its time after a clock that was set back | none: compared with the contract |
+| FR-013 | the guide's own check in `tests/docs` (extended): the two choices, which requests, no words kept | none: a missing sentence turns it red |
+| FR-014 | every test above uses the scripted provider; the product guard on test connections | none |
+| edge case "after the reservation" | `core.api_verb_route` (extended): stopped between the reservation and the new open line: nothing sent, the amount counts, the notice gives the number of such amounts, a new start sends nothing | none: the state is made by the test |
 
 ### Key Entities
 
@@ -173,7 +186,7 @@ TEST      test_uncertain_request_choice (new), gate tier
 
 ## Assumptions
 
-- MG-4716 and MG-4776 are in the version this starts from. MG-4803 comes first: it changes the same record and says whether an answer came.
+- MG-4716, MG-4776 and MG-5240 are in the version this starts from. MG-5231 comes first, then MG-4803: MG-5231 writes the `answer` line that says that an answer came, MG-4803 what became of it.
 - New texts for the person are defaults for the owner to confirm; they are in contracts/choice.md.
 - MG-4666's name in the ledger is wider than this specification; the rest is below.
 
@@ -181,11 +194,13 @@ TEST      test_uncertain_request_choice (new), gate tier
 
 | Part of the ledger entry | Where it goes |
 |---|---|
-| AC-1, the receipt of an AI verb | MG-4803 |
-| the count in the status bar (MG-2451) | done with MG-4558 |
-| AC-3: a failed call record stops further sends; a Claude Code request that is under way leaves a record | own id (proposed) |
-| AC-4: a dry run takes no lock and reads no key ring (MG-1078) | own id (proposed), after MG-4538 |
-| the request journal of role tasks: receipt, Send, Retry, Abandon, alternate answer (MG-339, MG-341, MG-2986; that part of MG-558, MG-559) | own id (proposed), after MG-4647 |
-| the answer of an AI verb through the Claude API is stored before it is used (ruling "every paid route names where its answer is stored") | own id (proposed) |
-| functions without a caller and records (MG-682, MG-1211, MG-3592, MG-3662, MG-4048) | notes in their own folders, or own id |
+| AC-1, the receipt of an AI verb | MG-5231 (the answer's file and its fingerprint) with MG-4803 (what became of it) |
+| the count in the status bar (MG-2451) | MG-4558, which isn't finished |
+| requests of the AI verbs through Claude Code with no known outcome | no choice here. MG-5228 records them and names them at opening; "Ask again" and "Close this record" for them need an id of their own (proposed) |
+| AC-3: a failed call record stops further sends; a Claude Code request that is under way leaves a record | MG-5228 |
+| AC-4: a dry run takes no lock and reads no key ring (MG-1078) | MG-5229 |
+| an amount that is held for a request of which no record was opened | own id (proposed); see Edge Cases |
+| the request journal of role tasks: receipt, Send, Retry, Abandon, alternate answer (MG-339, MG-341, MG-2986; that part of MG-558, MG-559) | MG-5230 |
+| the answer of an AI verb through the Claude API is stored before it is used (ruling "every paid route names where its answer is stored") | MG-5231 |
+| functions without a caller and records (MG-682, MG-1211, MG-3592, MG-3662, MG-4048) | MG-5232 |
 | revisions (MG-4568), tool loops ("Answer lost"), factory songs (rerun question), batches | have their own question today |

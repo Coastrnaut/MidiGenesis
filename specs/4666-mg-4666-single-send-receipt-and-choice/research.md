@@ -56,7 +56,7 @@ Read at the code places below; a route marked "not read" has to be read before i
 | revisions, proof E, batches | not read |
 
 By the letter of the ruling the Claude API route would have to refuse every send. This feature doesn't add a second route and doesn't change that: "Ask again" goes the same way as a first request.
-Proposed as its own feature: the answer goes to a file beside the record before it is shown, as for Claude Code.
+This is MG-5231 now: the answer goes to a file beside the record before it is shown, as for Claude Code.
 
 ## 7. The three hours
 
