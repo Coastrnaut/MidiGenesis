@@ -1348,7 +1348,23 @@ void TestVerbReplyKept::deleteTheReply() {
     removeApi->click();
     QVERIFY(!apiPanel.hasKeptReply() && removeApi->isHidden());
     QVERIFY(!inAnyFile(api.folder, reply));
-    QCOMPARE(cli::readAll(apiRecord), apiCalls);
+    // MG-4803 (contract answer-line-and-notice.md, "Delete the reply"): the record stays; one line is added that says the person let
+    // the answer go, with no text and no path (ruling 498: its amount stays booked).
+    {
+        const QByteArray after = cli::readAll(apiRecord);
+        QVERIFY2(after.startsWith(apiCalls), after.constData());
+        const QByteArray added = after.mid(apiCalls.size());
+        QVERIFY2(added.count('\n') == 1 && added.endsWith('\n'), added.constData());
+        const auto line = Json::parse(added.trimmed().toStdString());
+        QVERIFY2(line.ok() && line.value().isObject(), added.constData());
+        std::vector<std::string> keys;
+        for (const auto& [k, v] : line.value().asObject()) keys.push_back(k);
+        QCOMPARE(keys, (std::vector<std::string>{"at", "call", "event", "id", "schema", "way"}));
+        QCOMPARE(line.value()["event"].asString(), std::string("answer"));
+        QCOMPARE(line.value()["id"].asString(), std::string("api-call-1"));
+        QCOMPARE(line.value()["way"].asString(), std::string("dropped"));
+        QVERIFY(!added.contains(QByteArray::fromStdString(reply)));
+    }
     QCOMPARE(dumpOf(*s.svc), before);
     // MG-4260: without a file (the write failed) the question says that the reply is lost.
     api.route->failNextAnswerWriteForTest();

@@ -1057,11 +1057,15 @@ void keyedResendCase() {
         EXPECT(no.failureText.find("the record of this song's costs shows that call " + paid.callRecordId + " ended") != std::string::npos);
     }
     // An open line written before this feature (no resend_key) is never resendable by key.
+    const std::string beforeOld = readAll(calls);
     std::ofstream(calls, std::ios::binary | std::ios::app)
         << R"({"at":1,"call":77,"event":"open","id":"api-call-77","key_label":"studio","model":"claude-test-model","project":"x","schema":"mg.studio_api_call/1"})"
         << "\n";
     const SendOutcome old = r->resend(kProject, "api-call-77", key, kText, mg::ai::SongContent::noSong());
     EXPECT(old.failureCode == "route.api.resend_no_key" && p->seen.size() == 2);
+    // The planted line has no `journal`, so it names a call of the shared cost record of earlier versions, which this folder never
+    // had: every later send would be refused as limit_unreadable (MG-4833 FR-007). It goes again before the next part.
+    std::ofstream(calls, std::ios::binary | std::ios::trunc) << beforeOld;
     // MG-4803 FR-007: answered and booked, but its closing line is lost: not uncertain, so its key pays for nothing again.
     const SendOutcome third = r->send(kProject, kText, mg::ai::SongContent::noSong());
     r->failNextCloseForTest();
