@@ -584,6 +584,9 @@ private:
     std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
     bool closed_ = false;                              // MG-4379: the window has begun its last write and shows nothing more
+    std::string composeLock() const;                   // MG-4883: the lock that keeps a composed song out of the open one ("" = none)
+    std::function<Status()> composeLockCheck() const;  // the same for the job's thread, right before each request
+    std::shared_ptr<std::atomic<bool>> gone_ = std::make_shared<std::atomic<bool>>(false);  // MG-4883: set first in the destructor
     bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any

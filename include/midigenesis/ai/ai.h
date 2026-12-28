@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "midigenesis/ai/instrument_requests.h"
+#include "midigenesis/ai/private_gate.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/preset_alias.h"
@@ -57,7 +58,20 @@ Result<SongPlan> planFromText(const std::string& text);  // extracts the first J
 
 // MG-4051: `sent` is false when the request failed before it left the computer (a local budget, policy, consent or
 // credential refusal: ai::failedBeforeSending); such a request is not counted as sent.
-struct ProviderResponse { std::string text; std::string model; bool ok = true; std::string error; bool sent = true; };
+// MG-4883: the code of a request that a lock of the song stopped (StructuredRequest::lastCheck). No offline plan takes its place: that song
+// could not go in either.
+inline constexpr const char* kComposeLockedCode = "compose.locked";
+// The refusals that end a plan with nothing in its place: a lock of the song (MG-4883) and a private mark (MG-4338, for every model).
+inline bool endsPlanWithoutFallback(const std::string& code) { return code == kComposeLockedCode || isPrivateRefusal(code); }
+struct ProviderResponse {
+    std::string text;
+    std::string model;
+    bool ok = true;
+    std::string error;
+    bool sent = true;
+    std::string locked;      // the message of a refusal that ends the plan (endsPlanWithoutFallback)
+    std::string lockedCode;  // its code (kComposeLockedCode when empty)
+};
 class PlanProvider {
 public:
     virtual ~PlanProvider() = default;
