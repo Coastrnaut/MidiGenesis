@@ -1303,7 +1303,8 @@ int body(const std::string& exe, const fs::path& fixtures, const fs::path& work)
     check(j.code == 0 && truthy(j.doc) && isTrue(need(need(j.doc, "arc", kField), "pass", kField)), "ALB-012",
           "check passes: " + shown(j.doc, j.err));
     if (truthy(j.doc)) {
-        const JsonValue& arc = need(j.doc, "arc", kField);
+        const JsonValue* arcAt = &need(j.doc, "arc", kField);  // a pointer: GCC 15 -Wdangling-reference
+        const JsonValue& arc = *arcAt;
         check(isString(need(arc, "template", kField), "classic-v1") &&
                   std::fabs(num(need(arc, "margin", kField)) - 0.05) < 1e-9,
               "ALB-013", "template and margin reported");
@@ -1325,7 +1326,8 @@ int body(const std::string& exe, const fs::path& fixtures, const fs::path& work)
     {
         bool ok = j.code == 0 && truthy(j.doc);
         if (ok) {
-            const JsonValue& revs = need(j.doc, "revisions", kField);
+            const JsonValue* revsAt = &need(j.doc, "revisions", kField);  // a pointer: GCC 15 -Wdangling-reference
+            const JsonValue& revs = *revsAt;
             ok = revs.items.size() == 6 && isString(need(revs.items.back(), "token", kField), token);
         }
         check(ok, "ALB-017", "history: " + shown(j.doc, j.err));
@@ -1418,7 +1420,8 @@ int body(const std::string& exe, const fs::path& fixtures, const fs::path& work)
           "metrics: rc=" + std::to_string(j.code) + " " + shown(j.doc, j.err));
     const JsonValue* okV = j.doc ? j.doc->find("ok") : nullptr;
     if (truthy(j.doc) && okV && truthy(*okV)) {
-        const JsonValue& m = need(j.doc, "metrics", kField);
+        const JsonValue* mAt = &need(j.doc, "metrics", kField);  // a pointer: GCC 15 -Wdangling-reference
+        const JsonValue& m = *mAt;
         check(isString(need(m, "schema", kField), "mg.album.metrics/1"), "ALB-033", "metrics schema");
         check(strings(need(m, "order", kField), "", kField) == order4, "ALB-034", "metrics order");
         std::map<std::string, const JsonValue*> motifs, curves;
