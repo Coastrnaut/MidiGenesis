@@ -166,6 +166,17 @@ private slots:
         QVERIFY(r.record.state == BatchState::Refused);
         QCOMPARE(b.ledger.totals().attempts, 0);
         QCOMPARE(server.requests.size(), 1);
+        // The rest of the closed list (ruling 458): each says that no batch was made.
+        for (const int status : {401, 402, 404, 413, 429}) {
+            MockHttpServer other;
+            other.status = status;
+            other.body = R"({"type":"error","error":{"type":"invented_error","message":"no"}})";
+            Bench c(baseOf(other));
+            const auto no = c.send();
+            const QByteArray label = QByteArray::number(status);
+            QVERIFY2(no.code == ai::kBatchRefusedCode && no.record.state == BatchState::Refused, label.constData());
+            QVERIFY2(c.ledger.totals().attempts == 0 && other.requests.size() == 1, label.constData());
+        }
     }
 
     // US1 scenario 4: refused with the reason, and no connection.
