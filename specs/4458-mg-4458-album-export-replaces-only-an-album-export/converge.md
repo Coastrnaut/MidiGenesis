@@ -34,6 +34,5 @@ research and Constitution I-VII. No contradicting or unrequested code was found.
 ## Open items
 
 - T012: plants p24-p27 are written in make_plants.py and not run (the owner's yes). The plant for ALB-085 is p33-changed-copy-put-back.patch in the same folder, also not run.
-- T016: ALB-085 waits for a reader.
 - A whole copy whose put-back keeps failing (a program holds a file open) refuses every export to that T, naming the path;
   two `.mgold-` copies are both kept and named and neither is put back. Both are the design, as the outside reading notes.
