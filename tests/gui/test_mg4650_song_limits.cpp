@@ -153,6 +153,8 @@ void TestMg4650SongLimits::renewalCountsAfter() {
     if (QTest::currentTestFailed()) return;
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(send(s), QStringLiteral("answered"));
+    restart(s, paid(2));  // the window's own count is new: what refuses is the song's
+    if (QTest::currentTestFailed()) return;
     const QString said = send(s);
     QVERIFY2(said.contains("since the renewal of"), qPrintable(said));
     QCOMPARE(s.requests.count(), 4);
@@ -265,6 +267,8 @@ void TestMg4650SongLimits::oldSongFirstRequestGoes() {
     s.open(paid(3));
     if (QTest::currentTestFailed()) return;
     for (int i = 0; i < 3; ++i) QCOMPARE(send(s), QStringLiteral("answered"));  // the 3 from before don't count
+    restart(s, paid(3));  // the window's own count is new: what refuses is the song's
+    if (QTest::currentTestFailed()) return;
     const QString said = send(s);
     QVERIFY2(said.startsWith("budget.persistent_refused: ") && said.contains("choose Start a new count beside it"), qPrintable(said));
     QCOMPARE(s.requests.count(), 6);
