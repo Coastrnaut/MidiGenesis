@@ -658,14 +658,14 @@ MG_TEST_MAIN(factory_held_check) {
                   !has(r.message, "another runner"),
               "T4 the lock is gone: no further song, and a true text" + told(r));
     }
-    for (int i = 0; i < 4; ++i) {  // T5: the hold ends, and both runners want the folder at once
+    for (int i = 0; i < 5; ++i) {  // T5: the hold ends, and both runners want the folder at once; the last hold outlasts a try to renew (2.5 s)
         const std::string name = "T5 race " + std::to_string(i);
         Drill d(root, "wait" + std::to_string(i), 3);
         std::string other;
         std::thread second;
         d.during = [&](int n) {
             if (n != 1 || second.joinable()) return;
-            d.hold(d.lock(), Shares::ReadWrite, 1500ms);
+            d.hold(d.lock(), Shares::ReadWrite, i < 4 ? 800ms : 4500ms);
             d.clock += 125;
             second = std::thread([&] {
                 std::this_thread::sleep_until(d.freeFrom() - 20ms);
@@ -677,11 +677,21 @@ MG_TEST_MAIN(factory_held_check) {
         };
         const RunResult r = d.go();
         if (second.joinable()) second.join();
-        if (other.empty()) {
+        // Then the run ends itself, and the second runner can only come after it. On a busy computer a short hold can do the same.
+        const bool endedItself = r.code == "factory.lock_held";
+        if (endedItself)
+            check(r.state == "stopped" && has(r.message, "runner.lock could not be renewed for 125 seconds, because another program has it open.") &&
+                      r.sends == 1 && d.allSends() == 1 && d.state(1) == "replied" && !fs::exists(attemptFolder(d.run, 1, 2)) &&
+                      d.state(2) == "no record" && d.state(3) == "no record",
+                  name + ": the run ended itself with the true reason; song 1 was booked and sent once, the others not at all" + told(r));
+        else
+            check(i < 4 || !kHoldsBlock, name + ": the long hold ends the run" + told(r));
+        if (other.empty() && !endedItself) {
             check(r.state == "done" && d.eachOnce(), name + ": the first runner kept the folder and made every song" + told(r));
         } else if (r.state != "done") {
-            check(r.code == "factory.runner_superseded" && d.allSends() == 1, name + ": the first runner lost the folder and sent nothing more" + told(r));
-            releaseRunnerLock(d.run, other);
+            check(endedItself || (r.code == "factory.runner_superseded" && d.allSends() == 1), name + ": the first runner lost the folder and sent nothing more" + told(r));
+            d.holdsOver();
+            if (!other.empty()) releaseRunnerLock(d.run, other);
             const RunResult rest = d.go();
             check(rest.state == "done" && d.eachOnce(), name + ": each song once" + told(rest));
         } else {
