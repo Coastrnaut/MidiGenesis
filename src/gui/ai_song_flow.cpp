@@ -360,7 +360,7 @@ void AiSongFlow::lookAtThePause() {
     }
     // What the person marked private or locked during the wait holds too: nothing is recorded or sent before this look.
     if (const auto no = ai::privateRefusal(held_->song->presentPrivateMarks().marks)) return dropHeld(qs(no->message));
-    if (const QString lock = lockInTheWayOf(*base_); !lock.isEmpty()) {
+    if (const LockInTheWay lock = lockInTheWayOf(*base_); !lock.isEmpty()) {
         dropHeld(QString());
         sayNotAsked(lock);
         return;
