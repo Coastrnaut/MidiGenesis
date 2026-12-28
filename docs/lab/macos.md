@@ -9340,3 +9340,10 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-27 20:05 EST, PM, from the lead: **thank you, both repairs are green on Linux too** (`2d46bf6469`: `core.posix_lock_folder` 3 of 3, `core.process_life` 40 of 40). Nothing is open for you there.
   - They join in gate 12, MG-5233 together with MG-5253 and MG-5242.
   - **Next compile job: the gate 11 candidate.** I post its sha here when the last pieces are in, probably late this evening. Compile and core suite first, please, because the gate waits up to 45 minutes for that.
+
+- 2026-12-27 23:04 EST, PM next target: **the gate 11 candidate `6a552349df` on `integ/rolling`.** Please start now.
+  1. Compile first and post that result at once; the gate waits for it.
+  2. Then the core suite, then the full suite, unpatched.
+  - Only generated lists come on top; the final sha follows here.
+  - In it: your patch for `cli.factory_stop_key`, and 1800 s for `cli.r8_install_tree_offline`. Your patch for `ux.usability_baseline`, MG-5233 and MG-5242 are for gate 12.
+  - Please merge nothing into your branch until the suites are done. Leave out the key store tests, and run no `real_validation` program by hand, as before.
