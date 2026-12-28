@@ -87,10 +87,11 @@ and then again. Exactly one run exists; the second press is refused because a ru
    Test: `TestAiSongFlow::runWithoutResumeNamesTheWay`.
 6. **Given** a song of an earlier version whose plan was generated and whose only trace is the composer's record of that run, **When** it is opened
    with an AI connected, **Then** "Start generation" is not offered and nothing is sent. Test: `TestAiSongFlow::olderRunIsNotOfferedAgain`.
-7. **Given** a song that holds neither the mark nor such a record, but changes that a composer session stored after the approval, **When** it is
+7. **Given** a song that holds neither the mark nor such a record, and either its plan was approved by an earlier version, which did not note every
+   run (ruling 502), or it holds changes that a composer session stored after the approval, **When** it is
    opened, **Then** the page says that the song does not say whether the generation has run. "Start generation" asks once more before a run with a
    model, with No as the default; No starts and sends nothing. A run without a model is not asked about. Test:
-   `TestAiSongFlow::unclearRunIsAskedOnce`.
+   `TestAiSongFlow::unclearRunIsAskedOnce`, `TestAiSongFlow::olderPlanWithoutATraceIsAskedAbout`.
 
 ### Edge Cases
 
@@ -107,10 +108,9 @@ and then again. Exactly one run exists; the second press is refused because a ru
 - The generation ran offline to its end, and the song is reopened with an AI connected: not offered again (User Story 2, scenario 4).
 - The run was interrupted and its resume record is unusable: the refusal names what can be done (User Story 2, scenario 5).
 - A song generated from its approved plan before this version has no `plan.llm.run`. The composer's record of
-  the run, which names the session, counts as a run in any state. A song that has neither is offered Start generation (scenario 7 asks first
-  when the song holds later changes of a composer session).
-- An earlier version left no such record for a run without a model. Such a song is recognised only by the changes that the run stored (scenario 7).
-  If the run stored none, nothing in the song tells of it, and "Start generation" is offered as for a plan without a run.
+  the run, which names the session, counts as a run in any state. A song that has neither is offered Start generation, and scenario 7 asks first.
+- An earlier version left no such record for a run without a model, and such a run may have stored no change. So from this version on the approval
+  itself says that runs are noted for this plan. Only a plan with that word, and without any trace of a run, is said to have "not started".
 - A start that was refused because the song could not store it leaves a composer's record that names the session, marked as never run. It is no run:
   "Start generation" stays offered, also after a restart. Test: `TestAiSongFlow::refusedStartOfAPaidRunIsOffered`. A refused start of an earlier
   version has no such mark and counts as a run; nothing can cost then.
@@ -149,8 +149,8 @@ and then again. Exactly one run exists; the second press is refused because a ru
   offered. Pressed all the same, it starts and sends nothing, and says what can be done: Resume, if the run can be resumed; otherwise how to
   generate again from the plan's text (texts in the contract, owner wording, drafts). Planted-fault test: a generation that leaves no mark
   turns `finishedOfflineRunIsNotOffered` red.
-- **FR-010** (second outside reading 2026-12-28): Where none of the marks exists, but the song holds changes that a composer session stored after
-  the approval, or its records can't be read, the page MUST NOT claim that the generation has not started. It says what is known, and "Start
+- **FR-010** (second outside reading 2026-12-28): Where none of the marks exists, but the plan was approved by an earlier version, or the song
+  holds changes that a composer session stored after the approval, or its records can't be read, the page MUST NOT claim that the generation has not started. It says what is known, and "Start
   generation" MUST ask once more, with No as the default, before a run with a model starts. Where the mark can't be stored, the person MUST be told,
   in the window and on the command line. Tests: scenarios 6 and 7 and the edge cases above.
 - **FR-008**: A planted write failure between each pair of approval steps MUST be covered by a test showing FR-001 and

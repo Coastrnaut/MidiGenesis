@@ -16,7 +16,7 @@
 
 ## composer::planRunTrace(song, approved attempt)
 - It reads only. `Ran`: a branch's composer record names the session in any state, unless it is marked `never_ran`, or the command line's record names
-  it with the version it made. `Unclear`: no such record, but a branch `session/...` was made after the approval, or a record can't be read. `None`:
+  it with the version it made. `Unclear`: no such record, but the approval lacks `runs_noted` (an earlier version), a branch `session/...` was made after the approval, or a record can't be read. `None`:
   neither. The studio asks it before it offers or starts a generation.
 
 ## SongSessionPlanner::noteRunStarted(attempt)
@@ -35,10 +35,9 @@
 - Approved, but the run failed to start: "The plan is approved (session %1) but the generation did not start: %2 Choose Start generation to start it;
   nothing was sent."
 - Approved, and the song doesn't say whether it was generated: "Step 4 of 5: the plan is approved. The song does not say whether its generation has
-  already run, but it holds changes that a generation made after the approval. Look at them first, in the Session tab and in the song. Start generation
-  makes new ones; nothing is sent until then."
-- The question before a run with a model then (title "Start generation", Yes and No, No is the default): "This plan's generation may already have run:
-  the song holds changes that a generation made after the plan was approved. Look at them first, in the Session tab and in the song.", "A new
+  already run. Look first whether the Session tab or the song already holds its changes. Start generation makes new ones; nothing is sent until then."
+- The question before a run with a model then (title "Start generation", Yes and No, No is the default): "This plan's generation may already have run;
+  the song does not say whether it has. Look first whether the Session tab or the song already holds its changes.", "A new
   generation asks the AI again. [That can cost money.]", "Start the generation all the same?" After No: "Not started: this plan's generation may
   already have run. Nothing was sent."
 - The mark could not be stored, neither at the start nor at the end; added to the text of the run's end: "The song could not note that this plan's
