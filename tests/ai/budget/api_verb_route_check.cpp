@@ -8,6 +8,7 @@
 // provider 0 times.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -2713,8 +2714,179 @@ void answersNoticeCase() {
     EXPECT(alone.find("records-here") == std::string::npos);
 }
 
+// Ruling 494: MG-5231's answer line goes through lineOfCall as well (ruling 367): a record that is gone, or another one in its
+// place, between the send and the answer is named, never begun anew. The answer stays in the window and in its file.
+void answerRecordGoneCase() {
+    std::printf("case answer_record_gone\n");
+    const std::string key = projectKey(kProject);
+    for (const bool replaced : {false, true}) {
+        const fs::path d = freshDir(replaced ? "answer_record_replaced" : "answer_record_gone");
+        const fs::path calls = d / "projects" / key / "calls.jsonl";
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("CHART kept in its file")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        p->during = [&] {
+            EXPECT(fs::remove(calls));
+            if (replaced) writeLines(calls, {openLine(9, 5)});
+        };
+        const SendOutcome s = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(s.reply == "CHART kept in its file" && s.answerStored && readAll(pathFromUtf8(s.answerFile)) == "CHART kept in its file");
+        if (replaced) EXPECT(lines(calls).size() == 1 && answerLine(lines(calls), s.callRecordId) == nullptr && !hasClose(lines(calls), s.callRecordId));
+        else EXPECT(!fs::exists(calls));
+    }
+}
+
+// MG-5277 in MG-4803 (FR-016, ruling 495): a reservation whose call never got its opening line was never sent. A song's opening
+// gives it back once, by one settlement line in the budget journal, only when nothing leaves a doubt; in doubt it stays booked.
+// The stops are real: a child of this runner ends itself at once (no destructor runs) at the planted point.
+std::string g_self;  // this runner, for the children below
+fs::path stopFlag(const fs::path& d) { return d / "stop-child.flag"; }
+void waitForStop(const fs::path& d) {
+    for (int i = 0; i < 600 && !fs::exists(stopFlag(d)); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+}
+int reserveStopChild(const fs::path& folder, const std::string& projectId) {  // stopped between the reservation and the opening line
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("never sent")};
+    Options o = options(folder);
+    o.afterReservationForTest = [] { platform::terminateNow(9); };
+    auto r = make(p, o);
+    if (!r || !r->grantConsent(projectId).ok()) return 3;
+    (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    return 4;
+}
+int sentStopChild(const fs::path& folder, const std::string& projectId) {  // stopped while the request is being sent
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("sent")};
+    p->during = [] { platform::terminateNow(9); };
+    auto r = make(p, options(folder));
+    if (!r || !r->grantConsent(projectId).ok()) return 3;
+    (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    return 4;
+}
+int reserveHoldChild(const fs::path& folder, const std::string& projectId) {  // another window, between its two writes until told
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("went on")};
+    Options o = options(folder);
+    o.afterReservationForTest = [folder] {
+        std::ofstream(folder / "reserved.flag") << "1";
+        waitForStop(folder);
+    };
+    auto r = make(p, o);
+    if (!r || !r->grantConsent(projectId).ok()) return 3;
+    return r->send(projectId, kText, mg::ai::SongContent::noSong()).ok ? 0 : 5;
+}
+int studioRunningChild(const fs::path& folder) {  // a studio that could still send, running until told
+    markStudioRunning(folder);
+    std::ofstream(folder / "running.flag") << "1";
+    waitForStop(folder);
+    return 0;
+}
+platform::BoundedResult runChild(std::vector<std::string> args) {
+    platform::BoundedOptions o;
+    o.timeoutSeconds = 120.0;
+    args.insert(args.begin(), "api_verb_route_check");
+    return platform::runBounded(g_self, args, o);
+}
+bool waitForFile(const fs::path& f) {
+    for (int i = 0; i < 600 && !fs::exists(f); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    return fs::exists(f);
+}
+
+void reserveWithoutRecordCase() {
+    std::printf("case reserve_without_record\n");
+    EXPECT(!g_self.empty());
+    if (g_self.empty()) return;
+    const std::string key = projectKey(kProject);
+    const auto journalOf = [&](const fs::path& d) { return d / "projects" / key / "budget-journal.jsonl"; };
+    const auto callsOf = [&](const fs::path& d) { return d / "projects" / key / "calls.jsonl"; };
+    const auto held = [&](const fs::path& d) {
+        const auto details = journalRequestDetails(readAll(journalOf(d)));
+        std::size_t n = 0;
+        if (details.ok())
+            for (const auto& r : details.value().requests) n += r.state == JournalRequestState::Dispatched ? 1 : 0;
+        return n;
+    };
+    const auto lineCount = [](const fs::path& f) { const std::string s = readAll(f); return static_cast<std::size_t>(std::count(s.begin(), s.end(), '\n')); };
+    const auto stopped = [&](const std::string& name) {  // a song whose only request stopped between its two writes
+        const fs::path d = freshDir(name);
+        const auto c = runChild({"reserve_stop", pathToUtf8(d), kProject});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9);
+        EXPECT(held(d) == 1 && fs::exists(callsOf(d)) && lines(callsOf(d)).empty());
+        return d;
+    };
+    const auto wait = std::chrono::milliseconds(300);
+    {  // AC-1: named as never sent and given back once, by one settlement line; the call record isn't touched
+        const fs::path d = stopped("reserve_stop");
+        EXPECT(openCallsOf(d, kProject).unlistedHeld == 1);
+        const std::size_t before = lineCount(journalOf(d));
+        const std::string record = readAll(callsOf(d));
+        const std::vector<GivenBack> back = giveBackNeverSent(d, kProject, true, wait);
+        EXPECT(back.size() == 1 && held(d) == 0 && lineCount(journalOf(d)) == before + 1 && readAll(callsOf(d)) == record);
+        if (back.size() == 1) EXPECT(back[0].call == "api-call-1" && back[0].worstMicros > 0 && !back[0].reservedUtc.empty());
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty() && lineCount(journalOf(d)) == before + 1);  // once
+        EXPECT(openCallsOf(d, kProject).unlistedHeld == 0);
+        OpenCallsRead read;
+        read.givenBack = back;
+        const std::string text = reopenNoticeText(read);
+        EXPECT(text.rfind("Claude API amounts given back\n\n", 0) == 0);
+        EXPECT(text.find("These requests were never sent: the studio stopped after it held an amount for them and before it recorded them.") != std::string::npos);
+        EXPECT(text.find(" UTC - up to ") != std::string::npos && text.find("no longer counts against your cost limit") != std::string::npos);
+    }
+    // AC-2 and ruling 495: in doubt it stays booked, byte for byte.
+    for (int k = 0; k < 7; ++k) {
+        const fs::path d = stopped("reserve_doubt_" + std::to_string(k));
+        const fs::path calls = callsOf(d), replies = d / "projects" / key / "replies";
+        bool writes = true;
+        if (k == 0) writes = false;  // a read-only window
+        if (k == 1) EXPECT(fs::remove(calls));  // no call record
+        if (k == 2) writeLines(calls, {"{damaged"});  // a line that could be the opening line
+        if (k == 3) writeLines(calls, {R"({"call":1,"event":"open","schema":"mg.studio_api_call/2"})"});  // a newer version's line
+        if (k == 4) writeLines(calls, {openLine(1, 5)});  // the opening line is there
+        if (k == 5) {  // an answer file of that call
+            fs::create_directories(replies);
+            std::ofstream(replies / "api-call-1.txt") << "an answer";
+        }
+        if (k == 6) std::ofstream(journalOf(d), std::ios::app | std::ios::binary) << "{damaged\n";  // the cost record isn't readable in full
+        const std::string journal = readAll(journalOf(d));
+        EXPECT(giveBackNeverSent(d, kProject, writes, wait).empty() && readAll(journalOf(d)) == journal);
+    }
+    {  // AC-3: another window between its two writes holds the limit lock: its request isn't touched
+        const fs::path d = freshDir("reserve_hold");
+        platform::BoundedResult c;
+        std::thread t([&] { c = runChild({"reserve_hold", pathToUtf8(d), kProject}); });
+        EXPECT(waitForFile(d / "reserved.flag"));
+        const std::string journal = readAll(journalOf(d));
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty() && readAll(journalOf(d)) == journal);
+        std::ofstream(stopFlag(d)) << "1";
+        t.join();
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 0 && held(d) == 0);  // it went on and was settled
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty());
+    }
+    {  // ruling 495: a running studio that started before the reservation keeps it booked; once that studio ended, it is given back
+        const fs::path d = freshDir("reserve_running");
+        platform::BoundedResult running;
+        std::thread t([&] { running = runChild({"studio_running", pathToUtf8(d)}); });
+        EXPECT(waitForFile(d / "running.flag"));
+        const auto c = runChild({"reserve_stop", pathToUtf8(d), kProject});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9 && held(d) == 1);
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty() && held(d) == 1);
+        std::ofstream(stopFlag(d)) << "1";
+        t.join();
+        EXPECT(running.kind == platform::RunKind::Exited && running.exitCode == 0);
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).size() == 1 && held(d) == 0);
+    }
+    {  // AC-4: a request that was sent is never given back (planted fault: the opening line isn't looked at)
+        const fs::path d = freshDir("reserve_sent");
+        const auto c = runChild({"sent_stop", pathToUtf8(d), kProject});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9 && held(d) == 1 && lines(callsOf(d)).size() == 1);
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty() && held(d) == 1);
+    }
+}
+
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
+    if (argc > 0 && argv[0]) g_self = argv[0];  // MG-5277: the runner starts its own children
     if (which == "all") {
         sendCase();
         otherModelCase();
@@ -2734,6 +2906,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         unusedAnswersOrderCase();
         answerFolderProbeCase();
         otherModelsAnswerStoredCase();
+        answerRecordGoneCase();
         retireCase();
         poolCase();
         mg4716Cases();
@@ -2744,12 +2917,24 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         answersWithoutClosingLineCase();
         answersNoticeCase();
         damagedRecordCase();
+        reserveWithoutRecordCase();
     } else if (which == "answer_stored_first") {
         answerStoredFirstCase();
         resendAfterAnswerFileCase();
         unusedAnswersOrderCase();
         answerFolderProbeCase();
         otherModelsAnswerStoredCase();
+        answerRecordGoneCase();
+    } else if (which == "reserve_without_record") {
+        reserveWithoutRecordCase();
+    } else if (which == "reserve_stop" && argc > 3) {  // MG-5277's children
+        return reserveStopChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "sent_stop" && argc > 3) {
+        return sentStopChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "reserve_hold" && argc > 3) {
+        return reserveHoldChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "studio_running" && argc > 2) {
+        return studioRunningChild(fs::path(argv[2]));
     } else if (which == "answers") {
         answersCase();
         answersWithoutClosingLineCase();
@@ -2796,7 +2981,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     } else if (which == "limit_exists_error") {
         limitExistsErrorCase();
     } else {
-        std::printf("usage: api_verb_route_check all|answers|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|cost_record_clock|cost_without_usage|hold_open <folder> <project>\n");
+        std::printf("usage: api_verb_route_check all|answers|reserve_without_record|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|cost_record_clock|cost_without_usage|hold_open <folder> <project>\n");
         return 2;
     }
     if (g_fail) return 1;
