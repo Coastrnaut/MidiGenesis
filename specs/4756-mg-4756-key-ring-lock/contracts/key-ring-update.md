@@ -16,6 +16,15 @@ Returns the record as saved. Errors, always with the lock released:
 | the vault's code (`cred.*`) | the credential step failed | as today | put back; if that fails, the message says so | taken back; if that fails, the message says so |
 | `keyring.ledger_unconfirmed` (new) | the record was replaced, but the disk did not confirm it. The save itself says so; the record is not read again | 3 | in place | done as asked |
 
+Two more codes come only from a paid session, which is not a `studio keys` command. After each of them nothing more is sent until the program is started again:
+
+| Code | When | Record | Request |
+|---|---|---|---|
+| `keyring.ledger_changed` (MG-5239) | the file holds less than the session has seen: a key or an amount is missing | left as it is | not sent |
+| `keyring.ledger_unsaved` | an earlier change of the session was not confirmed or could not be recorded | as that change left it | not sent |
+
+A lock that is busy or can't be made before a request stops the run too: the request is not sent, and each later one is refused with the same code.
+
 `Result<KeyRingLedger> addKeyToRing(path, vault, label, secret, cap, ownerOverride)` is the add of the command and the panel. A refusal
 before the vault was used ends with "; the key you gave was not stored".
 

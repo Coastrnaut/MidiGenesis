@@ -23,6 +23,7 @@ A box is ticked only when the thing is built and its test has passed.
 - [ ] T005 [US1] Fail when the permission wasn't saved in `src/qt/claude_connect_service.cpp` (FR-002)
 - [ ] T006 [US1] Test the write back, the delete, the permission (both ways), the settings and the good case in `tests/qt/test_claude_connect.cpp`
 - [ ] T016 [US1] Undo a key also when storing it was reported as failed, and judge by what the store holds afterwards, in `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` (FR-003, story 1 scenarios 6 and 7)
+- [ ] T017 [US1] Withdraw a permission also when saving it was reported as failed, only this one, and put back a permission for this session, in `src/qt/consent.cpp`, `src/workspace/consent_store.cpp` and `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` and `tests/qt/test_consent.cpp` (FR-003, edge cases)
 
 ## Phase 4: User Story 2 - A key store that can't be read loses no key (P1)
 

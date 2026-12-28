@@ -4,7 +4,7 @@ The record `mg.keyring_ledger/1` is unchanged (specs/871-*/data-model.md). New a
 
 | Value | Fields | Rules |
 |---|---|---|
-| `KeyRingChange` | `apply`, `credential`, `takeBack`, `notPutBack`, `settles` | `apply` is required. `credential` runs only after the changed record was saved. `takeBack` runs only when `credential` failed, `notPutBack` only when the record could not be put back; both return what the person must know |
+| `KeyRingChange` | `apply`, `credential`, `takeBack`, `tell`, `settles` | `apply` is required. `credential` runs only after the changed record was saved. `takeBack` runs only when `credential` failed, before the record is put back. `tell` runs after that: it is given whether the record was put back and returns what the person must know, or nothing |
 | `KeyRingStore` | `update` | runs one `KeyRingChange` and returns the saved record |
 
 ## What a change may do to a key

@@ -5,7 +5,7 @@
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/key-store.md, quickstart.md; MG-4756 merged
 
 **Tests**: requested. Every test uses a key store in memory and records in its own folder; T019 alone writes entries of its own below
-`MidiGenesis/test/<random>` in the Windows Credential Manager, and only the gate runs it.
+`MidiGenesis/test/real-store/` in the Windows Credential Manager, and only the gate and CI run it.
 
 ## Phase 1: Setup
 
@@ -54,7 +54,7 @@
 - [ ] T016 Build the touched targets and run the tests of quickstart.md
 - [ ] T017 Plant today's behaviour and record that each plant turns its test red: replace a stored key, undo by label, ignore a store that cannot answer, no store lock, no question after a deletion, import by the record only
 - [ ] T018 Renew the generated lists in a separate last commit
-- [ ] T019 Test the Windows stores' own answer below `MidiGenesis/test/<random>`, never below the person's prefix, and remove the entries at the end: the case `theStoreSaysWhetherAnythingIsStored` of tests/qt/test_credentials_multikey.cpp (nothing, a key, a damaged value, another key refused) and scenario 11 of `cli.r6_studio_keys` in tests/cli/studio/keys/keys_cli_check.cpp (lost record). Run by the gate only, not by agents; done when a gate log shows both
+- [ ] T019 Test the Windows stores' own answer below `MidiGenesis/test/real-store/`, never below the person's prefix, and remove the entries at the end: `real.windows_credential_store` in tests/qt/real_store/windows_real_store_check.cpp (MG-4831, amendments/001.md): nothing, a key, a damaged value, another key refused, a lost record. Run by the gate and CI only, not by agents; done when a gate log shows that it passed and was not skipped
 
 ## Phase 7: Repairs after the outside reading (2026-12-25)
 
@@ -65,9 +65,10 @@
 - [ ] T025 [US3] Ask before an entry without a check value is removed: `removalQuestion` in src/ai/keys/key_ring.cpp, `--confirm-delete` in src/cli/studio/studio_keys.cpp, the question in src/gui/keys_panel.cpp; cases in tests/cli/studio/keys/keys_race_check.cpp and test_keys_panel.cpp
 - [ ] T026 [US3] Say what happened to the stored key also when the disk did not confirm the record of a removal, in `removeKey` in src/ai/keys/key_ring.cpp, which the command and the panel both show; one case each in tests/ai/multikey/key_store_check.cpp, tests/cli/studio/keys/keys_race_check.cpp and tests/cli/studio/keys/test_keys_panel.cpp (FR-009)
 - [ ] T027 [US3] Decide on the record under the lock whether to ask, in `removeKey` in src/ai/keys/key_ring.cpp, and let the command and the panel ask on its refusal; one case each in key_store_check.cpp, keys_race_check.cpp and test_keys_panel.cpp (FR-009, story 3 scenario 14)
-- [ ] T028 [US3] Ask before every removal in `removeSelected` of src/gui/keys_panel.cpp, with the key's label and Cancel as the default (FR-009, story 3 scenario 15)
-- [ ] T029 [US3] Test it with the real question window and invented keys, `deleteAsksAndEnterKeepsTheKey` in tests/cli/studio/keys/test_keys_panel.cpp: Delete and then Enter, Esc or closing the window keeps the key; Delete and Yes remove only that key (SC-006)
+- [ ] T028 [US3] Ask before every removal in `removeSelected` of src/gui/keys_panel.cpp, with the key's label and "Keep the key" as the default (FR-009, story 3 scenario 15)
+- [ ] T029 [US3] Test it with the real question window and invented keys, `deleteAsksAndEnterKeepsTheKey` in tests/cli/studio/keys/test_keys_panel.cpp: Delete and then Enter, Esc or closing the window keeps the key; Delete and "Remove the key" remove only that key (SC-006)
 - [ ] T030 [US3] Get the owner's yes for the final question on the branch `feat/mg-4683-wording` (src/gui/keys_panel.cpp, owner text 15)
+- [ ] T031 [US1] End the label search of an import after 64 labels with `keyring.no_free_label` in src/cli/studio/studio_keys.cpp; a store with a key under every name in tests/cli/studio/keys/keys_race_check.cpp (FR-003, owner text 16)
 - [ ] T024 Plant each of these faults and record its red test: advice without asking the store, exact comparison of labels, deletion without comparison, deletion while "K1" is live, a silent list, a removal not confirmed by the disk that says nothing about the key, the question decided on an earlier read, a panel that removes at once
 
 ## Dependencies

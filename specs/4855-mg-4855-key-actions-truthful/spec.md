@@ -50,7 +50,8 @@ A person who already has a working key connects again with a new one, and someth
    where to remove it.
 3. **Given** a stored key, **When** a later step fails and everything is put back, **Then** the message says "Nothing was changed", and the earlier key is stored.
 4. **Given** the permission can't be saved, **When** the person connects, **Then** the connection fails, the new key is taken back, and the message names the permission.
-5. **Given** the permission was saved, **When** a later step fails and the permission can't be withdrawn, **Then** the message names it.
+5. **Given** the permission was saved, **When** a later step fails and the permission can't be withdrawn, **Then** the message says
+   that it may have been saved and where to take it back.
 6. **Given** a store that takes the new key and still reports a failure, **When** the person connects, **Then** the earlier key is stored again
    (or nothing, if there was none) and the message says "Nothing was changed"; if that can't be done, the message says so as in 1 and 2.
 7. **Given** scenario 6 with an earlier key, **When** the store can't be read afterwards, **Then** the message says that it is not known which
@@ -90,7 +91,10 @@ The person opens the AI settings or starts a request while the key store can't b
 
 - Storing the new key reports a failure, although the store has taken it: it is undone like a key that was stored.
 - The write back reports a failure, but the earlier key is there: nothing is reported as lost.
-- Saving the permission reports a failure, although it was saved: it is not withdrawn, and the message says that it could not be saved.
+- Saving the permission reports a failure, although it was saved: this permission is withdrawn like one that was saved, no other one is, and the message says
+  "Nothing was changed". If it can't be withdrawn either, the message is the one of story 1, scenario 5 (lead's ruling 490, 2026-12-28, after the outside
+  reader's finding; before, it stayed and the message said that it could not be saved).
+- The person had allowed Claude for this session only: that permission counts again after a failed connection, unless it was withdrawn meanwhile.
 - The settings can't be written back: the message names the settings to check.
 - Several things can't be put back: the message names each of them.
 - A computer without a supported key store: the texts are as before.
@@ -126,8 +130,8 @@ The person opens the AI settings or starts a request while the key store can't b
 - It doesn't protect against a program that ends while it connects (crash, power): the earlier key is only in memory until then, so it can be
   lost without a message. By that time Claude has accepted the new key. At the next start the person sees "A Claude key is stored"; it is the
   new one, with the earlier model and settings or the new ones, depending on the moment. To use the earlier key they enter it again.
-- It doesn't change how an old settings file is taken over: that can write its key over a stored one when the store can't be read. This needs
-  an id of its own.
+- It doesn't change how an old settings file is taken over: that can write its key over a stored one when the store can't be read. That is
+  MG-4962.
 - The key ring's commands are covered by MG-4683, and removing the single key by MG-4823.
 
 ## Assumptions

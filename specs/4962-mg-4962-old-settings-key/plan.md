@@ -50,7 +50,7 @@ src/qt/providersettings.cpp                   the rule
 include/midigenesis/qt/providersettings.h     secretsKept in the report
 src/gui/panels.cpp                            the line below the state of the key
 docs/guides/privacy-security.md               the case in which a key stays in the file
-tests/qt/test_provider_settings.cpp           migrationLosesNoKeyWhenTheStoreFails, migrationLosesNoKeyWhenTheStoredValueIsUnusable
+tests/qt/test_provider_settings.cpp           migrationLosesNoKeyWhenTheStoreFails, migrationLosesNoKeyWhenTheStoredValueIsUnusable, aKeptKeyIsNeverReadAsAModelOrAnAddress
 tests/gui/test_provider_panel.cpp             aKeyLeftInTheSettingsFileIsNamed, aKeyLeftBesideAnUnusableStoredValueIsNamed
 ```
 
@@ -59,6 +59,7 @@ tests/gui/test_provider_panel.cpp             aKeyLeftInTheSettingsFileIsNamed, 
 ## Design
 
 The rule for each key-like value is the table in [data-model.md](data-model.md). A value that stays is registered as a secret, so the studio's texts mask it.
+It keeps its name: the take-over of old model ids and the address passes over it, and reading the settings gives an empty model id or address for a value that looks like a key.
 
 The panel adds its line only while no usable key is stored. As soon as the person saves one, the line would be wrong: the next start then removes the old key.
 

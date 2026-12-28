@@ -88,6 +88,10 @@ usable key. The person still has the old key afterwards, and the Models panel sa
   removed, as before.
 - A computer whose key store never works: the message is there at each start. The person can remove the line from the file or use a key file.
 - The person saves a key in the studio while the old one is still in the file: the message goes away, and the next start removes the old key.
+- The key stands under one of the three names from which an old file's model ids and address are taken over (`claude/model`, `llm/model`, `llm/endpoint`), or
+  in a model or address field of today: it stays there under its name. It isn't taken over as a model id or an address, no field of the studio shows it, and
+  saving the settings with that field empty doesn't remove it. When the person enters another model or address into that very field, it replaces the key.
+- The person removes the unusable stored value while the studio runs: the store works and holds nothing, so the notice only says what is left to do.
 
 ## Requirements *(mandatory)*
 
@@ -108,6 +112,8 @@ usable key. The person still has the old key afterwards, and the Models panel sa
   not take it. Make the key store work again (for example, unlock it) and start MidiGenesis again, or save a key here. The next start then removes it from the file.`
 - The same place, when the store holds something that isn't a usable key: `A Claude key from older settings is still in the settings file as plain text, because
   the stored value was not overwritten. Save a key here, or remove the stored value, and start MidiGenesis again. That start then removes it from the file.`
+- The same place, when the store works by now, holds nothing and had not refused the key (new on 2026-12-28, waits for the owner's yes): `A Claude key from older settings is still in the
+  settings file as plain text. Start MidiGenesis again, or save a key here. The next start then removes it from the file.`
 - In the privacy guide: `If the key store can't be read, refuses the key or holds something that isn't a usable key, a usable key stays in the settings file until a
   later start can move it or finds a usable stored key; the Models panel says so. Nothing stored is overwritten.`
 

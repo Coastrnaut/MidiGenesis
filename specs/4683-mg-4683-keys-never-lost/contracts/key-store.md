@@ -16,6 +16,7 @@
 | Code | When | Exit code of `studio keys` | Record | Stored key |
 |---|---|---|---|---|
 | `keyring.label_stored` | another value is stored under the label | 7 | unchanged | unchanged |
+| `keyring.no_free_label` | an import asked about 64 labels and another key is stored under each | 7 | unchanged | unchanged |
 | `keyring.store_unreadable` | the store cannot say | 3 | unchanged | unchanged |
 | `keyring.store_busy` | the store's lock was not free within 5 seconds | 3 | unchanged | unchanged |
 | `keyring.duplicate_label` | the label is or was in the ring, in any upper and lower case | 7 | unchanged | unchanged |

@@ -30,7 +30,8 @@ No one was asked; each answer is a documented default that can be changed later.
 - Q: Must a made-up key look different from a real one for the test store? → A: Yes, it starts with `sk-ant-test-`, as the tests' keys
   already do. A rule on the key itself holds even when a person switches the test store on by mistake (FR-004).
 - Q: What happens when only a part of the test settings is there? → A: With a valid test name prefix the command is refused. Without
-  one the other two settings change nothing, and MG-4741's guard protects the person's keys in a test run (FR-003, FR-011).
+  one the other two settings open no test store; in a test run MG-4741's guard protects the person's keys, and the default store holds
+  nothing (FR-003, FR-011, FR-015).
 - Q: How is "only in the gate and in CI" recognised? → A: By a mark that the gate sets for its own test steps, and by the mark GitHub
   sets for each job. Both are looked at when the test starts, so a build folder that a gate used before gives no later permission (FR-006).
 - Q: Does the clean-up look for entries that killed runs of the old ten tests left earlier? → A: No. It removes only names of the
@@ -74,7 +75,8 @@ never end up in a plain file through it.
 1. **Given** the test store is on, **When** a key without the made-up mark is added or imported, **Then** it is refused with
    `cred.test_keys_only`, no entry is made in the key-ring record, and no file holds any part of the key.
 2. **Given** a valid test name prefix without the test-run mark or without a test record, **When** a key command starts, **Then** it is refused with
-   `studio.host.no_key_store` and neither the test store nor the real store is used.
+   `studio.host.no_key_store` and neither the test store nor the real store is used. The one exception is the real-store test of story 3: in a
+   test run without a test record it asks for the real Windows store below the test name with a setting of its own (FR-007).
 3. **Given** none of the test settings, **When** a person uses the key commands, **Then** everything works as before.
 4. **Given** the test store is on, **When** any key command names a record outside the test's folder with `--ledger`, **Then** it is refused with
    `keyring.test_record_only`, the record keeps its bytes, and nothing from it is shown.

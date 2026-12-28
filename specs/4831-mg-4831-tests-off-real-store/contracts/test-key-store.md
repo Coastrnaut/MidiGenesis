@@ -15,7 +15,7 @@
 | Code | Exit | When | Message |
 |---|---|---|---|
 | `studio.host.no_key_store` | 7 | a valid prefix without the test-run mark | "a test key prefix works only in a test run (MG_NO_LIVE_CALLS=1)" |
-| `studio.host.no_key_store` | 7 | a valid prefix without a test record | "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; tests never use this computer's key store" |
+| `studio.host.no_key_store` | 7 | a valid prefix without a test record | "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; no key store was opened" |
 | `cred.test_keys_only` | 5 | a key without the made-up mark | "this test key store takes only made-up keys that start with sk-ant-test-; the key was not stored" |
 | `keyring.test_record_only` | 7 | with a test store: the record is outside the test's folder, or it is the person's | "this is a test key store: it works only with a key-ring record inside the test's own folder, so the record was not opened. To use your own keys, remove MIDIGENESIS_KEYRING_TEST_PREFIX from the environment" |
 

@@ -24,7 +24,7 @@ with the one it stored before it deletes. The order of the steps, the way back a
 
 **Project Type**: desktop app, command line and library
 
-**Performance Goals**: at most 64 store reads per imported key
+**Performance Goals**: the store is asked about at most 64 labels per imported key
 
 **Constraints**: 5 s wait for each lock; Qt-free core; no key text in any message; no test touches the real key store
 
@@ -77,8 +77,8 @@ still holds exactly that key.
 
 ### Import
 
-For each new key: (1) a label of the prefix that already holds this key, numbers 1 to 64; (2) the first number that is neither in the record
-nor in the store. All of it runs inside `apply`, on the fresh record. A store that cannot answer ends the import before anything is stored.
+For each new key, among the first 64 labels of the prefix that are not in the record: (1) the one that already holds this key; (2) the first one
+under which the store holds nothing. Without either the import is refused (`keyring.no_free_label`). All of it runs inside `apply`, on the fresh record. A store that cannot answer ends the import before anything is stored.
 
 ### Removal and leftovers
 

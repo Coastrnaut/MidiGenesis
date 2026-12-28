@@ -37,7 +37,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 
 - Q: In which order does a removal touch the two halves? → A: As every change: check, save the record, then store or delete the credential, all under the lock; when the credential step fails, the record is put back. A program that dies in between leaves something `keys list` and the panel show: after an add an entry "credential missing", after a removal the notice that a key is still stored under a removed entry. (Changed after the outside reading; before, the credential came first.)
 - Q: Is a change refused when the record changed at all meanwhile, or only when the change no longer applies? → A: Only when it no longer applies. Refusing on any difference would make people type the key again for nothing.
-- Q: What happens when a cost cannot be booked because the lock is busy? → A: As for any booking that cannot be written today: the worst case stays reserved in the record, the session says so and sends nothing more. A busy lock before a request only refuses that request: nothing was sent and nothing is lost.
+- Q: What happens when a cost cannot be booked because the lock is busy? → A: As for any booking that cannot be written today: the worst case stays reserved in the record, the session says so and sends nothing more. A busy lock before a request stops the run too: that request is not sent, the session says so, and nothing is lost. (Changed 2026-12-28 for the join of gate 13, see below; before, only that request was refused.)
 - Q: What does a paid session do when a booking is in place but the disk did not confirm it? → A: It says that the cost is booked and stops, because the next change could be lost the same way. A reservation that is not confirmed sends nothing; it stays reserved, and the message names the amount and the key.
 - Q: Is the real-validation tool, which keeps a paid session on the ring, in scope? → A: Yes. It is the only program that opens such a session today, so without it the largest gap would stay.
 - Q: How long is a short wait? → A: 5 seconds for every writer. A change holds the lock for milliseconds; the time covers a slow disk or a virus scanner.
@@ -167,7 +167,7 @@ or refused, the table shows the ring as it is now.
 - **FR-001**: Every program that changes the key-ring record MUST do so through one shared operation that takes the record's lock,
   reads the record again, applies one change to that fresh copy, checks the ring's rules, saves atomically and releases the lock.
   This covers `studio keys add`, `remove`, `caps`, `terms` and `import`, the three actions of the Keys panel, and every write of a
-  paid session on the key ring.
+  paid session on the key ring. A session that follows the file does the same steps itself, under the same lock (MG-5239).
 - **FR-002**: The lock MUST NOT be held while a person types, pastes or is asked something, nor while a request is sent.
 - **FR-003**: A change MUST be refused, with the record unchanged, when it would lower a key's recorded spend, drop a key or a
   rollover entry, or make a removed key live again. A key's reservation may only go down when a cost is settled.

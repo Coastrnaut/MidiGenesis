@@ -6,8 +6,9 @@
 
 ## Summary
 
-The seven Qt tests get the Windows store over MG-4741's stand-in for the Windows calls. The four tests of the real program use its test
-key store, which macOS and Linux already have and Windows gets now; it takes only made-up keys. One small program checks the two real Windows
+Five tests get the Windows store over MG-4741's stand-in for the Windows calls (T003). The practice run in `test_real_validation_connect` gets
+a store in memory (T004). The five tests of the real program (the three `cli.r6_studio_keys*`, `backlog.mg_4535.ac02` and
+`cli.r6_studio_catalog_sufficiency`) use its test key store, which macOS and Linux already have and Windows gets now; it takes only made-up keys. One small program checks the two real Windows
 stores; a CMake script starts it only in the gate and in CI. A CMake check keeps every other test source away from the real store.
 Contract: [contracts/test-key-store.md](contracts/test-key-store.md).
 

@@ -64,7 +64,9 @@ tests/gui/claude_key_routes_check.cpp, test_connect_claude_dialog.cpp
 **Before**: `storeKey` reads the earlier key. If it gets nothing, it asks the store whether something is there. "Can't tell" and "there, but not readable" refuse; only
 "nothing there" goes on. So the undoing deletes only when the store had said that nothing was there.
 
-**The permission**: `recordConsent` looks at the permission store's last error. A failed save is a failed step and leaves nothing to withdraw.
+**The permission**: `recordConsent` looks at the permission store's last error. A failed save is a failed step. The permission store
+remembers which permission it wrote and when. The undoing takes back that one only, looks whether it is gone, and puts back a permission for this session
+that it had replaced. After a failed save it first looks whether the permission is there at all; a damaged store gives no permission.
 
 **After**: `rollback` checks the withdrawal, the settings file and the key. For the key it asks the store when the write or delete reports a failure, because a store can
 report a failure and still have done it. The result lists everything that isn't as before.

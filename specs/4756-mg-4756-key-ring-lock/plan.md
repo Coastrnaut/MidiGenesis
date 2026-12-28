@@ -7,9 +7,9 @@
 ## Summary
 
 One function, `ai::updateKeyRingLedger`, takes the lock of the record file, reads the record, applies one change, checks it, does
-the save, then the credential step, and puts the record back when that step failed. All nine writers call it: five `studio keys`
-commands, three Keys panel actions and the paid session (through `KeyRingStore`). The contract is in
-[contracts/key-ring-update.md](contracts/key-ring-update.md).
+the save, then the credential step, and puts the record back when that step failed. Eight of the nine writers call it: five `studio keys`
+commands and three Keys panel actions. The ninth, the paid client, follows the file (MG-5239): its session takes the same lock and does the
+same steps itself. The contract is in [contracts/key-ring-update.md](contracts/key-ring-update.md).
 
 ## Technical Context
 

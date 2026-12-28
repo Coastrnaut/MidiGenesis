@@ -33,6 +33,8 @@ A box is ticked only when the thing is built and its test has passed.
 
 - [ ] T013 [US2] Keep the usable old key when the stored value isn't a usable key, with a fitting line in the panel, in `src/qt/providersettings.cpp` and `src/gui/panels.cpp` (FR-002, FR-003)
 - [ ] T014 [US2] Test it, with both ways out (the person saves a key, or removes the stored value), in `tests/qt/test_provider_settings.cpp` and `tests/gui/test_provider_panel.cpp` (SC-001, SC-002, SC-004)
+- [ ] T015 [US2] Leave a key that stays under its name: no take-over as a model id or address, not read as one, not replaced by an empty field, in `src/qt/providersettings.cpp`; test all three old names and today's fields in `tests/qt/test_provider_settings.cpp` (FR-002, FR-004, edge cases)
+- [ ] T016 [US2] Say only what is left to do when the store works by now and holds nothing, in `src/gui/panels.cpp`; test it with the stored value removed in `tests/gui/test_provider_panel.cpp` (FR-003, edge cases)
 
 ## Phase 5: Polish
 

@@ -35,8 +35,8 @@
 **Independent test**: `backlog.mg_4756.session`
 
 - [ ] T010 [P] [US2] Write the `session` part of tests/ai/multikey/key_ring_update_check.cpp: two sessions booking on one key, a cap lowered and a key removed under an open session, a busy lock while booking, a stale copy refused
-- [ ] T011 [US2] Run every `KeyRingSession` change through `KeyRingStore` in src/ai/keys/key_ring.cpp, with the decision of `preflight` on the fresh record
-- [ ] T012 [US2] Open the paid session of tests/tools/real_validation.cpp with a `KeyRingStore`, keeping its record-failure note; the slot `otherProgram` of tests/qt/fs/fsa_route.cpp (`fullsong.fsa_other_program`) lowers a cap during a mock run
+- [ ] T011 [US2] Run every `KeyRingSession` change through `KeyRingStore`, or under the lock of the file it follows, in src/ai/keys/key_ring.cpp, with the decision of `preflight` on the fresh record
+- [ ] T012 [US2] Let the paid session of tests/tools/real_validation.cpp follow the file (MG-5239), keeping its record-failure note; the slot `otherProgram` of tests/qt/fs/fsa_route.cpp (`fullsong.fsa_other_program`) lowers a cap during a mock run
 
 ## Phase 5: User Story 3 - A refused change is said and leaves the two halves together (P1)
 

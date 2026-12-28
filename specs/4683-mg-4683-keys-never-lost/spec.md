@@ -180,7 +180,8 @@ A person removes a key and one of the two steps fails.
   `keyring.label_stored`, the exit code of a refusal, and a message that says to choose another label, and when the old key may be deleted.
   A label that differs from one in the record only in upper and lower case is refused too, a removed entry's included, with
   `keyring.duplicate_label`; an import passes over it.
-- **FR-003**: `keys import` MUST pass over labels under which another key is stored and use the next free one.
+- **FR-003**: `keys import` MUST pass over labels under which another key is stored and use the next free one. It MUST ask the store about at most
+  64 labels for each key; when none of them is free, the import MUST be refused with `keyring.no_free_label` and change nothing.
 - **FR-004**: When exactly the given key is already stored under the label, the entry MUST be made without writing to the store,
   and the person MUST be told. `keys import` MUST prefer such a label for that key.
 - **FR-005**: When the store cannot say whether a label is in use, nothing MUST be stored or changed; the message says so.
@@ -247,6 +248,8 @@ New wording a person can see:
 14. Before an entry from an older version is removed: `the entry "k1" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every ring on this computer`; command: `; nothing was changed. To do it, add --confirm-delete`; panel: the same two sentences as the second paragraph of MG-4864's question
 15. Before every other removal in the panel, as the second paragraph of MG-4864's question: `The stored key is deleted on this computer for every ring
     and can't be brought back, unless this ring didn't add it or another entry uses it.`
+16. An import that finds no free label: `no label up to "key-64" is free: another key is stored under each of the 64 labels that were tried, or one that could not be
+    compared with yours. Give another --label-prefix; nothing was changed`
 
 The other wording of a failed removal and of leftovers is MG-4756's.
 
@@ -280,16 +283,13 @@ per store:
 | Store | Test of the answer |
 |---|---|
 | Linux Secret Service, macOS Keychain (studio) | yes, over a pretend keyring: stored, not found, locked, unavailable, failed |
-| Windows Credential Manager (studio, and separately the command line) | **none has run yet**. T019 adds them |
+| Windows Credential Manager (studio, and separately the command line) | **none has run yet**. MG-4831's `real.windows_credential_store` adds them, in the gate and in CI ([amendment 001](amendments/001.md), T019) |
 | macOS Keychain (command line) | none; the rule of 2026-12-07 forbids test entries in the person's Keychain |
 
-- All other tests of this feature use a store in memory. They prove the rule, not the Windows answer. MG-4831 (a store in memory) does
-  not change that.
-- Without T019 the gate shows one thing only: the command line's Windows store answers "nothing is stored" for a new label, because
-  `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction` and `cli.r6_studio_keys_import` add keys below `MidiGenesis/test/<random>`. It
-  shows nothing about "something is stored", and nothing at all about the studio's Windows store.
-- With T019 the gate shows, for both Windows stores, "nothing", "a key" and that another key is refused; for the studio's store
-  also "a damaged value".
+- All other tests of this feature use a store in memory. They prove the rule, not the Windows answer. Since MG-4831 that also holds
+  for `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import` and `test_credentials_multikey`: they show nothing about the Windows store.
+- `real.windows_credential_store` shows, for both Windows stores, "nothing", "a key" and that another key is refused; for the studio's store
+  also "a damaged value". Outside the gate and CI it is reported as skipped.
 - A fault of the Windows Credential Manager cannot be caused on purpose. That a fault is not taken for "nothing" is read in the code,
   and tested only with the pretend stores.
 
@@ -320,5 +320,5 @@ per store:
   key store again when the store reports a fault (lead's ruling, 2026-12-26).
 - MG-4874 builds on this feature. There a missing key-ring record counts as lost while a key is stored (lead's ruling, 2026-12-26). Here such a
   record is still read as an empty ring, and the list says so.
-- Tests use a key store in memory and records in their own folder. The exception is T019: entries below `MidiGenesis/test/<random>` in the
-  Windows Credential Manager, removed at the end, run only by the gate.
+- Tests use a key store in memory and records in their own folder. The exception is T019, shown by MG-4831's `real.windows_credential_store`:
+  entries below `MidiGenesis/test/real-store/` in the Windows Credential Manager, removed at the end, run only by the gate and CI.

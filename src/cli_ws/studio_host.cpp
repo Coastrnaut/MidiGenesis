@@ -618,7 +618,7 @@ Result<studio::KeyRingAccess> openTestKeyRing(const std::string& prefix) {
         return a;
     }
 #endif
-    return R::fail("studio.host.no_key_store", "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; tests never use this computer's key store");
+    return R::fail("studio.host.no_key_store", "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; no key store was opened");
 }
 
 Result<studio::KeyRingAccess> openKeyRing() {
