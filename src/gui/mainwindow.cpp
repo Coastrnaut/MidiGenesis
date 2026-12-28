@@ -764,10 +764,7 @@ void MainWindow::build() {
                 a->setChecked(recorder_->armed());
             }
             if (recorder_->hasPendingTake() && !recorder_->recording()) {
-                if (!takeReview_) takeReview_ = new TakeReviewDialog(recorder_, this);
-                takeReview_->refresh();
-                takeReview_->show();
-                takeReview_->raise();
+                showTakeReview();
             }
         });
     }
@@ -3992,6 +3989,41 @@ bool MainWindow::mayLoseSessionAnswer() {
 // MG-4802: an answer of a paid Compose that has no file: it was refused by a safety check, or the write failed. The question of the
 // other AI windows (MG-4260), with the answer in view.
 // When the studio has only waited for a batch since the person gave these answers up (MG-4850), it asks about newer ones only.
+void MainWindow::showTakeReview() {
+    if (!takeReview_) takeReview_ = new TakeReviewDialog(recorder_, this);
+    takeReview_->refresh();
+    takeReview_->show();
+    takeReview_->raise();
+}
+// MG-4461: a take that waits is stored nowhere, so closing asks first. A recording that still runs is stopped; without a note there is
+// nothing to ask about.
+bool MainWindow::mayLoseRecordedTake() {
+    if (!recorder_) return true;
+    if (recorder_->recording()) (void)recorder_->stop();
+    if (!recorder_->hasPendingTake()) return true;
+    QMessageBox box(QMessageBox::Warning, tr("A recording isn't decided yet"),
+                    tr("%n recorded note(s) for the track %1 are only in this window. If you close the studio now without keeping them, "
+                       "they are lost.", nullptr, int(recorder_->pendingTake().size())).arg(recorder_->takeTrackName()),
+                    QMessageBox::NoButton, this);
+    box.setObjectName("recordedTakeDropBox");
+    auto* keep = box.addButton(tr("Keep recording"), QMessageBox::AcceptRole);
+    auto* discard = box.addButton(tr("Discard recording"), QMessageBox::DestructiveRole);
+    auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
+    box.setDefaultButton(back);
+    box.setEscapeButton(back);
+    box.exec();
+    QString why;
+    if (box.clickedButton() == discard) {
+        recorder_->discard();
+    } else if (box.clickedButton() != keep || !recorder_->keep(false, 0, 0, &why)) {  // kept as played, as the review window does it
+        showTakeReview();
+        statusBar()->showMessage(why.isEmpty() ? tr("Not closed: a recording waits for your decision.")
+                                               : tr("Not closed: the recording was not kept: %1").arg(why));
+        return false;
+    }
+    if (takeReview_) takeReview_->close();
+    return true;
+}
 bool MainWindow::mayLosePlans() {
     const auto same = [](const KeptPlan& a, const KeptPlan& b) { return a.when == b.when && a.text == b.text; };
     if (closesAfterBatch_ && std::all_of(unsavedPlans_.begin(), unsavedPlans_.end(), [&](const KeptPlan& p) {
@@ -4034,6 +4066,10 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     }
     if (!mayLosePlans()) {
         statusBar()->showMessage(tr("Not closed: an answer of the AI is only in this window."));
+        e->ignore();
+        return;
+    }
+    if (!mayLoseRecordedTake()) {
         e->ignore();
         return;
     }

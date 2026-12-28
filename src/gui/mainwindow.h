@@ -615,6 +615,8 @@ private:
     std::vector<KeptPlan> allKeptPlans() const;                   // the files and what only the window holds, newest first
     void plansUsed(const std::vector<KeptPlan>& plans);           // their song is in place
     void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
+    bool mayLoseRecordedTake();                                   // MG-4461: closing asks about a take neither kept nor discarded
+    void showTakeReview();
     bool mayLosePlans();                                          // closing: asks about each answer that has no file
     std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
     std::vector<KeptPlan> plansGivenUp_;                          // the ones that the last closing question let go

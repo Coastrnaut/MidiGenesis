@@ -901,7 +901,7 @@ opens no other device and never changes the song (MG-2554; tested on mock ports 
 (<kbd>Ctrl+Shift+R</kbd>) starts and ends it. A recording then waits in its own window until you keep or discard it. **Keep
 recording** always writes into the track that was armed when the recording started, also when you switched the arm off or armed
 another track meanwhile. When that track is gone or locked, or another song is open, nothing is written and the recording waits.
-Closing the studio drops a recording that waits, without a question.
+Closing the studio asks about a recording that waits.
 
 ### Piano roll
 

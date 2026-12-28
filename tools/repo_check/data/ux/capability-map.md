@@ -214,6 +214,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionCountIn1` | action | Transport > Count-in > Count-in 1 bar | Edit | Both | Transport menu > Count-in > Count-in 1 bar | 2 | MG-1573 one bar of click before the take |
 | `actionCountIn2` | action | Transport > Count-in > Count-in 2 bars | Edit | Both | Transport menu > Count-in > Count-in 2 bars | 2 | MG-1573 two bars of click before the take |
 | `actionCountInDrums` | action | Transport > Count-in > Count-in drums | Edit | Both | Transport menu > Count-in > Count-in drums | 2 | MG-1573 adds kick and hi-hat to the click; external MIDI output only |
+| `recordedTakeDropBox` | control | Main window (question before it closes) | Global | Both | Shown when the window closes while a recording waits for Keep or Discard | 0 | MG-4461 question before a recorded take is lost |
 | `takeReviewDialog` | control | Review recording dialog (non-modal, after Stop) | Edit | Both | Shown when recording stops; Transport > Record | 0 | MG-522 raw notes, quantize preview, keep or discard |
 | `takeSummary` | control | Review recording dialog | Edit | Both | Review recording (summary line) | 0 | MG-522 note count and input-lost note |
 | `takeQuantizeGrid` | control | Review recording dialog | Edit | Both | Review recording > Quantize grid | 1 | MG-522: 1/4..1/32, default 1/16; preview only |

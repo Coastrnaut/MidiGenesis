@@ -52,6 +52,7 @@ public:
     int ppq() const { return doc_->comp().timeMap.ppq(); }
     bool hasPendingTake() const { return !pending_.empty(); }
     const std::vector<Note>& pendingTake() const { return pending_; }
+    QString takeTrackName() const { return takeFrom_.trackName; }  // MG-5279: the track the take was played for
     Tick pendingStartTick() const { return pendingStart_; }
     std::vector<Note> quantizedPreview(Tick grid, int strengthPercent) const;
     // One document step labelled "Record notes" (raw) or "Record notes (quantized)", into the track that was armed when the
