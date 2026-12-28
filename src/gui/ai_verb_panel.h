@@ -41,6 +41,10 @@ class AiVerbPreview;
 class NetworkModeButton;
 class ProofEPanel;
 
+// MG-5231 FR-017: a stored answer is shown in one AI verbs panel per opening; the window releases the claims at each opening.
+bool claimKeptAnswer(const QString& file);
+void releaseKeptAnswerClaims();
+
 class AiVerbPanel : public QWidget {
     Q_OBJECT
 public:

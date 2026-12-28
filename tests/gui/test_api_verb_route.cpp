@@ -828,6 +828,79 @@ private slots:
         installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {});
     }
 
+    // MG-5231 FR-017 (fault 5): a second panel built after the first never shows the same answer, so it can't be applied twice.
+    void secondPanelDoesNotShowIt() {
+        QTemporaryDir dir;
+        Song s;
+        const std::string id = s.svc->info().id.str();
+        const QString replies = QDir(dir.path()).filePath(QStringLiteral("projects/%1/replies").arg(QString::fromStdString(ar::projectKey(id))));
+        QVERIFY(QDir().mkpath(replies));
+        {
+            QFile f(QDir(replies).filePath(QStringLiteral("api-call-5.txt")));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("one answer");
+        }
+        auto p = provider("CHART v1");
+        installApiVerbTransport([] { return true; }, [p, folder = dir.path()] { return route(p, folder); }, [] {});
+        releaseKeptAnswerClaims();  // a new opening
+        AiVerbPanel first(*s.svc, "main");
+        AiVerbPanel second(*s.svc, "main");
+        QCOMPARE(first.answerBox()->shownText(), QStringLiteral("one answer"));
+        QVERIFY(!second.answerBox()->hasAnswer());
+        installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {});
+    }
+
+    // MG-5231 FR-016 (fault 4): with no applicable answer waiting, a refused text is shown once and then marked seen.
+    void refusedShownOnceThenSeen() {
+        QTemporaryDir dir;
+        Song s;
+        const std::string id = s.svc->info().id.str();
+        const std::filesystem::path project = std::filesystem::path(dir.path().toStdWString()) / "projects" / ar::projectKey(id);
+        std::filesystem::create_directories(project / "replies");
+        std::ofstream(project / "replies" / "api-call-2.txt", std::ios::binary) << "refused words";
+        appendLine(project / "calls.jsonl",
+                   R"({"schema":"mg.studio_api_call/1","event":"answer","call":2,"id":"api-call-2","state":"refused","stored":true,"sha256":"x","bytes":13,"at":1})");
+        auto p = provider("CHART v1");
+        installApiVerbTransport([] { return true; }, [p, folder = dir.path()] { return route(p, folder); }, [] {});
+        releaseKeptAnswerClaims();
+        AiVerbPanel panel(*s.svc, "main");
+        QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("refused words"));
+        QVERIFY(std::filesystem::exists(project / "replies" / "api-call-2.used.txt"));  // seen: it doesn't come back
+        QVERIFY(ar::unusedAnswers(std::filesystem::path(dir.path().toStdWString()), id).empty());
+        QCOMPARE(p->calls(), 0);
+        installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {});
+    }
+
+    // MG-5231 FR-014 (fault 1): songs without a workspace share the key "studio-song"; an answer stored under it is never put into
+    // another song. The opening names the folder only.
+    void sharedKeyNotBroughtBack() {
+        QTemporaryDir d;
+        const QString apiFolder = d.filePath("claude-api");
+        const std::filesystem::path replies = std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey("studio-song") / "replies";
+        std::filesystem::create_directories(replies);
+        std::ofstream(replies / "api-call-1.txt", std::ios::binary) << "answer of song A";
+        auto p = provider("CHART v1");
+        installApiVerbTransport([] { return true; }, [p, apiFolder] { return route(p, apiFolder); }, [] {});
+        const QString file = d.filePath("song-b.mgproj");
+        Composition c;
+        c.title = "Song B";
+        QVERIFY(saveProject(file.toStdString(), c).ok());
+        {
+            MainWindow w(windowOptions(d));
+            QVERIFY(w.openProject(file).ok());
+            QVERIFY(w.unusedApiAnswers().empty());
+            const QString status = w.statusBar()->currentMessage();
+            QVERIFY2(status.contains(QStringLiteral("They aren't shown, because those songs share one record.")), qPrintable(status));
+            QVERIFY2(status.contains(QDir::toNativeSeparators(QString::fromStdWString(replies.wstring()))), qPrintable(status));
+            for (AiVerbPanel* panel : w.findChildren<AiVerbPanel*>()) QVERIFY(!panel->answerBox()->hasAnswer());
+            w.close();
+        }
+        ApiRouteVerbTransport t(route(p, apiFolder), [](const ar::Preview&, const QString&) { return true; });
+        QVERIFY(t.keptAnswers("studio-song").empty());
+        QCOMPARE(p->calls(), 0);
+        installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {});
+    }
+
     void notWritableStaysInWindow() {
         QTemporaryDir dir;
         Song s;

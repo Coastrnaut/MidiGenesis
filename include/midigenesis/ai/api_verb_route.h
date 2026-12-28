@@ -121,8 +121,10 @@ struct UnusedAnswer {
     std::string callId;   // api-call-<n>
     std::string text;     // empty when it can't be read
     std::string problem;  // empty, or why the file can't be read
+    std::string state;    // whole | cut_off | refused from its answer line; empty when the line is missing
+    bool applicable = true;  // whole, or no answer line: it may be applied; cut_off and refused never are
 };
-// The song's stored answers that aren't used, newest first. Reads only.
+// The song's stored answers that aren't used: the applicable ones first, each group newest first. Reads only.
 std::vector<UnusedAnswer> unusedAnswers(const std::filesystem::path& folder, const std::string& projectId);
 // Marks a stored answer used by renaming `api-call-<n>[-k].txt` to `<same>.used.txt`. Only a file with such a name in a `replies`
 // folder is renamed; false when it isn't one or the rename failed (it is then offered again).

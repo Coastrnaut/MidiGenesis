@@ -747,8 +747,67 @@ void answerStoredFirstCase() {
     fs::create_directories(otherReplies);
     { std::ofstream(otherReplies / "api-call-9.txt", std::ios::binary) << "other song"; }
     forgetAnswers(d, kProject);
-    EXPECT(!fs::exists(replies) && fs::exists(otherReplies / "api-call-9.txt") && fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
+    EXPECT(fs::exists(replies / "call-1.txt") && !fs::exists(replies / (nine.callRecordId + ".used.txt")) && fs::exists(otherReplies / "api-call-9.txt") && fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));  // only api-call-* go
     EXPECT(unusedAnswers(d, kProject).empty());
+}
+
+// MG-5231 FR-015 (outside reading, fault 3): a kill between the answer file and its answer line leaves the call open with its
+// paid answer on disk. The keyed resend check finds the file and refuses; a `replies` that can't be looked at refuses too.
+void resendAfterAnswerFileCase() {
+    const fs::path d = freshDir("resend_after_answer_file");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {failReply(FailureKind::Cancelled, "cancelled", 0), okReply("never")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    r->failNextCloseForTest();
+    p->during = [&] { r->cancel(); };
+    const SendOutcome first = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    p->during = nullptr;
+    const fs::path project = d / "projects" / projectKey(kProject);
+    std::string key;
+    for (const auto& l : lines(project / "calls.jsonl"))
+        if (l["event"].asString() == "open" && l["id"].asString() == first.callRecordId) key = l["resend_key"].asString();
+    EXPECT(!key.empty() && !answerLine(lines(project / "calls.jsonl"), first.callRecordId));
+    fs::create_directories(project / "replies");
+    { std::ofstream(project / "replies" / (first.callRecordId + ".used.txt"), std::ios::binary) << "paid answer"; }
+    const SendOutcome no = r->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(!no.providerCalled && p->seen.size() == 1 && no.failureCode == "route.api.resend_answered");
+    EXPECT(no.failureText.find("nothing was sent") != std::string::npos);
+    // a `replies` that can't be looked at: a refusal too
+    fs::remove_all(project / "replies");
+    { std::ofstream(project / "replies", std::ios::binary) << "a file in the folder's place"; }
+    const SendOutcome unsure = r->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(!unsure.providerCalled && p->seen.size() == 1 && unsure.failureCode == "route.api.resend_answers_unreadable");
+}
+
+// MG-5231 FR-016 (fault 4): the newest applicable answer comes first; a newer refused or cut-off text never hides it.
+void unusedAnswersOrderCase() {
+    const fs::path d = freshDir("unused_answers_order");
+    auto p = std::make_shared<ScriptProvider>();
+    StructuredResponse refused = failReply(FailureKind::MalformedResponse, "response.encoding", 0);
+    refused.refusedText = "refused words";
+    StructuredResponse cut = okReply("half");
+    cut.stopReason = StopReason::MaxTokens;
+    p->script = {okReply("whole answer"), refused, cut};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    for (int i = 0; i < 3; ++i) (void)r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const auto u = unusedAnswers(d, kProject);
+    EXPECT(u.size() == 3);
+    if (u.size() == 3) {
+        EXPECT(u[0].text == "whole answer" && u[0].applicable && u[0].state == "whole");
+        EXPECT(u[1].callId == "api-call-3" && !u[1].applicable && u[1].state == "cut_off");
+        EXPECT(u[2].callId == "api-call-2" && !u[2].applicable && u[2].state == "refused");
+    }
+    // a file without an answer line (a kill between the two) counts as applicable, its state unknown
+    const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
+    { std::ofstream(replies / "api-call-9.txt", std::ios::binary) << "unknown state"; }
+    const auto v = unusedAnswers(d, kProject);
+    EXPECT(!v.empty() && v[0].callId == "api-call-9" && v[0].applicable && v[0].state.empty());
+    // forgetting removes only this route's answer files
+    { std::ofstream(replies / "notes.txt", std::ios::binary) << "not an answer"; }
+    forgetAnswers(d, kProject);
+    EXPECT(fs::exists(replies / "notes.txt") && unusedAnswers(d, kProject).empty());
 }
 
 // MG-4105: the studio retires a route session dropped after a network change; a kept preview or Proof E transport that
@@ -837,7 +896,8 @@ void retireCase() {
 void keyedResendCase() {
     const fs::path d = freshDir("keyed_resend");
     auto p = std::make_shared<ScriptProvider>();
-    p->script = {okReply("first"), okReply("again"), okReply("answered")};
+    // MG-5231: the first call brings no text (a text would be stored and its answer line would refuse the resend).
+    p->script = {failReply(FailureKind::Cancelled, "cancelled", 0), okReply("again"), okReply("answered")};
     auto r = make(p, options(d));
     EXPECT(r->grantConsent(kProject).ok());
     const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
@@ -894,8 +954,18 @@ void keyedResendCase() {
         r5->failNextCloseForTest();
         const SendOutcome paid = r5->send(kProject, kText, mg::ai::SongContent::noSong());
         EXPECT(paid.ok && p5->seen.size() == 1);
+        // MG-5231: an older copy of calls.jsonl without the answer line, and no answer file: only the cost record shows the end.
+        const fs::path calls5 = d5 / "projects" / projectKey(kProject) / "calls.jsonl";
+        {
+            std::string kept;
+            for (const auto& l : lines(calls5))
+                if (l["event"].asString() != "answer") kept += l.dump() + "\n";
+            std::ofstream(calls5, std::ios::binary | std::ios::trunc) << kept;
+            std::error_code ec;
+            fs::remove_all(d5 / "projects" / projectKey(kProject) / "replies", ec);
+        }
         std::string paidKey;
-        for (const auto& l : lines(d5 / "projects" / projectKey(kProject) / "calls.jsonl"))
+        for (const auto& l : lines(calls5))
             if (l["event"].asString() == "open" && l["id"].asString() == paid.callRecordId) paidKey = l["resend_key"].asString();
         const SendOutcome no = r5->resend(kProject, paid.callRecordId, paidKey, kText, mg::ai::SongContent::noSong());
         std::printf("resend of an answered call: %s %s\n", no.failureCode.c_str(), no.failureText.c_str());
@@ -2365,6 +2435,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         busyCase();
         replyIsNotStoredCase();
         answerStoredFirstCase();
+        resendAfterAnswerFileCase();
+        unusedAnswersOrderCase();
         retireCase();
         poolCase();
         mg4716Cases();
@@ -2374,6 +2446,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         damagedRecordCase();
     } else if (which == "answer_stored_first") {
         answerStoredFirstCase();
+        resendAfterAnswerFileCase();
+        unusedAnswersOrderCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
     } else if (which == "damaged_record") {
