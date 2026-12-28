@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the closing line's `answer` = `arrived` | `none` and the opening line's `unsaved_song` in src/ai/api_verb_route.cpp (FR-001, FR-013)
+- [ ] T002 Write the closing line's `answer` = `arrived` | `none` in src/ai/api_verb_route.cpp; a song without a folder carries ruling 450's `no_stored_song` (join for gate 13) (FR-001, FR-013)
 - [ ] T003 Add `recordAnswer` (one durable line: schema, event `answer`, call, id, way, at; refuses an unknown way or a malformed id) in src/ai/api_verb_route.cpp and include/midigenesis/ai/api_verb_route.h (FR-002, FR-008)
 - [ ] T004 Read `answersNotKept` in `openCallsOf`, and `newSongAnswersNotKept` over all projects, in src/ai/api_verb_route.cpp (FR-005, FR-009, FR-013)
 
@@ -33,7 +33,7 @@
 
 - [ ] T011 [US2] Window cases `keptAnswersNotNamed` in tests/gui/test_mg4803_paid_answer_kept.cpp: edit kept as a candidate, Create applied, saved as a file, discarded, deleted; each gives one line with its way and nothing is named (plant 5: the box tells nobody)
 - [ ] T012 [US2] `AiAnswerBox` tells its owner once (signal `kept(callId, way)`) in src/gui/ai_answer_box.h and src/gui/ai_answer_box.cpp (FR-002, FR-003)
-- [ ] T013 [US2] `VerbTransport::answerKept` and `setSongInMemory` in src/gui/ai_verb_transport.h; the API transport remembers each call's song and writes the line, src/gui/api_verb_transport.h and src/gui/api_verb_transport.cpp (FR-004)
+- [ ] T013 [US2] `VerbTransport::answerKept` in src/gui/ai_verb_transport.h (the song's mark is ruling 450's `setSongStored`, join for gate 13); the API transport remembers each call's song and writes the line, src/gui/api_verb_transport.h and src/gui/api_verb_transport.cpp (FR-004)
 - [ ] T014 [US2] The panel passes the signal to the transport that sent the answer, and says when the song is in memory, src/gui/ai_verb_panel.h and src/gui/ai_verb_panel.cpp
 - [ ] T015 [US2] The same for the boxes of the brief part, src/gui/brief_editor.h and src/gui/brief_editor.cpp
 
@@ -76,13 +76,20 @@ US1 with Phase 2 alone would name every answer, kept or not; the smallest useful
 
 ## Phase 8: Convergence
 
-- [ ] T029 [US1] Name each request of the New song with AI window that has no closing and no answer line at each start, in MG-4716's groups and without marking it as told, in src/ai/api_verb_route.cpp and src/gui/mainwindow.cpp; cases `unclosedNewSongNamedAtEachStart` (a real kill after the send) in tests/gui/test_mg4803_paid_answer_kept.cpp and `answers_without_closing_line` in tests/ai/budget/api_verb_route_check.cpp (plants 19 and 24) per FR-013 (missing)
-- [ ] T030 [US1] Name a booked answer without a closing line as an answer not kept, and let an answer line end the call, in src/ai/api_verb_route.cpp; case `answers_without_closing_line` (plants 20 and 23) per FR-005, FR-011 (partial)
+- [ ] T029 [US1] Join for gate 13: a request of the New song with AI window without a closing line is named by ruling 450 at every opening of any song, and the start and that window don't name it again nor mark it as told, in src/ai/api_verb_route.cpp (`newSongAnswersNotKept`) and src/gui/mainwindow.cpp; cases `unclosedNewSongNotNamedAtStart` (a real kill after the send) in tests/gui/test_mg4803_paid_answer_kept.cpp and `answers_without_closing_line` in tests/ai/budget/api_verb_route_check.cpp per FR-013
+- [ ] T030 [US1] Name a booked answer without a closing line, whose text MG-5231 could not store, as an answer not kept; the call stays listed until its closing line (join for gate 13), in src/ai/api_verb_route.cpp; case `answers_without_closing_line` (plants 20 and 23) per FR-005, FR-011, FR-015
 - [ ] T031 [US3] Refuse an answer line and a closing line when the record is gone or holds no opening line of the call, inside the record's lock, in src/ai/api_verb_route.cpp; case `answers_without_closing_line` (plants 21 and 22) per FR-010 (contradicts)
 - [ ] T032 [US3] Count a gone record with requests in its budget journal, and a record without a call's opening line, as not readable in full, in src/ai/api_verb_route.cpp; case `answers_without_closing_line` (plant 25) per FR-014 (missing)
 - [ ] T033 [US1] Use MG-4716's title whenever an open request is listed, keep MG-4716's "and N older ones" before the answers (this replaces the wording of T024), and mark only the listed answers as told, in src/ai/api_verb_route.cpp and src/gui/mainwindow.cpp; case `answers_notice` (plants 12 and 13) per FR-005, FR-006 (contradicts)
 
 ## Phase 9: Convergence
 
-- [ ] T034 [US3] Refuse a resend of a call whose own reservation is booked in its cost record, also without a closing line, in src/ai/api_verb_route.cpp (`resendRefusal`); the last part of case `keyed_resend` in tests/ai/budget/api_verb_route_check.cpp (plant 26) per FR-007 (contradicts)
+- [ ] T034 [US3] Refuse a resend of a call whose own reservation is booked in its cost record, also without a closing line, in src/ai/api_verb_route.cpp (`resendRefusal`: reader 5's cost-record check, which the join for gate 13 keeps in place of this feature's own); the last part of case `keyed_resend` in tests/ai/budget/api_verb_route_check.cpp (plant 26) per FR-007
 - [ ] T035 [US1] Set back at the start of each Write whether its song and its brief are on the draft line, in src/orchestration/sentence_song.cpp (`sendWrite`); the reply without a chart in tests/core/test_proof_e_flow.cpp (plant 27) per FR-002 (partial)
+
+## Phase 10: Join for gate 13 (MG-5231, ruling 450, MG-5277)
+
+- [ ] T036 [US1] An answer whose text MG-5231 stored is not named as not kept, for a song with or without a folder, in src/ai/api_verb_route.cpp (`AnswerLines`, `openCallsInKey`); the stored cases in `answers` and the damaged-record case in tests/ai/budget/api_verb_route_check.cpp, and test_api_verb_route's booked head in tests/gui/test_api_verb_route.cpp per FR-015
+- [ ] T037 [US4] Give back once, under the cost limit lock, a reservation of the route whose call has no opening line, and name it at the opening, in src/ai/api_verb_route.cpp and src/gui/mainwindow.cpp per FR-016 (MG-5277)
+- [ ] T038 [US4] Case `reserve_without_record` in tests/ai/budget/api_verb_route_check.cpp: a planted stop after `afterReservationForTest` gives back 1 line, a second opening 0; an opening line there, damaged or unreadable keeps it; another window holding the lock keeps it; plant: the opening line present and still given back turns it red, per SC-005 and US4
+- [ ] T039 [US4] List the words that name an amount given back for the owner in specs/4803-mg-4803-paid-answer-kept/contracts/answer-line-and-notice.md and C:/GIT/MidiGenesis-tmp/closeout/words-4803-4666-g13.md

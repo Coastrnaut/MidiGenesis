@@ -43,7 +43,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: Can several be closed at once? → A: No. Each one is its own decision about money.
 - Q: Is the list also there for a song with nothing to decide? → A: Yes, the menu entry is always there; the list then says "No requests with no known outcome."
 - Q: When has an answer arrived? → A: When the record holds an `answer` line for the request (MG-5231 writes it for every text that came, also with a failure or a Cancel; MG-4803 adds what became
-  of it). Such a request isn't in the list, because its text is already on the disk and asking again would pay twice for it.
+  of it). Such a request isn't in the list, because its text came: it is on the disk (MG-5231), or, when it could not be stored there, MG-4803 names it once as an answer with no record that it was kept. Asking again would pay twice for it.
 - Q: Does it matter how the amount was booked? → A: No. A server error is booked at its reserved amount (MG-5240), a broken connection is held. Both left the studio and brought no answer and no
   usage, so both are in the list. A request that never left, a rate limit and a spending refusal are not.
 - Q: Is a request of this window that is still being sent in the list? → A: No. This window knows that it is running. It appears when it ends with no known outcome.
@@ -122,7 +122,7 @@ TEST      test_uncertain_request_choice (new), gate tier
 - Amounts held for requests that the record doesn't list (the notice gives their number): they can't be decided here, because no entry names them. The list repeats the notice's sentence.
 - An old entry without a saved key: "Ask again…" isn't available, and the list says why: "This request is from an older version; write a new one instead."
 - The studio is stopped, or the disk fails, after the reservation of the new request and before its record is opened: nothing was sent, but the new amount stays held, and no entry of the list names it.
-  It counts too much, never too little. The list then repeats the notice's sentence about amounts without a record. Freeing such an amount is a decision about money with an id of its own (proposed).
+  It counts too much, never too little. The list then repeats the notice's sentence about amounts without a record. Freeing such an amount is MG-5277, now part of MG-4803 (FR-016, join for gate 13): the next opening gives it back once.
 - The studio stopped, or the disk failed, after the link line and before the new request's record: nothing was sent, but the key is used. The entry stays, says so, and can only be closed.
 - Two windows show the same list: the second decision is refused, and the list is read again.
 - The song is open read-only: closing works, because the record isn't in the song. Asking again isn't available.
@@ -200,7 +200,7 @@ TEST      test_uncertain_request_choice (new), gate tier
 | requests of the AI verbs through Claude Code with no known outcome | no choice here. MG-5228 records them and names them at opening; "Ask again" and "Close this record" for them are MG-5272 |
 | AC-3: a failed call record stops further sends, on both routes (ruling 479); a Claude Code request that is under way leaves a record | MG-5228 |
 | AC-4: a dry run takes no lock and reads no key ring (MG-1078) | MG-5229 |
-| an amount that is held for a request of which no record was opened | own id (proposed); see Edge Cases |
+| an amount that is held for a request of which no record was opened | MG-5277, in MG-4803's spec (FR-016); see Edge Cases |
 | the request journal of role tasks: receipt, Send, Retry, Abandon, alternate answer (MG-339, MG-341, MG-2986; that part of MG-558, MG-559) | MG-5230 |
 | the answer of an AI verb through the Claude API is stored before it is used (ruling "every paid route names where its answer is stored") | MG-5231 |
 | functions without a caller and records (MG-682, MG-1211, MG-3592, MG-3662, MG-4048) | MG-5232 |

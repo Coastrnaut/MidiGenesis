@@ -32,7 +32,9 @@ All points come from reading the code at 3f3c5a8f05; no outside source was neede
 
 ## R5 The New song with AI window
 
-- Decision: the opening line carries `unsaved_song` when the song is only in memory; the studio's next start or the next New song window names what was lost (the start: judge, 2026-12-25; a person may never open that window again).
+- Join for gate 13: the mark is ruling 450's `no_stored_song`; requests without a closing line are named by ruling 450 at
+  every opening, so the start names only answers not kept.
+- Decision (before the join): the opening line carries `unsaved_song` when the song is only in memory; the studio's next start or the next New song window names what was lost (the start: judge, 2026-12-25; a person may never open that window again).
 - Rationale: that window makes a new in-memory song each time; its id never opens again, so MG-4716's per-song reading never
   reaches it. Create is the first AI action most people use.
 - Alternatives considered: one fixed project id for the window (consent is per song, so one yes would then cover later songs).

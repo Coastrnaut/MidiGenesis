@@ -65,7 +65,7 @@ specs/4803-mg-4803-paid-answer-kept/
 include/midigenesis/ai/api_verb_route.h   # AnswerNotKept, OpenCallsRead::answersNotKept, recordAnswer, newSongAnswersNotKept
 src/ai/api_verb_route.cpp
 src/gui/ai_answer_box.h/.cpp              # signal kept(call, way), told once per answer
-src/gui/ai_verb_transport.h               # answerKept, setSongInMemory (default: nothing)
+src/gui/ai_verb_transport.h               # answerKept (default: nothing); the song's mark is ruling 450's setSongStored
 src/gui/api_verb_transport.h/.cpp         # remembers the song of each call; writes the line
 src/gui/ai_verb_panel.h/.cpp              # passes the box's signal to the sending transport
 src/gui/brief_editor.h/.cpp               # the same for the boxes of the brief part
@@ -75,6 +75,19 @@ tests/ai/budget/api_verb_route_check.cpp, tests/gui/test_mg4803_paid_answer_kept
 ```
 
 **Structure Decision**: the record code stays in mg_core beside MG-4716's reader; the panels only report.
+
+## Join for gate 13 (2026-12-28)
+
+On c7e3200f22 (MG-5231 and ruling 450 in): one mark for a song without a folder (`no_stored_song`, send's `songStored`); an
+answer stored by MG-5231 is not named (FR-015); the call stays open until its closing line (FR-011); the start names only
+answers (FR-013); the resend keeps MG-5231's answer-file check and reader 5's cost-record check, which already refuses a booked
+call (T034).
+
+MG-5277 (FR-016): in `src/ai/api_verb_route.cpp`, at the song opening that shows MG-4716's notice, under the cost limit lock
+(`takeLimitLock`, which every send holds from `reserveAndDispatch` to its opening line): read the song's journal and record;
+for each dispatched reservation of an `api-call-<n>` with no opening line, while neither file has a damaged or newer line,
+settle it `NotSent` with 0 once; then name it in the notice. A lock that isn't free leaves everything as it is. Plant: the
+same with the opening line present turns `reserve_without_record` red.
 
 ## Complexity Tracking
 

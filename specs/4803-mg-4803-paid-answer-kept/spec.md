@@ -18,6 +18,11 @@ The answer itself is stored later: an edit as a candidate of the song, a new son
 question, a refused answer, a cut-off answer and an answer that came with a cancel stay in the window only. When the program
 stops in between, the call is closed and paid, the text is gone, and nothing tells the person.
 
+Since the join for gate 13 (2026-12-28) MG-5231 is underneath: every text that came is first written to the song's answers
+folder (`replies/api-call-<n>.txt`), its `answer` line says so (`stored`), and an answer not used is offered again when its
+song opens (ruling 487). This feature then names what is left: an answer whose text could not be stored there, and that no
+line shows was kept. It still records how each answer was kept, and its notice is the only word about such a loss.
+
 ## Clarifications
 
 ### Session 2026-12-25
@@ -31,6 +36,27 @@ Answered with the recommended default (lead rule: reversible choices are not ask
 - Q: Does an encrypted copy in the song's transcripts count as kept? → A: no; the studio can't show its text (the user guide says so), so the person can't get it back today.
 - Q: Is anything said when the "kept" line can't be written? → A: not at that moment; the call is named at the next opening (FR-010).
 
+### Session 2026-12-28 (join for gate 13 with MG-5231, ruling 450 and MG-5277)
+
+Join decisions of the build slot, reversible, for the lead and the readers.
+
+- Q: An answer whose text MG-5231 stored: is it named here? → A: No. MG-5231 offers it again when its song opens (ruling 487),
+  so "no record that it was kept ... its text is lost" would not be true. Only a call without MG-5231's `stored` line is named
+  (FR-015). For a new song nobody offers a stored answer yet: that is MG-5284.
+- Q: Which mark says that a song had no folder? → A: Ruling 450's `no_stored_song` on the opening line (MG-4716), one mark for
+  both features; this feature's `unsaved_song` is gone.
+- Q: Are a new song's requests without a closing line named at the studio's start? → A: No. Ruling 450 names them at every
+  opening of any song, so the start would name them a second time. The start and the New song with AI window name only answers
+  not kept (FR-013).
+- Q: Does an answer line end a call? → A: No. MG-5231 writes its answer line before the settle and the closing line, so the
+  amount may still be held; the call stays listed until its closing line (FR-011). A resend stays refused for it (FR-007).
+- Q: An amount held for a request that never got an opening line (MG-5277, predecessor MG-4666)? → A: Part of this feature
+  (User Story 4, FR-016): no record names that request, and because the opening line is always written before the send, it
+  was never sent.
+- Q: The opening that gives that amount back writes one settlement line; MG-4716 says that an opening writes nothing. → A: The
+  one line of FR-016 is the only exception, in the budget journal and never in the call record; every other opening stays
+  byte for byte the same. To be confirmed by a ruling.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A lost paid answer is named (Priority: P1)
@@ -40,7 +66,8 @@ again, the studio names the request, so that they know that they paid, what it c
 
 **Why this priority**: paid work vanishes without a word today.
 
-**Independent Test**: send with a stand-in for the Claude API, stop the program right after the answer arrived, open the song.
+**Independent Test**: send with a stand-in for the Claude API, let the answer's file fail to be written (MG-5231), stop the
+program right after the answer arrived, open the song.
 
 **Acceptance Scenarios**:
 
@@ -94,6 +121,25 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 3. **Given** the "kept" line itself can't be written, **When** the song opens later, **Then** the request is named (one naming
    too many, never one too few).
 4. **Given** a record written by an earlier version, **When** the song opens, **Then** its closed requests are not named.
+
+---
+
+### User Story 4 - An amount held for a request that never got a record is given back (Priority: P2, MG-5277)
+
+The studio stops, or the disk fails, between the reservation of a Claude API request and its opening line. Nothing was sent,
+but the amount counts against the cost limit for good, and no entry names it (MG-4666, Edge Cases).
+
+**Why this priority**: a cost limit that shrinks for good without a word refuses later paid work for no reason.
+
+**Independent Test**: plant a stop between the reservation and the opening line, open the song twice, read the budget journal.
+
+**Acceptance Scenarios**:
+
+1. **Given** a planted stop between the two, **When** the song opens next, **Then** the amount is named as never sent and given
+   back once, by one settlement line; the second opening writes nothing.
+2. **Given** a reservation whose opening line is there, damaged or can't be read, **When** the song opens, **Then** it stays held.
+3. **Given** a request of another open window between its two writes, **When** the song opens, **Then** it is not touched.
+4. **Given** a planted fault that gives back a request that was sent, **When** the test runs, **Then** it is red.
 
 ### Edge Cases
 
@@ -151,16 +197,25 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - **FR-010**: A "kept" or `told` line that can't be written MUST change nothing for the person at that moment; the call is named at the
   next opening. The line MUST NOT make a record: when the record is missing or holds no opening line of the call, nothing is
   written. The same holds for the closing line (ruling 367: only the opening line of a request may make the record).
-- **FR-011**: Every reader of the call record MUST accept the new line. An answer line proves that the answer arrived: such a call is
-  no longer an open call, also without a closing line.
+- **FR-011**: Every reader of the call record MUST accept the new line, and MG-5231's answer line beside it (the two are told
+  apart by their fields: `way` here, `state` and `stored` there). An answer line proves that the answer arrived, but a call stays
+  listed as open until its closing line (join for gate 13: MG-5231 writes its answer line before the settle).
 - **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection.
-- **FR-013**: The opening line of a call made for a song that is only in memory (the New song with AI window) MUST say so
-  (`unsaved_song`). Such calls with an answer not kept MUST be named, with the same rules (one notice, OK marks them, a status
+- **FR-013**: A call made for a song that is only in memory (the New song with AI window) carries ruling 450's mark
+  `no_stored_song` on its opening line (MG-4716). Such calls with an answer not kept MUST be named, with the same rules (one notice, OK marks them, a status
   line in a window that asks no questions), at the studio's next start or when the New song with AI window is next made, whichever comes first and whichever song they
   were for. That notice MUST say where to look (recent songs, a saved file, an open New song window) and in which folder the record is.
-  A request of that window that has no closing line and no answer line MUST be named in the same notice too, in the groups of
-  MG-4716, at each start, because no song will ever open for it. It MUST NOT be marked as told. While another studio window is
-  open, the request may still be running, and the notice says so. One that ended without a charge is left out.
+  A request of that window that has no closing line is named by ruling 450 at every opening of any song (MG-4716); the start and
+  that window MUST NOT name it a second time, and nothing is marked as told about it.
+- **FR-015**: A call whose answer MG-5231 stored (its `answer` line with `stored` true) MUST NOT be named as an answer not kept,
+  for a song with a folder or without one: MG-5231 offers it again (ruling 487). A call whose answer could not be stored is named
+  as FR-005 and FR-013 say.
+- **FR-016** (MG-5277): A reservation in a song's budget journal for a call of this route (`api-call-<n>`) whose opening line is
+  in no line of that song's call record was never sent. At the next opening of that song the studio MUST name the amount as never
+  sent and give it back once, by one settlement line (not sent) in that journal, taken under the studio's cost limit lock that
+  every send holds from its reservation to its opening line. The amount MUST stay held when the record holds the opening line,
+  when the record or the journal can't be read in full, when a damaged or newer line could be that opening line, and when the
+  lock can't be taken (another window may be between its two writes). A request that was sent MUST never be given back.
 - **FR-014**: A record that can't be read in full and may belong to such a song MUST be counted and said (Edge Cases); it is
   never repaired, and nothing is written about it. A record that is gone although the budget journal of the same song shows requests
   counts too, and so does one that holds a closing or an answer line without its opening line.
@@ -169,7 +224,8 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 
 - **Closing line**: as before, with the statement whether an answer arrived.
 - **Answer line**: call, id, the way (`in_song`, `file`, `dropped`, `told`), time.
-- **Answer not kept**: a call that was answered (FR-005) and has no answer line.
+- **Answer not kept**: a call that was answered (FR-005), has no answer line with a way, and no answer line of MG-5231 with `stored` true (FR-015).
+- **Reservation without a record** (MG-5277): a reservation of the route in a song's journal whose call has no opening line (FR-016).
 
 ## Success Criteria *(mandatory)*
 
@@ -180,11 +236,15 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - **SC-002**: In 100 % of the tested ways to keep or drop an answer the next opening names nothing.
 - **SC-003**: After OK, 0 of the named requests are named again.
 - **SC-004**: 0 bytes of answer or request text in the call record in every test.
+- **SC-005** (MG-5277): after a planted stop between the reservation and the opening line, the next opening gives the amount
+  back with exactly 1 settlement line, and a second opening writes 0; 0 amounts of sent requests, of readable opening lines with
+  damaged neighbours and of another window between its two writes are given back.
 
 ## Assumptions
 
-- The text itself is not saved by the studio: the Claude API route keeps no text by design (MG-3655, MG-4260), and storing it
-  in plain form would be a privacy change that only the owner can decide. The notice therefore names the loss; it can't undo it.
+- The call record holds no text (MG-3655, MG-4260). Since the join for gate 13 the answer's text is in MG-5231's answers folder;
+  whether the guide says so waits for the owner's yes on MG-5231's sentence. This feature names only answers whose text could not
+  be stored there; its notice can't undo that loss.
 - Marking the calls as told on OK is a lead decision, reversible: MG-4716 names open calls at every opening because their
   outcome can still be settled; a lost text can't come back, so one naming is enough.
 - An answer to a question that was shown but not saved counts as not kept, as the window itself says ("only in this window").
@@ -192,4 +252,5 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   own task record (Vary, selection edits) are outside.
 - Wording is listed for the owner in the contract; it can be changed without code changes elsewhere.
 - MG-4776 treats an unknown kind of line as damaged; it is merged here, and the answer line is one of the known kinds.
-- MG-4666 (the person settles an open call) is outside: an open call can still be settled, a lost answer can't come back.
+- MG-4666 (the person decides about an open call, ruling 478) is outside: an open call can still be decided, a lost answer can't come back.
+- MG-5277 joins this feature (FR-016) on the lead's word of 2026-12-28; its predecessor MG-4666 names the state and tests that nothing is sent.

@@ -34,11 +34,8 @@ At most 20, then `and N more answers, named the next time`; only the listed ones
 
 More than 20 open requests (MG-4716): the newest 20 are listed, and each group ends with `and N older ones`; the answers follow.
 
-Requests of the New song with AI window without a closing line (at each start, before MG-4716's groups; the group of requests that
-were on their way then begins with "They may have been charged."):
-
-> These requests were made in the New song with AI window for a song that had no folder then, and their record was not closed. If
-> another studio window is open, they may still be running there.
+Requests of the New song with AI window without a closing line: removed by the join for gate 13. Ruling 450 names them at every
+opening of any song (MG-4716's wording); the start doesn't name them again.
 
 After the lines of the group for new songs:
 
@@ -54,4 +51,8 @@ When records of new songs can't be read in full (in the notice after that, else 
 Status line in a window that asks no questions: `%1 answer(s) of the Claude API for this song have no record that they were kept.`; for the New song
 window `%1 answer(s) of the Claude API for a new song have no record that they were kept.`
 
-Status line for those without a closing line: `%1 Claude API request(s) for a new song have no closing line in their record; see your Claude account.`
+Status line for those without a closing line: removed by the join for gate 13 (see above).
+
+Only answers whose text MG-5231 could not store are named (FR-015).
+
+MG-5277 (FR-016): the words that name an amount given back are not written yet; they go to the owner with the build.
