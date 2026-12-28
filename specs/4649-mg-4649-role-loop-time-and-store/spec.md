@@ -27,7 +27,8 @@ research's outside reading (ledger notes 2026-12-25, group L, SPLIT).
 ### User Story 1 - A loop whose time is spent sends nothing more (Priority: P1)
 
 A person runs the AI song flow with a paid model. A role (for example the arranger) works in a tool loop: it asks the model,
-uses a tool, asks again. Each turn may cost money. The person set how long a role may take. When that time is used up, the role
+uses a tool, asks again. Each turn may cost money. The run gives each role a time for its loop (one request's time times its
+turns, unless the run's parameters set it; there is no setting a person sees, see Assumptions). When that time is used up, the role
 asks the model nothing more; what it already proposed stays, and the person sees that the role stopped because its time ran out.
 
 **Why this priority**: today the loop keeps sending paid turns after its time is spent; only the call and token budgets stop it.
@@ -102,6 +103,10 @@ role and that its time ran out; the Resume text names paid requests. After Resum
 - A model on this computer (not paid per request): the same time budget holds; its words say nothing about paid requests.
 - The loop's time budget is larger than any possible run: it never refuses; no overflow when one request's time is multiplied by
   the turns.
+- A pause for a rate limit (the provider asked the studio to wait) lies behind the check: a turn that passed the check may leave
+  after the time is up, by at most the length of that pause. Known limit (outside reading of 12-28, finding 11).
+- The time runs out and the run has no calls left: the stop says "this run has no calls left" and does not offer Resume with new
+  time, because Resume could send nothing (finding 10).
 
 ## Requirements *(mandatory)*
 
@@ -143,7 +148,7 @@ role and that its time ran out; the Resume text names paid requests. After Resum
 - **SC-002**: In every test where it is not reached, the loop sends the same turns as before this feature (no new refusal), with a
   late single answer included.
 - **SC-003**: 100% of proposals staged before a time refusal are present after it.
-- **SC-004**: After a time refusal, closing and opening the song sends zero requests; one Resume sends again.
+- **SC-004**: After a time refusal in a resumed run, closing and opening the song sends zero requests; one Resume sends again.
 - **SC-005**: Each behaviour requirement (FR-001..FR-006, FR-008) has a planted fault that turns its test red, among them "no check"
   and "the check against one request's time".
 

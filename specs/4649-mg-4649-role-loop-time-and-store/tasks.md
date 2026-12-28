@@ -115,6 +115,14 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
   C:/GIT/MidiGenesis-tmp/spec-handover/mg-4649/debug-run.log (the request log; the debug line was never committed),
   green-window2.log (the title), C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-run3-4650-4649.log (71 of 71).
 
+- T003 and T006 (outside reading of 12-28): the guard cases among them (under_budget_sent, late_single_answer_kept,
+  no_time_set, staged_kept in T003; replay_only_never_refused, clock_back, saturating in T006: seven in all) were green before
+  the code, as guards are: they check that nothing that should go is refused. Their red logs show only the refusing cases red.
+  The cases are registered from tests/r6/provider_cancel (CMake in tests/core), as backlog.mg_4649.core_<case>.
+- Finding 10 (outside reading of 12-28): `backlog.mg_4649.window_time_stop_no_calls_left` (6649760172, test first) runs 4 calls
+  and expects the stop to say "this run has no calls left" without the Resume sentence; the code is 8840978fad. Logs:
+  C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red3-run.log (red) and green4-run.log (green).
+
 ## Phase 7: Convergence
 
 - [ ] T018 Add window case backlog.mg_4649.window_first_run_offline_named in tests/gui/test_mg4649_loop_time.cpp (registered in tests/qt/CMakeLists.txt): a first (not resumed) run whose role loop uses up its time finishes, the role is among ComposerSessionService::offlineRoles() with the reason "the role's time for this run is used up (...); nothing more was sent", and the role's next turn is not sent, per FR-003 and FR-007 (partial)
