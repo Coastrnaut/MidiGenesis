@@ -81,12 +81,12 @@ shows today.
   rank first, then in the order they were made), and the full text kept in the tooltip and the accessible description; a
   control whose text is its spoken name has its full text as accessible name while it shows a short text that differs
   from the full one, and no accessible name of its own otherwise.
-- **FR-003**: A change of the bar's width, its font, a control's full or short text or its rank, a text set on a control
-  directly, the visibility of a widget in it, or the size of a widget without a short text MUST still lead to a new check
-  of the fit, as today. A rank change alone asks for no check, as today; the next check takes it into account.
+- **FR-003**: A change of the bar's width, its font, a control's full or short text, a text set on a control directly,
+  the visibility of a widget in it, or the size of a widget without a short text MUST still lead to a new check of the fit,
+  as today. A rank change alone asks for no check, as today; the next check takes it into account.
 - **FR-004**: A check MUST change nothing, and so ask for no new layout, when everything FR-003 names is the same as when
-  the last check ended: the bar's width; the size and visibility of each widget the fit counts (a font change shows in
-  these sizes); and each control's full and short texts, rank and the text it shows.
+  the last check ended: the bar's width; the size and visibility of each widget the fit counts; and each control's full and
+  short texts, rank, font and the text it shows.
 - **FR-005**: Other places in the window's code where a layout or resize handler changes texts or sizes MUST be listed in the
   plan (file, what changes, whether it can repeat by itself) and MUST NOT be changed by this feature.
 

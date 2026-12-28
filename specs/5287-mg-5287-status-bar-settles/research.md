@@ -15,10 +15,11 @@
 - **Decision**: keep a key of the fit's inputs, taken at the end of each fit, and return at once when the key at the start
   of a fit is the same. The key holds the bar's content width, and for every widget that the fit's sum counts (direct,
   visible, not a size grip, not a window) its address, size hint and minimum size hint; and for every opted-in control its
-  address, full text, short text, rank, the text it shows and whether it shows the short one.
+  address, full text, short text, rank, font, the text it shows and whether it shows the short one (the font because the
+  width of the text not shown changes with it; reader's finding 2).
 - **Rationale**: the fit's result depends only on these: it always starts from the full texts, so the outcome doesn't
   depend on what was shown before. Taking the key after the fit's own changes means the layout request those changes cause
-  finds the same key and stops there. Any change from outside (a new text, a font that changes a size hint, a widget shown or
+  finds the same key and stops there. Any change from outside (a new text, a font, a widget shown or
   hidden, a resize, a rank, a text set straight on the control) changes the key, so the fit runs as today.
 - **Alternatives considered**:
   - Measure without setting the text (compute each control's width for both texts, then set each text once). Rejected as

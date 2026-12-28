@@ -14,16 +14,16 @@ in the request.
 
 ## Settle bound
 
-- [ ] CHK001 - Is "a handful" of layouts quantified with one number and one time window? [Clarity, Spec §FR-001, Clarifications]
-- [ ] CHK002 - Is the moment the counted second begins defined, so a correct bar's own one or two layouts are not counted against it? [Clarity, Spec §Clarifications, §FR-001]
-- [ ] CHK003 - Is the bound the same in the user story, FR-001, SC-001 and SC-002? [Consistency, Spec §US1, §FR-001, §SC-001, §SC-002]
-- [ ] CHK004 - Is the reason for the bound's margin (5 rather than 0) stated, so it can't be read as allowing a slow loop? [Assumption, Spec §Assumptions]
+- [x] CHK001 - Is "a handful" of layouts quantified with one number and one time window? [Clarity, Spec §FR-001, Clarifications]
+- [x] CHK002 - Is the moment the counted second begins defined, so a correct bar's own one or two layouts are not counted against it? [Clarity, Spec §Clarifications, §FR-001]
+- [x] CHK003 - Is the bound the same in the user story, FR-001, SC-001 and SC-002? [Consistency, Spec §US1, §FR-001, §SC-001, §SC-002]
+- [x] CHK004 - Is the reason for the bound's margin (5 rather than 0) stated, so it can't be read as allowing a slow loop? [Assumption, Spec §Assumptions]
 
 ## Unchanged texts
 
-- [ ] CHK005 - Is "the same texts as today" spelled out as a rule (which controls, which order, tooltip, accessible description, spoken name) rather than by pointing at the old code? [Clarity, Spec §FR-002, contracts/status-bar-fit.md]
-- [ ] CHK006 - Is the ordering rule for controls of equal rank defined? [Completeness, Spec §FR-002]
-- [ ] CHK007 - Is the very narrow case (even all short texts don't fit) and the equal-texts case covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK005 - Is "the same texts as today" spelled out as a rule (which controls, which order, tooltip, accessible description, spoken name) rather than by pointing at the old code? [Clarity, Spec §FR-002, contracts/status-bar-fit.md]
+- [x] CHK006 - Is the ordering rule for controls of equal rank defined? [Completeness, Spec §FR-002]
+- [x] CHK007 - Is the very narrow case (even all short texts don't fit) and the equal-texts case covered? [Edge Case, Spec §Edge Cases]
 
 ## Triggers that must still refit
 
@@ -32,16 +32,19 @@ in the request.
 
 ## Test measurability
 
-- [ ] CHK010 - Does a success criterion require the counting test to fail on today's code and pass after the repair? [Measurability, Spec §SC-004]
-- [ ] CHK011 - Are the tested widths named (fits, a little too narrow, much too narrow, and the measured 420 px)? [Measurability, Spec §SC-001, plan.md §Summary]
-- [ ] CHK012 - Is it stated how a language with longer words is tried without a translation file? [Clarity, Spec §Clarifications]
-- [ ] CHK013 - Is the real studio window part of the acceptance, with a check that its bar is really compact there? [Coverage, research.md R5]
+- [x] CHK010 - Does a success criterion require the counting test to fail on today's code and pass after the repair? [Measurability, Spec §SC-004]
+- [x] CHK011 - Are the tested widths named (fits, a little too narrow, much too narrow, and the measured 420 px)? [Measurability, Spec §SC-001, plan.md §Summary]
+- [x] CHK012 - Is it stated how a language with longer words is tried without a translation file? [Clarity, Spec §Clarifications]
+- [x] CHK013 - Is the real studio window part of the acceptance, with a check that its bar is really compact there? [Coverage, research.md R5]
 
 ## Scope
 
-- [ ] CHK014 - Is it stated that other places with a similar pattern are listed with file, trigger, change and whether they repeat by themselves, and not changed? [Completeness, Spec §FR-005, plan.md]
-- [ ] CHK015 - Are the non-goals stated (no new words, no provider, no stored data, Qt-free core untouched)? [Completeness, Spec §Assumptions]
+- [x] CHK014 - Is it stated that other places with a similar pattern are listed with file, trigger, change and whether they repeat by themselves, and not changed? [Completeness, Spec §FR-005, plan.md]
+- [x] CHK015 - Are the non-goals stated (no new words, no provider, no stored data, Qt-free core untouched)? [Completeness, Spec §Assumptions]
 
 ## Notes
 
 - Boxes are ticked only from an outside reader's written report (tick rule of 12-26).
+- Ticks of 12-28 (13): from the outside reading at dc381ea1d1, `C:/GIT/MidiGenesis-tmp/closeout/converge-5287-g13.md` section (a),
+  rows marked met; ticked by hand by ad7e on the coordinator's word. Open: CHK008 (FR-003's rank, finding 1) and CHK009 (the
+  font in the key, finding 2): text corrected since, both wait for a reader.
