@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -24,11 +24,11 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
 ## Notes
 
-- Not ticked by the author: the boxes wait for an outside reader's written report (tick rule of 2026-12-26). Source of the 14 ticks: `converge-5245.md`, section 11, 27 December 2026. The two open boxes wait for a reader's look at the corrected sentences (US3 scenario 5, FR-018).
+- Not ticked by the author: the boxes wait for an outside reader's written report (tick rule of 2026-12-26). Source of the 14 ticks: `converge-5245.md`, section 11, 27 December 2026. The other two, "testable and unambiguous" and "clear acceptance criteria": the same report, "Second look" (US3 scenario 5 and FR-018 are right).
