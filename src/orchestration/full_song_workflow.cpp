@@ -134,6 +134,7 @@ std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBa
             for (int from = sec.startBar + 1; from <= sec.startBar + sec.bars; from += windowBars) {
                 StudyWindow w;
                 w.track = t->name;
+                w.trackId = t->id;
                 w.kind = kindOf(t->role);
                 w.role = std::string(roleForTaskKind(w.kind));
                 w.section = static_cast<int>(s);
@@ -211,10 +212,23 @@ IngestScope windowScope(const Composition& reference, const StudyWindow& w) {
     return IngestScope::bars(w.role, w.fromBar, last, {w.track});
 }
 
-std::string windowRequestText(const StudyWindow& w, int repair, const std::vector<std::string>& issues, const std::vector<std::string>& issueLines) {
+std::string windowSentTask(const Composition& base, const StudyWindow& w) {
+    std::string task = "track";  // the window's track is not in the snapshot
+    for (std::size_t i = 0; i < base.tracks.size(); ++i)
+        if (w.trackId != 0 && base.tracks[i].id == w.trackId) task = "track" + std::to_string(i);
+    return task + "@" + std::to_string(w.fromBar) + "-" + std::to_string(w.toBar);
+}
+
+std::string windowRequestText(const Composition& base, const StudyWindow& w, int repair, const std::vector<std::string>& issues,
+                              const std::vector<std::string>& issueLines) {
+    // MG-4717: the track is named by its model-facing words (never the window's name string). The sent task never carries a
+    // name: "track<i>" with i the track's position in the base snapshot, or "track" when the window's track is not there
+    // (a key made from a name joins its words with '_', which the privacy layer does not match). The internal key (w.key) is
+    // unchanged and never sent.
+    const std::string words = windowTrackWords(base, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
     Json j = Json::object();
-    j["task"] = w.key;
-    j["track"] = w.track;
+    j["task"] = windowSentTask(base, w);
+    j["track"] = words;
     j["role"] = w.role;
     j["section"] = w.section;
     j["from_bar"] = w.fromBar;
@@ -750,7 +764,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 if (attempt > 0) ++repairs;
                                 ai::StructuredRequest req;
                                 req.maxTokens = options.maxOutputTokens;
-                                req.turns = {{"user", windowRequestText(w, attempt, issues, issueLines), {}, {}}};
+                                req.turns = {{"user", windowRequestText(b.envelope.score, w, attempt, issues, issueLines), {}, {}}};
                                 std::string text;
                                 std::optional<DraftCheck> checked;  // P+ checks its drafts inside the attempt
                                 WindowAttempt& att = record->attempts.emplace_back();
@@ -831,7 +845,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 }
                                 const DraftCheck check = checked ? std::move(*checked) : checkDraft(text);
                                 if (options.repairTurnLocation)
-                                    issueLines = formatRepairIssueLines(b.envelope.score, check.value, check.issues, {w.section, w.track, w.fromBar, w.toBar});
+                                    issueLines = formatRepairIssueLines(b.envelope.score, check.value, check.issues, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
                                 if (!check.parsed) {
                                     issues = check.codes;  // {"ingest.json"}, as before
                                     att.issues = issues;

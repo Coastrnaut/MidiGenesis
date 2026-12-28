@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <sstream>
 
 #include "midigenesis/ai/context_scope.h"
@@ -41,6 +42,10 @@ RedactionReport& RedactionReport::operator+=(const RedactionReport& o) {
 namespace {
 bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
 
+// MG-4717 FR-012: a personal term ends at any character that is not a letter or a digit, '_' included, so "Song_for_Greta"
+// has the term "Greta" replaced. The alias pass keeps wordChar.
+bool termChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
+
 std::string replaceTerm(const std::string& in, const std::string& term, int* count) {
     if (term.size() < 3) return in;
     std::string lowerIn(in), lowerTerm(term);
@@ -49,8 +54,8 @@ std::string replaceTerm(const std::string& in, const std::string& term, int* cou
     std::string out;
     std::size_t pos = 0, last = 0;
     while ((pos = lowerIn.find(lowerTerm, pos)) != std::string::npos) {
-        const bool startOk = pos == 0 || !wordChar(in[pos - 1]);
-        const bool endOk = pos + term.size() >= in.size() || !wordChar(in[pos + term.size()]);
+        const bool startOk = pos == 0 || !termChar(in[pos - 1]);
+        const bool endOk = pos + term.size() >= in.size() || !termChar(in[pos + term.size()]);
         if (startOk && endOk) {
             out.append(in, last, pos - last);
             out += "[personal]";
@@ -371,6 +376,67 @@ Json redactJson(const Json& v, const PrivacyPolicy& p, RedactionReport* r) {
     return v;
 }
 
+namespace {
+// MG-4717 FR-011: the " #<id>" (or " #<id> #<n>") ending of a default sent name that MG-3551 cut, or nothing when `sent` is
+// not a cut form of `cleaned` (the name redacted with the default policy).
+std::optional<std::string> cutEnding(const std::string& sent, const std::string& cleaned) {
+    const std::string base = cleaned.empty() ? std::string("track") : cleaned;
+    for (std::size_t k = sent.find(" #"); k != std::string::npos; k = sent.find(" #", k + 1)) {
+        const std::string ending = sent.substr(k);
+        bool numbers = true;
+        int hashes = 0;
+        for (std::size_t i = 0; i < ending.size() && numbers; ++i) {
+            if (ending.compare(i, 2, " #") == 0 && i + 2 < ending.size() && std::isdigit(static_cast<unsigned char>(ending[i + 2]))) {
+                ++hashes;
+                ++i;
+            } else {
+                numbers = std::isdigit(static_cast<unsigned char>(ending[i])) != 0;
+            }
+        }
+        if (!numbers || hashes < 1 || hashes > 2 || ending.size() >= kMaxSentTrackNameBytes) continue;
+        const std::size_t room = kMaxSentTrackNameBytes - ending.size();
+        if (base.size() > room && text::cutBetweenLetters(base, room) == sent.substr(0, k)) return ending;
+    }
+    return std::nullopt;
+}
+
+// MG-4717 FR-011: with track names shared, each song track whose default sent name was cut gets a safe form: its name with the
+// person's policy applied to the whole name, then today's cut, keeping the default form's ending. A pair {default, safe} is
+// kept only where the two differ; a safe form equal to another name of the song or another safe form (any case) gets the
+// next " #<n>" ending. `tracks` is StructuredRequest::songTracks: per track an optional {sent name, alias} before {name, alias}.
+std::vector<TrackAlias> safeSharedNames(const std::vector<TrackAlias>& tracks, const PrivacyPolicy& p) {
+    std::vector<TrackAlias> out;
+    std::vector<std::string> used;
+    for (const auto& t : tracks) used.push_back(lowerAscii(t.name));
+    for (std::size_t i = 0; i + 1 < tracks.size(); ++i) {
+        if (tracks[i].alias.empty() || tracks[i].alias != tracks[i + 1].alias) continue;
+        const std::string& sent = tracks[i].name;
+        const std::string& own = tracks[++i].name;
+        const auto ending = cutEnding(sent, nameForProvider(own, PrivacyPolicy{}));
+        if (!ending) continue;
+        std::string redacted = nameForProvider(own, p);
+        if (redacted.empty()) redacted = "track";
+        const auto form = [&](const std::string& end) { return text::cutBetweenLetters(redacted, kMaxSentTrackNameBytes - end.size()) + end; };
+        std::string safe = form(*ending);
+        if (safe == sent) continue;
+        // the ending's id and its count (" #7" is 1, " #7 #2" is 2)
+        const std::size_t second = ending->find(" #", 2);
+        const std::string id = ending->substr(0, second);
+        int again = second == std::string::npos ? 1 : std::stoi(ending->substr(second + 2));
+        while (std::find(used.begin(), used.end(), lowerAscii(safe)) != used.end()) safe = form(id + " #" + std::to_string(++again));
+        used.push_back(lowerAscii(safe));
+        out.push_back({sent, safe});
+    }
+    return out;
+}
+
+// Puts each safe form in place of its default form (one pass, whole words, JSON-escaped forms too, JSON keys included).
+Json replaceInJsonText(const Json& value, const std::vector<TrackAlias>& names, bool restore) {
+    auto parsed = Json::parse(replaceTrackNames(value.dump(), names, restore));
+    return parsed.ok() ? parsed.value() : value;
+}
+}  // namespace
+
 StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p, RedactionReport* report) {
     RedactionReport r;
     r.textLimit = std::max<std::size_t>(p.maxTurnChars, 16);
@@ -385,7 +451,17 @@ StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p,
     };
     // MG-611/MG-179: withheld track names first (the redaction placeholders below must not be rewritten).
     const std::vector<TrackAlias> aliases = p.shareTrackNames ? std::vector<TrackAlias>{} : effectiveTrackAliases(req.songTracks);
+    // MG-4717 FR-011: shared names that were cut carry no fragment of what the person's policy protects.
+    const std::vector<TrackAlias> safe = p.shareTrackNames ? safeSharedNames(req.songTracks, p) : std::vector<TrackAlias>{};
     req.songTracks.clear();
+    if (!safe.empty()) {
+        req.system = replaceTrackNames(req.system, safe, false);
+        for (auto& t : req.turns) {
+            t.text = replaceTrackNames(t.text, safe, false);
+            for (auto& c : t.toolCalls) c.input = replaceInJsonText(c.input, safe, false);
+            for (auto& x : t.toolResults) x.content = replaceTrackNames(x.content, safe, false);
+        }
+    }
     if (!aliases.empty()) {
         req.system = replaceTrackNames(req.system, aliases, false, &r.trackNames);
         for (auto& t : req.turns) {
@@ -448,6 +524,11 @@ StructuredResponse PrivacyFilteredProvider::send(const StructuredRequest& req) {
     if (!aliases.empty()) {  // the model only saw aliases: tools and callers get the song's own names back
         resp.text = replaceInContent(resp.text, aliases, true, nullptr);
         for (auto& c : resp.toolCalls) c.input = replaceTrackNamesInJson(c.input, aliases, true);
+    }
+    // MG-4717 FR-011: a safe form leads back to the default sent name, which SentTrackNames maps to the track.
+    if (const auto safe = policy_.shareTrackNames ? safeSharedNames(req.songTracks, policy_) : std::vector<TrackAlias>{}; !safe.empty()) {
+        resp.text = replaceTrackNames(resp.text, safe, true);
+        for (auto& c : resp.toolCalls) c.input = replaceInJsonText(c.input, safe, true);
     }
     return resp;
 }

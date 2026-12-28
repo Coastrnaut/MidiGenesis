@@ -14,19 +14,19 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-c.md]
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
+- [x] All acceptance scenarios are defined [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
+- [x] Edge cases are identified [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-c.md]
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
 - [x] No implementation details leak into specification
 
 ## Notes

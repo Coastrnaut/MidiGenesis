@@ -4202,7 +4202,7 @@ public:
         auto j = Json::parse(req.turns.front().text);
         const std::string key = j.ok() ? j.value()["task"].asString() : std::string();
         for (const auto& w : windows_)
-            if (w.key == key) req.system = systemFor(w) + systemSuffix_;
+            if (orch::windowSentTask(reference_, w) == key) req.system = systemFor(w) + systemSuffix_;  // MG-4717: the sent task
         return p_->send(req);
     }
     std::string systemSuffix_;  // e.g. " /no_think" (Qwen3 soft switch), identical for every window and variant
@@ -4935,9 +4935,9 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
         const auto ctx = genWindowContext(base, edit::canonicalEventHash(*base), w);
         for (const char* stage : {"critique", "draft", "repair"}) {  // sorted; the same tools at every stage (plan.md note)
             const std::string st = stage;
-            const std::string text = st == "draft"    ? orch::windowRequestText(w, 0)
-                                     : st == "repair" ? orch::windowRequestText(w, 1, {"ingest.json"})
-                                                      : orch::windowRequestText(w, 1, {"critique.finding"});
+            const std::string text = st == "draft"    ? orch::windowRequestText(*base, w, 0)
+                                     : st == "repair" ? orch::windowRequestText(*base, w, 1, {"ingest.json"})
+                                                      : orch::windowRequestText(*base, w, 1, {"critique.finding"});
             const auto tools = genArmTools(ctx, w, scope, gs.deniedFamilies);
             std::set<std::string> names;
             std::vector<const ai::ClientTool*> offer;
@@ -5820,7 +5820,7 @@ ai::StructuredRequest fullsongFirstRequest(const Composition& reference, const C
     req.model = model;
     req.maxTokens = o.maxTokens;
     req.system = (study ? studyWindowSystemText(reference, *study, w) : windowSystemText(reference, w)) + systemSuffix;
-    req.turns = {{"user", orch::windowRequestText(w), {}, {}}};
+    req.turns = {{"user", orch::windowRequestText(skeleton, w), {}, {}}};
     if (o.variant == orch::WorkflowVariant::ToolUse) {
         const auto score = std::make_shared<const Composition>(skeleton);
         const orch::IngestScope scope = orch::windowScope(reference, w);
@@ -5875,8 +5875,8 @@ std::string longestRepairTurn(const Composition& reference, const orch::StudyWin
     }
     Json draft = Json::object();
     draft["patch"] = orch::notePatchToJson(patch);
-    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar});
-    return orch::windowRequestText(w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
+    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
+    return orch::windowRequestText(reference, w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
 }
 
 std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const FullsongOptions& fo, const std::optional<GenSettings>& gen) {
@@ -6682,7 +6682,7 @@ int cmdFullSong(const Args& a) {
             req.model = model;
             const std::string key = windowKeyOf(req);
             for (const auto& w : windows)
-                if (w.key == key) req.system = windowSystemText(reference, w) + systemSuffix;
+                if (orch::windowSentTask(reference, w) == key) req.system = windowSystemText(reference, w) + systemSuffix;
             return runCliLoopCell(key, req, tools, opts, cliWire, model, cliTimeout);
         };
     }
@@ -6696,12 +6696,12 @@ int cmdFullSong(const Args& a) {
             run = [](ai::ModelProvider& p, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
                 return ai::runToolLoop(p, req, tools, opts);
             };
-        o.toolLoopRunner = [run, recorder, logTools, cliLoop, &windows, cp = checkpoint](ai::ModelProvider& p, const ai::StructuredRequest& req,
+        o.toolLoopRunner = [run, recorder, logTools, cliLoop, &windows, &reference, cp = checkpoint](ai::ModelProvider& p, const ai::StructuredRequest& req,
                                                                                        const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
             const std::string key = windowKeyOf(req);
             std::string track;
             for (const auto& w : windows)
-                if (w.key == key) track = w.track;
+                if (orch::windowSentTask(reference, w) == key) track = w.track;
             const int replayedBefore = cp ? cp->loopsReplayed : 0;
             const auto start = std::chrono::steady_clock::now();
             ai::ToolLoopResult lr = run(p, req, logTools ? FullsongRecorder::logged(recorder, key, track, tools) : tools, opts);
@@ -7089,7 +7089,7 @@ private:
         }
         if (s_->reference && task.isObject())
             for (const auto& w : orch::studyWindows(*s_->reference))
-                if (w.key == task["task"].asString()) {
+                if (orch::windowSentTask(*s_->reference, w) == task["task"].asString()) {  // MG-4717: the sent task
                     orch::NotePatch patch = orch::windowPatch(*s_->reference, w);
                     // MG-1144: the fsd_* scripts answer the first draft of a window (first attempt, first request) with planted
                     // issues and later drafts validly; fsd_all_invalid plants them in every draft. fsd_invalid_then_valid

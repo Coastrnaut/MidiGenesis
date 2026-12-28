@@ -6,7 +6,7 @@
 |-------|--------|------|
 | `track` | unchanged | the reference song's own name; local use only (plan, records, batching), never sent |
 | `trackId` | **new**, `StableId` | the reference track's id, set in `studyWindows` |
-| `key` | unchanged | internal; the sent `task` field is derived separately (contract) |
+| `key` | unchanged | internal; never sent. The sent `task` field is `track<i>@<from>-<to>` (or `track@...`), never built from a name (contract) |
 
 ## WindowPlace (`include/midigenesis/orchestration/result_ingestion.h:176-180`)
 
@@ -14,7 +14,7 @@
 |-------|--------|------|
 | `section`, `fromBar`, `toBar` | unchanged | numbers only |
 | `track` | unchanged, never written into output | kept for callers' records |
-| `trackId` | **new**, `StableId`, default 0 | 0 = unknown, gives "the window's track" |
+| `trackId` | **new**, `StableId`, default 0 | 0 = unknown, gives "the window's track"; every caller passes the window's id, and test songs and the canonical song use nonzero track ids |
 
 ## Window track words (derived, not stored)
 
