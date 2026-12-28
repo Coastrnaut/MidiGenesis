@@ -434,7 +434,8 @@ void TestNewSongFolder::otherReasonOffersNoSave() {
     (void)win->panel()->applyResult();
     QVERIFY2(win->isVisible() && win->savedFolder().isEmpty() && win->statusText().contains("already open"), qPrintable(win->statusText()));
     QVERIFY2(!win->statusText().contains("Save the song"), qPrintable(win->statusText()));
-    QVERIFY(part<QPushButton>(win, "aiNewSongSave")->isHidden());
+    auto* save = part<QPushButton>(win, "aiNewSongSave");
+    QVERIFY(save && save->isHidden());
     QVERIFY(!win->panel()->keptReplyText().isEmpty());  // the answer is still kept
     QCOMPARE(songsIn(songs.path()).size(), 0);
 }
