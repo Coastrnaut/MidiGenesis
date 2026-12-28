@@ -240,8 +240,9 @@ void TestMg4649LoopTime::firstRunOfflineNamed() {
     QVERIFY(service(song.s)->coordinator()->status() != orch::SessionStatus::Cancelled);
     QVERIFY2(!service(song.s)->statusText().contains(kTimeStop), qPrintable(service(song.s)->statusText()));
     QStringList named;
-    for (const auto& r : service(song.s)->offlineRoles()) {
-        const QString why = QString::fromStdString(r.reason);
+    for (const auto& r : service(song.s)->coordinator()->roleOutcomes()) {  // the roles the window names as done offline
+        if (r.limitText.empty()) continue;
+        const QString why = QString::fromStdString(r.limitText);
         named << QString::fromStdString(r.role) + ": " + why;
         QVERIFY2(why.startsWith(QStringLiteral("the role's time for this run is used up (")) && why.endsWith(QStringLiteral("; nothing more was sent")),
                  qPrintable(why));
