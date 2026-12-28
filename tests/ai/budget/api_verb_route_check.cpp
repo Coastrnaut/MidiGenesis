@@ -3623,6 +3623,23 @@ void takenGiveBackCase() {
         EXPECT(exitCode(taker) == 0);
         EXPECT(found(d) == 0 && fs::exists(replies / "api-call-1.txt"));
     }
+    {  // M2: the taker still runs and the record is gone, then damaged: it counts as a new song's, so it stays taken
+        const fs::path d = childAnswer("mg5284_taken_give_back_record_gone");
+        const fs::path replies = d / "projects" / key / "replies", calls = d / "projects" / key / "calls.jsonl";
+        platform::BoundedResult taker;
+        std::thread t([&] { taker = runChild({"take_hold", pathToUtf8(d), key}); });
+        EXPECT(waitForFile(d / "running.flag"));
+        std::error_code ec;
+        fs::remove(calls, ec);
+        EXPECT(!ec && !fs::exists(calls));
+        EXPECT(found(d) == 1 && !takenFile(replies, "api-call-1").empty());  // missing record: a new song's
+        { std::ofstream(calls, std::ios::binary) << "{\"schema\":\"mg.studio_api_call/1\",\"event\":\"op\n"; }
+        EXPECT(found(d) == 1 && !takenFile(replies, "api-call-1").empty());  // damaged record: a new song's
+        std::ofstream(stopFlag(d)) << "1";
+        t.join();
+        EXPECT(exitCode(taker) == 0);
+        EXPECT(found(d) == 0 && fs::exists(replies / "api-call-1.txt"));  // the taker has ended: the new song's rule gives it back
+    }
     {  // V1: taken by this studio, found by this studio (a second New song window of it): it stays taken
         const fs::path d = freshDir("mg5284_taken_give_back_same_studio");
         const fs::path replies = d / "projects" / key / "replies";

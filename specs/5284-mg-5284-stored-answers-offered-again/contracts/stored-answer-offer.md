@@ -25,7 +25,8 @@
   (M1).
 - `bool giveBackFoundTaken(folder, key, answer)`: a file found taken: taken → unused, in this order: look at the file and read the take
   time from its name, then look at the running studios (MG-5277's `earliestRunningStart`, **this studio included**, V1), then rename
-  exactly the file that was looked at. A new song's answer, and an answer whose record can't be read (treated as a new song's), is
+  exactly the file that was looked at. A new song's answer, and an answer whose record can't be read (treated as a new song's; so is a
+  missing or empty record and one with a damaged or newer line, M2), is
   given back only when every studio running at its take time has ended; otherwise, when that can't be told, or when the take time
   can't be read from the name, false and it stays taken. A song's answer with a folder is guarded by the song's lock and given back.
 - `unusedAnswers(folder, projectId)`: also lists taken files (`taken` true, `takenAt`, -1 when the time can't be read), the key, the

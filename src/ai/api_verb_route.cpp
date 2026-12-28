@@ -1792,11 +1792,17 @@ bool giveBackFoundTaken(const fs::path& folder, const std::string& key, const st
     if (!taken || taken->second.takenAt < 0) return false;
     // A song with a folder is guarded by its lock (MG-5231); a new song's answer, or one whose record can't be read, by the rule of
     // ruling 508: every studio running at the take time, this one included (V1), has ended.
+    // M2: a song with a folder only when at least one opening line can be read, none says `no_stored_song`, and no line is damaged
+    // or from a newer version; a missing, empty or damaged record counts as a new song's.
     const auto log = readCalls(folder / "projects" / key / "calls.jsonl");
-    bool songWithFolder = log.ok();
-    if (log.ok())
+    bool songWithFolder = log.ok() && log.value().damaged.empty() && log.value().newer.empty(), anyOpen = false;
+    if (songWithFolder)
         for (const auto& rec : log.value().records)
-            if (rec.json["event"].asString() == "open" && rec.json["no_stored_song"].asBool(false)) songWithFolder = false;
+            if (rec.json["event"].asString() == "open") {
+                anyOpen = true;
+                if (rec.json["no_stored_song"].asBool(false)) songWithFolder = false;
+            }
+    songWithFolder = songWithFolder && anyOpen;
     if (!songWithFolder) {
         std::vector<fs::path> ended;  // read only: nothing is removed here
         const auto earliest = earliestRunningStart(folder, ended);
