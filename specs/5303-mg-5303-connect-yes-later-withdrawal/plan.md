@@ -16,7 +16,7 @@ The program notes the state of the withdrawals at the press of **Connect** (and 
 
 **Storage**: the shared consent file and the folder of withdrawals (MG-4365); no format changes
 
-**Testing**: CTest. `core.claude_connect`, `backlog.mg_4365.*` (no Qt), `test_claude_connect`, `test_connect_claude_dialog` (Qt, offscreen). Scripted model lists, a key store in memory, a folder of their own
+**Testing**: CTest. `core.claude_connect` (no Qt), `test_claude_connect`, `test_connect_claude_dialog` (Qt, offscreen). Scripted model lists, a key store in memory, a folder of their own
 
 **Target Platform**: Windows x64; Linux and macOS build the same code
 
@@ -26,7 +26,7 @@ The program notes the state of the withdrawals at the press of **Connect** (and 
 
 **Constraints**: mg_core without Qt; no network in tests; no new sentence; stored bytes as before when nobody withdraws
 
-**Scale/Scope**: seven source files, one line in the paid test client, four test files
+**Scale/Scope**: seven source files, one line in the paid test client, three test files
 
 ## Constitution Check
 
@@ -34,7 +34,7 @@ The program notes the state of the withdrawals at the press of **Connect** (and 
 
 - **I, II**: C++ only; the rule sits in mg_core, which stays free of Qt. No composition output changes.
 - **III**: a recorded consent stays a condition for every request. The feature makes it stricter. No request is added, repeated or sent elsewhere.
-- **V**: tests first, on the old code; then the code. A planted fault is described and not run without the owner's yes.
+- **V**: tests first, on the old code, through functions that it already has; then the code. A planted fault is described and not run without the owner's yes.
 - **VII**: the noted state holds numbers only, no key, account or path.
 - **Workflow**: full Spec Kit; an outside reader judges the checklists.
 
@@ -73,7 +73,7 @@ include/midigenesis/qt/claude_connect_service.h, src/qt/claude_connect_service.c
 src/gui/connect_claude_dialog.cpp                                                            design 7
 tests/tools/real_validation.cpp                                                              design 8
 tests/qt/test_claude_connect.cpp, tests/gui/test_connect_claude_dialog.cpp,
-tests/core_standalone/claude_connect_check.cpp, tests/core_standalone/mg4365_withdrawal_check.cpp
+tests/core_standalone/claude_connect_check.cpp
 ```
 
 **Structure Decision**: no new file under `src/`; each part goes where the rule or the step already is.
