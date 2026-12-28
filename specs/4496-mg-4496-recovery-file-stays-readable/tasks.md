@@ -39,21 +39,24 @@ No task: existing files only.
 **Goal**: the person knows, the file stays, and a later crash is still offered. **Independent test**: test_recovery_journal_kept.
 
 - [ ] T008 [US3] Test unreadableJournalIsSaidAndMovedAside in tests/gui/test_recovery_journal_kept.cpp: the file is moved aside byte for byte and named, the window goes on with recovery.mgj, the moved file unchanged after a close [planted: the message without keeping the file] (FR-006, SC-004)
-- [ ] T009 [US3] lookAtRecovery (it replaced unreadableRecovery) in src/gui/document.h and src/gui/document.cpp, the line in src/gui/mainwindow.cpp (FR-006)
+- [x] T009 [US3] lookAtRecovery (it replaced unreadableRecovery) in src/gui/document.h and src/gui/document.cpp, the line in src/gui/mainwindow.cpp (FR-006)
 - [ ] T014 [US3] Test laterCrashOfferedAfterAnUnreadableFile in tests/gui/test_recovery_journal_kept.cpp: unreadable file, start, new work, crash, the next start offers the work (ruling 510, R1) [red on the code before T015: the work is in recovery-2.mgj and nothing is offered] (FR-006, SC-005)
 - [x] T015 [US3] setAsideUnreadableJournal in src/gui/document.h and src/gui/document.cpp, the move and its words in src/gui/mainwindow.cpp; "keep for later" only when the move fails (FR-006)
 
 - [ ] T020 [US3] Tests heldGoodSongIsKeptAndOfferedLater (held 350 ms and 1.2 s under the window's 0.25 s: not moved, said, bytes unchanged, offered at the next start) and damagedHeldFileCantBeMoved (the failed move, row 1b, the autosave goes to recovery-2.mgj, the file unchanged) in tests/gui/test_recovery_journal_kept.cpp [red on the code before T021] (FR-006, second reading F1)
 - [x] T021 [US3] One read at the start (lookAtRecovery), no move on io.* or a newer version, platform::renameFileNoReplace in include/midigenesis/core/platform.h and src/platform/platform.cpp, N1 in src/gui/document.cpp and src/gui/mainwindow.cpp (FR-006)
 - [ ] T022 [US3] Test besideFileOfferedAtALaterStart: a newer version's file stays and is named; recovery-2.mgj is not offered while a running window uses it, and is offered after both windows stop [red on the code before T023] (FR-010, ruling 511, N3)
-- [ ] T023 [US3] besideJournals, the claim of a journal path (this process and a named lock), the newest song offered and the others named, keepJournalForLater with the stem of recovery-<n>.mgj, in src/gui/document.h, src/gui/document.cpp and src/gui/mainwindow.cpp (FR-010)
+- [x] T023 [US3] besideJournals, the claim of a journal path (this process and a named lock), the newest song offered and the others named, keepJournalForLater with the stem of recovery-<n>.mgj, in src/gui/document.h, src/gui/document.cpp and src/gui/mainwindow.cpp (FR-010)
 - [ ] T024 [US3] T1 (third reading): in heldGoodSongIsKeptAndOfferedLater and damagedHeldFileCantBeMoved the window is made before the HeldFile, so that the hold outlasts the wait, in tests/gui/test_recovery_journal_kept.cpp (FR-006)
-- [ ] T025 [US3] Tests journalMarkFollowsTheNamedLock (another thread holds the named locks of recovery-2.mgj and recovery-3.mgj: its song isn't offered, useJournal is refused and the path stays, keepJournalForLater takes recovery-4.mgj; once free, the song is offered) and twoSongFilesWrittenLastOffered (US3 scenario 6, file times set by hand) in tests/gui/test_recovery_journal_kept.cpp [red on the code before T026] (FR-010, third reading B1)
-- [ ] T026 [US3] B1: setJournalPath and useJournal say whether the mark was got; checkRecovery offers the newest song whose file this window gets and goes on at the usual path when none is left; keepJournalForLater takes the next number; journalLockNameFor for the tests, in src/gui/document.h, src/gui/document.cpp and src/gui/mainwindow.cpp (FR-010)
+- [ ] T025 [US3] Tests journalMarkFollowsTheNamedLock (another thread holds the named locks of recovery-2.mgj and recovery-3.mgj: its song isn't offered, useJournal is refused and the path stays, keepJournalForLater takes recovery-4.mgj; once free, the song is offered) and twoSongFilesWrittenLastOffered (US3 scenario 6, file times set by hand) in tests/gui/test_recovery_journal_kept.cpp [before T026 they don't compile, since useJournal returned nothing; not a failed check] (FR-010, third reading B1)
+- [x] T026 [US3] B1: setJournalPath and useJournal say whether the mark was got; checkRecovery offers the newest song whose file this window gets and goes on at the usual path when none is left; keepJournalForLater takes the next number; journalLockNameFor for the tests, in src/gui/document.h, src/gui/document.cpp and src/gui/mainwindow.cpp (FR-010)
+- [ ] T027 [US3] Tests (fourth reading): T2 journalTakenBetweenLookAndTake, through the test seam setBeforeMarkForTest (another start takes recovery-3.mgj between looking and taking: left out, unnamed, recovery-2.mgj offered; recovery-4.mgj gone in that gap: left out; a name taken in that gap: keepJournalForLater takes the next number); T3 twoSongFilesWrittenLastOffered with the later file at the lower number; the helper thread released also when a check fails, in tests/gui/test_recovery_journal_kept.cpp (FR-010)
+- [ ] T028 [US3] B3 (fourth reading): once the mark is got, the file must still be there with the time it had when it was read, else it is left out and the window goes back to its path, in src/gui/mainwindow.cpp; the seam setBeforeMarkForTest in src/gui/document.h and src/gui/document.cpp (FR-010)
 
 ## Phase 5: Polish
 
-- [ ] T010 [P] Both places in docs/guides/troubleshooting.md
+- [x] T010 [P] Both places in docs/guides/troubleshooting.md
+- [ ] T029 [P] W1 (fourth reading): the recovery files' row in both tables of docs/guides/privacy-security.md ("Where copies are kept" and "Where it is kept"), for the owner's yes
 - [ ] T011 The older tests of the recovery file in tests/unit/test_project.cpp and tests/gui/test_recovery_journal_kept.cpp stay green unchanged (FR-008)
 
 ## Dependencies

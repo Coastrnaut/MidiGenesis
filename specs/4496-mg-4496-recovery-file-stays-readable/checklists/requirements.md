@@ -14,18 +14,18 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
+- [x] All acceptance scenarios are defined
+- [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 - [x] Which public page names this behaviour, and does it change with this feature?
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
@@ -47,3 +47,6 @@
   (4) The boxes ("file names and sizes that a person can see"). The texts added since (US3 scenario 6, FR-010, the edge cases) are
   the reader's words and the name MG-5305. "Testable", "acceptance scenarios", "edge cases" and "acceptance criteria" carry the
   reader's texts word for word now and stay open until the reader has seen them (the edge case of two starts with B1 in the code).
+- 2026-12-28 (fourth reading): "Testable", "acceptance scenarios", "edge cases" and "acceptance criteria" ticked by hand from the same
+  report, section "Fourth reading", "The boxes that waited"; the spec is unchanged since fa935ed71d, which it read. "Meets measurable
+  outcomes" needs a green log.
