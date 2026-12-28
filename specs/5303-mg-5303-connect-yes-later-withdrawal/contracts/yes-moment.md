@@ -28,6 +28,7 @@
 - A fault with the code `connect.consent_withdrawn` (constant `kConnectConsentWithdrawn`) from `yesStands` or `recordConsent`: `ConnectErrorKind::Cancelled`, code `connect.cancelled`, text "Connecting was cancelled. Nothing was stored. (the consent was withdrawn)".
 - Any other fault: `StoreFailed`, as today.
 - A fault of `yesStands`: no other function of the port is called, `rollback` neither. A fault of `recordConsent`: `rollback`, as today.
+- `noteYes` met a record that couldn't be read: `recordConsent` uses a saved permission that counts, and stores no new one.
 - `rollback` fails after a withdrawal: `StoreFailed`, reason `not_put_back`, MG-4855's text, with the withdrawal in its brackets.
 
 ## Unchanged

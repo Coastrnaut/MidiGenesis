@@ -35,19 +35,27 @@
 - [ ] T014 [US2] src/gui/connect_claude_dialog.cpp: note the yes in `startConnect` and `acceptOffered` (depends on T012)
 - [ ] T015 [US2] tests/tools/real_validation.cpp: one line before `validate` in `connect` (depends on T012). No test of its own: the client asks a live provider and has a consent file of its own that nobody else writes; its connect tests with a stand-in run in the gate as before
 
+## Phase 4b: After the outside reading (converge-5303-g15.md)
+
+- [ ] T022 [US1] Test first (F1), tests/qt/test_claude_connect.cpp, end of `inDoubtNothingIsSaved`: the record can't be read at the press, and the saved permission is withdrawn while the key is stored: not connected, today's text, no permission counts, the earlier key is back (FR-003, FR-005)
+- [ ] T023 [US1] src/qt/claude_connect_service.cpp: without a known moment `recordConsent` stores no new permission (depends on T022)
+- [ ] T024 [P] [US1] Test (F4), tests/core_standalone/mg4365_withdrawal_check.cpp, `no_withdrawal_is_lost`: a yes that is written after a withdrawal which couldn't be stored doesn't count; the next one does (FR-003, FR-004)
+- [ ] T025 [P] [US2] Test (F4), tests/qt/test_claude_connect.cpp: `usingTheOfferedModelIsANewYes`, with the studio's own commit step (FR-001, SC-002)
+
 ## Phase 5: Proof and join
 
 - [ ] T016 Syntax check of the changed files; the text checks (own profile, real store, consent register)
-- [ ] T017 Build and run at the tests commit: the three tests are red at the new cases of T002 to T005, T007 and T008; the cases of T006 are green there already and guard against too much refusing; the log named here
+- [ ] T017 Build and run at the tests commit: the three tests are red at the new cases of T002 to T005, T007 and T008; the cases of T006 are green there already and guard against too much refusing. T022 red at its own tests commit; T024 red with its test file on the first tests commit. The log named here
 - [ ] T018 Build and run at the code commit: these, `backlog.mg_4365.*`, `backlog.mg_4353`, `backlog.cap_0034.*`, the key, consent and connect tests and the product guards green; no older expected value changed (SC-004)
 - [ ] T019 Outside reading of code and texts; the boxes of checklists/consent.md and checklists/requirements.md from its report
-- [ ] T020 The two planted faults of quickstart.md, only after the owner's yes (FR-009)
+- [ ] T020 The three planted faults of quickstart.md, only after the owner's yes (FR-009)
 - [ ] T021 At the join: the generated lists; `.specify/feature.json` as on main
 
 ## Dependencies
 
 - T002 to T008 before T009 to T015. T009, T010, T011, T013 in this order; T012 beside them; T014 and T015 after T012.
-- T017 needs the tests commit, T018 the code commit. T019 may start before the builds.
+- T022 before T023; T024 and T025 beside them; all before T018.
+- T017 needs the tests commits, T018 the code commit. T019 may start before the builds.
 
 ## Parallel work
 

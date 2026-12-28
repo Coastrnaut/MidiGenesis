@@ -66,6 +66,7 @@ A withdrawal from before the yes, or one that is about something else, doesn't s
 ### Edge Cases
 
 - The withdrawal was made in the same program and couldn't be stored: it holds there all the same (MG-4365 FR-006). Made after the yes it stops the connection; made before the yes it doesn't.
+- The withdrawal couldn't be stored in another program: this one can't know it and saves the connection. The other window said that the withdrawal wasn't stored (MG-4365 FR-006).
 - It can't be known whether something was withdrawn (an entry is damaged or missing, or the record can't be read, at the yes or at the saving): the connection isn't saved, and the window shows the known text that saving the permission failed and that nothing was changed. Pressing **Connect** again gives a new yes, which counts as soon as the record can be read.
 - Entries are missing at the end of the record: the gap is closed first, as in MG-4365 FR-005, and the connection is saved.
 - A permission that counted before the yes, withdrawn meanwhile: it isn't replaced by a new one.
@@ -73,7 +74,7 @@ A withdrawal from before the yes, or one that is about something else, doesn't s
 - Something couldn't be put back after a refusal: the known text of MG-4855 names it.
 - The model list was already fetched when the withdrawal came: that one request was allowed by the yes; it isn't undone, and no other follows.
 - The person presses **Stop**: as today.
-- After the withdrawal another window got a new "always" for the same address and model: the permission counts, and the connection is saved.
+- After the withdrawal another window got a new "always" for the same address and model: the permission counts, and the connection is saved. If it comes in the moment in which this program is already saving, the connection isn't saved and the person is asked again.
 - Another program closed a gap in the record after the yes: that entry covers everything before it, so the connection isn't saved. The next press connects.
 
 ## Requirements *(mandatory)*
@@ -98,7 +99,7 @@ A withdrawal from before the yes, or one that is about something else, doesn't s
 
 ### Measurable Outcomes
 
-- **SC-001**: With "Revoke all" or the withdrawal of this permission after the yes, in the same or in another program, in 0 cases a key, a counting permission or a setting of this attempt is left.
+- **SC-001**: With "Revoke all" or the withdrawal of this permission after the yes (a stored withdrawal, or one of the same program), in 0 cases a key, a counting permission or a setting of this attempt is left.
 - **SC-002**: With a withdrawal before the yes, of another model, of Claude Code, or before **Use (model)**, the connection is saved in all cases.
 - **SC-003**: Pressing **Connect** once more after a refusal is enough to connect.
 - **SC-004**: All tests of connecting, of the key and of consents that were green stay green, with no expected value changed.

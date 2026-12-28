@@ -19,7 +19,7 @@ They live in the program's memory with an order number; a yes for the same way t
 
 ## R3. Doubt
 
-- **Decision**: the record can't be read at the yes: the connection isn't saved, also when the record can be read again later. Entries that are damaged or missing after the noted number: the same. Text: today's "saving the permission to contact Claude failed; try to connect again" inside "The connection could not be saved securely (…). Nothing was changed."
+- **Decision**: the record can't be read at the yes: the connection isn't saved, also when the record can be read again later. Entries that are damaged or missing after the noted number: the same. A press at which the record couldn't be read never stores a new permission, also when a saved one counted at the look before the key and was withdrawn since (F1 of the outside reading). Text: today's "saving the permission to contact Claude failed; try to connect again" inside "The connection could not be saved securely (…). Nothing was changed."
 - **Rationale**: a later withdrawal can't be told from an earlier one without the noted number.
 - **Alternatives considered**: refuse before the list is fetched. It would save one request, but the same press works today when the person has a permission that counts; the later look keeps that.
 
@@ -47,6 +47,7 @@ Every sentence about a withdrawal in the program, and why it does or doesn't fit
 | Paid test client, `connect` | the model list, seconds | yes |
 | Consent dialog (`confirmRecipient`) | nothing; the dialog closes and stores | as it is |
 | AI verbs with the Claude API, Claude Code, song batches | nothing; noted "directly before storing" (MG-4365) | as it is |
+| `studio consent record` for mock and replay | nothing; the command stores at once, and nothing is sent on these consents | as it is |
 | Import of consents from old settings | no yes; counts as given before every withdrawal | as it is |
 
 ## R6. A saved permission that counted at the press
