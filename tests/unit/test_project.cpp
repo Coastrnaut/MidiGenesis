@@ -10,6 +10,7 @@
 #include <string>
 
 #include "midigenesis/core/project.h"
+#include "../support/held_file.h"
 
 using namespace mg;
 
@@ -318,6 +319,24 @@ private slots:
         QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("journal.too_large"));
         QCOMPARE(bytes(), before);
         QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(2));
+    }
+    // MG-4496 FR-009 (ruling 510, R3): the end of a file above the reading limit that another program holds for a moment is read after
+    // the wait, as a save waits (MG-5245). Windows: the hold refuses even reading; Linux and macOS: nothing is in the way.
+    void heldLargeJournalIsWaitedFor() {
+        QTemporaryDir dir;
+        const std::string path = dir.filePath("journal.mgj").toStdString();
+        QVERIFY(RecoveryJournal(path).append(sample(2)).ok());
+        std::filesystem::resize_file(path, std::uintmax_t(257) * 1024 * 1024);
+        {
+            const std::string body = toJson(sample(3)).dump();
+            std::ofstream o(path, std::ios::binary | std::ios::app);
+            o << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
+        }
+        mg::test::HeldFile held(path, mg::test::Shares::Nothing, std::chrono::milliseconds(300));
+        QVERIFY(held.held());
+        const auto r = RecoveryJournal(path).recoverLatest();
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().code.c_str());
+        QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(3));
     }
     // MG-4496 FR-007 (ruling 510, R2): a song within the byte limit that reading still couldn't give back, because it has more elements
     // than a project file may have, is refused the same way, before any cut, so the earlier readable song stays. The element limit is
