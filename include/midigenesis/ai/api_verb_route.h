@@ -153,6 +153,7 @@ struct UnusedAnswer {
     bool factsKnown = false;  // MG-5284: the opening line carries every fact its verb needs (FR-004); an older one carries none
     bool newSong = false;     // MG-5284: an answer of a new song that was never stored (newSongAnswers)
     std::string storingIn;    // MG-5284: the song id of its key's incomplete `song-stored` mark; empty when there is none
+    bool markUnreadable = false;  // MG-5284: its key's `song-stored` mark is there but can't be read: shown, Apply off, the reason
     bool taken = false;       // MG-5284: taken for use and not yet used (`<call id>.<ms>.taken.txt`)
     std::int64_t takenAt = -1;  // MG-5284: the take time from the name, ms since 1970; -1 when it can't be read
 };

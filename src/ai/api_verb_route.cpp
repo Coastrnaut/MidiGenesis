@@ -1401,17 +1401,21 @@ std::vector<UnusedAnswer> newestFirst(std::vector<std::pair<AnswerName, UnusedAn
     return out;
 }
 // MG-5284 (FR-009): `projects/<key>/song-stored`. "being stored in <id>" (Storing) or "stored in <id>" (Stored); None when there is
-// none or it can't be read: an unreadable mark never ends a new song's answers being offered.
+// none; Unreadable when it is there but can't be read or says neither (core reading section 2): never taken for "no mark".
 struct SongStoredMark {
-    enum class State { None, Storing, Stored } state = State::None;
+    enum class State { None, Storing, Stored, Unreadable } state = State::None;
     std::string songId;
 };
 const char* const kSongStored = "song-stored";
 SongStoredMark songStoredMark(const fs::path& folder, const std::string& key) {
     SongStoredMark m;
-    std::ifstream in(folder / "projects" / key / kSongStored, std::ios::binary);
+    const fs::path file = folder / "projects" / key / kSongStored;
+    std::error_code ec;
+    if (!fs::exists(file, ec) && !ec) return m;
+    m.state = SongStoredMark::State::Unreadable;  // until it reads as one of the two
+    std::ifstream in(file, std::ios::binary);
     std::string line;
-    if (!in || !std::getline(in, line)) return m;
+    if (ec || !fs::is_regular_file(file, ec) || !in || !std::getline(in, line)) return m;
     if (!line.empty() && line.back() == '\r') line.pop_back();
     for (const auto& [head, state] : {std::pair<std::string, SongStoredMark::State>{"being stored in ", SongStoredMark::State::Storing},
                                       std::pair<std::string, SongStoredMark::State>{"stored in ", SongStoredMark::State::Stored}})
@@ -1467,6 +1471,10 @@ std::vector<UnusedAnswer> newSongAnswers(const fs::path& folder) {
         if (mark.state == SongStoredMark::State::Stored || !newSongKey(folder, key)) continue;
         for (auto& f : answersIn(folder, key)) {
             f.second.newSong = true;
+            if (mark.state == SongStoredMark::State::Unreadable) {  // a song may hold it: shown, never applied, with the reason
+                f.second.markUnreadable = true;
+                f.second.applicable = false;
+            }
             if (mark.state == SongStoredMark::State::Storing) f.second.storingIn = mark.songId;
             found.push_back(std::move(f));
         }

@@ -3575,6 +3575,24 @@ void newSongAnswersCase() {
         EXPECT(list.size() == 1 && list[0].key == projectKey(kept));  // the two can't be told: never offered
         const UnreadAnswers unread = newSongAnswersUnread(du);
         EXPECT(unread.count == 2 && fs::path(pathFromUtf8(unread.folder)) == fs::path(du / "projects").make_preferred());
+        // core reading section 2, gap 2: a song-stored mark that is there but can't be read is never "no mark": shown, Apply off
+        const fs::path keptMark = du / "projects" / projectKey(kept) / "song-stored";
+        { std::ofstream(keptMark, std::ios::binary) << "something else"; }
+        {
+            const auto marked = newSongAnswers(du);
+            EXPECT(marked.size() == 1 && marked[0].markUnreadable && !marked[0].applicable && marked[0].storingIn.empty());
+        }
+        fs::remove(keptMark, ec);
+        fs::create_directories(keptMark, ec);  // a folder in its place: it can't be read
+        {
+            const auto marked = newSongAnswers(du);
+            EXPECT(marked.size() == 1 && marked[0].markUnreadable && !marked[0].applicable);
+        }
+        fs::remove_all(keptMark, ec);
+        {
+            const auto fresh = newSongAnswers(du);
+            EXPECT(fresh.size() == 1 && !fresh[0].markUnreadable && fresh[0].applicable);  // no mark: offered as before
+        }
     }
 }
 
