@@ -10,44 +10,44 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all ways named in which an answer of the composer session stays without a record (whole, cut off, refused with text, from another model)? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are all moments named at which a plan's answer can stay unstored (first answer, repair, continuation, result)? [Completeness, Spec §FR-003, §SC-001]
-- [ ] CHK003 Is it stated for each place which actions ask before the next request, and which don't? [Completeness, Spec §FR-009, Clarifications]
-- [ ] CHK004 Are the words for each message given, with the case "no text arrived" apart? [Completeness, Spec §FR-006, Contract §Sentences]
-- [ ] CHK005 Are the words about what is stored on the computer listed apart from the others for the owner? [Completeness, Spec §FR-012]
+- [x] CHK001 Are all ways named in which an answer of the composer session stays without a record (whole, cut off, refused with text, from another model)? [Completeness, Spec §FR-001]
+- [x] CHK002 Are all moments named at which a plan's answer can stay unstored (first answer, repair, continuation, result)? [Completeness, Spec §FR-003, §SC-001]
+- [x] CHK003 Is it stated for each place which actions ask before the next request, and which don't? [Completeness, Spec §FR-009, Clarifications]
+- [x] CHK004 Are the words for each message given, with the case "no text arrived" apart? [Completeness, Spec §FR-006, Contract §Sentences]
+- [x] CHK005 Are the words about what is stored on the computer listed apart from the others for the owner? [Completeness, Spec §FR-012]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "the whole answer" defined, including tool calls, their order and the private reasoning that stays out? [Clarity, Spec §FR-005, Edge Cases]
-- [ ] CHK007 Is it clear when an answer counts as saved, also after its file was changed or removed? [Clarity, Spec §FR-008, Clarifications]
-- [ ] CHK008 Is it unambiguous when an answer that the run used is shown and when it isn't? [Clarity, Spec §FR-002]
-- [ ] CHK009 Is it defined when the box appears and when it is emptied? [Clarity, Spec §FR-009, Clarifications]
+- [x] CHK006 Is "the whole answer" defined, including tool calls, their order and the private reasoning that stays out? [Clarity, Spec §FR-005, Edge Cases]
+- [x] CHK007 Is it clear when an answer counts as saved, also after its file was changed or removed? [Clarity, Spec §FR-008, Clarifications]
+- [x] CHK008 Is it unambiguous when an answer that the run used is shown and when it isn't? [Clarity, Spec §FR-002]
+- [x] CHK009 Is it defined when the box appears and when it is emptied? [Clarity, Spec §FR-009, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Do the requirements agree with MG-4399, so that no answer is asked about twice at closing? [Consistency, Spec §FR-002, §SC-003]
-- [ ] CHK011 Do the rule "the program writes the answer nowhere" and the actions of the reused box agree? [Consistency, Spec §FR-004, §FR-007]
-- [ ] CHK012 Are the words of the reused box true in both places, for a stand-in's answer too? [Consistency, Spec §FR-004, Edge Cases]
-- [ ] CHK013 Does "the request keeps an unknown outcome" agree with the rule that nothing is sent again by itself? [Consistency, Spec §FR-011, Edge Cases]
+- [x] CHK010 Do the requirements agree with MG-4399, so that no answer is asked about twice at closing? [Consistency, Spec §FR-002, §SC-003]
+- [x] CHK011 Do the rule "the program writes the answer nowhere" and the actions of the reused box agree? [Consistency, Spec §FR-004, §FR-007]
+- [x] CHK012 Are the words of the reused box true in both places, for a stand-in's answer too? [Consistency, Spec §FR-004, Edge Cases]
+- [x] CHK013 Does "the request keeps an unknown outcome" agree with the rule that nothing is sent again by itself? [Consistency, Spec §FR-011, Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Can "without a missing character" be measured for one answer and for several joined ones? [Measurability, Spec §SC-001]
-- [ ] CHK015 Are the folders named in which no file may hold the text? [Measurability, Spec §SC-005]
-- [ ] CHK016 Is the number of questions at closing given for one box, for both boxes and for a saved answer? [Measurability, Spec §SC-003]
+- [x] CHK014 Can "without a missing character" be measured for one answer and for several joined ones? [Measurability, Spec §SC-001]
+- [x] CHK015 Are the folders named in which no file may hold the text? [Measurability, Spec §SC-005]
+- [x] CHK016 Is the number of questions at closing given for one box, for both boxes and for a saved answer? [Measurability, Spec §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK017 Are requirements given for a save that fails, for Delete without a file, and for Go back in each question? [Coverage, Spec §FR-008, Edge Cases]
-- [ ] CHK018 Are another song, another branch, Undo and Redo addressed for both places? [Coverage, Spec §FR-010]
-- [ ] CHK019 Is it addressed what the person loses when Windows ends the session or the program stops, and that this is said before? [Coverage, Spec §US3, Edge Cases]
-- [ ] CHK020 Is a second lost answer addressed while the box still holds an earlier one? [Coverage, Clarifications]
-- [ ] CHK021 Is it addressed that the song can be written again later? [Coverage, Spec §Out of scope]
+- [x] CHK017 Are requirements given for a save that fails, for Delete without a file, and for Go back in each question? [Coverage, Spec §FR-008, Edge Cases]
+- [x] CHK018 Are another song, another branch, Undo and Redo addressed for both places? [Coverage, Spec §FR-010]
+- [x] CHK019 Is it addressed what the person loses when Windows ends the session or the program stops, and that this is said before? [Coverage, Spec §US3, Edge Cases]
+- [x] CHK020 Is a second lost answer addressed while the box still holds an earlier one? [Coverage, Clarifications]
+- [x] CHK021 Is it addressed that the song can be written again later? [Coverage, Spec §Out of scope]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK022 Is the assumption documented that a window with a song folder never changes to another folder, with its source? [Assumption, Spec §Assumptions]
-- [ ] CHK023 Are the further places with the same pattern listed, each with a reason why it isn't in this feature? [Dependency, Spec §Out of scope, research.md]
+- [x] CHK022 Is the assumption documented that a window with a song folder never changes to another folder, with its source? [Assumption, Spec §Assumptions]
+- [x] CHK023 Are the further places with the same pattern listed, each with a reason why it isn't in this feature? [Dependency, Spec §Out of scope, research.md]
 
 ## Notes
 
@@ -56,3 +56,5 @@
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Add comments or findings inline
+- Ticked on 2026-12-28 from the outside reader's report `C:/GIT/MidiGenesis-tmp/closeout/converge-5292-g15.md` (read at e1dc6799b8): CHK001,
+  012, 017, 019 and 023 from "Second reading", the other 18 from section 3 of the first reading, confirmed by "23 of 23 met".

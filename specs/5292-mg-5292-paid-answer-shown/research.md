@@ -58,7 +58,7 @@ Read in the code at 35bed319c2; nothing was run.
 | the same place, `openWithoutAnswer` (:434) | In a resumed run a reply that broke off on the network gets no record at all; its text is dropped and nothing says so | Yes. MG-5293 |
 | `src/orchestration/llm_song_plan.cpp`, `checkLlmPlanReply` | A plan reply without a line "MGL 1", or larger than 64 KiB, is refused and its text isn't kept | Yes. MG-5293 |
 | `src/orchestration/llm_song_plan.cpp`, `receive`, answer of another model | Of a plan larger than 64 KiB only the beginning is kept; the window says so | Yes. MG-5293 |
-| `src/gui/ai_song_flow.cpp`, `~AiSongFlow`; `MainWindow::closeEvent` | Closing the studio while a plan request runs cancels it without a question; the answer may be charged and never arrives | Yes. The rule of MG-4399 and MG-4443 doesn't cover this flow; MG-5294 |
+| `src/gui/ai_song_flow.cpp`, `~AiSongFlow`; `MainWindow::closeEvent` | Closing the studio while a plan request runs cancels it without a question; the answer may be charged and never arrives | Yes. The rule of MG-4399 and MG-4443 doesn't cover this flow; MG-4441, amendment 001 |
 | `src/gui/ai_connection.cpp` (`contextReplyFailure`) | A refused or cut-off reply of an AI action | Known: MG-4273 |
 | `src/orchestration/context_action…`, `ContextActionDialog` | An action's answer that can't be stored | Covered: MG-4448 |
 | `src/gui/mainwindow.cpp`, Generate > Compose | A plan whose file can't be written | Covered: MG-4802 (Kept AI plans, asked at closing) |

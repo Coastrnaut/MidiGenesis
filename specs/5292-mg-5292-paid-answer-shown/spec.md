@@ -20,8 +20,9 @@ second box."
 - An answer that came from another model than the one asked for isn't used. It is kept among the song's refused answers (MG-4969). When
   the song can't take it, only the reason is said and the text is dropped.
 - **Compose with AI** asks a model for a song plan. When the song can't store what follows from the answer, the window says "The answer
-  could not be stored, so it is not shown" and drops it. That is so for the first answer and for the one after a repair or a
-  continuation.
+  could not be stored, so it is not shown" and drops it. That is so for the first answer and for the one after a repair. The plan
+  service can also ask for the rest of a cut-off plan (a continuation, MG-1128); the window doesn't switch that on, so this case is
+  held by the core's tests only.
 - Neither place writes an answer file. So the song is the only store, and its failure loses the text.
 - **The answer box** (MG-4260, MG-5231) shows an answer as it came, says where it is kept, copies, saves and deletes it, and asks
   before the only copy is dropped. The AI verbs panel, the window New song with AI and "Kept AI plans" use it. The two places above
@@ -48,7 +49,7 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 - Q: Does the box show an answer while the run is still ending? → A: It is shown when the run or the plan question has ended, together with
   the message. What it shows is decided once, at that moment: later decisions about changes, Cancel or another song don't change it, and a
   deleted answer doesn't come back. In the Session tab a running paid request is asked about first when the studio closes, as today. Closing
-  during a plan request of Compose with AI cancels it without a question; that is MG-5294, written as amendment 001 of MG-4441.
+  during a plan request of Compose with AI cancels it without a question; that is amendment 001 of MG-4441.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -89,7 +90,7 @@ tab, copies it or saves it.
 1. **Given** a plan request under way, **When** the answer arrives and the song refuses its record, **Then** the tab shows the answer as it
    came, says why it isn't stored, and offers Copy, Save and Delete. No repair is asked for.
 2. **Given** a first answer that was cut off and a second that continues it, **When** the song refuses the record of the second, **Then**
-   the two parts are shown joined, in order.
+   the plan service hands on the two parts joined, in order. (The window doesn't ask for continuations today; the box shows whatever the service hands on.)
 3. **Given** the answer needs a repair, **When** the song refuses the record of the repair request, **Then** the first answer is shown and
    nothing more is sent.
 4. **Given** a first answer without a plan in it, whose repair request was recorded, **When** the song refuses the record of the second
@@ -207,5 +208,5 @@ An answer is in the box. The person closes the studio or asks for something new,
 
 - Trying again to store the answer in the song once it can be written (as MG-4448 does for AI actions).
 - A reply whose text is dropped although the song can be written: MG-5293.
-- Closing the studio while a plan request of Compose with AI runs: MG-5294.
+- Closing the studio while a plan request of Compose with AI runs: MG-4441, amendment 001.
 - Places outside a window (the command line returns the reply with the error, MG-4363).
