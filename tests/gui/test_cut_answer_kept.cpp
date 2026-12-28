@@ -161,7 +161,7 @@ void TestCutAnswerKept::planCutOpens() {
     QVERIFY(!s.plan().shown());
     const Shown v = showRefused(s);
     SAYS(v.intro, kEnded);
-    OPENS(v, kCutPlan, failedReason("limit_exceeded", orch::kPlanStopMaxTokens));
+    OPENS(v, kCutPlan, failedReason("incomplete", orch::kPlanStopMaxTokens));
     QCOMPARE(s.planMock->requests.load(), 1);
 }
 
@@ -571,7 +571,7 @@ void TestCutAnswerKept::deniedReasoningNotShown() {
         Studio s(d);
         song = s.song;
         askPlan(s, {thought(cut(kCutPlan))});
-        OPENS(showRefused(s), kCutPlan, failedReason("limit_exceeded", orch::kPlanStopMaxTokens));
+        OPENS(showRefused(s), kCutPlan, failedReason("incomplete", orch::kPlanStopMaxTokens));
         QVERIFY2(runRoles(s, {says(kReadable), thought(cut(kPart))}), qPrintable(s.run()->statusText()));
         SHOWS(s.session(), kPart);
         Presser discard(QStringLiteral("Discard the answer"));
