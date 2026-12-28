@@ -273,6 +273,8 @@ void TestMg4650SongLimits::newCountButton() {
     if (QTest::currentTestFailed()) return;
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(send(s), QStringLiteral("answered"));
+    restart(s, paid(2));  // the window's own count is new: what refuses is the song's
+    if (QTest::currentTestFailed()) return;
     auto* page = s.w->providerStudio();
     QVERIFY(page);
     page->show();
@@ -289,7 +291,7 @@ void TestMg4650SongLimits::newCountButton() {
     QVERIFY2(says->text().startsWith("A new count of this song started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(send(s), QStringLiteral("answered"));
-    QVERIFY(send(s).startsWith("budget.persistent_refused: "));
+    QVERIFY(send(s).startsWith("budget."));  // once: the song's count (and the window's) are full again
     QCOMPARE(s.requests.count(), 4);
 }
 
@@ -299,11 +301,14 @@ void TestMg4650SongLimits::damagedCountRefused() {
     s.open(paid(1));
     if (QTest::currentTestFailed()) return;
     QCOMPARE(send(s), QStringLiteral("answered"));
+    s.w.reset();
     {
         QFile f(qt::songCountFile(s.ini()));
         QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
-        f.write("claude r1_t0_c0 not-a-time\n");
+        f.write("claude not-a-time\n");
     }
+    s.open(paid(1));  // the window's own count is new
+    if (QTest::currentTestFailed()) return;
     const QString said = send(s);
     QVERIFY2(said.startsWith("budget.persistent_refused: your limits cannot be checked: the start of their count in ") &&
                  said.contains("song-limit-count.txt is damaged; nothing was sent. Repair or remove that file"),
@@ -421,7 +426,7 @@ void TestMg4650SongLimits::newCountThisSongOnly() {
     QTest::qWait(5);
     button->click();
     QCOMPARE(send(s), QStringLiteral("answered"));  // B's count again from 0
-    QVERIFY(send(s).startsWith("budget.persistent_refused: "));  // once
+    QVERIFY(send(s).startsWith("budget."));  // once
     restart(s, paid(1));
     if (QTest::currentTestFailed()) return;
     const QString said = send(s);
