@@ -33,5 +33,6 @@ SC-001..SC-003, US1-US2 scenarios, the edge cases (ALB-S5 included), research an
 ## Open items
 
 - T010: p28-name-only (expected red ALB-S1) and p29-option-ignored (expected red ALB-S3) are written and apply; not run.
-- ALB-S5 runs on Windows and macOS; on a case-sensitive Linux drive the other-case file is a different file and the case
-  prints its skip.
+- ALB-S5 is compiled only on Windows and macOS (`#if defined(_WIN32) || defined(__APPLE__)`); on Linux it is absent, not
+  skipped, and prints nothing. It ran on the Mac in green-mac2.log only if that run postdates bf9b1a1734; the reader should
+  check, as the Mac last built 723199c306.
