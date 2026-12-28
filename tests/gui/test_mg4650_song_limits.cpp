@@ -201,7 +201,7 @@ void TestMg4650SongLimits::unreadableBetweenSends() {
         db.setDatabaseName(s.database());
         QVERIFY(db.open());
         QSqlQuery q(db);
-        q.prepare(QStringLiteral("UPDATE provider_attempts SET created_at = 'not-a-time-of-24-chars!' WHERE session_budget_id = ?"));
+        q.prepare(QStringLiteral("UPDATE provider_attempts SET created_at = 'not-a-time-of-24-chars!!' WHERE session_budget_id = ?"));
         q.addBindValue(QString::fromStdString(older->str()));
         QVERIFY2(q.exec(), qPrintable(q.lastError().text()));
         QCOMPARE(q.numRowsAffected(), 1);
