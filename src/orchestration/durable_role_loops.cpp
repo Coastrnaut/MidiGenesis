@@ -332,6 +332,7 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
     const ai::ToolLoopResult r = runner(role, once, req, {}, opts);
     if (once.answer) {
         once.answer->earlierCalls = r.earlierCalls;
+        once.answer->heldInRecord = r.lastAnswer.held;
         return *once.answer;
     }
     ai::StructuredResponse out;  // answered in an earlier part of this run, or refused before sending
@@ -342,6 +343,8 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
     out.stopReasonRaw = r.stopReasonRaw;
     out.usage = r.usage;
     out.failure = r.failure;
+    if (!r.ok) out.refusedText = r.lastAnswer.text;  // MG-5293
+    out.heldInRecord = r.lastAnswer.held;
     out.answeredBy = r.answeredBy;
     out.earlierCalls = std::max(0, r.earlierCalls - (r.replayedTurns > 0 ? 0 : 1));  // the caller counts one call itself
     return out;

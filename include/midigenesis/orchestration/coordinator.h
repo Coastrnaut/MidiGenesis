@@ -217,6 +217,7 @@ struct RoleOutcome {
     std::string fallbackReason;
     std::string limitText;       // MG-4735: set when a spending limit stopped the role's request (not in the JSON)
     bool toolsWithheld = false;  // MG-4554: a tool-loop request went without tools (JSON "tools_withheld" only when true)
+    ai::UnusedAnswer unusedAnswer;  // MG-5293: a fallback only: the words of the answer that the role could not use (not in the JSON)
 };
 RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage);
 Json roleOutcomeToJson(const RoleOutcome& o);

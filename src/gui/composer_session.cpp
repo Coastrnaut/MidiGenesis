@@ -429,7 +429,7 @@ void ComposerSessionService::tellLeftSong() {
         return;
     }
     QString kept;
-    const bool inTheTab = notRecorded_->answer && unstoredAnswer_;  // MG-5292: the status says where the last answer is
+    const bool inTheTab = notRecorded_->answer && lostAnswerInTab();  // MG-5292: the status says where the last answer is
     if (!inTheTab && coordinator_ && coordinator_->usage().providerCalls > 0)
         kept = persistsHere() && recordSaved_ && waitingUnstored() == 0
                    ? tr(" Answers that arrived are stored with the song and branch they were made for: go back there to use them.")
@@ -1190,6 +1190,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     cfg.openSong = [song = openSong_] { return song->get(); };
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
+    outcomesRead_ = outcomesDone_ = 0;
+    unusedRoles_.clear();
     // MG-4558: a role whose model changed since its latest stored proposal is named before the first request of this Start,
     // and the lines are recorded with the session first. The start goes on (no question); nothing else changes when none.
     modelChanges_ = roleModelChanges();
@@ -1760,19 +1762,58 @@ bool ComposerSessionService::mayDropAnswer() {
 void ComposerSessionService::dropUnstoredAnswer() {
     if (!unstoredAnswer_) return;
     unstoredAnswer_.reset();
-    status_.remove(unstoredAnswerPlace());
+    unusedRoles_.clear();
+    outcomesDone_ = outcomesRead_;
+    status_.remove(unstoredAnswerPlace()).remove(unstoredAnswersPlace());
     emit unstoredAnswerChanged();
 }
 
 void ComposerSessionService::judgeUnstoredAnswer() {
+    if (!coordinator_) return;
+    std::vector<std::pair<std::string, ai::UnusedAnswer>> texts;  // the role and its words
     auto& a = notRecorded_->answer;
-    if (!a || a->judged || !coordinator_) return;
-    a->judged = true;
-    const auto& changes = coordinator_->proposals();  // not the earlier changes that a resumed run carries along
-    a->listed = std::any_of(changes.begin(), changes.end(), [&](const auto& p) { return awaiting(p.status) && a->changes.count(p.id) > 0; });
-    if (a->listed || a->text.empty()) return;
-    unstoredAnswer_ = AiAnswerBox::Answer{a->text, "session-" + runId_, paidRun_, {}, true};
-    unstoredNote_ = tr("This is the answer of %1.").arg(roleTitle(a->role));
+    const bool ended = a && !a->judged;
+    if (ended) {
+        a->judged = true;
+        const auto& changes = coordinator_->proposals();  // not the earlier changes that a resumed run carries along
+        a->listed = std::any_of(changes.begin(), changes.end(), [&](const auto& p) { return awaiting(p.status) && a->changes.count(p.id) > 0; });
+    }
+    const bool lost = a && !a->listed && !a->text.empty() && (ended || lostAnswerInTab());  // not one that the person has let go
+    if (lost) texts.push_back({a->role, {a->text}});
+    const auto& outcomes = coordinator_->roleOutcomes();
+    if (outcomes.size() == outcomesRead_ && !ended) return;
+    outcomesRead_ = outcomes.size();
+    unusedRoles_.clear();
+    for (std::size_t i = outcomesDone_; i < outcomes.size(); ++i) {  // MG-5293
+        const auto& o = outcomes[i];
+        if (o.unusedAnswer.text.empty()) continue;
+        const auto same = std::find_if(texts.begin(), texts.end(), [&](const auto& t) { return t.first == o.role && t.second.text == o.unusedAnswer.text; });
+        if (same != texts.end()) {
+            if (o.unusedAnswer.refusedByCheck) same->second.refusedByCheck = true;
+            continue;
+        }
+        texts.push_back({o.role, o.unusedAnswer});
+        if (const QString who = roleTitle(o.role); !unusedRoles_.contains(who)) unusedRoles_ << who;
+    }
+    if (texts.empty()) return;
+    AiAnswerBox::Answer box{{}, "session-" + runId_, paidRun_, {}, lost, true};
+    QStringList roles;
+    ai::UnusedAnswer all;
+    for (const auto& [role, answer] : texts) {
+        const QString who = roleTitle(role);
+        if (!roles.contains(who)) roles << who;
+        if (texts.size() > 1) box.text += (box.text.empty() ? "" : "\n\n") + who.toStdString() + "\n";
+        box.text += answer.text;
+        if (!answer.held) box.heldInSong = false;
+        if (answer.refusedByCheck) all.refusedByCheck = true;
+        if (answer.raw) {
+            all.raw = true;
+            all.brokeOff = answer.brokeOff;
+        }
+    }
+    unstoredAnswer_ = std::move(box);
+    unstoredNote_ = (QStringList((texts.size() > 1 ? tr("These are the answers of %1.") : tr("This is the answer of %1.")).arg(roles.join(QStringLiteral(", ")))) +
+                     AiAnswerBox::checkNotes(all)).join(QLatin1Char(' '));
     emit unstoredAnswerChanged();
 }
 
@@ -1827,6 +1868,11 @@ void ComposerSessionService::finishRefresh() {
         case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
         default: break;
     }
+    if (c.status() != orch::SessionStatus::Idle && !unusedRoles_.isEmpty()) {  // MG-5293
+        const bool one = unusedRoles_.size() == 1;
+        setStatus((one ? tr("The answer of %1 could not be used.") : tr("The answers of %1 could not be used.")).arg(unusedRoles_.join(QStringLiteral(", "))) +
+                  (unstoredAnswer_ ? (one ? unstoredAnswerPlace() : unstoredAnswersPlace()) : QString()) + QLatin1Char(' ') + status_);
+    }
     // MG-4749: also when no role came after the one whose record failed
     if (const auto& a = notRecorded_->answer; c.status() != orch::SessionStatus::Idle && a) {
         const QString who = roleTitle(a->role);
@@ -1835,7 +1881,7 @@ void ComposerSessionService::finishRefresh() {
                                             "are in the list.").arg(who)
                              : a->text.empty() ? tr("The outcome of a request for %1 could not be stored in the song, so nothing more was sent.").arg(who)
                                                : tr("An answer of %1 could not be stored in the song, so nothing more was sent.").arg(who) +
-                                                     (unstoredAnswer_ ? unstoredAnswerPlace() : QString());
+                                                     (lostAnswerInTab() ? unstoredAnswerPlace() : QString());
         const auto& outcomes = c.roleOutcomes();
         const bool offline = !a->used || std::any_of(outcomes.begin(), outcomes.end(), [&](const auto& o) { return o.role == a->role && o.fallback; });
         setStatus(said + tr(" It may already have been charged. ") +
@@ -2506,7 +2552,7 @@ void ComposerSessionService::settleResumeRecord() {
         setStatus(status_ + QLatin1Char(' ') +
                   (!notRecorded_->answer
                        ? resumeHint(tr("The AI run did not finish; choose Resume interrupted run to continue it"))
-                   : unstoredAnswer_
+                   : lostAnswerInTab()
                        ? tr("The AI run did not finish; choose Resume interrupted run to continue it. It asks before that answer is asked for again.")
                        : tr("The AI run did not finish; choose Resume interrupted run to continue it. It asks before the lost part is sent again.")));
 }

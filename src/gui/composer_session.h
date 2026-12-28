@@ -288,6 +288,7 @@ public:
     const std::optional<AiAnswerBox::Answer>& unstoredAnswer() const { return unstoredAnswer_; }
     QString unstoredAnswerNote() const { return unstoredNote_; }  // whose answer it is
     static QString unstoredAnswerPlace() { return tr(" You can read, copy or save it in the Session tab."); }
+    static QString unstoredAnswersPlace() { return tr(" You can read, copy or save them in the Session tab."); }  // MG-5293
     void dropUnstoredAnswer();
     // Asked before a session with a model starts or goes on while such an answer is here: false = the person keeps it, nothing is sent.
     void setAnswerDropCheck(std::function<bool()> f) { answerDropCheck_ = std::move(f); }
@@ -354,9 +355,15 @@ private:
     Status keepOtherModelAnswer(const ai::StructuredResponse& answer, const QString& folder);  // MG-4969; `folder`: the run's song
     std::optional<AiAnswerBox::Answer> unstoredAnswer_;  // MG-5292
     QString unstoredNote_;
+    // MG-5293: the roles whose answers could not be used and are in the box; the outcomes of the run that were looked at, and those before
+    // which the person has let the answers go.
+    QStringList unusedRoles_;
+    std::size_t outcomesRead_ = 0, outcomesDone_ = 0;
+    bool lostAnswerInTab() const { return unstoredAnswer_ && unstoredAnswer_->storeFailed; }  // the one that the song could not store
     std::function<bool()> answerDropCheck_;
     bool mayDropAnswer();         // asks the person when an answer is here
-    void judgeUnstoredAnswer();  // once, when a run has ended: is its answer in the list of changes, or does the person get its words?
+    // When a run has ended: is its answer in the list of changes, or does the person get its words? MG-5293: with those that no role could use.
+    void judgeUnstoredAnswer();
     void followShownSong();
     void followRecord();
     void tellOffer();
