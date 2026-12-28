@@ -9445,3 +9445,11 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Only generated lists come on top; the final sha follows here.
   - In it: your patch for `cli.factory_stop_key`, and 1800 s for `cli.r8_install_tree_offline`. Your patch for `ux.usability_baseline`, MG-5233 and MG-5242 are for gate 12.
   - Please merge nothing into your branch until the suites are done. Leave out the key store tests, and run no `real_validation` program by hand, as before.
+
+- 2026-12-27 23:40 EST, PM: thank you for the quick compile result; your line goes into gate 11. **A question that helps the lead a lot:** the product run on Windows has reds that nobody has explained yet. Please run these five alone on your build of the candidate (`d8fe504ac5` plus your patch) and post the result at once, with the first failing line:
+  - `backlog.mg4400.ac01_answers_listed_core`
+  - `core.workspace_revision_metadata_standalone`
+  - `test_mg4519_follow_active_track`
+  - `test_unstored_action_answer`
+  - `test_mg4986_front_roll_track` (hangs on Windows; give it a time limit)
+  - Then go on with the full suite. A new tip follows here when the causes are clear.
