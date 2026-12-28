@@ -29,8 +29,8 @@
 - [x] CHK013 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is the order of secret and file given for a failure in between? [Exception Flow, Spec §FR-010]
 - [x] CHK014 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Can "nothing is lost" be measured? [Measurability, Spec §SC-002]
 
-- [ ] CHK031 Is it said where an amount stands that can't be booked on the key, who books it later, and what happens when that fails too? [Exception Flow, Spec §FR-026, §FR-027]
-- [ ] CHK032 Is it said what a spend file of another share does that can't be read or is damaged, and what differs for the run's own share? [Coverage, Spec §FR-028, §Clarifications]
+- [x] CHK031 (`closeout/converge-5268.md` at c50f725a52) Is it said where an amount stands that can't be booked on the key, who books it later, and what happens when that fails too? [Exception Flow, Spec §FR-026, §FR-027]
+- [x] CHK032 (`closeout/converge-5268.md` at c50f725a52) Is it said what a spend file of another share does that can't be read or is damaged, and what differs for the run's own share? [Coverage, Spec §FR-028, §Clarifications]
 - [x] CHK033 (`closeout/converge-5239-2.md` at 0699d74deb; the text about the locks is unchanged since) Is the reach of the locks named, with the item that repairs its gap? [Assumption, Spec §Assumptions]
 
 ## Refusals before a key is read
@@ -51,10 +51,10 @@
 
 - [x] CHK026 (`closeout/converge-5239-2.md` at 0699d74deb; the text is unchanged since) Is it said for every kind of command line whether it needs the money lock? [Completeness, Spec §FR-021]
 - [x] CHK027 (`closeout/converge-5239-2.md` at 0699d74deb; the text is unchanged since) Are the start of a run, a later request and the correction of the records each covered? [Coverage, Spec §FR-021, §FR-022]
-- [ ] CHK028 Are "busy" and "can't be made" told apart, each with a true text? [Clarity, Spec §FR-023, Contract §Error codes]
+- [x] CHK028 (`closeout/converge-5268.md` at c50f725a52) Are "busy" and "can't be made" told apart, each with a true text? [Clarity, Spec §FR-023, Contract §Error codes]
 
 ## Limits of this work
 
 - [x] CHK023 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is it unmistakable that passing the tests doesn't lift the ban, and who lifts it? [Clarity, Spec §FR-019]
 - [x] CHK024 (`closeout/converge-5239-2.md` at 0699d74deb; the text is unchanged since) Are the planted faults tied to requirements, and is it said that they wait for the owner's yes? [Traceability, Spec §FR-020]
-- [ ] CHK025 Are all new words for the person listed for the owner? [Completeness, Contract §New and changed words]
+- [x] CHK025 (`closeout/converge-5268.md` at c50f725a52) Are all new words for the person listed for the owner? [Completeness, Contract §New and changed words]
