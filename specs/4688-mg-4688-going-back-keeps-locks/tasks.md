@@ -64,3 +64,7 @@ MVP is US1 + US2 (T001-T011): the rule change closes all three paths at once. US
 - [ ] T018 Message by kind (FR-006): restore "unlock it first, then restore again"; undo and redo name History (src/workspace/service.cpp after checkLockRule); `checkRestore` and `checkStaleUndo` assert the texts
 - [ ] T019 Plant: chords matched by number again (`after.chords[i].locked = before.chords[i].locked` and "chord:I" keys) → `checkChords` red; restore → green (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4688/plant-chords.md)
 - [ ] T020 A locked chord changed while it stays locked keeps its key: an unmatched locked chord of `after` takes an unmatched locked chord of `before`, same start first, then the next in order (src/workspace/lock_rule.cpp pairChords, research second read 2026-12-26); case in `checkChords`; run `core.lock_rule` (tests/core_standalone/lock_rule_check.cpp) and `test_classic_lock_rule` (chord rows); plant: content match only again -> lock_rule red
+
+## How to go on (2026-12-27)
+
+See "How to go on" in the tasks of MG-4707: these ids are one part.

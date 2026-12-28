@@ -69,3 +69,7 @@ MVP is US1 + US2 (one merge path). US3 is a separate provenance repair in the sa
 - [ ] T023 US3 scenario 2 and FR-007 without touching the record: save, reopen and approve one offline and one provider proposal in tests/gui/test_mg4147_approval_draft.cpp; plant: not filling the author turns it red
 
 - [ ] T024 Judge 2026-12-26: save, reopen and approve an offline proposal without touching the record (tests/gui/test_mg4147_approval_draft.cpp reopenOfflineAuthorUntouched); the provider-proposal case still needs a mock that proposes (to write); T012, T014 and T019 stay open
+
+## How to go on (2026-12-27)
+
+See "How to go on" in the tasks of MG-4707: these ids are one part.

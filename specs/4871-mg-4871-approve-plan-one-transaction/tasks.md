@@ -50,3 +50,7 @@ T002 and T003 touch different files ([P] in principle). T004/T005 can be written
 
 User Story 1 (T002-T008).
 - [ ] T016 Judge 2026-12-26: recorded tool turns and the resume record count as a run (src/orchestration/llm_song_plan.cpp resumeApproved, src/gui/ai_song_flow.cpp); a text per approval failure; core case in llm_song_plan_check; window test (to write): end after one answered turn, reopen, Resume offered, Start generation refused, request count unchanged; plant C:/GIT/MidiGenesis-tmp/spec-handover/mg-4871/plant-recorded-turn-ignored.patch
+
+## How to go on (2026-12-27)
+
+See "How to go on" in the tasks of MG-4707: these ids are one part.

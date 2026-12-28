@@ -74,3 +74,21 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 - [ ] T034 FR-005: no attempt recorded for an unsent cell; factory_drills: next run sends exactly 2
 
 - [ ] T035 (left out, clarification of 2026-12-27; closed when the lead has ruled) FR-011: only an empty folder is taken (src/gui/mainwindow.cpp folderForPaidWork); window case TestProviderStudio::folderWithAnotherSongIsRefused; plant mg-4707/plant-t035-any-folder.patch
+
+## How to go on (2026-12-27)
+
+MG-4688, MG-4704, MG-4707, MG-4708 (without the box) and MG-4871 are joined by hand on f161d67781. Nothing of the join is built or run.
+
+1. After MG-4365 and MG-4353: merge the tip, then configure and build in the slot.
+2. First the five programs that were red on the old branch (spec-handover/tests-18.log): test_mg4735_one_count (crash), test_provider_studio with
+   `budgetFailsClosedWithoutApproval`, test_composer_session, test_composer_resume_run, test_run_controls_stop_sends.
+3. The crash isn't explained. It came in the test's own thread, in `resumeRequestLimit`, less than a second after its start. So reading the song from a
+   worker thread, which the join ends (`StudioDocument::SaveNote`), is probably not its cause. Look first for a missing song folder
+   (`workspaceService()` is null in `makeDurable`). The test must be green several times, and the cause named.
+4. `goingOnAfterThePlanWaitsWhileSavingFails` must be seen red with the old way of asking (the window's check instead of the run's own document).
+5. Compose asks no folder question (ruling 472). The condition for leaving out `folderWithAnotherSongIsRefused`:
+   `answerNeverLandsInAnotherSong` in tests/gui/test_mg4802_paid_plan_kept.cpp is green. It is new and was never compiled. If it stays red, the refusal comes back.
+6. MG-4708: the second write never sends or books again: `core.role_tool_loop_resume`, case "4708 retry". It counts requests and records; a check of the
+   booked amount is still missing.
+7. Older tests with a window without a song folder may need one (ruling 369).
+8. The ledger's spec_path differs from the folder names of 4688, 4704, 4707, 4708, 4723 and 4871.
