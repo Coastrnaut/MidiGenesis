@@ -666,15 +666,15 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     const LockStep checked = step == LockStep::GoingBack && lockOverrideUsed ? LockStep::GoingBackOverride : step;
     if (auto st = checkLockRule(base->score, req.proposed.score, locks, checked, aids); !st.ok()) {
         // MG-4688 (research recheck): "unlock it first" helps a restore only. An unlock is a new step, so Undo would only take
-        // the unlock back and Redo would lose its list; for those the way on is History (owner wording, draft).
+        // the unlock back and Redo would lose its list; for those the way on is Restore version (owner wording, draft).
         Error e = st.error();
         static const std::string generic = "; unlock it first, then go back; nothing was stored";
         if (checked == LockStep::GoingBack && e.code == "ws.service.locked")
             if (const auto at = e.message.rfind(generic); at != std::string::npos && at + generic.size() == e.message.size()) {
                 const char* tail = req.kind == ChangeKind::Undo   ? "; this step cannot be undone while it is locked; to go further back, unlock it and "
-                                                                    "restore the version you want from History; nothing was stored"
+                                                                    "restore the version you want (Edit > Restore version...); nothing was stored"
                                    : req.kind == ChangeKind::Redo ? "; this step cannot be redone while it is locked; unlock it and restore the "
-                                                                    "version you want from History; nothing was stored"
+                                                                    "version you want (Edit > Restore version...); nothing was stored"
                                                                   : "; unlock it first, then restore again; nothing was stored";
                 e.message = e.message.substr(0, at) + tail;
             }

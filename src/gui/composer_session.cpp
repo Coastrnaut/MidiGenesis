@@ -1024,7 +1024,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
             setRefusal(doc_->criticalPersistenceAvailable()  // read-only: owner wording (MG-4707, draft)
                            ? *doc_->paidWorkPause()
                            : tr("Not started: saving the song is failing, so no AI request is sent until a save succeeds. Retry the save "
-                                "(File menu or the save status) and start again."));
+                                "(Edit > Retry save, or the save status) and start again."));
         emit updated();
         return false;
     }

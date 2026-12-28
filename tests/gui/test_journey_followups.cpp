@@ -321,6 +321,26 @@ private slots:
         }
     }
 
+    // MG-4707 ruling 369 (outside reading S1): the three steps that the refusal of a song without a folder names end the refusal, with the
+    // same music. The new-song page makes its folder by attachWorkspace.
+    void wayOutOfNoFolderWorks() {
+        QTemporaryDir d;
+        MainWindow w(opts(d, false));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(w.document()->loadSong(mgtest::modeSong(), QStringLiteral("song")).ok());
+        const auto held = mg::qt::paidRequestPause();
+        QVERIFY(held && *held == mg::qt::kNoFolderPauseText);
+        const QString file = d.filePath("kept.mgproj");
+        QVERIFY(w.saveProjectAs(file).ok());
+        const std::string music = toJson(w.document()->comp()).dump();
+        QVERIFY(mg::qt::paidRequestPause());  // a project file alone isn't enough
+        QVERIFY(w.document()->attachWorkspace(d.filePath("folder.mgworkspace"), QStringLiteral("Song")).ok());
+        QVERIFY(w.openProject(file).ok());
+        QVERIFY(!mg::qt::paidRequestPause());
+        QCOMPARE(toJson(w.document()->comp()).dump(), music);
+    }
+
     // The page for a new song's brief has no song behind it yet, so its line about private parts has nothing to read.
     void newSongWithoutASong_data() {
         QTest::addColumn<bool>("fromPanel");

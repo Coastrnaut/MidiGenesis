@@ -115,7 +115,7 @@ int checkStaleUndo() {
         CHECK(CODE(refusedUndo, "ws.service.locked"));
         // research recheck: an unlock would be a new step, so Undo names Edit > Restore version, not "unlock it first"
         CHECK(refusedUndo.error().message.find("this step cannot be undone while it is locked") != std::string::npos);
-        CHECK(refusedUndo.error().message.find("choose Edit > Restore version...") != std::string::npos);
+        CHECK(refusedUndo.error().message.find("restore the version you want (Edit > Restore version...)") != std::string::npos);
         auto after = s.svc.undoState("main");
         CHECK(after.ok() && after->undoTarget == before->undoTarget && after->redoTarget == before->redoTarget);
         CHECK(after->undoDepth == before->undoDepth && after->redoDepth == before->redoDepth);
@@ -139,7 +139,10 @@ int checkStaleRedo() {
     auto r = s.svc.undoState("main");
     CHECK(r.ok() && r->redoTarget);
     const std::string head = s.head();
-    CHECK(CODE(s.back(r->redoTarget->str(), ChangeKind::Redo), "ws.service.locked"));
+    const auto refusedRedo = s.back(r->redoTarget->str(), ChangeKind::Redo);
+    CHECK(CODE(refusedRedo, "ws.service.locked"));
+    CHECK(refusedRedo.error().message.find("this step cannot be redone while it is locked; unlock it and restore the version you want (Edit > Restore "
+                                           "version...)") != std::string::npos);
     auto after = s.svc.undoState("main");
     CHECK(after.ok() && after->redoTarget == r->redoTarget && after->undoTarget == r->undoTarget && s.head() == head);
     return 0;

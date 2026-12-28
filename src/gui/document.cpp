@@ -492,7 +492,7 @@ std::optional<QString> StudioDocument::paidWorkPauseText(const SaveNote::Now& no
         return tr("Not sent: this song is open read-only in this window, so the answer could not be saved. If another window or program has the song "
                   "open, go on there; otherwise open the song from a folder you can write to, then try again.");
     if (now.failing)
-        return tr("Not sent: saving the song is failing. Retry the save (File menu or the save status), then try again.");
+        return tr("Not sent: saving the song is failing. Retry the save (Edit > Retry save, or the save status), then try again.");
     return std::nullopt;
 }
 

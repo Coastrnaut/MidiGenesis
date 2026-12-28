@@ -15,7 +15,8 @@ namespace mg::qt {
 inline constexpr const char* kPersistencePausedCode = "persistence.paused";
 // Owner wording (MG-4707 ruling 369, draft).
 inline constexpr const char* kNoFolderPauseText =
-    "Not sent: this song has no folder, so the answer could not be saved. Save the song in a folder first.";
+    "Not sent: this song has no folder, so the answer could not be saved. Choose File > Save to keep the song in a project file, make a song folder "
+    "with File > New song..., and open the project file there (File > Open...).";
 
 // Returns the pause reason (owner wording, a whole sentence) while paid work must wait; nullopt when it may start.
 using PaidWorkCheck = std::function<std::optional<std::string>()>;
