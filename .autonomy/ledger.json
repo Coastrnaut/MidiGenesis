@@ -267240,9 +267240,765 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5280",
+      "name": "A waiting take is stored outside the song and comes back after a crash",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5280-waiting-take-stored-outside-song",
+      "spec_path": "specs/5280-mg-5280-waiting-take-stored-outside-song",
+      "scope": "Lost work: a take that waits for review lives only in the window today. It is stored on this computer, outside the song, before the review window shows it. Changes MG-522 FR-012",
+      "acceptance": "A take that waits is stored on this computer, outside the song, before the review window shows it; after a crash, a power cut or the end of the Windows session the review window comes back with it when its song is opened; Keep and Discard remove the stored copy. [planted: stored only at close]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; lost work; changes MG-522 FR-012; the acceptance is the reserved sentence word for word; an owner question waits at the end of the spec's converge reading (after S1-S6 are in the spec)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5281",
+      "name": "A limit refusal offers Start a new count where it appears",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5281-limit-refusal-offers-new-count",
+      "spec_path": "specs/5281-mg-5281-limit-refusal-offers-new-count",
+      "scope": "Money: when a paid request is refused because a limit is reached, the way out (Start a new count, ruling 481) is offered right in the refusal",
+      "acceptance": "The refusal shown when a paid request would pass a limit offers \"Start a new count\" right where it appears, and after that press the next request is counted anew",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; re-reserved by ruling 481 (its first content, N2 and N3 of MG-5239, was repaired in MG-5239 without an id); done in MG-4650 instead if it is cheap there; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5282",
+      "name": "Another share's unreadable journal or lost spend file is named with a way out",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5282-other-share-journal-named",
+      "spec_path": "specs/5282-mg-5282-other-share-journal-named",
+      "scope": "Money: another share's unreadable journal blocks every share without naming the file or a way out; the sentence doesn't say it is another share's file; a deleted spend file with only the journal left goes unnoticed",
+      "acceptance": "An unreadable journal of another share is named with its file, said to be another share's, and given a way out; a spend file deleted while its journal remains is noticed; the dry run names the same refusal reasons as a real start, other shares' journals included, and never says a run would start when a real one would be refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; money; a condition for lifting the real_validation ban; ruling 482 (acceptance point 6 is in) and ruling 503 (the dry run opens no key, takes no lock, writes nothing, names what it can't check as not checked); runbook: never move a journal away when the spend file is gone too; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5283",
+      "name": "Removing an album folder on macOS never stops part way",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5283-macos-album-folder-removal-checked",
+      "spec_path": "specs/5283-mg-5283-macos-album-folder-removal-checked",
+      "scope": "macOS: an access rule 'may not be deleted' isn't seen by the check before an album folder's removal, so the removal stops part way; a path ending in '/.' isn't cut",
+      "acceptance": "On macOS a file or folder that may not be deleted is found by the check before an album folder is removed, so the removal never stops part way, and a path ending in '/.' is handled",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; macOS, found and built by the Mac; harmless once MG-4721 puts back only complete copies; the '/.' case has no caller today; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5284",
+      "name": "A stored AI answer that is not in the song is offered again until used or discarded",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5231"
+      ],
+      "slug": "mg-5284-stored-answer-offered-until-used",
+      "spec_path": "specs/5284-mg-5284-stored-answer-offered-until-used",
+      "scope": "Paid answers: a stored answer of the AI verbs or of New song with AI that is not in the song is offered again until the person uses or discards it",
+      "acceptance": "A stored answer of the AI verbs or of New song with AI that is not in the song is offered again until the person uses or discards it, also after a stop between the used mark and the stored song and after a refused or cut-off answer, and never written twice",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; paid answers; after MG-5231; rulings 487, 508 and its addition; the acceptance is the reserved sentence word for word. Missing dependency edge: MG-5306 must come before it (it is MG-5284's predecessor) but has a later number, so the edge is not in predecessors yet"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5285",
+      "name": "Taking consents back while the consent store is held stops running requests at once",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5285-consent-withdrawal-stops-at-once",
+      "spec_path": "specs/5285-mg-5285-consent-withdrawal-stops-at-once",
+      "scope": "Consent: when consents are taken back while consent-store.json is held by another program, running requests are stopped only after the tidying, up to about 15 s later; the window stands still 10 to 20 s meanwhile",
+      "acceptance": "When consents are taken back while consent-store.json is held by another program, a running Claude Code request and the page's own batch request are stopped, and the window answers, before the old entries are tidied up (today up to about 15 s later)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; consent; also: the window stands still 10 to 20 s while consent-store.json is held (tidying on the window's thread); the acceptance is the reserved sentence word for word"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5286",
+      "name": "The AI verbs header names the Claude API when it is chosen",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5286-ai-verbs-header-names-api",
+      "spec_path": "specs/5286-mg-5286-ai-verbs-header-names-api",
+      "scope": "With the Claude API chosen, the AI verbs header still says \"No AI connected. Choose Claude Code...\" before the first Prepare, and an old reason can stand there until the next Prepare. Nothing is sent wrongly",
+      "acceptance": "With the Claude API chosen, the AI verbs header names it from the start, never \"No AI connected. Choose Claude Code...\", and an old reason never stays there after the situation changed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 from the third reading of MG-4650, finding 17; nothing is sent wrongly; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5287",
+      "name": "A status bar too narrow for its texts settles after one layout",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5287-status-bar-fit-settles",
+      "spec_path": "specs/5287-mg-5287-status-bar-fit-settles",
+      "scope": "A status bar too narrow for its long texts lays itself out without end (25,492 layouts in 2 s, one core busy); proposal: do nothing when width and texts are as at the last fit. First show it on Windows",
+      "acceptance": "A status bar too narrow for its long texts settles: when its width and texts are as at the last fit nothing is laid out again, and no core stays busy",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 (Mac); ruling 509 withdrew gate 13; the repair is now part of gate 14 (candidate b8af58b861, joined from 8f4a52e0a8) and is recorded only from that gate, under the usual conditions; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5288",
+      "name": "Merge from branch can accept musical findings in the studio",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5288-merge-dialog-accepts-findings",
+      "spec_path": "specs/5288-mg-5288-merge-dialog-accepts-findings",
+      "scope": "Edit > Merge from branch cannot accept musical findings in the studio; only the command line can",
+      "acceptance": "In the studio, Edit > Merge from branch can accept musical findings, as the command line can",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; same dialog as MG-5289, build both together; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5289",
+      "name": "Active track only with no active track never stages the whole song",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5289-merge-active-track-only-without-track",
+      "spec_path": "specs/5289-mg-5289-merge-active-track-only-without-track",
+      "scope": "Edit > Merge from branch: with no active track, \"Active track only\" stages the whole song (on main)",
+      "acceptance": "In Edit > Merge from branch with no active track, \"Active track only\" never stages the whole song, and the dialog says that no track is active",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; on main; new words need the owner's yes; same dialog as MG-5288, build both together; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5290",
+      "name": "A click on a timeline lane moves the Tracks panel's highlight",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5290-lane-click-moves-track-highlight",
+      "spec_path": "specs/5290-mg-5290-lane-click-moves-track-highlight",
+      "scope": "After a click on a timeline lane the Tracks panel still highlights the old track, and a screen reader hears two tracks when the roll moves on",
+      "acceptance": "After a click on a timeline lane the Tracks panel highlights the clicked track, and a screen reader hears only that track when the roll moves on",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; found in MG-4519, older than it; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5291",
+      "name": "Removing an old folder never throws on a broken file name",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5291-folder-removal-broken-name",
+      "spec_path": "specs/5291-mg-5291-folder-removal-broken-name",
+      "scope": "Removing a whole folder throws on a file name with half a character pair; an album export that clears its old folder could stop there (read only, callers not traced)",
+      "acceptance": "Removing an old folder never stops with an exception on a file name with half a character pair; such a file is named and nothing is left half removed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; found by reading only, callers not traced; ruling 492 puts saveAtomic and renameFolder with a damaged name in MG-4970; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5292",
+      "name": "A paid answer is shown when both of its writes fail",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5292-paid-answer-shown-when-writes-fail",
+      "spec_path": "specs/5292-mg-5292-paid-answer-shown-when-writes-fail",
+      "scope": "Paid answers: when both writes of a paid answer fail the answer is not shown and is lost, also in the AI song flow",
+      "acceptance": "When both writes of a paid answer fail, the answer is still shown to the person and not lost, also in the AI song flow",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 by ruling 497 (MG-4708 narrowed to what is built); loses a paid answer, early, gate 15; ruling 507: closing doesn't wait for a run with a free or stand-in model, named in the edge cases; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5293",
+      "name": "A cut-off or failed reply that brought text keeps and shows its words",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5293-cut-off-reply-keeps-words",
+      "spec_path": "specs/5293-mg-5293-cut-off-reply-keeps-words",
+      "scope": "A cut-off or failed reply that brought text loses its words; also a plan reply without an \"MGL 1\" line or over 64 KiB, another model's plan over 64 KiB (only the beginning kept), a resumed role's reply broken off on the network (no record)",
+      "acceptance": "A cut-off or failed reply that brought text keeps and shows its words, also a plan reply without an \"MGL 1\" line or over 64 KiB, another model's plan over 64 KiB and a resumed role's reply broken off on the network; words that haven't passed the safety checks are only shown, never stored in the song",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28, widened the same day; today's faults, gate 15 with MG-5292; ruling 501; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5294",
+      "name": "Not used (ruling 500)",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5294-not-used-ruling-500",
+      "spec_path": "specs/5294-mg-5294-not-used-ruling-500",
+      "scope": "Not used (ruling 500); closing during a plan request belongs to MG-4441, addition 001",
+      "acceptance": "Not used (ruling 500); closing during a plan request belongs to MG-4441, addition 001",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "not used (ruling 500); closing during a plan request belongs to MG-4441, addition 001; not to be built and never recorded. The id is kept so that the numbers after it stay"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5295",
+      "name": "Save the song in a folder takes only an empty folder",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5295-save-in-folder-empty-only",
+      "spec_path": "specs/5295-mg-5295-save-in-folder-empty-only",
+      "scope": "\"Save the song in a folder\" takes only an empty folder (from MG-4707 FR-011 and T035)",
+      "acceptance": "\"Save the song in a folder\" takes only an empty folder, and a folder that isn't empty is refused and named",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; ruling 499: FR-011 and T035 of MG-4707 move here, and MG-4707 names it as not part of it; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5296",
+      "name": "The cause of task_success_smoke's second try in gate 13 is found",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5296-task-success-smoke-second-try",
+      "spec_path": "specs/5296-mg-5296-task-success-smoke-second-try",
+      "scope": "usability.task_success_smoke needed a second try in gate 13 (r4_claude_connect, r4_local_detect: question not open after 5000 ms)",
+      "acceptance": "c7e3200f22 and e954205230 are compared alone and under load, 20 times each, and the second try is put down to load only if that comparison shows it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; ruling 509: the measurement gave 5 of 20 against 0 of 20, so gate 13 was withdrawn; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5297",
+      "name": "Role answers of paid Session runs are deleted or named by Delete all records",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5297-role-answers-deleted-or-named",
+      "spec_path": "specs/5297-mg-5297-role-answers-deleted-or-named",
+      "scope": "Role answers of every paid-capable Session run stay in the song in plain text for good, also in portable archives; \"Delete all records...\" neither deletes nor names them",
+      "acceptance": "\"Delete all records...\" deletes the role answers of paid-capable Session runs, or names them where they stay, as the owner's choices G1-G4 decide, also for portable archives",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; the owner's choices G1-G4 decide the behaviour; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5298",
+      "name": "mgl compile with --project and --source-map writes its files together",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5298-mgl-compile-files-together",
+      "spec_path": "specs/5298-mg-5298-mgl-compile-files-together",
+      "scope": "mgl compile with --project and --source-map writes several files one after the other (from MG-5271; the Mac's finding)",
+      "acceptance": "After a stop during mgl compile with --project and --source-map, its files are either all new or all old, never some of each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; from MG-5271; found by the Mac; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5299",
+      "name": "The studio finds an unfinished paired save beside a project",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5299-unfinished-paired-save-found",
+      "spec_path": "specs/5299-mg-5299-unfinished-paired-save-found",
+      "scope": "The studio doesn't look for an unfinished paired save beside a project; it opens the old whole project today (low)",
+      "acceptance": "When a paired save beside a project was left unfinished, the studio finds it at opening and says so, instead of opening the old whole project without a word",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; low; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5300",
+      "name": "The activity line never shows a zero cost before an unknown one",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5300-activity-line-unknown-cost",
+      "spec_path": "specs/5300-mg-5300-activity-line-unknown-cost",
+      "scope": "The activity line shows a zero cost and then \"The cost is unknown.\" (row MG-2583)",
+      "acceptance": "When the cost of a request is unknown, the activity line never shows a cost of zero; it says the cost is unknown from the start",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 (row MG-2583); acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5301",
+      "name": "Another model's plan text passes the safety checks before it is stored",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5301-other-model-plan-safety-checked",
+      "spec_path": "specs/5301-mg-5301-other-model-plan-safety-checked",
+      "scope": "Another model's plan text is stored today without a safety check (MG-4969's path)",
+      "acceptance": "Another model's plan text passes the safety checks before it is stored; text that hasn't passed is only shown, never stored in the song",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; MG-4969's path; ruling 501 covers it there; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5302",
+      "name": "A take keeps its timing after a tempo change during the recording",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5302-take-timing-after-tempo-change",
+      "spec_path": "specs/5302-mg-5302-take-timing-after-tempo-change",
+      "scope": "Lost work: when a tempo change in the song is followed at once by click and playback during a recording, the take's timing is not solved by the start's tempo map",
+      "acceptance": "When a tempo change in the song is followed at once by click and playback during a recording, the take is turned into beats with the tempo that the click and playback used at each moment",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 by ruling 506 (row MG-522, repaired in MG-4499 for the tempo map of the start); lost work; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5303",
+      "name": "A newer Revoke all wins over a yes saved later",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5303-newer-withdrawal-wins",
+      "spec_path": "specs/5303-mg-5303-newer-withdrawal-wins",
+      "scope": "Consent: a yes given before the model list is fetched is saved seconds later and overwrites a \"Revoke all\" made in another window in between",
+      "acceptance": "A yes given before the model list is fetched never overwrites a \"Revoke all\" made in another window in between; the newer withdrawal wins",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; consent; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5304",
+      "name": "After an unstored plan repair the person can open the first plan",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5304-unstored-plan-repair-openable",
+      "spec_path": "specs/5304-mg-5304-unstored-plan-repair-openable",
+      "scope": "A plan repair whose end was never stored (crash, log-off) leaves the first plan in the song, but the person can't open it",
+      "acceptance": "After a plan repair whose end was never stored (crash, log-off), the person can open the first plan that stays in the song",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 (G2 of the converge reading of MG-5293 for gate 15); acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5305",
+      "name": "A second studio never offers the recovery file a running window still writes",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5305-second-start-skips-live-recovery",
+      "spec_path": "specs/5305-mg-5305-second-start-skips-live-recovery",
+      "scope": "A second start of the studio offers the recovery.mgj that a running window is still writing; also before MG-4496",
+      "acceptance": "A second start of the studio never offers the recovery.mgj that a running window is still writing",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28 (B2 of the converge reading of MG-4496 for gate 15); also before MG-4496; rulings 510 and 511; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5306",
+      "name": "A running studio never looks ended, and give-backs are not stopped by other files",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5306-running-studio-mark-holds",
+      "spec_path": "specs/5306-mg-5306-running-studio-mark-holds",
+      "scope": "Money, safe side today: on Windows a running studio soon looks ended (its mark's lock is held by a pool thread that ends after 30 s); other file names in running/ stop give-backs for good; run files pile up",
+      "acceptance": "On Windows a running studio never looks ended while it runs, other file names in running/ never stop give-backs for good, and run files don't pile up",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; money, safe side today; source: join fixes F1 in the converge reading of MG-4803 for gate 14. Missing dependency edge: it is the predecessor of MG-5284, which has an earlier number, so the edge is not in MG-5284's predecessors yet; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5307",
+      "name": "A recording that is still running survives a crash",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5307-running-recording-survives-crash",
+      "spec_path": "specs/5307-mg-5307-running-recording-survives-crash",
+      "scope": "Lost work: a recording that is still running is lost in a crash (from MG-5280 D3); it would write to the disk during the take, so timing must be measured",
+      "acceptance": "A recording that is still running survives a crash: what was played up to the crash comes back when the song is opened, and the recording's timing is measured unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; from MG-5280 D3; timing must be measured; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5308",
+      "name": "Promote draft never takes a main that changed after the person saw it",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5308-promote-draft-checks-main",
+      "spec_path": "specs/5308-mg-5308-promote-draft-checks-main",
+      "scope": "Promote draft in the window reads main again at the click, so a main that changed after the person saw it is taken without a word; MG-4704's contract line promises more (low, older)",
+      "acceptance": "Promote draft never takes a main that changed after the person saw it without saying so; it names the change and asks first",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-28; low, older; R2 of the fourth reading of the lost-work part for gate 14; MG-4704's contract line promises more; acceptance sentence written at allocation, spec may sharpen it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T23:43:47+00:00",
+  "updated_utc": "2026-12-28T23:46:19+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -267518,7 +268274,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3993,
+    "count": 4022,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
