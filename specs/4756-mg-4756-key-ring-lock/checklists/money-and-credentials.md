@@ -25,7 +25,7 @@ mean that the work is done. The building agent does not tick items.
 
 - [x] CHK009 - Do the removal order in the Clarifications, the edge case of a program that dies and FR-006 agree? [Consistency, Spec §Clarifications, §FR-006]
 - [ ] CHK010 - Do the owner texts match the refusals that FR-005 to FR-008 require, with none missing? [Consistency, Spec §Owner texts]
-- [ ] CHK011 - Does the contract's table of codes agree with the spec on what is unchanged and what is taken back? [Consistency, Spec §FR-006, §FR-007]
+- [x] CHK011 - Does the contract's table of codes agree with the spec on what is unchanged and what is taken back? [Consistency, Spec §FR-006, §FR-007]
 
 ## Acceptance Criteria Quality
 
@@ -38,7 +38,7 @@ mean that the work is done. The building agent does not tick items.
 - [x] CHK015 - Are scenarios written for another program's added key, lowered cap, changed terms and removal during the wait? [Coverage, Spec §US1]
 - [x] CHK016 - Are two sessions that both book cost on one key covered? [Coverage, Spec §US2]
 - [x] CHK017 - Is it specified what happens when the roll-back itself fails? [Coverage, Spec §US3, §FR-006]
-- [ ] CHK018 - Is it specified what happens when a cost cannot be booked because the lock is busy? [Coverage, Spec §Clarifications]
+- [x] CHK018 - Is it specified what happens when a cost cannot be booked because the lock is busy? [Coverage, Spec §Clarifications]
 - [x] CHK019 - Are a killed lock holder, a damaged record and a record replaced without confirmation all covered? [Edge Case, Spec §US3, §Edge Cases]
 - [x] CHK020 - Is the panel's view specified after refused actions as well as after successful ones? [Coverage, Spec §FR-009]
 
@@ -53,3 +53,4 @@ mean that the work is done. The building agent does not tick items.
 - 17 items ticked on the verdict of the outside reader (MidiGenesis-tmp/judge-files/4756.md, read at 3e8525588d); CHK002, 003, 010, 011 and 019 wait for a second reading.
 - CHK002, 003 and 019 ticked on 2026-12-28 from the second reading, MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK011 was met too, but the contract's table of codes changed afterwards. CHK010 is not met yet.
 - CHK001 and CHK018 are open again since 2026-12-28: FR-001 and the answer about a busy lock changed after their reading.
+- CHK011 and CHK018 ticked on 2026-12-28 from the same report, section "Second reading", part (b), read at f9f01ec1e0. CHK001 was met too, but FR-001 changed afterwards. CHK010 was not met; owner text 1 names the paid run since then. Both wait for another reading.

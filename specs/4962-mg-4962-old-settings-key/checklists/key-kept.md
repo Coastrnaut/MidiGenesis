@@ -46,3 +46,4 @@
 
 - `/speckit-implement` reads this state; it does not change it.
 - Ticked on 2026-12-28 from the outside reader's report MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK002, CHK005 and CHK007 were met too, but their text changed afterwards (the third notice, the report's new value); they wait for another reading.
+- The same report's section "Second reading", read at f9f01ec1e0, calls CHK002 and CHK007 met and CHK005 not met. Since then the third notice names its reason, the edge cases say when the notice ends, and the data model has one more value, so all three wait for another reading.

@@ -43,3 +43,4 @@
 
 - `/speckit-implement` reads these boxes and never changes them.
 - Ticked on 2026-12-28 from the outside reader's report MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK013 stays open: the reader hesitated, because the text doesn't say that a new label starts with a fresh cap and no spend.
+- The same report's section "Second reading", read at f9f01ec1e0, calls CHK013 met. The edge cases got that sentence afterwards, so CHK013 waits for another reading.

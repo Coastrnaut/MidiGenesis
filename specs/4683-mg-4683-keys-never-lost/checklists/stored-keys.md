@@ -10,11 +10,11 @@
 
 ## Never replaced
 
-- [ ] CHK001 Are all ways to store a ring key (command, import, panel) covered by the rule that nothing is replaced? [Completeness, Spec §FR-001 to FR-003]
+- [x] CHK001 Are all ways to store a ring key (command, import, panel) covered by the rule that nothing is replaced? [Completeness, Spec §FR-001 to FR-003]
 - [x] CHK002 Is it clear what counts as "holds anything under that label", damaged values included? [Clarity, Spec §FR-001, Edge Cases]
 - [x] CHK003 Is "exactly the given key" defined, including surrounding spaces? [Clarity, Spec §FR-004, Edge Cases]
-- [ ] CHK004 Are the different answers of add (refuse) and import (next label) stated without contradiction? [Consistency, Spec §FR-002, FR-003]
-- [ ] CHK005 Is the outcome defined when the store cannot answer, for add, import and dry run? [Coverage, Spec §FR-005]
+- [x] CHK004 Are the different answers of add (refuse) and import (next label) stated without contradiction? [Consistency, Spec §FR-002, FR-003]
+- [x] CHK005 Is the outcome defined when the store cannot answer, for add, import and dry run? [Coverage, Spec §FR-005]
 - [x] CHK006 Is the case of two programs with different records and one label defined, with a wait limit in seconds? [Coverage, Spec §FR-006]
 
 ## Undo
@@ -36,17 +36,18 @@
 
 - [ ] CHK016 Does each refusal have a text that says whether the key is stored and what to do next? [Completeness, Spec §Owner texts]
 - [x] CHK017 Is key text excluded from every message, record and log? [Privacy, Spec §FR-011]
-- [ ] CHK018 Are exit codes and error codes given for each new refusal? [Completeness, contracts/key-store.md]
+- [x] CHK018 Are exit codes and error codes given for each new refusal? [Completeness, contracts/key-store.md]
 
 ## Limits and measurement
 
 - [x] CHK019 Are the cases that are not covered (other tools, two records sharing one stored key) stated? [Assumption, Spec §Assumptions]
 - [x] CHK020 Can each success criterion be measured without judgement? [Measurability, Spec §SC-001 to SC-006]
-- [ ] CHK021 Is it stated that no test touches the person's own key store or record? [Assumption, Spec §Assumptions]
+- [x] CHK021 Is it stated that no test touches the person's own key store or record? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - Ticked on 2026-12-28 from the outside reader's report MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK001, CHK004 and CHK021 were met too, but their text changed afterwards. CHK005, CHK016 and CHK018 were not met.
+- CHK001, 004, 005, 018 and 021 ticked on 2026-12-28 from the same report, section "Second reading", part (b), read at f9f01ec1e0. CHK016 waits for another reading: owner text 3 got its next step afterwards.
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
