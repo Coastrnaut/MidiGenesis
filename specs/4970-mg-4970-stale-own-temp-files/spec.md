@@ -86,6 +86,11 @@ file is gone and the target holds the new bytes.
   missing. It is kept for 7 days. The recovery journal and the stored versions cover most of this case.
 - A copied disk image, a container or a sandbox can have this computer's name and installation id but process ids of its own. If two
   of them write the same target in one folder, only a file 7 days old can be taken for a stopped one.
+- The age of a leftover is its last-write time against this computer's clock. A clock that is 7 days or more ahead at the later save, or was
+  that far behind when the save was stopped and was put right since, makes a young file look old, and it is removed. The same holds for a
+  network drive whose server's clock is that far behind. Such a file still has this computer's mark and the id of an ended process.
+- A file in the folder whose name has no UTF-8 form (on Windows half a character pair, as after a program cut a long name inside an emoji) is
+  left alone, and the clearing goes on.
 - The clearing never makes a save fail and never changes what a save reports.
 
 ## Requirements *(mandatory)*
@@ -107,7 +112,7 @@ file is gone and the target holds the new bytes.
   look-alike names of Story 1 scenario 3 are kept; plant: a looser name match → red; (c2) a leftover with another
   computer's mark and an id that is not running here is kept, and so is one without a mark; plant: mark not compared → red; (d) cli.group5_midi_export_e2e
   removes no such file by hand: an attempt that was killed inside its own write leaves it, and the next attempt has a folder of its
-  own; (e) a leftover younger than 7 days (just written, 6 days and 23 hours old, dated tomorrow) is kept with every byte; plant: the
+  own; (d2) a save beside a file with a damaged name succeeds, that file stays and an old leftover still goes; (e) a leftover younger than 7 days (just written, 6 days and 23 hours old, dated tomorrow) is kept with every byte; plant: the
   age not looked at → red; (f) a save whose name or path only fits without the mark succeeds; plant: no second name → red.
 - **FR-006**: When the temporary file can't be created under the name of FR-000, the save MUST try the name without the mark once. So
   the longer name never makes a save fail that worked before.

@@ -32,3 +32,4 @@
 ## Notes
 
 - The temporary file name pattern is a product-facing name (it is what a person sees in the folder), not an implementation detail.
+- The ticks follow the outside reading C:/GIT/MidiGenesis-tmp/closeout/converge-4970-g13.md at 008453580e (2026-12-28).

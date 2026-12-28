@@ -5,7 +5,7 @@ another computer's file.
 **Created**: 2026-12-26 (regenerated through /speckit-checklist; the earlier file was written without the skill)
 **Feature**: [spec.md](../spec.md)
 
-**Note**: `[x]` means an outside reader found the requirement written well enough; it does not mean the code is done.
+**Note**: `[x]` means an outside reader found the requirement written well enough; it does not mean the code is done. The ticks follow the outside reading C:/GIT/MidiGenesis-tmp/closeout/converge-4970-g13.md at 008453580e (2026-12-28).
 `/speckit-implement` reads these marks but does not change them.
 
 ## Requirement Clarity

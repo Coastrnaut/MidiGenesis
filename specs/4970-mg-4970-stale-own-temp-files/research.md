@@ -20,7 +20,8 @@
 
 ## R4 Large folders
 
-- **Decision**: one `directory_iterator` per save; names are compared as strings, no file is opened. Measured on
+- **Decision**: one `directory_iterator` per save; names are compared in the system's own form and never converted, because on Windows a name
+  with half a character pair has no UTF-8 form and the conversion throws; no file is opened. Measured on
   2026-12-28: about 3.5 ms more for one save beside 10,000 files (MidiGenesis-tmp/closeout/logs-a12b-g12/mg4970-timing.log).
 
 ## R5 Another computer's temporary file
