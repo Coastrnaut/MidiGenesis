@@ -89,7 +89,7 @@ The model that answered has no known price. The musician doesn't lose the reserv
 - **FR-006**: Errors on the closed list, requests that were never sent, answers with a full usage, answers without a name and servers without prices MUST count as before.
 - **FR-007**: The number of tokens that a limit counts doesn't change: a price changes no count.
 - **FR-008**: For each of the four limits a planted fault MUST be prepared that turns its test red. It is run only after the owner has agreed.
-- **FR-009**: No confirmation text and no other text for the person changes. The words of the reason (FR-003) are those that MG-4969 and MG-1329 already use.
+- **FR-009**: The reason beside an amount of the worst case MUST begin with "usage not reported; worst case counted; ". Until now it said "charged", which isn't true: the amount counts against the person's limits, and what the provider bills isn't known here (entry A29 of the owner's list for gate 12). Lists that were written before keep their words. No confirmation text and no other text for the person changes. The other words of the reason (FR-003) are those that MG-4969 and MG-1329 already use.
 
 ### Key Entities
 

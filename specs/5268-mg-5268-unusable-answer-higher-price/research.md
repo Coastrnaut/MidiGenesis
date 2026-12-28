@@ -33,5 +33,5 @@ Everything was read in the code at 1076b5a884 (MG-5239's branch) on 2026-12-28. 
 
 ## R6. The reason's words
 
-- **Decision**: the beginning stays "usage not reported; worst case charged; ". Behind it "cost unknown: no price for X, which answered; " or, at the end, "; another model answered, the higher price is booked".
-- **Rationale**: both phrases exist (MG-4969, MG-1329). Tests and people already know the beginning.
+- **Decision**: the beginning is "usage not reported; worst case counted; ". Behind it "cost unknown: no price for X, which answered; " or, at the end, "; another model answered, the higher price is booked".
+- **Rationale**: both phrases exist (MG-4969, MG-1329). "Counted" replaces "charged" because the program doesn't know what the provider bills; the approved guide and the neighbouring reasons already say "counted".

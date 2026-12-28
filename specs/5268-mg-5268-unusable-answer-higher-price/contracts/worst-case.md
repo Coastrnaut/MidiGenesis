@@ -38,5 +38,6 @@ For `priceUnknown` the request's own cost record books the reservation (or more,
 
 Words of the reason:
 
-- higher: `usage not reported; worst case charged; <as before>; another model answered, the higher price is booked`
-- price unknown: `usage not reported; worst case charged; cost unknown: no price for <model>, which answered; <as before>`
+- no other model: `usage not reported; worst case counted; <as before>` ("counted" takes the place of "charged" in MG-5240's contract, its last table)
+- higher: `usage not reported; worst case counted; <as before>; another model answered, the higher price is booked`
+- price unknown: `usage not reported; worst case counted; cost unknown: no price for <model>, which answered; <as before>`
