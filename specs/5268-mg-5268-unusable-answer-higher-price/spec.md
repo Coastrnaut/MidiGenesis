@@ -69,7 +69,7 @@ The model that answered has no known price. The musician doesn't lose the reserv
 
 - The answer names no model: the asked price counts, as today.
 - The answer names the asked model with a date behind it: it is the asked model.
-- An error that surely cost nothing (the closed list of MG-5240) stays free, whatever name comes with it.
+- An error that surely cost nothing (the closed list of MG-5240) counts as before, whatever name comes with it: nothing in the session, the single AI action and the batch, and the reservation in the song project (MG-5240 kept that on purpose).
 - A request that never left the computer counts nothing.
 - The model asked for has no known price, and the one that answered has one: the worst case at that price counts. If neither has one, the cost stays unknown.
 - A local server without prices: nothing is counted, as today.

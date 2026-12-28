@@ -637,11 +637,11 @@ void otherModel() {
     }
     same(windowBooks(without("no-price", 0, 0, false), q, false, unpriced).cost, 0, "no price for either model, session");
     same(songBooks(without("no-price", 0, 0, false), q, unpriced).cost, 0, "no price for either model, song");
-    // An error that costs nothing (the closed list of MG-5240) stays free, whatever model it names.
+    // An error on the closed list of MG-5240 counts as before, whatever model it names: nothing, and in the song's record the reservation.
     auto freeError = failed(fromCompatible(429));
     freeError.model = "dear";
     same(windowBooks(freeError, q, false, table).cost, 0, "a free error that names a dearer model, session");
-    same(songBooks(freeError, q, table).cost, 0, "a free error that names a dearer model, song");
+    same(songBooks(freeError, q, table).cost, songBooks(failed(fromCompatible(429)), q, table).held, "a free error that names a dearer model, song");
     same(verbBooks(freeError, table).booked, 0, "a free error that names a dearer model, single AI action");
 }
 
