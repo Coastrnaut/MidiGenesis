@@ -42,7 +42,7 @@ A person presses **Connect** in one window. While the program checks the key, th
 
 **Acceptance Scenarios**:
 
-1. **Given** a person who pressed **Connect**, **When** every consent is withdrawn elsewhere before the model list is there, **Then** no key, no permission and no setting is stored, and the window says that connecting was cancelled, that nothing was stored, and that the consent was withdrawn.
+1. **Given** a person who pressed **Connect**, **When** every consent is withdrawn before the model list is there, in another window or with the command line, **Then** no key, no permission and no setting is stored, and the window says that connecting was cancelled, that nothing was stored, and that the consent was withdrawn.
 2. **Given** an earlier connection with its own key, permission and settings, **When** the same happens, **Then** the earlier key and settings are as they were, and the earlier permission doesn't count, because it was withdrawn.
 3. **Given** a withdrawal between the check and the saving of the permission, **When** the program goes on, **Then** the new permission doesn't count and the connection isn't saved either.
 4. **Given** the refused connection, **When** the person presses **Connect** again, **Then** that is a new yes: the connection is saved and the permission counts in every window.
@@ -84,7 +84,7 @@ A withdrawal from before the yes, or one that is about something else, doesn't s
 - **FR-002**: When a withdrawal that covers this permission is later than the yes, and no newer permission for the same address and model counts, the program MUST NOT save the connection. It MUST look before it stores the key, and once more after the permission was stored; in the second case it MUST take back what this attempt stored.
 - **FR-003**: The saved permission MUST NOT count when a withdrawal comes between the last look and the saving. No moment may be left in which it would.
 - **FR-004**: A withdrawal from before the yes, or one that doesn't cover this permission, MUST NOT stop the connection. This holds also for one that couldn't be stored and holds in this program only.
-- **FR-005**: When it can't be known whether a later withdrawal covers the permission, the connection MUST NOT be saved, and the window MUST show the text it shows today when the permission can't be saved.
+- **FR-005**: When it can't be known whether a later withdrawal covers the permission, the connection MUST NOT be saved, and the window MUST show the text it shows today when the permission can't be saved. A permission that is already stored and counts at the saving is no doubt: it's used as today.
 - **FR-006**: After a refusal by FR-002 the window MUST show the text it shows today for a cancelled connection, "Connecting was cancelled. Nothing was stored.", with the known reason "the consent was withdrawn" in brackets behind it. If something couldn't be put back, it MUST show the text of MG-4855 instead. No other text changes.
 - **FR-007**: The rule MUST hold for every way to connect Claude with a key: the window from the start screen, the one from the studio's connection, and the test client's `connect`.
 - **FR-008**: Without a withdrawal after the yes, every stored byte and every text MUST be as before.
