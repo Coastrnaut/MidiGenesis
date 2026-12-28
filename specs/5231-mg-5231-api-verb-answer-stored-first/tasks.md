@@ -56,7 +56,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 - [x] T027 Merge a7cd5d1480 and read every place that both sides changed; one line per place in converge.md
 - [x] T028 [US1] Test for the join in tests/ai/budget/api_verb_route_check.cpp (`otherModelsAnswerStoredCase`): a dearer model's refused answer is stored as it came before anything is booked, then its own price is booked, with a usage and without one
 - [x] T029 [US1] Move test_mg4048_verb_reply_refused and core.shared_log to the new contract (the answer has its file, no record holds its words, one `answer` line per answer)
-- [ ] T030 [US2] Red test `markTakenBackWhenTheSongIsNotStored` in tests/gui/test_api_verb_route.cpp, then the code: `setApplied(false)` takes the used mark back (src/gui/ai_answer_box.h, ai_answer_box.cpp)
+- [x] T030 [US2] Red test `markTakenBackWhenTheSongIsNotStored` in tests/gui/test_api_verb_route.cpp, then the code: `setApplied(false)` takes the used mark back (src/gui/ai_answer_box.h, ai_answer_box.cpp)
 - [x] T032 [US1] Move the 11 functions of tests/gui/test_verb_reply_kept.cpp that use the Claude API route to the new contract (T029 forgot this file); converge.md says for each what it proves now
 - [x] T033 [US2] Ruling 487. Red test `askAndDeclinedAreUsedOnceShown` in tests/gui/test_verb_reply_kept.cpp, then the code: an answer to Ask and a declined one are marked used once shown (src/gui/ai_verb_panel.cpp)
 - [x] T034 [US2] Words of an answer that was brought back ("You can show or copy it"; Apply is off): checks in `latePanelBringsItBack`, `cantTellNotMarked` and `refusedShownOnceThenSeen`, then the texts; the status line says "The newest is shown" only when a panel shows it (`twoAnswersCounted`)
@@ -64,7 +64,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 - [x] T036 [US1] Core: a whole answer that came after Cancel is stored as `whole` (tests/ai/budget/api_verb_route_check.cpp, src/ai/api_verb_route.cpp)
 - [x] T037 [US3] Red check in `recordsWithoutTextAreToldAndDeleted` (tests/gui/test_mg4207_session_record.cpp): the question of "Delete all records..." names the stored answers, No keeps them, Yes deletes them; then the sentence (src/gui/transcript_controls.cpp)
 - [x] T038 [US2] Red test `askAfterCancelIsUsedOnceShown` in tests/gui/test_verb_reply_kept.cpp, then the code: an answer to Ask that arrived although the person pressed Cancel is marked used once shown (src/gui/ai_verb_panel.cpp)
-- [ ] T031 Own tests of MG-5231, MG-5239 and MG-5268 green in the joined tree, then the tests of the areas they touch
+- [x] T031 Own tests of MG-5231, MG-5239 and MG-5268 green in the joined tree, then the tests of the areas they touch (mg5231-run/green9-test.log and area9-test.log at 85469cee96)
 
 ## Phase 6: Plants and polish
 
