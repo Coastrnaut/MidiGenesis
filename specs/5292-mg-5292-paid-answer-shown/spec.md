@@ -42,11 +42,13 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 - Q: What happens to the box after the question before a new request? → A: Save writes the file and goes on, Discard goes on; both empty the
   box when the request begins. Go back changes nothing. So a box only ever holds answers of one run or one plan question.
 - Q: The run took a single answer but its checks then refused it, so no change is listed. Is it shown? → A: Yes. Only an answer with at least
-  one change in the run's list is left out.
+  one change in the run's list that was made from this very answer is left out. An earlier change of the same role doesn't count.
 - Q: Does a saved answer leave the box? → A: No. It stays with the name of its file until the person deletes it, begins the next request or
   closes the studio. If the saved file is changed or removed meanwhile, closing asks again, as the box does elsewhere.
 - Q: Does the box show an answer while the run is still ending? → A: It is shown when the run or the plan question has ended, together with
-  the message. If the studio is closed before that, the running request is asked about first, as today.
+  the message. What it shows is decided once, at that moment: later decisions about changes, Cancel or another song don't change it, and a
+  deleted answer doesn't come back. In the Session tab a running paid request is asked about first when the studio closes, as today. Closing
+  during a plan request of Compose with AI cancels it without a question; that is MG-5294.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -90,12 +92,16 @@ tab, copies it or saves it.
    the two parts are shown joined, in order.
 3. **Given** the answer needs a repair, **When** the song refuses the record of the repair request, **Then** the first answer is shown and
    nothing more is sent.
-4. **Given** the request failed without any text, **When** the song refuses the record of that, **Then** no box is shown, and the message
+4. **Given** a first answer without a plan in it, whose repair request was recorded, **When** the song refuses the record of the second
+   answer, **Then** both answers are shown, in order: the song's record holds nothing of the first.
+5. **Given** the request failed without any text, **When** the song refuses the record of that, **Then** no box is shown, and the message
    doesn't speak of an answer.
 
 ---
 
 ### User Story 3 - Nothing closes over the answer without asking (Priority: P1)
+
+An answer is in the box. The person closes the studio or asks for something new, and is asked first what to do with it.
 
 **Why this priority**: closing is the usual next step when a song can't be written, and it would lose the answer after all.
 
@@ -113,6 +119,9 @@ tab, copies it or saves it.
    uses Undo, **Then** the answer stays in the box: nothing that was only shown is lost by it.
 5. **Given** an answer in a box, **When** Windows ends the session, **Then** nothing is asked; the box had said that the answer is only in
    this window.
+6. **Given** an answer in the box of the Session tab, **When** the person approves a plan or starts the generation in Compose with AI, **Then**
+   the Session tab comes to the front with the same question. After Go back the plan stays approved, no run starts, and the message in Compose
+   with AI names the Session tab.
 
 ### Edge Cases
 
@@ -123,8 +132,10 @@ tab, copies it or saves it.
 - A safety check refused the answer: its text is shown and never written to a file by the program (MG-4612); saving is the person's own press.
 - The answer holds something like a key or a mail address: the box says so above Save, as today.
 - Saving the copy fails: the box says why; the answer is still there, and closing still asks.
-- The person deletes the answer in the box: it is asked first when no file holds it.
-- A stand-in model's answer: shown the same way, with the same question.
+- The person deletes the answer in the box: it is asked first when no file holds it. The messages no longer say afterwards that it can be read.
+- A stand-in's or a free local model's answer: shown the same way. For a model that costs nothing the question says: "This answer is only in this
+  window. If you go on, it is lost."
+- Another song is shown while the run ends: the message doesn't say that the answers are stored, as long as one is in the box.
 - The program or the computer stops: the answer is lost. The box says so before.
 - A song without a folder: the composer session keeps its changes in the window as today (MG-4399); this feature adds nothing there, also for an
   answer of another model (no paid model runs without a place for its answers, MG-4749).
@@ -137,23 +148,29 @@ tab, copies it or saves it.
 
 - **FR-001**: When an answer to a request of the composer session arrived and the song took no record of it, the Session tab MUST show the
   whole answer in the answer box with the name of its role. This MUST hold for an answer that came whole, one that was cut off or refused
-  but brought text, and one that came from another model and couldn't be kept as a refused answer.
+  but brought text, and one that came from another model and couldn't be kept as a refused answer. A reply that the song records as failed, or
+  that a resumed run leaves open, isn't part of this feature, also when it brought text (MG-5293).
 - **FR-002**: An answer with at least one change in the run's list of changes MUST NOT be shown in the box; those changes stay under MG-4399.
-  An answer that the run used and whose changes were all refused MUST be shown.
+  Only changes that came from this answer count, not earlier or carried ones of the same role. An answer that the run used and whose changes
+  were all refused MUST be shown.
 - **FR-003**: When an answer to a plan request of Compose with AI arrived and the song couldn't store what follows from it, the tab MUST show
-  in the answer box all text of this question that no store holds, in the order in which it came.
+  in the answer box all text of this question that no store holds, in the order in which it came. A first answer counts as held only when the
+  record of the repair request holds all of its text.
 - **FR-004**: The box MUST be the one of MG-4260 and MG-5231, with its words and its actions: show or hide, copy, save as a file, delete.
-  No second kind of box is added.
+  No second kind of box is added. One sentence of it changes: for a model that costs nothing, its question doesn't say that the answer was paid for.
 - **FR-005**: The shown text MUST hold the answer's words unchanged. Tool calls MUST follow with their name and content. With more than one
   answer, each MUST stand under the name of its role. The model's private reasoning MUST NOT be in it.
 - **FR-006**: The message beside the box MUST say that the song couldn't store the answer (with the reason, where the program has one) and
   that nothing more is sent, and MUST NOT say that the answer is lost or not shown. When no text arrived, the message MUST NOT speak of an answer.
+  A message about the composer session's box MUST name the Session tab, because Compose with AI repeats it. When the box becomes empty, the part of
+  the message that points to it MUST go in both tabs.
 - **FR-007**: The program MUST NOT write the answer to any file or record by itself. Only the person's Save writes it, where they choose.
 - **FR-008**: Closing the studio MUST ask about each such answer before anything is closed, unless a file that the person saved holds all of
   it. Go back MUST be the default and Escape and MUST leave everything open. When Windows ends its session nothing is asked.
 - **FR-009**: Before a new request to a model in the same place (a session start or resume with a model; a plan request, a new plan request
-  or a retry), the same question MUST come first when no saved file holds the answer. After Go back nothing MUST be recorded,
-  booked or sent. Otherwise the box MUST be empty when the request begins.
+  or a retry), the same question MUST come first when no saved file holds the answer, with the tab of the box in front. After Go back nothing
+  MUST be recorded, booked or sent. When an approved plan starts the session, Go back leaves the plan approved and starts no run; the message
+  names the Session tab. Otherwise the box MUST be empty when the request begins. A start that goes on without a model leaves the box alone.
 - **FR-010**: Another song in the same window, another branch, Undo and Redo MUST NOT remove the answer from the box.
 - **FR-011**: This feature MUST NOT send, resend, book or settle anything, and MUST NOT change the song.
 - **FR-012**: Every sentence that is new or changed MUST be listed for the owner before the feature joins, those about what is stored on the
@@ -173,7 +190,7 @@ tab, copies it or saves it.
   continuation) the text that the stand-in gave can be read in the window, copied and saved without a missing character.
 - **SC-002**: After such a failure 0 further requests leave, in each place.
 - **SC-003**: Closing asks exactly 1 question per unsaved answer box and 0 for a saved one; Go back keeps the answer in every case.
-- **SC-004**: While an answer is in a box, 0 messages of that tab say that it is lost or not shown.
+- **SC-004**: While an answer is in a box, 0 messages, questions and dialog titles of that tab say that it is lost or not shown.
 - **SC-005**: 0 files hold an answer's text that the person didn't save, checked over the song folder and the application data folder of the
   tests.
 
@@ -188,4 +205,6 @@ tab, copies it or saves it.
 ## Out of scope (found on the way, listed for the lead in research.md)
 
 - Trying again to store the answer in the song once it can be written (as MG-4448 does for AI actions).
-- Places where an answer is dropped although the song can be written, and places outside a window.
+- A reply whose text is dropped although the song can be written: MG-5293.
+- Closing the studio while a plan request of Compose with AI runs: MG-5294.
+- Places outside a window (the command line returns the reply with the error, MG-4363).
