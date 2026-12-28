@@ -47,9 +47,9 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
 // MG-4871: what the song's records, apart from the planner's own marks, tell about the generation of an approved plan.
 //   Ran      the composer's record of a run names the plan's session, in any state (done, interrupted, running), or the command line's
 //            record names it with the version it made. A record of a start that was refused ("never_ran") is no run.
-//   Unclear  no such record, but a composer session stored changes after the approval, or the records can't be read. A song of an earlier
-//            version whose plan was generated offline looks like this: its record names no plan.
-//   None     nothing of the kind.
+//   Unclear  no such record, but the approval is of an earlier version, which didn't note every run (PlanAttemptView::runsNoted), or a
+//            composer session stored changes after the approval, or the records can't be read.
+//   None     nothing of the kind: the generation has not started.
 // Read only. The newest record of a branch counts, as one is kept for each branch.
 inline constexpr const char* kRunRecordDraftKey = "composer.resume";  // MG-611: written by the composer session
 enum class PlanRunTrace { None, Unclear, Ran };

@@ -60,6 +60,11 @@ public:
         int maxTokens = 0;  // output limit of the plan request; 0 = the planner's default (4096)
         bool constrainToGrammar = false;  // MG-1254: the saved option; refused when the provider takes no grammar
     };
+    // MG-4871: asked before a generation with a model when the song doesn't say whether this plan's generation has already run. Without a
+    // prompter such a generation isn't started.
+    using StartAgainPrompter = std::function<bool(const QString& question)>;
+    void setStartAgainPrompter(StartAgainPrompter f) { startAgainPrompter_ = std::move(f); }
+    bool hasStartAgainPrompter() const { return static_cast<bool>(startAgainPrompter_); }
     using ProviderSource = std::function<Connection()>;
     using BriefSource = std::function<composer::SongBrief()>;
     using SessionsSource = std::function<orch::SessionService*()>;
@@ -158,11 +163,6 @@ public slots:
     // "Start generation" starts exactly one run from the stored plan. Nothing is approved again and the approval sends
     // nothing; the run's own requests follow the usual consent and limits.
     bool canStartGeneration() const { return startable_; }
-    // Asked before a generation with a model when the song doesn't say whether this plan's generation has already run. Without a
-    // prompter such a generation isn't started.
-    using StartAgainPrompter = std::function<bool(const QString& question)>;
-    void setStartAgainPrompter(StartAgainPrompter f) { startAgainPrompter_ = std::move(f); }
-    bool hasStartAgainPrompter() const { return static_cast<bool>(startAgainPrompter_); }
     bool startGeneration();
     void cancel();
 

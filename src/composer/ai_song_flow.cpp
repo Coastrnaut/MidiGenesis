@@ -315,7 +315,7 @@ PlanRunTrace planRunTrace(ws::WorkspaceService& song, const orch::PlanAttemptVie
     rd.value().reset();
     if (!session.ok() || !session.value() || !branches.ok()) return PlanRunTrace::Unclear;
     const std::string id = approved.session->str();
-    PlanRunTrace trace = PlanRunTrace::None;
+    PlanRunTrace trace = approved.runsNoted ? PlanRunTrace::None : PlanRunTrace::Unclear;
     for (const auto& b : branches.value()) {
         if (b.name.rfind("session/", 0) == 0) {  // a change that a composer session stored (MG-4147)
             if (b.createdAt.ms >= session.value()->createdAt.ms) trace = PlanRunTrace::Unclear;

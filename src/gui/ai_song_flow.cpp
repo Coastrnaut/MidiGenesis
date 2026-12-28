@@ -212,9 +212,9 @@ bool AiSongFlow::begin() {
                           : tr("Step 4 of 5: the plan is approved and its session started."));
             refreshAdoptedPlan(true);
             if (startable_ && unclear_)  // MG-4871 (owner wording, draft)
-                setStatus(tr("Step 4 of 5: the plan is approved. The song does not say whether its generation has already run, but it holds changes that a "
-                             "generation made after the approval. Look at them first, in the Session tab and in the song. Start generation makes "
-                             "new ones; nothing is sent until then."));
+                setStatus(tr("Step 4 of 5: the plan is approved. The song does not say whether its generation has already run. Look first "
+                             "whether the Session tab or the song already holds its changes. Start generation makes new ones; nothing is sent "
+                             "until then."));
             else if (startable_)  // MG-4871 (owner wording, draft)
                 setStatus(tr("Step 4 of 5: the plan is approved, but its generation has not started. Choose Start generation; "
                              "nothing is sent until then."));
@@ -857,8 +857,8 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const QString& mgl,
     }
     if (askFirst && roleProvider) {  // MG-4871 (owner wording, draft)
         const QString question =
-            tr("This plan's generation may already have run: the song holds changes that a generation made after the plan was approved. Look at them "
-               "first, in the Session tab and in the song.\n\nA new generation asks the AI again.") +
+            tr("This plan's generation may already have run; the song does not say whether it has. Look first whether the Session tab or the song "
+               "already holds its changes.\n\nA new generation asks the AI again.") +
             (ai::mayCharge(*roleProvider) ? QLatin1Char(' ') + tr("That can cost money.") : QString()) + QStringLiteral("\n\n") + tr("Start the generation all the same?");
         if (!startAgainPrompter_ || !startAgainPrompter_(question)) {
             refreshAdoptedPlan(false);

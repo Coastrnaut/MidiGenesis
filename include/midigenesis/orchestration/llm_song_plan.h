@@ -398,6 +398,7 @@ struct PlanAttemptView {
     std::string failureKind, failureCode;
     std::optional<std::string> adoptedPlan;
     std::optional<ws::SessionId> session;
+    bool runsNoted = false;   // MG-4871 (ruling 502): approved by a version that notes every run; without it nobody can tell from a missing note
     bool runStarted = false;  // MG-4871: a generation of the approved plan has started (offline ones leave no other record)
     ws::UtcTime at;  // newest event of the attempt
     // MG-624: the newest kept text of a refused attempt (the refused reply's MGL or the person's latest edit).

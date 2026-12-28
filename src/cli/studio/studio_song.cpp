@@ -952,7 +952,15 @@ R cmdSongCreate(Invocation& inv) {
         rec["attempts"] = block;
     }
     if (rec["attempts"].isObject()) out["attempts"] = rec["attempts"];  // MG-1406: also on later calls of the flow
+    // MG-4871 FR-009: with this note the studio doesn't offer to start this plan's generation, which could cost.
+    const auto noteRun = [&] {
+        if (view->runStarted) return;
+        if (auto noted = planner.noteRunStarted(view->attempt); !noted.ok())  // owner wording (draft)
+            out["plan_run_note"] = "the song is made; the note that its plan's generation has run could not be stored (" + noted.error().message +
+                                   "); run the same command with --resume to store the note: it makes nothing again and asks no provider";
+    };
     if (reachedBefore < 3) {
+        const bool sessionSaved = rec["session"].isString();
         if (!view->adoptedPlan) {
             orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
             orch::DurableSessionConfig cfg;
@@ -991,19 +999,20 @@ R cmdSongCreate(Invocation& inv) {
         req.padBassRepairs = &repairs;
         std::vector<gen::EngineSwap> swaps;
         req.engineSwaps = &swaps;
+        // Before the song is written, so that a stop in between never leaves a made song without word of its run. The flow's session is
+        // saved first: with it --resume goes on after such a stop.
+        if (!sessionSaved)
+            if (auto s = saveRec(rec["reached"].asString()); !s.ok()) return R(s.error());
+        noteRun();
         auto committed = ws::compilePlan(bridge.value(), req);
         if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
         rec["revision"] = committed->revision.str();
         gen::addEngineSwaps(rec, swaps);  // MG-4278: kept with the flow, so later calls say the same
         if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
+    } else {
+        noteRun();  // a song made by a call that could not store the note
     }
-    // MG-4871 FR-009: the song is made from the approved plan, so the studio doesn't offer to start its generation (which could
-    // cost). After the flow's own record, and also for a flow whose earlier call didn't get this far.
-    if (!view->runStarted)
-        if (auto noted = planner.noteRunStarted(view->attempt); !noted.ok())  // owner wording (draft)
-            out["plan_run_note"] = "the song is made; the note that its plan's generation has run could not be stored (" + noted.error().message +
-                                   "); run the same command with --resume to store the note: it makes nothing again and asks no provider";
     copySwaps(rec, out);
     auto head = svc.snapshot(draft);
     if (!head.ok()) return R(head.error());

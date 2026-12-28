@@ -1496,6 +1496,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             }
         } else if (e.kind == kLlmPlanAdoptedEvent) {
             v.adoptedPlan = p["plan"].asString();
+            v.runsNoted = p["runs_noted"].asBool();
             v.provenance.attempt = attempt;
             v.provenance.plan = p["plan"].asString();
             v.provenance.revisionHash = p["revisionHash"].asString();
@@ -1601,6 +1602,7 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
         if (pendingDecisions_ && !pendingDecisions_->empty()) p["decisions"] = planValueDecisionsJson(*pendingDecisions_);  // MG-674
         p["session"] = Json(sessionId.str());
         p["actor"] = Json("user");
+        p["runs_noted"] = Json(true);  // MG-4871 (ruling 502): absent in approvals of earlier versions
         if (auto st = w.appendEvent(ws::EventRecord{eid.value(), kLlmPlanAdoptedEvent, song_->info().id.str(), p.dump(), now()}); !st.ok())
             return st.error();
         if (mode == ws::SessionMode::Guided) {
