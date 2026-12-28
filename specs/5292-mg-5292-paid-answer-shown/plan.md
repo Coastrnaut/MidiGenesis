@@ -23,8 +23,7 @@ Window: `src/gui/ai_answer_box.*`, `src/gui/composer_session.*`, `src/gui/ai_son
 **Storage**: none. The text is in memory only (FR-007).
 
 **Testing**: CTest `core.role_tool_loop_resume`, `core.llm_song_plan` and `core.plan_continuation` (or the names that these checks have);
-a new offscreen window test `test_unstored_paid_answer`; changed expectations in `test_run_controls_stop_sends` and, where they read
-the changed sentences, `test_ai_song_flow`. Stand-in models only.
+a new offscreen window test `test_unstored_paid_answer`; changed expectations in `test_run_controls_stop_sends`. Stand-in models only.
 
 **Target Platform**: Windows x64 of record; Linux and macOS through the same code.
 
@@ -79,7 +78,7 @@ src/gui/mainwindow.{h,cpp}                                        # closeEvent a
 tools/repo_check/data/ux/capability-map.md                        # the box's controls in two more places
 docs/guides/ai-composer.md                                        # guide words, after the owner's yes
 tests/core_standalone/role_loop_resume_check.cpp, llm_song_plan_check.cpp, plan_continuation_check.cpp
-tests/gui/test_unstored_paid_answer.cpp (new), test_run_controls_stop_sends.cpp, test_ai_song_flow.cpp
+tests/gui/test_unstored_paid_answer.cpp (new), test_run_controls_stop_sends.cpp
 ```
 
 **Structure Decision**: no new class. The two controllers hold the text; the two panels hold the box.
@@ -91,12 +90,13 @@ tests/gui/test_unstored_paid_answer.cpp (new), test_run_controls_stop_sends.cpp,
    bytes that came.
 2. **The tool loop.** `oneCall` keeps `unrecordedAnswer` for every reply whose `answerForThePerson` isn't empty, also a failed one. The
    usage stays as MG-4708 has it: it is added only for `r.ok`, so no money figure changes here.
-3. **The hand-over.** `onNotRecorded` becomes `void(const NotRecorded&)` with `role`, `reply` (as today), `text`, `mock` and `used`. `used` is
+3. **The hand-over.** `onNotRecorded` becomes `void(const UnrecordedAnswer&)` with `role`, `reply` (as today), `text`, `mock` and `used`. `used` is
    true for a request without tools: `sendRecorded` then gives the answer to the run all the same. The read-only look
    (`rolesAskedAgain`) still clears the callback.
 4. **The composer session.** `NotRecorded::lostAnswers` becomes a list of `{role, text, mock, used}`; `any()` and the stop of the run stay.
    - Another model's answer: `KeepOther` gets the request's role (`StructuredRequest::role`). When `keepOtherModelAnswer` fails, the text goes
-     into the same list; a read-only folder counts as a failure instead of a silent success. The same role and text is entered once.
+     into the same list; a read-only folder counts as a failure instead of a silent success; a song without a folder
+     stays as today. The run stops then, as for any unrecorded answer, so that "nothing more was sent" is true. The same role and text is entered once.
    - In `finishRefresh`, before the message is made: entries with `used` and at least one proposal of that role made by the provider in this
      run are dropped (FR-002). What is left with text becomes `unstoredAnswer_` = `{text, title of the roles, paid}`. One entry: its
      text alone. More: each under a line with its role's title.
@@ -105,7 +105,8 @@ tests/gui/test_unstored_paid_answer.cpp (new), test_run_controls_stop_sends.cpp,
    - Question: `setAnswerDropCheck(std::function<bool()>)` on the service; the panel sets `box_->mayDrop(Leave::Send)`. `start()` asks when
      `params_.useProvider` and not resuming, right after the check whether saving works; `resumeRun()` asks beside the check of
      MG-5022. False: status "Nothing was sent. The earlier reply is kept above." and nothing else happened. Without a panel nothing asks.
-   - `unstoredAnswer_` is emptied just before `runAsync()` of a start with a model.
+   - `unstoredAnswer_` is emptied just before `runAsync()` of a start or a resume with a model; an offline start and the decision about a
+     plan leave it.
 5. **The plan service.** `PlanAsk::unstoredText`. `receive()` sets it at its start to the cut-off part and this reply's text
    (`answerForThePerson`), and empties it when it returns a step: a stored result, or a recorded repair with the rejected text beside it. A
    recorded continuation keeps the first part, because the record doesn't hold it. So after an error, or an exception, it is what no

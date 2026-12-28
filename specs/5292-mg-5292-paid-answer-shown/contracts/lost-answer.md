@@ -18,6 +18,7 @@ English texts for the owner's yes. The list with the texts of today beside them 
 |---|---|---|
 | W1 | Session tab; one role | An answer of %1 could not be stored in the song, so nothing more was sent. You can read, copy or save it above. It may already have been charged. |
 | W1b | the same, more than one | Answers of %1 could not be stored in the song, so nothing more was sent. You can read, copy or save them above. They may already have been charged. |
+| W1c | Session tab; no text arrived | The outcome of a request for %1 could not be stored in the song, so nothing more was sent. It may already have been charged. |
 | W2 | Session tab; the answer's changes are in the list | An answer of %1 could not be recorded in the song, so nothing more was sent. Its changes are in the list. It may already have been charged. |
 | W3 | Compose with AI; text arrived | The AI's answer arrived but could not be stored in the song: %1. You can read, copy or save it above. Nothing more is sent, and the request keeps an unknown outcome. |
 | W4 | Compose with AI; no text arrived | The outcome of the request could not be stored in the song: %1. Nothing more is sent, and the request keeps an unknown outcome. |
@@ -25,7 +26,8 @@ English texts for the owner's yes. The list with the texts of today beside them 
 | W6 | Session tab, when the run can be resumed and an answer is in the box | The AI run did not finish; choose Resume interrupted run to continue it. It asks before that answer is asked and paid for again. |
 | P1 | user guide (privacy words) | see the list |
 
-An answer without text in the Session tab keeps today's sentence ("... That answer is lost. ..."): nothing arrived that could be shown.
+W1, W1b, W1c and W2 stand where today's sentence stands. "<role> was done offline." and the state of the run follow as today. After W1c the
+hint about Resume keeps its words of today ("... before the lost part is sent again."); W6 needs an answer in the box.
 
 Used again, unchanged: "Nothing was sent. The earlier reply is kept above.", "Not closed: an answer of the AI is only in this window.",
 and every word of the box and its question.

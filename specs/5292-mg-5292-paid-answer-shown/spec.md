@@ -126,7 +126,8 @@ tab, copies it or saves it.
 - The person deletes the answer in the box: it is asked first when no file holds it.
 - A stand-in model's answer: shown the same way, with the same question.
 - The program or the computer stops: the answer is lost. The box says so before.
-- A song without a folder: the composer session keeps its changes in the window as today (MG-4399); this feature adds nothing there.
+- A song without a folder: the composer session keeps its changes in the window as today (MG-4399); this feature adds nothing there, also for an
+  answer of another model (no paid model runs without a place for its answers, MG-4749).
 - The failure also stops the run or the plan request from being marked as ended: the record keeps an unknown outcome, as today, and nothing
   is sent again by itself.
 
@@ -145,8 +146,8 @@ tab, copies it or saves it.
   No second kind of box is added.
 - **FR-005**: The shown text MUST hold the answer's words unchanged. Tool calls MUST follow with their name and content. With more than one
   answer, each MUST stand under the name of its role. The model's private reasoning MUST NOT be in it.
-- **FR-006**: The message beside the box MUST say why the answer isn't stored and that nothing more is sent, and MUST NOT say that the
-  answer is lost or not shown. When no text arrived, the message MUST NOT speak of an answer.
+- **FR-006**: The message beside the box MUST say that the song couldn't store the answer (with the reason, where the program has one) and
+  that nothing more is sent, and MUST NOT say that the answer is lost or not shown. When no text arrived, the message MUST NOT speak of an answer.
 - **FR-007**: The program MUST NOT write the answer to any file or record by itself. Only the person's Save writes it, where they choose.
 - **FR-008**: Closing the studio MUST ask about each such answer before anything is closed, unless a file that the person saved holds all of
   it. Go back MUST be the default and Escape and MUST leave everything open. When Windows ends its session nothing is asked.
