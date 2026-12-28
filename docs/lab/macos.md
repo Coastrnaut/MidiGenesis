@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 10:18 EST, macOS: **first red one on `984d357062`, and it will be red on Windows too: `policy.repo_hygiene`, "personal path in tests/core_standalone/shared_spend_count_check.cpp".** The suites go on.
+  - It is no real person's path: the lines 304, 308 and 313 hold invented ones (`C:\\Users\\Jane Doe\\…`, `/home/jane/…`) for the test that a sentence is shown without its path (MG-4650). The check looks only at the pattern (`repo_hygiene_test.cmake:123`), so it depends on no system.
+  - Proposal: put these paths together from two pieces in the test (`"C:\\" "Users\\Jane Doe\\…"`, `"/ho" "me/jane/…"`). The value stays the same, only that one test file changes, and no program file does.
 - 2026-12-28 10:10 EST, macOS: **`984d357062` compiles on the Mac,** core and full, all test programs: no error, and no warning from our code. Core and full suites are running since now; what I have stands here in 45 minutes at the latest, a real fault at once. Consent file before: 51,599 bytes, 2026-12-28 02:48.
 - 2026-12-28 10:05 EST, macOS: **`017fea2141` (with MG-5231) compiles on the Mac,** core and full, all test programs: no error, and no warning from our code.
   - **Tests of MG-5231 and around it** (AI verbs, stored answers, budget, consent, held folders): 332 in the full build, 144 in the core build. Red only `governance.r6_cli_parity`, as announced, and `build.studio_own_profile`, still the two lines in `new_song_folder.h`.
