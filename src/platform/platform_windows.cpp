@@ -357,6 +357,16 @@ std::string computerName() {
     return narrow(std::wstring_view(buf, n));
 }
 
+// MG-4970: the id that Windows gave this installation, "" when it cannot be read.
+std::string installationId() {
+    wchar_t buf[128];
+    DWORD bytes = sizeof buf;
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Cryptography", L"MachineGuid", RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr,
+                     buf, &bytes) != ERROR_SUCCESS)
+        return {};
+    return narrow(std::wstring_view(buf));
+}
+
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
     const auto lastError = [&sys]() { sys = std::system_category().message(static_cast<int>(GetLastError())); };
     if (failAt == SaveStep::Create) return 1;

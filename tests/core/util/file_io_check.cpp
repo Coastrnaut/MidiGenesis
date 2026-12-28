@@ -208,8 +208,37 @@ void killCase(const fs::path& dir, const fs::path& runner, bool replace = false)
 }
 
 // MG-4970 FR-005 (b)-(d): only the saver's own name pattern, only of a process known gone, and never at the save's cost.
-void leftoversCase(const fs::path& dir) {
+void leftoversCase(const fs::path& dir, const fs::path& runner) {
     std::error_code ec;
+    {
+        // (b2) A process that runs now, whoever it is: the child waits in a save of another folder, so the file here only bears its
+        // number, as after a restart when another program has taken it. It stays while that process runs, and goes after its end.
+        fs::remove_all(dir / "taken", ec);
+        fs::create_directories(dir / "taken" / "child", ec);
+        writeFile(dir / "taken" / "child" / "k.txt", kOld);
+        mgh::RunSpec spec;
+        spec.program = mg::pathToUtf8(runner);
+        spec.args = {"util_file_io_check", "kill_child", mg::pathToUtf8(dir / "taken" / "child")};
+        spec.timeoutSeconds = 60.0;
+        const fs::path song = dir / "taken" / "clip.mid";
+        fs::path left;
+        {
+            mgh::Session child(spec);
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+            while (leftovers(dir / "taken" / "child" / "k.txt").empty() && std::chrono::steady_clock::now() < until)
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            const auto writing = leftovers(dir / "taken" / "child" / "k.txt");
+            expect(writing.size() == 1, "MG-4970: the child waits in its save");
+            if (writing.empty()) return;
+            const std::string name = mg::pathToUtf8(writing[0].filename());  // .k.txt.<mark>.<pid>-<n>.tmp
+            left = dir / "taken" / (".clip.mid" + name.substr(std::string(".k.txt").size()));
+            writeFile(left, "half");
+            expect(pf::saveAtomic(song, "new\n", {}).ok() && fs::exists(left), "MG-4970: the file of a process that runs is kept");
+            (void)child.wait(0.1);  // times out and ends the child
+        }
+        expect(pf::saveAtomic(song, "newer\n", {}).ok() && !fs::exists(left), "MG-4970: it is removed once that process has ended");
+        fs::remove_all(dir / "taken", ec);
+    }
     fs::remove_all(dir / "lo", ec);
     fs::create_directories(dir / "lo", ec);
     const fs::path target = dir / "lo" / "clip.mid";
@@ -222,6 +251,10 @@ void leftoversCase(const fs::path& dir) {
     const std::string mark = pf::computerMark();
     expect(mark.size() == 16 && mark.find_first_not_of("0123456789abcdef") == std::string::npos && mark == pf::computerMark(),
            "MG-4970: this computer has a stable 16-hex mark: " + mark);
+    // Two computers of the same name, and one whose installation or name cannot be read.
+    expect(pf::computerMark("pc", "a1") != pf::computerMark("pc", "b2") && pf::computerMark("pc", "a1") == pf::computerMark("PC", "A1"),
+           "MG-4970: two computers of the same name have two marks");
+    expect(pf::computerMark("pc", "").empty() && pf::computerMark("", "a1").empty(), "MG-4970: no mark when the computer cannot be told");
     const std::string other = mark == "0123456789abcdef" ? "fedcba9876543210" : "0123456789abcdef";
     const std::string g = std::to_string(gone), self = std::to_string(pf::currentProcessId());
     const fs::path stale = dir / "lo" / (".clip.mid." + mark + "." + g + "-3.tmp");
@@ -670,9 +703,10 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         fullFlushCase(dir);
     else if (mode == "cut_off")
         cutOffCase(dir);
-    else if (mode == "leftovers")
-        leftoversCase(dir);
-    else {
+    else if (mode == "leftovers") {
+        std::error_code ec;
+        leftoversCase(dir, fs::absolute(fs::path(argv[0]), ec));
+    } else {
         std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers <work>\n";
         return 2;
     }

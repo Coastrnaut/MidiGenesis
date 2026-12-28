@@ -34,6 +34,14 @@ another program reading the folder (a DAW, a test that counts files) sees it.
   this computer's mark are cleared; names without a mark (older saves) or with another mark are kept; when the computer
   name is unknown nothing is cleared (reversible lead decision on the mark's form).
 
+### Session 2026-12-28
+
+- Q: Two computers can have the same name. Whose file is it then? → A: The mark is made of the computer's name and the id that the
+  system gave its installation, so two computers of the same name have two marks. When one of the two can't be read, the
+  computer can't be told and nothing is cleared (lead 2026-12-28: a file that may come from another computer is kept).
+- Q: The process id in the name runs now, but another program has taken the number. → A: Kept, as in the answer of 2026-12-25;
+  now with a test of its own (FR-005 b2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No hidden leftovers after a stopped save (Priority: P1)
@@ -60,7 +68,7 @@ file is gone and the target holds the new bytes.
 ### Edge Cases
 
 - A leftover without a computer mark (written before this feature) or with another computer's mark is never removed.
-- When this computer's name cannot be read, no leftover is removed (the save itself is unchanged).
+- When this computer's name or the id of its installation cannot be read, no leftover is removed (the save itself is unchanged).
 - This program's own process id in a name (an earlier save of this run that is still being written, or a counter clash)
   is never removed.
 - A process id too large to be one is treated as not matching the pattern (left alone).
@@ -69,17 +77,18 @@ file is gone and the target holds the new bytes.
 ## Requirements *(mandatory)*
 
 - **FR-000**: A durable save MUST name its temporary file `.` + T's file name + `.` + this computer's mark + `.` + process id
-  + `-` + counter + `.tmp`; the mark is 16 lowercase hex characters derived from the computer's name, the same on every
-  run of this computer.
+  + `-` + counter + `.tmp`; the mark is 16 lowercase hex characters derived from the computer's name and the id of its
+  installation, the same on every run of this computer and different on two computers of the same name.
 - **FR-001**: Before writing its temporary file, a durable save of target T MUST look in T's folder for plain files named
   exactly `.` + T's file name + `.` + this computer's mark + `.` + one or more digits + `-` + one or more digits + `.tmp`.
-  When the computer's name cannot be read it MUST remove nothing.
+  When the computer's name or the id of its installation cannot be read it MUST remove nothing.
 - **FR-002**: It MUST remove such a file only when the process id in its name is not this program's and no process with
   that id is running.
 - **FR-003**: It MUST never remove or change any other file or folder.
 - **FR-004**: A removal that fails MUST be ignored; the save result is unchanged.
 - **FR-005** (planted tests): (a) a planted leftover of a finished process is removed by the next save; plant: no clearing
-  → red; (b) a leftover naming a running process (the test's own) is kept; plant: liveness not checked → red; (c) the
+  → red; (b) a leftover naming a running process (the test's own) is kept; plant: liveness not checked → red; (b2) a
+  leftover with the id of another process that runs is kept until that process has ended; same plant → red; (c) the
   look-alike names of Story 1 scenario 3 are kept; plant: a looser name match → red; (c2) a leftover with another
   computer's mark and an id that is not running here is kept, and so is one without a mark; plant: mark not compared → red; (d) cli.group5_midi_export_e2e no
   longer needs its own clean-up of such files (its retry stays as a guard).

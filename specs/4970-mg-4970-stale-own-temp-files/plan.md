@@ -25,9 +25,11 @@ unknown) nothing is removed. Removal errors are ignored.
 
 ## Design
 
-0. `std::string computerMark()` in platform.h: FNV-1a 64 of the lowercased UTF-8 computer name as 16 lowercase hex, ""
-   when the name cannot be read; computed once per process. The name comes from a per-platform `detail::computerName()`:
-   Windows `GetComputerNameExW(ComputerNamePhysicalDnsFullyQualified)`, POSIX `gethostname`. When the mark is "", the
+0. `std::string computerMark()` in platform.h: FNV-1a 64 of the lowercased UTF-8 computer name and installation id as 16
+   lowercase hex, "" when one of the two cannot be read; computed once per process. `computerMark(name, installation)` is the
+   same rule for given values (tests). The name comes from a per-platform `detail::computerName()`:
+   Windows `GetComputerNameExW(ComputerNamePhysicalDnsFullyQualified)`, POSIX `gethostname`; the id from
+   `detail::installationId()`: Windows `MachineGuid`, Linux `/etc/machine-id`, macOS `gethostuuid`. When the mark is "", the
    temporary name keeps the old form `.<target name>.<pid>-<n>.tmp` and nothing is cleared.
 1. `bool processKnownGone(long long pid)` in platform.h:
    - Windows: `OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION)` fails with `ERROR_INVALID_PARAMETER` → gone; opened and
@@ -39,7 +41,8 @@ unknown) nothing is removed. Removal errors are ignored.
    each plain file (symlink_status regular) whose name matches the pattern exactly (prefix `.` + target name + `.` + this
    mark + `.`, digits, `-`, digits, `.tmp`, no other characters), parse the pid; skip it when it equals `currentProcessId()`; remove it
    when `processKnownGone(pid)`. Errors are ignored.
-3. Plants (each red with its own test case): no clearing (kill case, FR-005 a); liveness not checked (own-id case, b); a
+3. Plants (each red with its own test case): no clearing (kill case, FR-005 a); liveness not checked (own-id case, b, and
+   the child that still runs, b2); a
    looser name match (look-alikes, c); mark not compared (another computer's mark, c2).
 4. A test switch is not needed: the tests plant files with the id of a process that has ended (a child started and
    waited for) and with the test's own id.

@@ -39,6 +39,9 @@
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <uuid/uuid.h>
+#endif
 
 extern char** environ;
 
@@ -309,6 +312,28 @@ std::string computerName() {
     char buf[256] = {};
     if (::gethostname(buf, sizeof buf - 1) != 0) return {};
     return std::string(buf);
+}
+
+// MG-4970: the id that the system gave this installation, "" when it cannot be read.
+std::string installationId() {
+#if defined(__APPLE__)
+    uuid_t id;
+    const timespec wait{1, 0};
+    if (::gethostuuid(id, &wait) != 0) return {};
+    std::string out;
+    for (const unsigned char b : id) out += std::to_string(static_cast<int>(b)) + ".";
+    return out;
+#else
+    for (const char* file : {"/etc/machine-id", "/var/lib/dbus/machine-id"}) {
+        std::FILE* f = std::fopen(file, "r");
+        if (!f) continue;
+        char buf[64] = {};
+        const std::size_t n = std::fread(buf, 1, sizeof buf - 1, f);
+        std::fclose(f);
+        if (n >= 32) return std::string(buf, 32);
+    }
+    return {};
+#endif
 }
 
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {

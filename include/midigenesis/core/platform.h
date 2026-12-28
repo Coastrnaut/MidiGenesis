@@ -318,9 +318,11 @@ long long currentProcessId();
 // invalid, or the process has an exit code; POSIX: kill(pid, 0) gives ESRCH). A process this program may not inspect, a
 // live one, an id <= 0 or one out of range is not gone.
 bool processKnownGone(long long pid);
-// MG-4970: this computer's mark in the saver's temporary names: 16 lowercase hex (FNV-1a 64 of the lowercased computer
-// name; Windows: full DNS name, POSIX: host name), the same on every run; "" when the name cannot be read.
+// MG-4970: this computer's mark in the saver's temporary names: 16 lowercase hex (FNV-1a 64), the same on every run. It is made of
+// the computer's name (Windows: full DNS name, POSIX: host name) and the id that the system gave its installation, so that
+// two computers of the same name have two marks; "" when one of the two cannot be read.
 std::string computerMark();
+std::string computerMark(std::string_view name, std::string_view installation);
 enum class StopOutcome { stopped, not_alive, pid_reused, failed };
 const char* stopOutcomeName(StopOutcome outcome);  // "stopped", "not_alive", "pid_reused", "failed"
 // Stops the process only when its live start time equals startTime (Windows: that one process, nothing else).

@@ -177,7 +177,8 @@ CommandResult runCommand(const std::string& program, const std::vector<std::stri
 namespace detail {
 // Defined once per platform (platform_windows.cpp / platform_posix.cpp).
 unsigned long currentProcessId();
-std::string computerName();  // MG-4970; "" when it cannot be read
+std::string computerName();    // MG-4970; "" when it cannot be read
+std::string installationId();  // MG-4970; "" when it cannot be read
 // Creates `tmp` (fails if it exists), writes all bytes and flushes them to the device. 0 ok, 1 create failed, 2 write
 // failed, 3 flush or close failed; `sys` gets the system message. The fault switch acts at the named step.
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys);
@@ -258,21 +259,25 @@ void setPlainFlushOnlyForTest(bool on) { detail::plainOnly.store(on); }
 
 long long currentProcessId() { return static_cast<long long>(detail::currentProcessId()); }
 
+std::string computerMark(std::string_view name, std::string_view installation) {
+    if (name.empty() || installation.empty()) return {};
+    std::string text(name);
+    text += '\n';
+    text += installation;
+    std::uint64_t h = 1469598103934665603ULL;  // FNV-1a 64
+    for (unsigned char c : text) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<unsigned char>(c - 'A' + 'a');
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
+    static const char* hex = "0123456789abcdef";
+    std::string s(16, '0');
+    for (int i = 15; i >= 0; --i, h >>= 4) s[static_cast<std::size_t>(i)] = hex[h & 0xF];
+    return s;
+}
+
 std::string computerMark() {
-    static const std::string mark = [] {
-        const std::string name = detail::computerName();
-        if (name.empty()) return std::string();
-        std::uint64_t h = 1469598103934665603ULL;  // FNV-1a 64
-        for (unsigned char c : name) {
-            if (c >= 'A' && c <= 'Z') c = static_cast<unsigned char>(c - 'A' + 'a');
-            h ^= c;
-            h *= 1099511628211ULL;
-        }
-        static const char* hex = "0123456789abcdef";
-        std::string s(16, '0');
-        for (int i = 15; i >= 0; --i, h >>= 4) s[static_cast<std::size_t>(i)] = hex[h & 0xF];
-        return s;
-    }();
+    static const std::string mark = computerMark(detail::computerName(), detail::installationId());
     return mark;
 }
 
@@ -290,8 +295,8 @@ std::string withSystem(std::string message, const std::string& sys) {
     return message;
 }
 
-// MG-4970: the temporary files `.<name>.<this computer's mark>.<pid>-<n>.tmp` of earlier saves of `target` that were stopped inside their write.
-// Only plain files of exactly that name, of a process known gone and not this one; every error is ignored.
+// MG-4970: the temporary files `.<name>.<this computer's mark>.<pid>-<n>.tmp` of earlier saves of `target` that were stopped
+// inside their write. Only plain files of exactly that name, of a process known gone and not this one; every error is ignored.
 void clearStoppedSaves(const std::filesystem::path& target) {
     namespace fs = std::filesystem;
     const std::string mark = computerMark();

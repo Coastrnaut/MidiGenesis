@@ -29,6 +29,8 @@
   synced folder (OneDrive, Dropbox, iCloud), can hold another computer's live temporary file; its id is usually not running
   here and would look abandoned.
 - **Alternatives**: local fixed drives only (rejected: synced folders sit on local fixed drives, so another computer's file
-  still arrives there); file age (rejected: a guess). Two computers with the same name share a mark: accepted, as names on
-  one network are unique and the mark hashes the full DNS name.
+  still arrives there); file age (rejected: a guess); the computer's name alone (rejected 2026-12-28: a synced folder joins
+  computers of different networks, which can have the same name).
+- **Installation id**: Windows `MachineGuid` (registry, 64-bit view), Linux `/etc/machine-id`, macOS `gethostuuid`. Only the
+  hash of name and id is written, never the id. A copied disk image has the same id; then the name still differs as a rule.
 - **Hash**: FNV-1a 64 (no dependency on the hash library from the platform layer); it only has to be stable, not secret.
