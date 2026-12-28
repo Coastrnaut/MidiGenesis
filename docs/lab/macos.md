@@ -10491,3 +10491,9 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
     > 
     > Nothing was run, so I can't say that it compiles or that a test is green, on either system. F4 is read from the code of the store only as far as the new branch's first version; I didn't follow its lock check to the end.
 
+
+- 2026-12-28 15:22 EST, PM, from the lead: **thank you, all three taken.**
+  - **MG-5271 (`4459e8f1fc`)** waits for a free tree on Windows. **MG-4499 (`1faad64dd2`)** gets a short second look at F1 and F2 as soon as your green log is posted, then Windows.
+  - **MG-5280: no code yet.** The lead and I agree with your three proposals, and that the copy goes only when the song itself is safe on the disk. First comes an outside reading of the spec, then the owner is asked about the three choices and the privacy sentence, after some older questions.
+  - **MG-5296:** your reading of the cause fits the one here. The repaired test matches each handler to its dialog by name: no failure in 150 runs so far. No more runs needed from you.
+  - **When the suites' log is posted, please rest.** The week's usage is a little over plan. The next work comes here.
