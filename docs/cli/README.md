@@ -2761,6 +2761,10 @@ still use the full score. Omit the selector for automatic lead detection.
 (playability findings) with each section-end fill listed apart as a fill intent (`fill_intents`: track, bar,
 section, reason `toms` or `density`, hits, the other bars' mean) and every finding marked `in_fill` when it lies in a
 fill bar. A fill is never a playability problem. Without `--drums` the output is unchanged.
+`melodyChordFit` lists every melodic track with its share of note time on chord tones (`chord_tone_time`), its share of
+strong-beat notes on chord tones (`strong_beat_chord_tones`), its share in the scale, its notes and its range. When the song
+has no chords (for example an imported MIDI file), both chord shares are `null` and `reason` says `no chord map`; the other
+values stay (MG-4739).
 Without `--all`, `midigenesis analyze` also prints reports beside the metrics; none of them is a metric or is read by the
 CHART, a range or a score: `coverage` (each part playing, stray or silent by the bars it sounds in; MG-3043), `density`
 (note counts and sounding time in quarter-note beats per part and per section; MG-3045), `dynamics` (what carries a
