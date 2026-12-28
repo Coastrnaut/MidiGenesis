@@ -38,8 +38,9 @@ recorded as a reversible lead decision.
   studio has no renewal action today; one is proposed as a follow-up id (new words and a confirmation), not built here.
 - Q: Which limits are checked against the song's total? → A: the same ones the window checks today: the stricter of the two pages
   for requests, total tokens (input plus output) and cost (MG-4735). The window's own count stays as it is; a request must pass both.
-- Q: What does a row name when the send goes through no provider profile? → A: the profile id of the role's routing (MG-484) when
-  one is known; otherwise the provider kind as today, and nothing is refused for that.
+- Q: Which profile id does a row name? → A: the MG-483 id of the provider the send goes to, derived from its kind, address and
+  model by the MG-483 rule (the same id the profile list holds); when it can't be derived (no model, an address that isn't valid),
+  the provider kind as today, and nothing is refused for that.
 - Q: What about songs without a workspace (no stored ledger)? → A: out of scope, named as a known limit: their sends are still held
   by the window's own count, and a restart starts that count again. A follow-up id is proposed for a small spend record in the
   app's data folder.
@@ -127,8 +128,8 @@ is sent, with its reason; the stand-in counts 0 requests.
   room for only one of them.
 - **FR-006**: An explicit renewal (MG-494) MUST be the only thing that starts the count again; a restart, a new window or a
   provider switch MUST NOT.
-- **FR-007**: Attempt and audit rows MUST name the MG-483 provider profile id of the role's routing (MG-484) when one is known;
-  otherwise the provider kind as today.
+- **FR-007**: Attempt and audit rows MUST name the MG-483 provider profile id of the provider the send goes to when it can be
+  derived; otherwise the provider kind as today.
 - **FR-008**: Nothing in this feature sends, resends or settles a request by itself; requests that cost nothing are unchanged.
 - **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,
   words, what it said before) before it joins.
