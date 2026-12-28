@@ -708,7 +708,19 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     maxTokens_ = spin("providerMaxTokens", tr("Maximum output tokens per request"), tr("Max tokens"), 1, 64000);
     timeout_ = spin("providerTimeout", tr("Request timeout in seconds"), tr("Timeout (s)"), 1, 600);
     maxRequests_ = spin("providerMaxRequests", tr("Maximum requests per session (0 = no limit)"), tr("Requests/session"), 0, 10000);
-    for (auto* sb : {maxTokens_, timeout_, maxRequests_}) storeWhenTyped(sb);  // MG-4396
+    for (auto* sb : {maxTokens_, timeout_}) storeWhenTyped(sb);  // MG-4396 (their minimum is 1: no "no limit")
+    // MG-4692: 0 means no limit here, so only a finished number is taken; N1 under the row otherwise.
+    limitsRefused_ = new QLabel(this);
+    limitsRefused_->setObjectName("providerLimitsRefused");
+    limitsRefused_->setAccessibleName(tr("Typed limit that was not taken"));
+    limitsRefused_->setWordWrap(true);
+    limitsRefused_->setTextFormat(Qt::PlainText);
+    limitsRefused_->setVisible(false);
+    storeWhenTypedNoLimit(maxRequests_, tr("Requests/session"), [this](QAbstractSpinBox*, const QString& text) {
+        limitsRefused_->setText(text);
+        limitsRefused_->setAccessibleDescription(text);
+        limitsRefused_->setVisible(!text.isEmpty());
+    });
     const auto storeAgain = [this](QSpinBox* box, int qt::ProviderLimits::*limit) {  // MG-4318: the limit shown, typed once more
         onTypedAgain(box, [this, limit](int typed) { editProvider([limit, typed](qt::ProviderSettings& p) { p.limits.*limit = typed; }); });
     };
@@ -881,6 +893,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     lay->addWidget(providerModel_);
     lay->addWidget(providerEndpoint_);
     lay->addLayout(limitRow);
+    lay->addWidget(limitsRefused_);  // MG-4692
     lay->addWidget(capabilities_);
     lay->addWidget(workspace_);
     lay->addWidget(streaming_);

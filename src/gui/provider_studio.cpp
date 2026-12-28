@@ -256,14 +256,21 @@ void ProviderStudio::build() {
     maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Session cost limit (0 = unlimited)"));
     maxCost_->setRange(0, qt::kMaxStudioCost);
     maxCost_->setDecimals(4);
-    for (QSpinBox* limit : {maxRequests_, maxTokens_}) storeWhenTyped(limit);  // MG-4396
-    storeWhenTyped(maxCost_);
+    // MG-4396 and MG-4692: a typed limit counts when the typing ends, and only as a finished number (N1 otherwise).
+    const auto report = [this](QAbstractSpinBox* field, const QString& text) { showLimitRefusal(field, text); };
+    limitGuards_ = {storeWhenTypedNoLimit(maxRequests_, tr("Max requests"), report), storeWhenTypedNoLimit(maxTokens_, tr("Max tokens"), report),
+                    storeWhenTypedNoLimit(maxCost_, tr("Max cost"), report)};
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
     auto* scope = named(new QLabel(qt::limitScopeText(), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
     scope->setWordWrap(true);
     costForm->addRow(scope);
+    limitsRefused_ = named(new QLabel(costBox), "studioLimitsRefused", tr("Typed limits that were not taken"));  // MG-4692
+    limitsRefused_->setWordWrap(true);
+    limitsRefused_->setTextFormat(Qt::PlainText);
+    limitsRefused_->setVisible(false);
+    costForm->addRow(limitsRefused_);
     limitsLost_ = named(new QLabel(costBox), "studioLimitsLost", tr("Limits that cannot be read"));  // MG-4379
     limitsLost_->setWordWrap(true);
     costForm->addRow(limitsLost_);
@@ -363,7 +370,7 @@ void ProviderStudio::build() {
     // MG-4396: a click does not leave the limit's field on every system, so the number in it is taken first.
     const auto batchButton = [this](QPushButton* button, QString (ProviderStudio::*act)()) {
         connect(button, &QPushButton::clicked, this, [this, act] {
-            takeTypedLimits();
+            if (!takeTypedLimits()) return;  // MG-4692: nothing is offered, sent or collected; N1 names the field
             batchNote_->setText((this->*act)());
         });
     };
@@ -1129,12 +1136,28 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
     refresh();
 }
 
-void ProviderStudio::takeTypedLimits() {
+bool ProviderStudio::takeTypedLimits() {
+    bool refused = false;  // every field is checked, so each unfinished one gets its own N1 line
+    for (NoLimitField* guard : limitGuards_) refused = (guard->refuse() | guard->takeClickRefusal()) || refused;
+    if (refused) return false;
     for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
+    return true;
+}
+
+void ProviderStudio::showLimitRefusal(QAbstractSpinBox* field, const QString& text) {
+    if (!limitsRefused_) return;
+    if (text.isEmpty()) limitRefusals_.remove(field);
+    else limitRefusals_[field] = text;
+    QStringList lines;
+    for (QAbstractSpinBox* f : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_})
+        if (limitRefusals_.contains(f)) lines << limitRefusals_.value(f);
+    limitsRefused_->setText(lines.join('\n'));
+    limitsRefused_->setAccessibleDescription(limitsRefused_->text());  // read by screen readers
+    limitsRefused_->setVisible(!lines.isEmpty());
 }
 
 void ProviderStudio::confirmLimits() {
-    takeTypedLimits();
+    if (!takeTypedLimits()) return;  // MG-4692: nothing is confirmed; a lost limit stays unconfirmed
     edit([shown = prefs_](qt::StudioProviderPrefs& p) {  // the values the person sees, also when another program stored others meanwhile
         p.budgetMaxRequests = shown.budgetMaxRequests;
         p.budgetMaxTotalTokens = shown.budgetMaxTotalTokens;
@@ -1271,7 +1294,7 @@ bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request, const QStr
 
 // ---------------- the one provider action ----------------
 ProviderStudio::Outcome ProviderStudio::checkStatus() {
-    takeTypedLimits();
+    if (!takeTypedLimits()) return Outcome::Gated;  // MG-4692: nothing is sent; N1 names the field
     const Mode m = mode();
     if (m == Mode::Offline) {
         setLastCheck(tr("Not sent: the studio is offline; choose a provider first."));

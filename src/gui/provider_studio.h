@@ -11,12 +11,14 @@
 // (Claude: account failover) -> adapter. Mock mode
 // uses an in-process scripted provider and is always labelled as not a real model.
 #include <QDateTime>
+#include <QMap>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "midigenesis/ai/batch_send.h"
 #include "midigenesis/ai/budget.h"
@@ -27,6 +29,7 @@
 #include "midigenesis/qt/studioprefs.h"
 #include "midigenesis/qt/transcripts.h"
 
+class QAbstractSpinBox;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -39,6 +42,7 @@ class QTimer;
 namespace mg::gui {
 
 class ModelManager;
+class NoLimitField;
 
 class ProviderStudio : public QWidget {
     Q_OBJECT
@@ -94,7 +98,8 @@ public:
     // MG-4379: the person's "Use these limits": the limits shown count as theirs (0 = no limit), also those that were lost.
     void confirmLimits();
     // MG-4396: stores a limit whose typing is not finished yet; the buttons of this page call it first.
-    void takeTypedLimits();
+    // MG-4692: false (nothing stored, N1 shown, the button's action does not go ahead) while a limit holds an unfinished text.
+    bool takeTypedLimits();
     QString lostLimitsNote() const;  // empty while every limit is known
     // Settings that were lost while this window was open: the page then shows its notes, and beside them the values it still knows.
     void readLostSettings();
@@ -223,6 +228,10 @@ private:
     QSpinBox* maxTokens_ = nullptr;
     QDoubleSpinBox* maxCost_ = nullptr;
     QLabel* limitsLost_ = nullptr;       // MG-4379
+    QLabel* limitsRefused_ = nullptr;    // MG-4692: N1, one line per limit field whose typed text was not taken
+    QMap<QAbstractSpinBox*, QString> limitRefusals_;
+    std::vector<mg::gui::NoLimitField*> limitGuards_;  // MG-4692
+    void showLimitRefusal(QAbstractSpinBox* field, const QString& text);
     QPushButton* confirmLimits_ = nullptr;
     QLabel* payloadLost_ = nullptr;
     QLabel* cost_ = nullptr;

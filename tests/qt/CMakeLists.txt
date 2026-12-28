@@ -2317,6 +2317,22 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4396_typed_limits)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4396_typed_limits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4692: a half-typed limit is never stored as "no limit" (tests/gui/test_mg4692_half_typed_limit.cpp, offscreen, invented keys,
+    # a MOCK adapter; no network).
+    foreach(_hl "half_typed_never_stored;halfTypedNeverStored" "only_plain_zero_is_no_limit;onlyPlainZeroIsNoLimit"
+                "button_refused_while_unfinished;buttonRefusedWhileUnfinished" "refusal_is_named;refusalIsNamed"
+                "every_no_limit_field_refuses;everyNoLimitFieldRefuses" "own_display_is_not_typed;ownDisplayIsNotTyped"
+                "panel_button_click;panelButtonClick" "refused_text_leaves_no_trace;refusedTextLeavesNoTrace"
+                "comma_language;commaLanguage")
+        list(GET _hl 0 _hl_name)
+        list(GET _hl 1 _hl_slot)
+        add_test(NAME backlog.mg_4692.${_hl_name} COMMAND mg_studio_tests test_mg4692_half_typed_limit ${_hl_slot})
+        set_tests_properties(backlog.mg_4692.${_hl_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4692_half_typed_limit)
+        set_tests_properties(test_mg4692_half_typed_limit PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     # MG-4318: a settings page changes only what the person changed there
     # (tests/gui/test_mg4318_settings_keep_newer.cpp, offscreen, invented keys, a second program played by writing the settings file).
     foreach(_kn "ai_settings_keep_newer;aiSettingsKeepNewer" "local_save_changed_field_only;localSaveChangedFieldOnly" "detected_limit_must_fit;detectedLimitMustFit"
