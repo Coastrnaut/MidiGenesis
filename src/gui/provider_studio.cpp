@@ -57,6 +57,7 @@
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/workspace/batch_store.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
@@ -481,8 +482,8 @@ QString ProviderStudio::credentialText() const {
     const Mode m = mode();
     if (m == Mode::Offline || m == Mode::Mock) return tr("No credentials are used in this mode.");
     if (m == Mode::Local)
-        return tr("Local server: an optional bearer token is read from the Windows Credential Manager when configured; LM Studio needs none by default.");
-    QString s = tr("Credential source: %1.").arg(QString::fromStdString(mg::ai::keySourceName(models_->keySource())));
+        return qt::keyStoreWords(tr("Local server: an optional bearer token is read from the Windows Credential Manager when configured; LM Studio needs none by default."));
+    QString s = tr("Credential source: %1.").arg(qt::keyStoreWords(QString::fromStdString(mg::ai::keySourceName(models_->keySource()))));
     const auto pool = models_->accountPool();
     const int idx = pool->activeIndex();
     if (idx >= 0) {
@@ -490,7 +491,7 @@ QString ProviderStudio::credentialText() const {
         const QString mask = idx < static_cast<int>(masks.size()) ? QString::fromStdString(masks[static_cast<std::size_t>(idx)]) : QString();
         s += tr(" Active account: %1 (%2).").arg(QString::fromStdString(pool->activeEmail()), mask);
     } else if (models_->hasUsableKey()) {
-        s += tr(" Active key: Windows Credential Manager (stored there; never shown).");
+        s += qt::keyStoreWords(tr(" Active key: Windows Credential Manager (stored there; never shown)."));
     } else if (const QString why = models_->chosenAccountProblem(); !why.isEmpty() && !pool->exhausted()) {
         s += tr(" Not usable: %1.").arg(why);  // MG-4286
     } else {
@@ -891,7 +892,7 @@ void ProviderStudio::refresh() {
             const QString e = QString::fromStdString(emails[i]);
             accounts_->addItem(QString("%1 (%2)").arg(e, i < masks.size() ? QString::fromStdString(masks[i]) : QString()), e);
         }
-        if (models_->hasApiKey()) accounts_->addItem(tr("Windows Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
+        if (models_->hasApiKey()) accounts_->addItem(qt::keyStoreWords(tr("Windows Credential Manager key")), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
     }

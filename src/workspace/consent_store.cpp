@@ -298,7 +298,17 @@ std::optional<fs::path> environmentPath(const char* name) {
 #endif
 }
 
+namespace {
+std::optional<fs::path>& givenSettingsFolder() {
+    static std::optional<fs::path> folder;
+    return folder;
+}
+}  // namespace
+void setUserSettingsFolder(std::optional<fs::path> folder) { givenSettingsFolder() = std::move(folder); }
+bool userSettingsFolderIsSet() { return givenSettingsFolder().has_value(); }
+
 fs::path userSettingsFolder() {
+    if (givenSettingsFolder()) return *givenSettingsFolder();
     for (const char* name : {"APPDATA", "LOCALAPPDATA", "HOME"})
         if (auto base = environmentPath(name)) return *base / "MidiGenesis";
     return fs::path("MidiGenesis");
@@ -306,7 +316,7 @@ fs::path userSettingsFolder() {
 
 fs::path resolveConsentStorePath(const std::string& settingsFileUtf8) {
     if (!settingsFileUtf8.empty()) return pathFromUtf8(settingsFileUtf8).parent_path() / kConsentStoreFileName;
-    if (auto p = environmentPath(kConsentStoreEnv)) return *p;
+    if (auto p = environmentPath(kConsentStoreEnv); p && !userSettingsFolderIsSet()) return *p;
     return userSettingsFolder() / kConsentStoreFileName;
 }
 

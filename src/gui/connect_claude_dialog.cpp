@@ -14,6 +14,7 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/provider_parameters.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "provider_parameters_panel.h"
 
 namespace mg::gui {
@@ -236,7 +237,7 @@ void ConnectClaudeDialog::showResult(const mg::ai::ConnectResult& r) {
     last_ = r;
     connected_ = r.connected;
     // Every message is produced by the connector (fixed texts plus redaction); re-redact against the field anyway.
-    status_->setText(QString::fromStdString(mg::ai::redactKey(r.statusText, key_->text().toStdString())));
+    status_->setText(qt::keyStoreWords(QString::fromStdString(mg::ai::redactKey(r.statusText, key_->text().toStdString()))));
     const QString details = r.connected ? tr("Model id: %1").arg(QString::fromStdString(r.model.id)) : QString();
     status_->setToolTip(details);
     status_->setAccessibleDescription(details);
