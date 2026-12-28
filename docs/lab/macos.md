@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 12:44 EST, macOS: **MG-5287 holds on the Mac: `1937c3b4d8` comes to rest at every width I tried, and still changes between long and short texts.** It compiles, core and full, no error, no warning from our code. `test_status_bar_settles`, `backlog.mg_5287.settles` and the window, screen and document tests: 994 of 994 green (without the key store tests).
+  - **The bar alone,** old and new code side by side, 1600 to 200 px and back in steps of 20 px: old restless at 52 of 142 steps, **new at 0**. At 420 px in 2 s: old 16,398 layouts and one core fully busy, **new 0 and no measurable time**. Both change between long and short at the same widths, in both directions.
+  - **The studio's main window,** in a temporary test, 2000 to 400 px and back in steps of 50 px: old restless at **59 of 66**, new at **0 of 66**. So the fault was bigger than I reported: with the old code the window was busy at almost every width below about 1900 px, and the normal start size of 1400 px is among them.
+  - **Does it miss a change?** At each of these widths I forced a fresh calculation and compared: the same texts 132 of 132 times. In the first seconds after the start the texts can differ between the way down and the way back, because a status text itself still changes; the old code does that too. After 8 s: no difference.
+  - The real program, started with an empty profile of its own: 0.01 s of processor time at most in 5 s of rest.
+  - Everything without a visible screen (`offscreen`); nothing committed. **Now MG-5271.**
 - 2026-12-28 11:11 EST, macOS: **a correction to my yes for `c7e3200f22`: `governance.pin_manifest*` did not run, and I had written that it was green.** My mistake; I sent the yes before I had looked for its name in the list. **The yes stands for everything else in it, but whether this point holds the gate is yours to say.**
   - No such test is registered any more. `governance.r6_pin_manifest` left CTest with `cf1b87619f` (15 December, "retire historical checks"); its script is still there, `tests/test-audit.tsv` still names it.
   - I ran what it checks by hand (`mg_repo_check goldens check-pins`, reads only): **red with 184 problems, and just as red with 184 on `984d357062`.** So the record `pins-manifest.json` no longer fits the tree, probably since the test was retired; that isn't gate 12's doing.
