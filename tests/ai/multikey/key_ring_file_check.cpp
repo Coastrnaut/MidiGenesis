@@ -348,7 +348,7 @@ void whatIsAboveTheReservation(const fs::path& dir) {
         const auto held = ai::holdKeyRing(file);
         check(held.ok() && !alone.session.settle("k1", 100, 170, false, false).ok(), "the list is in use");
     }
-    saysForARun(alone, kBusyRun, "0.000070 USD are not yet counted on key \"k1\"", "FR-026: key and amount");
+    saysForARun(alone, kBusyRun, "0.000070 USD are not counted on key \"k1\". ", "FR-026: key and amount");
     check(!alone.notices.empty() && alone.notices.back().find("next paid run") == std::string::npos, "no promise that nobody keeps");
 }
 

@@ -17,6 +17,7 @@
 //   fullsong.fsc_other_model     otherModel     MG-5239: a dearer model answers a run
 //   fullsong.fsc_missing_amount  missingAmount  MG-5239: an earlier answer's cost is missing on its key
 //   fullsong.fsc_missing_damaged  missingAfterADamagedLine  MG-5239: the same when the answer's line was cut off
+//   fullsong.fsc_missing_lost  missingAfterALostLine  MG-5239: the same when the answer's line was never written, in the files of two shares
 //   fullsong.fsc_missing_old     missingInOldRecords  MG-5239: the same in the records of version dcd82139a6, whole and damaged
 //   fullsong.fsc_damaged_share   damagedShare   MG-5239: another share's spend file can't be read
 #include "mg_test_main.h"
@@ -229,6 +230,7 @@ private slots:
     void otherModel();
     void missingAmount();
     void missingAfterADamagedLine();
+    void missingAfterALostLine();
     void missingInOldRecords();
     void damagedShare();
 };
@@ -1171,6 +1173,29 @@ void TestFscRecords::missingAmount() {
     QVERIFY2(spyZero() && text.contains("0.000007 USD that an earlier answer cost are not yet counted on key \"k9\""), text.constData());
 }
 
+namespace {
+// One request of a run that asks for Sonnet, through the key ring. Opus answers with 100 tokens of input and `output` of output.
+std::string dearAnswer(const QString& ledger, const char* share, std::int64_t output) {
+    ai::StructuredResponse dear;
+    dear.ok = true;
+    dear.text = "an invented answer";
+    dear.model = "claude-opus-5-5";
+    dear.stopReason = ai::StopReason::EndTurn;
+    dear.usage = {100, output, 0, 0, true};
+    mgrv::testing::setProbeAnswer(dear);
+    return mgrv::testing::wireProbe({"--mock", "yes", "--model", "claude-sonnet-5-5", "--share", share, "--key-ring-ledger", ledger, "--now-utc", kMockNowUtc, "--through-ring", "yes",
+                                     "--out", QFileInfo(ledger).absolutePath() + "/first-out"}, 1, mgrv::testing::WireProbeMode::Given)[0].code;
+}
+// The key k1 as it is while a request is under way.
+bool onlyReserved(const QString& ledger, std::int64_t micros) {
+    auto file = ai::holdKeyRing(ledger.toStdString());
+    if (!file.ok()) return false;
+    file.value().ledger.find("k1")->spentMicros = 0;
+    file.value().ledger.find("k1")->reservedMicros = micros;
+    return ai::saveKeyRingLedger(ledger.toStdString(), file.value().ledger).ok();
+}
+}  // namespace
+
 // MG-5239 FR-027 (ruling 477): the program ended before a dear answer was on its key, and the line about the answer was cut off. The next
 // start stops, a person corrects the records, and the run after that books the missing part, once.
 void TestFscRecords::missingAfterADamagedLine() {
@@ -1180,17 +1205,7 @@ void TestFscRecords::missingAfterADamagedLine() {
         return l.ok() ? l.value().find("k1")->spentMicros : std::int64_t(-1);
     };
     const QString ledger = ring(), spend = spendOf(ledger), control = ring();
-    // One request of a run; a dearer model answers with more output than was reserved, so the key's reservation isn't enough.
-    ai::StructuredResponse dear;
-    dear.ok = true;
-    dear.text = "an invented answer";
-    dear.model = "claude-opus-5-5";
-    dear.stopReason = ai::StopReason::EndTurn;
-    dear.usage = {100, 5000, 0, 0, true};
-    mgrv::testing::setProbeAnswer(dear);
-    const auto sent = mgrv::testing::wireProbe({"--mock", "yes", "--model", "claude-sonnet-5-5", "--share", "research", "--key-ring-ledger", ledger, "--now-utc", kMockNowUtc,
-                                                "--through-ring", "yes", "--out", fresh("cut-first")}, 1, mgrv::testing::WireProbeMode::Given);
-    QCOMPARE(QString::fromStdString(sent[0].code), QString("ok"));
+    QCOMPARE(dearAnswer(ledger, "research", 5000), std::string("ok"));  // more output than was reserved
     const std::int64_t whole = spent(ledger);
     Json request, result, booked;
     for (const Json& line : readLines(spend)) {
@@ -1208,13 +1223,7 @@ void TestFscRecords::missingAfterADamagedLine() {
     const QByteArray bytes = readBytes(spend);
     const qsizetype at = bytes.indexOf("{\"event\":\"result\"") >= 0 ? bytes.indexOf("{\"event\":\"result\"") : bytes.indexOf('\n') + 1;
     QVERIFY(writeBytes(spend, bytes.left(at) + bytes.mid(at, 40)));
-    {
-        auto file = ai::holdKeyRing(ledger.toStdString());
-        QVERIFY(file.ok());
-        file.value().ledger.find("k1")->spentMicros = 0;
-        file.value().ledger.find("k1")->reservedMicros = held;
-        QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), file.value().ledger).ok());
-    }
+    QVERIFY(onlyReserved(ledger, held));
     QCOMPARE(go(ledger), 3);
     QVERIFY(spyZero() && spent(ledger) == 0);
     QCOMPARE(run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", strOf(request["id"])}, "spend-total"), 0);
@@ -1222,6 +1231,44 @@ void TestFscRecords::missingAfterADamagedLine() {
         QCOMPARE(go(control), 0);
         QCOMPARE(go(ledger), 0);
         QCOMPARE(spent(ledger), spent(control) + missing);
+    }
+}
+
+// MG-5239 FR-027: the program ended between the journal and the line about the answer, so no line is damaged. The answer cost more than was
+// reserved on the key and less than the client reserved for itself. A start stops, whichever share's file it is, and after the correction the
+// key holds at least what the answer cost.
+void TestFscRecords::missingAfterALostLine() {
+    const auto spent = [](const QString& file) {
+        const auto l = ai::loadKeyRingLedger(file.toStdString());
+        return l.ok() ? l.value().find("k1")->spentMicros : std::int64_t(-1);
+    };
+    const auto micros = [](const Json& usd) { return static_cast<std::int64_t>(std::llround(usd.asDouble() * 1e6)); };
+    for (const char* share : {"research", "engineering"}) {
+        const QString ledger = ring(), control = ring(), spend = QFileInfo(ledger).absolutePath() + "/r6-share-" + share + ".jsonl";
+        QCOMPARE(dearAnswer(ledger, share, 512), std::string("ok"));
+        const std::int64_t whole = spent(ledger);
+        const Json request = readLines(spend).at(0);
+        const std::int64_t held = micros(request["key_worst_usd"]), worst = micros(request["worst_usd"]);
+        QVERIFY2(request["event"].asString() == "dispatch" && 0 < held && held < whole && whole < worst, share);
+        const QByteArray bytes = readBytes(spend);
+        QVERIFY(writeBytes(spend, bytes.left(bytes.indexOf('\n') + 1)) && onlyReserved(ledger, held));
+
+        const auto go = [&](const QString& file) { return run(ringMock(file, fresh("lost"), "window_ok", oneKey(), "5")); };  // a run of "research"
+        const QString printed = fresh("printed");
+        int code = -1;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            code = go(ledger);
+        }
+        const QByteArray text = readBytes(printed);
+        QVERIFY2(code == 3 && spyZero() && spent(ledger) == 0, share);
+        QVERIFY2(text.contains("budget.records_disagree: ") && text.contains("r6-share-" + QByteArray(share) + ".jsonl"), text.constData());
+        QCOMPARE(run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", strOf(request["id"])}, "spend-total"), 0);
+        for (int i = 0; i < 2; ++i) {
+            QCOMPARE(go(control), 0);
+            QCOMPARE(go(ledger), 0);
+            QCOMPARE(spent(ledger), spent(control) + worst - held);  // the correction books the client's own worst case
+        }
     }
 }
 
