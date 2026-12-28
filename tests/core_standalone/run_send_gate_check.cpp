@@ -355,12 +355,32 @@ std::string lockText() {
     return {};
 }
 
+// MG-4707 FR-002: while saving the song fails the run's gate answers kRunWaitsForSaveCode; the request waits there (nothing
+// under way, the run not ended) and goes on only once a save succeeds.
+std::string waitsWhileSavingFails() {
+    std::atomic<bool> failing{true};
+    std::atomic<int> refusals{0};
+    RunSendGate g([&] { return failing ? Status::fail(kRunWaitsForSaveCode, "saving the song is failing") : okStatus(); }, {},
+                  [&] { ++refusals; });
+    std::atomic<int> answer{-1};
+    std::thread run([&] { answer = g.beginSend().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool waited = answer == -1 && g.waitsForSave() && !g.inFlight() && !g.stopped() && refusals == 0;
+    failing = false;  // a save succeeded
+    run.join();
+    SG_CHECK(waited);
+    SG_CHECK(answer == 1 && g.inFlight() && !g.waitsForSave());
+    g.endSend();
+    return {};
+}
+
 }  // namespace
 
 MG_TEST_MAIN(run_send_gate_check) {
     const std::pair<const char*, std::string (*)()> steps[] = {
         {"gate", gateGoesWaitsStops}, {"stored status", storedStatuses}, {"late sends", lateSends}, {"tool turns", toolTurns},
-        {"last check", lastCheck}, {"stored place", storedPlace}, {"lock text", lockText}};
+        {"last check", lastCheck}, {"stored place", storedPlace}, {"lock text", lockText},
+        {"save failing", waitsWhileSavingFails}};
     for (const auto& [name, step] : steps)
         if (const std::string why = step(); !why.empty()) {
             std::printf("run_send_gate_check: %s: %s\n", name, why.c_str());

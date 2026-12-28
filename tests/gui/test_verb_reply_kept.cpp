@@ -54,6 +54,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -580,6 +581,7 @@ private slots:
     void cliEmptyReplyNotDeclined();  // MG-4619
     void askNoStopReasonMarked();     // MG-4619
     void cutOffWriteNotResent();      // MG-4619
+    void pausedWhileSavingFails();    // MG-4707 FR-002, FR-004, FR-007
     // MG-4260 (reader AA fault 3)
     void refusedApplyLeavesSendOff();
     void personalQuestionCancelKeepsTheSong();
@@ -2345,6 +2347,43 @@ void TestVerbReplyKept::cutOffWriteNotResent() {
     QCOMPARE(dumpOf(*s.svc), before);
 }
 
+
+
+// MG-4707: while the open song cannot be saved, the API and Claude Code transports refuse persistence.paused and nothing
+// is sent; once saving works again nothing is sent until the person asks again (FR-007), then one request goes.
+void TestVerbReplyKept::pausedWhileSavingFails() {
+    QTemporaryDir tmp;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(tmp.filePath("song")).ok());
+    QVERIFY(importSong(*doc.workspaceService()));
+    auto& svc = *doc.workspaceService();
+    qt::setPaidWorkCheck([&doc]() -> std::optional<std::string> {
+        if (auto why = doc.paidWorkPause()) return why->toStdString();
+        return std::nullopt;
+    }, &doc);
+    auto clear = qScopeGuard([&doc] { qt::clearPaidWorkCheck(&doc); });
+    QVERIFY(doc.saveTracker());
+    doc.saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!doc.mayStartPaidWork());
+    Api api(tmp.filePath("data"), {answer("an answer that is never asked for")});
+    const ai::verbs::VerbRequest request;
+    const VerbSendResult a = api.transport->send(request);
+    QVERIFY(!a.ok);
+    QCOMPARE(a.failureCode, std::string("persistence.paused"));
+    QVERIFY(QString::fromStdString(a.failureText).startsWith("Not sent: saving the song is failing"));
+    QCOMPARE(api.provider->calls(), 0);
+    Cli code(tmp, svc, "never sent");
+    QVERIFY(code.ok);
+    const VerbSendResult c = code.transport->send(request);
+    QVERIFY(!c.ok);
+    QCOMPARE(c.failureCode, std::string("persistence.paused"));
+    QVERIFY(!QFileInfo::exists(tmp.filePath("data") + "/projects"));  // no call record, no reply: Claude Code never started
+    // Saving works again: nothing is sent by itself (FR-007).
+    doc.saveTracker()->clearFailure();
+    QVERIFY(doc.mayStartPaidWork());
+    QTest::qWait(50);
+    QCOMPARE(api.provider->calls(), 0);
+}
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)
 #include "test_verb_reply_kept.moc"

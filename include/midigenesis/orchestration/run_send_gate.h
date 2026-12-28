@@ -17,12 +17,14 @@
 namespace mg::orch {
 
 inline constexpr const char* kRunStoppedCode = "orch.run.stopped";
+// MG-4707: the run waits in the gate (sends nothing) while saving the open song fails; it goes on once a save succeeds.
+inline constexpr const char* kRunWaitsForSaveCode = "orch.pause.save_failing";
 
 // What the stored records of `session` say about new work. ok: go on. orch.pause.pending, orch.pause.paused: wait for the
 // person. orch.cancel.cancelled, orch.session.closed, orch.session.interrupted, orch.session.not_found and the store's own
 // errors: nothing may start.
 Status storedRunStatus(ws::WorkspaceStore& store, const ws::SessionId& session);
-bool runMayWait(const Error& e);  // the two pause codes
+bool runMayWait(const Error& e);  // a pause, or a save that fails (MG-4707)
 
 class RunSendGate {
 public:
@@ -42,7 +44,8 @@ public:
     void resume();
     void stop();  // final
 
-    bool paused() const;  // by the person here, or the run waits because the stored session is paused
+    bool paused() const;  // by the person here, or the run waits because the stored session is paused, or for a save
+    bool waitsForSave() const;  // MG-4707: only for a save of the song (kRunWaitsForSaveCode); it goes on by itself
     bool stopped() const;
     bool inFlight() const;
     std::optional<Error> refusal() const;  // the stored status that ended the run
@@ -53,7 +56,7 @@ private:
     std::function<void()> onChange_, onRefused_;
     mutable std::mutex m_;
     std::condition_variable wake_;
-    bool paused_ = false, waiting_ = false, stopped_ = false;
+    bool paused_ = false, waiting_ = false, forSave_ = false, stopped_ = false;
     int inFlight_ = 0;
     std::optional<Error> refusal_;
 };

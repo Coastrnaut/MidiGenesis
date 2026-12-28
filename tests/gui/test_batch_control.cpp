@@ -10,6 +10,7 @@
 #include <map>
 
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
@@ -296,6 +297,29 @@ private slots:
         QVERIFY(b.studio->costText() != before);
         QVERIFY(b.studio->sendBatch().contains("Nothing was sent"));
         QCOMPARE(b.server.requests.size(), 2);
+    }
+
+    // MG-4707 FR-008 (T020): while saving the song fails, accepting the batch offer sends nothing and keeps no batch record;
+    // after saving works again nothing is sent by itself, and the person's next acceptance sends the batch once.
+    void batchSendWaitsWhileSavingFails() {
+        Bench b;
+        QVERIFY(b.window->document()->attachWorkspace(b.dir.filePath("song"), "Song").ok());
+        b.ready();
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        QVERIFY(b.window->document()->saveTracker());
+        b.window->document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        (void)b.press("studioBatchOffer");
+        const QString paused = b.studio->sendBatch();
+        QVERIFY2(paused.contains("saving the song is failing"), qPrintable(paused));
+        QCOMPARE(b.server.connections, 0);
+        QVERIFY(b.saved.empty());
+        b.window->document()->saveTracker()->clearFailure();
+        QTest::qWait(50);
+        QCOMPARE(b.server.connections, 0);  // nothing resent by itself
+        (void)b.press("studioBatchOffer");
+        const QString sent = b.press("studioBatchSend");
+        QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
+        QCOMPARE(b.server.requests.size(), 1);
     }
 };
 

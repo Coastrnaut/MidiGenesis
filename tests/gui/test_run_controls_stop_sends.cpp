@@ -30,6 +30,7 @@
 #include <thread>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "ai_connection.h"
 #include "ai_song_flow.h"
 #include "brief_panel.h"

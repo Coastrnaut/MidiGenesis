@@ -45,6 +45,7 @@
 #include "context_ai_actions.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/mgl/examples.h"
@@ -252,6 +253,7 @@ private slots:
     void localJourney();
     void anotherRecipientIsShownFirst();
     void localFailureOffersClaudeOnce();
+    void sharedRouteWaitsWhileSavingFails();  // MG-4707 FR-002
 };
 
 void TestAiConnectionE2e::installedInStudioShell() {
@@ -751,6 +753,29 @@ void TestAiConnectionE2e::localFailureOffersClaudeOnce() {
     (void)t.ask(&why);
     QCOMPARE(t.claude->calls(), 1);
     QCOMPARE(t.local->calls(), 2);
+}
+
+// MG-4707 FR-002, route "contextual actions" (the shared AI connection): after one refused save the song stays marked as
+// failing although the store works again; the request is refused right before the send and nothing leaves until a save
+// succeeds; after that nothing is sent by itself.
+void TestAiConnectionE2e::sharedRouteWaitsWhileSavingFails() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::Claude);
+    QVERIFY(t.conn);
+    t.w->consentStore().grant(qt::consentRequestFor(t.settings(qt::ProviderChoice::Claude)), qt::ConsentScope::Persistent);
+    auto* tracker = t.w->document()->saveTracker();
+    QVERIFY(tracker);
+    tracker->failed(Error{"ws.store.io", "planted save failure"});
+    const auto paused = t.ask();
+    QVERIFY(!paused.ok);
+    QCOMPARE(QString::fromStdString(paused.failure.code), QString::fromLatin1(qt::kPersistencePausedCode));
+    QCOMPARE(t.claude->calls(), 0);
+    tracker->clearFailure();  // a save succeeded
+    QTest::qWait(50);
+    QCOMPARE(t.claude->calls(), 0);  // nothing sent by itself
+    QString why;
+    QVERIFY2(t.ask(&why).ok, qPrintable(why));
+    QCOMPARE(t.claude->calls(), 1);
 }
 
 MG_QTEST_MAIN(test_ai_connection_e2e, TestAiConnectionE2e)

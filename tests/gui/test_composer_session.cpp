@@ -302,6 +302,9 @@ private slots:
     void otherModelAnswerListed();                   // MG-4969
     void otherModelAnswerOnlyInItsSong();            // MG-4969
     void pauseAfterRateLimitShown();                 // MG-4822
+    void readOnlySongStartsNoProviderRun();          // MG-4707 FR-009
+    void goingOnAfterThePlanWaitsWhileSavingFails(); // MG-4707 FR-002 (research SWEEP-E3)
+    void unwritableFolderEndsTheRun();               // MG-4707 FR-007/FR-009 (research second read)
 };
 
 // MG-4822: while a request of the session is held back, the status says for how long and that it has not been sent; when it leaves, the
@@ -1771,6 +1774,94 @@ void TestComposerSession::modelChangeShownBeforeSend() {
     WAIT_IDLE(offline);
     QVERIFY(offline.service()->modelChangeLines().empty());
     QCOMPARE(requests->load(), before);
+}
+
+
+// MG-4707 FR-009: a song opened read-only (another window holds its folder) keeps no answer, so a session with a provider
+// is refused before the first request, with the read-only reason; the offline session still starts.
+void TestComposerSession::readOnlySongStartsNoProviderRun() {
+    QTemporaryDir dir;
+    qt::ConsentStore store(dir.filePath("consent.ini"));
+    StudioDocument writer;
+    QVERIFY(writer.attachWorkspace(dir.filePath("song"), "Song").ok());
+    StudioDocument reader;
+    QVERIFY(reader.attachWorkspace(dir.filePath("song"), "Song").ok());
+    QVERIFY(reader.workspaceService() && reader.workspaceService()->readOnly());
+    QVERIFY(!reader.mayStartPaidWork());
+    ComposerSessionPanel p(&reader);
+    auto mock = std::make_shared<MockRemote>();
+    auto counter = mock->requests;
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    QVERIFY(!p.startFromPlan());
+    QTest::qWait(50);
+    QCOMPARE(counter->load(), 0);
+    QVERIFY2(p.statusText().contains("read-only"), qPrintable(p.statusText()));
+}
+
+// MG-4707 FR-002, route "a composer session that goes on after its plan is approved": the save fails once after the start
+// (the song stays marked as failing although the store works again). Approving the plan lets the run go on, but its send
+// gate (MG-4749's status reader) waits: no request leaves until a save succeeds, then the run finishes.
+void TestComposerSession::goingOnAfterThePlanWaitsWhileSavingFails() {
+    QTemporaryDir dir;
+    qt::ConsentStore store(dir.filePath("consent.ini"));
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("song"), "Song").ok());
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<MockRemote>();
+    auto counter = mock->requests;
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    p.callsBox()->setValue(8);
+    p.genreBox()->setCurrentIndex(p.genreBox()->findData(QString("synthwave")));
+    p.durationBox()->setValue(30);
+    QVERIFY2(p.startFromBrief(), qPrintable(p.statusText()));
+    WAIT_IDLE(p);
+    QCOMPARE(p.coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+    const int before = counter->load();
+    QVERIFY(doc.saveTracker());
+    doc.saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY2(p.approveRow(0), qPrintable(p.statusText()));  // the plan: the session goes on
+    QTest::qWait(1500);
+    QCOMPARE(counter->load(), before);  // waits in the gate: nothing sent
+    QVERIFY2(p.statusText().contains("saving the song is failing"), qPrintable(p.statusText()));
+    doc.saveTracker()->clearFailure();  // a save succeeded
+    WAIT_IDLE(p);
+    QCOMPARE(p.coordinator()->status(), orch::SessionStatus::Completed);
+    QVERIFY(counter->load() > before);  // the roles after the plan asked the provider
+}
+
+// MG-4707 FR-007/FR-009: a save that fails because the folder can't be written ends the waiting run with the reason; nothing
+// more is sent, also after the failure clears.
+void TestComposerSession::unwritableFolderEndsTheRun() {
+    QTemporaryDir dir;
+    qt::ConsentStore store(dir.filePath("consent.ini"));
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("song"), "Song").ok());
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<MockRemote>();
+    auto counter = mock->requests;
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    p.callsBox()->setValue(8);
+    p.genreBox()->setCurrentIndex(p.genreBox()->findData(QString("synthwave")));
+    p.durationBox()->setValue(30);
+    QVERIFY2(p.startFromBrief(), qPrintable(p.statusText()));
+    WAIT_IDLE(p);
+    QCOMPARE(p.coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+    const int before = counter->load();
+    doc.saveTracker()->failed(Error{"ws.store.permission", "planted: the folder can't be written"});
+    QVERIFY2(p.approveRow(0), qPrintable(p.statusText()));
+    WAIT_IDLE(p);
+    QCOMPARE(counter->load(), before);
+    QVERIFY2(p.statusText().contains("can't be written any more"), qPrintable(p.statusText()));
+    doc.saveTracker()->clearFailure();
+    QTest::qWait(700);
+    QCOMPARE(counter->load(), before);  // the run has ended: nothing is sent by itself
 }
 
 MG_QTEST_MAIN(test_composer_session, TestComposerSession)

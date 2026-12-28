@@ -513,6 +513,7 @@ private:
     }
     int refusals_ = 0;
     QString refusalText_;
+    static Status savingFailsCheck(const StudioDocument::SaveNote& note);  // MG-4707: the run waits while saving the song fails (openSendGate)
     ws::SessionRecord buildRecord() const;
     std::vector<ws::SessionOfflineRole> offlineRoles() const;                              // MG-4735
     static QString offlineRolesText(const std::vector<ws::SessionOfflineRole>& roles);

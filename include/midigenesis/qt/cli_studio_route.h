@@ -204,6 +204,10 @@ public:
     // that it may be charged. send() calls it itself when the check says so while Claude Code runs; the Models panel at once.
     void stopForOffline(NetworkHold by);
     bool sending() const { return sending_.load(); }
+    // MG-4707 FR-004: true after a call record could not be written to calls.jsonl, until a later write of it succeeds
+    // (tried again at the next send); send refuses with persistence.paused meanwhile (and while the studio's paid-work
+    // check says the song cannot be saved).
+    bool callRecordFailed() const { return recordFailed_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
     // Runs Claude Code's own usage report (exactly `-p /usage`, MG-3908; the route's child environment,
@@ -319,6 +323,9 @@ private:
     std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};
+    std::atomic<bool> recordFailed_{false};  // MG-4707 FR-004
+    QString pendingRecordFile_;               // MG-4707: the call record not written yet, tried again before the next send
+    std::string pendingRecord_;
     std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;

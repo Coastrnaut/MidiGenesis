@@ -44,6 +44,7 @@
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/paid_work_gate.h"         // MG-4707
 #include "midigenesis/qt/provider_parameters.h"    // MG-4735
 #include "midigenesis/qt/studioprefs.h"            // MG-833
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
@@ -217,6 +218,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
 }
 
 MainWindow::~MainWindow() {
+    qt::clearPaidWorkCheck(this);  // MG-4707
     // MG-393: the shell detaches its views from the presentation model and the shared selection; destroy it while
     // they (and the docks and editors it references) still exist.
     delete shell_;
@@ -531,6 +533,15 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
+    // MG-4707: every paid door asks the open song whether paid work may start (FR-002, FR-004, FR-008), from any thread.
+    qt::setPaidWorkCheck([note = doc_->saveNote()]() -> std::optional<std::string> {
+        if (const auto why = StudioDocument::paidWorkPauseText(note->now())) return why->toStdString();
+        return std::nullopt;
+    }, this, [note = doc_->saveNote()]() -> std::optional<std::string> {
+        // MG-4707 ruling 369: without a song folder an answer that may cost money has no stored place (owner wording, draft).
+        if (note->now().hasFolder) return std::nullopt;
+        return std::string(qt::kNoFolderPauseText);
+    });
     doc_->setJournalPath(opt_.journalPath);
     doc_->setSecondKeptEditsFolder(QFileInfo(opt_.journalPath).absolutePath());  // MG-4370: when the song folder takes no file
     // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
@@ -2445,6 +2456,11 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(tr("Model planning unavailable: %1").arg(why));
         return -1;
     }
+    // MG-4707 FR-001: nothing paid starts while the open song cannot be saved (before consent and any request).
+    if (const auto paused = doc_->paidWorkPause()) {
+        statusBar()->showMessage(*paused);
+        return -1;
+    }
     // MG-4338: with a private mark in the open song nothing is asked, built or sent.
     const auto content = ai::SongContent::askedIn(doc_->privateMarksSource());
     auto no = ai::privateRefusal(content);
@@ -2500,6 +2516,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
         std::unique_lock<std::timed_mutex> turn(*turns, std::defer_lock);
         if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
+        // MG-4707 FR-001: asked again once the job has its turn, directly before the plan request.
+        if (const auto paused = qt::paidWorkPause()) return Error{"compose.paused", *paused};
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); no automatic retries.
         // MG-4036 send-rights: no-opened-song: compose with Claude plans a new song from the typed prompt.

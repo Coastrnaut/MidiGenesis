@@ -1225,6 +1225,7 @@ void StudioShell::consolidateDocks() {
     {
         auto workspace = [this]() -> ws::WorkspaceService* { return w_->document() ? w_->document()->workspaceService() : nullptr; };
         auto* provider = new ComposerServicesProvider(workspace, composer);
+        provider->setSaveTrackerSource([this]() -> const ws::SaveTracker* { return w_->document() ? w_->document()->saveTracker() : nullptr; });  // MG-4707
         auto addTab = [composer](QWidget* page, const char* id, const QString& label) {
             page->setProperty("mgTab", QString::fromLatin1(id));
             composer->addTab(page, label);
@@ -1512,11 +1513,24 @@ void StudioShell::consolidateDocks() {
                                 orch::CollaborativeMode collaborative(s.song, s.sessions);
                                 r = collaborative.promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged);
                             }
-                            if (!r.ok()) return r.error();
+                            if (!r.ok()) {
+                                // MG-4704 (owner wording, draft): semantic findings hold a promotion; say where to review them.
+                                if (r.error().code == "ws.merge.semantic")
+                                    return Error{r.error().code, r.error().message + "; review them in Edit > Merge from branch"};
+                                return r.error();
+                            }
                             followStoredSong();
                             auto draft = s.song.snapshot(view.value().record.branch.str());
                             const QString name = QString::fromStdString(draft.ok() ? draft.value().branch.name : view.value().record.branch.str());
                             if (merged.fastForward) return tr("main has one new version equal to draft %1; the draft is kept.").arg(name);
+                            if (!merged.leftOut.empty()) {  // MG-4704 (owner wording, draft): name every part not taken
+                                QStringList left;
+                                for (const auto& l : merged.leftOut) left << QString::fromStdString(l);
+                                return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept; left out: %3); the draft is kept.")
+                                    .arg(name)
+                                    .arg(static_cast<qulonglong>(merged.taken))
+                                    .arg(left.join(QStringLiteral(", ")));
+                            }
                             return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept); the draft is kept.")
                                 .arg(name)
                                 .arg(static_cast<qulonglong>(merged.taken));
@@ -1617,6 +1631,8 @@ void StudioShell::consolidateDocks() {
     {
         auto workspace = [this]() -> ws::WorkspaceService* { return w_->document() ? w_->document()->workspaceService() : nullptr; };
         auto* cmp = new CompareDock(workspace, w_->transport(), w_->midiOutput(), w_);
+        cmp->servicesProvider()->setSaveTrackerSource(  // MG-4707 FR-003 (converge T018)
+            [this]() -> const ws::SaveTracker* { return w_->document() ? w_->document()->saveTracker() : nullptr; });
         compare_ = cmp;
         if (findingAb_) {  // MG-3794
             cmp->abController()->setBeforeLoad([other = QPointer<AbAuditionController>(findingAb_)] { if (other && other->loaded()) other->cancel(); });

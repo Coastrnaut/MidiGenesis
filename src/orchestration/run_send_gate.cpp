@@ -34,7 +34,9 @@ Status storedRunStatus(ws::WorkspaceStore& store, const ws::SessionId& session) 
     return pausing ? Status::fail("orch.pause.pending", "a pause is pending") : okStatus();
 }
 
-bool runMayWait(const Error& e) { return e.code == "orch.pause.pending" || e.code == "orch.pause.paused"; }
+bool runMayWait(const Error& e) {
+    return e.code == "orch.pause.pending" || e.code == "orch.pause.paused" || e.code == kRunWaitsForSaveCode;  // MG-4707
+}
 
 RunSendGate::RunSendGate(StatusReader stored, std::function<void()> onChange, std::function<void()> onRefused)
     : stored_(std::move(stored)), onChange_(std::move(onChange)), onRefused_(std::move(onRefused)) {}
@@ -63,6 +65,7 @@ Status RunSendGate::pass(bool send, bool wait) {
                 return st;
             }
             hold = !st.ok() || paused_;
+            forSave_ = !st.ok() && st.error().code == kRunWaitsForSaveCode;
         }
         if (!hold) {
             if (send) ++inFlight_;
@@ -128,6 +131,11 @@ void RunSendGate::stop() {
 bool RunSendGate::paused() const {
     std::lock_guard lock(m_);
     return paused_ || waiting_;
+}
+
+bool RunSendGate::waitsForSave() const {
+    std::lock_guard lock(m_);
+    return waiting_ && forSave_ && !paused_;
 }
 
 bool RunSendGate::stopped() const {

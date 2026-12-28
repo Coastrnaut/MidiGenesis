@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <filesystem>
 
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
 
@@ -104,6 +105,11 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
+    if (const auto paused = qt::paidRequestPause()) {  // MG-4707 FR-002: nothing paid starts while the song cannot be saved
+        out.failureCode = qt::kPersistencePausedCode;
+        out.failureText = *paused;
+        return out;
+    }
     const std::string project = projectId();
     bool stored = true;  // ruling 450: read with the project, at the start of this send
     {
@@ -196,6 +202,12 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             out.failureText = s.error().message;
             return out;
         }
+    }
+    // MG-4707 FR-002 (research recheck): asked again after the consent question, directly before the request leaves.
+    if (const auto paused = qt::paidRequestPause()) {
+        out.failureCode = qt::kPersistencePausedCode;
+        out.failureText = *paused;
+        return out;
     }
     const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored, request.lastCheck);
     out.callRecordId = o.callRecordId;

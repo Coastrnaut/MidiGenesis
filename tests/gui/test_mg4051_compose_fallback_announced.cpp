@@ -10,6 +10,7 @@
 #include <atomic>
 #include <map>
 
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/generators/song.h"
@@ -153,6 +154,32 @@ bool has(const std::string& s, const char* part) { return s.find(part) != std::s
 class TestMg4051ComposeFallbackAnnounced : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4707 FR-001, FR-007: with the open song's save failing, Compose with Claude asks no consent and sends nothing, and
+    // the status says why; once saving works nothing is sent by itself; the next Compose sends.
+    void composePausedWhileSavingFails() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        if (!w.document()->attached()) QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());
+        std::atomic<int> sends{0};
+        installFailing(w, ai::makeFailure(ai::FailureKind::Timeout, "mock.timeout", "no reply in time (mock)"), sends);
+        readyForClaude(w.models());
+        int prompts = 0;
+        w.setConsentPrompter([&prompts](const qt::ConsentRequest&) { ++prompts; return qt::ConsentScope::Session; });
+        QVERIFY(w.document()->saveTracker());
+        w.document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        QCOMPARE(w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3), -1);
+        QCOMPARE(sends.load(), 0);
+        QCOMPARE(prompts, 0);
+        const QString status = w.statusBar()->currentMessage();
+        QVERIFY2(status.contains("saving the song is failing"), qPrintable(status));
+        w.document()->saveTracker()->clearFailure();
+        QTest::qWait(50);
+        QCOMPARE(sends.load(), 0);  // FR-007: nothing resent by itself
+        const int id = w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
+        QVERIFY(id > 0);
+        QVERIFY(w.jobs()->waitFor(id, 60000));
+        QCOMPARE(sends.load(), 1);
+    }
     void claudeFailureAnnounced() {
         QTemporaryDir d;
         MainWindow w(opts(d));

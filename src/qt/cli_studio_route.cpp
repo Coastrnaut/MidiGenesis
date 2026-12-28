@@ -43,6 +43,7 @@
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/offline_watch.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 
@@ -906,6 +907,19 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         out.decision.message = e->message + " Nothing was started.";
         return out;
     }
+    // MG-4707 FR-004: nothing paid starts while the song cannot be saved or the last call record was not written.
+    if (recordFailed_.load() && appendSharedLine(pendingRecordFile_, pendingRecord_)) {  // the record is written now: go on
+        recordFailed_ = false;
+        pendingRecordFile_.clear();
+        pendingRecord_.clear();
+    }
+    if (auto paused = paidRequestPause(); paused || recordFailed_.load()) {
+        out.decision.code = kPersistencePausedCode;
+        // Owner wording (MG-4707, draft).
+        out.decision.message = paused ? *paused
+                                      : "Not sent: the last Claude Code call record could not be saved; nothing more is sent until it can be.";
+        return out;
+    }
     const CliRouteSettings settings = stored.state.settings;
     if (!stored.state.chosen || !program_) {
         out.decision.code = stored.state.chosen ? "cli.not_connected" : "route.not_chosen";
@@ -1002,6 +1016,13 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
             GuardDecision d;
             d.code = off->code;
             d.message = off->message;
+            out.decision = d;
+            return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
+        }
+        if (auto paused = paidRequestPause()) {  // MG-4707 FR-004 (research recheck): the last look asks about saving too
+            GuardDecision d;
+            d.code = kPersistencePausedCode;
+            d.message = *paused;
             out.decision = d;
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
         }
@@ -1160,6 +1181,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     // MG-4774 FR-013: the send has run, so a record that can't be written is told, and the reply is kept.
     if (!p.projectDir.isEmpty())
         out.callRecordLost = !appendSharedLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
+    if (out.callRecordLost) {  // MG-4707 FR-004: it is kept here and holds the next send of this window until it is written
+        pendingRecordFile_ = QDir(folder).filePath(QStringLiteral("calls.jsonl"));
+        pendingRecord_ = out.callRecord.dump();
+        recordFailed_ = true;
+    }
     // MG-3929 amendment 001 (FR-014a): every studio reply that started, finished or stopped, gives its rate-limit events
     // to the login's shared reading; extra usage there holds the next send. Only after the reply and its record are
     // saved, so waiting for the share lock never delays or endangers a paid answer.

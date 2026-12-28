@@ -9,6 +9,7 @@
 #include <filesystem>
 
 #include "cli_send_preview.h"
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
@@ -42,6 +43,11 @@ QString CliRouteVerbTransport::projectDir() const {
 
 VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& request) {
     VerbSendResult out;
+    if (const auto paused = qt::paidRequestPause()) {  // MG-4707 FR-002: nothing paid starts while the song cannot be saved
+        out.failureCode = qt::kPersistencePausedCode;
+        out.failureText = *paused;
+        return out;
+    }
     if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before the record of rights and the preview
         out.failureCode = no->code;
         out.failureText = no->message;

@@ -1743,8 +1743,31 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     fs::remove(dir, none);  // MG-4833: only an empty folder; a folder without a record means that something was sent
                     return;
                 }
+                // MG-4707 FR-005: a send whose start event is not in the events log would be invisible to the watch and the
+                // recovery, so the run stops before it. Owner wording (draft) for the message. The test seam makes the append
+                // itself fail (a folder that does not exist), so its result is what is checked.
+                if (!appendEvent(opt.failStartEvent ? run / "events-unwritable" / "missing" : run, started, "start", cell->number, attempt, "sending")) {
+                    halt = "stopped"; haltCode = "factory.event_unsaved";
+                    if (opt.control) --opt.control->going;  // MG-4852: it never started
+                    haltMessage = "The start of cell " + std::to_string(cell->number) +
+                                  " could not be written to the events log, so this cell was not sent. Free the disk or fix the folder, then "
+                                  "run again.";  // owner wording (research second read, draft)
+                    // Research second read: nothing was sent, so no attempt is recorded: the attempt folder written just now is
+                    // taken away and the next `factory run` sends the cell. When it can't be taken away, its record is put right
+                    // as not sent (refused, sent false) and the cell is left to `factory rerun` (the careful side).
+                    std::error_code gone;
+                    fs::remove_all(dir, gone);
+                    if (gone || fs::exists(dir)) {
+                        rec["state"] = Json("refused");
+                        rec["code"] = Json("factory.event_unsaved");
+                        rec["sent"] = Json(false);
+                        rec["next_action"] = Json("nothing was sent; free the disk or fix the folder, then factory rerun --cell " +
+                                                  std::to_string(cell->number));
+                        (void)writeRecord(dir / "record.json", rec);
+                    }
+                    return;
+                }
                 sendBefore = std::exchange(lastSend, started);
-                appendEvent(run, started, "start", cell->number, attempt, "sending");
                 ++res.sends;
                 ++res.songsSent;  // MG-4810: taken back below when it did not leave
                 ++going;  // MG-4573

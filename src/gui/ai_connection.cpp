@@ -45,6 +45,7 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/studioprefs.h"
@@ -641,6 +642,13 @@ public:
             std::lock_guard lock(m_);
             if (cancelled_.exchange(false)) return neverSent();
             sending_ = true;
+        }
+        // MG-4707 FR-002: right before the send; nothing is queued. Ruling 369: a Claude request also waits without a song folder.
+        if (const auto paused = (chain_->capabilities().kind == mg::ai::ProviderKind::Claude || chain_->capabilities().remote) ? mg::qt::paidRequestPause()
+                                                                                                                  : mg::qt::paidWorkPause()) {
+            std::lock_guard lock(m_);
+            sending_ = false;
+            return mg::ai::failedResponse(*this, mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, mg::qt::kPersistencePausedCode, *paused));
         }
         mg::ai::StructuredResponse r = chain_->send(req);
         std::lock_guard lock(m_);

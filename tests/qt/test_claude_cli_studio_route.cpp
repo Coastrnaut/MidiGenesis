@@ -26,6 +26,7 @@
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/qt/payload.h"
 
 using namespace mg;
@@ -342,6 +343,63 @@ private slots:
             QCOMPARE(r.route->programStarts(), 0);
             QVERIFY(!QFileInfo::exists(r.record()));
         }
+    }
+    // MG-4707 FR-004: a call record that could not be written holds the next send (persistence.paused, Claude Code not
+    // started) until it is written; the studio's paid-work check holds it too. Nothing is resent by itself.
+    void unsavedCallRecordHoldsTheNextSend() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const QString folder = CliStudioRoute::providerFolder(r.project());
+        QVERIFY(QDir().mkpath(folder + "/calls.jsonl"));  // a folder in the way: the record line cannot be appended
+        r.t += 5;
+        const auto first = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(first.started && first.response.ok, first.decision.code.c_str());
+        QVERIFY(r.route->callRecordFailed());
+        r.t += 5;
+        const auto held = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        QCOMPARE(QString::fromStdString(held.decision.code), QString("persistence.paused"));
+        QVERIFY(QString::fromStdString(held.decision.message).contains("call record could not be saved"));
+        QVERIFY(!held.started);
+        QCOMPARE(r.route->programStarts(), 1);
+        // The folder is fixed: the kept record is written first, then the send goes on.
+        QVERIFY(QDir(folder + "/calls.jsonl").removeRecursively());
+        r.t += 5;
+        const auto next = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(next.started, next.decision.code.c_str());
+        QVERIFY(!r.route->callRecordFailed());
+        QCOMPARE(r.route->programStarts(), 2);
+        QCOMPARE(readAll(folder + "/calls.jsonl").count('\n'), 2);
+        // The studio says the song cannot be saved: refused before Claude Code starts.
+        int owner = 0;
+        mg::qt::setPaidWorkCheck([] { return std::optional<std::string>("Not sent: saving the song is failing (planted)."); }, &owner);
+        r.t += 5;
+        const auto paused = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        mg::qt::clearPaidWorkCheck(&owner);
+        QCOMPARE(QString::fromStdString(paused.decision.code), QString("persistence.paused"));
+        QCOMPARE(QString::fromStdString(paused.decision.message), QString("Not sent: saving the song is failing (planted)."));
+        QCOMPARE(r.route->programStarts(), 2);
+    }
+    // MG-4707 T028 and ruling 369: the route's last look before the start asks the folder check too (a song with no
+    // folder): refused, Claude Code not started; with a folder again the send goes on.
+    void noFolderHoldsTheStart() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        int owner = 0;
+        mg::qt::setPaidWorkCheck([] { return std::optional<std::string>(); }, &owner,
+                                 [] { return std::optional<std::string>(mg::qt::kNoFolderPauseText); });
+        r.t += 5;
+        const auto held = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        mg::qt::clearPaidWorkCheck(&owner);
+        QCOMPARE(QString::fromStdString(held.decision.code), QString("persistence.paused"));
+        QVERIFY(QString::fromStdString(held.decision.message).contains("has no folder"));
+        QVERIFY(!held.started);
+        QCOMPARE(r.route->programStarts(), 0);
+        r.t += 5;
+        const auto next = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(next.started, next.decision.code.c_str());
+        QCOMPARE(r.route->programStarts(), 1);
     }
     void allowedSendIsExactAndRecorded() {
         Rig r;
