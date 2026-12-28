@@ -117,8 +117,10 @@ and then again. Exactly one run exists; the second press is refused because a ru
 - The mark that the generation began can't be stored at the start (the song isn't saving): it is tried again when the run ends. If that fails too,
   the window says so and says what follows, and the studio tries again when the person chooses File > Compose with AI. Test:
   `TestAiSongFlow::runThatCouldNotBeNotedIsTold`.
+- The command line stores the mark before it makes the song. So a stop in between never leaves a made song that "has not started". The same command
+  with --resume goes on after such a stop. Test: song_flow_check, a failure at each write of the command.
 - The command line made the song and can't store the mark: the command succeeds, its output says that the song is made and that only this note is
-  missing, and the same command with --resume stores it. It makes nothing again and asks no provider. Test: song_flow_check, the "unnoted" case.
+  missing, and the same command with --resume stores it. It makes nothing again and asks no provider. Test: song_flow_check, the same failures.
 - The command line made the song from the approved plan: the studio doesn't offer "Start generation" either.
 - "Start generation" is pressed when a run has meanwhile started (for example from the command line): it is refused,
   with the reason, and nothing is sent (owner wording, draft).

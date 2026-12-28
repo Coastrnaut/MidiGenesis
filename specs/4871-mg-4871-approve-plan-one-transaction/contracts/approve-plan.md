@@ -21,7 +21,7 @@
 
 ## SongSessionPlanner::noteRunStarted(attempt)
 - It stores the event `plan.llm.run` once. The studio calls it when the run has started, and again when the run ends if the song could not
-  store it at the start. The command line calls it after the song is made from the plan.
+  store it at the start. The command line calls it before it makes the song from the plan, after its own record names the session.
 - Errors: ws.service.read_only, orch.llmplan.unknown, orch.llmplan.not_adopted, ws.store.*.
 
 ## Studio texts (owner wording, drafts)

@@ -56,7 +56,8 @@ User Story 1 (T002-T008).
 - [ ] T019 Second outside reading of 2026-12-28 (N1): `planRunTrace` in src/composer/ai_song_flow.cpp, the `never_ran` field in src/gui/composer_session.cpp, the offer and the question in src/gui/ai_song_flow.cpp; core cases in tests/core_standalone/ai_song_flow_check.cpp; window cases olderRunIsNotOfferedAgain, refusedStartOfAPaidRunIsOffered, unclearRunIsAskedOnce
 - [ ] T023 Ruling 502: the approval says that runs are noted (`runs_noted`, src/orchestration/llm_song_plan.cpp); a plan without it is unclear; core case in tests/core_standalone/ai_song_flow_check.cpp; window case olderPlanWithoutATraceIsAskedAbout
 - [ ] T020 Second outside reading of 2026-12-28 (N2): a note that fails twice is told in the window (src/gui/ai_song_flow.cpp composerUpdated); window case runThatCouldNotBeNotedIsTold
-- [ ] T021 Second outside reading of 2026-12-28 (N3): the command line's words for a note that could not be stored (src/cli/studio/studio_song.cpp, `plan_run_note`); the "unnoted" case in tests/cli/studio/song/song_flow_check.cpp
+- [ ] T021 Second outside reading of 2026-12-28 (N3): the command line's words for a note that could not be stored (src/cli/studio/studio_song.cpp, `plan_run_note`); the failure at each write in tests/cli/studio/song/song_flow_check.cpp
+- [ ] T024 Third outside reading of 2026-12-28 (N5): the command line stores the note before it makes the song, and its session before the note (src/cli/studio/studio_song.cpp); the same test
 - [ ] T022 Second outside reading of 2026-12-28 (N4): an unfinished run has words of its own (src/gui/ai_song_flow.cpp ranAlreadyText); window case runWithoutResumeNamesTheWay
 
 ## How to go on (2026-12-27)
