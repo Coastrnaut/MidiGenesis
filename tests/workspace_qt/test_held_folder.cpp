@@ -79,13 +79,14 @@ class TestHeldFolder : public QObject {
     Q_OBJECT
 
 private:
-    // A song with a backup of it; `backupError` "" when the backup came about.
+    // A song with a backup of it; `backupError` "" when the backup came about. `caught`, when given, says whether the scanner
+    // held the copy at all.
     struct Song {
         QTemporaryDir dir;
         std::string db = u8(dir.filePath("workspace.sqlite"));
         std::string backups = u8(dir.filePath("backups"));
         std::string backup, backupError;
-        Song(std::chrono::milliseconds held, bool& inTheWay) {
+        Song(std::chrono::milliseconds held, bool& inTheWay, bool* caught = nullptr) {
             auto store = SqliteWorkspaceStore::open(db);
             if (!store.ok() || !WorkspaceService::create(*store.value(), "song").ok()) return;
             std::unique_ptr<Scanner> scanner;
@@ -94,6 +95,7 @@ private:
             request.root = backups;
             const auto made = createBackup(*store.value(), request, sqliteStoreOpener());
             inTheWay = !scanner || scanner->wasInTheWay();
+            if (caught) *caught = scanner && scanner->held();
             if (made.ok()) backup = made->directory;
             else backupError = made.error().message;
         }
@@ -108,17 +110,33 @@ private slots:
     void shortHolds() {
         QFETCH(int, ms);
         const std::chrono::milliseconds held(ms);
-        bool inTheWay = false;
-        Song song(held, inTheWay);
-        QVERIFY2(!song.backup.empty(), song.backupError.c_str());
-        QVERIFY2(inTheWay, "the hold was not in the way of the backup");
+        // As in upgradeCopy: the scanner thread looks every millisecond, but a busy machine can let it sleep longer than the small
+        // copy takes, and then it holds nothing. That says nothing about the product, so each part tries again with a fresh copy,
+        // at most 10 times; a copy that was held and still finished before the hold ended fails at once.
+        std::unique_ptr<Song> song;
+        bool caught = false;
+        for (int attempt = 0; attempt < 10 && !caught; ++attempt) {
+            bool inTheWay = false;
+            song = std::make_unique<Song>(held, inTheWay, &caught);
+            QVERIFY2(!song->backup.empty(), song->backupError.c_str());
+            if (caught) QVERIFY2(inTheWay, "the hold was not in the way of the backup");
+        }
+        QVERIFY2(caught, "the scanner never caught the backup in its unfinished folder in 10 tries");
 
-        const QString target = song.dir.filePath("restored/copy");
-        QDir().mkpath(song.dir.filePath("restored"));
-        Scanner scanner(fs::path(u8(song.dir.filePath("restored"))), ".restoring-", kDatabaseFileName, held);
-        const auto restored = restoreBackupAsNewWorkspace(song.backup, u8(target), kDatabaseFileName, sqliteStoreOpener());
-        QVERIFY2(restored.ok(), restored.ok() ? "" : restored.error().message.c_str());
-        QVERIFY2(scanner.wasInTheWay(), "the hold was not in the way of the restore");
+        caught = false;
+        for (int attempt = 0; attempt < 10 && !caught; ++attempt) {
+            const QString parent = song->dir.filePath(QStringLiteral("restored%1").arg(attempt));
+            QDir().mkpath(parent);
+            Scanner scanner(fs::path(u8(parent)), ".restoring-", kDatabaseFileName, held);
+            const auto restored =
+                restoreBackupAsNewWorkspace(song->backup, u8(QDir(parent).filePath("copy")), kDatabaseFileName, sqliteStoreOpener());
+            const bool inTheWay = scanner.wasInTheWay();  // the time is taken before the scanner is ended
+            QVERIFY2(restored.ok(), restored.ok() ? "" : restored.error().message.c_str());
+            if (!scanner.held()) continue;  // the scanner came too late: not a finding
+            caught = true;
+            QVERIFY2(inTheWay, "the hold was not in the way of the restore");
+        }
+        QVERIFY2(caught, "the scanner never caught the restore in its unfinished folder in 10 tries");
     }
     void upgradeCopy_data() { shortHolds_data(); }
     void upgradeCopy() {

@@ -12,7 +12,7 @@
 - [x] CHK001 Is it stated, for each of the three limits (requests, tokens, cost), that a restart, a new window or a provider switch never starts the count again? [Completeness, Spec §FR-001, §FR-006]
 - [x] CHK002 Does the spec say exactly which stored periods count (label forms, ways in that are excluded) and why the excluded ones don't make room for money? [Completeness, Spec §Clarifications Q1]
 - [x] CHK003 Is the start of the count defined both with a stored renewal and without one? [Completeness, Spec §Clarifications Q2, §FR-001]
-- [ ] CHK004 Are reservations still open (sent, no answer) and uncertain rows required to count, whatever their time? [Completeness, Spec §Edge Cases, §FR-001]
+- [x] CHK004 Are reservations still open (sent, no answer) and uncertain rows required to count, whatever their time? [Completeness, Spec §Edge Cases, §FR-001]
 - [x] CHK005 Is it required that an attempt with an unknown cost never counts as zero, and what happens to a cost limit then? [Completeness, Spec §Edge Cases]
 - [x] CHK006 Is an unreadable ledger defined in full (a store error, a damaged row, a period that can't be summed) with "nothing paid is sent" and the reason told? [Completeness, Spec §FR-004]
 - [x] CHK007 Is the person's way out stated when the song's total reaches a limit (raise the limit at the named page), and is the missing renewal action named as a known limit? [Completeness, Spec §Clarifications Q3, Plan research R7]
@@ -31,7 +31,7 @@
 - [x] CHK014 Do FR-003 (one period per window) and FR-001 (the check spans periods) agree, with no row written into another window's period? [Consistency, Spec §FR-001, §FR-003]
 - [x] CHK015 Is the change to MG-4735's restart test (resumeInNewWindow) named and consistent with FR-006? [Consistency, Plan research R6]
 - [x] CHK016 Do the existing words that advise "open the studio again to start a new count" agree with FR-006 after this feature? [Conflict, Plan §Owner texts item 3]
-- [ ] CHK017 Do the guide's sentences about restarts and renewals agree with the requirements and the known limits? [Consistency, Plan §Owner texts item 4]
+- [x] CHK017 Do the guide's sentences about restarts and renewals agree with the requirements and the known limits? [Consistency, Plan §Owner texts item 4]
 
 ## Acceptance Criteria Quality
 
@@ -50,7 +50,7 @@
 
 - [x] CHK025 Are periods in the old label forms and rows written before this feature covered? [Edge Case, Spec §Edge Cases]
 - [x] CHK026 Is a limit lowered below what the song already used covered (the next request refused, nothing changed in the record)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK027 Is a read-only window covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK027 Is a read-only window covered? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional Requirements
 

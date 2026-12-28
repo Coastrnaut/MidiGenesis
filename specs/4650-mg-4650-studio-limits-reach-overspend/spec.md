@@ -61,7 +61,8 @@ recorded as a reversible lead decision. Six answers: the sixth (songs without a 
 - Q: A second window has the song open read-only, so it can't write the song's ledger: what may it send? (outside reading of
   12-28, finding 1; ruling 483) → A: nothing to a model paid per request that would send the song (Generate > Compose, the AI
   song flow, the Composer session, AI verbs): it is refused before anything is held, and the sentence says why and how to send
-  (from the window that can write the song, or after closing that one). A model on this computer and the Claude Code
+  (from the window that has the song open, or, since a window keeps its song until it closes, after closing that window and
+  this one, from the studio started again; finding 15). A model on this computer and the Claude Code
   subscription are not paid per request and are not touched; the connection test and Check status don't belong to a song and
   stay allowed, counted in that window.
 - Q: The clock was ahead when the count's start was kept or when Start a new count was pressed, and is right now: is the song
