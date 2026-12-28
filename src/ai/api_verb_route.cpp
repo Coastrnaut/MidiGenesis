@@ -2,6 +2,7 @@
 #include "midigenesis/ai/api_verb_route.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -1260,6 +1261,16 @@ std::optional<AnswerName> answerName(const std::string& name) {
     if (mid.size() > 5 && mid.compare(mid.size() - 5, 5, ".used") == 0) {
         a.used = true;
         mid.resize(mid.size() - 5);
+    } else if (mid.size() > 6 && mid.compare(mid.size() - 6, 6, ".taken") == 0) {
+        // MG-5284 (N9, V3): `<answer>.<ms>.taken.txt`; anything else between the name and `.taken.txt` is a taken name whose time
+        // can't be read: still known, so Delete removes it and the money checks see it.
+        a.taken = true;
+        mid.resize(mid.size() - 6);
+        if (const auto dot = mid.find('.'); dot != std::string::npos) {
+            const std::string ms = mid.substr(dot + 1);
+            if (!ms.empty() && ms.size() < 16 && ms.find_first_not_of("0123456789") == std::string::npos) a.takenAt = std::stoll(ms);
+            mid.resize(dot);
+        }
     }
     const auto dash = mid.find('-');
     const std::string n = mid.substr(0, dash), k = dash == std::string::npos ? std::string() : mid.substr(dash + 1);
@@ -1294,6 +1305,26 @@ bool answerFolderUsable(const fs::path& dir) {
     fs::remove(probe, ec);
     return true;
 }
+// MG-5284 (V2): an answer's own name, `api-call-<n>[-k]`.
+std::string stemOf(const AnswerName& a) { return "api-call-" + std::to_string(a.call) + (a.k > 1 ? "-" + std::to_string(a.k) : std::string()); }
+// MG-5284: the taken file of one answer and its name; nullopt when there is none or the folder can't be read.
+std::optional<std::pair<fs::path, AnswerName>> takenFileOf(const fs::path& dir, const std::string& answer) {
+    std::error_code ec;
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        if (const auto a = answerName(pathToUtf8(it->path().filename())); a && a->taken && stemOf(*a) == answer && it->is_regular_file(ec))
+            return std::make_pair(it->path(), *a);
+    return std::nullopt;
+}
+// MG-5284 (FR-015): whether a taken file of `stem` lies in `dir`; true when the folder can't be looked at (a store never takes a name
+// it can't be sure of).
+bool takenThere(const fs::path& dir, const std::string& stem) {
+    std::error_code ec;
+    if (!fs::exists(dir, ec)) return bool(ec);
+    fs::directory_iterator it(dir, ec), end;
+    for (; !ec && it != end; it.increment(ec))
+        if (const auto a = answerName(pathToUtf8(it->path().filename())); a && a->taken && stemOf(*a) == stem) return true;
+    return bool(ec);
+}
 // MG-5284: the unused (and, MG-5284, taken) answers in one key's answers folder. V2: a file gets a request's state and facts only
 // when its text's sha256 equals the sha256 on that request's answer line; otherwise both are unknown.
 std::vector<std::pair<AnswerName, UnusedAnswer>> answersIn(const fs::path& folder, const std::string& key) {
@@ -1321,7 +1352,7 @@ std::vector<std::pair<AnswerName, UnusedAnswer>> answersIn(const fs::path& folde
         UnusedAnswer u;
         u.file = pathToGenericUtf8(it->path());
         u.callId = "api-call-" + std::to_string(a->call);
-        u.answer = u.callId + (a->k > 1 ? "-" + std::to_string(a->k) : std::string());
+        u.answer = stemOf(*a);
         u.key = key;
         u.taken = a->taken;
         u.takenAt = a->takenAt;
@@ -1411,12 +1442,6 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
     return out;
 }
 
-// MG-5284: declared and left empty until T012; until then every case that uses them is red with its own failure.
-TakeResult takeAnswer(const fs::path&, const std::string&, const std::string&) { return TakeResult::NotUnused; }
-bool settleTaken(const fs::path&, const std::string&, const std::string&) { return false; }
-bool giveBackTaken(const fs::path&, const std::string&, const std::string&) { return false; }
-bool giveBackFoundTaken(const fs::path&, const std::string&, const std::string&) { return false; }
-void failNextTakeRenameForTest() {}
 
 // MG-5284 T013 (FR-009, N4): the answers of new songs that were never stored, and of a stored song through its mark.
 std::vector<UnusedAnswer> newSongAnswers(const fs::path& folder) {
@@ -1459,7 +1484,7 @@ bool markAnswerUsed(const std::string& file) {
     if (file.empty()) return false;
     const fs::path p = pathFromUtf8(file);
     const auto a = answerName(pathToUtf8(p.filename()));
-    if (!a || a->used || pathToUtf8(p.parent_path().filename()) != kAnswerFolder) return false;
+    if (!a || a->used || a->taken || pathToUtf8(p.parent_path().filename()) != kAnswerFolder) return false;  // a taken one: settleTaken
     const std::string name = pathToUtf8(p.filename());
     const fs::path used = p.parent_path() / pathFromUtf8(name.substr(0, name.size() - 4) + ".used.txt");
     std::error_code ec;
@@ -1646,10 +1671,10 @@ std::optional<std::int64_t> utcSeconds(const std::string& t) {
 
 void failNextMarkThreadStartForTest() { MarkHolder::failNextStart() = true; }
 
-void markStudioRunning(const fs::path& folder) {
+bool markStudioRunning(const fs::path& folder) {
     const std::string name = limitLockName(folder);
     std::lock_guard<std::mutex> g(runningMutex());
-    if (runningHere().count(name)) return;
+    if (runningHere().count(name)) return true;
     RunningMark mark;
     std::random_device rd;
     std::string seed = std::to_string(nowMs());
@@ -1657,10 +1682,10 @@ void markStudioRunning(const fs::path& folder) {
     mark.token = sha256Hex(seed).substr(0, 24);
     mark.startMs = nowMs();
     // MG-5306: held by the holding thread, so the mark lasts as long as the process, whatever thread made this send.
-    if (!MarkHolder::take(runningLockName(folder, mark.token))) return;  // left unmarked; tried again at the next send
+    if (!MarkHolder::take(runningLockName(folder, mark.token))) return false;  // left unmarked; tried again at the next send
     std::error_code ec;
     fs::create_directories(folder / kRunningFolder, ec);
-    if (!platform::saveAtomic(folder / kRunningFolder / (std::to_string(mark.startMs) + "-" + mark.token + ".run"), "").ok()) return;
+    if (!platform::saveAtomic(folder / kRunningFolder / (std::to_string(mark.startMs) + "-" + mark.token + ".run"), "").ok()) return false;
     // MG-5306: a send writes anyway, so here the run files of studios that have ended are removed; a stray name, a running
     // studio's file and a file that can't be removed stay.
     for (fs::directory_iterator it(folder / kRunningFolder, ec), end; !ec && it != end; it.increment(ec)) {
@@ -1673,6 +1698,93 @@ void markStudioRunning(const fs::path& folder) {
         }
     }
     runningHere().emplace(name, std::move(mark));
+    return true;
+}
+
+// MG-5284 T012 (FR-001, FR-009, FR-010, N1, N2, N9, V1 to V4): taking an answer for use, settling it and giving it back. One answer
+// is named by its key and its own name `api-call-<n>[-k]` (V2). None of them sends, books, settles a cost or writes a record line.
+namespace {
+std::atomic<bool>& failTakeRename() {
+    static std::atomic<bool> fail{false};
+    return fail;
+}
+// The answer's own name, checked: `api-call-<n>[-k]` and nothing else; nullopt for anything else.
+std::optional<AnswerName> ownName(const std::string& answer) {
+    const auto a = answerName(answer + ".txt");
+    if (!a || a->used || a->taken || stemOf(*a) != answer) return std::nullopt;
+    return a;
+}
+fs::path answersDir(const fs::path& folder, const std::string& key) { return folder / "projects" / key / kAnswerFolder; }
+}  // namespace
+
+void failNextTakeRenameForTest() { failTakeRename() = true; }
+
+TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std::string& answer) {
+    if (key.empty() || !ownName(answer)) return TakeResult::NotUnused;
+    // N1: a studio that takes an answer counts as running from before the take, also when it never sends.
+    if (!markStudioRunning(folder)) return TakeResult::NotMarked;
+    std::int64_t markedAt = 0;
+    {
+        std::lock_guard<std::mutex> g(runningMutex());
+        if (const auto it = runningHere().find(limitLockName(folder)); it != runningHere().end()) markedAt = it->second.startMs;
+    }
+    const fs::path dir = answersDir(folder, key), unused = dir / pathFromUtf8(answer + ".txt");
+    std::error_code ec;
+    if (!fs::is_regular_file(unused, ec)) return TakeResult::NotUnused;  // another window has it, or there is none
+    // N9: the take time is in the name, the later of now and this studio's mark, so a clock set back does no harm.
+    std::int64_t at = std::max(nowMs(), markedAt);
+    fs::path taken = dir / pathFromUtf8(answer + "." + std::to_string(at) + ".taken.txt");
+    while (fs::exists(taken, ec) && !ec) taken = dir / pathFromUtf8(answer + "." + std::to_string(++at) + ".taken.txt");
+    if (failTakeRename().exchange(false)) return TakeResult::NotRenamed;
+    fs::rename(unused, taken, ec);
+    if (!ec) return TakeResult::Taken;
+    std::error_code look;
+    return fs::exists(unused, look) || look ? TakeResult::NotRenamed : TakeResult::NotUnused;  // gone: another window took it
+}
+
+bool settleTaken(const fs::path& folder, const std::string& key, const std::string& answer) {
+    if (key.empty() || !ownName(answer)) return false;
+    const fs::path dir = answersDir(folder, key), used = dir / pathFromUtf8(answer + ".used.txt");
+    const auto taken = takenFileOf(dir, answer);
+    std::error_code ec;
+    if (!taken || fs::exists(used, ec) || ec) return false;
+    fs::rename(taken->first, used, ec);
+    return !ec;
+}
+
+bool giveBackTaken(const fs::path& folder, const std::string& key, const std::string& answer) {
+    if (key.empty() || !ownName(answer)) return false;
+    const fs::path dir = answersDir(folder, key), unused = dir / pathFromUtf8(answer + ".txt");
+    const auto taken = takenFileOf(dir, answer);
+    std::error_code ec;
+    if (!taken || fs::exists(unused, ec) || ec) return false;
+    fs::rename(taken->first, unused, ec);
+    return !ec;
+}
+
+bool giveBackFoundTaken(const fs::path& folder, const std::string& key, const std::string& answer) {
+    if (key.empty() || !ownName(answer)) return false;
+    const fs::path dir = answersDir(folder, key), unused = dir / pathFromUtf8(answer + ".txt");
+    // First the file: the take time from its name (N9: without one it stays taken).
+    const auto taken = takenFileOf(dir, answer);
+    if (!taken || taken->second.takenAt < 0) return false;
+    // A song with a folder is guarded by its lock (MG-5231); a new song's answer, or one whose record can't be read, by the rule of
+    // ruling 508: every studio running at the take time, this one included (V1), has ended.
+    const auto log = readCalls(folder / "projects" / key / "calls.jsonl");
+    bool songWithFolder = log.ok();
+    if (log.ok())
+        for (const auto& rec : log.value().records)
+            if (rec.json["event"].asString() == "open" && rec.json["no_stored_song"].asBool(false)) songWithFolder = false;
+    if (!songWithFolder) {
+        std::vector<fs::path> ended;  // read only: nothing is removed here
+        const auto earliest = earliestRunningStart(folder, ended);
+        if (!earliest || *earliest <= taken->second.takenAt) return false;
+    }
+    // Then exactly the file that was looked at.
+    std::error_code ec;
+    if (fs::exists(unused, ec) || ec) return false;
+    fs::rename(taken->first, unused, ec);
+    return !ec;
 }
 
 std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::string& projectId, bool windowWrites, std::chrono::milliseconds lockWait) {
@@ -1738,7 +1850,7 @@ void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, 
     fs::path file;
     for (int k = 1; k < 1000; ++k) {  // a file that is there is never replaced (FR-002)
         const std::string stem = id + (k == 1 ? std::string() : "-" + std::to_string(k));
-        if (!fs::exists(dir / (stem + ".txt"), ec) && !fs::exists(dir / (stem + ".used.txt"), ec) && !ec) {
+        if (!fs::exists(dir / (stem + ".txt"), ec) && !fs::exists(dir / (stem + ".used.txt"), ec) && !ec && !takenThere(dir, stem)) {
             file = dir / (stem + ".txt");
             break;
         }
