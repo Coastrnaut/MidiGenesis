@@ -71,6 +71,19 @@ qt::LocalDetectResult noLocalModel(const qt::LocalDetectOptions& o, const std::a
     r.state = qt::DetectState::NoServer;
     return r;
 }
+// A connected Claude model (MG-588): without one the parameters page is greyed out and says "Connect a model first". Its own
+// request limit is set high, so that the Provider studio's limit is the one that counts.
+void connectedModel(StudioWindow& s) {
+    ai::ModelMetadata m = ai::metadataFromLocalModel(kStudioModel, 200000);
+    m.kind = ai::ProviderKind::Claude;
+    m.displayName = "Test Model";
+    qt::ProviderParameterStore store(s.ini());
+    QVERIFY(store.deriveAndApply(m).ok());
+    ai::ParameterOverrides o;
+    o.maxRequestsPerSession = 100;
+    const auto applied = store.applyOverrides(ai::ProviderKind::Claude, o);
+    QVERIFY2(applied.ok(), applied.ok() ? "" : applied.error().message.c_str());
+}
 // Settings > AI > Provider parameters of the window, as the person opens it (the window's own settings window and page factory).
 ProviderParametersPanel* parametersPage(StudioWindow& s) {
     auto* wiring = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring");
@@ -471,6 +484,8 @@ void TestMg4650SongLimits::paramsNewCount() {
     StudioWindow s;
     s.open(paid(2));
     if (QTest::currentTestFailed()) return;
+    connectedModel(s);
+    if (QTest::currentTestFailed()) return;
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(send(s), QStringLiteral("answered"));
     restart(s, paid(2));  // the window's own count is new: what refuses is the song's
@@ -502,8 +517,12 @@ void TestMg4650SongLimits::newCountNoSong() {
     how.workspace = false;
     s.open(how);
     if (QTest::currentTestFailed()) return;
-    QCOMPARE(send(s), QStringLiteral("answered"));
-    QVERIFY(send(s).startsWith("budget.requests: "));  // the window's own count of 1
+    connectedModel(s);
+    if (QTest::currentTestFailed()) return;
+    s.runSession();  // a window with no song sends through the Composer session (MG-4287)
+    s.runSession();  // refused by the window's own count of 1
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 1);
     const QString nothing = QStringLiteral("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
     auto* studio = s.w->providerStudio();
     QVERIFY(studio);
@@ -519,7 +538,8 @@ void TestMg4650SongLimits::newCountNoSong() {
     QVERIFY(button && says);
     button->click();
     QCOMPARE(says->text(), nothing);
-    QVERIFY(send(s).startsWith("budget.requests: "));  // nothing changed
+    s.runSession();  // nothing changed: the window's own count still refuses
+    if (QTest::currentTestFailed()) return;
     QCOMPARE(s.requests.count(), 1);
 }
 

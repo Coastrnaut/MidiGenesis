@@ -6,13 +6,13 @@
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QSettings>
-#include <QStandardPaths>
 #include <algorithm>
 #include <map>
 #include <mutex>
 #include <vector>
 
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
@@ -211,7 +211,7 @@ QString limitScopeText(const QString& settingsFile) {
 // ---------------- MG-4650: the start of the song's count ----------------
 
 QString songCountFile(const QString& settingsFile) {
-    const QString dir = settingsFile.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)
+    const QString dir = settingsFile.isEmpty() ? studioAppDataFolder()  // the profile in use, else the person's app data
                                                : QFileInfo(settingsFile).absolutePath();
     return QDir(dir).filePath(QStringLiteral("song-limit-count.txt"));
 }

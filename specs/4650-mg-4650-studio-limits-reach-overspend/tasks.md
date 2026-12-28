@@ -141,6 +141,14 @@ targets touched so far.
   `test_mg4287_every_send_booked` (statusCheckEntered, connectionTestEntered) compared the attempt row's profile with the bare kind
   ("claude", "local-compatible"); FR-007 makes it "<kind>:<profile id>" when the id can be derived, as it can there, so they now
   check the "<kind>:pp_" start. Nothing else in them changed.
+- Second targeted run (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/targeted-rest2.log): with the "<kind>:pp_" check,
+  recordBeforeAndAfter was red on its local way, because Generate > Compose with the local model checked the limits before
+  the chain knew its model; the code was fixed (src/gui/mainwindow.cpp), the test is unchanged. The converge tests
+  window_params_new_count and window_new_count_no_song were red on their set-up, not on the product's sentences: the
+  Provider parameters page is greyed out until a Claude model is connected (MG-588), so both now connect one first (its own
+  request limit set high), and the window with no song sends through the Composer session as MG-4287's no-song tests do (its
+  AI song flow request did not reach the test's MOCK). Their expected sentences are unchanged. build.studio_own_profile was red
+  on the count file's place when no settings file is named; it now uses the profile's folder (src/qt/provider_parameters.cpp).
 - Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-run-4650-4649.log, green-run-4650-4649.log (first, 5 red),
   green-run2-4650-4649.log, green-run3-4650-4649.log (71 of 71).
 
