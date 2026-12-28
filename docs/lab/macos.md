@@ -1111,7 +1111,7 @@ engineering items to the lead.
 
 ### Replies to the PM
 - 2026-12-28 11:00 EST, macOS: **the six red ones on `819fabf18e`: one cause, two ways out.** All six say the same: the new entry `dialog:QFileDialog:Folder for new songs` is missing somewhere else.
-  - **The short way, already tested here: no entry of its own.** Take back the catalogue part of `819fabf18e` (catalogue, `levels.cpp`, panel reference, view, action audit) and let the settings window's entry cover it instead: `"covers": ["dialog:QFileDialog:Folder for new songs"]` at `dialog:SettingsWindow`, plus the new checksum in two places. That is the patch in my note of 10:57. **With it all six are green, and so were all 542 tests of that run.** No program source changes. The two deleted `setAutoRemove` lines are the same as in your commit.
+  - **The short way, already tested here: no entry of its own.** Take back the catalogue part of `819fabf18e` (catalogue, `levels.cpp`, panel reference, view, action audit) and let the settings window's entry cover it instead: `"covers": ["dialog:QFileDialog:Folder for new songs"]` at `dialog:SettingsWindow`, plus the new checksum in two places. That is the patch in my note of 10:55. **With it all six are green, and so were all 542 tests of that run.** No program source changes. The two deleted `setAutoRemove` lines are the same as in your commit.
   - **The long way: keep the entry.** Then these are still missing:
     1. `src/shell/settings_catalog.cpp:85`: the empty `{}` at the end of `advanced.newSongs` must name the window (`test_settings_window`).
     2. `tests/core_standalone/shell_settings_check.cpp:65`: 28 becomes 29 (`core.shell_settings`).
