@@ -1096,8 +1096,8 @@ void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, 
     const bool broken = r.failure.kind == FailureKind::Network || r.failure.kind == FailureKind::Timeout || r.failure.kind == FailureKind::Cancelled ||
                         r.failure.kind == FailureKind::ServerError || r.failure.kind == FailureKind::Overloaded;
     const std::string state = r.text.empty() && !broken ? "refused"
-                              : (!r.ok || r.stopReason == StopReason::MaxTokens || cancelled_) ? "cut_off"
-                                                                                                 : "whole";
+                              : (!r.ok || r.stopReason == StopReason::MaxTokens) ? "cut_off"  // an answer that came whole after a Cancel is whole
+                                                                                   : "whole";
     Json a = Json::object();
     a["schema"] = kCallSchema;
     a["event"] = "answer";

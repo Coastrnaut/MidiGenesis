@@ -317,10 +317,11 @@ QString AiVerbPanel::usedElsewhereText() { return tr("This answer was used alrea
 
 void AiVerbPanel::showKeptAnswer(const QString& text, const QString& file, const QString& callId) {
     // MG-5231: as an answer that came now and wasn't used; its file holds all of it, so nothing is asked before it is dropped.
+    // It can be shown, copied, saved or deleted. Applying it is MG-5284.
     answerBox_->setAnswer({text.toStdString(), callId.toStdString(), true, file});
     answerBox_->setUnused();
     gotText_ = true;
-    setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back. Nothing was sent.").arg(callId));
+    setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back. You can show or copy it. Nothing was sent.").arg(callId));
 }
 
 bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
@@ -329,9 +330,9 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     const QString callId = QString::fromStdString(a.callId);
     showKeptAnswer(QString::fromStdString(a.text), file, callId);
     if (a.state.empty())  // FR-016: no answer line, so whether it came whole can't be told; showing it marks nothing
-        setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back; whether it came whole can't be told, so check it before you use it. Nothing was sent.").arg(callId));
+        setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back; whether it came whole can't be told. You can show or copy it. Nothing was sent.").arg(callId));
     else if (!a.applicable) {  // a refused or cut-off text can never be applied: shown once, then marked seen (not read-only)
-        setStatus(tr("An earlier answer from the Claude API (%1) came back incomplete or refused and can't be applied; it is shown once. Nothing was sent.").arg(callId));
+        setStatus(tr("An earlier answer from the Claude API (%1) is incomplete or was refused. It is shown once; you can show or copy it now. Nothing was sent.").arg(callId));
         if (!song_->readOnly()) answerBox_->markSeen();
     }
     return true;
@@ -877,6 +878,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     if (c.kind == v::ReplyKind::Decline) {
         answerLabel_->setText(tr("The AI declined: %1").arg(q(c.text).toHtmlEscaped()));
         record("declined", {});
+        answerBox_->markSeen();  // MG-5231, ruling 487: it has been shown and there is nothing to apply, so it isn't offered again
         setStatus(tr("The AI declined. Nothing was changed."));
         return;
     }
@@ -903,6 +905,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         if (older) html = tr("Based on an older version of the song (it changed after the preview).") + QStringLiteral("<br>") + html;
         answerLabel_->setText(html.replace('\n', "<br>"));
         record("answered", older ? std::string("ai.verb.older_version") : std::string());
+        answerBox_->markSeen();  // MG-5231, ruling 487
         setStatus(older ? tr("Answered, based on an older version of the song. Nothing was changed.") : tr("Answered. Ask never changes the song."));
         return;
     }

@@ -2225,13 +2225,18 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
     if (readable != unusedApiAnswers_.end()) {
         const QString file = QString::fromStdString(readable->file);
         const auto n = std::count_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
-        said.prepend(n > 1 ? tr("%1 earlier answers from the Claude API weren't used. The newest is shown; all of them are in %2.")
-                                 .arg(n)
-                                 .arg(QDir::toNativeSeparators(QFileInfo(file).path()))
-                           : tr("An earlier answer from the Claude API (%1) wasn't used; it is in %2. Nothing was sent.")
-                                 .arg(QString::fromStdString(readable->callId), QDir::toNativeSeparators(file)));
-        for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())  // FR-017: the first panel without an answer takes it
-            if (!panel->answerBox()->hasAnswer() && panel->showKeptAnswer(*readable)) break;
+        // FR-017: the first panel of this song without an answer takes it; never a panel of another song (New song with AI).
+        bool shown = false;
+        for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
+            if (!shown && panel->songId() == projectId && !panel->answerBox()->hasAnswer()) shown = panel->showKeptAnswer(*readable);
+        const QString folder = QDir::toNativeSeparators(QFileInfo(file).path());
+        if (n == 1)
+            said.prepend(tr("An earlier answer from the Claude API (%1) wasn't used; it is in %2. Nothing was sent.")
+                             .arg(QString::fromStdString(readable->callId), QDir::toNativeSeparators(file)));
+        else if (shown)
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used. The newest is shown; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+        else
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
     }
     addToStatus(said.join(QStringLiteral("  ")));
 }

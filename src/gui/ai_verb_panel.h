@@ -68,6 +68,7 @@ public:
     using StopQuestionRunner = std::function<bool(const QString& question)>;  // true = stop the request; empty: a message box
     void setStopQuestionRunner(StopQuestionRunner runner) { stopQuestion_ = std::move(runner); }
     bool closesWhenStopped() const { return closeWhenStopped_; }
+    std::string songId() const { return song_->info().id.str(); }  // MG-5231: only an answer of this song is brought back here
     bool hasKeptReply() const;  // an answer that was not used is offered below the preview
     QString keptReplyText() const;
     QString keptReplyFile() const;
