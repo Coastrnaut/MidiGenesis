@@ -49,3 +49,4 @@
 - Ticked on 2026-12-28 from the outside reader's report MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK001, CHK004 and CHK013 were met too, but their text changed afterwards (ruling 490). CHK005, 006, 008, 010 and 016 were not met.
 - CHK001, 004, 005, 008, 013 and 016 ticked on 2026-12-28 from the same report, section "Second reading", part (b), read at f9f01ec1e0. CHK006 was not met; three texts got a next step since then. CHK010 was met, but
   those texts changed afterwards, and CHK007 is open again for the same reason. These three wait for another reading.
+- The same report's section "Third reading", read at 2064f53f22, calls CHK006, 007 and 010 met. They stay open for one more look, because three texts changed since then: they now give the same next step as MG-4683, as that reading suggested.

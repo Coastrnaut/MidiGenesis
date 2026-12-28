@@ -9,13 +9,14 @@ Ticked on 2026-12-28 from the outside reader's report MidiGenesis-tmp/closeout/c
 their text changed afterwards. CHK001, 007, 011, 012, 018 and 019 were not met.
 CHK001, 007, 011, 012, 018 and 019 ticked on 2026-12-28 from the same report, section "Second reading", part (b), read at f9f01ec1e0. CHK002 and CHK008 were met too, but
 FR-007 names the test-run mark since then; for the same reason CHK004 is open again. These three wait for another reading.
+CHK002, 004 and 008 ticked on 2026-12-28 from the same report, section "Third reading", read at 2064f53f22.
 
 ## Requirement Completeness
 
 - [x] CHK001 Are all tests that reach the real key store today named, with the store each one gets instead? [Completeness, Spec §Background, §FR-001]
-- [ ] CHK002 Is every setting that leads to a test store named, with its effect when it stands alone? [Completeness, Spec §FR-002, §FR-003]
+- [x] CHK002 Is every setting that leads to a test store named, with its effect when it stands alone? [Completeness, Spec §FR-002, §FR-003]
 - [x] CHK003 Is it stated what happens to a key that is not marked as made up, for adding and for importing? [Completeness, Spec §FR-004]
-- [ ] CHK004 Is the one way for a test to reach the real store specified, with what keeps it away from the person's keys? [Completeness, Spec §FR-007]
+- [x] CHK004 Is the one way for a test to reach the real store specified, with what keeps it away from the person's keys? [Completeness, Spec §FR-007]
 
 ## Requirement Clarity
 
@@ -25,7 +26,7 @@ FR-007 names the test-run mark since then; for the same reason CHK004 is open ag
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do FR-003 (refused without a test record) and FR-007 (the real-store setting) fit together without a gap or a contradiction? [Consistency, Spec §FR-003, §FR-007]
+- [x] CHK008 Do FR-003 (refused without a test record) and FR-007 (the real-store setting) fit together without a gap or a contradiction? [Consistency, Spec §FR-003, §FR-007]
 - [x] CHK009 Is "exactly one test" consistent with the separate clean-up step? [Consistency, Spec §FR-006, §FR-009]
 - [x] CHK010 Is FR-011 (MG-4741 unchanged) consistent with the new decision about which store is opened? [Consistency, Spec §FR-011, Plan §Design]
 

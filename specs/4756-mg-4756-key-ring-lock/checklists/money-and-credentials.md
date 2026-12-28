@@ -9,7 +9,7 @@ mean that the work is done. The building agent does not tick items.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all programs and actions that write the key-ring record named, including the paid session and the tool that opens it? [Completeness, Spec §FR-001]
+- [x] CHK001 - Are all programs and actions that write the key-ring record named, including the paid session and the tool that opens it? [Completeness, Spec §FR-001]
 - [x] CHK002 - Is it specified what a paid session decides on the fresh record and what it may keep in memory? [Completeness, Spec §FR-004]
 - [x] CHK003 - Are requirements defined for every point where the record and the credential can come apart (add, import, removal)? [Completeness, Spec §FR-006]
 - [x] CHK004 - Is it documented which other money records are out of scope? [Completeness, Spec §Assumptions]
@@ -24,7 +24,7 @@ mean that the work is done. The building agent does not tick items.
 ## Requirement Consistency
 
 - [x] CHK009 - Do the removal order in the Clarifications, the edge case of a program that dies and FR-006 agree? [Consistency, Spec §Clarifications, §FR-006]
-- [ ] CHK010 - Do the owner texts match the refusals that FR-005 to FR-008 require, with none missing? [Consistency, Spec §Owner texts]
+- [x] CHK010 - Do the owner texts match the refusals that FR-005 to FR-008 require, with none missing? [Consistency, Spec §Owner texts]
 - [x] CHK011 - Does the contract's table of codes agree with the spec on what is unchanged and what is taken back? [Consistency, Spec §FR-006, §FR-007]
 
 ## Acceptance Criteria Quality
@@ -54,3 +54,4 @@ mean that the work is done. The building agent does not tick items.
 - CHK002, 003 and 019 ticked on 2026-12-28 from the second reading, MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK011 was met too, but the contract's table of codes changed afterwards. CHK010 is not met yet.
 - CHK001 and CHK018 are open again since 2026-12-28: FR-001 and the answer about a busy lock changed after their reading.
 - CHK011 and CHK018 ticked on 2026-12-28 from the same report, section "Second reading", part (b), read at f9f01ec1e0. CHK001 was met too, but FR-001 changed afterwards. CHK010 was not met; owner text 1 names the paid run since then. Both wait for another reading.
+- CHK001 and CHK010 ticked on 2026-12-28 from the same report, section "Third reading", read at 2064f53f22.

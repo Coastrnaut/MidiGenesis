@@ -48,6 +48,7 @@
 
 - Ticked on 2026-12-28 from the outside reader's report MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK001, CHK004 and CHK021 were met too, but their text changed afterwards. CHK005, CHK016 and CHK018 were not met.
 - CHK001, 004, 005, 018 and 021 ticked on 2026-12-28 from the same report, section "Second reading", part (b), read at f9f01ec1e0. CHK016 waits for another reading: owner text 3 got its next step afterwards.
+- The same report's section "Third reading", read at 2064f53f22, calls CHK016 met. It stays open for one more look, because owner text 2 changed since then ("unlock the key store if it is locked, and try again", as that reading suggested).
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`

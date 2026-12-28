@@ -32,7 +32,7 @@
 ## Edge Case Coverage
 
 - [x] CHK012 Are entries without a check value, missing keys, unreadable keys and practice runs addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the way back for the person defined when their own key is no longer stored under the name? [Recovery, Spec §FR-003]
+- [x] CHK013 Is the way back for the person defined when their own key is no longer stored under the name? [Recovery, Spec §FR-003]
 
 ## Security and Privacy
 
@@ -44,3 +44,4 @@
 - `/speckit-implement` reads these boxes and never changes them.
 - Ticked on 2026-12-28 from the outside reader's report MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK013 stays open: the reader hesitated, because the text doesn't say that a new label starts with a fresh cap and no spend.
 - The same report's section "Second reading", read at f9f01ec1e0, calls CHK013 met. The edge cases got that sentence afterwards, so CHK013 waits for another reading.
+- CHK013 ticked on 2026-12-28 from the same report, section "Third reading", read at 2064f53f22.
