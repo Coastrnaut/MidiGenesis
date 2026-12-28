@@ -723,10 +723,10 @@ const std::vector<BookingRow>& bookingRows() {
             {"one good count, a cheaper model", opus, oneCount(sonnet, 5000), kWorst, false, 79520},
             {"one good count, a model without a known price", sonnet, oneCount(invented, 5000), kWorst, true, 79520, 0, false, opus, other},
             {"an answer of a dearer model that broke off", sonnet, brokenOff, kWorst, false, 0, 0, false, opus, other},
-            {"a dearer model, its answer can't be used", sonnet, unusable(opus, 100, 1000), kWorst, false, 0, 0, false, opus, other, opus},
-            {"the same with more output than was allowed", sonnet, unusable(opus, 100, 5000), kWorst, false, 79520, 0, false, opus, other, opus},  // (5000 - 1024) * 20
-            {"a model without a known price, its answer can't be used", sonnet, unusable(invented, 100, 1000), kWorst, true, 0, 0, false, opus, other, invented},
-            {"guard: a cheaper model, its answer can't be used", opus, unusable(sonnet, 100, 1000), kWorst, false, 0, 0, false, nullptr, failed, sonnet},
+            {"a dearer model, its answer can't be used", sonnet, unusable(opus, 10, 1000), kWorst, false, 0, 0, false, opus, other, opus},
+            {"the same with more output than was allowed", sonnet, unusable(opus, 10, 5000), kWorst, false, 79520, 0, false, opus, other, opus},  // (5000 - 1024) * 20
+            {"a model without a known price, its answer can't be used", sonnet, unusable(invented, 10, 1000), kWorst, true, 0, 0, false, opus, other, invented},
+            {"guard: a cheaper model, its answer can't be used", opus, unusable(sonnet, 10, 1000), kWorst, false, 0, 0, false, nullptr, failed, sonnet},
         };
     }();
     return rows;
