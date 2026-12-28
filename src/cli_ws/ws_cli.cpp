@@ -704,22 +704,30 @@ bool holdsById(const fs::path& target, const fs::path& dir) { return mg::detail:
 // mg.album.export/1, each track's mgl and mid with their sha256) with a matching hash; manifest.json and a .DS_Store,
 // Thumbs.db or desktop.ini are the only other entries. Returns the refusal text (owner wording), or empty when the folder may be replaced. The run's own temporary and
 // set-aside folders sit beside the target, never inside it, so they never appear here.
-std::string notAnUnchangedExport(const fs::path& target) {
-    const std::string noManifest = "the target folder has no readable album manifest (manifest.json), so it is not an earlier export; an export "
-                                   "replaces only an unchanged earlier export. Nothing was changed";
-    auto text = readText(pathToUtf8(target / "manifest.json"), 64u * 1024u * 1024u);
-    if (!text.ok()) return noManifest;
+// The files an album folder's manifest.json lists (file name -> sha256); nullopt when it has no readable manifest.
+std::optional<std::map<std::string, std::string>> albumListedFiles(const fs::path& folder) {
+    auto text = readText(pathToUtf8(folder / "manifest.json"), 64u * 1024u * 1024u);
+    if (!text.ok()) return std::nullopt;
     auto parsed = Json::parse(text.value());
     if (!parsed.ok() || !parsed.value().isObject() || parsed.value()["schema"].asString() != "mg.album.export/1" ||
         !parsed.value()["tracks"].isArray())
-        return noManifest;
-    std::map<std::string, std::string> listed;  // file name -> sha256
+        return std::nullopt;
+    std::map<std::string, std::string> listed;
     for (const auto& tr : parsed.value()["tracks"].asArray()) {
         for (const char* kind : {"mgl", "mid"}) {
             const std::string name = tr[kind].asString();
             if (!name.empty()) listed[name] = tr[std::string(kind) + "_sha256"].asString();
         }
     }
+    return listed;
+}
+
+std::string notAnUnchangedExport(const fs::path& target) {
+    const std::string noManifest = "the target folder has no readable album manifest (manifest.json), so it is not an earlier export; an export "
+                                   "replaces only an unchanged earlier export. Nothing was changed";
+    const auto read = albumListedFiles(target);
+    if (!read) return noManifest;
+    const std::map<std::string, std::string>& listed = *read;  // file name -> sha256
     // MG-4915's shared rule (written_folder.h); `false`: a .DS_Store, Thumbs.db or desktop.ini does not count (J4721d).
     std::vector<std::string> offenders;
     for (const auto& n : mg::notAsWritten(target, listed, {"manifest.json"}, false)) {
@@ -2169,8 +2177,24 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         for (const auto& l : leftovers)
             if (pathToUtf8(l.filename()).find(".mgold-", pathToUtf8(target.filename()).size()) != std::string::npos) setAside.push_back(l);
         std::error_code probe;
-        if (fs::symlink_status(target, probe).type() == fs::file_type::not_found && setAside.size() == 1 &&
-            notAnUnchangedExport(setAside[0]).empty()) {  // MG-4458 FR-002: a stopped export's only old copy goes back first
+        // MG-4721 FR-017 (Mac run at 723199c306): the copy goes back only when it holds every file its manifest.json lists;
+        // a copy whose removal stopped part way (or a power cut) is kept where it is and named (owner wording).
+        bool whole = false;
+        if (fs::symlink_status(target, probe).type() == fs::file_type::not_found && setAside.size() == 1) {
+            const std::string where = "note: the earlier album set aside as '" + pathToUtf8(setAside[0]) + "' is not put back: ";
+            if (const auto listed = albumListedFiles(setAside[0]); !listed) {
+                c.err << where << "it has no readable manifest.json, so it is not known to be whole; it is kept where it is\n";
+            } else {
+                std::size_t missing = 0;
+                for (const auto& [name, sha] : *listed)
+                    if (fs::symlink_status(setAside[0] / pathFromUtf8(name), probe).type() == fs::file_type::not_found) ++missing;
+                if (missing != 0)
+                    c.err << where << missing << " of the " << listed->size()
+                          << " files its manifest.json lists are missing, so it is kept where it is\n";
+                whole = missing == 0;
+            }
+        }
+        if (whole && notAnUnchangedExport(setAside[0]).empty()) {  // MG-4458 FR-002: a stopped export's only old copy goes back first
             fs::rename(setAside[0], target, ec);
             if (ec) {  // owner wording (MG-4458)
                 noteLeftovers(leftovers);

@@ -199,7 +199,10 @@ std::vector<std::string> fileNames(const std::vector<std::filesystem::path>& fil
 
 // MG-4721 FR-015 (research R11): every file is opened for deletion and marked before any is removed; any failure clears the
 // marks, so nothing is removed. Closing the handles removes the marked files; then the folder.
-FolderRemoval removeFolderWhole(const std::filesystem::path& folder) {
+FolderRemoval removeFolderWhole(const std::filesystem::path& given) {
+    // Mac run at 723199c306 (FR-012): a trailing separator is cut first, so "link/" is refused like "link" and never followed.
+    std::filesystem::path folder = given;
+    while (!folder.has_filename() && folder.has_relative_path() && folder.parent_path() != folder) folder = folder.parent_path();
     FolderRemoval r;
     // Outside reading finding 2 (FR-012): a folder that is itself a link or junction is never followed. The folder is held
     // open without share-delete while its files are checked and marked, so it cannot be renamed or swapped meanwhile.

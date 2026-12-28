@@ -177,7 +177,10 @@ bool lockedFlag(const std::filesystem::path& p, std::string& why) {
 }  // namespace
 
 // MG-4721 FR-015 (research R11): check every flag first; then unlink in name order, stopping at the first failure.
-FolderRemoval removeFolderWhole(const std::filesystem::path& folder) {
+FolderRemoval removeFolderWhole(const std::filesystem::path& given) {
+    // Mac run at 723199c306 (FR-012): a trailing separator is cut first, so "link/" is refused like "link" and never followed.
+    std::filesystem::path folder = given;
+    while (!folder.has_filename() && folder.has_relative_path() && folder.parent_path() != folder) folder = folder.parent_path();
     FolderRemoval r;
     // Outside reading finding 2 (FR-012): a folder that is itself a symbolic link is never followed. The files are removed
     // through a handle on the folder that was checked (unlinkat), so a folder swapped in meanwhile is never touched.
