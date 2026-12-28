@@ -8,6 +8,7 @@
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/merge_record.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "session_mode_fixture.h"
@@ -104,7 +105,12 @@ int checkSameAsMergeFromBranch() {
     CHECK(resolved.ok());
     auto person = ws::DocumentBridge::attach(merged.song).take();
     CHECK(ws::commitMerge(person, resolved.value(), "merge").ok());
-    const auto a = promoted.song.snapshot("main").take(), b = merged.song.snapshot("main").take();
+    auto a = promoted.song.snapshot("main").take(), b = merged.song.snapshot("main").take();
+    // Both songs remember what this merge settled, by the numbers of their own versions; the music is compared without them.
+    CHECK(ws::mergeRecords(a.envelope.score).size() == 1 && ws::mergeRecords(b.envelope.score).size() == 1);
+    CHECK(ws::mergeRecords(a.envelope.score)[0].items == ws::mergeRecords(b.envelope.score)[0].items);
+    ws::setMergeRecords(a.envelope.score, {});
+    ws::setMergeRecords(b.envelope.score, {});
     CHECK(toJson(a.envelope.score).dump() == toJson(b.envelope.score).dump());
     CHECK(a.envelope.score.tracks[0].notes[5].pitch == 52 && a.envelope.score.tracks[0].notes[7].velocity == 70);
     CHECK(a.revision.parents.size() == b.revision.parents.size());
