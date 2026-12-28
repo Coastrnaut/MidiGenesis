@@ -68,6 +68,22 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 - Q: Is anything sent, booked or settled? → A: Never. Offering reads files; the only writes are the used marks of this feature,
   which rename a file in the answers folder, and the song's own storing when the person applies.
 
+### Session 2026-12-28 (clarify)
+
+Autonomous run: careful defaults (lead decision, reversible), not the owner's.
+
+- Q: What happens when a brought-back Create answer is applied to a song that has notes by now? → A: Exactly what a fresh Create
+  answer does with that song: the same preview and the same question before anything of the song is replaced; nothing is replaced
+  without the person's Apply.
+- Q: Does an unused stored answer stop being offered after some time or some number of openings? → A: No. It is offered until the
+  person uses, discards or deletes it; the status line counts all of them, so old ones are never silent.
+- Q: Which stored answers count as a new song's? → A: Those whose request's opening line says that no stored song was there (ruling
+  450) and whose song key no song folder has opened since. Once a song with that key is opened, they are that song's answers.
+- Q: Are the answers of songs without a workspace (the one shared record of MG-5231 FR-014) put into a panel now? → A: No. They stay
+  as MG-5231 left them: counted in the status line with their folder, never put into a song or into the New song window.
+- Q: Does "Discard the answer" ask before it lets a paid answer go? → A: No question, because nothing is lost: the file stays in the
+  answers folder (marked used) and the panel says where it is. "Delete" keeps MG-5231's question.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A brought-back answer can be applied (Priority: P1)
@@ -154,22 +170,25 @@ named by nobody.
 - **FR-001**: A stored answer MUST be marked used only after the song holds it: its candidate is stored in the song, or the applied
   change is stored in the song's folder. A song that is only in memory doesn't hold it.
 - **FR-002**: At every opening of a song, a stored unused answer whose request the song's own record names as kept or applied MUST
-  be marked used and not offered. One the song doesn't name MUST be offered again, until the person uses, discards or deletes it.
+  be marked used and not offered. One the song doesn't name MUST be offered again, with no limit of time or openings, until the
+  person uses, discards or deletes it.
 - **FR-003**: A brought-back whole answer of Create, Section edit or Global change MUST be applicable through the same chart check,
-  locks, preview and Apply as an answer that came now. An edit MUST apply only to the song revision and bars it was made for; if the
+  locks, preview, question before replacing the song (Create) and Apply as an answer that came now. An edit MUST apply only to the song revision and bars it was made for; if the
   song changed since, it is refused as today, nothing is written, and the answer stays.
 - **FR-004**: The opening line of each request MUST record which verb asked and, for an edit, the song revision and the bars it was
   made for, and no text. An answer whose request lacks them MUST be offered for showing, copying, saving and deleting only, and the
   panel MUST say why it can't be applied.
 - **FR-005**: Applying a stored answer MUST never write the same change twice: when the song's record already names its request as
   applied or kept, applying it again is refused with the reason.
-- **FR-006**: "Discard the answer" MUST mark the file used; "Delete" deletes it (unchanged). Neither is offered again.
+- **FR-006**: "Discard the answer" MUST mark the file used without asking and say where the file stays; "Delete" deletes it after
+  MG-5231's question (unchanged). Neither is offered again.
 - **FR-007**: Answers to questions and answers in which Claude declined stay marked used once shown (ruling 487); refused and
   cut-off texts stay shown once and then marked (MG-5231). None of them MUST be offered while an applicable unused answer of the same
   song waits, and none MUST hide an older unused answer.
 - **FR-008**: A whole answer that arrived although Cancel was pressed MUST be stored and treated as whole.
-- **FR-009**: When the New song with AI window is made, its panel MUST offer the newest unused stored answer of a song that never had
-  a folder, and the status line MUST say how many there are and in which folder. A new song's answer MUST never be offered in a
+- **FR-009**: When the New song with AI window is made, its panel MUST offer the newest unused stored answer of a new song (one whose
+  request's opening line says no stored song was there and whose key no song folder has opened since), and the status line MUST say
+  how many there are and in which folder. Answers of songs without a workspace (MG-5231 FR-014) stay counted only. A new song's answer MUST never be offered in a
   song's panel, and a song's answer never in the New song window.
 - **FR-010**: One stored answer MUST be held by at most one panel of a studio at a time, also by a panel made later.
 - **FR-011**: A read-only window MUST offer and show, and MUST NOT apply or mark.
