@@ -176,6 +176,8 @@ bool giveBackTaken(const std::filesystem::path& folder, const std::string& key, 
 bool giveBackFoundTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
 // MG-5284 (V4, a test seam): the next rename in takeAnswer is refused as the system would refuse it.
 void failNextTakeRenameForTest();
+// MG-5284 (N9, a test seam): takeAnswer reads this clock (ms since 1970) instead of the system clock; 0 gives the system clock back.
+void setTakeClockForTest(std::int64_t ms);
 // MG-5284 (FR-009): unused and taken answers of new songs that were never stored, newest first. Reads only.
 std::vector<UnusedAnswer> newSongAnswers(const std::filesystem::path& folder);
 // MG-5284 (FR-009, T013): the unused and taken answers of every key whose completed `song-stored` mark names `songId`, newest

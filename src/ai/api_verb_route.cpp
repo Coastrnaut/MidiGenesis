@@ -1730,6 +1730,13 @@ fs::path answersDir(const fs::path& folder, const std::string& key) { return fol
 }  // namespace
 
 void failNextTakeRenameForTest() { failTakeRename() = true; }
+namespace {
+std::atomic<std::int64_t>& takeClock() {
+    static std::atomic<std::int64_t> clock{0};
+    return clock;
+}
+}  // namespace
+void setTakeClockForTest(std::int64_t ms) { takeClock() = ms; }
 
 TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std::string& answer, std::int64_t* takenAt) {
     if (key.empty() || !ownName(answer)) return TakeResult::NotUnused;
@@ -1749,7 +1756,8 @@ TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std:
     static std::map<std::string, std::int64_t> lastTake;
     std::lock_guard<std::mutex> lastGuard(lastMutex);
     const std::string answerPath = pathToUtf8(unused);
-    std::int64_t at = std::max(nowMs(), markedAt);
+    const std::int64_t clock = takeClock();
+    std::int64_t at = std::max(clock != 0 ? clock : nowMs(), markedAt);
     if (const auto l = lastTake.find(answerPath); l != lastTake.end()) at = std::max(at, l->second + 1);
     fs::path taken = dir / pathFromUtf8(answer + "." + std::to_string(at) + ".taken.txt");
     while (fs::exists(taken, ec) && !ec) taken = dir / pathFromUtf8(answer + "." + std::to_string(++at) + ".taken.txt");
