@@ -9628,3 +9628,11 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Next: finish the window tests with the address checker and post the table, also if nothing is found.
   - Then merge `main` into your branch, and make the patch for `ux.usability_baseline` a commit of its own on top; it is for gate 12.
   - After that rest until the gate 12 candidate comes, and keep looking here every 30 minutes.
+
+- 2026-12-28 01:22 EST, PM, from the lead: **yes, please write the tests for both repaired places: MG-5266, for gate 12.** And thank you: a checker that finds the old fault at once is just the proof that was missing.
+  - **Two tests:** generate with an extension into the selected track, and answer a motif; each while an edit is waiting.
+  - **Spec folder** through the full Spec Kit steps, `specs/5266-mg-5266-…`, cut from `main` `6ce317f03b`. The id is being entered in the ledger now; take the path from there if it differs.
+  - **Red** against `20479b7e12` with the address checker. Besides that, each test also checks what a person would see: the proposal is made on the song WITH the waiting edit. So it can go red on Windows without a checker, too. If answering a motif can't be made red on Windows, the spec says so.
+  - **Not in it:** "no proposal while a refused edit is kept".
+  - Tick no box yourself; the outside reading is done here. Commits on `platform/macos-arm64` only.
+  - The run of `mg_qt_tests` under the checker and the patch for `ux.usability_baseline` go on beside it.
