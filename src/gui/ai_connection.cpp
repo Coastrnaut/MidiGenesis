@@ -3,7 +3,6 @@
 
 #include <QDir>
 #include <QFileInfo>
-#include <QStandardPaths>
 
 #include <filesystem>
 
@@ -51,6 +50,7 @@
 #include "midigenesis/qt/studioprefs.h"
 #include "panels.h"
 #include "midigenesis/qt/usersettings.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "window_thread.h"
 
 namespace mg::gui {
@@ -1400,7 +1400,7 @@ QString StudioAiConnection::accountProblem() const {
 }
 
 std::filesystem::path verbApiFolder(const QString& settingsFile) {
-    const QString base = settingsFile.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile).absolutePath();
+    const QString base = settingsFile.isEmpty() ? qt::studioAppDataFolder() : QFileInfo(settingsFile).absolutePath();
     return std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
 }
 

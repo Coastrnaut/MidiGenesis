@@ -18,8 +18,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio)
     mg_apply_flags(studio_missing_runtime)
     add_dependencies(studio_missing_runtime midigenesis_studio)
     add_test(NAME gui.studio_missing_runtime COMMAND mg_qt_tests studio_missing_runtime)
-    # RESOURCE_LOCK qt-offscreen: the complete-program case starts the real studio program, which reads the person's
-    # settings store as studio.startup does, so it never runs beside another real-program start.
+    # RESOURCE_LOCK qt-offscreen: the complete-program case starts the real studio program (with a profile of its own,
+    # MG-5234), so it never runs beside another real-program start.
     set_tests_properties(gui.studio_missing_runtime PROPERTIES TIMEOUT 180 RESOURCE_LOCK qt-offscreen ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

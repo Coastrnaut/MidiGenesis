@@ -16451,3 +16451,23 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5252 — Choosing a key file in a synced folder is warned about
 
 **Dependency:** none. **Spec slug:** mg-5252-key-file-in-synced-folder-warned. **Scope:** A key file chosen in a synced folder sends the plain-text key to the cloud, without a warning. **Acceptance:** AC-1: choosing a key file in a known synced folder shows a warning before it is used; AC-2: elsewhere no warning; AC-3: a planted fault without the warning turns the test red.
+
+#### MG-5253 — A program that guards money refuses with a true sentence when its lock can't be made
+
+**Dependency:** none. **Spec slug:** mg-5253-lock-not-made-refuses-for-money. **Scope:** When a lock can't be made, a program that guards money or a decision about it must refuse with a true sentence: guard_file.cpp:84 goes on without the lock today; api_verb_route.cpp:1015 and :1222, budget_journal.cpp:141 and cli_studio_route.cpp:287 refuse but blame another program or the time; experiment_controller.cpp:612 (audio device only) says so instead of staying silent. The SpendLock of real_validation.cpp:553 belongs to MG-5239. **Acceptance:** AC-1: with the lock not made, every named money or decision path refuses and its sentence says the lock couldn't be made, naming no other program or the time | AC-2: guard_file no longer goes on without the lock | AC-3: the audio-device case says so in words | AC-4: a planted fault that goes on without the lock, or blames another program, turns each test red | AC-5: all platforms.
+
+#### MG-5254 — Windows named locks hold across login sessions
+
+**Dependency:** none. **Spec slug:** mg-5254-windows-locks-across-login-sessions. **Scope:** On Windows the "Local\" named locks hold for one login session only, so a scheduled job without a login and the desktop don't see each other's lock; two button presses (new settings, factory release) can also freeze the window while they wait for a lock without an end. **Acceptance:** AC-1: a program in another login session (a scheduled job) and the desktop exclude each other on the same named lock | AC-2: the two button presses wait for a lock with an end and name the wait, and the window never freezes | AC-3: a planted fault that puts the lock back to one login session turns the test red | AC-4: Linux and macOS outputs unchanged.
+
+#### MG-5255 — An uncertain Claude Code request of an AI verb gets Retry or Abandon
+
+**Dependency:** none. **Spec slug:** mg-5255-claude-code-verb-retry-or-abandon. **Scope:** An uncertain Claude Code request of the AI verbs gets no Retry or Abandon choice today, and no part of the split of MG-4666 covers it. **Acceptance:** AC-1: an uncertain Claude Code request of an AI verb is offered Retry or Abandon in words | AC-2: it is never sent again by itself, and Retry sends only after the person's choice and the usual look before a send | AC-3: Abandon names what was booked and keeps it booked | AC-4: a planted fault that resends by itself turns the test red.
+
+#### MG-5256 — Five better sentences of the owner's texts, after the owner's yes
+
+**Dependency:** MG-4784, MG-4805, MG-4806, MG-4969. **Spec slug:** mg-5256-five-better-owner-sentences. **Scope:** The better sentences of the joint list of owner texts replace today's words: 11 (MG-4806), 14 and 17 (MG-4784), 15 in both versions (MG-4805) and 31, worst case counted (MG-4969, also the older line that says charged); texts only, each with its own test. **Acceptance:** AC-1: each place shows the approved sentence word for word | AC-2: nothing else in those windows or lines changes | AC-3: built only after the owner's yes to the wording, which is named in its notes | AC-4: a planted fault that brings back the old words turns each test red.
+
+#### MG-5257 — Three more fields where 0 means no cap don't take 00 as no limit
+
+**Dependency:** MG-4692. **Spec slug:** mg-5257-three-more-zero-cap-fields. **Scope:** Three more fields in which 0 means no cap take "00" as no limit: provider_parameters_panel line 61, cli_route_settings line 72 and factory_run_page line 133. **Acceptance:** AC-1: in each of the three fields 00 (and other half-typed forms) is never stored as no limit and the field says why | AC-2: a plain 0 still means no cap where the field says so | AC-3: a planted fault that takes 00 as no limit turns each test red.

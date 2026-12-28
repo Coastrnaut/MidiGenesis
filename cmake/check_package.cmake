@@ -155,11 +155,16 @@ if(MG_PKG_LAUNCH)
             endif()
             string(REPLACE "\t" ";" _mg_fields "${_mg_line}")
             list(POP_FRONT _mg_fields _mg_expected _mg_exe)
+            set(_mg_own "")
+            if(_mg_exe MATCHES "^midigenesis_studio")  # MG-5234: never the settings, songs and keys of the person
+                set(_mg_profile "${_mg_results}.profile")
+                set(_mg_own --profile "${_mg_profile}")
+            endif()
             execute_process(
                 COMMAND "${CMAKE_COMMAND}" -E env --unset=QT_QPA_PLATFORM --unset=QTDIR --unset=QT_PLUGIN_PATH
                         --unset=QT_QPA_PLATFORM_PLUGIN_PATH --unset=CMAKE_PREFIX_PATH
                         "PATH=${_mg_bin_native}${_mg_sep}${_mg_sys32_native}${_mg_sep}${_mg_sysroot_native}"
-                        "${_mg_root}/bin/${_mg_exe}" ${_mg_fields}
+                        "${_mg_root}/bin/${_mg_exe}" ${_mg_fields} ${_mg_own}
                 WORKING_DIRECTORY "${_mg_root}"
                 INPUT_FILE "${_mg_stdin}"
                 TIMEOUT 120
@@ -178,6 +183,9 @@ if(MG_PKG_LAUNCH)
             string(REPLACE "\t" "\\t" _mg_err "${_mg_err}")
             file(APPEND "${_mg_results}" "E\t${_mg_err}\n")
         endforeach()
+        if(DEFINED _mg_profile)
+            file(REMOVE_RECURSE "${_mg_profile}")
+        endif()
         list(APPEND _mg_args --launch-results "${_mg_results}")
     endif()
 endif()

@@ -24,6 +24,7 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
@@ -63,11 +64,11 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     key_->setAccessibleName(tr("New Claude API key"));
     key_->setPlaceholderText(tr("Paste a new key to replace the stored one"));
     auto* keyRow = new QHBoxLayout();
-    auto* replace = button(claude, tr("Replace key"), tr("Store the pasted key in Windows Credential Manager"));
+    auto* replace = button(claude, tr("Replace key"), qt::keyStoreWords(tr("Store the pasted key in Windows Credential Manager")));
     replace->setObjectName(QStringLiteral("aiKeyReplace"));
     auto* test = button(claude, tr("Test key"), tr("Check the stored key with Claude"));
     test->setObjectName(QStringLiteral("aiKeyTest"));
-    auto* remove = button(claude, tr("Remove key"), tr("Delete the stored key from Windows Credential Manager"));
+    auto* remove = button(claude, tr("Remove key"), qt::keyStoreWords(tr("Delete the stored key from Windows Credential Manager")));
     remove->setObjectName(QStringLiteral("aiKeyRemove"));
     connect(replace, &QPushButton::clicked, this, [this] { replaceKey(key_->text()); });
     connect(test, &QPushButton::clicked, this, [this] { testKey(); });

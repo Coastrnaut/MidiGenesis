@@ -520,6 +520,7 @@ const Question kQuestions[] = {
     {"gui/side_by_side_panel.cpp", "Promote candidate", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/storage_dialog.cpp", "Remove candidates", "No", Kind::Risky, "removeCandidates"},
     {"gui/storage_dialog.cpp", "Remove candidates", "No", Kind::Risky, "test_studio_storage::leftOverChangesAskAgain"},  // the second question
+    {"gui/studio_start.cpp", "QApplication::applicationName()", "message", Kind::Message, "", "auto"},
     {"gui/template_panel.cpp", "Replace the brief?", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/track_manager_panel.cpp", "Remove track", "no", Kind::Risky, "source only: no send, consent or paid work", "no"},
     {"gui/transcript_controls.cpp", "Delete transcripts", "No", Kind::Risky, "source only: no send, consent or paid work"},

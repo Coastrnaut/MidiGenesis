@@ -614,6 +614,17 @@ Result<SongState> WorkspaceSessions::commitSong(const std::string& sessionId, co
     SessionSong& song = it->second;
     auto p = song.proposals.find(proposalId);
     if (p == song.proposals.end()) return Error{"mcp.workspace.unknown_proposal", "unknown proposal id for this song"};
+    // MG-4670: a proposal prepared on an older version would replace the head with a song made before the head's
+    // changes. Refuse it whatever token the caller names; nothing is written and the proposal is kept.
+    {
+        auto head = song.service->snapshot(kSongBranch);
+        if (!head.ok()) return head.error();
+        const std::string headToken = head.value().token.str();
+        if (p->second.baseToken != headToken)
+            // Owner wording (MG-4670 FR-002, draft).
+            return Error{"ws.service.stale", "proposal " + proposalId + " was prepared on " + p->second.baseToken + " but the song is at " +
+                                                 headToken + "; prepare the change again with workspace.revise_song; nothing was stored"};
+    }
     ws::ChangeRequest req;
     req.branch = kSongBranch;
     req.baseToken = baseRevision;
