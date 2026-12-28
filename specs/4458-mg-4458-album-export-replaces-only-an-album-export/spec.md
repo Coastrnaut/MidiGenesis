@@ -40,12 +40,12 @@ again; check the output names the put-back folder and the result.
 
 **Acceptance Scenarios**:
 
-1. **Given** T is missing and exactly one `<T>.mgold-<16 hex>` folder beside it passes the MG-4721 unchanged-export check,
-   **When** the person runs `album export --out T` (with or without `--overwrite`), **Then** that folder is moved back to T
+1. **Given** T is missing and exactly one `<T>.mgold-<16 hex>` folder beside it passes the MG-4721 unchanged-export check
+   and holds every file its manifest.json lists (only a copy that holds every listed file; MG-4721 FR-017), **When** the person runs `album export --out T` (with or without `--overwrite`), **Then** that folder is moved back to T
    before anything else, the notice and the JSON field `restored_folder` name it, and the run then continues exactly as if T
    had been there (without `--overwrite` it is refused `ws.cli.exists`; with it, T is replaced as MG-4721 describes).
-2. **Given** T is missing and two or more `.mgold-` folders lie beside it, or the one there fails the check, **When** the
-   export runs, **Then** nothing is moved back, every such folder is named, and the export proceeds to write T as a first
+2. **Given** T is missing and two or more `.mgold-` folders lie beside it, or the one there fails the check or lacks a
+   file its manifest.json lists, **When** the export runs, **Then** nothing is moved back, every such folder is named, and the export proceeds to write T as a first
    export (T is missing), leaving all of them untouched.
 
 ### User Story 2 - Leftover run folders are named and never deleted (Priority: P1)
@@ -98,9 +98,13 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
   error object), with the notice on stderr in every outcome, refusals included; the notice is "note:
   folders left by an earlier export that did not finish are kept: <up to three names> and <N> more" (owner wording; the
   "and <N> more" part only when there are more). It MUST NOT change or remove any
-  of them except by FR-002.
-- **FR-002**: When T does not exist and exactly one leftover `.mgold-` folder exists and it passes MG-4721's unchanged-export
-  check (FR-013 there), the export MUST move it back to T first, name it in the notice "the earlier album '<T>' was found
+  of them except by FR-002. Where the drive ignores letter case, a folder whose `<T name>` part differs from T's name only
+  in letter case (for example `EXPORT.mgold-<16 hex>` beside `--out export`) counts as a leftover too and is named (ALB-081).
+  The notice is printed in every outcome, also when the put-back of FR-002 is refused, and it names the other leftovers then
+  too (ALB-080).
+- **FR-002**: When T does not exist and exactly one leftover `.mgold-` folder exists, it passes MG-4721's unchanged-export
+  check (FR-013 there) and it holds every file its manifest.json lists (only a copy that holds every listed file; MG-4721
+  FR-017), the export MUST move it back to T first, name it in the notice "the earlier album '<T>' was found
   set aside as '<folder>' after a stopped export and is put back" (owner wording) and the JSON field `restored_folder`, and
   then continue as if T had existed. In every other case nothing is moved back.
 - **FR-003**: Every export to a target in parent folder P MUST hold one named process lock for P, derived from P's folder
@@ -113,7 +117,12 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
   (a, ALB-074) kill between the two moves, then a second run: the old album is back as T with its bytes and named;
   (b, ALB-075) two leftover `.mgold-` folders and no T: nothing moved, both named, both unchanged;
   (c, ALB-076) a leftover `.mgtmp-` beside T: named and kept with its bytes;
-  (d, ALB-077) a second export to the same parent while the first holds the lock: refused `ws.cli.busy`, nothing changed.
+  (d, ALB-077) a second export to the same parent while the first holds the lock: refused `ws.cli.busy`, nothing changed;
+  (e, ALB-080, Windows) the put-back of a set-aside copy fails because a file in it is held open: refused `ws.cli.io` with
+  the put-back sentence, and the leftover notice comes with it and names the other leftover too;
+  (f, ALB-081, Windows) a set-aside copy in other letter case (`EXPORT.mgold-<16 hex>` beside `--out export`) is named.
+  ALB-080 and ALB-081 were added after the outside reading of 12-28 (findings 5a and 5b; red at 36e3411452, green at
+  bf9b1a1734); the completeness rule of FR-002 is planted by MG-4721's ALB-082 and ALB-083.
 
 ### Lead decisions (reversible)
 

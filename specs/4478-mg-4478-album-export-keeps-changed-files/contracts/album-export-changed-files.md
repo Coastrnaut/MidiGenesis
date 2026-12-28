@@ -11,4 +11,5 @@
 
 Parameter: `replace_changed` (string, comma-separated names), CLI `--replace-changed NAME[,NAME...]`.
 Planted tests: ALB-S1 (changed file kept; plant: name only compared), ALB-S2 (unchanged replaced), ALB-S3 (named file
-replaced; plant: option ignored), ALB-S4 (unlisted file kept).
+replaced; plant: option ignored), ALB-S4 (unlisted file kept), ALB-S5 (a listed file saved under other letter case, on a
+drive that ignores case, counts as changed and is kept).

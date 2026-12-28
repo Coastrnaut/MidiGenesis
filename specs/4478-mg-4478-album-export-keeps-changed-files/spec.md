@@ -73,6 +73,11 @@ names the file and every file in DIR is unchanged.
 - A name given to `--replace-changed` that is not changed or not written by the export is ignored.
 - A link with an export's name counts as changed (links are not followed).
 - Without `--overwrite` nothing changes: any existing name is refused as today.
+- Saved under other letter case: on a drive that ignores letter case, a program saved a listed file under a name that
+  differs only in letter case (`01-Ignition.MID` for `01-ignition.mid`). It is the same file the export would replace, so
+  it counts as changed and is refused and kept until it is named with `--replace-changed`; a byte-identical file under
+  other letter case is refused too (the conservative choice). On a drive that respects letter case the two names are two
+  files and nothing changes (ALB-S5; outside reading of 12-28, finding 3).
 
 ## Requirements *(mandatory)*
 
@@ -80,7 +85,8 @@ names the file and every file in DIR is unchanged.
 
 - **FR-001**: With `--overwrite`, before writing anything, the export MUST compare each file in DIR whose name it is about to
   write (other than `album.export.manifest.json`) with the SHA-256 the last export's `album.export.manifest.json` lists for
-  that name; a file that differs, is not listed, or is not a plain file is changed.
+  that name; a file that differs, is not listed, or is not a plain file is changed. A file whose name differs from a listed
+  name only in letter case, and that is the same file (the drive ignores letter case), is changed as well (ALB-S5).
 - **FR-002**: When any changed file is not named in `--replace-changed`, the export MUST refuse with `studio.output.exists`
   (exit 7), name the changed files (sorted, up to three, then "and <N> more") in the owner wording of Story 1, and write
   nothing, a dry run included. With more than one name the wording is (owner wording) "'<a>', '<b>' [and <N> more] changed
@@ -93,7 +99,8 @@ names the file and every file in DIR is unchanged.
 - **FR-006** (planted tests): (a, ALB-S1) a changed file is refused and kept; the plant that compares names only
   (a file listed in the manifest counts as unchanged whatever its content) turns it red; (b, ALB-S2) an unchanged export is
   replaced; (c, ALB-S3) `--replace-changed` lets the named file through; the plant that ignores the option turns it red;
-  (d, ALB-S4) an unlisted file with an export's name is refused.
+  (d, ALB-S4) an unlisted file with an export's name is refused; (e, ALB-S5, Windows and macOS) a listed file saved under
+  other letter case on a drive that ignores case is refused as changed and kept (red at 36e3411452, green at bf9b1a1734).
 
 ### Key Entities
 
