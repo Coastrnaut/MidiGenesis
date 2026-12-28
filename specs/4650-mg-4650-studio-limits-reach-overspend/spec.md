@@ -55,8 +55,23 @@ recorded as a reversible lead decision. Six answers: the sixth (songs without a 
   that window only, once; it also starts the window's own count again (otherwise that window's count would refuse at once).
   Offering the button inside the refusal itself is a later item (MG-5281); the refusal names the page and the button.
 - Q: How does the person get room again when the song's total has reached a limit? → A: by raising the limit where it was set
-  (the refusal names the page: Provider studio "Cost and budget" or AI settings "Provider parameters", as MG-4735 names it). The
-  studio has no renewal action today; one is proposed as a follow-up id (new words and a confirmation), not built here.
+  (the refusal names the page: Provider studio "Cost and budget" or AI settings "Provider parameters", as MG-4735 names it), or
+  by pressing Start a new count beside it (ruling 481, FR-016). The studio has no renewal action today; one is proposed as a
+  follow-up id (new words and a confirmation), not built here.
+- Q: A second window has the song open read-only, so it can't write the song's ledger: what may it send? (outside reading of
+  12-28, finding 1; ruling 483) → A: nothing to a model paid per request that would send the song (Generate > Compose, the AI
+  song flow, the Composer session, AI verbs): it is refused before anything is held, and the sentence says why and how to send
+  (from the window that can write the song, or after closing that one). A model on this computer and the Claude Code
+  subscription are not paid per request and are not touched; the connection test and Check status don't belong to a song and
+  stay allowed, counted in that window.
+- Q: The clock was ahead when the count's start was kept or when Start a new count was pressed, and is right now: is the song
+  locked until that time comes? (finding 2; ruling 484) → A: no. Start a new count is placed in the song's record by the number
+  of attempts each period held when it was pressed and the number of renewals then, so what stands after the press counts,
+  whatever any clock says; a renewal stored after the press makes the newest of the renewal and the kept moment govern again.
+  Where only a time says where the count starts (the kept moment, a stored renewal), a clock behind it still refuses, and the
+  sentence names Start a new count as the way out. A press stored before this rule has no place and counts by its time.
+- Q: Does Start a new count also start the Provider studio's finished test batches again? (finding 3; ruling 485) → A: yes,
+  "this window starts again at 0" holds for them too; a batch that is still open keeps counting, as a request on its way does.
 - Q: Which limits are checked against the song's total? → A: the same ones the window checks today: the stricter of the two pages
   for requests, total tokens (input plus output) and cost (MG-4735). The window's own count stays as it is; a request must pass both.
 - Q: Which profile id does a row name? → A: the MG-483 id of the provider the send goes to, derived from its kind, address and
@@ -72,7 +87,7 @@ recorded as a reversible lead decision. Six answers: the sixth (songs without a 
 
 The person set a cost limit of 2.00 and a request limit of 10. Earlier studio windows of the same song spent 1.80 and 9 requests.
 They close the studio and open the song again. The next paid request that would cross either limit is not sent, and the person is
-told which limit stopped it and where to change or renew it.
+told which limit stopped it, where to raise it, and that Start a new count beside it counts the song from 0 again.
 
 **Why this priority**: it is the money rule: a restart never makes room for more money.
 
@@ -86,11 +101,23 @@ stand-in provider counting 0 requests.
    reservation still fits, **Then** it is sent as today and its period keeps its own rows.
 2. **Given** earlier windows of the song spent so much that the reservation of the next request would cross a limit of the person,
    **When** a new window is asked to send it, **Then** nothing is sent, nothing is reserved, and the person sees which limit
-   (requests, tokens or cost), what was spent since the last renewal, and where to change the limit or renew the period.
+   (requests, tokens or cost), what the song used since its count started (FR-014), where that limit is set, that raising it
+   gives room, and the button Start a new count beside it.
 3. **Given** two windows of the same song are open, **When** both send, **Then** each request is checked against everything
-   reserved and spent in both windows' periods since the last renewal, so together they never cross the limit.
+   reserved and spent in both windows' periods since the song's count started, so together they never cross the limit. When the
+   second window has the song open read-only, it sends nothing to a model paid per request and says why (FR-017).
 4. **Given** a renewal (MG-494, `budget.renewed`) of a studio period is stored after the earlier windows, **When** a new window
    sends, **Then** only what was reserved and spent since that renewal counts, plus reservations still open from before it.
+5. **Given** the song's total has reached a limit, **When** the person presses Start a new count beside the limits, **Then** the
+   next request of that song (and of that window's own count, finished test batches included) is counted from 0 again; an open
+   reservation or an open batch still counts, and another song's count is unchanged (FR-016).
+6. **Given** a song with paid requests from before this update, **When** the studio first checks the person's limits for this
+   way, **Then** that moment is kept beside the person's settings and nothing from before it counts; a later change of a limit
+   never moves it (FR-014).
+7. **Given** this computer's clock is behind the kept moment or a stored renewal, **When** a paid request is asked for,
+   **Then** nothing is sent or reserved, and the sentence says the clock is behind and names setting it right or Start a new
+   count; **Given** the clock is right again after a press made while it was ahead, **When** a paid request is asked for,
+   **Then** only the requests stored after the press count (ruling 484).
 
 ---
 
@@ -138,17 +165,27 @@ is sent, with its reason; the stand-in counts 0 requests.
   same stored total; no change of a limit starts a new count (ruling 481). Raising one gives room by itself.
 - A limit set for the first time where none was: the count runs from the kept moment (c), not from the change (FR-014).
 - "Start a new count" with no song that has a stored record open in that window: nothing changes and the page says so.
-- The clock is behind a kept moment or the song's newest Start a new count: refused, never room (ruling 480 point 4).
+- The clock is behind a kept moment or a stored renewal: refused, never room (ruling 480 point 4); the sentence names Start a new
+  count, which counts from its place in the song's record and so is a true way out (ruling 484). A clock set back behind a press
+  makes no room either: the requests after the press still count.
 - A song without a workspace has no stored ledger: known limit (Clarifications); the window's own count still holds.
-- A read-only window sends nothing paid already; nothing changes there.
+- A second window has the song open read-only: it sends nothing to a model paid per request and says why (FR-017, ruling 483);
+  a model on this computer, Claude Code, the connection test and Check status are not touched.
+- The song folder is copied, or an older backup of it is restored: the copy carries what the song had used and then counts on
+  its own, so each copy has the remaining room again; a restored older backup lacks the requests made after it. Both are known
+  limits (finding 4), named in the guide.
+- Finished test batches of the Provider studio fill the window's own limit: Start a new count starts them again too; an open
+  batch keeps counting (ruling 485).
+- A refusal about the count file names its full path on the page; where the song keeps that sentence (the Composer session's
+  record, the run log) the path is left out, because it holds the person's user name (FR-018).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Before a paid request is reserved, the person's limits (requests, total tokens, cost; the stricter of the two pages,
-  MG-4735) MUST be checked against everything reserved and spent in all studio periods of the song since the newest renewal of a
-  studio period (all of them when there is none), plus reservations still open, plus the request's own reservation.
+  MG-4735) MUST be checked against everything reserved and spent in all studio periods of the song since the start of the song's
+  count (FR-014), plus reservations still open, plus the request's own reservation.
 - **FR-002**: A request that would cross a limit MUST NOT be reserved or sent; the person MUST be told which limit, what this song
   has used of it since the count started and the page where that limit is set.
 - **FR-003**: Each window MUST keep its own period for its rows (MG-833); only the check spans the periods.
@@ -172,15 +209,25 @@ is sent, with its reason; the stand-in counts 0 requests.
 - **FR-014**: The song's total MUST count only attempts created at or after the newest of (a) the song's newest renewal, (b) the
   song's newest Start a new count (FR-016), and (c) the moment this studio first checked the person's limits for this way, kept
   beside the person's settings; a missing kept moment is written at that check (so history before the update never counts, and
-  a deleted file makes room once), and no change of a limit moves it (ruling 481). A kept moment that can't be read, or a clock
-  behind (b) or (c), MUST refuse with its cause and reserve nothing; open reservations count whenever made (FR-004).
+  a deleted file makes room once), and no change of a limit moves it (ruling 481). (b) is placed in the song's record, not on
+  the clock: the press stores the number of attempts each studio period held and the number of renewals then, and while no
+  renewal came after it, the attempts after those places count (ruling 484). A kept moment that can't be read, or a clock behind
+  (a) or (c) where it decides the start, MUST refuse with its cause, name Start a new count as a way out, and reserve nothing;
+  open reservations count whenever made (FR-004).
 - **FR-015**: Every refusal by the song's total MUST name the way out: the page where the limit that refused is set, that raising
   it there gives room, or the button Start a new count beside it, in the words of that control.
 - **FR-016**: Both pages (Provider studio "Cost and budget", AI settings "Provider parameters") MUST show "Start a new count"
   beside the limits, with the sentence of what it does shown before it is pressed. Pressing it MUST store one restart of the count
-  in the song open in that window (a person's act, recorded in the song's ledger) and start that window's own count again; another
+  in the song open in that window (a person's act, recorded in the song's ledger) and start that window's own count again,
+  finished test batches of the Provider studio included (an open batch keeps counting; ruling 485); the text under the limits
+  names the start of the count of the way that is selected (finding 9); another
   song's count MUST NOT change. With no song that has a stored record open, nothing changes and the page says so. Opening or
   closing a page MUST NOT start anything.
+- **FR-017**: In a window where the song is open read-only, a request that would send the song to a model paid per request
+  MUST be refused before anything is held, naming why and how to send (ruling 483); a model on this computer, the Claude Code
+  subscription, the connection test and Check status MUST NOT be touched.
+- **FR-018**: A limit sentence that the song keeps (the record of roles a limit stopped, the run log) MUST NOT hold the path of
+  the count file; it names "song-limit-count.txt beside the studio settings" instead (finding 8).
 - **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,
   words, what it said before) before it joins.
 
@@ -192,7 +239,8 @@ is sent, with its reason; the stand-in counts 0 requests.
   like a renewal it only moves the start of the song's count, and only for that song.
 - **Kept first-check moment**: per way (Claude, local model), beside the person's settings; written once, never moved by a
   change of a limit.
-- **Song total since renewal**: the sum of requests, tokens and cost of all studio periods of the song after the last renewal,
+- **Song total since the count started**: the sum of requests, tokens and cost of all studio periods of the song since the
+  start of FR-014 (the newest press by its place, else the newest of the renewal and the kept moment),
   counted by the ledger's own rule (open reservations at their reservation, unknown costs never as zero).
 
 ## Success Criteria *(mandatory)*
@@ -205,8 +253,8 @@ is sent, with its reason; the stand-in counts 0 requests.
 - **SC-003**: Two windows of one song, each asking for one request at the same moment with room for exactly one, never reserve two:
   0 of 20 runs end with more reserved than the limit allows.
 - **SC-004**: 1 of 1 attempt row and 1 of 1 audit row of a send through a profile name its profile id.
-- **SC-005**: Each behaviour requirement (FR-001..FR-008, FR-010..FR-012) has a planted fault that its own test turns red
-  (record-only limits among them); FR-009 and FR-013 are checked by reading.
+- **SC-005**: Each behaviour requirement (FR-001..FR-008, FR-010..FR-012, FR-014..FR-018) has a planted fault that its own test
+  turns red (record-only limits among them); FR-009 and FR-013 are checked by reading.
 - **SC-006**: With 1,000 earlier studio periods planted, one reservation still takes under one second.
 
 ## Assumptions
