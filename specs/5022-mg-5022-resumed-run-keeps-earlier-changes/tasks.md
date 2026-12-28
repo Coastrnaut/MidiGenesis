@@ -45,7 +45,7 @@
 ## Phase 6: Polish
 
 - [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, and one for each of T013 to T023: 13 in all, in src/gui/composer_session.cpp (SC-004)
-- [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: the four texts of FR-009, listed for the owner
+- [x] T011 (`closeout/converge-small-g14.md` at df291d4928, by reading; the four texts approved on 2026-12-27) Read the diff for new visible wording in src/gui/composer_session.cpp: the four texts of FR-009, listed for the owner
 - [x] T012 (`closeout/boxes-gate12.md` at 6ce317f03b; all backlog.mg4749.*, test_mg4147_approval_draft and backlog.mg_4147.ac01 to ac03 green in gate 11, MG-1807 run 20261228T052659Z) The tests of MG-4749 and MG-4147 stay green (tests/gui/test_run_controls_stop_sends.cpp, tests/gui/test_mg4147_approval_draft.cpp)
 
 ## Phase 7: After the outside reading of 2026-12-26
