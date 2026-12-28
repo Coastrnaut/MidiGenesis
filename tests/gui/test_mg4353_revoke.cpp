@@ -461,8 +461,8 @@ struct OpenBatch {
         QVERIFY(button("studioBatchCollect")->isEnabled() && button("studioBatchStop")->isEnabled());
         asked = 0;
     }
-    // A batch that an earlier program sent, while the open song has no folder. MG-4707, ruling 369: a new request waits then; what is
-    // with the provider already can be asked for. Asked once here (it isn't finished yet), which gives the consent that is revoked.
+    // A batch that an earlier program sent, while the open song has no folder: a guard, no way of a person, who opens the batch's own song.
+    // MG-4707, rulings 369 and 513: the folder rule holds a new request, never Collect or Stop. Asked once here (it isn't finished yet), which gives the consent that is revoked.
     void sentBefore() {
         ready();
         ai::BatchRecord r;

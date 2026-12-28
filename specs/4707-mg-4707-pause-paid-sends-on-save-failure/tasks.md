@@ -85,6 +85,8 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 - [ ] T040 [US3] FR-007, FR-009 (lead's question, 2026-12-28): a Resume in a read-only song, or while saving fails, is refused before any question;
   the person reads that the stored answers stay in the song and how to go on (`ComposerSessionService::resumeRun`). Test:
   `TestMg4765ResumeModel::resumeWaitsForASong` (two rows; afterwards the run goes on and no answer is asked for twice).
+- [ ] T041 Fourth outside reading of 2026-12-28 (W1, W2, R1): a Resume in a damaged song names the damage first; the read-only sentence also names closing
+  the song in the other program; FR-010 says how a batch is reached. Test: `TestMg4783CrashSaysSent::resumeInADamagedSong`.
 
 ## How to go on (2026-12-27)
 

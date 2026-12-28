@@ -2702,11 +2702,17 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                           : tr("Not resumed: %1 changes of the last AI answer are not saved in the song yet. Approve or reject them, or resume when "
                                "the song can be saved. Nothing was sent.").arg(unsavedAnswers()));
     // MG-4707 FR-007, FR-009: before any question; start() would refuse it too, but not say what becomes of the answers (owner wording, draft).
+    // A damaged song is open read-only too; another window or folder doesn't help then, so the damage is named first (MG-4049).
+    if (const QStringList& damage = doc_->songDamage().problems; resume_->params.useProvider && !damage.isEmpty())
+        return refuse(tr("Not resumed: the song file is damaged (%1), so nothing is stored into it and a new answer could not be saved. You can restore "
+                         "a backup as a new workspace (File > Restore Backup as New Workspace) or save a recovery copy (Edit > Save Recovery Copy). "
+                         "Nothing was sent.").arg(damage.front()));
     if (resume_->params.useProvider && !doc_->mayStartPaidWork())
         return refuse(doc_->workspaceReadOnly()
                           ? tr("Not resumed: this song is open read-only in this window, so a new answer could not be saved. The answers that this run "
                                "already has stay in the song and are not asked for again. If another window or program has the song open, resume "
-                               "there; otherwise open the song from a folder you can write to, then resume. Nothing was sent.")
+                               "there, or close it there and open the song here again; otherwise open the song from a folder you can write to, then "
+                               "resume. Nothing was sent.")
                           : tr("Not resumed: saving the song is failing, so a new answer could not be saved. The answers that this run already has "
                                "stay in the song and are not asked for again. Retry the save (Edit > Retry save, or the save status), then resume. "
                                "Nothing was sent."));

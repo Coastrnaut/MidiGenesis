@@ -295,8 +295,9 @@ private slots:
         QVERIFY(!batchFolder(two).exists());
     }
 
-    // MG-4707, ruling 369: a new request at Claude waits while the open song has no folder. A batch that an earlier program sent is no new
-    // request: after a restart, with nothing checked or sent first, it is collected or stopped, also when the open song has no folder.
+    // MG-4707, rulings 369 and 513: a new request at Claude waits while the open song has no folder. A batch that an earlier program sent is no
+    // new request: after a restart the person opens the batch's own song and collects or stops it, with nothing checked or sent first ("in its
+    // song"). The other rows are a guard, no way of a person (the window never gives up a song's folder): the folder rule doesn't stop either button.
     void batchSentBeforeIsReachedWithoutAFolder_data() {
         QTest::addColumn<bool>("stop");
         QTest::addColumn<bool>("folder");

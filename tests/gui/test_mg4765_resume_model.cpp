@@ -1368,7 +1368,7 @@ void TestMg4765ResumeModel::resumeWaitsForASong() {
     }
     const QString said = service(s)->statusText();
     QVERIFY2(said.contains("The answers that this run already has stay in the song and are not asked for again."), qPrintable(said));
-    QVERIFY2(said.contains(readOnly ? "resume there; otherwise open the song from a folder you can write to" : "Edit > Retry save"), qPrintable(said));
+    QVERIFY2(said.contains(readOnly ? "resume there, or close it there and open the song here again; otherwise open the song from a folder you can write to" : "Edit > Retry save"), qPrintable(said));
 
     if (readOnly) {
         s.w.reset();
