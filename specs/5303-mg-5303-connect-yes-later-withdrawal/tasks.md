@@ -14,7 +14,7 @@
 - [ ] T003 [P] [US1] The same file: `aWithdrawalBetweenLookAndSavingWins`. The withdrawal comes while the key is written (`MemoryStore`, a hook): the same outcome, key put back; with a key store that then refuses to put it back: MG-4855's text with the withdrawal in its brackets (FR-002, FR-003, FR-006)
 - [ ] T004 [P] [US1] The same file: `aWithdrawalThatCouldNotBeStoredHoldsToo`. A plain file has the folder's name: withdrawn after the yes, not connected; before the yes, connected (FR-004)
 - [ ] T005 [P] [US1] The same file: `inDoubtNothingIsSaved`. The record unreadable at the yes and readable at the saving; an entry after the yes that is damaged; numbers missing: not connected, today's text; a permission that is stored and counts: connected (FR-005)
-- [ ] T006 [P] [US2] The same file: `onlyALaterWithdrawalOfThisPermissionStopsIt`. Withdrawn before the yes, another model, Claude Code only, a newer "always" from another window: connected and counting (FR-002, FR-004, SC-002)
+- [ ] T006 [P] [US2] The same file: `onlyALaterWithdrawalOfThisPermissionStopsIt`. Withdrawn before the yes, another model, Claude Code only, a newer "always" from another window, and entries missing at the end of the record before the press (the gap is closed): connected and counting (FR-002, FR-004, SC-002)
 - [ ] T007 [P] [US1] tests/core_standalone/claude_connect_check.cpp: the yes is noted before the first page is asked, once for each `connect`, and not without the person's consent; a withdrawal found before the key: no further call; found at the permission: rollback; every other fault as today
 - [ ] T008 [P] [US2] tests/gui/test_connect_claude_dialog.cpp: the yes is noted at the press, on the window's thread, before the first page is asked, and once more at "Use (model)"; the window shows the text of FR-006
 
@@ -33,7 +33,7 @@
 **Goal**: FR-001 (second press), FR-004, FR-007. **Independent test**: T006 and T008.
 
 - [ ] T014 [US2] src/gui/connect_claude_dialog.cpp: note the yes in `startConnect` and `acceptOffered` (depends on T012)
-- [ ] T015 [US2] tests/tools/real_validation.cpp: one line before `validate` in `connect` (depends on T012)
+- [ ] T015 [US2] tests/tools/real_validation.cpp: one line before `validate` in `connect` (depends on T012). No test of its own: the client asks a live provider and has a consent file of its own that nobody else writes; its connect tests with a stand-in run in the gate as before
 
 ## Phase 5: Proof and join
 
