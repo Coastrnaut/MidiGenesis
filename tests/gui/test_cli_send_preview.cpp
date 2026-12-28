@@ -204,17 +204,19 @@ private slots:
         for (const bool beside : {false, true}) {  // in the window's thread, and in the send's own as in the studio
             auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
             QVERIFY(p.ok());
-            CliSendPreviewDialog dlg(*route, p.value());
-            dlg.setSynchronous(!beside);
-            dlg.setAutoUsageRead(false);
             bool pressed = false;
-            dlg.setLastCheck([&pressed]() -> Status {
+            const auto check = [&pressed]() -> Status {
                 if (!pressed) {  // the question at the press
                     pressed = true;
                     return okStatus();
                 }
                 return Status::fail("x.locked", "LEAD is locked");
-            });
+            };
+            p.value().lastCheck = check;  // the route asks it right before the start; the window hands it over, as cli_verb_transport.cpp does
+            CliSendPreviewDialog dlg(*route, p.value());
+            dlg.setSynchronous(!beside);
+            dlg.setAutoUsageRead(false);
+            dlg.setLastCheck(check);
             dlg.enterReading(40, 30);
             (void)dlg.pressSend();
             QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
