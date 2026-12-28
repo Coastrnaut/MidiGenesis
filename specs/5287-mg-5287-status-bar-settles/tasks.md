@@ -21,7 +21,10 @@ registered and red, 6 of 8 failed in each, every failure a count above the bound
 text check passed, so the texts of today's code match the rule). Earlier red logs: `red-run.log` (55fafdbce7: also red, but
 three test faults, a "wide" of 1600 px that is narrow at the test font, a window width check of 440 px the window can't reach
 (least 870 px), a font step that changed nothing) and `red-run-2.log` (e6c4ef1dd4: the font step still too small); the
-test was corrected after each, before the repair.
+test was corrected after each, before the repair. T006 from `green-build.log` (fa51d8eba2, repair.patch with the font in
+the key, built without a warning); T007 from `syntax-repair-draft.log` (the patch before the font line) and `green-build.log`
+(the final file compiled, 0 warnings); T008 from `green-run.log` and `green-run-2.log` (1937c3b4d8: 8 of 8 in both names,
+every count 0, the studio window 870 px, its bar compact, 0 layouts of any widget); T011 from `t011-reread.log`.
 
 ## Phase 2: Foundational
 
@@ -43,15 +46,15 @@ each show or change, and checks every control's texts against the rule in contra
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] In `src/gui/status_bar_fit.cpp`: build the fit key (data-model.md: the content width; for each counted widget its address, visibility, size hint width and minimum size hint width; for each opted-in control its address, full text, short text, rank, shown text and shown short); take it at the end of each fit; return at the start of `fit()` when the key is the same as the stored one (FR-004); the texts rule itself unchanged (FR-002)
-- [ ] T007 [US1] Syntax check `src/gui/status_bar_fit.cpp` and the test through the quick pool; log `syntax2.log`
-- [ ] T008 [US1] Green run: the same selection as T005 after the repair; every slot passes, each count at most 5; log `green-run.log` (SC-001..SC-004)
+- [X] T006 [US1] In `src/gui/status_bar_fit.cpp`: build the fit key (data-model.md: the content width; for each counted widget its address, visibility, size hint width and minimum size hint width; for each opted-in control its address, full text, short text, rank, shown text and shown short); take it at the end of each fit; return at the start of `fit()` when the key is the same as the stored one (FR-004); the texts rule itself unchanged (FR-002)
+- [X] T007 [US1] Syntax check `src/gui/status_bar_fit.cpp` and the test through the quick pool; log `syntax2.log`
+- [X] T008 [US1] Green run: the same selection as T005 after the repair; every slot passes, each count at most 5; log `green-run.log` (SC-001..SC-004)
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
 - [ ] T009 Area tests (cycle-time rule 2b, touched `tests/gui` and `src/gui`): first the tests of the bar's controls (`test_ai_activity_view`, `test_ai_connection_wiring`, `test_connection_status_indicator`, `test_storage_status`, `test_studio_storage`, and the factory batch tests), then every test registered from `tests/gui` (the `mg_studio_tests` programs and their ledger names), offscreen, `--timeout 900`, selected by name, outside the E list; log `area-run.log`
 - [ ] T010 `ctest --preset agent-ninja-product` is the gate's (CMake changed by T003); left to the integration build and the gate, named in the report
-- [ ] T011 Re-read the places listed in plan.md "Same pattern elsewhere" at the branch tip and correct the table if a line moved or a place was added (FR-005); none of them is changed
+- [X] T011 Re-read the places listed in plan.md "Same pattern elsewhere" at the branch tip and correct the table if a line moved or a place was added (FR-005); none of them is changed
 - [ ] T012 Renew the generated lists in a separate last commit, if any list names test programs or ledger test names
 
 ## Dependencies & Execution Order
