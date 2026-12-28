@@ -64,6 +64,8 @@ struct Rig {
         roll = w->studioShell()->layeredRoll();
     }
     bool attach() {
+        // MG-4349: the song shown has unsaved changes, so the window asks first. The person discards them.
+        w->document()->setOtherSongQuestion([] { return okStatus(); });
         if (!w->document()->attachWorkspace(dir.filePath("song")).ok()) return false;
         w->document()->loadSong(twoTracks(), QStringLiteral("fixture"));
         return true;
@@ -132,25 +134,30 @@ struct Rig {
         w->discardSelectionProposal();
         return t;
     }
+    // Looks until the dialog is open, so a late dialog never waits for an answer; the timer ends with the function.
     StableId privatePreset() {
         StableId got = 0;
-        QTimer::singleShot(0, w.get(), [&] {
+        QTimer look;
+        QObject::connect(&look, &QTimer::timeout, &look, [&] {
             if (auto* d = qobject_cast<PrivateMarksDialog*>(QApplication::activeModalWidget())) {
                 if (auto* item = d->tracksBox()->currentItem()) got = static_cast<StableId>(item->data(Qt::UserRole).toULongLong());
                 d->reject();
             }
         });
+        look.start(20);
         (void)choose("actionPrivateParts");
         return got;
     }
     StableId mergeTrack() {
         StableId got = 0;
-        QTimer::singleShot(0, w.get(), [&] {
+        QTimer look;
+        QObject::connect(&look, &QTimer::timeout, &look, [&] {
             if (auto* d = qobject_cast<MergeDialog*>(QApplication::activeModalWidget())) {
                 got = d->activeTrack();  // the track "Active track only" merges
                 d->reject();
             }
         });
+        look.start(20);
         (void)choose("actionMergeFromBranch");
         return got;
     }

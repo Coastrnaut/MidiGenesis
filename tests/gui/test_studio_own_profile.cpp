@@ -219,11 +219,14 @@ private slots:
     void keyTextsNameTheStoreInUse() {
         const QString computers = "Credential Manager", memory = "this studio's memory (forgotten when it closes)";
         QStringList all, named;
-        (void)start(QStringList{"--smoke-test"} + profile(), [&](MainWindow& w) { all = keyTexts(w, &named); });
+        QString agreed;  // what the person agrees to in the Connect Claude window
+        (void)start(QStringList{"--smoke-test"} + profile(), [&](MainWindow& w) { all = keyTexts(w, &named), agreed = ConnectClaudeDialog::consentStatement(); });
+        QVERIFY(!agreed.contains(computers));
         QVERIFY2(all.size() > 100, qPrintable(all.join('\n')));
         for (const QString& text : all)
             QVERIFY2(!text.contains(computers) && !text.contains("credential-manager"), qPrintable(text));
         QCOMPARE(named.size(), 7);
+        named << agreed;
         for (const QString& text : named) QVERIFY2(text.contains(memory), qPrintable(text));
         QVERIFY2(all.filter("the selected key in " + memory + " is not stored any more").size() > 0, "the note about the chosen key");
         QVERIFY2(all.filter("Switched to the key in " + memory).size() > 0, "the notice of the choice");

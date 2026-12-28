@@ -520,6 +520,7 @@ const Question kQuestions[] = {
     {"gui/side_by_side_panel.cpp", "Promote candidate", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/storage_dialog.cpp", "Remove candidates", "No", Kind::Risky, "removeCandidates"},
     {"gui/storage_dialog.cpp", "Remove candidates", "No", Kind::Risky, "test_studio_storage::leftOverChangesAskAgain"},  // the second question
+    {"gui/studio_start.cpp", "QApplication::applicationName()", "message", Kind::Message, "", "auto"},
     {"gui/template_panel.cpp", "Replace the brief?", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/track_manager_panel.cpp", "Remove track", "no", Kind::Risky, "source only: no send, consent or paid work", "no"},
     {"gui/transcript_controls.cpp", "Delete transcripts", "No", Kind::Risky, "source only: no send, consent or paid work"},
@@ -1366,6 +1367,7 @@ void TestSafeQuestions::localModelOffer() {
                 auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
                 QVERIFY(wiring && wiring->cliRoute() && wiring->cliRoute()->choose(true).ok());
             }
+            conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
             conn->setDetectRunner([](const qt::LocalDetectOptions& opt, const std::atomic<bool>&) {  // scripted: no socket
                 qt::LocalModelOffer offer;
                 offer.model.id = offer.model.displayName = QStringLiteral("test/mock-local-27b");

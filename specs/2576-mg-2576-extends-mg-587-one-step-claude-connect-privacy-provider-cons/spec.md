@@ -30,11 +30,11 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 Decided by the engineering lead (T014 and the retired-model repair, which also covers MG-4587); the question's wording is on the
 owner's list.
 
-- Q: May Connect AI look for a model server on this computer before the person agrees? → A: No. It asks first: "Look for a local
-  model on this computer (127.0.0.1 only)? Nothing is contacted until you choose Allow." with "Allow" and "Do not allow";
+- Q: May Connect AI look for a model server on this computer before the person agrees? → A: No. It asks first: "Look for an AI
+  model that runs on this computer? Only this computer is checked, and nothing is contacted until you choose Allow. Allow covers this look only." with "Allow" and "Do not allow";
   "Do not allow" is preselected. Not allowing goes on to connecting Claude; the answer is not stored.
 - Q: Does a model count as retired when only its retirement date in the kept list has passed? → A: Yes, from the day after that
-  date (UTC). The text then says "was due to retire on <date>". A missing or unreadable date counts as not stated. Such a model is
+  date (UTC). The text then says "was due to retire on <date>, so it won't be used." instead of "is retired. Nothing was sent.". A missing or unreadable date counts as not stated. Such a model is
   never offered.
 - Q: What happens when the answer to the announcement cannot be saved? → A: The window says so, names the model that is still saved
   and that nothing was sent.

@@ -1433,10 +1433,10 @@ void TestVerbReplyKept::stoppedCodeSendKeepsThePlace() {
         QVERIFY(panel.prepareAiBrief());
         QVERIFY(!panel.confirmSend());
         const QString text = panel.statusText();
-        QVERIFY2(text.contains("proof_e.send_cancelled"), qPrintable(text));
-        QVERIFY2(text.startsWith(QStringLiteral("Call 1 was started with Claude Code and counts as a call. ") +  // MG-4865
-                                 (reply == Reply::None ? QStringLiteral("The AI brief did not arrive (") : QStringLiteral("The AI brief was not used ("))), qPrintable(text));
-        const QString end = saved ? lastWords(file) : reply == Reply::NotSaved ? QStringLiteral(" The reply could not be saved.") : QStringLiteral("It is not resent.");
+        QCOMPARE(panel.run()->code, std::string("proof_e.send_cancelled"));
+        const QString said = QStringLiteral("Cancelled. It is never sent again. Press \"Close the open send\" when you have checked it.");  // MG-5256
+        QVERIFY2(text.startsWith(QStringLiteral("Call 1 was started with Claude Code and counts as a call. ")) && text.contains(said), qPrintable(text));  // MG-4865
+        const QString end = saved ? lastWords(file) : reply == Reply::NotSaved ? QStringLiteral(" The reply could not be saved.") : said;
         QVERIFY2(text.endsWith(end), qPrintable(text));
         QCOMPARE(panel.replyFolderButton()->isHidden(), !saved);
     }

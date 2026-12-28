@@ -141,6 +141,9 @@ Result<BriefTicket> saveForDispatchAndRecord(ws::WorkspaceService& service, std:
     auto ticket = saveForDispatch(service, branch, b);
     if (!ticket.ok()) return ticket.error();
     auto rec = recordPrompt(service, branch, b, source);
+    if (!rec.ok() && rec.error().code == "composer.history.full")  // MG-5256: the owner's words
+        return err(rec.error().code, "The brief is saved as a draft, but the history is full (" + std::to_string(kMaxPromptHistory) +
+                                         " entries): delete entries you no longer need, then ask again.");
     if (!rec.ok())
         return err(rec.error().code, "The brief is saved as a draft, but it could not be listed in the history: " + rec.error().message);
     return ticket;

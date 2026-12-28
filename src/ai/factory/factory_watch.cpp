@@ -26,7 +26,7 @@ std::mutex& fileMutex() {
     return m;
 }
 
-std::mutex& lockMutex() {  // runner.lock only, so that its waits hold up no log line; never held while waiting for a held file
+std::mutex& lockMutex() {  // runner.lock only, so that its waits hold up no log line; only takeRunnerLock may wait for a held file with it (up to 2.5 s)
     static std::mutex m;
     return m;
 }
@@ -166,7 +166,7 @@ private:
 Status busyWith(const fs::path& run, const Result<Json>& lock) {
     if (!lock.ok() && lock.error().code == "factory.lock_held")
         return Status::fail("factory.runner_busy", pathToUtf8((run / "runner.lock").make_preferred()) +
-                                                       " can't be read, because another program has it open; nothing was sent. Start the run again when the file is free.");
+                                                       " can't be opened now, because another program has it open; nothing was sent. Start the run again when the file is free.");
     if (!lock.ok()) return Status::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
     return Status::fail("factory.runner_busy", "runner " + std::to_string(lock.value()["pid"].asInt()) + " on " + lock.value()["host"].asString() +
                                                    " holds this run; nothing was sent");

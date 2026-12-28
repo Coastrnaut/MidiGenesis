@@ -153,16 +153,14 @@ Result<StudioProfile> openStudioProfile(const QString& folder) {
     const std::vector<fs::path> persons = personsPlaces();
     for (const QString& place : places) {
         const auto real = resolved(toPath(place));
-        if (!real) return refused("profile.folder", p.folder, QStringLiteral("it cannot be found out where it leads"));
+        if (!real) return refused("profile.folder", p.folder, QStringLiteral("MidiGenesis can't tell where this folder leads"));
         for (const fs::path& own : persons)
             if (overlap(*real, own)) return refused("profile.persons_place", p.folder, QStringLiteral("it holds or lies in a folder where the studio keeps your own things"));
     }
     for (const QString& place : places) {
-        if (QFileInfo::exists(place) && !QFileInfo(place).isDir())
-            return refused("profile.folder", p.folder, QDir::toNativeSeparators(place) + QStringLiteral(" is a file"));
-        if (!QDir().mkpath(place)) return refused("profile.folder", p.folder, QDir::toNativeSeparators(place) + QStringLiteral(" cannot be made"));
+        const bool made = QDir().mkpath(place);  // false for a file of that name
         QTemporaryFile probe(QDir(place).filePath(QStringLiteral("profile-check-XXXXXX")));  // taken away again at once
-        if (!probe.open() || probe.write("x") != 1 || !probe.flush())
+        if (!made || !probe.open() || probe.write("x") != 1 || !probe.flush())
             return refused("profile.folder", p.folder, QStringLiteral("nothing can be written in ") + QDir::toNativeSeparators(place));
     }
     p.keys = std::make_shared<MemoryKeyStore>();

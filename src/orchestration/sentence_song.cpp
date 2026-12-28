@@ -144,11 +144,12 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
                 return R::fail(run.code, "the " + send.step + " send was stopped: " + d.reply + "; it is never resent, and the person closes it");
             }
             run.code = "proof_e.send_cancelled";
-            if (d.requestLeft) return R::fail(run.code, ai::verbs::cancelledAfterSend() + " The " + send.step + " send is never resent, and the person closes it");  // MG-4784
+            if (d.requestLeft) return R::fail(run.code, kSendCancelled);  // MG-4784, MG-5256
             return R::fail(run.code, "the " + send.step + " send was cancelled after it started; it is never resent, and the person closes it");
         case cp::DispatchStatus::Failed:
             run.outcome = "failed";
-            run.code = "proof_e.send_failed";
+            run.code = d.code.empty() ? "proof_e.send_failed" : d.code;
+            if (!d.code.empty()) return R::fail(run.code, d.reply);  // MG-4969: another model answered; the words name both
             return R::fail(run.code, "the backend refused or failed the " + send.step + " send; nothing is resent or switched");
     }
     if (d.reply.size() > replyLimit) {
@@ -539,6 +540,13 @@ Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service) {
 
 Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, const ws::Actor& person) {
     return cp::closeOpenSend(service, send.branch, send.run, person);
+}
+
+std::string closedSendsText(int closed, int left) {
+    std::string text = "Closed " + std::to_string(closed) + (closed == 1 ? " send" : " sends") + " whose outcome is not known. ";
+    if (left > 0 && left < closed) text += std::string(ai::verbs::kMayBeCharged) + " ";  // not known of all of them
+    else if (left > 0) text += closed == 1 ? "It had already been sent, so it may still be charged. " : "They had already been sent, so they may still be charged. ";
+    return text + "Nothing was sent again; you can start a new run.";
 }
 
 }  // namespace mg::orch::sentence

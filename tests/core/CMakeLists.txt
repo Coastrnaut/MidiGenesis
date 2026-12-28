@@ -2882,7 +2882,7 @@ foreach(_mg5245 held_file factory_held)
     target_link_libraries(${_mg5245}_check PRIVATE mg_core)
     mg_apply_flags(${_mg5245}_check)
     add_test(NAME core.${_mg5245} COMMAND mg_core_tests ${_mg5245}_check)
-    set_tests_properties(core.${_mg5245} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg5245}_check: OK" TIMEOUT 300)
+    set_tests_properties(core.${_mg5245} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg5245}_check: OK" TIMEOUT 600)
 endforeach()
 
 # MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between

@@ -15,6 +15,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "../ai/budget/budget_mock.h"
@@ -345,7 +346,11 @@ void errorsThatNameTokens() {
             same(w.input, std::max(estimate, in), what + ", window's input tokens");
             same(w.output, std::max<std::int64_t>(1000, out), what + ", window's output tokens");
             check(w.record.has_value(), what + ": a cost record");
-            if (w.record) same(w.record->bookedMicros.value_or(-1), expected, what + ", the request's cost record");
+            if (w.record) {
+                same(w.record->bookedMicros.value_or(-1), expected, what + ", the request's cost record");
+                same(w.record->tokens.at("input").value.value_or(-1), std::max(estimate, in), what + ", the request's cost record, input tokens");
+                same(w.record->tokens.at("output").value.value_or(-1), std::max<std::int64_t>(1000, out), what + ", the request's cost record, output tokens");
+            }
             same(keyBooks(answer), expected, what + ", key");
             const Song s = songBooks(answer);
             same(s.cost, expected, what + ", song");
@@ -456,7 +461,8 @@ void oneGoodCount() {
         same(windowBooks(cut).cost, worstOf(q), "an answer that broke off, window");
     }
     // A request of a batch (its item: at most 100 output tokens).
-    for (const auto& [in, out] : {std::pair{20'000, 0}, std::pair{0, 300}, std::pair{1, 1}}) {
+    for (const auto& [in, out, failedItem] : {std::tuple{20'000, 0, false}, std::tuple{0, 300, false}, std::tuple{1, 1, false},
+                                              std::tuple{20'000, 0, true}, std::tuple{0, 300, true}}) {
         namespace batch = mg::test::batch;
         batch::MockRoute route;
         ai::BudgetLedger ledger;
@@ -467,11 +473,18 @@ void oneGoodCount() {
         const auto held = sender.openWorst();
         auto answer = batch::answer("one", in, out);
         answer.usage.reported = false;
+        if (failedItem) {  // an error that names tokens (FR-016), also at Claude's own address
+            auto f = fromClaude(400, ai::failureKindForHttpStatus(400));
+            f.knownFree = true;
+            f.usage.inputTokens = in;
+            f.usage.outputTokens = out;
+            answer = failed(f);
+        }
         route.answer = {true, true, {{"a", answer}}, ""};
         check(sender.collect("batch-1").ok, "the batch is collected");
         const std::int64_t wantIn = std::max<std::int64_t>(held.inputTokens, in), wantOut = std::max(100, out);
         const auto t = ledger.totals();
-        const std::string what = "batch, " + std::to_string(in) + " in and " + std::to_string(out) + " out";
+        const std::string what = "batch, " + std::to_string(in) + " in and " + std::to_string(out) + " out" + (failedItem ? ", a failed item" : "");
         same(t.inputTokens, wantIn, what + ", input tokens");
         same(t.outputTokens, wantOut, what + ", output tokens");
         same(micros(t.knownCost), wantIn * 3 + wantOut * 15, what);

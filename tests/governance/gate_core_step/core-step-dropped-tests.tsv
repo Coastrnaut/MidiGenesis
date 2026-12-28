@@ -694,6 +694,8 @@ backlog.mg_4191.ac01_named	same test, same sources, runs in test-release	yes
 backlog.mg_4191.ac02_names_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4191.ac03_cadences_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-release	yes
+backlog.mg_4362.critique_spoke	same test, same sources, runs in test-release	yes
+backlog.mg_4362.replay_names_setting	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_edits	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_rule	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_stored	same test, same sources, runs in test-release	yes
@@ -1052,6 +1054,7 @@ build.repro_manifest	same test, same sources, runs in test-release	yes
 build.sccache_optin	same test, same sources, runs in test-release	yes
 build.shared_cache	same test, same sources, runs in test-release	yes
 build.song_index	same test, same sources, runs in test-release	yes
+build.studio_own_profile	same test, same sources, runs in test-release	yes
 build.tier_gate	same test, same sources, runs in test-release	yes
 build.tiers_labels	same test, same sources, runs in test-release	yes
 build.tiers_real	same test, same sources, runs in test-release	yes
@@ -1122,6 +1125,7 @@ cli.analyze_expression	same test, same sources, runs in test-release	yes
 cli.analyze_markov_compare	same test, same sources, runs in test-release	yes
 cli.analyze_melody_source	same test, same sources, runs in test-release	yes
 cli.analyze_motif_reference	same test, same sources, runs in test-release	yes
+cli.analyze_no_chords	same test, same sources, runs in test-release	yes
 cli.analyze_phrases	same test, same sources, runs in test-release	yes
 cli.analyze_profile_default	same test, same sources, runs in test-release	yes
 cli.analyze_profile_explicit_derived	same test, same sources, runs in test-release	yes

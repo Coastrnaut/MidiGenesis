@@ -367,6 +367,7 @@ private slots:
     void composeReachesTheModel();
     void oneRequestPerPress();
     void lockedBarsAreNotPaidFor();
+    void lockElsewhereSameBytesOfVary();
     void lockWhileItWaitsForItsTurn();
     void cancelStopsTheRest();
     void oneActionAsks();
@@ -584,6 +585,37 @@ void TestMg4443ActionsReachTheModel::lockedBarsAreNotPaidFor() {
     QCOMPARE(s.asked(), 3);
     QVERIFY(s.stored() >= 2);  // the first alternative of this action is kept
     qInfo("%s", qPrintable(dlg->statusText()));
+}
+
+// MG-4740 SC-002: a lock outside the reach changes no byte of Vary's request.
+void TestMg4443ActionsReachTheModel::lockElsewhereSameBytesOfVary() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = answer(41);
+    QByteArray body[2];
+    for (const bool locked : {false, true}) {
+        QVERIFY(s.w->document()->apply(QStringLiteral("lock"), [&](Composition& c) {
+            c.sections[2].locked = locked;  // the chorus; the marked notes lie in the verse
+            return okStatus();
+        }) || !locked);
+        const int asked = s.asked();
+        ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+        QVERIFY(dlg);
+        dlg->findChild<QSpinBox*>(QStringLiteral("contextActionSeed"))->setValue(7);  // the dialog offers one from the clock
+        QVERIFY(dlg->createButton()->isEnabled());
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(s.waiting(), locked ? 2 : 1, 20000);
+        QCOMPARE(s.asked(), asked + 1);
+        const QByteArray& raw = s.model.requests.back();
+        body[locked] = raw.mid(raw.indexOf("\r\n\r\n") + 4);
+        dlg->close();
+    }
+    QVERIFY(body[0].contains("a busier bass"));
+    qsizetype at = 0;
+    while (at < std::min(body[0].size(), body[1].size()) && body[0][at] == body[1][at]) ++at;
+    QVERIFY2(body[1] == body[0], (body[0].mid(std::max<qsizetype>(0, at - 80), 160) + "\n   with the lock: " + body[1].mid(std::max<qsizetype>(0, at - 80), 160)).constData());
 }
 
 // MG-4740: another request has the connection. The lock is set while this one waits, and is asked for when its turn comes.

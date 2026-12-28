@@ -1279,10 +1279,12 @@ A lock that another program holds open is no takeover (MG-5245). A song starts o
 renewed less than 90 s ago. Otherwise no new song starts, the songs under way go on, and the runner tries again. After 5 s it says so
 (`lock_wait` and `lock_free` in `events.log`); after 120 s it stops with the file's name (`factory.lock_held`, exit 5). A lock
 that is gone stops the run at once (`factory.runner_lost`, exit 5). A song that was already booked waits in its place; when the wait is too
-long it isn't sent, and only `factory rerun --cell N` sends it later. The folder of an attempt is made in one step before its send: when it
+long it isn't sent; make it later with Rerun, or with `factory rerun --cell N`. The folder of an attempt is made in one step before its send: when it
 is there already, another runner has started that song, and it isn't sent again (`song_taken`). When `events.log` or a
 song's folder can't be read, nobody can tell whether the next song was started before; the run waits in the same way and then stops
-(`factory.log_unreadable`, exit 5). A held `consent.json` pauses the run (`consent.unreadable`); approve nothing again, start again.
+(`factory.log_unreadable`, exit 5). No song starts while another program holds `consent.json`
+(`consent.unreadable`): "`{folder}\consent.json` can't be opened now, because another program has it open; nothing was sent. Start the run
+again when the file is free."
 
 `consent` also records the CLI version, the program's sha256 and the time; before each CLI send the consent must still
 match the plan, the CLI version the route reports and the running program, and be younger than the age limit
@@ -2774,7 +2776,7 @@ fill bar. A fill is never a playability problem. Without `--drums` the output is
 `melodyChordFit` lists every melodic track with its share of note time on chord tones (`chord_tone_time`), its share of
 strong-beat notes on chord tones (`strong_beat_chord_tones`), its share in the scale, its notes and its range. When the song
 has no chords (for example an imported MIDI file), both chord shares are `null` and `reason` says `no chord map`; the other
-values stay (MG-4739).
+values stay.
 Without `--all`, `midigenesis analyze` also prints reports beside the metrics; none of them is a metric or is read by the
 CHART, a range or a score: `coverage` (each part playing, stray or silent by the bars it sounds in; MG-3043), `density`
 (note counts and sounding time in quarter-note beats per part and per section; MG-3045), `dynamics` (what carries a

@@ -2,14 +2,13 @@
 
 Title: "Delete transcripts". Answers: Yes, No. Preset: No. Escape and the close button: No.
 
-Now (sentences the program already has):
+The words the owner approved on 2026-12-27 (closeout/wording-gate-11-APPROVED-1227.md, A6 and A7):
 
-- All (from the song's window "Transcripts"): "Delete all 3 transcripts? The music, its history, candidates and the audit records are kept." 3 is the number of stored entries.
-- Kept (from the question for a changed retention time): "Keeping transcripts for 7 days deletes 2 transcript file(s) and shortens 1, removing 3 entr(y/ies) from FOLDER
-  now, dated 2026-12-01 to 2026-12-20. Musical work is not touched. Delete them?"
+- All: "Delete all 3 stored transcripts? MidiGenesis can't bring them back. The music, its history, candidates and the audit records are kept." 3 is the number of stored entries.
+- Kept: "Delete 3 kept transcript entries now? 2 files in FOLDER are deleted and 1 is shortened. The entries are dated 2026-12-01 to 2026-12-20. MidiGenesis can't
+  bring them back. Musical work is not touched." With one entry, one file or one date the same sentence stands in the singular; a part with the number 0 is left out.
 
-Neither question says that the deletion is final. The fuller wording, with that sentence and both numbers (entries and files), is MG-5094 and waits for the owner. Until then
-the question for "all" counts entries, and the note afterwards counts files.
+The note after a yes counts files, as before: "2 transcript file(s) deleted."
 
 Both: after a refusal the note says "Nothing was deleted." (existing words)
 

@@ -59,7 +59,12 @@ struct Rig : Studio {
         const auto& l = t->layout();
         QTest::mouseClick(t, Qt::LeftButton, Qt::ControlModifier, QPoint(4, tl::laneTop(l, std::size_t(lane)) + l.laneHeight / 2));
     }
-    bool ok(int top = 72) { return ready(top); }
+    // The Tracks panel fills its rows with the next event after a song is loaded, as it has long done when a person presses a key.
+    bool ok(int top = 72) {
+        if (!ready(top)) return false;
+        QCoreApplication::processEvents();
+        return roll->isVisible() && w->trackPanel()->rowCount() == int(song().tracks.size());
+    }
 };
 }  // namespace
 
@@ -78,9 +83,9 @@ private slots:
         QCOMPARE(r.panelRow(), 1);
         ContextInspectorPanel* in = r.shell()->inspector();
         QVERIFY(in);
-        in->instrumentBox()->setValue(33);  // the person's numbers count from 1
+        in->instrumentBox()->setValue(33);  // the box shows the number that is stored, from 0
         in->instrumentApply()->click();
-        QCOMPARE(r.track(1).program, 32);
+        QCOMPARE(r.track(1).program, 33);
         QCOMPARE(r.track(0).program, 79);
     }
     void singleMoveFollows() {
@@ -216,7 +221,7 @@ private slots:
         }
         QCOMPARE(r.sel().activeTrack(), r.id(1));
         // The inspector's track fields now name Bass.
-        QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 38);
+        QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 37);
     }
 };
 

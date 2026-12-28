@@ -713,7 +713,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     // MG-4692: 0 means no limit here, so only a finished number is taken; N1 under the row otherwise.
     limitsRefused_ = new QLabel(this);
     limitsRefused_->setObjectName("providerLimitsRefused");
-    limitsRefused_->setAccessibleName(tr("Typed limit that was not taken"));
+    limitsRefused_->setAccessibleName(tr("Typed limits that were not taken"));
     limitsRefused_->setWordWrap(true);
     limitsRefused_->setTextFormat(Qt::PlainText);
     limitsRefused_->setVisible(false);

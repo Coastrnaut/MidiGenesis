@@ -1944,7 +1944,9 @@ Result<MigrationBackupInfo> writeMigrationBackup(SqliteWorkspaceStore& store, co
     cleanup.armed = false;
     auto verified = verifyMigrationBackupFolder(pathToUtf8(finalDir));
     if (!verified.ok() || !(verified.value() == m)) {
-        fs::remove_all(finalDir, ec);  // an unverified copy is not kept as if it were one
+        // An unverified copy is not kept as if it were one. MG-5245: it loses its final name first, so that no part of it can stay under that.
+        if (platform::renameFolder(finalDir, staging).ok()) cleanup.armed = true;
+        else fs::remove_all(finalDir, ec);
         return refuse("the published copy does not verify");
     }
     return MigrationBackupInfo{pathToUtf8(finalDir), m};

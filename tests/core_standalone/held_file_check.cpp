@@ -5,8 +5,10 @@
 #include <string>
 
 #include "held_file.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 
 namespace {
 
@@ -126,6 +128,24 @@ MG_TEST_MAIN(held_file_check) {
         check(ms <= 1500, name);
         if (hold == 700 || !kHoldsBlock) check(s.ok() && get(named / "copy.db") == "copy", name + ": it has its name");
         else check(!s.ok() && has(s.error().message, "another program has copy.db open") && fs::exists(made) && !fs::exists(named), name + ": refused by name");
+    }
+    if (kHoldsBlock)  // a restore makes a folder inside its unfinished one
+        for (const int hold : {500, 4000}) {
+            const fs::path made = root / (".deep-" + std::to_string(hold)), named = root / ("deep-" + std::to_string(hold)), inner = fs::path("copies") / "one";
+            fs::create_directories(made / inner);
+            put(made / inner / "copy.db", "copy");
+            HeldFile held(made / inner / "copy.db", Shares::Everything, std::chrono::milliseconds(hold));
+            const mg::Status s = mg::platform::renameFolder(made, named);
+            const std::string name = "a file two folders down, held for " + std::to_string(hold) + " ms" + (s.ok() ? "" : ": " + s.error().message);
+            if (hold == 500) check(s.ok() && get(named / inner / "copy.db") == "copy", name);
+            else check(!s.ok() && has(s.error().message, "another program has copy.db open") && !fs::exists(named), name);
+        }
+    {
+        put(file, "text");
+        const auto free = mg::sha256File(mg::pathToUtf8(file));
+        HeldFile held(file, Shares::Nothing, 500ms);
+        const auto sum = mg::sha256File(mg::pathToUtf8(file));
+        check(free.ok() && sum.ok() && sum.value() == free.value(), "the checksum of a held file comes after the hold");
     }
     {   // not a hold: answered at once, and no other program is blamed
         const auto quick = [&](const mg::Status& s, Clock::time_point t, const std::string& name) {

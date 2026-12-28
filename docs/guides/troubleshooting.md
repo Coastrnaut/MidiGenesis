@@ -91,19 +91,23 @@ held, the message names it. The old file stays as it was. Close the other progra
 
 A song batch waits longer. When it can't check or renew its `runner.lock`, no new song starts, and the songs under way go on. After 120
 seconds the batch stops and says why. The songs so far are saved; start the run again when the file is free. If the message says that the
-file can't be read, no other program holds it but its content is damaged: check that no other batch runs in this folder, delete
-`runner.lock`, then start the run again.
+file is damaged and can't be read, no other program holds it: check that no other batch runs in this folder, delete `runner.lock`,
+then start the run again.
 
 A folder that isn't synced avoids these holds.
 
 ## An older version of MidiGenesis doesn't open my song any more
 
 The song was upgraded by a newer version. The studio asks **Upgrade this song?** before it does that; a command that writes to the song or
-makes a backup of it upgrades without a question and says so in one line. An upgraded song can't be changed back, but a copy of the song
-file from before the upgrade is in the song's folder, in `migration-backups`. Its name begins with both version numbers, for example
-`pre-v11-to-v12-`. MidiGenesis never deletes it.
+makes a backup or an archive of it upgrades without a question and says so in one line. An upgraded song can't be changed back, but a
+copy of the song file from before the upgrade is in the song's folder, in `migration-backups`. Its name begins with both version
+numbers, for example `pre-v11-to-v12-`. MidiGenesis never deletes it.
 
-To go on in the older version, make a new song from that copy **with the older version**:
+To go on in the older version, make a new song from that copy **with the older version**. The new folder must lie outside the song's
+folder. Leave the copy's folder as it is, with both of its files.
+
+This needs an older version from 22 December 2026 or later. An earlier one says `unknown backup manifest schema` and makes nothing; keep
+the copy and the upgraded song as they are.
 
 - In its studio: **File > Restore Backup as New Workspace...**, then the folder of the copy and a new folder for the song. If it shows a
   list first, choose *A backup folder that I choose*.
@@ -117,6 +121,8 @@ Don't use the newer version for this: the song that it makes from the copy is up
 
 What the copy doesn't hold: everything that you changed after the upgrade, and the other files of the song's folder, such as its `backups`
 and `kept-edits`. The upgraded song keeps all of that and stays as it is, so you can still open it in the newer version.
+The library may list both songs, because they have the same identity; step 7 of the
+[restore procedure](../architecture/README.md#restore-procedure) says how to choose one.
 
 ## Library database
 
