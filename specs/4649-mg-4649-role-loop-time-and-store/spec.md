@@ -118,9 +118,10 @@ role and that its time ran out; the Resume text names paid requests. After Resum
   (MG-832), and the loop is stopped only by its whole-loop budget.
 - **FR-005**: The loop's time MUST count from the first request sent in this run, measured by the loop itself (also for a loop with
   no record in the song). Turns replayed from the song's record MUST count no time, and the time the app was closed MUST not count.
-- **FR-006**: A loop stopped by time MUST stay open in the song's record and MUST NOT go on by itself (reopening, restarting, or a
-  later start). Only the person's Resume goes on with it, and that Resume starts a new time budget of the same size as a first start, worked
-  out from the run's parameters at the Resume.
+- **FR-006**: A loop stopped by time MUST NOT send again by itself (reopening, restarting, or a later start). In a first run its role
+  is done offline and the loop isn't asked again in that run. In a resumed run the run stops at that role and stays open in the
+  song's record; only the person's Resume goes on with it, and that Resume starts a new time budget of the same size as a first
+  start, worked out from the run's parameters at the Resume.
 - **FR-007**: The sentence for a loop refused for time MUST say that the role's time ran out and that nothing more was sent. When a
   resumed run stops there, its status MUST name the role, say that the run is kept, and, for a paid model, say that Resume sends
   paid requests again.
