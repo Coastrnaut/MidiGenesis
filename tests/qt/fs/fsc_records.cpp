@@ -220,6 +220,7 @@ private slots:
     void qualifyLocal();
     void toolLog();
     void lineage();
+    void windowNames();
     void usageRows();
     void pause();
     void summary();
@@ -606,6 +607,90 @@ void TestFscRecords::lineage() {
         QCOMPARE(model, added);
         QCOMPARE(readBytes(folder + "song.mid"), readBytes(midOf(out, r)));
     }
+}
+
+// MG-4717 (FR-008): the model reads "track<i>@<bars>", and every record of the run still names the window as the plan does, so each
+// accepted note leads to the request of its own window, and no request and no tool answer falls to window 0.
+void TestFscRecords::windowNames() {
+    const auto keys = windowKeys();
+    const std::set<std::string> known{keys[0], keys[1]};
+    for (const QString variant : {"plan_only", "tool_use"}) {
+        const QString out = fresh("names"), cp = fresh("names.jsonl"), folder = out + "/records/";
+        QCOMPARE(run(localMock(out, variant, variant == "tool_use" ? "window_tools" : "window_repair", twoKeys()) + QStringList{"--checkpoint", cp}), 0);
+        const Json r = readJson(out + "/result.json");
+        checkRecords(out, r);
+        // the windows of the song, and the request whose answer was accepted for each
+        std::map<std::int64_t, Json> windowOf;
+        const Json song = readJson(folder + "song.json");
+        for (const auto& w : song["windows"].asArray())
+            if (w["route"].asString() == "provider") windowOf[w["window"].asInt()] = w;
+        QCOMPARE(windowOf.size(), std::size_t(2));
+        std::map<std::string, std::int64_t> windowOfRequest, acceptedRequest, windowOfResult;
+        const auto wire = readLines(folder + "wire.jsonl");
+        QVERIFY(wire.size() >= 2);
+        for (const auto& q : wire) {
+            QVERIFY2(windowOf.count(q["window"].asInt()), qPrintable("a request without its window: " + strOf(q["window_key"])));
+            QCOMPARE(strOf(q["window_key"]), strOf(windowOf[q["window"].asInt()]["key"]));
+            windowOfRequest[q["request_id"].asString()] = q["window"].asInt();
+        }
+        for (const auto& a : readLines(folder + "answers.jsonl")) {
+            QCOMPARE(windowOfRequest.count(a["request_id"].asString()), std::size_t(1));
+            QCOMPARE(windowOfRequest[a["request_id"].asString()], a["window"].asInt());
+            if (a["accepted"].asBool()) acceptedRequest[a["request_id"].asString()] = a["window"].asInt();
+        }
+        QCOMPARE(acceptedRequest.size(), std::size_t(2));
+        for (const auto& t : readLines(folder + "receipts.jsonl")) {
+            QVERIFY2(windowOf.count(t["window"].asInt()), "a tool answer without its window");
+            windowOfResult[t["result_id"].asString()] = t["window"].asInt();
+        }
+        QCOMPARE(windowOfResult.empty(), variant == "plan_only");
+        // every note that an answer added lies in the window whose request or tool answer it names
+        int named = 0;
+        for (const auto& n : readLines(folder + "sidecar.jsonl")) {
+            const std::string origin = n["origin"].asString(), cause = n["cause_ref"].asString();
+            if (origin == "native_autonomous") continue;
+            const auto& from = origin == "model_direct" ? acceptedRequest : windowOfResult;
+            QVERIFY2(from.count(cause), qPrintable(strOf(n["note_id"]) + " names \"" + strOf(n["cause_ref"]) + "\""));
+            const Json& w = windowOf[from.at(cause)];
+            const std::string role = n["tuple"].asArray()[0].asString();
+            QCOMPARE(w["key"].asString().substr(0, role.size() + 1), role + "@");
+            ++named;
+        }
+        QVERIFY(named > 0);
+        // one form of a window's name in every file of the run
+        const auto names = [&](const QString& file, const char* field) {
+            std::set<std::string> found;
+            for (const auto& l : readLines(file)) {
+                std::string k = l[field].asString();
+                if (k.rfind("loop:", 0) == 0) k.erase(0, 5);
+                if (!k.empty()) found.insert(k.substr(0, k.find('#')));
+            }
+            return found;
+        };
+        QVERIFY(names(cp, "key") == known);
+        QVERIFY(names(out + "/wire.jsonl", "window") == known);
+        if (variant == "tool_use") QVERIFY(names(out + "/tool-results.jsonl", "window") == known);
+    }
+
+    // A checkpoint from before this change holds its answer and its open request under the same names. The answer belongs to another
+    // text, so it isn't used, and neither request is sent a second time.
+    const QString cp = fresh("before.jsonl");
+    QCOMPARE(run(localMock(fresh("before"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", cp}), 0);
+    QByteArray older;
+    for (const QByteArray& line : readBytes(cp).split('\n')) {
+        auto j = Json::parse(line.trimmed().toStdString());
+        if (!j.ok()) continue;
+        Json l = j.value();
+        const bool second = l["key"].asString().rfind(keys[1] + "#", 0) == 0;
+        if (l["event"].asString() == "answer" && second) continue;  // the second request was still open
+        if (l.contains("request_hash")) l["request_hash"] = std::string(64, 'a');
+        older += QByteArray::fromStdString(l.dump()) + "\n";
+    }
+    QVERIFY(writeBytes(cp, older));
+    const QString later = fresh("after");
+    run(localMock(later, "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", cp});
+    QCOMPARE(sends(), std::int64_t(0));
+    QCOMPARE(readJson(later + "/result.json")["generation"]["uncertain"].asInt(), std::int64_t(1));
 }
 
 // US7 (FR-014).

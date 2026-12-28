@@ -1982,6 +1982,12 @@ mg_test_program(mg_core_tests mg4717_shared_name_cut_check ai/privacy/mg4717_sha
 target_link_libraries(mg4717_shared_name_cut_check PRIVATE mg_core)
 mg_apply_flags(mg4717_shared_name_cut_check)
 add_test(NAME core.mg4717_shared_name_cut COMMAND mg_core_tests mg4717_shared_name_cut_check)
+# MG-4717 (FR-012, ruling 505): the program's own field, tool and schema names are never replaced by a personal word.
+mg_test_program(mg_core_tests mg4717_own_names_check ai/privacy/mg4717_own_names_check.cpp)
+target_link_libraries(mg4717_own_names_check PRIVATE mg_mcp)
+mg_apply_flags(mg4717_own_names_check)
+add_test(NAME core.mg4717_own_names COMMAND mg_core_tests mg4717_own_names_check)
+set_tests_properties(core.mg4717_own_names PROPERTIES PASS_REGULAR_EXPRESSION "mg4717_own_names_check: OK" TIMEOUT 300)
 set_tests_properties(core.mg4717_shared_name_cut PROPERTIES PASS_REGULAR_EXPRESSION "mg4717_shared_name_cut_check: OK" TIMEOUT 120)
 add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
 set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")

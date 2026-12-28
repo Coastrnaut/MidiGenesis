@@ -1,0 +1,213 @@
+// MG-4717 (FR-012, ruling 505) Qt-free check core.mg4717_own_names: the program puts the computer's user name among the personal
+// words. A person whose user name is "Max" (or "Grace", "Lane") still gets the program's own field, tool and schema names sent
+// unchanged ("max_velocity"), while the same word is replaced in names ("Song_for_Max") and in running text. The tools are the real
+// ones of the roles, on a song in memory; the requests go through PrivacyFilteredProvider to a recording provider. No network, no Qt.
+#include "mg_test_main.h"
+
+#include <cctype>
+#include <cstdio>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/toolloop.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/mcp/role_tools.h"
+#include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/service.h"
+
+namespace {
+using namespace mg;
+using namespace mg::ai;
+
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+class RecordingProvider : public ModelProvider {
+public:
+    std::vector<StructuredRequest> got;
+    std::string reply = "{}";
+    std::string name() const override { return "recording"; }
+    bool isMock() const override { return true; }
+    ProviderCapabilities capabilities() const override { return localCompatibleCapabilities(false); }
+    StructuredResponse send(const StructuredRequest& r) override {
+        got.push_back(r);
+        return StructuredResponse{true, reply};
+    }
+};
+
+// Every object key of a JSON value, at any depth.
+void keysOf(const Json& v, std::multiset<std::string>& out) {
+    if (v.isArray())
+        for (const auto& x : v.asArray()) keysOf(x, out);
+    if (v.isObject())
+        for (const auto& [k, x] : v.asObject()) {
+            out.insert(k);
+            keysOf(x, out);
+        }
+}
+bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+
+// The request after the privacy layer; `tracks`: the song's tracks, with their names shared.
+StructuredRequest sentOf(const StructuredRequest& r, const std::string& person, const std::vector<TrackAlias>& tracks = {}, const std::string& reply = "{}",
+                         std::string* answer = nullptr) {
+    RecordingProvider rec;
+    rec.reply = reply;
+    PrivacyPolicy policy;
+    policy.shareTrackNames = true;
+    policy.personalTerms = {person};
+    PrivacyFilteredProvider filtered(rec, policy);
+    StructuredRequest in = r;
+    in.songTracks = tracks;
+    const auto back = filtered.send(in);
+    if (answer) *answer = back.text;
+    check(rec.got.size() == 1, "one request sent");
+    return rec.got.empty() ? StructuredRequest{} : rec.got.front();
+}
+
+// The tools of every role and what they answer about the song.
+void rolesOwnNames(ws::WorkspaceService& song) {
+    const auto registry = mcp::inAppRegistry();
+    std::size_t objects = 0, touched = 0;
+    for (const auto& set : orch::roleToolSets()) {
+        mcp::RoleToolRun run;
+        auto tools = mcp::buildRoleClientTools(registry, set.role, song, run);
+        check(tools.ok(), "the tools of " + set.role);
+        if (!tools.ok() || tools.value().empty()) continue;
+        StructuredRequest r;
+        r.model = "mock-model";
+        r.system = "You help with a song.";
+        ChatTurn asked{"assistant", "", {}, {}}, told{"user", "", {}, {}};
+        for (const auto& t : tools.value()) {
+            r.tools.push_back(t.definition);
+            const std::string id = "c" + std::to_string(r.tools.size());
+            asked.toolCalls.push_back({id, t.definition.name, Json::object()});
+            told.toolResults.push_back({id, t.handler(Json::object()).content, false});
+        }
+        r.turns = {{"user", "Look at the song.", {}, {}}, asked, told};
+        for (const std::string person : {"Max", "Mark", "Grace", "Lane"}) {
+            const auto sent = sentOf(r, person);
+            const std::string at = set.role + ", user name " + person + ": ";
+            if (sent.tools.size() != r.tools.size() || sent.turns.size() != 3) {
+                check(false, at + "the request keeps its form");
+                continue;
+            }
+            for (std::size_t i = 0; i < r.tools.size(); ++i) {
+                const auto& was = r.tools[i];
+                check(sent.tools[i].name == was.name && sent.tools[i].inputSchema.dump() == was.inputSchema.dump() && sent.tools[i].description == was.description,
+                      at + "the tool " + was.name + " is described as before: " + sent.tools[i].description);
+                const auto before = Json::parse(told.toolResults[i].content), after = Json::parse(sent.turns[2].toolResults[i].content);
+                if (!before.ok()) continue;
+                check(after.ok(), at + "the answer of " + was.name + " is still JSON");
+                if (!after.ok()) continue;
+                std::multiset<std::string> want, have;
+                keysOf(before.value(), want);
+                keysOf(after.value(), have);
+                check(want == have, at + "the answer of " + was.name + " has the same field names");
+                ++objects;
+                for (const auto& k : want) touched += k.rfind("max", 0) == 0 || k.rfind("mark", 0) == 0 || k.rfind("grace", 0) == 0 || k.rfind("lane", 0) == 0 ? 1 : 0;
+            }
+        }
+    }
+    std::printf("mg4717_own_names: %zu JSON answers compared, %zu field names begin with a user name\n", objects, touched);
+    check(objects > 0, "some tools answered with JSON");
+}
+}  // namespace
+
+MG_TEST_MAIN(mg4717_own_names_check) {
+    ws::MemoryWorkspaceStore store;
+    auto made = ws::WorkspaceService::create(store, "own names");
+    auto song = orch::offlineReference();
+    check(made.ok() && song.ok(), "a song in memory");
+    if (made.ok() && song.ok()) {
+        auto& service = made.value();
+        const ws::ChangeRequest change{"main", service.snapshot("main").value().token.str(), ws::envelopeFromScore(song.value()).value(),
+                                       ws::ChangeKind::ManualEdit, "song", "song", {}};
+        check(service.commit(change, ws::Actor::user()).ok(), "the song is stored");
+        rolesOwnNames(service);
+    }
+
+    // The program's names in every place of a request, beside the person's words.
+    {
+        StructuredRequest r;
+        r.model = "mock-model";
+        r.system = R"(Answer as {"max_velocity": 1, "max": 2, "notes": []}. The field max_velocity is needed; melody.max_leap is a metric.)";
+        Json turn = Json::object();
+        turn["max_leap"] = 7;
+        turn["max"] = 3;
+        turn["title"] = "Song_for_Max";
+        turn["words"] = "For Max, by max.";
+        ToolCall call{"c1", "score_notes", Json::parse(R"({"max_notes": 4, "note": "for Max"})").value()};
+        ToolResult result{"c1", R"({"max_velocity":90,"inner":"{\"max_step\":2,\"max\":1}","tracks":[{"name":"Song_for_Max","max":1}]})", false};
+        r.turns = {{"user", turn.dump(), {}, {}}, {"assistant", "", {call}, {}}, {"user", "", {}, {result}}};
+        ToolDefinition tool;
+        tool.name = "max_tool";
+        tool.description = "Gives at most max notes; max_velocity is the loudest.";
+        tool.inputSchema = Json::parse(R"({"type":"object","properties":{"max_notes":{"type":"integer"}}})").value();
+        r.tools = {tool};
+        const auto sent = sentOf(r, "Max");
+        check(sent.system == r.system, "field names in the instructions: " + sent.system);
+        const std::string text = sent.turns.front().text;
+        check(has(text, "\"max_leap\":7") && has(text, "\"max\":3"), "field names in a message: " + text);
+        check(has(text, "Song_for_[personal]") && has(text, "For [personal], by [personal]."), "the person's word is replaced in a name and in a sentence: " + text);
+        check(sent.turns[1].toolCalls.front().input.dump() == Json::parse(R"({"max_notes": 4, "note": "for [personal]"})").value().dump(), "a tool call of the model");
+        const std::string answer = sent.turns[2].toolResults.front().content;
+        check(answer == R"({"max_velocity":90,"inner":"{\"max_step\":2,\"max\":1}","tracks":[{"name":"Song_for_[personal]","max":1}]})", "a tool answer: " + answer);
+        check(sent.tools.front().description == tool.description && sent.tools.front().name == tool.name, "a tool's description: " + sent.tools.front().description);
+    }
+    // A private value in a tool's description is still taken out; only personal words stay.
+    {
+        PrivacyPolicy policy;
+        policy.personalTerms = {"Max"};
+        policy.secrets = {"listed-mg4717-secret"};
+        StructuredRequest r;
+        ToolDefinition tool;
+        tool.name = "t";
+        tool.description = "max_velocity, listed-mg4717-secret";
+        r.tools = {tool};
+        check(sanitizeRequest(r, policy).tools.front().description == "max_velocity, [secret]", "a listed secret in a tool's description");
+    }
+    // What is no name of the program: words with a capital letter, words between underscores, the person's own names.
+    for (const std::string words : {"Song_for_Max", "MAX_song", "_max_", "max", "\"Max\": hello"}) {
+        PrivacyPolicy policy;
+        policy.personalTerms = {"max"};
+        check(has(redactText(words, policy), "[personal]"), "replaced: " + words);
+    }
+    // A shared track name in small letters looks like a name of the program, but the request knows it as the person's.
+    {
+        Composition c;
+        c.tracks.resize(2);
+        c.tracks[0].name = "song_for_max";
+        c.tracks[0].id = 1;
+        c.tracks[1].name = "Bass";
+        c.tracks[1].id = 2;
+        c.tracks[1].role = TrackRole::Bass;
+        StructuredRequest r;
+        r.model = "mock-model";
+        r.turns = {{"user", R"({"track":"song_for_max","max_velocity":90,"other":"Bass"})", {}, {}}};
+        std::string back;
+        const auto sent = sentOf(r, "Max", songTrackAliases(c), R"({"track":"song_for_[personal]"})", &back);
+        check(sent.turns.front().text == R"({"track":"song_for_[personal]","max_velocity":90,"other":"Bass"})", "a track name in small letters: " + sent.turns.front().text);
+        check(back == R"({"track":"song_for_max"})", "the answer leads back to the track: " + back);
+        PrivacyPolicy policy;
+        policy.personalTerms = {"max"};
+        check(nameForProvider("song_for_max", policy) == "song_for_[personal]", "a name is always checked as a name");
+    }
+
+    if (failures) {
+        std::printf("mg4717_own_names_check: %d failures\n", failures);
+        return 1;
+    }
+    std::printf("mg4717_own_names_check: OK\n");
+    return 0;
+}

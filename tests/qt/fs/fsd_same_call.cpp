@@ -1470,6 +1470,7 @@ void TestFsdSameCall::rawNamePrivate() {
     };
     const auto refused = orch::runFullSongWorkflow(service, o);
     QVERIFY(!refused.ok());
+    QCOMPARE(QString::fromStdString(refused.error().code), QString("private.part"));  // for its private marks, and for nothing else
     QCOMPARE(built, 0);  // no provider was made, so nothing was sent
 
     // the formatter, called directly
