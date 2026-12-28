@@ -902,7 +902,7 @@ private slots:
         for (const auto& [name, bytes] : before) files += QStringLiteral(" | ") + name;
         QVERIFY2(w.unusedApiAnswers().size() == 1,
                  qPrintable(QString::fromStdString(w.verbApiProjectId()) + QStringLiteral(" | ") + w.statusBar()->currentMessage() + files));
-        QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().text), QStringLiteral("CHART after the folder came back"));
+        QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().text), QString::fromStdString(fixture("replies/create_valid.txt")));
         QCOMPARE(QByteArray::fromStdString(toJson(w.document()->comp()).dump()), song);
         QVERIFY(filesUnder(apiFolder) == before);  // nothing older is written back
         w.close();
@@ -955,7 +955,7 @@ private slots:
         QVERIFY2(w.statusBar()->currentMessage().contains(why), qPrintable(w.statusBar()->currentMessage()));
         QCOMPARE(w.providerStudio()->checkStatus(), ProviderStudio::Outcome::Failed);
         QVERIFY2(w.providerStudio()->lastCheckText().contains(why), qPrintable(w.providerStudio()->lastCheckText()));
-        auto p = std::make_shared<CountedScript>(sends, ai::localCompatibleCapabilities(false), "CHART after the folder came back");
+        auto p = std::make_shared<CountedScript>(sends, ai::localCompatibleCapabilities(false), fixture("replies/create_valid.txt"));
         AiVerbPanel panel(*doc.workspaceService(), "main");
         panel.setTransport(std::make_shared<ApiRouteVerbTransport>(route(p, d.filePath("claude-api")), [&](const ar::Preview&, const QString&) { ++asked; return true; }));
         panel.setVerb(v::Verb::Create);

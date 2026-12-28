@@ -111,7 +111,14 @@ int checkSameAsMergeFromBranch() {
     CHECK(ws::mergeRecords(a.envelope.score)[0].items == ws::mergeRecords(b.envelope.score)[0].items);
     ws::setMergeRecords(a.envelope.score, {});
     ws::setMergeRecords(b.envelope.score, {});
-    CHECK(toJson(a.envelope.score).dump() == toJson(b.envelope.score).dump());
+    const std::string one = toJson(a.envelope.score).dump(), other = toJson(b.envelope.score).dump();
+    if (one != other) {
+        std::size_t at = 0;
+        while (at < one.size() && at < other.size() && one[at] == other[at]) ++at;
+        const std::size_t from = at > 80 ? at - 80 : 0;
+        std::fprintf(stderr, "promoted: %s\nmerged: %s\n", one.substr(from, 300).c_str(), other.substr(from, 300).c_str());
+    }
+    CHECK(one == other);
     CHECK(a.envelope.score.tracks[0].notes[5].pitch == 52 && a.envelope.score.tracks[0].notes[7].velocity == 70);
     CHECK(a.revision.parents.size() == b.revision.parents.size());
     return 0;
