@@ -333,7 +333,7 @@ void TestLocalCompatible::aRefusedAnswerKeepsItsCounts() {
             BudgetedProvider p(inner, {}, prices);
             const auto r = p.send(q);
             QVERIFY2(!r.ok && !r.usage.reported && r.usage.inputTokens == in && r.usage.outputTokens == out, server.body.constData());
-            QVERIFY(r.model.empty());
+            QCOMPARE(r.model, std::string("test-model-b"));  // MG-5239 FR-030: paid at the price of the model that it names
             const auto t = p.ledger().totals();
             const std::int64_t bookedIn = std::max(worst.inputTokens, in), bookedOut = std::max(worst.outputTokens, out);
             QVERIFY2(t.inputTokens == bookedIn && t.outputTokens == bookedOut, server.body.constData());

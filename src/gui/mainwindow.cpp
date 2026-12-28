@@ -39,6 +39,7 @@
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
 #include "api_verb_transport.h"  // MG-4716: the reopen notice
+#include "ai_answer_box.h"       // MG-5231: hasAnswer
 #include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
 
 #include "midigenesis/export/export_planned.h"
@@ -1744,7 +1745,10 @@ Status MainWindow::openProject(const QString& path) {
     const bool kept = !st && st.error().code == "doc.open.cancelled";  // MG-4349: no failure, the person's answer
     statusBar()->showMessage(st ? tr("Opened %1").arg(path) : kept ? why : tr("Could not open project: %1").arg(why));
     // MG-4716: a song file without a workspace keeps its Claude API records under the "studio-song" key (api_verb_transport.cpp).
-    if (st && !doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
+    if (st && !doc_->workspaceService()) {
+        (void)showOpenApiCalls(verbApiProjectId());
+        offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
+    }
     return st;
 }
 
@@ -2164,7 +2168,10 @@ void MainWindow::afterSongAttached() {
     startBackups();  // MG-348
     offerKeptEdits();
     // MG-4716: the song's paid Claude API requests with no known outcome, after the other opening messages; read-only too.
-    if (doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
+    if (doc_->workspaceService()) {
+        (void)showOpenApiCalls(verbApiProjectId());
+        offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
+    }
 }
 
 std::string MainWindow::verbApiProjectId() const {
@@ -2174,7 +2181,7 @@ std::string MainWindow::verbApiProjectId() const {
 }
 
 std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
-    return workspaceId.empty() ? std::string("studio-song") : workspaceId;
+    return workspaceId.empty() ? std::string(ai::apiroute::kSharedSongKey) : workspaceId;
 }
 
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
@@ -2203,6 +2210,53 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     }
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     return openApiCalls_;
+}
+
+void MainWindow::songAiExchangesDeleted(const std::string& projectId) {
+    const auto folder = verbApiFolder(opt_.settingsFile);
+    ai::apiroute::forgetSongTitle(folder, projectId);  // MG-4776
+    ai::apiroute::forgetAnswers(folder, projectId);    // MG-5231 FR-009, FR-013: used and unused
+}
+
+void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
+    // MG-5231 FR-007: reads only; after MG-4716's notice and status text, never in their place. Nothing is sent or written.
+    releaseKeptAnswerClaims();  // FR-017: a new opening
+    unusedApiAnswers_ = ai::apiroute::unusedAnswers(verbApiFolder(opt_.settingsFile), projectId);
+    if (unusedApiAnswers_.empty()) return;
+    const QString now = statusBar()->currentMessage();
+    const auto addToStatus = [&](const QString& add) { statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add); };
+    if (projectId == ai::apiroute::kSharedSongKey) {  // FR-014: songs without a workspace share one record; never put into a song
+        const auto n = static_cast<int>(unusedApiAnswers_.size());
+        const QString folder = QDir::toNativeSeparators(QFileInfo(QString::fromStdString(unusedApiAnswers_.front().file)).path());
+        unusedApiAnswers_.clear();
+        addToStatus(tr("%1 earlier answers from the Claude API of songs without a workspace weren't used; they are in %2. They aren't shown, because those songs share one record. Nothing was sent.")
+                        .arg(n)
+                        .arg(folder));
+        return;
+    }
+    QStringList said;
+    const auto readable = std::find_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
+    for (const auto& a : unusedApiAnswers_)
+        if (!a.problem.empty())
+            said << tr("An answer of an earlier Claude API request can't be read (%1: %2). Nothing was sent.")
+                        .arg(QDir::toNativeSeparators(QString::fromStdString(a.file)), QString::fromStdString(a.problem));
+    if (readable != unusedApiAnswers_.end()) {
+        const QString file = QString::fromStdString(readable->file);
+        const auto n = std::count_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
+        // FR-017: the first panel of this song without an answer takes it; never a panel of another song (New song with AI).
+        bool shown = false;
+        for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
+            if (!shown && panel->songId() == projectId && !panel->answerBox()->hasAnswer()) shown = panel->showKeptAnswer(*readable);
+        const QString folder = QDir::toNativeSeparators(QFileInfo(file).path());
+        if (n == 1)
+            said.prepend(tr("An earlier answer from the Claude API (%1) wasn't used; it is in %2. Nothing was sent.")
+                             .arg(QString::fromStdString(readable->callId), QDir::toNativeSeparators(file)));
+        else if (shown)
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used. The newest is shown; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+        else
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+    }
+    addToStatus(said.join(QStringLiteral("  ")));
 }
 
 void MainWindow::offerKeptEdits() {
@@ -4224,7 +4278,7 @@ void MainWindow::openTranscriptControls() {
     }
     TranscriptControlsDialog dlg(*port, this);
     if (const auto* song = doc_->workspaceService())  // MG-4776
-        dlg.setRecordsDeleted([folder = verbApiFolder(opt_.settingsFile), id = song->info().id.str()] { ai::apiroute::forgetSongTitle(folder, id); });
+        dlg.setRecordsDeleted([this, id = song->info().id.str()] { songAiExchangesDeleted(id); });
     const auto cipher = qt::makePlatformTranscriptCipher();
     dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
     if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));

@@ -11,6 +11,15 @@ mg_param_tests(FAMILY multikey NAME core.r6_multikey_@CASE@ CASES rollover caps 
     COMMAND mg_core_tests r6_multikey_check @CASE@ "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/@CASE@"
     PASS_REGULAR_EXPRESSION "r6_multikey_check: OK @CASE@")
 
+# MG-5239: several writers of one key ring file lose nothing, and a run stops at a busy, older or damaged file. Starts copies of
+# itself as the other programs; its own work folder, 0 sends.
+mg_test_program(mg_core_tests key_ring_file_check "${_mg871_dir}/key_ring_file_check.cpp")
+target_link_libraries(key_ring_file_check PRIVATE mg_core)
+mg_apply_flags(key_ring_file_check)
+add_test(NAME core.key_ring_file COMMAND mg_core_tests key_ring_file_check run $<TARGET_FILE:mg_core_tests>
+         "${CMAKE_CURRENT_BINARY_DIR}/key_ring_file")
+set_tests_properties(core.key_ring_file PROPERTIES PASS_REGULAR_EXPRESSION "key_ring_file_check: OK" TIMEOUT 600)
+
 # Planted-key scan over the ledger, the workspace journal, notices, failure texts and a portable archive (Qt: the
 # Windows credential store and the SQLite workspace).
 if(MIDIGENESIS_BUILD_QT)

@@ -36,6 +36,12 @@ bool ApiRouteVerbTransport::keptInSongRecord() const {
     return std::find(layers.begin(), layers.end(), "persistent_audit") != layers.end();
 }
 
+std::vector<ai::apiroute::UnusedAnswer> ApiRouteVerbTransport::keptAnswers(const std::string& projectId) const {
+    // FR-014: songs without a workspace share one key; their answers are never put back into a song.
+    if (!route_ || projectId.empty() || projectId == ai::apiroute::kSharedSongKey) return {};
+    return ai::apiroute::unusedAnswers(route_->options().folder, projectId);
+}
+
 void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
     (void)projectDir;  // the route keeps its records in its own data folder, per project
     std::lock_guard<std::mutex> l(m_);
@@ -54,7 +60,7 @@ void ApiRouteVerbTransport::setSongTitle(const std::string& title) {
 
 std::string ApiRouteVerbTransport::projectId() const {
     std::lock_guard<std::mutex> l(m_);
-    return projectId_.empty() ? std::string("studio-song") : projectId_;
+    return projectId_.empty() ? std::string(ai::apiroute::kSharedSongKey) : projectId_;
 }
 
 bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
@@ -232,6 +238,9 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
         out.callNote = QObject::tr("The request had been sent to the Claude API (%1) and may be charged.").arg(QString::fromStdString(o.callRecordId)).toStdString();
     out.ok = o.ok;
     out.reply = o.reply;
+    out.replyFile = o.answerFile;  // MG-5231: the route stored it before it came back
+    out.replyFileComplete = o.answerStored;
+    out.replyStoreFailed = !o.reply.empty() && !o.answerStored;  // MG-5231: the write failed after the answer came
     out.recordedExchange = o.recordedExchange;
     if ((!o.ok && !o.cancelled) || o.failureCode == "route.api.stopped_by_settings") {  // MG-4260: a setting stopped it
         out.failureCode = o.failureCode;

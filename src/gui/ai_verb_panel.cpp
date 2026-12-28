@@ -246,6 +246,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     refreshSong();
     resetRun();
     updateHeader();
+    offerKeptAnswer();  // MG-5231 ruling 467: a panel built late brings it back too
 }
 
 void AiVerbPanel::refreshSong() {
@@ -298,11 +299,63 @@ AiVerbPanel::~AiVerbPanel() {
     }
 }
 
+namespace {
+QStringList& keptAnswerClaims() {
+    static QStringList claims;  // GUI thread only
+    return claims;
+}
+}  // namespace
+// MG-5231 FR-017: one panel per opening shows a stored answer, so it can't be applied twice.
+bool claimKeptAnswer(const QString& file) {
+    if (keptAnswerClaims().contains(file)) return false;
+    keptAnswerClaims().append(file);
+    return true;
+}
+void releaseKeptAnswerClaims() { keptAnswerClaims().clear(); }
+
+QString AiVerbPanel::usedElsewhereText() { return tr("This answer was used already in another studio window. Nothing was changed."); }
+
+void AiVerbPanel::showKeptAnswer(const QString& text, const QString& file, const QString& callId) {
+    // MG-5231: as an answer that came now and wasn't used; its file holds all of it, so nothing is asked before it is dropped.
+    // It can be shown, copied, saved or deleted. Applying it is MG-5284.
+    answerBox_->setAnswer({text.toStdString(), callId.toStdString(), true, file});
+    answerBox_->setUnused();
+    gotText_ = true;
+    setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back. You can show or copy it. Nothing was sent.").arg(callId));
+}
+
+bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
+    const QString file = QString::fromStdString(a.file);
+    if (!a.problem.empty() || !claimKeptAnswer(file)) return false;
+    const QString callId = QString::fromStdString(a.callId);
+    showKeptAnswer(QString::fromStdString(a.text), file, callId);
+    if (a.state.empty())  // FR-016: no answer line, so whether it came whole can't be told; showing it marks nothing
+        setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back; whether it came whole can't be told. You can show or copy it. Nothing was sent.").arg(callId));
+    else if (!a.applicable) {  // a refused or cut-off text can never be applied: shown once, then marked seen (not read-only)
+        setStatus(tr("An earlier answer from the Claude API (%1) is incomplete or was refused. It is shown once; you can show or copy it now. Nothing was sent.").arg(callId));
+        if (!song_->readOnly()) answerBox_->markSeen();
+    }
+    return true;
+}
+
+void AiVerbPanel::offerKeptAnswer() {
+    if (keptOffered_ || answerBox_->hasAnswer()) return;
+    const auto t = transport_ ? transport_ : currentVerbTransport();
+    if (!t) return;
+    keptOffered_ = true;
+    for (const auto& a : t->keptAnswers(song_->info().id.str()))  // applicable ones first (FR-016)
+        if (a.problem.empty()) {
+            (void)showKeptAnswer(a);
+            return;
+        }
+}
+
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
     transport_ = std::move(transport);
     pinnedTransport_ = transport_ != nullptr;
     proofE_->setTransport(transport_);
     updateHeader();
+    offerKeptAnswer();
 }
 
 void AiVerbPanel::setVerb(v::Verb verb) {
@@ -761,13 +814,14 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     gotText_ = !r.reply.empty();
     const QString file = r.replyFileComplete ? q(r.replyFile) : QString();
     if (gotText_) {
-        answerBox_->setAnswer({r.reply, r.callRecordId, transport_ && !transport_->isMock(), file});
+        answerBox_->setAnswer({r.reply, r.callRecordId, transport_ && !transport_->isMock(), file, r.replyStoreFailed});
         if (r.recordedExchange) sayEncryptedCopy(*r.recordedExchange);
     }
     const QString arrived =
         gotText_ || file.isEmpty() ? QString() : QStringLiteral(" ") + tr("What arrived is stored in %1.").arg(QDir::toNativeSeparators(file));
     // MG-4865: a request that went out is named with its call before "nothing will be resent".
     const QString ended = (r.callNote.empty() ? QString() : QLatin1Char(' ') + q(r.callNote)) + QLatin1Char(' ') + tr("Nothing was written and nothing will be resent.");
+    if (r.cancelled && gotText_ && request_ && request_->verb == v::Verb::Ask) answerBox_->markSeen();  // MG-5231, ruling 487: shown here, nothing to apply
     if (r.cancelled && (r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings")) {
         // MG-4260 (reader AA 8): a setting stopped it, not the person's Cancel
         record("cancelled", r.failureCode);
@@ -825,6 +879,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     if (c.kind == v::ReplyKind::Decline) {
         answerLabel_->setText(tr("The AI declined: %1").arg(q(c.text).toHtmlEscaped()));
         record("declined", {});
+        answerBox_->markSeen();  // MG-5231, ruling 487: it has been shown and there is nothing to apply, so it isn't offered again
         setStatus(tr("The AI declined. Nothing was changed."));
         return;
     }
@@ -851,6 +906,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         if (older) html = tr("Based on an older version of the song (it changed after the preview).") + QStringLiteral("<br>") + html;
         answerLabel_->setText(html.replace('\n', "<br>"));
         record("answered", older ? std::string("ai.verb.older_version") : std::string());
+        answerBox_->markSeen();  // MG-5231, ruling 487
         setStatus(older ? tr("Answered, based on an older version of the song. Nothing was changed.") : tr("Answered. Ask never changes the song."));
         return;
     }
@@ -885,8 +941,15 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         d.parameters["request_sha256"] = req.textSha256;
         d.parameters["base_revision"] = req.baseRevision;
         const auto proposal = c.proposal(req, *base_);
+        if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer
+            preview_->show(c, usedElsewhereText(), false);
+            return setStatus(usedElsewhereText());
+        }
         auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, input_.sentence.substr(0, 200));
-        if (!kept.ok()) return notStored(kept.error());
+        if (!kept.ok()) {
+            answerBox_->giveBackUse();
+            return notStored(kept.error());
+        }
         candidate_ = kept.value();
         answerBox_->setKeptInSong(true);
         // MG-4133 FR-004: what the kept candidate changes, in the fixed words of MG-4132 (bends are controllers)
@@ -978,8 +1041,14 @@ bool AiVerbPanel::applyResult() {
         }
         // MG-4146: the person approves the model's new song; the backend's model is named as its author.
         const ws::ProviderRef model{"ai_verb.create", ws::modelLabel(transport_ ? transport_->label().toStdString() : std::string())};
+        if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer; nothing changes
+            setStatus(usedElsewhereText());
+            announce(this, AlertLevel::Assertive, statusText());
+            return false;
+        }
         auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user(), {}, model);
         if (!r.ok()) {
+            answerBox_->giveBackUse();
             record("refused", r.error().code);
             notUsed(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
             announce(this, AlertLevel::Assertive, statusText());  // MG-4866

@@ -24,6 +24,8 @@
 #include <QtTest>
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <map>
 #include <memory>
@@ -595,6 +597,12 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
     ai::apiroute::noteSongTitle(apiFolder, songId, "Title kept beside the API records");
     const QString titleFile = QString::fromStdWString((apiFolder / "projects" / ai::apiroute::projectKey(songId) / "song.json").wstring());
     QVERIFY(QFile::exists(titleFile));
+    // MG-5231: the song's stored Claude API answers go with the records too, and the question says so.
+    const auto answers = apiFolder / "projects" / ai::apiroute::projectKey(songId) / "replies";
+    std::filesystem::create_directories(answers);
+    for (const char* name : {"api-call-1.used.txt", "api-call-2.txt"}) std::ofstream(answers / name, std::ios::binary) << "a stored answer";
+    const auto answersKept = [&] { return int(std::filesystem::exists(answers / "api-call-1.used.txt")) + int(std::filesystem::exists(answers / "api-call-2.txt")); };
+    QCOMPARE(answersKept(), 2);
     const auto holdsTitle = [](const QString& path) {
         QFile f(path);
         const QByteArray all = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("song.json: can't be read");
@@ -613,7 +621,7 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
 
     QString told, asked, done, toldAfter;
     bool offered = false, offeredAfter = true;
-    int afterNo = -1;
+    int afterNo = -1, answersAfterNo = -1;
     QVERIFY(inTranscripts(*s.w, [&](TranscriptControlsDialog& d) {
         auto* label = d.findChild<QLabel*>("transcriptRecordsLabel");
         auto* button = d.findChild<QPushButton*>("transcriptDeleteRecordsButton");
@@ -626,6 +634,7 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
         });
         button->click();
         afterNo = QFile::exists(titleFile) ? int(s.rows().size()) : -2;
+        answersAfterNo = answersKept();
         d.setConfirmer([](const QString&) { return true; });
         button->click();
         done = d.statusText();
@@ -637,7 +646,10 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
              qPrintable(told));
     QVERIFY(offered);
     QVERIFY2(asked.contains(QStringLiteral("all 2 records")) && asked.contains(QStringLiteral("music")), qPrintable(asked));
+    QVERIFY2(asked.contains(QStringLiteral("The stored answers of the Claude API for this song are deleted too, also those you didn't use.")), qPrintable(asked));
     QCOMPARE(afterNo, 2);
+    QCOMPARE(answersAfterNo, 2);
+    QCOMPARE(answersKept(), 0);
     QVERIFY2(done.startsWith(QStringLiteral("2 records")), qPrintable(done));
     QVERIFY2(toldAfter.contains(QStringLiteral("holds 0 of them")), qPrintable(toldAfter));
     QVERIFY(!offeredAfter);

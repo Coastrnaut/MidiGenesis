@@ -9,6 +9,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 
 class QLabel;
 class QPlainTextEdit;
@@ -24,6 +25,7 @@ public:
         std::string callId;   // for the suggested file name
         bool paid = false;    // from a real AI (a subscription's too), not from a stand-in
         QString routeFile;    // the file that holds all of it, written by the route ("" when there is none)
+        bool storeFailed = false;  // MG-5231: the route tried to store it and couldn't
     };
     enum class Choice { Save, Discard, GoBack };
     enum class Leave { Cancel, Send, Close };  // what would drop the answer
@@ -46,9 +48,16 @@ public:
     QString privateText() const;  // whether it holds e-mail addresses, file paths or keys; shown above Save, and in the question
     QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
-    void setApplied(bool on) { applied_ = on; }
+    void setApplied(bool on) {
+        const bool was = std::exchange(applied_, on);
+        if (on) markUsed();
+        else if (was) giveBackUse();  // MG-5231 FR-017: what was applied isn't stored after all, so it is offered again
+    }
     bool applied() const { return applied_; }
-    void setKeptInSong(bool on) { keptInSong_ = on; }  // its edit is a kept candidate of the song
+    void setKeptInSong(bool on) {  // its edit is a kept candidate of the song
+        keptInSong_ = on;
+        if (on) markUsed();
+    }
     // The song itself is only in memory (the new-song window): neither applied nor kept in it makes the answer safe.
     void setSongInMemory(bool on) { songInMemory_ = on; }
     // The draft line of the open song that holds the song of this answer ("" when none does); said in whereText.
@@ -73,11 +82,19 @@ private:
     void updateWhere();
     void updateControls();
     bool onDisk() const;  // a file holds all of it now
+    // MG-5231 FR-006: a stored answer of the Claude API route is marked used (its file renamed); Delete then removes that file.
+    void markUsed();
+public:
+    void markSeen() { markUsed(); }  // MG-5231 FR-016: a text that can't be applied was shown once
+    // MG-5231 FR-017: marks the stored answer used before it is applied or kept; false when another window used it already.
+    bool takeForUse();
+    void giveBackUse();  // applying or keeping failed after takeForUse: the mark is taken back
+private:
     void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 
     std::optional<Answer> answer_;
-    bool applied_ = false, keptInSong_ = false, unused_ = false, songInMemory_ = false;
+    bool applied_ = false, keptInSong_ = false, unused_ = false, songInMemory_ = false, tookUse_ = false;
     QString savedFile_, saveError_, copyNote_, draftLine_;
     DropRunner dropRunner_;
     QuestionRunner questionRunner_;
