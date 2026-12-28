@@ -14,30 +14,30 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the shared question (text from the dry count, asked again when the text has changed after a Yes, hourly check held back) to src/gui/provider_studio.cpp and src/gui/provider_studio.h
+- [x] T002 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg_4965.change_while_open_asks_again green in gate 11, MG-1807 run 20261228T052659Z) Add the shared question (text from the dry count, asked again when the text has changed after a Yes, hourly check held back) to src/gui/provider_studio.cpp and src/gui/provider_studio.h
 
 ## Phase 3: User Story 1 - "Delete all transcripts" asks first (P1)
 
 **Goal**: nothing goes without a Yes. **Independent test**: `backlog.mg_4965.all_asks_first`
 
-- [ ] T003 [US1] Test `allAsksFirst` in tests/gui/test_mg4965_transcripts_ask_first.cpp: the real box, five answers, files compared byte for byte, the named numbers, foreign file kept
-- [ ] T004 [US1] Tests `nothingStoredNoQuestion`, `changeWhileOpenAsksAgain` (the hourly check waits too) and `allClearsTheKeptCount` in tests/gui/test_mg4965_transcripts_ask_first.cpp
-- [ ] T005 [US1] `deleteAllTranscripts` in src/gui/provider_studio.cpp asks first
-- [ ] T006 [US1] The two tests of tests/gui/test_provider_studio.cpp that delete all answer the question with yes
+- [x] T003 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg_4965.all_asks_first green in gate 11, MG-1807 run 20261228T052659Z) [US1] Test `allAsksFirst` in tests/gui/test_mg4965_transcripts_ask_first.cpp: the real box, five answers, files compared byte for byte, the named numbers, foreign file kept
+- [x] T004 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg_4965.nothing_stored_no_question, .change_while_open_asks_again and .all_clears_the_kept_count green in gate 11, MG-1807 run 20261228T052659Z) [US1] Tests `nothingStoredNoQuestion`, `changeWhileOpenAsksAgain` (the hourly check waits too) and `allClearsTheKeptCount` in tests/gui/test_mg4965_transcripts_ask_first.cpp
+- [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg_4965.all_asks_first green in gate 11, MG-1807 run 20261228T052659Z) [US1] `deleteAllTranscripts` in src/gui/provider_studio.cpp asks first
+- [x] T006 (`closeout/boxes-gate12.md` at 6ce317f03b; test_provider_studio green in gate 11, MG-1807 run 20261228T052659Z) [US1] The two tests of tests/gui/test_provider_studio.cpp that delete all answer the question with yes
 
 ## Phase 4: User Story 2 - "Delete the kept transcripts" asks first (P1)
 
 **Goal**: entries kept by a no go only after a Yes. **Independent test**: `backlog.mg_4965.kept_asks_first`
 
-- [ ] T007 [US2] Test `keptAsksFirst` in tests/gui/test_mg4965_transcripts_ask_first.cpp: five answers, the stored answer unchanged after a refusal
-- [ ] T008 [US2] `deleteKeptTranscripts` in src/gui/provider_studio.cpp asks first; the test of the first start in tests/gui/test_provider_studio.cpp answers yes
+- [x] T007 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg_4965.kept_asks_first green in gate 11, MG-1807 run 20261228T052659Z) [US2] Test `keptAsksFirst` in tests/gui/test_mg4965_transcripts_ask_first.cpp: five answers, the stored answer unchanged after a refusal
+- [x] T008 (`closeout/boxes-gate12.md` at 6ce317f03b; test_provider_studio green in gate 11, MG-1807 run 20261228T052659Z) [US2] `deleteKeptTranscripts` in src/gui/provider_studio.cpp asks first; the test of the first start in tests/gui/test_provider_studio.cpp answers yes
 
 ## Phase 5: Polish
 
 - [ ] T009 Run the plants of quickstart.md; each turns its test red
-- [ ] T010 Run `^(backlog\.mg_4965\..*|test_provider_studio)$` green on the final commit
-- [ ] T011 Put the row of contracts/question.md into the list of tests/gui/test_safe_questions.cpp where this branch and MG-4864 meet, and run `test_safe_questions` there
-- [ ] T012 Outside reader: checklists/requirements.md and checklists/deletion.md
+- [x] T010 (`closeout/boxes-gate12.md` at 6ce317f03b; the five backlog.mg_4965.* and test_provider_studio green in gate 11, MG-1807 run 20261228T052659Z) Run `^(backlog\.mg_4965\..*|test_provider_studio)$` green on the final commit
+- [x] T011 (`closeout/boxes-gate12.md` at 6ce317f03b; the row at tests/gui/test_safe_questions.cpp:512, test_safe_questions green in gate 11, MG-1807 run 20261228T052659Z) Put the row of contracts/question.md into the list of tests/gui/test_safe_questions.cpp where this branch and MG-4864 meet, and run `test_safe_questions` there
+- [x] T012 (`closeout/boxes-gate12.md` at 6ce317f03b: closeout/converge-4965.md, section "Boxes", reads both lists) Outside reader: checklists/requirements.md and checklists/deletion.md
 
 T013 (the fuller wording) belongs to MG-5094 since 2026-12-26.
 
