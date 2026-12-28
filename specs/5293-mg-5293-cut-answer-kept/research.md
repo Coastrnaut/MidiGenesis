@@ -35,6 +35,13 @@ Read in the code at 35bed319c2; nothing was run.
 - **Rationale**: the first can be repaired by hand; a fragment can't.
 - **Alternatives considered**: the newest text, as MG-4969 does for another model's whole answer. Here it is only a part.
 
+  When the second answer comes whole but holds no plan that can be kept, the first stays too (first reading, A2).
+
+### D7: a part is stored only after the safety checks
+- **Decision**: size, hidden characters and instruction text are checked on the joined part; refused: box only (ruling 501).
+- **Rationale**: the checks run for whole answers only (`response_isolation.cpp`, `if (!resp.ok)`), so a part would get past them.
+- **Alternatives considered**: never store a part (the plan that was cut off would be lost with the window).
+
 ### D5: a role's words aren't written
 - **Decision**: window only, with the question before they go.
 - **Rationale**: `refused_answer.h`, MG-4131 and MG-4969 promise that the words aren't kept. The owner can decide otherwise later.
@@ -47,6 +54,9 @@ Read in the code at 35bed319c2; nothing was run.
 - **Alternatives considered**: a list in `RunProviderGate`.
 
 ## Facts
+
+- `setContinuation` has no caller in the program: the window ends a plan that was cut off at once.
+- `src/qt/llm.cpp`: a body that can't be read, or that broke off, gives the program no text at all. Out of scope.
 
 - `receive()` has the cut-off part in `ask.cutText` and drops it on every failure. `replyHash` of a cut plan is stored.
 - `checkLlmPlanReply` returns before it fills `mgl` for a reply over 64 KiB, an empty one and one without a line "MGL 1".
