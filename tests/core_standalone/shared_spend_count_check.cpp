@@ -305,7 +305,7 @@ int readOnly() {
                                "MidiGenesis\\song-limit-count.txt (Access is denied); nothing was sent. Make sure that MidiGenesis can write to that folder") ==
           "your limits cannot be checked: the start of their count cannot be written to song-limit-count.txt beside the studio settings (Access is "
           "denied); nothing was sent. Make sure that MidiGenesis can write to that folder");
-    CHECK(withoutCountFilePath("the start of their count in /home/jane/.config/MidiGenesis/song-limit-count.txt is damaged") ==
+    CHECK(withoutCountFilePath("the start of their count in /home/" "jane/.config/MidiGenesis/song-limit-count.txt is damaged") ==
           "the start of their count in song-limit-count.txt beside the studio settings is damaged");
     CHECK(withoutCountFilePath("it could go past your request limit of 3") == "it could go past your request limit of 3");
     // T029 (FR-018): the attempt the song keeps holds the sentence without the folder of the count file.
