@@ -48,6 +48,29 @@ All citations at main b75329331c.
   The `task` field changes in every window request, so the GEN census (`census_sha256`, `real_validation.cpp:4485-4487`) and
   the first-request bytes (`fullsongFirstRequest`, `:5183`) change as well (J4717c R2); old and new values of all three are in
   `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/repair-hash.txt`, and runs before and after are never pooled.
+- Finding (2026-12-28): `census_sha256` is taken over the whole census, the hash of the running program (`binary_sha256`) and the
+  `request_bytes` of every entry included. So it differs from build to build even when no request changed. The value of gate 13
+  (e954205230, program `mg_qt_tests`) is 8fac313a...; it says that the arms differ, but not why. The `request_bytes` do.
+- Finding (2026-12-28): the first-request value before this feature was never written down. `fullsong.repair_turn_location` now
+  prints it beside the new one, from the same requests with the old `task` (the plan's key) and the old `track` (the song's name).
+
+## R4b. One form of a window's name in the records (FR-008, F1 of converge-4717-g14.md)
+
+- Decision: the plan's key everywhere; the sent task is turned back in one place (`windowOfSentTask`).
+- Rationale: the first version left the records looking up the sent task among the plan's keys. Every row fell to window 0, and
+  accepted notes named no request. With the sent task as the key instead, a checkpoint written before this feature would hold
+  unknown keys: its answers and its open requests would be sent, and paid, a second time. With the plan's key they are recognised;
+  the answer to the old text is refused and the open request stays uncertain.
+- Alternatives: `track<i>@<from>-<to>` in all records (rejected: see above); both forms side by side (rejected: two names for one
+  window are what broke).
+
+## R4c. A personal word that is also a program word (FR-012, ruling 505, F2 of the same report)
+
+- Decision: the rule looks at the word around the match, plan Design 9.
+- Rationale: `defaultPrivacyPolicy()` (`src/qt/payload.cpp:29-49`) puts the Windows user name and the computer name among the
+  personal words. With `_` as a word end, the user name "Max" turned `max_velocity` into `[personal]_velocity`.
+- Limit: a person's own joined word all in small letters in free text, a title or a section label stays. Before FR-012 it stayed
+  too, so nothing is sent now that was held back before, with one exception: a personal word that is a JSON key (`"max":`).
 
 ## R5. Audit of model-bound track and section names (FR-006)
 
@@ -96,6 +119,30 @@ above were re-read at the implement revision; the code they cite moved as follow
 | 19 (new) | `src/orchestration/roles/role_context.cpp:41-44` -> `src/orchestration/context_compression.cpp:196, 209` | track names (sent names, `songForProvider`) in the role context | Safe: replaced by a privacy layer that is on that route (aliased when withheld, safe-formed when shared, FR-011; names under 3 characters are row 17e) |
 | 19b (new) | `context_compression.cpp:196, 209` | section labels cut at 200 bytes after the default-policy redaction | the role context | **Proposed follow-up** (the order fault of row 16, same group) |
 | 20 (new) | `src/mcp/tools/arrangement_tools.cpp:126, 252`, `evaluation_tools.cpp:554`, `inspection_tools.cpp:242` | section labels (cut to 128 bytes) in tool results | In-app routes: redacted by the person's policy as tool results (`sanitizeRequest`), labels are never aliased (MG-179 withholds track names only). External MCP clients (stdio) are the person's own client, with no privacy layer of ours in front. **Proposed follow-up** for the lead (same group as rows 15-17): confirm the MG-4303 route table covers MCP tool results for marked songs |
+
+### R5, third reading on the merged code (2026-12-28, branch `feat/mg-4717-g15`, gate 13's e954205230 merged in)
+
+Searched: every write of a track's `name` or a section's `label` in `src/ai`, `src/orchestration`, `src/qt`, `src/mcp` and
+`src/composer`, and every place in `src` that builds a `StructuredRequest`, each followed to the request it reaches. The rows
+above stand. The outside reading of the same day (`C:/GIT/MidiGenesis-tmp/closeout/converge-4717-g14.md`) found no new way
+that sends a raw name in gates 9 to 13, and named the rows that were missing. They are added here; each has one decision.
+
+| # | Site (file:line) | What is written | Where it goes | Decision |
+|---|------------------|-----------------|---------------|----------|
+| 1, 2, 5, 6 | `src/orchestration/result_ingestion.cpp:341, 352-357`; `src/orchestration/full_song_workflow.cpp:215, 232-242` | the window's words and the sent task | the window route | **Fixed here**, as above |
+| 15 | `src/orchestration/chart_repair.cpp:93, 216` | the lane list, names not cleaned | chart repair and revise requests | Handed to MG-4719: chart repair and revise are owned by MG-4719 |
+| 17e | text-mode turns and tool results of other routes | names of 1 or 2 characters | Regenerate, Vary, Revise and the roles | Handed to MG-4315 (one owner; its notes name this case). MG-4719 keeps chart repair and revise only |
+| 21 | `src/ai/consent/privacy.cpp:47-90` (`termChar`, `ownName`, `replaceTerm`) | a personal word joined with `_` | every request | **Fixed here** (FR-012 with ruling 505), tests `core.mg4717_shared_name_cut` case (h) and `core.mg4717_own_names` |
+| 22 | `src/ai/verbs.cpp:297, 313, 479-508, 711`; also the chart or MGL text; sent by `src/qt/cli_studio_route.cpp:838-843` and `src/ai/api_verb_route.cpp:368-377` without a list of song tracks | AI verbs, Ask, Section edit and Global change: real track names, section names and chart text | Claude Code or the Claude API | Handed to MG-4315, MG-4324 and MG-4596. A song with private marks is refused |
+| 23 | `src/orchestration/session_locks.cpp:62` (`lockNote`), put in front at `src/orchestration/coordinator.cpp:1084-1090` | the names of locked tracks | the instructions of a session role | Safe: replaced by a privacy layer that is on that route (`SongScopedProvider` stands behind the note) |
+| 24 | `src/cli/studio/studio_critique.cpp:257-268` (`studio critique run`) | findings with real track names | a model on this computer only | Handed to MG-4324, which owns what each route says that it sends. The guide tells the person (`docs/guides/privacy-security.md:108`), and a song with private marks is refused (`:193`) |
+| 25 | `src/orchestration/contextual_actions.cpp:63, 802`; `src/gui/ai_connection.cpp:768` | the chosen tracks' names | Regenerate, Vary, Revise | Safe: replaced by a privacy layer that is on that route (the request carries the song's tracks). Names of 1 or 2 characters are row 17e |
+| 26 | `src/orchestration/region_instructions.cpp:113, 122, 169`, called with `songForProvider` at `:253` | names of tracks inside and outside the region | the actions of row 25 | Safe: cleaned sent names, replaced by the privacy layer of that route |
+| 27 | `src/orchestration/song_tools.cpp:155, 177, 219, 762, 824` | track names and section labels in tool results | the roles' musical tools | Safe: replaced by a privacy layer that is on that route (track names); section labels as row 20 |
+| 28 | `src/mcp/tools/tool_support.h:204-210`, `src/mcp/resources.cpp:135`, and `song.read` with the whole score | cleaned names; `song.read` gives the whole song unchanged | an assistant that the person connects over MCP | Handed to MG-4324. No send of ours: the person's own program reads it. The guide says so (`docs/guides/privacy-security.md:126-131`) |
+| 29 | `src/orchestration/llm_song_plan.cpp:233-246`, repair requests at `:1105` | lane names of the plan the model wrote | the repair request of Compose and New song with AI | Safe: the name is the model's own words |
+| 30 | `src/ai/factory/factory_run.cpp:68`, `src/orchestration/batch_campaign.cpp:803`, `src/orchestration/pairwise_judge.cpp:172` | the recorded brief of a cell, the facts of a judge file | batches and the judge | Safe: not model-bound (no name of a song's track or section is written there; the text is the cell's or the file's own) |
+| 31 | `src/ai/verb_reply.cpp:179-194, 536` (the checks of an answer; an AI verb asks no repair), `src/orchestration/revision_request.cpp:475`, `fix_preview.cpp:129`, `chart_patch.cpp:268`, `coordinator.cpp:224`, `critique_iteration.cpp:337`, `revision_arms.cpp:63, 123`, `plan_report.cpp:53`, `fullsong_records.cpp` | track names | checks of an answer, local records and views | Safe: not model-bound |
 
 ## R7. Shared names cut before the person's redaction (FR-011, lead addition 2026-12-25)
 

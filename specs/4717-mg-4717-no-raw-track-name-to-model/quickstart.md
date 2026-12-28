@@ -6,7 +6,7 @@ Prerequisites: a slot built with the agent Ninja preset (CLAUDE.md, slot rules).
    US4 privacy case (T020: `mg4717_shared_name_cut_check` in `mg_core_tests`, `tests/ai/privacy/`, beside `payload_guard_check`):
    `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release --target fsd_same_call mg_core_tests -j 5`
 2. Run the feature's tests through the test token (the `fsd_same_call` slots, registered as `fullsong.*`: the existing MG-3817/3818 cases and the new `fullsong.raw_name_*` cases for US1/US2; and the US4 core case):
-   `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -DPOOL=test -- ctest --preset agent-ninja-release -R "fullsong\.(fsd_|issue_text|repair_turn_location|raw_name)|core\.mg4717_shared_name_cut" -j 8 --timeout 900`
+   `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -DPOOL=test -- ctest --preset agent-ninja-release -R "fullsong\.(fsc_|fsd_|issue_text|repair_turn_location|raw_name)|core\.mg4717_" -j 8 --timeout 900`
 
 Expected:
 
@@ -25,6 +25,9 @@ Expected:
 | 70-byte shared name with no listed term or secret | outbound bytes identical to before (cut between letters, `#<id>` ending kept; SC-003) |
 | two cut shared names whose safe forms collide | the second gets the next ` #n` ending, never the default form (FR-011) |
 | `repairIssueTextSha256` | new value, equal to the test's constant |
+| a mocked run with and without tool use (`fullsong.fsc_window_names`) | each accepted note names a request or tool answer of its own window; no row under window 0; one form of a window's name in all files; an older checkpoint sends nothing |
+| user names "Max", "Mark", "Grace", "Lane" (`core.mg4717_own_names`) | tool names, descriptions and field names of every role unchanged; "Song_for_Max" and the shared track "song_for_max" replaced; the answer leads back |
+| marked song (`fullsong.raw_name_private_mark`) | the refusal has the code `private.part` |
 
 Keep the logs in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/` (names in plan.md, Testing): append `2>&1 | tee <log>` to
 each command above.

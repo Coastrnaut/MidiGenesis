@@ -195,7 +195,8 @@ in any line (a doubled name is not enough: a duplicate is already named by posit
 **Acceptance Scenarios**:
 
 1. **Given** a song with a private-marked track, **When** the full-song window route starts, **Then** it is refused before any
-   send (as today, `full_song_workflow.cpp:624`) and the scripted provider counts zero requests.
+   send (as today, `full_song_workflow.cpp:624`) and the scripted provider counts zero requests. The refusal carries the
+   private-marks code (`private.part`), so another refusal can't pass for this one.
 2. **Given** the same song with the marked name unique, **When** `formatRepairIssueLines` is called with that track's window and
    a draft entry naming "Secret Choir", **Then** no line contains the track's own name, and the window place and the entry place
    name it by position or leave it out.
@@ -242,6 +243,26 @@ form maps back to the track.
    from today.
 4. **Given** names shared, the personal term "Greta" and a unique track named "Song_for_Greta", **When** any request naming it
    is sent, **Then** no `greta` is in the bytes by either check, and the term's placeholder stands in its place (FR-012).
+5. **Given** a Windows user called "Max" (a personal word), **When** a request with the tools and tool results of any role is
+   sent, **Then** every tool name, tool description and field name (`max_velocity`, `max`) is unchanged, and "Song_for_Max" and
+   "Max" in names and running text are replaced (FR-012, ruling 505).
+
+### User Story 5 - A run's records say which request a note came from (Priority: P1)
+
+A person or research reads the records of a full-song run. Each accepted note names the request it came from, also now that the
+request names its track by position.
+
+**Why this priority**: a wrong origin in the records is worse than a missing one; a paid run cannot be repeated for it.
+
+**Independent Test**: run the full-song command with the mocked provider and tool use, and compare the window named in the
+checkpoint, the request log, the tool log and the note origins with the windows of the plan.
+
+**Acceptance Scenarios**:
+
+1. **Given** a mocked run with accepted notes, **When** its records are read, **Then** each accepted note names a request or tool
+   answer of its own window, no request row falls to window 0, and every record names a window by the plan's key (FR-008).
+2. **Given** a checkpoint written before this change, **When** the run is resumed, **Then** no request is sent and the open one
+   is counted as uncertain (FR-008).
 
 ### Edge Cases
 
@@ -265,6 +286,9 @@ form maps back to the track.
   common case (a unique plain name) would print "the window's track" and the canonical text would stop pinning it.
 - A name of 59-64 bytes that is not plain is numbered and cut by MG-3551 like a name over 64 bytes; FR-011 covers it.
 - Names shared, a listed personal term joined with `_` ("Song_for_Greta", term "Greta"): the term is replaced (FR-012).
+- The personal word is also a program word (user name "Max", field `max_velocity`): the field name stays, the name is replaced
+  (FR-012, ruling 505).
+- Two windows with the same track position and bars can't be told apart by the sent task: no window is chosen (FR-008).
 
 ## Requirements *(mandatory)*
 
@@ -285,8 +309,8 @@ form maps back to the track.
   snapshot, counted from 0) or `track@<from>-<to>` when that track is not in the base snapshot, and is never built from a name
   (`keyName`, `:98-104`, lowercases a name and joins its words with `_`, which the privacy layer never matches). The `issues`
   field holds issue codes only, never a name. The lines of the plan-feedback turn (`planFeedbackTurn`, `:36-43`, sent at `:783`)
-  come from `checkWindowDraft`, whose entry places follow FR-005. The internal window key used by the plan and the records is
-  unchanged and never sent.
+  come from `checkWindowDraft`, whose entry places follow FR-005. The plan's window key is unchanged and never sent; the
+  request keys of the run records and checkpoints follow FR-008.
 - **FR-004**: The rule MUST hold whether or not a privacy layer sits between the route and the provider, and whether or not
   the person shares track names: the formatter and the request builders are safe on their own. The window tool results
   (`critiqueClientTools`, `windowToolSet`, `extraWindowTools`, `full_song_workflow.cpp:786-790`) carry sent names and are
@@ -322,8 +346,13 @@ form maps back to the track.
   (FR-003), the same holds for every request text of the route and the hashes taken over it: the GEN census request bytes
   (`tests/tools/real_validation.cpp:4485-4487`, `census_sha256`) and the first-request bytes of each window
   (`fullsongFirstRequest`, `:5183`) change too. Research is told the old and new values of all three, and runs made before
-  and after this change are never pooled (J4717c R2). The request keys of the run records and checkpoints (`window`, `key`)
-  become `track<i>@<from>-<to>`, so a checkpoint written before the change does not resume after it.
+  and after this change are never pooled (J4717c R2). `census_sha256` also covers the hash of the program that wrote it, so it
+  differs from build to build; two censuses are compared by their `request_bytes`, not by that one value.
+  The records, the tool log, the receipts, the checkpoint and the test mocks turn the sent task back into the window in one
+  shared place (`windowSentTask` of each window), and every record names a window by one form only: the plan's window key
+  (`window`, `key`). A sent task that belongs to no window, or to more than one, is not turned into any window. Because the
+  keys keep their form, a checkpoint written before the change is still recognised: an answer it holds to the old request text
+  is refused (`real.replay_diverged`), and a request it holds as open stays "uncertain". Neither is sent a second time.
 - **FR-009**: The neutral-place words of FR-002 are text a model reads, not text the person sees; any new person-visible text
   added by this feature MUST be marked owner wording in the plan and the tests.
 - **FR-011**: When names are shared, a sent track name that is cut (its default sent name is the numbered form of MG-3551 and
@@ -344,7 +373,17 @@ form maps back to the track.
   in the audit.
 - **FR-012**: The person's personal-term pass MUST treat `_` as a word boundary (like every character that is not a letter or
   a digit), so a listed term joined to other words with `_` is replaced, in any request text, the shared track names included.
-  The alias pass of MG-179/611 is unchanged. Text with no listed term next to a `_` sends the same bytes as today.
+  The alias pass of MG-179/611 is unchanged. Text with no listed term next to a `_` sends the same bytes as today, except where
+  the next sentences keep a word that is replaced today.
+  A personal word is replaced in names and in running text; the keys of a JSON object, tool names and tool descriptions written
+  by MidiGenesis are never changed (ruling 505, 2026-12-28: the Windows user name is a personal word, so for a user called
+  "Max" the field `max_velocity` would become a field that does not exist). In running text and tool results a personal word is
+  left as it is only when the whole word around it begins with a small letter and is (a) the key of a JSON object (`"max":`,
+  also in JSON inside a JSON text), or (b) made of small letters, digits and `_` only, with at least one `_`, not ending in
+  `_`, and longer than the personal word itself (`max_velocity`; a user name `max_power` is replaced). Shared track names are names, never program words: one that looks like (b) ("song_for_max") is still
+  replaced, and an answer that uses the replaced form leads back to its track. Listed secrets, paths and e-mail addresses are
+  still removed everywhere, tool descriptions included. Known limit: a person's own joined word all in small letters
+  ("song_for_max") in free text, a title or a section label can't be told from a program word and stays.
 - **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent when names are unique and plain.
 
 ### Key Entities
@@ -371,8 +410,17 @@ form maps back to the track.
   0 fragments (prefixes of 3+ characters of the term, by both checks, `_` splitting words) in the outbound bytes; the same for a listed secret across the cut; 1 of 1 model answers naming each sent form maps back to its
   track; the consent preview bytes equal the sent bytes.
 - **SC-004**: 100% of the audit rows have a decision and a file:line; 0 rows "to be decided".
+- **SC-006**: In a mocked full-song run with tool use, 100% of the accepted notes name a request or tool answer of their own
+  window, and 0 request or receipt rows stand under window 0 by default (FR-008).
+- **SC-007**: With the user names "Max", "Mark", "Grace" and "Lane", 0 tool names, tool descriptions and field names of any
+  role's tools and tool results change; with "Max", 0 of the planted names ("Song_for_Max" in text and tool results, the shared
+  track "song_for_max") keep the word (FR-012).
 
 ## Assumptions
+
+- User-path test: no product command sends the full-song window route to a model (the command line and MCP use its offline form).
+  The `fullsong` command with the mocked provider, run in CTest, stands for the user's path. A pass of this feature speaks for the
+  full-song window route; the AI verbs still send real names (research.md R5, owned by MG-4315, MG-4324 and MG-4596).
 
 - Decision 201 (plan approval): the changed `task` field and the safe forms change request bytes, so a send recorded under a plan
   approval made before this change is refused (its bytes differ from the approved cell). That is the intended safe direction;

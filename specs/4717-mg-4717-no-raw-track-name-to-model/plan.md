@@ -45,7 +45,7 @@ follow-up). In (a) no planted name is in any byte; in (b) and (c) the `track`,
 **Evidence logs**: `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/` (outside the repository, never committed):
 `build.log` (targeted build), `ctest-feature.log` (`fsd_same_call` and the T020 privacy test), `ctest-area.log`
 (orchestration, fullsong and privacy area tests), `ctest-product.log` (`agent-ninja-product`), `outbound/` (the captured request
-bytes per plant and chain, with SHA256SUMS), `repair-hash.txt` (old and new `repairIssueTextSha256`) and `audit-search.txt` (the
+bytes per plant and chain, with SHA256SUMS), `repair-hash.txt` (old and new values of the three texts of FR-008) and `audit-search.txt` (the
 T013 search commands and hits).
 
 **Target Platform**: Windows x64 of record; Linux and macOS CI build the same core
@@ -57,8 +57,8 @@ T013 search commands and hits).
 **Constraints**: Qt-free core (orchestration and ai stay in mg_core); repair lines and the `track` field unchanged for unique plain names (SC-003; the `task` field changes for every window);
 no new network path; no change to MG-4303's route refusal
 
-**Scale/Scope**: 3 source files changed (`result_ingestion.cpp`, `full_song_workflow.cpp`, `privacy.cpp`) + 2 headers, 2 test files; audit of
-~15 sites
+**Scale/Scope**: 3 source files changed (`result_ingestion.cpp`, `full_song_workflow.cpp`, `privacy.cpp`) + 3 headers, 4 test files, two
+test mocks and the paid-run tool; audit of ~30 sites
 
 ## Constitution Check
 
@@ -104,6 +104,12 @@ include/midigenesis/orchestration/full_song_workflow.h # StudyWindow gains track
 src/orchestration/result_ingestion.cpp                 # formatRepairIssueLines uses windowTrackWords; text hash value
 src/orchestration/full_song_workflow.cpp               # studyWindows sets trackId; windowRequestText sends model-facing words
 tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound-byte capture, private-marked song
+tests/qt/fs/fsc_records.cpp                            # FR-008: each accepted note leads to the request of its window
+tests/ai/privacy/mg4717_shared_name_cut_check.cpp      # FR-011
+tests/ai/privacy/mg4717_own_names_check.cpp            # FR-012, ruling 505
+tests/tools/real_validation.cpp                        # FR-008: the plan's key in every record of a run
+tests/core_standalone/full_song_mocks.h                # FR-008: the mock finds the window by the sent task
+tests/orchestration/song_outcome/song_outcome_mocks.h  # the same
 ```
 
 **Structure Decision**: change in place in mg_core's orchestration module; no new file in src. The test goes into the existing
@@ -126,8 +132,8 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
 4. `windowRequestText` (`full_song_workflow.cpp:214-235`) gains the base song: `track` = `windowTrackWords`; `task` =
    `track<i>@<from>-<to>` with `i` the position of the track with the window's id in the base snapshot, or `track@<from>-<to>` when
    it is not there, never built from a name (J4717 B1: `keyName` turns "Song for Greta" into `song_for_greta`, which neither the
-   alias pass nor a personal term matches, because both count `_` as part of a word). The internal key (`w.key`, used by the plan,
-   records and batching) is unchanged and never sent. The `track` field and the lines keep their bytes for unique plain names
+   alias pass nor, before FR-012, a personal term matches, because both count `_` as part of a word). The plan's key (`w.key`) is
+   unchanged and never sent; how the records use it is Design 10. The `track` field and the lines keep their bytes for unique plain names
    (SC-003); the `task` field changes for every window. All callers pass the base song and the window's id:
    `full_song_workflow.cpp:762, 843`, `tests/tools/real_validation.cpp:4485-4487, 5183, 5238, 5239`, and the MG-3817 privacy case
    of `fsd_same_call.cpp:515-533`, which no longer reuses `late->key` as the sent task.
@@ -162,6 +168,19 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
    letter or digit only, so `_` ends a word; `wordChar` (:43), used by the alias pass (:216, :243-245), is unchanged. Test: case
    (h) of `core.mg4717_shared_name_cut` ("Song_for_Greta", names shared, term "Greta"), whose plant restores `_` as a word
    character.
+9. FR-012, ruling 505 (F2 of `converge-4717-g14.md`): `replaceTerm` leaves a match alone when `ownName` finds one of the program's
+   own names around it (a JSON key, or a longer word of small letters joined with `_`). Names go another way: `nameForProvider`
+   replaces every match, and `safeSharedNames` gives a pair also to a shared track name that is not cut but looks like a program
+   name, so the text pass can't leave it. Tool descriptions are redacted without the personal words; secrets and paths are still
+   removed. The rule looks only at the text, so the preview, the audit copy and the sent bytes stay equal. Rejected: a list of
+   all field names (it would have to be kept complete by hand) and passing the names along with each request (tool results of
+   other routes would not have them). Test: `core.mg4717_own_names`, on the real tools of every role.
+10. FR-008 (F1 of the same report): one form of a window's name in every record, the plan's key. `windowOfSentTask` (beside
+   `windowSentTask` in `full_song_workflow.cpp`) finds the window a sent task belongs to. The paid-run tool asks it once per run,
+   before anything is sent, and uses the plan's key in the raw request log, the checkpoint, the tool log and the mock; the
+   records writer then needs no change. The two other mocks ask it for each request. Rejected: the new form in the records
+   (an answer or an open request of an older checkpoint would no longer be recognised and would be sent, and paid, again).
+   Tests: `fullsong.fsc_window_names`, and the tests of gate 13 that read the records.
 
 ## Complexity Tracking
 

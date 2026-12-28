@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
+- [ ] Feature meets measurable outcomes defined in Success Criteria [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md] [Reopened 2026-12-28: SC-004 was not reached at e2c97c9be4 (C:/GIT/MidiGenesis-tmp/closeout/converge-4717-g14.md); the audit rows are added and SC-006 and SC-007 are new, open for a new reading and a test log]
 - [x] No implementation details leak into specification
 
 ## Notes

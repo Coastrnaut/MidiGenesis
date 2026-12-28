@@ -33,6 +33,24 @@ Qt-free, in mg_core (`mg::orch`).
 - Every other field unchanged. For unique plain names of 3+ characters without private marks the `track` field and the issue
   lines are byte-identical to before; the `task` field is not (it never carries a name).
 
+## windowOfSentTask(base, windows, task) -> window or none
+
+- Output: the one window whose `windowSentTask(base, window)` equals `task`; none when no window or more than one matches.
+- Every reader of a sent request (records, tool log, receipts, checkpoint, test mocks) goes back to the window this way and
+  names it by the plan's key (spec FR-008).
+
+## The program's own names and a personal word (spec FR-012, ruling 505)
+
+| Text around the personal word "max" | Sent |
+|---|---|
+| `"max":`, `\"max\":` (JSON key, also in JSON inside a JSON text) | unchanged |
+| `max_velocity`, `melody.max_leap` (small letters and digits joined with `_`) | unchanged |
+| tool names, schemas, tool descriptions | unchanged (secrets, paths and e-mail addresses in a description are removed) |
+| `Max`, `max`, `Song_for_Max`, `MAX_song`, `_max_` | `[personal]` in place of the word |
+| a shared track name, `song_for_max` too | `song_for_[personal]`; an answer with it leads back to the track |
+| `max_power`, when the personal word is `max_power` itself | `[personal]` |
+| `song_for_max` in free text, a title or a section label | unchanged (known limit) |
+
 ## Outbound guarantee (tested)
 
 For any song and window, the bytes the provider receives on this route after the privacy layer contain no track name of the

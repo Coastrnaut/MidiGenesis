@@ -81,12 +81,20 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
   a letter or digit only, so `_` ends a word; leave `wordChar` (:43) and the alias pass (:216, :243-245) unchanged
 - [ ] T023 [US4] Check every caller of the consent preview (src/qt/payload.cpp:59, 79, 94 and their callers): each builds the preview with the request's song tracks, so the preview shows the safe form (FR-011); fix a caller on this route that passes none, list any other in research.md R5 row 17d
 
+## Phase 5c: After the outside reading for gate 14 (converge-4717-g14.md, 2026-12-28)
+
+- [ ] T025 [US5] Test first (F1, FR-008, SC-006): slot `windowNames` in tests/qt/fs/fsc_records.cpp, CTest `fullsong.fsc_window_names`: a mocked run with and without tool use; each accepted note names a request or tool answer of its own window, no request or receipt row under window 0, the checkpoint, the request log and the tool log name the windows by the plan's keys; an older checkpoint with one saved answer and one open request sends nothing
+- [ ] T026 [US5] `windowOfSentTask` in src/orchestration/full_song_workflow.cpp, used by tests/tools/real_validation.cpp (raw request log, checkpoint, tool log, mock), tests/core_standalone/full_song_mocks.h and tests/orchestration/song_outcome/song_outcome_mocks.h; the expected values of the tests that were red are not changed
+- [ ] T027 [US4] Test first (F2, FR-012 with ruling 505, SC-007): tests/ai/privacy/mg4717_own_names_check.cpp, CTest `core.mg4717_own_names`: the tools and tool results of every role with the user names "Max", "Mark", "Grace" and "Lane"; the program's names in every place of a request; names and running text replaced; a secret in a tool description still removed
+- [ ] T028 [US4] src/ai/consent/privacy.cpp: `ownName` for running text, the strict form for names, tool descriptions without the personal words, a pair in `safeSharedNames` for an uncut shared name that looks like a program name (plan Design 9)
+- [ ] T029 [US2] `rawNamePrivate` in tests/qt/fs/fsd_same_call.cpp checks the code of the refusal, `private.part` (F5)
+
 ## Phase 6: Polish and cross-cutting
 
 - [ ] T015 Review every item of checklists/requirements.md and checklists/privacy.md against spec, plan and contract; tick only items met, fix the spec or plan for the rest; report 100% ticked (before /speckit-analyze is re-run). The items reopened for J4717 (requirements.md 5 items; privacy.md CHK002, 007, 011, 015, 016, 018, 028, 029) and the new CHK032-CHK044 stay open for research's re-check; implement does not resume before it
-- [ ] T016 Tell research (message through the lead) the old and new values of the three changed texts, before the part joins: `repairIssueTextSha256`, the GEN census `census_sha256` (tests/tools/real_validation.cpp:4485-4487) and the first-request bytes (`fullsongFirstRequest`, :5183); runs from before and after are never pooled (FR-008, research.md R4); values in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/repair-hash.txt
+- [ ] T016 Tell research (message through the lead) the old and new values of the three changed texts, before the part joins: `repairIssueTextSha256`, the GEN census `census_sha256` (tests/tools/real_validation.cpp:4485-4487) and the first-request bytes (`fullsongFirstRequest`, :5183); runs from before and after are never pooled (FR-008, research.md R4); values in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/repair-hash.txt. Closed by: "Research was told the old and new values of all three texts on <date>."
 - [ ] T017 Confirm no new person-visible text; if one was added, mark it owner wording in the test and the report (FR-009)
-- [ ] T018 Targeted tests (cycle-time rule 2) through the build and test tokens, per quickstart.md: build `fsd_same_call`, the US4 core test program (T020) and the touched targets; `ctest -R` for the `fsd_same_call` slots (`fullsong.fsd_*`, `fullsong.issue_text_*`, `fullsong.repair_turn_location`, new `fullsong.raw_name_*`) and the US4 core privacy test (`core.mg4717_shared_name_cut`), plus the orchestration, fullsong, ai and privacy area tests; and `ctest --preset agent-ninja-product` because tests/ changes
+- [ ] T018 Targeted tests (cycle-time rule 2) through the build and test tokens, per quickstart.md: build `fsd_same_call`, the US4 core test program (T020) and the touched targets; `ctest -R` for the `fsd_same_call` slots (`fullsong.fsd_*`, `fullsong.issue_text_*`, `fullsong.repair_turn_location`, new `fullsong.raw_name_*`) and the US4 core privacy tests (`core.mg4717_`), plus all of `fullsong\.`, `core\.full_song_`, `gen\.census`, `backlog\.cap_(0056\.ac02|0084\.ac01|0216\.ac01|0228\.ac02)`, the orchestration, ai and privacy area tests; and `ctest --preset agent-ninja-product` because tests/ changes
 - [ ] T019 Write converge.md (/speckit-converge) and commit
 
 ## Dependencies
@@ -95,6 +103,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 - US4 (T020-T024) is independent of US1-US3 (different files: privacy.cpp and tests/core only) and may run beside them; T020 → T021 → T022 → T023, T024
 - US3 (T013-T014) is independent of code and may run any time after Phase 2
 - T015-T019 last
+- T025 → T026; T027 → T028; T029 stands alone; T018 and T019 after all of them
 - J4717 revision (2026-12-25): implement does not resume until research's re-check of the reopened checklist items (T015)
 
 ## Parallel examples

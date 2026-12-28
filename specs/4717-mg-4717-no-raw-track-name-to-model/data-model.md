@@ -6,7 +6,7 @@
 |-------|--------|------|
 | `track` | unchanged | the reference song's own name; local use only (plan, records, batching), never sent |
 | `trackId` | **new**, `StableId` | the reference track's id, set in `studyWindows` |
-| `key` | unchanged | internal; never sent. The sent `task` field is `track<i>@<from>-<to>` (or `track@...`), never built from a name (contract) |
+| `key` | unchanged | the plan's key; never sent, and the one name of the window in every record, tool log, receipt and checkpoint (FR-008). The sent `task` field is `track<i>@<from>-<to>` (or `track@...`), never built from a name (contract); `windowOfSentTask` leads back from it |
 
 ## WindowPlace (`include/midigenesis/orchestration/result_ingestion.h:176-180`)
 
