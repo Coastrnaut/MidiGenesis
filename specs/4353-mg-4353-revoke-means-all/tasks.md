@@ -12,7 +12,7 @@ Claude Code stand-in.
 ## Phase 1: Setup
 
 - [ ] T001 Reproduce the three faults of research.md on the version before this change: one test per fault, seen red, tests/gui/test_mg4353_revoke.cpp
-- [ ] T002 Register the named tests `backlog.mg_4353.*`, tests/qt/CMakeLists.txt
+- [x] T002 Register the named tests `backlog.mg_4353.*`, tests/qt/CMakeLists.txt (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 
 ## Phase 2: Foundational
 
@@ -25,11 +25,11 @@ Claude Code stand-in.
 
 **Independent Test**: one consent of each kind, Revoke all, one send on each way.
 
-- [ ] T005 [US1] Test `revoke_all_means_all`: provider, AI verbs with the Claude API, Claude Code and an approved song batch, each allowed; after **Revoke all** each asks or refuses, also after a restart, and nothing was sent; the button works while Offline; the message names the kinds (FR-001, FR-003, SC-001), tests/gui/test_mg4353_revoke.cpp
-- [ ] T006 [US1] Test `revoke_one_takes_what_builds_on_it`: **Revoke consent** also ends the AI verbs' consents with that model and leaves another model's; **Withdraw consent** ends Claude Code for songs and batches and leaves the Claude API (FR-002), tests/gui/test_mg4353_revoke.cpp
+- [x] T005 [US1] Test `revoke_all_means_all`: provider, AI verbs with the Claude API, Claude Code and an approved song batch, each allowed; after **Revoke all** each asks or refuses, also after a restart, and nothing was sent; the button works while Offline; the message names the kinds (FR-001, FR-003, SC-001), tests/gui/test_mg4353_revoke.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T006 [US1] Test `revoke_one_takes_what_builds_on_it`: **Revoke consent** also ends the AI verbs' consents with that model and leaves another model's; **Withdraw consent** ends Claude Code for songs and batches and leaves the Claude API (FR-002), tests/gui/test_mg4353_revoke.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 - [ ] T007 [US1] Test `running_requests_stop`: a running API request and a running stand-in of Claude Code are stopped and not started again; a whole answer that had arrived is shown and kept; a batch ends before its next song; the message says "may be charged" (FR-007), tests/gui/test_mg4353_revoke.cpp, tests/qt/test_claude_cli_studio_route.cpp
 - [ ] T008 [US1] The buttons use the withdrawal of MG-4365 for exactly what FR-001 and FR-002 name, and clear the old entries of every kind, src/gui/provider_studio.cpp, src/gui/provider_studio.h, src/gui/cli_route_settings_panel.cpp
-- [ ] T009 [US1] A withdrawal stops the running Claude Code program with its own reason, by the way Offline uses, include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp
+- [x] T009 [US1] A withdrawal stops the running Claude Code program with its own reason, by the way Offline uses, include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp (met: outside reading converge-4365-g12.md)
 - [ ] T010 [US1] The message line with accessible name and announcement, the texts of "Until the owner's yes" in contracts/revoke-messages.md (FR-015); the line of a failed withdrawal stays, src/gui/provider_studio.cpp, src/gui/cli_route_settings_panel.cpp
 
 ## Phase 4: User Story 2 - A withdrawal that was not stored is said (P1)
@@ -39,8 +39,8 @@ Claude Code stand-in.
 **Independent Test**: a plain file stands where the withdrawals are stored, and the store is locked; press each button; send.
 
 - [ ] T011 [US2] Test `not_stored_is_said`: three buttons, each with a place that cannot be written: the message has the cause and no path, key or account; the next send asks, and a no sends nothing; an approved song batch sends nothing either; a yes counts for its way only; with the cause gone, pressing again stores it (FR-004, FR-005, FR-006, SC-002), tests/gui/test_mg4353_revoke.cpp
-- [ ] T012 [US2] Test `old_entry_stays_is_said`: only the consent file is protected: the withdrawal counts, also after a restart, and the message names the leftover (contracts/revoke-messages.md), tests/gui/test_mg4353_revoke.cpp
-- [ ] T013 [US2] The results reach the message line, src/gui/provider_studio.cpp, src/gui/cli_route_settings_panel.cpp
+- [x] T012 [US2] Test `old_entry_stays_is_said`: only the consent file is protected: the withdrawal counts, also after a restart, and the message names the leftover (contracts/revoke-messages.md), tests/gui/test_mg4353_revoke.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T013 [US2] The results reach the message line, src/gui/provider_studio.cpp, src/gui/cli_route_settings_panel.cpp (met: outside reading converge-4365-g12.md)
 
 ## Phase 5: User Story 3 - A new yes works at once (P1)
 
@@ -48,11 +48,11 @@ Claude Code stand-in.
 
 **Independent Test**: that sequence on each surface that keeps a connection.
 
-- [ ] T014 [US3] Test `new_yes_works`: AI verbs, **Compose with AI** and an AI action on a part: send, revoke, send, yes: the second answer arrives; with a no nothing is sent; a preview from before sends nothing; refused work does not start by itself (FR-008, FR-009, SC-003), tests/gui/test_mg4353_revoke.cpp
-- [ ] T015 [US3] Test `counts_go_on`: a session limit of two requests: after send, revoke, yes, send the third is refused by the limit, and the shown counts are those of both (FR-010, SC-004), tests/gui/test_mg4353_revoke.cpp
-- [ ] T016 [US3] Test `open_batch_stays_reachable`: an open batch, revoke, **Get the batch results** and **Stop the batch**: each asks first; a yes brings the answers, a no contacts nothing and the batch stays listed (FR-014, SC-005), tests/gui/test_mg4353_revoke.cpp
+- [x] T014 [US3] Test `new_yes_works`: AI verbs, **Compose with AI** and an AI action on a part: send, revoke, send, yes: the second answer arrives; with a no nothing is sent; a preview from before sends nothing; refused work does not start by itself (FR-008, FR-009, SC-003), tests/gui/test_mg4353_revoke.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T015 [US3] Test `counts_go_on`: a session limit of two requests: after send, revoke, yes, send the third is refused by the limit, and the shown counts are those of both (FR-010, SC-004), tests/gui/test_mg4353_revoke.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T016 [US3] Test `open_batch_stays_reachable`: an open batch, revoke, **Get the batch results** and **Stop the batch**: each asks first; a yes brings the answers, a no contacts nothing and the batch stays listed (FR-014, SC-005), tests/gui/test_mg4353_revoke.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 - [ ] T017 [US3] After a withdrawal the connection drops both kept chains and the verbs session; the new chain books into the same count of the window (MG-4735), src/gui/ai_connection.cpp, src/gui/ai_connection.h
-- [ ] T018 [US3] The two batch buttons ask first, src/gui/provider_studio.cpp
+- [x] T018 [US3] The two batch buttons ask first, src/gui/provider_studio.cpp (met: outside reading converge-4365-g12.md)
 
 ## Phase 6: Polish
 

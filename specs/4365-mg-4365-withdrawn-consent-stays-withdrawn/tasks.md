@@ -12,11 +12,11 @@ own in a temporary folder.
 ## Phase 1: Setup
 
 - [ ] T001 Reproduce on the version before this change, seen red: the sleeper brings a withdrawn provider consent back; two windows do the same for Claude Code without a sleep; a waking writer removes another's lock, tests/core_standalone/mg4365_withdrawal_check.cpp, tests/qt/test_claude_cli_studio_route.cpp
-- [ ] T002 Register the named tests `backlog.mg_4365.*`, tests/core/CMakeLists.txt, tests/qt/CMakeLists.txt
+- [x] T002 Register the named tests `backlog.mg_4365.*`, tests/core/CMakeLists.txt, tests/qt/CMakeLists.txt (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Test `no_withdrawal_is_lost`: two processes store 100 withdrawals together: 100 entries, 100 numbers, none changed afterwards; the same on a disk without the one-step naming (test switch); a store lock held by a third program does not delay them; a withdrawal that can't be kept still removes the consents from the shared file (FR-001, FR-006, SC-004), tests/core_standalone/mg4365_withdrawal_check.cpp
+- [x] T003 Test `no_withdrawal_is_lost`: two processes store 100 withdrawals together: 100 entries, 100 numbers, none changed afterwards; the same on a disk without the one-step naming (test switch); a store lock held by a third program does not delay them; a withdrawal that can't be kept still removes the consents from the shared file (FR-001, FR-006, SC-004), tests/core_standalone/mg4365_withdrawal_check.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 - [ ] T004 The record as in contracts/withdrawal-record.md: add, read, "is this consent taken back", withdrawals that could not be stored, closing a gap; safe for several threads, include/midigenesis/workspace/consent_withdrawals.h, src/workspace/consent_withdrawals.cpp
 
 ## Phase 3: User Story 1 - Withdrawn stays withdrawn (P1)
@@ -25,14 +25,14 @@ own in a temporary folder.
 
 **Independent Test**: withdraw in the first program, let the second write, send on each way.
 
-- [ ] T005 [US1] Test `withdrawn_stays_withdrawn`: the sleeper writes after the withdrawal; the command line, the provider in the studio, the AI verbs, Claude Code and a song batch refuse or ask; after a new yes all five send, in both programs; the clock set back changes nothing; a yes that waits for the lock while the person withdraws does not count (FR-002, FR-003, SC-001, SC-002), tests/core_standalone/mg4365_withdrawal_check.cpp, tests/qt/test_consent.cpp
-- [ ] T006 [US1] Test `open_window_obeys`: a second window with "always", with "this session" and with a Claude Code consent; withdraw in the first; its next send asks, also on a connection that is open (FR-004), tests/qt/test_consent_gate.cpp, tests/qt/test_claude_cli_studio_route.cpp
-- [ ] T007 [US1] Test `bytes_as_before`: without a withdrawal the four kinds of consent files are the same bytes as before, and no folder is made; entries hold no key, account, song name or path; rights answers and marks of imports stay after a withdrawal (FR-009, FR-010, FR-011, SC-006), tests/core_standalone/mg4365_withdrawal_check.cpp
+- [x] T005 [US1] Test `withdrawn_stays_withdrawn`: the sleeper writes after the withdrawal; the command line, the provider in the studio, the AI verbs, Claude Code and a song batch refuse or ask; after a new yes all five send, in both programs; the clock set back changes nothing; a yes that waits for the lock while the person withdraws does not count (FR-002, FR-003, SC-001, SC-002), tests/core_standalone/mg4365_withdrawal_check.cpp, tests/qt/test_consent.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T006 [US1] Test `open_window_obeys`: a second window with "always", with "this session" and with a Claude Code consent; withdraw in the first; its next send asks, also on a connection that is open (FR-004), tests/qt/test_consent_gate.cpp, tests/qt/test_claude_cli_studio_route.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T007 [US1] Test `bytes_as_before`: without a withdrawal the four kinds of consent files are the same bytes as before, and no folder is made; entries hold no key, account, song name or path; rights answers and marks of imports stay after a withdrawal (FR-009, FR-010, FR-011, SC-006), tests/core_standalone/mg4365_withdrawal_check.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 - [ ] T008 [US1] `after` in the grant, written only when above 0; `load` leaves covered grants out; a missing `after` is 0 (FR-007), include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp
 - [ ] T009 [US1] The window: withdrawing writes the entry first and then clears; session consents have an `after`; the gate asks before each send, include/midigenesis/qt/consent.h, src/qt/consent.cpp
 - [ ] T010 [US1] The undo of a failed connection takes only its own consent away and writes no entry, src/qt/claude_connect_service.cpp
-- [ ] T011 [US1] Claude Code: `after` in the entry of the song, the record asked at every check, **Withdraw consent** writes `claude_code`, src/qt/cli_studio_route.cpp
-- [ ] T012 [US1] AI verbs and song batches: `after`, the record asked before each send; the batch ends with `consent.stale`, reason `withdrawn`, src/ai/api_verb_route.cpp, src/ai/factory/factory_run.cpp
+- [x] T011 [US1] Claude Code: `after` in the entry of the song, the record asked at every check, **Withdraw consent** writes `claude_code`, src/qt/cli_studio_route.cpp (met: outside reading converge-4365-g12.md)
+- [x] T012 [US1] AI verbs and song batches: `after`, the record asked before each send; the batch ends with `consent.stale`, reason `withdrawn`, src/ai/api_verb_route.cpp, src/ai/factory/factory_run.cpp (met: outside reading converge-4365-g12.md)
 
 ## Phase 4: User Story 2 - In doubt the program asks (P1)
 
@@ -40,15 +40,15 @@ own in a temporary folder.
 
 **Independent Test**: each row of "Reading" in the contract, then a yes.
 
-- [ ] T013 [US2] Test `in_doubt_asks`: an empty entry, a cut-off one, an unknown `covers`, a missing number, fewer entries than a consent notes: no old consent counts, a new yes counts; a folder that can't be listed: nothing is sent, the message says why, the command line ends with 8 and `studio.consent.withdrawals_unreadable` (FR-005, SC-003), tests/core_standalone/mg4365_withdrawal_check.cpp
-- [ ] T014 [US2] The command line: the code above; `studio consent show` shows a withdrawn consent as not recorded (FR-012), src/cli/studio/studio_provider.cpp, src/cli/studio/studio_critique.cpp, src/cli/studio/studio_critique_s5a.cpp
+- [x] T013 [US2] Test `in_doubt_asks`: an empty entry, a cut-off one, an unknown `covers`, a missing number, fewer entries than a consent notes: no old consent counts, a new yes counts; a folder that can't be listed: nothing is sent, the message says why, the command line ends with 8 and `studio.consent.withdrawals_unreadable` (FR-005, SC-003), tests/core_standalone/mg4365_withdrawal_check.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T014 [US2] The command line: the code above; `studio consent show` shows a withdrawn consent as not recorded (FR-012), src/cli/studio/studio_provider.cpp, src/cli/studio/studio_critique.cpp, src/cli/studio/studio_critique_s5a.cpp (met: outside reading converge-4365-g12.md)
 
-- [ ] T024 [US2] Test `command_line_obeys`: a yes on the command line, a withdrawal by another program: `studio consent show` shows it as not recorded, `studio provider send` with the mock is refused with 8, a new yes works (FR-012), tests/core_standalone/mg4365_withdrawal_check.cpp, tests/cli/studio/consent/consent.cmake
+- [x] T024 [US2] Test `command_line_obeys`: a yes on the command line, a withdrawal by another program: `studio consent show` shows it as not recorded, `studio provider send` with the mock is refused with 8, a new yes works (FR-012), tests/core_standalone/mg4365_withdrawal_check.cpp, tests/cli/studio/consent/consent.cmake (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 
-- [ ] T025 [US2] Session 2026-12-26: closing a gap doesn't put a consent behind a withdrawal that came after its yes; the last-but-one case of `in_doubt_asks` and the planted fault 4365-closed-gap-outruns-withdrawal (FR-005), src/workspace/consent_withdrawals.cpp, tests/core_standalone/mg4365_withdrawal_check.cpp
+- [x] T025 [US2] Session 2026-12-26: closing a gap doesn't put a consent behind a withdrawal that came after its yes; the last-but-one case of `in_doubt_asks` and the planted fault 4365-closed-gap-outruns-withdrawal (FR-005), src/workspace/consent_withdrawals.cpp, tests/core_standalone/mg4365_withdrawal_check.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2; its planted fault is T019)
 
-- [ ] T026 [US1] Session 2026-12-27: the withdrawal comes while a request waits: `withdrawalWhileARequestWaits`, tests/qt/test_consent_gate.cpp; `withdrawalBeforeTheProgramStarts`, tests/qt/test_claude_cli_studio_route.cpp
-- [ ] T027 [US1] Session 2026-12-27: `withdrawalsStayInTheProfile`, tests/qt/test_studio_profile.cpp
+- [x] T026 [US1] Session 2026-12-27: the withdrawal comes while a request waits: `withdrawalWhileARequestWaits`, tests/qt/test_consent_gate.cpp; `withdrawalBeforeTheProgramStarts`, tests/qt/test_claude_cli_studio_route.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T027 [US1] Session 2026-12-27: `withdrawalsStayInTheProfile`, tests/qt/test_studio_profile.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 
 ## Phase 5: User Story 3 - No program steps on another's write (P2)
 
@@ -56,9 +56,9 @@ own in a temporary folder.
 
 **Independent Test**: take the lock over while its owner stands still.
 
-- [ ] T015 [US3] Test `lock_has_an_owner`: the first writer stands still, its lock is taken over, the second writes, a third waits; the first wakes: `ws.consent.store_busy`, the file has the second's bytes, the lock of the second is there, the third did not get in beside it; two writers at one dead lock, before and after the second look (MG-4642) (FR-008, SC-005), tests/core_standalone/mg4365_withdrawal_check.cpp
-- [ ] T016 [US3] The owner's word in the lock, read before the replacement and before the removal; a look and a removal are one step for all programs, src/workspace/consent_store.cpp
-- [ ] T028 [US3] Session 2026-12-28: a program is killed while it holds the lock, or an older version left its lock: the last part of `lock_has_an_owner`; a withdrawal holds at once, a yes gets in when the lock is older than 60 seconds or its time lies in the future (the clock was set back) (FR-006, FR-008), tests/core_standalone/mg4365_withdrawal_check.cpp, src/workspace/consent_store.cpp
+- [x] T015 [US3] Test `lock_has_an_owner`: the first writer stands still, its lock is taken over, the second writes, a third waits; the first wakes: `ws.consent.store_busy`, the file has the second's bytes, the lock of the second is there, the third did not get in beside it; two writers at one dead lock, before and after the second look (MG-4642) (FR-008, SC-005), tests/core_standalone/mg4365_withdrawal_check.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
+- [x] T016 [US3] The owner's word in the lock, read before the replacement and before the removal; a look and a removal are one step for all programs, src/workspace/consent_store.cpp (met: outside reading converge-4365-g12.md)
+- [x] T028 [US3] Session 2026-12-28: a program is killed while it holds the lock, or an older version left its lock: the last part of `lock_has_an_owner`; a withdrawal holds at once, a yes gets in when the lock is older than 60 seconds or its time lies in the future (the clock was set back) (FR-006, FR-008), tests/core_standalone/mg4365_withdrawal_check.cpp, src/workspace/consent_store.cpp (met: outside reading converge-4365-g12.md; log 5256-s1green-test.log at ee55d715a2)
 
 ## Phase 5b: User Story 4 - Withdraw on the command line (P2)
 
