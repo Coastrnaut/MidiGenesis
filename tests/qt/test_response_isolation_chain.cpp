@@ -239,6 +239,8 @@ private slots:
         const auto out = chain->send(request());  // no tools offered
         QCOMPARE(QString::fromStdString(out.failure.code), QString("response.unexpected_tool"));
         QVERIFY(out.toolCalls.empty());
+        QVERIFY(out.isolationDenied);
+        QCOMPARE(out.refusedText, std::string("shell_exec\n{\"cmd\":\"x\"}"));  // MG-5293 FR-007a: shown to the person, stored nowhere
     }
 
     void cleanResponsePassesUnchanged() {

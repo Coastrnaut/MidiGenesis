@@ -75,6 +75,7 @@ struct CountingProvider : ModelProvider {
     std::vector<std::string> models;
     std::string served;
     bool silent = false;  // MG-1331: the answer names no model
+    std::vector<ToolCall> calls;  // MG-5293: with any, the answer is only these
     std::string name() const override { return "mock:pin-check"; }
     bool isMock() const override { return true; }
     ProviderCapabilities capabilities() const override {
@@ -90,6 +91,10 @@ struct CountingProvider : ModelProvider {
         r.ok = true;
         r.text = "{}";
         r.stopReason = StopReason::EndTurn;
+        if (!calls.empty()) {
+            r.text.clear();
+            r.toolCalls = calls;
+        }
         r.model = silent ? std::string() : served.empty() ? req.model : served;
         r.providerName = name();
         r.isMock = true;
@@ -323,6 +328,17 @@ MG_TEST_MAIN_ARGS(r6_pin_model_check, int argc, char** argv) {
               "MG-1329 the three records: " + code);
         audit.pinStop->store(PinStopReason::None);  // the person connected again
         check(rec.send(request(kOld)).ok && inner.models.size() == 3, "MG-1329 after a new connect the run goes on: " + code);
+    }
+    {  // MG-5293 FR-007a: another model's answer that is only a tool call is handed on too
+        CountingProvider inner;
+        inner.served = kNewer;
+        inner.calls = {{"t1", "set_tempo", Json::parse(R"({"bpm":90})").value()}};
+        SessionAudit audit;
+        audit.modelSelection = pinned.selection;
+        RecordingProvider rec(inner, audit, false, PrivacyPolicy{});
+        const auto refused = rec.send(request(kOld));
+        check(!refused.ok && refused.toolCalls.empty() && answeredByOtherModel(refused), "MG-5293 another model's tool call isn't used");
+        check(refused.refusedText == "set_tempo\n{\"bpm\":90}", "MG-5293 its words are handed on: " + refused.refusedText);
     }
     {  // without a pin an answer from another model or without a name is kept as before
         CountingProvider inner;
