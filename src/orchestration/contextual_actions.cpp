@@ -959,7 +959,11 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         return Error{"ctx.answer_unstored", "the answer arrived but is not stored in the song: " + failureReason};
     }
     if (auto s = finish(end); !s.ok()) {
-        if (stored.empty()) return s.error();
+        if (stored.empty()) {  // MG-4400: refused answers that are kept are named, also when the end can't be recorded
+            Error why = s.error();
+            if (refused > 0) why.message += ". " + refusedAnswerPlace(refused, refusedWithNotes);
+            return why;
+        }
         const std::string said = std::to_string(stored.size()) + (stored.size() == 1 ? " answer is" : " answers are") +
                                  (end.listed ? " stored and listed in Approvals, but the action's end isn't recorded yet: "
                                              : " stored in the song but not listed in Approvals yet: ") + end.reason;
@@ -996,7 +1000,7 @@ Status ContextActionService::finish(UnfinishedAction& action) {
     };
     if (action.recorded) return okStatus();
     auto result = Json::parse(action.result);
-    if (!result.ok()) return Status::fail("ctx.record", "the action's result is unreadable");
+    if (!result.ok()) return failed({"ctx.record", "the action's result is unreadable"});
     if (!action.candidates.empty() && !action.listed) {
         ApprovalInboxActions inbox(*song_, *sessions_, *ids_, clock_);
         if (auto st = inbox.stageResult(action.session, action.stage); !st.ok()) return failed(st.error());

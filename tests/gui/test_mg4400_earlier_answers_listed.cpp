@@ -395,7 +395,8 @@ void TestMg4400EarlierAnswersListed::onlyRefusedEndNotRecorded() {
     QVERIFY(kept.ok());
     QCOMPARE(kept.value().answers.size(), std::size_t(3));
     const QString said = dlg_->statusText(), start = QStringLiteral("Not created: ");
-    QVERIFY2(said.startsWith(start) && said.mid(start.size()).contains("no space left"), qPrintable(said));
+    QVERIFY2(said.startsWith(start) && said.mid(start.size()).contains("no space left") &&
+                 said.endsWith(". 3 refused answers are kept: AI activity, Refused AI answers. Nothing was sent again."), qPrintable(said));
     QVERIFY(!dlg_->answerWaits());
     QCOMPARE(song_->snapshot("main").value().revision.id.str(), head);
 }
