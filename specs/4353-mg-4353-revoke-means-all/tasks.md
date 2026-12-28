@@ -51,7 +51,7 @@ Claude Code stand-in.
 - [ ] T014 [US3] Test `new_yes_works`: AI verbs, **Compose with AI** and an AI action on a part: send, revoke, send, yes: the second answer arrives; with a no nothing is sent; a preview from before sends nothing; refused work does not start by itself (FR-008, FR-009, SC-003), tests/gui/test_mg4353_revoke.cpp
 - [ ] T015 [US3] Test `counts_go_on`: a session limit of two requests: after send, revoke, yes, send the third is refused by the limit, and the shown counts are those of both (FR-010, SC-004), tests/gui/test_mg4353_revoke.cpp
 - [ ] T016 [US3] Test `open_batch_stays_reachable`: an open batch, revoke, **Get the batch results** and **Stop the batch**: each asks first; a yes brings the answers, a no contacts nothing and the batch stays listed (FR-014, SC-005), tests/gui/test_mg4353_revoke.cpp
-- [ ] T017 [US3] After a withdrawal the connection drops both kept chains and the verbs session; the new chain takes the old ledger, src/gui/ai_connection.cpp, src/gui/ai_connection.h
+- [ ] T017 [US3] After a withdrawal the connection drops both kept chains and the verbs session; the new chain books into the same count of the window (MG-4735), src/gui/ai_connection.cpp, src/gui/ai_connection.h
 - [ ] T018 [US3] The two batch buttons ask first, src/gui/provider_studio.cpp
 
 ## Phase 6: Polish

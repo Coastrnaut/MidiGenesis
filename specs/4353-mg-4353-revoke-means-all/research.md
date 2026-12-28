@@ -47,9 +47,9 @@ provider the old yes of each song counts again.
   dead object. So the drop runs from a second kind of listener, called once after all others, and `notify` skips listeners that were removed
   meanwhile.
 - **Hazard**: `revoked_` is a plain `bool` written on the window's thread and read in the worker. It becomes atomic.
-- **Counts**: a new chain starts with an empty ledger. MG-4280 gave the chain options a way to start from a session's used ledger
-  (`ProviderChainOptions::budgetSession`, for one job at a time, under its lock). The new chain takes the dropped chain's ledger through the same
-  layer; the lock is not held for the life of a kept chain.
+- **Counts**: a new chain starts with an empty ledger, but the limits are held against the window's own count
+  (`ProviderChainOptions::spendCount`, MG-4735), which every chain of the window books into and which is never reset. So a new chain
+  goes on counting without a step of its own. (Changed on 2026-12-27: before MG-4735 the ledger had to be handed on.)
 
 ## 4. Running requests
 
