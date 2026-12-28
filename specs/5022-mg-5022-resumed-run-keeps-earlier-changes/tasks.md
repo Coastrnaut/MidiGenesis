@@ -20,7 +20,7 @@
 
 **Independent Test**: resumedRunKeepsEarlierChanges, rows "Cancel run" and "Cancel run, then the studio is opened again"
 
-- [ ] T003 [US1] Test resumedRunKeepsEarlierChanges with its first two rows in tests/gui/test_run_controls_stop_sends.cpp, red on the code before this feature (SC-001, SC-002). Old code: 69ac74aed6 (gate 10), the last gated commit without MG-4489, MG-4519, MG-4986 and MG-5022; with this branch's tests/gui/test_run_controls_stop_sends.cpp as it is, target `mg_studio_tests`, in one build with MG-4489's T003; run `mg_studio_tests test_run_controls_stop_sends resumedRunKeepsEarlierChanges`
+- [x] T003 (`closeout/small-g14-runs/`: red in A-run.log on 69ac74aed6; green in E-run.log at 9e52859469) [US1] Test resumedRunKeepsEarlierChanges with its first two rows in tests/gui/test_run_controls_stop_sends.cpp, red on the code before this feature (SC-001, SC-002). Old code: 69ac74aed6 (gate 10), the last gated commit without MG-4489, MG-4519, MG-4986 and MG-5022; with this branch's tests/gui/test_run_controls_stop_sends.cpp as it is, target `mg_studio_tests`, in one build with MG-4489's T003; run `mg_studio_tests test_run_controls_stop_sends resumedRunKeepsEarlierChanges`
 - [x] T004 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg5022.earlier_changes_stay green in gate 11, MG-1807 run 20261228T052659Z) [US1] `start` fills the kept changes from the earlier run and marks them, in src/gui/composer_session.cpp (FR-001, FR-002)
 - [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg5022.earlier_changes_stay green in gate 11, MG-1807 run 20261228T052659Z) [US1] `finishRefresh` counts them in the end text, and the running status leaves them out, in src/gui/composer_session.cpp (FR-007)
 - [x] T006 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg5022.earlier_changes_stay green in gate 11, MG-1807 run 20261228T052659Z) [US1] `approveRow` withdraws the undecided ones, and `waitingUnstored` doesn't count them, in src/gui/composer_session.cpp (FR-006, FR-008)
@@ -65,7 +65,7 @@
 ## Phase 8: Found by the tests of 2026-12-26
 
 - [x] T022 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg5022.saved_before_resume green in gate 11, MG-1807 run 20261228T052659Z) [US1] A run that failed is offered for Resume, in `settleResumeRecord` in src/gui/composer_session.cpp; test changesOnlyInMemoryAreSavedFirst (FR-013)
-- [ ] T023 [US1] A run whose window is just taking in an edit waits for it instead of stopping, `settledNote` in src/gui/composer_session.cpp; tests windowBusy and backlog.mg4749.change_under_way (both MG-4749)
+- [x] T023 (`closeout/boxes-gate12.md`, T023 met; `closeout/small-g14-runs/names-ctest.log` at 41fc77d7d2: backlog.mg4749.window_busy and .change_under_way green) [US1] A run whose window is just taking in an edit waits for it instead of stopping, `settledNote` in src/gui/composer_session.cpp; tests windowBusy and backlog.mg4749.change_under_way (both MG-4749)
 - [ ] T024 [US1] Test approvedChangeStaysUntilGivenAgain in tests/gui/test_run_controls_stop_sends.cpp, for the edge case of a change approved before the resume (FR-001, FR-004). It guards what the program does already; its plant is `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5022-plant-14-approved-left-out.patch`, not run. Open until a log shows it green
 
 ## Dependencies
