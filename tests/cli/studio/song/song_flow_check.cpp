@@ -351,27 +351,48 @@ void flowMode() {
             EXPECT(!ran.ok() && ran.error().code == "orch.llmplan.has_run", "MG-4871: a generation by the command counts as this plan's run");
         }
     }
-    // MG-4871 (second reading N3): the song is made, only the note that its plan ran can't be stored. The command says both and what
-    // --resume does; --resume stores the note and makes nothing again. The note is the last commit of the command.
+    // MG-4871 (second reading N3, third reading N5): the command is stopped by a failing write, once at each of its writes. A made song is
+    // never without word of its plan's run, or the studio would offer a second one that can cost. When only the note fails, the command
+    // says so. --resume goes on from every stop after the approval.
     {
         project("counted");
         const auto before = g_stores["counted"]->publishedCommitsForTest();
-        EXPECT(run(create("counted", brief("01"), "generate")).code == 0, "MG-4871 N3: the same command without a fault");
-        const auto commits = g_stores["counted"]->publishedCommitsForTest() - before;
-        project("unnoted");
-        g_stores["unnoted"]->failCommitAfterForTest(static_cast<int>(commits) - 1);
-        auto r = run(create("unnoted", brief("01"), "generate"));
-        const std::string said = r.result()["plan_run_note"].asString();
-        EXPECT(r.code == 0 && r.result()["revision"]["content_hash"].isString(), "MG-4871 N3: the song is made: " + describe(r));
-        EXPECT(said.rfind("the song is made; ", 0) == 0 && said.find("could not be stored") != std::string::npos && said.find("--resume") != std::string::npos,
-               "MG-4871 N3: the note that failed and the way on: " + said);
-        auto again = run(create("unnoted", brief("01"), "generate", {"--resume"}));
-        EXPECT(again.code == 0 && !again.result().contains("plan_run_note") &&
-                   again.result()["revision"]["id"].asString() == r.result()["revision"]["id"].asString(),
-               "MG-4871 N3: --resume stores the note and keeps the song: " + describe(again));
-        auto svc = WorkspaceService::open(*g_stores["unnoted"]);
-        auto all = svc.ok() ? mg::orch::SongSessionPlanner(svc.value()).history() : mg::Result<std::vector<mg::orch::PlanAttemptView>>(svc.error());
-        EXPECT(all.ok() && all->size() == 1 && all->front().runStarted, "MG-4871 N3: the note is stored now");
+        EXPECT(run(create("counted", brief("01"), "generate")).code == 0, "MG-4871: the same command without a fault");
+        const auto commits = static_cast<int>(g_stores["counted"]->publishedCommitsForTest() - before);
+        int approved = 0, madeAndStopped = 0, noteFailed = 0;
+        for (int k = 0; k < commits; ++k) {
+            const std::string at = "MG-4871, write " + std::to_string(k + 1) + " of " + std::to_string(commits) + " fails: ", name = "stopped-" + std::to_string(k);
+            project(name);
+            g_stores[name]->failCommitAfterForTest(k);
+            auto r = run(create(name, brief("01"), "generate"));
+            auto svc = WorkspaceService::open(*g_stores[name]);
+            EXPECT(svc.ok(), at + "the song opens");
+            if (!svc.ok()) continue;
+            const auto plan = [&] {
+                auto all = mg::orch::SongSessionPlanner(svc.value()).history();
+                return all.ok() && !all->empty() ? all->back() : mg::orch::PlanAttemptView{};
+            };
+            bool made = false;
+            for (const auto& b : branchNames(name))
+                if (b.rfind("song-", 0) == 0)
+                    if (auto head = svc->snapshot(b); head.ok()) made = !head->envelope.score.tracks.empty();
+            EXPECT(!made || mg::composer::planRunTrace(svc.value(), plan()) == mg::composer::PlanRunTrace::Ran || plan().runStarted, at + "a made song tells of the run");
+            madeAndStopped += made && r.code != 0;
+            const std::string said = r.result()["plan_run_note"].asString();
+            if (r.code == 0) {
+                ++noteFailed;
+                EXPECT(made && said.rfind("the song is made; ", 0) == 0 && said.find("could not be stored") != std::string::npos && said.find("--resume") != std::string::npos,
+                       at + "only the note may fail quietly, and it is said: " + said);
+            }
+            if (!plan().adoptedPlan) continue;
+            ++approved;
+            auto again = run(create(name, brief("01"), "generate", {"--resume"}));
+            EXPECT(again.code == 0 && !again.result().contains("plan_run_note") && plan().runStarted, at + "--resume goes on and the note is stored: " + describe(again));
+            if (r.code == 0)
+                EXPECT(again.result()["revision"]["id"].asString() == r.result()["revision"]["id"].asString(), at + "--resume makes nothing again");
+        }
+        EXPECT(noteFailed == 1 && madeAndStopped > 0 && approved > madeAndStopped,
+               "MG-4871: the stops that matter happened: " + std::to_string(noteFailed) + " " + std::to_string(madeAndStopped) + " " + std::to_string(approved));
     }
     // Refusals: nothing saved.
     project("bad");
