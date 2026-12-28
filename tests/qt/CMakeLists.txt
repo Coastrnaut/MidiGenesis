@@ -2508,6 +2508,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_un_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5292: an answer of an AI session or of Compose with AI that the song can't take (tests/gui/test_unstored_paid_answer.cpp, as above).
+    target_link_libraries(test_unstored_paid_answer PRIVATE Qt6::Sql)
+    foreach(_up sessionAnswerShown sessionUsedAnswerNotShown sessionUsedAnswerAllRefused sessionOtherModelAnswerShown sessionNoTextSaysSo
+                sessionResumedAnswerShown sessionOfflineChangesDontCount sessionDecidedOnce sessionDeletedStaysDeleted sessionLeftSong
+                planAnswerShown planRepairNotRecorded planCancelledAnswerShown planPausedRepairShown planWithoutMglShown planDeletedMessage
+                planFailureWithoutText closeAsksSession closeAsksPlan closeAsksBothOnce endOfWindowsSessionAsksNothing freeModelQuestion
+                nextSessionAsks resumeAsks nextPlanAsks retryAsks offlineStartLeavesTheBox refusedConsentLeavesTheBox approvedPlanGoBack
+                otherSongLeavesTheBox textIsInNoFile)
+        add_test(NAME backlog.mg5292.${_up} COMMAND mg_studio_tests test_unstored_paid_answer ${_up})
+        set_tests_properties(backlog.mg5292.${_up} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4443: the AI actions on a selection reach the connected model with the window's thread named as main() does
     # (tests/gui/test_mg4443_actions_reach_the_model.cpp, offscreen, stand-in server on 127.0.0.1 behind the real transport).
     target_link_libraries(test_mg4443_actions_reach_the_model PRIVATE Qt6::Sql)  # tests/support/studio_accounts.h

@@ -11,7 +11,9 @@
 #include <algorithm>
 #include <cstdio>
 #include <memory>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/mgl/examples.h"
@@ -471,6 +473,77 @@ MG_TEST_MAIN(llm_song_plan_check) {
             LP_CHECK(stored() == (approved ? std::vector<std::size_t>{1, 1, 1} : std::vector<std::size_t>{0, 0, 0}));
             LP_CHECK(pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user()).ok() == !approved);
             LP_CHECK(stored() == (std::vector<std::size_t>{1, 1, 1}) && inner->calls() == calls);
+        }
+        ++scenarios;
+    }
+
+    // ---- MG-5292: what no store holds of the answers stays in the question ----
+    {
+        const std::string bad = "MGL 1\nCOMPOSITION \"Bad\"\nNONSENSE\n";  // only a plan, so the repair's record holds all of it
+        const std::string around = "Here is the plan.\n" + bad, question = "Which key do you want?", large = "MGL 1\n" + std::string(kMaxLlmPlanReplyBytes, 'x');
+        const auto begun = [&](SongSessionPlanner& pl) { return pl.begin(base, "brief-hash-1", PlanProviderLabel{"scripted-planner", "claude", "m", true}); };
+        {  // the result can't be stored; stored again, nothing is left over
+            ws::MemoryWorkspaceStore st;
+            auto own = ws::WorkspaceService::create(st, "unstored", ids).take();
+            SongSessionPlanner pl(own, ids, StepClock{});
+            auto ask = begun(pl);
+            LP_CHECK(ask.ok());
+            st.failNextCommitForTest();
+            LP_CHECK(!pl.receive(ask.value(), reply(mglText)).ok() && ask.value().unstoredText == mglText);
+            auto next = begun(pl);
+            LP_CHECK(next.ok() && next.value().unstoredText.empty());
+            LP_CHECK(pl.receive(next.value(), reply(mglText)).ok() && next.value().unstoredText.empty());
+        }
+        {  // the repair can't be recorded: the first answer
+            ws::MemoryWorkspaceStore st;
+            auto own = ws::WorkspaceService::create(st, "unstored", ids).take();
+            SongSessionPlanner pl(own, ids, StepClock{});
+            auto ask = begun(pl);
+            LP_CHECK(ask.ok());
+            st.failNextCommitForTest();
+            LP_CHECK(!pl.receive(ask.value(), reply(around)).ok() && ask.value().unstoredText == around);
+        }
+        // The repair is recorded, then its result isn't stored.
+        for (const auto& [first, left] : std::vector<std::pair<std::string, std::string>>{
+                 {bad, mglText}, {around, around + "\n\n" + mglText}, {question, question + "\n\n" + mglText}, {large, large + "\n\n" + mglText}}) {
+            ws::MemoryWorkspaceStore st;
+            auto own = ws::WorkspaceService::create(st, "unstored", ids).take();
+            SongSessionPlanner pl(own, ids, StepClock{});
+            auto ask = begun(pl);
+            LP_CHECK(ask.ok());
+            const auto step = pl.receive(ask.value(), reply(first));
+            LP_CHECK(step.ok() && step.value().status == LlmPlanStatus::NeedsRepair);
+            st.failNextCommitForTest();
+            LP_CHECK(!pl.receive(ask.value(), reply(mglText)).ok());
+            LP_CHECK(ask.value().unstoredText == left);
+        }
+        {  // no words arrived
+            ws::MemoryWorkspaceStore st;
+            auto own = ws::WorkspaceService::create(st, "unstored", ids).take();
+            SongSessionPlanner pl(own, ids, StepClock{});
+            auto ask = begun(pl);
+            LP_CHECK(ask.ok());
+            st.failNextCommitForTest();
+            LP_CHECK(!pl.receive(ask.value(), failure(ai::FailureKind::ServerError, "http.500")).ok() && ask.value().unstoredText.empty());
+        }
+        {  // a store that throws
+            ws::MemoryWorkspaceStore st;
+            auto own = ws::WorkspaceService::create(st, "unstored", ids).take();
+            bool full = false;
+            SongSessionPlanner pl(own, ids, [&full, clock = StepClock{}]() mutable {
+                if (full) throw std::runtime_error("disk full (test)");
+                return clock();
+            });
+            auto ask = begun(pl);
+            LP_CHECK(ask.ok());
+            full = true;
+            bool thrown = false;
+            try {
+                (void)pl.receive(ask.value(), reply(mglText));
+            } catch (const std::exception&) {
+                thrown = true;
+            }
+            LP_CHECK(thrown && ask.value().unstoredText == mglText);
         }
         ++scenarios;
     }

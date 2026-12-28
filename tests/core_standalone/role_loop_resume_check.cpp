@@ -385,6 +385,82 @@ MG_TEST_MAIN(role_loop_resume_check) {
         }
     }
 
+    // ---- MG-5292: the words of an answer that the song can't record are handed on, once ----
+    {
+        {  // 5292 text: as they came, the tool calls after them in their order, the private reasoning never
+            ai::StructuredResponse r = endTurn(" two  spaces\n\xC3\xA9 ");
+            check(ai::answerForThePerson(r) == " two  spaces\n\xC3\xA9 ", "5292: the words are unchanged byte by byte");
+            Json bars = Json::object();
+            bars["bars"] = 4;
+            r.toolCalls = {ai::ToolCall{"a", "song_summary", Json::object()}, ai::ToolCall{"b", "propose_change", bars}};
+            Json thought = Json::object();
+            thought["thinking"] = "private reasoning";
+            r.contentBlocks = {thought};
+            check(ai::answerForThePerson(r) == " two  spaces\n\xC3\xA9 \n\nsong_summary\n{}\n\npropose_change\n" + bars.dump(), "5292: both calls in their order, no reasoning");
+            r.text.clear();
+            r.refusedText = "half an ans";
+            r.toolCalls.clear();
+            check(ai::answerForThePerson(r) == "half an ans", "5292: a refused or cut-off answer gives its words");
+            r.refusedText.clear();
+            check(ai::answerForThePerson(r).empty(), "5292: an answer without words gives an empty text");
+        }
+        const auto words = [](bool call) {
+            ai::StructuredResponse r = call ? toolUse({ai::ToolCall{"a", "song_summary", Json::object()}}) : endTurn("the paid words");
+            r.text = "the paid words";
+            return r;
+        };
+        ai::StructuredResponse cut;  // the stream ended early
+        cut.failure = ai::makeFailure(ai::FailureKind::MalformedResponse, "stream.incomplete", "cut off (test)");
+        cut.refusedText = "the paid";
+        ai::StructuredResponse none;
+        none.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "no answer (test)", 500);
+        struct Case {
+            const char* what;
+            ai::StructuredResponse answer;
+            bool tools;
+            std::string text;
+        };
+        for (const Case& k : {Case{"with tools", words(true), true, "the paid words\n\nsong_summary\n{}"}, Case{"without tools", words(false), false, "the paid words"},
+                              Case{"cut off", cut, true, "the paid"}, Case{"no words", none, true, ""}}) {  // 5292 handed on
+            Fixture f;
+            check(f.setup(), "fixture (5292)");
+            StoreBreakingProvider p(f.store, Break::ReadOnly, {k.answer, endTurn("again")});
+            std::vector<orch::UnrecordedAnswer> told;
+            orch::DurableRoleLoopConfig c;
+            c.openStore = [&f]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+                return std::shared_ptr<ws::WorkspaceStore>(&f.store, [](ws::WorkspaceStore*) {});
+            };
+            c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; };
+            c.runId = "r5292";
+            c.onNotRecorded = [&told](const orch::UnrecordedAnswer& a) { told.push_back(a); };
+            const auto runner = orch::durableRoleLoopRunner(std::move(c));
+            if (k.tools) {
+                ai::ClientTool t;
+                t.definition.name = "song_summary";
+                t.definition.description = "The song in short.";
+                t.definition.inputSchema = Json::object();
+                t.definition.inputSchema["type"] = "object";
+                t.definition.strict = false;
+                t.handler = [](const Json&) { return ai::ToolOutcome{}; };
+                ai::ToolLoopOptions opts;
+                opts.maxIterations = 3;
+                const ai::ToolLoopResult r = runner("bass_specialist", p, oneTurnRequest(), {t}, opts);
+                check(!r.ok && r.failure.code == "toolloop.record", k.what);
+                check(r.usage.outputTokens == (k.answer.ok ? k.answer.usage.outputTokens : 0), "5292: the tokens are counted as before");
+            } else {
+                const ai::StructuredResponse r = orch::sendRecorded(runner, "bass_specialist", p, oneTurnRequest(), {});
+                check(r.ok && r.text == "the paid words", "5292: the run uses the answer of a request without tools all the same");
+            }
+            f.store.setReadOnly(false);
+            check(p.calls() == 1, "5292: nothing more is sent");
+            check(told.size() == 1, k.what);
+            if (told.size() != 1) continue;
+            check(told[0].role == "bass_specialist" && told[0].reply && told[0].mock, "5292: whose answer it is");
+            check(told[0].text == k.text, k.what);
+            check(told[0].used == !k.tools, "5292: whether the run uses it");
+        }
+    }
+
     // ---- unknown outcome: the dispatch of turn 2 is recorded, its answer is not ----
     {
         Fixture f;

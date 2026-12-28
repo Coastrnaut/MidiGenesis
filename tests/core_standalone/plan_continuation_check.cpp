@@ -258,6 +258,27 @@ MG_TEST_MAIN(plan_continuation_check) {
         ++scenarios;
     }
 
+    // ---- MG-5292: the parts of a cut-off plan that no record holds ----
+    for (const int stored : {0, 1, 2}) {  // the continuation can't be recorded; its result can't be stored; everything is stored
+        ws::MemoryWorkspaceStore st;
+        auto own = ws::WorkspaceService::create(st, "plan-continuation", ids).take();
+        SongSessionPlanner planner(own, ids, StepClock{});
+        planner.setContinuation(on);
+        auto ask = planner.begin(base, "brief-5292", PlanProviderLabel{"scripted-planner", "claude", "m", true}, kPlanLimit);
+        PC_CHECK(ask.ok());
+        auto cut = reply(head, ai::StopReason::MaxTokens), rest = reply(tail);
+        cut.ok = rest.ok = true;
+        if (stored == 0) st.failNextCommitForTest();
+        const auto first = planner.receive(ask.value(), cut);
+        PC_CHECK(first.ok() == (stored > 0) && ask.value().unstoredText == head);
+        if (stored == 0) continue;
+        if (stored == 1) st.failNextCommitForTest();
+        const auto second = planner.receive(ask.value(), rest);
+        PC_CHECK(second.ok() == (stored == 2));
+        PC_CHECK(ask.value().unstoredText == (stored == 1 ? mglText : std::string()));  // both parts, directly after each other
+    }
+    ++scenarios;
+
     std::printf("plan_continuation_check: %d scenario groups passed; providers: scripted mocks only (not real models); network requests: 0\n", scenarios);
     std::printf("plan_continuation_check: OK\n");
     return 0;
