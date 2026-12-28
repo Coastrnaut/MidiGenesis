@@ -172,8 +172,9 @@ Status StudioConnectCommitPort::recordConsent(const mg::ai::ListedClaudeModel& m
     if (!idCheck.ok()) return Status::fail(idCheck.error().code, idCheck.error().message);
     const ConsentRequest req = requestFor(model);
     if (!consent_->savedGrantCounts(req)) {  // a new grant would replace a saved one, and rollback could not bring it back
+        if (yes_ && !yes_->ok()) return yesStands(model);  // MG-5303: the moment of the press isn't known: no new permission from it
         grantedConsent_ = req;  // MG-4855: also a grant whose saving is reported as failed can be stored; rollback takes it back
-        consent_->grant(req, ConsentScope::Persistent, yes_ && yes_->ok() ? std::optional(yes_->value()) : std::nullopt);
+        consent_->grant(req, ConsentScope::Persistent, yes_ ? std::optional(yes_->value()) : std::nullopt);
         if (const QString e = consent_->lastError(); !e.isEmpty()) return Status::fail(e.toStdString(), kPermissionNotSaved);
         if (yes_ && !consent_->savedGrantCounts(req)) {  // MG-5303: a withdrawal came since the look before the key
             const Status why = yesStands(model);
