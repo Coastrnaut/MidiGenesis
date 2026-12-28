@@ -2153,6 +2153,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Instrument preview > FluidSynth
 - **Moved by:** MG-601
 
+<a id="ref-dialog-qfiledialog-folder-for-new-songs"></a>
+### Folder for new songs
+
+- **Id:** `dialog:QFileDialog:Folder for new songs` (window or dialog)
+- **What it does:** Folder in which every new song is saved.
+- **When you need it:** Rarely; task: settings; for new user, composer
+- **On the Studio tab:** Not on a Studio page: the Settings window, section Advanced
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Settings > Advanced
+- **Help line:** Where new songs are saved, by New song and by New song with AI. Songs made before stay where they are.
+- **Today:** Settings > Advanced
+- **Moved by:** MG-601
+
 <a id="ref-dialog-qfiledialog-load-key-file"></a>
 ### Load key file
 

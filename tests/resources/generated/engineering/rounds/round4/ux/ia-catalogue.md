@@ -42,7 +42,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Panels > Edit | 1 |
 | Retire | 2 |
 | Settings > AI | 10 |
-| Settings > Advanced | 5 |
+| Settings > Advanced | 6 |
 | Settings > Appearance | 6 |
 | Settings > Audio and MIDI | 5 |
 | Settings > Keyboard | 2 |
@@ -273,7 +273,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (81)
+## Dialogs (82)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -308,6 +308,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Export production bundle into (`dialog:QFileDialog:Export production bundle into`) | Folder for the bundle. | producer, developer | rare | song | no | File > Export bundle | Command palette only | - | Alt+F, B | MG-598 | Choose the folder for the production bundle. |
 | Export song (`dialog:QFileDialog:Export song`) | Where to write the song file. | new_user, composer | sometimes | song | no | Song export from the studio | In Header: song menu | - | Alt+F | MG-596 | Choose where to write the song file. |
 | FluidSynth library (`dialog:QFileDialog:FluidSynth library`) | Locate the FluidSynth library for SoundFont playback. | producer, developer | rare | settings | no | Instrument preview > FluidSynth | Settings > Audio and MIDI | - | Settings > Audio and MIDI | MG-601 | Point the studio to the FluidSynth library to play SoundFonts. |
+| Folder for new songs (`dialog:QFileDialog:Folder for new songs`) | Folder in which every new song is saved. | new_user, composer | rare | settings | no | Settings > Advanced | Settings > Advanced | - | Settings > Advanced | MG-601 | Where new songs are saved, by New song and by New song with AI. Songs made before stay where they are. |
 | Folder for the new song (`dialog:QFileDialog:Folder for the new song`) | Folder of a new song workspace. | new_user, composer | sometimes | create | no | New song wizard | In Start: compose offline | - | Alt+F, W | MG-586 | Choose where the new song is kept. |
 | Folder for the recovery copy (`dialog:QFileDialog:Folder for the recovery copy`) | Folder for a recovery copy. | new_user, composer | rare | song | no | Edit > Save Recovery Copy | In Header: save state | - | Alt+E, Y | MG-596 | Choose a folder for the recovery copy. |
 | Load key file (`dialog:QFileDialog:Load key file`) | Load an API key from a file (classic setup path). | developer | rare | ai_setup | no | Models > Load key file | Settings > AI | - | Settings > AI | MG-591 | Load an AI key from a file. The key is stored by Windows and never shown or saved in songs. |

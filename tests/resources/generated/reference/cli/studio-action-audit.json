@@ -1068,6 +1068,14 @@
       "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
     },
     {
+      "coverage": "unmapped",
+      "id": "dialog:QFileDialog:Folder for new songs",
+      "kind": "dialog",
+      "name": "Folder for new songs",
+      "task": "settings",
+      "value": ""
+    },
+    {
       "coverage": "none",
       "id": "dialog:QFileDialog:Folder for the new song",
       "kind": "dialog",
@@ -2889,7 +2897,8 @@
       },
       "ia": {
         "none": 110,
-        "studio": 54
+        "studio": 54,
+        "unmapped": 1
       },
       "legacy": {
         "legacy": 107,
@@ -2903,10 +2912,10 @@
       }
     },
     "experiments": 18,
-    "ia": 164,
+    "ia": 165,
     "legacy": 133,
     "mcp": 103,
-    "unmapped": 0,
+    "unmapped": 1,
     "violations": 0
   }
 }
