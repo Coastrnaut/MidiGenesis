@@ -16,4 +16,4 @@ moves in, then waits up to 30 s for `<file>`.
 
 Planted tests: ALB-074 (kill, then put back), ALB-075 (two set-aside copies), ALB-076 (a `.mgtmp-` kept), ALB-077 (busy),
 ALB-080 (Windows: the put-back fails, the leftover notice still names the others), ALB-081 (Windows: a leftover in other
-letter case is named).
+letter case is named), ALB-085 (one whole copy in which a person changed a file: not put back, named, unchanged).

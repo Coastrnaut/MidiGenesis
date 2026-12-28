@@ -120,9 +120,13 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
   (d, ALB-077) a second export to the same parent while the first holds the lock: refused `ws.cli.busy`, nothing changed;
   (e, ALB-080, Windows) the put-back of a set-aside copy fails because a file in it is held open: refused `ws.cli.io` with
   the put-back sentence, and the leftover notice comes with it and names the other leftover too;
-  (f, ALB-081, Windows) a set-aside copy in other letter case (`EXPORT.mgold-<16 hex>` beside `--out export`) is named.
+  (f, ALB-081, Windows) a set-aside copy in other letter case (`EXPORT.mgold-<16 hex>` beside `--out export`) is named;
+  (g, ALB-085) no T and one set-aside copy that holds every listed file, one of them changed by a person: not put back,
+  named, unchanged, and T written as a first export.
   ALB-080 and ALB-081 were added after the outside reading of 12-28 (findings 5a and 5b; red at 36e3411452, green at
   bf9b1a1734); the completeness rule of FR-002 is planted by MG-4721's ALB-082 and ALB-083.
+  ALB-085 was added after the outside reading at 2861ecda81 (CHK012); the program kept that rule already, so its red comes
+  only from the plant that drops it.
 
 ### Lead decisions (reversible)
 
@@ -142,7 +146,7 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
   same bytes, and the person is told where they were.
 - **SC-002**: In every planted case, no leftover folder loses a file (0 files removed from leftovers).
 - **SC-003**: A second export to a busy folder ends within 15 seconds, refused, with nothing changed.
-- **SC-004**: Each of the four planted tests goes red without its rule and green with it.
+- **SC-004**: Each of the seven planted tests of FR-006 ((a) to (g)) goes red without its rule and green with it.
 
 ## Assumptions
 
