@@ -70,7 +70,10 @@ A box is ticked only from a log or an outside reader's written report. Source of
 
 - [x] T019 The user path through the real `midigenesis_ws` with the stand-in in tests/cli/factory/test_factory_held_files.cpp (`cli.factory_held_files`, gate tier): holds, a hold beyond the limit, restart, one send per song (FR-014); two processes, a late renewal against a taking (M5, FR-009)
 - [x] T020 Adapt the older core.factory_* tests that expect the old rule (core.factory_reset_wait and core.factory_model_alias: the planted clock); name each change in the commit
-- [ ] T021 Measure SC-006: a mock batch of 50 songs before and after, without a hold, 5 runs each in turn, middle values, at most 5% or 1 s more; the program from before the change (commit 69ac74aed6, no product change up to this branch's start) is kept beside the worktree for it
+- [x] T021 Measure SC-006: a mock batch of 50 songs before and after, without a hold, 5 runs each in turn, middle values, at most 5% or 1 s more; the program from before the change (commit 69ac74aed6, no product change up to this branch's start) is kept beside the worktree for it. Runs of 27 December 2026, middle values before and after:
+  - 18:21, `compare.log`, program at 5113a67238: 13.13 s and 15.19 s, missed by 1.06 s; the five old runs alone lay up to 6.6 s apart
+  - 18:40, `compare2.log`, program at 9d3ec550e1: 13.80 s and 13.63 s, met
+  - 21:31, `compare3.log`, program at fd6da369cb (after the repairs O1 to O5): 10.12 s and 10.49 s, met (0.37 s more, 3.7%)
 - [x] T022 The guide's lines about a stopped batch in docs/cli/README.md and the user guide's page about song batches
 - [ ] T023 The plan's wording list equals the product's texts in specs/5245-mg-5245-run-file-short-hold-kept/plan.md
 - [ ] T024 Planted faults of plan.md, only on the lead's order: limit 31 ms, one failure as a takeover, Unreadable as Mine, no claim, no 90 s; each turns its named test red (AC-5, SC-005)
