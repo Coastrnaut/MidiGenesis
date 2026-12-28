@@ -3340,10 +3340,10 @@ void takenStateCase() {
         }
         EXPECT(markedAt > 1000);
         setTakeClockForTest(1000);  // a clock set far back
-        std::int64_t at = -1;
-        const TakeResult took = takeAnswer(d9, key, "api-call-1", &at);
+        std::int64_t at9 = -1;
+        const TakeResult took = takeAnswer(d9, key, "api-call-1", &at9);
         setTakeClockForTest(0);
-        EXPECT(took == TakeResult::Taken && at == markedAt);
+        EXPECT(took == TakeResult::Taken && at9 == markedAt);
         std::int64_t inName = -1;
         EXPECT(!takenFile(d9 / "projects" / key / "replies", "api-call-1", &inName).empty() && inName == markedAt);
     }
