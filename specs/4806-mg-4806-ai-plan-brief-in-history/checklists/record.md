@@ -10,28 +10,28 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all ways to ask for a plan on the AI song page named? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is it stated what the person can do with the entry? [Completeness, Spec §FR-004]
-- [ ] CHK003 Is the state of the brief after a failed record stated? [Completeness, Spec §FR-002]
+- [x] CHK001 Are all ways to ask for a plan on the AI song page named? [Completeness, Spec §FR-001]
+- [x] CHK002 Is it stated what the person can do with the entry? [Completeness, Spec §FR-004]
+- [x] CHK003 Is the state of the brief after a failed record stated? [Completeness, Spec §FR-002]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is it clear whether a question that is stopped later is listed? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is "full" defined, with what counts and what makes room? [Clarity, Spec §FR-005]
+- [x] CHK004 Is it clear whether a question that is stopped later is listed? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is "full" defined, with what counts and what makes room? [Clarity, Spec §FR-005]
 
 ## Requirement Consistency
 
-- [ ] CHK006 Does the order record, checks, request agree with "Plan song"? [Consistency, Spec §Clarifications]
-- [ ] CHK007 Is the reach of a deletion consistent with MG-450 and MG-4521? [Consistency, Spec §Clarifications]
+- [x] CHK006 Does the order record, checks, request agree with "Plan song"? [Consistency, Spec §Clarifications]
+- [x] CHK007 Is the reach of a deletion consistent with MG-450 and MG-4521? [Consistency, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Can "exactly one entry" and "0 requests" be counted? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK008 Can "exactly one entry" and "0 requests" be counted? [Measurability, Spec §SC-001, §SC-002]
 
 ## Edge Case Coverage
 
-- [ ] CHK009 Are a read-only song and an empty brief covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK010 Is the repeat after a rate limit covered? [Edge Case, Spec §Clarifications]
+- [x] CHK009 Are a read-only song and an empty brief covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK010 Is the repeat after a rate limit covered? [Edge Case, Spec §Clarifications]
 
 ## Notes
 
