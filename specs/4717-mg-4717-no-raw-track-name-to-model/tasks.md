@@ -43,8 +43,8 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 
 **Goal**: FR-006. **Independent test**: each audit row re-read at the merge revision.
 
-- [ ] T013 [P] [US3] Re-run the audit search over src/ (track and section names written into request text, tool results or tool inputs) at the revision being merged; update research.md R5 rows and file:line, including rows 17a-17d (`planFeedbackTurn` :36-43, :783; `draftValidator` :726; window tool results :786-790; consent preview src/qt/payload.cpp:59, 79, 94) and row 15 (chart_repair.cpp:92, 211 raw `t.name`); every row has a decision. Re-run on the merged revision (2026-12-28, onto e954205230); rows added for the AI verbs and the other places of F3 in converge-4717-g14.md; open until an outside reader has read the new rows
-- [ ] T014 [US3] For research.md R5 row 15 (chart repair lane list, src/orchestration/chart_repair.cpp:92, 211): check whether the chart repair and revise routes refuse a song with private marks before send; write the answer into research.md and, if not, list it for the lead as a proposed follow-up id in the final report (do not fix here). Chart repair and revise: owned by MG-4719
+- [x] T013 [P] [US3] Re-run the audit search over src/ (track and section names written into request text, tool results or tool inputs) at the revision being merged; update research.md R5 rows and file:line, including rows 17a-17d (`planFeedbackTurn` :36-43, :783; `draftValidator` :726; window tool results :786-790; consent preview src/qt/payload.cpp:59, 79, 94) and row 15 (chart_repair.cpp:92, 211 raw `t.name`); every row has a decision. Re-run on the merged revision (2026-12-28, onto e954205230); rows added for the AI verbs and the other places of F3 in converge-4717-g14.md. Ticked 2026-12-28 on the lead's order: the outside reader read the new rows at 76a6fbe416 (C:/GIT/MidiGenesis-tmp/closeout/converge-4717-g14.md, "Second reading", Requirements and boxes: every row has a decision and a place; rows 28, 30 and 31 were not opened at the code)
+- [x] T014 [US3] For research.md R5 row 15 (chart repair lane list, src/orchestration/chart_repair.cpp:92, 211): check whether the chart repair and revise routes refuse a song with private marks before send; write the answer into research.md and, if not, list it for the lead as a proposed follow-up id in the final report (do not fix here). Chart repair and revise: owned by MG-4719. Ticked 2026-12-28 on the lead's order: confirmed by the outside reader at 76a6fbe416 (the same report, "Second reading", Requirements and boxes)
 
 ## Phase 5b: User Story 4 - A shared name never carries a fragment of a private word (P1, lead addition)
 
@@ -88,6 +88,10 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 - [ ] T027 [US4] Test first (F2, FR-012 with ruling 505, SC-007): tests/ai/privacy/mg4717_own_names_check.cpp, CTest `core.mg4717_own_names`: the tools and tool results of every role with the user names "Max", "Mark", "Grace" and "Lane"; the program's names in every place of a request; names and running text replaced; a secret in a tool description still removed
 - [ ] T028 [US4] src/ai/consent/privacy.cpp: `ownName` for running text, the strict form for names, tool descriptions without the personal words, a pair in `safeSharedNames` for an uncut shared name that looks like a program name (plan Design 9)
 - [ ] T029 [US2] `rawNamePrivate` in tests/qt/fs/fsd_same_call.cpp checks the code of the refusal, `private.part` (F5)
+- [ ] T030 [US5] Test first (N1 of the second reading, FR-008, SC-006), in the slot of T025: a checkpoint without `window_request_text_sha256`, and one with another value, each with one window not started, is refused (exit 2), sends nothing and keeps its bytes; with the same value the run goes on
+- [ ] T031 [US5] `windowRequestTextSha256` in src/orchestration/full_song_workflow.cpp and its line in `fullsongSettings` (tests/tools/real_validation.cpp), plan Design 11
+- [ ] T032 [US4] Test first (N2, FR-012, SC-007), in tests/ai/privacy/mg4717_own_names_check.cpp: a shared track called "max", "Max" or "MAX", used as a JSON key in the instructions, a message and a tool answer, is replaced, `max_velocity` stays, and the answer leads back to "max"
+- [ ] T033 [US4] `safeSharedNames` in src/ai/consent/privacy.cpp asks what the text pass makes of the name as a JSON key; the preview counts the replacements (plan Design 9)
 
 ## Phase 6: Polish and cross-cutting
 
@@ -103,7 +107,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 - US4 (T020-T024) is independent of US1-US3 (different files: privacy.cpp and tests/core only) and may run beside them; T020 → T021 → T022 → T023, T024
 - US3 (T013-T014) is independent of code and may run any time after Phase 2
 - T015-T019 last
-- T025 → T026; T027 → T028; T029 stands alone; T018 and T019 after all of them
+- T025 → T026; T027 → T028; T029 stands alone; T030 → T031; T032 → T033; T018 and T019 after all of them
 - J4717 revision (2026-12-25): implement does not resume until research's re-check of the reopened checklist items (T015)
 
 ## Parallel examples

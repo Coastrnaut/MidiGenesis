@@ -261,8 +261,8 @@ checkpoint, the request log, the tool log and the note origins with the windows 
 
 1. **Given** a mocked run with accepted notes, **When** its records are read, **Then** each accepted note names a request or tool
    answer of its own window, no request row falls to window 0, and every record names a window by the plan's key (FR-008).
-2. **Given** a checkpoint written before this change, **When** the run is resumed, **Then** no request is sent and the open one
-   is counted as uncertain (FR-008).
+2. **Given** a checkpoint written before this change, also one with a window that was not started yet, **When** the run is resumed,
+   **Then** it is refused before anything is sent, and the checkpoint keeps its bytes (FR-008).
 
 ### Edge Cases
 
@@ -288,6 +288,8 @@ checkpoint, the request log, the tool log and the note origins with the windows 
 - Names shared, a listed personal term joined with `_` ("Song_for_Greta", term "Greta"): the term is replaced (FR-012).
 - The personal word is also a program word (user name "Max", field `max_velocity`): the field name stays, the name is replaced
   (FR-012, ruling 505).
+- Names shared and a track called exactly like the user ("max"), used as a JSON key: the key is replaced (FR-012).
+- A run stopped by an older version, with a window that was not started: refused, nothing is sent (FR-008).
 - Two windows with the same track position and bars can't be told apart by the sent task: no window is chosen (FR-008).
 
 ## Requirements *(mandatory)*
@@ -350,9 +352,12 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   differs from build to build; two censuses are compared by their `request_bytes`, not by that one value.
   The records, the tool log, the receipts, the checkpoint and the test mocks turn the sent task back into the window in one
   shared place (`windowSentTask` of each window), and every record names a window by one form only: the plan's window key
-  (`window`, `key`). A sent task that belongs to no window, or to more than one, is not turned into any window. Because the
-  keys keep their form, a checkpoint written before the change is still recognised: an answer it holds to the old request text
-  is refused (`real.replay_diverged`), and a request it holds as open stays "uncertain". Neither is sent a second time.
+  (`window`, `key`). A sent task that belongs to no window, or to more than one, is not turned into any window.
+  The checkpoint's settings line holds the version of the window request text (`window_request_text_sha256`, the hash of the
+  requests of a small fixed song). A checkpoint without it, or with another one, is refused before anything is sent
+  (`real.checkpoint_settings_mismatch`), so no run holds requests of two texts, also when some of its windows were not started
+  yet. The keys keep their form as a second guard: should a request differ all the same, a saved answer to the other request is
+  refused (`real.replay_diverged`) and an open request stays "uncertain". Neither is sent a second time.
 - **FR-009**: The neutral-place words of FR-002 are text a model reads, not text the person sees; any new person-visible text
   added by this feature MUST be marked owner wording in the plan and the tests.
 - **FR-011**: When names are shared, a sent track name that is cut (its default sent name is the numbered form of MG-3551 and
@@ -380,10 +385,14 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   "Max" the field `max_velocity` would become a field that does not exist). In running text and tool results a personal word is
   left as it is only when the whole word around it begins with a small letter and is (a) the key of a JSON object (`"max":`,
   also in JSON inside a JSON text), or (b) made of small letters, digits and `_` only, with at least one `_`, not ending in
-  `_`, and longer than the personal word itself (`max_velocity`; a user name `max_power` is replaced). Shared track names are names, never program words: one that looks like (b) ("song_for_max") is still
-  replaced, and an answer that uses the replaced form leads back to its track. Listed secrets, paths and e-mail addresses are
+  `_`, and longer than the personal word itself (`max_velocity`; a user name `max_power` is replaced). Shared track names are names, never program words: a shared
+  track name that holds a personal word always gets a safe form, also where the text pass alone would leave the word because the
+  name looks like (a) (a track called "max", used as a JSON key) or (b) ("song_for_max"), and an answer that uses the safe form of
+  such a name leads back to its track. Listed secrets, paths and e-mail addresses are
   still removed everywhere, tool descriptions included. Known limit: a person's own joined word all in small letters
-  ("song_for_max") in free text, a title or a section label can't be told from a program word and stays.
+  ("song_for_max") in free text, a title or a section label can't be told from a program word and stays. The other way round, in a
+  request of a song that shares a track called exactly like the user in small letters, the program's own JSON key of that name
+  (`"max":`) can't be told from the track either and is replaced; the answer gets the name back.
 - **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent when names are unique and plain.
 
 ### Key Entities
@@ -411,10 +420,11 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   track; the consent preview bytes equal the sent bytes.
 - **SC-004**: 100% of the audit rows have a decision and a file:line; 0 rows "to be decided".
 - **SC-006**: In a mocked full-song run with tool use, 100% of the accepted notes name a request or tool answer of their own
-  window, and 0 request or receipt rows stand under window 0 by default (FR-008).
+  window, and 0 request or receipt rows stand under window 0 by default (FR-008). A checkpoint without the version of the request
+  text, or with another one, gives 0 requests, with one of its windows not started.
 - **SC-007**: With the user names "Max", "Mark", "Grace" and "Lane", 0 tool names, tool descriptions and field names of any
   role's tools and tool results change; with "Max", 0 of the planted names ("Song_for_Max" in text and tool results, the shared
-  track "song_for_max") keep the word (FR-012).
+  tracks "song_for_max" and "max", the second as a JSON key) keep the word (FR-012).
 
 ## Assumptions
 
@@ -424,7 +434,7 @@ checkpoint, the request log, the tool log and the note origins with the windows 
 
 - Decision 201 (plan approval): the changed `task` field and the safe forms change request bytes, so a send recorded under a plan
   approval made before this change is refused (its bytes differ from the approved cell). That is the intended safe direction;
-  a new approval is needed.
+  a new approval is needed. The `task` field never reaches a factory cell; only FR-012 can change the bytes of one.
 
 - The neutral place uses the track's position in the base snapshot, because the model already sees tracks in that order in
   the score context; it reveals no name.

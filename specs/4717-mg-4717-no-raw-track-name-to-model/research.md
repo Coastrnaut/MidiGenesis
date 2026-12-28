@@ -61,6 +61,9 @@ All citations at main b75329331c.
   accepted notes named no request. With the sent task as the key instead, a checkpoint written before this feature would hold
   unknown keys: its answers and its open requests would be sent, and paid, a second time. With the plan's key they are recognised;
   the answer to the old text is refused and the open request stays uncertain.
+- A window that the old run had not started has no line in its checkpoint, so it would be sent with the new text and paid (second
+  reading, N1). So the settings line holds the version of the request text, and a checkpoint of another version, or of none, is
+  refused before anything is sent. Such a run starts again with a new checkpoint.
 - Alternatives: `track<i>@<from>-<to>` in all records (rejected: see above); both forms side by side (rejected: two names for one
   window are what broke).
 
@@ -70,7 +73,10 @@ All citations at main b75329331c.
 - Rationale: `defaultPrivacyPolicy()` (`src/qt/payload.cpp:29-49`) puts the Windows user name and the computer name among the
   personal words. With `_` as a word end, the user name "Max" turned `max_velocity` into `[personal]_velocity`.
 - Limit: a person's own joined word all in small letters in free text, a title or a section label stays. Before FR-012 it stayed
-  too, so nothing is sent now that was held back before, with one exception: a personal word that is a JSON key (`"max":`).
+  too, so nothing is sent now that was held back before, with one exception: a personal word that is a JSON key (`"max":`). The
+  one place that makes a key from a name, the bar features of `context_compression.cpp:85`, is closed: a shared track name is
+  replaced there too (second reading, N2). In such a request the program's own key of the same name is replaced as well; no
+  product route shares track names today.
 
 ## R5. Audit of model-bound track and section names (FR-006)
 

@@ -170,8 +170,10 @@ tests/orchestration/song_outcome/song_outcome_mocks.h  # the same
    character.
 9. FR-012, ruling 505 (F2 of `converge-4717-g14.md`): `replaceTerm` leaves a match alone when `ownName` finds one of the program's
    own names around it (a JSON key, or a longer word of small letters joined with `_`). Names go another way: `nameForProvider`
-   replaces every match, and `safeSharedNames` gives a pair also to a shared track name that is not cut but looks like a program
-   name, so the text pass can't leave it. Tool descriptions are redacted without the personal words; secrets and paths are still
+   replaces every match, and `safeSharedNames` gives a pair also to a shared track name that is not cut but would be left by the text
+   pass: it asks what that pass makes of the name as a JSON key, the place where it leaves the most ("song_for_max", and "max",
+   which `context_compression.cpp` uses as a key). Any other shared name with a personal word gets the same safe form from the
+   text pass itself. The preview counts these replacements as personal words. Tool descriptions are redacted without the personal words; secrets and paths are still
    removed. The rule looks only at the text, so the preview, the audit copy and the sent bytes stay equal. Rejected: a list of
    all field names (it would have to be kept complete by hand) and passing the names along with each request (tool results of
    other routes would not have them). Test: `core.mg4717_own_names`, on the real tools of every role.
@@ -181,6 +183,10 @@ tests/orchestration/song_outcome/song_outcome_mocks.h  # the same
    records writer then needs no change. The two other mocks ask it for each request. Rejected: the new form in the records
    (an answer or an open request of an older checkpoint would no longer be recognised and would be sent, and paid, again).
    Tests: `fullsong.fsc_window_names`, and the tests of gate 13 that read the records.
+11. FR-008 (N1 of the second reading in that report): `windowRequestTextSha256` (beside `windowRequestText`) is the hash of the
+   first and the repair request for a small fixed song, so a change of the text changes it without anybody having to remember a
+   number. `fullsongSettings` writes it into every checkpoint's settings line, which is compared before the authorization, the
+   budget and any file of the run. Test: `fullsong.fsc_window_names`, an old checkpoint with one window not started.
 
 ## Complexity Tracking
 

@@ -39,6 +39,13 @@ Qt-free, in mg_core (`mg::orch`).
 - Every reader of a sent request (records, tool log, receipts, checkpoint, test mocks) goes back to the window this way and
   names it by the plan's key (spec FR-008).
 
+## windowRequestTextSha256() -> string
+
+- The SHA-256 of the first and the repair request (`windowRequestText`) of three windows of a small fixed song: a track named by
+  its position, a track with a name of its own, and no track. It changes with the text.
+- A full-song checkpoint holds it in its settings line as `window_request_text_sha256`. A checkpoint without it, or with another
+  value, is refused with `real.checkpoint_settings_mismatch` (exit 2); nothing is sent or written.
+
 ## The program's own names and a personal word (spec FR-012, ruling 505)
 
 | Text around the personal word "max" | Sent |
@@ -48,6 +55,7 @@ Qt-free, in mg_core (`mg::orch`).
 | tool names, schemas, tool descriptions | unchanged (secrets, paths and e-mail addresses in a description are removed) |
 | `Max`, `max`, `Song_for_Max`, `MAX_song`, `_max_` | `[personal]` in place of the word |
 | a shared track name, `song_for_max` too | `song_for_[personal]`; an answer with it leads back to the track |
+| a shared track called `max`, also as a JSON key (`"max":`) | `[personal]`; an answer with it leads back to the track. The program's own key `"max":` in the same request is replaced too |
 | `max_power`, when the personal word is `max_power` itself | `[personal]` |
 | `song_for_max` in free text, a title or a section label | unchanged (known limit) |
 
