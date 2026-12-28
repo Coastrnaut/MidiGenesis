@@ -1344,6 +1344,7 @@ void TestVerbReplyKept::deleteTheReply() {
     QCOMPARE(apiPerson.asked, QStringList{"Delete the text of this reply and its file? The song and the record of the call stay."});
     QCOMPARE(apiPanel.keptReplyText().toStdString(), reply);
     QVERIFY(QFileInfo::exists(apiFile));
+    QCOMPARE(cli::readAll(apiRecord), apiCalls);  // answered No: nothing is written
     apiPerson.yes = true;
     removeApi->click();
     QVERIFY(!apiPanel.hasKeptReply() && removeApi->isHidden());
@@ -1363,6 +1364,10 @@ void TestVerbReplyKept::deleteTheReply() {
         QCOMPARE(line.value()["event"].asString(), std::string("answer"));
         QCOMPARE(line.value()["id"].asString(), std::string("api-call-1"));
         QCOMPARE(line.value()["way"].asString(), std::string("dropped"));
+        QCOMPARE(line.value()["schema"].asString(), std::string("mg.studio_api_call/1"));
+        QCOMPARE(line.value()["call"].dump(), std::string("1"));
+        const std::string at = line.value()["at"].dump();
+        QVERIFY2(at != "0" && at.find_first_not_of("0123456789") == std::string::npos, at.c_str());
         QVERIFY(!added.contains(QByteArray::fromStdString(reply)));
     }
     QCOMPARE(dumpOf(*s.svc), before);
