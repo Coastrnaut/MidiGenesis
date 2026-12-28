@@ -4,6 +4,7 @@
 
 - `struct YesMoment { std::int64_t highest; std::uint64_t order; }`
 - `YesMoment WithdrawalsView::moment() const`: the state of this view.
+- `Result<YesMoment> ConsentWithdrawals::yesNow() const`: the same from a fresh reading; the error of `read()`.
 - `ConsentStanding WithdrawalsView::since(const ConsentSubject&, const YesMoment& yes) const`: `TakenBack` when a withdrawal later than `yes` covers the subject, stored or not; `InDoubt` when an entry after `yes` is damaged or missing, or the record is shorter than at the yes; else `Counts`.
 - `rememberYes(subject, order)`: ends unstored withdrawals up to `order` for this way. Without `order`: up to now, as today.
 

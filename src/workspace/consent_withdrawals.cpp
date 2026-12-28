@@ -166,7 +166,16 @@ ConsentStanding WithdrawalsView::standing(const ConsentSubject& s, std::int64_t 
     const auto yes = yes_.find(wayOf(s));
     for (const NotStored& n : notStored_)
         if (covers(n.withdrawal, s) && (yes == yes_.end() || yes->second < n.order)) return ConsentStanding::TakenBack;
-    bool doubt = after < 0 || std::max(after, highestNote) > highest();
+    return entriesAfter(s, after, after < 0 || std::max(after, highestNote) > highest());
+}
+
+ConsentStanding WithdrawalsView::since(const ConsentSubject& s, const YesMoment& yes) const {
+    for (const NotStored& n : notStored_)
+        if (n.order > yes.order && covers(n.withdrawal, s)) return ConsentStanding::TakenBack;
+    return entriesAfter(s, yes.highest, yes.highest > highest());
+}
+
+ConsentStanding WithdrawalsView::entriesAfter(const ConsentSubject& s, std::int64_t after, bool doubt) const {
     std::int64_t expected = after + 1;
     for (auto it = entries_.upper_bound(after); it != entries_.end(); ++it) {
         if (it->first != expected) doubt = true;  // a number is missing: it may have covered this consent
@@ -225,6 +234,7 @@ Result<WithdrawalsView> ConsentWithdrawals::read() const {
     WithdrawalsView v;
     v.notStored_ = notStored_;
     v.yes_ = yes_;
+    v.order_ = order_;
     const auto unreadable = [](const std::string& why) {
         return R(Error{kWithdrawalsUnreadable, "the record of withdrawn consents (folder " + std::string(kWithdrawalsFolderName) +
                                                    ") can't be read, so no consent counts: " + why});
@@ -243,6 +253,12 @@ Result<WithdrawalsView> ConsentWithdrawals::read() const {
     }
     if (ec) return unreadable(ec.message());
     return v;
+}
+
+Result<YesMoment> ConsentWithdrawals::yesNow() const {
+    const auto view = read();
+    if (!view.ok()) return Result<YesMoment>(view.error());
+    return view.value().moment();
 }
 
 Result<std::int64_t> ConsentWithdrawals::add(const Withdrawal& w, std::int64_t highestNote) {
@@ -319,9 +335,11 @@ Result<std::int64_t> ConsentWithdrawals::noteForNewConsent(std::int64_t highestN
     return closing;
 }
 
-void ConsentWithdrawals::rememberYes(const ConsentSubject& s) {
+void ConsentWithdrawals::rememberYes(const ConsentSubject& s, std::optional<std::uint64_t> order) {
     std::lock_guard<std::mutex> l(m_);
-    if (!notStored_.empty()) yes_[wayOf(s)] = ++order_;
+    if (notStored_.empty()) return;
+    std::uint64_t& yes = yes_[wayOf(s)];
+    yes = std::max(yes, order ? *order : ++order_);
 }
 
 }  // namespace mg::ws

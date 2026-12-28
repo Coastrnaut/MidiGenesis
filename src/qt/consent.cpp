@@ -151,7 +151,12 @@ mg::Result<bool> ConsentStore::isStored(const ConsentRequest& r, const std::stri
     });
 }
 
-void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
+mg::ws::ConsentStanding ConsentStore::standingSince(const ConsentRequest& r, const mg::ws::YesMoment& yes) const {
+    const auto view = shared_->withdrawals().read();
+    return view.ok() ? view.value().since(subjectFor(r), yes) : mg::ws::ConsentStanding::InDoubt;
+}
+
+void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope, const std::optional<mg::ws::YesMoment>& yes) {
     const QString key = consentKey(r);
     if (scope == ConsentScope::None) { revoke(r); return; }
     auto& last = lastGrants_[key] = LastGrant{sessionGrant(key), {}, false};
@@ -163,7 +168,7 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
         session_.erase(key);
     }
     if (scope == ConsentScope::Session) {
-        const auto note = shared_->withdrawals().noteForNewConsent(shared_->highestNote());
+        const auto note = shared_->withdrawals().noteForNewConsent(shared_->highestNote(), yes ? std::optional(yes->highest) : std::nullopt);
         if (!note.ok()) {  // MG-4365: whether it would count can't be known, so there is no grant
             lastError_ = QString::fromStdString(note.error().code);
             return;
@@ -172,7 +177,7 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
             std::lock_guard<std::mutex> l(sessionMutex_);
             session_[key] = SessionGrant{rights, note.value()};
         }
-        shared_->withdrawals().rememberYes(subjectFor(r));
+        shared_->withdrawals().rememberYes(subjectFor(r), yes ? std::optional(yes->order) : std::nullopt);
         lastError_.clear();
         return;
     }
@@ -180,7 +185,7 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
     // only the destination/provider/model identity and the rights statement id, never secrets
     const auto now = mg::ws::utcNow();
     auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", now, "recorded", {}, r.textVersion,
-                                      rights ? mg::ws::kConsentRightsStatement : "");
+                                      rights ? mg::ws::kConsentRightsStatement : "", yes);
     lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
     last.recordedAt = mg::ws::formatUtc(now);
     last.mayBeStored = true;

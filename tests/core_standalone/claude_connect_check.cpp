@@ -64,8 +64,8 @@ struct RecordingCommit : ClaudeConnectCommitPort {
     std::string failCode = "store.failed", failText = "simulated write failure";
     int yeses = 0;  // MG-5303
     Status look = okStatus();
-    void noteYes() { ++yeses; }
-    Status yesStands(const ListedClaudeModel&) { return look; }
+    void noteYes() override { ++yeses; }
+    Status yesStands(const ListedClaudeModel&) override { return look; }
     Status step(const std::string& name) {
         calls.push_back(name);
         if (name == failAt) return Status::fail(failCode, failText);

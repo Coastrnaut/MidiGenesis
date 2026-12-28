@@ -49,11 +49,11 @@ struct RecordingCommit : ClaudeConnectCommitPort {
     std::atomic<int> yeses{0};  // MG-5303
     bool inWindowThread = true;
     Status look = okStatus();
-    void noteYes() {
+    void noteYes() override {
         ++yeses;
         inWindowThread = inWindowThread && QThread::currentThread() == qApp->thread();
     }
-    Status yesStands(const ListedClaudeModel&) { return look; }
+    Status yesStands(const ListedClaudeModel&) override { return look; }
     Status storeKey(const std::string& k) override {
         storedKey = k;
         calls << "key";

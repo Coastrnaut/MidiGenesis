@@ -26,7 +26,7 @@ The program notes the state of the withdrawals at the press of **Connect** (and 
 
 **Constraints**: mg_core without Qt; no network in tests; no new sentence; stored bytes as before when nobody withdraws
 
-**Scale/Scope**: seven source files, one line in the paid test client, three test files
+**Scale/Scope**: six source files with their headers, one line in the paid test client, three test files
 
 ## Constitution Check
 

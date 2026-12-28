@@ -157,7 +157,8 @@ public:
     // Errors: ws.consent.store_damaged (file untouched), ws.consent.store_busy (also: the lock was taken over while this
     // program stood still), ws.consent.store_io, ws.consent.withdrawals_unreadable and ws.consent.withdrawal_not_stored
     // (a new grant can't be stored), or change's error.
-    Status update(const std::function<Status(ConsentSnapshot&)>& change);
+    // `yes` (MG-5303): when the person said yes to the new grants; without it, now, before any wait.
+    Status update(const std::function<Status(ConsentSnapshot&)>& change, const std::optional<YesMoment>& yes = std::nullopt);
 
     // MG-4365: takes back what `w` covers. `stored`: the entry in the record of withdrawals; no lock is needed for it, and
     // only with it the person may be told that the consent was withdrawn. `cleared`: whether the old grants left this file
@@ -180,7 +181,7 @@ public:
                                                      int textVersion = kConsentTextVersion, WhenHeld held = WhenHeld::Wait) const;
     Status recordProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor,
                           UtcTime at, std::string_view source = "recorded", std::string_view importMarker = {},
-                          int textVersion = kConsentTextVersion, std::string_view rights = {});
+                          int textVersion = kConsentTextVersion, std::string_view rights = {}, const std::optional<YesMoment>& yes = std::nullopt);
     // withdraw() for one provider grant and for everything; the first error of the two steps. Markers and answers stay.
     Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor = "studio");
     Status revokeAll(std::string_view actor = "studio");
@@ -192,7 +193,7 @@ public:
 private:
     Result<ConsentSnapshot> readFile(WhenHeld held) const;
     // update(), and the grants that `remove` covers leave the file whatever the record of withdrawals says.
-    Status rewrite(const std::function<Status(ConsentSnapshot&)>& change, const Withdrawal* remove);
+    Status rewrite(const std::function<Status(ConsentSnapshot&)>& change, const Withdrawal* remove, const std::optional<YesMoment>& yes = std::nullopt);
 
     std::filesystem::path path_;
     ConsentStoreOptions options_;

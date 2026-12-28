@@ -7694,6 +7694,7 @@ int cmdConnect(const Args& a) {
             c["pinned_model"] = pin;  // empty = the newest-Opus default
             std::atomic<bool> cancel{false};
             const auto t0 = std::chrono::steady_clock::now();
+            commit.noteYes();  // MG-5303, as the window does
             const auto v = connector.validate(key, true, cancel);
             ai::ConnectResult res;
             if (v.ok) res = connector.commit(key, v);

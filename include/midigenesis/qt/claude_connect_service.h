@@ -77,6 +77,8 @@ public:
     std::vector<std::string> notices() const override;
     // MG-2576: applyProfile writes this list with the settings (providers/claude/keptModelList) for the reopen check.
     void keepModelList(const std::vector<mg::ai::ListedClaudeModel>& models) override;
+    void noteYes() override;                                              // MG-5303
+    Status yesStands(const mg::ai::ListedClaudeModel& model) override;
     std::string pinnedModel() const override;  // providers/claude/pinnedModel of the settings file (empty = newest Opus)
     QString settingsFile() const { return settingsFile_; }
     // MG-588: notices from the last applyProfile (saved overrides that did not fit the new model and were reset).
@@ -84,10 +86,12 @@ public:
 
 private:
     std::unique_ptr<QSettings> open() const;
+    ConsentRequest requestFor(const mg::ai::ListedClaudeModel& model) const;
     std::shared_ptr<CredentialStore> store_;
     std::shared_ptr<ConsentStore> consent_;
     QString settingsFile_;
     QString target_;
+    std::optional<Result<mg::ws::YesMoment>> yes_;  // MG-5303: the last press; none: the moment of the saving counts
     // Snapshot of the current attempt (taken by storeKey).
     bool snapshotTaken_ = false;
     std::optional<QString> previousKey_;
