@@ -80,6 +80,7 @@ class ConsentStore {
 public:
     explicit ConsentStore(QString settingsFile = {});  // empty: per-user default settings
     ConsentScope grantFor(const ConsentRequest& r) const;
+    bool savedGrantCounts(const ConsentRequest& r) const;  // MG-4855: also below a grant for this session, which grantFor names first
     void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: the shared store
     // Stores the withdrawal, tells the listeners at once, then removes the persistent grants (that can wait for a program that
     // has the shared store in use).

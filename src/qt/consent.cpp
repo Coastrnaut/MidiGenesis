@@ -117,10 +117,13 @@ ConsentScope ConsentStore::grantFor(const ConsentRequest& r) const {
         if (session->rights) g.rights = mg::ws::kConsentRightsStatement;
         if (mg::ws::consentCoversMaterial(g, imported) && stillStands(shared_->withdrawals(), subjectFor(r), session->after)) return ConsentScope::Session;
     }
+    return savedGrantCounts(r) ? ConsentScope::Persistent : ConsentScope::None;
+}
+
+bool ConsentStore::savedGrantCounts(const ConsentRequest& r) const {
     const auto p = partsOf(r);
-    auto g = shared_->findProvider(p.provider, p.destination, p.model, r.textVersion);
-    if (!g.ok() || !g.value()) return ConsentScope::None;  // a damaged store is not consent
-    return mg::ws::consentCoversMaterial(*g.value(), imported) ? ConsentScope::Persistent : ConsentScope::None;
+    const auto g = shared_->findProvider(p.provider, p.destination, p.model, r.textVersion);
+    return g.ok() && g.value() && mg::ws::consentCoversMaterial(*g.value(), !r.importedOrigin.isEmpty());  // a damaged store is not consent
 }
 
 ConsentCheck ConsentStore::standaloneCheck(const ConsentRequest& r) const {

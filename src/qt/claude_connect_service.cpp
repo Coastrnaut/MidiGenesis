@@ -155,7 +155,7 @@ Status StudioConnectCommitPort::recordConsent(const mg::ai::ListedClaudeModel& m
         p = withModel(loadProviderSettings(*s), model);
     }
     const ConsentRequest req = consentRequestFor(p);
-    if (consent_->grantFor(req) != ConsentScope::Persistent) {
+    if (!consent_->savedGrantCounts(req)) {  // a new grant would replace a saved one, and rollback could not bring it back
         grantedConsent_ = req;  // MG-4855: also a grant whose saving is reported as failed can be stored; rollback takes it back
         consent_->grant(req, ConsentScope::Persistent);
         if (const QString e = consent_->lastError(); !e.isEmpty())
