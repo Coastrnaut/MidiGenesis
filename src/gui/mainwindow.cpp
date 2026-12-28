@@ -2304,6 +2304,11 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
                         .arg(folder));
         return;
     }
+    // MG-5284 (T021): before anything is offered, an answer the song holds is marked used and left out, and a taken one that it
+    // doesn't hold is given back (FR-009's rule); a read-only window renames nothing.
+    if (ws::WorkspaceService* song = document()->workspaceService(); song && song->info().id.str() == projectId)
+        unusedApiAnswers_ = resolveKeptAnswers(*song, std::move(unusedApiAnswers_), chart::Dialect::Industrial);
+    if (unusedApiAnswers_.empty()) return;
     QStringList said;
     const auto readable = std::find_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
     for (const auto& a : unusedApiAnswers_)

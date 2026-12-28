@@ -238,7 +238,9 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(answerLabel_, &QLabel::linkActivated, this, [this](const QString& l) { openBarLink(l); });
     connect(answerBox_, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
     connect(answerBox_, &AiAnswerBox::kept, this, [this](const std::string& call, const std::string& way) {
-        if (answeredBy_) answeredBy_->answerKept(call, way);  // MG-4803
+        // MG-5284 (plan item 10): a brought-back answer's kept line goes to the record of its own key; no transport sent it now.
+        if (!answerKey_.empty()) (void)ai::apiroute::recordAnswer(keptFolder_, answerKey_, call, way);
+        else if (answeredBy_) answeredBy_->answerKept(call, way);  // MG-4803
     });
     connect(preview_, &AiVerbPreview::applyRequested, this, [this] { (void)applyResult(); });
     connect(preview_, &AiVerbPreview::cancelRequested, this, [this] { cancelResult(); });
@@ -335,6 +337,7 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     brought_.reset();
     showKeptAnswer(QString::fromStdString(a.text), file, callId);
     answerKey_ = a.key;  // MG-5284 (M5): what is recorded about it goes to its own record
+    keptFolder_ = answerRouteFolder(file);
     if (a.state.empty()) {  // FR-016: no answer line, so whether it came whole can't be told; showing it marks nothing
         setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back; whether it came whole can't be told. You can show or copy it. Nothing was sent.").arg(callId));
         return true;
@@ -347,7 +350,8 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     // MG-5284 (FR-003, T017): only checked and shown at the opening; nothing is kept, taken, written or sent until the person's Apply.
     KeptLook k = lookAtKept(a);
     if (song_->readOnly()) {
-        setStatus(tr("This song is open read-only, so the answer can't be applied here."));
+        setStatus(a.taken ? tr("Another studio window may be using this answer. It is only shown here; nothing was changed.")
+                          : tr("This song is open read-only, so the answer can't be applied here."));
         return true;
     }
     if (k.rank != 0) {
@@ -375,6 +379,11 @@ AiVerbPanel::KeptLook AiVerbPanel::lookAtKept(const ai::apiroute::UnusedAnswer& 
     KeptLook k;
     const QString callId = q(a.callId);
     if (a.state.empty() || !a.applicable) return k;  // FR-016: MG-5231's words
+    if (a.taken) {  // T021: still taken after the opening's resolve: another window has it, or it can't be given back yet
+        k.rank = 2;
+        k.status = tr("Another studio window may be using this answer. It is only shown here; nothing was changed.");
+        return k;
+    }
     const auto cantApply = [&](const std::string& reason) {
         std::string plain = reason;
         while (!plain.empty() && (plain.back() == '.' || plain.back() == ' ')) plain.pop_back();
@@ -463,6 +472,69 @@ AiVerbPanel::KeptLook AiVerbPanel::lookAtKept(const ai::apiroute::UnusedAnswer& 
     return k;
 }
 
+bool answerHeldInSong(ws::WorkspaceService& song, const ai::apiroute::UnusedAnswer& a, chart::Dialect createDialect) {
+    if (!a.requestSha256.empty())
+        if (auto branches = song.branches(); branches.ok())
+            for (const auto& b : branches.value()) {
+                auto flow = orch::CandidateFlow::open(song, b.id.str());
+                if (!flow.ok()) continue;
+                const auto names = [&a](const orch::FlowCandidate& c) {  // V2: the call number alone can come again
+                    const auto& p = c.record.details.parameters;
+                    const auto call = p.find("call_record"), sha = p.find("request_sha256");
+                    return call != p.end() && sha != p.end() && call->second == a.callId && sha->second == a.requestSha256;
+                };
+                for (const auto& c : flow.value().list())
+                    if (names(c)) return true;
+                for (const auto& c : flow.value().discarded())
+                    if (names(c)) return true;
+            }
+    if (!a.factsKnown || a.facts.verb != "create" || a.facts.branch.empty()) return false;
+    v::VerbInput in;
+    in.verb = v::Verb::Create;
+    in.sentence = kBroughtBackSentence;
+    in.privateMarks = song.privateMarksSource();
+    auto built = v::buildVerbRequest(in);
+    if (!built.ok() || !built.value().request) return false;
+    auto checked = v::checkVerbReply(*built.value().request, nullptr, a.text, chart::dialectFromName(a.facts.dialect).value_or(createDialect));
+    if (!checked.ok() || checked.value().resultChart.empty()) return false;
+    auto history = song.history(a.facts.branch, 1000);  // the newest 1000 versions of the recorded branch
+    if (!history.ok()) return false;
+    for (const auto& h : history.value()) {
+        auto at = song.snapshotAt(h.record.id.str());
+        if (!at.ok()) continue;
+        auto source = ws::chartproj::chartSourceOf(at.value().envelope.score);
+        if (source.ok() && source.value() == checked.value().resultChart) return true;
+    }
+    return false;
+}
+
+std::vector<ai::apiroute::UnusedAnswer> resolveKeptAnswers(ws::WorkspaceService& song, std::vector<ai::apiroute::UnusedAnswer> answers,
+                                                           chart::Dialect createDialect) {
+    namespace ar = ai::apiroute;
+    std::vector<ar::UnusedAnswer> rest;
+    const bool writes = !song.readOnly();
+    for (auto& a : answers) {
+        if (!a.problem.empty() || a.newSong) {  // a new song's answer is the New song window's (T024)
+            rest.push_back(std::move(a));
+            continue;
+        }
+        const std::filesystem::path folder = answerRouteFolder(QString::fromStdString(a.file));
+        if (answerHeldInSong(song, a, createDialect)) {
+            if (!writes) continue;  // read-only: nothing renamed, nothing written; it isn't offered
+            const bool marked = a.taken ? ar::settleTaken(folder, a.key, a.answer, a.takenAt) : ar::markAnswerUsed(a.file);
+            if (marked) (void)ar::recordAnswer(folder, a.key, a.callId, ar::kInSong);
+            continue;
+        }
+        if (a.taken && writes && ar::giveBackFoundTaken(folder, a.key, a.answer)) {
+            a.file = QString::fromStdWString((folder / "projects" / a.key / "replies" / (a.answer + ".txt")).generic_wstring()).toUtf8().toStdString();
+            a.taken = false;
+            a.takenAt = -1;
+        }
+        rest.push_back(std::move(a));
+    }
+    return rest;
+}
+
 std::string AiVerbPanel::broughtBackLabel() const { return brought_ ? "Answer " + brought_->callId + " brought back" : std::string(); }
 
 bool AiVerbPanel::keepBroughtBack() {
@@ -485,9 +557,10 @@ bool AiVerbPanel::keepBroughtBack() {
     d.parameters["request_sha256"] = brought_->requestSha256;  // never the rebuilt request's
     d.parameters["base_revision"] = brought_->facts.baseRevision;
     const auto proposal = c.proposal(req, *base_);
-    if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer
-        preview_->show(c, usedElsewhereText(), false);
-        setStatus(usedElsewhereText());
+    if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer; N1 for a song in memory
+        const QString why = answerBox_->takeRefusal().isEmpty() ? usedElsewhereText() : answerBox_->takeRefusal();
+        preview_->show(c, why, false);
+        setStatus(why);
         return false;
     }
     auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, broughtBackLabel());
@@ -509,7 +582,7 @@ void AiVerbPanel::offerKeptAnswer() {
     keptOffered_ = true;
     // MG-5284 (FR-007): after the check, the first that can be applied (newest first); then whole ones whose facts are unknown; then
     // the ones that can't be applied, with the reason; then the rest. Only the first is put into the panel.
-    const auto all = t->keptAnswers(song_->info().id.str());
+    const auto all = resolveKeptAnswers(*song_, t->keptAnswers(song_->info().id.str()), createDialect_);  // T021: before the offer
     const ai::apiroute::UnusedAnswer* best = nullptr;
     int bestRank = 4;
     for (const auto& a : all) {
@@ -1132,9 +1205,10 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         d.parameters["request_sha256"] = req.textSha256;
         d.parameters["base_revision"] = req.baseRevision;
         const auto proposal = c.proposal(req, *base_);
-        if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer
-            preview_->show(c, usedElsewhereText(), false);
-            return setStatus(usedElsewhereText());
+        if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer; N1 for a song in memory
+            const QString why = answerBox_->takeRefusal().isEmpty() ? usedElsewhereText() : answerBox_->takeRefusal();
+            preview_->show(c, why, false);
+            return setStatus(why);
         }
         auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, input_.sentence.substr(0, 200));
         if (!kept.ok()) {
@@ -1225,6 +1299,12 @@ bool AiVerbPanel::applyResult() {
         announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         return false;
     }
+    // MG-5284 (FR-002, T021): another window may have put this brought-back answer into the song while it was shown here.
+    if (brought_ && answerHeldInSong(*song_, *brought_, createDialect_)) {
+        setStatus(tr("This answer is in the song already. Nothing was changed."));
+        announce(this, AlertLevel::Assertive, statusText());
+        return false;
+    }
     const auto& req = *request_;
     std::string version;
     if (req.verb == v::Verb::Create) {
@@ -1243,7 +1323,7 @@ bool AiVerbPanel::applyResult() {
                                             : (transport_ ? transport_->label().toStdString() : std::string());
         const ws::ProviderRef model{"ai_verb.create", ws::modelLabel(author)};
         if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer; nothing changes
-            setStatus(usedElsewhereText());
+            setStatus(answerBox_->takeRefusal().isEmpty() ? usedElsewhereText() : answerBox_->takeRefusal());
             announce(this, AlertLevel::Assertive, statusText());
             return false;
         }

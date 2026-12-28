@@ -6,6 +6,8 @@
 #include <QString>
 #include <QWidget>
 
+#include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <optional>
 #include <string>
@@ -16,6 +18,9 @@ class QPlainTextEdit;
 class QPushButton;
 
 namespace mg::gui {
+
+// MG-5284: the route's folder of a stored answer file (`<folder>/projects/<key>/replies/<name>`).
+std::filesystem::path answerRouteFolder(const QString& file);
 
 class AiAnswerBox : public QWidget {
     Q_OBJECT
@@ -84,9 +89,13 @@ private:
     void markUsed();
 public:
     void markSeen() { markUsed(); }  // MG-5231 FR-016: a text that can't be applied was shown once
-    // MG-5231 FR-017: marks the stored answer used before it is applied or kept; false when another window used it already.
+    // MG-5231 FR-017, MG-5284 (FR-001, N5): takes the stored answer (unused -> taken) before it is applied or kept; it is marked used
+    // only once the song holds it (setApplied, setKeptInSong, songStored). False when another window has it already, or, for a song
+    // in memory, when the studio can't mark itself as running or the rename is refused (N1, V4; takeRefusal says it). For a song with
+    // a folder those two never stop it: the song's lock guards it.
     bool takeForUse();
-    void giveBackUse();  // applying or keeping failed after takeForUse: the mark is taken back
+    QString takeRefusal() const { return takeRefusal_; }  // "" after a refusal because another window has it
+    void giveBackUse();  // applying or keeping failed after takeForUse: the file is given back at once (N2)
 private:
     void tellKept(const char* way);
     bool toldKept_ = false, mayGo_ = false;  // mayGo_: the person agreed to lose it, or nobody needs to be asked
@@ -94,7 +103,11 @@ private:
     Choice ask();
 
     std::optional<Answer> answer_;
-    bool applied_ = false, keptInSong_ = false, unused_ = false, songInMemory_ = false, tookUse_ = false;
+    bool applied_ = false, keptInSong_ = false, unused_ = false, songInMemory_ = false;
+    enum class Use { None, Taken, Used };  // MG-5284: what this box did to the route's file: taken (takeAnswer) or marked used
+    Use use_ = Use::None;
+    std::int64_t takenAt_ = -1;  // M1: the take time of the taken file this box made
+    QString takeRefusal_;
     QString savedFile_, saveError_, copyNote_, draftLine_;
     DropRunner dropRunner_;
     QuestionRunner questionRunner_;
