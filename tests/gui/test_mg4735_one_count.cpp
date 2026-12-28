@@ -124,6 +124,7 @@ struct Durable {
 };
 Durable makeDurable(StudioWindow& s) {
     ws::WorkspaceService* svc = s.w->document()->workspaceService();
+    if (!svc) return {};  // the caller's QVERIFY names it instead of a crash
     auto head = svc->snapshot("main");
     if (!head.ok()) return {};
     ws::IdGenerator& g = ws::processIdGenerator();

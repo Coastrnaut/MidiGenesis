@@ -7,6 +7,7 @@
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -344,6 +345,23 @@ MG_TEST_MAIN(role_loop_resume_check) {
             check(run->result.unrecordedAnswer && run->result.unrecordedAnswer->text == "done", "4708: the paid answer is kept in memory");
             check(run->result.usage.outputTokens == 7, "4708: its tokens are counted");
             check(p.calls() == 1 && answeredRecords(f.store, f.task) == 0, "4708: nothing more sent, nothing stored");
+        }
+        for (const Break how : {Break::FailCommit, Break::ReportFailedButStored, Break::ReadOnly}) {  // the second write books nothing: one request is paid once
+            Fixture f;
+            check(f.setup(), "fixture (4708 booked once)");
+            StoreBreakingProvider p(f.store, how, {endTurn("done"), endTurn("again")});
+            ai::PriceTable prices;
+            check(prices.set({"qwen-mock", 1000.0, 1000.0, std::nullopt, std::nullopt}).ok(), "4708: a price");
+            ai::BudgetedProvider paid(p, {}, prices);
+            paid.setDefaultModel("qwen-mock");
+            auto count = std::make_shared<ai::SpendCount>();
+            paid.shareCount(count);
+            auto run = ws::runDurableToolLoop(f.store, f.task, "mg4708-d", paid, oneTurnRequest(), {});
+            f.store.setReadOnly(false);
+            const ai::BudgetTotals booked = count->booked().totals();
+            check(run.ok() && p.calls() == 1 && paid.ledger().attempts().size() == 1, "4708: one request, one booked attempt");
+            check(booked.requestsSent == 1 && booked.inputTokens == 20 && booked.outputTokens == 7 && run->result.usage.outputTokens == 7, "4708: its tokens are booked once");
+            check(std::abs(booked.knownCost - 0.027) < 1e-9, "4708: its cost is booked once");
         }
         {  // the studio's runner keeps the paid answer in its result
             Fixture f;

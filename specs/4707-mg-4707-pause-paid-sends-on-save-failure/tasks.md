@@ -88,7 +88,7 @@ MG-4688, MG-4704, MG-4707, MG-4708 (without the box) and MG-4871 are joined by h
 4. `goingOnAfterThePlanWaitsWhileSavingFails` must be seen red with the old way of asking (the window's check instead of the run's own document).
 5. Compose asks no folder question (ruling 472). The condition for leaving out `folderWithAnotherSongIsRefused`:
    `answerNeverLandsInAnotherSong` in tests/gui/test_mg4802_paid_plan_kept.cpp is green. It is new and was never compiled. If it stays red, the refusal comes back.
-6. MG-4708: the second write never sends or books again: `core.role_tool_loop_resume`, case "4708 retry". It counts requests and records; a check of the
-   booked amount is still missing.
+6. MG-4708: the second write never sends or books again: `core.role_tool_loop_resume`, cases "4708 retry" (requests and records) and
+   "4708 booked once" (one request, its 27 tokens and its cost once, for each of the three ways a record fails).
 7. Older tests with a window without a song folder may need one (ruling 369).
 8. The ledger's spec_path differs from the folder names of 4688, 4704, 4707, 4708, 4723 and 4871.
