@@ -180,6 +180,14 @@ void failNextTakeRenameForTest();
 void setTakeClockForTest(std::int64_t ms);
 // MG-5284 (FR-009): unused and taken answers of new songs that were never stored, newest first. Reads only.
 std::vector<UnusedAnswer> newSongAnswers(const std::filesystem::path& folder);
+// MG-5284 (FR-009, core reading section 2): the answers that newSongAnswers leaves out because their key's call record is missing,
+// can't be read, or has a damaged or newer line (it may be another song's): never offered, but named with their count and folder.
+// Songs without a workspace and keys whose completed `song-stored` mark names a stored song are not counted. Reads only.
+struct UnreadAnswers {
+    std::size_t count = 0;
+    std::string folder;  // UTF-8 path of the folder with the songs' records, for the status line
+};
+UnreadAnswers newSongAnswersUnread(const std::filesystem::path& folder);
 // MG-5284 (FR-009, T013): the unused and taken answers of every key whose completed `song-stored` mark names `songId`, newest
 // first: how a stored song finds the answers of the new song it was. Reads only.
 std::vector<UnusedAnswer> storedSongAnswers(const std::filesystem::path& folder, const std::string& songId);

@@ -3556,6 +3556,26 @@ void newSongAnswersCase() {
         const auto list = newSongAnswers(d);
         EXPECT(list.size() == 1 && list[0].state.empty() && !list[0].factsKnown && !list[0].applicable);
     }
+    {  // core reading, section 2: a new song's record is missing, or its opening line damaged: not offered, but named with count and folder
+        const fs::path du = freshDir("mg5284_new_song_unread");
+        auto pu = std::make_shared<ScriptProvider>();
+        pu->script = {okReply("CHART lost one"), okReply("CHART lost two"), okReply("CHART kept"), okReply("song answer")};
+        auto ru = make(pu, options(du));
+        const std::string lost1 = "new-song-lost-1", lost2 = "new-song-lost-2", kept = "new-song-kept";
+        EXPECT(ru->grantConsent(lost1).ok() && ru->grantConsent(lost2).ok() && ru->grantConsent(kept).ok() && ru->grantConsent(kProject).ok());
+        EXPECT(ru->send(lost1, kText, mg::ai::SongContent::noSong(), false).answerStored);
+        EXPECT(ru->send(lost2, kText, mg::ai::SongContent::noSong(), false).answerStored);
+        EXPECT(ru->send(kept, kText, mg::ai::SongContent::noSong(), false).answerStored);
+        EXPECT(ru->send(kProject, kText, mg::ai::SongContent::noSong()).answerStored);  // a song with a folder, record whole
+        EXPECT(newSongAnswersUnread(du).count == 0);
+        std::error_code ec;
+        fs::remove(du / "projects" / projectKey(lost1) / "calls.jsonl", ec);
+        { std::ofstream(du / "projects" / projectKey(lost2) / "calls.jsonl", std::ios::binary | std::ios::trunc) << "{\"event\":\"op\n"; }
+        const auto list = newSongAnswers(du);
+        EXPECT(list.size() == 1 && list[0].key == projectKey(kept));  // the two can't be told: never offered
+        const UnreadAnswers unread = newSongAnswersUnread(du);
+        EXPECT(unread.count == 2 && fs::path(pathFromUtf8(unread.folder)) == fs::path(du / "projects").make_preferred());
+    }
 }
 
 // T008 (FR-014, FR-016, S4, ruling 498, N6): a booked call whose answer file is stored and that has a kept line leaves the open

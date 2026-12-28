@@ -1473,6 +1473,26 @@ std::vector<UnusedAnswer> newSongAnswers(const fs::path& folder) {
     }
     return newestFirst(std::move(found));
 }
+UnreadAnswers newSongAnswersUnread(const fs::path& folder) {
+    UnreadAnswers out;
+    out.folder = pathToUtf8(fs::path(folder / "projects").make_preferred());
+    const std::string shared = projectKey(kSharedSongKey);
+    std::error_code ec;
+    for (fs::directory_iterator it(folder / "projects", ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string key = pathToUtf8(it->path().filename());
+        if (key == shared || !it->is_directory(ec)) continue;
+        if (songStoredMark(folder, key).state == SongStoredMark::State::Stored) continue;
+        const auto log = readCalls(folder / "projects" / key / "calls.jsonl");
+        std::error_code fe;
+        const bool missing = !fs::exists(folder / "projects" / key / "calls.jsonl", fe) || fe;
+        const bool unread = missing || !log.ok() || !log.value().damaged.empty() || !log.value().newer.empty();
+        if (!unread || newSongKey(folder, key)) continue;  // a readable new song's record: its answers are in newSongAnswers
+        std::error_code de;
+        for (fs::directory_iterator a(folder / "projects" / key / kAnswerFolder, de), aend; !de && a != aend; a.increment(de))
+            if (const auto n = answerName(pathToUtf8(a->path().filename())); n && !n->used) ++out.count;
+    }
+    return out;
+}
 std::vector<UnusedAnswer> storedSongAnswers(const fs::path& folder, const std::string& songId) {
     std::vector<std::pair<AnswerName, UnusedAnswer>> found;
     if (songId.empty()) return {};

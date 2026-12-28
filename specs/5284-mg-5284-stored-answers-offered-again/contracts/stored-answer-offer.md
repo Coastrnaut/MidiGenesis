@@ -37,6 +37,9 @@
   Design 5 is decided in the window after the check.
 - `std::vector<UnusedAnswer> newSongAnswers(const std::filesystem::path& folder)`: unused and taken answers of new songs, newest
   first, under the same sha256 rule (V2); `storingIn` holds the id of an incomplete `song-stored` mark, empty when there is none.
+- `UnreadAnswers newSongAnswersUnread(const std::filesystem::path& folder)` with `struct UnreadAnswers { std::size_t count; std::string
+  folder; }`: the answers left out above because their key's call record is missing, can't be read, or has a damaged or newer line
+  (it may be another song's). Never offered; the New song window names their count and folder in the status line (T024).
 - `std::vector<UnusedAnswer> storedSongAnswers(const std::filesystem::path& folder, const std::string& songId)`: the unused and taken
   answers of every key whose completed `song-stored` mark names `songId`, newest first, under the same rule: how a stored song finds
   the answers of the new song it was through its mark.
