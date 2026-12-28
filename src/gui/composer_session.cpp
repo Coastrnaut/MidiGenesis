@@ -37,6 +37,7 @@
 
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/send_rights.h"  // MG-4036
+#include "midigenesis/composer/ai_song_flow.h"  // MG-4871: kRunRecordDraftKey
 #include "midigenesis/core/record_append.h"
 #include "midigenesis/generators/edit.h"
 

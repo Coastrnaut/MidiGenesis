@@ -11,6 +11,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 using namespace mg;
