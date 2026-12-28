@@ -718,8 +718,8 @@ ProviderFailure priceMissing(const std::string& model) {
 
 std::string songReadOnlyText() {
     return "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. "
-           "If another window has the song open, send from there, or close that window. Then close this window too, start the studio "
-           "again and open the song";
+           "If another window or program has the song open, send from that window, or close the window or program. Then close this "
+           "window too, start the studio again and open the song";
 }
 
 std::string withoutCountFilePath(const std::string& text) {
