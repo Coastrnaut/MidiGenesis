@@ -70,6 +70,6 @@ US1 alone is already useful: the notice can be ended. US1 and US2 are the featur
 Nothing is built. The findings F1, F2, F3, F5, F6 and F8 of the outside reader (judge-4666-spec.md) are worked into spec, plan, data model and contract. Open:
 
 1. F4 and F7 are ruled (478, 479): the ledger's acceptance is AC-2 only, and MG-5228 covers both routes. The recorder has the texts.
-2. The choice for requests through Claude Code is MG-5272. An amount that is held without a record still needs an id.
+2. The choice for requests through Claude Code is MG-5272. An amount that is held without a record is MG-5277, now MG-4803's FR-016 (ruling 495).
 3. The checklists are read again from outside after this change; no box is ticked.
 4. It starts after MG-5231 and MG-4803 are joined (T001).

@@ -15,7 +15,7 @@ The first way that applies is written; later ones add no line.
 
 ## Wording (new, for the owner)
 
-Title when no open request is listed (else MG-4716's), also beside a damaged or newer line: `Claude API answers with no record that they were kept`
+Title when no request is listed, no amount is held for an unlisted request and the record isn't missing (else MG-4716's), also beside a damaged or newer line or an unreadable folder: `Claude API answers with no record that they were kept`
 
 Group for the opened song:
 

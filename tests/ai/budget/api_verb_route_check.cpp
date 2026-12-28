@@ -2598,8 +2598,10 @@ void answersCase() {
     EXPECT(openCallsOf(old, kProject).answersNotKept.empty() && reopenNoticeText(openCallsOf(old, kProject)).empty());
 }
 
-// MG-4803-b: the closing line failed. An answer that was booked is named as an answer; an answer line ends the call; a request of a
-// new song without a closing line is named at each start; a line about a call never makes a record (ruling 367).
+// MG-4803-b: the closing line failed. An answer that was booked is named as an answer, once; then the person's kept, dropped or
+// told line takes the call off the open list while its amount stays booked (ruling 498, FR-006/FR-011); an answer line alone
+// doesn't end a call. A request of a new song without a closing line is named at each start; a line about a call never makes a
+// record (ruling 367).
 void answersWithoutClosingLineCase() {
     std::printf("case answers_without_closing_line\n");
     const std::string key = projectKey(kProject);
@@ -2618,7 +2620,7 @@ void answersWithoutClosingLineCase() {
         if (read.answersNotKept.size() == 1) EXPECT(read.answersNotKept[0].id == lost && read.answersNotKept[0].project == key && !read.answersNotKept[0].costMicros && read.answersNotKept[0].mock);
         EXPECT(reopenNoticeText(read).rfind("Claude API answers with no record that they were kept\n", 0) == 0);
         EXPECT(newSongAnswersNotKept(d).answersNotKept.empty());
-        EXPECT(recordAnswer(d, key, lost, kInSong).ok());  // kept: named nowhere
+        EXPECT(recordAnswer(d, key, lost, kInSong).ok());  // kept: off the open list, its amount stays booked (ruling 498)
         read = openCallsOf(d, kProject);
         EXPECT(read.calls.empty() && read.answersNotKept.empty() && openCalls(d).empty() && reopenNoticeText(read).empty());
     }
@@ -2700,6 +2702,14 @@ void answersNoticeCase() {
         EXPECT(said.rfind("Claude API answers with no record that they were kept\n\nThese requests for this song were answered", 0) == 0);
         EXPECT(said.find("no known outcome") == std::string::npos && said.size() > alone.size());
     }
+    // S1 of the g14 reading: an amount held for an unlisted request, or a missing record, may have been sent: MG-4716's title.
+    for (int i = 0; i < 2; ++i) {
+        OpenCallsRead part = read;
+        if (i == 0) part.unlistedHeld = 1;
+        if (i == 1) part.missingRecord = "gone/calls.jsonl";
+        const std::string said = reopenNoticeText(part);
+        EXPECT(said.rfind(kTitle + "\n", 0) == 0 && said.find("These requests for this song were answered") != std::string::npos);
+    }
     read.newSongs = true;
     read.folder = "records-here";
     read.unreadableRecords = 1;
@@ -2714,8 +2724,9 @@ void answersNoticeCase() {
     EXPECT(alone.find("records-here") == std::string::npos);
 }
 
-// Ruling 494: MG-5231's answer line goes through lineOfCall as well (ruling 367): a record that is gone, or another one in its
-// place, between the send and the answer is named, never begun anew. The answer stays in the window and in its file.
+// Ruling 494 (task T040): MG-5231's answer line goes through lineOfCall as well (ruling 367): a record that is gone, or another
+// one in its place, between the send and the answer is named, never begun anew. The answer stays in the window and in its file,
+// and the record stays gone, so the next paid send of that song is refused (ruling 367) and nothing more is sent.
 void answerRecordGoneCase() {
     std::printf("case answer_record_gone\n");
     const std::string key = projectKey(kProject);
@@ -2734,6 +2745,11 @@ void answerRecordGoneCase() {
         EXPECT(s.reply == "CHART kept in its file" && s.answerStored && readAll(pathFromUtf8(s.answerFile)) == "CHART kept in its file");
         if (replaced) EXPECT(lines(calls).size() == 1 && answerLine(lines(calls), s.callRecordId) == nullptr && !hasClose(lines(calls), s.callRecordId));
         else EXPECT(!fs::exists(calls));
+        if (replaced) continue;
+        p->during = {};
+        p->script.push_back(okReply("must not be sent"));
+        const SendOutcome next = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(!next.ok && next.failureCode == "route.api.record_missing" && !next.providerCalled && p->seen.size() == 1 && !fs::exists(calls));
     }
 }
 
@@ -2884,6 +2900,37 @@ void reserveWithoutRecordCase() {
     }
 }
 
+// g14 reading P1 (MG-4803 FR-005): the answer came, its file couldn't be written, and the studio stopped before the settlement.
+// The record tells that it came (MG-5231's line, stored false), so the answer is named as not kept, once; its amount stays listed
+// under MG-4716's title until its settlement, also after the person's `told` line.
+int answerUnstoredStopChild(const fs::path& folder, const std::string& projectId) {
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("came, not kept")};
+    Options o = options(folder);
+    o.failAnswerWriteForTest = true;
+    o.afterAnswerStoredForTest = [] { platform::terminateNow(9); };
+    auto r = make(p, o);
+    if (!r || !r->grantConsent(projectId).ok()) return 3;
+    (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    return 4;
+}
+void answerStoppedBeforeSettleCase() {
+    std::printf("case answer_stopped_before_settle\n");
+    const fs::path d = freshDir("answer_unsettled");
+    const auto c = runChild({"answer_unstored_stop", pathToUtf8(d), kProject});
+    EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9);
+    OpenCallsRead read = openCallsOf(d, kProject);
+    EXPECT(read.calls.size() == 1 && read.answersNotKept.size() == 1);
+    if (read.calls.size() == 1 && read.answersNotKept.size() == 1) {
+        EXPECT(read.calls[0].group == OpenCallGroup::Held && read.answersNotKept[0].id == read.calls[0].id);
+        const std::string text = reopenNoticeText(read);
+        EXPECT(text.rfind(kTitle + "\n", 0) == 0 && text.find("These requests for this song were answered") != std::string::npos);
+        EXPECT(recordAnswer(d, projectKey(kProject), read.calls[0].id, kTold).ok());
+    }
+    read = openCallsOf(d, kProject);
+    EXPECT(read.calls.size() == 1 && read.answersNotKept.empty());  // told once; the amount stays listed
+}
+
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
     if (argc > 0 && argv[0]) g_self = argv[0];  // MG-5277: the runner starts its own children
@@ -2918,6 +2965,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         answersNoticeCase();
         damagedRecordCase();
         reserveWithoutRecordCase();
+        answerStoppedBeforeSettleCase();
     } else if (which == "answer_stored_first") {
         answerStoredFirstCase();
         resendAfterAnswerFileCase();
@@ -2933,12 +2981,15 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         return sentStopChild(fs::path(argv[2]), argv[3]);
     } else if (which == "reserve_hold" && argc > 3) {
         return reserveHoldChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "answer_unstored_stop" && argc > 3) {  // g14 P1's child
+        return answerUnstoredStopChild(fs::path(argv[2]), argv[3]);
     } else if (which == "studio_running" && argc > 2) {
         return studioRunningChild(fs::path(argv[2]));
     } else if (which == "answers") {
         answersCase();
         answersWithoutClosingLineCase();
         answersNoticeCase();
+        answerStoppedBeforeSettleCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
     } else if (which == "damaged_record") {
