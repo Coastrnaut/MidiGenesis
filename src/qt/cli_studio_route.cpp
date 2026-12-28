@@ -153,6 +153,17 @@ QString keepNewCallFile(const QString& folder, std::int64_t callNumber, const QS
     }
 }
 
+std::optional<Error> cliAnswerHold(const QString& projectDir, bool answerKeptBesideSongs) {
+    if (const auto paused = answerKeptBesideSongs ? paidWorkPause() : paidRequestPause()) return Error{kPersistencePausedCode, *paused};
+    if (!answerKeptBesideSongs) return std::nullopt;
+    const QString folder = CliStudioRoute::providerFolder(projectDir);
+    const QString probe = projectDir.isEmpty() ? QString() : keepNewCallFile(folder, 0, QStringLiteral(".probe"), "probe");
+    if (!probe.isEmpty() && QFile::remove(probe)) return std::nullopt;
+    // Owner wording (ruling 488, draft).
+    return Error{"cli.answer_folder_unwritable", "Not sent: Claude Code's answer could not be kept on this computer (" +
+                                                     QDir::toNativeSeparators(QDir(folder).filePath(QStringLiteral("replies"))).toStdString() + " cannot be written)."};
+}
+
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
     : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)) {
 }
@@ -913,11 +924,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         pendingRecordFile_.clear();
         pendingRecord_.clear();
     }
-    if (auto paused = paidRequestPause(); paused || recordFailed_.load()) {
-        out.decision.code = kPersistencePausedCode;
+    if (const auto held = cliAnswerHold(p.projectDir, p.answerKeptBesideSongs); held || recordFailed_.load()) {
+        out.decision.code = held ? held->code : std::string(kPersistencePausedCode);
         // Owner wording (MG-4707, draft).
-        out.decision.message = paused ? *paused
-                                      : "Not sent: the last Claude Code call record could not be saved; nothing more is sent until it can be.";
+        out.decision.message = held ? held->message
+                                    : "Not sent: the last Claude Code call record could not be saved; nothing more is sent until it can be.";
         return out;
     }
     const CliRouteSettings settings = stored.state.settings;
@@ -1019,10 +1030,10 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
             out.decision = d;
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
         }
-        if (auto paused = paidRequestPause()) {  // MG-4707 FR-004 (research recheck): the last look asks about saving too
+        if (const auto held = cliAnswerHold(p.projectDir, p.answerKeptBesideSongs)) {  // MG-4707 FR-004 (research recheck): the last look asks about saving too
             GuardDecision d;
-            d.code = kPersistencePausedCode;
-            d.message = *paused;
+            d.code = held->code;
+            d.message = held->message;
             out.decision = d;
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
         }

@@ -7,6 +7,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
+#include <QScopeGuard>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -400,6 +401,49 @@ private slots:
         const auto next = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
         QVERIFY2(next.started, next.decision.code.c_str());
         QCOMPARE(r.route->programStarts(), 1);
+    }
+    // Ruling 488: a send of the new-song window goes without a song folder, because its answer is kept beside the songs. When that place
+    // can't be written, at Send or directly before the start, nothing starts or counts, and the sentence names the place.
+    void newSongNeedsAPlaceForItsAnswer() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        int owner = 0;
+        mg::qt::setPaidWorkCheck([] { return std::optional<std::string>(); }, &owner,
+                                 [] { return std::optional<std::string>(mg::qt::kNoFolderPauseText); });
+        const auto clear = qScopeGuard([&owner] { mg::qt::clearPaidWorkCheck(&owner); });
+        const auto newSong = [&r] {
+            r.t += 5;
+            auto p = r.prepare();
+            p.answerKeptBesideSongs = true;
+            return p;
+        };
+        const auto now = [&r] { return UsageReading{40, 30, r.t, "entered"}; };
+        const auto block = [&r] {  // a file where the project's folder should be
+            (void)QDir(r.project()).removeRecursively();
+            QFile f(r.project());
+            return f.open(QIODevice::WriteOnly);
+        };
+        const auto namesThePlace = [&r](const CliSendOutcome& o) {
+            const QString said = QString::fromStdString(o.decision.message);
+            return !o.started && o.decision.code == "cli.answer_folder_unwritable" && !said.contains("Save the song") &&
+                   said.contains(QDir::toNativeSeparators(CliStudioRoute::providerFolder(r.project()) + "/replies"));
+        };
+        QVERIFY(block());
+        const auto atSend = r.route->send(newSong(), now());
+        QVERIFY2(namesThePlace(atSend), atSend.decision.message.c_str());
+        QVERIFY(QFile::remove(r.project()));
+        auto late = newSong();
+        late.lastCheck = [&block] { return block() ? okStatus() : Status::fail("test.block", "the place could not be blocked"); };
+        const auto atStart = r.route->send(late, now());
+        QVERIFY2(namesThePlace(atStart), atStart.decision.message.c_str());
+        QCOMPARE(r.route->programStarts(), 0);
+        QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(0));
+        QVERIFY(QFile::remove(r.project()));
+        const auto sent = r.route->send(newSong(), now());
+        QVERIFY2(sent.started, sent.decision.message.c_str());
+        QCOMPARE(r.route->programStarts(), 1);
+        QVERIFY(QFileInfo::exists(sent.replyPath));  // the answer lies in that place
     }
     void allowedSendIsExactAndRecorded() {
         Rig r;

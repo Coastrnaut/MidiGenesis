@@ -70,6 +70,8 @@ Autonomous run: each question is answered with a documented default (lead decisi
 - Q: One central check or one per door? → A: One check (the studio's "may start paid work" answer from the open song),
   asked by every studio door right before it sends, plus the journal tracker; the Claude Code route and the factory add
   their own record-write checks.
+- Q: Does the new-song window ask for a song folder first? → A (ruling 488, 2026-12-28): no. It opens only while no song is open, so the
+  question could never be met, and its answer has a place in the data folder. That place must be writable before anything is sent.
 - Q: Does Compose with Claude ask for a song folder first? → A (2026-12-27, at the join; reversible, the lead's ruling is
   still open): No. Since MG-4802 every paid plan is stored in the plans folder before it is used, and since MG-4749 a
   composer run sends nothing whose answer has no stored place. So the answer has its place without a song folder, and
@@ -220,7 +222,14 @@ playing music that cannot be approved, misleads the person.
   computer) counts as one that may cost money; only a local model on this computer (loopback) and the offline engines go
   on without a folder. The person reads: "Not sent: this song has no folder, so the answer could
   not be saved. Save the song in a folder first." (owner wording, draft). Compose with Claude
-  is not refused, because its plan has a stored place of its own (clarification of 2026-12-27). Local (loopback), mock and offline work is not affected. Given no
+  is not refused, because its plan has a stored place of its own (clarification of 2026-12-27). The new-song window (Create with no
+  song open) is not refused either (ruling 488, 2026-12-28): its answer is kept in the data folder beside the songs. It asks whether
+  saving works, and whether that place can be written, before anything is sent, by way of the Claude API and of Claude Code alike. If
+  the place can't be written, nothing is sent and the sentence names it, never "Save the song in a folder first". Tests:
+  `TestVerbReplyKept::newSongWithoutAPlaceForTheAnswer` (Claude Code), `TestVerbApiRouteFollowsLimits::newSongWithoutAPlaceForTheAnswer`
+  (Claude API), `TestClaudeCliStudioRoute::newSongNeedsAPlaceForItsAnswer` (at Send and directly before the start); a send that goes:
+  the "new song" rows of `TestVerbReplyKept::answersAreWhereTheQuestionSays`. The API side builds on MG-5231, which stores the answer
+  before it is shown. Local (loopback), mock and offline work is not affected. Given no
   folder and a paid provider (fake), When a composer session runs or a Claude door sends, Then the provider counts 0.
   Tests: `TestProviderStudio::noFolderRealCheckSendsNothing`, `TestClaudeCliStudioRoute::noFolderHoldsTheStart`; the composer
   session's case is MG-4749's (a paid answer without a stored place is not asked for). Planted-fault test: the folder check returning

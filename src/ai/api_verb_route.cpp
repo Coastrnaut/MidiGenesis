@@ -990,6 +990,13 @@ bool answerFolderUsable(const fs::path& dir) {
 }
 }  // namespace
 
+std::optional<Error> ApiVerbRoute::answerPlaceProblem(const std::string& projectId) const {
+    const fs::path answers = projectDir(projectId) / kAnswerFolder;
+    if (answerFolderUsable(answers)) return std::nullopt;
+    return Error{"route.api.answer_folder_unwritable", "the folder for this song's answers (" + pathToUtf8(answers) +
+                                                           ") can't be made or written, so an answer couldn't be kept; nothing was sent"};
+}
+
 std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::string& projectId) {
     std::vector<std::pair<AnswerName, UnusedAnswer>> found;
     std::error_code ec;
@@ -1392,9 +1399,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
     // MG-5231 FR-005: an answer that can't be kept is not paid for.
-    if (const fs::path answers = projectDir(projectId) / kAnswerFolder; !answerFolderUsable(answers))
-        return refuse("route.api.answer_folder_unwritable", "the folder for this song's answers (" + pathToUtf8(answers) +
-                                                                ") can't be made or written, so an answer couldn't be kept; nothing was sent");
+    if (const auto no = answerPlaceProblem(projectId)) return refuse(no->code, no->message);
 
     StructuredRequest req = requestFor(o_, text, content);
     bool heldBack = false;  // MG-4805: the last question refused, so nothing left, also when a Cancel came meanwhile

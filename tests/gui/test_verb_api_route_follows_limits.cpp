@@ -22,6 +22,7 @@
 #include <QtTest>
 #include <atomic>
 #include <filesystem>
+#include <fstream>
 #include <functional>
 #include <map>
 #include <memory>
@@ -326,6 +327,7 @@ private slots:
     void openSongPanelSaysTheCopyBeforeSending();    // MG-4260 FR-021
     void changedSettingsLeaveTheRunningRequest_data();  // MG-4260 FR-032
     void changedSettingsLeaveTheRunningRequest();
+    void newSongWithoutAPlaceForTheAnswer();     // ruling 488
     void briefPartNamesTheSettingThatStopped();  // MG-4260 FR-032, reader HH 1
     void cancelledApiRequestSaysItWent();      // MG-4865
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
@@ -1026,6 +1028,42 @@ void TestVerbApiRouteFollowsLimits::changedSettingsLeaveTheRunningRequest() {
         QCOMPARE(QString::fromStdString(session->send(kProject, kText, mg::ai::SongContent::noSong()).failureCode), QString("route.api.retired"));
     }
     QCOMPARE(st.adapter->calls(), 1);
+}
+
+// Ruling 488: the new-song window with no song open, by way of the Claude API, and the place for the answer can't be written: no consent
+// question, nothing sent; the sentence names that place. Once it can be written, one request goes.
+void TestVerbApiRouteFollowsLimits::newSongWithoutAPlaceForTheAnswer() {
+    Studio st;
+    QVERIFY(st.open(false));
+    int asked = 0;
+    st.conn->setVerbApiConsentRunner([&asked](const ar::Preview&, const QString&) { return ++asked, true; });
+    AiNewSongWindow window(st.w->document(), st.d.filePath("songs"));
+    AiVerbPanel* panel = window.panel();
+    panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(!panel->outboundText().isEmpty(), qPrintable(panel->statusText()));
+    const auto route = st.conn->verbApiRoute();
+    QVERIFY(route);
+    const auto projects = route->options().folder / "projects";
+    std::error_code ec;
+    std::filesystem::remove_all(projects, ec);
+    std::filesystem::create_directories(projects.parent_path(), ec);
+    { std::ofstream f(projects); QVERIFY(f.good()); }  // a file where the folder should be
+    const auto idle = [&] { return QTest::qWaitFor([&] { return !panel->busy(); }, 20000); };
+    QVERIFY(panel->confirmSend());
+    QVERIFY(idle());
+    const QString said = panel->statusText();
+    QVERIFY2(said.contains("route.api.answer_folder_unwritable") && said.contains(QStringLiteral("claude-api")) && said.contains(QStringLiteral("replies")) &&
+                 !said.contains("Save the song"),
+             qPrintable(said));
+    QCOMPARE(st.adapter->calls(), 0);
+    QCOMPARE(asked, 0);
+    QVERIFY(std::filesystem::remove(projects, ec));
+    window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QVERIFY(idle());
+    QCOMPARE(st.adapter->calls(), 1);
+    QCOMPARE(asked, 1);
 }
 
 // MG-4260 FR-032 (reader HH 1): the brief part of the panel names the setting that stopped its running request, as the AI

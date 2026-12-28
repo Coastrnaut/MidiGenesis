@@ -593,6 +593,7 @@ private slots:
     void askNoStopReasonMarked();     // MG-4619
     void cutOffWriteNotResent();      // MG-4619
     void pausedWhileSavingFails();    // MG-4707 FR-002, FR-004, FR-007
+    void newSongWithoutAPlaceForTheAnswer();  // ruling 488
     void askAndDeclinedAreUsedOnceShown();  // MG-5231, ruling 487
     void askAfterCancelIsUsedOnceShown();   // MG-5231, ruling 487
     // MG-4260 (reader AA fault 3)
@@ -1039,6 +1040,33 @@ void TestVerbReplyKept::answersAreWhereTheQuestionSays() {
     QVERIFY(!QFileInfo::exists(s.songs()));
     QCOMPARE(s.answers(), QStringList{file});
     QCOMPARE(cli::readAll(file).toStdString(), s.reply);
+}
+
+// Ruling 488: Create on the start page with no song open, by way of Claude Code, and the place for the answer can't be written: no
+// question, no preview, no start; the sentence names that place. Once it can be written, the same person sends once.
+void TestVerbReplyKept::newSongWithoutAPlaceForTheAnswer() {
+    StudioWindow s;
+    QVERIFY(s.open(false));
+    s.allow = true;
+    AiVerbPanel* panel = s.create();
+    QVERIFY(panel);
+    const QString projects = s.data() + "/projects";
+    QVERIFY(!QFileInfo::exists(projects) || QDir(projects).removeRecursively());
+    {
+        QFile f(projects);  // a file where the folder should be
+        QVERIFY(QDir().mkpath(s.data()) && f.open(QIODevice::WriteOnly));
+    }
+    const int before = s.starts();
+    (void)s.send(*panel);
+    const QString said = panel->statusText();
+    QVERIFY2(said.contains("cli.answer_folder_unwritable") && said.contains(shown(projects)) && !said.contains("Save the song"), qPrintable(said));
+    QCOMPARE(s.starts(), before);
+    QVERIFY(s.asked.isEmpty() && s.seenAtSend.isEmpty());
+    QVERIFY(QFile::remove(projects));
+    QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+    QVERIFY(s.send(*panel));
+    QCOMPARE(s.seenAtSend.size(), 1);
+    QCOMPARE(s.answers().size(), 1);
 }
 
 void TestVerbReplyKept::appliedSongHoldsTheChartText_data() { answersAreWhereTheQuestionSays_data(); }

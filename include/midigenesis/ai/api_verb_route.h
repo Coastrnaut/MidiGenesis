@@ -219,6 +219,9 @@ public:
     // MG-4314: the refusal that send() would give for this text before anything else (a text that is too long), or nothing.
     std::optional<ProviderFailure> refusalBeforeSend(const std::string& text) const;
 
+    // MG-5231 FR-005, ruling 488: why this song's answer could not be kept (send() refuses with it), or nothing. Makes the folder.
+    std::optional<Error> answerPlaceProblem(const std::string& projectId) const;
+
     // route.api.unpriced when the model has no complete price; a text that is too long gives its refusal.
     Result<Preview> preview(const std::string& text) const;
 

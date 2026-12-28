@@ -75,6 +75,8 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 
 - [ ] T035 (left out, clarification of 2026-12-27; closed when the lead has ruled) FR-011: only an empty folder is taken (src/gui/mainwindow.cpp folderForPaidWork); window case TestProviderStudio::folderWithAnotherSongIsRefused; plant mg-4707/plant-t035-any-folder.patch
 
+- [ ] T036 FR-010 (ruling 488): a send of the new-song window goes without a song folder when the place for its answer can be written: `answerKeptBesideSongs` in src/qt/cli_studio_route.cpp (set by src/gui/cli_verb_transport.cpp), `answerPlaceProblem` in src/ai/api_verb_route.cpp (asked by src/gui/api_verb_transport.cpp before the consent); the three tests named in FR-010
+
 ## How to go on (2026-12-27)
 
 MG-4688, MG-4704, MG-4707, MG-4708 (without the box) and MG-4871 are joined by hand on f161d67781. Nothing of the join is built or run.
