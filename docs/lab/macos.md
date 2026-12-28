@@ -9453,3 +9453,115 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - `test_unstored_action_answer`
   - `test_mg4986_front_roll_track` (hangs on Windows; give it a time limit)
   - Then go on with the full suite. A new tip follows here when the causes are clear.
+
+- 2026-12-27 23:46 EST, PM, from the lead: **thank you, your patches for the two core tests are confirmed by the outside reader and go into gate 11.** The three window tests are explained by reading: the tests, not the program. The patches below have not run anywhere yet. Please try them on your build of `d8fe504ac5` and post the result; later cases in these tests have never run, so another red is possible.
+  - `test_mg4519_follow_active_track`: acts before the track list is filled, and counted instruments from 1 instead of 0.
+  - `test_unstored_action_answer`: did not answer the new question of MG-2576.
+  - `test_mg4986_front_roll_track`: did not answer the "unsaved changes" question of MG-4349.
+
+    ```diff
+    diff --git a/tests/gui/test_mg4519_follow_active_track.cpp b/tests/gui/test_mg4519_follow_active_track.cpp
+    index 8715bff9d7..d1f12c9080 100644
+    --- a/tests/gui/test_mg4519_follow_active_track.cpp
+    +++ b/tests/gui/test_mg4519_follow_active_track.cpp
+    @@ -59,7 +59,12 @@ struct Rig : Studio {
+             const auto& l = t->layout();
+             QTest::mouseClick(t, Qt::LeftButton, Qt::ControlModifier, QPoint(4, tl::laneTop(l, std::size_t(lane)) + l.laneHeight / 2));
+         }
+    -    bool ok(int top = 72) { return ready(top); }
+    +    // The Tracks panel fills its rows with the next event after a song is loaded, as it has long done when a person presses a key.
+    +    bool ok(int top = 72) {
+    +        if (!ready(top)) return false;
+    +        QCoreApplication::processEvents();
+    +        return roll->isVisible() && w->trackPanel()->rowCount() == int(song().tracks.size());
+    +    }
+     };
+     }  // namespace
+     
+    @@ -78,9 +83,9 @@ private slots:
+             QCOMPARE(r.panelRow(), 1);
+             ContextInspectorPanel* in = r.shell()->inspector();
+             QVERIFY(in);
+    -        in->instrumentBox()->setValue(33);  // the person's numbers count from 1
+    +        in->instrumentBox()->setValue(33);  // the box shows the number that is stored, from 0
+             in->instrumentApply()->click();
+    -        QCOMPARE(r.track(1).program, 32);
+    +        QCOMPARE(r.track(1).program, 33);
+             QCOMPARE(r.track(0).program, 79);
+         }
+         void singleMoveFollows() {
+    @@ -216,7 +221,7 @@ private slots:
+             }
+             QCOMPARE(r.sel().activeTrack(), r.id(1));
+             // The inspector's track fields now name Bass.
+    -        QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 38);
+    +        QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 37);
+         }
+     };
+     
+    ```
+
+    ```diff
+    diff --git a/tests/gui/test_unstored_action_answer.cpp b/tests/gui/test_unstored_action_answer.cpp
+    index cfb8365667..2f6421afec 100644
+    --- a/tests/gui/test_unstored_action_answer.cpp
+    +++ b/tests/gui/test_unstored_action_answer.cpp
+    @@ -304,6 +304,7 @@ void TestUnstoredActionAnswer::openVary(int count) {
+         w_ = std::make_unique<MainWindow>(options);
+         StudioAiConnection* conn = findStudioAiConnection(w_.get());
+         QVERIFY(conn);
+    +    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
+         conn->setDetectPorts({static_cast<int>(noLocal_->server.serverPort())});
+         conn->setModelsPortFactory([] { return std::make_shared<MockModels>(); });
+         w_->providerFactory().setAdapterBuilder(
+    ```
+
+    ```diff
+    diff --git a/tests/gui/test_mg4986_front_roll_track.cpp b/tests/gui/test_mg4986_front_roll_track.cpp
+    index f1cadcf089..d757b7baa4 100644
+    --- a/tests/gui/test_mg4986_front_roll_track.cpp
+    +++ b/tests/gui/test_mg4986_front_roll_track.cpp
+    @@ -64,6 +64,8 @@ struct Rig {
+             roll = w->studioShell()->layeredRoll();
+         }
+         bool attach() {
+    +        // MG-4349: the song shown has unsaved changes, so the window asks first. The person discards them.
+    +        w->document()->setOtherSongQuestion([] { return okStatus(); });
+             if (!w->document()->attachWorkspace(dir.filePath("song")).ok()) return false;
+             w->document()->loadSong(twoTracks(), QStringLiteral("fixture"));
+             return true;
+    @@ -132,25 +134,30 @@ struct Rig {
+             w->discardSelectionProposal();
+             return t;
+         }
+    +    // Looks until the dialog is open, so a late dialog never waits for an answer; the timer ends with the function.
+         StableId privatePreset() {
+             StableId got = 0;
+    -        QTimer::singleShot(0, w.get(), [&] {
+    +        QTimer look;
+    +        QObject::connect(&look, &QTimer::timeout, &look, [&] {
+                 if (auto* d = qobject_cast<PrivateMarksDialog*>(QApplication::activeModalWidget())) {
+                     if (auto* item = d->tracksBox()->currentItem()) got = static_cast<StableId>(item->data(Qt::UserRole).toULongLong());
+                     d->reject();
+                 }
+             });
+    +        look.start(20);
+             (void)choose("actionPrivateParts");
+             return got;
+         }
+         StableId mergeTrack() {
+             StableId got = 0;
+    -        QTimer::singleShot(0, w.get(), [&] {
+    +        QTimer look;
+    +        QObject::connect(&look, &QTimer::timeout, &look, [&] {
+                 if (auto* d = qobject_cast<MergeDialog*>(QApplication::activeModalWidget())) {
+                     got = d->activeTrack();  // the track "Active track only" merges
+                     d->reject();
+                 }
+             });
+    +        look.start(20);
+             (void)choose("actionMergeFromBranch");
+             return got;
+         }
+    ```
+
