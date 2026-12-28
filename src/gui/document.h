@@ -90,14 +90,17 @@ public:
     // doc.lock_warning.cancelled and nothing changes. Unset (the default, agents and tests): never asked.
     using LockWarningConfirm = std::function<bool(const QString& warning)>;
     void setLockWarningConfirm(LockWarningConfirm confirm) { lockWarningConfirm_ = std::move(confirm); }
-    // MG-4349: load() and attachWorkspace() end the Undo history, so both ask here before they change anything, when the song
-    // has unsaved changes and is in no song folder. Not ok: nothing is changed and the caller gets that error. The window
+    // MG-4349: load() and attachWorkspace() end the Undo history, so both ask here before they change anything. The window knows what
+    // there is to ask: an unsaved song in no song folder, a recording that waits (MG-4499, in a song folder too). Not ok: nothing is changed and the caller gets that error. The window
     // sets the question (Save, Discard, Cancel). Unset (a document without a window): not asked.
     using OtherSongQuestion = std::function<Status()>;
     void setOtherSongQuestion(OtherSongQuestion question) { otherSongQuestion_ = std::move(question); }
     // MG-4349: makes the song workspace `title` in the existing folder `dir`, lets `write` store its first version and closes
     // it again; no document is involved. The studio opens workspaces only here and in attachWorkspace.
     static Status writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write);
+    // MG-4499: stores `song` in the open song folder on a new branch named `stem` (or `stem (2)`), which it gives back. The song shown,
+    // its branch and its Undo stay.
+    Result<QString> storeBeside(const Composition& song, const QString& stem, const QString& label);
     // Replaces the whole song as one step, checked against the locks like apply(); false when refused.
     bool setComposition(const Composition& c, const QString& label);
     // For the private copies of the comparison panel only (legacy mode): shows `c` whatever is locked in the copy shown

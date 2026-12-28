@@ -629,13 +629,21 @@ private:
         QString planFallback;            // MG-4051: that the AI plan failed and the song was made offline, or empty
         std::vector<KeptPlan> plans;     // MG-4802: the kept answers of its job
         ComposePlace madeFor;            // MG-4843
+        QString keptAt;                  // MG-4499: a sentence that says where it is, when a recording kept it out of the song
     };
     // ---- MG-4802 ----
     QString plansFolder() const { return keptPlansFolder(opt_.libraryPath); }
     std::vector<KeptPlan> allKeptPlans() const;                   // the files and what only the window holds, newest first
     void plansUsed(const std::vector<KeptPlan>& plans);           // their song is in place
     void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
-    bool mayLoseRecordedTake();                                   // MG-4461: closing asks about a take neither kept nor discarded
+    // MG-4461, MG-4499: closing and opening ask about a take neither kept nor discarded. Not ok (doc.open.cancelled): the person stays,
+    // and the message says why; it is in the status bar already.
+    enum class TakeAt { Closing, Opening };
+    Status askAboutRecordedTake(TakeAt at);
+    QString recordingText() const;                                // "a recording is running", "... waits for your decision", or empty
+    QString composeRefusal() const;                               // why no second song may be composed now, or empty
+    QString keepBeside(const ComposedSong& made);                 // stores it in its song folder; the sentence that says where it is
+    std::set<int> composing_;                                     // the Compose jobs under way
     void showTakeReview();
     bool mayLosePlans();                                          // closing: asks about each answer that has no file
     std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed

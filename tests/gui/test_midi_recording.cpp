@@ -639,6 +639,7 @@ private slots:
         s.arm(s.piano);
         s.playThree();
         s.press("actionRecord");
+        s.doc->setOtherSongQuestion({});  // MG-4499: the window would ask about the take first; here it goes on waiting
         QVERIFY(s.doc->attachWorkspace(s.d.filePath("Folder song"), "Folder song").ok());
         QVERIFY(s.doc->load(file).ok());
         s.click("takeKeep");

@@ -930,18 +930,18 @@ Status StudioDocument::save(const QString& path) {
 }
 
 Result<bool> StudioDocument::askForOtherSong() {
-    if (ws_ || !dirty_ || !otherSongQuestion_) return false;
+    if (!otherSongQuestion_) return false;
     if (auto st = otherSongQuestion_(); !st.ok()) return st.error();
-    return dirty_;  // Save has stored the changes; after Discard they are still there until the other song is shown
+    return !ws_ && dirty_;  // Save has stored the changes; after Discard they are still there until the other song is shown
 }
 
 Status StudioDocument::load(const QString& path) {
     auto c = loadProject(path.toStdString());
     if (!c) return c.error();  // invalid/corrupt project: document untouched
-    if (ws_)  // one new version by the person, after the edits that wait; history is never replaced
-        return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
     const auto givenUp = askForOtherSong();
     if (!givenUp.ok()) return givenUp.error();
+    if (ws_)  // one new version by the person, after the edits that wait; history is never replaced
+        return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
     // MG-4349: read again, because the answer Save may have written this very file. A file that can't be read any more leaves the
     // present song in the window.
     c = loadProject(path.toStdString());
@@ -1241,6 +1241,7 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     const auto givenUp = askForOtherSong();  // MG-4349: before the folder is touched, so Cancel leaves no trace in it
     if (!givenUp.ok()) return givenUp.error();
     // MG-4049 (reader K): one open at a time, whichever way it comes (the window's open, a New Song way): while an open
@@ -2082,10 +2083,39 @@ void StudioDocument::removeStoredKeptEdits() {
 }
 
 namespace {
+QString freeBranchName(const std::vector<ws::BranchRecord>& branches, const QString& stem) {
+    QString name = stem;
+    const auto taken = [&] { return std::any_of(branches.begin(), branches.end(), [&](const ws::BranchRecord& b) { return qs(b.name) == name; }); };
+    for (int n = 2; taken(); ++n) name = QStringLiteral("%1 (%2)").arg(stem).arg(n);
+    return name;
+}
+
 bool madeOn(const ws::KeptEdit& edit, const ws::Snapshot& shown) {
     return edit.branch == shown.branch.id.str() && edit.baseRevision == shown.revision.id.str();
 }
 }  // namespace
+
+Result<QString> StudioDocument::storeBeside(const Composition& song, const QString& stem, const QString& label) {
+    if (!ws_) return Error{"doc.ws.no_workspace", "no song folder is open"};
+    if (ws_->bridge->readOnly()) return Error{"ws.lock.held", "the song folder is open for reading only"};
+    const ws::Snapshot& head = ws_->bridge->head();
+    auto envelope = ws::envelopeWithScore(head.envelope, song, "manual edit: " + label.toStdString());
+    if (!envelope.ok()) return envelope.error();
+    auto branches = ws_->service->branches();
+    if (!branches.ok()) return branches.error();
+    const QString name = freeBranchName(branches.value(), stem);
+    ws::ChangeRequest req;
+    req.baseToken = head.token.str();
+    req.kind = ws::gestureKind(head.envelope, song);
+    req.proposed = std::move(envelope).take();
+    req.reason = label.toStdString();
+    req.listeningAids = ws::ListeningAids::Allowed;
+    auto r = ws_->service->commitOnNewBranch(name.toStdString(), ws::BranchKind::Alternative, head.revision.id.str(), std::move(req), ws::Actor::user());
+    if (!r.ok()) return r.error();
+    const EditScope editing(editing_);
+    emit changed();  // the lists of branches
+    return name;
+}
 
 QList<StudioDocument::KeptEditOffer> StudioDocument::keptEdits() const {
     QList<KeptEditOffer> out;
@@ -2119,12 +2149,7 @@ bool StudioDocument::putBackKeptEdit(const QString& id, QString* message) {
         if (!envelope.ok()) return refused(envelope.error());
         auto branches = ws_->service->branches();
         if (!branches.ok()) return refused(branches.error());
-        const QString stem = tr("Unsaved edits %1").arg(QDateTime::fromMSecsSinceEpoch(edit.created.ms).toString(QStringLiteral("yyyy-MM-dd HH:mm")));
-        QString name = stem;
-        const auto taken = [&] {
-            return std::any_of(branches->begin(), branches->end(), [&](const ws::BranchRecord& b) { return qs(b.name) == name; });
-        };
-        for (int n = 2; taken(); ++n) name = QStringLiteral("%1 (%2)").arg(stem).arg(n);
+        const QString name = freeBranchName(branches.value(), tr("Unsaved edits %1").arg(QDateTime::fromMSecsSinceEpoch(edit.created.ms).toString(QStringLiteral("yyyy-MM-dd HH:mm"))));
         ws::ChangeRequest req;
         req.baseToken = base->token.str();
         req.kind = ws::gestureKind(base->envelope, edit.song);

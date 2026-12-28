@@ -835,6 +835,13 @@ void MainWindow::build() {
             [this] {
                 if (midiOutput_->playing()) midiOutput_->stop();
             });
+        connect(recorder_, &MidiRecorder::armEnded, this, [this](const QString& why) {
+            // MG-4499: after the words of the way that brought the other song, which come next and would hide it.
+            QTimer::singleShot(0, this, [this, why] {
+                const QString now = statusBar()->currentMessage();
+                if (!now.contains(why)) statusBar()->showMessage(now.isEmpty() ? why : now + QStringLiteral("  ") + why);
+            });
+        });
         connect(recorder_, &MidiRecorder::stateChanged, this, [this] {
             if (!recorder_->statusText().isEmpty()) statusBar()->showMessage(recorder_->statusText());
             if (auto* a = findChild<QAction*>("actionRecordArm")) {
@@ -1818,6 +1825,10 @@ QString MainWindow::statusText() const { return statusBar()->currentMessage(); }
 
 int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs,
                                 std::vector<KeptPlan> plans) {
+    if (const QString why = composeRefusal(); !why.isEmpty()) {
+        statusBar()->showMessage(why);
+        return -1;
+    }
     auto result = std::make_shared<Composition>();
     auto answers = std::make_shared<PlanAnswers>(plansFolder());  // MG-4802: only a paid Compose hands it on
     const ComposePlace place = composePlace();  // MG-4843
@@ -1837,6 +1848,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
     });
     connect(jobs_, &JobManager::jobFinished, this, [this, id, name, result, failCode, fallbacks, repairs, answers, plans, place](int jid, const QString& state) {
         if (jid != id) return;
+        composing_.erase(id);
         // MG-4802: said after the text of the job's end, which would otherwise hide it.
         std::vector<KeptPlan> arrived = answers->plans();
         for (const auto& p : arrived)
@@ -1855,7 +1867,12 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
             const auto prov = result->metadata.find("planProvenance");
             const bool fromAi = prov != result->metadata.end() && prov->second != "algorithmic";
             if (!fromAi) made.plans.clear();  // made offline: the answers stay unused
-            if (const QString why = otherPlaceText(place); !why.isEmpty()) keepComposedSong(std::move(made), why);
+            QString why = otherPlaceText(place);
+            if (const QString recording = recordingText(); !recording.isEmpty()) {  // MG-4499
+                made.keptAt = keepBeside(made);
+                if (why.isEmpty()) why = tr("the song was not put in place: %1.").arg(recording);
+            }
+            if (!why.isEmpty()) keepComposedSong(std::move(made), why);
             else (void)placeComposedSong(std::move(made));
             if (fromAi) arrived.clear();  // the song is in place, or it is offered itself: its plans need no second offer
             return;
@@ -1875,6 +1892,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
         statusBar()->showMessage(tr("Compose failed - %1").arg(QString::fromStdString(text)));
     });
+    composing_.insert(id);
     return id;
 }
 
@@ -1910,7 +1928,10 @@ void MainWindow::showComposedSongAction() {
 void MainWindow::keepComposedSong(ComposedSong made, const QString& why) {
     auto* hub = findChild<NotificationHub*>();  // not in the classic window, where only the menu offers the kept song
     keptReason_ = why;
-    statusBar()->showMessage((hub ? tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
+    if (!made.keptAt.isEmpty())
+        statusBar()->showMessage((hub ? tr("Compose: %1 %2 \"Use the composed song\" puts it in place.")
+                                      : tr("Compose: %1 %2 Generate > \"Use the composed song\" puts it in place.")).arg(keptReason_, made.keptAt) + made.planFallback);
+    else statusBar()->showMessage((hub ? tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
                                        "\"Use the composed song\" puts it in place.")
                                   : tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
                                        "Generate > \"Use the composed song\" puts it in place.")).arg(keptReason_) + made.planFallback);
@@ -1918,10 +1939,32 @@ void MainWindow::keepComposedSong(ComposedSong made, const QString& why) {
         if (hub) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
         tellKeptPlans(keptSong_->plans, false);  // MG-4802
     }
-    if (hub) hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString()));
+    if (hub) hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString(), made.keptAt.toStdString()));
     keptSong_ = std::move(made);
     showComposedSongAction();
     emit keptSongChanged();
+}
+
+QString MainWindow::recordingText() const {
+    if (recorder_ && recorder_->recording()) return tr("a recording is running");
+    return recorder_ && recorder_->hasPendingTake() ? tr("a recording waits for your decision") : QString();
+}
+
+// MG-4499 FR-008: a composed song can't go in now, and a second one would take the place of the first.
+QString MainWindow::composeRefusal() const {
+    const QString recording = recordingText();
+    if (recording.isEmpty() || (!keptSong_ && composing_.empty())) return {};
+    return keptSong_ ? tr("Not composed: a composed song waits already, and %1. Keep or discard the recording first.").arg(recording)
+                     : tr("Not composed: another song is being composed, and %1. Keep or discard the recording first.").arg(recording);
+}
+
+QString MainWindow::keepBeside(const ComposedSong& made) {
+    const QString onlyHere = tr("The composed song is only in this window, until you compose again or close the studio.");
+    if (!doc_->attached()) return onlyHere;
+    if (doc_->workspaceFolder() != made.madeFor.folder) return onlyHere;  // it isn't this folder's song
+    const auto branch = doc_->storeBeside(made.song, tr("Composed song %1").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm"))), made.name);
+    if (branch.ok()) return tr("The composed song is stored in the song folder, on the branch %1. The song shown did not change.").arg(branch.value());
+    return tr("The composed song could not be stored in the song folder: %1.").arg(QString::fromStdString(ws::refusalReason(branch.error()))) + QLatin1Char(' ') + onlyHere;
 }
 
 // MG-3935. The kept song goes through here again, so it is told in the same words as a song that was accepted at once.
@@ -2042,9 +2085,11 @@ int MainWindow::composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& pl
 Status MainWindow::useComposedSong() {
     if (!keptSong_) return Status::fail("compose.none_kept", "no composed song is kept");
     // MG-4843: the person decides, so the place is not compared again; but no other unsaved project goes without a question.
-    if (keptSong_->madeFor.song != doc_->openedSong()) {
-        const int job = keptSong_->job;
-        if (const Status st = askBeforeOtherSong(tr("Use the composed song"), true); !st.ok()) return st;
+    const int job = keptSong_->job;
+    const bool otherSong = keptSong_->madeFor.song != doc_->openedSong();
+    if (otherSong || !recordingText().isEmpty()) {
+        const Status st = otherSong ? askBeforeOtherSong(tr("Use the composed song"), true) : askAboutRecordedTake(TakeAt::Opening);
+        if (!st.ok()) return st;
         if (!keptSong_ || keptSong_->job != job) return Status::fail("compose.none_kept", "another composed song is kept now");  // it came while the question was open
     }
     return placeComposedSong(*keptSong_);
@@ -2189,7 +2234,9 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
         return true;
     });
     progress.reset();
-    if (!st && st.error().code == "doc.open.cancelled") {
+    if (!st && st.error().code == "doc.open.cancelled" && !recordingText().isEmpty()) {
+        statusBar()->showMessage(QString::fromStdString(st.error().message));  // MG-4499
+    } else if (!st && st.error().code == "doc.open.cancelled") {
         statusBar()->showMessage(tr("Opening the song workspace was cancelled; nothing was changed."));
     } else
     statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
@@ -2409,6 +2456,7 @@ void MainWindow::announceOpenRefused(const QString& status) {
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
     const int id = startComposeJob(name, std::move(fn), std::move(fallbacks), std::move(repairs));
+    if (id < 0) return id;
     providerJobs_.insert(id);
     connect(jobs_, &JobManager::jobFinished, this, [this, id](int jid, const QString&) {
         if (jid != id) return;
@@ -2636,6 +2684,10 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(QString::fromStdString(no->message));
         return -1;
     }
+    if (const QString why = composeRefusal(); !why.isEmpty()) {  // MG-4499: before anything is asked or sent
+        statusBar()->showMessage(why);
+        return -1;
+    }
     if (const std::string lock = composeLock(); !lock.empty()) {  // MG-4883: the song could not go in, so no plan is asked for
         statusBar()->showMessage(tr("Not sent: %1.").arg(QString::fromStdString(lock)));
         return -1;
@@ -2760,6 +2812,10 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     if (!no) no = ai::privateTextRefusal({prompt.toStdString()});
     if (no) {
         statusBar()->showMessage(QString::fromStdString(no->message));
+        return -1;
+    }
+    if (const QString why = composeRefusal(); !why.isEmpty()) {  // MG-4499: before anything is asked or sent
+        statusBar()->showMessage(why);
         return -1;
     }
     if (const std::string lock = composeLock(); !lock.empty()) {  // MG-4883: the song could not go in, so no plan is asked for
@@ -3059,7 +3115,7 @@ Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
 Status MainWindow::askAboutUnsavedSong(const QString& title) {
     const Status st = askBeforeOtherSong(title, true);
     if (st.ok()) return st;
-    if (st.error().code == "doc.open.cancelled") statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+    if (st.error().code == "doc.open.cancelled" && recordingText().isEmpty()) statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
     return Status::fail("import.cancelled", st.error().message);
 }
 
@@ -3105,6 +3161,7 @@ QString MainWindow::privateFileLine() const {
 }
 
 Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBack) {
+    if (const Status st = askAboutRecordedTake(TakeAt::Opening); !st.ok()) return st;  // MG-4499: kept notes belong to the song asked about next
     const auto keep = [this](const char* code, const QString& text) {
         statusBar()->showMessage(text);
         return Status::fail(code, text.toStdString());
@@ -3949,6 +4006,7 @@ Status MainWindow::newSongCommand() {
             return Status::fail("new.cancelled", "the song was not emptied");
         }
     }
+    if (!askAboutRecordedTake(TakeAt::Opening).ok()) return Status::fail("new.cancelled", "the song was not emptied");  // MG-4499
     if (!doc_->attached() && doc_->dirty()) {  // MG-1672: never replace unsaved changes without an answer
         QString asked;
         const int answer = newSongDecider_ ? askAboutShownSong(newSongDecider_, asked) : 2;
@@ -4202,16 +4260,21 @@ void MainWindow::showTakeReview() {
     takeReview_->raise();
 }
 
-// MG-4461: a take that waits is stored nowhere, so closing asks first. A recording that still runs is stopped; without a note there is
-// nothing to ask about.
-bool MainWindow::mayLoseRecordedTake() {
-    if (!recorder_) return true;
+// MG-4461, MG-4499: a take that waits is stored nowhere, so closing and opening ask first. A recording that still runs is stopped; without
+// a note there is nothing to ask about.
+Status MainWindow::askAboutRecordedTake(TakeAt at) {
+    if (!recorder_) return okStatus();
     if (recorder_->recording()) (void)recorder_->stop();
-    if (!recorder_->hasPendingTake()) return true;
+    if (!recorder_->hasPendingTake()) return okStatus();
+    const bool closing = at == TakeAt::Closing;
+    const int notes = int(recorder_->pendingTake().size());
+    QWidget* over = QApplication::activeModalWidget();  // the start screen or the new-song wizard, when it is open
     QMessageBox box(QMessageBox::Warning, tr("A recording isn't decided yet"),
-                    tr("%n recorded note(s) for the track %1 are only in this window. If you close the studio now without keeping them, "
-                       "they are lost.", nullptr, int(recorder_->pendingTake().size())).arg(recorder_->takeTrackName()),
-                    QMessageBox::NoButton, this);
+                    (closing ? tr("%n recorded note(s) for the track %1 are only in this window. If you close the studio now without keeping them, "
+                                  "they are lost.", nullptr, notes)
+                             : tr("%n recorded note(s) for the track %1 are only in this window. If you open another song now without keeping them, "
+                                  "they are lost.", nullptr, notes)).arg(recorder_->takeTrackName()),
+                    QMessageBox::NoButton, over ? over : this);
     box.setObjectName("recordedTakeDropBox");
     auto* keep = box.addButton(tr("Keep recording"), QMessageBox::AcceptRole);
     auto* discard = box.addButton(tr("Discard recording"), QMessageBox::DestructiveRole);
@@ -4224,12 +4287,13 @@ bool MainWindow::mayLoseRecordedTake() {
         recorder_->discard();
     } else if (box.clickedButton() != keep || !recorder_->keep(false, 0, 0, &why)) {  // kept as played, as the review window does it
         showTakeReview();
-        statusBar()->showMessage(why.isEmpty() ? tr("Not closed: a recording waits for your decision.")
-                                               : tr("Not closed: the recording was not kept: %1").arg(why));
-        return false;
+        const QString said = (closing ? tr("Not closed: %1") : tr("Nothing was opened: %1"))
+                                 .arg(why.isEmpty() ? tr("a recording waits for your decision.") : tr("the recording was not kept: %1").arg(why));
+        statusBar()->showMessage(said);
+        return Status::fail("doc.open.cancelled", said.toStdString());
     }
     if (takeReview_) takeReview_->close();
-    return true;
+    return okStatus();
 }
 
 // MG-4802: an answer of a paid Compose that has no file: it was refused by a safety check, or the write failed. The question of the
@@ -4280,7 +4344,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         e->ignore();
         return;
     }
-    if (!mayLoseRecordedTake()) {
+    if (!askAboutRecordedTake(TakeAt::Closing).ok()) {
         e->ignore();
         return;
     }

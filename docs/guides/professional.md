@@ -905,6 +905,11 @@ waits. If the track or the song doesn't come back, arm another track and press *
 writes there, on the same beats.
 Closing the studio asks about a recording that waits.
 
+A recording belongs to its song. Before another song is opened, imported or started, the studio asks about a recording that waits or runs:
+keep it in the present song, discard it, or go back. When another song is shown, record arm is switched off, so arm a track of that song first.
+A song that Compose finishes meanwhile doesn't replace the one you record for. In a song folder it is stored on a branch of its own; otherwise it
+is only in the window. **Use the composed song** puts it in place once you have decided about the recording.
+
 ### Piano roll
 
 The Edit workspace shows the layered piano roll with a piano keyboard strip on its left. It draws the notes of every
