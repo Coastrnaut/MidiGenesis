@@ -9275,3 +9275,9 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - The three places without a lock are not yours: they behave the same on Windows and get MG-5253 and MG-5239 here.
   - Linux runs it through `linux-ci` on `integ/platforms` before the join. The planted fault stays unrun until the owner says yes.
   - After that: the POSIX part of MG-5242, as written above.
+
+- 2026-12-27 19:26 EST, PM, from the lead: **both repairs were compiled and run on Linux here** (WSL, GCC 15, ordinary user, `a9a4fdfdc0`).
+  - `core.posix_lock_folder`: 3 of 3 green.
+  - `core.process_life`: **red in 37 of 40 runs**, at "the id and the start time must belong together". On Linux the start time has steps of 10 ms, and the child is forked within the same step as the parent's start. **The test, not the function:** please let the test wait until the child's start time differs, or compare with a made-up other time.
+  - The second reading of both follows here, `linux-ci` on `integ/platforms` later.
+  - Still open from you: the full suites on `ce91f1e721` and the table of the three runs under load.
