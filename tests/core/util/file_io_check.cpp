@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <iterator>
 #include <string>
@@ -784,17 +785,22 @@ void longNameCase(const fs::path& dir) {
     expect(leftovers(target).empty(), "MG-4970: and leaves no temporary file");
 }
 
-// MG-4970 FR-004: a file whose name has no UTF-8 form, as after a program cut a long name inside an emoji, lies beside the target.
+// A name without a UTF-8 form, as after a program cut a long name inside an emoji: half a character pair, or on Linux a single byte.
+fs::path damagedName() {
+#ifdef _WIN32
+    return fs::path(std::wstring(1, static_cast<wchar_t>(0xD800)));
+#else
+    return fs::path(std::string(1, static_cast<char>(0xFF)));
+#endif
+}
+
+// MG-4970 FR-004: a file with a damaged name lies beside the target.
 void damagedNameCase(const fs::path& dir) {
     std::error_code ec;
     const fs::path folder = dir / "damaged";
     fs::remove_all(folder, ec);
     fs::create_directories(folder, ec);
-#ifdef _WIN32
-    const fs::path half(std::wstring(1, static_cast<wchar_t>(0xD800)));
-#else
-    const fs::path half(std::string(1, static_cast<char>(0xFF)));
-#endif
+    const fs::path half = damagedName();
     long long gone = 0;
     for (long long id = 999999937; id < 999999999 && !gone; ++id)
         if (pf::processKnownGone(id)) gone = id;
@@ -824,6 +830,49 @@ void damagedNameCase(const fs::path& dir) {
     expect(said.empty() && readFile(target) == "new\n", "MG-4970: a save beside a file with a damaged name works: " + said);
     for (const auto& p : theirs) expect(readFile(p) == "theirs", "MG-4970: a file with a damaged name is kept");
     expect(!fs::exists(stale, ec), "MG-4970: an old leftover in the same folder is still removed");
+    fs::remove_all(folder, ec);  // no such name stays in the build folder
+}
+
+// MG-4970 FR-007 (ruling 492): the target itself, or the file that keeps a folder from its new name, has a damaged name. Nothing is
+// thrown, and the message shows the name with U+FFFD for the damaged part.
+void damagedTargetCase(const fs::path& dir) {
+    std::error_code ec;
+    const fs::path folder = dir / "target";
+    fs::remove_all(folder, ec);
+    fs::create_directories(folder, ec);
+    fs::path name(u"\U0001F600");  // a whole pair stays as it is
+    name += damagedName();
+    name += ".mid";
+    writeFile(folder / name, kOld);
+    if (!fs::exists(folder / name, ec)) {
+        std::cout << "MG-4970: not shown, this disk takes no damaged names\n";
+        return;
+    }
+    const auto said = [](const std::function<mg::Status()>& step) {
+        try {
+            const auto st = step();
+            return st.ok() ? std::string() : st.error().code + " " + st.error().message;
+        } catch (const std::exception& e) {
+            return std::string("thrown: ") + e.what();
+        }
+    };
+    std::string text = said([&] { return pf::saveAtomic(folder / name, "new\n", {}); });
+    expect(text.empty() && readFile(folder / name) == "new\n", "MG-4970: a save to a damaged name works: " + text);
+    pf::SaveOptions fails;
+    fails.failAt = pf::SaveStep::Write;
+    text = said([&] { return pf::saveAtomic(folder / name, "lost\n", fails); });
+    expect(text.rfind("io.write ", 0) == 0 && readFile(folder / name) == "new\n", "MG-4970: a save to it that fails says so: " + text);
+#ifdef _WIN32
+    const std::string shown = "\xF0\x9F\x98\x80\xEF\xBF\xBD.mid";
+    expect(text.find(shown) != std::string::npos, "MG-4970: the message shows the name as far as it goes: " + text);
+    const HANDLE held = CreateFileW((folder / name).c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    expect(held != INVALID_HANDLE_VALUE, "MG-4970: the file is held open");
+    text = said([&] { return pf::renameFolder(folder, dir / "renamed"); });
+    if (held != INVALID_HANDLE_VALUE) CloseHandle(held);
+    expect(text == "io.rename another program has " + shown + " open", "MG-4970: a folder that can't be renamed names the held file: " + text);
+    expect(fs::exists(folder / name, ec), "MG-4970: that folder stays where it is");
+    fs::remove_all(dir / "renamed", ec);
+#endif
     fs::remove_all(folder, ec);  // no such name stays in the build folder
 }
 
@@ -927,12 +976,14 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         longNameCase(dir);
     else if (mode == "damaged_name")
         damagedNameCase(dir);
+    else if (mode == "damaged_target")
+        damagedTargetCase(dir);
     else if (mode == "timing")
         timingCase(dir);
     else if (mode == "remove_folder_link")
         removeFolderLinkCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers|long_name|damaged_name|timing|remove_folder_link <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers|long_name|damaged_name|damaged_target|timing|remove_folder_link <work>\n";
         return 2;
     }
     if (g_failures) return 1;
