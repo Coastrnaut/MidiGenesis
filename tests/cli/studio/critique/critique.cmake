@@ -8,6 +8,9 @@ target_link_libraries(r6_studio_critique_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_studio_critique_check)
 add_test(NAME core.r6_studio_critique_run COMMAND mg_core_tests r6_studio_critique_check run "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_critique")
 set_tests_properties(core.r6_studio_critique_run PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_critique_check: OK run")
+# MG-4362 US2: whether the asked role answered, whether its answer is in the record, and why not.
+add_test(NAME backlog.mg_4362.critique_spoke COMMAND mg_core_tests r6_studio_critique_check spoke "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_critique_spoke")
+set_tests_properties(backlog.mg_4362.critique_spoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_critique_check: OK spoke" TIMEOUT 300)
 
 # Through midigenesis_ws on a temporary project directory; without midigenesis_ws (Qt-free core gate) the mode prints
 # "skip: ..." and its OK line.

@@ -1263,11 +1263,17 @@ bool ModelManager::saveApiKey(const QString& key) {
     return true;
 }
 void ModelManager::removeApiKey() {
-    const auto r = store_->remove(credentialTarget_);
+    const auto removed = store_->remove(credentialTarget_);
+    const bool left = store_->read(credentialTarget_).has_value();
     applyKeySelection();
     refreshProvider();
-    if (!r && r.error().code == ai::kCredentialRefusedCode)  // MG-4741: a test run may not touch the person's key
-        apiKeyStatus_->setText(tr("Key not removed: %1").arg(QString::fromStdString(r.error().message)));
+    if (removed.ok() && !left) return;  // the line now says that no key is stored
+    // MG-4362: the reason is the delete's own; a read before it can't tell "no key" from a store that doesn't answer.
+    const QString reason = removed.ok() ? tr("the stored key is still present after the delete")
+                                        : qt::redactSecrets(QString::fromStdString(removed.error().message));
+    QString text = tr("The key could not be removed: %1").arg(reason);
+    if (left) text += (reason.endsWith(QLatin1Char('.')) ? QStringLiteral(" ") : QStringLiteral(". ")) + apiKeyStatus_->text();  // "API key stored in ..."
+    apiKeyStatus_->setText(text);
 }
 bool ModelManager::addLocalProfile(const QString& host, int port, const QString& label) {
     const QString h = host.trimmed().toLower();

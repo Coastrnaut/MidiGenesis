@@ -108,6 +108,7 @@ public:
     // without it a billable request with no price is refused with budget.price_missing.
     void setAllowUnpricedBillable(bool on);
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
+    // MG-4965: both ask first and name what goes; anything but Yes deletes nothing. The number of files deleted.
     int deleteAllTranscripts();
     // MG-4173: deletes the expired entries kept because the person said no ("Delete the kept transcripts", shown only
     // while there are some); the setting then counts as confirmed.
@@ -121,7 +122,7 @@ public:
     qt::TranscriptExpiry expireTranscripts();
     QString transcriptNoteText() const;
     // Test seams: the clock used for expiry (default: current UTC time) and the question before transcripts are deleted
-    // under a new or unconfirmed setting (default: a Yes/No box; true = delete; closing the box = No).
+    // (default: a Yes/No box; true = delete; closing the box = No).
     void setTranscriptClock(std::function<QDateTime()> clock) { clock_ = std::move(clock); }
     void setTranscriptDeleteConfirmation(std::function<bool(const QString&)> confirm) { confirmDelete_ = std::move(confirm); }
     // MG-1330, MG-3801: the batch route for the status-check request. offerBatch() returns the offer or the first condition
@@ -266,6 +267,10 @@ private:
     QString batchStateText() const;
     void bookBatches();                 // after each use of the sender: adds what it booked and reads what is open
     mg::ai::BudgetTotals openBatchWorst() const;
+    // MG-4965: true when the person agreed to what `question` says at the end, or when it is empty (nothing would go).
+    bool agreedToDelete(const std::function<QString()>& question);
+    QString deletionQuestion(bool all, int retentionDays) const;  // names what would go; empty = nothing
+    QString retentionQuestion(int days, const mg::qt::TranscriptExpiry& plan) const;
     void recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response);
 };
 

@@ -1103,6 +1103,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     req.turns = {ChatTurn{"user", p.user, {}, {}}};
     req.maxTokens = prog.maxOutputTokens;
     req.content = p.content;
+    req.lastCheck = p.lastCheck;  // MG-4740
     {
         // MG-4227: another window may store Offline, or the settings may become unreadable, while Claude Code runs; nobody
         // tells this window, so the check is read about every 250 ms.

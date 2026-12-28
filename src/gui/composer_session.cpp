@@ -109,10 +109,12 @@ struct StartingScore {
     std::vector<gen::EngineSwap> swaps;  // MG-4278: the parts of `project` that another engine wrote, or that are silent
     QString why;
     bool lockInTheWay = false;
+    bool locksReadable = true;  // MG-4362
 
     // "Cannot start: ..." or "Not resumed: ..."; a lock in the way also says what the person can do (MG-3947).
     QString refusal(const QString& problem, const QString& lock) const {
         if (!lockInTheWay) return problem.arg(why);
+        if (!locksReadable) return lock.arg(why) + QLatin1Char(' ') + QObject::tr("Nothing was sent.") + QLatin1Char(' ') + LockInTheWay::wayOut(QObject::tr("start again"));
         return lock.arg(why) + QLatin1Char(' ') + QObject::tr("Nothing was sent. Unlock it, or start from a plan of the open song.");
     }
 };
@@ -132,6 +134,7 @@ StartingScore compilePlan(const QString& text, const gen::PadBassGuard& guard, c
     if (!c.lockReason.empty()) {
         out.why = q(c.lockReason);
         out.lockInTheWay = true;
+        out.locksReadable = regionLocksOf(song).ok();
         return out;
     }
     if (!c.made.ok()) {
@@ -508,12 +511,13 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
     return before.started = start(std::move(*seed.project), brief);
 }
 
-QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
+LockInTheWay ComposerSessionService::lockObstacleOf(const QString& planText) const {
     if (!mgl::compositionHasLocks(doc_->comp())) return {};
     // Region locks that cannot be read stop every plan, also when there is no text to try yet.
     if (planText.isEmpty() && regionLocksOf(doc_->comp()).ok()) return {};
     const auto made = compilePlan(planText.isEmpty() ? QString::fromUtf8(kSessionSeedPlan) : planText, gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {}), doc_->comp());
-    return made.lockInTheWay ? made.why : QString();
+    if (!made.lockInTheWay) return {};
+    return {made.why, made.locksReadable};
 }
 
 // MG-4740: a role may add tracks and bars, so a lock that can be read never refuses every answer (each role's own part: MG-4357).
