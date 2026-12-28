@@ -160,6 +160,53 @@ PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& count
     return worst;
 }
 
+AnswerBooking bookAnswer(const PreflightEstimate& reserved, const TokenUsage& usage, const PriceTable& prices, const std::string& asked,
+                         const std::string& served, bool nameMissing) {
+    AnswerBooking b;
+    const std::string model = billedModel(prices, asked, served);
+    const auto price = nameMissing ? std::nullopt : prices.find(model);
+    const CostEstimate known = price && usage.reported ? estimateCost(usage, prices, model) : CostEstimate{};
+    b.priceUnknown = !price || (usage.reported && !known.known);
+    if (price && model != asked) {
+        const auto first = prices.find(asked);
+        const auto higher = [](const std::optional<double>& x, const std::optional<double>& y) { return x && (!y || *x > *y); };
+        b.dearer = !first || higher(price->inputPerMTok, first->inputPerMTok) || higher(price->outputPerMTok, first->outputPerMTok) ||
+                   higher(price->cacheWritePerMTok, first->cacheWritePerMTok) || higher(price->cacheReadPerMTok, first->cacheReadPerMTok);
+    }
+    if (known.known) {
+        b.cost = known;
+        return b;
+    }
+    // The reservation, or more: at the prices that the answer can have had.
+    std::vector<std::string> models{asked};
+    if (b.priceUnknown) {
+        for (const auto& [name, p] : prices.all()) models.push_back(name);
+    } else {
+        models.push_back(model);
+    }
+    const auto reservedAt = [&](const std::string& m, bool stored) {
+        TokenUsage u;
+        (stored ? u.cacheCreationInputTokens : u.inputTokens) = reserved.inputTokens;
+        u.outputTokens = reserved.outputTokens;
+        return estimateCost(u, prices, m);
+    };
+    const CostEstimate plain = reservedAt(asked, false);
+    const bool stored = reserved.cost.known && (!plain.known || reserved.cost.amount > plain.amount + 1e-9);  // held at the price of stored input
+    b.cost = reserved.cost;
+    for (const std::string& m : models) {
+        CostEstimate c;
+        if (usage.reported) {
+            c = estimateCost(usage, prices, m);
+        } else {
+            PreflightEstimate at = reserved;
+            if (m != asked) at.cost = reservedAt(m, stored);
+            c = worstCaseWith(at, usage, prices, m).cost;
+        }
+        if (c.known && (!b.cost.known || c.amount > b.cost.amount)) b.cost = c;
+    }
+    return b;
+}
+
 // ---------------- limits ----------------
 BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     auto lim = [](auto x, auto y) { return x <= 0 ? y : (y <= 0 ? x : std::min(x, y)); };

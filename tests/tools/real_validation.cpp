@@ -492,11 +492,17 @@ std::int64_t usdMicros(double usd) { return static_cast<std::int64_t>(std::llrou
 std::int64_t worstMicrosOf(double usd) { return static_cast<std::int64_t>(std::ceil(usd * 1e6 - 1e-6)); }
 // spendTotal() in micro-USD: every line's amount rounded to the micro-USD and summed as integers. The spend file is
 // append-only, so the parsed lines are cached per path and only the bytes appended since the last call are read (SC-007);
-// a file that shrank or was replaced is read again from the start.
-std::int64_t spendTotalMicros(const QString& path) {
+// a file that shrank or was replaced is read again from the start. `fault` says why the sum can't be trusted: the file exists and can't
+// be read, or one of its lines is no record (MG-5239 FR-028). For the run's own share the comparison with the journal decides.
+struct SpendSum {
+    std::int64_t micros = 0;
+    std::string fault;
+};
+SpendSum readSpendSum(const QString& path) {
     struct Cache {
         qint64 offset = 0;
         std::map<std::string, std::int64_t> worst, actual;
+        int lines = 0, damaged = 0;  // `damaged`: the number of the first one
     };
     static std::mutex m;
     static std::map<QString, Cache> caches;
@@ -504,7 +510,7 @@ std::int64_t spendTotalMicros(const QString& path) {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) {
         caches.erase(path);
-        return 0;
+        return {0, QFileInfo::exists(path) ? "can't be read" : ""};
     }
     Cache& c = caches[path];
     if (f.size() < c.offset) c = Cache{};
@@ -513,9 +519,13 @@ std::int64_t spendTotalMicros(const QString& path) {
     qsizetype pos = 0;
     for (qsizetype nl = tail.indexOf('\n'); nl >= 0; pos = nl + 1, nl = tail.indexOf('\n', pos)) {
         const QByteArray line = tail.mid(pos, nl - pos).trimmed();
+        ++c.lines;
         if (line.isEmpty()) continue;
         auto j = Json::parse(line.toStdString());
-        if (!j.ok() || !j.value().isObject()) continue;
+        if (!j.ok() || !j.value().isObject()) {
+            if (c.damaged == 0) c.damaged = c.lines;
+            continue;
+        }
         const auto& o = j.value();
         const std::string id = o["id"].asString();
         if (o["event"].asString() == "dispatch") c.worst[id] = worstMicrosOf(o["worst_usd"].asDouble());
@@ -527,7 +537,14 @@ std::int64_t spendTotalMicros(const QString& path) {
         auto it = c.actual.find(id);
         t += it != c.actual.end() ? it->second : w;
     }
-    return t;
+    const int damaged = c.damaged != 0 ? c.damaged : tail.mid(pos).trimmed().isEmpty() ? 0 : c.lines + 1;  // the last line was cut off
+    return {t, damaged == 0 ? std::string() : "holds a damaged line (line " + std::to_string(damaged) + ")"};
+}
+std::int64_t spendTotalMicros(const QString& path) { return readSpendSum(path).micros; }
+// MG-5239 FR-028: why this spend file of another share can't be counted, "" when it can. A file that doesn't exist holds nothing.
+std::string otherShareFault(const QString& path) {
+    const std::string fault = readSpendSum(path).fault;
+    return fault.empty() ? fault : "the spend file \"" + QFileInfo(path).fileName().toStdString() + "\" of another share " + fault + "; what it holds can't be counted";
 }
 
 // Part of spendTotal() still held at the worst case: dispatched requests without a result line (chore C27/C32).
@@ -585,33 +602,47 @@ double wireWorstUsd(const Price& price, const ai::StructuredRequest& req) {
     const double inTok = static_cast<double>(ai::estimateInputTokensUpperBound(req) + 400);
     return inTok * inRate / 1e6 + static_cast<double>(req.maxTokens) * price.out / 1e6;
 }
-ai::PriceTable driverPrices(const std::string& provider, const std::string& model);
+ai::ModelPrice modelPrice(const std::string& name, const Price& price) {
+    ai::ModelPrice mp;
+    mp.model = name;
+    mp.inputPerMTok = price.in;
+    mp.outputPerMTok = price.out;
+    mp.cacheWritePerMTok = price.cacheWrite;
+    mp.cacheReadPerMTok = price.cacheRead;
+    return mp;
+}
+std::string usd6(double v);
 // MG-5239 FR-001: what one answer costs, by the rule of the key ring (MG-4969, MG-5240). `worst` is what the guard reserved.
 struct Booking {
     double usd = 0;
     bool priceUnknown = false;  // the answer named no model, or one without a known price for a prompt of this size
+    bool dearer = false;        // another model answered, and it costs more than the asked one
 };
 Booking bookedFor(const ai::StructuredRequest& req, const ai::StructuredResponse& r, double worst, const std::string& asked, bool mock) {
-    const ai::PriceTable prices = driverPrices("claude", asked);
-    if (r.usage.reported) {
-        const auto costAt = [&r](const Price& p) {
-            return (static_cast<double>(r.usage.inputTokens) * p.in + static_cast<double>(r.usage.outputTokens) * p.out +
-                    static_cast<double>(r.usage.cacheCreationInputTokens) * p.cacheWrite + static_cast<double>(r.usage.cacheReadInputTokens) * p.cacheRead) / 1e6;
-        };
-        const std::int64_t prompt = r.usage.inputTokens + r.usage.cacheCreationInputTokens + r.usage.cacheReadInputTokens;
-        const auto price = r.model.empty() && !mock ? std::nullopt : claudePrice(ai::billedModel(prices, asked, r.model));
-        if (price && (price->maxPromptTokens == 0 || prompt <= price->maxPromptTokens)) return {costAt(*price)};
-        const auto askedPrice = claudePrice(asked);
-        return {std::max(worst, askedPrice ? costAt(*askedPrice) : 0.0), true};
-    }
-    if (!r.ok && ai::failedBeforeSending(r.failure)) return {};
-    // No complete usage: the worst case, or more when a count that could be read is above its part of it.
+    if (!r.usage.reported && !r.ok && ai::failedBeforeSending(r.failure)) return {};
     ai::PreflightEstimate held;
     held.inputTokens = ai::estimateInputTokensUpperBound(req) + 400;  // as in wireWorstUsd
     held.outputTokens = req.maxTokens;
     held.cost.known = true;
     held.cost.amount = worst;
-    return {ai::worstCaseWith(held, r.usage, prices, asked).cost.amount};
+    // Every confirmed price that holds for a prompt of this size; the key ring's own table can't tell the size.
+    std::int64_t prompt = r.usage.inputTokens + r.usage.cacheCreationInputTokens + r.usage.cacheReadInputTokens;
+    if (!r.usage.reported) prompt = std::max(prompt, held.inputTokens);
+    ai::PriceTable prices;
+    for (const auto& [name, price] : claudePrices())
+        if (price.maxPromptTokens == 0 || prompt <= price.maxPromptTokens) (void)prices.set(modelPrice(name, price));
+    const ai::AnswerBooking b = ai::bookAnswer(held, r.usage, prices, asked, r.model, r.model.empty() && !mock && (r.ok || r.usage.reported));
+    return {b.cost.amount, b.priceUnknown, b.dearer};
+}
+// MG-5239 FR-024, FR-025 (ruling 469): after an answer of a dearer model, or of one whose price isn't known, the whole run sends nothing
+// more: the next request would be reserved at too low a price.
+std::atomic<bool> g_otherModel{false};
+void stopForOtherModel(const std::string& asked, const std::string& served, const Booking& b) {
+    g_otherModel = true;
+    const std::string who = served.empty() ? "the answer names no model" : ai::boundedRedacted(served, ai::kRecordIdBytes) + " answered";
+    std::fprintf(stderr, "real.other_model: this run asked for %s, and %s%s %s USD were booked for the answer%s. The answer is kept; the run was stopped\n",
+                 asked.c_str(), who.c_str(), b.priceUnknown ? ": cost unknown." : ", which costs more.", usd6(b.usd).c_str(),
+                 b.priceUnknown ? ", at the highest known price or as reserved" : "");
 }
 struct WireState {
     std::mutex m;
@@ -735,6 +766,70 @@ bool seedOpeningBalance(const QString& path) {
     return recordLine(path, e);
 }
 
+// MG-5239 FR-026, FR-027: a line about an answer's cost above its reservation that its key doesn't hold yet (key_missing), or holds since
+// (key_booked, the same id).
+Json keyAmountLine(const char* event, const std::string& id, const std::string& label) {
+    Json j = Json::object();
+    j["event"] = event;
+    j["id"] = id;
+    j["key"] = label;
+    j["utc"] = nowUtc();
+    return j;
+}
+// The spend files of the other shares beside the key ring's file, those of every budget profile included.
+QStringList otherShareFiles() {
+    const QString own = QFileInfo(g_share.spendFile).fileName();
+    QStringList files;
+    const QDir dir = QFileInfo(g_share.ledgerPath).absoluteDir();
+    for (const QString& name : dir.entryList({"r6-share-*.jsonl", "budget-*-share-*.jsonl"}, QDir::Files | QDir::Dirs | QDir::Hidden | QDir::System, QDir::Name))
+        if (name != own) files << dir.filePath(name);
+    return files;
+}
+// Before a run that may use Claude reads a key: every other share's file can be counted (FR-028), and what earlier answers cost above
+// their reservation is on their keys (FR-027). First the key's amount, then the line: a stop in between books it twice, never too little.
+int sharesGate() {
+    if (!g_share.ring) return 0;
+    const QStringList others = otherShareFiles();
+    for (const QString& path : others)
+        if (const std::string fault = otherShareFault(path); !fault.empty()) {
+            std::fprintf(stderr, "budget.share_unreadable: %s. Nothing was sent\n", fault.c_str());
+            return 3;
+        }
+    for (const QString& path : QStringList{g_share.spendFile} + others) {
+        std::map<std::string, std::pair<std::string, std::int64_t>> missing;  // id -> key, amount
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) continue;  // the run's own file: its comparison with the journal follows
+        while (!f.atEnd()) {
+            const auto j = Json::parse(f.readLine().trimmed().toStdString());
+            if (!j.ok() || !j.value().isObject()) continue;
+            const Json& line = j.value();
+            const std::string event = line["event"].asString(), id = line["id"].asString();
+            if (event == "key_missing") missing[id] = {line["key"].asString(), usdMicros(line["missing_usd"].asDouble())};
+            else if (event == "key_booked") missing.erase(id);
+        }
+        f.close();
+        for (const auto& [id, amount] : missing) {
+            const auto& [label, micros] = amount;
+            const Status s = [&, &key = label, &extra = micros]() -> Status {
+                auto held = ai::holdKeyRing(g_share.ledgerPath.toStdString());
+                if (!held.ok()) return held.error();
+                ai::RingKey* k = held.value().ledger.find(key);
+                if (!k) return Status::fail("keyring.unknown_label", "the key list holds no key with this name");
+                k->spentMicros += extra;
+                return ai::saveKeyRingLedger(g_share.ledgerPath.toStdString(), held.value().ledger);
+            }();
+            if (!s.ok()) {
+                std::fprintf(stderr, "real.key_amount_missing: %s of an earlier answer are missing on key \"%s\" and can't be booked now: %s. No key was read and nothing was sent\n",
+                             ai::formatMicrosUsd(micros).c_str(), label.c_str(), ai::keyRingReason(s.error()).c_str());
+                return 3;
+            }
+            std::printf("real_validation: %s of an earlier answer were booked on key \"%s\"\n", ai::formatMicrosUsd(micros).c_str(), label.c_str());
+            if (!recordLine(path, keyAmountLine("key_booked", id, label))) return 3;
+        }
+    }
+    return 0;
+}
+
 // The key ring of this run: the ledger, the opening balance (seeded when missing) and a session whose notices go to
 // stdout and to the Claude wire log as key_ring lines. Created by the first Claude chain of a key-ring run.
 bool ensureRing(std::string& error) {
@@ -785,6 +880,14 @@ bool ensureRing(std::string& error) {
             }
         });
     g_ring->followFile(path);  // MG-5239: a person may change the key list during the run
+    g_ring->setExtraRecord([](const std::string& label, std::int64_t extraMicros, bool booked) {  // FR-026
+        static std::atomic<int> count{0};
+        thread_local std::string id;  // both calls for one answer come from the thread of its request
+        if (!booked) id = "missing#" + std::to_string(++count) + "@" + nowUtc();
+        Json j = keyAmountLine(booked ? "key_booked" : "key_missing", id, label);
+        if (!booked) j["missing_usd"] = static_cast<double>(extraMicros) / 1e6;
+        return recordLine(g_share.spendFile, j) ? okStatus() : Status::fail("real.record_write", "the amount could not be written");
+    });
     if (g_profile) g_ring->setHardStop(g_profile->endUtc, g_profile->endUtc + " (budget profile " + g_profile->profileId + ")");
     return true;
 }
@@ -1114,6 +1217,12 @@ public:
             std::lock_guard<std::mutex> lk(s_->m);
             std::optional<SpendLock> spendLock;
             if (s_->provider == "claude") spendLock.emplace();
+            if (g_otherModel) {  // MG-5239 FR-024
+                s_->halted = true;
+                s_->haltReason = "real.other_model";
+                return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.other_model",
+                                                                 "another model answered an earlier request of this run; this request was not sent"));
+            }
             if (s_->halted)
                 return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.halted",
                                                                  "an earlier failure stopped this run; nothing was sent"));
@@ -1203,8 +1312,17 @@ public:
                 // reservations at their worst case) plus this request's worst case stays within its combined cap.
                 if (g_share.ring && g_profile) {
                     std::int64_t profileMicros = s_->inflightMicros + worstMicros;
-                    for (const auto& [name, sh] : g_profile->shares)
-                        profileMicros += spendTotalMicros(profileShareFileFor(g_share.ledgerPath, g_profile->profileId, name));
+                    std::string fault;  // MG-5239 FR-028: another share's file that can't be read isn't 0
+                    for (const auto& [name, sh] : g_profile->shares) {
+                        const QString file = profileShareFileFor(g_share.ledgerPath, g_profile->profileId, name);
+                        profileMicros += spendTotalMicros(file);
+                        if (fault.empty() && file != s_->spendFile) fault = otherShareFault(file);
+                    }
+                    if (!fault.empty()) {
+                        s_->halted = true;
+                        s_->haltReason = "budget.share_unreadable";
+                        return ai::failedResponse(*this, shownRefusal("budget.share_unreadable", fault + ". This request was not sent"));
+                    }
                     if (profileMicros > g_profile->combinedCapMicros) {
                         s_->halted = true;
                         s_->haltReason = "combined_cap";
@@ -1386,6 +1504,11 @@ public:
         if ((!r.ok && !truncated) || r.stopReason == ai::StopReason::Refusal || r.stopReason == ai::StopReason::Unknown) {
             s_->halted = true;
             s_->haltReason = r.ok ? "stop_reason " + r.stopReasonRaw : r.failure.code;
+        }
+        if ((booking.dearer || booking.priceUnknown) && (r.ok || truncated || r.usage.reported)) {  // MG-5239 FR-024
+            stopForOtherModel(s_->model, r.model, booking);
+            s_->halted = true;
+            s_->haltReason = "real.other_model";
         }
         if (recordFailed()) {  // MG-1134 FR-020: this answer is kept, no further request is sent
             s_->halted = true;
@@ -2324,6 +2447,8 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
         reasons.push(Json("budget.over_share: committed " + usd6(committed) + " USD plus the run's worst case " + usd6(runWorst) +
                           " USD exceeds the cumulative cap " + usd6(g_share.cap) + " USD"));
     if (g_share.ring) {
+        for (const QString& path : otherShareFiles())  // MG-5239 FR-028: a real run would be refused
+            if (const std::string fault = otherShareFault(path); !fault.empty()) reasons.push(Json("budget.share_unreadable: " + fault));
         const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
         c["combined_cap_usd"] = combinedCap;
         auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
@@ -3387,12 +3512,7 @@ ai::PriceTable driverPrices(const std::string& provider, const std::string& mode
         // MG-5239: another model may answer. One whose price ends at a prompt size is left out: the table can't say where it ends.
         for (const auto& [name, price] : claudePrices()) {
             if (name != model && price.maxPromptTokens > 0) continue;
-            mp.model = name;
-            mp.inputPerMTok = price.in;
-            mp.outputPerMTok = price.out;
-            mp.cacheWritePerMTok = price.cacheWrite;
-            mp.cacheReadPerMTok = price.cacheRead;
-            (void)p.set(mp);
+            (void)p.set(modelPrice(name, price));
         }
         return p;
     } else {
@@ -10264,6 +10384,7 @@ int cmdSpendTotal(const Args& a) {
     double sharesSpent = 0;
     for (const std::string share : {"research", "engineering"}) {
         const double spent = spendTotal(shareFileFor(ledger, share));
+        const std::string fault = readSpendSum(shareFileFor(ledger, share)).fault;  // MG-5239 FR-028
         const double cap = shareCapOf(share);
         sharesSpent += spent;
         Json sj = Json::object();
@@ -10271,9 +10392,10 @@ int cmdSpendTotal(const Args& a) {
         sj["spent_usd"] = spent;
         sj["reserved_usd"] = spendPending(shareFileFor(ledger, share));  // dispatched without a result; included in spent_usd
         sj["remaining_usd"] = std::max(0.0, cap - spent);
+        if (!fault.empty()) sj["error"] = "the spend file " + fault;
         shares[share] = sj;
         line("share " + share + ": spent " + ai::formatMicrosUsd(usdMicros(spent)) + " of " + ai::formatMicrosUsd(usdMicros(cap)) + ", remaining " +
-             ai::formatMicrosUsd(usdMicros(std::max(0.0, cap - spent))));
+             ai::formatMicrosUsd(usdMicros(std::max(0.0, cap - spent))) + (fault.empty() ? "" : "; ERROR: the spend file " + fault + ", so more may be spent"));
     }
     Json rj = Json::object();
     rj["cap_usd"] = kShareReserveUsd;
@@ -10613,7 +10735,7 @@ int run(const QStringList& args) {
         }
     if (!numbersReadable(a, cmd)) return 2;
     resetSpy();
-    g_spendLockLost = false;
+    g_spendLockLost = g_otherModel = false;
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);
         g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
@@ -10649,6 +10771,8 @@ int run(const QStringList& args) {
         return 3;
     }
     if (a.get("preflight") == "yes") return cmdPreflightProbe(a);  // chore C27: stops before any dispatch
+    if (g_mayUseClaude)  // MG-5239 FR-027, FR-028
+        if (const int code = sharesGate(); code != 0) return code;
     const bool paidRoute = (a.get("provider") == "claude" || cmd == "production") && !g_cli;
     if (paidRoute && a.get("dry-run") != "yes")  // MG-1134 FR-021
         if (const int code = spendRecordsGate(); code != 0) return code;
@@ -10671,7 +10795,7 @@ int run(const QStringList& args) {
                      kRecordNextStep);
         return 3;
     }
-    return g_spendLockLost ? 3 : code;  // the reason was shown when the request was refused
+    return g_spendLockLost || g_otherModel ? 3 : code;  // the reason was shown when the request was refused or the answer booked
 }
 TransportSpyCounts transportSpy() {
     const Json s = spyJson();
@@ -10761,6 +10885,7 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     for (int i = 0; i + 1 < options.size(); i += 2) a.v[options[i].mid(2).toStdString()] = options[i + 1];
     if (a.get("mock") != "yes") return {WireProbeResult{"usage.mock_only", 0, 0}};
     resetSpy();
+    g_otherModel = false;
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);
         g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;

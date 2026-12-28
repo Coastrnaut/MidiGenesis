@@ -261,7 +261,7 @@ void anOlderFile(const fs::path& dir) {
                 const auto s = run.session.preflight(1);
                 if (!s.ok()) code = s.error().code, text = s.error().message;
             }
-            check(code == row.code && (code != "keyring.ledger_changed" || text == kChanged), what + ": refused, got " + code + " " + text);
+            check(code == row.code && (code != "keyring.ledger_changed" || text == std::string(kChanged) + (booking ? "" : "; this request was not sent")), what + ": refused, got " + code + " " + text);
             check(!run.session.preflight(1).ok() && !run.notices.empty(), what + ": the run sends nothing more and says so");
             check(bytesOf(path) == before && fs::exists(path) == (row.what != "the file is gone"), what + ": the file is left as it is");
         }

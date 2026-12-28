@@ -176,6 +176,8 @@ struct HeldKeyRing {
 };
 inline constexpr std::chrono::milliseconds kKeyRingLockWait{5000};
 Result<HeldKeyRing> holdKeyRing(const std::string& pathUtf8, std::chrono::milliseconds wait = kKeyRingLockWait);
+// The reason of such an error alone. A run that has sent a request can't say "nothing was changed" (MG-5239 FR-029).
+std::string keyRingReason(const Error& e);
 
 // Person-facing view of the ring (MG-872 `studio keys list` and the keys panel): keys[] = {label, active, cap_usd,
 // spent_usd, reserved_usd, remaining_usd, exhausted, removed, credential_present}, active, combined_cap_usd,
@@ -305,7 +307,8 @@ private:
     Status persistLocked();
     Status recordLocked(RolloverRecord r, const std::string& noticeKind);
     void noticeLocked(KeyRingNotice n);
-    Status blockWhenUnsavedLocked(Status s);
+    Status blockWhenUnsavedLocked(Status s, const std::string& what, const std::string& outcome);
+    Status settleOnFile(const std::string& label, std::int64_t worst, std::int64_t booked, bool extraKept);
     Status takeFileLocked(std::shared_ptr<void>& lock, bool forRequest);
 };
 

@@ -40,6 +40,7 @@ public:
     Result<bool> set(ModelPrice p);  // budget.price_invalid on an empty model id or a negative/non-finite price
     std::optional<ModelPrice> find(const std::string& model) const;  // exact match
     bool empty() const { return prices_.empty(); }
+    const std::map<std::string, ModelPrice>& all() const { return prices_; }
 
 private:
     std::map<std::string, ModelPrice> prices_;
@@ -84,6 +85,21 @@ PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTab
 // MG-5240: the worst case of a request whose answer gave no complete usage (`counts` holds what could be read; 0 = no good count).
 // A count above its part of `worst` takes that part's place, and the cost is never below `worst`. It is still an estimate.
 PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& counts, const PriceTable& prices, const std::string& model);
+
+// MG-5239 FR-001: what is booked for an answer, or for an error that isn't free, when `asked` was asked for and reserved with `reserved`.
+// `served` is the name that the answer gave; `nameMissing` says that it should have given one. Whoever calls this has already asked
+// whether the request was refused for free or never sent.
+//  - All counts, known price: the usage at that price.
+//  - All counts, no known price: the reservation, or the usage at the highest known price when that is more.
+//  - Otherwise the worst case with the counts that could be read, at the higher price of the two models (at the highest known price
+//    when the answering model has none).
+struct AnswerBooking {
+    CostEstimate cost;          // unknown only when the reservation had no known cost and nothing else is known
+    bool priceUnknown = false;  // no known price for the model that answered, or no name
+    bool dearer = false;        // another model answered, and one of its prices at least is higher than the asked model's
+};
+AnswerBooking bookAnswer(const PreflightEstimate& reserved, const TokenUsage& usage, const PriceTable& prices, const std::string& asked,
+                         const std::string& served, bool nameMissing);
 
 // RP-179 C12-R1: admission of a billable request without a configured price. A request is billable when it goes to a
 // real (non-mock) provider at a destination other than this machine. When no complete price (input and output) is
