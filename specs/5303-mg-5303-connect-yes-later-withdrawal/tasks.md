@@ -38,7 +38,7 @@
 ## Phase 5: Proof and join
 
 - [ ] T016 Syntax check of the changed files; the text checks (own profile, real store, consent register)
-- [ ] T017 Build and run at the tests commit: T002 to T008 red, each at the new cases; the log named here
+- [ ] T017 Build and run at the tests commit: the three tests are red at the new cases of T002 to T005, T007 and T008; the cases of T006 are green there already and guard against too much refusing; the log named here
 - [ ] T018 Build and run at the code commit: these, `backlog.mg_4365.*`, `backlog.mg_4353`, `backlog.cap_0034.*`, the key, consent and connect tests and the product guards green; no older expected value changed (SC-004)
 - [ ] T019 Outside reading of code and texts; the boxes of checklists/consent.md and checklists/requirements.md from its report
 - [ ] T020 The two planted faults of quickstart.md, only after the owner's yes (FR-009)

@@ -10,6 +10,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 
 #include "../support/mock_http_server.h"
 #include "midigenesis/ai/claude_connect.h"
@@ -58,6 +60,7 @@ public:
     bool lateAnswer = false;   // the next write is done, and reported as failed
     bool unsupported = false;  // this computer has no key store
     bool lostAfter = false;    // after the late answer the store can't be read any more
+    std::function<void()> onWrite;  // MG-5303: runs when a value was just written
     int writes = 0, removes = 0;
     Result<bool> holds(const QString& t) const override {
         if (unsupported) return Result<bool>::fail("cred.unsupported", "no key store (simulated)");
@@ -75,6 +78,7 @@ public:
         if (goodWrites > 0) --goodWrites;
         ++writes;
         items[t] = s;
+        if (onWrite) onWrite();
         if (lateAnswer) {
             lateAnswer = false;
             if (lostAfter) unreadable = true, goodWrites = 0;
@@ -128,9 +132,11 @@ struct ScriptedTransport {
     std::deque<Reply> script;
     std::vector<GuardedHttpRequest> seen;
     std::vector<PolicyDecision> decisions;
+    std::function<void()> onRequest;  // MG-5303: what happens elsewhere while the list is fetched
     ModelsTransport fn() {
         return [this](const GuardedHttpRequest& r, const std::atomic<bool>&) {
             seen.push_back(r);
+            if (onRequest) onRequest();
             GuardedHttpResult res;
             res.decision = evaluateEndpoint(r.url, r.network);  // the same policy the real transport applies first
             decisions.push_back(res.decision);
@@ -183,6 +189,8 @@ struct Fixture {
     ClaudeConnector connector() { return ClaudeConnector(*models, *commit); }
 };
 
+const QByteArray kOpusZ = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
+
 QStringList g_log;  // every Qt message emitted while the tests run
 void captureMessages(QtMsgType, const QMessageLogContext&, const QString& msg) { g_log << msg; }
 
@@ -221,6 +229,11 @@ private slots:
     void anEarlierPermissionOutlivesAFailedConnection();
     void aSavedPermissionBelowASessionOneIsKept();
     void aPermissionWithdrawnElsewhereIsSavedAgain();
+    void aWithdrawalAfterTheYesWins();
+    void aWithdrawalBetweenLookAndSavingWins();
+    void aWithdrawalThatCouldNotBeStoredHoldsToo();
+    void inDoubtNothingIsSaved();
+    void onlyALaterWithdrawalOfThisPermissionStopsIt();
     void anUnreadableStoreLosesNoKey();
     void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
@@ -584,6 +597,206 @@ void TestClaudeConnect::aPermissionWithdrawnElsewhereIsSavedAgain() {
     QVERIFY2(r.connected, r.statusText.c_str());
     for (const ConsentStore* store : {fx.consent.get(), &other}) QCOMPARE(store->grantFor(cr), ConsentScope::Persistent);
     QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::Persistent);  // after a restart
+}
+
+// MG-5303: the press on Connect is the yes. Whoever withdraws while the model list is fetched has the last word: nothing of the
+// connection stays, an earlier one keeps its key and settings, and the next press is a new yes.
+void TestClaudeConnect::aWithdrawalAfterTheYesWins() {
+    const auto cr = consentForModel("claude-opus-z");
+    const QString said = "Connecting was cancelled. Nothing was stored. (the consent was withdrawn)";
+    enum Way { AllElsewhere, ThisOneElsewhere, AllHere };
+    for (const Way way : {AllElsewhere, ThisOneElsewhere, AllHere}) {
+        for (const bool connectedBefore : {false, true}) {
+            Fixture fx;
+            ConsentStore other(fx.consentFile);
+            if (connectedBefore) {
+                fx.transport.script = {{200, kOpusZ}};
+                QVERIFY(fx.connector().connect("sk-ant-api03-fake-earlier-key-4444444444", true, g_noCancel).connected);
+                QCOMPARE(other.grantFor(cr), ConsentScope::Persistent);
+            }
+            const auto settings = [&fx] {
+                QSettings s(fx.settingsFile, QSettings::IniFormat);
+                QMap<QString, QVariant> all;
+                for (const auto& k : s.allKeys()) all[k] = s.value(k);
+                return all;
+            };
+            const auto settingsBefore = settings();
+            const auto keysBefore = fx.store->items;
+            fx.transport.onRequest = [&] {
+                if (way == AllElsewhere) (void)other.revokeAll();
+                if (way == ThisOneElsewhere) (void)other.revoke(cr);
+                if (way == AllHere) (void)fx.consent->revokeAll();
+            };
+            fx.transport.script = {{200, kOpusZ}};
+            const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+            QVERIFY2(!r.connected, r.statusText.c_str());
+            QCOMPARE(int(r.error.kind), int(ConnectErrorKind::Cancelled));
+            QCOMPARE(QString::fromStdString(r.statusText), said);
+            QVERIFY(fx.store->items == keysBefore);
+            QVERIFY(settings() == settingsBefore);
+            for (const ConsentStore* store : {fx.consent.get(), &other}) QCOMPARE(store->grantFor(cr), ConsentScope::None);
+            QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::None);  // after a restart
+
+            fx.transport.onRequest = {};
+            fx.transport.script = {{200, kOpusZ}};
+            const auto again = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+            QVERIFY2(again.connected, again.statusText.c_str());
+            for (const ConsentStore* store : {fx.consent.get(), &other}) QCOMPARE(store->grantFor(cr), ConsentScope::Persistent);
+        }
+    }
+}
+
+// The withdrawal comes after the program looked, while it stores the key. The permission doesn't count, and the key is put back;
+// when the key store refuses that, the window says so instead of "Nothing was stored".
+void TestClaudeConnect::aWithdrawalBetweenLookAndSavingWins() {
+    const auto cr = consentForModel("claude-opus-z");
+    const QString earlier = "sk-ant-api03-fake-earlier-key-4444444444";
+    for (const bool refused : {false, true}) {
+        Fixture fx;
+        ConsentStore other(fx.consentFile);
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        int written = 0;
+        fx.store->onWrite = [&] {
+            if (++written > 1) return;  // the second one puts the earlier key back
+            (void)other.revokeAll();
+            if (refused) fx.store->goodWrites = 0;
+        };
+        fx.transport.script = {{200, kOpusZ}};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        const QString text = QString::fromStdString(r.statusText);
+        QVERIFY2(!r.connected, qPrintable(text));
+        for (const ConsentStore* store : {fx.consent.get(), &other}) QCOMPARE(store->grantFor(cr), ConsentScope::None);
+        QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::None);
+        QVERIFY(!QSettings(fx.settingsFile, QSettings::IniFormat).contains("providers/claude/model"));
+        QCOMPARE(int(r.error.kind), int(refused ? ConnectErrorKind::StoreFailed : ConnectErrorKind::Cancelled));
+        if (refused) {
+            QCOMPARE(QString::fromStdString(r.error.reason), QString("not_put_back"));
+            QVERIFY2(text.contains("your earlier Claude key could not be put back") && text.contains("the consent was withdrawn") && !text.contains("Nothing was"), qPrintable(text));
+        } else {
+            QCOMPARE(text, QString("Connecting was cancelled. Nothing was stored. (the consent was withdrawn)"));
+            QCOMPARE(fx.store->items[kClaudeCredentialTarget], earlier);
+        }
+    }
+}
+
+// A withdrawal that couldn't be stored holds in this program: made after the yes it stops the connection, made before it doesn't.
+void TestClaudeConnect::aWithdrawalThatCouldNotBeStoredHoldsToo() {
+    const auto cr = consentForModel("claude-opus-z");
+    for (const bool afterTheYes : {false, true}) {
+        Fixture fx;
+        QFile inTheWay(QFileInfo(fx.consent->storePath()).dir().filePath(mg::ws::kWithdrawalsFolderName));  // a file where the folder should be
+        QVERIFY(inTheWay.open(QIODevice::WriteOnly) && inTheWay.write("x") == 1);
+        inTheWay.close();
+        bool notStored = false;
+        const auto withdraw = [&] { notStored = fx.consent->revokeAll().notStored.has_value(); };
+        if (afterTheYes) fx.transport.onRequest = withdraw;
+        else withdraw();
+        fx.transport.script = {{200, kOpusZ}};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        QVERIFY(notStored);
+        QVERIFY2(r.connected != afterTheYes, r.statusText.c_str());
+        QCOMPARE(fx.consent->grantFor(cr), afterTheYes ? ConsentScope::None : ConsentScope::Persistent);
+        QCOMPARE(fx.store->items.empty(), afterTheYes);
+        if (afterTheYes) QCOMPARE(int(r.error.kind), int(ConnectErrorKind::Cancelled));
+    }
+}
+
+// Whether something was withdrawn after the yes can't be known: nothing is saved, with the words for a permission that can't be
+// saved. A permission that is stored and counts leaves no doubt.
+void TestClaudeConnect::inDoubtNothingIsSaved() {
+    const auto cr = consentForModel("claude-opus-z"), another = consentForModel("claude-opus-old");
+    struct Case {
+        const char* name;
+        std::function<void(ConsentStore&, mg::ws::ConsentWithdrawals&)> before, meanwhile;
+    };
+    const auto cannotList = [](bool yes) {
+        return [yes](ConsentStore&, mg::ws::ConsentWithdrawals& record) {
+            mg::ws::ConsentWithdrawals::TestSwitches t;
+            t.cannotList = yes;
+            record.setTestSwitches(t);
+        };
+    };
+    const auto entry = [](mg::ws::ConsentWithdrawals& record, const char* name) { return record.folder() / name; };
+    const std::vector<Case> cases = {
+        {"the record can't be read at the yes", cannotList(true), cannotList(false)},
+        {"an entry after the yes is damaged", {},
+         [&](ConsentStore& other, mg::ws::ConsentWithdrawals& record) {
+             (void)other.revoke(another);
+             std::ofstream(entry(record, "000001.json"), std::ios::binary | std::ios::trunc) << "{ damaged";
+         }},
+        {"an entry after the yes is missing", {},
+         [&](ConsentStore& other, mg::ws::ConsentWithdrawals& record) {
+             (void)other.revoke(another);
+             (void)other.revoke(another);
+             std::filesystem::remove(entry(record, "000001.json"));
+         }},
+        {"the entries from before the yes are gone", [&](ConsentStore& other, mg::ws::ConsentWithdrawals&) { (void)other.revoke(another); },
+         [](ConsentStore&, mg::ws::ConsentWithdrawals& record) { std::filesystem::remove_all(record.folder()); }},
+    };
+    for (const auto& c : cases) {
+        Fixture fx;
+        ConsentStore other(fx.consentFile);
+        const auto record = mg::ws::ConsentWithdrawals::at(mg::ws::resolveConsentStorePath(fx.consentFile.toStdString()));
+        if (c.before) c.before(other, *record);
+        fx.transport.onRequest = [&] { c.meanwhile(other, *record); };
+        fx.transport.script = {{200, kOpusZ}};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        const QString text = QString::fromStdString(r.statusText);
+        QVERIFY2(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed, c.name);
+        QVERIFY2(text.contains("saving the permission to contact Claude failed; try to connect again") && text.contains("Nothing was changed"), qPrintable(text));
+        QVERIFY2(fx.store->items.empty() && fx.consent->grantFor(cr) == ConsentScope::None, c.name);
+
+        fx.transport.onRequest = {};
+        fx.transport.script = {{200, kOpusZ}};
+        QVERIFY2(fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel).connected, c.name);
+        QVERIFY2(other.grantFor(cr) == ConsentScope::Persistent, c.name);
+    }
+    Fixture fx;
+    fx.consent->grant(cr, ConsentScope::Persistent);
+    const auto record = mg::ws::ConsentWithdrawals::at(mg::ws::resolveConsentStorePath(fx.consentFile.toStdString()));
+    cannotList(true)(*fx.consent, *record);
+    fx.transport.onRequest = [&] { cannotList(false)(*fx.consent, *record); };
+    fx.transport.script = {{200, kOpusZ}};
+    const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+    QVERIFY2(r.connected, r.statusText.c_str());
+}
+
+// What doesn't take this yes back doesn't stop the connection, and the permission counts afterwards.
+void TestClaudeConnect::onlyALaterWithdrawalOfThisPermissionStopsIt() {
+    const auto cr = consentForModel("claude-opus-z"), another = consentForModel("claude-opus-old");
+    struct Case {
+        const char* name;
+        std::function<void(ConsentStore&, mg::ws::ConsentWithdrawals&)> before, meanwhile;
+    };
+    const std::vector<Case> cases = {
+        {"withdrawn before the yes", [](ConsentStore& other, mg::ws::ConsentWithdrawals&) { (void)other.revokeAll(); }, {}},
+        {"another model", {}, [&](ConsentStore& other, mg::ws::ConsentWithdrawals&) { (void)other.revoke(another); }},
+        {"Claude Code only", {}, [](ConsentStore&, mg::ws::ConsentWithdrawals& record) { (void)record.withdraw(mg::ws::Withdrawal::claudeCode("studio")); }},
+        {"a newer yes in another window", {},
+         [&](ConsentStore& other, mg::ws::ConsentWithdrawals&) {
+             (void)other.revokeAll();
+             other.grant(cr, ConsentScope::Persistent);
+         }},
+        {"entries gone before the yes",  // a permission shows that there were two; the gap is closed first
+         [&](ConsentStore& other, mg::ws::ConsentWithdrawals& record) {
+             (void)other.revokeAll();
+             (void)other.revokeAll();
+             other.grant(another, ConsentScope::Persistent);
+             std::filesystem::remove_all(record.folder());
+         },
+         {}},
+    };
+    for (const auto& c : cases) {
+        Fixture fx;
+        ConsentStore other(fx.consentFile);
+        const auto record = mg::ws::ConsentWithdrawals::at(mg::ws::resolveConsentStorePath(fx.consentFile.toStdString()));
+        if (c.before) c.before(other, *record);
+        if (c.meanwhile) fx.transport.onRequest = [&] { c.meanwhile(other, *record); };
+        fx.transport.script = {{200, kOpusZ}};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        QVERIFY2(r.connected, qPrintable(QString(c.name) + ": " + QString::fromStdString(r.statusText)));
+        QVERIFY2(fx.consent->grantFor(cr) == ConsentScope::Persistent && other.grantFor(cr) == ConsentScope::Persistent, c.name);
+    }
 }
 
 // MG-4855: a store that can't be read may hold a key. It is neither replaced nor deleted.
