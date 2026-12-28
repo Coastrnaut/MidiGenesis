@@ -8,7 +8,7 @@ A box is ticked only from a log or an outside reader's written report.
 
 ## Phase 1: Setup
 
-- [ ] T001 The three CTest names of the plan in tests/qt/CMakeLists.txt
+- [ ] T001 The CTest names of the plan in tests/qt/CMakeLists.txt
 
 ## Phase 2: Foundational (blocks all stories)
 
@@ -19,7 +19,7 @@ A box is ticked only from a log or an outside reader's written report.
 **Goal**: Keep works after the arm is off. **Independent test**: `ac01_kept_after_disarm`.
 
 - [ ] T003 [US1] Write `keptAfterDisarm` in tests/gui/test_midi_recording.cpp, through the menu actions and the review window's buttons, and see it red
-- [ ] T004 [US1] Keep writes into the take's track in src/gui/midi_recorder.cpp (FR-002, FR-003, FR-007)
+- [ ] T004 [US1] Keep writes into the take's track in src/gui/midi_recorder.cpp (FR-002, FR-003, FR-007); that very track by its mark, `trackMark` in src/gui/document.h and src/gui/document.cpp (FR-008)
 
 ## Phase 4: User Story 2 - Another track is armed (P1)
 
@@ -35,11 +35,14 @@ A box is ticked only from a log or an outside reader's written report.
 - [ ] T007 [US3] Write `waitsWhenGoneOrLocked` in tests/gui/test_midi_recording.cpp and see it red
 - [ ] T008 [US3] The refusals for a track that is gone and for another song in src/gui/midi_recorder.cpp (FR-004, FR-005)
 
+- [ ] T013 [US3] Write `newTrackWithTheSameNumber`, `keptInAnotherSong` and `keptWithTheBeatsOfAnotherSong` in tests/gui/test_midi_recording.cpp and see them red
+- [ ] T014 [US3] "Use the armed track" in src/gui/take_review_dialog.cpp and `useArmedTrack` in src/gui/midi_recorder.cpp, with its row in tools/repo_check/data/ux/capability-map.md (FR-009)
+
 ## Phase 6: Polish
 
 - [ ] T009 [P] How a recording is kept, and that closing drops one that waits, in docs/guides/professional.md
 - [ ] T010 The tests of MG-522 and `test_midi_recording` as a whole pass, the older slots unchanged (SC-004), in tests/gui/test_midi_recording.cpp
-- [ ] T011 The planted fault of plan.md as a patch, run only on the lead's order
+- [ ] T011 The planted faults of plan.md as patches, run only on the lead's order
 - [ ] T012 Generated lists in a last commit of their own
 
 ## Dependencies

@@ -900,7 +900,7 @@ opens no other device and never changes the song (MG-2554; tested on mock ports 
 **Transport > Record arm active track** says which track the next recording is for; **Transport > Record**
 (<kbd>Ctrl+Shift+R</kbd>) starts and ends it. A recording then waits in its own window until you keep or discard it. **Keep
 recording** always writes into the track that was armed when the recording started, also when you switched the arm off or armed
-another track meanwhile. When that track is gone or locked, or another song is open, nothing is written and the recording waits.
+another track meanwhile. When that track is gone or locked, or another song is open, nothing is written and the recording waits. If the track or the song doesn't come back, arm another track and press **Use the armed track**; then Keep recording writes there, on the same beats.
 Closing the studio drops a recording that waits, without a question.
 
 ### Piano roll

@@ -24,6 +24,7 @@ public:
 
 private:
     void keep(bool quantized);
+    void offerArmedTrack();
     MidiRecorder* recorder_;
     QComboBox* grid_;
     QSpinBox* strength_;
@@ -31,6 +32,7 @@ private:
     QLabel* summary_;
     QPushButton* keep_;
     QPushButton* keepQuantized_;
+    QPushButton* useArmed_;
     QPushButton* discard_;
 };
 

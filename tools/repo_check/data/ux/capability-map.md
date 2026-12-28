@@ -221,6 +221,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `takePreview` | control | Review recording dialog | Edit | Both | Review recording (preview list) | 0 | MG-522 raw and quantized starts per note |
 | `takeKeep` | control | Review recording dialog | Edit | Both | Review recording > Keep recording | 1 | MG-522: one undo step or one workspace version |
 | `takeKeepQuantized` | control | Review recording dialog | Edit | Both | Review recording > Keep quantized | 1 | MG-522: keeps the quantized preview as one step |
+| `takeUseArmed` | control | Review recording dialog | Edit | Both | Review recording > Use the armed track; shown only when the track the recording was played for isn't in the song shown | 1 | MG-5279: gives the recording to the armed track; nothing is written before Keep |
 | `takeDiscard` | control | Review recording dialog | Edit | Both | Review recording > Discard recording | 1 | MG-522: drops the recording; song unchanged |
 | `actionPlayExternal` | action | Transport > Play on external MIDI device | Global | Both | Transport menu > Play on external MIDI device; command search | 2 | MG-523: sends the song to the chosen MIDI output; stops the in-app preview first |
 | `actionMidiPanic` | action | Transport > MIDI panic (all notes off) | Global | Both | Transport menu > MIDI panic | 2 | MG-523: safe reset on every channel of the MIDI output |
