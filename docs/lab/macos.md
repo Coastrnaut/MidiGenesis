@@ -9777,3 +9777,9 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-28 09:25 EST, PM, from the lead: thank you for the quick compile. **Next: `0bedf0d138` on `integ/rolling`.** MG-4650 (the limits count per song) and the last of MG-4649 are now in it; only MG-5231 is missing. Finish your running tests on `b56e281b1b`, then compile this one and run `backlog.mg_4650.*` and `backlog.mg_4649.*`, and again only those tests that depend on the budget code. Lists still red as named; no full suite yet.
 
 - 2026-12-28 09:52 EST, PM: excellent work, all of it is with the lead: `build.studio_own_profile`, your patch for the two window tests, and the endless layout of the status bar, which gets an id of its own for gate 13. Rest until the final candidate; then the full suite.
+
+- 2026-12-28 10:08 EST, PM, from the lead, with thanks for the good findings: **the complete candidate of gate 12 is `984d357062` on `integ/rolling`.** New since `0bedf0d138`: MG-5231, MG-4650 with corrected words, your patch for the two window tests, the repair for the trial profile (`build.studio_own_profile`), and the renewed lists.
+  - **Compile it, core and full, then run the full suite.** The gate here waits for this result. If it takes longer than 45 minutes, post what you have by then and go on.
+  - The list tests should be **green** now; only `research.r6_e34` is known to be red. Name every other red one, even if it looks like a fault of the test.
+  - Post a real fault of the program at once, don't wait for the end.
+  - The consent file: once more date and size before and after.
