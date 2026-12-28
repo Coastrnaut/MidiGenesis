@@ -17,12 +17,16 @@
 #include <QtTest>
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
+#include "../support/console_capture.h"
+#include "../support/lock_name_taken.h"
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/qt/claude.h"
 
 using namespace mg;
 
@@ -88,6 +92,20 @@ private slots:
     void profileAlbumBibleLimit();
     void profileRefusals();
     void twoProcessChild();
+    // MG-5239
+    void booksTheAnsweringModel_data();
+    void booksTheAnsweringModel();
+    void theRunStopsAfterAnotherModelsAnswer_data();
+    void theRunStopsAfterAnotherModelsAnswer();
+    void anAnswerThatCantBeUsedNamesItsModel();
+    void anErrorThatIsNotFreeKeepsItsWorstCase_data();
+    void anErrorThatIsNotFreeKeepsItsWorstCase();
+    void aDearAnswerWhileTheKeyListIsBusy_data();
+    void aDearAnswerWhileTheKeyListIsBusy();
+    void anotherSharesFileCantBeRead_data();
+    void anotherSharesFileCantBeRead();
+    void theMoneyLockFailsInTheMiddle();
+    void aCorrectionNeedsTheMoneyLock();
 
 private:
     QTemporaryDir dir_;
@@ -103,6 +121,31 @@ private:
     }
     QStringList profiled(const QString& ring, const QString& profile, const QString& share, const QString& out) const {
         return {"--mock", "yes", "--share", share, "--key-ring-ledger", QDir(ring).filePath("keyring-ledger.json"), "--budget-profile", profile, "--out", out};
+    }
+    // MG-5239: what the four books hold after a probe.
+    struct Books {
+        std::int64_t spendFile = 0, journal = 0, ring = 0;
+        bool operator==(const Books&) const = default;
+    };
+    static Books booksOf(const QString& spend, const QString& ring = {}) {
+        Books b;
+        b.spendFile = mgrv::testing::spendTotalMicrosOf(spend);
+        const auto j = ai::BudgetJournal::readTotalsNoWrite(std::filesystem::path((spend + ".journal").toStdWString()));
+        b.journal = j.ok() ? j.value().global.settled + j.value().global.held + j.value().global.reserved : -1;
+        if (!ring.isEmpty()) {
+            const auto l = ai::loadKeyRingLedger(ring.toStdString());
+            b.ring = l.ok() ? l.value().combinedSpentMicros() + l.value().combinedReservedMicros() : -1;
+        }
+        return b;
+    }
+    // A mock share with one invented key: the options of a probe that goes through the key ring.
+    QStringList throughRing(const QString& ring) {
+        ai::KeyRingLedger l;
+        (void)ai::addKey(l, "k1", 200'000'000, false);
+        l.keys.back().terms = ai::KeyTerms{"2026-11-01", "test terms", "2026-12-01T00:00:00.000Z"};
+        (void)ai::saveKeyRingLedger(ring.toStdString(), l);
+        return {"--mock", "yes", "--share", "research", "--key-ring-ledger", ring, "--now-utc", "2026-12-12T12:00:00.000Z", "--through-ring", "yes",
+                "--out", fresh("ring-out")};
     }
     double probeWorst() {
         return mgrv::testing::wireProbe(base(fresh("pw.jsonl"), fresh("pw-out")), 1, mgrv::testing::WireProbeMode::Answer)[0].worstUsd;
@@ -593,6 +636,424 @@ void TestRealValidationBudget::profileRefusals() {
     r = mgrv::testing::wireProbe(profiled(ring2, profile, "study", fresh("label-out")), 1, mgrv::testing::WireProbeMode::Answer);
     QCOMPARE(QString::fromStdString(r[0].code), QString("budget.profile_key_label"));
     QCOMPARE(r[0].adapterSends, std::int64_t(0));
+}
+
+namespace {
+ai::StructuredResponse answered(const std::string& model, std::int64_t in, std::int64_t out, std::int64_t cacheWrite, std::int64_t cacheRead) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = "an invented answer";
+    r.model = model;
+    r.stopReason = ai::StopReason::EndTurn;
+    r.usage = {in, out, cacheWrite, cacheRead, true};
+    return r;
+}
+ai::StructuredResponse refused(ai::FailureKind kind, int status) {
+    ai::StructuredResponse r;
+    r.failure = ai::makeFailure(kind, "test.invented", "an invented error", status);
+    return r;
+}
+Json lastResult(const QString& spend) {
+    Json last;
+    for (const QByteArray& line : readAll(spend).split('\n'))
+        if (auto j = Json::parse(line.toStdString()); j.ok() && j.value().isObject() && j.value()["event"].asString() == "result") last = j.value();
+    return last;
+}
+struct LockBack {  // the lock can be made again when a test ends, also after a failed check
+    ~LockBack() {
+        mgrv::testing::setLockThatFails(mgrv::testing::BrokenLock::None);
+        mgrv::testing::setMockSendHook({});
+    }
+};
+}  // namespace
+
+// MG-5239 FR-001, FR-002, FR-004: the table of the spec, with amounts worked out by hand. In millionths of a dollar a token costs (input,
+// output, written to the cache, read from it): Opus 4, 20, 5, 0.20; Sonnet 2, 10, 2.50, 0.10; Haiku 0.10, 0.50, 0.125, 0.01 up to 100,000
+// tokens of input. The request asks for at most 1,024 tokens of output.
+namespace {
+constexpr std::int64_t kWorst = -1;  // each book's own worst case
+// "guard": the row was right before MG-5239 and has to stay so; it turns red only with a planted fault.
+struct BookingRow {
+    const char* what;
+    const char* asked;
+    ai::StructuredResponse answer;
+    std::int64_t booked;               // kWorst, or the amount
+    bool priceUnknown = false;
+    std::int64_t aboveWorst = 0;       // on top of kWorst
+    std::int64_t ringBooked = 0;       // where the key ring can't know what the guard knows
+    bool realConnection = false;       // not through the ring: it would end at the campaign's end
+    const char* pricedAs = nullptr;    // the model whose worst case counts; the asked one if empty
+    const char* stoppedWith = nullptr;  // the code of the run's next request; empty: the run goes on
+    const char* served = nullptr;       // the model that the answer names, where `answer` came from the real reader
+};
+// FR-030: a whole answer of Claude with a damaged part (a tool call whose input is a text), as the program's own reader gives it.
+// Its counts can still be read (MG-5240): one that is above its reserved part counts, so rows about the price alone name few tokens.
+ai::StructuredResponse unusable(const char* model, std::int64_t in, std::int64_t out) {
+    return qt::parseMessagesResponse(QString(R"({"type":"message","id":"m","role":"assistant","model":"%1","stop_reason":"tool_use","content":[{"type":"tool_use","id":"t","name":"x","input":"text"}],"usage":{"input_tokens":%2,"output_tokens":%3}})")
+                                         .arg(model).arg(in).arg(out).toUtf8());
+}
+const std::vector<BookingRow>& bookingRows() {
+    static const std::vector<BookingRow> rows = [] {
+        const char *opus = "claude-opus-5-5", *sonnet = "claude-sonnet-5-5", *haiku = "claude-haiku-5-5", *invented = "claude-invented-9";
+        const char *other = "real.other_model", *failed = "real.halted";
+        const auto oneCount = [](const char* model, std::int64_t output) {  // the input count can't be read
+            ai::StructuredResponse r = answered(model, 0, output, 0, 0);
+            r.usage.reported = false;
+            return r;
+        };
+        ai::StructuredResponse brokenOff = refused(ai::FailureKind::ServerError, 500);
+        brokenOff.model = opus;
+        return std::vector<BookingRow>{
+            {"guard: the asked model", opus, answered(opus, 100, 1000, 40, 60), 20612},      // 400 + 20000 + 200 + 12
+            {"a dearer model", sonnet, answered(opus, 100, 1000, 40, 60), 20612, false, 0, 0, false, nullptr, other},
+            {"a cheaper model", opus, answered(sonnet, 100, 1000, 40, 60), 10306},           // 200 + 10000 + 100 + 6
+            {"a model without a known price", opus, answered(invented, 100, 1000, 40, 60), kWorst, true, 0, 0, false, nullptr, other},
+            {"the same with more use than the worst case", opus, answered(invented, 3000, 1000, 40, 60), 32212, true, 0, 0, false, nullptr, other},  // 12000 + 20000 + 200 + 12
+            // The highest known price counts, not the asked one: 0.011 USD of worst case against 20612 at the dearest.
+            {"a cheaper asked model, an answer without a known price", sonnet, answered(invented, 100, 1000, 40, 60), 20612, true, 0, 0, false, nullptr, other},
+            // 100,000 tokens of input: 9986 + 500 + 5 + 1. The ring sees no price: 399440 + 20000 + 200 + 20, at the highest price.
+            {"a cheap model at its limit", opus, answered(haiku, 99860, 1000, 40, 100), 10492, false, 0, 419660},
+            {"a cheap model above its limit", opus, answered(haiku, 99861, 1000, 40, 100), 419664, true, 0, 0, false, nullptr, other},
+            // 399480 + 20000 + 200 + 20 at the highest price; the ring knows the asked price only: 9987 + 500 + 5 + 1
+            {"the asked cheap model above its limit", haiku, answered(haiku, 99870, 1000, 40, 100), 419700, true, 0, 10493, false, nullptr, other},
+            {"no name, a real connection", opus, answered("", 100, 1000, 40, 60), kWorst, true, 0, 0, true, nullptr, other},
+            {"no name, a real connection, more use", opus, answered("", 3000, 1000, 40, 60), 32212, true, 0, 0, true, nullptr, other},
+            {"one good count above its part", opus, oneCount(opus, 5000), kWorst, false, 79520},  // (5000 - 1024) * 20
+            {"guard: one good count below its part", opus, oneCount(opus, 7), kWorst},
+            {"one good count, a dearer model", sonnet, oneCount(opus, 5000), kWorst, false, 79520, 0, false, opus, other},
+            {"one good count, a cheaper model", opus, oneCount(sonnet, 5000), kWorst, false, 79520},
+            {"one good count, a model without a known price", sonnet, oneCount(invented, 5000), kWorst, true, 79520, 0, false, opus, other},
+            {"an answer of a dearer model that broke off", sonnet, brokenOff, kWorst, false, 0, 0, false, opus, other},
+            {"a dearer model, its answer can't be used", sonnet, unusable(opus, 10, 1000), kWorst, false, 0, 0, false, opus, other, opus},
+            {"the same with more output than was allowed", sonnet, unusable(opus, 10, 5000), kWorst, false, 79520, 0, false, opus, other, opus},  // (5000 - 1024) * 20
+            {"a model without a known price, its answer can't be used", sonnet, unusable(invented, 10, 1000), kWorst, true, 0, 0, false, opus, other, invented},
+            {"guard: a cheaper model, its answer can't be used", opus, unusable(sonnet, 10, 1000), kWorst, false, 0, 0, false, nullptr, failed, sonnet},
+        };
+    }();
+    return rows;
+}
+}  // namespace
+
+// MG-5239 FR-001, FR-002, FR-004: the four books of one answer, worked out by hand. Each kind of answer is a row of its own.
+void TestRealValidationBudget::booksTheAnsweringModel_data() {
+    QTest::addColumn<int>("number");
+    for (std::size_t i = 0; i < bookingRows().size(); ++i) QTest::newRow(bookingRows()[i].what) << static_cast<int>(i);
+}
+void TestRealValidationBudget::booksTheAnsweringModel() {
+    using Mode = mgrv::testing::WireProbeMode;
+    QFETCH(int, number);
+    const BookingRow& row = bookingRows()[static_cast<std::size_t>(number)];
+    const auto close = [](std::int64_t a, std::int64_t b) { return std::abs(a - b) <= 1; };  // FR-002: one millionth of a dollar
+    const QString ring = QDir(ringDir()).filePath("keyring-ledger.json"), priced = row.pricedAs ? row.pricedAs : row.asked;
+    // Each book's own worst case at the price that counts: a request without any answer keeps it reserved.
+    const QString lostRing = QDir(ringDir()).filePath("keyring-ledger.json");
+    const auto lost = mgrv::testing::wireProbe(throughRing(lostRing) + QStringList{"--model", priced}, 1, Mode::TimeoutAfterDispatch);
+    QCOMPARE(lost[0].adapterSends, std::int64_t(1));
+    const std::int64_t worst = worstMicros(lost[0].worstUsd), ringWorst = booksOf(QFileInfo(lostRing).absolutePath() + "/r6-share-research.jsonl", lostRing).ring;
+    QVERIFY(ringWorst > 0);
+
+    mgrv::testing::setProbeAnswer(row.answer, row.realConnection);
+    const auto probe = [&](int sends, const QStringList& more, QString& spend, const QString& ledger) {
+        QStringList options = row.realConnection ? base(fresh("books.jsonl"), fresh("books-out")) : throughRing(ledger);
+        spend = row.realConnection ? options[3] : QFileInfo(ledger).absolutePath() + "/r6-share-research.jsonl";
+        return mgrv::testing::wireProbe(options + QStringList{"--model", row.asked} + more, sends, Mode::Given);
+    };
+    QString spend;
+    const auto r = probe(1, {}, spend, ring);
+    QCOMPARE(QString::fromStdString(r[0].code), row.answer.ok ? QString("ok") : QString::fromStdString(row.answer.failure.code));
+    QCOMPARE(r[0].adapterSends, std::int64_t(1));
+    const std::int64_t booked = row.booked == kWorst ? worst + row.aboveWorst : row.booked;
+    const Books b = booksOf(spend, row.realConnection ? QString() : ring);
+    const std::int64_t inRing = row.ringBooked ? row.ringBooked : row.booked == kWorst ? ringWorst + row.aboveWorst : row.booked;
+    QVERIFY2(close(b.spendFile, booked) && close(b.journal, booked) && close(mgrv::testing::runSpentMicrosOf(), booked) && (row.realConnection || close(b.ring, inRing)),
+             qPrintable(QString("spend file %1, journal %2, run %3, expected %4; key %5, expected %6")
+                            .arg(b.spendFile).arg(b.journal).arg(mgrv::testing::runSpentMicrosOf()).arg(booked).arg(b.ring).arg(row.realConnection ? 0 : inRing)));
+    QCOMPARE(mgrv::testing::spendDifferencesOf(spend), 0);  // the start check
+    const Json line = lastResult(spend);
+    QCOMPARE(line["price_unknown"].asBool(), row.priceUnknown);
+    QCOMPARE(line["response_model"].asString(), row.served ? std::string(row.served) : row.answer.model);
+    if (row.stoppedWith) {  // FR-024
+        QString other;
+        const auto two = probe(2, {}, other, QDir(ringDir()).filePath("keyring-ledger.json"));
+        QCOMPARE(QString::fromStdString(two[1].code), QString(row.stoppedWith));
+        QCOMPARE(two[1].adapterSends, std::int64_t(1));
+        return;
+    }
+    // The run's own limit counts the same: two millionths short of what two such requests need, the second isn't sent.
+    for (const bool enough : {false, true}) {
+        QString other;
+        const auto two = probe(2, {"--allowance-usd", micros(booked + worst - (enough ? -1 : 2))}, other, QDir(ringDir()).filePath("keyring-ledger.json"));
+        QCOMPARE(QString::fromStdString(two[0].code), QString("ok"));
+        QCOMPARE(QString::fromStdString(two[1].code), enough ? QString("ok") : QString("budget.over_allowance"));
+    }
+}
+
+// MG-5239 FR-024, FR-025 (ruling 469): the answer is kept, no further request leaves, and the person reads both models and the amount.
+void TestRealValidationBudget::theRunStopsAfterAnotherModelsAnswer_data() {
+    QTest::addColumn<QString>("asked");
+    QTest::addColumn<QString>("served");
+    QTest::addColumn<bool>("cut");
+    QTest::addColumn<QString>("says");
+    const QString kept = " The answer is kept; the run was stopped";
+    const QString unknown = ": cost unknown. 0.020612 USD were booked for the answer, at the highest known price or as reserved." + kept;
+    QTest::newRow("a dearer model") << "claude-sonnet-5-5" << "claude-opus-5-5" << false
+                                    << "this run asked for claude-sonnet-5-5, and claude-opus-5-5 answered, which costs more. 0.020612 USD were booked for the answer." + kept;
+    QTest::newRow("a dearer model, cut off at the output limit") << "claude-sonnet-5-5" << "claude-opus-5-5" << true
+                                    << "this run asked for claude-sonnet-5-5, and claude-opus-5-5 answered, which costs more. 0.020612 USD were booked for the answer." + kept;
+    QTest::newRow("a model without a known price") << "claude-sonnet-5-5" << "claude-invented-9" << false
+                                                   << "this run asked for claude-sonnet-5-5, and claude-invented-9 answered" + unknown;
+    QTest::newRow("no name, a real connection") << "claude-sonnet-5-5" << "" << false << "this run asked for claude-sonnet-5-5, and the answer names no model" + unknown;
+    QTest::newRow("guard: a cheaper model") << "claude-opus-5-5" << "claude-sonnet-5-5" << false << "";
+    QTest::newRow("guard: the asked model with a date") << "claude-opus-5-5" << "claude-opus-5-5-20261101" << false << "";
+}
+void TestRealValidationBudget::theRunStopsAfterAnotherModelsAnswer() {
+    QFETCH(QString, asked);
+    QFETCH(QString, served);
+    QFETCH(bool, cut);
+    QFETCH(QString, says);
+    ai::StructuredResponse answer = answered(served.toStdString(), 100, 1000, 40, 60);
+    if (cut) {
+        answer.ok = false;
+        answer.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "response.truncated", "invented: the output limit was reached");
+    }
+    mgrv::testing::setProbeAnswer(answer, served.isEmpty());
+    const QString spend = fresh("other.jsonl"), printed = fresh("printed.txt");
+    std::vector<mgrv::testing::WireProbeResult> r;
+    {
+        const mgtest::PrintedText capture(printed.toStdString());
+        r = mgrv::testing::wireProbe(base(spend, fresh("other-out")) + QStringList{"--model", asked}, 3, mgrv::testing::WireProbeMode::Given);
+    }
+    const QByteArray text = readAll(printed);
+    QCOMPARE(QString::fromStdString(r[0].code), cut ? QString("response.truncated") : QString("ok"));
+    QCOMPARE(r[0].adapterSends, std::int64_t(says.isEmpty() ? 3 : 1));
+    for (const int later : {1, 2}) QCOMPARE(QString::fromStdString(r[static_cast<std::size_t>(later)].code), says.isEmpty() ? QString("ok") : QString("real.other_model"));
+    if (says.isEmpty()) {
+        QVERIFY2(!text.contains("real.other_model"), text.constData());
+        // A cheaper model doesn't stop the run, but the person reads once that another one answers.
+        const bool other = served == "claude-sonnet-5-5";
+        QCOMPARE(text.count("this run asked for claude-opus-5-5, and claude-sonnet-5-5 answered, which costs no more. The run goes on"), qsizetype(other ? 1 : 0));
+        QCOMPARE(text.contains(" answered"), other);
+        return;
+    }
+    QVERIFY2(text.count(says.toUtf8()) == 1, text.constData());
+    QCOMPARE(text.contains("cost unknown"), says.contains("cost unknown"));
+}
+
+// MG-5239 FR-001, FR-003: only the closed list of MG-5240 books 0, and only in the journal and at the key.
+namespace {
+struct ErrorRow {
+    const char* what;
+    ai::StructuredResponse answer;
+    bool free;                     // at the key
+    std::int64_t aboveWorst = 0;
+    bool freeInJournal = free;
+};
+const std::vector<ErrorRow>& errorRows() {
+    static const std::vector<ErrorRow> rows = [] {
+        using Kind = ai::FailureKind;
+        ai::StructuredResponse counted = refused(Kind::ServerError, 500);  // an error that names 5,000 tokens of output
+        counted.usage.outputTokens = counted.failure.usage.outputTokens = 5000;
+        return std::vector<ErrorRow>{{"guard: 429", refused(Kind::RateLimited, 429), true},
+                                     {"guard: 402", refused(Kind::SpendLimit, 402), true},
+                                     {"guard: 404", refused(Kind::InvalidRequest, 404), true, 0, false},
+                                     {"a rate error with 529", refused(Kind::RateLimited, 529), false},
+                                     {"a spend error with 500", refused(Kind::SpendLimit, 500), false},
+                                     {"guard: 500", refused(Kind::ServerError, 500), false},
+                                     {"an error that names tokens", counted, false, 79520}};
+    }();
+    return rows;
+}
+}  // namespace
+void TestRealValidationBudget::anErrorThatIsNotFreeKeepsItsWorstCase_data() {
+    QTest::addColumn<int>("number");
+    for (std::size_t i = 0; i < errorRows().size(); ++i) QTest::newRow(errorRows()[i].what) << static_cast<int>(i);
+}
+void TestRealValidationBudget::anErrorThatIsNotFreeKeepsItsWorstCase() {
+    using Mode = mgrv::testing::WireProbeMode;
+    QFETCH(int, number);
+    const ErrorRow& row = errorRows()[static_cast<std::size_t>(number)];
+    const QString ring = QDir(ringDir()).filePath("keyring-ledger.json"), other = QDir(ringDir()).filePath("keyring-ledger.json");
+    QCOMPARE(mgrv::testing::wireProbe(throughRing(other), 1, Mode::TimeoutAfterDispatch)[0].adapterSends, std::int64_t(1));
+    const std::int64_t ringWorst = booksOf(QFileInfo(other).absolutePath() + "/r6-share-research.jsonl", other).ring;
+    mgrv::testing::setProbeAnswer(row.answer);
+    const auto r = mgrv::testing::wireProbe(throughRing(ring), 1, Mode::Given);
+    QCOMPARE(r[0].adapterSends, std::int64_t(1));
+    const QString spend = QFileInfo(ring).absolutePath() + "/r6-share-research.jsonl";
+    const std::int64_t worst = worstMicros(r[0].worstUsd) + row.aboveWorst, inJournal = row.freeInJournal ? 0 : worst, inRing = row.free ? 0 : ringWorst + row.aboveWorst;
+    const Books b = booksOf(spend, ring);
+    QVERIFY2(std::abs(b.spendFile - worst) <= 1 && std::abs(b.journal - inJournal) <= 1 && std::abs(b.ring - inRing) <= 1,
+             qPrintable(QString("spend file %1, expected %2; journal %3, expected %4; key %5, expected %6").arg(b.spendFile).arg(worst).arg(b.journal).arg(inJournal).arg(b.ring).arg(inRing)));
+    QCOMPARE(mgrv::testing::spendDifferencesOf(spend), 0);  // the start check
+}
+
+// MG-5239 FR-026, FR-029 (ruling 469): the answer cost more than was reserved, and the key list can't be changed at that moment.
+void TestRealValidationBudget::aDearAnswerWhileTheKeyListIsBusy_data() {
+    QTest::addColumn<bool>("noLock");
+    QTest::newRow("another program uses it") << false;
+    QTest::newRow("its lock can't be made") << true;
+}
+void TestRealValidationBudget::aDearAnswerWhileTheKeyListIsBusy() {
+    using Mode = mgrv::testing::WireProbeMode;
+    QFETCH(bool, noLock);
+    const LockBack back;
+    const QString ring = QDir(ringDir()).filePath("keyring-ledger.json"), spend = QFileInfo(ring).absolutePath() + "/r6-share-research.jsonl", printed = fresh("printed.txt");
+    mgrv::testing::setProbeAnswer(answered("claude-opus-5-5", 100, 1000, 40, 60));  // 20612; Sonnet was asked for and reserved
+    std::optional<Result<ai::HeldKeyRing>> held;
+    std::optional<mgtest::LockNameTaken> taken;
+    mgrv::testing::setMockSendHook([&](int) {
+        if (noLock) taken.emplace(ring.toStdString());
+        else held.emplace(ai::holdKeyRing(ring.toStdString()));
+    });
+    std::vector<mgrv::testing::WireProbeResult> r;
+    {
+        const mgtest::PrintedText capture(printed.toStdString());
+        r = mgrv::testing::wireProbe(throughRing(ring) + QStringList{"--model", "claude-sonnet-5-5"}, 3, Mode::Given);
+    }
+    QVERIFY(noLock ? taken && taken->taken() : held && held->ok());
+    QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));  // the answer is kept
+    QVERIFY(r[1].code != "ok" && r[2].code != "ok");
+    QCOMPARE(r[0].adapterSends, std::int64_t(1));
+    const auto l = ai::loadKeyRingLedger(ring.toStdString());
+    QVERIFY(l.ok() && l.value().find("k1")->spentMicros == 0);
+    const std::int64_t reserved = l.value().find("k1")->reservedMicros, missing = 20612 - reserved;
+    QVERIFY(reserved > 0 && missing > 0);
+    QCOMPARE(mgrv::testing::spendTotalMicrosOf(spend), std::int64_t(20612));  // the share's own sum is whole, and the new line isn't added to it
+    std::vector<Json> lines;
+    for (const QByteArray& line : readAll(spend).split('\n'))
+        if (auto j = Json::parse(line.trimmed().toStdString()); j.ok() && j.value().isObject()) lines.push_back(j.value());
+    QVERIFY(!lines.empty());
+    // The line about the answer holds the missing part itself, and the line about the request the key and its reservation (ruling 477).
+    const auto inMicros = [](const Json& usd) { return static_cast<std::int64_t>(std::llround(usd.asDouble() * 1e6)); };
+    QCOMPARE(lines.size(), std::size_t(3));
+    QVERIFY(lines[0]["event"].asString() == "dispatch" && lines[1]["event"].asString() == "result" && lines[0]["id"].asString() == lines[1]["id"].asString());
+    QCOMPARE(inMicros(lines[1]["key_missing_usd"]), missing);
+    // The same once more in the form that version dcd82139a6 looks for, and nothing says yet that it is booked.
+    QVERIFY(lines[2]["event"].asString() == "key_missing" && lines[2]["id"].asString() == lines[0]["id"].asString() && lines[2]["key"].asString() == "k1");
+    QCOMPARE(inMicros(lines[2]["missing_usd"]), missing);
+    QCOMPARE(lines[0]["key"].asString(), std::string("k1"));
+    QCOMPARE(inMicros(lines[0]["key_worst_usd"]), reserved);
+    const QByteArray text = readAll(printed), named = QString("%1 USD are not yet counted on key \"k1\"").arg(micros(missing)).toUtf8();
+    QVERIFY2(text.contains(named) && !text.contains("nothing was changed"), text.constData());
+    // An answer that didn't cost more than its reservation has no missing part.
+    mgrv::testing::setMockSendHook({});
+    const QString good = QDir(ringDir()).filePath("keyring-ledger.json"), goodSpend = QFileInfo(good).absolutePath() + "/r6-share-research.jsonl";
+    mgrv::testing::setProbeAnswer(answered("claude-sonnet-5-5", 100, 1000, 40, 60));
+    QCOMPARE(QString::fromStdString(mgrv::testing::wireProbe(throughRing(good) + QStringList{"--model", "claude-sonnet-5-5"}, 1, Mode::Given)[0].code), QString("ok"));
+    QVERIFY(lastResult(goodSpend)["key_missing_usd"].isNull() && !readAll(goodSpend).contains("key_booked"));
+}
+
+// MG-5239 FR-025, FR-030 (ruling 477): the person reads which model answered, and not that the answer is kept.
+void TestRealValidationBudget::anAnswerThatCantBeUsedNamesItsModel() {
+    for (const auto& [model, cost] : {std::pair{"claude-opus-5-5", " answered, which costs more. "}, std::pair{"claude-invented-9", " answered: cost unknown. "}}) {
+        mgrv::testing::setProbeAnswer(unusable(model, 100, 1000));
+        const QString printed = fresh("printed.txt");
+        std::vector<mgrv::testing::WireProbeResult> r;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            r = mgrv::testing::wireProbe(base(fresh("unusable.jsonl"), fresh("unusable-out")) + QStringList{"--model", "claude-sonnet-5-5"}, 2, mgrv::testing::WireProbeMode::Given);
+        }
+        const QByteArray text = readAll(printed);
+        QCOMPARE(QString::fromStdString(r[0].code), QString("response.malformed"));
+        QCOMPARE(QString::fromStdString(r[1].code), QString("real.other_model"));
+        QCOMPARE(r[0].adapterSends, std::int64_t(1));
+        QVERIFY2(text.contains(QByteArray("this run asked for claude-sonnet-5-5, and ") + model + cost), text.constData());
+        QVERIFY2(text.contains("The answer could not be used; the run was stopped") && !text.contains("is kept"), text.constData());
+    }
+}
+
+// MG-5239 FR-028 (ruling 469): what another share spent isn't known, so the limit over all shares can't be checked.
+void TestRealValidationBudget::anotherSharesFileCantBeRead_data() {
+    QTest::addColumn<QByteArray>("bytes");
+    QTest::addColumn<QString>("says");
+    const QByteArray good = "{\"event\":\"dispatch\",\"id\":\"a\",\"worst_usd\":0.001}\n";
+    QTest::newRow("a folder in its place") << QByteArray("folder") << "can't be read";
+    QTest::newRow("a damaged line") << good + "{\"event\":\"dispatch\",\"id\":\"b\",\"wor\n" + good << "holds a damaged line (line 2)";
+    QTest::newRow("a line that is no record") << good + good + "17\n" << "holds a damaged line (line 3)";
+    QTest::newRow("a cut-off last line") << good + "{\"event\":\"dispatch\",\"id\":\"b\",\"worst_usd\":250" << "holds a damaged line (line 2)";
+    QTest::newRow("guard: a file in order") << good + "\r\n" + good << "";
+    QTest::newRow("guard: no file") << QByteArray() << "";
+}
+void TestRealValidationBudget::anotherSharesFileCantBeRead() {
+    QFETCH(QByteArray, bytes);
+    QFETCH(QString, says);
+    const QString ring = ringDir(), other = QDir(ring).filePath("budget-study-fake-share-b.jsonl"), printed = fresh("printed.txt");
+    const QString profile = writeProfile(fresh("damaged.json"), "5", R"({"a":{"cap_usd":"4","owner_only":false},"b":{"cap_usd":"1","owner_only":false}})");
+    if (bytes == "folder") {
+        QVERIFY(QDir().mkpath(other));
+    } else if (!bytes.isEmpty()) {
+        QFile f(other);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size());
+    }
+    std::vector<mgrv::testing::WireProbeResult> r;
+    {
+        const mgtest::PrintedText capture(printed.toStdString());
+        r = mgrv::testing::wireProbe(profiled(ring, profile, "a", fresh("damaged-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    }
+    const QByteArray text = readAll(printed);
+    QCOMPARE(QString::fromStdString(r[0].code), says.isEmpty() ? QString("ok") : QString("budget.share_unreadable"));
+    QCOMPARE(r[0].adapterSends, std::int64_t(says.isEmpty() ? 1 : 0));
+    if (!says.isEmpty()) QVERIFY2(text.contains(("the spend file \"budget-study-fake-share-b.jsonl\" of another share " + says).toUtf8()), text.constData());
+}
+
+// MG-5239 FR-022 (ruling 466): the lock can't be made for the second request. It isn't sent, reserved or booked, and no later one is.
+void TestRealValidationBudget::theMoneyLockFailsInTheMiddle() {
+    const LockBack back;
+    const QString ring = QDir(ringDir()).filePath("keyring-ledger.json"), spend = QFileInfo(ring).absolutePath() + "/r6-share-research.jsonl";
+    const QString once = QDir(ringDir()).filePath("keyring-ledger.json"), printed = fresh("printed.txt");
+    QCOMPARE(QString::fromStdString(mgrv::testing::wireProbe(throughRing(once), 1, mgrv::testing::WireProbeMode::Answer)[0].code), QString("ok"));
+    mgrv::testing::setMockSendHook([](int) { mgrv::testing::setLockThatFails(mgrv::testing::BrokenLock::Money); });
+    std::vector<mgrv::testing::WireProbeResult> r;
+    {
+        const mgtest::PrintedText capture(printed.toStdString());
+        r = mgrv::testing::wireProbe(throughRing(ring), 3, mgrv::testing::WireProbeMode::Answer);
+    }
+    QCOMPARE(QString::fromStdString(r[0].code), QString("ok"));
+    QCOMPARE(QString::fromStdString(r[1].code), QString("real.spend_lock"));
+    QVERIFY(r[2].code != "ok");
+    QCOMPARE(r[0].adapterSends, std::int64_t(1));
+    QVERIFY(booksOf(spend, ring) == booksOf(QFileInfo(once).absolutePath() + "/r6-share-research.jsonl", once));
+    const QByteArray text = readAll(printed);
+    QVERIFY2(text.count("the lock that keeps two paid runs apart could not be made on this computer; this request was not sent") == 1, text.constData());
+}
+
+// MG-5239 FR-022, FR-023: a correction of the records needs both locks; without one of them no file changes and the reason is true.
+void TestRealValidationBudget::aCorrectionNeedsTheMoneyLock() {
+    using Lock = mgrv::testing::BrokenLock;
+    const LockBack back;
+    const QString spend = fresh("fix.jsonl");
+    QCOMPARE(QString::fromStdString(mgrv::testing::wireProbe(base(spend, fresh("fix-out")), 1, mgrv::testing::WireProbeMode::Answer)[0].code), QString("ok"));
+    {
+        QFile f(spend);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Append) && f.write("{\"event\":\"dispatch\",\"id\":\"planted\",\"worst_usd\":0.5}\n") > 0);
+    }
+    QCOMPARE(mgrv::testing::spendDifferencesOf(spend), 1);
+    const QByteArray before = readAll(spend), journal = readAll(spend + ".journal");
+    const auto fix = [&](const QStringList& more, QByteArray& text) {
+        const QString printed = fresh("printed.txt");
+        int code = -1;
+        {
+            const mgtest::PrintedText capture(printed.toStdString());
+            code = mgrv::run(QStringList{"real_validation", "spend-total", "--spend-file", spend, "--reconcile-spend", "unlinked"} + more);
+        }
+        text = readAll(printed);
+        return code;
+    };
+    struct Row {
+        Lock lock;
+        QStringList more;
+        const char* says;
+    };
+    QByteArray text;
+    for (const Row& row : {Row{Lock::Money, {"--mock", "yes"}, "the lock that keeps two paid runs apart could not be made on this computer; nothing was changed or sent"},
+                           Row{Lock::KeyRingRun, {}, "the lock that lets only one paid run at a time use the key list could not be made on this computer; nothing was changed"}}) {
+        mgrv::testing::setLockThatFails(row.lock);
+        QCOMPARE(fix(row.more, text), 3);
+        QVERIFY2(text.contains(row.says), text.constData());
+        QVERIFY(readAll(spend) == before && readAll(spend + ".journal") == journal);
+    }
+    mgrv::testing::setLockThatFails(Lock::None);
+    QCOMPARE(fix({"--mock", "yes"}, text), 0);
+    QCOMPARE(mgrv::testing::spendDifferencesOf(spend), 0);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_budget, TestRealValidationBudget)

@@ -444,11 +444,16 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         e.inputTokens = worst.inputTokens;
         e.outputTokens = worst.outputTokens;
         e.cost = worst.cost;
-        if (response != nullptr) e = worstCaseWith(e, response->usage, prices_, a.model);  // MG-5240: one good count can be above its part
+        a.cost.reason = "usage not reported; worst case counted; " + worst.cost.reason;
+        if (response != nullptr) {  // MG-5240, MG-5268: one good count can be above its part, and a dearer model can have answered
+            const AnswerWorstCase counted = worstCaseOfAnswer(e, response->usage, prices_, a.model, response->model);
+            e = counted.estimate;
+            a.cost.reason = worstCaseReason(counted, response->model, worst.cost.reason);
+        }
         a.chargedInput = e.inputTokens;
         a.chargedOutput = e.outputTokens;
+        e.cost.reason = a.cost.reason;
         a.cost = e.cost;
-        a.cost.reason = "usage not reported; worst case charged; " + worst.cost.reason;
     }
     if (response == nullptr) a.failureCode = "batch.no_result";
     else if (!response->ok) a.failureCode = response->failure.code;

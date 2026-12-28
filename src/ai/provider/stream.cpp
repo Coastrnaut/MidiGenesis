@@ -243,6 +243,7 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
 
 StructuredResponse MessageStreamAccumulator::result() const {
     StructuredResponse r;
+    r.model = model_;  // MG-5239 FR-030: whatever comes of the answer, it costs this model's price
     // MG-5240: a whole answer that is refused below keeps its counts, but not as a given usage: the higher of them and the worst case
     // is booked. An answer that isn't whole names none.
     const auto keepCounts = [&] {
@@ -304,7 +305,6 @@ StructuredResponse MessageStreamAccumulator::result() const {
     r.stopReasonRaw = stopRaw_;
     r.stopReason = parseStopReason(stopRaw_);
     r.usage = usage_;
-    r.model = model_;
     if (r.stopReason == StopReason::Refusal) {
         r.text.clear();
         r.toolCalls.clear();

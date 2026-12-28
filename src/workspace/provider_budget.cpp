@@ -7,6 +7,7 @@
 #include <limits>
 #include <utility>
 
+#include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/writer_queue.h"
 
@@ -915,10 +916,14 @@ mg::ai::StructuredResponse PersistentBudgetProvider::forward(const mg::ai::Struc
             if (asked && worst && *asked > *worst) st.costMicros = asked;
         }
     } else if (st.outcome != SettleOutcome::FailedUnsent) {
-        // MG-5240: a count that could be read is above what was reserved. The record can't raise a reservation, so the higher worst
-        // case is written as the attempt's use, which then shows as more than reserved. Otherwise the reservation stays.
-        const PreflightEstimate held = preflightEstimate(req, prices_, model), worst = worstCaseWith(held, resp.usage, prices_, model);
-        if (worst.inputTokens > held.inputTokens || worst.outputTokens > held.outputTokens) {
+        // MG-5240, MG-5268: a count that could be read is above what was reserved, or a dearer model answered. The record can't raise a
+        // reservation, so the higher worst case is written as the attempt's use, which then shows as more than reserved. Otherwise the
+        // reservation stays, also for an error that costs nothing, whatever model it names.
+        const PreflightEstimate held = preflightEstimate(req, prices_, model);
+        const bool free = !resp.ok && resp.failure.httpStatus >= 400 && keyRingCostWithoutUsage(resp.failure) == KeyRingCost::Release;
+        const AnswerWorstCase counted = worstCaseOfAnswer(held, resp.usage, prices_, model, free ? std::string() : resp.model);
+        const PreflightEstimate& worst = counted.estimate;
+        if (counted.higher || worst.inputTokens > held.inputTokens || worst.outputTokens > held.outputTokens) {
             st.usageKnown = true;
             st.inputTokens = worst.inputTokens;
             st.outputTokens = worst.outputTokens;

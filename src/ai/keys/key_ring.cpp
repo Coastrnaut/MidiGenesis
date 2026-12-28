@@ -6,18 +6,22 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <mutex>
 #include <set>
 #include <sstream>
+#include <utility>
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::ai {
 
@@ -489,6 +493,73 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
     return okStatus();
 }
 
+namespace {
+// The system's lock doesn't keep two holders in one thread apart (Windows), so the files held in this program are listed too.
+struct HeldFiles {
+    std::mutex m;
+    std::condition_variable letGo;
+    std::set<std::string> names;
+};
+HeldFiles& heldFiles() {
+    static HeldFiles h;
+    return h;
+}
+
+struct RingFileLock {
+    std::string name;
+    std::optional<platform::NamedProcessLock> system;
+    ~RingFileLock() {
+        system.reset();
+        HeldFiles& h = heldFiles();
+        {
+            std::lock_guard<std::mutex> g(h.m);
+            h.names.erase(name);
+        }
+        h.letGo.notify_all();
+    }
+};
+
+// True when the file holds less than the session saw: an older copy, or a file that is gone. What a person may change at any time
+// (limit, terms, credit mark, active key) doesn't count, and a reservation counts only for a request.
+bool holdsLess(const KeyRingLedger& file, const KeyRingLedger& seen, bool forRequest) {
+    if (file.rollovers.size() < seen.rollovers.size()) return true;
+    return std::any_of(seen.keys.begin(), seen.keys.end(), [&](const RingKey& k) {
+        const RingKey* f = file.find(k.label);
+        return !f || (k.removed && !f->removed) || f->spentMicros < k.spentMicros || (forRequest && f->reservedMicros < k.reservedMicros);
+    });
+}
+}  // namespace
+
+Result<HeldKeyRing> holdKeyRing(const std::string& pathUtf8, std::chrono::milliseconds wait) {
+    const auto end = std::chrono::steady_clock::now() + wait;
+    const Error busy{"keyring.ledger_busy", "another program is using the key list; nothing was changed. Try again"};
+    const std::string name = recordLockName(pathFromUtf8(pathUtf8));
+    HeldFiles& h = heldFiles();
+    {
+        std::unique_lock<std::mutex> g(h.m);
+        if (!h.letGo.wait_until(g, end, [&] { return h.names.count(name) == 0; })) return busy;
+        h.names.insert(name);
+    }
+    auto lock = std::make_shared<RingFileLock>();  // from here on its end takes the name off the list
+    lock->name = name;
+    lock->system.emplace(name);
+    const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(end - std::chrono::steady_clock::now());
+    if (!waitForLock(*lock->system, std::max(left, std::chrono::milliseconds{0}))) {
+        if (!lock->system->createFailed()) return busy;
+        return Error{"keyring.lock_failed", "the lock of the key list could not be made on this computer; nothing was changed"};
+    }
+    auto l = loadKeyRingLedger(pathUtf8);
+    if (!l.ok()) return l.error();
+    return HeldKeyRing{std::move(lock), std::move(l).take()};
+}
+
+std::string keyRingReason(const Error& e) {
+    std::string s = e.message;
+    for (const char* outcome : {"; nothing was changed. Try again", "; nothing was changed"})
+        if (const auto at = s.find(outcome); at != std::string::npos) s.erase(at, std::string_view(outcome).size());
+    return s;
+}
+
 // ---------------- hard stop (chore C32) ----------------
 bool keyRingHardStopReached(std::string_view t) { return keyRingHardStopReached(t, kKeyRingHardStopUtc); }
 
@@ -625,6 +696,27 @@ void KeyRingSession::setCredentialCheck(HasCredential has) {
     std::lock_guard<std::mutex> g(m_);
     has_ = std::move(has);
 }
+void KeyRingSession::setExtraRecord(ExtraRecord record) {
+    std::lock_guard<std::mutex> g(m_);
+    extraRecord_ = std::move(record);
+}
+void KeyRingSession::followFile(std::string pathUtf8, std::chrono::milliseconds wait) {
+    std::lock_guard<std::mutex> g(m_);
+    file_ = std::move(pathUtf8);
+    fileWait_ = wait;
+}
+
+// Takes the followed file until `lock` goes; `ledger_` is then what the file holds. Without a followed file nothing happens.
+Status KeyRingSession::takeFileLocked(std::shared_ptr<void>& lock, bool forRequest) {
+    if (file_.empty()) return okStatus();
+    auto held = holdKeyRing(file_, fileWait_);
+    if (!held.ok()) return held.error();
+    if (holdsLess(held.value().ledger, ledger_, forRequest))
+        return bad("keyring.ledger_changed", "the key list is older than what this program has seen (a key or an amount is missing); it was left as it is");
+    ledger_ = std::move(held.value().ledger);
+    lock = std::move(held.value().lock);
+    return okStatus();
+}
 KeyRingLedger KeyRingSession::snapshot() const {
     std::lock_guard<std::mutex> g(m_);
     return ledger_;
@@ -682,36 +774,46 @@ Status mutateAndPersist(KeyRingLedger& ledger, const std::function<Status(const 
 
 // An answer's cost, or a key's credit mark, that is not on disk: the ledger still holds the reservation, but this session
 // no longer knows what the keys have left, so it sends nothing more.
-Status KeyRingSession::blockWhenUnsavedLocked(Status s) {
+Status KeyRingSession::blockWhenUnsavedLocked(Status s, const std::string& what, const std::string& outcome) {
     if (!s.ok() && unsaved_.empty()) {
-        unsaved_ = s.error().message;
-        noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: the cost of a request could not be recorded: " + unsaved_ +
-                                                         ". Its worst case stays reserved. Start again to continue."});
+        unsaved_ = keyRingReason(s.error());
+        noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: " + what + " could not be recorded: " + unsaved_ + ". " + outcome +
+                                                         (file_.empty() ? "Start again to continue." : "The run was stopped.")});
     }
     return s;
 }
 
 Status KeyRingSession::add(const std::string& label, std::int64_t capMicros, bool ownerOverride) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return addKey(l, label, capMicros, ownerOverride); });
 }
 Status KeyRingSession::setKeyCap(const std::string& label, std::int64_t capMicros, bool ownerOverride) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return setCap(l, label, capMicros, ownerOverride); });
 }
 Status KeyRingSession::clearKeyExhausted(const std::string& label) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return clearExhausted(l, label); });
 }
 
 Status KeyRingSession::recordTerms(const std::string& label, const std::string& version, const std::string& source) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     const std::string at = clock_();
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return setKeyTerms(l, label, version, source, at); });
 }
 
 Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
     std::lock_guard<std::mutex> g(m_);
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, false); !s.ok()) return s;
     RingKey* k = ledger_.find(label);
     if (!k || k->removed) return bad("keyring.unknown_label", "no key with this label is in the ring");
     if (auto r = vault.remove(label); !r.ok()) return r.error();
@@ -758,6 +860,14 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
     if (!unsaved_.empty())
         return Result<std::string>::fail("keyring.ledger_unsaved", "the cost of an earlier request could not be recorded: " + unsaved_ +
                                                                        "; nothing was sent. Start again, so that the ledger is read again");
+    if (refused_) return *refused_;
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, true); !s.ok()) {
+        const std::string reason = keyRingReason(s.error());
+        refused_ = Error{s.error().code, reason + "; this request was not sent"};
+        noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: " + reason + ". The run was stopped; this request was not sent."});
+        return *refused_;
+    }
     const RolloverDecision d = decideRollover(ledger_, RolloverTrigger::Preflight, worst, has_);
     if (d.action != RolloverDecision::Action::Stop) {  // MG-3528: the key to reserve on needs its terms; nothing changes
         const std::string target = d.action == RolloverDecision::Action::Rollover ? d.to : ledger_.active;
@@ -796,6 +906,7 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
         if (d.action != RolloverDecision::Action::Stop) l.find(l.active)->reservedMicros += worst;
         return okStatus();
     });
+    if (!s.ok() && !file_.empty()) return Result<std::string>::fail(s.error().code, keyRingReason(s.error()) + "; this request was not sent");
     if (!s.ok()) return Result<std::string>::fail(s.error().code, s.error().message + (s.error().code == "keyring.ledger_write" ? " or sent" : ""));
     for (auto& n : skipped) noticeLocked(std::move(n));
     if (rec) recordLocked(*rec, d.action == RolloverDecision::Action::Stop ? "stop" : "rollover");
@@ -815,15 +926,35 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
 }
 
 Status KeyRingSession::settle(const std::string& label, std::int64_t worst, std::optional<std::int64_t> charged, bool released, bool keepReserved) {
-    std::lock_guard<std::mutex> g(m_);
     if (keepReserved) return okStatus();  // the reservation is on disk since the preflight
+    const std::int64_t booked = released ? 0 : std::max<std::int64_t>(0, charged.value_or(worst)), extra = booked - worst;
+    ExtraRecord record;
+    if (extra > 0) {
+        std::lock_guard<std::mutex> g(m_);
+        record = extraRecord_;
+    }
+    // MG-5239 FR-026: only the part above the reservation can go missing, so it is kept elsewhere first. Outside this session's lock: the
+    // paid client takes its own locks before this one.
+    const bool kept = record && record(label, extra, false).ok();
+    const Status s = settleOnFile(label, worst, booked, kept);
+    if (kept && s.ok()) (void)record(label, extra, true);  // not noted: the next run books it once more, never too little
+    return s;
+}
+
+Status KeyRingSession::settleOnFile(const std::string& label, std::int64_t worst, std::int64_t booked, bool extraKept) {
+    std::lock_guard<std::mutex> g(m_);
+    const std::string onKey = " on key \"" + label + "\"";
+    const std::string outcome = booked > worst ? formatMicrosUsd(booked - worst) + (extraKept ? " are not yet counted" : " are not counted") + onKey + (extraKept ? "; the next paid run counts them first. " : ". ")
+                                               : "Its worst case stays reserved" + (file_.empty() ? std::string() : onKey) + ". ";
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, true); !s.ok()) return blockWhenUnsavedLocked(s, "the cost of a request", outcome);
     return blockWhenUnsavedLocked(mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k) return bad("keyring.unknown_label", "no key with this label is in the ring");
         k->reservedMicros = std::max<std::int64_t>(0, k->reservedMicros - worst);
-        if (!released) k->spentMicros += std::max<std::int64_t>(0, charged.value_or(worst));
+        k->spentMicros += booked;
         return okStatus();
-    }));
+    }), "the cost of a request", outcome);
 }
 
 // MG-871 behaviour: no carry-over (the MG-1377 overload with confirmedUnprocessed false stores none and changes nothing else).
@@ -845,6 +976,10 @@ std::string nextCarryoverId(const KeyRingLedger& l) {
 
 Status KeyRingSession::creditExhausted(const std::string& label, const std::string& requestSha256, std::int64_t worst, bool confirmedUnprocessed) {
     std::lock_guard<std::mutex> g(m_);
+    const std::string what = file_.empty() ? "the cost of a request" : "key \"" + label + "\" has no credit left, and this";
+    const std::string outcome = file_.empty() ? "Its worst case stays reserved. " : "";
+    std::shared_ptr<void> file;
+    if (auto s = takeFileLocked(file, true); !s.ok()) return blockWhenUnsavedLocked(s, what, outcome);
     std::optional<RolloverRecord> rec;
     RolloverDecision d;
     bool full = false;
@@ -883,7 +1018,7 @@ Status KeyRingSession::creditExhausted(const std::string& label, const std::stri
         }
         return okStatus();
     });
-    if (!s.ok()) return blockWhenUnsavedLocked(s);
+    if (!s.ok()) return blockWhenUnsavedLocked(s, what, outcome);
     if (rec) recordLocked(*rec, isStopReason(rec->reason) ? "stop" : "rollover");
     if (full)  // said, never silent: the send below this call has only the provider's refusal to return
         noticeLocked(KeyRingNotice{"carryover_full", "The list of requests that a Claude key refused for credit is full (" +
@@ -905,8 +1040,48 @@ std::optional<Carryover> KeyRingSession::openCarryover(const std::string& reques
 // ---------------- decorator ----------------
 namespace {
 thread_local std::string t_lastUsedLabel;  // MG-1337
+
+struct UnderWay {
+    const std::string& label;
+    std::int64_t worst;
+    const PreflightEstimate& reserved;
+    const PriceTable& prices;
+    const std::string& asked;
+    bool mock;
+};
+thread_local const UnderWay* t_underWay = nullptr;
+
+struct KeyCharge {
+    std::optional<std::int64_t> micros;  // the priced usage; empty when no usage or no price is known
+    KeyRingCost cost = KeyRingCost::ChargeWorst;
+};
+// What the key pays for an answer. MG-4969, MG-5240, MG-5239: the price of the model that answered; what isn't known is booked at the
+// highest it could have cost.
+KeyCharge chargeFor(const UnderWay& u, const StructuredResponse& resp) {
+    KeyCharge c;
+    if (!resp.usage.reported && !resp.ok) c.cost = keyRingCostWithoutUsage(resp.failure);
+    if (c.cost == KeyRingCost::Release) return c;
+    const bool nameMissing = resp.model.empty() && !u.mock && (resp.ok || resp.usage.reported);
+    const AnswerBooking b = bookAnswer(u.reserved, resp.usage, u.prices, u.asked, resp.model, nameMissing);
+    if (resp.usage.reported && !b.priceUnknown) {
+        c.micros = chargedMicros(b.cost.amount);
+    } else if (b.cost.amount > u.reserved.cost.amount) {
+        c.micros = std::max(u.worst, worstMicros(b.cost.amount));
+        c.cost = KeyRingCost::ChargeWorst;
+    }
+    return c;
+}
 }  // namespace
 std::string keyRingLastUsedLabel() { return t_lastUsedLabel; }
+std::optional<KeyRingRequest> keyRingRequestUnderWay() {
+    if (!t_underWay) return std::nullopt;
+    return KeyRingRequest{t_underWay->label, t_underWay->worst};
+}
+std::int64_t keyRingAboveReservation(const StructuredResponse& answer) {
+    if (!t_underWay) return 0;
+    const KeyCharge c = chargeFor(*t_underWay, answer);
+    return c.micros && c.cost == KeyRingCost::ChargeWorst ? std::max<std::int64_t>(0, *c.micros - t_underWay->worst) : 0;
+}
 
 StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     t_lastUsedLabel.clear();  // MG-1337
@@ -923,29 +1098,20 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
         return failedResponse(*this, makeFailure(label.error().code == "keyring.terms_missing" ? FailureKind::PolicyRefused : FailureKind::SpendLimit,
                                                  label.error().code, label.error().message));
     t_lastUsedLabel = label.value();  // MG-1337: the key this request is reserved on
-    StructuredResponse resp = inner_.send(req);  // exactly one call; never repeated here
+    const UnderWay underWay{label.value(), worst, pre, prices_, req.model, inner_.isMock()};
+    StructuredResponse resp;
+    {
+        struct Mark {  // also when the call throws
+            explicit Mark(const UnderWay* now) : before(std::exchange(t_underWay, now)) {}
+            ~Mark() { t_underWay = before; }
+            const UnderWay* before;
+        } mark(&underWay);
+        resp = inner_.send(req);  // exactly one call; never repeated here
+    }
     // Every key loaded in this process is a registered session secret; a failure text never carries one onward.
     if (!resp.ok) resp.failure.message = redactText(resp.failure.message, PrivacyPolicy{});
     const std::string& used = label.value();
-    std::optional<std::int64_t> charged;  // the priced usage; empty when no usage or no price is known
-    KeyRingCost cost = KeyRingCost::ChargeWorst;
-    if (resp.usage.reported) {
-        // MG-4969: the price of the model that answered. Without that price, or without a name from a real connection, the cost
-        // can't be known and the worst case is booked.
-        const bool unnamed = resp.model.empty() && !inner_.isMock();
-        const CostEstimate asked = estimateCost(resp.usage, prices_, req.model);
-        const CostEstimate c = unnamed ? CostEstimate{} : estimateCost(resp.usage, prices_, billedModel(prices_, req.model, resp.model));
-        if (c.known) charged = chargedMicros(c.amount);
-        else if (asked.known) charged = std::max(worst, chargedMicros(asked.amount));
-    } else if (!resp.ok) {
-        cost = keyRingCostWithoutUsage(resp.failure);
-    }
-    // MG-5240: a count that could be read shows that the answer cost more than what was held: that much is charged.
-    if (!resp.usage.reported && cost != KeyRingCost::Release)
-        if (const auto more = worstCaseWith(pre, resp.usage, prices_, req.model).cost; more.known && more.amount > pre.cost.amount) {
-            charged = std::max(worst, worstMicros(more.amount));
-            cost = KeyRingCost::ChargeWorst;
-        }
+    const auto [charged, cost] = chargeFor(underWay, resp);
     // A write that fails here never loses the answer: the session remembers it, says so in a notice, keeps the worst case
     // reserved and refuses the next request (keyring.ledger_unsaved) until the program is started again.
     (void)session_.settle(used, worst, charged, cost == KeyRingCost::Release, cost == KeyRingCost::KeepReserved);

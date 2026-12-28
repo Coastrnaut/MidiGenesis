@@ -193,6 +193,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     if (pe.error != QJsonParseError::NoError || !doc.isObject()) return malformed("invalid JSON response");
     const auto root = doc.object();
     out.usage = usageOf(root);
+    out.model = root["model"].toString().toStdString();  // MG-5239 FR-030: before the checks; a refused answer costs its model's price too
     if (root["type"].toString() != "message" || !root["content"].isArray()) return malformed("response is not a message with content");
     std::string text;
     std::vector<Json> blocks;  // MG-1214: thinking, redacted_thinking, text and tool_use blocks in order
@@ -221,7 +222,6 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     out.text = text;
     out.stopReasonRaw = root["stop_reason"].toString().toStdString();
     out.stopReason = mg::ai::parseStopReason(out.stopReasonRaw);
-    out.model = root["model"].toString().toStdString();
     out.requestId = root["request_id"].toString().toStdString();
     if (out.stopReason == mg::ai::StopReason::Refusal) {
         const auto d = root["stop_details"].toObject();
@@ -417,6 +417,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     if (auto f = transportFailure(res)) {
         auto r = failedResponse(*this, *f);
         r.requestId = headerRequestId;
+        r.model = accumulator.model();  // MG-5239 FR-030: a stream names it first; empty otherwise
         r.refusedText = accumulator.arrivedText();  // MG-4260 FR-033: a stream that broke, stalled or was stopped
         // MG-4260 FR-007 (lead, 2026-12-23): without streaming, the body as far as it came (a broken connection, a
         // timeout, a cancel, a body over the size limit) is handed over to be shown, marked as not complete; it is never

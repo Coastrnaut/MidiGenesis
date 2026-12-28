@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "midigenesis/core/record_append.h"
+
 namespace mg::gui {
 
 namespace {
@@ -148,6 +150,12 @@ void KeysPanel::refresh() {
     for (const auto& r : led.rollovers) log_->addItem(QString::fromStdString(r.at + "  " + mg::ai::rolloverNoticeText(r)));
 }
 
+// A busy file and a lock that can't be made have their own sentence.
+static QString ringFileText(const mg::Error& e) {
+    if (e.code == "keyring.ledger_busy" || e.code == "keyring.lock_failed") return QString::fromStdString(e.message);
+    return KeysPanel::tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(e.code));
+}
+
 bool KeysPanel::recordNamed() {
     if (!ledgerPath_.isEmpty()) return true;
     setStatus(tr("There is no key-ring record to change (a test run gets none); nothing was changed."));
@@ -159,9 +167,9 @@ void KeysPanel::addFromClipboard() {
     const std::string label = label_->text().trimmed().toStdString();
     if (auto s = mg::ai::validateKeyLabel(label); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
     if (!vault_) return setStatus(tr("No secure key store is available."));
-    auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
-    if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    auto next = l.value();
+    auto held = mg::ai::holdKeyRing(ledgerPath_.toStdString(), mg::kWindowRecordWait);  // until this change is saved
+    if (!held.ok()) return setStatus(ringFileText(held.error()));
+    auto& next = held.value().ledger;
     const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
     if (auto s = mg::ai::addKey(next, label, cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
     std::string secret = clipboard_ ? clipboard_().toStdString() : std::string();
@@ -202,6 +210,7 @@ void KeysPanel::removeSelected() {
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
     const std::string path = ledgerPath_.toStdString();
     mg::ai::KeyRingSession session(l.value(), [path](const mg::ai::KeyRingLedger& x) { return mg::ai::saveKeyRingLedger(path, x); });
+    session.followFile(path, mg::kWindowRecordWait);  // from here, not while the question is open
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
     if (auto s = session.removeKey(label.toStdString(), *vault_); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
@@ -215,9 +224,9 @@ void KeysPanel::setCapSelected() {
     if (!recordNamed()) return;
     const QString label = selectedLabel();
     if (label.isEmpty()) return setStatus(tr("Select a key to set its cap."));
-    auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
-    if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    auto next = l.value();
+    auto held = mg::ai::holdKeyRing(ledgerPath_.toStdString(), mg::kWindowRecordWait);  // until this change is saved
+    if (!held.ok()) return setStatus(ringFileText(held.error()));
+    auto& next = held.value().ledger;
     const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
     if (auto s = mg::ai::setCap(next, label.toStdString(), cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
     if (auto s = mg::ai::saveKeyRingLedger(ledgerPath_.toStdString(), next); !s.ok())
