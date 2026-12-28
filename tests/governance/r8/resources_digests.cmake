@@ -65,7 +65,7 @@
 # Re-pinned for MG-2422, MG-4850 and MG-4866: menu and window letters as the windows have them; the closing question "A factory run is
 # going" is gone. Earlier value:
 #   285205fb9ea1879f7ce3f075b2006e8fd8aa2fccb42db54d20ca3307f77c4429
-# Re-pinned for the window that chooses the folder for new songs (Settings > Advanced, MG-5234). Earlier value of resources/ux/ia-catalogue.json:
+# Re-pinned for the window that chooses the folder for new songs (Settings > Advanced, MG-5250). Earlier value of resources/ux/ia-catalogue.json:
 #   46ad58783ff88e5406726b4d5be9f0a3eb9e2ea24186c7868b683b4ea58c935d
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
