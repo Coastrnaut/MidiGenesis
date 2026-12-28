@@ -804,7 +804,9 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     auto refused = [&](ProviderFailure f) {
         f.usage = out.usage;
         f.usage.reported = false;
-        return failedResponse(*this, std::move(f));
+        auto r = failedResponse(*this, std::move(f));
+        r.model = out.model;  // MG-5239 FR-030: it costs this model's price all the same
+        return r;
     };
     auto malformed = [&](const std::string& m) { return refused(makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
     QJsonParseError pe;

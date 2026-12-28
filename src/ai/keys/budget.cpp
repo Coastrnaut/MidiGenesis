@@ -907,7 +907,13 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     const std::string billed = billedModel(prices_, planned, r.model);
     const bool priceUnknown = r.usage.reported && !planned.empty() &&
                               (r.model.empty() ? expectName_ || !learnedModel_.empty() : billed != planned && !estimateCost(r.usage, prices_, billed).known);
-    const std::string& model = priceUnknown || billed == planned ? planned : priced;
+    // MG-5239 FR-030: without a usage the worst case counts, at the higher price of the two: never less than was held.
+    const auto worstAt = [&](const std::string& m) { return worstCaseWith(preflightEstimate(req, prices_, m), r.usage, prices_, m).cost; };
+    const auto heldIsMore = [&] {
+        const CostEstimate asked = worstAt(planned), served = worstAt(priced);
+        return asked.known && served.known && asked.amount > served.amount;
+    };
+    const std::string& model = priceUnknown || billed == planned || (!r.usage.reported && heldIsMore()) ? planned : priced;
     AttemptRecord a;
     a.retryIndex = retryIndex;
     a.model = model;

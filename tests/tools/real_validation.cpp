@@ -617,6 +617,7 @@ struct Booking {
     double usd = 0;
     bool priceUnknown = false;  // the answer named no model, or one without a known price for a prompt of this size
     bool dearer = false;        // another model answered, and it costs more than the asked one
+    bool cheaper = false;       // another model answered, and none of its prices is higher
 };
 Booking bookedFor(const ai::StructuredRequest& req, const ai::StructuredResponse& r, double worst, const std::string& asked, bool mock) {
     if (!r.usage.reported && !r.ok && ai::failedBeforeSending(r.failure)) return {};
@@ -632,17 +633,17 @@ Booking bookedFor(const ai::StructuredRequest& req, const ai::StructuredResponse
     for (const auto& [name, price] : claudePrices())
         if (price.maxPromptTokens == 0 || prompt <= price.maxPromptTokens) (void)prices.set(modelPrice(name, price));
     const ai::AnswerBooking b = ai::bookAnswer(held, r.usage, prices, asked, r.model, r.model.empty() && !mock && (r.ok || r.usage.reported));
-    return {b.cost.amount, b.priceUnknown, b.dearer};
+    return {b.cost.amount, b.priceUnknown, b.dearer, !b.priceUnknown && !b.dearer && ai::billedModel(prices, asked, r.model) != asked};
 }
 // MG-5239 FR-024, FR-025 (ruling 469): after an answer of a dearer model, or of one whose price isn't known, the whole run sends nothing
 // more: the next request would be reserved at too low a price.
 std::atomic<bool> g_otherModel{false};
-void stopForOtherModel(const std::string& asked, const std::string& served, const Booking& b) {
+void stopForOtherModel(const std::string& asked, const std::string& served, const Booking& b, bool usable) {
     g_otherModel = true;
     const std::string who = served.empty() ? "the answer names no model" : ai::boundedRedacted(served, ai::kRecordIdBytes) + " answered";
-    std::fprintf(stderr, "real.other_model: this run asked for %s, and %s%s %s USD were booked for the answer%s. The answer is kept; the run was stopped\n",
+    std::fprintf(stderr, "real.other_model: this run asked for %s, and %s%s %s USD were booked for the answer%s. The answer %s; the run was stopped\n",
                  asked.c_str(), who.c_str(), b.priceUnknown ? ": cost unknown." : ", which costs more.", usd6(b.usd).c_str(),
-                 b.priceUnknown ? ", at the highest known price or as reserved" : "");
+                 b.priceUnknown ? ", at the highest known price or as reserved" : "", usable ? "is kept" : "could not be used");
 }
 struct WireState {
     std::mutex m;
@@ -1505,8 +1506,9 @@ public:
             s_->halted = true;
             s_->haltReason = r.ok ? "stop_reason " + r.stopReasonRaw : r.failure.code;
         }
-        if ((booking.dearer || booking.priceUnknown) && (r.ok || truncated || r.usage.reported)) {  // MG-5239 FR-024
-            stopForOtherModel(s_->model, r.model, booking);
+        // MG-5239 FR-024, FR-030: an answer; an error of the service names no model.
+        if ((booking.dearer || booking.priceUnknown) && (r.ok || r.usage.reported || !r.model.empty())) {
+            stopForOtherModel(s_->model, r.model, booking, r.ok || truncated);
             s_->halted = true;
             s_->haltReason = "real.other_model";
         }
