@@ -39,9 +39,12 @@
 - **Plant**: a patch that turns a failed read into an empty list must turn the unreadable-ledger test red.
 
 ## R6. MG-4735's resumeInNewWindow
-- **Decision**: that test asserts that a new window counts from zero ("used 2 since this window opened"), which is the fault this
-  feature closes. Its expectations change in this feature: the new window's first request is refused by the song total, and the
-  sentence names the song's total. Recorded as a change of a passed feature's test, named in the commit and in converge.
+- **Decision**: the span is bound only for a destination paid per request (the factory's paidDestination, MG-4379), so a model on
+  this computer goes as before (FR-008). MG-4735's tests send to Claude at 127.0.0.1, which is not paid per request: their
+  expectations, resumeInNewWindow's "used 2 since this window opened" included, stay as they are. This feature's window tests use
+  a paid address (the MOCK still answers).
+- **Alternatives**: binding the span for every destination (would change MG-4735's passed tests, and hold back free local requests
+  when an earlier row can't be read, against US2 AS3).
 
 ## R7. Known limits (not built)
 - Songs without a workspace (no stored ledger): the window's own count only. Follow-up proposed.

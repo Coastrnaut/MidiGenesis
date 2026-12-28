@@ -138,8 +138,9 @@ is sent, with its reason; the stand-in counts 0 requests.
   the provider kind) count for their kind.
 - **FR-011**: A reservation made ahead of an explicit send (MG-494) MUST meet the same check when it is made.
 - **FR-012**: No sentence a person sees may advise opening the studio again to start a new count.
-- **FR-013**: The test of MG-4735 that expects a new window to count from zero (resumeInNewWindow) MUST be changed to expect the
-  song's total; this is the fault this feature closes, named in the commit and in converge.
+- **FR-013**: The song's total MUST be checked only for a destination that is paid per request (FR-008). MG-4735's window tests,
+  which send to Claude at this computer's address (not paid per request), therefore keep their expectations, resumeInNewWindow
+  included; this feature's own window tests use a paid address.
 - **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,
   words, what it said before) before it joins.
 

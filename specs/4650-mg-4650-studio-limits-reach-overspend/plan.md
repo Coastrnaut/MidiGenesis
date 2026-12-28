@@ -60,7 +60,7 @@ tests/core_standalone/budget_limits_check.cpp     core cases (span)
 tests/orchestration/CMakeLists.txt                their CTest names
 tests/gui/test_mg4650_song_limits.cpp             window cases (restart, two windows, unreadable)
 tests/qt/CMakeLists.txt                           their CTest names
-tests/gui/test_mg4735_one_count.cpp               resumeInNewWindow: its restart now counts the earlier window (see research R6)
+src/qt/provider_factory.cpp, include/midigenesis/qt/provider_factory.h   the span bound only for a paid destination (research R6)
 ```
 
 **Structure Decision**: the check is a ledger rule (one transaction with the reservation, FR-005), so it belongs in the Qt-free

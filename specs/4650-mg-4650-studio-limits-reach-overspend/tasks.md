@@ -77,7 +77,9 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
 
 - [ ] T016 FR-012: limitReachedText's earlier-cost sentence without "or open the studio again to start a new count" in
   src/ai/keys/budget.cpp, and every test that expects the old words updated; plant p12-restart-advice.patch
-- [ ] T017 FR-013: tests/gui/test_mg4735_one_count.cpp resumeInNewWindow expects the song's total after the restart; named in the commit
+- [ ] T017 FR-013: the span bound only for a paid destination in src/qt/provider_factory.cpp (with
+  include/midigenesis/qt/provider_factory.h); backlog.mg_4735.* run unchanged and green; plant p13-free-span.patch (span for every
+  destination) turns backlog.mg_4650.window_free_request_goes red
 - [ ] T018 docs/guides/ai-composer.md: the restart sentence holds for songs with a workspace; known limits (no workspace, test
   batches, no renewal action) named
 - [ ] T019 Words: every new or changed sentence (plan.md §Owner texts 1-4) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md
