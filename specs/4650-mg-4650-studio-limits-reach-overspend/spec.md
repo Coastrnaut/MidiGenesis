@@ -84,7 +84,9 @@ is sent, with its reason; the stand-in counts 0 requests.
 
 1. **Given** the song's stored spending can't be read, **When** a paid request is asked for, **Then** nothing is sent and the
    person is told that the spending of this song can't be read, so nothing paid is sent until it can.
-2. **Given** a request that costs nothing (a local model on this computer, or a stand-in), **When** the ledger can't be read,
+2. **Given** a window that sent one request, **When** the ledger becomes unreadable before its next paid request, **Then** that
+   request is not sent and the reason is told, as in scenario 1.
+3. **Given** a request that costs nothing (a local model on this computer, or a stand-in), **When** the ledger can't be read,
    **Then** it goes as today; only requests that can cost money are held back.
 
 ---
@@ -131,6 +133,13 @@ is sent, with its reason; the stand-in counts 0 requests.
 - **FR-007**: Attempt and audit rows MUST name the MG-483 provider profile id of the provider the send goes to when it can be
   derived; otherwise the provider kind as today.
 - **FR-008**: Nothing in this feature sends, resends or settles a request by itself; requests that cost nothing are unchanged.
+- **FR-010**: The song's total MUST be counted per way, as the window's own count is (MG-4735): requests to Claude count against
+  the Claude limits, requests to a local model against the local model's limits. Rows written before this feature (which name only
+  the provider kind) count for their kind.
+- **FR-011**: A reservation made ahead of an explicit send (MG-494) MUST meet the same check when it is made.
+- **FR-012**: No sentence a person sees may advise opening the studio again to start a new count.
+- **FR-013**: The test of MG-4735 that expects a new window to count from zero (resumeInNewWindow) MUST be changed to expect the
+  song's total; this is the fault this feature closes, named in the commit and in converge.
 - **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,
   words, what it said before) before it joins.
 
@@ -148,8 +157,10 @@ is sent, with its reason; the stand-in counts 0 requests.
 - **SC-001**: With earlier windows' spending planted so that one more request would cross a limit, 0 of 1 such requests is sent
   after a restart, for each of the three limits (requests, tokens, cost).
 - **SC-002**: With the stored spending unreadable, 0 paid requests are sent and the reason is shown, in 1 of 1 attempts.
-- **SC-003**: Two windows of one song sending at once never reserve more than the limit allows (0 of 20 runs over the limit).
+- **SC-003**: Two windows of one song, each asking for one request at the same moment with room for exactly one, never reserve two:
+  0 of 20 runs end with more reserved than the limit allows.
 - **SC-004**: 1 of 1 attempt row and 1 of 1 audit row of a send through a profile name its profile id.
+- **SC-006**: With 1,000 earlier studio periods planted, one reservation still takes under one second.
 - **SC-005**: Each requirement has a planted fault that its own test turns red (record-only limits among them).
 
 ## Assumptions
