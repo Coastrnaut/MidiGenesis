@@ -9,37 +9,21 @@
 **Input**: MG-4704 (reserve; LOST WORK HIGH, audit d451-072 of MG-834). Allocation note:
 `C:/GIT/MidiGenesis-tmp/alloc-after-q.md`, 23:29 entry.
 
-## Background (facts at 3fc1a5524d)
+## Background
 
-Part A, Promote draft:
+Promote draft (Run controls) puts the draft of an AI session into main:
 
-- The studio's Run controls "Promote draft" (`src/gui/studio_shell.cpp:1465-1491`) calls `CollaborativeMode::promote` or
-  `AutonomousMode::promote` (`src/orchestration/collaborative_mode.cpp:463`, `src/orchestration/autonomy/autonomous_mode.cpp:284`),
-  both `promoteDraft` (`collaborative_mode.cpp:214-270`).
-- `promoteDraft` stages the three-way merge (`:224`) but then builds and commits its own request
-  (`:239-248`, `song.commit(req, ...)`), outside `ws::commitMerge` (`src/workspace/selective_merge.cpp:2151-2176`). It
-  therefore:
-  1. never holds on semantic findings (`commitMerge` refuses `ws.merge.semantic` unless they are accepted, `:2154-2163`);
-  2. never records what the merge settled (`rememberMerge`, `:2168-2175`), so a later merge does not know it;
-  3. records a whole-song merge with the draft as second parent even when parts of the draft were left out (locked notes
-     dropped, `StagedMerge::droppedNotes`; the `rest` and `leftOut` lists, `include/midigenesis/workspace/selective_merge.h:98-111`),
-     so the draft counts as merged while those parts were neither shown nor refused (`commitMerge` uses a one-parent
-     partial merge then, `:2165-2171`);
-  4. the studio's success line names only the count taken (`studio_shell.cpp:1488-1491`); `droppedLocked` is counted
-     (`collaborative_mode.cpp:252`) but never shown.
-- The studio's other merge door (Edit > Merge from branch) already commits through `commitMerge`
-  (`src/gui/document.cpp:1217-1229`).
+- It had a way of its own to store the result, beside the one that Edit > Merge from branch uses. So it stored places that break a musical rule
+  without a word, and it didn't note what the merge had settled.
+- When a part of the draft was left out, for example a note that is locked in main, the draft counted as merged all the same. The person only
+  read how many changes were taken, never what was left out.
 
-Part B, author on reopen:
+A reopened session named the wrong maker:
 
-- The coordinator writes each proposal's author (`src/orchestration/coordinator.cpp:1270-1281`, `x["author"]`), and the
-  live approval announces it (`src/gui/composer_session.cpp:876-884`).
-- The saved session record keeps no author: `ws::SessionProposalRecord` (`include/midigenesis/workspace/session_record.h:36-45`)
-  and its JSON (`src/workspace/session_record.cpp:54-64, 104-110`) hold id, role, summary, status, base and candidate only;
-  the record is built at `composer_session.cpp:1090-1110`.
-- After a reopen, `approveRestored` announces the change as made by the session's provider
-  (`composer_session.cpp:933-936`: `aiChangeAuthorLabel(offline, rec.providerMode, "", false)`), so an offline-engine
-  change in a Claude session is credited to Claude, and a provider change in an offline session to the offline engines.
+- The saved session kept no maker for its proposals. After a reopen, every change was announced as made by the session's AI provider,
+  also a change that the offline engines had made, and the other way round.
+
+The code facts behind this are in research.md, "Code facts at 3fc1a5524d".
 
 ## Clarifications
 
@@ -151,6 +135,9 @@ announcement says "offline engines".
 - Conflicts between draft and main that are not about locks: refused `ws.merge.conflicts` as today (message
   unchanged). A conflict over material locked on main is settled by keeping main's material; the part is left out and
   named (FR-002).
+- A conflict and musical findings together: the conflict comes first, nothing is stored and no question is asked. The person settles the conflict
+  with Edit > Merge from branch. That dialog can't accept findings yet (MG-5288), so if the settled merge still has findings, it is held there and
+  main stays as it is. The way on until MG-5288: change the draft or main so that the conflict is gone, then promote again.
 - A draft whose candidate was rejected: refused `ws.promote.rejected` (MG-2011, inside the service, same save) for a
   fast-forward, a full merge and a partial (one-parent) promotion alike (FR-008).
 - The person edited main meanwhile without saving: refused `ws.edits.unsaved` before staging, as today.
@@ -161,21 +148,28 @@ announcement says "offline engines".
 
 ### Functional Requirements
 
-- **FR-001**: Promote draft MUST commit through the shared merge commit, so a merge that leaves draft parts out is stored
-  as a partial merge (one parent, settled items remembered). Given main moved and the draft changes a note locked on main,
-  When the person promotes, Then the new version has one parent and the note is unchanged. Planted-fault test: committing
-  with the draft as second parent again turns the partial-merge case of `core.collaborative_mode` red.
+Words used below: a *partial merge* is a merge that left parts of the draft out. Its version names only main as the version it came from
+("one parent"), so the draft still counts as not fully merged. A full merge names main and the draft ("two parents").
+
+- **FR-001**: Promote draft MUST store its result in the same way as Edit > Merge from branch. When parts of the draft are left out, main gets a
+  partial merge, and what was settled is remembered. Given main moved and the draft changes a note locked on main,
+  When the person promotes, Then the new version has one parent and the note is unchanged. Planted-fault test: naming
+  the draft as second parent all the same turns the partial-merge case of `core.collaborative_mode` red.
 - **FR-002**: The promotion summary and the studio success line MUST name the parts left out (locked notes and other
-  left-out items) with their reason (owner wording for the new line). Given FR-001's case, When the promotion ends, Then
-  the line names the left-out note. Planted-fault test: dropping the left-out list from the summary turns the check red.
-- **FR-003**: Promote draft MUST refuse semantic findings with `ws.merge.semantic` and store nothing. Given a draft whose
+  left-out items) with their reason (owner wording for the new line). Notes are named by track and bar, once for all notes with the same
+  reason: "track 10 (Bass) bar 3, 1 change (locked)", as Edit > Merge from branch names them. Given FR-001's case, When the promotion ends, Then
+  the line names the left-out note. Tests: `core.collaborative_mode` (the summary) and
+  `TestJourneyFollowups::promoteNamesWhatIsLeftOut` (the line in the window). Planted-fault test: dropping the left-out list from the summary
+  turns both red.
+- **FR-003**: Promote draft MUST NOT store places that break a musical rule (findings: parallel fifths or octaves, two parts in each other's register, a
+  worse chord fit) unless the person said yes to them (FR-011). Without the yes it is refused with `ws.merge.semantic` and nothing is stored. Given a draft whose
   merge has a semantic finding, When the person promotes, Then it is refused and main's head is unchanged. Planted-fault
-  test: passing `acceptSemantic` from promote without the person's yes turns the semantic case red.
-- **FR-004**: The stored promotion MUST still carry decision kind Promote with the person's rationale, and a
-  fast-forward MUST still equal the draft exactly with the draft as second parent. Given main unmoved, When the person
+  test: accepting the findings without the person's yes turns the semantic case red.
+- **FR-004**: The stored promotion MUST still be recorded as a promotion ("Promote") with the person's reason. When main has not changed since
+  the draft began, main's new version MUST equal the draft exactly and name the draft as its second parent. Given main unmoved, When the person
   promotes, Then main's content hash equals the draft's and the decision is Promote. Planted-fault test: recording a
   Merge decision turns a new decision-kind case in `core.collaborative_mode` red (that check has no decision case today).
-- **FR-005**: The merge record MUST remember a promotion like any merge, so a later merge of the same draft offers only
+- **FR-005**: A promotion MUST be remembered like any merge, so a later merge of the same draft offers only
   what is left. Given FR-001's promotion and the note unlocked, When the draft is merged again, Then only the left-out
   change is offered. Planted-fault test: skipping the remembered merge turns this case red (all items offered again).
 - **FR-006**: The saved composer session record MUST keep each proposal's author (kind, provider, model label, mock), and
@@ -200,7 +194,8 @@ announcement says "offline engines".
 - **FR-010** (judge 2026-12-26): A proposal author longer than the saved record accepts MUST be cut when it is written
   (kind 64 bytes, provider and model 128 bytes, at a whole character), never make the saved session unreadable. Given a
   model name of more than 128 bytes, When the session is saved and read back, Then it loads with the name cut.
-  Planted-fault test: writing the full name again makes the record refuse with `ws.session.field`.
+  Test: `core.mg4207_session_record_standalone` (a model name of 130 bytes). Planted-fault test: writing the full name again turns it red
+  (the record refuses with `ws.session.field`).
 - **FR-011** (area run 2026-12-28): When musical findings hold a promotion, Promote draft MUST name every place in plain
   words (the first 12, then how many more) and ask the person, with No as the default. The question also says what stays
   unchecked: nothing checks how the places sound, and a later promotion doesn't name them again. Only a yes stores the
@@ -222,7 +217,7 @@ announcement says "offline engines".
 - **SC-001**: In 100% of tested promotions where draft parts are left out, the result is a one-parent version and every
   left-out part is named to the person.
 - **SC-002**: Promote draft and Edit > Merge from branch give the same stored content for the same draft and main in
-  100% of tested cases (apart from the decision kind).
+  100% of tested cases (apart from the decision kind). Test: `core.collaborative_mode`, checkSameAsMergeFromBranch (same content hash).
 - **SC-003**: Every proposal approved after a reopen is announced with the maker recorded when it was staged (100% of
   tested records written after the change).
 

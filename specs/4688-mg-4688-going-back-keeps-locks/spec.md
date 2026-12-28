@@ -9,28 +9,16 @@
 **Input**: MG-4688 (reserve; LOST WORK HIGH, audit d451-060 of MG-391). Allocation note:
 `C:/GIT/MidiGenesis-tmp/alloc-after-q.md`, 23:17 entry.
 
-## Background (facts at 3fc1a5524d)
+## Background
 
-- MG-391's clarification says a lock bypass is "any change to locked material ... by anything but the person's
-  explicit lock change", including "restores of unlocked content over locked material", which "are all refused or
-  surface as conflicts" (`specs/391-mg-391-history-integration/spec.md:30-32`, scenario `:74-75`).
-- The service treats restore, undo and redo as "going back" (`src/workspace/service.cpp:627-630`). Going back may change
-  the lock summary (`:643`; `src/workspace/lock_rule.cpp:117`). Every lock the target version does not have is then
-  exempt from the locked-material check (`lock_rule.cpp:123`, `LockDelta::exempt` at `:95-100`), and the "heard as
-  before" check is skipped (`lock_rule.cpp:144`).
-- Result: when the version gone back to does not lock a note, track, chord or section that is locked now, going back
-  removes the lock and changes or deletes that material in one step. Example (restore): r1 note N = A unlocked; r2 N = B;
-  r3 lock N. Restoring r1 sets N = A and unlocks it. Example (stale undo): r1 N = B unlocked; r2 the person restores r0
-  where N = A is locked. Undo of r2 goes back to r1 and silently changes the locked N from A to B.
-- MG-1226 FR-007 (`specs/1226-mg-1226-lock-override-records-the-real-actor/spec.md:119-121`) accepts such a combined
-  "clear and change" from "a person in the studio, or a command line with the override", and its test asserts that the
-  studio person's restore changes the locked pitch (`tests/core_standalone/workspace_lock_override_actor_check.cpp:168-173`).
-  This conflicts with MG-391; see Clarifications.
-- The history-integration gate run checks only the one note on main and only while it exists
-  (`tests/core_standalone/workspace_history_integration_check.cpp:443-445`). Its random restore may reach the empty first
-  version (`:361`), which deletes the locked note without failing the run.
-- The studio shows an undo or redo refusal as "Nothing was undone: <reason>." / "Nothing was redone: <reason>."
-  (`src/gui/document.cpp:784-787`).
+- A person can lock notes, chords, tracks and sections, so that nothing but their own unlocking changes them (MG-391).
+- Undo, redo and restore ("going back") bring back an earlier version. If that version was made before the lock, going back took the lock
+  away and changed the locked material in one step, and nobody was told.
+- MG-1226 allowed exactly that for the person in the studio, and one of its tests expected it. MG-391 forbids it. The clarifications say
+  which one holds.
+- The random test run of the history only looked at one locked note, so it could not find the fault.
+
+The code facts behind this are in research.md, "Code facts at 3fc1a5524d".
 
 ## Clarifications
 
@@ -173,7 +161,7 @@ the step was the person's explicit unlock (or a command line with the override),
 - **FR-006**: The refusal message MUST name the locked material (as other lock refusals do) and say the way on (owner
   wording). For a restore it says: unlock it first, then restore again. For undo and redo it says that this step cannot
   be undone (redone) while the material is locked, and that to go further back the person unlocks it and restores the
-  version they want from History (an unlock is a new step, so Undo would only take the unlock back and Redo would lose its
+  version they want with Edit > Restore version... (an unlock is a new step, so Undo would only take the unlock back and Redo would lose its
   list; research recheck 2026-12-25). Given the FR-001 refusal, When its message is read, Then it names N and the way on
   for its kind. Planted-fault test: a message without the material's name fails the check.
 - **FR-007**: The history-integration gate run MUST assert after every step that material locked before a step is

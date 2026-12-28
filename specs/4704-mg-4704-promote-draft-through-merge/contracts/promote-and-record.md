@@ -22,7 +22,8 @@ name them again. Your yes is for these places in this version of the draft only.
 After No: `Not promoted: you kept main as it is because of the places that may sound wrong. Main is unchanged.`
 
 Studio line, draft for owner wording: `main has one new version: draft <name> merged (<n> change(s) taken; main edits
-kept; left out: <items>); the draft is kept.`
+kept; left out: <items>); the draft is kept.` Items of one reason are named together: `track 10 (Bass) bar 3, 1 change (locked)`;
+several reasons are separated by a semicolon.
 
 ## Saved session record (`proposals[]`)
 

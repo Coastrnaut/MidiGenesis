@@ -1,6 +1,7 @@
 # Data model: MG-4871
 
-No new records. One approval stores together, in one commit:
+One new event, `plan.llm.run`: this plan's generation has begun. It holds the event schema and the plan attempt, is written once for each
+attempt by `noteRunStarted`, and a second call writes nothing. Otherwise no new records. One approval stores together, in one commit:
 
 | Record | Written by | Notes |
 |---|---|---|
@@ -12,4 +13,4 @@ No new records. One approval stores together, in one commit:
 | Queued→Ready transitions of tasks without prerequisites | transitionIn | system actor |
 
 States of a proposal: Proposed/OfflineFallback → Adopted (all of the above) → Adopted with a run (a task started, an
-attempt stored, a tool turn recorded on one of its tasks, or a composer resume record naming the session). "Adopted, no run" is the state that `resumeApproved` serves.
+attempt stored, a tool turn recorded on one of its tasks, a composer resume record naming the session, or the event `plan.llm.run`). "Adopted, no run" is the state that `resumeApproved` serves.

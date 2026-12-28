@@ -1,6 +1,6 @@
-# Kept-Output and Budget Requirements Quality Checklist: MG-4708
+# Kept-Output and Budget Requirements Quality Checklist: MG-4723
 
-**Purpose**: Unit tests for the requirements of MG-4708 (unmerged paid answers kept; worst-case reservation; settle cap)
+**Purpose**: Unit tests for the requirements of MG-4723 (moved here with its part from MG-4708, 2026-12-28; unmerged paid answers kept; worst-case reservation; settle cap)
 **Created**: 2026-12-24
 **Feature**: [spec.md](../spec.md)
 
