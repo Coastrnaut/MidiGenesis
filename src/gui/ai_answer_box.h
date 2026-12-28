@@ -3,6 +3,8 @@
 // answer is stored, saves it as a file when the person asks, and asks before a paid answer, or one that nobody could use, is
 // lost. An answer that was not used (MG-3939) is shown, and can be hidden, copied and deleted. The box never
 // stores anything by itself. Rules: specs/4260-mg-4260-ai-new-song-kept-with-remarks/data-model.md.
+// MG-5292: the Session tab and Compose with AI show an answer here that the song could not store.
+#include <QPointer>
 #include <QString>
 #include <QWidget>
 
@@ -75,6 +77,7 @@ public:
     void setSavePathRunner(SavePathRunner runner) { savePathRunner_ = std::move(runner); }
 
 signals:
+    void aboutToAsk();                 // MG-5292: the question whether the answer may be lost comes next; its tab comes to the front
     void said(const QString& status);  // what Copy and Delete did
     void saved(const QString& file);   // save() wrote it
 
@@ -103,5 +106,25 @@ private:
     QPlainTextEdit* text_ = nullptr;
     QPushButton *save_ = nullptr, *show_ = nullptr, *copy_ = nullptr, *delete_ = nullptr;
 };
+
+// MG-5292: a tab whose service `keeper` holds an answer that nothing could store. The box shows it, Delete drops it there too, and the
+// service asks the box before its next request to a model.
+template <class Keeper>
+void showUnstoredAnswer(AiAnswerBox* box, Keeper* keeper) {
+    const auto show = [box, keeper] {
+        box->clear();
+        if (const auto& answer = keeper->unstoredAnswer()) {
+            box->setAnswer(*answer);
+            box->setUnused();
+            box->setCopyNote(keeper->unstoredAnswerNote());
+        }
+    };
+    QObject::connect(keeper, &Keeper::unstoredAnswerChanged, box, show);
+    QObject::connect(box, &AiAnswerBox::said, keeper, [box, keeper] {
+        if (!box->hasAnswer()) keeper->dropUnstoredAnswer();
+    });
+    keeper->setAnswerDropCheck([box = QPointer<AiAnswerBox>(box)] { return !box || box->mayDrop(AiAnswerBox::Leave::Send); });
+    show();
+}
 
 }  // namespace mg::gui

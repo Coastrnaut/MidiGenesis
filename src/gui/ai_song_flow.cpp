@@ -2,6 +2,7 @@
 #include "ai_song_flow.h"
 
 #include <algorithm>
+#include <exception>
 
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/grammar_decoding.h"
@@ -63,6 +64,7 @@ QString waitingText(int seconds, const QString& who) {  // MG-4822
         .arg(seconds)
         .arg(who);
 }
+QString answerPlace() { return AiSongFlow::tr(" You can read, copy or save it above."); }  // MG-5292: goes when the box is empty
 QString cancelledWaitText(const QString& who) {
     return AiSongFlow::tr("Cancelled while waiting: the plan request to %1 was not sent and costs nothing. You can ask again; Continue offline uses "
                           "the built-in planner.")
@@ -85,7 +87,13 @@ AiSongFlow::AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QO
         connect(doc_, &StudioDocument::songLoaded, this, otherSong);
         connect(doc_, &StudioDocument::projectOpened, this, otherSong);
     }
-    if (composer_) connect(composer_, &ComposerSessionService::updated, this, &AiSongFlow::composerUpdated);
+    if (composer_) {
+        connect(composer_, &ComposerSessionService::updated, this, &AiSongFlow::composerUpdated);
+        connect(composer_, &ComposerSessionService::unstoredAnswerChanged, this, [this] {  // MG-5292: the status holds the session's words
+            const QString place = ComposerSessionService::unstoredAnswerPlace();
+            if (!composer_->unstoredAnswer() && status_.contains(place)) setStatus(QString(status_).remove(place));
+        });
+    }
     status_ = tr("Step 1 of 5: describe the song in the Brief tab, then choose Ask AI for a plan.");
 }
 
@@ -245,6 +253,10 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
         setStatus(tr("The flow is busy; wait for the current step or cancel it."));
         return std::nullopt;
     }
+    if (unstoredAnswer_ && answerDropCheck_ && !answerDropCheck_()) {  // MG-5292: before anything is saved, recorded or sent
+        setStatus(tr("Nothing was sent. The earlier reply is kept above."));
+        return std::nullopt;
+    }
     ws::WorkspaceService* svc = song();
     if (!svc) {
         setStatus(tr("Open or create a song first (File > New song...); the flow saves every step in the song."));
@@ -348,6 +360,7 @@ bool AiSongFlow::askForPlan() {
         fallbackReason_.clear();
         fallbackShown_ = false;
         ask_ = std::move(ask).take();
+        dropUnstoredAnswer();  // MG-5292: the person has let it go, or saved it
         inFlight_ = c.provider;
         setStep(composer::AiFlowStep::Plan);
         setStatus(tr("Step 2 of 5: asking %1 for the plan (the request is recorded; it is not resent automatically)...")
@@ -414,6 +427,35 @@ void AiSongFlow::sendAsync() {
     waitNotice_->follow(waitOf(p));
 }
 
+void AiSongFlow::dropUnstoredAnswer() {
+    if (!unstoredAnswer_) return;
+    unstoredAnswer_.reset();
+    emit unstoredAnswerChanged();
+    if (status_.contains(answerPlace())) setStatus(QString(status_).remove(answerPlace()));
+}
+
+std::optional<orch::PlanStep> AiSongFlow::takeReply(const ai::StructuredResponse& reply) {
+    QString why;
+    try {
+        if (auto step = planner_->receive(*ask_, reply); step.ok()) return std::move(step).take();
+        else why = qs(step.error().message);
+    } catch (const std::exception& e) {
+        why = QString::fromUtf8(e.what());
+    }
+    AiAnswerBox::Answer answer{std::move(ask_->unstoredText), "plan-" + ask_->attempt, ai::mayCharge(*inFlight_), {}, true};
+    ask_.reset();
+    inFlight_.reset();
+    requestLeft_ = false;
+    const bool words = !answer.text.empty();
+    if (words) {
+        unstoredAnswer_ = std::move(answer);
+        emit unstoredAnswerChanged();
+    }
+    setStatus((words ? tr("The AI's answer arrived but could not be stored in the song: %1.") : tr("The outcome of the request could not be stored in the song: %1.")).arg(why) +
+              (words ? answerPlace() : QString()) + tr(" Nothing more is sent, and the request keeps an unknown outcome."));
+    return std::nullopt;
+}
+
 void AiSongFlow::onReply() {
     waitNotice_->stop();
     if (!ask_ || !planner_) return;
@@ -426,35 +468,22 @@ void AiSongFlow::onReply() {
         repairLock_ = base_ && !cancelled_ ? lockInTheWayOf(*base_) : LockInTheWay{};
         return repairLock_.isEmpty();
     });
-    auto step = planner_->receive(*ask_, reply);
-    if (cancelled_ && step.ok() && step.value().status == orch::LlmPlanStatus::NeedsRepair) {
+    auto step = takeReply(reply);
+    if (!step) return;
+    if (cancelled_ && step->status == orch::LlmPlanStatus::NeedsRepair) {
         // MG-4749: the answer that was paid for needs another request; after Cancel it is recorded as not sent.
         reply = ai::failedResponse(*inFlight_, ai::makeFailure(ai::FailureKind::Cancelled, kNotAskedAgain,
                                                                tr("you cancelled, and the plan that arrived was not complete or not valid; it was not asked "
                                                                   "for again").toStdString()));
-        step = planner_->receive(*ask_, reply);
+        if (step = takeReply(reply); !step) return;
     }
-    if (!step.ok()) {
-        ask_.reset();
-        inFlight_.reset();
-        requestLeft_ = false;
-        setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
-        return;
-    }
-    if (step.value().status == orch::LlmPlanStatus::NeedsRepair) {
+    if (step->status == orch::LlmPlanStatus::NeedsRepair) {
         // MG-4707 FR-002: the repair is a paid request too. Saving is asked about again right before its send; while saving
         // the song fails, the repair is recorded as not sent and the outcome below says why.
         if (const auto paused = mg::qt::paidWorkPause()) {
             reply = ai::failedResponse(*inFlight_, ai::makeFailure(ai::FailureKind::PolicyRefused, mg::qt::kPersistencePausedCode,
                                                                    *paused + " The repair request was not sent"));
-            step = planner_->receive(*ask_, reply);
-            if (!step.ok()) {
-                ask_.reset();
-                inFlight_.reset();
-                requestLeft_ = false;
-                setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
-                return;
-            }
+            if (step = takeReply(reply); !step) return;
         } else {
             setStatus(tr("The plan was not valid; asking once more with the reasons (the repair request is recorded)..."));
             sendAsync();
@@ -472,9 +501,9 @@ void AiSongFlow::onReply() {
     const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && (code.rfind("budget.", 0) == 0 || code == "consent.max_requests");
     const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == mg::qt::kPersistencePausedCode || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
-    showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
+    showOutcome(*step->outcome, told ? qs(reply.failure.message) : QString());
     // MG-4784: after a Cancel; net.uncertain_delivery has said it in its own words.
-    if (cancelled_ && requestLeft_ && step.value().status == orch::LlmPlanStatus::ProviderFailed && code != "net.uncertain_delivery")
+    if (cancelled_ && requestLeft_ && step->status == orch::LlmPlanStatus::ProviderFailed && code != "net.uncertain_delivery")
         setStatus(qs(ai::verbs::cancelledAfterSend()) + QLatin1Char(' ') + status_);
     requestLeft_ = false;
     repairLock_ = {};
@@ -661,6 +690,7 @@ bool AiSongFlow::retryPlanStep() {
         fallbackReason_.clear();
         fallbackShown_ = false;
         ask_ = std::move(ask).take();
+        dropUnstoredAnswer();  // MG-5292: the person has let it go, or saved it
         inFlight_ = c.provider;
         setStep(composer::AiFlowStep::Plan);
         setStatus(tr("Step 2 of 5: asking %1 again for the plan with the same request (recorded as a retry; it is not resent automatically)...")
@@ -1156,6 +1186,9 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     steps_->setAccessibleName(tr("Compose with AI steps"));
     steps_->setTextFormat(Qt::PlainText);
     lay->addWidget(steps_);
+    answer_ = new AiAnswerBox(this);  // MG-5292: a plan's answer that the song could not store
+    lay->addWidget(answer_);
+    showUnstoredAnswer(answer_, flow_);
     status_ = new QLabel(this);
     status_->setObjectName(QStringLiteral("aiSongStatus"));
     status_->setAccessibleName(tr("Compose with AI status"));

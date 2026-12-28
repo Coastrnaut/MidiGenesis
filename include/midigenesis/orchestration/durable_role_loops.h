@@ -65,12 +65,20 @@ struct RoleAskedAgain {
     int callsLeft = 0;           // what the role's call limit leaves for this run; 0: it can't be asked again
 };
 
+// MG-5292: what the song could not record of a role's request.
+struct UnrecordedAnswer {
+    std::string role;
+    bool reply = false;  // the reply to a request that was sent; false: the step before a send
+    std::string text;    // ai::answerForThePerson; may be empty
+    bool used = false;   // the run gets the answer all the same (a request without tools)
+};
+
 struct DurableRoleLoopConfig {
     LoopStoreOpener openStore;
     LoopTaskResolver taskFor;
-    // MG-4749: a record couldn't be stored, so the run should send nothing more. True: the reply to a request that was sent;
-    // that answer is lost and the offline engine does the role.
-    std::function<void(const std::string& role, bool reply)> onNotRecorded;
+    // MG-4749: a record couldn't be stored, so the run should send nothing more. An answer that isn't `used` is replaced by the
+    // offline engine's work.
+    std::function<void(const UnrecordedAnswer&)> onNotRecorded;
     std::string runId;  // stable for one composer run, kept with the run so the person can resume it
     // Tools whose handlers run again on replay (default: the propose tool, whose staging lives in the run's memory).
     std::function<bool(std::string_view providerToolName)> recompute;

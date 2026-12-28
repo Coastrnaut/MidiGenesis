@@ -201,9 +201,11 @@ bool AiAnswerBox::save() {
 }
 
 AiAnswerBox::Choice AiAnswerBox::ask() {
+    emit aboutToAsk();
     if (dropRunner_) return dropRunner_();
-    const QString question = draftLine_.isEmpty() ? tr("This answer was paid for and is only in this window. If you go on, it is lost.")
-                                                  : tr("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draftLine_);
+    const QString question = !draftLine_.isEmpty() ? tr("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draftLine_)
+                             : answer_->paid       ? tr("This answer was paid for and is only in this window. If you go on, it is lost.")
+                                                   : tr("This answer is only in this window. If you go on, it is lost.");
     if (questionRunner_) return questionRunner_(question) ? Choice::Discard : Choice::GoBack;
     QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"), question, QMessageBox::NoButton, this);
     box.setObjectName("aiAnswerDropBox");

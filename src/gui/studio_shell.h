@@ -244,6 +244,7 @@ public:
     // step from the saved work (no provider contact). The entry point for the start screen (MG-586), menus and palette.
     bool composeWithAi();
     AiSongFlow* aiSongFlow() const;
+    bool showComposerTab(const char* id);  // a tab of the AI composer comes to the front, from the Panels tab too
 
     // ---- MG-596 Studio tab task pages (Create, Edit, Arrange, Review) ----
     StudioPages* studioPages() const { return studioPages_; }

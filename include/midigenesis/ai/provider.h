@@ -270,6 +270,9 @@ public:
 // MG-4749: a request may cost money: a real model that is not on this computer or that uses the person's account. A model on
 // this computer and a stand-in are free.
 bool mayCharge(const ModelProvider& p);
+// MG-5292: the words of an answer for the person, as they came: its text (else that of a refused or cut-off answer), then each tool
+// call with its name and input. Empty: no words arrived. The model's private reasoning is never in it.
+std::string answerForThePerson(const StructuredResponse& r);
 
 // MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer
 // inside it is asked, so a refusal costs nothing.

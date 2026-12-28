@@ -336,6 +336,9 @@ struct PlanAsk {
     // MG-4363: the last reply given to receive() did not pass the plan checks. Set before anything is stored, so it also
     // holds when receive() fails or throws because the song cannot be written.
     bool replyRefused = false;
+    // MG-5292: the words of the answers (ai::answerForThePerson) that the song doesn't hold, in their order. Also right when receive()
+    // fails or throws; empty after a stored result.
+    std::string unstoredText;
 };
 
 struct LlmPlanOutcome {

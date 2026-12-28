@@ -455,7 +455,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
             check(p.calls() == 1, "5292: nothing more is sent");
             check(told.size() == 1, k.what);
             if (told.size() != 1) continue;
-            check(told[0].role == "bass_specialist" && told[0].reply && told[0].mock, "5292: whose answer it is");
+            check(told[0].role == "bass_specialist" && told[0].reply, "5292: whose answer it is");
             check(told[0].text == k.text, k.what);
             check(told[0].used == !k.tools, "5292: whether the run uses it");
         }

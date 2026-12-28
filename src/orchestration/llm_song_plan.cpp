@@ -992,6 +992,10 @@ Result<PlanAsk> SongSessionPlanner::retryRateLimited(std::string_view failedAtte
 Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredResponse& reply) {
     if (ask.finished) return fail("orch.llmplan.state", "this plan attempt already has its result");
     ask.replyRefused = false;
+    if (const std::string words = ai::answerForThePerson(reply); !words.empty()) {  // MG-5292: before anything is stored
+        if (!ask.continuation && !ask.unstoredText.empty()) ask.unstoredText += "\n\n";
+        ask.unstoredText += words;
+    }
     if (reply.usage.reported) {
         ask.inputTokens += reply.usage.inputTokens;
         ask.outputTokens += reply.usage.outputTokens;
@@ -1112,6 +1116,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
             ask.repairTurns += 1;
+            if (check.sentMgl == ask.unstoredText) ask.unstoredText.clear();  // MG-5292: the repair's record holds all of it
             ask.rejectedMgl = check.sentMgl;  // MG-1982
             ask.rejectedText = check.mgl;     // MG-4740
             ask.rejectedReasons = check.reasons;
@@ -1133,6 +1138,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     ask.finished = true;
     auto stored = storeResult(ask.attempt, std::move(out));
     if (!stored.ok()) return stored.error();
+    ask.unstoredText.clear();
     PlanStep step;
     step.status = stored.value().status;
     step.outcome = std::move(stored).take();

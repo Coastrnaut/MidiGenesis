@@ -1243,6 +1243,10 @@ void StudioShell::consolidateDocks() {
         aiFlow_ = flow;
         auto* flowPanel = new AiSongFlowPanel(flow, composer);
         addTab(flowPanel, "ai_song", tr("Compose with AI"));
+        // MG-5292: before the question about an answer that only the window holds, its tab comes to the front.
+        connect(flowPanel->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("ai_song"); });
+        if (w_->composerSession())
+            connect(w_->composerSession()->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("session"); });
         auto* brief = new BriefPanel(w_->document(), composer);
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
@@ -2079,8 +2083,7 @@ QWidget* StudioShell::openNewSongWizard() {
 
 AiSongFlow* StudioShell::aiSongFlow() const { return aiFlow_.data(); }
 
-bool StudioShell::composeWithAi() {
-    if (!aiFlow_) return false;
+bool StudioShell::showComposerTab(const char* id) {
     auto* dock = w_->findChild<QDockWidget*>(QStringLiteral("dockComposer"));
     if (!dock) return false;
     panelRequestedFromPage(dock->objectName());  // MG-597: from the Panels tab, back on its page first
@@ -2088,7 +2091,12 @@ bool StudioShell::composeWithAi() {
     dock->raise();
     if (auto* tabs = dock->findChild<QTabWidget*>(QStringLiteral("composerTabs")))
         for (int i = 0; i < tabs->count(); ++i)
-            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String("ai_song")) tabs->setCurrentIndex(i);
+            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String(id)) tabs->setCurrentIndex(i);
+    return true;
+}
+
+bool StudioShell::composeWithAi() {
+    if (!aiFlow_ || !showComposerTab("ai_song")) return false;
     const bool ok = aiFlow_->begin();
     // The Brief step selects the Brief tab; every other step keeps the step tab in front.
     return ok;

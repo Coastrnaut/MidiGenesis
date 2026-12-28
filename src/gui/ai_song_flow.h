@@ -27,6 +27,7 @@
 #include <optional>
 #include <vector>
 
+#include "ai_answer_box.h"
 #include "lock_in_the_way.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/ai_song_flow.h"
@@ -88,6 +89,12 @@ public:
     composer::AiFlowStep step() const { return step_; }
     QString statusText() const { return status_; }
     bool isBusy() const;
+    // MG-5292: the words of a plan's answer that the song could not store. In memory only, until the person deletes them or the next
+    // request for a plan is recorded.
+    const std::optional<AiAnswerBox::Answer>& unstoredAnswer() const { return unstoredAnswer_; }
+    QString unstoredAnswerNote() const { return {}; }
+    void dropUnstoredAnswer();
+    void setAnswerDropCheck(std::function<bool()> f) { answerDropCheck_ = std::move(f); }  // asked before the next request; false: nothing is sent
     void waitForIdle();
     bool fallbackAnnounced() const { return !fallbackReason_.isEmpty(); }
     QString fallbackReason() const { return fallbackReason_; }
@@ -160,6 +167,7 @@ public slots:
     void cancel();
 
 signals:
+    void unstoredAnswerChanged();  // MG-5292
     void stepChanged(mg::composer::AiFlowStep step);
     void statusChanged(const QString& text);
     void planReady(const mg::orch::PlanDraft& draft, const QString& mgl, const QString& source);
@@ -196,6 +204,9 @@ private:
     void lookAtThePause();
     void dropHeld(const QString& why);
     void onReply();
+    std::optional<orch::PlanStep> takeReply(const ai::StructuredResponse& reply);  // MG-5292: nothing: not stored, and the question has ended
+    std::optional<AiAnswerBox::Answer> unstoredAnswer_;
+    std::function<bool()> answerDropCheck_;
     void showOutcome(const orch::LlmPlanOutcome& out, const QString& detail = {});  // detail: added to a failed request's reason
     void composerUpdated();
     ws::WorkspaceService* song() const;
@@ -276,6 +287,8 @@ public:
     QPushButton* offlineButton() const { return offline_; }
     QLabel* stepsLabel() const { return steps_; }
     QLabel* statusLabel() const { return status_; }
+    AiAnswerBox* answerBox() const { return answer_; }  // MG-5292
+    bool mayLoseAnswer() { return answer_->mayDrop(AiAnswerBox::Leave::Close); }
     QPushButton* refusedButton() const { return refused_; }
     QPushButton* retryButton() const { return retry_; }  // MG-1316: shown only when the plan request was rate limited
     QPushButton* newPlanButton() const { return newPlan_; }  // MG-1982: shown at plan review when the plan has no notes or the like
@@ -311,6 +324,7 @@ private:
     QString choicesKey_;
     QLabel* steps_;
     QLabel* status_;
+    AiAnswerBox* answer_ = nullptr;
     NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
     QPushButton* primary_;
     QPushButton* offline_;

@@ -38,6 +38,7 @@
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "ai_song_flow.h"        // MG-5292: a plan that the song could not store is asked about before the studio closes
 #include "api_verb_transport.h"  // MG-4716: the reopen notice
 #include "ai_answer_box.h"       // MG-5231: hasAnswer
 #include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
@@ -4300,6 +4301,13 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             e->ignore();
             return;
         }
+    // MG-5292: an answer that the song could not store, in the Session tab or in Compose with AI. Nobody is asked when Windows ends the session.
+    auto* plans = findChild<AiSongFlowPanel*>();
+    if (!sessionEnds_ && ((session_ && !session_->mayLoseAnswer()) || (plans && !plans->mayLoseAnswer()))) {
+        statusBar()->showMessage(tr("Not closed: an answer of the AI is only in this window."));
+        e->ignore();
+        return;
+    }
     if (!mayLoseSessionAnswer()) {
         statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
         e->ignore();

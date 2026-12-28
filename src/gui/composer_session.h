@@ -29,6 +29,7 @@
 #include <string>
 #include <vector>
 
+#include "ai_answer_box.h"
 #include "lock_in_the_way.h"
 #include "document.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -282,6 +283,14 @@ public:
     // MG-4399: the waiting changes of a session that used an AI connection and that a reopened song would not list (no stored
     // copy, or the session's list could not be written). While a run is under way: the changes that arrived and are not stored.
     int unsavedAnswers() const;
+    // MG-5292: the words of an answer that the song could not store. They are in memory only, until the person deletes them or the next
+    // session with a model begins. unstoredAnswerPlace(): the sentence of the status that points to them.
+    const std::optional<AiAnswerBox::Answer>& unstoredAnswer() const { return unstoredAnswer_; }
+    QString unstoredAnswerNote() const { return unstoredNote_; }  // whose answer it is
+    static QString unstoredAnswerPlace() { return tr(" You can read, copy or save it in the Session tab."); }
+    void dropUnstoredAnswer();
+    // Asked before a session with a model starts or goes on while such an answer is here: false = the person keeps it, nothing is sent.
+    void setAnswerDropCheck(std::function<bool()> f) { answerDropCheck_ = std::move(f); }
     // MG-4399: a request to an AI that costs money (not a stand-in) is under way.
     bool paidRequestRuns() const;
     // MG-4749: the studio closes. A held run, or a real one between two requests, must end and store its answers first.
@@ -293,6 +302,7 @@ public:
 
 signals:
     void updated();  // after every run, approval, rejection, cancellation or restore
+    void unstoredAnswerChanged();  // MG-5292
     // MG-2430: once per approval of a change an AI role made (provider model or offline engines; never the person's own
     // proposals): applied after the version is stored, or refused; `text` is the screen reader announcement
     // (midigenesis/shell/ai_change_announcement.h), facts only.
@@ -342,6 +352,11 @@ private:
     std::optional<std::uint64_t> settledNote(const StudioDocument::ShownMark& mark) const;  // none: the window must be asked
     Status lockBeforeSend(const StudioDocument::ShownMark& mark);  // MG-4740
     Status keepOtherModelAnswer(const ai::StructuredResponse& answer, const QString& folder);  // MG-4969; `folder`: the run's song
+    std::optional<AiAnswerBox::Answer> unstoredAnswer_;  // MG-5292
+    QString unstoredNote_;
+    std::function<bool()> answerDropCheck_;
+    bool mayDropAnswer();         // asks the person when an answer is here
+    void judgeUnstoredAnswer();  // once, when a run has ended: is its answer in the list of changes, or does the person get its words?
     void followShownSong();
     void followRecord();
     void tellOffer();
@@ -352,8 +367,18 @@ private:
     struct NotRecorded {  // what the song did not take from the run; written in the run's threads
         std::mutex mutex;
         bool request = false;
-        std::set<std::string> lostAnswers;  // roles
-        bool any() { const std::scoped_lock l(mutex); return request || !lostAnswers.empty(); }
+        struct Answer {
+            std::string role, text;
+            bool used = false;              // the run got it all the same
+            std::set<std::string> changes;  // the ids of the changes that the model made with it
+            bool judged = false, listed = false;  // listed: one of them is in the run's list
+        };
+        std::optional<Answer> answer;  // one at most: nothing is sent after it
+        bool any() { const std::scoped_lock l(mutex); return request || answer; }
+        void lost(Answer a) {
+            const std::scoped_lock l(mutex);
+            if (!answer || answer->text.empty()) answer = std::move(a);
+        }
     };
     std::shared_ptr<NotRecorded> notRecorded_ = std::make_shared<NotRecorded>();
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
@@ -555,6 +580,8 @@ public:
     QPushButton* offeredPlanButton() const { return startOffered_; }
     bool startFromPlan();
     void cancel() { svc_->cancel(); }
+    AiAnswerBox* answerBox() const { return answer_; }  // MG-5292
+    bool mayLoseAnswer() { return answer_->mayDrop(AiAnswerBox::Leave::Close); }
     bool resumeRun() { return svc_->resumeRun(); }  // MG-611 follow-up
     bool approveRow(int row) { return svc_->approveRow(row); }
     bool rejectRow(int row) { return svc_->rejectRow(row); }
@@ -603,6 +630,7 @@ private:
     QPushButton* resume_ = nullptr;  // MG-611 follow-up: Resume interrupted run
     QTableWidget *proposals_, *findings_;
     QPlainTextEdit* log_;
+    AiAnswerBox* answer_ = nullptr;  // MG-5292
     QLabel *budget_, *plan_, *statusLabel_;
 
     void build();
