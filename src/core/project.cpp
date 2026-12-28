@@ -289,11 +289,17 @@ std::string journalRecord(std::string_view body) {
     return "MGJ1 " + std::to_string(text.size()) + " " + sha256Hex(text) + "\n" + text + "\n";
 }
 
-// The last `count` bytes of the file (all of it when it is shorter).
+// The last `count` bytes of the file (all of it when it is shorter). A file that another program holds is waited for (MG-5245).
 Result<std::string> lastBytes(const std::string& path, std::size_t count) {
     using R = Result<std::string>;
-    std::ifstream in(mg::pathFromUtf8(path), std::ios::binary | std::ios::ate);
-    if (!in) return R::fail("io.open", "cannot open recovery journal");
+    std::ifstream in;
+    const auto file = mg::pathFromUtf8(path);
+    const bool open = platform::tryWhileHeld({file}, [&] {
+        in.clear();
+        in.open(file, std::ios::binary | std::ios::ate);
+        return static_cast<bool>(in);
+    });
+    if (!open) return R::fail("io.open", "cannot open recovery journal");
     const auto size = static_cast<std::uint64_t>(in.tellg());
     const auto take = static_cast<std::size_t>(std::min<std::uint64_t>(size, count));
     std::string text(take, '\0');
@@ -345,9 +351,14 @@ std::string_view newestJournalBody(std::string_view all) {
 
 // MG-4496: an unchanged song is not written again, and a file above the trim limit keeps its newest record and the new one.
 Status RecoveryJournal::append(const Composition& c) {
-    const std::string record = journalRecord(toJson(c).dump());
-    if (record.size() > readLimit_)
-        return Status::fail("journal.too_large", "the song is too large for the recovery journal");
+    const std::string body = toJson(c).dump();
+    const std::string record = journalRecord(body);
+    // FR-007: a song that reading couldn't give back is refused before anything else, so a cut never drops the earlier readable song.
+    bool tooLarge = record.size() > limits_.maxBytes;
+    // Ruling 510, R2: reading also counts elements. Each takes at least one byte and one more between two, so a body of n elements
+    // has at least 2n - 1 bytes: below 2 x maxElements bytes the limit can't be passed and the parse is left out.
+    if (!tooLarge && body.size() + 1 > 2 * limits_.maxElements) tooLarge = !Json::parse(body, limits_).ok();
+    if (tooLarge) return Status::fail("journal.too_large", "the song is too large for the recovery journal");
     std::error_code ec;
     const std::uint64_t onDisk = std::filesystem::file_size(mg::pathFromUtf8(path_), ec);
     const std::uint64_t size = ec ? 0 : onDisk;
@@ -357,7 +368,7 @@ Status RecoveryJournal::append(const Composition& c) {
     }
     if (size > 0 && size + record.size() > kRecoveryTrimBytes) {
         // The new file replaces the old one in one step: a stop at any moment leaves one of the two whole.
-        if (const auto text = journalText(path_, readLimit_)) {
+        if (const auto text = journalText(path_, limits_.maxBytes)) {
             const std::string_view newest = newestJournalBody(text.value());
             if (!newest.empty()) {
                 const Status st = writeTextAtomic(path_, journalRecord(newest) + record, false);
@@ -375,11 +386,11 @@ Status RecoveryJournal::append(const Composition& c) {
 }
 
 Result<Composition> RecoveryJournal::recoverLatest() const {
-    const auto text = journalText(path_, readLimit_);
+    const auto text = journalText(path_, limits_.maxBytes);
     if (!text) return text.error();
     const std::string_view newest = newestJournalBody(text.value());
     if (newest.empty()) return Result<Composition>::fail("journal.empty", "no complete snapshot in recovery journal");
-    auto j = Json::parse(newest, projectJsonLimits());  // the limits of a project file, as for a saved song
+    auto j = Json::parse(newest, limits_);  // the limits of a project file (projectJsonLimits() in the product), as for a saved song
     if (!j) return j.error();
     return compositionFromJson(j.value());
 }
