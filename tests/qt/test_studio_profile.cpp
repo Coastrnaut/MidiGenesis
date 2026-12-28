@@ -150,6 +150,9 @@ private slots:
         QCOMPARE(code(openStudioProfile(at("around"))), QStringLiteral("profile.persons_place"));
         QVERIFY(!QFileInfo::exists(at("around")));
         QCOMPARE(mgtest::differences(before, mgtest::contents(person_->root())), QString());
+        // Of the documents only the songs' folder is the person's place; a folder that would hold it is refused too.
+        QCOMPARE(code(openStudioProfile(person_->at("documents"))), QStringLiteral("profile.persons_place"));
+        QCOMPARE(code(openStudioProfile(person_->at("documents/try"))), QStringLiteral("usable"));
         // A folder beside them is fine, also one with a name that begins alike.
         setPersonFoldersForTests(PersonFolders{at("a/roaming"), at("a/local"), at("a/documents")});
         QCOMPARE(code(openStudioProfile(at("a/roaming2"))), QStringLiteral("usable"));
@@ -161,6 +164,7 @@ private slots:
         const auto p = openStudioProfile(at("own"));
         QCOMPARE(code(p), QStringLiteral("usable"));
         QVERIFY(!studioProfile());
+        QSettings::setDefaultFormat(QSettings::NativeFormat);  // as in the program; no settings are opened in this form
         useStudioProfile(p.value());
         QVERIFY(studioProfile());
         QCOMPARE(studioProfile()->folder, p.value().folder);
@@ -171,7 +175,8 @@ private slots:
         for (const QString& place : {defaultAuditDirectory(), defaultTranscriptDirectory(), defaultUserSoundFontManifest()})
             QVERIFY2(inside(place, at("own")), qPrintable(place));
 
-        // The same settings file, opened with and without its name.
+        // The same settings file, opened with and without its name, also where the default is the computer's own form.
+        QCOMPARE(QSettings::defaultFormat(), QSettings::IniFormat);
         QVERIFY(!QSettings().contains("mark"));
         openUserSettings()->setValue("mark", "the profile's");
         QCOMPARE(openUserSettings(p.value().settingsFile)->value("mark").toString(), QStringLiteral("the profile's"));

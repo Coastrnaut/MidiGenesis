@@ -9,6 +9,7 @@
 # Prints "drop-match: match|differs|no gate|refused: <reason>" first. Exit 0 match (any one manifest matches every drop
 # binary), 1 differs (against the most recent passed manifest: latest last-step finished_utc, then run id), 2 no gate,
 # 3 refused. Reads only; writes nothing.
+# When the drop holds the studio, the last line says how it may be started (MG-5234): only with a profile of its own.
 cmake_minimum_required(VERSION 3.29)  # cmake_language(EXIT)
 
 macro(dm_refuse reason)
@@ -19,6 +20,9 @@ endmacro()
 
 # Ends the script with exit code _dm_rc (0 returns normally).
 macro(_dm_finish)
+    if("midigenesis_studio.exe" IN_LIST names)
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "start this drop's studio only with --profile <scratch folder>")
+    endif()
     if(NOT _dm_rc EQUAL 0)
         cmake_language(EXIT ${_dm_rc})
     endif()

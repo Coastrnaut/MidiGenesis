@@ -4,16 +4,29 @@
 //   leavesThePersonAlone: every kind of start, with a song folder where the start takes one.
 //   seesAStartWithoutTheSwitch: the control. The same start without the switch changes the person's files and asks for the key.
 //   noteAndOwnContent, songsComeBackKeysDoNot: what the person sees, and the second start.
+//   keyTextsNameTheStoreInUse: no text says that a key is kept in the computer's key store when it is kept in memory.
 //   refusals: no window, exit code 2, the reason on the error output, the person's places as they were.
 // Only smoke starts, so nothing waits for a person and nothing looks for a local model. No provider, no network.
 #include "mg_test_main.h"
+#include <QAction>
 #include <QApplication>
+#include <QComboBox>
 #include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
 #include <QStatusBar>
 #include <QtTest>
 
 #include "../support/mg5234_stand_in_person.h"
+#include "ai_connection_wiring.h"
+#include "ai_settings_page.h"
+#include "connect_claude_dialog.h"
+#include "guided_tour.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/keyfile.h"
+#include "midigenesis/qt/ai_account.h"
+#include "panels.h"
+#include "provider_studio.h"
 #include "studio_shell.h"
 #include "studio_start.h"
 
@@ -22,6 +35,22 @@ using namespace mg::gui;
 using mgtest::contents;
 using mgtest::differences;
 using mgtest::StandInPerson;
+
+namespace {
+// Every text of a window, its parts and its menus that a person can read or hear, one line for each.
+QStringList textsOf(QWidget& window) {
+    QStringList out;
+    const auto take = [&](const QObject* o) {
+        for (const char* what : {"text", "plainText", "placeholderText", "title", "toolTip", "statusTip", "whatsThis", "accessibleName", "accessibleDescription"})
+            if (const QString t = o->property(what).toString(); !t.isEmpty()) out << o->objectName() + "." + what + ": " + t;
+        if (const auto* box = qobject_cast<const QComboBox*>(o))
+            for (int i = 0; i < box->count(); ++i) out << o->objectName() + ": " + box->itemText(i);
+    };
+    take(&window);
+    for (const QObject* o : window.findChildren<QObject*>()) take(o);
+    return out;
+}
+}  // namespace
 
 class TestStudioOwnProfile : public QObject {
     Q_OBJECT
@@ -147,6 +176,72 @@ private slots:
         QVERIFY(!key);
         QCOMPARE(personsChanges(), QString());
         QCOMPARE(person_->keys->calls, 0);
+    }
+
+    // The same places with and without the switch: what they say about where a key is kept.
+    static QStringList keyTexts(MainWindow& w, QStringList* named) {
+        QStringList all;
+        ModelManager* models = w.findChild<ModelManager*>();
+        ProviderStudio* studio = w.providerStudio();
+        auto* wiring = w.findChild<AiConnectionWiring*>("aiConnectionWiring");
+        if (!models || !studio || !wiring) return {"a panel of the test is missing"};
+        models->setProvider(qt::ProviderChoice::Claude);
+        if (!models->saveApiKey(mgtest::kInventedKey)) return {"the key was not saved"};
+        studio->setMode(ProviderStudio::Mode::Claude);
+        all += textsOf(w);
+        studio->setMode(ProviderStudio::Mode::Local);
+        all += textsOf(*studio);
+        QWidget host;
+        AiSettingsPage* page = wiring->createAiSettingsPage(&host);  // not shown, so it looks for no local model
+        all += textsOf(host);
+        all << page->replaceKey(mgtest::kInventedKey) << page->removeKey() << ConnectClaudeDialog::consentStatement()
+            << qt::keyStateText(qt::KeyState::Stored);
+        GuidedTourDialog tour(nullptr, {});
+        for (int i = 0; i < 40 && all.last() != tour.textLabel()->text(); ++i) {
+            all << textsOf(tour) << tour.textLabel()->text();
+            if (tour.nextButton()->text().contains("inish")) break;
+            tour.goNext();
+        }
+        const auto part = [&](const char* name, const char* what) {
+            const QObject* o = w.findChild<QObject*>(name);
+            if (!o) o = host.findChild<QObject*>(name);
+            return QString(name) + ": " + (o ? o->property(what).toString() : QStringLiteral("missing"));
+        };
+        *named << part("apiKeyField", "placeholderText") << part("saveApiKey", "accessibleName") << part("saveAccountToCredentialManager", "accessibleName")
+               << part("saveAccountToCredentialManager", "text") << part("aiKeyReplace", "accessibleName") << part("aiKeyRemove", "accessibleName")
+               << ConnectClaudeDialog::consentStatement() << qt::keyStateText(qt::KeyState::Stored);
+        return all;
+    }
+    void keyTextsNameTheStoreInUse() {
+        const QString computers = "Credential Manager", memory = "this studio's memory (forgotten when it closes)";
+        QStringList all, named;
+        (void)start(QStringList{"--smoke-test"} + profile(), [&](MainWindow& w) { all = keyTexts(w, &named); });
+        QVERIFY2(all.size() > 100, qPrintable(all.join('\n')));
+        for (const QString& text : all)
+            QVERIFY2(!text.contains(computers) && !text.contains("credential-manager"), qPrintable(text));
+        QCOMPARE(named.size(), 8);
+        for (const QString& text : named) QVERIFY2(text.contains(memory), qPrintable(text));
+        QVERIFY2(all.filter("key in " + memory).size() >= 2, "the lists of accounts");
+        QVERIFY2(all.filter("Guided", Qt::CaseInsensitive).size() > 0 && all.filter("keeps it in " + memory).size() > 0, "the guided tour");
+        QVERIFY2(all.filter("bearer token is read from " + memory).size() > 0, "the local server's token");
+        QCOMPARE(person_->keys->calls, 0);
+
+        // Without the switch every one of them names the computer's store, as before.
+        mg::qt::clearStudioProfileForTests();
+        person_->settingsHere();
+        named.clear();
+        (void)start({"--smoke-test"}, [&](MainWindow& w) { all = keyTexts(w, &named); });
+        QCOMPARE(named.size(), 8);
+        for (const QString& text : named) QVERIFY2(text.contains(computers), qPrintable(text));
+        QVERIFY(all.filter(memory).isEmpty());
+        QCOMPARE(mg::qt::keyStoreWords("the Credential Manager key"), QStringLiteral("the Credential Manager key"));
+    }
+
+    // The offer at the start reads its settings without a file name: they are the profile's by then.
+    void settingsWithoutANameAreTheProfiles() {
+        QString file;
+        (void)start(QStringList{"--smoke-offer-pending"} + profile(), [&](MainWindow&) { file = QSettings().fileName(); });
+        QVERIFY2(file.startsWith(at("own") + '/'), qPrintable(file));
     }
 
     void refusals_data() {

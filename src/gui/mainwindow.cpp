@@ -893,6 +893,13 @@ void MainWindow::build() {
     backupLabel_->setObjectName("backupStatusLabel");
     backupLabel_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(backupLabel_);
+    if (const qt::StudioProfile* own = qt::studioProfile()) {  // MG-5234
+        auto* note = new QLabel(tr("Own profile: %1. Keys are forgotten when the studio closes.").arg(QDir(own->folder).dirName()), this);
+        note->setObjectName("ownProfileNote");
+        note->setToolTip(QDir::toNativeSeparators(own->folder));
+        note->setAccessibleDescription(note->toolTip());
+        statusBar()->addPermanentWidget(note);
+    }
     connect(doc_, &StudioDocument::backupStatusChanged, this, &MainWindow::updateBackupStatus);
     // MG-2808: free space and last saved version; the low-space warning also reaches the status message once.
     auto* storage = new StorageStatusLabel(doc_, this);

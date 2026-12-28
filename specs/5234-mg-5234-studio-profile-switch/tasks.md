@@ -21,7 +21,7 @@ A box is ticked only from a build log, a test log or an outside reader's report 
 - [ ] T005 [P] [US3] In `tests/gui/test_studio_own_profile.cpp`: the note in the status bar; the second start finds the song; a key is gone after the close and in no file of the folder
 - [ ] T006 [P] [US2] Guard `tests/cmake/studio_own_profile_test.cmake` with planted cases: a start without the switch, an unknown file that names the program, a source line that asks for a person's place directly
 - [ ] T007 Register the guard (T006) in `tests/gui/studio_own_profile.cmake`, included by `tests/CMakeLists.txt`; T003 to T005 are registered by their file names
-- [ ] T008 Build the test programs and show T003 to T006 red for the reason meant (the control in T004 is green), without starting the real program; log named
+- [x] T008 Build the test programs and show T003 to T006 red for the reason meant (the control in T004 is green), without starting the real program; log named: `slot4-next/5234-red.log` at 25dc32f67e (test_studio_profile 18 failed, 6 passed; test_studio_own_profile 14 failed, 3 passed, the control seesAStartWithoutTheSwitch among them; build.studio_own_profile 10 findings)
 
 ## Phase 3: User Story 4 - a folder that cannot be used is refused (P1)
 
@@ -43,6 +43,10 @@ A box is ticked only from a build log, a test log or an outside reader's report 
 ## Phase 5: User Stories 2 and 3
 
 - [ ] T016 [US3] The status-bar note in `src/gui/mainwindow.cpp`; the second line of `--smoke-window` in `src/gui/studio_start.cpp`
+- [ ] T023 [US3] Key texts (FR-012): `keyStoreWords` in `src/qt/studio_profile.cpp`, used by `src/gui/connect_claude_dialog.cpp`, `src/gui/ai_settings_page.cpp`, `src/gui/panels.cpp`, `src/gui/provider_studio.cpp`, `src/gui/guided_tour.cpp` and `src/qt/ai_account.cpp`; test `keyTextsNameTheStoreInUse` in `tests/gui/test_studio_own_profile.cpp`; the guard's fourth rule
+- [ ] T024 [US2] The guard also reads `src/workspace` and finds settings opened by organisation and application, and the Windows calls for known folders; planted cases (FR-010)
+- [ ] T025 [US4] Tests: a folder elsewhere in the documents is used, the documents folder itself is refused (`tests/qt/test_studio_profile.cpp`); settings opened without a name are the profile's when the offer at the start reads them (`tests/gui/test_studio_own_profile.cpp`)
+- [ ] T026 The rule for starts outside the repository (FR-013) in `docs/guides/build.md` and `cmake/drop_match.cmake`
 - [ ] T017 [US2] Build; `build.studio_own_profile`, `test_studio_profile` and `test_studio_own_profile` green; log named
 - [ ] T018 [US3] `tests/qt/studio_startup_own_profile.cmake` (`studio.startup_own_profile`): the real program twice with one profile, then the refusals; registered in `tests/gui/studio_own_profile.cmake`
 
@@ -51,11 +55,11 @@ A box is ticked only from a build log, a test log or an outside reader's report 
 - [ ] T019 After T017: the `studio.startup*` tests, `release.offline_smoke`, `release.offline_pre_acceptance`, `gui.studio_missing_runtime`, the package-check drivers and the tests of every changed area green; log named
 - [ ] T020 [P] `docs/guides/quickstart.md`: the switch beside `--workspace` and `--monitor`; the sentence in `docs/guides/privacy-security.md` about the probe
 - [ ] T021 Renew the generated lists the new files need, in a commit of its own
-- [ ] T022 Planted-fault patches written for the lead (not run): one per requirement FR-001 to FR-011 where a fault can be planted, outside the repository
+- [ ] T022 Planted-fault patches written for the lead (not run): one per requirement FR-001 to FR-013 where a fault can be planted, outside the repository
 
 ## Dependencies & Execution Order
 
-- T001, T002 → T003 to T007 → T008 → T009 to T016 → T017 → T018, T019 → T021 → T022. T020 any time.
+- T001, T002 → T003 to T007 → T008 → T009 to T016, T023 to T026 → T017 → T018, T019 → T021 → T022. T020 any time.
 - User Story 4 before User Story 1: a profile must be refused correctly before anything uses it.
 - [P]: different files.
 

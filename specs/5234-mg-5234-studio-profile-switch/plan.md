@@ -70,6 +70,12 @@ Checked again after the design below: unchanged.
    program started twice with one profile, checking the profile's folder, the note's text on the output line of
    `--smoke-window` and the refusals' exit codes.
 10. `docs/guides/quickstart.md`: the switch, beside `--workspace` and `--monitor`.
+11. **Key texts** (FR-012): `keyStoreWords(text)` in the profile unit puts the studio's memory in the place of the computer's
+    key store. The texts of the window that name Windows Credential Manager go through it; without a profile they come back
+    unchanged, so their wording and the checks that read it stay as they are. `adviseFailure` in `src/ai` also names it, but
+    the studio doesn't show that text.
+12. **Starts outside the repository** (FR-013): a rule in `docs/guides/build.md`; `cmake/drop_match.cmake` prints it for a drop
+    that holds the studio.
 
 ## Project Structure
 
@@ -80,6 +86,7 @@ src/qt/studio_profile.cpp                    new
 src/gui/studio_start.h, studio_start.cpp     new; src/gui/main.cpp becomes the call
 src/gui, src/qt                              the callers of the person's folders
 src/workspace/consent_store.cpp, name_list.cpp
+cmake/drop_match.cmake, docs/guides/build.md the rule for starts outside the repository
 tests/qt/test_studio_profile.cpp             the unit: arguments, refusals, folders, key store
 tests/gui/test_studio_own_profile.cpp        the proof with a stand-in person
 tests/gui/studio_own_profile.cmake           registration of the tests of this feature

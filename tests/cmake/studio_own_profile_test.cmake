@@ -1,10 +1,13 @@
 # MG-5234 (build.studio_own_profile): every start of the studio program in this repository uses a profile of its own.
 #   cmake -DSOURCE=<repo> -DWORK=<folder> -P studio_own_profile_test.cmake
-# It reads files and starts nothing. Three rules:
+# It reads files and starts nothing. Four rules:
 #   1. A line that starts the studio has --profile. Such a line has one of the three smoke options (a start without them
 #      would wait for a person) or runs the program by its target name.
 #   2. A file that names the studio program is in one of the two lists below. A new one has to be looked at first.
-#   3. In src/gui and src/qt only the places listed below ask the computer for a folder, a setting or a key of the person.
+#   3. In src/gui, src/qt and src/workspace only the places listed below ask the computer for a folder, a setting or a key
+#      of the person.
+#   4. In src/gui and src/qt a text that names Windows Credential Manager goes through keyStoreWords, because an own profile
+#      keeps keys in memory. A text of several lines whose first line has keyStoreWords is listed below.
 # At the end planted lines and files show that each rule finds a fault.
 cmake_minimum_required(VERSION 3.25)
 foreach(v SOURCE WORK)
@@ -31,7 +34,9 @@ set(STARTERS
 set(MENTIONS
     .github/workflows/windows-ci.yml
     cmake/MidiGenesisInstall.cmake
+    cmake/drop_match.cmake
     cmake/release_regression.cmake
+    tests/governance/gate_build_manifest_test.cmake
     tests/gui/test_studio_own_profile.cpp
     tests/gui/window_user_flows.cmake
     tests/qt/test_studio_profile.cpp
@@ -57,7 +62,7 @@ set(ALSO_NEEDED
     "cmake/check_package.cmake|--profile"
     "tools/repo_check/checks/offline_probe.cpp|kPreAcceptanceFlag, \"--profile\"")
 # The one unit that knows the places, and lines that are no way to one of them: "file|text in the line".
-set(PLACES "QStandardPaths::(writableLocation|standardLocations|locate)|QDir::home|QSettings::(NativeFormat|UserScope|SystemScope)|QSettings[> a-z]*.(QStringLiteral.)?\"|make(Keychain|SecretService)Backend|makeWindowsCredentialApi|(Windows|Keychain|SecretService)CredentialStore>|APPDATA|USERPROFILE|\"HOME\"")
+set(PLACES "QStandardPaths::(writableLocation|standardLocations|locate)|QDir::home|QSettings::(NativeFormat|UserScope|SystemScope)|QSettings[> a-z]*.(QStringLiteral.)?\"|make(Keychain|SecretService)Backend|makeWindowsCredentialApi|(Windows|Keychain|SecretService)CredentialStore>|APPDATA|USERPROFILE|\"HOME\"|QSettings[> a-z]*.[A-Za-z_]+, *[A-Za-z_]+[)}]|QSettings.*organizationName|SHGet(Known|Special)?Folder|FOLDERID_")
 set(KNOWN_PLACES
     "src/qt/studio_profile.cpp|"
     "src/qt/credentials.cpp|"             # makePlatformCredentialStore, which asks the profile first
@@ -66,8 +71,15 @@ set(KNOWN_PLACES
     "src/gui/studio_shell.cpp|QSettings::IniFormat, QSettings::UserScope"  # moved with the profile's settings place
     "src/gui/system_prefs.cpp|Accessibility"                               # the computer's text size, only read
     "src/qt/cli_studio_route.cpp|TempLocation"
+    "src/workspace/consent_store.cpp|\"APPDATA\", \"LOCALAPPDATA\", \"HOME\""  # userSettingsFolder, which asks for the profile's first
     "src/qt/lmstudio_log.cpp|USERPROFILE"                                  # another program's settings, only read
     "src/qt/usersettings.cpp|s.format() == QSettings::NativeFormat")       # asks for the kind of a settings object
+
+set(KEY_TEXT "\"[^\"]*Credential Manager")
+set(KNOWN_KEY_TEXTS
+    "src/gui/connect_claude_dialog.cpp|The key is kept only in"
+    "src/qt/credentials.cpp|cred."                 # what the Windows store itself says
+    "src/qt/studio_profile.cpp|")                  # keyStoreWords
 
 # Is "file|text" of the list met by this file and line?
 function(listed list file line out)
@@ -165,9 +177,10 @@ function(faults root out out_starts)
             endif()
         endif()
     endforeach()
-    file(GLOB sources RELATIVE "${root}" "${root}/src/gui/*.cpp" "${root}/src/gui/*.h" "${root}/src/qt/*.cpp" "${root}/src/qt/*.h")
+    file(GLOB sources RELATIVE "${root}" "${root}/src/gui/*.cpp" "${root}/src/gui/*.h" "${root}/src/qt/*.cpp" "${root}/src/qt/*.h"
+         "${root}/src/workspace/*.cpp" "${root}/src/workspace/*.h")
     foreach(file IN LISTS sources)
-        file(STRINGS "${root}/${file}" quick REGEX "${PLACES}" LIMIT_COUNT 1)
+        file(STRINGS "${root}/${file}" quick REGEX "${PLACES}|${KEY_TEXT}" LIMIT_COUNT 1)
         if(NOT quick)
             continue()
         endif()
@@ -177,6 +190,14 @@ function(faults root out out_starts)
             if(NOT known)
                 string(REGEX REPLACE ":.*" "" line "${line}")
                 list(APPEND findings "${file}:${line}: asks for one of the person's places, use midigenesis/qt/studio_profile.h")
+            endif()
+        endforeach()
+        matching_lines("${root}/${file}" "${KEY_TEXT}" lines)
+        foreach(line IN LISTS lines)
+            listed(KNOWN_KEY_TEXTS "${file}" "${line}" known)
+            if(NOT known AND NOT line MATCHES "keyStoreWords")
+                string(REGEX REPLACE ":.*" "" line "${line}")
+                list(APPEND findings "${file}:${line}: names the computer's key store also where an own profile keeps the key in memory, use keyStoreWords")
             endif()
         endforeach()
     endforeach()
@@ -224,7 +245,13 @@ planted("src/qt/new_store.cpp" "return std::make_shared<WindowsCredentialStore>(
 planted("src/gui/new_panel.cpp" "QSettings s(\"MidiGenesis\", \"MidiGenesis Studio\");" "person's places")
 planted("src/qt/new_store.cpp" "return std::make_unique<QSettings>(QStringLiteral(\"MidiGenesis\"), app);" "person's places")
 planted("src/gui/studio_shell.cpp" "QSettings s(QSettings::NativeFormat, QSettings::UserScope, org);" "person's places")
+planted("src/gui/new_panel.cpp" "QSettings s(organisation, application);" "person's places")
+planted("src/gui/new_panel.cpp" "QSettings s{QCoreApplication::organizationName(), QCoreApplication::applicationName()};" "person's places")
+planted("src/qt/new_store.cpp" "SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &p);" "person's places")
+planted("src/workspace/new_record.cpp" "if (const char* p = std::getenv(\"APPDATA\")) return p;" "person's places")
+planted("src/gui/new_panel.cpp" "label->setText(tr(\"Stored in Windows Credential Manager\"));" "keyStoreWords")
 # And what is right must not be found.
+planted("src/gui/new_panel.cpp" "label->setText(qt::keyStoreWords(tr(\"Stored in Windows Credential Manager\")));" "")
 planted("tests/qt/CMakeLists.txt" "add_test(NAME x COMMAND midigenesis_studio --smoke-test --profile p)" "")
 planted("tests/qt/CMakeLists.txt" "# midigenesis_studio --smoke-test" "")
 planted("tests/new/new.cmake" "add_test(NAME x COMMAND midigenesis_studio_core studio --help)" "")

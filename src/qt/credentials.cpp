@@ -13,6 +13,7 @@
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
+#include "midigenesis/qt/studio_profile.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -139,6 +140,7 @@ void setPlatformCredentialStoreForTests(std::function<std::shared_ptr<Credential
 
 // MG-989: the one place that picks the platform's credential store.
 std::shared_ptr<CredentialStore> makePlatformCredentialStore() {
+    if (const StudioProfile* own = studioProfile()) return own->keys;  // MG-5234: never the computer's
     if (const auto& make = platformStoreForTests()) return make();
 #ifdef _WIN32
     return std::make_shared<WindowsCredentialStore>();

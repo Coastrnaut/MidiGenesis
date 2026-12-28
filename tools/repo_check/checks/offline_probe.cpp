@@ -518,7 +518,7 @@ int smoke(const Context& /*ctx*/, const Opts& o) {
             {"cli.validate", origin, {c, "validate", nativeUtf8(w / "smoke.mid")}, &base},
             {"cli.export", origin, {c, "export", nativeUtf8(w / "smoke.mgproj"), "--dir", nativeUtf8(w), "--name", "Smoke"}, &base},
             {"mcp.end_to_end", mcpOrigin, {nativeUtf8(coreTests), "mcp_end_to_end", nativeUtf8(mcp)}, &base, true},
-            {"studio.smoke_offscreen", origin, {nativeUtf8(studio), "--smoke-test"}, &studioEnv},
+            {"studio.smoke_offscreen", origin, {nativeUtf8(studio), "--smoke-test", "--profile", nativeUtf8(w / "profile")}, &studioEnv},
         };
         for (const auto& s : plan) {
             Value rec = watch(s.argv, true, 0, timeout, *s.env, w, s.denyListeners);
@@ -624,9 +624,9 @@ int preAcceptance(const Opts& o) {
             envSet(env, "PATH", nativeUtf8(qtBin) + sep + nativeUtf8(studio.parent_path()) + sep + envGet(env, "PATH").value_or(""));
             envSet(env, "QT_PLUGIN_PATH", nativeUtf8(qtBin.parent_path() / "plugins"));
         }
-        // The studio reads the per-user stored offer choice and never writes it in this mode; whatever was stored,
-        // nothing is accepted in this session, so the policy must report contact=refused.
-        rec = watch({nativeUtf8(studio), kPreAcceptanceFlag}, true, 0, timeout, env, work.path);
+        // The studio has a new profile of its own (MG-5234), so no stored offer choice, setting or key of the person is
+        // read; nothing is accepted in this session, so the policy must report contact=refused.
+        rec = watch({nativeUtf8(studio), kPreAcceptanceFlag, "--profile", nativeUtf8(work.path / "profile")}, true, 0, timeout, env, work.path);
         sleepS(0.3);
         attempts = sink.attempts();
     }

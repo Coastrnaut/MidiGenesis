@@ -5,7 +5,7 @@
 - `--profile <folder>` or `--profile=<folder>`, once, in any position, together with every other option.
 - The word after `--profile` is the folder unless it begins with `--`; then the folder is missing.
 - A relative folder is taken from the current folder of the start.
-- Any other argument that begins with `--profile` is refused. The value of `--workspace` and `--monitor` is not looked at as
+- Any other argument that begins with `--profile`, in capital or small letters, is refused. The value of `--workspace` and `--monitor` is not looked at as
   an option.
 
 ## Output
@@ -18,6 +18,8 @@
 
 - Status bar, lasting, object name `ownProfileNote`: `Own profile: <folder's name>. Keys are forgotten when the studio
   closes.` Tooltip and accessible description: the full folder.
+- Every text that names Windows Credential Manager without the switch says `this studio's memory (forgotten when it closes)`
+  instead; `... Credential Manager key` becomes `key in this studio's memory (forgotten when it closes)`.
 
 ## Starters
 

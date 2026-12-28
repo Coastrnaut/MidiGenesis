@@ -556,7 +556,7 @@ longer offline-only until you dig out a setting. The safeguards that stay:
 
 The rule is one Qt-free object (`mg::ai::OnlineOfferPolicy`). It is checked by `core.online_offer` and, on the built
 studio, by `mg_repo_check offline-probe pre-acceptance --studio <midigenesis_studio.exe>`, which launches the
-studio with the offer pending and passes only with zero outbound endpoints and zero proxy attempts
+studio with the offer pending, in a new profile of its own (`--profile`), and passes only with zero outbound endpoints and zero proxy attempts
 (`release.offline_pre_acceptance`; polling observer, so a connection opened and closed between two 5 ms samples outside
 the proxy path could be missed).
 

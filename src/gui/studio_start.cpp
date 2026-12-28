@@ -1,6 +1,7 @@
 #include "studio_start.h"
 
 #include <QApplication>
+#include <QMessageBox>
 #include <QSettings>
 #include <QStatusBar>
 #include <QTimer>
@@ -13,9 +14,30 @@
 #include "online_offer_store.h"
 #include "studio_shell.h"
 #include "midigenesis/ai/online_offer.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/shell/integration.h"
 
 namespace mg::gui {
+namespace {
+// MG-5234: --profile <folder>, before anything asks for a setting, a folder or a key. False: refused, and said why.
+bool useOwnProfile(const QStringList& args, bool smokeTest, const StudioStartHooks& hooks) {
+    const auto refuse = [&](const Error& e) {
+        const QString text = QStringLiteral("midigenesis_studio: %1 [%2]").arg(QString::fromStdString(e.message), QString::fromStdString(e.code));
+        std::fprintf(stderr, "%s\n", text.toUtf8().constData());
+        std::fflush(stderr);
+        if (hooks.refused) hooks.refused(text, !smokeTest);
+        else if (!smokeTest) QMessageBox::critical(nullptr, QApplication::applicationName(), text);
+        return false;
+    };
+    const auto folder = qt::profileFolderFromArguments(args);
+    if (!folder) return refuse(folder.error());
+    if (!folder.value()) return true;
+    const auto profile = qt::openStudioProfile(*folder.value());
+    if (!profile) return refuse(profile.error());
+    qt::useStudioProfile(profile.value());
+    return true;
+}
+}  // namespace
 
 int runStudio(QApplication& app, const QStringList& args, const StudioStartHooks& hooks) {
     // --smoke-test: start, show the window, exit 0 (used by CTest startup check). It never prompts, so the
@@ -28,6 +50,7 @@ int runStudio(QApplication& app, const QStringList& args, const StudioStartHooks
     // proving the main window was shown through the native platform plugin, exit 0 (1 when no visible window).
     const bool smokeWindow = args.contains("--smoke-window");
     const bool smokeTest = offerPending || smokeWindow || args.contains("--smoke-test");
+    if (!useOwnProfile(args, smokeTest, hooks)) return 2;
     // MG-3635 (F26): --monitor <experiment folder> opens the experiment monitor workspace on its own: run queue, title
     // details, revision tree, protected diffs, score explanations, evidence and the two safe controls (cancel, roll
     // back). It reads the folder on worker threads every 5 s and opens no song.
@@ -43,6 +66,10 @@ int runStudio(QApplication& app, const QStringList& args, const StudioStartHooks
         return app.exec();
     }
     mg::gui::MainWindow::Options opt;
+    if (const qt::StudioProfile* own = qt::studioProfile()) {
+        opt.settingsFile = own->settingsFile;
+        opt.credentialStore = own->keys;
+    }
     // MG-327 migration flag: --workspace <folder> opens (or creates) a song workspace instead of the legacy document.
     if (const auto i = args.indexOf("--workspace"); i >= 0 && i + 1 < args.size()) opt.workspaceDir = args.at(i + 1);
     // MG-406: the shell. Studio 2.0 by default since the parity gate passed (docs/lab/engineering/rounds/round3/performance/measured-results.md);
@@ -69,6 +96,7 @@ int runStudio(QApplication& app, const QStringList& args, const StudioStartHooks
             const bool shown = w && w->isVisible();
             std::printf("main window shown: %s title=\"%s\" qpa=%s\n", shown ? "yes" : "no",
                         w ? w->windowTitle().toUtf8().constData() : "", QApplication::platformName().toUtf8().constData());
+            if (const qt::StudioProfile* own = qt::studioProfile()) std::printf("own profile: %s\n", own->folder.toUtf8().constData());
             std::fflush(stdout);
             app.exit(shown ? 0 : 1);
         });

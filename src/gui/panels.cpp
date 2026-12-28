@@ -48,6 +48,7 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/studioprefs.h"  // RP-179 C12-R1
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
@@ -755,10 +756,10 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     apiKey_->setObjectName("apiKeyField");
     apiKey_->setAccessibleName(tr("Claude API key"));
     apiKey_->setEchoMode(QLineEdit::Password);
-    apiKey_->setPlaceholderText(tr("paste your API key; it is stored only in Windows Credential Manager"));
+    apiKey_->setPlaceholderText(qt::keyStoreWords(tr("paste your API key; it is stored only in Windows Credential Manager")));
     auto* saveKey = new QPushButton(tr("Save key"), this);
     saveKey->setObjectName("saveApiKey");
-    saveKey->setAccessibleName(tr("Save the API key to Windows Credential Manager"));
+    saveKey->setAccessibleName(qt::keyStoreWords(tr("Save the API key to Windows Credential Manager")));
     connect(saveKey, &QPushButton::clicked, this, [this] { saveApiKey(apiKey_->text()); });
     auto* removeKey = new QPushButton(tr("Remove key"), this);
     removeKey->setObjectName("removeApiKey");
@@ -836,9 +837,9 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     saveToFile->setObjectName("saveAccountToKeyFile");
     saveToFile->setAccessibleName(tr("Save the account to the key file"));
     connect(saveToFile, &QPushButton::clicked, this, [this] { saveAccountToKeyFile(accountEmail_->text(), accountKey_->text()); });
-    auto* saveToCm = new QPushButton(tr("Save to Credential Manager"), this);
+    auto* saveToCm = new QPushButton(qt::keyStoreWords(tr("Save to Credential Manager")), this);
     saveToCm->setObjectName("saveAccountToCredentialManager");
-    saveToCm->setAccessibleName(tr("Save the account key to Windows Credential Manager"));
+    saveToCm->setAccessibleName(qt::keyStoreWords(tr("Save the account key to Windows Credential Manager")));
     connect(saveToCm, &QPushButton::clicked, this, [this] { saveAccountToCredentialManager(accountKey_->text()); });
     auto* editRow = new QHBoxLayout();
     editRow->addWidget(accountEmail_);
@@ -1312,8 +1313,8 @@ QString ModelManager::providerGateReason() const {
     if (const QString bad = hasUsableKey() ? QString() : storedKeyProblem(); !bad.isEmpty())
         return tr("the stored value is not a usable Claude key (%1); replace or remove it").arg(bad);
     if (!hasUsableKey() && pool_->size() > 0)
-        return tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
-                  "was used. Store the key again or choose an account of the key file there");
+        return qt::keyStoreWords(tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
+                  "was used. Store the key again or choose an account of the key file there"));
     if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
 }
@@ -1333,7 +1334,7 @@ void ModelManager::applyKeySelection() {
     std::vector<mg::ai::KeyAccount> byEmail;  // e-mails only: the resolver needs no key text
     for (const auto& e : pool_->emails()) byEmail.push_back({e, {}, 0, 0});
     const auto sel = mg::ai::resolveKeySelection(byEmail, prov_.selectedAccount.toStdString(), hasApiKey());
-    keySelectionNote_ = QString::fromStdString(sel.note);
+    keySelectionNote_ = qt::keyStoreWords(QString::fromStdString(sel.note));
     // MG-4281: what the person chose, without the fall-through of the rule above.
     const QString& chosen = prov_.selectedAccount;
     if (chosen == QLatin1String(mg::ai::kCredentialManagerAccount) || (chosen.isEmpty() && prov_.keyFilePath.isEmpty()))
@@ -1434,7 +1435,7 @@ bool ModelManager::switchAccount(const QString& selection) {
     prov_.selectedAccount = sel;  // the e-mail (or the Credential Manager token), never the key
     persistProvider();
     applyKeySelection();
-    notices_ << tr("Switched to %1 by your choice.").arg(cm ? tr("the Credential Manager key") : sel);
+    notices_ << tr("Switched to %1 by your choice.").arg(cm ? qt::keyStoreWords(tr("the Credential Manager key")) : sel);
     if (accountNotice_) accountNotice_->setText(notices_.back());
     refreshProvider();
     return true;
@@ -1485,7 +1486,7 @@ void ModelManager::refreshAccounts() {
             if (pool_->isUnusable(static_cast<int>(i))) label += tr("  [rejected this session]");
             accounts_->addItem(label, QString::fromStdString(emails[i]));
         }
-        if (hasApiKey()) accounts_->addItem(tr("Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
+        if (hasApiKey()) accounts_->addItem(qt::keyStoreWords(tr("Credential Manager key")), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool_->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
         else accounts_->setCurrentIndex(credentialManagerChosen() && hasApiKey() ? accounts_->count() - 1 : -1);

@@ -22,7 +22,9 @@ their recent songs. On 2026-12-27 all eight places of the owner's recent-songs l
 - **The person's places**: everything the studio keeps for the person who uses the computer: the settings, the recent
   songs, the consent record, the name list, the app data folder (recovery file, library, call record, audits, transcripts,
   key ledger, kept plans, sound font list, rights records), the suggested folder for new songs, and the computer's key
-  store.
+  store. As folders, for the refusal of FR-004, these are exactly: the two app data folders, the folder of the settings
+  file and of the consent record, and `MidiGenesis` in the person's documents. The rest of the documents is not one of
+  them: a profile may lie elsewhere in the documents.
 - **Own profile**: one folder that holds all of these for one studio start, in place of the person's places. Keys are the
   exception: they are kept in memory only.
 - **Starter**: a test, a package check or a build script that starts the studio program.
@@ -109,6 +111,12 @@ key.
    that song.
 3. **Given** a key entered in an own profile, **When** the studio is closed and started again with the same folder,
    **Then** no key is there, and no file in the folder holds the key.
+4. **Given** an own profile, **When** the person looks at any place where a key is entered, stored, chosen, removed or
+   explained (the Connect Claude window, the AI settings, the Models panel, the provider studio, the guided tour, the
+   status messages), **Then** the text says that the key is in the studio's memory and is forgotten when it closes, and no
+   text names the computer's key store. Without an own profile the same texts are as before.
+5. **Given** a folder in the person's documents that is neither their `MidiGenesis` folder nor holds it, **When** the studio
+   starts with it, **Then** it is used.
 
 ---
 
@@ -128,7 +136,11 @@ the person's is read or written.
 2. **Given** a path that is a file, that cannot be made, or in which nothing can be written, **When** the studio starts,
    **Then** the same.
 3. **Given** a folder whose profile would lie in one of the person's places, **When** the studio starts, **Then** the same.
-4. **Given** any of these refusals, **Then** the stand-in person's places are unchanged and their key store was asked nothing.
+4. **Given** the stand-in person's places as they are, **When** a start ends with any of these refusals, **Then** those places
+   are unchanged and their key store was asked nothing.
+5. **Given** a switch written with other capitals or with more letters (`--Profile x`, `--profiles x`, `--profile-dir=x`),
+   **When** the studio starts, **Then** it is refused as misspelt; the same word as the folder of `--workspace` or
+   `--monitor` is a folder's name and is not refused.
 
 ### Edge Cases
 
@@ -154,9 +166,11 @@ the person's is read or written.
 - **FR-003**: With an own profile the studio MUST keep keys in memory only, for that run. It MUST NOT ask the computer's key
   store anything, and MUST NOT write a key to a file.
 - **FR-004**: The studio MUST refuse to start when the switch has no folder, has an empty one, is given twice or is
-  misspelt (any option that begins with `--profile` and is not one of the two forms of FR-001), and when the folder is not a
-  folder, cannot be made, cannot be written to, or would place the profile in or on one of the person's places (links
-  resolved).
+  misspelt: any option that begins with `--profile`, in capital or small letters, and is not one of the two forms of FR-001
+  exactly as written there. The words after `--workspace` and `--monitor` are folders and are not looked at. It MUST also
+  refuse when the folder is not a folder, cannot be made or cannot be written to, and when the profile or one of its
+  folders is, holds or lies in one of the person's places as defined above. For that comparison links are resolved, and on
+  Windows and macOS capital and small letters are the same.
 - **FR-005**: A refusal MUST open no studio window, MUST name the reason and the folder on the error output, MUST end with
   exit code 2 and MUST happen before anything of the person's places is read or written. In a normal start (not a smoke
   start) the person also sees the message in a message box. There is no fall-back to the person's places.
@@ -170,9 +184,16 @@ the person's is read or written.
 - **FR-009**: A guard test MUST fail, naming file and line, when a starter starts the studio without the switch, and MUST
   fail for a file that names the studio program and that it does not know. Planted cases in the test itself MUST show both.
 - **FR-010**: The same guard MUST fail when the studio's source takes one of the person's folders, settings or the
-  computer's key store other than through the one place that knows the profile. A planted case MUST show it.
+  computer's key store other than through the one place that knows the profile, in the window's code, the code below it and
+  the code that keeps songs and the consent record. A planted case MUST show each way of asking that is looked for.
 - **FR-011**: A test MUST show FR-002 against a stand-in person, never against the real person's places, with the same
   start code that the program uses. It MUST also show that the comparison sees a start without the switch.
+- **FR-012**: With an own profile every text about a key (User Story 3, scenario 4) MUST name the studio's memory as the
+  place and say that it is forgotten when the studio closes; none may name the computer's key store. Without the switch
+  these texts MUST stay as they are. The guard MUST fail for a new text that names the computer's key store without this
+  rule, and a planted case MUST show it.
+- **FR-013**: The guide for people who build the program and the check of a finished build MUST say that every start of a
+  built studio, by hand or by a script outside the repository, uses `--profile` with a scratch folder.
 
 ### Key Entities
 
@@ -191,13 +212,25 @@ the person's is read or written.
 - **SC-004**: Every kind of unusable folder of FR-004 ends with exit code 2 and a message that names the reason; 0 of them
   opens a window.
 - **SC-005**: Without the switch, all present studio tests pass unchanged.
+- **SC-006**: In a window with an own profile and a stored key, 0 of all its texts name the computer's key store.
+- **SC-007**: The builders' guide has the rule of FR-013, and the check of a finished build that holds the studio prints it
+  each time.
 
 ## Not in this feature
 
 - Repairing the owner's recent-songs list. The owner decides about that file.
 - Test programs that build a studio window inside the test (they already have a store of their own), and the computer's key
   store in those tests: MG-4831.
-- The command-line programs (`midigenesis`, `midigenesis_ws`, the MCP servers). They get no `--profile`.
+- The command-line programs (`midigenesis`, `midigenesis_ws`, the MCP servers). They get no `--profile`. Their check of a
+  studio session still reads the person's key ledger.
+- Starts outside the repository: the check of a finished build in the builders' folder, scripts of the people who build,
+  and a studio started by hand. The guard cannot see them; FR-013 gives the rule, and their owners change them.
+- The computer's folder for temporary files. The studio's work files there (the work folders of a Claude Code call, its
+  stored help text, checks of an archive or a backup) hold nothing of the person's settings, and are taken away again or
+  belong to a program file, not to a person. The shared lock and reading of the Claude Code usage are there on purpose: all
+  programs of one sign-in must see them, or the usage limit is overrun.
+- The computer's own encryption for audits and transcripts. It uses the Windows account to encrypt a file, stores nothing,
+  and the file itself is in the profile. Such a file can only be read by the same Windows account, as today.
 - Things that belong to other programs: the sign-in of the Claude Code program, the server
   settings of LM Studio, the computer's settings for motion and colours, and the window toolkit's own memory of the last
   folders used in a file dialog. An own profile doesn't change them.
