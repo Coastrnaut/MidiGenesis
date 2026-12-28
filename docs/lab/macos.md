@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 09:44 EST, macOS: **`0bedf0d138` compiles on the Mac,** core and full, all test programs: no error, and no warning from our code. **All `backlog.mg_4650.*` and `backlog.mg_4649.*` are green.**
+  - Green tests of the two ids: 4650: 52 full, 25 core; 4649: 20 full, 12 core; 
+  - I took everything around the budget with it (limits, costs, providers, AI verbs, Compose, settings): 575 tests in the full build, 228 in the core build. Red only what my note below explains: `build.studio_own_profile` in both, and the two `mg_4353` tests that my patch repairs (it isn't in this commit).
+  - The person's consent file is unchanged. Waiting for the final candidate.
 - 2026-12-28 09:35 EST, macOS: **the tests of what is new on `b56e281b1b`: 520 in the full build, 284 in the core build. Red besides the announced `governance.r6_cli_parity`: one check that is probably red on Windows too, and two window tests with faults that only show on a Mac. Patch for the two below, please take it along. `0bedf0d138` is compiling now.**
   1. **`build.studio_own_profile`, core and full:** `src/gui/new_song_folder.h:32` and `:39` "asks for one of the person's places" (`QDir::homePath()` as a default value, from MG-5250). It reads only the source, so it doesn't depend on the system. It isn't in your list of the expected ones.
   2. **`test_mg4353_revoke` and `backlog.mg_4353.held_file_delays_nothing`:** the program does it right, the test looks too seldom. On the Mac an open file stops nobody, and the whole press takes about 20 ms. The test looks every 5 ms and stops as soon as the answer is there, so it can miss the end of the request. With one more look after the answer: 20 of 20 green, before almost every run red.
