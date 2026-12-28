@@ -3,6 +3,7 @@
 // MG-3838: full_flush <work> (the macOS full flush and its planted fsync-only case) | cut_off <work> (a write stopped by a
 // file size limit).
 //   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | place <work> | race <work> | read <work> | paths <work> | midi_digest <work>
+#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <chrono>
@@ -14,6 +15,7 @@
 #include <string>
 #include <system_error>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/fs.h"
@@ -83,6 +85,14 @@ std::vector<fs::path> leftovers(const fs::path& target) {
     }
     return out;
 }
+
+// As if the file had been written so many hours ago.
+void makeOld(const fs::path& p, int hours) {
+    std::error_code ec;
+    fs::last_write_time(p, fs::file_time_type::clock::now() - std::chrono::hours(hours), ec);
+    expect(!ec, "the age of " + mg::pathToUtf8(p.filename()) + " is set");
+}
+constexpr int kDay = 24;
 
 void faultsCase(const fs::path& dir) {
     const fs::path target = dir / "song.mgproj";
@@ -202,8 +212,13 @@ void killCase(const fs::path& dir, const fs::path& runner, bool replace = false)
     const auto left = leftovers(target);
     expect(left.size() == 1, "the killed child's temporary file is left beside the target");
     expect(pf::saveAtomic(target, "after\n", {}).ok() && readFile(target) == "after\n", "next save succeeds");
-    // MG-4970 FR-005 (a): the killed child is gone, so the next save of the same file removed its temporary file. A file that
-    // another part of the program prepared under a name of its own is not the saver's and stays (FR-003).
+    // MG-4970 FR-002: the killed child's file may hold the only copy of what it was saving, so for 7 days it stays with its bytes.
+    if (!replace) expect(leftovers(target) == left && !left.empty() && readFile(left[0]) == "child contents that must never land\n",
+                         "MG-4970: the next save keeps the killed child's file, which is younger than 7 days");
+    // FR-005 (a): when it is older, the next save removes it. A file that another part of the program prepared under a name of
+    // its own is not the saver's and stays (FR-003).
+    for (const auto& p : leftovers(target)) makeOld(p, 8 * kDay);
+    expect(pf::saveAtomic(target, "after that\n", {}).ok(), "a later save succeeds");
     expect(leftovers(target).empty() != replace, replace ? "MG-4970: the next save left the prepared file of another name alone"
                                                          : "MG-4970: the next save removed the killed child's temporary file");
     for (const auto& p : left) fs::remove(p, ec);
@@ -235,6 +250,7 @@ void leftoversCase(const fs::path& dir, const fs::path& runner) {
             const std::string name = mg::pathToUtf8(writing[0].filename());  // .k.txt.<mark>.<pid>-<n>.tmp
             left = dir / "taken" / (".clip.mid" + name.substr(std::string(".k.txt").size()));
             writeFile(left, "half");
+            makeOld(left, 8 * kDay);
             expect(pf::saveAtomic(song, "new\n", {}).ok() && fs::exists(left), "MG-4970: the file of a process that runs is kept");
             (void)child.wait(0.1);  // times out and ends the child
         }
@@ -266,6 +282,14 @@ void leftoversCase(const fs::path& dir, const fs::path& runner) {
     const fs::path unmarked = dir / "lo" / (".clip.mid." + g + "-2.tmp");
     writeFile(otherComputer, "another computer's save");
     writeFile(unmarked, "an older save");
+    // (e) FR-002: whatever its size, a file younger than 7 days may be the only copy of the newest bytes. Also one of tomorrow, whose
+    // clock was wrong.
+    const std::pair<const char*, int> youngOnes[] = {{"-20.tmp", 0}, {"-21.tmp", 7 * kDay - 1}, {"-22.tmp", -kDay}};
+    for (const auto& [end, hours] : youngOnes) {
+        const fs::path p = dir / "lo" / (".clip.mid." + mark + "." + g + end);
+        writeFile(p, "the newest bytes");
+        makeOld(p, hours);
+    }
     const std::vector<fs::path> lookAlikes = {
         dir / "lo" / ("clip.mid." + mark + "." + g + "-1.tmp"),  dir / "lo" / (".clip.mid." + mark + ".abc-1.tmp"),
         dir / "lo" / (".clip.mid." + mark + "." + g + "-x.tmp"), dir / "lo" / (".clip.mid." + mark + "." + g + "-1.tmp.bak"),
@@ -275,6 +299,15 @@ void leftoversCase(const fs::path& dir, const fs::path& runner) {
     for (const auto& p : lookAlikes) writeFile(p, "theirs");
     writeFile(stale, "half");
     writeFile(mine, "mine");
+    for (const auto& p : lookAlikes) makeOld(p, 8 * kDay);  // so that the name alone keeps them
+    for (const auto& p : {stale, mine, otherComputer, unmarked}) makeOld(p, 8 * kDay);
+    // (c) a link of the pattern's name is kept, and so is what it points to. Where links can't be made this is not shown.
+    const fs::path linkLike = dir / "lo" / (".clip.mid." + mark + "." + g + "-5.tmp");
+    writeFile(dir / "lo" / "theirs.txt", "theirs");
+    makeOld(dir / "lo" / "theirs.txt", 8 * kDay);
+    std::error_code noLink;
+    fs::create_symlink(dir / "lo" / "theirs.txt", linkLike, noLink);
+    if (noLink) std::cout << "a link of the pattern's name: not shown, links can't be made here\n";
     const fs::path folderLike = dir / "lo" / (".clip.mid." + mark + "." + g + "-4.tmp");
     fs::create_directories(folderLike / "inner", ec);
     expect(pf::saveAtomic(target, "new\n", {}).ok() && readFile(target) == "new\n", "MG-4970: the save succeeds");
@@ -282,12 +315,17 @@ void leftoversCase(const fs::path& dir, const fs::path& runner) {
     expect(fs::exists(mine) && readFile(mine) == "mine", "MG-4970: this process's own temporary file is kept");
     for (const auto& p : lookAlikes) expect(fs::exists(p) && readFile(p) == "theirs", "MG-4970: kept " + mg::pathToUtf8(p.filename()));
     expect(fs::is_directory(folderLike / "inner"), "MG-4970: a folder of the pattern's name is kept");
+    if (!noLink) expect(fs::is_symlink(linkLike) && readFile(dir / "lo" / "theirs.txt") == "theirs", "MG-4970: a link of the pattern's name is kept");
+    for (const auto& [end, hours] : youngOnes)
+        expect(readFile(dir / "lo" / (".clip.mid." + mark + "." + g + end)) == "the newest bytes",
+               "MG-4970: a file younger than 7 days is kept: " + std::to_string(hours) + " hours");
     expect(fs::exists(otherComputer) && readFile(otherComputer) == "another computer's save",
            "MG-4970: another computer's temporary file is kept although its id is not running here");
     expect(fs::exists(unmarked) && readFile(unmarked) == "an older save", "MG-4970: an unmarked temporary file is kept");
     // (d) a leftover that cannot be removed stays and the save still succeeds.
     const fs::path stuck = dir / "lo" / (".clip.mid." + mark + "." + g + "-7.tmp");
     writeFile(stuck, "stuck");
+    makeOld(stuck, 8 * kDay);
 #ifdef _WIN32
     HANDLE held = CreateFileW(stuck.wstring().c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     expect(held != INVALID_HANDLE_VALUE, "MG-4970: the leftover is held open");
@@ -674,6 +712,49 @@ void cutOffCase(const fs::path& dir) {
 #endif
 }
 
+// MG-4970 FR-006: the computer's mark makes the temporary name 17 characters longer. Where only the name without it fits (260
+// characters of a path on Windows, 255 bytes of a name elsewhere), the save still works, and leaves nothing.
+void longNameCase(const fs::path& dir) {
+    std::error_code ec;
+#ifdef _WIN32
+    const std::size_t before = fs::absolute(dir, ec).native().size() + 1;
+    const std::size_t size = before < 200 ? 240 - before : 0;
+    expect(size > 20, "MG-4970: the test's folder leaves room for a long name");
+#else
+    const std::size_t size = 232;
+#endif
+    if (size < 21) return;
+    const fs::path target = dir / (std::string(size - 4, 'n') + ".mid");
+    writeFile(target, kOld);
+    const auto st = pf::saveAtomic(target, "new\n", {true});
+    expect(st.ok() && readFile(target) == "new\n", "MG-4970: a save near the length limit works: " + (st.ok() ? std::string() : st.error().message));
+    expect(leftovers(target).empty(), "MG-4970: and leaves no temporary file");
+}
+
+// MG-4970 SC-003, by hand and in no test: what the look into the folder costs one save.
+void timingCase(const fs::path& dir) {
+    using Clock = std::chrono::steady_clock;
+    std::error_code ec;
+    const auto median = [&](const fs::path& target) {
+        std::vector<double> ms;
+        for (int i = 0; i < 101; ++i) {
+            const auto t = Clock::now();
+            expect(pf::saveAtomic(target, "some bytes\n", {}).ok(), "the timed save works");
+            ms.push_back(std::chrono::duration<double, std::milli>(Clock::now() - t).count());
+        }
+        std::sort(ms.begin(), ms.end());
+        return ms[50];
+    };
+    for (int files : {0, 1000, 10000}) {
+        const fs::path d = dir / ("beside-" + std::to_string(files));
+        fs::remove_all(d, ec);
+        fs::create_directories(d, ec);
+        for (int i = 0; i < files; ++i) writeFile(d / ("clip-" + std::to_string(i) + ".mid"), "x");
+        std::cout << "one save beside " << files << " files: median " << median(d / "song.mid") << " ms of 101\n";
+        fs::remove_all(d, ec);
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
@@ -708,8 +789,12 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
     else if (mode == "leftovers") {
         std::error_code ec;
         leftoversCase(dir, fs::absolute(fs::path(argv[0]), ec));
-    } else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers <work>\n";
+    } else if (mode == "long_name")
+        longNameCase(dir);
+    else if (mode == "timing")
+        timingCase(dir);
+    else {
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers|long_name|timing <work>\n";
         return 2;
     }
     if (g_failures) return 1;
