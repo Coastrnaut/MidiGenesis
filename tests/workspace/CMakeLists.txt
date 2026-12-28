@@ -370,6 +370,9 @@ target_link_libraries(provider_ops_check PRIVATE mg_core)
 mg_apply_flags(provider_ops_check)
 add_test(NAME core.provider_ops COMMAND mg_core_tests provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
+# MG-4362 US6: a stopped replay names the setting that differs, with the recorded and the present value.
+add_test(NAME backlog.mg_4362.replay_names_setting COMMAND mg_core_tests provider_ops_check replay_settings)
+set_tests_properties(backlog.mg_4362.replay_names_setting PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK replay_settings")
 # MG-2357: the run setup of an audit, and two runs compared only under one task contract (scripted providers).
 mg_test_program(mg_core_tests run_setup_compare_check core_standalone/run_setup_compare_check.cpp)
 target_link_libraries(run_setup_compare_check PRIVATE mg_core)

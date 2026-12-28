@@ -37,7 +37,8 @@ TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }
 )MGL";
 
 const char* kAdjust = R"({"mgl_patch":1,"base_revision":"r1-ignored","ops":[{"op":"adjust_track","track":"BASS","transpose":12}]})";
-const char* kNoop = R"({"mgl_patch":1,"base_revision":"r1-ignored","ops":[{"op":"adjust_track","track":"BASS","transpose":0}]})";
+const char* kAdjustOther = R"({"mgl_patch":1,"base_revision":"r1-ignored","ops":[{"op":"adjust_track","track":"BASS","transpose":-5}]})";
+const char* kNoop =R"({"mgl_patch":1,"base_revision":"r1-ignored","ops":[{"op":"adjust_track","track":"BASS","transpose":0}]})";
 
 struct Harness {
     std::unique_ptr<mcp::WorkspaceSessions> sessions;
@@ -182,7 +183,10 @@ MG_TEST_MAIN(mcp_session_song_check) {
                                                           {"transaction", Json(kAdjust)}}));
     const Json pB = h.call("workspace.revise_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)}, {"base_revision", Json(rev2)},
                                                           {"transaction", Json(kAdjust)}}));
-    CHECK(!isError(pA) && !isError(pB));
+    // MG-4670: a third proposal on rev2 that differs from A, so committing it on the new head would store a real change
+    const Json pD = h.call("workspace.revise_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)}, {"base_revision", Json(rev2)},
+                                                          {"transaction", Json(kAdjustOther)}}));
+    CHECK(!isError(pA) && !isError(pB) && !isError(pD));
     const Json cA = h.call("workspace.commit_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)},
                                                           {"proposal_id", sc(pA)["proposal_id"]}, {"base_revision", Json(rev2)}}));
     CHECK(!isError(cA));
@@ -190,6 +194,24 @@ MG_TEST_MAIN(mcp_session_song_check) {
     CHECK(refusedWith(h.call("workspace.commit_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)},
                                                             {"proposal_id", sc(pB)["proposal_id"]}, {"base_revision", Json(rev2)}})),
                       "ws.service.stale"));
+    // MG-4670 FR-001/FR-002/FR-003: D (prepared on rev2) committed while naming the new head rev3 is refused as stale,
+    // the refusal names both revisions, nothing is stored, A's change stays, and D is kept for a second identical refusal.
+    {
+        const std::string mglAtRev3 = sc(h.call("workspace.open_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)}})))["mgl"].asString();
+        const Json cD = h.call("workspace.commit_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)},
+                                                              {"proposal_id", sc(pD)["proposal_id"]}, {"base_revision", Json(rev3)}}));
+        CHECK(refusedWith(cD, "ws.service.stale"));
+        CHECK(refusedWith(cD, std::string(rev2).c_str()));
+        CHECK(refusedWith(cD, std::string(rev3).c_str()));
+        CHECK(refusedWith(cD, std::string("workspace.revise_song").c_str()));
+        const Json afterD = h.call("workspace.open_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)}}));
+        CHECK(sc(afterD)["revision"].asString() == rev3);
+        CHECK(sc(afterD)["mgl"].asString() == mglAtRev3);
+        CHECK(refusedWith(h.call("workspace.commit_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)},
+                                                                {"proposal_id", sc(pD)["proposal_id"]}, {"base_revision", Json(rev3)}})),
+                          "ws.service.stale"));
+        CHECK(sc(h.call("workspace.open_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)}})))["revision"].asString() == rev3);
+    }
     CHECK(refusedWith(h.call("workspace.revise_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)}, {"base_revision", Json(rev2)},
                                                             {"transaction", Json(kAdjust)}})),
                       "ws.service.stale"));
@@ -205,6 +227,21 @@ MG_TEST_MAIN(mcp_session_song_check) {
                              args({{"session_id", Json(sid)}, {"song_id", Json(song)}, {"base_revision", Json(rev3)},
                                    {"transaction", Json(R"({"mgl_patch":1,"base_revision":"r1-x","ops":[{"op":"adjust_track","track":"NOPE","transpose":1}]})")}})),
                       "mcp.workspace.transaction_refused"));
+    // MG-4670 FR-004: a proposal prepared on the head commits as before and is then gone
+    {
+        const Json pC = h.call("workspace.revise_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)}, {"base_revision", Json(rev3)},
+                                                              {"transaction", Json(kAdjustOther)}}));
+        CHECK(!isError(pC));
+        const Json cC = h.call("workspace.commit_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)},
+                                                              {"proposal_id", sc(pC)["proposal_id"]}, {"base_revision", Json(rev3)}}));
+        CHECK(!isError(cC));
+        const std::string rev4 = sc(cC)["revision"].asString();
+        CHECK(!rev4.empty() && rev4 != rev3);
+        CHECK(sc(h.call("workspace.open_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)}})))["revision"].asString() == rev4);
+        CHECK(refusedWith(h.call("workspace.commit_song", args({{"session_id", Json(sid)}, {"song_id", Json(song)},
+                                                                {"proposal_id", sc(pC)["proposal_id"]}, {"base_revision", Json(rev4)}})),
+                          "mcp.workspace.unknown_proposal"));
+    }
     // invalid brief, bad title, unknown ids
     CHECK(refusedWith(h.call("workspace.create_song", args({{"session_id", Json(sid)}, {"title", Json("x")}, {"mgl", Json("MGL 1\nTRACK {")}})),
                       "mcp.workspace.invalid_plan"));

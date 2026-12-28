@@ -53,12 +53,12 @@ bool KeyAuditioner::owns() const {
     return transport_->isOwner(TransportOwner::InstrumentPreview) && transport_->snapshot().label == kLabel;
 }
 
-bool KeyAuditioner::press(int pitch, QString* error, int velocity) {
+bool KeyAuditioner::press(int pitch, QString* error, int velocity, std::optional<StableId> asked) {
     if (pitch < 0 || pitch > 127) return false;  // outside the keyboard range: ignored
     velocity = std::clamp(velocity, 1, 127);
-    if (active_ && pitch == pitch_ && velocity == velocity_) return true;
+    const StableId track = asked ? *asked : (activeTrack_ ? activeTrack_() : 0);  // MG-4489
+    if (active_ && pitch == pitch_ && velocity == velocity_ && track == track_) return true;
     if (active_) finish(QStringLiteral("retrigger"), true);
-    const StableId track = activeTrack_ ? activeTrack_() : 0;
     const Composition c = noteComposition(doc_->comp(), track, pitch, velocity);
     const exporter::SynthBackend* backend = backend_ ? backend_() : nullptr;
     const Track& t = c.tracks.front();
@@ -75,6 +75,7 @@ bool KeyAuditioner::press(int pitch, QString* error, int velocity) {
     active_ = true;
     pitch_ = pitch;
     velocity_ = velocity;
+    track_ = track;
     status_ = tr("Auditioning %1 (program %2)").arg(QString::fromStdString(exporter::keyName(pitch, 4))).arg(t.program + 1);
     emit started(pitch);
     return true;

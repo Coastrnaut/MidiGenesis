@@ -234,14 +234,21 @@ void TestStream::aRefusedAnswerKeepsItsCounts() {
     broken.replace(broken.find(" 3}"), 3, " 3,");
     std::string nameless = toolStream();
     nameless.replace(nameless.find("suggest_chord"), 13, "");
+    const auto whole = runAll(toolStream(), 64);
+    QVERIFY(whole.ok && !whole.model.empty());
     for (const std::string& s : {broken, nameless}) {
         const auto r = runAll(s, s.size());
         QVERIFY(!r.ok && r.toolCalls.empty() && r.failure.kind == FailureKind::MalformedResponse);
         QVERIFY2(!r.usage.reported && r.usage.inputTokens == 472 && r.usage.outputTokens == 89, r.failure.code.c_str());
-        QVERIFY(r.model.empty());
+        QCOMPARE(r.model, whole.model);  // MG-5239 FR-030: paid at the price of the model that it names
     }
     const auto cut = runAll(broken.substr(0, broken.find("event: message_stop")), 64);
     QVERIFY(!cut.ok && !cut.usage.reported && cut.usage.inputTokens == 0 && cut.usage.outputTokens == 0);
+    // MG-5239 FR-030: the name came with the first event, so every end after it keeps it; before it there is none.
+    QCOMPARE(cut.model, whole.model);
+    const auto stopped = runAll(textStream().substr(0, textStream().find("event: message_delta")) + "event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"api_error\",\"message\":\"no\"}}\n\n", 64);
+    QVERIFY(!stopped.ok && !stopped.model.empty());
+    QVERIFY(runAll("event: ping\ndata: {\"type\": \"ping\"}\n\n", 64).model.empty());
 }
 
 void TestStream::unknownEventsAndDeltasAreIgnored() {

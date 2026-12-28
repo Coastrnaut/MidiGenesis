@@ -177,6 +177,9 @@ public:
     // Fix 2026-12-03: the model id the person pinned in the settings (empty = the newest-Opus default). Read on the
     // owning thread before validate() and handed to ClaudeConnector::setPinnedModel.
     virtual std::string pinnedModel() const { return {}; }
+    // MG-2576 (T012): the provider's model list of this connect, handed over before storeKey so that applyProfile keeps it
+    // with the saved settings (the reopen check reads it). Default: not kept (the old route).
+    virtual void keepModelList(const std::vector<ListedClaudeModel>& models) { (void)models; }
 };
 
 struct ValidationOutcome {

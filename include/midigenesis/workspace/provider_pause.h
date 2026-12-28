@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/failover_policy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/result.h"
@@ -36,6 +37,7 @@ struct PauseResolution {
     mg::ai::PauseChoice choice = mg::ai::PauseChoice::Cancel;
     std::string targetProfile;      // SwitchProvider: the other provider profile id
     bool consentConfirmed = false;  // SwitchProvider: the host's MG-486 consent check for the target succeeded
+    mg::ai::PriceTable prices{};    // WaitAndRetry: the prices of today (MG-5239)
 };
 
 struct PauseOutcome {
@@ -52,7 +54,8 @@ public:
     Status record(const ProviderAttemptId& attempt, const mg::ai::FailoverDecision& decision, const mg::ai::ProviderFailure& failure);
     Result<std::vector<PendingPause>> pending();  // oldest first
     // Errors: ws.pause.not_authorized (not a user), ws.pause.missing, ws.pause.resolved, ws.pause.choice (not offered),
-    // ws.pause.profile, ws.pause.consent, and MG-485 ledger errors for WaitAndRetry (e.g. ws.budget.exceeded).
+    // ws.pause.profile, ws.pause.consent, ws.pause.price (WaitAndRetry without today's price), and MG-485 ledger errors for
+    // WaitAndRetry (e.g. ws.budget.exceeded). WaitAndRetry reserves the higher of the old amount and today's (MG-5239).
     Result<PauseOutcome> resolve(const ProviderAttemptId& attempt, const PauseResolution& resolution, const Actor& caller);
 
 private:

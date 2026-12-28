@@ -8,7 +8,6 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QMutex>
-#include <QStandardPaths>
 
 #include <algorithm>
 #include <atomic>
@@ -28,6 +27,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/qt/studio_profile.h"
 
 namespace mg::qt {
 
@@ -175,7 +175,7 @@ void AudioBackendSettings::save(QSettings& s) const {
 }
 
 QString defaultUserSoundFontManifest() {
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/soundfonts.json";
+    return studioAppDataFolder() + "/soundfonts.json";
 }
 
 Status recordSoundFontApproval(const QString& manifestPath, const exporter::SoundFontInfo& info, const QString& license,

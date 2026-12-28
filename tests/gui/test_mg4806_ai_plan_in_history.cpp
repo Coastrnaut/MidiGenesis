@@ -4,6 +4,8 @@
 #include <QDockWidget>
 #include <QListWidget>
 #include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -17,6 +19,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "prompt_history_panel.h"
 #include "studio_shell.h"
 
@@ -163,12 +166,28 @@ private slots:
         QCOMPARE(s.mock->calls(), 0);
         QCOMPARE(s.entries().size(), composer::kMaxPromptHistory);
         const QString said = s.flow->statusText();
-        QVERIFY2(said.startsWith("Nothing was asked: The brief is saved as a draft, but it could not be listed in the history: The prompt history is full"), qPrintable(said));
+        QCOMPARE(said, QStringLiteral("Nothing was asked. The brief is saved as a draft, but the history is full (5000 entries): delete entries you no longer need, then ask again."));  // MG-5256
         QVERIFY(composer::loadBriefDraft(s.svc(), "main").value() == std::optional(s.brief));
 
         Studio::press(s.history(), "promptHistoryDelete");  // as the text says
         QVERIFY2(s.ask(), qPrintable(s.flow->statusText()));
         QCOMPARE(s.mock->calls(), 1);
+    }
+
+    // MG-5256: another reason keeps its own words; the advice to delete entries would be wrong there.
+    void anotherReasonIsNamed() {
+        Studio s;
+        {
+            auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg5256"));
+            db.setDatabaseName(s.d.filePath(QStringLiteral("song.mgworkspace/") + QLatin1String(ws::kDatabaseFileName)));
+            QVERIFY(db.open());
+            QVERIFY(QSqlQuery(db).exec(QStringLiteral("CREATE TRIGGER mg5256 BEFORE INSERT ON prompt_history BEGIN SELECT RAISE(ABORT, 'no space left'); END")));
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg5256"));
+        QVERIFY(!s.ask());
+        QCOMPARE(s.mock->calls(), 0);
+        const QString said = s.flow->statusText();
+        QVERIFY2(said.startsWith("Nothing was asked: ") && !said.contains("delete entries"), qPrintable(said));
     }
 };
 

@@ -10,6 +10,8 @@
 #include <QDir>
 #include <QLabel>
 #include <QDoubleSpinBox>
+#include <QElapsedTimer>
+#include <QFile>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
@@ -70,6 +72,7 @@ class TestKeysPanel : public QObject {
 private slots:
     void withoutARecordNothingIsTouched();
     void rolloverAmountsAndKeyboard();
+    void whileAnotherProgramHoldsTheFile();
 };
 
 // MG-4741: a test run has no default key-ring record, so the window gets an empty path. Each action says so before it reads the
@@ -96,6 +99,62 @@ void TestKeysPanel::withoutARecordNothingIsTouched() {
     QCOMPARE(clipboardReads, 0);
     QVERIFY(vault->keys.empty());
     QVERIFY(QDir(folder.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
+}
+
+// MG-5239 (FR-006, FR-008, FR-010, FR-011): each action changes the file as it is now, not as the panel last showed it. While another
+// program holds the file, an action changes nothing, leaves no secret behind and says so; the list can still be shown.
+void TestKeysPanel::whileAnotherProgramHoldsTheFile() {
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    const std::string ledger = folder.filePath("ring.json").toStdString();
+    auto vault = std::make_shared<FakeVault>();
+    ai::KeyRingLedger l;
+    for (const char* label : {"k1", "k2"}) {
+        QVERIFY(vault->put(label, std::string("sk-ant-FAKE-panel-000000000000000-") + label).ok());
+        QVERIFY(ai::addKey(l, label).ok());
+    }
+    QVERIFY(ai::saveKeyRingLedger(ledger, l).ok());
+    mg::gui::KeysPanel panel(vault, QString::fromStdString(ledger), [] { return QString("sk-ant-FAKE-clipboard-secret-0123456789"); });
+    panel.setRemoveAsk([](const QString&) { return true; });
+    auto* t = panel.table();
+    const auto bytes = [&] {
+        QFile f(QString::fromStdString(ledger));
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    };
+    {
+        const auto held = ai::holdKeyRing(ledger);
+        QVERIFY(held.ok());
+        const QByteArray before = bytes();
+        QElapsedTimer shown;
+        shown.start();
+        panel.refresh();
+        QVERIFY(shown.elapsed() < 1500);
+        QCOMPARE(t->rowCount(), 2);
+        panel.findChild<QLineEdit*>("keysLabel")->setText("k3");
+        for (const auto action : {&mg::gui::KeysPanel::addFromClipboard, &mg::gui::KeysPanel::removeSelected, &mg::gui::KeysPanel::setCapSelected}) {
+            t->selectRow(rowOf(t, "k2"));
+            (panel.*action)();
+            QCOMPARE(panel.statusText(), QString("another program is using the key list; nothing was changed. Try again"));
+            QCOMPARE(bytes(), before);
+            QCOMPARE(vault->keys.size(), std::size_t{2});
+        }
+    }
+    // Another program books an amount and adds a key while the panel shows the old list.
+    QVERIFY(ai::addKey(l, "k4").ok());
+    l.find("k1")->spentMicros = 777;
+    QVERIFY(ai::saveKeyRingLedger(ledger, l).ok());
+    t->selectRow(rowOf(t, "k2"));
+    panel.findChild<QDoubleSpinBox*>("keysCap")->setValue(10.0);
+    panel.setCapSelected();
+    t->selectRow(rowOf(t, "k2"));
+    panel.removeSelected();
+    panel.addFromClipboard();
+    const auto after = ai::loadKeyRingLedger(ledger);
+    QVERIFY(after.ok());
+    QCOMPARE(after.value().keys.size(), std::size_t{4});
+    QCOMPARE(after.value().find("k1")->spentMicros, std::int64_t{777});
+    QVERIFY(after.value().find("k2")->removed && after.value().find("k2")->capMicros == 10'000'000);
+    QVERIFY(after.value().find("k3") != nullptr && vault->has("k3") && !vault->has("k2"));
 }
 
 void TestKeysPanel::rolloverAmountsAndKeyboard() {

@@ -99,6 +99,7 @@ struct Studio {
         w = std::make_unique<MainWindow>(o);
         StudioAiConnection* conn = findStudioAiConnection(w.get());
         if (!conn || (claudeCode && !turnOnClaudeCode())) return false;
+        conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         conn->setDetectRunner([](const qt::LocalDetectOptions& opt, const std::atomic<bool>&) {  // scripted: no socket
             qt::LocalDetectResult r;
             r.trigger = opt.trigger;

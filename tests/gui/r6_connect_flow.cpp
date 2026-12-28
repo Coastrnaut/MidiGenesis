@@ -114,6 +114,7 @@ struct Harness {
             if (r.state == qt::DetectState::Found) r.offer = scriptedOffer();
             return r;
         };
+        conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         conn->setDetectRunner(runner);
         if (auto* wiring = w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"))) wiring->setDetectRunner(runner);
         auto m = models;

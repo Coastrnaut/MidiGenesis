@@ -116,6 +116,8 @@ public:
     Status runAutosave();
     TimelineWidget* timeline() { return timeline_; }
     PianoRollWidget* pianoRoll() { return roll_; }
+    // MG-4986: the track a track command works on: the roll in front in Studio 2.0, else the single-track roll's track.
+    StableId activeTrackInFront() const;
     ChordEditor* chordEditor() { return chords_; }
     TrackPanel* trackPanel() { return tracks_; }
     QualityDashboard* quality() { return quality_; }
@@ -377,6 +379,10 @@ public:
     // dropped); discard drops it. A new proposal replaces a pending one.
     bool hasSelectionProposal() const { return selectionProposal_.has_value(); }
     QString selectionProposalText() const;
+    // MG-4986: the track the pending selection proposal works on (0 without one).
+    StableId selectionProposalTrack() const {
+        return selectionProposal_ && !selectionProposal_->proposal.scope.tracks.empty() ? selectionProposal_->proposal.scope.tracks.front() : StableId{0};
+    }
     Status acceptSelectionProposal();
     void discardSelectionProposal();
     Status makeVariations(std::uint64_t seed);  // fills the variation browser; the document is not changed

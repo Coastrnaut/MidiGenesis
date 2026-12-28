@@ -165,6 +165,7 @@ struct Studio {
     bool paid = false;      // the stand-in costs money, and each role uses its own task as in the studio
     bool allRoles = false;  // the default session, whose plan the person decides
     const char* plan = kPlan;
+    std::vector<std::string> onlyRoles;  // these roles in this order instead of a song's
     bool lessWork = false;  // the person switched harmony and bass off in the plan
 
     explicit Studio(const QTemporaryDir& dir) : Studio(dir.path()) {}
@@ -221,6 +222,7 @@ struct Studio {
         p.useTools = tools;
         p.providerCalls = 32;
         p.roles = orch::aiSongSessionRoles();
+        if (!onlyRoles.empty()) p.roles = onlyRoles;
         if (allRoles) {  // the lead composer makes a plan first
             p.roles = orch::defaultSessionRoles();
             p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
@@ -438,6 +440,15 @@ private slots:
     void versionFromBeforeTheRestart_data();
     void versionFromBeforeTheRestart();
     void songOpenedOverAnOlderVersion();
+    void resumedRunKeepsEarlierChanges_data();
+    void resumedRunKeepsEarlierChanges();
+    void resumeWithoutItsModelChangesNothing();
+    void leadComposerRunIsNotOffered();
+    void changesOnlyInMemoryAreSavedFirst();
+    void offlineWorkDoesNotReplaceAnEarlierChange_data();
+    void offlineWorkDoesNotReplaceAnEarlierChange();
+    void earlierChangesStayWhenStoringFails_data();
+    void earlierChangesStayWhenStoringFails();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -1127,7 +1138,7 @@ void TestRunControlsStopSends::windowBusy() {
     QVERIFY(!s.mock->held);
     told->release();
     for (int i = 0; i < 400 && !s.mock->held; ++i) QThread::msleep(25);  // no event is processed here
-    QVERIFY(s.mock->held);
+    QVERIFY2(s.mock->held, qPrintable(s.run()->statusText()));
     s.mock->released = true;
     ENDS(s);
     QCOMPARE(s.run()->coordinator()->status() == orch::SessionStatus::Cancelled, false);
@@ -1951,6 +1962,465 @@ void TestRunControlsStopSends::unreadableLocksStopTheNextRequest() {
         qInfo("%d request(s): %s", s.mock->requests.load(), qPrintable(s.run()->statusText()));
         QCOMPARE(s.mock->requests.load() > 1, readable);
     }
+}
+
+const char* kResumePlan =
+    "MGL 1\nCOMPOSITION \"Resume fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
+
+QStringList waitingIn(const Studio& s) {
+    QStringList ids;
+    for (const auto& r : s.run()->proposalRows())
+        if (r.approvable) ids << r.id;
+    ids.sort();
+    return ids;
+}
+
+const std::string kNoAnswer = "This is no answer.";  // no role can use it, so each works offline
+
+// A paid run that Save & close interrupts at its request number `request`.
+void interruptAt(const QTemporaryDir& d, int request, std::optional<ws::SessionId>* sid, const std::string& text = R"({"commentary":"Checked the song."})",
+                 const std::vector<std::string>& roles = {}) {
+    Studio s(d);
+    s.paid = true;
+    s.onlyRoles = roles;
+    s.plan = kResumePlan;
+    *sid = s.newSession();
+    QVERIFY(*sid && s.start(std::make_shared<CountingMock>(request, false, text), *sid) && s.holding());
+    button(s.controls(), "sessionPause")->click();
+    s.mock->released = true;
+    QTRY_VERIFY_WITH_TIMEOUT(s.controls()->statusText().contains(QStringLiteral("Paused: nothing more is sent")) || !s.run()->isRunning(), 30000);
+    QVERIFY2(s.run()->isRunning(), "the run ended instead of waiting");
+    button(s.controls(), "sessionSaveClose")->click();
+    QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
+}
+
+void TestRunControlsStopSends::resumedRunKeepsEarlierChanges_data() {
+    QTest::addColumn<bool>("cancelled");
+    QTest::addColumn<bool>("openedAgain");
+    QTest::addColumn<bool>("approveGivenAgain");  // approve a change that the resumed run gave again, not an earlier one
+    QTest::addColumn<bool>("anotherWithItsId");   // the first earlier change is another role's, with the same id
+    QTest::newRow("Cancel run") << true << false << false << false;
+    QTest::newRow("Cancel run, a change given again is approved") << true << false << true << false;
+    QTest::newRow("Cancel run, another change has the same id") << true << false << false << true;
+    QTest::newRow("Cancel run, then the studio is opened again") << true << true << false << false;
+    QTest::newRow("the studio closes during the resumed run") << false << true << false << false;
+    QTest::newRow("the resumed run finishes") << false << false << false << false;
+}
+
+// MG-5022: a run stored the changes of several roles and was interrupted. The resumed run ends after its first role. The other
+// changes are still listed, each can be approved or rejected, and nothing is sent. A resumed run that finishes lists only its own.
+void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
+    QFETCH(bool, cancelled);
+    QFETCH(bool, openedAgain);
+    QFETCH(bool, approveGivenAgain);
+    QFETCH(bool, anotherWithItsId);
+    int whole = 0;
+    QStringList rowsOfAWholeRun;
+    const auto rows = [](const Studio& s) {
+        QStringList ids;
+        for (const auto& r : s.run()->proposalRows()) ids << r.id;
+        return ids;
+    };
+    {
+        QTemporaryDir d;
+        Studio s(d);
+        s.paid = true;
+        s.plan = kResumePlan;
+        const auto sid = s.newSession();
+        QVERIFY(sid && s.start(std::make_shared<CountingMock>(), sid));
+        ENDS(s);
+        whole = s.mock->requests.load();
+        rowsOfAWholeRun = rows(s);
+    }
+    const auto waiting = waitingIn;
+    const auto inTheSong = [](const Studio& s) {  // what a reopened studio would list
+        QStringList ids;
+        const auto text = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));
+        const auto rec = text ? ws::parseSessionRecord(text->toStdString()) : Result<ws::SessionRecord>::fail("none", "no record");
+        if (rec.ok())
+            for (const auto& p : rec.value().proposals)
+                if (p.status == "staged" && p.candidateRevision) ids << QString::fromStdString(p.id);
+        ids.sort();
+        return ids;
+    };
+    const auto rejectOneApproveOne = [&waiting](const Studio& s) {
+        const auto rowOf = [&s](const QString& id) {
+            const auto rows = s.run()->proposalRows();
+            return static_cast<int>(std::find_if(rows.begin(), rows.end(), [&](const auto& r) { return r.id == id; }) - rows.begin());
+        };
+        const QStringList ids = waiting(s);
+        const Composition song = s.w->document()->comp();
+        QVERIFY2(s.run()->rejectRow(rowOf(ids[1])), qPrintable(s.run()->statusText()));
+        QCOMPARE(waiting(s).size(), ids.size() - 1);
+        QVERIFY2(s.run()->approveRow(rowOf(ids.back())), qPrintable(s.run()->statusText()));
+        QVERIFY(toJson(s.w->document()->comp()).dump() != toJson(song).dump());
+        QVERIFY(waiting(s).isEmpty());  // the others were made for the version before
+    };
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    interruptAt(d, whole - 1, &sid);  // the last but one
+    if (QTest::currentTestFailed()) return;
+    QStringList before;
+    std::atomic<bool> atSecond{false}, goOn{false};
+    QString another;
+    if (anotherWithItsId) {
+        Studio s(d);
+        const auto text = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));
+        QVERIFY(text);
+        auto rec = ws::parseSessionRecord(text->toStdString());
+        QVERIFY(rec.ok());
+        rec.value().proposals.front().role = "another_role";
+        another = QString::fromStdString(rec.value().proposals.front().id);
+        QVERIFY(s.w->document()->saveDraftOn(s.w->document()->activeBranchId(), QString::fromUtf8(ws::kSessionDraftKey),
+                                             QString::fromStdString(ws::sessionRecordToJson(rec.value()).dump())).ok());
+    }
+    {
+        Studio s(d);
+        s.paid = true;
+        before = waiting(s);
+        QVERIFY2(before.size() >= 3, qPrintable(before.join(QLatin1Char(' '))));
+        std::string second;  // the role of the first change that the first role didn't make
+        for (const auto& r : s.run()->proposalRows())
+            if (second.empty() && r.role != s.run()->proposalRows().front().role) second = r.role.toStdString();
+        QVERIFY(!second.empty());
+        // The resumed run waits before that role: its thread asks here for the place of the role's answer. The window's thread asks
+        // too, before the run starts (MG-4765), and must not wait.
+        s.run()->setDurableLoopTaskResolver([&, second](ws::WorkspaceStore& store, std::string_view role) {
+            if (role == second && QThread::currentThread() != qApp->thread()) {
+                atSecond = true;
+                for (int i = 0; i < 12000 && !goOn; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+            return orch::sessionRoleTask(*sid)(store, role);
+        });
+        const auto release = qScopeGuard([&] { goOn = true; });
+        SessionControlsBar* bar = s.controls();
+        QVERIFY(bar);
+        s.mock = std::make_shared<CountingMock>();
+        s.mock->paid = true;
+        QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(atSecond.load(), 60000);
+        if (anotherWithItsId) {
+            before << another + QStringLiteral("-earlier");
+            before.sort();
+        }
+        QCOMPARE(inTheSong(s), before);  // so a program that stops now loses none
+        if (cancelled) {
+            (void)pressCancel(bar);
+            goOn = true;
+            ENDS(s);
+            QVERIFY(!s.run()->resumeInfo().available);
+        } else if (!openedAgain) {
+            goOn = true;
+            ENDS(s);
+            QVERIFY(s.run()->coordinator()->status() == orch::SessionStatus::Completed);
+            QCOMPARE(s.mock->requests.load(), 1);  // the one that was never sent
+            QCOMPARE(rows(s), rowsOfAWholeRun);
+            return;
+        } else {
+            Presser stop(QStringLiteral("Stop"));
+            auto later = std::async(std::launch::async, [&goOn] {  // the closing window has stopped the run by then
+                std::this_thread::sleep_for(std::chrono::seconds(1));
+                goOn = true;
+            });
+            s.w->close();
+            QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 30000);
+        }
+        QCOMPARE(s.mock->requests.load(), 0);
+        if (!openedAgain) {
+            QCOMPARE(waiting(s), before);
+            QVERIFY2(s.run()->statusText().contains(QStringLiteral("%1 change(s) await your approval").arg(before.size())), qPrintable(s.run()->statusText()));
+            QCOMPARE(inTheSong(s), before);
+            if (!approveGivenAgain) return rejectOneApproveOne(s);
+            QVERIFY(s.run()->proposalRows().front().stage != QStringLiteral("stored"));
+            QVERIFY2(s.run()->approveRow(0), qPrintable(s.run()->statusText()));
+            for (const auto& r : s.run()->proposalRows()) QVERIFY2(!r.approvable || r.stage != QStringLiteral("stored"), qPrintable(r.id));
+            return;
+        }
+    }
+    Studio s(d);
+    QCOMPARE(waiting(s), before);
+    rejectOneApproveOne(s);
+}
+
+// MG-5022: the model of the interrupted run can't be used at Resume. Nothing starts offline in its place: the rows, the song's record and
+// the offer stay, also after closing and opening. Through the real button and the real consent window.
+void TestRunControlsStopSends::resumeWithoutItsModelChangesNothing() {
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    interruptAt(d, 6, &sid);
+    if (QTest::currentTestFailed()) return;
+    QStringList before;
+    for (const bool reachable : {true, false}) {
+        Studio s(d);
+        if (before.isEmpty()) before = waitingIn(s);
+        QVERIFY(!before.isEmpty());
+        QCOMPARE(waitingIn(s), before);
+        const auto record = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));
+        auto model = std::make_shared<CountingMock>();
+        model->paid = true;
+        s.run()->setProviderSupplier([&] {
+            ComposerSessionService::ProviderAccess a;
+            if (reachable) a.provider = model;
+            else a.unavailable = QStringLiteral("no key");
+            a.request.model = QStringLiteral("paid-model");
+            a.request.destination = QStringLiteral("https://models.example");
+            return a;
+        });
+        int questions = 0;
+        QTimer escape;
+        connect(&escape, &QTimer::timeout, this, [&questions] {
+            QWidget* box = QApplication::activeModalWidget();
+            if (!box) return;
+            for (auto* b : box->findChildren<QPushButton*>())  // MG-4765 asks about the other model first
+                if (b->text() == QStringLiteral("Go on with the chosen model")) return b->click();
+            ++questions;
+            QTest::keyClick(box, Qt::Key_Escape);
+        });
+        escape.start(50);
+        auto* resume = s.w->findChild<QPushButton*>(QStringLiteral("sessionResumeRun"));
+        QVERIFY(resume);
+        resume->click();
+        escape.stop();
+        QCOMPARE(questions > 0, reachable);
+        const QString said = s.run()->statusText();
+        QVERIFY2(said.startsWith(QStringLiteral("Not resumed: ")) && said.contains(QStringLiteral(" can't be used now. The run is kept. Offline: ")), qPrintable(said));
+        QVERIFY(!s.run()->isRunning());
+        QCOMPARE(waitingIn(s), before);
+        QCOMPARE(s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey)), record);
+        QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
+        QCOMPARE(model->requests.load(), 0);
+    }
+}
+
+// MG-5022: a run with the lead composer can't go on, because the brief isn't kept. It isn't offered, so nobody is asked about it first.
+void TestRunControlsStopSends::leadComposerRunIsNotOffered() {
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    interruptAt(d, 6, &sid);
+    if (QTest::currentTestFailed()) return;
+    const QString key = QStringLiteral("composer.resume");
+    {
+        Studio s(d);
+        QVERIFY(s.run()->resumeInfo().available);
+        const auto text = s.w->document()->draft(key);
+        QVERIFY(text);
+        auto rec = Json::parse(text->toStdString());
+        QVERIFY(rec.ok());
+        JsonArray roles = rec.value()["params"]["roles"].asArray();
+        roles.insert(roles.begin(), Json(orch::kLeadComposerRole));
+        rec.value()["params"]["roles"] = Json(roles);
+        QVERIFY(s.w->document()->saveDraftOn(s.w->document()->activeBranchId(), key, QString::fromStdString(rec.value().dump())).ok());
+    }
+    Studio s(d);
+    const auto before = waitingIn(s);
+    QVERIFY(!s.run()->resumeInfo().available);
+    QVERIFY2(s.run()->resumeInfo().reason.startsWith(QStringLiteral("the lead composer worked in this run")), qPrintable(s.run()->resumeInfo().reason));
+    s.mock = std::make_shared<CountingMock>();
+    QVERIFY(!s.run()->resumeRun(s.mock));
+    QCOMPARE(waitingIn(s), before);
+    QCOMPARE(s.mock->requests.load(), 0);
+}
+
+namespace {
+struct WholeRun {
+    int requests = 0;
+    std::vector<orch::RoleOutcome> outcomes;
+    std::vector<orch::SessionProposal> changes;
+};
+void runWhole(WholeRun* out, const std::string& text, const std::vector<std::string>& roles = {}) {
+    QTemporaryDir d;
+    Studio s(d);
+    s.onlyRoles = roles;
+    s.paid = true;
+    s.plan = kResumePlan;
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(0, false, text), sid));
+    ENDS(s);
+    out->requests = s.mock->requests.load();
+    out->outcomes = s.run()->coordinator()->roleOutcomes();
+    out->changes = s.run()->coordinator()->proposals();
+    QVERIFY(!out->changes.empty());
+}
+// Changes the song's record of the run, as an older or another run would have left it.
+void editRecord(const QTemporaryDir& d, const std::function<void(ws::SessionRecord&)>& edit) {
+    Studio s(d);
+    const auto text = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));
+    QVERIFY(text);
+    auto rec = ws::parseSessionRecord(text->toStdString());
+    QVERIFY(rec.ok());
+    edit(rec.value());
+    QVERIFY(s.w->document()->saveDraftOn(s.w->document()->activeBranchId(), QString::fromUtf8(ws::kSessionDraftKey),
+                                         QString::fromStdString(ws::sessionRecordToJson(rec.value()).dump())).ok());
+}
+// Gives the change another change's music, as if the AI had written it.
+bool otherMusic(ws::SessionRecord& rec, ws::SessionProposalRecord& p) {
+    for (const auto& o : rec.proposals)
+        if (o.candidateHash != p.candidateHash) {
+            p.candidateRevision = o.candidateRevision;
+            p.candidateHash = o.candidateHash;
+            p.candidateBranch = o.candidateBranch;
+            return true;
+        }
+    return false;
+}
+}  // namespace
+
+// MG-5022: the change made from the last answer could not be stored, so the run ended. It can be resumed. Resume saves the change first; while
+// that fails nothing starts and nobody is asked to pay again.
+void TestRunControlsStopSends::changesOnlyInMemoryAreSavedFirst() {
+    WholeRun whole;
+    runWhole(&whole, R"({"commentary":"Checked the song."})");
+    if (QTest::currentTestFailed()) return;
+    QTemporaryDir d;
+    Studio s(d);
+    s.paid = true;
+    s.plan = kResumePlan;
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    const QString full = QStringLiteral(" BEGIN SELECT RAISE(ABORT, 'full'); END");
+    {
+        OtherProgram other(s.song);
+        QVERIFY(other.run("CREATE TRIGGER mg5022b BEFORE INSERT ON branches WHEN NEW.name LIKE 'session/%'" + full));
+    }
+    s.mock->released = true;
+    ENDS(s);
+    QVERIFY2(s.run()->unsavedAnswers() > 0, qPrintable(s.run()->statusText()));
+    QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
+    int asked = 0;
+    s.run()->setLoopDecisionPrompter([&asked](const ComposerSessionService::LoopDecision&) {
+        ++asked;
+        return ComposerSessionService::LoopChoice::Cancel;
+    });
+    auto again = std::make_shared<CountingMock>();
+    again->paid = true;
+    const int sent = s.mock->requests.load();
+    const int unsaved = s.run()->unsavedAnswers();
+    const auto listed = s.run()->proposalRows().size();
+    QStringList before;
+    for (const auto& r : s.run()->proposalRows()) before << r.id;
+    QVERIFY(!s.run()->resumeRun(again));
+    QVERIFY2(s.run()->statusText().startsWith(QStringLiteral("Not resumed: %1 change").arg(unsaved)), qPrintable(s.run()->statusText()));
+    QCOMPARE(asked, 0);
+    QCOMPARE(s.run()->unsavedAnswers(), unsaved);
+    QCOMPARE(s.run()->proposalRows().size(), listed);
+    QVERIFY(OtherProgram(s.song).run("DROP TRIGGER mg5022b"));
+    QVERIFY2(s.run()->resumeRun(again), qPrintable(s.run()->statusText()));  // saved now
+    QCOMPARE(s.run()->unsavedAnswers(), 0);
+    ENDS(s);
+    QCOMPARE(asked, 0);
+    QCOMPARE(again->requests.load(), whole.requests - sent);  // the saved answer was not paid for again
+    const QStringList after = waitingIn(s);
+    for (const QString& id : before) QVERIFY2(after.contains(id), qPrintable(id));
+}
+
+void TestRunControlsStopSends::offlineWorkDoesNotReplaceAnEarlierChange_data() {
+    QTest::addColumn<bool>("noCallsLeft");
+    QTest::newRow("no usable answer") << false;
+    QTest::newRow("no calls left") << true;
+}
+
+// MG-5022: the role's AI answer can't be used. So the resumed run does its work offline, with the same words but other music, and the
+// earlier change stays beside it, also when the run finishes. With no calls left the run stops there, and all earlier changes stay.
+void TestRunControlsStopSends::offlineWorkDoesNotReplaceAnEarlierChange() {
+    QFETCH(bool, noCallsLeft);
+    const std::string text = noCallsLeft ? R"({"commentary":"Checked the song."})" : kNoAnswer;
+    WholeRun whole;
+    runWhole(&whole, text);
+    if (QTest::currentTestFailed()) return;
+    std::set<std::string> offline;  // the roles that work offline in the resumed run
+    int asked = 0;
+    for (const auto& o : whole.outcomes) {
+        if (noCallsLeft ? o.calls > 0 && asked > 0 : o.fallback) offline.insert(o.role);
+        asked += o.calls;
+    }
+    if (noCallsLeft) offline.erase(whole.outcomes.front().role);  // it may have a second turn
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    interruptAt(d, whole.requests, &sid, text);
+    if (QTest::currentTestFailed()) return;
+    std::string id;
+    qsizetype given = 0;
+    editRecord(d, [&](ws::SessionRecord& rec) {
+        given = static_cast<qsizetype>(rec.proposals.size());
+        for (auto& p : rec.proposals)
+            if (id.empty() && offline.count(p.role) && otherMusic(rec, p)) id = p.id;
+    });
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(!id.empty(), "no change of a role that worked offline");
+    if (noCallsLeft) {  // the first role's request uses the only call
+        Studio s(d);
+        auto* doc = s.w->document();
+        const QString key = QStringLiteral("composer.resume");
+        QVERIFY(doc->draft(key));
+        auto run = Json::parse(doc->draft(key)->toStdString());
+        QVERIFY(run.ok());
+        run.value()["params"]["provider_calls"] = 1;
+        QVERIFY(doc->saveDraftOn(doc->activeBranchId(), key, QString::fromStdString(run.value().dump())).ok());
+    }
+    Studio s(d);
+    s.mock = std::make_shared<CountingMock>(0, false, text);
+    s.mock->paid = true;
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    const QStringList ids = waitingIn(s);
+    if (noCallsLeft) {  // MG-4765 (FR-018): the run stops by name instead of working offline
+        const QString said = s.run()->statusText();
+        QVERIFY2(said.startsWith(QStringLiteral("Stopped at ")) && said.contains(QStringLiteral(": this run has no calls left.")), qPrintable(said));
+        QCOMPARE(ids.size(), given);
+        QVERIFY2(ids.contains(QString::fromStdString(id)), qPrintable(ids.join(QLatin1Char(' '))));
+        return;
+    }
+    QVERIFY2(s.run()->coordinator()->status() == orch::SessionStatus::Completed, qPrintable(s.run()->statusText()));
+    QVERIFY2(ids.contains(QString::fromStdString(id)) && ids.contains(QString::fromStdString(id + "-earlier")), qPrintable(ids.join(QLatin1Char(' '))));
+    QCOMPARE(ids.size(), given + 1);  // the others were given again with the same music
+}
+
+void TestRunControlsStopSends::earlierChangesStayWhenStoringFails_data() {
+    QTest::addColumn<bool>("sameWords");
+    QTest::newRow("another role's changes") << false;
+    QTest::newRow("the same role and words, other music") << true;
+}
+
+// MG-5022: an answer with two changes whose first can't be stored. The earlier changes with their ids stay listed, both.
+void TestRunControlsStopSends::earlierChangesStayWhenStoringFails() {
+    QFETCH(bool, sameWords);
+    WholeRun whole;
+    const std::vector<std::string> roles = {"music_theorist", "independent_critic", "revision_specialist"};  // the last makes two changes
+    runWhole(&whole, R"({"commentary":"Checked the song."})", roles);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(whole.changes.size(), std::size_t{3});
+    const std::string first = whole.changes[1].id, second = whole.changes[2].id;
+    QVERIFY(whole.changes[1].role == roles[2] && whole.changes[2].role == roles[2]);
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    interruptAt(d, whole.requests, &sid, R"({"commentary":"Checked the song."})", roles);
+    if (QTest::currentTestFailed()) return;
+    bool changed = false;
+    editRecord(d, [&](ws::SessionRecord& rec) {  // as if the earlier run had made both, with the first change's music
+        if (rec.proposals.size() != 1) return;
+        for (std::size_t i : {std::size_t{1}, std::size_t{2}}) {
+            auto p = rec.proposals.front();
+            p.id = whole.changes[i].id;
+            p.role = sameWords ? whole.changes[i].role : "another_role";
+            p.summary = whole.changes[i].summary;
+            rec.proposals.push_back(std::move(p));
+        }
+        changed = true;
+    });
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(changed, "the stored changes could not be altered");
+    Studio s(d);
+    QVERIFY(OtherProgram(s.song).run("CREATE TRIGGER mg5022 BEFORE INSERT ON revisions BEGIN SELECT RAISE(ABORT, 'full'); END"));
+    s.mock = std::make_shared<CountingMock>();
+    s.mock->paid = true;
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    const QStringList ids = waitingIn(s);
+    for (const auto& id : {first, second})
+        QVERIFY2(ids.contains(QString::fromStdString(id + "-earlier")), qPrintable(QString::fromStdString(id) + ": " + ids.join(QLatin1Char(' '))));
+    QVERIFY(OtherProgram(s.song).run("DROP TRIGGER mg5022"));
 }
 
 MG_QTEST_MAIN(test_run_controls_stop_sends, TestRunControlsStopSends)

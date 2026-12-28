@@ -56,6 +56,8 @@ public:
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
     using RightsRunner = std::function<bool(const QString& question)>;
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
+    // MG-4740, tests only: the last question before a send takes the song as unchanged, so that the question about the locks stands alone.
+    void takeSongAsUnchangedForTest() { takenAsUnchanged_ = true; }
     // MG-3939: asks before the only copy of a reply is lost, and before a kept reply is deleted; true = Yes. Empty: a modal
     // box, No is the default and Escape.
     using ReplyQuestionRunner = std::function<bool(const QString& question)>;
@@ -186,6 +188,7 @@ private:
     std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
     std::string modelAsked_;
     QLabel* modelNote_ = nullptr;
+    bool takenAsUnchanged_ = false;  // takeSongAsUnchangedForTest
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
     std::string headToken() const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;

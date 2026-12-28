@@ -284,6 +284,7 @@ void TestAiConnectionE2e::nothingContactedBeforeAcceptance() {
     MainWindow w(opts(d, "probe.mgworkspace", store));
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({port(lm)});
     conn->setModelsPortFactory([models] { return models; });
     w.providerFactory().setObserver([&chains](const qt::ChainRecord&) { ++chains; });
@@ -330,6 +331,7 @@ void TestAiConnectionE2e::claudeJourney() {
     auto w = std::make_unique<MainWindow>(opts(d, "claude.mgworkspace", store));
     StudioAiConnection* conn = findStudioAiConnection(w.get());
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({port(noLocal)});
     conn->setModelsPortFactory([models] { return models; });
     w->providerFactory().setObserver([&](const qt::ChainRecord& r) {
@@ -480,6 +482,7 @@ void TestAiConnectionE2e::claudeFailureFallsBackOffline() {
     MainWindow w(opts(d, "fallback.mgworkspace", store));
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({port(noLocal)});
     conn->setModelsPortFactory([models] { return models; });
     w.show();
@@ -523,6 +526,7 @@ void TestAiConnectionE2e::localJourney() {
     MainWindow w(opts(d, "local.mgworkspace", store));
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({port(lm)});
     conn->setModelsPortFactory([models] { return models; });
     w.providerFactory().setObserver([&](const qt::ChainRecord& r) {

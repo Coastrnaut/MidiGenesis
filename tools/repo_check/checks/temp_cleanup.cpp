@@ -66,6 +66,9 @@ const std::vector<AllowEntry>& realAllowlist() {
         {"tests/ledger_cpp/cases/record/09-record-manifest-outside.cmake", "cmake-no-cleanup",
          "one fixed-name file (mg838-outside-manifest.json) outside the repository by design, overwritten by every run; "
          "it never accumulates"},
+        {"tests/support/mg_test_runner_main.cpp", "cpp-no-cleanup",
+         "the documents folder of a Qt test program lies in the run's own temporary folder, which RunTemp "
+         "(tests/support/mg_temp_root.h) removes at the end"},
     };
     return list;
 }

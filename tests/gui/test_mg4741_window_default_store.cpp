@@ -53,7 +53,7 @@ private slots:
         QVERIFY2(keyStatus(w).contains("Key not saved") && keyStatus(w).contains("MG_NO_LIVE_CALLS=1"), qPrintable(keyStatus(w)));
         QVERIFY(!keyStatus(w).contains(kKey));
         w.models()->removeApiKey();
-        QVERIFY2(keyStatus(w).contains("Key not removed") && keyStatus(w).contains("MG_NO_LIVE_CALLS=1"), qPrintable(keyStatus(w)));
+        QVERIFY2(keyStatus(w).contains("The key could not be removed") && keyStatus(w).contains("MG_NO_LIVE_CALLS=1"), qPrintable(keyStatus(w)));
         QCOMPARE(api_->calls(), 0);
         QCOMPARE(api_->items.size(), std::size_t(1));
     }

@@ -259927,7 +259927,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5022-resumed-run-keeps-changes",
-      "spec_path": "specs/5022-mg-5022-resumed-run-keeps-changes",
+      "spec_path": "specs/5022-mg-5022-resumed-run-keeps-earlier-changes",
       "scope": "Changes of an earlier run vanish from the list when the resumed run is cancelled or stops",
       "acceptance": "AC-1: When a resumed run ends before every role was reached, or the program stops during it, the change list still holds each stored change of the earlier run that the resumed run has not replaced, and each can be approved or rejected. Nothing is sent",
       "state": "pending",
@@ -259944,7 +259944,8 @@
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Research 2026-12-26: d87312250b not ready; resumeRun must save unsaved changes first (pay twice; also on main), keep changes of abandoned roles, and set aside another before the first return (research recheck MG-5022-b).",
         "Lead 2026-12-26: 310aa96798 (A, B, C and compile repairs); research 05:30: not ready (one must, one should). Join: keep both sides against MG-4963 in resumeRun, unsaved answers first.",
-        "Lead 2026-12-26: 1c07e41782 never compiled; it still holds the unrepaired MG-4749."
+        "Lead 2026-12-26: 1c07e41782 never compiled; it still holds the unrepaired MG-4749.",
+        "spec_path corrected to the folder that the feature branch made (the outside reading of the gate-11 joins, 2026-12-27); only spec_path, this note and updated_utc change (spec_path changed from specs/5022-mg-5022-resumed-run-keeps-changes to specs/5022-mg-5022-resumed-run-keeps-earlier-changes)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266012,9 +266013,146 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5253",
+      "name": "A program that guards money refuses with a true sentence when its lock can't be made",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5253-lock-not-made-refuses-for-money",
+      "spec_path": "specs/5253-mg-5253-lock-not-made-refuses-for-money",
+      "scope": "When a lock can't be made, a program that guards money or a decision about it must refuse with a true sentence: guard_file.cpp:84 goes on without the lock today; api_verb_route.cpp:1015 and :1222, budget_journal.cpp:141 and cli_studio_route.cpp:287 refuse but blame another program or the time; experiment_controller.cpp:612 (audio device only) says so instead of staying silent. The SpendLock of real_validation.cpp:553 belongs to MG-5239",
+      "acceptance": "AC-1: with the lock not made, every named money or decision path refuses and its sentence says the lock couldn't be made, naming no other program or the time | AC-2: guard_file no longer goes on without the lock | AC-3: the audio-device case says so in words | AC-4: a planted fault that goes on without the lock, or blames another program, turns each test red | AC-5: all platforms",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27 from the outside reading of MG-5233 (ruling 466); joins with MG-5233 or before it, because recordDecision goes on without a lock today; gate 11 or 12"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5254",
+      "name": "Windows named locks hold across login sessions",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5254-windows-locks-across-login-sessions",
+      "spec_path": "specs/5254-mg-5254-windows-locks-across-login-sessions",
+      "scope": "On Windows the \"Local\\\" named locks hold for one login session only, so a scheduled job without a login and the desktop don't see each other's lock; two button presses (new settings, factory release) can also freeze the window while they wait for a lock without an end",
+      "acceptance": "AC-1: a program in another login session (a scheduled job) and the desktop exclude each other on the same named lock | AC-2: the two button presses wait for a lock with an end and name the wait, and the window never freezes | AC-3: a planted fault that puts the lock back to one login session turns the test red | AC-4: Linux and macOS outputs unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27 from the outside reading of MG-5233; Windows"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5255",
+      "name": "An uncertain Claude Code request of an AI verb gets Retry or Abandon",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5255-claude-code-verb-retry-or-abandon",
+      "spec_path": "specs/5255-mg-5255-claude-code-verb-retry-or-abandon",
+      "scope": "An uncertain Claude Code request of the AI verbs gets no Retry or Abandon choice today, and no part of the split of MG-4666 covers it",
+      "acceptance": "AC-1: an uncertain Claude Code request of an AI verb is offered Retry or Abandon in words | AC-2: it is never sent again by itself, and Retry sends only after the person's choice and the usual look before a send | AC-3: Abandon names what was booked and keeps it booked | AC-4: a planted fault that resends by itself turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27 from point F3 of the outside reading of the MG-4666 spec; not in MG-5228..MG-5232"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5256",
+      "name": "Five better sentences of the owner's texts, after the owner's yes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4784",
+        "MG-4805",
+        "MG-4806",
+        "MG-4969"
+      ],
+      "slug": "mg-5256-five-better-owner-sentences",
+      "spec_path": "specs/5256-mg-5256-five-better-owner-sentences",
+      "scope": "The better sentences of the joint list of owner texts replace today's words: 11 (MG-4806), 14 and 17 (MG-4784), 15 in both versions (MG-4805) and 31, worst case counted (MG-4969, also the older line that says charged); texts only, each with its own test",
+      "acceptance": "AC-1: each place shows the approved sentence word for word | AC-2: nothing else in those windows or lines changes | AC-3: built only after the owner's yes to the wording, which is named in its notes | AC-4: a planted fault that brings back the old words turns each test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27; gate 11 only after the owner's yes to the wording; the reserve list called them six (15 has two versions)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5257",
+      "name": "Three more fields where 0 means no cap don't take 00 as no limit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4692"
+      ],
+      "slug": "mg-5257-three-more-zero-cap-fields",
+      "spec_path": "specs/5257-mg-5257-three-more-zero-cap-fields",
+      "scope": "Three more fields in which 0 means no cap take \"00\" as no limit: provider_parameters_panel line 61, cli_route_settings line 72 and factory_run_page line 133",
+      "acceptance": "AC-1: in each of the three fields 00 (and other half-typed forms) is never stored as no limit and the field says why | AC-2: a plain 0 still means no cap where the field says so | AC-3: a planted fault that takes 00 as no limit turns each test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27 from the outside converge of MG-4692, which repairs the same rule in other fields"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T21:20:59+00:00",
+  "updated_utc": "2026-12-28T00:52:35+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -266290,7 +266428,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3966,
+    "count": 3971,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

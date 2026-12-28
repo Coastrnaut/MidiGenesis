@@ -261,20 +261,23 @@ private slots:
 
     // "Write the song from a sentence". Planted fault: its request carries no last look.
     void cancelInTheSentenceWindow() {
-        Bench b;
-        QVERIFY(b.open());
-        ProofEPanel window(*b.svc);
-        b.claudeApi([&] { window.cancelSend(); });
-        window.setTransport(b.api);
-        window.setSentence(QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break"));
-        QVERIFY2(window.prepareAiBrief(), qPrintable(window.statusText()));
-        QVERIFY(!window.confirmSend());
-        QCOMPARE(b.provider->left, 0);
-        QVERIFY(b.journal().isEmpty());
-        QVERIFY(!window.editor()->hasBrief());
-        QVERIFY2(window.statusText().contains("(ai.verb.stopped): you stopped it before it left. Nothing was sent"), qPrintable(window.statusText()));
-        QCOMPARE(window.run()->sends, 0);
-        QVERIFY(!window.closeOpenSends());  // no send is left open
+        for (const bool write : {false, true}) {
+            Bench b;
+            QVERIFY(b.open());
+            ProofEPanel window(*b.svc);
+            b.claudeApi([&] { window.cancelSend(); });
+            window.setTransport(b.api);
+            window.setSentence(QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break"));
+            QVERIFY2(write ? window.localBrief() && window.write() : window.prepareAiBrief(), qPrintable(window.statusText()));
+            QVERIFY(!window.confirmSend());
+            QCOMPARE(b.provider->left, 0);
+            QVERIFY(b.journal().isEmpty());
+            QCOMPARE(window.editor()->hasBrief(), write);
+            QCOMPARE(window.statusText(), QStringLiteral("Stopped before anything was sent. The song is unchanged."));  // MG-5256
+            QCOMPARE(window.run()->code, std::string("ai.verb.stopped"));
+            QCOMPARE(window.run()->sends, 0);
+            QVERIFY(!window.closeOpenSends());  // no send is left open
+        }
     }
 
     // Planted fault: the last look asks only for the Cancel. The answer is paid for and cannot be applied.

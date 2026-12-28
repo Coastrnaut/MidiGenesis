@@ -2587,6 +2587,10 @@ add_test(NAME core.mg5231_answer_stored_first COMMAND mg_core_tests api_verb_rou
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp")
 set_tests_properties(core.mg5231_answer_stored_first PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(answer_stored_first\\)" TIMEOUT 300
     ENVIRONMENT "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp")
+add_test(NAME core.mg5268_other_model COMMAND mg_core_tests cost_counts_enough_check other_model)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
+set_tests_properties(core.mg5268_other_model PROPERTIES PASS_REGULAR_EXPRESSION "cost_counts_enough_check: OK other_model" TIMEOUT 300 ENVIRONMENT
+    "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
 foreach(_part endings limits estimate)
     add_test(NAME core.mg5240_${_part} COMMAND mg_core_tests cost_counts_enough_check ${_part})
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")
@@ -2881,6 +2885,14 @@ target_link_libraries(factory_drills_check PRIVATE mg_core)
 mg_apply_flags(factory_drills_check)
 add_test(NAME core.factory_drills COMMAND mg_core_tests factory_drills_check)
 set_tests_properties(core.factory_drills PROPERTIES PASS_REGULAR_EXPRESSION "factory_drills_check: OK" TIMEOUT 300)
+# MG-5245: another program holds a file for a moment: saves and reads (held_file), the song runner and its lock (factory_held)
+foreach(_mg5245 held_file factory_held)
+    mg_test_program(mg_core_tests ${_mg5245}_check core_standalone/${_mg5245}_check.cpp)
+    target_link_libraries(${_mg5245}_check PRIVATE mg_core)
+    mg_apply_flags(${_mg5245}_check)
+    add_test(NAME core.${_mg5245} COMMAND mg_core_tests ${_mg5245}_check)
+    set_tests_properties(core.${_mg5245} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg5245}_check: OK" TIMEOUT 600)
+endforeach()
 
 # MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
 # commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).

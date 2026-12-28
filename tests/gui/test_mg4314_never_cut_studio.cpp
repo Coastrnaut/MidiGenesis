@@ -260,6 +260,7 @@ void TestMg4314NeverCutStudio::regionAction(ContextActionKind kind) {
     MainWindow w(opts(d));
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({static_cast<int>(noLocalModel.port())});
     conn->setModelsPortFactory([models] { return models; });
     w.providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {

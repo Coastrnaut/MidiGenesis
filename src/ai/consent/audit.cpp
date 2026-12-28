@@ -759,6 +759,56 @@ Json auditComparisonJson(const AuditComparison& c) {
 }
 
 // ---------------- replay ----------------
+namespace {
+// MG-4362 US6: the settings of a request that differ from the recorded one. A record keeps no setting in plain form, only the
+// fingerprint they went into, so a difference is named only when the request with that recorded setting has the stored fingerprint.
+struct SettingDifference {
+    bool proven = false;     // nothing else differs, except a tool call or tool result when `toolToo`
+    bool toolToo = false;
+    std::vector<std::string> named;
+};
+std::string outputLimitText(int recorded, int now) {
+    return "output limit (" + std::to_string(recorded) + " recorded, " + std::to_string(now) + " now)";
+}
+SettingDifference settingDifference(const StructuredRequest& req, const AuditRecord& rec, std::optional<int> runLimit) {
+    std::vector<int> limits{req.maxTokens};
+    if (runLimit && *runLimit != req.maxTokens) limits.push_back(*runLimit);
+    std::vector<std::string> reasonings{req.reasoning};
+    for (const std::string& r : {std::string(), rec.effortSent, std::string("off"), std::string("low"), std::string("medium"), std::string("high"), std::string("xhigh"), std::string("max")})
+        if (std::find(reasonings.begin(), reasonings.end(), r) == reasonings.end()) reasonings.push_back(r);
+    const auto orNone = [](const std::string& s) { return s.empty() ? std::string("none") : s; };
+    StructuredRequest t = req;
+    for (const int limit : limits)
+        for (const bool dropGrammar : {false, true}) {
+            if (dropGrammar && !req.grammar) continue;
+            for (const bool otherMark : {false, true})
+                for (const std::string& reasoning : reasonings) {
+                    t.maxTokens = limit;
+                    t.grammar = dropGrammar ? std::nullopt : req.grammar;
+                    t.cachePrefix = req.cachePrefix != otherMark;
+                    t.reasoning = reasoning;
+                    SettingDifference d;
+                    if (requestHash(t, rec.requestHashVersion) == rec.requestHash) d.proven = true;
+                    else if (rec.requestHashVersion >= 2 && !rec.requestHashV1.empty() && requestHash(t, 1) == rec.requestHashV1) d.proven = d.toolToo = true;
+                    else continue;
+                    if (limit != req.maxTokens) d.named.push_back(outputLimitText(limit, req.maxTokens));
+                    if (reasoning != req.reasoning) d.named.push_back("reasoning setting (" + orNone(reasoning) + " recorded, " + orNone(req.reasoning) + " now)");
+                    if (dropGrammar) d.named.push_back("grammar (none recorded, one now)");
+                    if (otherMark) d.named.push_back(req.cachePrefix ? "cache mark (not set recorded, set now)" : "cache mark (set recorded, not set now)");
+                    return d;
+                }
+        }
+    SettingDifference none;
+    if (limits.size() > 1) none.named.push_back(outputLimitText(limits.back(), req.maxTokens));
+    return none;
+}
+std::string joinedWithAnd(const std::vector<std::string>& parts) {
+    std::string out;
+    for (std::size_t i = 0; i < parts.size(); ++i) out += (i == 0 ? "" : i + 1 == parts.size() ? " and " : ", ") + parts[i];
+    return out;
+}
+}  // namespace
+
 ReplayProvider::ReplayProvider(SessionAudit audit) : audit_(std::move(audit)) {
     name_ = "replay:" + (audit_.records.empty() ? std::string("empty") : audit_.records.front().provider);
 }
@@ -793,13 +843,19 @@ StructuredResponse ReplayProvider::send(const StructuredRequest& req) {
                                                 "password was replaced), so the replay sends the replaced text back and the request can differ "
                                                 "even if the song is unchanged"
                                               : "";
+        // The run's output limit is the one of its first request, so it says nothing sure about a later record; a fingerprint proves it.
+        const SettingDifference d = settingDifference(req, rec, audit_.runSetup ? std::optional<int>(audit_.runSetup->maxOutputTokens) : std::nullopt);
+        if (d.proven && !d.named.empty())
+            return fail("replay.diverged", "the request differs from record " + seq + " only in its " + joinedWithAnd(d.named) +
+                                               (d.toolToo ? " and in a tool call or tool result" : "") + " (request hash mismatch, fingerprint version " + version +
+                                               (d.toolToo ? "; prompt and text match)" + redacted : "; prompt, text, model and tools match)") + "; replay stopped");
         // With the version-1 values equal, only a tool call or tool result differs.
-        if (rec.requestHashVersion >= 2 && !rec.requestHashV1.empty() && requestHash(req, 1) == rec.requestHashV1)
+        if (d.proven)
             return fail("replay.diverged", "the request differs from record " + seq + " only in a tool call or tool result (request hash mismatch, fingerprint version " +
                                                version + "; prompt and text match)" +
                                                (altered_ ? redacted : "; a tool that returns a new id or revision on each run causes this") + "; replay stopped");
-        return fail("replay.diverged", "the request differs from record " + seq + " in its prompt, text, model or offered tools (request hash mismatch, fingerprint version " +
-                                           version + ")" + redacted + "; replay stopped");
+        return fail("replay.diverged", "the request differs from record " + seq + " in its prompt, text, model or offered tools, or in a setting (output limit, reasoning setting, grammar or cache mark) (request hash mismatch, fingerprint version " +
+                                           version + ")" + (next_ == 0 && !d.named.empty() ? "; it differs in its " + joinedWithAnd(d.named) : "") + redacted + "; replay stopped");
     }
     ++next_;
     const auto& t = *rec.transcript;

@@ -579,6 +579,7 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
         r.statusText = r.error.message;
         return r;
     };
+    commit_.keepModelList(v.models);  // MG-2576: kept with the settings by applyProfile
     if (auto s = commit_.storeKey(k); !s.ok()) return failStep(s.error(), true);
     if (auto s = commit_.recordConsent(m); !s.ok()) return failStep(s.error(), true);
     if (auto s = commit_.applyProfile(m); !s.ok()) return failStep(s.error(), true);

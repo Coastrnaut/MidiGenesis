@@ -33,6 +33,7 @@
 #include "ai_connection_wiring.h"
 #include "ai_song_flow.h"
 #include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/contextual_actions.h"
@@ -117,6 +118,23 @@ public:
     // The MG-587 dialog bound to this window (settings file, credential store, consent store, MG-588 parameters). The
     // models port only answers while `contactAllowed()` (the person accepted Claude in this session).
     ConnectClaudeDialog* createConnectDialog(QWidget* parent);
+    // MG-2576 (T010): the reopen check of the saved Claude model against the model list kept at the last connect. Sends
+    // nothing. Old route (no kept list) and offline/local settings give no announcement.
+    mg::ai::ReopenCheck savedModelCheck() const;
+    // The person's answer to the reopen question: Yes stores the offered model (pinned when the retired one was pinned) and
+    // its MG-588 parameters; No changes nothing and the next AI step stays held (connect.saved_model_retired).
+    Result<qt::ProviderSettings> answerSavedModelCheck(const mg::ai::ReopenCheck& check, bool accept);
+    // MG-2576 (T014): asks whether the studio may look for a model server on this computer (objectName localLookQuestion:
+    // Allow, Do not allow; the default and Escape are Do not allow). Nothing is contacted before the answer; nothing is stored.
+    void askLocalLook(QWidget* parent, std::function<void(bool)> answered);
+    void setLocalLookAsk(std::function<bool()> a) { localLookAsk_ = std::move(a); }  // test seam: answers without the question
+    // Shows the announcement (objectName savedModelRetiredQuestion; Yes/No with an offer, OK without) when the check finds a
+    // retired saved model; called once when the studio opens.
+    void askSavedModelOnReopen();
+    // MG-2576 (T012): the steps of the last connect (File > Connect AI), built by connectFlowSteps; a local offer only for a
+    // loopback server. The settings AI section has no connect button until T014 decides what is asked before the local search.
+    mg::ai::ConnectFlow planConnectFlow(const std::optional<mg::ai::DetectedLocal>& detected);
+    const mg::ai::ConnectFlow& lastConnectFlow() const { return lastConnectFlow_; }
     // Claude accepted by the person in this session (set by the flow and by route()); read on worker threads.
     bool contactAllowedForClaude() const { return claudeAccepted_->load(); }
     void noteClaudeAccepted() { claudeAccepted_->store(true); }
@@ -234,6 +252,8 @@ private:
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;
     QPointer<ContextAiActions> actions_;
+    mg::ai::ConnectFlow lastConnectFlow_;
+    std::function<bool()> localLookAsk_;  // MG-2576 (T014)
 };
 
 // "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected. MG-4279: it says

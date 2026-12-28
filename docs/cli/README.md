@@ -1274,6 +1274,18 @@ stall alarm, and `status --json` gains `runner_live`. Only with no live runner d
 Unattended safeguards (MG-3675). Each lock take raises an ownership `epoch` in `runner.lock`; a stale claim is taken by a
 rename that only one runner can win, and the lock is read back before any send. A runner whose lock now names another
 owner sends nothing more, never heartbeats, removes or rewrites that lock, and stops (`factory.runner_superseded`, exit 5).
+
+A lock that another program holds open is no takeover (MG-5245). A song starts only when the lock was just read with this runner's name and was
+renewed less than 90 s ago. Otherwise no new song starts, the songs under way go on, and the runner tries again. After 5 s it says so
+(`lock_wait` and `lock_free` in `events.log`); after 120 s it stops with the file's name (`factory.lock_held`, exit 5). A lock
+that is gone stops the run at once (`factory.runner_lost`, exit 5). A song that was already booked waits in its place; when the wait is too
+long it isn't sent; make it later with Rerun, or with `factory rerun --cell N`. The folder of an attempt is made in one step before its send: when it
+is there already, another runner has started that song, and it isn't sent again (`song_taken`). When `events.log` or a
+song's folder can't be read, nobody can tell whether the next song was started before; the run waits in the same way and then stops
+(`factory.log_unreadable`, exit 5). No song starts while another program holds `consent.json`
+(`consent.unreadable`): "`{folder}\consent.json` can't be opened now, because another program has it open; nothing was sent. Start the run
+again when the file is free."
+
 `consent` also records the CLI version, the program's sha256 and the time; before each CLI send the consent must still
 match the plan, the CLI version the route reports and the running program, and be younger than the age limit
 (`--consent-max-age-hours 1..168`, default 24), or the run pauses (`consent.stale` with the reason). After each CLI send the
@@ -2761,6 +2773,10 @@ still use the full score. Omit the selector for automatic lead detection.
 (playability findings) with each section-end fill listed apart as a fill intent (`fill_intents`: track, bar,
 section, reason `toms` or `density`, hits, the other bars' mean) and every finding marked `in_fill` when it lies in a
 fill bar. A fill is never a playability problem. Without `--drums` the output is unchanged.
+`melodyChordFit` lists every melodic track with its share of note time on chord tones (`chord_tone_time`), its share of
+strong-beat notes on chord tones (`strong_beat_chord_tones`), its share in the scale, its notes and its range. When the song
+has no chords (for example an imported MIDI file), both chord shares are `null` and `reason` says `no chord map`; the other
+values stay.
 Without `--all`, `midigenesis analyze` also prints reports beside the metrics; none of them is a metric or is read by the
 CHART, a range or a score: `coverage` (each part playing, stray or silent by the bars it sounds in; MG-3043), `density`
 (note counts and sounding time in quarter-note beats per part and per section; MG-3045), `dynamics` (what carries a
@@ -3703,7 +3719,7 @@ in `pad_bass_repairs` and is stored with the song. It is on for a plan in an emp
 song (`auto run`, `auto album`, `song create`); a song that has notes keeps its own setting, and `--guard-pad-bass true` or `false`
 decides otherwise; `--plan-audit-id N` names the provider audit row of the exchange that wrote
 the plan, and the version then records its model label and id (`plan_model`, `plan_audit_id` in `revision show` and
-`history search`; an unknown, failed or model-less row is refused with `ws.plan.audit`). An approval of a stored draft, in full or in part, names that draft: `revision show` and `history list` print `draft` (its version and hash), `draft_role`, `draft_model` and `edited` (true when the approved music differs from the draft); other versions print none of them. `plan lint` needs no song; `plan diff` prints the change by track and section
+`history search`; an unknown, failed or model-less row is refused with `ws.plan.audit`). An approval of a stored draft, in full or in part, names that draft: `revision show` and `history list` print `draft` (its version and hash), `draft_role`, `draft_model` and `edited` (true when the approved music differs from the draft; a lock alone is no edit; left out when one of the two can't be read); other versions print none of them. `plan lint` needs no song; `plan diff` prints the change by track and section
 without writing; with `--melody-metrics` (MG-2304) it adds `melody_metrics`: the seed and one row per melody-category
 registry metric, in registry order, with the normalized value before and after, `delta` (after minus before, null when
 either side is unknown) and `unknown_before`/`unknown_after`. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,

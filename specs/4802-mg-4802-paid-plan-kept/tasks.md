@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the four ways of losing the plan and the merge distance to MG-4441 (research R1, R4) in src/gui/mainwindow.cpp. Merge distance, measured on 2026-12-27: MG-4441 is on feat/mg-4434-close-keeps-the-song (0b9648ae67) and not in this branch. The common commit is 16b7b6c742; that branch is 36 commits ahead of it. A merge conflicts in 8 files, among them src/gui/mainwindow.cpp in 10 places: both ways of Compose take the new stop of MG-4441 beside `received` of this feature.
+- [x] T001 Confirm the four ways of losing the plan and the merge distance to MG-4441 (research R1, R4) in src/gui/mainwindow.cpp. Merge distance, measured on 2026-12-27: MG-4441 is on feat/mg-4434-close-keeps-the-song (0b9648ae67) and not in this branch. The common commit is 16b7b6c742; that branch is 36 commits ahead of it. A merge conflicts in 8 files, among them src/gui/mainwindow.cpp in 10 places: both ways of Compose take the new stop of MG-4441 beside `received` of this feature.
 
 ## Phase 2: Foundational
 
@@ -46,13 +46,13 @@
 ## Phase 6: Polish
 
 - [x] T017 Register the tests in tests/qt/CMakeLists.txt
-- [ ] T018 Say in docs/guides where kept plans lie and how to delete them
+- [x] T018 Say in docs/guides where kept plans lie and how to delete them
 - [x] T021 Closing asks about each answer that is only in the window (FR-013): `KeptPlansWindow::mayClose`, `MainWindow::mayLosePlans` in src/gui/kept_plans.cpp and src/gui/mainwindow.cpp; test closing_asks_about_the_answer
 - [x] T022 The notice and the classic status line name where every answer is, also an earlier one, in src/shell/notifications.cpp and src/gui/mainwindow.cpp; tests write_fails_later, earlier_answer_stays_named
 - [x] T023 List an unreadable file with the reason, in src/gui/kept_plans.cpp; test unreadable_file_is_listed
 - [x] T024 Hold that Compose with a compatible model elsewhere is refused before a request; test compatible_elsewhere_sends_nothing
 - [x] T019 Build; run `^backlog\.mg_4802\.`, test_mg4051_compose_fallback_announced, test_mg4280_compose_limits, test_structured and the area tests
-- [ ] T020 Planted faults of quickstart.md, each red, then restored
+- [x] T020 Planted faults of quickstart.md, each red, then restored
 
 ## Dependencies
 
