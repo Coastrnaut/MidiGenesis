@@ -16,7 +16,12 @@ only before that; no planted fault; no push; no ledger write.
 - [X] T001 Make the log folder `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5287/` and note the branch base (4aab945a0d) in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5287/base.txt`
 
 Ticks: T001 from `base.txt`; T002 and T004 from `syntax1.log` (both files clean under `cl /Zs`, quick pool, 12-28). T003
-waits for a configure that registers the name (the red run's log).
+and T005 from `red-run-3.log` (slot-4 at a4f1a816e5, today's fit: `test_status_bar_settles` and `backlog.mg_5287.settles` both
+registered and red, 6 of 8 failed in each, every failure a count above the bound, 1017 to 3888 layouts a second, and every
+text check passed, so the texts of today's code match the rule). Earlier red logs: `red-run.log` (55fafdbce7: also red, but
+three test faults, a "wide" of 1600 px that is narrow at the test font, a window width check of 440 px the window can't reach
+(least 870 px), a font step that changed nothing) and `red-run-2.log` (e6c4ef1dd4: the font step still too small); the
+test was corrected after each, before the repair.
 
 ## Phase 2: Foundational
 
@@ -32,9 +37,9 @@ each show or change, and checks every control's texts against the rule in contra
 ### Tests for User Story 1 (written first, red before the repair)
 
 - [X] T002 [US1] Write `tests/gui/test_status_bar_settles.cpp`: six slots on a test bar (top-level `QStatusBar`, fixed width) with three ranked label controls, a tool button of equal rank to one of them, a spoken label and one plain label without short text; a layout-request counter; an oracle for the texts from contracts/status-bar-fit.md rules 1-5 using probe widgets of the same type and font; slots `settlesAtSeveralWidths` (fits, a little too narrow, much too narrow, 420 px), `settlesAfterATextChange`, `settlesWithLongerWords`, `settlesBackToWide`, `refitsOnEachTrigger` (a font change, a control hidden and shown again, a rank change, a text set straight on a control, a plain widget's text made longer: each gives the rule's texts and settles), `studioWindowSettles` (MainWindow offscreen at 420 px, temporary settings and workspace, no audio, checks the bar is compact, then counts); bound `<= 5` per counted second (FR-001, FR-002, FR-003, SC-001..SC-003)
-- [ ] T003 [US1] Add the ledger name `backlog.mg_5287.settles` (runs `test_status_bar_settles`) with `RESOURCE_LOCK qt-offscreen` and `TIMEOUT 300` in `tests/qt/CMakeLists.txt`
+- [X] T003 [US1] Add the ledger name `backlog.mg_5287.settles` (runs `test_status_bar_settles`) with `RESOURCE_LOCK qt-offscreen` and `TIMEOUT 300` in `tests/qt/CMakeLists.txt`
 - [X] T004 [US1] Syntax check the test file through the quick pool (`cl /Zs` from the tree's compile commands); log `syntax1.log`
-- [ ] T005 [US1] Red run, when a build tree is given: build `test_status_bar_settles` only, run `^(test_status_bar_settles|backlog\.mg_5287\.settles)$` offscreen with `--timeout 900`; the counting checks fail on today's code with counts above 5 and the text checks pass; log `red-run.log` (SC-004)
+- [X] T005 [US1] Red run, when a build tree is given: build `test_status_bar_settles` only, run `^(test_status_bar_settles|backlog\.mg_5287\.settles)$` offscreen with `--timeout 900`; the counting checks fail on today's code with counts above 5 and the text checks pass; log `red-run.log` (SC-004)
 
 ### Implementation for User Story 1
 

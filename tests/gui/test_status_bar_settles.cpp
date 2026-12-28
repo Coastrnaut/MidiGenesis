@@ -25,7 +25,7 @@ namespace {
 
 constexpr int kMaxLayouts = 5;     // FR-001, for the studio window's bar
 constexpr int kTestBarLayouts = 1; // the test bar has nothing else running: a settled bar has none (reader's finding 7)
-constexpr int kWindowLayouts = 60; // every widget of the studio window in the counted second (finding 4; from the green run)
+constexpr int kWindowLayouts = 10; // every widget of the studio window in the counted second (finding 4): the green run of 12-28 had 0, room left for timers
 
 // A failed check in a helper ends the slot there.
 #define CHECK(call)                                  \
