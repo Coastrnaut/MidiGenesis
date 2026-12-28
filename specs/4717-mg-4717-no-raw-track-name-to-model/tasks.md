@@ -43,8 +43,8 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 
 **Goal**: FR-006. **Independent test**: each audit row re-read at the merge revision.
 
-- [ ] T013 [P] [US3] Re-run the audit search over src/ (track and section names written into request text, tool results or tool inputs) at the revision being merged; update research.md R5 rows and file:line, including rows 17a-17d (`planFeedbackTurn` :36-43, :783; `draftValidator` :726; window tool results :786-790; consent preview src/qt/payload.cpp:59, 79, 94) and row 15 (chart_repair.cpp:92, 211 raw `t.name`); every row has a decision
-- [ ] T014 [US3] For research.md R5 row 15 (chart repair lane list, src/orchestration/chart_repair.cpp:92, 211): check whether the chart repair and revise routes refuse a song with private marks before send; write the answer into research.md and, if not, list it for the lead as a proposed follow-up id in the final report (do not fix here)
+- [ ] T013 [P] [US3] Re-run the audit search over src/ (track and section names written into request text, tool results or tool inputs) at the revision being merged; update research.md R5 rows and file:line, including rows 17a-17d (`planFeedbackTurn` :36-43, :783; `draftValidator` :726; window tool results :786-790; consent preview src/qt/payload.cpp:59, 79, 94) and row 15 (chart_repair.cpp:92, 211 raw `t.name`); every row has a decision. Re-run on the merged revision (2026-12-28, onto e954205230); rows added for the AI verbs and the other places of F3 in converge-4717-g14.md; open until an outside reader has read the new rows
+- [ ] T014 [US3] For research.md R5 row 15 (chart repair lane list, src/orchestration/chart_repair.cpp:92, 211): check whether the chart repair and revise routes refuse a song with private marks before send; write the answer into research.md and, if not, list it for the lead as a proposed follow-up id in the final report (do not fix here). Chart repair and revise: owned by MG-4719
 
 ## Phase 5b: User Story 4 - A shared name never carries a fragment of a private word (P1, lead addition)
 
