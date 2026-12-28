@@ -2165,12 +2165,14 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         rememberMerge(proposed.score, staged);
         std::string what = partialScopeText(staged.scope);
         if (!findings.empty()) what = joinKeysWithin(what + "; " + approved, findings, DocumentBridge::partialMergeRoom(staged.incomingRevision, label));
-        return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
+        return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id,
+                                   options.promoteRationale, options.alsoInTransaction);
     }
     RevisionEnvelope proposed = staged.proposed;
     rememberMerge(proposed.score, staged);
     return person.merge(proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id,
-                        findings.empty() ? std::string("merge") : joinKeysWithin(approved, findings, kMaxScopeBytes));
+                        findings.empty() ? std::string("merge") : joinKeysWithin(approved, findings, kMaxScopeBytes),
+                        options.promoteRationale, options.alsoInTransaction);
 }
 
 }  // namespace mg::ws

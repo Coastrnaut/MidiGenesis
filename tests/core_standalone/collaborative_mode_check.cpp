@@ -5,13 +5,183 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
+#include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/selective_merge.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 #include "session_mode_fixture.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
 using namespace mg;
 using namespace mg::orch;
+
+// MG-4704: Promote draft commits through the shared merge commit.
+namespace {
+struct World4704 {
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    ws::WorkspaceService song = ws::WorkspaceService::create(store, "promote", ids).take();
+    SessionService sessions{store, ids, mgtest::StepClock{}};
+    ws::SessionId sid;
+    World4704() {
+        auto mainPerson = ws::DocumentBridge::attach(song).take();
+        (void)mainPerson.edit(mgtest::modeSong(), "seed");
+        (void)song.createBranch("draft-1", ws::BranchKind::Draft, "main", ws::Actor::user());
+        sid = mgtest::createModeSession(sessions, ws::SessionMode::Collaborative, "draft-1").take();
+    }
+    template <class F>
+    bool edit(const std::string& branch, F change) {
+        auto b = ws::DocumentBridge::attach(song, branch);
+        if (!b.ok()) return false;
+        Composition c = b->score();
+        change(c);
+        return b->edit(c, "edit " + branch).ok();
+    }
+    Result<ModeDecision> promote(const std::string& rationale, PromotionSummary* summary, std::optional<ws::BranchId> branch = std::nullopt) {
+        auto view = sessions.load(sid).take();
+        if (branch) view.record.branch = *branch;
+        auto mainPerson = ws::DocumentBridge::attach(song).take();
+        return promoteDraft(song, ids, ws::UtcTime{1700000500000}, view, mainPerson, TaskActor::user(), rationale, "collab", summary);
+    }
+    std::size_t versions() { return song.history("main", 1000).take().size(); }
+    std::optional<ws::DecisionRecord> decisionOf(const ws::RevisionId& rev) {
+        auto rd = store.read().take();
+        for (const auto& d : rd->decisions(100000).take())
+            if (d.resultRevision && *d.resultRevision == rev) return d;
+        return std::nullopt;
+    }
+};
+
+int checkPartialPromotion() {
+    World4704 w;
+    const StableId n = w.song.snapshot("main").take().envelope.score.tracks[0].notes[2].id;
+    CHECK(w.edit("draft-1", [](Composition& c) { c.tracks[0].notes[2].pitch = 50; c.tracks[0].notes[5].pitch = 52; }));
+    CHECK(w.edit("main", [](Composition& c) { c.tracks[0].notes[2].locked = true; }));  // main moved: N locked
+    const auto mainHead = w.song.snapshot("main").take();
+    PromotionSummary sum;
+    auto r = w.promote("take the draft", &sum);
+    if (!r.ok()) std::fprintf(stderr, "promote: %s %s\n", r.error().code.c_str(), r.error().message.c_str());
+    CHECK(r.ok());
+    const auto head = w.song.snapshot("main").take();
+    CHECK(head.revision.parents.size() == 1 && head.revision.parents[0] == mainHead.revision.id);  // FR-001: one parent
+    CHECK(head.envelope.score.tracks[0].notes[2].pitch == mainHead.envelope.score.tracks[0].notes[2].pitch);  // N unchanged
+    CHECK(head.envelope.score.tracks[0].notes[5].pitch == 52);  // the rest is taken
+    CHECK(sum.partial && !sum.fastForward);
+    bool named = false;  // FR-002
+    for (const auto& l : sum.leftOut) named = named || l == "note:" + std::to_string(n) + " (locked)";
+    CHECK(named);
+    auto d = w.decisionOf(head.revision.id);  // FR-004: still a promotion with the person's rationale
+    CHECK(d && d->kind == ws::DecisionKind::Promote && d->rationale == "take the draft");
+    // FR-005: after unlocking, merging the draft again offers only what was left out.
+    CHECK(w.edit("main", [](Composition& c) { c.tracks[0].notes[2].locked = false; }));
+    auto again = ws::stageMerge(w.song, "main", "draft-1", {});
+    CHECK(again.ok());
+    CHECK(again->applied.size() == 1 && again->applied[0] == "note:" + std::to_string(n));
+    return 0;
+}
+
+int checkFastForwardPromotion() {
+    World4704 w;
+    CHECK(w.edit("draft-1", [](Composition& c) { c.tracks[0].notes[3].pitch = 49; }));
+    PromotionSummary sum;
+    CHECK(w.promote("all of it", &sum).ok());
+    const auto head = w.song.snapshot("main").take();
+    CHECK(head.revision.envelopeHash == w.song.snapshot("draft-1").take().revision.envelopeHash);
+    CHECK(head.revision.parents.size() == 2 && sum.fastForward && sum.leftOut.empty() && !sum.partial);
+    auto d = w.decisionOf(head.revision.id);
+    CHECK(d && d->kind == ws::DecisionKind::Promote && d->rationale == "all of it");
+    return 0;
+}
+
+int checkSemanticHolds() {
+    World4704 w;
+    CHECK(w.edit("draft-1", [](Composition& c) {  // a part in parallel fifths under the bass
+        Track t;
+        t.id = c.allocateId();
+        t.name = "Fifths";
+        t.channel = 1;
+        for (const Note& b : c.tracks[0].notes) {
+            Note x = b;
+            x.id = c.allocateId();
+            x.pitch = b.pitch + 7;
+            t.notes.push_back(x);
+        }
+        c.tracks.push_back(t);
+    }));
+    {  // T018: a fast-forward with the same findings is held too
+        const auto before = w.song.snapshot("main").take().revision.id;
+        auto ff = w.promote("fifths", nullptr);
+        CHECK(!ff.ok() && ff.error().code == "ws.merge.semantic");
+        CHECK(w.song.snapshot("main").take().revision.id == before);
+    }
+    CHECK(w.edit("main", [](Composition& c) { c.title = "Moved"; }));  // main moved
+    auto staged = ws::stageMerge(w.song, "main", "draft-1", {});
+    CHECK(staged.ok() && !ws::semanticFindings(staged.value()).empty());
+    const auto before = w.song.snapshot("main").take().revision.id;
+    const std::size_t versions = w.versions();
+    auto r = w.promote("fifths", nullptr);
+    CHECK(!r.ok() && r.error().code == "ws.merge.semantic");  // FR-003
+    CHECK(w.song.snapshot("main").take().revision.id == before && w.versions() == versions);
+    return 0;
+}
+
+// FR-008: a partial promotion still refuses a rejected draft candidate, in the same save.
+// Research sweep AC-1: main's new version and the session's record of the promotion are one commit. (a) A failure where
+// the record used to be written second (the second commit) no longer exists: the promotion is stored whole. (b) A failed
+// commit leaves main unchanged and nothing recorded, and trying again promotes once.
+int checkPromotionRecordedWithTheVersion() {
+    {
+        World4704 w;
+        CHECK(w.edit("draft-1", [](Composition& c) { c.tracks[0].notes[3].pitch = 47; }));
+        const std::size_t n0 = w.versions();
+        w.store.failCommitAfterForTest(1);  // planted: the commit after the merge's fails
+        auto r = w.promote("one step", nullptr);
+        if (!r.ok()) std::fprintf(stderr, "promote: %s %s\n", r.error().code.c_str(), r.error().message.c_str());
+        CHECK(r.ok());
+        const auto head = w.song.snapshot("main").take();
+        CHECK(w.versions() == n0 + 1);
+        CHECK(r->resultRevision && *r->resultRevision == head.revision.id);
+        CHECK(!r->id.str().empty());
+    }
+    {
+        World4704 w;
+        CHECK(w.edit("draft-1", [](Composition& c) { c.tracks[0].notes[3].pitch = 47; }));
+        const std::size_t n0 = w.versions();
+        const auto before = w.song.snapshot("main").take().revision.id;
+        w.store.failNextCommitForTest();
+        auto f = w.promote("one step", nullptr);
+        CHECK(!f.ok() && f.error().code != kPromotedUnrecordedCode);
+        CHECK(w.versions() == n0 && w.song.snapshot("main").take().revision.id == before);  // main unchanged
+        auto again = w.promote("one step", nullptr);
+        CHECK(again.ok() && w.versions() == n0 + 1);
+    }
+    return 0;
+}
+
+int checkPartialRejected() {
+    World4704 w;
+    const auto base = w.song.snapshot("main").take();
+    Composition c = base.envelope.score;
+    c.tracks[0].notes[2].pitch = 50;
+    c.tracks[0].notes[5].pitch = 52;
+    auto cand = ws::saveCandidate(w.song, base, "candidate/bass", ws::envelopeFromScore(c).value(), "bass_specialist", "bass idea");
+    CHECK(cand.ok());
+    CHECK(w.edit("main", [](Composition& x) { x.tracks[0].notes[2].locked = true; }));
+    auto rej = rejectCandidate(w.song, w.ids, {cand->revision.str(), cand->hash}, "not this", ws::Actor::user(), ws::UtcTime{1700000100000});
+    CHECK(rej.ok() && rej->rejected);
+    const auto branch = w.song.snapshot(cand->branch).take().branch.id;
+    const auto before = w.song.snapshot("main").take().revision.id;
+    auto r = w.promote("take it", nullptr, branch);
+    CHECK(!r.ok() && r.error().code == "ws.promote.rejected");
+    CHECK(w.song.snapshot("main").take().revision.id == before);
+    CHECK(reinstateCandidate(w.song, w.ids, cand->revision, "after all", ws::Actor::user(), ws::UtcTime{1700000200000}).ok());
+    PromotionSummary sum;
+    CHECK(w.promote("take it", &sum, branch).ok() && sum.partial);
+    return 0;
+}
+}  // namespace
 
 MG_TEST_MAIN(collaborative_mode_check) {
     ws::MemoryWorkspaceStore store;
@@ -69,6 +239,7 @@ MG_TEST_MAIN(collaborative_mode_check) {
     CHECK(merged.ok());
     CHECK(song.history("main", 10).take()[1].token.str() == mainToken);
     CHECK(song.snapshot("main").take().revision.envelopeHash == song.snapshot("draft-1").take().revision.envelopeHash);
+    if (checkPartialPromotion() || checkFastForwardPromotion() || checkSemanticHolds() || checkPartialRejected() || checkPromotionRecordedWithTheVersion()) return 1;
     std::printf("collaborative_mode_check: OK\n");
     return 0;
 }

@@ -90,6 +90,10 @@ struct PromotionSummary {
     std::size_t taken = 0;          // items taken from the draft by the three-way merge (0 for a fast forward)
     std::size_t droppedLocked = 0;  // draft note changes not taken because the material is locked on main
     ws::RevisionId baseRevision;    // merge base (common ancestor of main and the draft head)
+    // MG-4704: every part of the draft not taken, "<part> (<reason>)": the song-wide parts the merge leaves out and the
+    // note changes kept out by a lock on main ("note:<id> (locked)"). Not empty: the promotion is stored with one parent.
+    std::vector<std::string> leftOut;
+    bool partial = false;
 };
 // The person's merge of the session's draft head into main: one merge version (first parent = the main version the
 // bridge holds, second parent = draft head) with an MG-338 promote decision in the same transaction, then a
@@ -100,6 +104,8 @@ struct PromotionSummary {
 // items (kind, identity, reason) and writes nothing. Errors: orch.<area>.not_permitted, orch.<area>.candidate (bridge
 // not on main), ws.merge.conflicts, ws.merge.* (nothing, no_ancestor, locked), ws.service.* (stale main, noop),
 // ws.store.*.
+// Research sweep AC-1: the merge into main is stored, but the session's record of it could not be written.
+inline constexpr const char* kPromotedUnrecordedCode = "orch.collab.promoted_unrecorded";
 Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
                                   ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area,
                                   PromotionSummary* summary = nullptr);

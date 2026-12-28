@@ -131,6 +131,9 @@ struct ChangeRequest {
     std::optional<DecisionInput> decision;  // MG-338
     std::optional<ProviderRef> provider;      // MG-378: agent_patch and approval only (ws.service.provider); MG-2547: also a merge with a promote decision
     std::optional<RevisionId> restoreTarget;  // MG-378: restore kinds only; content must equal it (ws.service.restore)
+    // MG-4704: a partial (one-parent) promotion of a draft: the draft head, checked for a rejected candidate (MG-2011) in the
+    // same save. Only with a promote decision (else ws.service.merge).
+    std::optional<RevisionId> promotedFrom;
     TransactionHook alsoInTransaction;        // MG-561: optional same-transaction writes (empty: unchanged behaviour)
     // MG-655 (R6-029): the notes the change says it touches (scope_check.h). Set: refused with ws.service.scope when
     // malformed and ws.service.out_of_scope when a note outside it changes. Absent: whole song (unchanged behaviour).

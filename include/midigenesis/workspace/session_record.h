@@ -33,6 +33,14 @@ struct SessionTask {
     std::string status;  // queued | running | waiting_review | approved | failed | interrupted | skipped | done
 };
 
+// MG-4704: who made a proposal, kept so a reopened session announces the same author on approval. kind is offline_engine,
+// provider or person (<= 64 bytes); provider and model <= 128 bytes each.
+struct SessionAuthor {
+    std::string kind, provider, model;
+    bool mock = false;
+    bool operator==(const SessionAuthor&) const = default;
+};
+
 struct SessionProposalRecord {
     std::string id;          // coordinator proposal id
     std::string role;
@@ -42,6 +50,7 @@ struct SessionProposalRecord {
     std::optional<RevisionId> candidateRevision;
     std::string candidateHash;
     std::string candidateBranch;
+    std::optional<SessionAuthor> author;  // MG-4704: absent in records saved before it (announced as before)
     bool offlineByLimit = false;  // MG-4735: its role worked offline because a limit stopped the request. JSON "offline_by_limit" only when true
 };
 
