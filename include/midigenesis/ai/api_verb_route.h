@@ -197,6 +197,15 @@ inline constexpr std::size_t kAnswersListed = 20;  // the notice names so many a
 Status recordAnswer(const std::filesystem::path& folder, const std::string& projectKey, const std::string& callId, const std::string& way);
 
 // MG-4716: the open calls of one song's project, as read at reopen.
+// MG-5277 (in MG-4803, FR-016, ruling 495): an amount held for a request of this route that never got its opening line, given
+// back at a song's opening.
+struct GivenBack {
+    std::string call;         // api-call-<n>
+    std::string reservation;  // the budget journal's reservation id
+    std::int64_t worstMicros = 0;
+    std::string reservedUtc;  // the reservation line's time (yyyy-MM-ddTHH:mm:ssZ)
+};
+
 struct OpenCallsRead {
     std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
     std::vector<AnswerNotKept> answersNotKept;  // MG-4803: oldest first
@@ -212,7 +221,20 @@ struct OpenCallsRead {
     // T065 (RECHECK c 6): requests the song's budget journal holds as reserved, dispatched or uncertain that no open line of
     // calls.jsonl names (an older copy of the record, a damaged open line, a stop between reservation and open line).
     std::size_t unlistedHeld = 0;
+    std::vector<GivenBack> givenBack;  // MG-5277: filled by the window from giveBackNeverSent, for the notice
 };
+// MG-5277 (ruling 495): marks this process as a studio that could still send through this route in `folder` (once per process
+// and folder, kept until the process ends): a file in <folder>/running named by its start, and a named lock held while the
+// process lives. Every send calls it before its reservation. A failure only leaves the process unmarked.
+void markStudioRunning(const std::filesystem::path& folder);
+// MG-5277 (ruling 495): the one write at a song's opening, in the song's budget journal only: a reservation of this route whose
+// call has no opening line is settled once as not sent (0), when all of this holds: the window writes (never read-only), the
+// cost limit lock is taken within `lockWait`, the call record is there, readable to the end and holds no newer line, no line of
+// it names that call or that reservation, no answer file of that call is there, the journal is readable in full, and the
+// reservation is older than the start of every studio still running in `folder` (when that can't be told, nothing is given
+// back). In doubt it stays booked. Returns what was given back.
+std::vector<GivenBack> giveBackNeverSent(const std::filesystem::path& folder, const std::string& projectId, bool windowWrites,
+                                         std::chrono::milliseconds lockWait = std::chrono::milliseconds(2000));
 // MG-4716 (reader 4): the name of a journal file for the notice, relative to the claude-api folder; read from the paths alone
 // (never the disk, never throws); a path outside the folder is named in full.
 std::string journalNameUnder(const std::filesystem::path& folder, const std::filesystem::path& path);

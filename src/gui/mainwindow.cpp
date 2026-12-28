@@ -2250,9 +2250,14 @@ std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
 }
 
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
-    // No route is built, no settings or key are read, nothing is sent (constitution III). Written is only MG-4803's "told" line.
+    // No route is built, no settings or key are read, nothing is sent (constitution III). Written is only MG-4803's "told" line,
+    // and (MG-5277, ruling 495) in a window that writes, one settlement line for an amount whose request was never sent.
     lastOpenApiCallsProject_ = projectId;
-    const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);
+    const auto folder = verbApiFolder(opt_.settingsFile);
+    const bool writes = doc_ && doc_->workspaceService() && !doc_->workspaceReadOnly();
+    auto givenBack = ai::apiroute::giveBackNeverSent(folder, projectId, writes);
+    auto read = ai::apiroute::openCallsOf(folder, projectId);
+    read.givenBack = std::move(givenBack);
     openApiCalls_ = ai::apiroute::unknownOutcomeCount(read);  // J4716b N3: booked and no-charge calls have a known outcome
     openCallsStatus_.clear();
     if (!opt_.workspaceRecoveryPrompt) {
@@ -2268,6 +2273,8 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
                 add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
         if (!read.answersNotKept.empty())  // MG-4803
             add = (add + QLatin1Char(' ') + tr("%1 answer(s) of the Claude API for this song have no record that they were kept.").arg(read.answersNotKept.size())).trimmed();
+        if (!read.givenBack.empty())  // MG-5277
+            add = (add + QLatin1Char(' ') + tr("%1 amount(s) held for Claude API requests that were never sent no longer count against your cost limit.").arg(read.givenBack.size())).trimmed();
         openCallsStatus_ = add;
         addToStatus(add);
         return openApiCalls_;

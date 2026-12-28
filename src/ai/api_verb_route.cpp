@@ -931,11 +931,13 @@ std::string newerLinesText(const std::vector<std::size_t>& lines) {
 std::string reopenNoticeText(const OpenCallsRead& read) {
     const bool open = !read.calls.empty() || !read.damagedLines.empty() || !read.newerLines.empty() || !read.missingRecord.empty() ||
                       read.folderUnreadable || read.unlistedHeld > 0;
-    if (!open && read.answersNotKept.empty()) return {};
+    if (!open && read.answersNotKept.empty() && read.givenBack.empty()) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
     // Ruling 329: one title for every open call. MG-4803: without one the title names the answers, also beside a damaged or newer line.
-    std::string text = !open && !read.answersNotKept.empty() ? "Claude API answers with no record that they were kept" : "Claude API requests whose record wasn't closed";
+    std::string text = open                         ? "Claude API requests whose record wasn't closed"
+                       : !read.answersNotKept.empty() ? "Claude API answers with no record that they were kept"
+                                                      : "Claude API amounts given back";  // MG-5277
     // RECHECK c 4: every group with calls is named; the 20 listed lines go to the newest calls, newest first in each group,
     // and a group says how many older ones it has.
     constexpr std::size_t kListed = 20;
@@ -1007,6 +1009,14 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
         if (older > 0) text += "\nand " + std::to_string(older) + (older == 1 ? " older one" : " older ones");
     }
     if (!read.answersNotKept.empty()) text += "\n\n" + answersNotKeptText(read);
+    if (!read.givenBack.empty()) {  // MG-5277 (ruling 495); wording for the owner: closeout/words-4803-4666-g13.md
+        text += "\n\nThese requests were never sent: the studio stopped after it held an amount for them and before it recorded them. "
+                "Nothing was charged for them, and the amount no longer counts against your cost limit.\n";
+        for (const GivenBack& g : read.givenBack) {  // the journal's yyyy-MM-ddTHH:mm:ssZ as the other lines' minute
+            const std::string& t = g.reservedUtc;
+            text += "\n" + (t.size() == 20 ? t.substr(0, 10) + " " + t.substr(11, 5) + " UTC" : t) + " - up to " + usd(g.worstMicros);
+        }
+    }
     std::string tail;
     const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
     if (read.unlistedHeld > 0)  // T065 (RECHECK c 6)
@@ -1300,6 +1310,149 @@ void forgetAnswers(const fs::path& folder, const std::string& projectId) {
     if (fs::is_empty(dir, ec) && !ec) fs::remove(dir, ec);
 }
 
+// MG-5277 (ruling 495): which studios are running. A studio marks itself in <folder>/running before its first reservation
+// there: a file `<start ms>-<token>.run` and a named lock of the same token, both kept until the process ends. A file whose
+// lock is free belongs to a studio that has ended.
+namespace {
+constexpr const char* kRunningFolder = "running";
+std::string runningLockName(const fs::path& folder, const std::string& token) {
+    return "mg-claude-api-run-" + sha256Hex(limitLockName(folder) + "|" + token).substr(0, 16);
+}
+struct RunningMark {
+    std::string token;
+    std::int64_t startMs = 0;
+    std::unique_ptr<platform::NamedProcessLock> lock;
+};
+std::mutex& runningMutex() {
+    static std::mutex m;
+    return m;
+}
+std::map<std::string, RunningMark>& runningHere() {  // by limitLockName(folder)
+    static std::map<std::string, RunningMark> marks;
+    return marks;
+}
+// The earliest start among the studios still running in `folder`, this process included when it is marked there;
+// int64 max when none is; nullopt when that can't be told.
+std::optional<std::int64_t> earliestRunningStart(const fs::path& folder) {
+    std::int64_t earliest = std::numeric_limits<std::int64_t>::max();
+    std::string own;
+    {
+        std::lock_guard<std::mutex> g(runningMutex());
+        if (const auto it = runningHere().find(limitLockName(folder)); it != runningHere().end()) own = it->second.token, earliest = it->second.startMs;
+    }
+    const fs::path dir = folder / kRunningFolder;
+    std::error_code ec;
+    const bool there = fs::exists(dir, ec);
+    if (ec) return std::nullopt;
+    if (!there) return earliest;
+    std::vector<fs::path> ended;
+    fs::directory_iterator it(dir, ec), end;
+    for (; !ec && it != end; it.increment(ec)) {
+        const std::string name = pathToUtf8(it->path().filename());
+        const std::size_t dash = name.find('-');
+        if (dash == std::string::npos || name.size() < dash + 6 || name.compare(name.size() - 4, 4, ".run") != 0) return std::nullopt;
+        const std::string start = name.substr(0, dash), token = name.substr(dash + 1, name.size() - 4 - dash - 1);
+        if (start.empty() || start.size() > 18 || start.find_first_not_of("0123456789") != std::string::npos || token.empty()) return std::nullopt;
+        if (token == own) continue;
+        platform::NamedProcessLock probe(runningLockName(folder, token));
+        if (probe.acquire(false)) {  // its studio has ended: the lock went with its process
+            ended.push_back(it->path());
+            continue;
+        }
+        if (probe.createFailed()) return std::nullopt;
+        earliest = std::min(earliest, std::stoll(start));
+    }
+    if (ec) return std::nullopt;
+    for (const fs::path& p : ended) fs::remove(p, ec);  // tidying only; a file left there is looked at again
+    return earliest;
+}
+// Seconds since 1970 of `yyyy-MM-ddTHH:mm:ssZ` (the budget journal's time); nullopt for anything else.
+std::optional<std::int64_t> utcSeconds(const std::string& t) {
+    if (t.size() != 20 || t[4] != '-' || t[7] != '-' || t[10] != 'T' || t[13] != ':' || t[16] != ':' || t[19] != 'Z') return std::nullopt;
+    const auto num = [&](std::size_t at, std::size_t n) -> std::optional<std::int64_t> {
+        std::int64_t v = 0;
+        for (std::size_t i = at; i < at + n; ++i) {
+            if (t[i] < '0' || t[i] > '9') return std::nullopt;
+            v = v * 10 + (t[i] - '0');
+        }
+        return v;
+    };
+    const auto y = num(0, 4), m = num(5, 2), d = num(8, 2), hh = num(11, 2), mm = num(14, 2), ss = num(17, 2);
+    if (!y || !m || !d || !hh || !mm || !ss || *m < 1 || *m > 12 || *d < 1 || *d > 31 || *hh > 23 || *mm > 59 || *ss > 60) return std::nullopt;
+    const std::int64_t yy = *y - (*m <= 2 ? 1 : 0), era = (yy >= 0 ? yy : yy - 399) / 400, yoe = yy - era * 400;  // days from civil
+    const std::int64_t doy = (153 * (*m + (*m > 2 ? -3 : 9)) + 2) / 5 + *d - 1, doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return (era * 146097 + doe - 719468) * 86400 + *hh * 3600 + *mm * 60 + *ss;
+}
+}  // namespace
+
+void markStudioRunning(const fs::path& folder) {
+    const std::string name = limitLockName(folder);
+    std::lock_guard<std::mutex> g(runningMutex());
+    if (runningHere().count(name)) return;
+    RunningMark mark;
+    std::random_device rd;
+    std::string seed = std::to_string(nowMs());
+    for (int i = 0; i < 8; ++i) seed += "|" + std::to_string(rd());
+    mark.token = sha256Hex(seed).substr(0, 24);
+    mark.startMs = nowMs();
+    mark.lock = std::make_unique<platform::NamedProcessLock>(runningLockName(folder, mark.token));
+    if (!mark.lock->acquire(false)) return;  // left unmarked; tried again at the next send
+    std::error_code ec;
+    fs::create_directories(folder / kRunningFolder, ec);
+    if (!platform::saveAtomic(folder / kRunningFolder / (std::to_string(mark.startMs) + "-" + mark.token + ".run"), "").ok()) return;
+    runningHere().emplace(name, std::move(mark));
+}
+
+std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::string& projectId, bool windowWrites, std::chrono::milliseconds lockWait) {
+    std::vector<GivenBack> out;
+    if (!windowWrites) return out;  // a read-only window writes nothing
+    const fs::path dir = folder / "projects" / projectKey(projectId), calls = dir / "calls.jsonl", journalFile = dir / "budget-journal.jsonl";
+    std::error_code ec;
+    if (!fs::exists(journalFile, ec) || ec) return out;  // nothing is held for this song
+    // The limit lock: every send holds it from its reservation to its opening line, so no window is between its two writes now.
+    platform::NamedProcessLock lock(limitLockName(folder));
+    for (const auto end = std::chrono::steady_clock::now() + lockWait; !lock.acquire(false);) {
+        if (lock.createFailed() || std::chrono::steady_clock::now() >= end) return out;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    if (!fs::exists(calls, ec) || ec) return out;  // a missing record is a doubt
+    const auto log = readCalls(calls);
+    if (!log.ok() || !log.value().damaged.empty() || !log.value().newer.empty()) return out;
+    std::string bytes;
+    {
+        std::ifstream in(journalFile, std::ios::binary);
+        if (!in) return out;
+        std::stringstream ss;
+        ss << in.rdbuf();
+        bytes = ss.str();
+    }
+    const auto details = journalRequestDetails(bytes);
+    if (!details.ok() || details.value().damaged) return out;
+    const auto earliest = earliestRunningStart(folder);
+    if (!earliest) return out;
+    std::set<std::string> named, reservations;  // what any line of the record names
+    for (const auto& [line, r] : log.value().records) {
+        named.insert(r["id"].asString());
+        if (r["reservation"].isString()) reservations.insert(r["reservation"].asString());
+    }
+    std::vector<JournalRequestDetail> never;
+    for (const JournalRequestDetail& d : details.value().requests) {
+        if (d.state != JournalRequestState::Dispatched || d.kind != "request" || !d.parent.empty()) continue;
+        if (d.request.rfind("api-call-", 0) != 0 || named.count(d.request) != 0 || reservations.count(d.id) != 0) continue;
+        if (answerOnDisk(dir / kAnswerFolder, d.request) != AnswerOnDisk::None) continue;
+        const auto at = utcSeconds(d.reservedUtc);
+        if (!at || (*at + 1) * 1000 > *earliest) continue;  // not older than every running studio's start
+        never.push_back(d);
+    }
+    if (never.empty()) return out;
+    auto journal = BudgetJournal::open(journalFile);
+    if (!journal.ok()) return out;
+    BudgetJournal j = std::move(journal).take();
+    for (const JournalRequestDetail& d : never)
+        if (j.settle(d.id, SettleOutcome::NotSent, 0, d.request).ok()) out.push_back({d.request, d.id, d.worstMicros, d.reservedUtc});
+    return out;
+}
+
 void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r,
                                SendOutcome& out) {
     const fs::path dir = projectDir(projectId) / kAnswerFolder;
@@ -1337,7 +1490,10 @@ void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, 
     a["sha256"] = sha256Hex(out.reply);
     a["bytes"] = Json(static_cast<std::int64_t>(out.reply.size()));
     a["at"] = Json(recordTime(o_));
-    (void)appendRecordLine(projectDir(projectId) / "calls.jsonl", a.dump());  // a failed line changes nothing else
+    // Ruling 494: through lineOfCall as every line about a call (ruling 367): a record that is gone or replaced is named, never
+    // begun anew. A failed line changes nothing else; the answer stays in the window and in its file.
+    const fs::path calls = projectDir(projectId) / "calls.jsonl";
+    (void)appendRecordLine(calls, lineOfCall(calls, a), RecordAppendOptions{});
 }
 
 Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) const {
@@ -1638,6 +1794,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     // MG-4716: each project books in its own journal; the shared journal of earlier versions is only read. The cost limit stays
     // studio-wide (OD-1): under one named lock, what every other journal holds and spent is taken off the cap first.
+    markStudioRunning(o_.folder);  // MG-5277 (ruling 495): before any reservation of this process here
     std::optional<platform::NamedProcessLock> limitLock;
     if (!takeLimitLock(limitLock))
         return refuse("journal.lock_timeout", "the studio's cost limit lock was not free in time (another studio window may be sending); nothing was sent");
