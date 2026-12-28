@@ -15,7 +15,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 
 ## Phase 3: User Story 1 - inspector and timeline follow (P1) 🎯 MVP
 
-- [ ] T003 [US1] Case `layeredMoveFollows`: Lead activated; Alt+Down in the layered roll → selection active Bass, timeline marks Bass, Tracks row Bass; Set instrument 33 → Bass program 33, Lead 79 (both counted from 0) (US1 AS1); run red on the base build, log `mg-4519/red-today.log`
+- [ ] T003 [US1] Case `layeredMoveFollows`: Lead activated; Alt+Down in the layered roll → selection active Bass, timeline marks Bass, Tracks row Bass; Set instrument 33 → Bass program 33, Lead 79 (both counted from 0) (US1 AS1); run red on the old code, log `mg-4519/red-today.log`. Old code: 69ac74aed6 (gate 10), the last gated commit without MG-4489, MG-4519, MG-4986 and MG-5022; with this branch's tests/gui/test_mg4519_follow_active_track.cpp as it is, target `mg_qt_tests`, in one build with MG-4489's T003
 - [ ] T004 [US1] Case `singleMoveFollows`: the same through the single-track roll (US1 AS2)
 - [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b; test_mg4519_follow_active_track green in gate 11, MG-1807 run 20261228T052659Z) [US1] Case `renameAndLockActOnNewTrack`: after Alt+Down, Rename and Lock change Bass, not Lead (US1 AS3)
 - [x] T006 (`closeout/boxes-gate12.md` at 6ce317f03b; layeredMoveFollows and shiftSelectionKept in test_mg4519_follow_active_track, green in gate 11, MG-1807 run 20261228T052659Z) [US1] In src/gui/studio_shell.h/.cpp: `void followRollTrack(StableId id)` with the rule of data-model.md ("0 (none): unchanged; a selected track: active; an unselected track: only it; the active track again: unchanged, no notice")
@@ -34,11 +34,11 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 
 ## Phase 6: Polish
 
-- [ ] T013 Revert this feature's commits in a scratch tree and run `test_mg4489_layered_key_sound`: green (MG-4489 SC-004); log `mg-4519/mg4489-without-4519.log`
+- [ ] T013 Run `test_mg4489_layered_key_sound` with this feature left out: green (MG-4489 SC-004). It is the run of MG-4489's T016 (845ff38270's program change alone on 69ac74aed6). The other way round, in the same tree: `C:/GIT/MidiGenesis-tmp/spec-handover/old-code-gate10/c-mg4519-only.patch` and `c2-mg4519-name-field.patch` (the program changes of 584bd91015 and fa83600197, without MG-4489), then `test_mg4519_follow_active_track`: green; log `mg-4519/mg4489-without-4519.log`
 - [ ] T014 Run the GUI tests of the area (`-R "timeline|inspector|layered_roll|track_panel|test_mg4519|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4519/targeted.log`, `mg-4519/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
 - [ ] T015 Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
 - [ ] T016 Renew the generated lists (tests/test-audit.tsv) in a separate last commit; log `mg-4519/lists.log`. That log was never kept. Proof (ruling 491): the row of test_mg4519_follow_active_track in tests/test-audit.tsv at the gated commit (AUDIT-06209 at c7e3200f22), checked by a reader. Open until a reader has confirmed it
-- [ ] T017 [US1] Found while T012 was written: while notes or bars are shown, the inspector's Name field keeps the name of the track that the person left, although Rename acts on the new one (FR-002). In src/gui/context_inspector.cpp `refresh` take the name from the active track, as the program is. Red before it: `rangeAndNotesKept`, and `selectedNotesFollowTheRoll` with both tracks. Open until logs show both runs
+- [ ] T017 [US1] Found while T012 was written: while notes or bars are shown, the inspector's Name field keeps the name of the track that the person left, although Rename acts on the new one (FR-002). In src/gui/context_inspector.cpp `refresh` take the name from the active track, as the program is. Red before it: `rangeAndNotesKept`, and `selectedNotesFollowTheRoll` with both tracks. The red run's code: this branch with src/gui/context_inspector.cpp from fa83600197^. Open until logs show both runs
 
 ## Dependencies
 

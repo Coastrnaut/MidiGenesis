@@ -102,11 +102,12 @@ A person has selected several tracks (Ctrl+click in the timeline) and the roll's
 - A roll moving to no track (an empty song, the active track removed) leaves the shared selection as it is.
 - A roll's answer that names the track already active and selected changes nothing, so the timeline's selection of several tracks is kept.
 - Shift+click on a lane selects that one track and extends the bar range, as today; this feature doesn't change it.
-- Selected notes follow the roll's own rule; while notes stay selected the inspector's table shows the notes, and its track
+- Selected notes follow the roll's own rule (`LayeredRollWidget::setEditScope`, src/gui/pianoroll_raster.cpp; MG-4127 FR-004): when the
+  tracks that the roll edits change, notes on tracks it no longer edits are dropped and the roll announces what is left. While one track
+  is edited (focus mode) those are the notes of the track that was left; while several are edited, notes on them stay. While notes stay selected the inspector's table shows the notes, and its track
   fields belong to the active track.
 - A locked track can become active; the inspector then shows it as locked and its fields refuse edits as today.
-- Other paths that set the roll's track for the person's own request (the selection of a bar range from the arrangement,
-  studio_shell.cpp:1044-1050) already select the track and keep their own rule.
+- The other ways in which a roll's track changes keep their own rule, as today; contracts/follow-roll-track.md point 3 lists them all.
 - Commands that read the single-track roll's track (Record arm, Regenerate selection and others) are MG-4986's.
 - MG-4489 changes the same place in studio_shell.cpp and is built first; MG-4489's test stays green with this change taken out.
 
@@ -120,7 +121,7 @@ A person has selected several tracks (Ctrl+click in the timeline) and the roll's
   and buttons (Set instrument, Rename, Lock) MUST act on it.
 - **FR-003**: If the new active track is among several selected tracks, all MUST stay selected and only the active one
   changes; otherwise it MUST become the only selected track. Ctrl+click on a second lane in the timeline MUST still select two tracks.
-- **FR-004**: The selection's bar range MUST NOT change; selected notes are kept or dropped only by the roll's own rule. A
+- **FR-004**: The selection's bar range MUST NOT change; selected notes are kept or dropped only by the roll's own rule (named in the edge cases). A
   roll moving to no track MUST leave the shared selection as it is.
 - **FR-005**: Alt+Left, Alt+Right and opening a finding MUST follow FR-001..FR-004.
 - **FR-006**: Opening a song MUST NOT select a track that is not selected today.

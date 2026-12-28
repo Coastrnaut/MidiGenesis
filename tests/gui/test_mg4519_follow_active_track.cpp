@@ -233,14 +233,11 @@ private slots:
         range.tracks = {r.id(0)};
         range.begin = 0;
         range.end = 1920;
-        (void)r.sel().setRange(range);
-        const auto rangeBefore = r.sel().range();
+        QVERIFY(r.sel().setRange(range));
+        const auto same = [&] { return r.sel().range() && r.sel().range()->begin == range.begin && r.sel().range()->end == range.end; };
+        QVERIFY2(same(), "the range is not selected");
         r.layeredStep(true);
-        QCOMPARE(r.sel().range().has_value(), rangeBefore.has_value());
-        if (rangeBefore) {
-            QCOMPARE(r.sel().range()->begin, rangeBefore->begin);
-            QCOMPARE(r.sel().range()->end, rangeBefore->end);
-        }
+        QVERIFY2(same(), "the move changed the range");
         QCOMPARE(r.sel().activeTrack(), r.id(1));
         // The inspector's track fields now name Bass.
         QCOMPARE(r.shell()->inspector()->instrumentBox()->value(), 37);
