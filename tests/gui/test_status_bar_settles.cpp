@@ -343,8 +343,8 @@ private slots:
 
         auto before = expectedShort(t.bar.get(), t.controls);
         QFont larger = t.bar->font();
-        if (larger.pointSizeF() > 0) larger.setPointSizeF(larger.pointSizeF() * 1.2);
-        else larger.setPixelSize(larger.pixelSize() * 6 / 5);  // the test font may be set in pixels
+        if (larger.pointSizeF() > 0) larger.setPointSizeF(larger.pointSizeF() * 1.5);
+        else larger.setPixelSize(larger.pixelSize() * 3 / 2);  // the test font may be set in pixels
         const int needBefore = t.needAllFull();
         t.bar->setFont(larger);
         qInfo("font %s -> %s; a control's font %s; the full texts need %d -> %d px", qPrintable(t.bar->font().toString()),
