@@ -13,7 +13,6 @@
 #include "../support/mock_http_server.h"
 #include "document.h"
 #include "mainwindow.h"
-#include "midigenesis/core/project.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/workspace/batch_store.h"
@@ -309,14 +308,13 @@ private slots:
         QFETCH(bool, stop);
         QFETCH(bool, folder);
         QTemporaryDir dir;
-        const QString song = dir.filePath("song.mgworkspace"), plain = dir.filePath("plain.mgproj");
+        const QString song = dir.filePath("song.mgworkspace");
         MockHttpServer server;
         auto record = plantedRecord(ai::BatchState::Submitted, 'd');
         record.batchId = "msgbatch_R1";
         record.destination = "http://127.0.0.1:" + std::to_string(server.port());
         QVERIFY(storeOf(song).add(record).ok());
-        QVERIFY(saveProject(plain.toStdString(), Composition{}).ok());
-        Session s(server, song);
+        Session s(server, folder ? song : QString());
         auto* m = s.window->models();
         m->setProvider(qt::ProviderChoice::Claude);
         QVERIFY(m->setProviderModel("test-model"));
@@ -324,7 +322,8 @@ private slots:
         m->setNetworkMode(qt::NetworkMode::LocalOnly);
         QVERIFY(m->saveApiKey(kKey));
         if (!folder) {
-            QVERIFY(s.window->openProject(plain).ok());
+            s.studio->setSongFolder(song, false);  // read from its folder, and shown on while a song without one is open
+            s.studio->setSongFolder({}, false);
             QVERIFY(s.window->document()->workspaceFolder().isEmpty());
             QCOMPARE(s.studio->checkStatus(), ProviderStudio::Outcome::Failed);  // the pause is on
         }
@@ -334,7 +333,7 @@ private slots:
         if (stop) server.script.insert(server.script.begin(), server.script.front());  // the stop, then the state
         const QString said = s.press(stop ? "studioBatchStop" : "studioBatchCollect");
         QVERIFY2(said.contains(stop ? "Answered: status-check" : "Claude answered \"OK\""), qPrintable(said));
-        QVERIFY(onlyRecord(song).contains(stateText("finished")));
+        QVERIFY(onlyRecord(song).contains(stateText(stop ? "cancelled" : "finished")));
         QCOMPARE(posts(server), stop ? 1 : 0);  // only the stop itself
     }
 
