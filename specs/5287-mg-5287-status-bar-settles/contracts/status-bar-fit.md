@@ -18,5 +18,6 @@ For a status bar with the fit installed, after it has settled:
 
 6. A fit whose inputs (see data-model.md, fit key) are the same as when the last fit ended changes nothing.
 7. Hence a bar left alone is laid out at most 5 times in one second, counted from 200 ms after it was shown or last changed.
-8. A change of the bar's width, its font, a control's texts or rank, a text set on a control directly, the visibility of a
-   counted widget or the size of a counted widget still leads to a fit, as today.
+8. A change of the bar's width, its font, a control's texts, a text set on a control directly, the visibility of a counted
+   widget or the size of a counted widget still leads to a fit, as today. A rank change alone asks for no fit, as today; the
+   next fit, whatever starts it, uses the new rank (it is part of the key, so that fit is not skipped).
