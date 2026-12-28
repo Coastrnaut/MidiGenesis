@@ -27,10 +27,11 @@ diff it names. The ticks of 2026-12-28 follow the outside reading C:/GIT/MidiGen
 
 ## Dependencies
 
-T001, T002 → T003 → T004 → T005; T006 after T004; T007 after T005; T008 after T007 and the quiet step; T009 after T008; T010 last. T013 before T011 and T012.
+T001, T002 → T003 → T004 → T005; T006 after T004; T007 after T005; T008 after T007 and the quiet step; T009 after T008; T010 last. T013 and T014 before T011 and T012.
 
 ## Phase 4: Convergence
 
 - [ ] T011 Run the six planted faults on the present code, only after the owner's yes: patches n1 (no clearing), n2 (liveness not checked), n3 (looser name match), n4 (mark not compared), n5 (the age not looked at) and n6 (no second name) in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4970/, each red with its own case in tests/core/util/file_io_check.cpp, then green, one build token per plant build; they replace q1-q4, which no longer apply, per FR-005 (partial)
-- [ ] T012 Run `core.util_save_clears_stopped_saves`, `core.util_save_long_name`, `core.util_save_beside_damaged_name`, `core.util_save_atomic_kill` and `cli.group5_midi_export_e2e` on Linux and macOS (the link of the pattern's name, the 7 days, a name of 232 bytes), per FR-005 (c), (e), (f) and SC-004 (partial)
+- [ ] T012 Run `core.util_save_clears_stopped_saves`, `core.util_save_long_name`, `core.util_save_beside_damaged_name`, `core.util_save_to_damaged_name`, `core.util_save_atomic_kill` and `cli.group5_midi_export_e2e` on Linux and macOS (the link of the pattern's name, the 7 days, a name of 232 bytes), per FR-005 (c), (e), (f) and SC-004 (partial)
 - [ ] T013 [US1] A file with a damaged name beside the target (outside reading, finding 1): `core.util_save_beside_damaged_name` in tests/core/util/file_io_check.cpp, red on the program before the repair and green with it; in src/platform/platform.cpp `clearStoppedSaves` compares names in the system's own form and lets no error out, per FR-004 and FR-005 (d2). Open until the logs show both
+- [ ] T014 [US1] A damaged name of the target itself or of the held file (ruling 492): `core.util_save_to_damaged_name` in tests/core/util/file_io_check.cpp, red on the program before the repair and green with it; in src/platform/platform.cpp `nativeUtf8` shows the damaged part as U+FFFD instead of throwing, and `renameFolder` uses it, per FR-007. Open until the logs show both

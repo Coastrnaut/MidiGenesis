@@ -91,6 +91,8 @@ file is gone and the target holds the new bytes.
   network drive whose server's clock is that far behind. Such a file still has this computer's mark and the id of an ended process.
 - A file in the folder whose name has no UTF-8 form (on Windows half a character pair, as after a program cut a long name inside an emoji) is
   left alone, and the clearing goes on.
+- The target itself, one of its folders, or the file that keeps a folder from its new name has such a damaged name: the save or the renaming
+  works or fails as with any other name, and a message shows the damaged part as U+FFFD (ruling 492).
 - The clearing never makes a save fail and never changes what a save reports.
 
 ## Requirements *(mandatory)*
@@ -116,6 +118,8 @@ file is gone and the target holds the new bytes.
   age not looked at → red; (f) a save whose name or path only fits without the mark succeeds; plant: no second name → red.
 - **FR-006**: When the temporary file can't be created under the name of FR-000, the save MUST try the name without the mark once. So
   the longer name never makes a save fail that worked before.
+- **FR-007**: A durable save and the renaming of a finished folder MUST NOT throw because a name has no UTF-8 form. Their messages MUST show such
+  a name with U+FFFD in place of the damaged part (ruling 492).
 
 ## Success Criteria *(mandatory)*
 
