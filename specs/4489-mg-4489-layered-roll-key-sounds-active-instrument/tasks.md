@@ -7,7 +7,7 @@ named log under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489/`. Built in one pa
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge current main into the branch when the lead names the slot; build `mg_qt_tests` only (`--target`, build token, -j 5); log `mg-4489/build-base.log`. Log needed: that one was never kept; build-release.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) shows the build with 845ff38270 (this feature) in it. Open until a reader has confirmed it there
+- [x] T001 (`closeout/converge-small-g14.md` at df291d4928, from the build log of gate 12) Merge current main into the branch when the lead names the slot; build `mg_qt_tests` only (`--target`, build token, -j 5); log `mg-4489/build-base.log`. Log needed: that one was never kept; build-release.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) shows the build with 845ff38270 (this feature) in it. Open until a reader has confirmed it there
 
 ## Phase 2: Foundational
 
@@ -38,10 +38,10 @@ named log under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489/`. Built in one pa
 
 ## Phase 6: Polish
 
-- [ ] T015 Run the GUI tests of the touched area (`-R "audition|key_|layered_roll|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token (-j 8, --timeout 900), offscreen; logs `mg-4489/targeted.log`, `mg-4489/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
+- [x] T015 (`closeout/converge-small-g14.md` at df291d4928, from the product run of gate 12) Run the GUI tests of the touched area (`-R "audition|key_|layered_roll|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token (-j 8, --timeout 900), offscreen; logs `mg-4489/targeted.log`, `mg-4489/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
 - [ ] T016 Run this test with MG-4519's change left out: green (SC-004). In the tree of T003, take a2 back and apply `C:/GIT/MidiGenesis-tmp/spec-handover/old-code-gate10/b-mg4489-only.patch` (the program change of 845ff38270, this feature alone), then build `mg_qt_tests` again; the same run is MG-4519's T013; log `mg-4489/without-4519.log`
 - [ ] T017 Run /speckit-converge through the Skill tool (no new person-visible text expected; say so in converge.md)
-- [ ] T018 Renew the generated lists (tests/test-audit.tsv row of the new test) in a separate last commit; log `mg-4489/lists.log`. That log was never kept. Proof (ruling 491): the row of test_mg4489_layered_key_sound in tests/test-audit.tsv at the gated commit (AUDIT-06208 at c7e3200f22), checked by a reader. Open until a reader has confirmed it
+- [x] T018 (`closeout/converge-small-g14.md` at df291d4928, by its row) Renew the generated lists (tests/test-audit.tsv row of the new test) in a separate last commit; log `mg-4489/lists.log`. That log was never kept. Proof (ruling 491): the row of test_mg4489_layered_key_sound in tests/test-audit.tsv at the gated commit (AUDIT-06208 at c7e3200f22), checked by a reader. Open until a reader has confirmed it
 
 ## Dependencies
 
