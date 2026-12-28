@@ -320,11 +320,16 @@ private slots:
         QVERIFY(s.open()->makeButton()->isEnabled());
     }
 
-    // The classic window has no notices: its status line names the kept song (MG-4843), and the plan stays in the list.
+    // The classic window has no notices: its status line names the kept song (MG-4843), and the plan stays in the list. The lock comes
+    // while the request is on its way; a song that is locked before it is not asked for (MG-4883).
     void lockInTheClassicWindow() {
         QTemporaryDir t;
         const QDir d(t.path());
-        Studio s(d, [](int) { return std::string(kPlan); }, "classic");
+        std::function<void()> whileAsked;
+        Studio s(d, [&](int) {
+            whileAsked();
+            return std::string(kPlan);
+        }, "classic");
         auto* doc = s.w.document();
         const auto lock = [doc](bool on) {
             return doc->apply("lock", [on](Composition& c) {
@@ -339,7 +344,7 @@ private slots:
             c.title = "Mine";
             return okStatus();
         }));
-        QVERIFY(lock(true));
+        whileAsked = [&] { QMetaObject::invokeMethod(&s.w, [&] { (void)lock(true); }, Qt::BlockingQueuedConnection); };
         QVERIFY(s.ends(s.compose(), "done"));
         QCOMPARE(title(s.w), std::string("Mine"));
         QVERIFY2(s.w.statusText().contains("the song was not replaced"), qPrintable(s.w.statusText()));
