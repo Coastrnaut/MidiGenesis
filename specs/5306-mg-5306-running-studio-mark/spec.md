@@ -51,6 +51,12 @@ Four faults, all found by reading the code at the join for gate 14 (13db756493);
   send, which writes anyway). An opening that gives nothing back still writes nothing (MG-4716 SC-001).
 - Q: What if the folder `running` can't be read, or the lock of a run file can't be created? → A: As before: nothing is given
   back at that opening.
+- Q: Does the thread that holds the mark run on every platform, or on Windows only? → A: On every platform, one way for all
+  (recommended: no platform branch in the route; on Linux and macOS it changes nothing a person can see).
+- Q: Which names count as a run file's name? → A: Only `<start time>-<token>.run`, where the start time is 1 to 18 digits and the
+  token is not empty. Any other name, also one that ends in `.run`, is passed over like a stray file.
+- Q: What if the thread that holds the mark can't be started? → A: As when the lock can't be taken now: the studio is left
+  unmarked, its send goes on as before, and the next send tries again.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -109,8 +115,9 @@ checked by reading the code.
 - A studio that is in the middle of writing its own run file: whatever name that file has for a moment, it is passed over or
   counted; both are safe, because that studio's start is later than every reservation that could be given back at that moment.
 - A run file whose lock can't be created by the system: nothing is given back at that opening, as before.
-- A studio whose mark couldn't be taken or whose run file couldn't be written: it is left unmarked and tries again at its next
-  send, as before.
+- A studio whose mark couldn't be taken, whose holding thread couldn't be started, or whose run file couldn't be written: it is
+  left unmarked and tries again at its next send, as before.
+- A file named like `x.run` or `-abc.run` (no start time): passed over like a stray file (FR-002).
 - Removing the file of an ended studio fails: it stays and is looked at again later.
 - A process number used again by another program changes nothing: the mark never uses process numbers.
 
@@ -119,9 +126,10 @@ checked by reading the code.
 ### Functional Requirements
 
 - **FR-001**: A studio's running mark MUST stay valid for as long as the studio's process runs, whichever thread asked for it and
-  whether or not that thread still exists.
-- **FR-002**: The reading of the folder `running` MUST pass over every file whose name is not a run file's name: it neither
-  counts as a running studio nor stops the give-back, and it is never removed.
+  whether or not that thread still exists, on every platform in the same way.
+- **FR-002**: The reading of the folder `running` MUST pass over every file whose name is not a run file's name
+  (`<start time of 1 to 18 digits>-<token>.run`, token not empty): it neither counts as a running studio nor stops the
+  give-back, and it is never removed.
 - **FR-003**: An opening MUST read the folder `running` and its locks only when at least one reservation could be given back
   apart from the start-time rule.
 - **FR-004**: When a studio marks itself in a folder, it MUST remove the run files of the studios there that have ended, and
