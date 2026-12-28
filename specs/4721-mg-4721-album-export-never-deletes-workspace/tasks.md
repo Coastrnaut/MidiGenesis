@@ -228,3 +228,17 @@ top-level `.DS_Store` does not count against an unchanged export (FR-013).
 - [ ] T077 [P] [US2] In src/platform/platform_windows.cpp and src/platform/platform_posix.cpp cut a trailing separator from the folder path at the start of `removeFolderWhole` (FR-012)
 - [ ] T078 Plant patches p30 (the completeness check off: ALB-082 red), p31 (the trailing-separator cut off: ALB-084 red on macOS and Linux) and p32 (the no-manifest note not printed: ALB-083 red) in MidiGenesis-tmp/spec-handover/mg-4721/plants; written, not run
 - [ ] T079 Red run before T076/T077 and green run after, through the test token: `workspace.album_cli` and the other MG-4721 tests; logs in MidiGenesis-tmp/spec-handover/mg-4721/
+
+## For the reader: test changes after a run (the Mac run at 723199c306)
+
+- b18578c5b5, after the first red build: ALB-084 moved from tests/scripts/album_cli_check.cpp to
+  tests/core/util/file_io_check.cpp as `core.util_remove_folder_link`; the album check does not link the platform code
+  (platform.h was not found). Its checks are unchanged. 19113c4e84, before any run: it accepts either platform's refusal
+  (both say "never followed"; POSIX says "symbolic link", Windows "link or junction").
+- af7254f354, after the first green run: ALB-082 and ALB-083 find the named folder by its name instead of by the test's
+  spelling of the whole path (the program prints the native path). The sentence they check is unchanged.
+- ALB-084 is green on Windows before and after the fix (Windows already refused "link\" and "link/"). Red and green are shown
+  on Linux with the real platform_posix.cpp: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/wsl-alb084-red.log (the file
+  behind the link removed) and wsl-alb084-green.log (refused, nothing removed); the Mac's run is the macOS proof.
+- Logs: red-mac.log, green-mac.log (ALB-082/083 path spelling), green-mac2.log (70 of 70), green-mac-album-verbose.log
+  (skips ALB-071 and ALB-057 only), in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/.
