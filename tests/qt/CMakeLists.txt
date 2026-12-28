@@ -789,8 +789,11 @@ if(MIDIGENESIS_BUILD_QT)
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2576 (T013): the retired saved model on reopen and the one connect flow, driven from the studio (offscreen, MOCK lists).
     add_test(NAME backlog.r8_303.ac03_studio_reopen_holds_retired_model COMMAND mg_studio_tests test_mg2576_retired_model_studio keptAtConnect reopenAnnounces oldRoute)
-    add_test(NAME backlog.r8_303.ac04_studio_connect_entries COMMAND mg_studio_tests test_mg2576_retired_model_studio entries)
-    set_tests_properties(backlog.r8_303.ac03_studio_reopen_holds_retired_model backlog.r8_303.ac04_studio_connect_entries PROPERTIES
+    add_test(NAME backlog.r8_303.ac04_studio_connect_entries COMMAND mg_studio_tests test_mg2576_retired_model_studio entries allowCoversOneLook)
+    # An "api" verb session built before the model retired: held at every send (key check, date, open question, Write).
+    add_test(NAME backlog.r8_303.ac05_every_send_asks_the_hold COMMAND mg_studio_tests test_verb_api_route_follows_limits retiredModelIsHeldAtEverySend)
+    set_tests_properties(backlog.r8_303.ac03_studio_reopen_holds_retired_model backlog.r8_303.ac04_studio_connect_entries
+        backlog.r8_303.ac05_every_send_asks_the_hold PROPERTIES
         RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3798 (R8-347): the provider window names the served and the pinned model (offscreen, loopback stand-in).
@@ -2026,7 +2029,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4969: the answer of another model than the pinned one is kept, not used (offscreen, MOCK providers).
     foreach(_om "other_model_compose_kept;test_mg4802_paid_plan_kept;otherModelPlanKept" "other_model_plan_kept;test_mg4806_ai_plan_in_history;otherModelPlanIsRefusedAndKept"
                 "other_model_window_kept;test_mg4131_tuned_answers;otherModelKept" "other_model_session_listed;test_composer_session;otherModelAnswerListed"
-                "other_model_only_in_its_song;test_composer_session;otherModelAnswerOnlyInItsSong")
+                "other_model_only_in_its_song;test_composer_session;otherModelAnswerOnlyInItsSong"
+                "other_model_verb_panel_and_brief;test_mg4048_verb_reply_refused;otherModelIsNamed")
         list(GET _om 0 _om_name)
         list(GET _om 1 _om_program)
         list(GET _om 2 _om_slot)
@@ -2460,6 +2464,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg_4784.verb_page;test_mg4805_last_look;cancelNamesTheCharge"
                 "backlog.mg_4784.sentence_window;test_proof_e_gui;stopNamesTheCharge"
                 "backlog.mg_4784.plan_request;test_ai_song_flow;cancelNamesTheCharge"
+                "backlog.mg4740.ac09_lock_question_alone;test_ai_verbs_gui;lockQuestionAloneHoldsTheSend"
+                "backlog.mg4740.ac10_vary_same_bytes;test_mg4443_actions_reach_the_model;lockElsewhereSameBytesOfVary"
                 "backlog.mg4740.ac05_last_question_of_write;test_proof_e_gui;lockAtTheLastQuestion"
                 "backlog.mg4740.ac06_waiting_plan;test_ai_song_flow;lockWhileARequestWaits"
                 "backlog.mg4740.ac07_waiting_action;test_mg4443_actions_reach_the_model;lockWhileItWaitsForItsTurn"

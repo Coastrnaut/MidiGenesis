@@ -29,6 +29,8 @@
 #include <set>
 
 #include "ai_answer_box.h"
+#include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/model_names.h"
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
@@ -764,6 +766,13 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             d.code = refused->error().code;
             return d;
         }
+        if (!r.ok && r.failureCode == ai::kSavedModelRetired) {  // MG-2576: held before it left. The run adds "Nothing was sent", but not for a repair
+            QString why = q(r.failureText).remove(QStringLiteral(" Nothing was sent."));
+            if (why.endsWith(QLatin1Char('.'))) why.chop(1);
+            cp::Dispatch d{cp::DispatchStatus::NotSent, why.toStdString()};
+            d.code = r.failureCode;
+            return d;
+        }
         const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
         if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId, r.unusedReply && r.replyFile.empty()});  // MG-4046
         if (self && !r.repeatsNote.empty()) self->repeatsNotes_ << q(r.repeatsNote);  // MG-4369 FR-007: said, never hidden
@@ -781,7 +790,11 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             d.requestLeft = !bySetting && (r.requestLeft || r.ok);  // MG-4784: a stop by a setting has its own words
             return d;
         }
-        if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
+        if (!r.ok) {
+            cp::Dispatch d{cp::DispatchStatus::Failed, r.failureText};
+            if (r.failureCode == ai::kPinMismatchCode || r.failureCode == ai::kPinNotReportedCode) d.code = r.failureCode;  // MG-4969 FR-002
+            return d;
+        }
         if (r.modelServed && self) {  // MG-1329 FR-012: the paid answer is used; the person sees who wrote it
             self->modelNote_->setText(q(ai::otherModelText(*r.modelServed, r.modelAsked)));
             self->modelNote_->show();

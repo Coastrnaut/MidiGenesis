@@ -510,7 +510,7 @@ std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder) {
     };
     std::error_code ec;
     if (!std::filesystem::is_directory(fileOrFolder, ec)) return inUse(fileOrFolder) ? fileOrFolder : std::filesystem::path();
-    for (std::filesystem::directory_iterator it(fileOrFolder, ec), end; !ec && it != end; it.increment(ec))
+    for (std::filesystem::recursive_directory_iterator it(fileOrFolder, ec), end; !ec && it != end; it.increment(ec))
         if (std::error_code none; !it->is_directory(none) && inUse(it->path())) return it->path();
     return {};
 }

@@ -970,7 +970,8 @@ void StudioAiConnection::tellSendsAboutNewSettings() const {
 bool StudioAiConnection::retireStaleVerbApiRoute() {
     if (!verbApiRoute_) return false;
     const bool settings = !verbApiSettingsCurrent();
-    if (!settings && verbApiSongKey_ == openSongKey()) return false;  // MG-4260 FR-022: its calls go to the record of the song of then
+    const bool held = qt::savedModelRefusal(providerSettings()).has_value();  // MG-2576: the next Prepare names the retired model
+    if (!settings && !held && verbApiSongKey_ == openSongKey()) return false;  // MG-4260 FR-022: its calls go to the record of the song of then
     leaveVerbApiRoute();
     stopForbiddenVerbApiSends();
     if (settings) tellSendsAboutNewSettings();
@@ -1491,7 +1492,8 @@ void StudioAiConnection::installVerbApiRoute() {
                                 QMetaObject::invokeMethod(qApp, [self, sent = std::weak_ptr(session), reached] {  // the message keeps no session alive
                                     if (const auto s = sent.lock(); s && self && self->verbApiRoute_ == s) self->showPanelLimit(reached);  // not of a dropped session
                                 }, Qt::QueuedConnection);
-                            });
+                            },
+                            [file = settingsFile_] { return qt::savedModelRefusal(qt::loadProviderSettings(*openSettings(file))); });
 }
 
 }  // namespace mg::gui

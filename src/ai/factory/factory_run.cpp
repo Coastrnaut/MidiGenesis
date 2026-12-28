@@ -1119,14 +1119,29 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +
                                                             " was stopped by Claude's safety check; it is not sent again unchanged. Write the brief "
                                                             "differently in a new plan (a new run folder), or leave the song out.");
-    // MG-4833: only now, and only for the songs that this run may send.
-    for (std::size_t i = 0; i < cells.size(); ++i) {
-        const int n = cells[i].number;
-        const bool sends = opt.rerunCell ? n == *opt.rerunCell
-                                         : lastAttempt(run, n) == 0 && !(held && static_cast<int>(i) >= pilot) && (!opt.onlyCell || n == *opt.onlyCell);
-        if (!sends) continue;
-        if (auto s = frozen(n); !s.ok()) return R(s.error());
-    }
+    // The songs that this run may send. MG-5245 FR-015: a log or a folder that can't be read since the check above is no answer: then the
+    // run isn't started. What a person has accepted as lost stays "started".
+    const auto toSend = [&]() -> Result<std::vector<const Cell*>> {
+        for (bool again = false;; again = true) {
+            std::vector<const Cell*> out;
+            bool sure = true;
+            for (std::size_t i = 0; i < cells.size() && (sure || again); ++i) {
+                const Cell& c = cells[i];
+                if (opt.rerunCell ? c.number != *opt.rerunCell
+                                  : (held && static_cast<int>(i) >= pilot) || (opt.onlyCell && c.number != *opt.onlyCell))
+                    continue;
+                const AttemptsSeen seen = opt.rerunCell ? AttemptsSeen{} : attemptsSeen(run, c.number);
+                if (!seen.sure) sure = false;
+                else if (seen.last == 0) out.push_back(&c);
+            }
+            if (sure || again) return out;
+            if (auto s = checkRecords(run, res.planSha256); !s.ok()) return s.error();
+        }
+    };
+    const auto first = toSend();
+    if (!first.ok()) return lostOrBusy(first.error());
+    for (const Cell* c : first.value())  // MG-4833: only now, and only for these songs
+        if (auto s = frozen(c->number); !s.ok()) return R(s.error());
     // MG-3911: before any program starts (the CLI's version check included): never another login silently.
     if (auto s = checkConfigDir(run, arm); !s.ok()) return R(s.error());
     const std::string configDir = arm.route == "cli" ? cliConfigDir().value() : std::string();
@@ -1242,13 +1257,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         auto it = std::find_if(cells.begin(), cells.end(), [&](const Cell& c) { return c.number == *opt.rerunCell; });
         if (it == cells.end()) return R::fail("factory.rerun", "no cell " + std::to_string(*opt.rerunCell) + " in this run");
         if (lastAttempt(run, it->number) == 0) return R::fail("factory.rerun", "cell " + std::to_string(it->number) + " has no attempt yet; use run");
-        work.push_back(&*it);
-    } else {
-        for (std::size_t i = 0; i < cells.size(); ++i)
-            if (lastAttempt(run, cells[i].number) == 0 && !(held && static_cast<int>(i) >= pilot) &&
-                (!opt.onlyCell || cells[i].number == *opt.onlyCell))
-                work.push_back(&cells[i]);
     }
+    auto songs = toSend();  // once more: another runner may have started some of them before this one had the lock
+    if (!songs.ok()) return R(songs.error());
+    work = std::move(songs).take();
     for (const auto& [file, text] : missingTexts)  // MG-4833: the person approved these bytes; the song's folder names them again
         if (auto s = saveText(file, text); !s.ok()) return R(s.error());
     if (!work.empty() && !pin.value().contains("dialect"))  // MG-4210 FR-010: with the lock held, so of two runs only one can keep its dialect
@@ -1440,7 +1452,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         double waited = 0;        // seconds, for the lock
         bool lockWaits = false;   // nothing was started, and only because of the lock (or of a quiet time that began during a wait)
         bool quiet = false;
-        std::optional<Stop> end;  // the wait was too long, or the lock is lost
+        bool tooLate = false;     // after the wait the run had ended already
+        std::optional<Stop> end;  // the wait was too long, the lock is lost, or another program holds the approval
     };
     auto quietNow = [&] { return !opt.quietDir.empty() && (fileSet(opt.quietDir / "QUIET") || fileSet(opt.quietDir / "gate.lock")); };  // FR-007
     const Error toldBefore{kRunStoppingCode, "the run was told to stop before this song started; nothing was sent"};
@@ -1452,7 +1465,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (stop->code == "factory.lock_held" || stop->code == "factory.runner_lost") b.end = std::move(stop);
             return toldBefore;
         }
-        if (consentGone()) return toldBefore;
+        if (auto gone = consentGone()) {
+            if (gone->code == "consent.unreadable") b.end = std::move(gone);  // FR-020: held, not withdrawn
+            return toldBefore;
+        }
         b.quiet = !wait && b.waited > 0 && quietNow();
         b.lockWaits = wait || b.quiet;
         if (!b.lockWaits) return std::nullopt;
@@ -1645,17 +1661,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
     // MG-5245 FR-017: a booked song has waited for the lock: the cost cap (which counts it already) and the usage once more. The route asks
     // Offline, the usage hold and the program again itself. An error: the song isn't started.
-    auto askAgain = [&](int cell, std::int64_t started, std::optional<std::int64_t> sendBefore, Json& rec, std::optional<Error>& hold) -> std::optional<Error> {
+    // A run that has ended itself meanwhile starts no further song, a booked one neither.
+    auto askAgain = [&](int cell, std::int64_t started, std::optional<std::int64_t> sendBefore, Json& rec, std::optional<Error>& hold, Booked& b) -> std::optional<Error> {
         std::lock_guard<std::mutex> lock(m);
-        const std::string keptHalt = halt, keptCode = haltCode, keptMessage = haltMessage;
+        waitIsOver();
+        if (!halt.empty()) {
+            b.tooLate = true;
+            return toldBefore;
+        }
         const bool stop = capReached(0) || (rt.usesSubscriptionGuard() && readUsage(cell, going - 1, lastSend == started ? sendBefore : lastSend,
                                                                                     sendsBefore + res.sends - 1) != kGo);
         hold = std::exchange(gateHold, std::nullopt);
         if (!stop && rt.usesSubscriptionGuard()) rec["budget"] = budget;
-        if (!keptHalt.empty()) halt = keptHalt, haltCode = keptCode, haltMessage = keptMessage;  // the first reason stays
-        if (stop) return toldBefore;
-        waitIsOver();
-        return std::nullopt;
+        return stop ? std::optional<Error>(toldBefore) : std::nullopt;
     };
 
     auto worker = [&]() {
@@ -1793,7 +1811,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             SendOutcome out;
             for (bool again = false;; again = true) {  // MG-5245: only a wait for the lock comes back here; nothing was started then
                 auto told = heldBefore ? std::nullopt : lastLook(booked);
-                if (again && !told) told = askAgain(cell->number, started, sendBefore, rec, heldBefore);
+                if (again && !told) told = askAgain(cell->number, started, sendBefore, rec, heldBefore, booked);
                 if (told || heldBefore) {  // MG-4462: a stored hold is refused as the route does before the start, with the same code and text
                     const Error& why = told ? *told : *heldBefore;
                     out = SendOutcome();
@@ -1806,8 +1824,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (booked.quiet) restFor(1000);
                 else waitRound(booked.waited, false, cell->number, attempt);
             }
-            // It waited, and then it didn't start: it counts as no send.
-            const bool heldBack = booked.waited > 0 && !out.response.ok && !out.reachedModel.value_or(!failedBeforeSending(out.response.failure));
+            // It waited, or a held file ends the run, and it didn't start: it counts as no send.
+            const bool heldBack = (booked.waited > 0 || booked.end) && !out.response.ok && !out.reachedModel.value_or(!failedBeforeSending(out.response.failure));
             {   // MG-5223: from here to the end of the loop body the song is being closed. No return, continue or break may come between:
                 // the number is taken out as the last step, and other jobs wait for that.
                 std::lock_guard<std::mutex> lock(closingMutex);
@@ -2317,10 +2335,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (heldBack) {  // MG-5245 FR-017
                 --res.sends;
                 if (lastSend == started) lastSend = sendBefore;
-                if (booked.end && halt.empty()) (void)stops(booked.end);
-                if (booked.end && haltCode == booked.end->code)
+                bool gateWords = haltMessage == gateMessage;
+                if (booked.end && halt.empty()) gateWords = stops(booked.end);
+                if (booked.tooLate || (booked.end && haltCode == booked.end->code)) {
+                    if (haltMessage.empty() || haltMessage.back() != '.') haltMessage += '.';
                     haltMessage += " Cell " + std::to_string(cell->number) + " was booked and not sent; it is sent only by factory rerun --cell " +
                                    std::to_string(cell->number) + ".";
+                    if (gateWords) gateMessage = haltMessage;  // MG-4810: the songs sent before are still put in
+                }
             }
             // MG-4562 FR-009: the last song was booked and not started, so no look() follows that would name the reason: it is asked here.
             if (code == kRunStoppingCode && halt.empty() && next >= work.size() && (stops(toldToStop()) || stops(consentGone())))

@@ -276,7 +276,7 @@ std::string words() {
 // kept without a model name; a later refusal, which was never sent, keeps nothing.
 std::string otherModel() {
     World w;
-    ContextProviderFailure why{ai::kPinMismatchCode, "the answer came from model-b, not from the pinned model-a", "model-b", true, answer(guitarNote(36))};
+    ContextProviderFailure why{ai::kPinMismatchCode, "the answer came from model-b, not from the pinned model-a", "model-b", "", true, answer(guitarNote(36))};
     auto seam = [&](const ContextProviderCall&) -> Result<ContextProviderReply> {
         ContextProviderReply reply;
         reply.requests = 1;
@@ -291,7 +291,7 @@ std::string otherModel() {
     T_CHECK(list.answers.size() == 1 && list.answers[0].code == ai::kPinMismatchCode && list.answers[0].model == "model-b");
     T_CHECK(list.answers[0].notes && notePatchHash(*list.answers[0].notes) == notePatchHash(guitarNote(36)));
 
-    why = {ai::kPinNotReportedCode, "the answer did not name its model", "", true, std::nullopt};
+    why = {ai::kPinNotReportedCode, "the answer did not name its model", "", "", true, std::nullopt};
     T_CHECK(w.act(w.request(ContextActionKind::Regenerate), seam).ok());
     list = refusedAnswers(w.store).take();
     T_CHECK(list.answers.size() == 2 && list.answers[0].model.empty() && !list.answers[0].notes);
