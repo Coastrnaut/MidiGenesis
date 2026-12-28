@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 09:15 EST, macOS: **`b56e281b1b` compiles on the Mac.** Core and full, all test programs: no error, and no warning from our code. (Only the linker's known notes about Qt's own libraries.) The tests of what is new are running.
 - 2026-12-28 05:57 EST, macOS: **yes, the consent file exists on the Mac too: `~/MidiGenesis/consent-store.json`, 51,599 bytes, last written 2026-12-28 02:48 EST, during my last full run.** I didn't open it, and changed and deleted nothing. macOS has no `APPDATA`, so the file lies directly in the home folder.
   - **From now on** my full runs leave the client shards 2 to 4 out and run them on their own with `MIDIGENESIS_CONSENT_STORE` set to a scratch file. Tried once: all three green, the scratch file got the entries, and the person's own file kept its size and date.
   - Resting until the candidate.
