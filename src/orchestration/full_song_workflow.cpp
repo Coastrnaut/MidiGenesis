@@ -258,6 +258,28 @@ std::string windowRequestText(const Composition& base, const StudyWindow& w, int
     return j.dump();
 }
 
+std::string windowRequestTextSha256() {
+    // Two tracks of one name, so that the first is named by its position; a track with a name of its own; a window without a track.
+    Composition song;
+    song.tracks.resize(3);
+    for (std::size_t i = 0; i < 3; ++i) {
+        song.tracks[i].name = i < 2 ? "Piano" : "Bass";
+        song.tracks[i].id = static_cast<StableId>(i + 1);
+    }
+    song.sections.resize(1);
+    song.sections[0].bars = 4;
+    std::string texts;
+    for (const StableId id : {StableId{1}, StableId{3}, StableId{9}}) {
+        StudyWindow w;
+        w.track = "Piano";
+        w.role = "pad";
+        w.toBar = 4;
+        w.trackId = id;
+        texts += windowRequestText(song, w) + "\n" + windowRequestText(song, w, 1, {"ingest.json"}, {"a line"}) + "\n";
+    }
+    return sha256Hex(texts);
+}
+
 Json FullSongReport::toJson() const {
     Json j = Json::object();
     j["schema"] = "mg.fullsong.report/1";

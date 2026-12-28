@@ -5920,7 +5920,9 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
             {"brief_id", fo.study ? Json(fo.briefId) : Json()},
             {"brief_sha256", fo.study ? Json(fo.briefSha256.toStdString()) : Json()},
             {"seed", fo.study ? Json(std::to_string(fo.seed)) : Json()},
-            {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
+            {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))},
+            // MG-4717: one run never holds requests of two texts; a checkpoint from before this setting is refused too
+            {"window_request_text_sha256", Json(orch::windowRequestTextSha256())}};
     // MG-3518: a comparison run adds its flag at the end (a run without it keeps the settings it had).
     if (fo.comparison) v.push_back({"comparison", Json("yes")});
     if (fo.acceptOnCheck) v.push_back({"accept_on_check", Json("yes")});  // MG-1342: likewise

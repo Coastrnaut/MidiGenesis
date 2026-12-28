@@ -82,6 +82,8 @@ const StudyWindow* windowOfSentTask(const Composition& base, const std::vector<S
 // is windowTrackWords(base, window) and the `task` field is built from those words, never from the window's name string.
 std::string windowRequestText(const Composition& base, const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {},
                               const std::vector<std::string>& issueLines = {});
+// The version of that text: the SHA-256 of the requests of a small fixed song. A run resumes only a checkpoint of the same version.
+std::string windowRequestTextSha256();
 
 using ProviderFactory = std::function<std::unique_ptr<ai::ModelProvider>()>;
 
