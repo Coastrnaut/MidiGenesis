@@ -37,9 +37,11 @@ bool MidiRecorder::fail(const QString& code, const QString& message, QString* er
     return false;
 }
 
+QString MidiRecorder::nameOf(const Track& t) { return QString::fromStdString(t.name.empty() ? std::string("track") : t.name); }
+
 QString MidiRecorder::armedTrackName() const {
     const Track* t = armed_ ? findTrack(doc_->comp(), armed_) : nullptr;
-    return t ? QString::fromStdString(t->name.empty() ? std::string("track") : t->name) : QString();
+    return t ? nameOf(*t) : QString();
 }
 
 bool MidiRecorder::arm(StableId track, QString* error) {
@@ -69,6 +71,8 @@ bool MidiRecorder::start(QString* error) {
     if (t->locked) return fail("edit.locked", tr("The armed track is locked: unlock it to record into it."), error);
     if (input_->state() != qt::MidiInputService::State::Connected)
         return fail("record.no_input", tr("Choose a MIDI input first (Transport > MIDI devices)."), error);
+    const QString title = QString::fromStdString(doc_->comp().title);
+    takeFrom_ = {armed_, nameOf(*t), title.isEmpty() ? tr("Untitled") : title, doc_->path(), doc_->shownSong()};
     const std::int64_t now = input_->clockMs();
     lastMs_ = now;
     takeStart_ = startTick_ ? std::max<Tick>(0, startTick_()) : 0;
@@ -87,13 +91,13 @@ bool MidiRecorder::start(QString* error) {
         const std::int64_t origin = origin_;
         QTimer::singleShot(static_cast<int>(countInMs_), this, [this, origin] {
             if (!recording() || origin_ != origin) return;
-            status_ = tr("Recording into %1").arg(armedTrackName());
+            status_ = tr("Recording into %1").arg(takeFrom_.trackName);
             emit stateChanged();
         });
     } else {
         origin_ = now;
         capture_.start(origin_);
-        status_ = tr("Recording into %1").arg(armedTrackName());
+        status_ = tr("Recording into %1").arg(takeFrom_.trackName);
     }
     emit stateChanged();
     return true;
@@ -138,7 +142,7 @@ bool MidiRecorder::stop(QString* error) {
     }
     pending_ = midi::recording::takeToNotes(take, doc_->comp().timeMap, takeStart_);
     pendingStart_ = takeStart_;
-    status_ = tr("Recording ready: %1 notes for %2").arg(pending_.size()).arg(armedTrackName());
+    status_ = tr("Recording ready: %1 notes for %2").arg(pending_.size()).arg(takeFrom_.trackName);
     emit stateChanged();
     return true;
 }
@@ -150,7 +154,11 @@ std::vector<Note> MidiRecorder::quantizedPreview(Tick grid, int strengthPercent)
 bool MidiRecorder::keep(bool quantized, Tick grid, int strengthPercent, QString* error) {
     if (pending_.empty()) return fail("record.empty", tr("There is no recording to keep."), error);
     const std::vector<Note> notes = quantized ? quantizedPreview(grid, strengthPercent) : pending_;
-    const StableId track = armed_;
+    const StableId track = takeFrom_.track;
+    if (doc_->shownSong() != takeFrom_.song && (takeFrom_.file.isEmpty() || doc_->path() != takeFrom_.file))
+        return fail("record.other_song", tr("This recording was played for \"%1\", and another song is open now. The recording waits until that song is back.").arg(takeFrom_.title), error);
+    if (!findTrack(doc_->comp(), track))
+        return fail("record.no_track", tr("The track \"%1\" is no longer in the song. The recording waits: bring the track back with Undo, then keep it.").arg(takeFrom_.trackName), error);
     QString err;
     // Exactly one document step: one undo entry, or one workspace version when attached (locks re-checked there).
     if (!doc_->apply(quantized ? tr("Record notes (quantized)") : tr("Record notes"),

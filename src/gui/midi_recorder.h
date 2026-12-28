@@ -54,7 +54,8 @@ public:
     const std::vector<Note>& pendingTake() const { return pending_; }
     Tick pendingStartTick() const { return pendingStart_; }
     std::vector<Note> quantizedPreview(Tick grid, int strengthPercent) const;
-    // One document step labelled "Record notes" (raw) or "Record notes (quantized)".
+    // One document step labelled "Record notes" (raw) or "Record notes (quantized)", into the track that was armed when the
+    // recording started (MG-5279). Refusals, each of which leaves the take waiting: record.other_song, record.no_track, record.refused.
     bool keep(bool quantized, Tick grid, int strengthPercent, QString* error = nullptr);
     void discard();
     QString statusText() const { return status_; }
@@ -71,6 +72,13 @@ private:
     qt::MidiInputService* input_;
     std::function<Tick()> startTick_;
     StableId armed_ = 0;
+    struct Origin {  // MG-5279: the track and the song a recording is played for, noted when it starts
+        StableId track = 0;
+        QString trackName, title, file;
+        int song = 0;
+    };
+    static QString nameOf(const Track& t);
+    Origin takeFrom_;
     midi::recording::TakeCapture capture_;
     std::int64_t origin_ = 0;
     Tick takeStart_ = 0, pendingStart_ = 0;
