@@ -2360,7 +2360,7 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4461: closing asks about a recorded take (tests/gui/test_close_asks_about_a_take.cpp, offscreen, mock MIDI input).
     foreach(_ct "ac01_no_take_goes_unasked;waitingTakeIsAskedAbout;runningRecordingIsStoppedAndAskedAbout"
-                "ac02_kept_notes_in_the_reopened_song;keepPutsTheNotesInTheSong"
+                "ac02_kept_notes_in_the_reopened_song;keepPutsTheNotesInTheSong;saveFailsAfterKeep"
                 "ac03_go_back_keeps_the_take;goBackKeepsTheTake;refusedKeepStaysOpen"
                 "ac04_no_take_no_question;noTakeNoQuestion;emptyRecordingAsksNothing")
         list(POP_FRONT _ct _ct_name)

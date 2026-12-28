@@ -13,6 +13,7 @@
 #include "mainwindow.h"
 #include "midi_recorder.h"
 #include "midigenesis/qt/midi_devices.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "take_review_dialog.h"
 
 using namespace mg;
@@ -20,12 +21,12 @@ using namespace mg::gui;
 using mg::qt::MockMidiInputPort;
 
 namespace {
-MainWindow::Options opts(QTemporaryDir& d, MockMidiInputPort** mock, const QString& folder) {
+MainWindow::Options opts(QTemporaryDir& d, MockMidiInputPort** mock, const QString& folder, int autosaveMs) {
     MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
-    o.autosaveMs = 0;
+    o.autosaveMs = autosaveMs;
     o.audioDevice = false;
     o.workspaceDir = folder;
     o.midiInputPortFactory = [mock] {
@@ -81,8 +82,8 @@ struct Studio {
     std::unique_ptr<MainWindow> w;
     Person person;
     int saveAsked = 0, saveAnswer = 0;  // the question about an unsaved song: 0 save, 2 cancel
-    explicit Studio(bool inFolder) : folder(inFolder) {
-        w = std::make_unique<MainWindow>(opts(d, &mock, folder ? d.filePath("Morning song") : QString()));
+    explicit Studio(bool inFolder, int autosaveMs = 0) : folder(inFolder) {
+        w = std::make_unique<MainWindow>(opts(d, &mock, folder ? d.filePath("Morning song") : QString(), autosaveMs));
         w->show();
         w->document()->setComposition(piece(), "test");
         if (!folder) (void)w->document()->save(file());
@@ -238,6 +239,38 @@ private slots:
             QCOMPARE(s.person.asked.size(), 0);
             QCOMPARE(s.saveAsked, 0);
         }
+    }
+
+    void saveFailsAfterKeep_data() {
+        QTest::addColumn<int>("autosaveMs");
+        QTest::newRow("stored at once") << 0;
+        QTest::newRow("stored after a moment") << 5000;
+    }
+    void saveFailsAfterKeep() {  // the song folder can't be written: the notes are once in the song or once in the take, never lost or doubled
+        QFETCH(int, autosaveMs);
+        Studio s(true, autosaveMs);
+        QVERIFY(s.w->document()->flushAutosave());
+        s.playThree();
+        s.press("actionRecord");
+        auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&s.w->document()->workspaceService()->store());
+        QVERIFY(sql);
+        sql->setStatementHookForTest([](const ws::StatementInfo& i) -> std::optional<Error> {
+            if (i.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "simulated I/O error"};
+            return std::nullopt;
+        });
+        s.person.press = "Keep recording";
+        s.saveAnswer = 2;  // stay
+        QVERIFY(!s.w->close());
+        QCOMPARE(s.person.asked.size(), 1);
+        QVERIFY(s.w->isVisible());
+        QCOMPARE(s.w->document()->comp().tracks[0].notes.size(), std::size_t(4));
+        QVERIFY2(!s.rec()->hasPendingTake(), qPrintable(s.status()));
+        QVERIFY2(s.status().contains("Not closed") && s.status().contains("simulated I/O error"), qPrintable(s.status()));
+        sql->setStatementHookForTest({});
+        QVERIFY(s.w->close());
+        QCOMPARE(s.person.asked.size(), 1);
+        const std::string now = s.notes();
+        QCOMPARE(s.reopened(), now);
     }
 
     void keptTakeStaysAfterCancel() {  // a later question is cancelled: the kept notes stay as one step, and no old take is shown
