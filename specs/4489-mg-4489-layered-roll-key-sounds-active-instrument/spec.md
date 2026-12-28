@@ -94,7 +94,9 @@ single-track strip gives program 0 and channel 0 (track 1).
 - With the drag sound switched off (MG-1560) nothing sounds while dragging, as today.
 - The transport status line and the other commands that read the single-track roll's track are left to MG-4986.
 - A locked or muted active track still sounds its instrument: a key sound is not an edit and not the song's playback.
-- A track removed while it is active: the key sounds as piano, as with no active track.
+- A track removed while it is active: the roll makes its first track active that is shown and can be edited there, and the key sounds with
+  that track, never with the removed one. When there is none, no track is active and the key sounds as piano. (Corrected 2026-12-28; before,
+  this line named the piano for every case.)
 - The second editor window (aux window) has its own roll; it keeps its own keyboard and track and is not changed here.
 - MG-4519 (timeline and inspector follow the active track) changes the same place in studio_shell.cpp; MG-4489 is built
   first and its test passes with MG-4519's change taken out.

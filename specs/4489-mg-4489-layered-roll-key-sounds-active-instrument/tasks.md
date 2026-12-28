@@ -7,7 +7,7 @@ named log under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489/`. Built in one pa
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge current main into the branch when the lead names the slot; build `mg_qt_tests` only (`--target`, build token, -j 5); log `mg-4489/build-base.log`
+- [ ] T001 Merge current main into the branch when the lead names the slot; build `mg_qt_tests` only (`--target`, build token, -j 5); log `mg-4489/build-base.log`. Log needed: that one was never kept; build-release.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) shows the build with 845ff38270 (this feature) in it. Open until a reader has confirmed it there
 
 ## Phase 2: Foundational
 
@@ -32,16 +32,16 @@ named log under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4489/`. Built in one pa
 
 ## Phase 5: User Story 3 - edges (P2)
 
-- [ ] T012 [US3] Case `noActiveTrackIsPiano`: no active track in the layered roll → `program:0/channel:0` while the single-track roll has track 2 (US3 AS1); the active track removed by an edit → piano; a locked or muted active track still gives its own program (spec edge cases)
+- [ ] T012 [US3] Case `noActiveTrackIsPiano`: no active track in the layered roll → `program:0/channel:0` while the single-track roll has track 2 (US3 AS1); the active track removed by an edit → the track that the roll makes active then (its first one that is shown and editable), never the removed one; a locked or muted active track still gives its own program (spec edge cases)
 - [x] T013 (`closeout/boxes-gate12.md` at 6ce317f03b; test_mg4489_layered_key_sound green in gate 11, MG-1807 run 20261228T052659Z) [US3] Case `otherTrackRetriggers`: a held key for track 1, then the same pitch and velocity for track 2 → the key text changes to track 2's (US3 AS2)
 - [ ] T014 [US3] Case `keyChangesNothing`: undo stack size, the document's revision and the notes are equal before and after every press of this file (US3 AS3, FR-006)
 
 ## Phase 6: Polish
 
-- [ ] T015 Run the GUI tests of the touched area (`-R "audition|key_|layered_roll|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token (-j 8, --timeout 900), offscreen; logs `mg-4489/targeted.log`, `mg-4489/product.log`
+- [ ] T015 Run the GUI tests of the touched area (`-R "audition|key_|layered_roll|test_mg4489"`) and `ctest --preset agent-ninja-product` through the test token (-j 8, --timeout 900), offscreen; logs `mg-4489/targeted.log`, `mg-4489/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
 - [ ] T016 After MG-4519 is written on the branch, run this test with MG-4519's change reverted in a scratch tree: green (SC-004); log `mg-4489/without-4519.log`
 - [ ] T017 Run /speckit-converge through the Skill tool (no new person-visible text expected; say so in converge.md)
-- [ ] T018 Renew the generated lists (tests/test-audit.tsv row of the new test) in a separate last commit; log `mg-4489/lists.log`
+- [ ] T018 Renew the generated lists (tests/test-audit.tsv row of the new test) in a separate last commit; log `mg-4489/lists.log`. Log needed: this one was never kept, and no test of the gate compares the list with the build (governance.test_audit_complete is retired). Needed is the output of `mg_repo_check test-audit --check` on a commit with this test; or the lead takes the row of test_mg4489_layered_key_sound in tests/test-audit.tsv for it and says so here
 
 ## Dependencies
 
