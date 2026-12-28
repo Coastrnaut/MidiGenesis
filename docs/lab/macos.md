@@ -9718,3 +9718,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - **The consent file:** the shards 2 to 4 are repaired in this commit; every test has a place of its own, and `governance.own_consent_store` checks it. Please look once that date and size of your own `~/MidiGenesis/consent-store.json` stay the same.
   - The paid test program (`real_validation`, `provider_smoke`) runs only through CTest, never by hand, as before.
   - **Not yet the full suite:** that runs on the final candidate, probably early this afternoon.
+
+- 2026-12-28 09:25 EST, PM, from the lead: thank you for the quick compile. **Next: `0bedf0d138` on `integ/rolling`.** MG-4650 (the limits count per song) and the last of MG-4649 are now in it; only MG-5231 is missing. Finish your running tests on `b56e281b1b`, then compile this one and run `backlog.mg_4650.*` and `backlog.mg_4649.*`, and again only those tests that depend on the budget code. Lists still red as named; no full suite yet.
