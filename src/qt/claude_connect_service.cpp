@@ -240,8 +240,8 @@ Status StudioConnectCommitPort::rollback() {
     settingsWritten_ = false;
     if (keyWritten_ && store_) {
         // What the store holds afterwards counts, not what it answered to the write or the delete.
-        if (previousKey_) {  // MG-4060: puts the previous value back, no new key
-            (void)store_->write(target_, *previousKey_);
+        if (previousKey_) {
+            (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
             if (const auto now = store_->read(target_); now != previousKey_) {
                 const auto there = store_->holds(target_);
                 if (now) say("your earlier Claude key could not be put back, and another key is stored instead; enter the key you want to use again");

@@ -42,6 +42,8 @@ void tryToSend(StudioWindow& s) {
     if (QTest::currentTestFailed()) return;
     s.w->providerStudio()->findChild<QPushButton*>("studioCheck")->click();
 }
+// Every request carried this owner's key, and there was at least one: Compose may send more than one.
+bool onlyOwner(const QStringList& owners, const QString& owner) { return !owners.isEmpty() && owners.count(owner) == owners.size(); }
 const QString kOff = QStringLiteral("Claude stays off until you add a key.");
 }  // namespace
 
@@ -79,7 +81,7 @@ void TestMg4823KeyRemovalSaysTrue::removedKeyNamesTheKeyFile() {
     QCOMPARE(label(page, "aiKeyState"), QString("No Claude key is stored. Claude can still use the key file you chose: my-accounts.txt."));
     QVERIFY(stopOffered(page));
     s.compose();
-    QCOMPARE(s.requests.list(), QStringList{used});  // the sentence is true
+    QVERIFY2(onlyOwner(s.requests.list(), used), qPrintable("sent with the key of: " + s.requests.list().join(", ")));  // the sentence is true
 
     s.requests.owners.clear();
     QCOMPARE(press(page, "aiKeyFileStop"),
@@ -103,7 +105,7 @@ void TestMg4823KeyRemovalSaysTrue::stoppedFileNamesTheStoredKey() {
     const QString said = press(page, "aiKeyFileStop");
     QVERIFY2(said.endsWith("Claude can still use the key stored in memory (test)."), qPrintable(said));
     s.compose();
-    QCOMPARE(s.requests.list(), QStringList{kStored});
+    QVERIFY2(onlyOwner(s.requests.list(), kStored), qPrintable("sent with the key of: " + s.requests.list().join(", ")));
 }
 
 // Control: no key file, so "off" is true.
