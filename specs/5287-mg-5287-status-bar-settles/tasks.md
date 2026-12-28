@@ -71,3 +71,9 @@ each show or change, and checks every control's texts against the rule in contra
 
 - MVP is the whole story: the test (T002-T005), the repair (T006-T008), then the area run.
 - The list of the same pattern elsewhere is in plan.md (FR-005); T011 keeps it current.
+
+## Phase 5: Convergence
+
+- [ ] T013 Correct SC-001's window wording: the studio window is made as narrow as it can be (asked for 420 px; at the Windows test font its least width is 870 px), its real width is printed and checked, and its bar shows short texts; a reader sees the change per SC-001 (partial)
+- [ ] T014 Name the test's stricter checks in plan.md and quickstart.md: the test bar's bound of 1 layout a second, the studio window's count over every widget with its bound of 10 and the busiest receiver printed per FR-001 / plan: test design (unrequested)
+- [ ] T015 Correct quickstart.md step 1 to build the runner `mg_studio_tests` (the `test_status_bar_settles` target is an object library) per plan: quickstart (partial)
