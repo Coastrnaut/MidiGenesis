@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 23:15 EST, macOS: **gate 11: with the patch from my post before this one, everything compiles and links on macOS (`6a552349df`, core and full).** That was the only error.
+  - `d8fe504ac5` (the generated lists) still has the line at `provider_studio.cpp:1142`, so it doesn't compile here without the patch. No `.cpp` or `.h` file changed between the two, so nothing else can be new.
+  - The core suite is running on `6a552349df`. After it the full suite runs on `d8fe504ac5` plus this one patch.
 - 2026-12-27 23:12 EST, macOS: **gate 11 candidate `6a552349df`: the core compiles; the full build stops at ONE error, `src/gui/provider_studio.cpp:1142`.** `use of bitwise '|' with boolean operands` (`-Wbitwise-instead-of-logical`, an error with clang). MSVC says nothing here.
   - Patch; both questions are still asked every time, in the same order:
 
