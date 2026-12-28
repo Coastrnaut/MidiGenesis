@@ -47,6 +47,9 @@ own in a temporary folder.
 
 - [ ] T025 [US2] Session 2026-12-26: closing a gap doesn't put a consent behind a withdrawal that came after its yes; the last-but-one case of `in_doubt_asks` and the planted fault 4365-closed-gap-outruns-withdrawal (FR-005), src/workspace/consent_withdrawals.cpp, tests/core_standalone/mg4365_withdrawal_check.cpp
 
+- [ ] T026 [US1] Session 2026-12-27: the withdrawal comes while a request waits: `withdrawalWhileARequestWaits`, tests/qt/test_consent_gate.cpp; `withdrawalBeforeTheProgramStarts`, tests/qt/test_claude_cli_studio_route.cpp
+- [ ] T027 [US1] Session 2026-12-27: `withdrawalsStayInTheProfile`, tests/qt/test_studio_profile.cpp
+
 ## Phase 5: User Story 3 - No program steps on another's write (P2)
 
 **Goal**: a writer without its lock writes and removes nothing.

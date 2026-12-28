@@ -72,6 +72,15 @@ After the judge's reading; reversible defaults by the agent.
   is the later word, and the program asks again (FR-005).
 - Q: When does the passage in the privacy guide join? → A: After the owner's yes, together with the messages of MG-4353 (FR-013).
 
+### Session 2026-12-27
+
+At the join with MG-5234, by the lead.
+
+- Q: Does a withdrawal hold for a request that waits at that moment, after "too many requests", for its turn within the requests a minute, or for the
+  last look before Claude Code starts? → A: Yes, whoever withdraws. When the wait is over, nothing leaves (FR-004).
+- Q: Does a studio with a profile of its own (MG-5234) share the withdrawals of the person? → A: No. The record lies beside the consent file, so it is
+  in the profile. "Revoke all" there takes nothing from the person, and the other way round (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Withdrawn stays withdrawn (Priority: P1)
