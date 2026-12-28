@@ -162,12 +162,14 @@ enum class TakeResult { Taken, NotUnused, NotMarked, NotRenamed };
 // MG-5284 (V2): every function below names one answer by its key and its own name `api-call-<n>[-k]` (`answer`), never by the call
 // alone: a call number can come again after a lost record.
 // unused -> taken, after the studio marked itself as running; one rename to `<answer>.<ms>.taken.txt`, the take time the later of
-// now and this studio's mark (N9).
-TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
-// MG-5284: taken -> used, once the song holds the answer.
-bool settleTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
-// MG-5284 (N2): the taker's own give-back, at once (Apply failed, or the window closed without storing): taken -> unused.
-bool giveBackTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
+// now and this studio's mark (N9), and later than any earlier take of this answer by this process. `takenAt` gets that time (M1).
+TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, const std::string& answer, std::int64_t* takenAt = nullptr);
+// MG-5284 (M1): taken -> used, once the song holds the answer. Only the taken file of exactly that take time (the one this window
+// made, or `takenAt` from the list for a file found taken; -1: a taken name without a readable time).
+bool settleTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt);
+// MG-5284 (N2, M1): the taker's own give-back, at once (Apply failed, or the window closed without storing): taken -> unused. Only
+// the taken file of exactly that take time, so a late give-back never undoes a later take of the same answer.
+bool giveBackTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt);
 // MG-5284 (FR-009, ruling 508, V1): a file found taken: taken -> unused. Looks at the file (its take time), then at the running
 // studios, this one included, then renames exactly that file. A new song's answer, or one whose record can't be read, only when every
 // studio running at its take time has ended; otherwise, or when the take time can't be read, it stays taken.

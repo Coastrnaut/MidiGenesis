@@ -1317,11 +1317,13 @@ bool answerFolderUsable(const fs::path& dir) {
 }
 // MG-5284 (V2): an answer's own name, `api-call-<n>[-k]`.
 std::string stemOf(const AnswerName& a) { return "api-call-" + std::to_string(a.call) + (a.k > 1 ? "-" + std::to_string(a.k) : std::string()); }
-// MG-5284: the taken file of one answer and its name; nullopt when there is none or the folder can't be read.
-std::optional<std::pair<fs::path, AnswerName>> takenFileOf(const fs::path& dir, const std::string& answer) {
+// MG-5284: the taken file of one answer and its name, of exactly that take time when one is given (M1); nullopt when there is none
+// or the folder can't be read.
+std::optional<std::pair<fs::path, AnswerName>> takenFileOf(const fs::path& dir, const std::string& answer, std::optional<std::int64_t> at = std::nullopt) {
     std::error_code ec;
     for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
-        if (const auto a = answerName(pathToUtf8(it->path().filename())); a && a->taken && stemOf(*a) == answer && it->is_regular_file(ec))
+        if (const auto a = answerName(pathToUtf8(it->path().filename()));
+            a && a->taken && stemOf(*a) == answer && (!at || a->takenAt == *at) && it->is_regular_file(ec))
             return std::make_pair(it->path(), *a);
     return std::nullopt;
 }
@@ -1729,7 +1731,7 @@ fs::path answersDir(const fs::path& folder, const std::string& key) { return fol
 
 void failNextTakeRenameForTest() { failTakeRename() = true; }
 
-TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std::string& answer) {
+TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std::string& answer, std::int64_t* takenAt) {
     if (key.empty() || !ownName(answer)) return TakeResult::NotUnused;
     // N1: a studio that takes an answer counts as running from before the take, also when it never sends.
     if (!markStudioRunning(folder)) return TakeResult::NotMarked;
@@ -1741,31 +1743,41 @@ TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std:
     const fs::path dir = answersDir(folder, key), unused = dir / pathFromUtf8(answer + ".txt");
     std::error_code ec;
     if (!fs::is_regular_file(unused, ec)) return TakeResult::NotUnused;  // another window has it, or there is none
-    // N9: the take time is in the name, the later of now and this studio's mark, so a clock set back does no harm.
+    // N9: the take time is in the name, the later of now and this studio's mark, so a clock set back does no harm. M1: and later than
+    // any earlier take of this answer by this process, so a late give-back of an earlier take never meets a later one.
+    static std::mutex lastMutex;
+    static std::map<std::string, std::int64_t> lastTake;
+    std::lock_guard<std::mutex> lastGuard(lastMutex);
+    const std::string answerPath = pathToUtf8(unused);
     std::int64_t at = std::max(nowMs(), markedAt);
+    if (const auto l = lastTake.find(answerPath); l != lastTake.end()) at = std::max(at, l->second + 1);
     fs::path taken = dir / pathFromUtf8(answer + "." + std::to_string(at) + ".taken.txt");
     while (fs::exists(taken, ec) && !ec) taken = dir / pathFromUtf8(answer + "." + std::to_string(++at) + ".taken.txt");
     if (failTakeRename().exchange(false)) return TakeResult::NotRenamed;
     fs::rename(unused, taken, ec);
-    if (!ec) return TakeResult::Taken;
+    if (!ec) {
+        lastTake[answerPath] = at;
+        if (takenAt) *takenAt = at;
+        return TakeResult::Taken;
+    }
     std::error_code look;
     return fs::exists(unused, look) || look ? TakeResult::NotRenamed : TakeResult::NotUnused;  // gone: another window took it
 }
 
-bool settleTaken(const fs::path& folder, const std::string& key, const std::string& answer) {
+bool settleTaken(const fs::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt) {
     if (key.empty() || !ownName(answer)) return false;
     const fs::path dir = answersDir(folder, key), used = dir / pathFromUtf8(answer + ".used.txt");
-    const auto taken = takenFileOf(dir, answer);
+    const auto taken = takenFileOf(dir, answer, takenAt);  // M1: only that take's file
     std::error_code ec;
     if (!taken || fs::exists(used, ec) || ec) return false;
     fs::rename(taken->first, used, ec);
     return !ec;
 }
 
-bool giveBackTaken(const fs::path& folder, const std::string& key, const std::string& answer) {
+bool giveBackTaken(const fs::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt) {
     if (key.empty() || !ownName(answer)) return false;
     const fs::path dir = answersDir(folder, key), unused = dir / pathFromUtf8(answer + ".txt");
-    const auto taken = takenFileOf(dir, answer);
+    const auto taken = takenFileOf(dir, answer, takenAt);  // M1: only that take's file
     std::error_code ec;
     if (!taken || fs::exists(unused, ec) || ec) return false;
     fs::rename(taken->first, unused, ec);

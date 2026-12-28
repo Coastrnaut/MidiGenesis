@@ -10,15 +10,19 @@
 - Every function below names one answer by its key and its own name `api-call-<n>[-k]` (`answer`), never by the call alone: a call
   number can come again after a lost record, and then `api-call-7.txt` and `api-call-7-2.txt` lie side by side (V2). The claim
   follows the key and that name.
-- `TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, const std::string& answer)` with `enum class
+- `TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, const std::string& answer, std::int64_t* takenAt =
+  nullptr)` with `enum class
   TakeResult { Taken, NotUnused, NotMarked, NotRenamed }`: first marks the studio as running (MG-5306's `markStudioRunning`, which
   now says whether it worked); `NotMarked` when it can't, and nothing is taken (N1). Then one rename unused →
   `api-call-<n>[-k].<ms>.taken.txt`, the take time in the name: the later of now and this studio's own mark, so a clock set back does
-  no harm (N9). `NotUnused` when the file isn't unused (another window has it); `NotRenamed` when it is unused but the system refused
+  no harm (N9), and later than any earlier take of this answer by this studio; `takenAt` gets that time (M1). `NotUnused` when the file isn't unused (another window has it); `NotRenamed` when it is unused but the system refused
   the rename (V4). For a song with a folder a failed mark or rename never stops the answer from being kept or applied (FR-009).
-- `bool settleTaken(folder, key, answer)`: taken → used.
-- `bool giveBackTaken(folder, key, answer)`: the taker's own give-back, at once, after a failed Apply or a window closed without
-  storing (N2): taken → unused.
+- `bool settleTaken(folder, key, answer, takenAt)`: taken → used.
+- `bool giveBackTaken(folder, key, answer, takenAt)`: the taker's own give-back, at once, after a failed Apply or a window closed
+  without storing (N2): taken → unused.
+- Both touch only the taken file of exactly that take time: the one this window made, or `takenAt` from the list for a file found
+  taken (-1: a taken name without a readable time). So a late give-back never undoes another window's later take of the same answer
+  (M1).
 - `bool giveBackFoundTaken(folder, key, answer)`: a file found taken: taken → unused, in this order: look at the file and read the take
   time from its name, then look at the running studios (MG-5277's `earliestRunningStart`, **this studio included**, V1), then rename
   exactly the file that was looked at. A new song's answer, and an answer whose record can't be read (treated as a new song's), is

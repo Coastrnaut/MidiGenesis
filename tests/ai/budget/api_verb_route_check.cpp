@@ -3285,21 +3285,23 @@ void takenStateCase() {
     const fs::path project = d / "projects" / key, replies = project / "replies";
     const std::string record = readAll(project / "calls.jsonl"), journal = readAll(project / "budget-journal.jsonl");
     const std::int64_t before = nowMsHere();
-    EXPECT(takeAnswer(d, key, "api-call-1") == TakeResult::Taken);
+    std::int64_t mine = -1;  // M1: the take time this window got back
+    EXPECT(takeAnswer(d, key, "api-call-1", &mine) == TakeResult::Taken);
     const std::int64_t after = nowMsHere();
     std::int64_t at = -1;
     const fs::path taken = takenFile(replies, "api-call-1", &at);
-    EXPECT(!fs::exists(replies / "api-call-1.txt") && !taken.empty() && at >= before && at <= after);  // N9: one rename, time in the name
+    EXPECT(!fs::exists(replies / "api-call-1.txt") && !taken.empty() && at >= before && at <= after && mine == at);  // N9: one rename, time in the name
     EXPECT(readAll(taken) == "CHART one");
     EXPECT(takeAnswer(d, key, "api-call-1") == TakeResult::NotUnused);  // not unused any more: another window has it
     EXPECT(takeAnswer(d, key, "api-call-7") == TakeResult::NotUnused);  // no such answer
-    EXPECT(!settleTaken(d, key, "api-call-7") && !giveBackTaken(d, key, "api-call-7") && !giveBackFoundTaken(d, key, "api-call-7"));
+    EXPECT(!settleTaken(d, key, "api-call-7", at) && !giveBackTaken(d, key, "api-call-7", at) && !giveBackFoundTaken(d, key, "api-call-7"));
     {
         const auto un = unusedAnswers(d, kProject);
         const UnusedAnswer* u = byCall(un, "api-call-1");
         EXPECT(u && u->taken && u->key == key && u->takenAt == at && u->answer == "api-call-1");
     }
-    EXPECT(giveBackTaken(d, key, "api-call-1"));  // the taker's own give-back, at once (N2)
+    EXPECT(!giveBackTaken(d, key, "api-call-1", at - 1) && !settleTaken(d, key, "api-call-1", at - 1));  // M1: only the file it made
+    EXPECT(giveBackTaken(d, key, "api-call-1", at));  // the taker's own give-back, at once (N2)
     EXPECT(fs::exists(replies / "api-call-1.txt") && takenFile(replies, "api-call-1").empty());
     {
         const auto un = unusedAnswers(d, kProject);
@@ -3309,9 +3311,18 @@ void takenStateCase() {
     failNextTakeRenameForTest();  // V4: the system refuses the rename of an unused file: not "another window has it"
     EXPECT(takeAnswer(d, key, "api-call-1") == TakeResult::NotRenamed);
     EXPECT(fs::exists(replies / "api-call-1.txt") && takenFile(replies, "api-call-1").empty());
-    EXPECT(takeAnswer(d, key, "api-call-1") == TakeResult::Taken && settleTaken(d, key, "api-call-1"));
+    {  // M1: a late give-back of an earlier take never undoes a later take of the same answer
+        std::int64_t second = -1;
+        EXPECT(takeAnswer(d, key, "api-call-1", &second) == TakeResult::Taken && second > at);  // a second take gets another name
+        EXPECT(!giveBackTaken(d, key, "api-call-1", at) && !settleTaken(d, key, "api-call-1", at));  // the first take's time
+        std::int64_t still = -1;
+        EXPECT(!fs::exists(replies / "api-call-1.txt") && !takenFile(replies, "api-call-1", &still).empty() && still == second);
+        EXPECT(giveBackTaken(d, key, "api-call-1", second));
+    }
+    std::int64_t last = -1;
+    EXPECT(takeAnswer(d, key, "api-call-1", &last) == TakeResult::Taken && settleTaken(d, key, "api-call-1", last));
     EXPECT(fs::exists(replies / "api-call-1.used.txt") && takenFile(replies, "api-call-1").empty());
-    EXPECT(!settleTaken(d, key, "api-call-1") && !giveBackTaken(d, key, "api-call-1") && unusedAnswers(d, kProject).empty());
+    EXPECT(!settleTaken(d, key, "api-call-1", last) && !giveBackTaken(d, key, "api-call-1", last) && unusedAnswers(d, kProject).empty());
     EXPECT(readAll(project / "calls.jsonl") == record && readAll(project / "budget-journal.jsonl") == journal);
     EXPECT(p->seen.size() == 1);
 }
@@ -3402,10 +3413,11 @@ void takenNameKnownCase() {
         }
         EXPECT(newOne && newOne->state == "whole" && newOne->applicable && newOne->factsKnown && newOne->facts.verb == "create");
         EXPECT(oldOne && oldOne->state.empty() && !oldOne->applicable && !oldOne->factsKnown);  // its text isn't the answer line's
-        EXPECT(takeAnswer(d, key, "api-call-2-2") == TakeResult::Taken);  // the take names exactly one file
+        std::int64_t at22 = -1;
+        EXPECT(takeAnswer(d, key, "api-call-2-2", &at22) == TakeResult::Taken);  // the take names exactly one file
         EXPECT(fs::exists(replies / "api-call-2.txt") && !fs::exists(replies / "api-call-2-2.txt") && !takenFile(replies, "api-call-2-2").empty());
         EXPECT(takenFile(replies, "api-call-2").empty());
-        EXPECT(giveBackTaken(d, key, "api-call-2-2") && fs::exists(replies / "api-call-2-2.txt") && fs::exists(replies / "api-call-2.txt"));
+        EXPECT(giveBackTaken(d, key, "api-call-2-2", at22) && fs::exists(replies / "api-call-2-2.txt") && fs::exists(replies / "api-call-2.txt"));
     }
     if (!g_self.empty()) {  // an amount whose request has a taken answer on disk is not given back
         const fs::path d = freshDir("mg5284_taken_give_back_amount");
@@ -3592,8 +3604,9 @@ void takenGiveBackCase() {
         platform::BoundedResult running;
         std::thread t([&] { running = runChild({"studio_running", pathToUtf8(d)}); });
         EXPECT(waitForFile(d / "running.flag"));
-        EXPECT(takeAnswer(d, key, "api-call-1") == TakeResult::Taken);
-        EXPECT(giveBackTaken(d, key, "api-call-1") && fs::exists(replies / "api-call-1.txt"));
+        std::int64_t own = -1;
+        EXPECT(takeAnswer(d, key, "api-call-1", &own) == TakeResult::Taken);
+        EXPECT(giveBackTaken(d, key, "api-call-1", own) && fs::exists(replies / "api-call-1.txt"));
         std::ofstream(stopFlag(d)) << "1";
         t.join();
     }
