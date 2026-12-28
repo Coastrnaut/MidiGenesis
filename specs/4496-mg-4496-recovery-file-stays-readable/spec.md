@@ -122,3 +122,4 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 
 - Song folders don't use this file.
 - The autosave stays every 60 seconds.
+- Reading waits for a file that another program holds the way MG-5245 made saving wait (FR-009).
