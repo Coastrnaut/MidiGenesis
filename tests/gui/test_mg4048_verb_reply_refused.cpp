@@ -369,7 +369,7 @@ void TestMg4048VerbReplyRefused::otherModelIsNamed() {
     if (brief) {
         const auto* box = editor->findChild<AiAnswerBox*>("proofEAnswerBox1");
         QVERIFY2(box, qPrintable(said));
-        QCOMPARE(box->shownText().toStdString(), replyText(Reply::Whole));
+        QCOMPARE(box->bytes(), replyText(Reply::Whole));
         QCOMPARE(bytesOf(box->routeFile()), replyText(Reply::Whole));  // MG-5231: another model's answer is stored too
     } else {
         QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(Reply::Whole));

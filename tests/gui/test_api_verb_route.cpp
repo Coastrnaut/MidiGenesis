@@ -23,6 +23,9 @@
 #include <QCryptographicHash>
 #include <QtTest>
 
+#ifdef _WIN32
+#include <share.h>
+#endif
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -39,6 +42,7 @@
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -233,6 +237,33 @@ std::map<QString, QByteArray> filesUnder(const QString& folder) {
 void appendLine(const std::filesystem::path& file, const std::string& line) {
     std::filesystem::create_directories(file.parent_path());
     std::ofstream(file, std::ios::binary | std::ios::app) << line << "\n";
+}
+// MG-5231: an answer that an earlier studio stored for the song `id`, with its line in the call record.
+std::filesystem::path storedAnswer(const QString& apiFolder, const std::string& id, int call, const std::string& state, const std::string& text) {
+    const auto project = std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey(id);
+    std::filesystem::create_directories(project / "replies");
+    const std::string name = "api-call-" + std::to_string(call);
+    std::ofstream(project / "replies" / (name + ".txt"), std::ios::binary) << text;
+    appendLine(project / "calls.jsonl", R"({"schema":"mg.studio_api_call/1","event":"answer","call":)" + std::to_string(call) + R"(,"id":")" + name +
+                                            R"(","state":")" + state + R"(","stored":true,"sha256":"x","bytes":)" + std::to_string(text.size()) + R"(,"at":1})");
+    return project / "replies" / (name + ".txt");
+}
+QString asQt(const std::filesystem::path& p) { return QString::fromStdWString(p.generic_wstring()); }
+// The studio's route over a stand-in, until the end of the case.
+struct Connected {
+    std::shared_ptr<ai::ScriptedModelProvider> p = provider("CHART v1");
+    explicit Connected(const QString& folder) {
+        installApiVerbTransport([] { return true; }, [q = p, folder] { return route(q, folder); }, [] {});
+    }
+    ~Connected() { installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {}); }
+};
+// Makes the song folder and gives the song's id.
+std::string newSong(QTemporaryDir& d, const QString& folder) {
+    MainWindow w(windowOptions(d));
+    std::string id;
+    if (w.openSongWorkspace(folder, QStringLiteral("Song")).ok()) id = w.document()->workspaceService()->info().id.str();
+    w.close();
+    return id;
 }
 }  // namespace
 
@@ -857,6 +888,14 @@ private slots:
         QVERIFY(panel.answerBox()->unused());
         QVERIFY2(panel.answerBox()->routeFile().endsWith(QStringLiteral("replies/api-call-3.txt")), qPrintable(panel.answerBox()->routeFile()));
         QVERIFY(panel.statusText().contains(QStringLiteral("(api-call-3)")));
+        // Ruling 487: it can be shown, copied, saved or deleted, and the words say so; it can't be applied.
+        QVERIFY2(panel.statusText().contains(QStringLiteral("You can show or copy it.")) && !panel.statusText().contains(QStringLiteral("use it")),
+                 qPrintable(panel.statusText()));
+        for (const char* name : {"aiVerbReplyShow", "aiVerbReplyCopy", "aiVerbReplyDelete", "aiAnswerSave"}) {
+            const auto* b = panel.answerBox()->findChild<QPushButton*>(QString::fromLatin1(name));
+            QVERIFY2(b && !b->isHidden() && b->isEnabled(), name);
+        }
+        QVERIFY(!panel.preview()->applyEnabled() && !panel.applyResult());
         panel.offerKeptAnswer();  // once
         QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("newest answer"));
         QCOMPARE(p->calls(), 0);
@@ -901,6 +940,7 @@ private slots:
         releaseKeptAnswerClaims();
         AiVerbPanel panel(*s.svc, "main");
         QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("refused words"));
+        QVERIFY2(panel.statusText().contains(QStringLiteral("You can show or copy it.")), qPrintable(panel.statusText()));
         QVERIFY(std::filesystem::exists(project / "replies" / "api-call-2.used.txt"));  // seen: it doesn't come back
         QVERIFY(ar::unusedAnswers(std::filesystem::path(dir.path().toStdWString()), id).empty());
         QCOMPARE(p->calls(), 0);
@@ -997,7 +1037,8 @@ private slots:
         releaseKeptAnswerClaims();
         AiVerbPanel panel(*s.svc, "main");
         QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("maybe whole"));
-        QVERIFY2(panel.statusText().contains(QStringLiteral("whether it came whole can't be told")), qPrintable(panel.statusText()));
+        QVERIFY2(panel.statusText().contains(QStringLiteral("whether it came whole can't be told")) &&
+                     panel.statusText().contains(QStringLiteral("You can show or copy it.")), qPrintable(panel.statusText()));
         QVERIFY(std::filesystem::exists(replies / "api-call-7.txt") && !std::filesystem::exists(replies / "api-call-7.used.txt"));
         QCOMPARE(p->calls(), 0);
         installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {});
@@ -1020,6 +1061,7 @@ private slots:
         QCOMPARE(s.svc->snapshot("main").value().token.str(), before);
     }
 
+    // MG-5231 FR-005: the write fails after the answer came: it stays in the window, and closing asks.
     void notWritableStaysInWindow() {
         QTemporaryDir dir;
         Song s;
@@ -1036,6 +1078,243 @@ private slots:
         QCOMPARE(panel.answerBox()->whereText(), QString("This answer couldn't be saved and is only in this window. If the program stops or the power fails, it is lost. Save it as a file to keep it."));
         QVERIFY(!panel.mayLoseReply());  // closing asks (Go back chosen)
         QCOMPARE(asked, 1);
+    }
+
+    // MG-5231 US2 scenario 2: two answers wait. The status line says how many and where, after MG-4716's words; it says that the newest
+    // is shown only when a panel shows it. A panel that is built later shows the newest too.
+    void twoAnswersCounted() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace"), apiFolder = d.filePath("claude-api");
+        const std::string id = newSong(d, song);
+        QVERIFY(!id.empty());
+        const QString folder = QDir::toNativeSeparators(QFileInfo(asQt(storedAnswer(apiFolder, id, 2, "whole", "older answer"))).path());
+        const QString newest = asQt(storedAnswer(apiFolder, id, 3, "whole", "newest answer"));
+        appendLine(std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey(id) / "calls.jsonl",
+                   R"({"schema":"mg.studio_api_call/1","event":"open","call":50,"id":"api-call-50","model":"claude-test-model","key_label":"studio","project":"x","worst_micros":7,"at":1})");
+        const auto before = filesUnder(apiFolder);
+        const QString count = QStringLiteral("2 earlier answers from the Claude API weren't used");
+        for (const bool panelThere : {false, true}) {
+            MainWindow w(windowOptions(d));
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Song")).ok());
+            QCOMPARE(w.unusedApiAnswers().size(), std::size_t(2));
+            const QString atOpening = w.statusBar()->currentMessage();
+            QVERIFY2(atOpening.indexOf(QStringLiteral("1 Claude API request(s) with no known outcome")) >= 0 &&
+                         atOpening.indexOf(count) > atOpening.indexOf(QStringLiteral("no known outcome")), qPrintable(atOpening));
+            QVERIFY2(atOpening.contains(folder) && !atOpening.contains(QStringLiteral("is shown")), qPrintable(atOpening));
+            std::optional<Connected> studio;
+            if (!panelThere) studio.emplace(apiFolder);  // the panel is built after the opening
+            AiVerbPanel panel(*w.document()->workspaceService(), "main", &w);
+            if (panelThere) {  // the panel is there when the opening looks for one
+                QVERIFY(!panel.answerBox()->hasAnswer());
+                w.statusBar()->clearMessage();
+                w.offerUnusedApiAnswers(id);
+                const QString said = w.statusBar()->currentMessage();
+                QVERIFY2(said.contains(count) && said.contains(QStringLiteral("The newest is shown")) && said.contains(folder), qPrintable(said));
+            }
+            QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("newest answer"));
+            QCOMPARE(panel.answerBox()->routeFile(), newest);
+            if (studio) QCOMPARE(studio->p->calls(), 0);
+            QVERIFY(w.close());  // its file holds it: nothing is asked
+        }
+        QVERIFY(filesUnder(apiFolder) == before);
+    }
+
+    // MG-5231 US2 scenario 5: a song that is opened read-only brings its answer back too, a refused one as well, and renames nothing.
+    void readOnlyBringsBack() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace"), apiFolder = d.filePath("claude-api");
+        const std::string id = newSong(d, song);
+        QVERIFY(!id.empty());
+        const auto whole = storedAnswer(apiFolder, id, 2, "whole", "whole answer");
+        const QString refused = asQt(storedAnswer(apiFolder, id, 3, "refused", "refused words"));
+        MainWindow writer(windowOptions(d));
+        QVERIFY(writer.openSongWorkspace(song, QStringLiteral("Song")).ok());
+        MainWindow ro(windowOptions(d));
+        QVERIFY(ro.openSongWorkspace(song, QStringLiteral("Song")).ok());
+        QVERIFY(ro.document()->workspaceReadOnly());
+        QCOMPARE(ro.unusedApiAnswers().size(), std::size_t(2));
+        const Connected studio(apiFolder);
+        auto before = filesUnder(apiFolder);
+        {
+            AiVerbPanel panel(*ro.document()->workspaceService(), "main", &ro);
+            QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("whole answer"));
+            QCOMPARE(panel.answerBox()->routeFile(), asQt(whole));
+        }
+        QVERIFY(filesUnder(apiFolder) == before);
+        QVERIFY(std::filesystem::remove(whole));  // now only the refused one waits
+        before = filesUnder(apiFolder);
+        ro.offerUnusedApiAnswers(id);
+        {
+            AiVerbPanel panel(*ro.document()->workspaceService(), "main", &ro);
+            QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("refused words"));
+            QCOMPARE(panel.answerBox()->routeFile(), refused);  // not marked: this window writes nothing
+        }
+        QVERIFY(filesUnder(apiFolder) == before);
+        QCOMPARE(studio.p->calls(), 0);
+        ro.close();
+        writer.close();
+    }
+
+    // MG-5231 US3 scenario 3, SC-005: no portable archive holds an answer, not while it waits and not once it is applied (then the
+    // song holds the chart that it brought, and nothing else of it), and no file of the song's folder does.
+    void archiveHoldsNoAnswer() {
+        QTemporaryDir d;
+        const QByteArray marker = "MARKER OF AN ANSWER 5231";
+        std::string reply = fixture("replies/create_valid.txt");
+        const std::size_t at = reply.find("BEGIN CHART");
+        QVERIFY(at != std::string::npos);
+        reply.insert(at, marker.toStdString() + "\n");
+        const std::string refused = "no chart here. " + marker.toStdString();
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(d.filePath("song")).ok());
+        const QString apiFolder = d.filePath("claude-api");
+        const auto holdsNone = [&](const QString& archive) -> QString {
+            if (const auto made = doc.exportArchive(archive); !made.ok()) return QString::fromStdString(made.error().message);
+            const auto entries = ws::readContainerDirectory(archive.toStdString());
+            if (!entries.ok() || entries.value().empty()) return QStringLiteral("the archive can't be read");
+            for (const auto& e : entries.value()) {
+                const auto bytes = ws::readContainerEntry(archive.toStdString(), e, std::size_t{256} << 20);
+                if (!bytes.ok()) return QStringLiteral("can't be read: ") + QString::fromStdString(e.name);
+                if (e.name.find("replies") != std::string::npos || e.name.find("api-call") != std::string::npos ||
+                    bytes.value().find(marker.toStdString()) != std::string::npos)
+                    return QStringLiteral("holds an answer: ") + QString::fromStdString(e.name);
+            }
+            return {};
+        };
+        {
+            AiVerbPanel panel(*doc.workspaceService(), "main");
+            QVERIFY(ask(panel, paid(answered(refused)), apiFolder));
+            QVERIFY(QFile::exists(panel.answerBox()->routeFile()));
+            QVERIFY(ask(panel, paid(answered(reply)), apiFolder));
+            QVERIFY(QFile::exists(panel.answerBox()->routeFile()));
+            QCOMPARE(filesWith(d.path(), marker).size(), 2);  // each in its own file of the program's folder
+            QCOMPARE(filesWith(apiFolder, marker).size(), 2);
+            QCOMPARE(holdsNone(d.filePath("waiting.mgarchive")), QString());
+            QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
+            QCOMPARE(holdsNone(d.filePath("applied.mgarchive")), QString());
+        }
+        QVERIFY(doc.shutdown().ok());
+        QCOMPARE(filesWith(d.filePath("song"), marker), QStringList());
+    }
+
+    // MG-5231 US3, edge case: a stored answer that can't be read at the opening is not shown; the status line names its file and why,
+    // and the file stays as it is.
+    void unreadableAnswerNamed() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace"), apiFolder = d.filePath("claude-api");
+        const std::string id = newSong(d, song);
+        QVERIFY(!id.empty());
+        const auto file = storedAnswer(apiFolder, id, 2, "whole", "nobody reads this");
+#ifdef _WIN32
+        std::FILE* held = _wfsopen(file.c_str(), L"rb", _SH_DENYRW);  // another program holds it
+        QVERIFY(held);
+#else
+        std::filesystem::permissions(file, std::filesystem::perms::none);
+        if (std::ifstream(file).good()) QSKIP("this user reads every file");
+#endif
+        const Connected studio(apiFolder);
+        {
+            MainWindow w(windowOptions(d));
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Song")).ok());
+            const QString status = w.statusBar()->currentMessage();
+            QVERIFY2(status.contains(QStringLiteral("An answer of an earlier Claude API request can't be read (%1: it can't be opened). Nothing was sent.")
+                                         .arg(QDir::toNativeSeparators(asQt(file)))), qPrintable(status));
+            AiVerbPanel panel(*w.document()->workspaceService(), "main", &w);
+            QVERIFY(!panel.answerBox()->hasAnswer());
+            w.close();
+        }
+#ifdef _WIN32
+        std::fclose(held);
+#else
+        std::filesystem::permissions(file, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
+#endif
+        QCOMPARE(filesWith(apiFolder, "nobody reads this"), QStringList{asQt(file)});
+        QCOMPARE(studio.p->calls(), 0);
+    }
+
+    // MG-5231 (analyze A5): the window New song with AI stores its answers too, though its song has no folder yet: the answer area
+    // names the file, and closing the window asks nothing.
+    void newSongWindowStores() {
+        QTemporaryDir d;
+        const QString apiFolder = d.filePath("claude-api");
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), d.filePath("songs"), &w);
+        int asked = 0;
+        win.panel()->answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
+        win.show();
+        const std::string reply = fixture("replies/create_unreadable.txt");
+        QVERIFY(ask(*win.panel(), paid(answered(reply)), apiFolder));
+        const QString file = win.panel()->answerBox()->routeFile();
+        QVERIFY2(file.endsWith(QStringLiteral("replies/api-call-1.txt")), qPrintable(file));
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll().toStdString(), reply);
+        f.close();
+        QVERIFY2(win.panel()->answerBox()->whereText().contains(QDir::toNativeSeparators(file)), qPrintable(win.panel()->answerBox()->whereText()));
+        win.reject();
+        QVERIFY(!win.isVisible());
+        QCOMPARE(asked, 0);
+        QVERIFY(QFile::exists(file));
+        w.close();
+    }
+
+    // MG-5231 US1 scenario 2: a paid answer that wasn't used is in its file, so the next send and closing the studio ask nothing.
+    void storedClosesWithoutQuestion() {
+        QTemporaryDir d;
+        Song s;
+        MainWindow w(windowOptions(d));
+        w.show();
+        AiVerbPanel panel(*s.svc, "main", &w);
+        int asked = 0;
+        panel.answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
+        const std::string reply = fixture("replies/create_unreadable.txt");
+        auto one = paid(answered(reply)), two = paid(answered(reply));
+        QVERIFY(ask(panel, one, d.filePath("claude-api")));
+        const QString first = panel.answerBox()->routeFile();
+        QVERIFY(panel.answerBox()->unused() && QFile::exists(first));
+        QVERIFY(ask(panel, two, d.filePath("claude-api")));  // the next send
+        QCOMPARE(one->calls() + two->calls(), 2);
+        QVERIFY(QFile::exists(first) && panel.answerBox()->routeFile() != first && QFile::exists(panel.answerBox()->routeFile()));
+        QVERIFY(w.close());
+        QCOMPARE(asked, 0);
+    }
+
+    // MG-5231: two songs in one studio window. The window New song with AI holds its own song while another song is opened: neither
+    // panel gets or shows an answer of the other song. A second stored song can't be opened in the window of the first at all.
+    void secondSongInTheSameWindow() {
+        QTemporaryDir d;
+        const QString apiFolder = d.filePath("claude-api"), song = d.filePath("b.mgworkspace"), other = d.filePath("c.mgworkspace");
+        const std::string id = newSong(d, song), otherId = newSong(d, other);
+        QVERIFY(!id.empty() && !otherId.empty() && id != otherId);
+        const QString answerB = asQt(storedAnswer(apiFolder, id, 2, "whole", "answer of song B"));
+        const auto answerC = storedAnswer(apiFolder, otherId, 3, "whole", "answer of song C");
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow first(w.document(), d.filePath("songs"), &w);
+        AiAnswerBox* box = first.panel()->answerBox();
+        QVERIFY(w.openSongWorkspace(song, QStringLiteral("B")).ok());
+        QVERIFY2(!box->hasAnswer(), qPrintable(box->shownText()));  // the first song's panel doesn't get the second song's answer
+        const Connected studio(apiFolder);
+        auto& svc = *w.document()->workspaceService();
+        AiVerbPanel second(svc, "main", &w);  // and song B's own panel does
+        QCOMPARE(second.answerBox()->shownText(), QStringLiteral("answer of song B"));
+        // The other way round: the first song's answer waits, and no panel of song B shows it.
+        QVERIFY(ask(*first.panel(), paid(answered(fixture("replies/create_unreadable.txt"))), apiFolder));
+        const QString own = box->routeFile();
+        QVERIFY(QFile::exists(own) && own != answerB);
+        w.offerUnusedApiAnswers(id);
+        AiVerbPanel third(svc, "main", &w);
+        QCOMPARE(third.answerBox()->routeFile(), answerB);
+        QCOMPARE(second.answerBox()->routeFile(), answerB);
+        QCOMPARE(box->routeFile(), own);
+        // Another stored song: refused, and its answer stays where it is.
+        const Status refused = w.openSongWorkspace(other, QStringLiteral("C"));
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("doc.ws.attached"));
+        QCOMPARE(second.answerBox()->shownText(), QStringLiteral("answer of song B"));
+        QCOMPARE(box->routeFile(), own);
+        QVERIFY(std::filesystem::exists(answerC));
+        QCOMPARE(studio.p->calls(), 0);
+        QVERIFY(w.close());
     }
 
     // Ruling 450 (reader 1): a paid request of the new-song window (the song only in memory) is marked "no stored song". When

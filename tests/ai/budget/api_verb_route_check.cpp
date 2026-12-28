@@ -722,7 +722,7 @@ void answerStoredFirstCase() {
         const Json* a = answerLine(ls, eight.callRecordId);
         EXPECT(a && !(*a)["stored"].asBool(true) && hasClose(ls, eight.callRecordId));
     }
-    // a cancel with text is stored as cut off
+    // the person pressed Cancel, and the answer came whole all the same: stored as whole, so it is not called incomplete later
     p->during = [&] { r->cancel(); };
     const SendOutcome nine = r->send(kProject, kText, mg::ai::SongContent::noSong());
     p->during = nullptr;
@@ -730,7 +730,7 @@ void answerStoredFirstCase() {
         // T026: the lines stay alive while `a` points into them (red2's SegFault: a pointer into a vector already destroyed)
         const auto ls = callLines(d);
         const Json* a = answerLine(ls, nine.callRecordId);
-        EXPECT(nine.cancelled && nine.answerStored && a && (*a)["state"].asString() == "cut_off");
+        EXPECT(nine.cancelled && nine.answerStored && a && (*a)["state"].asString() == "whole");
     }
     // (f) the unused answers, newest first; a used one is skipped; nothing is written
     const auto before = unusedAnswers(d, kProject);
