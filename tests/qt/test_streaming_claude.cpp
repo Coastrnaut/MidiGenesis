@@ -391,28 +391,6 @@ void TestStreamingClaude::errorAfterMessageStartIsChargedAndNotResent() {
 
 // MG-177/178 normalization applies to streamed results: a context-window stop and an empty max_tokens answer
 // are typed failures, not answers.
-void TestStreamingClaude::streamedStopReasonsAreNormalized() {
-    {
-        MockHttpServer srv;
-        srv.chunks = {start(), blockStart() + delta("partial"), finish("model_context_window_exceeded")};
-        ClaudeMessagesProvider p(cfgFor(srv));
-        const auto r = p.send(req());
-        QVERIFY(!r.ok);
-        QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
-        QVERIFY(r.text.empty());
-        QCOMPARE(r.refusedText, std::string("partial"));
-    }
-    {
-        MockHttpServer srv;
-        srv.chunks = {start(), blockStart(), finish("max_tokens")};
-        ClaudeMessagesProvider p(cfgFor(srv));
-        const auto r = p.send(req());
-        QVERIFY(!r.ok);
-        QCOMPARE(r.failure.code, std::string("response.truncated"));
-        QVERIFY(r.usage.reported);  // a completed stream keeps its usage for the budget ledger
-    }
-}
-
 namespace {
 QByteArray stopBlock(int i) { return ev("content_block_stop", QByteArray(R"({"type":"content_block_stop","index":)") + QByteArray::number(i) + "}"); }
 QByteArray toolStart(int i, const QByteArray& name, const QByteArray& id = "t1") {
@@ -448,6 +426,35 @@ StructuredResponse whole(const char* stopReason, const QByteArray& more) {
     return ClaudeMessagesProvider(unstreamed(srv)).send(req());
 }
 }  // namespace
+
+void TestStreamingClaude::streamedStopReasonsAreNormalized() {
+    {
+        MockHttpServer srv;
+        srv.chunks = {start(), blockStart() + delta("partial"), finish("model_context_window_exceeded")};
+        ClaudeMessagesProvider p(cfgFor(srv));
+        const auto r = p.send(req());
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
+        QVERIFY(r.text.empty());
+        QCOMPARE(r.refusedText, std::string("partial"));
+    }
+    {
+        MockHttpServer srv;
+        srv.chunks = {start(), blockStart(), finish("max_tokens")};
+        ClaudeMessagesProvider p(cfgFor(srv));
+        const auto r = p.send(req());
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.code, std::string("response.truncated"));
+        QVERIFY(r.usage.reported);  // a completed stream keeps its usage for the budget ledger
+    }
+    {  // the context is full after a tool call: its words are handed over too (MG-5293)
+        const auto r = streamed({start(), reasoningAndText() + toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\":90})") + stopBlock(2), stop("model_context_window_exceeded")});
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
+        QVERIFY(r.text.empty() && r.toolCalls.empty());
+        QCOMPARE(r.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}"));
+    }
+}
 
 void TestStreamingClaude::declinedAnswerHandsItsWordsOver() {
     const QByteArray call = toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\": 90})") + stopBlock(2);

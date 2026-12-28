@@ -2534,8 +2534,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4441, amendment 001: closing the studio while a plan request of Compose with AI runs (tests/gui/test_close_asks_plan_request.cpp, as above).
     target_link_libraries(test_close_asks_plan_request PRIVATE Qt6::Sql)
-    foreach(_cp closingDuringThePlanRequest keptOpenThePlanComes waitingPlanRequestNotAsked waitingRepairKeepsFirstPlan stoppedPlanStaysBooked
-                stoppedPlanNotStored otherSongKeepsThePlanRequest standInIsNotWaitedFor)
+    foreach(_cp closingDuringThePlanRequest keptOpenThePlanComes waitingPlanRequestNotAsked pauseEndsWhileClosingAsks waitingRepairKeepsFirstPlan
+                stoppedPlanStaysBooked stoppedPlanNotStored otherSongKeepsThePlanRequest standInIsNotWaitedFor)
         add_test(NAME backlog.mg4441.${_cp} COMMAND mg_studio_tests test_close_asks_plan_request ${_cp})
         set_tests_properties(backlog.mg4441.${_cp} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

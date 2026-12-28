@@ -6,6 +6,7 @@
 #include <mutex>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace paid_answer;
 
@@ -24,12 +25,14 @@ public:
     std::atomic<int> sent{0};
     std::atomic<bool> released{false}, stopped{false}, waiting{false}, arrivesOnStop{false};
     int releasedUpTo = 0;  // these requests are answered at once
+    std::atomic<std::int64_t> pauseMs{0};  // the provider asked for a pause before the next request
     std::string name() const override { return "mock-line"; }
     bool isMock() const override { return !paid_; }
     ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(paid_); }
     void cancel() override { stopped = true; }
     void resetCancel() override { stopped = false; }
     std::int64_t waitBeforeSendMs() const override { return waiting ? 60000 : 0; }
+    std::int64_t pauseBeforeNextMs() const override { return pauseMs; }
     ai::StructuredResponse send(const ai::StructuredRequest&) override {
         const int n = ++asked_;
         const bool waits = n == waitsAt_;
@@ -83,6 +86,8 @@ private slots:
     void closingDuringThePlanRequest();
     void keptOpenThePlanComes();
     void waitingPlanRequestNotAsked();
+    void pauseEndsWhileClosingAsks_data();
+    void pauseEndsWhileClosingAsks();
     void waitingRepairKeepsFirstPlan();
     void stoppedPlanStaysBooked();
     void stoppedPlanNotStored();
@@ -171,6 +176,58 @@ void TestCloseAsksPlanRequest::waitingPlanRequestNotAsked() {
     QCOMPARE(all.size(), std::size_t{1});
     QCOMPARE(all.front().status, orch::LlmPlanStatus::ProviderFailed);
     QCOMPARE(all.front().failureCode, std::string("budget.cancelled"));
+}
+
+// The question for a plan waits for the provider's pause and isn't recorded yet. The pause ends while closing asks something else: the
+// request must not leave then.
+void TestCloseAsksPlanRequest::pauseEndsWhileClosingAsks_data() {
+    QTest::addColumn<bool>("answer");
+    QTest::newRow("about an answer in the Session tab") << true;
+    QTest::newRow("about unsaved changes") << false;
+}
+void TestCloseAsksPlanRequest::pauseEndsWhileClosingAsks() {
+    QFETCH(bool, answer);
+    QTemporaryDir d;
+    Studio s(d);
+    if (answer) QVERIFY2(s.lose(says(kReadable)), qPrintable(s.run()->statusText()));
+    const auto line = std::make_shared<Line>(std::vector{goodPlan()});
+    const Released end{line};
+    line->pauseMs = 60000;
+    connectTo(s, line);
+    s.brief();
+    QVERIFY2(s.flow()->askForPlan(), qPrintable(s.flow()->statusText()));
+    QVERIFY(s.flow()->isBusy());
+    int asked = 0;
+    const auto pauseEnds = [&] {
+        ++asked;
+        line->pauseMs = 0;
+        QTest::qWait(500);  // the studio looks at the pause ten times a second
+    };
+    auto* store = dynamic_cast<ws::SqliteWorkspaceStore*>(&s.doc()->workspaceService()->store());
+    QVERIFY(store);
+    Presser back(QStringLiteral("Go back"));
+    if (answer) {
+        back.look = pauseEnds;
+    } else {
+        QVERIFY(s.doc()->apply("title", [](Composition& c) {
+            c.title = "Changed";
+            return okStatus();
+        }));
+        store->setStatementHookForTest([](const ws::StatementInfo& i) -> std::optional<Error> {
+            if (i.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "database or disk is full"};
+            return std::nullopt;
+        });
+        s.w->setCloseDecider([&] {
+            store->setStatementHookForTest({});
+            pauseEnds();
+            return 2;  // stay
+        });
+    }
+    QVERIFY(!s.w->close());
+    QCOMPARE(asked, 1);
+    QVERIFY(s.w->isVisible());
+    QCOMPARE(line->sent.load(), 0);
+    QCOMPARE(attempts(s).size(), std::size_t{0});
 }
 
 void TestCloseAsksPlanRequest::waitingRepairKeepsFirstPlan() {
