@@ -118,6 +118,8 @@ checked by reading the code.
 - A studio whose mark couldn't be taken, whose holding thread couldn't be started, or whose run file couldn't be written: it is
   left unmarked and tries again at its next send, as before.
 - A file named like `x.run` or `-abc.run` (no start time): passed over like a stray file (FR-002).
+- The lock was taken but the run file couldn't be written: the studio is unmarked, and that token's lock stays held until the
+  process ends. No file names it, so no one looks for it; the next send draws a new token.
 - Removing the file of an ended studio fails: it stays and is looked at again later.
 - A process number used again by another program changes nothing: the mark never uses process numbers.
 
