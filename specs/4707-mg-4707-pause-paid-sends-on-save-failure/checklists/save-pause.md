@@ -16,7 +16,7 @@ Outside review 2026-12-25: all items judged against spec, plan and contracts aft
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "paid" defined so local and mock providers are clearly out? [Clarity, Spec §Clarifications]
+- [ ] CHK004 - Is it defined which requests count as paid, and that local and mock ones wait too, except the mock test call? [Clarity, Spec §Clarifications]
 - [ ] CHK005 - Is "saving fails" defined per door (song tracker, call record, factory record and event)? [Clarity, Spec §Clarifications]
 - [ ] CHK006 - Are the refusal code and the order (before consent, budget and journal) stated? [Clarity, Spec §Clarifications, §Edge Cases]
 - [ ] CHK007 - Are the new texts marked owner wording? [Clarity, Spec §Assumptions]

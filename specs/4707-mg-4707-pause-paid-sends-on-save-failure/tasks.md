@@ -40,7 +40,7 @@ contracts/pause-refusal.md, quickstart.md)
 
 - [ ] T015 Planted faults, one at a time, each restored: remove each check of T005, T007, T007a, T007b (read-only start check and keepAnswerNow reason, T007b red), T008, T010, T012, T014 and confirm its test turns red; add a resend-on-recovery hook and confirm T004's zero-without-action case turns red (FR-007); record outcomes in the commit message
 - [ ] T016 Targeted tests per cycle-time rule 2: studio suites (src/gui, src/qt changed), `ctest -R "factory"`, the workspace journal tests, and `ctest --preset agent-ninja-product` because tests/ changed — Lead 2026-12-25: the agent skips `agent-ninja-product`; the joiner's check and the batch gate run the product guards. The box stays open until the gate log exists.
-- [ ] T017 Part user-path test: the studio offscreen with the song folder made read-only, press Compose with Claude, Ask and the Provider studio test call, read the pause text, restore the folder, send once; kill after the send and restart: nothing sent twice
+- [ ] T017 Part user-path test: the studio offscreen with the song folder made read-only, press Compose with Claude, Ask and the Provider studio test call, read the pause text, restore the folder, send once; kill after the send and restart: nothing sent twice. Test: `TestApiVerbRoute::pausedThenSentOnceAcrossAKill` (AI panel by way of the Claude API; the folder refuses writes by the store's test hook)
 
 ## Dependencies
 
@@ -78,6 +78,10 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 - [ ] T036 FR-010 (ruling 488): a send of the new-song window goes without a song folder when the place for its answer can be written: `answerKeptBesideSongs` in src/qt/cli_studio_route.cpp (set by src/gui/cli_verb_transport.cpp), `answerPlaceProblem` in src/ai/api_verb_route.cpp (asked by src/gui/api_verb_transport.cpp before the consent); the three tests named in FR-010
 
 - [ ] T037 FR-009 with MG-4650 FR-017 (ruling 489): `pauseUnlessReadOnly` in include/midigenesis/qt/paid_work_gate.h, used by the AI connection (after the chain's own read-only refusal) and by Check status; the read-only cases of tests/gui/test_mg4650_song_limits.cpp, unchanged, are the check
+
+- [ ] T038 Outside reading of 2026-12-28 (S1, S2, S5): the refusals name ways that exist, the repair's end is one clean sentence, an unstored end forgets that a request had left, Claude Code's words name the folder; tests `commandsNamedInMessagesExist`, `wayOutOfNoFolderWorks`, `repairWaitsWhileSavingFails`, `unsavedCallRecordHoldsTheNextSend`
+
+- [ ] T039 The tests the outside reading missed: `cancelWhileTheRunWaitsForASave`, `savingFailsDuringTheApiConsent`, `savingFailsDuringTheBatchConsent`, `batchWithoutAFolderSendsNothing`, Audition in `unsavedPreviewIsNotOffered`
 
 ## How to go on (2026-12-27)
 
