@@ -6,6 +6,7 @@
 // MG-5292: the Session tab and Compose with AI show an answer here that the song could not store.
 #include <QPointer>
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 
 #include <functional>
@@ -16,6 +17,10 @@
 class QLabel;
 class QPlainTextEdit;
 class QPushButton;
+
+namespace mg::ai {
+struct UnusedAnswer;
+}
 
 namespace mg::gui {
 
@@ -28,6 +33,7 @@ public:
         bool paid = false;    // from a real AI (a subscription's too), not from a stand-in
         QString routeFile;    // the file that holds all of it, written by the route ("" when there is none)
         bool storeFailed = false;  // MG-5231: the route tried to store it and couldn't
+        bool heldInSong = false;   // MG-5293: the song's record of the run holds all of it, but only this box can show it
     };
     enum class Choice { Save, Discard, GoBack };
     enum class Leave { Cancel, Send, Close };  // what would drop the answer
@@ -64,6 +70,7 @@ public:
     void setSongInMemory(bool on) { songInMemory_ = on; }
     // The draft line of the open song that holds the song of this answer ("" when none does); said in whereText.
     void setDraftLine(const QString& line);
+    static QStringList checkNotes(const ai::UnusedAnswer& answer);  // MG-5293: refused by a safety check, or a server's raw reply
     void setCopyNote(const QString& note);             // what the song's encrypted transcripts did with it
 
     void setSavedFile(const QString& path);            // where the person saved this answer earlier

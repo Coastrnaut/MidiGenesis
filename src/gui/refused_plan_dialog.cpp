@@ -30,12 +30,10 @@ RefusedPlanDialog::RefusedPlanDialog(AiSongFlow* flow, QWidget* parent) : QDialo
     setWindowTitle(tr("Refused plan"));
     setAccessibleName(tr("Refused plan"));
     auto* lay = new QVBoxLayout(this);
-    auto* intro = new QLabel(tr("The model's plan was refused. Its text is kept only in this song (portable archives leave it "
-                                "out). Positions are line:column in the text below. Edit it and choose Check again; "
-                                "nothing is sent to any model."),
-                             this);
-    intro->setWordWrap(true);
-    lay->addWidget(intro);
+    intro_ = new QLabel(this);
+    intro_->setObjectName(QStringLiteral("refusedPlanIntro"));
+    intro_->setWordWrap(true);
+    lay->addWidget(intro_);
     reasons_ = new QLabel(this);
     reasons_->setObjectName(QStringLiteral("refusedPlanReasons"));
     reasons_->setAccessibleName(tr("Refusal reasons"));
@@ -76,6 +74,13 @@ RefusedPlanDialog::RefusedPlanDialog(AiSongFlow* flow, QWidget* parent) : QDialo
 
 void RefusedPlanDialog::reload() {
     const auto v = flow_->refusedAttempt();
+    const bool failed = v && v->status == orch::LlmPlanStatus::ProviderFailed;  // MG-5293
+    intro_->setText(failed ? tr("The plan request ended without a usable plan. Its text is kept only in this song (portable archives leave it "
+                                "out). Positions are line:column in the text below. Edit it and choose Check again; "
+                                "nothing is sent to any model.")
+                           : tr("The model's plan was refused. Its text is kept only in this song (portable archives leave it "
+                                "out). Positions are line:column in the text below. Edit it and choose Check again; "
+                                "nothing is sent to any model."));
     if (!v) {
         reasons_->setText(tr("There is no refused plan in this song."));
         editor_->clear();
@@ -83,7 +88,17 @@ void RefusedPlanDialog::reload() {
         return;
     }
     check_->setEnabled(true);
-    reasons_->setText(reasonsText(v->reasons));
+    // MG-5293: which answer the text below is from; not after the person's own edit.
+    QStringList said;
+    const bool earlier = v->keptPart == orch::kKeptEarlierPlan;
+    if (failed && v->repairs == 0)
+        said << (earlier ? tr("The repair request brought no usable answer (%1, %2). This is the plan that came before it.")
+                         : tr("The plan request failed (%1, %2). This is the text that had come."))
+                    .arg(qs(v->failureKind), qs(v->failureCode));
+    else if (earlier)
+        said << tr("The second answer could not be used as a plan. This is the plan that came before it. The reasons are those of the second answer.");
+    if (!failed || !v->reasons.empty()) said << reasonsText(v->reasons);
+    reasons_->setText(said.join(QLatin1Char('\n')));
     if (v->refusedMglMissing)
         result_->setText(tr("The refused text is not in this copy (portable archives leave it out). You can type a plan here."));
     else if (v->refusedMgl.empty())

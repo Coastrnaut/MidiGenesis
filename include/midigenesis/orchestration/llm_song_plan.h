@@ -24,6 +24,7 @@
 //   (system, "prerequisites met"). Nothing is dispatched.
 // - history() folds the events: a request without a result is uncertain and is never resent automatically.
 // Raw replies are never stored (only hashes, the validated MGL and checker reasons). Part of mg_core: no Qt, no network.
+// MG-5293: with setKeepUnusedText the words of a cut-off, failed or unreadable reply are kept like the text of a refused plan.
 // MG-624 (refused plan retention, contract specs/624-mg-624-refused-plan-retention/contracts/refused-plan.md): a refused
 // attempt keeps the extracted MGL text of its last reply (never the raw reply) as a `draft` blob written in the same
 // transaction as its result event, which names it in `localOnlyDraft` (portable archives leave such drafts out by
@@ -62,6 +63,10 @@ inline constexpr const char* kLlmPlanRunEvent = "plan.llm.run";        // MG-487
 inline constexpr const char* kLlmPlanFixStagedEvent = "plan.llm.fix_staged";
 // MG-624: event payload field naming a `draft` blob that stays local (left out of portable archives by default).
 inline constexpr const char* kLocalOnlyDraftField = "localOnlyDraft";
+// MG-5293: beside it, when the kept text isn't the whole last answer: the first 64 KiB, or the plan that came before a repair.
+inline constexpr const char* kKeptPartField = "keptPart";
+inline constexpr const char* kKeptBeginning = "beginning";
+inline constexpr const char* kKeptEarlierPlan = "earlier_plan";
 inline constexpr std::size_t kMaxLlmPlanReplyBytes = 65536;
 inline constexpr std::size_t kMaxLlmPlanReasons = 20;
 inline constexpr std::size_t kMaxLlmPlanReasonBytes = 300;
@@ -337,7 +342,7 @@ struct PlanAsk {
     // holds when receive() fails or throws because the song cannot be written.
     bool replyRefused = false;
     // MG-5292: the words of the answers (ai::answerForThePerson) that the song doesn't hold, in their order. Also right when receive()
-    // fails or throws; empty after a stored result.
+    // fails or throws. After a stored result: empty; with setKeepUnusedText (MG-5293) what the kept text doesn't cover.
     std::string unstoredText;
 };
 
@@ -350,7 +355,9 @@ struct LlmPlanOutcome {
     int droppedReasons = 0;  // MG-1980, refused: reason codes beyond kMaxLlmPlanReasons that were left out
     PlanProvenance provenance;
     std::string failureKind, failureCode;  // provider_failed
-    std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
+    std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none); MG-5293: failed too
+    std::string keptPart;    // MG-5293: kKeptBeginning, kKeptEarlierPlan or ""
+    bool partRefused = false;  // MG-5293: the checks of partMayBeKept refused the words, so they aren't kept; not stored
     std::vector<PlanDivergence> divergences;  // item 11b, proposed: stored with the result before it is shown
     // MG-1978: set only when the brief states a length and the plan does not fit
     std::optional<mgl::PlanLengthFit> lengthFit;
@@ -405,6 +412,7 @@ struct PlanAttemptView {
     std::string refusedMgl;
     std::string refusedMglHash;
     bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
+    std::string keptPart;            // MG-5293: kKeptBeginning, kKeptEarlierPlan or "" (also after the person's repair)
     int repairs = 0;                 // person repairs stored for this attempt
     std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
     // MG-1978: set only when the brief states a length and the plan does not fit
@@ -439,6 +447,10 @@ std::string planStopCode(const ai::StructuredResponse& reply);
 // MG-4822: the attempt ended rate limited, or was held back because the provider's wait was still running (nothing sent). The
 // person may retry either.
 bool planAttemptRateLimited(const PlanAttemptView& attempt);
+
+// MG-5293: the person can read and repair its text: a refused plan, or a failed attempt whose text the song keeps (also when this copy
+// lacks it).
+bool planTextCanBeRepaired(const PlanAttemptView& attempt);
 
 class SongSessionPlanner {
 public:
@@ -483,10 +495,10 @@ public:
     // task past ready, no stored request attempt and no recorded tool turn), for "Start generation" and a repeated
     // approval on the command line. Writes nothing, sends nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, orch.llmplan.has_run, orch.session.*, ws.store.*.
     Result<PlanAdoption> resumeApproved(std::string_view attempt, SessionService& sessions);
-    // MG-624: the person's local repair of a refused attempt. `base` carries the person's brief fields (as for a model
+    // MG-624: the person's local repair of a refused attempt, or of a failed one with a kept text (MG-5293). `base` carries the person's brief fields (as for a model
     // reply). Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_refused,
     // orch.llmplan.repair_text (empty or over kMaxLlmPlanReplyBytes), ws.service.read_only, ws.store.*. Returns status
-    // refused (new reasons, refusedMgl = the edit) or proposed (draft, mgl, provenance.personRepaired), stored before
+    // refused or, for a failed attempt, provider_failed (new reasons, refusedMgl = the edit) or proposed (draft, mgl, provenance.personRepaired), stored before
     // it is returned. Never contacts a provider.
     Result<LlmPlanOutcome> repairRefused(std::string_view attempt, std::string_view text, const PlanDraft& base, const TaskActor& actor);
     // MG-1961: stages the announced fix of a refused attempt: the first offered MGL fix (MG-750) of the first error
@@ -509,6 +521,8 @@ public:
     void setNextRequestCheck(std::function<bool()> mayAskAgain) { mayAskAgain_ = std::move(mayAskAgain); }
     // MG-1977: the deny list every plan check of this planner uses (first replies and repair replies).
     void setArtistDenyList(std::vector<std::string> list) { artistDenyList_ = std::move(list); }
+    // MG-5293: the words of a reply that ends the attempt without a usable plan are kept in the song (default off: the command line).
+    void setKeepUnusedText(bool on) { keepUnusedText_ = on; }
 
 private:
     ws::UtcTime now() const;
@@ -519,6 +533,7 @@ private:
     PlanPromptOptions options_;
     PlanContinuationOptions continuation_;
     std::function<bool()> mayAskAgain_;
+    bool keepUnusedText_ = false;  // MG-5293
     std::vector<std::string> artistDenyList_;  // MG-1977
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };

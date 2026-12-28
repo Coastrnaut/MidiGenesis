@@ -156,6 +156,15 @@ void AiAnswerBox::setDraftLine(const QString& line) {
     updateWhere();
 }
 
+QStringList AiAnswerBox::checkNotes(const ai::UnusedAnswer& answer) {
+    QStringList notes;
+    if (answer.refusedByCheck) notes << tr("A safety check refused this answer, so the studio doesn't store it.");
+    if (answer.raw)
+        notes << (answer.brokeOff ? tr("The server's reply could not be read as an answer. It is shown as far as it came.")
+                                  : tr("The server's reply could not be read as an answer. It is shown as it came."));
+    return notes;
+}
+
 void AiAnswerBox::setCopyNote(const QString& note) {
     copyNote_ = note;
     updateWhere();
@@ -176,6 +185,7 @@ void AiAnswerBox::updateWhere() {
     if (!savedFile_.isEmpty()) t << tr("You saved the answer in %1.").arg(QDir::toNativeSeparators(savedFile_));
     if (t.isEmpty() && answer_->storeFailed)  // MG-5231: closing asks, so it doesn't say that closing loses it (owner text 3)
         t << tr("This answer couldn't be saved and is only in this window. If the program stops or the power fails, it is lost. Save it as a file to keep it.");
+    if (t.isEmpty() && answer_->heldInSong) t << tr("The song's record of the run holds this answer, but the studio can show it only here.");
     if (t.isEmpty() && !draftLine_.isEmpty())
         t << tr("The song of this answer is the draft line %1 of the open song. The full text of the answer is only in this window. If the window closes, the program stops or the power fails, the text is lost. Save it as a file to keep it.").arg(draftLine_);
     if (t.isEmpty()) t << tr("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
@@ -204,6 +214,7 @@ AiAnswerBox::Choice AiAnswerBox::ask() {
     emit aboutToAsk();
     if (dropRunner_) return dropRunner_();
     const QString question = !draftLine_.isEmpty() ? tr("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draftLine_)
+                             : answer_->heldInSong ? tr("The studio can show this answer only in this window. If you go on, it closes here; the song's record of the run still holds it.")
                              : answer_->paid       ? tr("This answer was paid for and is only in this window. If you go on, it is lost.")
                                                    : tr("This answer is only in this window. If you go on, it is lost.");
     if (questionRunner_) return questionRunner_(question) ? Choice::Discard : Choice::GoBack;

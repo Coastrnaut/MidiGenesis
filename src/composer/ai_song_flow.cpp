@@ -85,6 +85,19 @@ std::string planReviewNote(const std::vector<mgl::SongFlag>& flags, const std::v
     return note;
 }
 
+namespace {
+// MG-624, MG-5293: what the song keeps of a refused plan or a failed plan request, "" when nothing.
+std::string keptTextNote(const orch::PlanAttemptView& v) {
+    if (v.refusedMglMissing) return " Its text is not in this copy (archives leave refused plans out).";
+    if (v.refusedMgl.empty()) return {};
+    if (v.keptPart == orch::kKeptBeginning)
+        return " Only the beginning of its text (64 KiB) is kept in this song: choose Show refused plan to read and repair it.";
+    if (v.keptPart == orch::kKeptEarlierPlan)
+        return " The plan that came first is kept in this song: choose Show refused plan to read and repair it locally.";
+    return " Its text is kept in this song: choose Show refused plan to read and repair it.";
+}
+}  // namespace
+
 Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch) {
     AiFlowSnapshot snap;
     auto brief = loadBriefDraft(song, branch);
@@ -109,13 +122,11 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
             snap.step = AiFlowStep::Plan;
             snap.note = "The last plan was refused: " + (v.reasons.empty() ? std::string("no reason stored") : v.reasons.front().code) + ".";
             // MG-624: the refused text is kept locally beside its reasons and can be repaired without sending anything.
-            if (!v.refusedMgl.empty()) snap.note += " Its text is kept in this song: choose Show refused plan to read and repair it.";
-            else if (v.refusedMglMissing) snap.note += " Its text is not in this copy (archives leave refused plans out).";
-            snap.note += " Ask again or continue offline.";
+            snap.note += keptTextNote(v) + " Ask again or continue offline.";
             break;
         case orch::LlmPlanStatus::ProviderFailed:
             snap.step = AiFlowStep::Plan;
-            snap.note = "The last plan request failed (" + v.failureKind + "). Ask again or continue offline.";
+            snap.note = "The last plan request failed (" + v.failureKind + ")." + keptTextNote(v) + " Ask again or continue offline.";
             break;
         case orch::LlmPlanStatus::Proposed:
         case orch::LlmPlanStatus::OfflineFallback:

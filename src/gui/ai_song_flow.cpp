@@ -25,6 +25,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/composer/prompt_history.h"
@@ -65,6 +66,21 @@ QString waitingText(int seconds, const QString& who) {  // MG-4822
         .arg(who);
 }
 QString answerPlace() { return AiSongFlow::tr(" You can read, copy or save it above."); }  // MG-5292: goes when the box is empty
+// MG-5293 (contracts/cut-answer.md, points 6 and 7): what the box says of an answer that is no usable plan (U6 to U9), and where the
+// message points to it (U2, U3, U4b).
+QString leftWordsNote(const orch::LlmPlanOutcome& out, const ai::StructuredResponse& reply) {
+    QStringList notes;
+    if (out.keptPart == orch::kKeptEarlierPlan) notes << AiSongFlow::tr("This is what came of the second answer.");
+    if (out.keptPart == orch::kKeptBeginning) notes << AiSongFlow::tr("The song keeps the beginning of this answer.");
+    ai::UnusedAnswer answer = ai::unusedAnswerOf(reply);
+    answer.refusedByCheck = answer.refusedByCheck || out.partRefused;
+    return (notes + AiAnswerBox::checkNotes(answer)).join(QLatin1Char(' '));
+}
+QString leftWordsPlace(const orch::LlmPlanOutcome& out) {
+    if (out.keptPart == orch::kKeptEarlierPlan) return AiSongFlow::tr(" What came of the second answer is above.");
+    if (out.keptPart == orch::kKeptBeginning) return AiSongFlow::tr(" You can read, copy or save all of it above.");
+    return answerPlace();
+}
 QString cancelledWaitText(const QString& who) {
     return AiSongFlow::tr("Cancelled while waiting: the plan request to %1 was not sent and costs nothing. You can ask again; Continue offline uses "
                           "the built-in planner.")
@@ -161,7 +177,8 @@ bool AiSongFlow::begin() {
         emit stepChanged(step_);
         return true;
     }
-    planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
+    planner_.reset();
+    (void)planner(*svc);
     (void)noteRun();  // MG-4871: a run that the song could not note before
     auto snap = composer::flowSnapshot(*svc, branch());
     if (!snap.ok()) {
@@ -172,7 +189,7 @@ bool AiSongFlow::begin() {
     proposal_.reset();
     attempt_.clear();
     acceptPlanValue_.clear();  // MG-1280: a choice is not remembered across a reopen
-    refused_ = s.latest && s.latest->status == orch::LlmPlanStatus::Refused;
+    refused_ = s.latest && orch::planTextCanBeRepaired(*s.latest);
     if (s.latest && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
         s.latest->draft) {
         orch::LlmPlanOutcome o;
@@ -271,7 +288,7 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
         setStatus(no);
         return std::nullopt;
     }
-    if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
+    (void)planner(*svc);
     std::optional<PlanQuestion> q = question(*svc);
     if (!q) return std::nullopt;
     if (const auto no = ai::privateTextRefusal({q->words})) {
@@ -427,11 +444,40 @@ void AiSongFlow::sendAsync() {
     waitNotice_->follow(waitOf(p));
 }
 
+orch::SongSessionPlanner& AiSongFlow::planner(ws::WorkspaceService& song) {
+    if (!planner_) {
+        planner_ = std::make_unique<orch::SongSessionPlanner>(song);
+        planner_->setKeepUnusedText(true);  // MG-5293
+    }
+    return *planner_;
+}
+
+void AiSongFlow::setUnstoredAnswer(AiAnswerBox::Answer answer, const QString& note, const QString& place) {
+    unstoredAnswer_ = std::move(answer);
+    unstoredNote_ = note;
+    unstoredPlace_ = place;
+    emit unstoredAnswerChanged();
+}
+
 void AiSongFlow::dropUnstoredAnswer() {
     if (!unstoredAnswer_) return;
     unstoredAnswer_.reset();
+    unstoredNote_.clear();
+    const QString place = std::exchange(unstoredPlace_, {});
     emit unstoredAnswerChanged();
-    if (status_.contains(answerPlace())) setStatus(QString(status_).remove(answerPlace()));
+    if (!place.isEmpty() && status_.contains(place)) setStatus(QString(status_).remove(place));
+}
+
+// MG-5293 (contracts/cut-answer.md, U1 to U4b).
+QString AiSongFlow::keptWords(const orch::LlmPlanOutcome& out) const {
+    if (out.refusedMgl.empty()) {
+        if (unstoredAnswer_) return tr("Its text isn't kept in the song.") + unstoredPlace_;
+        return out.status == orch::LlmPlanStatus::Refused ? tr("The reply held no MGL text to keep; choose Show refused plan to type a plan yourself.") : QString();
+    }
+    if (out.keptPart == orch::kKeptBeginning) return tr("The beginning of its text (64 KiB) is kept in this song: choose Show refused plan.") + unstoredPlace_;
+    if (out.keptPart == orch::kKeptEarlierPlan)
+        return tr("The plan that came first is kept in this song: choose Show refused plan to read and repair it locally.") + unstoredPlace_;
+    return tr("Its text is kept in this song: choose Show refused plan to read and repair it locally.");
 }
 
 std::optional<orch::PlanStep> AiSongFlow::takeReply(const ai::StructuredResponse& reply) {
@@ -447,10 +493,7 @@ std::optional<orch::PlanStep> AiSongFlow::takeReply(const ai::StructuredResponse
     inFlight_.reset();
     requestLeft_ = false;
     const bool words = !answer.text.empty();
-    if (words) {
-        unstoredAnswer_ = std::move(answer);
-        emit unstoredAnswerChanged();
-    }
+    if (words) setUnstoredAnswer(std::move(answer), {}, answerPlace());
     setStatus((words ? tr("The AI's answer arrived but could not be stored in the song: %1.") : tr("The outcome of the request could not be stored in the song: %1.")).arg(why) +
               (words ? answerPlace() : QString()) + tr(" Nothing more is sent, and the request keeps an unknown outcome."));
     return std::nullopt;
@@ -491,6 +534,9 @@ void AiSongFlow::onReply() {
         }
     }
     if (!reply.ok && reply.failure.code == orch::kPlanLocked) repairLock_ = {qs(reply.failure.message), sendLock_.readable};
+    if (!ask_->unstoredText.empty())  // MG-5293: what the song doesn't keep of an answer that is no usable plan
+        setUnstoredAnswer({std::move(ask_->unstoredText), "plan-" + ask_->attempt, ai::mayCharge(*inFlight_), {}, false},
+                          leftWordsNote(*step->outcome, reply), leftWordsPlace(*step->outcome));
     ask_.reset();
     inFlight_.reset();
     // MG-4227: how a call ended that the network mode stopped (it may be charged) is told in its own words. MG-4314: and so is
@@ -510,7 +556,8 @@ void AiSongFlow::onReply() {
 }
 
 void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& detail) {
-    refused_ = out.status == orch::LlmPlanStatus::Refused;
+    refused_ = out.status == orch::LlmPlanStatus::Refused || (out.status == orch::LlmPlanStatus::ProviderFailed && !out.refusedMgl.empty());
+    const QString kept = keptWords(out);
     switch (out.status) {
         case orch::LlmPlanStatus::Proposed:
         case orch::LlmPlanStatus::OfflineFallback: {
@@ -541,8 +588,6 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
             break;
         }
         case orch::LlmPlanStatus::Refused: {
-            const QString kept = out.refusedMgl.empty() ? tr("The reply held no MGL text to keep; choose Show refused plan to type a plan yourself.")
-                                                        : tr("Its text is kept in this song: choose Show refused plan to read and repair it locally.");
             if (!repairLock_.isEmpty()) {  // MG-4740: the built-in plan is no way round the lock, so it is not offered
                 fallbackReason_.clear();
                 fallbackShown_ = false;
@@ -596,6 +641,7 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
             break;
         default: break;
     }
+    if (out.status == orch::LlmPlanStatus::ProviderFailed && !kept.isEmpty()) setStatus(status_ + QLatin1Char(' ') + kept);  // MG-5293
 }
 
 std::optional<orch::PlanAttemptView> AiSongFlow::refusedAttempt() const {
@@ -603,7 +649,7 @@ std::optional<orch::PlanAttemptView> AiSongFlow::refusedAttempt() const {
     if (!svc) return std::nullopt;
     orch::SongSessionPlanner planner(*svc);
     auto h = planner.history();
-    if (!h.ok() || h.value().empty() || h.value().back().status != orch::LlmPlanStatus::Refused) return std::nullopt;
+    if (!h.ok() || h.value().empty() || !orch::planTextCanBeRepaired(h.value().back())) return std::nullopt;
     return h.value().back();
 }
 
@@ -629,7 +675,7 @@ Result<orch::LlmPlanOutcome> AiSongFlow::saveRepair(const QString& text) {
     if (!svc) return Error{"gui.flow.no_song", tr("Open a song first.").toStdString()};
     const auto view = refusedAttempt();
     if (!view) return Error{"orch.llmplan.not_refused", tr("There is no refused plan to repair.").toStdString()};
-    if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
+    (void)planner(*svc);
     auto list = ws::readNameList(settingsFile_.toStdString());  // MG-4149: the list as it is now
     if (!list.ok()) {
         setStatus(tr("The repaired plan was not saved: %1").arg(qs(list.error().message)));

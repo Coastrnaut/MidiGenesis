@@ -97,7 +97,7 @@ public:
     // MG-5292: the words of a plan's answer that the song could not store. In memory only, until the person deletes them or the next
     // request for a plan is recorded.
     const std::optional<AiAnswerBox::Answer>& unstoredAnswer() const { return unstoredAnswer_; }
-    QString unstoredAnswerNote() const { return {}; }
+    QString unstoredAnswerNote() const { return unstoredNote_; }
     void dropUnstoredAnswer();
     void setAnswerDropCheck(std::function<bool()> f) { answerDropCheck_ = std::move(f); }  // asked before the next request; false: nothing is sent
     void waitForIdle();
@@ -107,7 +107,7 @@ public:
     void noteFallbackShown() { fallbackShown_ = fallbackAnnounced(); }
     const std::optional<orch::LlmPlanOutcome>& proposal() const { return proposal_; }
     QString attempt() const { return attempt_; }
-    // MG-624: the newest plan attempt when it is refused (its kept text and reasons), read from the song.
+    // MG-624: the newest plan attempt when it is refused, or failed with a kept text (MG-5293), read from the song.
     std::optional<orch::PlanAttemptView> refusedAttempt() const;
     bool hasRefusedPlan() const { return refused_; }
     // MG-1316: a song is open, nothing is in flight and the newest plan attempt ended rate limited (read from the song).
@@ -206,6 +206,11 @@ private:
     void onReply();
     std::optional<orch::PlanStep> takeReply(const ai::StructuredResponse& reply);  // MG-5292: nothing: not stored, and the question has ended
     std::optional<AiAnswerBox::Answer> unstoredAnswer_;
+    // MG-5293: what the box says of that answer, and the part of the message that points to the box (it goes when the box is empty).
+    QString unstoredNote_, unstoredPlace_;
+    void setUnstoredAnswer(AiAnswerBox::Answer answer, const QString& note, const QString& place);
+    QString keptWords(const orch::LlmPlanOutcome& out) const;  // what the song keeps of an answer that is no usable plan
+    orch::SongSessionPlanner& planner(ws::WorkspaceService& song);  // makes planner_ when there is none
     std::function<bool()> answerDropCheck_;
     void showOutcome(const orch::LlmPlanOutcome& out, const QString& detail = {});  // detail: added to a failed request's reason
     void composerUpdated();
@@ -260,7 +265,7 @@ private:
     QString planSectionsNote_;                              // MG-3775
     QString planTextNote_;                                  // MG-3986: why the approved plan can't be shown; kept until it is shown again
     bool generating_ = false;
-    bool refused_ = false;  // MG-624: the newest attempt is refused
+    bool refused_ = false;  // MG-624: the newest attempt is refused; MG-5293: or failed, and its text is kept
     QFutureWatcher<ai::StructuredResponse>* watcher_;
     std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822: a request that is already recorded and held back in send()
     struct Held {  // MG-4822: a question that waits, not yet recorded
