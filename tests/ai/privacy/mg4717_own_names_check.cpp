@@ -210,6 +210,28 @@ MG_TEST_MAIN(mg4717_own_names_check) {
         policy.personalTerms = {"max"};
         check(nameForProvider("song_for_max", policy) == "song_for_[personal]", "a name is always checked as a name");
     }
+    // A shared track that is called exactly like the user: some contexts use the track's name as a JSON key, and there "max" would pass
+    // for a field name of the program.
+    for (const std::string track : {"max", "Max", "MAX"}) {
+        Composition c;
+        c.tracks.resize(2);
+        c.tracks[0].name = track;
+        c.tracks[0].id = 1;
+        c.tracks[1].name = "Bass";
+        c.tracks[1].id = 2;
+        c.tracks[1].role = TrackRole::Bass;
+        const std::string bars = "{\"max_velocity\":90,\"tracks\":{\"Bass\":{\"n\":2},\"" + track + "\":{\"n\":4}}}";
+        const std::string safe = R"({"max_velocity":90,"tracks":{"Bass":{"n":2},"[personal]":{"n":4}}})";
+        StructuredRequest r;
+        r.model = "mock-model";
+        r.system = "The bars: " + bars;
+        r.turns = {{"user", bars, {}, {}}, {"assistant", "", {ToolCall{"c1", "score_notes", Json::object()}}, {}}, {"user", "", {}, {ToolResult{"c1", bars, false}}}};
+        std::string back;
+        const auto sent = sentOf(r, "Max", songTrackAliases(c), R"({"tracks":{"[personal]":{"n":4}},"track":"[personal]"})", &back);
+        check(sent.system == "The bars: " + safe && sent.turns.front().text == safe && sent.turns[2].toolResults.front().content == safe,
+              "a track called " + track + " as a key: " + sent.system + " | " + sent.turns.front().text + " | " + sent.turns[2].toolResults.front().content);
+        if (track == "max") check(back == R"({"tracks":{"max":{"n":4}},"track":"max"})", "the answer leads back to the track: " + back);
+    }
 
     if (failures) {
         std::printf("mg4717_own_names_check: %d failures\n", failures);

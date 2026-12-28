@@ -672,10 +672,38 @@ void TestFscRecords::windowNames() {
         if (variant == "tool_use") QVERIFY(names(out + "/tool-results.jsonl", "window") == known);
     }
 
-    // A checkpoint from before this change holds its answer and its open request under the same names. The answer belongs to another
-    // text, so it isn't used, and neither request is sent a second time.
+    // A checkpoint says which request text its run sent. One from before this change doesn't say it, and one of a later text says another:
+    // both are refused before anything is sent, also when one window was not started yet (its request would hold the new text).
     const QString cp = fresh("before.jsonl");
     QCOMPARE(run(localMock(fresh("before"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", cp}), 0);
+    const QByteArray version = "window_request_text_sha256";
+    const Json settings = readLines(cp).at(0);
+    QCOMPARE(settings[version.toStdString()].asString().size(), std::size_t(64));
+    QByteArray started;  // the lines of the first window only
+    for (const auto& l : readLines(cp))
+        if (l["key"].asString().rfind(keys[0] + "#", 0) == 0) started += QByteArray::fromStdString(l.dump()) + "\n";
+    QVERIFY(started.contains("\"dispatch\"") && started.contains("\"answer\""));
+    Json without = Json::object(), another = settings;
+    for (const auto& [name, value] : settings.asObject())
+        if (name != version.toStdString()) without[name] = value;
+    another[version.toStdString()] = std::string(64, 'a');
+    for (const Json& line : {without, another}) {
+        const QByteArray bytes = QByteArray::fromStdString(line.dump()) + "\n" + started;
+        const QString old = fresh("other-text.jsonl"), out = fresh("other-text");
+        QVERIFY(writeBytes(old, bytes));
+        QCOMPARE(run(localMock(out, "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", old}), 2);
+        QVERIFY(spyZero() && noTransport());
+        QVERIFY(!QFileInfo::exists(out) && !QFileInfo::exists(out + "-work"));
+        QCOMPARE(readBytes(old), bytes);
+    }
+    // With the same request text the run goes on: the first window is replayed, the second is sent.
+    const QString same = fresh("same-text.jsonl");
+    QVERIFY(writeBytes(same, QByteArray::fromStdString(settings.dump()) + "\n" + started));
+    QCOMPARE(run(localMock(fresh("same-text"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", same}), 0);
+    QCOMPARE(sends(), std::int64_t(1));
+
+    // The second guard, should a request differ all the same: a saved answer to another request isn't used, an open request stays open,
+    // and neither is sent a second time.
     QByteArray older;
     for (const QByteArray& line : readBytes(cp).split('\n')) {
         auto j = Json::parse(line.trimmed().toStdString());
