@@ -1537,7 +1537,7 @@ void StudioShell::consolidateDocks() {
                                 return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept; left out: %3); the draft is kept.")
                                     .arg(name)
                                     .arg(static_cast<qulonglong>(merged.taken))
-                                    .arg(left.join(QStringLiteral(", ")));
+                                    .arg(left.join(QStringLiteral("; ")));
                             }
                             return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept); the draft is kept.")
                                 .arg(name)

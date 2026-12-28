@@ -95,8 +95,8 @@ struct PromotionSummary {
     std::size_t taken = 0;          // items taken from the draft by the three-way merge (0 for a fast forward)
     std::size_t droppedLocked = 0;  // draft note changes not taken because the material is locked on main
     ws::RevisionId baseRevision;    // merge base (common ancestor of main and the draft head)
-    // MG-4704: every part of the draft not taken, "<part> (<reason>)": the song-wide parts the merge leaves out and the
-    // note changes kept out by a lock on main ("note:<id> (locked)"). Not empty: the promotion is stored with one parent.
+    // MG-4704: every part of the draft not taken, one text a reason, "<places> (<reason>)": the song-wide parts the merge leaves out and
+    // the note changes kept out by a lock on main ("track 10 (Bass) bar 3, 1 change (locked)"). Not empty: the promotion is stored with one parent.
     std::vector<std::string> leftOut;
     bool partial = false;
     // MG-4704 FR-011: refused with ws.merge.semantic: every musical finding that holds the promotion, and the same in words.
