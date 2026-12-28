@@ -24,17 +24,24 @@ T021 → (T022, T023, T026, T030) → T024 → T025. T014 comes with the gate. T
 
 ## Phase 8: User Story 3 - The paid answer of a tool turn whose record fails is kept (MG-4708's one part)
 
-- [ ] T021 [US3] Cases in tests/core_standalone/role_loop_resume_check.cpp (MG-4708 block): first write fails and second works (answer used, 1 send, one answered record); first write stored though reported failed (read back, one answered record); both fail (toolloop.record, answer and tokens kept, 1 send, none stored)
-- [ ] T022 [US3] In src/workspace/durable_tool_loop.cpp `afterResponse`: read back (`answeredOnRecord`) and write once more; the crash seam is not retried
-- [ ] T023 [US3] In src/ai/provider/toolloop.cpp and include/midigenesis/ai/toolloop.h: keep the answer in `ToolLoopResult::unrecordedAnswer` and count its usage when the journal refuses it
+- [X] T021 [US3] Cases in tests/core_standalone/role_loop_resume_check.cpp (MG-4708 block): first write fails and second works (answer used, 1 send, one answered record); first write stored though reported failed (read back, one answered record); both fail (toolloop.record, answer and tokens kept, 1 send, none stored)
+- [X] T022 [US3] In src/workspace/durable_tool_loop.cpp `afterResponse`: read back (`answeredOnRecord`) and write once more; the crash seam is not retried
+- [X] T023 [US3] In src/ai/provider/toolloop.cpp and include/midigenesis/ai/toolloop.h: keep the answer in `ToolLoopResult::unrecordedAnswer` and count its usage when the journal refuses it
 - [ ] T024 Plants (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4708/plant-tool-turn.md): no second write → scenario 1 red; no read-back → scenario 2 red; answer not kept → scenario 3 red ("the paid answer is kept in memory"); plant-t026-write-after-failed-read.patch → StoredThenReadsFail red; each restored green
-- [ ] T025 Targeted tests: `ctest -R "core\.role_tool_loop_resume|core\.resume_routing|core\.run_trace"` and the studio resume suites (test_composer_resume_run, test_mg4735_one_count, test_run_controls_stop_sends)
+- [X] T025 Targeted tests: `ctest -R "core\.role_tool_loop_resume|core\.resume_routing|core\.run_trace"` and the studio resume suites (test_composer_resume_run, test_mg4735_one_count, test_run_controls_stop_sends)
 
-- [ ] T026 FR-007 read-back: a failed read writes nothing (src/workspace/durable_tool_loop.cpp); case StoredThenReadsFail in core.role_tool_loop_resume
-- [ ] T027 Title, scope, FR-007 and SC-005 say what is built (again 2026-12-28, ruling 497); checklists/tool-turn.md for the judge
+- [X] T026 FR-007 read-back: a failed read writes nothing (src/workspace/durable_tool_loop.cpp); case StoredThenReadsFail in core.role_tool_loop_resume
+- [X] T027 Title, scope, FR-007 and SC-005 say what is built (again 2026-12-28, ruling 497); checklists/tool-turn.md for the judge
 - Moved to MG-5292 (ruling 497, 2026-12-28), was T028: Show the lost answer: DurableRoleLoopConfig::onLostAnswer (src/orchestration/durable_role_loops.cpp), ComposerSessionService::lostAnswerText and the panel's box with Copy and Save to file (src/gui/composer_session.cpp, as MG-4448's saveAnswerToFile); case "4708 shown" in core.role_tool_loop_resume; window case TestComposerSession::lostAnswerShownWithSave; plant: no hand-off -> red
-- [ ] T029 T002-T013 moved to specs/4723-mg-4723-parallel-output-kept-and-budget/tasks.md (2026-12-26, file present; a move, no build evidence claimed)
-- [ ] T030 When the store can't be read after a lost record either, `runDurableToolLoop` still gives the paid answer back with toolloop.record instead of only the store's error (src/workspace/durable_tool_loop.cpp); case StoredThenReadsFail in core.role_tool_loop_resume
+- [X] T029 T002-T013 moved to specs/4723-mg-4723-parallel-output-kept-and-budget/tasks.md (2026-12-26, file present; a move, no build evidence claimed)
+- [X] T030 When the store can't be read after a lost record either, `runDurableToolLoop` still gives the paid answer back with toolloop.record instead of only the store's error (src/workspace/durable_tool_loop.cpp); case StoredThenReadsFail in core.role_tool_loop_resume
+
+## Where the ticks come from (2026-12-28)
+
+Logs in C:/GIT/MidiGenesis-tmp/slot4-next, both on 853f22313b: `lw-named15-test.log` (84 of 84: `core.role_tool_loop_resume` for T021 to T023, T026 and T030;
+`core.resume_routing_standalone` and `backlog.r8_265.ac03_run_trace` for T025, there is no test named core.run_trace) and `lw-final14-test.log` (13 of 13:
+the three studio resume suites of T025). T027: the outside reader's report (C:/GIT/MidiGenesis-tmp/closeout/converge-lostwork-g14.md, "S2.1 settled by
+ruling 497"). T029: the moved tasks are in the 4723 folder. Open: T014 (gate), T024 (plants).
 
 ## How to go on (2026-12-27)
 
