@@ -295,6 +295,25 @@ private slots:
         QVERIFY(std::filesystem::file_size(damaged) > kRecoveryTrimBytes);
         QCOMPARE(RecoveryJournal(damaged).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
     }
+    // MG-4496 FR-007: a song whose record is larger than what reading takes back is refused with journal.too_large, and the file
+    // stays byte for byte as it was. The reading limit is made small for the test; the product's is kMaxProjectFileBytes (256 MiB).
+    void tooLargeSongIsRefused() {
+        QTemporaryDir dir;
+        const std::string path = dir.filePath("journal.mgj").toStdString();
+        const std::size_t limit = toJson(sample(40)).dump().size();  // sample(40)'s record is larger: its header comes on top
+        RecoveryJournal j(path, limit);
+        QVERIFY(j.append(sample(2)).ok());
+        const auto bytes = [&] {
+            std::ifstream in(path, std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        };
+        const std::string before = bytes();
+        const Status st = j.append(sample(40));
+        QVERIFY(!st.ok());
+        QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("journal.too_large"));
+        QCOMPARE(bytes(), before);
+        QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(2));
+    }
 };
 
 MG_QTEST_GUILESS_MAIN(test_project, TestProject)
