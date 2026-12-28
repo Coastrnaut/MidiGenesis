@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/qt/consent.h"
@@ -76,6 +77,20 @@ StructuredRequest req() {
     return r;
 }
 ConsentCheck no() { return [] { return false; }; }
+
+// Does something while a request waits. No real time passes.
+struct WaitingClock : BudgetClock {
+    std::int64_t now = 1'000'000;
+    int waits = 0;
+    std::function<void()> meanwhile;
+    std::int64_t nowMs() override { return now; }
+    bool sleepMs(std::int64_t ms, const std::atomic<bool>&) override {
+        now += ms;
+        ++waits;
+        if (meanwhile) meanwhile();
+        return true;
+    }
+};
 
 }  // namespace
 
@@ -290,6 +305,54 @@ private slots:
                 QCOMPARE(srv.connections, 2);
             }
         }
+    }
+    // MG-4365 US1: the withdrawal comes while a request waits: after the provider's "too many requests", or for its turn within the
+    // requests a minute. When the wait is over, nothing leaves.
+    void withdrawalWhileARequestWaits_data() {
+        QTest::addColumn<bool>("rateLimited");
+        QTest::addColumn<QString>("by");  // empty: nobody withdraws, and the request goes out
+        for (const bool limited : {true, false})
+            for (const char* by : {"", "this window", "another window", "the command line"})
+                QTest::addRow("%s, %s", limited ? "too many requests" : "requests a minute", *by ? by : "nobody") << limited << QString(by);
+    }
+    void withdrawalWhileARequestWaits() {
+        QFETCH(bool, rateLimited);
+        QFETCH(QString, by);
+        QTemporaryDir d;
+        ConsentStore here(d.filePath("c.ini"));
+        ConsentRequest cr;
+        cr.providerName = "mock";
+        cr.destination = "https://example.invalid";
+        cr.model = "mock-model";
+        cr.maxOutputTokensPerRequest = 256;
+        here.grant(cr, ConsentScope::Persistent);
+        StructuredResponse limited, answer;
+        limited.failure = makeFailure(FailureKind::RateLimited, "http.429", "too many requests", 429, 1000);
+        answer.ok = true;
+        answer.text = "ok";
+        answer.stopReason = StopReason::EndTurn;
+        ScriptedModelProvider inner("mock", localCompatibleCapabilities(false), {rateLimited ? limited : answer, answer});
+        ConsentGatedProvider gate(inner, here, cr, true);
+        WaitingClock clock;
+        clock.meanwhile = [&] {
+            if (by == "this window") QVERIFY(!here.revoke(cr).notStored);
+            if (by == "another window") QVERIFY(!ConsentStore(d.filePath("c.ini")).revoke(cr).notStored);
+            if (by == "the command line")
+                QVERIFY(ws::ConsentStoreFile(mg::pathFromUtf8(here.storePath().toStdString())).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+        };
+        BudgetLimits limits;
+        limits.maxRateLimitRetries = 1;
+        if (!rateLimited) limits.requestsPerMinute = 1;
+        BudgetedProvider provider(gate, limits, {}, {}, &clock);
+        auto r = provider.send(req());
+        if (!rateLimited) {
+            QVERIFY2(r.ok, describeFailure(r.failure).c_str());
+            r = provider.send(req());
+        }
+        QCOMPARE(clock.waits, 1);
+        QCOMPARE(inner.calls(), by.isEmpty() ? 2 : 1);
+        QCOMPARE(r.ok, by.isEmpty());
+        if (!by.isEmpty()) QCOMPARE(int(r.failure.kind), int(FailureKind::ConsentRequired));
     }
     // MG-4365 US2: the withdrawals can't be read. No consent counts, nothing goes out, and the message says why.
     void unreadableWithdrawalsSendNothingAndSayWhy() {

@@ -341,6 +341,28 @@ private slots:
             QVERIFY(there->hasConsent("proj-1") && r.route->hasConsent("proj-1") && window()->hasConsent("proj-1"));
         }
     }
+    // MG-4365 US1: a request that was sent and waits for its last look when the consent goes in another program: nothing is started
+    // and nothing is counted.
+    void withdrawalBeforeTheProgramStarts() {
+        for (const bool withdrawn : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            auto p = r.prepare();
+            const auto before = r.route->state().personalCallsStarted;
+            int looks = 0;
+            p.lastCheck = [&] {
+                ++looks;
+                return withdrawn ? ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("cli")).stored : okStatus();
+            };
+            const auto out = r.route->send(p, r.reading());
+            QCOMPARE(looks, 1);
+            QCOMPARE(out.started, !withdrawn);
+            QCOMPARE(QFileInfo::exists(r.record()), !withdrawn);
+            QCOMPARE(r.route->state().personalCallsStarted, before + (withdrawn ? 0 : 1));
+            if (withdrawn) QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+        }
+    }
     // MG-4365 US1: without a withdrawal the settings file has no new field and no folder is made. A withdrawal leaves
     // everything else in the file as it is.
     void consentFileIsAsBeforeWithoutAWithdrawal() {
