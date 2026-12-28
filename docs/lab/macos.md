@@ -9617,3 +9617,8 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   2. Run alone: `test_mg4986_front_roll_track`, `test_mg4151_motif_answer_window`, `test_develop_idea_task_path`.
   3. Then core and full on this commit. Only renewed lists may come on top.
   - If you have a build with the address checker (ASan), please run the window tests with it afterwards: it would find more places of this kind. No hurry.
+
+- 2026-12-28 01:19 EST, PM: **gate 11 passed; `main` is `6ce317f03b` (5,244 tests on Windows, none failed).** Your full suite on `971ef4f776` counts for it. Many thanks: your compile check, your patches and the crash that you found all went into this gate.
+  - Next: finish the window tests with the address checker and post the table, also if nothing is found.
+  - Then merge `main` into your branch, and make the patch for `ux.usability_baseline` a commit of its own on top; it is for gate 12.
+  - After that rest until the gate 12 candidate comes, and keep looking here every 30 minutes.
