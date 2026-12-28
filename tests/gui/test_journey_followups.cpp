@@ -458,6 +458,7 @@ private slots:
         }));
         QVERIFY(w.document()->flushAutosave());
         const int kept = w.document()->comp().tracks[0].notes[2].pitch;
+        const int bar = w.document()->comp().timeMap.tickToBar(w.document()->comp().tracks[0].notes[2].start).bar + 1;
         QVERIFY(showTab(composerTabs(w), "run_controls"));
         auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
         QVERIFY(bar);
@@ -467,7 +468,7 @@ private slots:
         promote->click();
         QCoreApplication::processEvents();
         const QString said = bar->statusText();
-        QVERIFY2(said.contains(QStringLiteral("left out: track ")) && said.contains(QStringLiteral(" bar 1, 1 change (locked)")) && !said.contains(QStringLiteral("note:")),
+        QVERIFY2(said.contains(QStringLiteral("left out: track ")) && said.contains(QStringLiteral(" bar %1, 1 change (locked)").arg(bar)) && !said.contains(QStringLiteral("note:")),
                  qPrintable(said));
         QCOMPARE(w.document()->comp().tracks[0].notes[2].pitch, kept);
         QCOMPARE(w.document()->comp().tracks[0].notes[5].pitch, 52);
