@@ -73,7 +73,7 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 - No whole song in a file above 64 MiB: nothing is thrown away; the new song is added.
 - A song that alone is above 256 MiB can't be read back: the autosave fails and the existing notice says so.
 - A recovery file above 256 MiB that is imported into a song folder gives its newest song too.
-- Two studio windows with the same file: at the moment of cutting, a song that the other window writes in that instant can be lost. Its next autosave writes it again.
+- Two studio windows with the same file: at the moment of cutting, a song that the other window writes in that instant can be lost. Its next autosave writes it again (checked 2026-12-28: the other window autosaves every 60 s while it has unsaved changes, and FR-005 compares with the end of the file, which is then this window's song, so it writes; on Windows the replacement fails while the other window holds the file open, and the song is added instead, FR-004). Recovery only ever gives the newest whole song, so the cut takes away nothing it could have given, except in that instant; a stop of the other window before its next autosave loses its newest snapshot, as any stop between two autosaves does.
 
 ## Requirements *(mandatory)*
 

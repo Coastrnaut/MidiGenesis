@@ -40,7 +40,8 @@ No task: existing files only.
 - [ ] T010 [P] Both places in docs/guides/troubleshooting.md
 - [ ] T011 The older tests of the recovery file in tests/unit/test_project.cpp and tests/gui/test_recovery_journal_kept.cpp stay green unchanged (FR-008)
 
-FR-007 has no test of its own: it needs a song of more than 256 MiB of text. It is read in review.
+- [ ] T012 [US1] Test tooLargeSongIsRefused in tests/unit/test_project.cpp: with a small reading limit (the journal's constructor value; kMaxProjectFileBytes in the product) a record above it is refused with `journal.too_large` and the file stays byte for byte as it was [planted: no refusal] (FR-007)
+- [ ] T013 [US1] The reading limit as a constructor value of the journal, used for reading from the end and for the refusal, in include/midigenesis/core/project.h and src/core/project.cpp (FR-007)
 
 ## Dependencies
 
