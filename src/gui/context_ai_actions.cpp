@@ -205,14 +205,9 @@ ContextActionDialog* ContextAiActions::openAction(QWidget* editor, ContextAction
     auto* dlg = new ContextActionDialog(*svc, branch, r, provider_, dialogParent_ ? dialogParent_.data() : editor);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setBeforeRead(flush_);
-    connect(dlg, &ContextActionDialog::created, this, [this, svc, dlg](const QString& id) {
+    connect(dlg, &ContextActionDialog::created, this, [this, dlg](const QString& id) {
         emit actionCreated(id);
-        orch::SessionService sessions(svc->store());
-        const auto v = orch::ContextActionService(*svc, sessions).load(id.toStdString());
-        const bool none = v.ok() && v.value().candidates.empty() &&
-                          (v.value().state == orch::ContextActionState::Refused || v.value().state == orch::ContextActionState::Failed);
-        if (none) post(tr("AI action %1").arg(QString::fromStdString(v.value().stateText())));
-        else if (dlg->candidatesStored()) post(tr("AI action stored; its candidates wait in Approvals."));  // MG-4866: else the window says why not
+        if (dlg->candidatesStored()) post(tr("AI action stored; its candidates wait in Approvals."));  // MG-4866: else the window says why not
     });
     connect(dlg, &ContextActionDialog::approvalsRequested, this, &ContextAiActions::approvalsRequested);
     lastDialog_ = dlg;
