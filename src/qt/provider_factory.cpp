@@ -167,6 +167,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     const std::uint64_t startedBefore = networkRequestsOfThisThread();
     auto outgoing = withCaching(req);
     if (outgoing.content.kind() == mg::ai::SongContent::Kind::Unstated) outgoing.content = statedContent_;  // MG-4338
+    if (!outgoing.lastCheck) outgoing.lastCheck = statedLastCheck_;  // MG-4883
     auto r = top_->send(outgoing);
     mg::ai::SendObservation seen;
     seen.route = cliCfg_ ? mg::ai::SendRoute::ClaudeCode : localCfg_ ? mg::ai::SendRoute::LocalServer : mg::ai::SendRoute::ClaudeApi;
@@ -207,6 +208,10 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     out.model = r.ok ? r.model : planModel_;
     out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
     out.sent = r.ok || !mg::ai::failedBeforeSending(r.failure);  // MG-4051: a local refusal left nothing on the wire
+    if (mg::ai::endsPlanWithoutFallback(r.failure.code)) {  // MG-4883
+        out.locked = r.failure.message;
+        out.lockedCode = r.failure.code;
+    }
     return out;
 }
 

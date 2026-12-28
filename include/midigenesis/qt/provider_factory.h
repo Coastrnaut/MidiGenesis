@@ -222,6 +222,8 @@ public:
     // MG-4338: what a request holds of a song when it doesn't say so itself, as a plan asked for with complete(). Said by the one who
     // builds the chain. Neither said: refused.
     void stateContent(mg::ai::SongContent content) { statedContent_ = std::move(content); }
+    // MG-4883: the last question (StructuredRequest::lastCheck) of every request that brings none of its own, a repair included.
+    void stateLastCheck(std::function<mg::Status()> check) { statedLastCheck_ = std::move(check); }
 
     const std::vector<std::string>& layers() const { return layers_; }
     ProviderEntryPoint entry() const { return entry_; }
@@ -254,6 +256,7 @@ private:
     ProviderEntryPoint entry_ = ProviderEntryPoint::Test;
     std::string planModel_;
     mg::ai::SongContent statedContent_;
+    std::function<mg::Status()> statedLastCheck_;
     int planMaxTokens_ = 1;
     std::string planReasoning_;  // MG-2528: "low" for the studio's song plan on a model server on this computer; else ""
     std::vector<std::string> layers_;

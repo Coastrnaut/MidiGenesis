@@ -145,6 +145,8 @@
 #include <windows.h>
 #endif
 #include "transcript_controls.h"
+#include "window_thread.h"
+#include "midigenesis/workspace/lock_send_check.h"
 #include "midigenesis/qt/usersettings.h"
 #include "midigenesis/qt/studio_profile.h"
 
@@ -219,6 +221,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
 
 MainWindow::~MainWindow() {
     qt::clearPaidWorkCheck(this);  // MG-4707
+    *gone_ = true;  // MG-4883: a Compose job asks this window nothing any more
     // MG-393: the shell detaches its views from the presentation model and the shared selection; destroy it while
     // they (and the docks and editors it references) still exist.
     delete shell_;
@@ -1795,6 +1798,10 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
             statusBar()->showMessage(tr("Compose %1").arg(state));
             return;
         }
+        if (ai::endsPlanWithoutFallback(*failCode)) {  // MG-4883: its own words name the lock or the private mark, and the way on
+            statusBar()->showMessage(tr("Compose: %1").arg(jobs_->errorText(id)));
+            return;
+        }
         // MG-3780 (MG-1696 AC-2): a failed generation shows one class from the closed list and its advice (never a resend).
         const auto f = mg::shell::classifyGenerationFailure(*failCode);
         lastGenerationFailure_ = QString::fromStdString(f.id);
@@ -2420,6 +2427,15 @@ void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions
     o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
 }
 
+// MG-4883: what the person reads when a lock or a private mark stopped a plan's request. `sent`: the requests that left before it.
+Error noPlan(const Error& why, int sent) {
+    if (!ai::endsPlanWithoutFallback(why.code)) return why;
+    const std::string head = sent > 0 ? "the AI's answer could not be used, and it was not asked again: " : "nothing was sent: ";
+    if (why.code == ai::kComposeLockedCode) return {why.code, head + why.message + "."};
+    const std::string notSent = "Not sent: ";  // MG-4338: a whole sentence of its own, which starts with this
+    return {why.code, head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message)};
+}
+
 // One plan at a time per way: a second job waits instead of being refused for what the first one holds. False: cancelled while waiting.
 bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx) {
     while (!turn.try_lock_for(std::chrono::milliseconds(50)))
@@ -2448,6 +2464,25 @@ void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const
 }
 }  // namespace
 
+std::string MainWindow::composeLock() const {
+    ws::SendReach reach;
+    reach.wholeSong = true;
+    return ws::lockInTheWayOfSend(doc_->comp(), reach);
+}
+
+// When another song or branch is open by then, the composed song is kept for its own (MG-4843), so these locks say nothing. A changed
+// version is still the same song: an edit, an Undo or the lock itself makes one.
+std::function<Status()> MainWindow::composeLockCheck() const {
+    return [this, gone = gone_, was = composePlace()] {
+        return inWindowThread<Status>(gone, [this, was]() -> Status {
+            const ComposePlace now = composePlace();
+            if (now.song != was.song || now.folder != was.folder || now.branch != was.branch) return okStatus();
+            const std::string lock = composeLock();
+            return lock.empty() ? okStatus() : Status::fail(ai::kComposeLockedCode, lock);
+        }, Status::fail(ai::kComposeLockedCode, "the window was closed"));
+    };
+}
+
 int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title, bool drumsFollowParts) {
     const auto ps = models_->providerSettings();
     const QString why = models_->providerGateReason();
@@ -2467,6 +2502,10 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     if (!no) no = ai::privateTextRefusal({prompt.toStdString()});
     if (no) {
         statusBar()->showMessage(QString::fromStdString(no->message));
+        return -1;
+    }
+    if (const std::string lock = composeLock(); !lock.empty()) {  // MG-4883: the song could not go in, so no plan is asked for
+        statusBar()->showMessage(tr("Not sent: %1.").arg(QString::fromStdString(lock)));
         return -1;
     }
     if (!canKeepPlans(plansFolder())) {  // MG-4802: a paid answer needs a place first
@@ -2510,7 +2549,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     applySpendSafety(pricing, "generate_compose");  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, guard = doc_->newSongGuard(),
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(),
                                                                  factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -2536,10 +2575,11 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         ai::StructuredOptions planOptions;
         planOptions.received = ctx.received;  // MG-4802: on disk before it is checked
         planOptions.content = content;
+        provider.stateLastCheck(locks);
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
         noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
-        if (!plan) return plan.error();
+        if (!plan) return noPlan(plan.error(), rep.retries.sent);
         ctx.progress->store(40);
         auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
         req.drumsFollowParts = drumsFollowParts;  // MG-3830: after planning, so nothing sent changes
@@ -2584,6 +2624,10 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(QString::fromStdString(no->message));
         return -1;
     }
+    if (const std::string lock = composeLock(); !lock.empty()) {  // MG-4883: the song could not go in, so no plan is asked for
+        statusBar()->showMessage(tr("Not sent: %1.").arg(QString::fromStdString(lock)));
+        return -1;
+    }
     // MG-486: under the explicit "require" loopback policy the local server is treated like a remote one: ask first,
     // then the job's embedded check fails after any revocation (epoch). The default policy keeps MG-171's exemption.
     // MG-1291: without required consent it is still shown when the last request of this window went to another recipient.
@@ -2600,7 +2644,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     applySpendSafety(pricing, "generate_compose");  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         // MG-4036 send-rights: no-opened-song: compose with the local model plans a new song from the typed prompt.
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
@@ -2614,10 +2658,11 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         provider.stateContent(content);
+        provider.stateLastCheck(locks);
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
         noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
-        if (!plan) return plan.error();
+        if (!plan) return noPlan(plan.error(), rep.retries.sent);
         ctx.progress->store(40);
         auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
         req.drumsFollowParts = drumsFollowParts;  // MG-3830: after planning, so nothing sent changes

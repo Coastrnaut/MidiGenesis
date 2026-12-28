@@ -2339,6 +2339,16 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4692_half_typed_limit)
         set_tests_properties(test_mg4692_half_typed_limit PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4883: Compose with an AI looks at the locks before it asks (tests/gui/test_mg4883_compose_asks_locks.cpp, offscreen, MOCK).
+    foreach(_cl "ac01_locked_song;lockedSongSendsNothing" "ac02_before_the_request;lockBeforeTheRequest" "ac03_before_the_repair;lockBeforeTheRepair"
+                "ac04_another_song;anotherSongsLockDoesNotStopIt" "ac05_closed_window;closedWindowIsNotAsked"
+                "ac06_private_mark;privateMarkBeforeTheRequest" "ac07_undo_keeps_the_question;undoDoesNotSkipTheLock")
+        list(GET _cl 0 _cl_name)
+        list(GET _cl 1 _cl_slot)
+        add_test(NAME backlog.mg4883.${_cl_name} COMMAND mg_studio_tests test_mg4883_compose_asks_locks ${_cl_slot})
+        set_tests_properties(backlog.mg4883.${_cl_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4318: a settings page changes only what the person changed there
     # (tests/gui/test_mg4318_settings_keep_newer.cpp, offscreen, invented keys, a second program played by writing the settings file).
     foreach(_kn "ai_settings_keep_newer;aiSettingsKeepNewer" "local_save_changed_field_only;localSaveChangedFieldOnly" "detected_limit_must_fit;detectedLimitMustFit"
