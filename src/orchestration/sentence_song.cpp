@@ -148,7 +148,8 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
             return R::fail(run.code, "the " + send.step + " send was cancelled after it started; it is never resent, and the person closes it");
         case cp::DispatchStatus::Failed:
             run.outcome = "failed";
-            run.code = "proof_e.send_failed";
+            run.code = d.code.empty() ? "proof_e.send_failed" : d.code;
+            if (!d.code.empty()) return R::fail(run.code, d.reply);  // MG-4969: another model answered; the words name both
             return R::fail(run.code, "the backend refused or failed the " + send.step + " send; nothing is resent or switched");
     }
     if (d.reply.size() > replyLimit) {

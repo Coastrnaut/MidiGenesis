@@ -790,7 +790,11 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             d.requestLeft = !bySetting && (r.requestLeft || r.ok);  // MG-4784: a stop by a setting has its own words
             return d;
         }
-        if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
+        if (!r.ok) {
+            cp::Dispatch d{cp::DispatchStatus::Failed, r.failureText};
+            if (r.failureCode == ai::kPinMismatchCode || r.failureCode == ai::kPinNotReportedCode) d.code = r.failureCode;  // MG-4969 FR-002
+            return d;
+        }
         if (r.modelServed && self) {  // MG-1329 FR-012: the paid answer is used; the person sees who wrote it
             self->modelNote_->setText(q(ai::otherModelText(*r.modelServed, r.modelAsked)));
             self->modelNote_->show();
