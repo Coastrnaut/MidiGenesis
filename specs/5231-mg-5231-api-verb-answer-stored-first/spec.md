@@ -120,6 +120,13 @@ Autonomous run, careful defaults (lead decision, reversible).
   that had arrived (the open-call notice names that call). Studio builds from before gate 9 (before MG-4776, 117a0c3f97) read
   an `answer` line as damaged: their resend check then refuses with "line N ... is damaged" and nothing is sent.
 
+### Session 2026-12-28 (joined with MG-5239 and MG-5268, see converge.md)
+
+- Q: What of an answer that another model gave? → A: It is refused and stored like every other text, as `refused`. Its own
+  price is booked after it is stored.
+- Q: The song of an applied answer can't be stored after all (the window New song with AI, a refused Apply of a brief). → A: The
+  answer counts as not used again, so its used mark is taken back (FR-017).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A paid answer is on disk before the person sees it (Priority: P1)

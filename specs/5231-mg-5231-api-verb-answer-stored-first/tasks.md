@@ -51,6 +51,14 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 - [x] T025 [US1] Code: `pathToUtf8(probe)` in answerFolderUsable; only `whole` is applicable, can't-tell between whole and refused; panel status texts 5 and 6 of plan.md's owner list; the used mark before applying or keeping, taken back when that fails (text 14); the not-stored text 3; one constant for `studio-song`
 - [x] T026 Find the cause of red2's SegFault in core.api_verb_route ("all"), name it, and show it gone in the green log
 
+## Phase 5d: joined with MG-5239 and MG-5268 (converge.md)
+
+- [ ] T027 Merge a7cd5d1480 and read every place that both sides changed; one line per place in converge.md
+- [ ] T028 [US1] Test for the join in tests/ai/budget/api_verb_route_check.cpp (`otherModelsAnswerStoredCase`): a dearer model's refused answer is stored as it came before anything is booked, then its own price is booked, with a usage and without one
+- [ ] T029 [US1] Move test_mg4048_verb_reply_refused and core.shared_log to the new contract (the answer has its file, no record holds its words, one `answer` line per answer)
+- [ ] T030 [US2] Red test `markTakenBackWhenTheSongIsNotStored` in tests/gui/test_api_verb_route.cpp, then the code: `setApplied(false)` takes the used mark back (src/gui/ai_answer_box.h, ai_answer_box.cpp)
+- [ ] T031 Own tests of MG-5231, MG-5239 and MG-5268 green in the joined tree, then the tests of the areas they touch
+
 ## Phase 6: Plants and polish
 
 - [x] T017 Write plants R1-R7 (plan.md) as patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/ with the test each must turn red; not run here (coordinator's order)
@@ -60,7 +68,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 ## Dependencies
 
-T001 → T002 → (T003, T009, T014 in parallel) → T004/T010 red → T005-T007 → T008 → T011-T012 → T013 → T015 → T016 → T017-T020.
+T001 → T002 → (T003, T009, T014 in parallel) → T004/T010 red → T005-T007 → T008 → T011-T012 → T013 → T015 → T016 → T017-T020. T027 → T028-T030 → T031.
 US2 needs US1's store; US3 needs US1's file.
 
 ## Implementation strategy
