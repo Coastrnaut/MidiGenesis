@@ -1,0 +1,109 @@
+---
+description: "Tasks for MG-5292"
+---
+
+# Tasks: A paid answer that nothing can store is shown, and nothing closes over it without asking
+
+**Input**: Design documents from `specs/5292-mg-5292-paid-answer-shown/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/lost-answer.md, quickstart.md
+
+**Tests**: asked for by the spec (SC-001 to SC-005, FR-013). "Red first" means: the new window cases run red on the sources of 35bed319c2.
+They find the box by its object name, so that they compile against the old code. The core cases read new fields and can't compile against
+the old code; they have no red run of their own, only the plants, which wait for the owner's yes.
+
+**Box rule**: a task is ticked only from an outside reader's written report or a test log, with the source named. No script ticks.
+
+## Phase 1: Setup
+
+- [ ] T001 The owner's yes to the sentences W1 to W6 and P1 in `C:/GIT/MidiGenesis-tmp/closeout/words-5292-g15.md` is noted, with changes taken into `specs/5292-mg-5292-paid-answer-shown/contracts/lost-answer.md`. Until then the code may be written with the drafts, but the part doesn't join.
+- [ ] T002 Outside reader answers `specs/5292-mg-5292-paid-answer-shown/checklists/requirements.md` and `specs/5292-mg-5292-paid-answer-shown/checklists/lost-work.md` item by item; open points go into spec.md or plan.md before T004 begins.
+- [ ] T003 Register the new window test `tests/gui/test_unstored_paid_answer.cpp` in `tests/qt/CMakeLists.txt` beside `test_unstored_action_answer` (links Qt6::Sql, offscreen, `RESOURCE_LOCK qt-offscreen`, TIMEOUT 300), one CTest name `backlog.mg5292.<case>` per case below.
+
+## Phase 2: Foundational (both places need it)
+
+- [ ] T004 `std::string answerForThePerson(const StructuredResponse&)` in `include/midigenesis/ai/provider.h` and `src/ai/provider/provider.cpp`: `text`, or `refusedText` when `text` is empty; then per tool call an empty line, its name and its input as JSON; `contentBlocks` never. Case in `tests/core_standalone/role_loop_resume_check.cpp` "5292 text": words unchanged byte by byte, two calls in order, reasoning left out, empty reply gives an empty text (FR-005).
+
+## Phase 3: User Story 1 - A role's answer that the song can't record is shown (P1)
+
+**Goal**: the Session tab shows the answer in an `AiAnswerBox`. **Independent test**: `ctest -R "backlog\.mg5292\.session"`.
+
+### Tests
+
+- [ ] T005 [P] [US1] Core cases "5292 handed on" in `tests/core_standalone/role_loop_resume_check.cpp`: with tools, without tools (`used` true), cut off by the stream with text; each handed on once with role, text and mock; 0 further requests; the budget figures equal those before this feature (FR-001, FR-011, SC-002).
+- [ ] T006 [US1] Window cases in `tests/gui/test_unstored_paid_answer.cpp`: `sessionAnswerShown` (all text, role named, Copy and Save byte-equal, message W1, no "lost"), `sessionUsedAnswerNotShown` (its changes listed, W2, no box), `sessionUsedAnswerAllRefused` (shown), `sessionOtherModelAnswerShown` (refused-answer record fails; also a read-only folder), `sessionTwoAnswersShown` (W1b, both under their role's title), `sessionNoTextKeepsOldWords` (FR-001, FR-002, FR-004 to FR-006, SC-001, SC-004).
+- [ ] T007 [US1] Change the expected sentence of `answerNotRecorded` in `tests/gui/test_run_controls_stop_sends.cpp` to W1 or W2, whichever its answer brings; nothing else in the case changes.
+
+### Implementation
+
+- [ ] T008 [US1] `oneCall` in `src/ai/provider/toolloop.cpp` keeps `unrecordedAnswer` for every reply whose `answerForThePerson` isn't empty; the usage stays added only for `r.ok`. Adjust the comment of `ToolLoopResult::unrecordedAnswer` in its header.
+- [ ] T009 [US1] `onNotRecorded` in `include/midigenesis/orchestration/durable_role_loops.h` becomes `std::function<void(const NotRecorded&)>` with `role`, `reply`, `text`, `mock`, `used`; both calls in `src/orchestration/durable_role_loops.cpp` (tool loop and `sendRecorded`) fill it; `rolesAskedAgain` still clears it.
+- [ ] T010 [US1] `src/gui/composer_session.{h,cpp}`: the run's note keeps a list of `{role, text, mock, used}` behind its mutex; `any()` and the stop of the run as before; `keepOtherModelAnswer` gets the role, returns an error for a read-only or missing folder, and on failure adds the text to the list, the same role and text once (FR-001).
+- [ ] T011 [US1] `finishRefresh` in `src/gui/composer_session.cpp`: drop entries with `used` and a change of that role made by the model in this run's list; make `unstoredAnswer_` (text, role titles, paid) from the rest; messages W1, W1b, W2, W6 or today's sentence without text (FR-002, FR-006).
+- [ ] T012 [US1] `ComposerSessionPanel` in `src/gui/composer_session.{h,cpp}`: one `AiAnswerBox` above the status label, filled once per new `unstoredAnswer_` with `{text, "session-" + run id, paid, "", true}`, `setUnused()` and the note W5; Delete in the box empties the service's too (FR-004, FR-005, FR-007).
+
+**Checkpoint**: user story 1 can be shown alone.
+
+## Phase 4: User Story 2 - A plan's answer that the song can't store is shown (P1)
+
+**Goal**: the Compose with AI tab shows the plan's text. **Independent test**: `ctest -R "backlog\.mg5292\.plan"`.
+
+### Tests
+
+- [ ] T013 [P] [US2] Core cases "5292 unstored text" in `tests/core_standalone/llm_song_plan_check.cpp` (result refused, repair record refused, failure without text, `receive` that throws) and `tests/core_standalone/plan_continuation_check.cpp` (continuation record refused: the first part; result after a continuation refused: both parts in order; everything stored: empty) (FR-003, SC-001).
+- [ ] T014 [US2] Window cases in `tests/gui/test_unstored_paid_answer.cpp`: `planAnswerShown` (W3, byte-equal copy and save), `planRepairNotRecorded` (first answer shown, 0 further requests), `planContinuationShown` (both parts), `planCancelledAnswerShown` (Cancel while the answer arrives), `planFailureWithoutText` (W4, no box) (FR-003 to FR-006, SC-001, SC-002, SC-004).
+- [ ] T015 [US2] Change expected sentences in `tests/gui/test_ai_song_flow.cpp` where a case reads "could not be stored, so it is not shown"; nothing else in the case changes.
+
+### Implementation
+
+- [ ] T016 [US2] `PlanAsk::unstoredText` in `include/midigenesis/orchestration/llm_song_plan.h`; `SongSessionPlanner::receive` in `src/orchestration/llm_song_plan.cpp` sets it before anything is stored (cut-off part, then this reply's `answerForThePerson`), empties it after a stored result or a recorded repair, keeps the first part after a recorded continuation, and leaves it alone for a failed reply without text.
+- [ ] T017 [US2] `AiSongFlow::onReply` in `src/gui/ai_song_flow.cpp`: one helper for both `receive` calls that also catches `std::exception`; on an error it takes `ask_->unstoredText`, says W3 or W4 and ends the question as today; the text is emptied where `ask_` is set for a new question.
+- [ ] T018 [US2] `AiSongFlowPanel` in `src/gui/ai_song_flow.{h,cpp}`: one `AiAnswerBox` above the status label, `{text, "plan-" + attempt id, paid, "", true}` and `setUnused()` (FR-004, FR-007).
+
+**Checkpoint**: user stories 1 and 2 each work alone.
+
+## Phase 5: User Story 3 - Nothing closes over the answer without asking (P1)
+
+**Goal**: closing and the next request ask first. **Independent test**: `ctest -R "backlog\.mg5292\.(close|next|other)"`.
+
+### Tests
+
+- [ ] T019 [US3] Window cases in `tests/gui/test_unstored_paid_answer.cpp`: `closeAsksSession`, `closeAsksPlan` (one question; Go back keeps window and text; Save, then 0 questions; saved file changed: asked again; Discard closes), `closeAsksBothOnce`, `endOfWindowsSessionAsksNothing` (FR-008, SC-003).
+- [ ] T020 [US3] Window cases in the same file: `nextSessionAsks`, `resumeAsks`, `nextPlanAsks`, `retryAsks` (Go back: 0 requests, no new record in the song, no booking, text still there; Discard: box empty when the request begins), `offlineStartLeavesTheBox` (FR-009, FR-011).
+- [ ] T021 [US3] Window case `otherSongLeavesTheBox` in the same file: new song, another branch, Undo and Redo leave both boxes; case `textIsInNoFile`: no file under the song folder or the test's data folder holds a marker word of the answer (FR-007, FR-010, SC-005).
+
+### Implementation
+
+- [ ] T022 [US3] `ComposerSessionService::setAnswerDropCheck` in `src/gui/composer_session.{h,cpp}`, set by the panel to `mayDrop(Leave::Send)`; asked in `start()` after the check whether saving works and before the consent question (with a model, not resuming), and in `resumeRun()` beside MG-5022's check; status "Nothing was sent. The earlier reply is kept above."; `unstoredAnswer_` is emptied just before `runAsync()` of a start with a model.
+- [ ] T023 [US3] The same question in `clearedToSend` of `src/gui/ai_song_flow.cpp`, after the check for a busy flow and before the brief is saved, for a plan, a new plan and a retry.
+- [ ] T024 [US3] `mayLoseAnswer()` of both panels and their two calls in `MainWindow::closeEvent` (`src/gui/mainwindow.cpp`), after the AI actions and before `mayLoseSessionAnswer()`, not when Windows ends the session, with the tab brought to the front; "Not closed: an answer of the AI is only in this window."
+
+## Phase 6: Polish
+
+- [ ] T025 [P] Rows for the box's controls in the Session tab and the Compose with AI tab in `tools/repo_check/data/ux/capability-map.md`.
+- [ ] T026 [P] User guide paragraph P1 in `docs/guides/ai-composer.md`, after T001.
+- [ ] T027 Plants P1 to P6 of plan.md as patches in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5292/`; `git apply --check` passes. They run only after the owner's own yes; the log then goes beside them.
+- [ ] T028 Red run: the window cases of T006, T014, T019 and T020 on the sources of 35bed319c2; log kept. A case that is green at once is named with its plant.
+- [ ] T029 Green run of quickstart.md steps 2 and 3 on the finished branch; log kept.
+- [ ] T030 The lead renews the generated lists (test audit, interface list, UX inventory) for the names of T003, `answerForThePerson`, `NotRecorded` and `PlanAsk::unstoredText`; proof: their rows at the gated commit.
+
+## Dependencies & Execution Order
+
+- T001 and T002 come first; T002 before T004. T003 before every window case.
+- T004 before T008, T009 and T016.
+- User story 1: T005 to T007, then T008, T009, T010, T011, T012 in this order.
+- User story 2: T013 to T015, then T016, T017, T018. It needs nothing of user story 1.
+- User story 3 needs the box of each place (T012, T018).
+- T025 and T026 at any time after T012 and T018; T027 to T030 last.
+
+## Parallel Example
+
+```text
+T005 (role_loop_resume_check.cpp) and T013 (llm_song_plan_check.cpp, plan_continuation_check.cpp)
+T025 (capability-map.md) and T026 (ai-composer.md)
+```
+
+## Implementation Strategy
+
+Smallest useful step: Phases 1 to 3 (a role's answer is shown, copied, saved). Then user story 2, then user story 3. All three join together:
+without the question at closing, showing the answer is only half of ruling 497. One commit per task or per pair of test and code.
