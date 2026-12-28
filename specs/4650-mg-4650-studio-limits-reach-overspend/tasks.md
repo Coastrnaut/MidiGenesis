@@ -193,8 +193,19 @@ targets touched so far.
 
 ## Phase 9: Second reading of 12-28 (findings 12-14, CHK004)
 
-- [ ] T030 Red first: window cases backlog.mg_4650.window_read_only_after_no_song_verbs (AI verbs session kept with no song, then a song opened read-only, then Ask, Prepare, Send: 0 requests, nothing held, the panel names why), window_read_only_held_connection (a song-flow connection kept while the window had no song folder, so its song could still be written, sends nothing once the held song is opened there read-only; the song flow and Compose too; a window keeps its song, so the way back is the one the refusal names: the other window lets go, and the song opened again sends and is counted) and window_read_only_new_count_words; the words of finding 14 in core_read_only and window_read_only_nothing_paid; red log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red6-run.log
-- [ ] T031 Finding 12: openSongKey() (src/gui/ai_connection.cpp) answers "read-only <id>" for a read-only song; every paid connection of the window asks before each request whether the song shown is read-only here (ProviderChainOptions::songReadOnlyNow, BudgetedProvider::setSongReadOnlyNow, src/gui/mainwindow.cpp); green log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green6-run.log
-- [ ] T032 Finding 13: the AI verbs panel shows the reason the Claude API route keeps (VerbRoute::unavailable, src/gui/ai_verb_panel.cpp); green log as T031
+- [x] T030 Red first: window cases backlog.mg_4650.window_read_only_after_no_song_verbs (AI verbs session kept with no song, then a song opened read-only, then Ask, Prepare, Send: 0 requests, nothing held, the panel names why), window_read_only_held_connection (a song-flow connection kept while the window had no song folder, so its song could still be written, sends nothing once the held song is opened there read-only; the song flow and Compose too; a window keeps its song, so the way back is the one the refusal names: the other window lets go, and the song opened again sends and is counted) and window_read_only_new_count_words; the words of finding 14 in core_read_only and window_read_only_nothing_paid; red log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red6-run.log
+- [x] T031 Finding 12: openSongKey() (src/gui/ai_connection.cpp) answers "read-only <id>" for a read-only song; every paid connection of the window asks before each request whether the song shown is read-only here (ProviderChainOptions::songReadOnlyNow, BudgetedProvider::setSongReadOnlyNow, src/gui/mainwindow.cpp); green log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green6-run.log
+- [x] T032 Finding 13: the AI verbs panel shows the reason the Claude API route keeps (VerbRoute::unavailable, src/gui/ai_verb_panel.cpp); green log as T031
 - [ ] T033 Finding 14: the read-only sentence true for every cause (A48), Start a new count in a read-only window says so, the guide's two sentences (A44); the words in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md and wording-gate-12.md; green log as T031
 - [ ] T034 CHK004: spec.md says how an uncertain request counts (Edge Cases); read only
+
+Note for the reader (12-28, 09:25 EST), in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/: red6-run.log (5 red, each on its own
+check; window_read_only_held_connection red with provider.live_refused: the kept connection reached the adapter, finding 12 itself)
+and red6b-run.log (window_read_only_after_no_song_verbs, after its set-up fix 47f5349f2c, red on 1 request sent by Ask); green6-run.log
+(118 of 118 at w-4783 a3e773d45a, which holds 989ba18381: window_read_only_held_connection's second half had attached a second song
+to a window that already had one and was repaired, its first half, the one that was red, unchanged) and green6b-run.log;
+area6-run.log (1995 of 1997: core.mcp_usability_standalone and core.mcp_authoring_standalone red only because test-temp's lane
+folders had been emptied to free disk; area6b-run.log after the folders were made again: both pass). test_held_folder passes in
+area6 with its repair bd267aefa5. T033's tests are green in green6; its guide sentences are text for the reader. T020 stays open:
+the build token refuses a full build outside an integ-* or perf-* folder, so `agent-ninja-product` is left to the integration
+build and the gate.
