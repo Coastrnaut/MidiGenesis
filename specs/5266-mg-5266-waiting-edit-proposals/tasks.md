@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [ ] T005 Red: the test file on `20479b7e12` with the address checker, each case alone; the output is kept in red-20479b7e12.txt in this folder (FR-005, SC-001). Done: 2 of 2 red, at mainwindow.cpp:3260 and develop_idea_panel.cpp:243; [red-20479b7e12.txt](red-20479b7e12.txt)
-- [ ] T006 Green: 20 repeats on this branch without the checker and 20 with it (SC-002); the time without it (SC-003). Done on macOS: 20 of 20 and 20 of 20; 0.6 s
+- [ ] T006 Green: 20 repeats on this branch without the checker and 20 with it (SC-002); the time without it (SC-003). Done on macOS: 20 of 20 and 20 of 20; 0.6 s; [green-macos.txt](green-macos.txt)
 - [ ] T007 No program file differs: `git diff --stat` of this feature's commits names only tests/ and this folder (FR-006)
 - [ ] T008 Windows and Linux: the lead's gate (not possible on the Mac)
 

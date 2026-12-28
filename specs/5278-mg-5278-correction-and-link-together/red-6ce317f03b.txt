@@ -29,3 +29,10 @@ FAIL!  : TestInlineCorrectionPanel::pressedAgainAfterAFailedWrite() Compared val
    Loc: [tests/gui/test_inline_correction_panel.cpp(92)]
 PASS   : TestInlineCorrectionPanel::cleanupTestCase()
 Totals: 3 passed, 1 failed, 0 skipped, 0 blacklisted, 15ms
+
+== Added after the outside reading: the two-window cases, same program, same day (the lines of the other cases are as above)
+CHECK failed: twoWindows(false, 0, alone) && alone == 2 (tests/core_standalone/mg5278_correction_link_check.cpp:121)
+CHECK failed: a.ok() && a.value().request == request.id && a.value().parent == w.parent.recordHash (tests/core_standalone/mg5278_correction_link_check.cpp:110)
+CHECK failed: twoWindows(true, 0, alone) && alone == 1 (tests/core_standalone/mg5278_correction_link_check.cpp:128)
+FAIL: twoWindowsStoreTheSameChild
+FAIL: twoWindowsLinkTheSameOlderChild

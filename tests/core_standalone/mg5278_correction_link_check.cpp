@@ -3,6 +3,7 @@
 // gets it on a repeat. Each commit fails once in turn, with the memory store's own hooks. No provider, no network.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <functional>
 #include <string>
 
 #include "midigenesis/orchestration/inline_correction.h"
@@ -65,6 +66,69 @@ struct World {
     std::size_t requests() { return correctionRequests(song, task()).take().size(); }
     bool everyChildLinked() { return candidates() == 1 + links().size(); }
 };
+
+// The same song in a second window: forwards everything to the given store and counts its writes. Just before the write with the
+// number `before` it runs `meanwhile`, once: what the other window does in that moment.
+class SecondWindowStore final : public ws::WorkspaceStore {
+public:
+    explicit SecondWindowStore(ws::WorkspaceStore& song) : song_(song) {}
+    Result<std::unique_ptr<ws::StoreReader>> read() override { return song_.read(); }
+    Result<std::unique_ptr<ws::StoreTransaction>> write() override {
+        if (++writes == before) meanwhile();
+        return song_.write();
+    }
+    bool readOnly() const override { return song_.readOnly(); }
+
+    int writes = 0;
+    int before = 0;  // 0: never
+    std::function<void()> meanwhile;
+
+private:
+    ws::WorkspaceStore& song_;
+};
+
+// Two windows store the same correction. B does it as a whole just before A's last write: that of the new child with its link, or,
+// where an unlinked child lies in the song, that of its link. `before` 0: A alone, to count its writes.
+bool twoWindows(bool olderChild, int before, int& writes) {
+    World w;
+    const auto request = w.request().take();
+    std::string older;
+    if (olderChild) older = w.storeUnlinked(2, World::maker()).take().recordHash;
+    SecondWindowStore storeA(w.store);
+    auto windowA = ws::WorkspaceService::open(storeA).take();
+    const auto store = [&](ws::WorkspaceService& window) {
+        return storeCorrectionCandidate(window, w.ids, request.id, w.raised(2), World::maker(), ws::UtcTime{w.now});
+    };
+    std::string byB;
+    storeA.writes = 0;
+    storeA.before = before;
+    storeA.meanwhile = [&] {
+        if (const auto b = store(w.song); b.ok()) byB = b.value().stored.recordHash;
+    };
+    const auto a = store(windowA);
+    writes = storeA.writes;
+    CHECK(a.ok() && a.value().request == request.id && a.value().parent == w.parent.recordHash);
+    CHECK(before == 0 || byB == a.value().stored.recordHash);
+    CHECK(!olderChild || older == a.value().stored.recordHash);
+    const auto links = w.links();
+    CHECK(links.size() == 1 && links[0].child == a.value().stored.recordHash && links[0].request == request.id);
+    CHECK(w.candidates() == 2 && w.requests() == 1);
+    return true;
+}
+
+bool twoWindowsStoreTheSameChild() {
+    int alone = 0, both = 0;
+    CHECK(twoWindows(false, 0, alone) && alone == 2);  // the version, then the child with its link
+    CHECK(twoWindows(false, alone, both) && both == alone + 1);  // A looks again
+    return true;
+}
+
+bool twoWindowsLinkTheSameOlderChild() {
+    int alone = 0, both = 0;
+    CHECK(twoWindows(true, 0, alone) && alone == 1);  // the link
+    CHECK(twoWindows(true, alone, both) && both == alone);
+    return true;
+}
 
 // The commit after `through` good ones fails; the button is pressed again. `done`: there was no such commit any more.
 bool writeFails(int through, bool& done) {
@@ -188,7 +252,9 @@ MG_TEST_MAIN(mg5278_correction_link_check) {
     int failed = 0;
     for (const Case& c : {Case{"eachWriteFailsOnce", eachWriteFailsOnce}, Case{"storedAlthoughAFailureWasReported", storedAlthoughAFailureWasReported},
                           Case{"olderUnlinkedChildGetsItsLink", olderUnlinkedChildGetsItsLink}, Case{"otherCandidatesAreNoCorrection", otherCandidatesAreNoCorrection},
-                          Case{"openRequestIsReused", openRequestIsReused}, Case{"revisionsKeepTheirOwnRequest", revisionsKeepTheirOwnRequest}}) {
+                          Case{"openRequestIsReused", openRequestIsReused}, Case{"revisionsKeepTheirOwnRequest", revisionsKeepTheirOwnRequest},
+                          Case{"twoWindowsStoreTheSameChild", twoWindowsStoreTheSameChild},
+                          Case{"twoWindowsLinkTheSameOlderChild", twoWindowsLinkTheSameOlderChild}}) {
         const bool ok = c.run();
         std::printf("%s: %s\n", ok ? "PASS" : "FAIL", c.name);
         failed += ok ? 0 : 1;

@@ -43,6 +43,8 @@ Answered by the author with the recommended, reversible default (autonomous run)
    candidate without its link.
 2. **Given** that failure, **When** the person tries the same correction again, **Then** it succeeds: one corrected candidate,
    one link, one request.
+3. **Given** the same song open in two windows, **When** the second one stores the same correction as a whole just before the first
+   one stores it, **Then** both report success with the same corrected candidate, and the song holds it once, with one link and one request.
 
 ---
 
@@ -58,6 +60,8 @@ Answered by the author with the recommended, reversible default (autonomous run)
    words, **Then** that child gets its link and is shown as the correction; no second candidate is stored.
 2. **Given** a candidate that isn't a correction and has the same notes, **When** a correction leads to these notes, **Then** it
    is refused as today and no link is made.
+3. **Given** a song with an unlinked child, open in two windows, **When** the second one links it just before the first one does,
+   **Then** both report success with that child, and it has one link.
 
 ---
 
@@ -107,10 +111,14 @@ requests were stored for it by earlier tries, the link names the one it was made
   a normal candidate. A provider is never asked again because of this change.
 - A provider's own candidate that was stored after the request, by the same model and with exactly the same notes, can't be told
   from an unlinked correction. It would get the link. The person then gets the notes that they asked for, instead of a refusal.
+- An unlinked correction of another original, on the same base, by the same maker and with the same notes, would be linked to the
+  original of this request. Its record doesn't say which original it was made from.
+- The words of the requests aren't compared for an old child, so its link can name an open request with other words.
+- In all three cases nothing is lost: the lineage list shows one line that is wrong.
 
 ### Key Entities
 
-- **Request**: the person's wish: the original, bars, tracks, words. **Open**: no link names it.
+- **Request**: the person's wish: the original, bars, tracks, words. **Open**: no link names it and no saved revision owns it.
 - **Child**: the corrected candidate. **Link**: original, child and request.
 
 ## Success Criteria *(mandatory)*

@@ -22,9 +22,10 @@
 
 ## Phase 3: Proof
 
-- [ ] T011 Green: T002 to T005; `core.inline_correction` and `core.revision_request` unchanged and green (FR-007, SC-001 to SC-004). Done on macOS: 6 of 6, the panel 2 of 2, both existing checks green
-- [ ] T012 Core and full suites on macOS
+- [ ] T011 Green: T002 to T005; `core.inline_correction` and `core.revision_request` unchanged and green (FR-007, SC-001 to SC-004). Done on macOS: 6 of 6, the panel 2 of 2, both existing checks green; with T014 8 of 8; [green-macos.txt](green-macos.txt)
+- [ ] T012 Core and full suites on macOS. Done: core 3224 of 3224, full 5676 of 5678, the two red ones not from this feature; [green-suites-2e084f4631.txt](green-suites-2e084f4631.txt)
 - [ ] T013 Windows and Linux: the lead's gate (not possible on the Mac)
+- [ ] T014 [US1] [US2] Two windows, in tests/core_standalone/mg5278_correction_link_check.cpp: the second one stores the whole correction just before the first one's last write, for a new child and for an older unlinked one (FR-006). Added after the outside reading. Done: red on `6ce317f03b`, green here
 
 ## Dependencies
 
