@@ -164,6 +164,18 @@ std::string lockChangeText(const Composition& before, const Composition& after, 
     return out.empty() ? out : "; this change " + out;
 }
 
+// MG-4688: the locked material as a person knows it: a chord by its name and bar, not by its number in the list.
+std::string materialText(const Composition& before, const std::vector<std::string>& violations) {
+    std::string out;
+    for (const auto& v : violations) {
+        const std::size_t i = v.rfind("chord:", 0) == 0 ? std::stoul(v.substr(6)) : before.chords.size();
+        out += (out.empty() ? "" : ", ") +
+               (i < before.chords.size() ? "chord " + before.chords[i].symbol + " in bar " + std::to_string(before.timeMap.tickToBar(before.chords[i].start).bar + 1)
+                                         : describeLockViolations(before, {v}));
+    }
+    return out;
+}
+
 Status refuse(const char* code, std::string message) { return Status::fail(code, std::move(message)); }
 
 }  // namespace
@@ -195,6 +207,8 @@ std::set<std::string> lockNames(const Composition& song) {
     std::set<std::string> out;
     for (const auto& k : lockKeys(orch::lockSummaryOf(song)))
         if (!isIdentityKey(k)) out.insert(k);
+    for (std::size_t i = 0; i < song.chords.size(); ++i)  // MG-4688: lockKeys holds no chords
+        if (song.chords[i].locked) out.insert("chord:" + std::to_string(i));
     return out;
 }
 
@@ -229,7 +243,7 @@ Status checkLockRule(const Composition& before, const Composition& changed, cons
     if (step == LockStep::GoingBack) {
         if (auto v = orch::lockViolations(before, withLockMarksOf(after, before)); !v.empty())
             // Owner wording (MG-4688, draft).
-            return refuse("ws.service.locked", "going back would change locked material: " + describeLockViolations(before, v) +
+            return refuse("ws.service.locked", "going back would change locked material: " + materialText(before, v) +
                                                    "; unlock it first, then go back; nothing was stored");
         return okStatus();  // not asked how locked bars are heard when going back (MG-3561)
     }

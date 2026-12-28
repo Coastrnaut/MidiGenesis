@@ -351,6 +351,10 @@ std::string lockText() {
     SG_CHECK(ws::lockNames(c).empty());
     c.tracks[0].locked = true;
     SG_CHECK(ws::lockNamesText(ws::lockNames(c)) == c.tracks[0].name);
+    c.tracks[0].locked = false;
+    c.chords.assign(2, ChordEvent{});
+    c.chords[1].locked = true;
+    SG_CHECK(ws::lockNamesText(ws::lockNames(c)) == "chord 2");  // MG-4688: a locked chord is named too
     SG_CHECK(ws::lockNamesText({"track:LEAD", "section:B", "chord:0", "note:7", "note:9", "region:x"}) == "chord 1, section B, LEAD, 2 notes, 1 region");
     return {};
 }

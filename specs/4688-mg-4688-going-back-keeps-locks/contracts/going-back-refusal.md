@@ -9,6 +9,7 @@
 | agent | lock summary changes | refused `ws.service.not_permitted` (unchanged) |
 
 Message (owner wording, draft), by kind (research recheck 2026-12-25):
+A locked chord is named by its symbol and bar ("chord G in bar 3").
 - restore: `going back would change locked material: <material>; unlock it first, then restore again; nothing was stored`
 - undo: `going back would change locked material: <material>; this step cannot be undone while it is locked; to go
   further back, unlock it and restore the version you want from History; nothing was stored`
