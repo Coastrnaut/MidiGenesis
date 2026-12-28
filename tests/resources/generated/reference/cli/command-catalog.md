@@ -8757,6 +8757,12 @@ Parameter schema:
     },
     "overwrite": {
       "type": "boolean"
+    },
+    "replace_changed": {
+      "description": "comma-separated album file names changed since the last export that --overwrite may replace",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [

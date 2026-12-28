@@ -787,7 +787,7 @@ class api:
 
     @staticmethod
     def album_export(client, *words, album_revision: str = None, out: str = None, overwrite: bool = None,
-                     **host) -> Result:
+                     replace_changed: str = None, **host) -> Result:
         return client.call("album export", *words, **given(locals()))
 
     @staticmethod
