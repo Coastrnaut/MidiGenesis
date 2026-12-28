@@ -294,7 +294,7 @@ int readOnly() {
     CHECK(!r.ok && r.failure.code == kSongReadOnlyCode && w.inner.sends == 0);
     CHECK(r.failure.message == songReadOnlyText());
     CHECK(r.failure.message == "this song is open read-only in this window, so what a paid request uses could not be counted for it; nothing was sent. "
-                               "Send from the window that can write the song, or close that window and open the song again here");
+                               "If another window has the song open, send from there, or close it there. Then open the song again here so that it can be changed");
     CHECK(count->totals().requestsSent == 0);  // nothing held
     CHECK(w.budget.readOnlyRefusal() && w.budget.readOnlyRefusal()->code == kSongReadOnlyCode);
     CHECK(stricterLimits(BudgetLimits{}, l).songReadOnly == l.songReadOnly && stricterLimits(l, BudgetLimits{}).songReadOnly == l.songReadOnly);

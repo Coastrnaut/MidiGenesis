@@ -32,6 +32,10 @@
 #include "settings_window.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "ai_verb_panel.h"
+#include "ai_verb_transport.h"
+#include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/verbs.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -40,6 +44,9 @@ using namespace mgtest;
 namespace {
 
 constexpr const char* kStudioPage = "The limit is set in the Provider studio (Cost and budget)";
+// Finding 14 (A48): true also when the person chose Open read-only or the song file is damaged.
+constexpr const char* kReadOnlyWayOut =
+    "If another window has the song open, send from there, or close it there. Then open the song again here so that it can be changed";
 
 ai::StructuredRequest request() {
     ai::StructuredRequest r;
@@ -122,6 +129,9 @@ private slots:
     void clockBehindRefused();
     void readOnlyNothingPaid();
     void readOnlyFreeGoes();
+    void readOnlyAfterNoSongVerbs();
+    void readOnlyHeldConnection();
+    void readOnlyNewCountWords();
     void scopeWords();
     void scopeDateOfSelectedWay();
     void rowsProfileFallback();
@@ -427,7 +437,7 @@ void TestMg4650SongLimits::readOnlyNothingPaid() {
     QVERIFY2(s.w->document()->workspaceReadOnly(), "precondition: the second window has the song open read-only");
     const QString said = send(s);
     QVERIFY2(said.startsWith("budget.song_read_only: this song is open read-only in this window") &&
-                 said.contains("Send from the window that can write the song, or close that window and open the song again here"),
+                 said.contains(kReadOnlyWayOut),
              qPrintable(said));
     (void)s.compose();  // Generate > Compose with "plan with a model"
     QCOMPARE(s.requests.count(), 1);  // nothing left the read-only window
@@ -472,6 +482,103 @@ void TestMg4650SongLimits::readOnlyFreeGoes() {
     QVERIFY2(p.requests.count() == 2, qPrintable(checked));  // Check status was sent from the read-only window
     p.w.reset();
     p.w = std::move(holder);
+}
+
+// Finding 12: Ask in the AI verbs, its connection kept from a time when no song was open (New song with AI up to the preview),
+// and then a song opened read-only: nothing is sent, nothing is held, and the panel names why (finding 13).
+static QString askByVerb(StudioWindow& s) {
+    auto* connection = findStudioAiConnection(s.w.get());
+    if (!connection) return "no connection";
+    connection->setVerbApiConsentRunner([](const ai::apiroute::Preview&, const QString&) { return true; });
+    ws::WorkspaceService* song = s.w->document()->workspaceService();
+    if (!song) return "no song";
+    AiVerbPanel panel(*song, "main");
+    panel.setVerb(ai::verbs::Verb::Ask);
+    panel.setSentence("which key is this song in?");
+    if (panel.prepare() && panel.confirmSend()) (void)QTest::qWaitFor([&panel] { return !panel.busy(); }, 20000);
+    return panel.statusText() + QStringLiteral(" | ") + panel.backendText();
+}
+void TestMg4650SongLimits::readOnlyAfterNoSongVerbs() {
+    StudioWindow holder;
+    holder.open(paid(5));
+    if (QTest::currentTestFailed()) return;
+    StudioWindow s;
+    Start noSong = paid(5);
+    noSong.workspace = false;
+    s.open(noSong);
+    if (QTest::currentTestFailed()) return;
+    auto* connection = findStudioAiConnection(s.w.get());
+    QVERIFY(connection);
+    connection->setVerbApiConsentRunner([](const ai::apiroute::Preview&, const QString&) { return true; });
+    QCOMPARE(connection->buildVerbApiRoute(), QString());  // the AI verbs' connection, kept
+    QVERIFY(s.w->document()->attachWorkspace(holder.d.filePath(QStringLiteral("song.mgworkspace"))).ok());
+    QVERIFY2(s.w->document()->workspaceReadOnly(), "precondition: the other window holds the song");
+    const QString said = askByVerb(s);
+    QVERIFY2(s.requests.count() == 0, qPrintable(said));  // planted (the kept connection): the song's text reached the MOCK
+    QVERIFY2(said.contains("this song is open read-only in this window") && said.contains(kReadOnlyWayOut), qPrintable(said));
+    QVERIFY2(!said.contains("No AI connected"), qPrintable(said));
+    QCOMPARE(int(holder.songRecord().size()), 0);
+}
+
+// Finding 12, the check at the moment of sending: a connection taken while no song was open, or while the song could be written,
+// sends nothing once the song shown is read-only here, whatever connection is used; Compose and the song flow too. Back to a song
+// that can be written, it sends again.
+void TestMg4650SongLimits::readOnlyHeldConnection() {
+    StudioWindow holder;
+    holder.open(paid(5));
+    if (QTest::currentTestFailed()) return;
+    const QString held = holder.d.filePath(QStringLiteral("song.mgworkspace"));
+    StudioWindow s;
+    Start noSong = paid(5);
+    noSong.workspace = false;
+    s.open(noSong);
+    if (QTest::currentTestFailed()) return;
+    const auto kept = findStudioAiConnection(s.w.get())->songConnection();
+    QVERIFY2(kept.provider, qPrintable(kept.unavailable));
+    QVERIFY(s.w->document()->attachWorkspace(held).ok());
+    QVERIFY(s.w->document()->workspaceReadOnly());
+    const auto r = kept.provider->send(request());
+    QVERIFY2(!r.ok && r.failure.code == "budget.song_read_only", r.failure.code.c_str());
+    QVERIFY2(send(s).startsWith("budget.song_read_only: "), "the song flow's connection now");
+    (void)s.compose();
+    QCOMPARE(s.requests.count(), 0);
+    QCOMPARE(int(holder.songRecord().size()), 0);
+
+    StudioWindow t;  // writable, then read-only, then writable again
+    t.open(paid(5));
+    if (QTest::currentTestFailed()) return;
+    const QString own = t.d.filePath(QStringLiteral("song.mgworkspace"));
+    const auto writable = findStudioAiConnection(t.w.get())->songConnection();
+    QVERIFY(writable.provider);
+    QCOMPARE(send(t), QStringLiteral("answered"));
+    QVERIFY(t.w->document()->attachWorkspace(held).ok());
+    QVERIFY(t.w->document()->workspaceReadOnly());
+    const auto r2 = writable.provider->send(request());
+    QVERIFY2(!r2.ok && r2.failure.code == "budget.song_read_only", r2.failure.code.c_str());
+    QVERIFY2(send(t).startsWith("budget.song_read_only: "), "the song flow's connection now");
+    QCOMPARE(t.requests.count(), 1);
+    QVERIFY(t.w->document()->attachWorkspace(own).ok());
+    QVERIFY(!t.w->document()->workspaceReadOnly());
+    QCOMPARE(send(t), QStringLiteral("answered"));
+    QCOMPARE(t.requests.count(), 2);
+}
+
+// Finding 14: Start a new count in a window that has the song read-only says so, and changes nothing.
+void TestMg4650SongLimits::readOnlyNewCountWords() {
+    StudioWindow holder;
+    holder.open(paid(5));
+    if (QTest::currentTestFailed()) return;
+    StudioWindow s;
+    Start noSong = paid(5);
+    noSong.workspace = false;
+    s.open(noSong);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(s.w->document()->attachWorkspace(holder.d.filePath(QStringLiteral("song.mgworkspace"))).ok());
+    QVERIFY(s.w->document()->workspaceReadOnly());
+    auto* page = s.w->providerStudio();
+    page->findChild<QPushButton*>("studioNewCount")->click();
+    const QString said = page->findChild<QLabel*>("studioNewCountSays")->text();
+    QCOMPARE(said, QStringLiteral("This song is open read-only in this window, so its count can't be started again here. Nothing was changed."));
 }
 
 // Ruling 480 (1): the pages say what counts now; "per session" is gone from the limits.
