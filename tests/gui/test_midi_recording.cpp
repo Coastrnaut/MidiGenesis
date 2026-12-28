@@ -557,7 +557,7 @@ private slots:
         s.press("actionRecord");
         QVERIFY(s.doc->apply("delete track", [](Composition& c) { c.tracks.erase(c.tracks.begin()); return okStatus(); }));
         s.arm(s.bass);
-        QCOMPARE(refused("The track \"Piano\" is no longer in the song. The recording waits"), QString());
+        QCOMPARE(refused("The track \"Piano\" is no longer in the song. The recording waits: bring the track back with Undo or Redo, or arm another one"), QString());
         s.doc->undo();
         QCOMPARE(keptNow(), QString());
         // The track is locked, then unlocked.
@@ -614,7 +614,7 @@ private slots:
         s.click("takeKeep");
         QCOMPARE(json(s.doc), before);
         QCOMPARE(s.rec->pendingTake().size(), std::size_t(3));
-        QVERIFY2(s.said().contains("The track \"Lead\" is no longer in the song. The recording waits"), qPrintable(s.said()));
+        QVERIFY2(s.said().contains("The track \"Lead\" is no longer in the song. The recording waits: bring the track back with Undo or Redo, or arm another one"), qPrintable(s.said()));
         // The way on that the text names: nothing is written before Keep is pressed again.
         QVERIFY(s.shown("takeUseArmed"));
         s.click("takeUseArmed");
