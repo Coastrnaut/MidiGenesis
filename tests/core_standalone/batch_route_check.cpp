@@ -202,6 +202,7 @@ void collects() {
         check(b.sender.collect("batch-1").pending && b.ledger.attempts().empty(), "still working: nothing booked");
         StructuredResponse failed;
         failed.failure = makeFailure(FailureKind::ServerError, "http.500", "error", 500);
+        failed.failure.knownFree = true;  // MG-5240: as the route marks it at Claude's own address
         b.route.answer = {true, true, {{"b", failed}, {"a", batch::answer("bar one")}}, ""};
         const auto c = b.sender.collect("batch-1");
         check(c.ok && c.items.size() == 3, "US2-10 collected");

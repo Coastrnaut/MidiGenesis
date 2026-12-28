@@ -18,6 +18,7 @@
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/core/fs.h"
@@ -36,6 +37,8 @@ Error bad(const std::string& code, const std::string& message) { return Error{co
 std::int64_t nowMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
 }
+
+std::int64_t recordTime(const Options& o) { return o.nowForTest ? o.nowForTest() : nowMs(); }
 
 std::int64_t ceilMicros(double usd) {
     if (!(usd >= 0) || !std::isfinite(usd)) return -1;
@@ -244,6 +247,18 @@ Decided decidedAbout(const CostRecord& record) {
     return out;
 }
 
+// MG-5240: the time of a decision to start a new record: after every call that the record is started with, also when the computer's
+// clock was set back since. A call that is made later is never dated before it (sendImpl). A number that is no time is left out.
+std::int64_t decisionTime(const Options& o, const KnownCalls& calls, const Decided& earlier) {
+    std::int64_t at = std::max(recordTime(o), earlier.at);
+    const auto after = [&at](std::int64_t call) {
+        if (call < INT64_C(999999999999999)) at = std::max(at, call + 1);
+    };
+    for (const auto& c : calls.booked) after(c.at);
+    for (const auto& c : calls.dated) after(c.first);
+    return at;
+}
+
 // Calls that the list names and the record doesn't hold: the record lost lines, or an older copy was put back.
 struct MissingCalls {
     int calls = 0;
@@ -370,23 +385,11 @@ std::string usd(std::int64_t micros) {
 std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros}, {})); }
 
 // What the journal books for a failed answer (MG-1079 settle outcomes).
+// MG-5240: nothing exactly when the shared rule says so or when the request never left; otherwise the worst case stays held.
 SettleOutcome settleFor(const ProviderFailure& f) {
-    switch (f.kind) {
-        case FailureKind::SpendLimit: return SettleOutcome::SpendRefused;
-        case FailureKind::RateLimited: return SettleOutcome::RateLimited;
-        case FailureKind::Offline:
-        case FailureKind::PolicyRefused:
-        case FailureKind::ConsentRequired:
-        case FailureKind::CredentialMissing:
-        case FailureKind::RemoteFallbackRefused:
-        case FailureKind::LimitExceeded:
-        case FailureKind::Unsupported: return f.httpStatus == 0 ? SettleOutcome::NotSent : SettleOutcome::Uncertain;
-        case FailureKind::InvalidRequest:
-        case FailureKind::Authentication:
-        case FailureKind::Permission:
-        case FailureKind::NotFound: return f.httpStatus >= 400 || f.httpStatus == 0 ? SettleOutcome::NotSent : SettleOutcome::Uncertain;
-        default: return SettleOutcome::Uncertain;
-    }
+    if (keyRingCostWithoutUsage(f) != KeyRingCost::Release && !failedBeforeSending(f)) return SettleOutcome::Uncertain;
+    if (f.kind == FailureKind::SpendLimit) return SettleOutcome::SpendRefused;
+    return f.kind == FailureKind::RateLimited ? SettleOutcome::RateLimited : SettleOutcome::NotSent;
 }
 
 }  // namespace
@@ -1019,14 +1022,14 @@ Status ApiVerbRoute::startNewCostRecord(const fs::path& file) {
     if (record == records.end()) return bad("route.api.cost_record", "this cost record is not one of the Claude API's; nothing was changed");
     const guard::Look l = lookAtCostRecord(o_, *record);
     if (l.usable()) return okStatus();  // it was put back meanwhile: it counts
-    if (const Decided decided = decidedAbout(*record); !decided.readable)
-        return bad("route.api.cost_record", decisionsUnreadable(*record, "the cost record", decided.reason));
+    const Decided earlier = decidedAbout(*record);
+    if (!earlier.readable) return bad("route.api.cost_record", decisionsUnreadable(*record, "the cost record", earlier.reason));
     const StillKnown known = stillKnown(o_, *record);
     const bool there = l.state != guard::State::Gone;
     if (auto s = guard::recordDecision(file, "start_new_cost_record",
                                        Json(JsonObject{{"file_was", there ? "unreadable" : "missing"}, {"reason", l.reason}, {"booked_micros", known.micros},
                                                        {"no_longer_counted", known.lost}}),
-                                       nowMs());
+                                       decisionTime(o_, callsOf(o_, *record), earlier));
         !s.ok())
         return s;
     if (there)
@@ -1259,7 +1262,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         rl["resend_of"] = resend->callId;
         rl["call"] = Json(call);
         rl["id"] = id;
-        rl["at"] = Json(nowMs());
+        rl["at"] = Json(recordTime(o_));
         // MG-4776: checked again under the record's lock; another window may have used the key since the check above.
         auto s = appendRecordLine(calls, [&]() -> Result<std::string> {
             if (const auto no = resendRefusal(o_.folder, calls, resend->callId, resend->key)) return bad(no->first, no->second);
@@ -1291,7 +1294,8 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
     if (!songStored) open["no_stored_song"] = true;  // ruling 450: listed at every opening of any song until settled
-    open["at"] = Json(nowMs());
+    // MG-5240: never before the last decision about this record (decisionTime), or the call would count as one that it started with.
+    open["at"] = Json(std::max(recordTime(o_), decidedAbout(own).at));
     if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one
         (void)j.settle(reservation.value(), SettleOutcome::NotSent, 0, id);
         return refuse("route.api.record_unwritable", "the call record could not be written (" + s.error().code + "); nothing was sent");
@@ -1321,6 +1325,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         const CostEstimate asked = estimateCost(r.usage, o_.prices, o_.model);
         if (!out.costMicros && asked.known && ceilMicros(asked.amount) > pv.value().worstMicros) booked = ceilMicros(asked.amount);
         else booked = out.costMicros;
+    } else if (const CostEstimate more = worstCaseWith(preflightEstimate(req, o_.prices, o_.model), r.usage, o_.prices, o_.model).cost;
+               more.known && ceilMicros(more.amount) > pv.value().worstMicros) {
+        booked = ceilMicros(more.amount);  // MG-5240: a count that could be read shows that it cost more than the reservation
     }
     // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
     // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
@@ -1368,7 +1375,8 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     } else {
         out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
         out.failureText = r.failure.message;
-        settle = nothingLeft && r.failure.kind == FailureKind::Cancelled ? SettleOutcome::NotSent : settleFor(r.failure);
+        settle = settleFor(r.failure);
+        const bool spendRefused = r.failure.kind == FailureKind::SpendLimit;  // MG-5240: stops the verbs, also when its cost stays held
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
         // charged when its cost is known, not as uncertain.
         // MG-4969: and so was the answer of another model.
@@ -1380,7 +1388,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         // the list), and the call then ended as a failure of its own, for example MG-4227's watch aborting it
         // (net.uncertain_delivery): the window names the setting, with the transport's words after it. Booked as before.
         std::string why;
-        if (stoppedBySettings && settle != SettleOutcome::SpendRefused) {
+        if (stoppedBySettings && !spendRefused) {
             std::lock_guard<std::mutex> l(m_);
             why = retiredWhy_;
         }
@@ -1389,7 +1397,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             out.outcome = "cancelled";
             out.failureText = r.failure.message.empty() ? why : why + " (" + out.failureCode + ": " + r.failure.message + ")";
             out.failureCode = "route.api.stopped_by_settings";
-        } else if (settle == SettleOutcome::SpendRefused) {
+        } else if (spendRefused) {
             out.outcome = "spend_refused";
             std::lock_guard<std::mutex> l(m_);
             stopped_ = true;
@@ -1400,12 +1408,12 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     }
     // MG-4969: once for every way above. Usage means that an answer came and was paid for, so it counts, whatever became of it:
     // what it cost when that is more than the reservation, else the reservation.
-    if (r.usage.reported && r.usage.inputTokens + r.usage.outputTokens > 0) {
-        if (settle == SettleOutcome::NotSent || settle == SettleOutcome::RateLimited) settle = SettleOutcome::Uncertain;
-        if (settle == SettleOutcome::Uncertain && booked && *booked > pv.value().worstMicros) {
-            settle = SettleOutcome::Charged;
-            charge = *booked;
-        }
+    if (r.usage.reported && namesTokens(r.usage)) {
+        if (settle == SettleOutcome::NotSent || settle == SettleOutcome::RateLimited || settle == SettleOutcome::SpendRefused) settle = SettleOutcome::Uncertain;
+    }
+    if (settle == SettleOutcome::Uncertain && booked && *booked > pv.value().worstMicros) {
+        settle = SettleOutcome::Charged;
+        charge = *booked;
     }
     (void)j.settle(reservation.value(), settle, charge, id);  // MG-4833: never the booking of another call with the same reservation name
 
@@ -1425,7 +1433,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     close["cost_micros"] = out.costMicros ? Json(*out.costMicros) : more ? Json(*booked) : Json();
     if (more) close["cost_unknown"] = true;
     close["request_id"] = r.requestId;
-    close["at"] = Json(nowMs());
+    close["at"] = Json(recordTime(o_));
     RecordAppendOptions ao;
     if (failNextClose_) {
         ao.append.failAt = platform::AppendFault::Open;

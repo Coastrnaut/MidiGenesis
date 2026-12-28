@@ -472,6 +472,54 @@ void spendCase() {
     EXPECT(ls.size() == 4 && ls[3]["outcome"].asString() == "spend_refused" && ls[2]["key_label"].asString() == "studio");
 }
 
+// MG-5240: what the journal holds after an error without usage, and that the words and the stop after a spend error stay. A rate or
+// billing error inside an answer that had started has no error status (ai::MessageStreamAccumulator).
+void costWithoutUsageCase() {
+    struct Case {
+        const char* what;
+        FailureKind kind;
+        const char* code;
+        int status;
+        bool knownFree, held;
+        const char* outcome;
+    };
+    for (const Case& c : {Case{"billing", FailureKind::SpendLimit, "claude.billing_error", 402, false, false, "spend_refused"},
+                          Case{"billing inside the answer", FailureKind::SpendLimit, "claude.billing_error", 0, false, true, "spend_refused"},
+                          Case{"billing with a server's status", FailureKind::SpendLimit, "claude.billing_error", 500, false, true, "spend_refused"},
+                          Case{"the key ring's own refusal", FailureKind::SpendLimit, "keyring.cap", 0, false, false, "spend_refused"},
+                          Case{"rate limit", FailureKind::RateLimited, "claude.rate_limit_error", 429, false, false, "failed"},
+                          Case{"rate limit inside the answer", FailureKind::RateLimited, "claude.rate_limit_error", 0, false, true, "failed"},
+                          Case{"credential inside the answer", FailureKind::Authentication, "claude.authentication_error", 0, false, true, "failed"},
+                          Case{"too long, 400", FailureKind::ContextExhausted, "claude.invalid_request_error", 400, true, false, "failed"},
+                          Case{"too long, 413", FailureKind::ContextExhausted, "claude.request_too_large", 413, false, false, "failed"},
+                          Case{"an unclear 400", FailureKind::InvalidRequest, "http.400", 400, false, true, "failed"},
+                          Case{"422", FailureKind::InvalidRequest, "http.422", 422, false, true, "failed"}}) {
+        const fs::path d = freshDir("cost_without_usage");
+        auto p = std::make_shared<ScriptProvider>();
+        auto reply = failReply(c.kind, c.code, c.status);
+        reply.failure.knownFree = c.knownFree;
+        p->script = {reply, okReply("next")};
+        const std::int64_t worst = make(p, options(d))->preview(kText).value().worstMicros;
+        auto r = make(p, options(d, worst * 3 / 2));  // room for one worst case, not for two
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome out = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        const bool stops = std::string(c.outcome) == "spend_refused";
+        const auto totals = BudgetJournal::readTotalsNoWrite(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+        const std::int64_t held = totals.ok() ? totals.value().pots.at(kPot).held : -1, settled = totals.ok() ? totals.value().pots.at(kPot).settled : -1;
+        const bool right = !out.ok && out.outcome == c.outcome && out.failureCode == c.code && out.failureText == "mock failure" && r->stopped() == stops &&
+                           held == (c.held ? worst : 0) && settled == 0;
+        if (!right)
+            std::printf("FAIL verb route, no usage: %s: outcome %s, held %lld, settled %lld, expected %lld\n", c.what, out.outcome.c_str(), static_cast<long long>(held),
+                        static_cast<long long>(settled), static_cast<long long>(c.held ? worst : 0));
+        EXPECT(right);
+        // The next verb: free room after an error that costs nothing, the limit's own words after one that keeps the worst case.
+        auto later = make(p, options(d, worst * 3 / 2));
+        EXPECT(later->grantConsent(kProject).ok());
+        const SendOutcome next = later->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(next.ok == !c.held && (next.ok || next.failureCode.rfind("journal.over", 0) == 0) && p->seen.size() == (c.held ? 1u : 2u));
+    }
+}
+
 void uncertainCases() {
     const fs::path d = freshDir("uncertain");
     auto p = std::make_shared<ScriptProvider>();
@@ -2096,6 +2144,55 @@ void costRecordLostAmountsCase() {
 
 }  // namespace
 
+namespace {
+// MG-5240 US4, SC-012: the clock is set back by an hour between a call and the decision to start a new cost record. The decision
+// holds that call, and every later call is dated after the decision, so none is taken for lost and none is left out.
+void costRecordClockCase() {
+    const fs::path d = freshDir("cost_record_clock"), song = d / "projects" / projectKey(kProject), journal = song / "budget-journal.jsonl";
+    std::int64_t clock = 1'800'000'000'000;
+    Options o = options(d);
+    o.nowForTest = [&clock] { return clock; };
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("one"), okReply("two"), okReply("three")};
+    auto r = make(p, o);
+    EXPECT(r->grantConsent(kProject).ok());
+    const auto send = [&] { return r->send(kProject, kText, mg::ai::SongContent::noSong()).ok; };
+    const auto booked = [&] {
+        const auto t = BudgetJournal::readTotalsNoWrite(journal);
+        return t.ok() ? t.value().pots.at(kPot).settled + t.value().pots.at(kPot).held : -1;
+    };
+    const auto lastOpened = [&] {
+        std::int64_t at = 0;
+        for (const Json& l : lines(song / "calls.jsonl"))
+            if (l["event"].asString() == "open") at = l["at"].asInt();
+        return at;
+    };
+    EXPECT(send() && booked() == 11000 && lastOpened() == clock);
+
+    clock -= 3'600'000;
+    fs::remove(journal);
+    EXPECT(r->costRecordProblem(kProject).has_value());
+    EXPECT(r->startNewCostRecord(journal).ok());
+    EXPECT(!r->costRecordProblem(kProject));  // the call before the decision is in what the record was started with
+    EXPECT(booked() == 11000);
+    const std::string started = readAll(journal);
+    EXPECT(send() && p->seen.size() == 2 && booked() == 22000);
+    EXPECT(lastOpened() > 1'800'000'000'000);
+
+    // The record loses the call that was made after the decision: a copy from right after it is put back.
+    writeTextAtomic(journal.string(), started, false);
+    const auto lost = r->costRecordProblem(kProject);
+    EXPECT(lost && lost->error.message.find("1 recorded call is missing") != std::string::npos);
+    EXPECT(!send() && p->seen.size() == 2);
+    EXPECT(r->startNewCostRecord(journal).ok() && !r->costRecordProblem(kProject) && booked() == 22000);
+
+    // A decision right after that one, the clock still an hour back.
+    fs::remove(journal);
+    EXPECT(r->startNewCostRecord(journal).ok() && !r->costRecordProblem(kProject) && booked() == 22000);
+    EXPECT(send() && p->seen.size() == 3 && booked() == 33000 && !r->costRecordProblem(kProject));
+}
+}  // namespace
+
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
     if (which == "all") {
@@ -2108,6 +2205,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         consentTextCase();
         refusalCases();
         spendCase();
+        costWithoutUsageCase();
         uncertainCases();
         busyCase();
         replyIsNotStoredCase();
@@ -2116,6 +2214,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         mg4716Cases();
         costRecordCase();
         costRecordLostAmountsCase();
+        costRecordClockCase();
         damagedRecordCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
@@ -2130,6 +2229,10 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     } else if (which == "cost_record") {
         costRecordCase();
         costRecordLostAmountsCase();
+    } else if (which == "cost_record_clock") {
+        costRecordClockCase();
+    } else if (which == "cost_without_usage") {
+        costWithoutUsageCase();
     } else if (which == "open_calls_of") {
         openCallsOfCase();
     } else if (which == "reopen_notice_text") {
@@ -2151,7 +2254,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     } else if (which == "limit_exists_error") {
         limitExistsErrorCase();
     } else {
-        std::printf("usage: api_verb_route_check all|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|hold_open <folder> <project>\n");
+        std::printf("usage: api_verb_route_check all|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|cost_record_clock|cost_without_usage|hold_open <folder> <project>\n");
         return 2;
     }
     if (g_fail) return 1;

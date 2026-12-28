@@ -1977,6 +1977,18 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4280_compose_limits)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4280_compose_limits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-5240: a request that failed at the service counts against the window's cost limit, a refused one doesn't
+    # (tests/gui/test_mg5240_failed_request_counts.cpp, offscreen, MOCK adapter behind the real chain; no network).
+    foreach(_fc "overloaded_counts;overloadedCounts" "rate_limit_is_free;rateLimitIsFree")
+        list(GET _fc 0 _fc_name)
+        list(GET _fc 1 _fc_slot)
+        add_test(NAME backlog.mg_5240.${_fc_name} COMMAND mg_studio_tests test_mg5240_failed_request_counts ${_fc_slot})
+        set_tests_properties(backlog.mg_5240.${_fc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg5240_failed_request_counts)
+        set_tests_properties(test_mg5240_failed_request_counts PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    endif()
     # MG-4802: every answer of the paid Compose is stored before it is used, and its song is made later without a request
     # (tests/gui/test_mg4802_paid_plan_kept.cpp, offscreen, MOCK adapter behind the real chain; no network).
     foreach(_kp "kept_before_the_check;keptBeforeTheCheck" "late_cancel_keeps_the_plan;lateCancelKeepsThePlan" "killed_studio_names_the_plan;killedStudioNamesThePlan"

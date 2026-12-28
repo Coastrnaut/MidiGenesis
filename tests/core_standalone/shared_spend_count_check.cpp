@@ -170,15 +170,17 @@ int booked() {
     CHECK(unlimited.budget.send(request("no-price")).ok);
     CHECK(!meanwhile.ok && meanwhile.failure.code == "budget.cost" && limited.inner.sends == 0);
 
-    // Nobody knows what became of the first request: it counts at its worst case. An HTTP error counts as a request without cost.
-    for (const bool lost : {true, false}) {
+    // Nobody knows what became of the first request: it counts at its worst case, and so does a server error; a rate limit costs nothing
+    // (MG-5240).
+    for (const int status : {0, 500, 429}) {
         auto count3 = std::make_shared<SpendCount>();
         Way way(l, count3);
-        way.inner.failure = lost ? makeFailure(FailureKind::Network, "test.lost", "the connection broke")
-                                 : makeFailure(FailureKind::ServerError, "test.http", "server error", 500);
+        way.inner.failure = status == 0 ? makeFailure(FailureKind::Network, "test.lost", "the connection broke")
+                                        : makeFailure(failureKindForHttpStatus(status), "test.http", "an error", status);
+        way.inner.failure->retryable = false;
         CHECK(!way.budget.send(request()).ok);
         CHECK(count3->totals().requestsSent == 1);
-        CHECK(std::fabs(count3->totals().knownCost - (lost ? worstCost() : 0)) < 1e-9);
+        CHECK(std::fabs(count3->totals().knownCost - (status == 429 ? 0 : worstCost())) < 1e-9);
     }
 
     // Another count is another way.
