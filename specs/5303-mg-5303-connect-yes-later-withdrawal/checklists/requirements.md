@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [ ] Edge cases are identified
+- [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- 14 boxes ticked by hand on 28 December from the outside reader's report, C:/GIT/MidiGenesis-tmp/closeout/converge-5303-g15.md, "(4) Boxes", read at e68cd64b6e. Open: "Edge cases are identified" (the reader waited for the sentence of F3, which stands since d82c8efa2c; the reader's or the lead's word on it is missing) and "Feature meets measurable outcomes" (the log of T018). The author's own reading is in the checklist consent.md, Notes.
+- 14 boxes ticked by hand on 28 December from the outside reader's report, C:/GIT/MidiGenesis-tmp/closeout/converge-5303-g15.md, "(4) Boxes", read at e68cd64b6e. "Edge cases are identified" was confirmed and "Requirements are testable and unambiguous" was opened again by the reader's "Second reading" at d82c8efa2c: the sentence on a newer "always" was too strong. It now has the reader's wording; the box waits for the reader's word on it. Also open: "Feature meets measurable outcomes" (the log of T018). The author's own reading is in the checklist consent.md, Notes.

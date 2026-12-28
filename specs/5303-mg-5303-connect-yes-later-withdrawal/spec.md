@@ -74,7 +74,7 @@ A withdrawal from before the yes, or one that is about something else, doesn't s
 - Something couldn't be put back after a refusal: the known text of MG-4855 names it.
 - The model list was already fetched when the withdrawal came: that one request was allowed by the yes; it isn't undone, and no other follows.
 - The person presses **Stop**: as today.
-- After the withdrawal another window got a new "always" for the same address and model: the permission counts, and the connection is saved. If it comes in the moment in which this program is already saving, the connection isn't saved and the person is asked again.
+- After the withdrawal another window got a new "always" for the same address and model: the permission counts, and the connection is saved. If it comes while this program is writing the permission, it can be lost: then the connection isn't saved, and the person is asked again.
 - Another program closed a gap in the record after the yes: that entry covers everything before it, so the connection isn't saved. The next press connects.
 
 ## Requirements *(mandatory)*
