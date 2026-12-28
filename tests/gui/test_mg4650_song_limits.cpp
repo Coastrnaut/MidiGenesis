@@ -438,7 +438,8 @@ void TestMg4650SongLimits::readOnlyNothingPaid() {
 }
 
 // T028 (FR-017, converge of 12-28): the read-only window leaves alone what isn't paid per request and what doesn't belong to the
-// song: Claude at this computer's address is sent, and the Models panel's connection test is not refused for the read-only song.
+// song: Claude at this computer's address is sent, and Check status (Provider studio) at a paid address is not refused for the
+// read-only song. The Models panel's connection test reaches only a model on this computer, which the first part covers.
 void TestMg4650SongLimits::readOnlyFreeGoes() {
     StudioWindow s;
     Start free = paid(5);
@@ -463,10 +464,12 @@ void TestMg4650SongLimits::readOnlyFreeGoes() {
     p.open(paid(5));
     if (QTest::currentTestFailed()) return;
     QVERIFY2(p.w->document()->workspaceReadOnly(), "precondition: the second window has the song open read-only");
-    p.w->models()->findChild<QPushButton*>("testLlmConnection")->click();
-    const QString tested = p.w->models()->findChild<QLabel*>("llmTestResult")->text();
-    QVERIFY2(!tested.contains("read-only") && !tested.contains("song_read_only"), qPrintable(tested));
-    QVERIFY2(p.requests.count() == 2, qPrintable(tested));  // the connection test was sent from the read-only window
+    auto* studio = p.w->providerStudio();
+    QVERIFY(studio);
+    studio->findChild<QPushButton*>("studioCheck")->click();
+    const QString checked = studio->findChild<QLabel*>("studioLastCheck")->text();
+    QVERIFY2(!checked.contains("read-only") && !checked.contains("song_read_only"), qPrintable(checked));
+    QVERIFY2(p.requests.count() == 2, qPrintable(checked));  // Check status was sent from the read-only window
     p.w.reset();
     p.w = std::move(holder);
 }
