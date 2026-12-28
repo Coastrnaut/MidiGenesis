@@ -70,6 +70,10 @@ recorded as a reversible lead decision. Six answers: the sixth (songs without a 
   whatever any clock says; a renewal stored after the press makes the newest of the renewal and the kept moment govern again.
   Where only a time says where the count starts (the kept moment, a stored renewal), a clock behind it still refuses, and the
   sentence names Start a new count as the way out. A press stored before this rule has no place and counts by its time.
+- Q: A connection was kept while no song was open, and then a song is opened read-only: may that connection send? (second
+  reading of 12-28, finding 12) → A: no. The kept AI verbs session has a key of its own for a read-only song, and every paid
+  connection the window builds asks before each request whether the song shown now is read-only here; the AI verbs show that
+  reason (finding 13).
 - Q: Does Start a new count also start the Provider studio's finished test batches again? (finding 3; ruling 485) → A: yes,
   "this window starts again at 0" holds for them too; a batch that is still open keeps counting, as a request on its way does.
 - Q: Which limits are checked against the song's total? → A: the same ones the window checks today: the stricter of the two pages
@@ -170,7 +174,14 @@ is sent, with its reason; the stand-in counts 0 requests.
   makes no room either: the requests after the press still count.
 - A song without a workspace has no stored ledger: known limit (Clarifications); the window's own count still holds.
 - A second window has the song open read-only: it sends nothing to a model paid per request and says why (FR-017, ruling 483);
-  a model on this computer, Claude Code, the connection test and Check status are not touched.
+  a model on this computer, Claude Code, the connection test, Check status and the test batch are not touched. The same holds
+  when the person chose Open read-only or the song file is damaged, and when the read-only song was opened after a connection
+  was kept (finding 12): a connection kept from before is asked again before each request.
+- Start a new count in a window that has the song read-only: nothing changes, and the page says the song is read-only here
+  (finding 14).
+- An uncertain request (sent, and no one knows whether it was answered; MG-2725) counts as one request at its reservation
+  (tokens and cost), never as zero, when it was made after the count started; it is never sent again by itself. One made before
+  the count started doesn't count, like an answered one; only requests still open (reserved or on their way) count whenever made.
 - The song folder is copied, or an older backup of it is restored: the copy carries what the song had used and then counts on
   its own, so each copy has the remaining room again; a restored older backup lacks the requests made after it. Both are known
   limits (finding 4), named in the guide.
@@ -223,9 +234,13 @@ is sent, with its reason; the stand-in counts 0 requests.
   names the start of the count of the way that is selected (finding 9); another
   song's count MUST NOT change. With no song that has a stored record open, nothing changes and the page says so. Opening or
   closing a page MUST NOT start anything.
-- **FR-017**: In a window where the song is open read-only, a request that would send the song to a model paid per request
-  MUST be refused before anything is held, naming why and how to send (ruling 483); a model on this computer, the Claude Code
-  subscription, the connection test and Check status MUST NOT be touched.
+- **FR-017**: In a window where the song is open read-only (another window holds it, the person chose Open read-only, or its
+  file is damaged), a request that would send the song to a model paid per request MUST be refused before anything is held,
+  naming why and how to send in words true for every cause (ruling 483, finding 14). The question is asked again before every
+  request, of the song shown at that moment, whatever connection is in use, so a connection kept from a time when no song or a
+  song that could be written was open sends nothing either (finding 12); the AI verbs show that reason, not "No AI connected"
+  (finding 13). A model on this computer, the Claude Code subscription, the connection test, Check status and the Provider
+  studio's test batch MUST NOT be touched.
 - **FR-018**: A limit sentence that the song keeps (the record of roles a limit stopped, the run log) MUST NOT hold the path of
   the count file; it names "song-limit-count.txt beside the studio settings" instead (finding 8).
 - **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,

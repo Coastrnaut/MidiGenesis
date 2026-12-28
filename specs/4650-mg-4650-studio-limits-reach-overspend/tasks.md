@@ -190,3 +190,11 @@ targets touched so far.
 
 - [x] T028 Add window case backlog.mg_4650.window_read_only_free_goes in tests/gui/test_mg4650_song_limits.cpp (registered in tests/qt/CMakeLists.txt): in the second window, which has the song open read-only, a request to Claude at this computer's address (127.0.0.1, not paid per request) is sent, and the connection test is not refused with budget.song_read_only, per FR-017 (partial)
 - [x] T029 Add a check to the core part backlog.mg_4650.core_read_only in tests/core_standalone/shared_spend_count_check.cpp: a refusal (LimitExceeded) whose message names the count file's full path leaves an attempt record whose limitText says "song-limit-count.txt beside the studio settings" and holds no folder of the path, per FR-018 and SC-005 (partial)
+
+## Phase 9: Second reading of 12-28 (findings 12-14, CHK004)
+
+- [ ] T030 Red first: window cases backlog.mg_4650.window_read_only_after_no_song_verbs (AI verbs session kept with no song, then a song opened read-only, then Ask, Prepare, Send: 0 requests, nothing held, the panel names why), window_read_only_held_connection (a song-flow connection kept with no song, and one kept with a song that could be written, send nothing once the song shown is read-only; Compose too; back to a song that can be written, it sends) and window_read_only_new_count_words; the words of finding 14 in core_read_only and window_read_only_nothing_paid; red log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red6-run.log
+- [ ] T031 Finding 12: openSongKey() (src/gui/ai_connection.cpp) answers "read-only <id>" for a read-only song; every paid connection of the window asks before each request whether the song shown is read-only here (ProviderChainOptions::songReadOnlyNow, BudgetedProvider::setSongReadOnlyNow, src/gui/mainwindow.cpp); green log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green6-run.log
+- [ ] T032 Finding 13: the AI verbs panel shows the reason the Claude API route keeps (VerbRoute::unavailable, src/gui/ai_verb_panel.cpp); green log as T031
+- [ ] T033 Finding 14: the read-only sentence true for every cause (A48), Start a new count in a read-only window says so, the guide's two sentences (A44); the words in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md and wording-gate-12.md; green log as T031
+- [ ] T034 CHK004: spec.md says how an uncertain request counts (Edge Cases); read only

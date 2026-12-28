@@ -521,11 +521,13 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   first checked this limit, the last renewal or the last time you pressed Start a new count beside the limits, whichever is
   latest, so closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new
   count; raising one gives room. Start a new count counts the open song and this window (finished test batches included) from 0
-  again; what was spent stays spent, a request or test batch still on its way keeps counting, and other songs keep their count.
+  again; what was spent stays spent, a request still on its way counts until its answer is there, a test batch until you get
+  its results, and other songs keep their count.
   If this computer's clock was wrong, set it right; if the studio still refuses, Start a new count counts the song from 0 again.
-  When the song is open in another studio window, this window has it read-only and sends nothing to a model that charges per
-  request: send from the other window, or close it and open the song again here. A model on this computer and Claude Code are
-  not affected.
+  When this window has the song read-only (another studio window has it open, you chose Open read-only, or its file is
+  damaged), it doesn't send the song to a model that charges per request: if another window has the song open, send from
+  there, or close it there; then open the song again here so that it can be changed. Check status, the test batch, a model on
+  this computer and Claude Code are not affected.
   With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit.
   A test batch that is still open counts until you get its results, also after you open the studio and its song again.
   When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
