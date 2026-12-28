@@ -1794,7 +1794,6 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     // MG-4716: each project books in its own journal; the shared journal of earlier versions is only read. The cost limit stays
     // studio-wide (OD-1): under one named lock, what every other journal holds and spent is taken off the cap first.
-    markStudioRunning(o_.folder);  // MG-5277 (ruling 495): before any reservation of this process here
     std::optional<platform::NamedProcessLock> limitLock;
     if (!takeLimitLock(limitLock))
         return refuse("journal.lock_timeout", "the studio's cost limit lock was not free in time (another studio window may be sending); nothing was sent");
@@ -1826,6 +1825,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         if (there || !platform::saveAtomic(calls, "").ok())
             return refuse("route.api.record_unwritable", "the call record could not be made; nothing was sent");
     if (o_.afterLimitSumForTest) o_.afterLimitSumForTest();  // test seam: the lock is still held here
+    markStudioRunning(o_.folder);  // MG-5277 (ruling 495): before any reservation of this process here; a refused send marks nothing
     auto reservation = j.reserveAndDispatch(kPot, pv.value().worstMicros, stamp, room, id);
     if (!reservation.ok()) return refuse(reservation.error().code, reservation.error().message);
     if (o_.afterReservationForTest) o_.afterReservationForTest();  // test seam: stored, the lock still held
