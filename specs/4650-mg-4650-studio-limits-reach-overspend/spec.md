@@ -21,6 +21,29 @@ money." Built on feat/mg-5239-paid-client 69dca78e4a (MG-5239/5268 change the sp
 - Attempts and audit rows name the provider kind ("claude", "local_compatible"), not the provider profile id of MG-483
   (mainwindow.cpp:291, :338).
 
+## Clarifications
+
+### Session 2026-12-28
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each answer is the recommended option, the conservative one for money,
+recorded as a reversible lead decision.
+
+- Q: Which stored periods of the song count against the person's limits? → A: every studio period of the song (labels that
+  start with "studio ", in both the old "studio <second>Z" form and the current "studio <time> <12 hex>" form). Periods of other
+  ways in (a CLI batch campaign, `studio provider`) keep their own limits and don't count here.
+- Q: From when does the count start? → A: from the newest renewal (`budget.renewed`) of a studio period in the song's ledger;
+  with no renewal, every studio period of the song counts. Reservations still open count whenever they were made.
+- Q: How does the person get room again when the song's total has reached a limit? → A: by raising the limit where it was set
+  (the refusal names the page: Provider studio "Cost and budget" or AI settings "Provider parameters", as MG-4735 names it). The
+  studio has no renewal action today; one is proposed as a follow-up id (new words and a confirmation), not built here.
+- Q: Which limits are checked against the song's total? → A: the same ones the window checks today: the stricter of the two pages
+  for requests, total tokens (input plus output) and cost (MG-4735). The window's own count stays as it is; a request must pass both.
+- Q: What does a row name when the send goes through no provider profile? → A: the profile id of the role's routing (MG-484) when
+  one is known; otherwise the provider kind as today, and nothing is refused for that.
+- Q: What about songs without a workspace (no stored ledger)? → A: out of scope, named as a known limit: their sends are still held
+  by the window's own count, and a restart starts that count again. A follow-up id is proposed for a small spend record in the
+  app's data folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A restart doesn't reset the person's limits (Priority: P1)
@@ -44,8 +67,8 @@ stand-in provider counting 0 requests.
    (requests, tokens or cost), what was spent since the last renewal, and where to change the limit or renew the period.
 3. **Given** two windows of the same song are open, **When** both send, **Then** each request is checked against everything
    reserved and spent in both windows' periods since the last renewal, so together they never cross the limit.
-4. **Given** the person renewed the budget (MG-494) after the earlier windows, **When** a new window sends, **Then** only what was
-   reserved and spent since that renewal counts.
+4. **Given** a renewal (MG-494, `budget.renewed`) of a studio period is stored after the earlier windows, **When** a new window
+   sends, **Then** only what was reserved and spent since that renewal counts, plus reservations still open from before it.
 
 ---
 
@@ -85,17 +108,18 @@ is sent, with its reason; the stand-in counts 0 requests.
 - Reservations still open (sent, no answer yet) count at their reservation, as the ledger counts them today.
 - An attempt whose cost is unknown counts as the ledger counts it today (never as zero); a cost limit that can't be judged refuses.
 - The person raises or lowers a limit: the next request is checked against the new limit and the same stored total.
-- A song without a workspace has no stored ledger (see Assumptions and the open point).
+- A song without a workspace has no stored ledger: known limit (Clarifications); the window's own count still holds.
 - A read-only window sends nothing paid already; nothing changes there.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Before a paid request is reserved, the person's limits MUST be checked against everything reserved and spent in all
-  studio periods of the song since its last explicit renewal, including the request's own reservation.
-- **FR-002**: A request that would cross a limit MUST NOT be reserved or sent; the person MUST be told which limit, what was spent
-  since the last renewal and where to change the limit or renew.
+- **FR-001**: Before a paid request is reserved, the person's limits (requests, total tokens, cost; the stricter of the two pages,
+  MG-4735) MUST be checked against everything reserved and spent in all studio periods of the song since the newest renewal of a
+  studio period (all of them when there is none), plus reservations still open, plus the request's own reservation.
+- **FR-002**: A request that would cross a limit MUST NOT be reserved or sent; the person MUST be told which limit, what this song
+  has used of it since the count started and the page where that limit is set.
 - **FR-003**: Each window MUST keep its own period for its rows (MG-833); only the check spans the periods.
 - **FR-004**: When the song's stored spending can't be read (a store error, a damaged row, a period that can't be summed), a
   request that can cost money MUST NOT be sent, and the person MUST be told why. It MUST never be counted as zero.
@@ -103,7 +127,8 @@ is sent, with its reason; the stand-in counts 0 requests.
   room for only one of them.
 - **FR-006**: An explicit renewal (MG-494) MUST be the only thing that starts the count again; a restart, a new window or a
   provider switch MUST NOT.
-- **FR-007**: Attempt and audit rows MUST name the MG-483 provider profile id when one is known, beside the provider kind.
+- **FR-007**: Attempt and audit rows MUST name the MG-483 provider profile id of the role's routing (MG-484) when one is known;
+  otherwise the provider kind as today.
 - **FR-008**: Nothing in this feature sends, resends or settles a request by itself; requests that cost nothing are unchanged.
 - **FR-009**: Every new sentence a person sees MUST be listed in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md (when shown,
   words, what it said before) before it joins.
@@ -131,4 +156,5 @@ is sent, with its reason; the stand-in counts 0 requests.
 - Built on feat/mg-5239-paid-client 69dca78e4a; MG-5239/5268 change the booking of answers, not where limits are checked.
 - The ledger's admission rule (MG-485, MG-1319) already counts open reservations and unknown costs safely; this feature feeds it
   the person's limits and the song's total instead of a single window's period.
-- Songs without a workspace: decided in clarify.
+- Songs without a workspace: known limit, follow-up proposed (Clarifications).
+- A renewal action in the studio: follow-up proposed (Clarifications); renewals already stored (MG-494) are honoured.
