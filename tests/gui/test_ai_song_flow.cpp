@@ -243,17 +243,17 @@ private:
 };
 
 // MG-4871 T016: gives the plan, answers the roles' first tool turn, then holds the next request until it is released and
-// reports it as cancelled before it left (the studio was closed meanwhile).
+// reports it as cancelled before it left (the studio was closed meanwhile). It counts as a model that costs money, because only then
+// does every role have a task to record its turns on; nothing leaves this computer.
 class PlanThenOneTurn final : public ai::ModelProvider {
 public:
     std::string name() const override { return "scripted-flow-mock"; }
-    bool isMock() const override { return true; }
-    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    bool isMock() const override { return false; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         const int n = ++calls;
         ai::StructuredResponse r;
-        r.isMock = true;
         r.providerName = name();
         r.ok = true;
         if (n == 1) {
@@ -1656,7 +1656,7 @@ void TestAiSongFlow::refusedStartOfAPaidRunIsOffered() {
     QVERIFY2(p.flow->statusText().contains("could not store that this run starts"), qPrintable(p.flow->statusText()));
     QVERIFY2(p.flow->canStartGeneration(), qPrintable(p.flow->statusText()));
     p.doc().retrySave();
-    QVERIFY(p.doc().flushAutosave());
+    QVERIFY(p.doc().checkpointStage().ok());  // what the periodic checkpoint does after 10 s
     p.reopen();
     QVERIFY(p.doc().draft(QString::fromUtf8(composer::kRunRecordDraftKey)));  // precondition: the record is in the song
     QVERIFY2(p.flow->canStartGeneration() && p.flow->statusText().contains("has not started"), qPrintable(p.flow->statusText()));
@@ -1679,6 +1679,11 @@ void TestAiSongFlow::unclearRunIsAskedOnce() {
     settle();
     QVERIFY(p.doc().flushAutosave());
     QCOMPARE(p.mock->calls(), asked);
+    p.reopen();
+    // The composer session is still listed: the page is at its changes, claims nothing about the run and offers no start.
+    QVERIFY2(p.flow->step() == composer::AiFlowStep::Approve && !p.flow->statusText().contains("has not started"), qPrintable(p.flow->statusText()));
+    QCOMPARE(p.panel->primaryButton()->text(), QStringLiteral("Show the changes"));
+    QVERIFY(p.doc().saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QStringLiteral("not a session")).ok());
     p.reopen();
     QStringList questions;
     bool yes = false;
