@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/score.h"
 #include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/lock_send_check.h"
 
@@ -228,6 +229,7 @@ int notStricterThanTheRule() {
                 else continue;
                 if ((what == 4 && n.duration == was.duration) || (what == 5 && n.start == was.start)) continue;  // nothing changed
             }
+            if (toJson(after).dump() == toJson(c).dump()) continue;
             ++taken;
             if (ws::checkLockRule(c, after, ws::lockDelta(c, after), ws::LockStep::Edit).ok()) {
                 std::printf("round %d: the rule takes an answer (kind %d), but the request was stopped: %s\n", round, what,

@@ -4,7 +4,7 @@
 - `model` (string): saved model id; empty = no saved model.
 - `pinned` (bool): the person pinned it.
 - `keptModels` (list of MG-587 `ListedClaudeModel`): kept with the settings at the last connect; `hasKeptList` false when
-  absent (settings from before this feature).
+  absent (settings from before this feature). Each entry also keeps `retires_at` as given (at most 64 characters).
 
 ## ReopenCheck (output)
 - `state`: `old_route` | `current` | `retired_offer` | `retired_no_offer`.

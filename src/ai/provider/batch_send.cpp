@@ -429,7 +429,7 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         if (response->model.empty() || (billed != a.model && !served.known)) {  // MG-4969: the cost can't be known: the worst case stays booked
             if (worst.cost.known && (!a.cost.known || worst.cost.amount > a.cost.amount)) a.cost = worst.cost;
             a.cost.reason = "cost unknown: " + (response->model.empty() ? std::string("the answer named no model") : "no price for " + clipModelName(billed) + ", which answered") +
-                            "; worst case charged; " + a.cost.reason;
+                            "; worst case counted; " + a.cost.reason;
         } else if (billed != a.model) {  // MG-1329 FR-013: the provider bills the model that answered
             if (!a.cost.known || served.amount > a.cost.amount) a.cost = served;
             a.cost.reason += "; another model answered, the higher price is booked";

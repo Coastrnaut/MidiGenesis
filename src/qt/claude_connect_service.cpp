@@ -162,7 +162,12 @@ Status StudioConnectCommitPort::applyProfile(const mg::ai::ListedClaudeModel& mo
     {
         auto s = open();
         settingsWritten_ = true;
-        saveProviderSettings(*s, withModel(loadProviderSettings(*s), model));
+        ProviderSettings p = withModel(loadProviderSettings(*s), model);
+        if (keptModels_) {  // MG-2576: the reopen check compares the saved model with this list
+            p.claudeHasKeptList = true;
+            p.claudeKeptModels = *keptModels_;
+        }
+        saveProviderSettings(*s, p);
         s->sync();
     }
     // MG-588: derive the output limit, timeout, request cap, effort and the session budget from the model's own metadata
@@ -191,6 +196,8 @@ Status StudioConnectCommitPort::applyProfile(const mg::ai::ListedClaudeModel& mo
     if (s->status() != QSettings::NoError) return Status::fail("connect.settings_write", "the provider settings could not be written");
     return okStatus();
 }
+
+void StudioConnectCommitPort::keepModelList(const std::vector<mg::ai::ListedClaudeModel>& models) { keptModels_ = models; }
 
 std::string StudioConnectCommitPort::pinnedModel() const {
     auto s = open();

@@ -128,6 +128,13 @@ std::string providerFailureCode(const orch::Provenance& p) {
     return {};
 }
 
+// MG-4362 US2: what a record says about the role it asked. A record of before the fields says that it isn't known.
+Json roleAnswer(const Json& record) {
+    if (!record["spoke"].isBool() || !record["used"].isBool()) return Json("not known");
+    if (record["used"].asBool()) return Json("used");
+    return Json((record["spoke"].asBool() ? "not used: " : "did not speak: ") + str(record, "why_not"));
+}
+
 Result<std::vector<Json>> loadCritiques(ws::WorkspaceService& service, bool withReports) {
     using RV = Result<std::vector<Json>>;
     auto rd = service.store().read();
@@ -281,6 +288,14 @@ R cmdCritiqueRun(Invocation& inv) {
     out["id"] = "";
     out["critic"] = critic;
     out["role"] = role;
+    if (critic == "role") {  // MG-4362: the role that was asked is not always one that answered, or whose answer is in the record
+        const bool used = !report.commentary.empty();
+        const bool spoke = used || (report.provenance.calls > 0 && providerFailureCode(report.provenance).empty());
+        out["spoke"] = spoke;
+        out["used"] = used;
+        out["why_not"] = used ? std::string() : inv.dryRun ? std::string("dry run: nothing was asked")
+                              : report.provenance.fallbackReason.empty() ? std::string("the answer was empty") : report.provenance.fallbackReason;
+    }
     out["revision"] = snap->revision.id.str();
     out["content_hash"] = snap->revision.envelopeHash;
     out["state"] = critic == "role" ? "staged" : "recorded";
@@ -364,6 +379,7 @@ R cmdCritiqueList(Invocation& inv) {
         if (!critic.empty() && str(c, "critic") != critic) continue;
         Json o = Json::object();
         for (const char* k : {"id", "critic", "role", "revision", "state", "findings", "at"}) o[k] = c[k];
+        if (str(c, "critic") == "role") o["role_answer"] = roleAnswer(c);
         list.push(o);
     }
     Json out = Json::object();
@@ -376,8 +392,12 @@ R cmdCritiqueShow(Invocation& inv) {
     const std::string id = argWord(inv.params, 0);
     auto all = loadCritiques(inv.service, true);
     if (!all.ok()) return all.error();
-    for (const auto& c : all.value())
-        if (str(c, "id") == id) return c;
+    for (const auto& c : all.value()) {
+        if (str(c, "id") != id) continue;
+        Json shown = c;
+        if (str(c, "critic") == "role") shown["role_answer"] = roleAnswer(c);
+        return shown;
+    }
     return R::fail("studio.usage.critique", "no critique '" + id + "' in this song; list them with: studio critique list");
 }
 
@@ -419,6 +439,7 @@ constexpr const char* kRecord =
         "properties": {"flag_threshold": {"type": "number"}, "max_findings": {"type": "integer"}, "metrics": {"type": "array", "items": {"type": "string"}}}},
         "findings": {"type": "integer"}, "report": {"type": "object"}, "provenance": {"type": "object"}, "at": {"type": "string"},
         "schema": {"type": "string"}, "report_hash": {"type": "string"}, "recorded": {"type": "boolean"}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"},
+        "spoke": {"type": "boolean"}, "used": {"type": "boolean"}, "why_not": {"type": "string"}, "role_answer": {"type": "string"},
         "commentary_check": {"type": "object", "required": ["supported", "contradicted", "unsupported", "not_checkable"], "properties": {
         "supported": {"type": "integer"}, "contradicted": {"type": "integer"}, "unsupported": {"type": "integer"}, "not_checkable": {"type": "integer"}}}}})J";
 
@@ -453,7 +474,7 @@ void addCritiqueCommands(Registry& r) {
                     R"J({"type": "object", "required": ["count", "critiques"], "properties": {"count": {"type": "integer"}, "critiques": {"type": "array",
                         "items": {"type": "object", "required": ["id", "critic", "role", "revision", "state", "findings"], "properties": {"id": {"type": "string"},
                         "critic": {"type": "string"}, "role": {"type": "string"}, "revision": {"type": "string"}, "state": {"type": "string"},
-                        "findings": {"type": "integer"}, "at": {"type": "string"}}}}}})J",
+                        "findings": {"type": "integer"}, "at": {"type": "string"}, "role_answer": {"type": "string"}}}}}})J",
                     {}, {{{"studio", "critique", "list", "--input", "{song}", "--json"}, 0, "no critiques in a fresh song"}});
     r.add(std::move(list));
     auto show = row("critique show", "one recorded critique by id, with its report", {0, 1, 2, 3, 4}, cmdCritiqueShow,

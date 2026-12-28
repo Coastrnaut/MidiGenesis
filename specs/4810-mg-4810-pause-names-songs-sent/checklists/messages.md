@@ -10,35 +10,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the kinds of halt to which the sentence applies named? [Completeness, Spec §FR-001, §User Story 1]
-- [ ] CHK002 Is it specified which messages keep their words? [Completeness, Spec §FR-004, §Clarifications]
-- [ ] CHK003 Is the stored state covered as well as the shown message? [Completeness, Spec §FR-005]
+- [x] CHK001 Are the kinds of halt to which the sentence applies named? [Completeness, Spec §FR-001, §User Story 1]
+- [x] CHK002 Is it specified which messages keep their words? [Completeness, Spec §FR-004, §Clarifications]
+- [x] CHK003 Is the stored state covered as well as the shown message? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "since this start" defined, so that songs of an earlier start aren't counted? [Clarity, Spec §FR-002, §Key Entities]
-- [ ] CHK005 Is the exact wording given for one song and for several? [Clarity, Spec §FR-001]
-- [ ] CHK006 Is it unambiguous whether repeated attempts and songs under way count? [Clarity, Spec §FR-002, §Edge Cases]
+- [x] CHK004 Is "since this start" defined, so that songs of an earlier start aren't counted? [Clarity, Spec §FR-002, §Key Entities]
+- [x] CHK005 Is the exact wording given for one song and for several? [Clarity, Spec §FR-001]
+- [x] CHK006 Is it unambiguous whether repeated attempts and songs under way count? [Clarity, Spec §FR-002, §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the requirements for one batch and for several batches in turn define the number in the same way? [Consistency, Spec §FR-002, §FR-003]
-- [ ] CHK008 Is "nothing was sent" after an earlier start consistent with the purpose of the feature? [Consistency, Spec §FR-004, §User Story 3]
+- [x] CHK007 Do the requirements for one batch and for several batches in turn define the number in the same way? [Consistency, Spec §FR-002, §FR-003]
+- [x] CHK008 Is "nothing was sent" after an earlier start consistent with the purpose of the feature? [Consistency, Spec §FR-004, §User Story 3]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Can the number in a message be compared with an independent count? [Measurability, Spec §SC-001]
+- [x] CHK009 Can the number in a message be compared with an independent count? [Measurability, Spec §SC-001]
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK010 Is a request that was refused before it left addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK011 Is a wait for the reset that ends without a reset addressed? [Coverage, Spec §User Story 1]
-- [ ] CHK012 Is a halt message that says nothing about sending addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK010 Is a request that was refused before it left addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK011 Is a wait for the reset that ends without a reset addressed? [Coverage, Spec §User Story 1]
+- [x] CHK012 Is a halt message that says nothing about sending addressed? [Edge Case, Spec §Edge Cases]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK013 Is it stated that sending, halting, reason codes and exit codes don't change? [Assumption, Spec §FR-006]
-- [ ] CHK014 Is the wording marked as a default that the owner can change? [Assumption, Spec §Assumptions]
+- [x] CHK013 Is it stated that sending, halting, reason codes and exit codes don't change? [Assumption, Spec §FR-006]
+- [x] CHK014 Is the wording marked as a default that the owner can change? [Assumption, Spec §Assumptions]
 
 ## Notes
 

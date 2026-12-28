@@ -182,6 +182,11 @@ match(o "${D}/diff" "-DCOMMIT=${short}")
 check("o MATCHES \"^1[|]drop-match: differs\"" "changed DLL and an unknown exe: differs, exit 1")
 check("o MATCHES \"q.dll: drop ${hq2} gate ${hq}\" AND o MATCHES \"c.exe: drop ${x} gate not in the gate\""
       "differs names both files with both hashes")
+check("NOT o MATCHES \"--profile\"" "a drop without the studio: nothing about starting it")
+drop("studio" "${ha} *bin/a.exe\n${x} *bin/midigenesis_studio.exe\n")
+match(o "${D}/studio" "-DCOMMIT=${short}")
+check("o MATCHES \"^1[|]drop-match: differs\" AND o MATCHES \"studio only with --profile <scratch folder>\""
+      "a drop with the studio says how to start it (MG-5234)")
 check("NOT o MATCHES \"f1/manifest.json\"" "the failed run is not used")
 # A passed run with the new q.dll: the same drop now matches (any passed manifest of the commit).
 gate("${R}" g2 o -DGATE_STEPS=pass-probe)

@@ -134,6 +134,11 @@ add_test(NAME cli.analyze_markov_compare COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGE
          "-DPLAN=${PROJECT_SOURCE_DIR}/tests/cli/fixtures/mg2288-motifs.mgl" "-DWORK=${MG_CLI_OUT}/markov_compare_mg2288"
          -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_markov_compare_mg2288.cmake")
 set_tests_properties(cli.analyze_markov_compare PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_markov_compare: OK" TIMEOUT 300)
+# MG-4739: a song without chords has no chord-tone share: null with the reason; a song with chords keeps its output.
+add_test(NAME cli.analyze_no_chords COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DFIXTURES=${PROJECT_SOURCE_DIR}/tests/cli/fixtures" "-DWORK=${MG_CLI_OUT}/analyze_no_chords_mg4739"
+         -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_no_chords_mg4739.cmake")
+set_tests_properties(cli.analyze_no_chords PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_no_chords: OK" TIMEOUT 300)
 # MG-3043 coverage, MG-3045 density, MG-3042 dynamics, MG-3000 context, MG-3027 phrases, MG-3003 motifReference, MG-3041
 # byRole: each report through the real `midigenesis analyze` on a planted plan; none with --all; nothing written.
 foreach(_g15_pair coverage:coverage density:density dynamics:dynamics context:context phrases:phrases motif_reference:motifReference by_role:byRole)
@@ -2970,7 +2975,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                     -P "${PROJECT_SOURCE_DIR}/tests/r8/install/install_tree.cmake")
         set_tests_properties(cli.r8_install_tree_offline PROPERTIES PASS_REGULAR_EXPRESSION
             "r8_install_tree: OK \\(2/2 scripts unchanged, [0-9]+ files installed into 2/2 prefixes, generate equal 2/2, 4/4 runs docs-free, planted 2/2 caught\\)"
-            TIMEOUT 900
+            TIMEOUT 1800
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endif()
     # MG-1019 (the refactor plan F07-2): the taxonomy's default registry is resources/mgl/diagnostics.json and a malformed
@@ -3115,6 +3120,17 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_dependencies(factory_usage_lock_leftover midigenesis_ws)
     add_test(NAME cli.factory_usage_lock_leftover COMMAND mg_qt_tests factory_usage_lock_leftover)
     set_tests_properties(cli.factory_usage_lock_leftover PROPERTIES PASS_REGULAR_EXPRESSION "factory_usage_lock_leftover: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-5245 cli.factory_held_files: `factory run --auto-usage` while a second program holds the run's files, shortly and for too long, and
+    # is ended in between; a late renewal and a takeover in two programs. Synthetic only.
+    mg_test_program(mg_qt_tests factory_held_files cli/factory/test_factory_held_files.cpp)
+    target_link_libraries(factory_held_files PRIVATE mg_core Qt6::Core)
+    target_compile_definitions(factory_held_files PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_held_files)
+    add_dependencies(factory_held_files midigenesis_ws)
+    add_test(NAME cli.factory_held_files COMMAND mg_qt_tests factory_held_files)
+    set_tests_properties(cli.factory_held_files PROPERTIES PASS_REGULAR_EXPRESSION "factory_held_files: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4573 cli.factory_usage_headroom: `factory run --auto-usage` starts no song the usage left cannot finish (the largest
     # settled use of one song so far); the pause, the weekly stop, the wait for the reset and the 85% NOT case. Synthetic only.

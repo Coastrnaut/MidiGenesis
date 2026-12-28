@@ -387,6 +387,41 @@ private slots:
         QVERIFY2(panel.keptCandidate().has_value(), qPrintable(panel.statusText()));
     }
 
+    // MG-4740: the lock question alone. The lock is set while the backend asks its own question, and the comparison of the song is
+    // answered with "the same", so only the question about the lock can hold the send.
+    void lockQuestionAloneHoldsTheSend() {
+        for (const v::Verb verb : {v::Verb::SectionEdit, v::Verb::Create}) {
+            Song s;
+            AiVerbPanel panel(*s.svc, "main");
+            panel.takeSongAsUnchangedForTest();
+            std::shared_ptr<ai::ScriptedModelProvider> provider;
+            panel.setTransport(std::make_shared<AskingTransport>(counted("", provider), [&] {
+                auto b = ws::DocumentBridge::attach(*s.svc);
+                Composition c = b.value().score();
+                c.sections[1].locked = true;
+                QVERIFY(b.value().edit(c, "lock").ok());
+            }));
+            panel.setVerb(verb);
+            if (verb == v::Verb::SectionEdit) panel.setSelection(drums(s));
+            panel.setSentence("make the drums half-time here");
+            QVERIFY2(panel.prepare() && panel.confirmSend(), qPrintable(panel.statusText()));
+            QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+            QCOMPARE(provider->calls(), 0);
+            QVERIFY2(panel.statusText().startsWith("Nothing was sent (ai.verb.locked): "), qPrintable(panel.statusText()));
+        }
+        // Control: without a lock the same panel sends once.
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.takeSongAsUnchangedForTest();
+        std::shared_ptr<ai::ScriptedModelProvider> provider;
+        panel.setTransport(std::make_shared<AskingTransport>(counted("", provider), [] {}));
+        panel.setVerb(v::Verb::Create);
+        panel.setSentence("make the drums half-time here");
+        QVERIFY2(panel.prepare() && panel.confirmSend(), qPrintable(panel.statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QCOMPARE(provider->calls(), 1);
+    }
+
     void sectionEditInThreeActions() {
         Song s;
         const std::string before = s.hash();

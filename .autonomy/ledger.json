@@ -130768,20 +130768,54 @@
       "spec_path": "specs/1618-mg-1618-song-workspace-musician-create-part-2-of-2-part-4",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact song workspace; class product; drafted by joint. Source CAP-0224; source units: codex-wave-010:75; RR05-0029; R-IDEA-7850:res2; R-IDEA-11638:res1; R-IDEA-31506; R-IDEA-6352; NA-0590. Nearest: MG-348; MG-049; MG-266; MG-825. Start: owner-start; split from CAP-0224 by the full review; artifact song import (MusicXML)",
       "acceptance": "AC-4: Merged into CAP-0220 AC4: no separate acceptance. Test backlog.cap_0220.ac04_musicxml_import_round_trip [fail: Import creates empty tracks with no notes.]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T21:15:30+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(cli\\.mg1618_reimport_rest_only_part|backlog\\.cap_0220\\.ac04_musicxml_import_round_trip|core\\.musicxml_import_(bad_files|foreign))$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(cli\\.mg1618_reimport_rest_only_part|backlog\\.cap_0220\\.ac04_musicxml_import_round_trip|core\\.musicxml_import_(bad_files|foreign))$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(cli\\.mg1618_reimport_rest_only_part|backlog\\.cap_0220\\.ac04_musicxml_import_round_trip|core\\.musicxml_import_(bad_files|foreign))$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0224 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-348; MG-049; MG-266; MG-825. Split part 4 of CAP-0224 by the full review",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G038 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-4 (50bd3271cc), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests passed on the first attempt, cli.mg1618_reimport_rest_only_part with the case for FR-005 that the outside reader asked for (d8a17a38bd: a stored song keeps its track without notes); SC-004 takes the reader's own wording. Outside converge: closeout read for gate 8 (2026-12-26, CONVERGED in code); requirements.md: the items found not met at 609765cd20 were repaired and read again by an outside reader at 0222b26188 (2026-12-27, 8 of 8 met), ticked by hand from that report (542d846f27). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -171792,20 +171826,54 @@
       "spec_path": "specs/2701-mg-2701-extends-mg-743-near-duplicate-representations-in-the-shared",
       "scope": "Rule-8 addition to the passed MG-743 (a change to a passed feature gets a new id). Class rule-8. Source R8-428; source units: CX008-0024/b1; CX008-0035/b1; R-IDEA-30741; R-IDEA-41012; codex-wave-010:203. Start: owner-start",
       "acceptance": "AC-1: AC1/AC2 grouping equal-fingerprint candidates; AC3 validated near-duplicate suppression keeping the top candidate; AC4 shuffled/altered MGL fixtures with per-type flag rates; AC5 similar-section query without copy warning (residual after MG-743) | AC-2: Similarity algorithm and invalid-span handling do not prove user-visible verse annotation.; a within-song verse-repeat flag (threshold + report) is not defined or tested [covered RR10-0029] | AC-3: Containment equality confirmed; cross-representation/deterministic unchanged goldens not independently bound for all types. [covered eng-e1-remainder-receipts:188]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T21:15:24+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.r8_428\\.|core\\.r6_simrepr_)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.r8_428\\.|core\\.r6_simrepr_)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.r8_428\\.|core\\.r6_simrepr_)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-428 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-743 (pass). Full review: partial (r8-full-review-2:165); acceptance narrowed to the residual; drafted: AC-1: Candidates sharing a note fingerprint are grouped as one distinct output, separate from metric ties; fails if: Two candidates with equal fingerprints listed as distinct options [extension] {b:id on passed item (reader)}. Test backlog.r8_428.ac01 [fail: Two candidates with equal fingerprints listed as distinct options [extension] {b:id on passed item (reader)}] | AC-2: Candidates 042-044 are grouped with 039-041 as one fingerprint and reported as one parameter neighbourhood; fails if: The six byte-identical candidates are ranked separately [extension] {b:id on passed item (reader)}. Test backlog.r8_428.ac02 [fail: The six byte-identical candidates are ranked separately [extension] {b:id on passed item (reader)}] | AC-3: Base near-duplicate suppression on a valid musical similarity and check whether diversity filtering drops the top candid. Test backlog.r8_428.ac03 [fail: planted: MG-743 behaviour reverted to its passed state, so this ask fails] | AC-4: Add MGL fixtures with transposed, re-timed, segment-shuffled and melody-altered copies and report per-type flag rates of. Test backlog.r8_428.ac04 [fail: planted: MG-743 behaviour reverted to its passed state, so this ask fails] | AC-5: detect similar section without copy warning @ similar-section-query-result [extension]. Test backlog.r8_428.ac05 [fail: planted: MG-743 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered RR10-0029. Full review adds AC-3 from covered eng-e1-remainder-receipts:188",
         "[on MG-743] full review 2026-12-12: full review covered RR10-0029 (codex-handoff-2-review:184): partial; residual allocated as a new id: Similarity algorithm and invalid-span handling do not prove user-visible verse annotation.; a within-song verse-repeat flag (threshold + report) is not defined or tested || full review covered eng-e1-remainder-receipts:188 (codex-handoff-2-review:350): partial; residual allocated as a new id: Containment equality confirmed; cross-representation/deterministic unchanged goldens not independently bound for all types. || full review research_a R-IDEA-2052 (research-a-review-03:34): delivered; covered by MG-743 tests/r6/autonomy/similarity_repr/simrepr_invariance_check.cpp:1 core.r6_simrepr_invariance; simrepr_containment_check.cpp:105; simrepr_deterministic_check.cpp || full review research_a R-IDEA-3162 (research-a-review-02:120): delivered; covered by MG-743 tests/r6/autonomy/similarity_repr/simrepr_containment_check.cpp:113 core.r6_simrepr_containment; core.r6_simrepr_invariance || full review research_a R-IDEA-40112 (research-a-review-05:4): delivered; covered by MG-743 tests/r6/autonomy/similarity_repr/simrepr_invariance_check.cpp:159 (core.r6_simrepr_invariance); simrepr_containment_check.cpp:113,131 (core.r6_simrepr_containment) || full review research_a R-IDEA-5099 (research-a-review-06:75): delivered; covered by MG-743 tests/r6/autonomy/similarity_repr/simrepr_invariance_check.cpp (core.r6_simrepr_invariance: planted copies reach 1.0 in transform-invariant representations, <1.0 per contract); simrepr_containment_check.cpp; simrepr_deterministic_check.cpp",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G063 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests (12) passed on the first attempt. Outside converge: closeout read for gate 8 (2026-12-26, CONVERGED, FR-003 and FR-006 built); requirements.md: the items found not met at 609765cd20 were repaired and read again by an outside reader at 0222b26188 (2026-12-27, 8 of 8 met), ticked by hand from that report (542d846f27). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -183647,19 +183715,53 @@
       "spec_path": "specs/3023-mg-3023-cap-arrangement-structure-section-energy-preview-eng",
       "scope": "Wrong-target asks grouped by capability arrangement-structure|section-energy-preview (1 asks)",
       "acceptance": "AC-1: preview lists layer entry, exit and controller motion per section; oracle: pass when \"preview lists layer entry, exit and controller motion per section\" holds; planted run where it does not (test must reject) [pending_amend CX011-0012]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T21:15:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_3023\\.|core\\.energy_curve$|backlog\\.cap_0125\\.ac01_inspect_energy_section$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_3023\\.|core\\.energy_curve$|backlog\\.cap_0125\\.ac01_inspect_energy_section$)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_3023\\.|core\\.energy_curve$|backlog\\.cap_0125\\.ac01_inspect_energy_section$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review bundle: pending_amend CX011-0012",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G064 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests passed on the first attempt. Outside converge: closeout read for gate 8 (2026-12-26, CONVERGED; the preview reaches a person only with MG-4729); requirements.md: the items found not met at 609765cd20 were repaired and read again by an outside reader at 0222b26188 (2026-12-27, 8 of 8 met), ticked by hand from that report (542d846f27). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224365,13 +224467,46 @@
       "spec_path": "specs/3942-mg-3942-studio-notice-refresh",
       "scope": "The privacy notice screens re-read the summary and show when it is stale (core: include/midigenesis/ai/privacy_summary.h)",
       "acceptance": "AC-1: a stale summary is marked stale on screen | AC-2: refresh re-reads it and clears the mark | AC-3: no outbound connection is made by a refresh; offscreen test",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T21:15:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(test_ai_settings_notice_refresh|test_ai_settings_page)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(test_ai_settings_notice_refresh|test_ai_settings_page)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(test_ai_settings_notice_refresh|test_ai_settings_page)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -224379,7 +224514,8 @@
         "Lead note 2026-12-23: its work is on the branch feat/mg-3940-3946-studio-parts (c93d9eb7ac); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
-        "Lead ruling 2026-12-26 (reversible) on SC-006: it stays under 10 ms; the test judges the median of each of the two states (25 checks each) and prints the slowest; amendment 001 beside the spec; gate 9. The Mac's median of all 50 is refused; take the Mac's patch (368c6e5dfd) and write amendments/001 in the same commit."
+        "Lead ruling 2026-12-26 (reversible) on SC-006: it stays under 10 ms; the test judges the median of each of the two states (25 checks each) and prints the slowest; amendment 001 beside the spec; gate 9. The Mac's median of all 50 is refused; take the Mac's patch (368c6e5dfd) and write amendments/001 in the same commit.",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests passed on the first attempt, test_ai_settings_notice_refresh with the case for FR-010 that the outside reader asked for (d8a17a38bd: the mark changes nothing else on the page). Outside converge: converge.md by an outside sub-reader (2026-12-24, converged); amendment 001 read as true and allowed at 609765cd20; requirements.md: the items found not met at 609765cd20 were repaired and read again by an outside reader at 0222b26188 (2026-12-27, 8 of 8 met), ticked by hand from that report (542d846f27). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -231023,11 +231159,11 @@
       "spec_path": "specs/4114-mg-4114-damage-names-version-and-date",
       "scope": "When stored data is damaged the message names only a 64-character hash",
       "acceptance": "AC-1: the message names the version, its date, its label if there is one, and what is damaged, next to the hash, on the command line, in MCP and when a song is opened in the studio [planted: hash only] | AC-2: with several versions concerned it names the newest and the number | AC-3: codes and exit values stay as they are",
-      "state": "pending",
-      "attempts": 1,
-      "source_revision": "0851a01dcd9fbffd49840469fea7305b35e6e4e2",
+      "state": "pass",
+      "attempts": 2,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:10:09+00:00",
+      "updated_utc": "2026-12-27T21:14:54+00:00",
       "checks": [
         {
           "name": "configure",
@@ -231058,10 +231194,41 @@
           "kind": "native-windows",
           "run_id": "20261225T034316Z",
           "tests": "^(backlog\\.mg_4114\\.ac01_command_line|backlog\\.mg_4114\\.ac01_mcp|backlog\\.mg_4114\\.ac01_studio_command|backlog\\.mg_4114\\.ac01_studio_window|backlog\\.mg_4114\\.ac02_newest_and_count|backlog\\.mg_4114\\.ac03_codes_and_exits|backlog\\.mg_4114\\.fr001_command_route|cli\\.ws_mcp_send_rights_live|core\\.damage_context|fullsong\\.fsc_qualify_local|gui\\.zoom_frame_budget|test_damage_names_version)$"
+        },
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_4114\\.|core\\.damage_context$|cli\\.ws_mcp_send_rights(_live)?$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_4114\\.|core\\.damage_context$|cli\\.ws_mcp_send_rights(_live)?$)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_4114\\.|core\\.damage_context$|cli\\.ws_mcp_send_rights(_live)?$)"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1807/20261225T034316Z/manifest.json"
+        ".autonomy/evidence/MG-1807/20261225T034316Z/manifest.json",
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -231069,7 +231236,8 @@
         "research RP-545 and RP-457, 2026-12-22",
         "Lead note 2026-12-23: AC-1 is narrowed openly in the studio to opening a song; restore, compare and branch switch are MG-4386 (read-w-studio.md).",
         "Lead note 2026-12-23: AC-1 'in the studio' is narrowed openly to opening a song: restore, compare and branch switch still show only the hash (read, not reproduced, read-w-studio.md) and are MG-4386.",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): checks recorded (12 cited tests passed) but not set pass: predecessor MG-4050 is not passed."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): checks recorded (12 cited tests passed) but not set pass: predecessor MG-4050 is not passed.",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests (12) passed on the first attempt. Outside converge: closeout read for gate 8 (2026-12-26, CONVERGED, full reading, with amendment 001); requirements.md: the items found not met at 609765cd20 were repaired and read again by an outside reader at 0222b26188 (2026-12-27, 8 of 8 met), ticked by hand from that report (542d846f27). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250972,13 +251140,46 @@
       "spec_path": "specs/4716-mg-4716-open-paid-calls-shown-on-reopen",
       "scope": "An uncertain paid API call left by a crash is never shown at studio reopen: openCalls() (api_verb_route.cpp:117) has only test callers; checkArmsNotPooled (:94) has only test callers; the budget journal is one file for all projects (:333) against FR-012 per project, with migration and the old journal kept (MG-3655). Family of MG-4667; check overlap with MG-4666",
       "acceptance": "AC-1: a planted open call record shows a notice at reopen and zero sends | AC-2: readers check that arms are not pooled | AC-3: the journal follows the owner's choice of per project or all together",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:36:23+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T21:15:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(core\\.api_verb_route|test_api_verb_route|core\\.budget_journal_faults|backlog\\.cap_0078\\.ac01_allow_keyed_resend_only_idempotency|cli\\.proof_d_record)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(core\\.api_verb_route|test_api_verb_route|core\\.budget_journal_faults|backlog\\.cap_0078\\.ac01_allow_keyed_resend_only_idempotency|cli\\.proof_d_record)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(core\\.api_verb_route|test_api_verb_route|core\\.budget_journal_faults|backlog\\.cap_0078\\.ac01_allow_keyed_resend_only_idempotency|cli\\.proof_d_record)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -251001,7 +251202,8 @@
         "Research 2026-12-26: 3bebf7da63 ready once the joint tests are green; one test and two texts to add; joins only with MG-4833 (which needs research's next read); gate 9.",
         "Ruling 450 (lead, 2026-12-26): a paid request sent with no stored song is marked and named at every opening until settled, never resent by itself.",
         "Lead 2026-12-26: two low naming gaps from the second outside reading (points B and C) go to MG-5224; the cost limit and the refusals are not affected.",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4716-mg-4716-uncertain-call-shown-at-reopen to specs/4716-mg-4716-open-paid-calls-shown-on-reopen)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4716-mg-4716-uncertain-call-shown-at-reopen to specs/4716-mg-4716-open-paid-calls-shown-on-reopen)",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests (the five named in T038) passed on the first attempt. Outside converge: second independent reading of MG-4716 and MG-4776, last look at e6d111dc9c (MG-4716 CONVERGED for code, spec and boxes; T038 waited only for the pre-gate log); requirements.md read there, every item met. T038 was ticked before this gate from gate 9's log (14b053155f); the 19 replaced tasks lost their empty box, each naming the task that replaced it (e6672399e4; the reader sampled five). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251530,16 +251732,49 @@
         "MG-589"
       ],
       "slug": "mg-4734-local-probe-sends-no-key",
-      "spec_path": "specs/4734-mg-4734-local-probe-sends-no-key",
+      "spec_path": "specs/4734-mg-4734-no-key-in-first-look",
       "scope": "The first look for a model server on this computer must never send the stored local-server key; the key goes only to a server the person picked (local_detect.cpp Probe::port, ai_connection.cpp:1022-1050)",
       "acceptance": "AC-1: the probe's requests carry no key [planted: key sent] | AC-2: a server the person picked receives the key",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-26T17:25:31+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T21:15:37+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(test_mg4734_first_look_no_key|test_local_detect)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(test_mg4734_first_look_no_key|test_local_detect)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(test_mg4734_first_look_no_key|test_local_detect)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -251552,7 +251787,9 @@
         "Order 2026-12-25 (research): MG-4734, MG-4056, MG-4057",
         "Lead 2026-12-26: not built; its plant script is blocked until the person allows it; restore .specify/feature.json.",
         "Ledger 2026-12-26: its real spec folder is specs/4734-mg-4734-no-key-in-first-look on 9fce82c082 (not on main yet); its spec_path still says specs/4734-mg-4734-local-probe-sends-no-key. Bind it once the folder is on main (mg_ledger has no command that sets spec_path here).",
-        "Ledger 2026-12-26: spec_path can't be set by mg_ledger (tool gap); notes only."
+        "Ledger 2026-12-26: spec_path can't be set by mg_ledger (tool gap); notes only.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4734-mg-4734-local-probe-sends-no-key to specs/4734-mg-4734-no-key-in-first-look)",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests passed on the first attempt (also test_local_compatible, test_ai_connection_wiring, test_connection_status_indicator and test_ai_connection_e2e of T010). Outside converge: outside reading of MG-4538, its merge and MG-4734 (2026-12-27, MG-4734 CONVERGED at 53f18c8436; its four planted faults red as named, green before and after); requirements.md and privacy.md read there, all met; tasks ticked one by one from that report (72320aabd2). spec_path corrected by respec before this record. No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251568,13 +251805,46 @@
       "spec_path": "specs/4735-mg-4735-composer-spend-limits",
       "scope": "Composer session runs, resumed ones included, keep the derived spending limits (MG-588) and share one per-window count with the AI song flow (mainwindow.cpp:651, :654; ai_connection.cpp:344-349). Widened: one count per window for every paid route (AI song and selection edits, verb chain, composer session, Generate > Compose, Test connection, and the status check with batch), booked before each send; parts allowed; the limit text is true for all. Ruling 282 (reversible): a role refused by a limit may go offline but it is announced (the log names role and limit; before approval the result says how many roles were done offline and why; nothing is asked again). MG-494 renewSession is decided here",
       "acceptance": "AC-1: sends on two routes in one window count against one limit [planted: separate counts] | AC-2: a resumed composer run keeps the derived limits | AC-3: a role done offline because of a limit is announced as ruled",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T21:15:43+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_4735\\.|core\\.mg_4735_shared_count\\.|test_mg4735_one_count$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_4735\\.|core\\.mg_4735_shared_count\\.|test_mg4735_one_count$)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg_4735\\.|core\\.mg_4735_shared_count\\.|test_mg4735_one_count$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -251590,7 +251860,8 @@
         "Order 2026-12-26 (research): MG-3506 after MG-4735 and MG-4707",
         "Order 2026-12-26 (research): MG-3342 after MG-4735 and MG-4002",
         "Lead 2026-12-26: the gate 8 check at 8cc55738f6 was red: 8 crashes in test_mg4735_one_count, requests are never sent while the window is busy, and the pause is not stored. Out of gate 8 until repaired.",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4735-mg-4735-one-spend-count-every-route to specs/4735-mg-4735-composer-spend-limits)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4735-mg-4735-one-spend-count-every-route to specs/4735-mg-4735-composer-spend-limits)",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6, which is now main): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests (36) passed on the first attempt. Outside converge: second outside reading at 61f33a0e3c (CONVERGED); requirements.md read there and in the first reading, the measurable outcomes met after its planted faults were red (outside reading of MG-4749's lock fix, SC-004). T023 was ticked before this gate from gate 9's log (14b053155f); the lead's ruling: the tests T023 names run completely only in the gate, and this gate's product step passed. No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251713,7 +251984,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4740-locks-checked-before-paid-send",
-      "spec_path": "specs/4740-mg-4740-locks-checked-before-paid-send",
+      "spec_path": "specs/4740-mg-4740-locks-before-send",
       "scope": "Write, Section edit and Vary/Regenerate check locks before a paid send and name the lock (sentence_song.cpp prepareBrief, prepareWrite, refuseBefore; ai verbs buildVerbRequest; contextual_actions preview; near MG-4043, MG-4357; shares MG-1316's pre-send check)",
       "acceptance": "AC-1: an edit that would change locked material is refused before any send, naming the lock [planted per verb]",
       "state": "pending",
@@ -251730,7 +252001,8 @@
         "Order 2026-12-25 (research): MG-4740, MG-4447, MG-4378",
         "Order 2026-12-25 (research): MG-4735, MG-4740, MG-4749, MG-4651, MG-4581, MG-4417",
         "Lead 2026-12-26: compile faults to carry to its own branch.",
-        "Lead 2026-12-26: dc6c93082c."
+        "Lead 2026-12-26: dc6c93082c.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4740-mg-4740-locks-checked-before-paid-send to specs/4740-mg-4740-locks-before-send)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251743,7 +252015,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4741-no-live-calls-credential-store",
-      "spec_path": "specs/4741-mg-4741-no-live-calls-credential-store",
+      "spec_path": "specs/4741-mg-4741-credential-store-test-guard",
       "scope": "With MG_NO_LIVE_CALLS=1 the platform credential store refuses read, write and delete of every non-test target (src/qt/credentials.cpp, makePlatformCredentialStore, all platforms)",
       "acceptance": "AC-1: read, write and delete of a non-test target are refused under the variable on each platform | AC-2: test targets work as today",
       "state": "pending",
@@ -251756,7 +252028,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweeps A and B, reserved 2026-12-25; privacy"
+        "research sweeps A and B, reserved 2026-12-25; privacy",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4741-mg-4741-no-live-calls-credential-store to specs/4741-mg-4741-credential-store-test-guard)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251769,7 +252042,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4742-live-call-guard-outside-ctest",
-      "spec_path": "specs/4742-mg-4742-live-call-guard-outside-ctest",
+      "spec_path": "specs/4742-mg-4742-direct-test-start-guard",
       "scope": "The live-call guard also holds for test programs started outside CTest: mg_headless.h sets it when unset, two windows-ci steps set it, and the guard's own check reads ENVIRONMENT_MODIFICATION",
       "acceptance": "AC-1: a test program started outside CTest has the guard on | AC-2: the guard's check reads ENVIRONMENT_MODIFICATION",
       "state": "pending",
@@ -251782,7 +252055,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweeps A and B, reserved 2026-12-25; money and privacy"
+        "research sweeps A and B, reserved 2026-12-25; money and privacy",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4742-mg-4742-live-call-guard-outside-ctest to specs/4742-mg-4742-direct-test-start-guard)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251970,13 +252244,46 @@
       "spec_path": "specs/4749-mg-4749-cancel-stops-sends",
       "scope": "Cancel run, Pause and Save and close in Run controls don't stop the paid composer run: SessionControls' signal_ and the composer's runSignal_ and coordinator flag are separate (session_controls_bar.cpp ~203, session_controls.cpp ~258, composer_session.cpp ~500/~755, coordinator.cpp ~480). Near MG-4486 and MG-459",
       "acceptance": "AC-1: each of the three controls stops the composer run before its next send [planted]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "69ac74aed6de0ad282a1ff612fcc8071ec69f80d",
       "started_utc": null,
-      "updated_utc": "2026-12-27T06:36:23+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-27T21:20:43+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/configure.log",
+          "log_sha256": "491ca294a0292cfaff99ac346e33c0a23298d088ca951647223696e5a3f9f33a",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg4749\\.|test_run_controls_stop_sends$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/build-release.log",
+          "log_sha256": "759cfb035ec106662f10b4c1180ad5519f83a531162147ecc1ae10b0828809d3",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg4749\\.|test_run_controls_stop_sends$)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261227T200616Z/test-product.log",
+          "log_sha256": "87f47a7d0d7d05a41211602a11252f2ef5018d367e4b65f84195b70e66cb3715",
+          "kind": "native-windows",
+          "run_id": "20261227T200616Z",
+          "tests": "^(backlog\\.mg4749\\.|test_run_controls_stop_sends$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261227T200616Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -251994,7 +252301,8 @@
         "Lead 2026-12-26: 1c3d036991 repairs A to D written, building; don't join yet.",
         "Lead 2026-12-26: MG-5220 (save points by stage keep the drafts) comes after it.",
         "Lead 2026-12-26: found with the lock fix 22d16d1dea: when the song refuses to store a lock that is only shown and the program dies before the next save, the session record no longer lists changes it listed before. Repair under MG-5225.",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4749-mg-4749-run-controls-stop-composer to specs/4749-mg-4749-cancel-stops-sends)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4749-mg-4749-run-controls-stop-composer to specs/4749-mg-4749-cancel-stops-sends)",
+        "Gate 10 (MG-1807 run 20261227T200616Z, gated commit 69ac74aed6): 5175 passed, 8 skipped, none failed, no rerun, known-flaky empty. Its own tests (41 backlog.mg4749 cases and test_run_controls_stop_sends) passed on the first attempt. Outside converge: second outside reading at 61f33a0e3c (CONVERGED) and the outside reading of its lock fix at 22d16d1dea (CONVERGED; measurable outcomes met: every listed fault has a red plant); requirements.md read there, all met. T023 was ticked before this gate (f3eb611527) from gate 9's log and a run of test_workspace_archive_large alone; it says that fullsong.fsc_qualify_local skips itself without a local model, which it does by design (lead's ruling 2026-12-27). No open box at the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253075,7 +253383,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4784-cancel-charge-line-when-sent",
-      "spec_path": "specs/4784-mg-4784-cancel-charge-line-when-sent",
+      "spec_path": "specs/4784-mg-4784-cancel-says-what-was-sent",
       "scope": "Cancel says that a request that already went out may be charged, only once one has gone out (ai_verb_panel.cpp, brief_editor.cpp, sentence_song.cpp, ai_song_flow.cpp). Lead decision 2026-12-25 (reversible, wording from research, shown to the owner by the PM): the text is \"Cancelled. A request had already been sent, so it may still be charged.\"",
       "acceptance": "AC-1: Cancel before any send has no charge line; after a send it shows that text",
       "state": "pending",
@@ -253089,7 +253397,8 @@
       "divergence": null,
       "notes": [
         "reserved 2026-12-25; built below the money and lost-work repairs",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4784-mg-4784-cancel-charge-line-when-sent to specs/4784-mg-4784-cancel-says-what-was-sent)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253599,7 +253908,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4802-compose-stores-plan-first",
-      "spec_path": "specs/4802-mg-4802-compose-stores-plan-first",
+      "spec_path": "specs/4802-mg-4802-paid-plan-kept",
       "scope": "Generate > Compose stores the paid plan before it is checked or used (mainwindow.cpp ~2291-2311; sweep L1): a crash, a late Cancel or a failed compose never loses it. MG-4441 covers closing the window only",
       "acceptance": "AC-1: after a planted crash, late Cancel or failed compose the plan is kept",
       "state": "pending",
@@ -253614,7 +253923,8 @@
       "notes": [
         "sweep L1, reserved 2026-12-25; lost paid answer",
         "Order 2026-12-25 (research): MG-4735, MG-4802, MG-4325",
-        "Join 2026-12-26: the MG-4802 line (a954abf5bb) after MG-4749."
+        "Join 2026-12-26: the MG-4802 line (a954abf5bb) after MG-4749.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4802-mg-4802-compose-stores-plan-first to specs/4802-mg-4802-paid-plan-kept)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253688,7 +253998,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4805-last-look-before-verb-send",
-      "spec_path": "specs/4805-mg-4805-last-look-before-verb-send",
+      "spec_path": "specs/4805-mg-4805-last-look-before-a-verb-send",
       "scope": "Stop during the Claude Code program check counts (cli_studio_route.cpp:602, 658), a Cancel just before the send is not wiped (api_verb_route.cpp:307), and the song is compared with the preview again after the import and consent questions (ai_verb_panel.cpp:575)",
       "acceptance": "AC-1: Stop during the program check and Cancel just before the send stop the send [planted each] | AC-2: a song changed during the questions is compared again before the send",
       "state": "pending",
@@ -253710,7 +254020,8 @@
         "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): No change to MG-4805. MG-4865 gets AC-3: \"The window is destroyed only after its send has ended; Esc and X before the start act as Stop, and nothing is started or counted. [planted: the window goes while the program is still asked about itself]\" Order: MG-4740, MG-4749, MG-4805, then MG-4865 and MG-4784.",
         "Research 2026-12-25 (outside read, group UUU, (overlap)): Order: MG-4805 before MG-4294.",
         "Order 2026-12-25 (research): MG-4805, MG-4294",
-        "Lead 2026-12-26: its lastCheck must be kept with MG-4802 and the 5022 line."
+        "Lead 2026-12-26: its lastCheck must be kept with MG-4802 and the 5022 line.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4805-mg-4805-last-look-before-verb-send to specs/4805-mg-4805-last-look-before-a-verb-send)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253723,7 +254034,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4806-plan-brief-in-history",
-      "spec_path": "specs/4806-mg-4806-plan-brief-in-history",
+      "spec_path": "specs/4806-mg-4806-ai-plan-brief-in-history",
       "scope": "ai_song_flow.cpp:247 calls saveForDispatch; saveForDispatchAndRecord has no caller (MG-450), so a brief sent with 'Ask AI for a plan' is not listed in the prompt history. MG-4521 covers this path too",
       "acceptance": "AC-1: the brief is listed after the send | AC-2: if the record fails nothing is sent [planted]",
       "state": "pending",
@@ -253736,7 +254047,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-25"
+        "reserved 2026-12-25",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4806-mg-4806-plan-brief-in-history to specs/4806-mg-4806-ai-plan-brief-in-history)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253827,7 +254139,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4810-factory-pause-counts-sent",
-      "spec_path": "specs/4810-mg-4810-factory-pause-counts-sent",
+      "spec_path": "specs/4810-mg-4810-pause-names-songs-sent",
       "scope": "A factory pause between songs says 'nothing was sent' (factory_run.cpp ~141-162; sweep M1; near MG-4588); it says 'no further song was sent; N were sent before'",
       "acceptance": "AC-1: a pause after N songs gives that line, never nothing was sent",
       "state": "pending",
@@ -253841,7 +254153,8 @@
       "divergence": null,
       "notes": [
         "sweep M1, reserved 2026-12-25",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4810-mg-4810-factory-pause-counts-sent to specs/4810-mg-4810-pause-names-songs-sent)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253854,7 +254167,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4811-studio-run-names-version",
-      "spec_path": "specs/4811-mg-4811-studio-run-names-version",
+      "spec_path": "specs/4811-mg-4811-run-names-what-stays",
       "scope": "studio run says the song was not changed when only its transcript could not be written (studio_script.cpp ~431-439; sweep M3); it names the new version",
       "acceptance": "AC-1: a planted transcript failure names the new version and never says the song was not changed",
       "state": "pending",
@@ -253869,7 +254182,8 @@
       "notes": [
         "sweep M3, reserved 2026-12-25; lost or doubled edits",
         "Reproduced 2026-12-25 (research R283, 85 runs): repeating the command applied the edit twice; checking the transcript path first isn't enough (three --overwrite cases). Also R2: a later refused line says how many lines were kept and that repeating applies them again.",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4811-mg-4811-studio-run-names-version to specs/4811-mg-4811-run-names-what-stays)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254153,7 +254467,7 @@
         "MG-1363"
       ],
       "slug": "mg-4822-mg1363-product-caller",
-      "spec_path": "specs/4822-mg-4822-mg1363-product-caller",
+      "spec_path": "specs/4822-mg-4822-call-limit-verdict-in-use",
       "scope": "Product code calls MG-1363's verdict and hold; today only tests do. MG-1363 is not recorded before that",
       "acceptance": "AC-1: a product path calls the verdict and the hold, with a gate-tier test through it",
       "state": "pending",
@@ -254167,7 +254481,8 @@
       "divergence": null,
       "notes": [
         "the caller for MG-1363, reserved 2026-12-25",
-        "Lead 2026-12-26: 4c871be73e doesn't build (needs 3a20b45e8d of MG-4749)."
+        "Lead 2026-12-26: 4c871be73e doesn't build (needs 3a20b45e8d of MG-4749).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4822-mg-4822-mg1363-product-caller to specs/4822-mg-4822-call-limit-verdict-in-use)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254486,7 +254801,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4834-create-and-calibrate-name-files",
-      "spec_path": "specs/4834-mg-4834-create-and-calibrate-name-files",
+      "spec_path": "specs/4834-mg-4834-failed-output-names-what-stays",
       "scope": "song create --out says the song wasn't changed instead of naming the draft it stored; chart calibrate --overwrite doesn't name the files already replaced (R283 R3, R4)",
       "acceptance": "AC-1: song create --out names the stored draft and never says the song wasn't changed | AC-2: a failed chart calibrate --overwrite names the files already replaced",
       "state": "pending",
@@ -254500,7 +254815,8 @@
       "divergence": null,
       "notes": [
         "research R283, reserved 2026-12-25",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4834-mg-4834-create-and-calibrate-name-files to specs/4834-mg-4834-failed-output-names-what-stays)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254737,7 +255053,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4843-composed-song-right-target",
-      "spec_path": "specs/4843-mg-4843-composed-song-right-target",
+      "spec_path": "specs/4843-mg-4843-composed-song-for-its-song",
       "scope": "Generate > Compose remembers song, folder, branch and version at the start (startComposeJob, mainwindow.cpp ~1704; placeComposedSong ~1748); if one differs at the end the result is kept with \"Use the composed song\" and names the song it was made for (sweep U-1). With MG-4802",
       "acceptance": "AC-1: switching song during a compose keeps the result and names the song it was made for, the open song unchanged [planted]",
       "state": "pending",
@@ -254751,7 +255067,8 @@
       "divergence": null,
       "notes": [
         "sweep U-1, reserved 2026-12-25; lost work",
-        "Ledger 2026-12-26: it has a spec folder now (bind when on main)."
+        "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4843-mg-4843-composed-song-right-target to specs/4843-mg-4843-composed-song-for-its-song)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254872,7 +255189,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4848-cli-loops-stop-cleanly",
-      "spec_path": "specs/4848-mg-4848-cli-loops-stop-cleanly",
+      "spec_path": "specs/4848-mg-4848-ctrl-c-ends-cleanly",
       "scope": "The autonomy loop, batch campaign and pairwise judge have no Ctrl+C handler or stop file (found with MG-4749). After a stop nothing more is sent, the answer in flight is stored or named as uncertain, its booking stays, and a new start sends nothing twice",
       "acceptance": "AC-1: after a planted stop nothing more is sent | AC-2: the answer in flight is stored or named uncertain, its booking kept | AC-3: a restart sends nothing twice",
       "state": "pending",
@@ -254889,7 +255206,8 @@
         "Lead 2026-12-26: 44975f4b32 not compiled; three owner texts.",
         "Lead 2026-12-26: read by judges first.",
         "Judge 2026-12-26: 483545a489 ready.",
-        "Judge 2026-12-26: 4c8b13bf0c ready to join (needs MG-4852's stop request; T023 by hand before recording)."
+        "Judge 2026-12-26: 4c8b13bf0c ready to join (needs MG-4852's stop request; T023 by hand before recording).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4848-mg-4848-cli-loops-stop-cleanly to specs/4848-mg-4848-ctrl-c-ends-cleanly)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254928,7 +255246,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4850-studio-batch-resumable",
-      "spec_path": "specs/4850-mg-4850-studio-batch-resumable",
+      "spec_path": "specs/4850-mg-4850-paid-batch-again",
       "scope": "A paid batch started in the studio window can't be taken up again after Close, Stop, an uncertain song or an old approval (sweep T1; factory_ask_plan.cpp ~50 writes no arm file). A finished pilot is never lost; Close asks. Also sweep AA-4: a hidden batch has \"Show the batch\", and the studio asks when it closes",
       "acceptance": "AC-1: after each of Close, Stop, an uncertain song and an old approval the batch can be resumed [planted] | AC-2: a finished pilot is kept | AC-3: Close asks while a batch runs or is hidden",
       "state": "pending",
@@ -254948,7 +255266,8 @@
         "Ruling 325 (research 2026-12-25, reversible; belongs with ruling 326): log-off writes PAUSE.",
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Judge 2026-12-26: ready at fb7179185b (the notice and the closing question name the Run page); later 53a5bc9476 goes to a judge and research.",
-        "Lead 2026-12-26: de20cab25a replaces 849b9c178b (3 small points); research still to confirm. Research 05:30: not ready, points A to C (A may be done in de20cab25a)."
+        "Lead 2026-12-26: de20cab25a replaces 849b9c178b (3 small points); research still to confirm. Research 05:30: not ready, points A to C (A may be done in de20cab25a).",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4850-mg-4850-studio-batch-resumable to specs/4850-mg-4850-paid-batch-again)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254987,7 +255306,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4852-ask-window-stop-certain",
-      "spec_path": "specs/4852-mg-4852-ask-window-stop-certain",
+      "spec_path": "specs/4852-mg-4852-factory-stop-certain",
       "scope": "Stop, Pause and Resume in the factory's Ask window (sweep X-2; factory_ask_view.cpp ~92, 106, 222) get a stop flag in memory as well, checked before each send, and a failure is shown",
       "acceptance": "AC-1: after Stop or Pause no send starts, also when the flag file can't be written [planted] | AC-2: a failure is shown | AC-3: Resume behaves the same way",
       "state": "pending",
@@ -255007,7 +255326,8 @@
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Judge 2026-12-26: ready at fb7179185b (the notice and the closing question name the Run page); later 53a5bc9476 goes to a judge and research.",
         "Lead 2026-12-26: de20cab25a replaces 849b9c178b (3 small points); research still to confirm. Research 05:30: not ready, points A to C (A may be done in de20cab25a).",
-        "Research 2026-12-26: ready."
+        "Research 2026-12-26: ready.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4852-mg-4852-ask-window-stop-certain to specs/4852-mg-4852-factory-stop-certain)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258161,14 +258481,14 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4969-other-model-answer-refused",
-      "spec_path": "specs/4969-mg-4969-other-model-answer-refused",
+      "spec_path": "specs/4969-mg-4969-other-model-answer-kept",
       "scope": "A paid Claude API answer from another model than the one asked is not kept as a refused answer with both model names (ruling 343)",
       "acceptance": "AC-1: a planted answer from another model is kept as refused with both names",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:44:23+00:00",
+      "updated_utc": "2026-12-27T21:11:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -258177,7 +258497,9 @@
         "ruling 343, reserved 2026-12-25; money",
         "Ruling 343 (research 2026-12-25, reversible): a paid API answer from another model is kept as a refused answer.",
         "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
-        "Research 2026-12-26: not ready; a954abf5bb prices another model's answer at the pinned price."
+        "Research 2026-12-26: not ready; a954abf5bb prices another model's answer at the pinned price.",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4969-mg-4969-other-model-answer-refused to specs/4969-mg-4969-other-model-answer-kept)",
+        "Lead 2026-12-27 (gate 10 plan): the open rest of the cost booking is MG-5240 (the studio limits count too little; first in gate 11) and MG-5239 (the paid test client books the asked model's price; before the real_validation ban is lifted). No text says that the limit is exact."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -259605,7 +259927,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5022-resumed-run-keeps-changes",
-      "spec_path": "specs/5022-mg-5022-resumed-run-keeps-changes",
+      "spec_path": "specs/5022-mg-5022-resumed-run-keeps-earlier-changes",
       "scope": "Changes of an earlier run vanish from the list when the resumed run is cancelled or stops",
       "acceptance": "AC-1: When a resumed run ends before every role was reached, or the program stops during it, the change list still holds each stored change of the earlier run that the resumed run has not replaced, and each can be approved or rejected. Nothing is sent",
       "state": "pending",
@@ -259622,7 +259944,8 @@
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Research 2026-12-26: d87312250b not ready; resumeRun must save unsaved changes first (pay twice; also on main), keep changes of abandoned roles, and set aside another before the first return (research recheck MG-5022-b).",
         "Lead 2026-12-26: 310aa96798 (A, B, C and compile repairs); research 05:30: not ready (one must, one should). Join: keep both sides against MG-4963 in resumeRun, unsaved answers first.",
-        "Lead 2026-12-26: 1c07e41782 never compiled; it still holds the unrepaired MG-4749."
+        "Lead 2026-12-26: 1c07e41782 never compiled; it still holds the unrepaired MG-4749.",
+        "spec_path corrected to the folder that the feature branch made (the outside reading of the gate-11 joins, 2026-12-27); only spec_path, this note and updated_utc change (spec_path changed from specs/5022-mg-5022-resumed-run-keeps-changes to specs/5022-mg-5022-resumed-run-keeps-earlier-changes)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -261706,7 +262029,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5101-atomic-accept-waits",
-      "spec_path": "specs/5101-mg-5101-atomic-accept-waits",
+      "spec_path": "specs/5101-mg-5101-atomic-script-accepts-on-its-draft",
       "scope": "proposals accept inside studio run --atomic writes to main before the script has ended well",
       "acceptance": "AC-1: with a planted failing script nothing is written to main",
       "state": "pending",
@@ -261719,7 +262042,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26; work"
+        "reserved 2026-12-26; work",
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/5101-mg-5101-atomic-accept-waits to specs/5101-mg-5101-atomic-script-accepts-on-its-draft)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265251,7 +265575,7 @@
       "slug": "mg-5236-factory-wait-after-dead-runner-named",
       "spec_path": "specs/5236-mg-5236-factory-wait-after-dead-runner-named",
       "scope": "When the runner before it died during a usage reading, the next factory run waits up to 330 or 390 s without a word (the turn lock in cli_studio_route.cpp, a started reading in the shared file). Also open, cause unknown: a rare hang of cli.factory_unsaved_two_jobs in its KILL step (12-27), which is not this shared record, since that test shares nothing",
-      "acceptance": "AC-1: while it waits, the run says what it waits for, on the screen and in events.log; AC-2: a holder is compared by process id and start time, so a dead process holds nothing and the run goes on at once; AC-3: a planted fault that compares the process id only turns the test red",
+      "acceptance": "AC-1: an empty lock file that a dead runner left blocks no usage reading: on Windows it is taken once nobody holds it, for all eight usage locks through one shared piece of code; on Linux and macOS it is waited for and the line names the file | AC-2: while a run waits for a holder it says so in one waiting line | AC-3: the kill-and-restart test is green in 150 of 150 repeats, and a planted fault that never takes the empty file turns a test red",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -265262,7 +265586,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the outside reading of MG-4848's repairs; the rare hang stays an open question; reserved 2026-12-27"
+        "from the outside reading of MG-4848's repairs; the rare hang stays an open question; reserved 2026-12-27",
+        "Ruling 460 (lead, 2026-12-27): MG-5236 keeps the empty lock file (all eight places) and the one waiting line; the dead runner's open start record in the shared usage file, the comparison of process id and start time and the waiting line in events.log move to MG-5242."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265360,13 +265685,466 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-27T14:56:35+00:00",
+      "updated_utc": "2026-12-27T21:11:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the outside reading of the cost places (O2 to O4); first in gate 11; reserved 2026-12-27"
+        "from the outside reading of the cost places (O2 to O4); first in gate 11; reserved 2026-12-27",
+        "Lead 2026-12-27, one more point found on the Mac by a trial build: the AI verb route compares times for missing and still-known calls; if the clock goes back between a call and a cost decision, the new record is called damaged and the next decision counts the call twice (too much, never too little; it can block sending until a second decision). Give the decision the later of now and the latest listed call plus 1 ms."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5241",
+      "name": "The cost estimate counts the text the service adds when tools are offered",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5241-tool-offer-text-in-estimate",
+      "spec_path": "specs/5241-mg-5241-tool-offer-text-in-estimate",
+      "scope": "When tools are offered the service adds a text of its own (285 to 804 tokens) that the cost estimate leaves out; it matters only for very small requests",
+      "acceptance": "AC-1: the estimate of a request that offers tools includes the added text for the model's tool mode; AC-2: the estimate is never below the booked input of such a request in the test table; AC-3: a planted fault that leaves the added text out turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-5240's research; low; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5242",
+      "name": "A dead runner's open start record in the shared usage file holds nothing",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5236"
+      ],
+      "slug": "mg-5242-dead-runner-start-record-ignored",
+      "spec_path": "specs/5242-mg-5242-dead-runner-start-record-ignored",
+      "scope": "Split from MG-5236 (ruling 460): an open start record that a dead runner left in the shared usage file is waited for up to 330 s; the holder is not compared by process id and start time, and the waiting line is not written to events.log",
+      "acceptance": "AC-1: a start record whose process id and start time name no living process holds nothing and the run goes on at once; AC-2: a living holder is still waited for; AC-3: the waiting line also goes into events.log; AC-4: a planted fault that compares the process id only turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-5236 by ruling 460 (lead, 2026-12-27); reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5243",
+      "name": "The factory endcheck of an unreleased pilot doesn't pass a song that was started and is gone",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5243-pilot-endcheck-lost-song",
+      "spec_path": "specs/5243-mg-5243-pilot-endcheck-lost-song",
+      "scope": "In the factory endcheck of a pilot that isn't released, a song whose attempt folder and status.tsv are both gone counts as not_run_pilot and the check passes, although events.log says it was started and may have been paid. Older than MG-4833",
+      "acceptance": "AC-1: a song that events.log names as started, with its folder and status gone, fails the endcheck and is named as possibly paid; AC-2: a song never started still counts as not_run_pilot; AC-3: a planted fault that counts it as not run turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found by reading, 2026-12-27; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5244",
+      "name": "The provider studio contacts no local model after Compose offline",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5244-no-local-look-after-offline",
+      "spec_path": "specs/5244-mg-5244-no-local-look-after-offline",
+      "scope": "The provider studio looks for a local model at 127.0.0.1:1234 when it opens (MG-589), also after Compose offline, while the page says that nothing is contacted (ruling 461: exactly one look otherwise)",
+      "acceptance": "AC-1: after Compose offline the provider studio makes no connection, counted at a listener; AC-2: otherwise exactly one look, as by ruling 461; AC-3: where a look is made the page says so (owner's wording); AC-4: a planted fault that looks after Compose offline turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 461 (lead, 2026-12-27); whether it is older than gate 10 is still to check; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5245",
+      "name": "A short hold on a run file by another program doesn't end a batch",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5245-run-file-short-hold-kept",
+      "spec_path": "specs/5245-mg-5245-run-file-short-hold-kept",
+      "scope": "replaceDurably on Windows tries again for about 31 ms only; then the factory halts the batch with io.rename (the record could not be rewritten). Seen once in a stop test on 2026-12-27. Older than gate 10",
+      "acceptance": "AC-1: a rewrite tries again for about 2 s and names the file when it gives up; AC-2: with a second program holding the file for 500 ms the batch goes on; AC-3: the song whose record failed is neither lost nor sent twice; AC-4: the studio's own readers open the file with sharing; AC-5: a planted fault with the old retry time turns the test red | AC-6 (scope widened): with a file held by another program for 0.5 s and for 2 s the batch goes on and nothing is sent twice; a rewrite tries about 2 to 3 s in batch work and shorter on the window's thread; one failed runner.lock heartbeat is not a takeover; a record that cannot be read gets a short new try; the folder renames of the upgrade copy and of backups wait the same way; the text names the file",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "for gate 11; reserved 2026-12-27",
+        "Lead 2026-12-27: scope widened from the reading of synced folders (held files, heartbeat, unreadable record, folder renames); gate 11, high priority, MG-5250 right after it."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5246",
+      "name": "A Claude Code end after the start is not counted as never left",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5246-cli-end-after-start-counted",
+      "spec_path": "specs/5246-mg-5246-cli-end-after-start-counted",
+      "scope": "Some Claude Code ends after the start (cli.max_turns, cli.api_key_source, cli.output_too_large and others) count as never left, so the count of songs sent and the text may be wrong; no money limit counts Claude Code",
+      "acceptance": "AC-1: each such end is checked for whether it can have used the plan, and those that can are counted as sent; AC-2: the count and the text after such an end are true; AC-3: a planted fault that counts one as never left turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the outside reading of MG-5240 (P4); reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5247",
+      "name": "A role's own output budget counts a failed request",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5247-role-budget-counts-failed-request",
+      "spec_path": "specs/5247-mg-5247-role-budget-counts-failed-request",
+      "scope": "A role's own output budget adds 0 after a failed request (role.cpp)",
+      "acceptance": "AC-1: after a failed request the role's output budget adds what was booked for it; AC-2: a planted fault that adds 0 turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:10:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the outside reading of MG-5240 (P5); reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5248",
+      "name": "The studio names an unfinished batch at the next start after a crash",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5248-unfinished-batch-named-after-crash",
+      "spec_path": "specs/5248-mg-5248-unfinished-batch-named-after-crash",
+      "scope": "After a crash or a power cut the studio doesn't name an unfinished batch at the next start: 'batch isn't finished' is written only at a Windows log-off, so the person must open the Run page and choose the folder",
+      "acceptance": "AC-1: after a kill during a batch the next start names the unfinished batch and its folder; AC-2: nothing is sent by that notice; AC-3: a planted fault that writes the mark only at log-off turns the kill test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "fits beside MG-4850 stories 1 to 3; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5249",
+      "name": "The token budgets keep counts above a reservation and after a refused first account",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5249-token-budget-small-gaps",
+      "spec_path": "specs/5249-mg-5249-token-budget-small-gaps",
+      "scope": "Two small gaps in the token budgets: parallel roles ignore a count above their reservation, and the tokens named in a first 401/403 are lost when a second account is used",
+      "acceptance": "AC-1: a count above the reservation is booked in full; AC-2: the tokens named in a first 401/403 are kept when a second account answers; AC-3: planted faults for both turn their tests red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the third part of the outside reading of MG-5240 (S1, S2); reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5250",
+      "name": "A setting says where new songs go, for both ways of making a song",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5250-new-song-folder-setting",
+      "spec_path": "specs/5250-mg-5250-new-song-folder-setting",
+      "scope": "New song with AI always saves in Documents\\MidiGenesis, which can be a synced folder (OneDrive); there is no setting for where new songs go, shared by both ways of making a song",
+      "acceptance": "AC-1: one setting names the folder for new songs and both ways of making a song use it; AC-2: the default stays as today; AC-3: a planted fault where one way ignores the setting turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "first after MG-5245; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5251",
+      "name": "The same song on two computers is never overwritten unasked",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5251-same-song-two-computers",
+      "spec_path": "specs/5251-mg-5251-same-song-two-computers",
+      "scope": "The same song opened on two computers through a synced folder: no number per computer, no question before writing, no second song file named; an empty song is made in a folder of the recent list whose song file is missing (MG-1309 is a spec only)",
+      "acceptance": "AC-1: each computer has its own random number in the song's writes; AC-2: before writing over a song another computer changed, the studio asks and names a second song file; AC-3: no empty song is made for a recent folder whose song file is missing; AC-4: planted faults turn their tests red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5252",
+      "name": "Choosing a key file in a synced folder is warned about",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5252-key-file-in-synced-folder-warned",
+      "spec_path": "specs/5252-mg-5252-key-file-in-synced-folder-warned",
+      "scope": "A key file chosen in a synced folder sends the plain-text key to the cloud, without a warning",
+      "acceptance": "AC-1: choosing a key file in a known synced folder shows a warning before it is used; AC-2: elsewhere no warning; AC-3: a planted fault without the warning turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-27T21:19:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "privacy; reserved 2026-12-27"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5253",
+      "name": "A program that guards money refuses with a true sentence when its lock can't be made",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5253-lock-not-made-refuses-for-money",
+      "spec_path": "specs/5253-mg-5253-lock-not-made-refuses-for-money",
+      "scope": "When a lock can't be made, a program that guards money or a decision about it must refuse with a true sentence: guard_file.cpp:84 goes on without the lock today; api_verb_route.cpp:1015 and :1222, budget_journal.cpp:141 and cli_studio_route.cpp:287 refuse but blame another program or the time; experiment_controller.cpp:612 (audio device only) says so instead of staying silent. The SpendLock of real_validation.cpp:553 belongs to MG-5239",
+      "acceptance": "AC-1: with the lock not made, every named money or decision path refuses and its sentence says the lock couldn't be made, naming no other program or the time | AC-2: guard_file no longer goes on without the lock | AC-3: the audio-device case says so in words | AC-4: a planted fault that goes on without the lock, or blames another program, turns each test red | AC-5: all platforms",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27 from the outside reading of MG-5233 (ruling 466); joins with MG-5233 or before it, because recordDecision goes on without a lock today; gate 11 or 12"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5254",
+      "name": "Windows named locks hold across login sessions",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5254-windows-locks-across-login-sessions",
+      "spec_path": "specs/5254-mg-5254-windows-locks-across-login-sessions",
+      "scope": "On Windows the \"Local\\\" named locks hold for one login session only, so a scheduled job without a login and the desktop don't see each other's lock; two button presses (new settings, factory release) can also freeze the window while they wait for a lock without an end",
+      "acceptance": "AC-1: a program in another login session (a scheduled job) and the desktop exclude each other on the same named lock | AC-2: the two button presses wait for a lock with an end and name the wait, and the window never freezes | AC-3: a planted fault that puts the lock back to one login session turns the test red | AC-4: Linux and macOS outputs unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27 from the outside reading of MG-5233; Windows"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5255",
+      "name": "An uncertain Claude Code request of an AI verb gets Retry or Abandon",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5255-claude-code-verb-retry-or-abandon",
+      "spec_path": "specs/5255-mg-5255-claude-code-verb-retry-or-abandon",
+      "scope": "An uncertain Claude Code request of the AI verbs gets no Retry or Abandon choice today, and no part of the split of MG-4666 covers it",
+      "acceptance": "AC-1: an uncertain Claude Code request of an AI verb is offered Retry or Abandon in words | AC-2: it is never sent again by itself, and Retry sends only after the person's choice and the usual look before a send | AC-3: Abandon names what was booked and keeps it booked | AC-4: a planted fault that resends by itself turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27 from point F3 of the outside reading of the MG-4666 spec; not in MG-5228..MG-5232"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5256",
+      "name": "Five better sentences of the owner's texts, after the owner's yes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4784",
+        "MG-4805",
+        "MG-4806",
+        "MG-4969"
+      ],
+      "slug": "mg-5256-five-better-owner-sentences",
+      "spec_path": "specs/5256-mg-5256-five-better-owner-sentences",
+      "scope": "The better sentences of the joint list of owner texts replace today's words: 11 (MG-4806), 14 and 17 (MG-4784), 15 in both versions (MG-4805) and 31, worst case counted (MG-4969, also the older line that says charged); texts only, each with its own test",
+      "acceptance": "AC-1: each place shows the approved sentence word for word | AC-2: nothing else in those windows or lines changes | AC-3: built only after the owner's yes to the wording, which is named in its notes | AC-4: a planted fault that brings back the old words turns each test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27; gate 11 only after the owner's yes to the wording; the reserve list called them six (15 has two versions)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5257",
+      "name": "Three more fields where 0 means no cap don't take 00 as no limit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4692"
+      ],
+      "slug": "mg-5257-three-more-zero-cap-fields",
+      "spec_path": "specs/5257-mg-5257-three-more-zero-cap-fields",
+      "scope": "Three more fields in which 0 means no cap take \"00\" as no limit: provider_parameters_panel line 61, cli_route_settings line 72 and factory_run_page line 133",
+      "acceptance": "AC-1: in each of the three fields 00 (and other half-typed forms) is never stored as no limit and the field says why | AC-2: a plain 0 still means no cap where the field says so | AC-3: a planted fault that takes 00 as no limit turns each test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-28T00:52:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-27 from the outside converge of MG-4692, which repairs the same rule in other fields"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265374,7 +266152,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-27T14:56:46+00:00",
+  "updated_utc": "2026-12-28T00:52:35+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -265650,7 +266428,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3954,
+    "count": 3971,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

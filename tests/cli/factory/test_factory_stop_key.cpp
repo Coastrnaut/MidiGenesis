@@ -24,6 +24,7 @@
 #endif
 #include <windows.h>
 #else
+#include <cerrno>
 #include <csignal>
 #include <unistd.h>
 #endif
@@ -315,7 +316,8 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
         press(p, Key::End, 2);
 #else
         press(p, Key::End);
-        press(p, Key::CtrlC);
+        // The program may have ended after the press before: then nobody is left to get this one (EPERM on macOS until it is collected).
+        check(::kill(-static_cast<pid_t>(p.processId()), SIGINT) == 0 || errno == ESRCH || errno == EPERM, "the key is sent");
 #endif
         check(finish(p, 5000) == 5 && b.sends() == 1, "hard: ended, one song sent");
         const QString status = b.command({"factory", "status", "--run", b.run});

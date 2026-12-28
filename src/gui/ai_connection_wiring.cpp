@@ -5,7 +5,6 @@
 
 #include <QDir>
 #include <QFileInfo>
-#include <QStandardPaths>
 #include "settings_window.h"
 
 #include <QApplication>
@@ -34,6 +33,7 @@
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/usersettings.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "panels.h"
 
 namespace mg::gui {
@@ -194,7 +194,7 @@ AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
 
 std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
     if (!cliRoute_) {
-        const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+        const QString base = settingsFile_.isEmpty() ? qt::studioAppDataFolder()
                                                      : QFileInfo(settingsFile_).absolutePath();
         const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);

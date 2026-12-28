@@ -10,36 +10,36 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is an answer required for each way a run can end after a line changed the song: line refused, transcript not written, both? [Completeness, Spec §FR-002, §FR-003]
-- [ ] CHK002 Are the requirements for `--atomic` given separately for a committed and an uncommitted run? [Completeness, Spec §FR-002, §FR-004]
-- [ ] CHK003 Is it specified what a run on a copy says? [Completeness, Spec §Edge Cases]
-- [ ] CHK004 Is it specified which data of the run come with a failed transcript write? [Completeness, Spec §FR-005]
+- [x] CHK001 Is an answer required for each way a run can end after a line changed the song: line refused, transcript not written, both? [Completeness, Spec §FR-002, §FR-003]
+- [x] CHK002 Are the requirements for `--atomic` given separately for a committed and an uncommitted run? [Completeness, Spec §FR-002, §FR-004]
+- [x] CHK003 Is it specified what a run on a copy says? [Completeness, Spec §Edge Cases]
+- [x] CHK004 Is it specified which data of the run come with a failed transcript write? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "a line that was kept" defined so that it can be counted without doubt? [Clarity, Spec §Clarifications, §Key Entities]
-- [ ] CHK006 Is it clear which version is named when several branches changed? [Clarity, Spec §FR-002]
-- [ ] CHK007 Is it clear what "can be replaced" means for an existing file, on each platform? [Clarity, Spec §FR-006]
+- [x] CHK005 Is "a line that was kept" defined so that it can be counted without doubt? [Clarity, Spec §Clarifications, §Key Entities]
+- [x] CHK006 Is it clear which version is named when several branches changed? [Clarity, Spec §FR-002]
+- [x] CHK007 Is it clear what "can be replaced" means for an existing file, on each platform? [Clarity, Spec §FR-006]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do FR-001 and FR-007 agree with the statements about an unchanged song in FR-004 and the copy case? [Consistency]
-- [ ] CHK009 Do the texts of contracts/texts.md follow the requirements in every row? [Consistency, contracts/texts.md]
-- [ ] CHK010 Is the error code for the case "both" consistent between Clarifications and FR-008? [Consistency]
+- [x] CHK008 Do FR-001 and FR-007 agree with the statements about an unchanged song in FR-004 and the copy case? [Consistency]
+- [x] CHK009 Do the texts of contracts/texts.md follow the requirements in every row? [Consistency, contracts/texts.md]
+- [x] CHK010 Is the error code for the case "both" consistent between Clarifications and FR-008? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can SC-001 be checked objectively, by comparing the answer with the song's versions? [Measurability, Spec §SC-001]
+- [x] CHK011 Can SC-001 be checked objectively, by comparing the answer with the song's versions? [Measurability, Spec §SC-001]
 
 ## Edge Case Coverage
 
-- [ ] CHK012 Is it defined what is said when the versions can't be read? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is a place that becomes bad between the check and the write covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is a change by another program during the run addressed? [Edge Case, Spec §Assumptions]
+- [x] CHK012 Is it defined what is said when the versions can't be read? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is a place that becomes bad between the check and the write covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is a change by another program during the run addressed? [Edge Case, Spec §Assumptions]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK015 Is the boundary to MG-4834 (`song create`, `chart calibrate`) stated? [Dependency, Spec §Assumptions]
+- [x] CHK015 Is the boundary to MG-4834 (`song create`, `chart calibrate`) stated? [Dependency, Spec §Assumptions]
 
 ## Notes
 

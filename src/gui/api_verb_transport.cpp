@@ -15,8 +15,9 @@
 namespace mg::gui {
 
 ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner, CurrentRoute current,
-                                             LimitReached limitReached)
-    : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)), limitReached_(std::move(limitReached)) {}
+                                             LimitReached limitReached, ModelHeld modelHeld)
+    : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)), limitReached_(std::move(limitReached)),
+      modelHeld_(std::move(modelHeld)) {}
 
 QString ApiRouteVerbTransport::label() const {
     const auto& o = route_->options();
@@ -90,8 +91,22 @@ bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
     return runner_ ? runner_(p, song) : askApiConsentBox(p, song);
 }
 
-VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request) {
+VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepared) {
     VerbSendResult out;
+    ai::verbs::VerbRequest request = prepared;
+    if (modelHeld_) {  // MG-2576: no session goes on with a retired model, however long ago it was built
+        if (const auto held = modelHeld_()) {
+            out.failureCode = held->code;
+            out.failureText = held->message;
+            return out;
+        }
+        request.lastCheck = [own = prepared.lastCheck, held = modelHeld_]() -> Status {
+            if (own)
+                if (Status st = own(); !st.ok()) return st;
+            const auto why = held();
+            return why ? Status(*why) : okStatus();
+        };
+    }
     if (current_) {  // MG-4106: the settings may have changed since the preview the person confirmed
         bool same = false;
         const auto check = [this, &same] { same = current_() == route_; };
@@ -236,13 +251,13 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
                              std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner,
-                             ApiRouteVerbTransport::LimitReached limitReached) {
+                             ApiRouteVerbTransport::LimitReached limitReached, ApiRouteVerbTransport::ModelHeld modelHeld) {
     VerbRoute r;
     r.chosen = std::move(chosen);
-    r.transport = [route, runner, limitReached]() -> std::shared_ptr<VerbTransport> {
+    r.transport = [route, runner, limitReached, modelHeld]() -> std::shared_ptr<VerbTransport> {
         auto rt = route ? route() : nullptr;
         if (!rt) return nullptr;
-        return std::make_shared<ApiRouteVerbTransport>(rt, runner, route, limitReached);
+        return std::make_shared<ApiRouteVerbTransport>(rt, runner, route, limitReached, modelHeld);
     };
     r.probe = std::move(probe);
     setVerbRoute("api", std::move(r));

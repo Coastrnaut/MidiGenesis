@@ -12,6 +12,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/workspace/lock_rule.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/revision_provenance.h"
 #include "midigenesis/workspace/schema.h"
@@ -1385,7 +1386,13 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         if (!d.ok()) return d.error();
         if (d.value() && d.value()->envelopeHash != o["hash"].asString()) return mismatch("draft source hash differs");
         m.draftSource = DraftSource{draftId.value(), o["hash"].asString()};
-        m.editedBeforeApproval = m.draftSource->hash != m.resultHash;
+        // MG-4319: edited means that the music differs. The hash also differs for a lock or the song's copy of the plan text.
+        if (m.draftSource->hash != m.resultHash) {
+            auto draft = d.value() ? loadEnvelope(reader, *d.value()) : Result<RevisionEnvelope>::fail("ws.service.revision", "no such draft");
+            auto approved = loadEnvelope(reader, r);
+            m.editedKnown = draft.ok() && approved.ok();
+            m.editedBeforeApproval = m.editedKnown && !sameMusic(draft.value().score, approved.value().score);
+        }
     }
     return m;
 }

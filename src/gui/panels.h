@@ -304,6 +304,7 @@ private:
     QSpinBox* maxTokens_ = nullptr;
     QSpinBox* timeout_ = nullptr;
     QSpinBox* maxRequests_ = nullptr;
+    QLabel* limitsRefused_ = nullptr;  // MG-4692: N1 for Requests/session
     QLabel* capabilities_ = nullptr;
     QLabel* providerStatus_ = nullptr;
     QLineEdit* workspace_ = nullptr;

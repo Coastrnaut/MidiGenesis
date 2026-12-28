@@ -8,6 +8,7 @@
 // application deactivation, destruction). Nothing here edits the song. Logical transport in tests: no device claims.
 #include <QPointer>
 #include <QString>
+#include <functional>
 
 #include "key_audition.h"
 #include "midigenesis/pianoroll/keyboard.h"
@@ -16,7 +17,10 @@ namespace mg::gui {
 
 class TransportAuditionOutput : public mg::roll::AuditionOutput {
 public:
-    explicit TransportAuditionOutput(KeyAuditioner* auditioner) : auditioner_(auditioner) {}
+    // MG-4489: `track`, when given, names the track each note sounds with (the layered roll's active track); without it
+    // the auditioner's own question answers, as before.
+    explicit TransportAuditionOutput(KeyAuditioner* auditioner, std::function<StableId()> track = {})
+        : auditioner_(auditioner), track_(std::move(track)) {}
     void noteOn(int pitch, int velocity) override;
     void noteOff(int pitch) override;
     KeyAuditioner* auditioner() const { return auditioner_; }
@@ -25,6 +29,7 @@ public:
 private:
     QPointer<KeyAuditioner> auditioner_;  // a destroyed auditioner turns the output into a silent no-op
     QString lastError_;
+    std::function<StableId()> track_;
 };
 
 }  // namespace mg::gui

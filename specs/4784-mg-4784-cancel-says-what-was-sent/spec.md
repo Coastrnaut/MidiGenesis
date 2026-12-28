@@ -51,7 +51,7 @@ Someone writes a song from a sentence and stops the brief, the Write or a repair
 1. **Given** the brief or Write request has left, **When** the person stops it, **Then** the message holds the sentence about the charge.
 2. **Given** a repair request has left, **When** the person stops it, **Then** the result holds the sentence about the charge.
 3. **Given** the request has not left, **When** the person stops it, **Then** today's text stays.
-4. **Given** a stopped send whose request had left, also after the song was closed and opened again, **When** the person closes the send, **Then** the message holds "A request had already been sent, so it may still be charged."
+4. **Given** a stopped send whose request had left, also after the song was closed and opened again, **When** the person closes the send, **Then** the message says that it had already been sent and may still be charged (words: MG-5256).
 5. **Given** a stopped send whose request had not left, **When** the person closes it, **Then** today's text stays.
 
 ---

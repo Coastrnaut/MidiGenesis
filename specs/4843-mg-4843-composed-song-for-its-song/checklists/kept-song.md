@@ -10,31 +10,31 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all routes that start a Compose named? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are requirements given for each way the open song can differ at the end? [Completeness, Spec §US1]
-- [ ] CHK003 Is the way to the kept song defined for the layout without notices? [Completeness, Spec §FR-007]
+- [x] CHK001 Are all routes that start a Compose named? [Completeness, Spec §FR-001]
+- [x] CHK002 Are requirements given for each way the open song can differ at the end? [Completeness, Spec §US1]
+- [x] CHK003 Is the way to the kept song defined for the layout without notices? [Completeness, Spec §FR-007]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "the same version" defined for waiting, stored and undone edits? [Clarity, Spec §Edge Cases]
-- [ ] CHK005 Is it clear when a saved-as project is still the same song? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Do the texts say which of the four differs, in the person's words? [Clarity, Spec §FR-004]
+- [x] CHK004 Is "the same version" defined for waiting, stored and undone edits? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is it clear when a saved-as project is still the same song? [Clarity, Spec §Clarifications]
+- [x] CHK006 Do the texts say which of the four differs, in the person's words? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do FR-002 and FR-005 agree on when the four are compared? [Consistency, Spec §FR-002, §FR-005]
-- [ ] CHK008 Does the question of FR-006 match the other ways that replace a project? [Consistency, Spec §FR-006]
-- [ ] CHK009 Is the life of a kept song the same here as in MG-3935 and MG-4802? [Consistency, Spec §Assumptions]
+- [x] CHK007 Do FR-002 and FR-005 agree on when the four are compared? [Consistency, Spec §FR-002, §FR-005]
+- [x] CHK008 Does the question of FR-006 match the other ways that replace a project? [Consistency, Spec §FR-006]
+- [x] CHK009 Is the life of a kept song the same here as in MG-3935 and MG-4802? [Consistency, Spec §Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can "unchanged" be measured for open and for stored songs? [Measurability, Spec §SC-001]
-- [ ] CHK011 Can "nothing is composed or sent again" be counted? [Measurability, Spec §SC-002]
+- [x] CHK010 Can "unchanged" be measured for open and for stored songs? [Measurability, Spec §SC-001]
+- [x] CHK011 Can "nothing is composed or sent again" be counted? [Measurability, Spec §SC-002]
 
 ## Edge Case Coverage
 
-- [ ] CHK012 Are two jobs of the same song and a second kept song addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is a cancelled question of FR-006 covered for both songs? [Edge Case, Spec §US2]
+- [x] CHK012 Are two jobs of the same song and a second kept song addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is a cancelled question of FR-006 covered for both songs? [Edge Case, Spec §US2]
 
 ## Notes
 
