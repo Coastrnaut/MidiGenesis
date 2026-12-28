@@ -15,7 +15,7 @@ Six commands that work on "the active track" ask only the single-track roll whic
 4fd72c77b9): Record arm (:1259), Regenerate selection (:3031, :3034), Mark hook (:2758), the extension command (:3007),
 Private parts (:1164) and Merge (:1107). After Alt+Up/Down in the layered roll, or a click on a timeline lane, the two rolls
 name different tracks, so these commands act on a track the person is not looking at. Example: track 2 is active in the
-layered roll, Record arm: the take goes to track 1. The status text names the armed track, and Regenerate and the extension
+layered roll, Record arm: the take goes to track 1. The status bar names the armed track, and Regenerate and the extension
 command only propose, so the fault is visible, but the person has to notice it.
 
 ## Clarifications
@@ -23,7 +23,8 @@ command only propose, so the fault is visible, but the person has to notice it.
 ### Session 2026-12-26
 
 - Q: Is "the roll in front" decided by the shown tab or by where the keyboard focus is? → A: By the shown editor tab. A command started from the menu, a dock or a shortcut while focus is elsewhere still uses the shown tab's roll.
-- Q: Does an armed track move when the person later switches tab or track? → A: No. Record arm fixes the track at the moment of arming, as today; the status text keeps naming it.
+- Q: Does an armed track move when the person later switches tab or track? → A: No. Record arm fixes the track at the moment of arming, as today; a later message of the recorder names the same track.
+- Q: Which text is "the status text" of Record arm? → A: The recorder's message in the main window's status bar, "Armed for recording: Bass" for a track named Bass. Not the transport status line, which keeps naming the single-track roll's track (Edge Cases). (2026-12-28)
 - Q: What counts when the editor shows a tab that is neither roll? → A: The roll tab shown last; before any roll tab has been shown, the layered roll when the shell is present (it is the first tab), else the single-track roll.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -40,7 +41,7 @@ uses is read from its result.
 
 **Acceptance Scenarios**:
 
-1. **Given** that state, **When** the person uses Record arm, **Then** track 2 is armed and the status text names track 2.
+1. **Given** that state, **When** the person uses Record arm, **Then** track 2 is armed and the status bar shows "Armed for recording: " with the name of track 2.
    [planted: the single-track roll's track]
 2. **Given** that state and a selection of bars, **When** the person uses Regenerate selection, **Then** the proposal is for
    track 2. [planted]

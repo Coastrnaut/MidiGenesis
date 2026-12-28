@@ -7,7 +7,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986/`. Starts after MG-4519's T0
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm MG-4489 and MG-4519 are on the branch; build `mg_qt_tests` through the build token; log `mg-4986/build-base.log`
+- [ ] T001 Confirm MG-4489 and MG-4519 are on the branch; build `mg_qt_tests` through the build token; log `mg-4986/build-base.log`. Log needed: that one was never kept; build-release.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) shows the build with 845ff38270 (MG-4489), 584bd91015 (MG-4519) and b57867df63 (this feature) in it. Open until a reader has confirmed it there
 
 ## Phase 2: Foundational
 
@@ -15,7 +15,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986/`. Starts after MG-4519's T0
 
 ## Phase 3: User Story 1 - layered roll tab (P1) 🎯 MVP
 
-- [ ] T003 [US1] Case `layeredTabUsesLayeredTrack`: single-track roll on Lead, layered tab in front with Bass active; Record arm → armed track Bass, status names Bass; Regenerate selection → proposal for Bass; Mark hook → hook on Bass; extension → works on Bass; Private parts → dialog preset Bass; Merge → dialog track Bass (US1 AS1-AS6); run red on the base build, log `mg-4986/red-today.log`
+- [ ] T003 [US1] Case `layeredTabUsesLayeredTrack`: single-track roll on Lead, layered tab in front with Bass active; Record arm → armed track Bass, the status bar's message is "Armed for recording: Bass"; Regenerate selection → proposal for Bass; Mark hook → hook on Bass; extension → works on Bass; Private parts → dialog preset Bass; Merge → dialog track Bass (US1 AS1-AS6); run red on the base build, log `mg-4986/red-today.log`
 - [x] T004 (`closeout/boxes-gate12.md` at 6ce317f03b; otherTabUsesLastRollTab in test_mg4986_front_roll_track, green in gate 11, MG-1807 run 20261228T052659Z) [US1] In src/gui/studio_shell.h/.cpp: `StableId frontRollTrack() const` per data-model.md ("the shown edit tab's roll; for another tab, the roll tab shown last (layered roll at start)"; 0 when that roll has none) and the last-roll-tab member updated on `editViews_`'s `currentChanged`
 - [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b; layeredTabUsesLayeredTrack in test_mg4986_front_roll_track, green in gate 11, MG-1807 run 20261228T052659Z) [US1] In src/gui/mainwindow.h/.cpp: `StableId activeTrackInFront() const` (`shell_ ? shell_->frontRollTrack() : (roll_ ? roll_->track() : 0)`); use it at (line numbers at 4fd72c77b9; MG-4489 and MG-4519 may move them) Merge (:1107), Private parts (:1164), Record arm (:1259), `markSelectionAsHook` (:2758), `generateFromExtension` (:3007) and Regenerate selection (:3031, :3034); leave :708, :754, :800, :802
 - [ ] T006 [US1] Plants 01 Record arm, 02 Regenerate selection, 03 Mark hook, 04 extension, 05 Private parts, 06 Merge (`C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986-plant-0N-*.patch`, each restoring `roll_->track()` at its one site): each red on T003 naming its command; green after revert; logs `mg-4986/plant-0N-red.log`, `plant-0N-green.log`
@@ -27,9 +27,9 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986/`. Starts after MG-4519's T0
 
 ## Phase 5: Polish
 
-- [ ] T009 Run the GUI tests of the area (`-R "test_mg4986|test_mg4519|test_mg4489|record|regenerate|hook|extension|private|merge"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4986/targeted.log`, `mg-4986/product.log`
+- [ ] T009 Run the GUI tests of the area (`-R "test_mg4986|test_mg4519|test_mg4489|record|regenerate|hook|extension|private|merge"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4986/targeted.log`, `mg-4986/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
 - [ ] T010 Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
-- [ ] T011 Renew the generated lists (tests/test-audit.tsv) in a separate last commit for the part; log `mg-4986/lists.log`
+- [ ] T011 Renew the generated lists (tests/test-audit.tsv) in a separate last commit for the part; log `mg-4986/lists.log`. Log needed: this one was never kept, and no test of the gate compares the list with the build (governance.test_audit_complete is retired). Needed is the output of `mg_repo_check test-audit --check` on a commit with this test; or the lead takes the row of test_mg4986_front_roll_track in tests/test-audit.tsv for it and says so here
 
 ## Dependencies
 
