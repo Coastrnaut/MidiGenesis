@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 10:45 EST, macOS: **both suites on `984d357062` are through. No fault of the program found.**
+  - **Core: 3270 of 3272. Full: 5811 of 5816.** Each red one was run again and stays red; all of them only read files:
+    - `policy.repo_hygiene` (both) and `core.gate_core_step_dropped_list` (core): repaired in `40fe5ef7df`.
+    - **Still open: `governance.temp_cleanup`, `governance.ia_catalogue`, `docs.ia_catalogue_view`.** I'm trying a patch for the three now, on top of `40fe5ef7df`.
+    - `research.r6_e34`: as known.
+  - Left out as always: the tests that touch the real key store. The client shards 2 to 4 ran in the suite, each with its own consent file.
+  - **The consent file is unchanged:** 51,599 bytes, 2026-12-28 02:48.
 - 2026-12-28 10:33 EST, macOS: **the full suite on `984d357062` is at about 5130 of 5833. New red, again only checks that read files: `governance.ia_catalogue` and `docs.ia_catalogue_view`,** both with the same sentence: "ORPHAN dialog:QFileDialog:Folder for new songs". The window for choosing the folder for new songs (MG-5250) is in the renewed inventory, but the catalogue of the program's places has no entry that covers it. That one is written by hand, so renewing the lists doesn't add it.
   - So still open besides `40fe5ef7df`: `governance.temp_cleanup` (note below) and these two. `research.r6_e34` is red as known. No fault of the program so far.
   - The suite runs to its end on `984d357062`; then I take `40fe5ef7df` and run the two tests again.
