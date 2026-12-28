@@ -1464,7 +1464,8 @@ std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::stri
     BudgetJournal j = std::move(journal).take();
     for (const JournalRequestDetail& d : never)
         if (j.settle(d.id, SettleOutcome::NotSent, 0, d.request).ok()) out.push_back({d.request, d.id, d.worstMicros, d.reservedUtc});
-    for (const fs::path& p : ended) fs::remove(p, ec);  // tidying only, beside the write above; a file left there is looked at again
+    if (!out.empty())  // only beside a settlement that was written; a file left there is looked at again
+        for (const fs::path& p : ended) fs::remove(p, ec);
     return out;
 }
 
