@@ -197,7 +197,10 @@ Result<mg::ai::DerivedParameters> ProviderParameterStore::applyChanges(ProviderK
 Result<mg::ai::DerivedParameters> ProviderParameterStore::reset(ProviderKind k) { return applyOverrides(k, {}); }
 
 QString limitScopeText(const QString& settingsFile) {
-    const QString since = songCountSinceText(settingsFile, ProviderKind::Claude);
+    // Finding 9 (outside reading of 12-28): the start of the count of the way that is selected.
+    const auto s = openUserSettings(settingsFile);
+    const ProviderKind way = loadProviderSettings(*s).provider == ProviderChoice::LocalCompatible ? ProviderKind::LocalCompatible : ProviderKind::Claude;
+    const QString since = songCountSinceText(settingsFile, way);
     const QString song = since.isEmpty() ? QStringLiteral("since its first paid request after this update")
                          : since.startsWith(QLatin1Char('(')) ? since
                                                                 : QStringLiteral("since ") + since;
