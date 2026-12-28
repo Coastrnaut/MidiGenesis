@@ -10,7 +10,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the slots of tests/gui/test_mg4965_transcripts_ask_first.cpp as `backlog.mg_4965.*` in tests/qt/CMakeLists.txt: `all_asks_first`, `kept_asks_first`, `nothing_stored_no_question`, `change_while_open_asks_again`, `all_clears_the_kept_count` and `kept_question_reads_well`. The sixth name was missing until 2026-12-28. Log needed: a run after that in which all six are green; MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) has the first five
+- [x] T001 (`closeout/small-g14-runs/names-ctest.log` at 41fc77d7d2: all six backlog.mg_4965.* green) Register the slots of tests/gui/test_mg4965_transcripts_ask_first.cpp as `backlog.mg_4965.*` in tests/qt/CMakeLists.txt: `all_asks_first`, `kept_asks_first`, `nothing_stored_no_question`, `change_while_open_asks_again`, `all_clears_the_kept_count` and `kept_question_reads_well`. The sixth name was missing until 2026-12-28. Log needed: a run after that in which all six are green; MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) has the first five
 
 ## Phase 2: Foundational
 

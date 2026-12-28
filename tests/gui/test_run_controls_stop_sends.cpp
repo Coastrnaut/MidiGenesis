@@ -2464,15 +2464,19 @@ void TestRunControlsStopSends::earlierChangesStayWhenStoringFails() {
 }
 
 void TestRunControlsStopSends::approvedChangeStaysUntilGivenAgain_data() {
-    QTest::addColumn<bool>("finishes");
-    QTest::newRow("cancelled before its role") << false;
-    QTest::newRow("the resumed run finishes") << true;
+    QTest::addColumn<bool>("cancelled");
+    QTest::addColumn<bool>("atItsRole");  // the run waits when the change's role starts, else when the first role does
+    QTest::newRow("cancelled before its role") << true << false;
+    QTest::newRow("cancelled while its role starts") << true << true;
+    QTest::newRow("the resumed run finishes") << false << true;
 }
 
 // MG-5022: a change is approved before the resume, so Resume isn't offered. After Undo it is offered again. The change stays listed as
-// approved, in the song's record too, until the resumed run gives it again: then it is open like every change of a run.
+// approved, in the song's record too, until the resumed run gives it again: then it is open like every change of a run. A role that has
+// started when Cancel is pressed still gives its change again when its answer is stored: nothing is sent for it.
 void TestRunControlsStopSends::approvedChangeStaysUntilGivenAgain() {
-    QFETCH(bool, finishes);
+    QFETCH(bool, cancelled);
+    QFETCH(bool, atItsRole);
     WholeRun whole;
     runWhole(&whole, R"({"commentary":"Checked the song."})");
     if (QTest::currentTestFailed()) return;
@@ -2506,7 +2510,8 @@ void TestRunControlsStopSends::approvedChangeStaysUntilGivenAgain() {
     };
     const std::string song = toJson(s.w->document()->comp()).dump();
     QVERIFY2(s.run()->approveRow(row), qPrintable(s.run()->statusText()));
-    QVERIFY(toJson(s.w->document()->comp()).dump() != song);
+    const std::string approved = toJson(s.w->document()->comp()).dump();
+    QVERIFY(approved != song);
     const auto info = s.run()->resumeInfo();
     QVERIFY2(!info.available && info.reason.startsWith(QStringLiteral("the song changed since the run started; go back to that version with Undo or the history")),
              qPrintable(info.reason));
@@ -2517,7 +2522,7 @@ void TestRunControlsStopSends::approvedChangeStaysUntilGivenAgain() {
     QCOMPARE(statusOf(), QStringLiteral("applied"));
 
     s.run()->setDurableLoopTaskResolver([&, role](ws::WorkspaceStore& store, std::string_view asked) {  // as in resumedRunKeepsEarlierChanges
-        if (asked == role && QThread::currentThread() != qApp->thread()) {
+        if (!atRole && (asked == role) == atItsRole && QThread::currentThread() != qApp->thread()) {
             atRole = true;
             for (int i = 0; i < 12000 && !goOn; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
         }
@@ -2529,11 +2534,20 @@ void TestRunControlsStopSends::approvedChangeStaysUntilGivenAgain() {
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(atRole.load(), 60000);
     QCOMPARE(statusInTheSong(), QStringLiteral("applied"));
-    if (!finishes) (void)pressCancel(s.controls());
+    if (cancelled) (void)pressCancel(s.controls());
     goOn = true;
     ENDS(s);
-    if (!finishes) {
-        QCOMPARE(s.mock->requests.load(), 0);
+    if (cancelled) QCOMPARE(s.mock->requests.load(), 0);
+    if (cancelled && atItsRole) {
+        QCOMPARE(statusOf(), QStringLiteral("staged"));
+        QCOMPARE(statusInTheSong(), QStringLiteral("staged"));
+        const auto rows = s.run()->proposalRows();
+        const auto again = std::find_if(rows.begin(), rows.end(), [&](const auto& r) { return r.id == id; });
+        QVERIFY2(s.run()->approveRow(int(again - rows.begin())), qPrintable(s.run()->statusText()));
+        QCOMPARE(toJson(s.w->document()->comp()).dump(), approved);  // in the song once
+        return;
+    }
+    if (cancelled) {
         QCOMPARE(statusOf(), QStringLiteral("applied"));
         QCOMPARE(statusInTheSong(), QStringLiteral("applied"));
         QVERIFY(!waitingIn(s).contains(id));
