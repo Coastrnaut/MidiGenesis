@@ -333,6 +333,7 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     if (!a.problem.empty() || !claimKeptAnswer(file)) return false;
     const QString callId = QString::fromStdString(a.callId);
     showKeptAnswer(QString::fromStdString(a.text), file, callId);
+    answerKey_ = a.key;  // MG-5284 (M5): what is recorded about it goes to its own record
     if (a.state.empty())  // FR-016: no answer line, so whether it came whole can't be told; showing it marks nothing
         setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back; whether it came whole can't be told. You can show or copy it. Nothing was sent.").arg(callId));
     else if (!a.applicable) {  // a refused or cut-off text can never be applied: shown once, then marked seen (not read-only)
@@ -447,6 +448,7 @@ void AiVerbPanel::resetRun() {
     candidate_.reset();
     notKept_ = false;
     callRecordId_.clear();
+    answerKey_.clear();
     preparedToken_.clear();
     links_.clear();
     if (outbound_) outbound_->clear();
@@ -774,6 +776,7 @@ bool AiVerbPanel::confirmSend() {
         };
     awaitingReply_ = true;
     copyNotice_->sending();
+    req.branch = branch_;  // MG-5284 (FR-004): recorded on the opening line
     if (song_) {
         t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
         t->setSongStored(songStored_);                      // ruling 450
@@ -817,13 +820,14 @@ void AiVerbPanel::cancel() {
 }
 
 void AiVerbPanel::record(std::string kind, std::string code, std::string version) {
-    v::VerbOutcome o{std::move(kind), std::move(code), std::move(version), callRecordId_};
+    v::VerbOutcome o{std::move(kind), std::move(code), std::move(version), callRecordId_, answerKey_};  // MG-5284: to the answer's record
     outcomes_.push_back(o);
     if (transport_) transport_->recordOutcome(o);
 }
 
 void AiVerbPanel::reply(const VerbSendResult& r) {
     callRecordId_ = r.callRecordId;
+    answerKey_.clear();  // a fresh answer: its record is the one it was sent for
     cliVersion_ = r.cliVersion;
     repeatsNote_ = q(r.repeatsNote);  // MG-4369: shown with every status line of this result
     // MG-4260: the answer as it came, before any check. Nothing is stored here. It takes the place of an earlier one.

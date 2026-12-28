@@ -189,6 +189,7 @@ private:
     bool notKept_ = false;  // MG-4133: the shown reply could not be kept; its one outcome ("refused") is already recorded
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
+    std::string answerKey_;  // MG-5284 (M5): the record of the brought-back answer in this run; empty for a fresh send
     QString repeatsNote_;  // MG-4369: Claude Code repeated the request in spite of the 0 (plain words), else empty
     std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
     std::string modelAsked_;

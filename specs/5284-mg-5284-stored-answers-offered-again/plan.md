@@ -91,7 +91,7 @@ src/gui/ai_verb_panel.cpp/.h              brought-back answer checked and shown 
                                           the facts without a sentence; claims by key and the answer's own name (F6, V2)
 src/gui/ai_new_song_window.cpp/.h         offers new songs' answers; the two-step song-stored mark
 src/gui/mainwindow.cpp                    offerUnusedApiAnswers: resolve taken files first (F7 is built by MG-5231)
-src/gui/ai_proof_e_panel.cpp              the brief part's requests carry verb `brief` (M4)
+src/gui/brief_editor.cpp                  the brief part's requests carry verb `brief` (M4)
 tests/ai/budget/api_verb_route_check.cpp  route cases (facts, taken, resolve, give-back, new-song listing, taken name, kept line)
 tests/gui/test_mg5284_answers_offered_again.cpp   window cases, offscreen, with real stops in child processes
 tests/core/CMakeLists.txt, tests/qt/CMakeLists.txt   test registration

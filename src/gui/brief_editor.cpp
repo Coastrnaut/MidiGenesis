@@ -734,6 +734,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         if (!t || !self) return {cp::DispatchStatus::Cancelled, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
+        req.brief = true;  // MG-5284 (M4): recorded as verb `brief`, never applied as a Create
         req.sentence = sentence;
         req.text = request;
         req.content = ai::SongContent::askedIn(marks);  // MG-4338

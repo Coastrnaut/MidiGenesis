@@ -11,6 +11,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
+#include "midigenesis/mgl/chart.h"
 #include "midigenesis/workspace/consent_withdrawals.h"
 
 namespace mg::gui {
@@ -97,6 +98,33 @@ bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
     const QString song = QString::fromStdString(projectId());
     return runner_ ? runner_(p, song) : askApiConsentBox(p, song);
 }
+
+// MG-5284 (FR-004, M4): the facts of a request for its opening line, codes and numbers only. Ticks are the first and last tick of
+// the Section edit's range [begin, end).
+namespace {
+ai::apiroute::RequestFacts requestFacts(const ai::verbs::VerbRequest& r) {
+    namespace v = ai::verbs;
+    ai::apiroute::RequestFacts f;
+    f.verb = r.brief ? std::string("brief") : std::string(v::verbName(r.verb));
+    if (r.brief || r.verb == v::Verb::Ask) return f;
+    f.branch = r.branch;
+    if (r.verb == v::Verb::Create) {
+        f.dialect = mg::chart::dialectName(r.dialect);
+        return f;
+    }
+    f.baseRevision = r.baseRevision;
+    if (r.verb == v::Verb::GlobalChange) {
+        for (const v::Field field : r.scope.permittedFields) f.fields.emplace_back(v::fieldName(field));
+        return f;
+    }
+    const std::string& occ = r.scope.occurrenceId;  // "s<k>"
+    if (occ.size() > 1 && occ.size() < 12 && occ[0] == 's' && occ.find_first_not_of("0123456789", 1) == std::string::npos)
+        f.occurrence = std::stoll(occ.substr(1));
+    f.lanes = r.scope.lanes;
+    if (r.scope.end > r.scope.begin) f.ticks = std::make_pair(static_cast<std::int64_t>(r.scope.begin), static_cast<std::int64_t>(r.scope.end) - 1);
+    return f;
+}
+}  // namespace
 
 VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepared) {
     VerbSendResult out;
@@ -221,10 +249,10 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored, request.lastCheck);
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored, request.lastCheck, requestFacts(request));
     if (!o.callRecordId.empty()) {  // MG-4803
         std::lock_guard<std::mutex> l(m_);
-        sentFor_[o.callRecordId] = ai::apiroute::projectKey(project);
+        sentFor_[o.callRecordId] = outcomeKey_[o.callRecordId] = ai::apiroute::projectKey(project);
     }
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
@@ -271,7 +299,15 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     j["code"] = o.code;
     j["version_id"] = o.versionId;
     j["arm"] = route_->armLabel();
-    const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(projectId());
+    // MG-5284 (M5): to the record of the answer it is about: a brought-back answer's own key, else the song this transport sent it for,
+    // never the song it serves now.
+    std::string key = o.key;
+    if (key.empty()) {
+        std::lock_guard<std::mutex> l(m_);
+        const auto sent = outcomeKey_.find(o.callRecordId);
+        key = sent != outcomeKey_.end() ? sent->second : ai::apiroute::projectKey(projectId_);
+    }
+    const std::filesystem::path dir = route_->options().folder / "projects" / key;
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
     RecordAppendOptions wait;
