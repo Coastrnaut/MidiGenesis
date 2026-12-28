@@ -26,8 +26,8 @@ removes it from the file (MG-172). Three things can go wrong:
 
 ### Session 2026-12-25
 
-No person was asked; these defaults were taken and can be changed. The first one waits for the owner's choice, and nothing joins before it: see
-[contracts/owner-choice.md](contracts/owner-choice.md).
+No person was asked; these defaults were taken and can be changed. The first one was the owner's to decide: on 2026-12-27 the owner chose that the key stays
+(decision 471), see [contracts/owner-choice.md](contracts/owner-choice.md).
 
 - Q: What happens to the old key when the store can't take it? → A: It stays in the settings file until a later start can move it. It has been there as
   plain text all along; removing it could destroy the only copy. MG-172 said that it is always erased; this changes that rule for this case only.

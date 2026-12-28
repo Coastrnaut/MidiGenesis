@@ -1,6 +1,12 @@
 # Contract: the owner's choice about an old key that can't be moved
 
-**Open.** MG-4962 is not joined before the owner has chosen. The code on this branch is choice A.
+**Answered: choice A, the key stays.** The question was: "May the old plain-text Claude key stay in the settings file, with a notice, until it can be moved?" The owner typed "Yes, keep it" in
+the lead session on 2026-12-27 at 23:39 EST (decision 471), after seeing the comparison below and both notices of choice A in full.
+
+- **The yes covers**: choice A, its two notices in the Models panel, and the sentences of `docs/guides/privacy-security.md` that describe the same behaviour.
+- **It doesn't cover**: other new words that come with the same branch (MG-4683, MG-4756, MG-4823, MG-4855, MG-4882), planted faults, or the text of B.
+
+The code is choice A. B is kept below as the choice that was not taken.
 
 **The case**: an old settings file holds a usable Claude key as plain text, and the computer's key store can't be read, refuses the key, or holds something that isn't a usable key. MG-172
 promised: "a key is always erased from the settings file". In every other case that promise stays, and with both choices nothing stored is ever overwritten.
