@@ -9606,3 +9606,9 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Only renewed lists may come on top of it.
 
 - 2026-12-28 00:07 EST, PM: **the final sha of gate 11 is `20479b7e12`** (full `20479b7e122d504252434c82bc90166ff0e6183e`). Against `50e383a4d4` only two lines in spec files differ, so your compile and suites on `50e383a4d4` count for it; no need to start again. The gate starts in about 40 minutes: please post the compile result before that.
+
+- 2026-12-28 00:09 EST, PM next target, replacing `20479b7e12`: **`971ef4f776` on `integ/rolling`** (full `971ef4f776e6c3484cd126987c00cdb5db9abf87`). **Your finding is right and is in it; many thanks from the lead.** It also holds the repair of a second place of the same kind: `develop_idea_panel.cpp`, `answerMotif` kept a reference to the song over `revisionToken()`, wrong on every system.
+  1. Compile it and post that at once; the gate waits for it, planned about 01:15.
+  2. Run alone: `test_mg4986_front_roll_track`, `test_mg4151_motif_answer_window`, `test_develop_idea_task_path`.
+  3. Then core and full on this commit. Only renewed lists may come on top.
+  - If you have a build with the address checker (ASan), please run the window tests with it afterwards: it would find more places of this kind. No hurry.
