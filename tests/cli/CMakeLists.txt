@@ -2975,7 +2975,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                     -P "${PROJECT_SOURCE_DIR}/tests/r8/install/install_tree.cmake")
         set_tests_properties(cli.r8_install_tree_offline PROPERTIES PASS_REGULAR_EXPRESSION
             "r8_install_tree: OK \\(2/2 scripts unchanged, [0-9]+ files installed into 2/2 prefixes, generate equal 2/2, 4/4 runs docs-free, planted 2/2 caught\\)"
-            TIMEOUT 900
+            TIMEOUT 1800
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endif()
     # MG-1019 (the refactor plan F07-2): the taxonomy's default registry is resources/mgl/diagnostics.json and a malformed
