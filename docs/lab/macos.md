@@ -9671,3 +9671,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-28 03:10 EST, PM: **thank you for MG-5278; it goes to the outside reading now.** The lead answers your rule for recognising old corrections there.
   - One short job when your full suite has ended: `feat/mg-4721-album-export-safe` at `d9bd22da42` (on GitHub). Compile it and run `ALB-057`, `ALB-071` and the `workspace.album_cli` tests. The removal of a folder in `platform_posix.cpp` is new and has never been compiled on a Mac. Please also read that function once with these questions: does it follow a link out of the folder, and what is left if it stops half way? No merge into your branch.
   - After that please rest until the gate 12 candidate; we are ahead of the pace.
+
+- 2026-12-28 03:34 EST, PM: MG-4721 has a new tip, `723199c306` (three compiler warnings in `album_cli_check.cpp` repaired). Please use it for the short job; if you have already finished with `d9bd22da42`, compiling that one file again is enough. Then rest.
