@@ -19,6 +19,8 @@
 #include "mg_test_main.h"
 #include "subprocess.h"
 
+#include "midigenesis/core/platform.h"
+
 #include <algorithm>
 #include <chrono>
 #include <charconv>
@@ -1120,6 +1122,66 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
             check(outText.find("old_files_removed") == std::string::npos, "ALB-079", "ALB-079 nothing was removed: " + outText);
         }
         if (!setAside.empty()) fs::remove(setAside, ec);  // the link only
+    }
+    // ALB-082 (Mac run at 723199c306, FR-017): a stopped export's only set-aside copy has lost 3 of the files its manifest.json
+    // lists (a removal that stopped part way, or a power cut during it). It is never put back as the album: it is kept where it
+    // is, with its other files and their bytes, and named with how many files are missing; the export writes a whole album.
+    {
+        const fs::path c = exportCopy("c82");
+        const fs::path dirOf = c.parent_path();
+        const fs::path aside = dirOf / "export.mgold-00000000000000dd";
+        fs::rename(c, aside, ec);
+        for (const char* name : {"01-ignition.mid", "02-long-watch.mgl", "04-first-light.mid"}) fs::remove(aside / name, ec);
+        const Tree asideTree = treeOf(aside);
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c)});
+        check(j.err.find("after a stopped export and is put back") == std::string::npos && (!j.doc || j.doc->find("restored_folder") == nullptr),
+              "ALB-082", "ALB-082 the copy with missing files is not put back: " + shown(j.doc, j.err));
+        check(j.err.find("the earlier album set aside as '" + text(aside) + "' is not put back: 3 of the 8 files its manifest.json lists are "
+                         "missing, so it is kept where it is") != std::string::npos,
+              "ALB-082", "ALB-082 it is named with how many files are missing: " + j.err);
+        check(asideTree.size() == 6 && treeOf(aside) == asideTree, "ALB-082",
+              "ALB-082 the copy keeps its 6 files with their bytes:" + treeDiff(asideTree, treeOf(aside)));
+        check(j.code == 0 && folderNames(c) == expected, "ALB-082", "ALB-082 the export writes a whole album: " + shown(j.doc, j.err));
+    }
+    // ALB-083 (FR-017): a set-aside copy whose manifest.json is missing counts as incomplete: kept where it is and named.
+    {
+        const fs::path c = exportCopy("c83");
+        const fs::path dirOf = c.parent_path();
+        const fs::path aside = dirOf / "export.mgold-00000000000000ee";
+        fs::rename(c, aside, ec);
+        fs::remove(aside / "manifest.json", ec);
+        const Tree asideTree = treeOf(aside);
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c)});
+        check(j.err.find("the earlier album set aside as '" + text(aside) + "' is not put back: it has no readable manifest.json, so it is "
+                         "not known to be whole; it is kept where it is") != std::string::npos,
+              "ALB-083", "ALB-083 the copy without a manifest is named and not put back: " + shown(j.doc, j.err));
+        check(asideTree.size() == 8 && treeOf(aside) == asideTree, "ALB-083", "ALB-083 the copy is unchanged:" + treeDiff(asideTree, treeOf(aside)));
+        check(j.code == 0 && folderNames(c) == expected, "ALB-083", "ALB-083 the export writes a whole album: " + shown(j.doc, j.err));
+    }
+    // ALB-084 (Mac run at 723199c306, FR-012/FR-015): the removal call given a link written with a trailing separator ("link/",
+    // and "link\" on Windows) refuses it like "link"; the folder behind the link keeps its file.
+    {
+        const fs::path real = plant / "c84" / "real";
+        const fs::path link = plant / "c84" / "link";
+        fs::create_directories(real, ec);
+        mgh::writeBytes(real / "keep.txt", "kept\n");
+        const std::string why = makeDirLink(real, link);
+        if (!why.empty()) {
+            std::printf("ALB-084 skipped: links cannot be made here (%s)\n", why.c_str());
+        } else {
+            std::vector<fs::path> spellings = {link / "", fs::path(text(link) + "/")};
+#ifdef _WIN32
+            spellings.push_back(fs::path(text(link) + "\\"));
+#endif
+            for (const auto& p : spellings) {
+                const mg::platform::FolderRemoval r = mg::platform::removeFolderWhole(p);
+                check(!r.folderGone && r.removed.empty() && r.reason.find("link or junction") != std::string::npos, "ALB-084",
+                      "ALB-084 '" + text(p) + "' is refused as a link: " + r.reason + " removed=" + pyStrList(r.removed));
+                check(fs::is_regular_file(real / "keep.txt", ec) && isLink(link), "ALB-084",
+                      "ALB-084 after '" + text(p) + "' the link and the file behind it are kept");
+            }
+            fs::remove(link, ec);  // the link only
+        }
     }
 #ifdef _WIN32
     // ALB-080 (finding 5a, Windows): the put-back of a stopped export's set-aside copy fails (a file in it is held open); the
