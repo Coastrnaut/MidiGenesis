@@ -11,6 +11,7 @@
 #include <thread>
 #include <vector>
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/read_model.h"
 #include "midigenesis/workspace/writer_queue.h"
 
@@ -98,7 +99,9 @@ int checkImmutabilityAndStaleRender() {
     CHECK(!pub.publish(a));
     CHECK(pub.current("main") == b);
     const RenderTicket onB = pub.beginRender(b);
-    auto r = svc.restore("main", b->token.str(), a->revision.str(), ChangeKind::Undo, "undo", Actor::user());
+    // MG-4688: the undo changes the note locked now (pitch 70 -> 60), so it is the command line's override going back here
+    // (the person in the studio would be refused).
+    auto r = svc.restore("main", b->token.str(), a->revision.str(), ChangeKind::Undo, "undo", Actor::cli(true, CliDriver::Script));
     CHECK(r.ok() && r->token.contentHash == a->token.contentHash);
     auto c = buildReadModel(svc.snapshot("main").value());
     CHECK(pub.publish(c));

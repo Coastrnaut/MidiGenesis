@@ -1,6 +1,7 @@
 #include "session_controls_bar.h"
 
 #include "composer_session.h"
+#include "midigenesis/orchestration/collaborative_mode.h"  // kPromotedUnrecordedCode
 
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -313,7 +314,11 @@ bool SessionControlsBar::promote() {
     auto r = promoter_(*session_);
     if (!r.ok()) {
         refresh();
-        setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
+        // Research sweep AC-1 (owner wording, draft): "unchanged" only when nothing was committed.
+        if (r.error().code == mg::orch::kPromotedUnrecordedCode)
+            setStatus(tr("Promoted, but not recorded: %1.").arg(QString::fromStdString(r.error().message)));
+        else
+            setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
         return false;
     }
     refresh();
