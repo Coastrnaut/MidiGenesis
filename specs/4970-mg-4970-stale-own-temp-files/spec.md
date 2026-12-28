@@ -112,7 +112,7 @@ file is gone and the target holds the new bytes.
   look-alike names of Story 1 scenario 3 are kept; plant: a looser name match → red; (c2) a leftover with another
   computer's mark and an id that is not running here is kept, and so is one without a mark; plant: mark not compared → red; (d) cli.group5_midi_export_e2e
   removes no such file by hand: an attempt that was killed inside its own write leaves it, and the next attempt has a folder of its
-  own; (d2) a save beside a file with a damaged name succeeds, that file stays and an old leftover still goes; (e) a leftover younger than 7 days (just written, 6 days and 23 hours old, dated tomorrow) is kept with every byte; plant: the
+  own; (d2) a save beside a file with a damaged name succeeds, that file stays and an old leftover still goes; no plant, its red run is on the code before its own repair (T013); (e) a leftover younger than 7 days (just written, 6 days and 23 hours old, dated tomorrow) is kept with every byte; plant: the
   age not looked at → red; (f) a save whose name or path only fits without the mark succeeds; plant: no second name → red.
 - **FR-006**: When the temporary file can't be created under the name of FR-000, the save MUST try the name without the mark once. So
   the longer name never makes a save fail that worked before.
