@@ -6668,35 +6668,6 @@
    "reachable_today": true
   },
   {
-   "id": "dialog:QFileDialog:Folder for new songs",
-   "kind": "dialog",
-   "shells": [
-    "studio2",
-    "classic"
-   ],
-   "name": "Folder for new songs",
-   "purpose": "Folder in which every new song is saved.",
-   "users": [
-    "new_user",
-    "composer"
-   ],
-   "frequency": "rare",
-   "task": "settings",
-   "primary": false,
-   "current": "Settings > Advanced",
-   "home": {
-    "type": "settings",
-    "target": "advanced"
-   },
-   "panels_group": null,
-   "routes": [],
-   "keys": "Settings > Advanced",
-   "help": "Where new songs are saved, by New song and by New song with AI. Songs made before stay where they are.",
-   "moved_by": "MG-601",
-   "covers": [],
-   "reachable_today": true
-  },
-  {
    "id": "dialog:QFileDialog:Folder for the new song",
    "kind": "dialog",
    "shells": [
@@ -8269,7 +8240,9 @@
    "keys": "Ctrl+F searches; Enter opens the first result",
    "help": "Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once.",
    "moved_by": "MG-601",
-   "covers": [],
+   "covers": [
+    "dialog:QFileDialog:Folder for new songs"
+   ],
    "reachable_today": true
   }
  ]

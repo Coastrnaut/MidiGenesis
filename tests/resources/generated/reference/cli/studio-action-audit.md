@@ -8,12 +8,12 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 165 | none 110, studio 54, unmapped 1 |
+| ia | 164 | none 110, studio 54 |
 | legacy | 133 | legacy 107, planned 5, studio 21 |
 | mcp | 103 | mcp 80, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
-Violations: 0. Unmapped: 1.
+Violations: 0. Unmapped: 0.
 
 ## Violations
 
@@ -138,7 +138,6 @@ None.
 | dialog:QFileDialog:Export production bundle into | dialog | Export production bundle into | studio | export |
 | dialog:QFileDialog:Export song | dialog | Export song | studio | export |
 | dialog:QFileDialog:FluidSynth library | dialog | FluidSynth library | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
-| dialog:QFileDialog:Folder for new songs | dialog | Folder for new songs | unmapped |  |
 | dialog:QFileDialog:Folder for the new song | dialog | Folder for the new song | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Folder for the recovery copy | dialog | Folder for the recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:QFileDialog:Import MIDI | dialog | Import MIDI file | none | studio commands open a song with --project DIR or --input FILE |

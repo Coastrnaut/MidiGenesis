@@ -65,7 +65,7 @@
 # Re-pinned for MG-2422, MG-4850 and MG-4866: menu and window letters as the windows have them; the closing question "A factory run is
 # going" is gone. Earlier value:
 #   285205fb9ea1879f7ce3f075b2006e8fd8aa2fccb42db54d20ca3307f77c4429
-# Re-pinned for the window that chooses the folder for new songs (Settings > Advanced, MG-5250). Earlier value of resources/ux/ia-catalogue.json:
+# Re-pinned: the settings window covers the window that chooses the folder for new songs (Settings > Advanced, MG-5250). Earlier value of resources/ux/ia-catalogue.json:
 #   46ad58783ff88e5406726b4d5be9f0a3eb9e2ea24186c7868b683b4ea58c935d
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
@@ -93,7 +93,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=1bb33f7ce142b80372cfb59566994cde26964a4934bb05ca4e1bb1665491bd35")
+    "resources/ux/ia-catalogue.json=c68ea6ee8f39868920d28a76b075c3f1071840edd2b53e09bec9c0c98780d548")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)
