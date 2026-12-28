@@ -544,7 +544,8 @@ std::int64_t spendTotalMicros(const QString& path) { return readSpendSum(path).m
 // MG-5239 FR-028: why this spend file of another share can't be counted, "" when it can. A file that doesn't exist holds nothing.
 std::string otherShareFault(const QString& path) {
     const std::string fault = readSpendSum(path).fault;
-    return fault.empty() ? fault : "the spend file \"" + QFileInfo(path).fileName().toStdString() + "\" of another share " + fault + "; what it holds can't be counted";
+    return fault.empty() ? fault : "the spend file \"" + QFileInfo(path).fileName().toStdString() + "\" of another share " + fault +
+                                             "; what it holds can't be counted. How to repair it: cli-backend-runbook.md, \"A damaged spend file of another share\"";
 }
 
 // Part of spendTotal() still held at the worst case: dispatched requests without a result line (chore C27/C32).
@@ -637,7 +638,14 @@ Booking bookedFor(const ai::StructuredRequest& req, const ai::StructuredResponse
 }
 // MG-5239 FR-024, FR-025 (ruling 469): after an answer of a dearer model, or of one whose price isn't known, the whole run sends nothing
 // more: the next request would be reserved at too low a price.
-std::atomic<bool> g_otherModel{false};
+std::atomic<bool> g_otherModel{false}, g_cheaperModel{false};
+// FR-031: a cheaper model doesn't stop the run. The person reads it once.
+void nameCheaperModel(const std::string& asked, const std::string& served) {
+    if (g_cheaperModel.exchange(true)) return;
+    std::printf("real_validation: this run asked for %s, and %s answered, which costs no more. The run goes on\n", asked.c_str(),
+                ai::boundedRedacted(served, ai::kRecordIdBytes).c_str());
+    std::fflush(stdout);
+}
 void stopForOtherModel(const std::string& asked, const std::string& served, const Booking& b, bool usable) {
     g_otherModel = true;
     const std::string who = served.empty() ? "the answer names no model" : ai::boundedRedacted(served, ai::kRecordIdBytes) + " answered";
@@ -867,11 +875,11 @@ int sharesGate() {
                 return ai::saveKeyRingLedger(g_share.ledgerPath.toStdString(), held.value().ledger);
             }();
             if (!s.ok()) {
-                std::fprintf(stderr, "real.key_amount_missing: %s of an earlier answer are missing on key \"%s\" and can't be booked now: %s. No key was read and nothing was sent\n",
+                std::fprintf(stderr, "real.key_amount_missing: %s that an earlier answer cost are not yet counted on key \"%s\", and can't be counted now: %s. No key was read and nothing was sent\n",
                              ai::formatMicrosUsd(micros).c_str(), label.c_str(), ai::keyRingReason(s.error()).c_str());
                 return 3;
             }
-            std::printf("real_validation: %s of an earlier answer were booked on key \"%s\"\n", ai::formatMicrosUsd(micros).c_str(), label.c_str());
+            std::printf("real_validation: %s that an earlier answer cost are now counted on key \"%s\"\n", ai::formatMicrosUsd(micros).c_str(), label.c_str());
             if (!recordLine(path, keyAmountLine("key_booked", "booked_usd", id, label, micros))) return 3;
         }
     }
@@ -1563,6 +1571,7 @@ public:
             s_->halted = true;
             s_->haltReason = "real.other_model";
         }
+        if (booking.cheaper && (r.ok || truncated)) nameCheaperModel(s_->model, r.model);
         if (recordFailed()) {  // MG-1134 FR-020: this answer is kept, no further request is sent
             s_->halted = true;
             s_->haltReason = "real.record_write";
@@ -10380,7 +10389,7 @@ public:
     bool acquire() { return lock_.acquire(false); }
     // Why acquire() said no (MG-5239 FR-023): `busy`, or that the lock can't be made.
     const char* reason(const char* busy) const {
-        return lock_.createFailed() ? "the lock that lets only one key-ring run go at a time could not be made on this computer" : busy;
+        return lock_.createFailed() ? "the lock that lets only one paid run at a time use the key list could not be made on this computer" : busy;
     }
 
 private:
@@ -10788,7 +10797,7 @@ int run(const QStringList& args) {
         }
     if (!numbersReadable(a, cmd)) return 2;
     resetSpy();
-    g_spendLockLost = g_otherModel = false;
+    g_spendLockLost = g_otherModel = g_cheaperModel = false;
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);
         g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
@@ -10938,7 +10947,7 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     for (int i = 0; i + 1 < options.size(); i += 2) a.v[options[i].mid(2).toStdString()] = options[i + 1];
     if (a.get("mock") != "yes") return {WireProbeResult{"usage.mock_only", 0, 0}};
     resetSpy();
-    g_otherModel = false;
+    g_otherModel = g_cheaperModel = false;
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);
         g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
