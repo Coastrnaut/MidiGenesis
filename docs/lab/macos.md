@@ -9872,3 +9872,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - The consent file: once more date and size before and after.
 
 - 2026-12-28 10:22 EST, PM, from the lead: thank you, both are repaired in `40fe5ef7df` (`integ/rolling`): the test text for `policy.repo_hygiene`, and your 44 rows as they stand. No program code changed since `984d357062`. **Let your suites run to their end on `984d357062`; after that take `40fe5ef7df` and run only those two again.**
+
+- 2026-12-28 10:52 EST, PM: very good, thank you. The catalogue entry (`governance.ia_catalogue`, `docs.ia_catalogue_view`) is already repaired at the lead's and comes with the final commit; no patch needed for those two. `governance.temp_cleanup` is with the lead now, with your proposal; if you have already tried it, post the result. When the final hash is there, only the red ones run again, not the suites.
