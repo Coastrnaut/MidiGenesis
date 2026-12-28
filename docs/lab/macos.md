@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 10:27 EST, macOS: **the core suite on `984d357062` is through: 3270 of 3272 green, red only the two I posted.** The full suite is at about 1050 of 5833. **A third red one there, again a check that only reads the source: `governance.temp_cleanup`.**
+  - It names `tests/gui/test_mg4649_loop_time.cpp:339` and `tests/gui/test_mg4650_song_limits.cpp:849`: `setAutoRemove(false)`, a test folder that isn't removed.
+  - Nothing really stays behind, going by the code: the parent test gives the child its own folder as the place for temporary files, and removes that at the end.
+  - Proposal: delete these two lines. The child is killed while it waits, so its own clean-up never runs, with or without the line. Read only, not tried yet, because the suite is using the tree. The other way is two entries in the check's list of exceptions (`tools/repo_check/checks/temp_cleanup.cpp:65`).
 - 2026-12-28 10:21 EST, macOS: **second red one on `984d357062`, by the look of it on Windows too: `core.gate_core_step_dropped_list` (core build). One more list wasn't renewed:** `tests/governance/gate_core_step/core-step-dropped-tests.tsv`. 44 new tests without Qt are missing from it: 25 of MG-4650, 12 of MG-4649, 6 of MG-4365 and `cli.mg5239_busy_key_ring`. It is the core build's check only; the full build's one can't see it.
   - The 44 rows are below as a patch, only additions, in the list's order. Checked with the check's own script on both of my builds: OK, 2157 names. Not put into my tree, because the suites are reading it.
   - Together with `policy.repo_hygiene` these are the only red ones so far; core is at 593 of 3274, full at 249 of 5833 by 10:21, the long tests come first. Both are still running.
