@@ -6,7 +6,8 @@ Returns the record as saved. Errors, always with the lock released:
 
 | Code | When | Exit code of `studio keys` | Record | Credential |
 |---|---|---|---|---|
-| `keyring.ledger_busy` (new) | the lock was not free in time, could not be made, or this thread is inside an update | 3 (input/output) | unchanged | untouched |
+| `keyring.ledger_busy` (new) | the lock was not free in time, or this thread is inside an update | 3 (input/output) | unchanged | untouched |
+| `keyring.lock_failed` (MG-5239) | the lock could not be made | 7 | unchanged | untouched |
 | `keyring.ledger_read`, `keyring.ledger_corrupt` | the fresh read failed | 3, 4 as today | unchanged | untouched |
 | the change's own code (`keyring.duplicate_label`, `keyring.unknown_label`, `keyring.cap_below_spent`, ...) | the change no longer applies | as today | unchanged | untouched |
 | `keyring.spend_lowered` (new) | see data-model.md | 7 | unchanged | untouched |
@@ -24,8 +25,9 @@ named with amount and key, and in both cases the next request is refused with `k
 `leftoverKeyNotices(record, has)`: one sentence per removed entry under whose label a key is still stored (`keys list`).
 
 `KeyRingSession(ledger, KeyRingStore, journal, notices, clock)`: every change goes through the store; `ledger` is only the starting
-view. `keyRingStore(path)` makes the store of a file.
+view. `keyRingStore(path, options)` makes the store of a file; the window gives a wait of 2 seconds. A session that follows a file
+(`followFile`, MG-5239: the paid client) takes the same lock itself and does not go through a store.
 
-Lock name: `mgkeyring-` and 32 hexadecimal characters of the hash of the record's canonical path in lower case. It holds no label.
+The lock is the one of MG-5239 (`holdKeyRing`): one name per canonical path, upper and lower case alike. It holds no label.
 
 Wording is in the spec under "Owner texts".

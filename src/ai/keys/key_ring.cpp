@@ -746,7 +746,7 @@ Result<bool> askStore(const KeyVault& vault, const std::string& label, const std
                                       "not replaced. Choose another label. If no ring uses the old key, you can delete it in the system's key store");
         case StoredKey::CannotSay: break;
     }
-    return Result<bool>::fail("keyring.store_unreadable", "the key store could not say whether a key is already stored under \"" + label + "\"");
+    return Result<bool>::fail("keyring.store_unreadable", "the key store could not say whether a key is already stored under \"" + label + "\"; unlock the key store and try again");
 }
 
 Status storeNewCredential(KeyVault& vault, const std::string& label, const std::string& secret, std::vector<StoredCredential>& storedNow,
@@ -874,9 +874,7 @@ Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, cons
     return AddedKey{std::move(r).take(), storedNow.empty()};
 }
 
-KeyRingStore keyRingStore(std::string pathUtf8, std::chrono::milliseconds wait) {
-    KeyRingUpdateOptions options;
-    options.lockWait = wait;
+KeyRingStore keyRingStore(std::string pathUtf8, KeyRingUpdateOptions options) {
     return KeyRingStore{[path = std::move(pathUtf8), options](const KeyRingChange& c) { return updateKeyRingLedger(path, c, options); }};
 }
 
@@ -1173,7 +1171,7 @@ Status KeyRingSession::recordTerms(const std::string& label, const std::string& 
     return changeLocked(c);
 }
 
-Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std::string* told) {
+Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std::string* told, bool deleteAgreed) {
     std::lock_guard<std::mutex> g(m_);
     std::shared_ptr<void> file;
     if (auto s = takeFileLocked(file, false); !s.ok()) return s;
@@ -1183,6 +1181,8 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std:
     c.apply = [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k || k->removed) return bad("keyring.unknown_label", "no key with this label is in the ring");
+        // Asked of the ledger as it is now: another program may have changed it since the caller looked.
+        if (const std::string question = removalQuestion(l, label); !question.empty() && !deleteAgreed) return bad("keyring.confirm_delete", question);
         k->removed = true;
         mark = k->mark;
         const RingKey* other = liveWithSameName(l, label);
@@ -1216,6 +1216,9 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std:
     };
     const Status changed = changeLocked(c);
     if (told) *told = whatHappened;
+    // The removal is in place, only not confirmed by the disk: the person must still read what happened to the key.
+    if (!changed.ok() && changed.error().code == "keyring.ledger_unconfirmed" && !whatHappened.empty())
+        return Status::fail(changed.error().code, changed.error().message + "; " + whatHappened);
     if (!changed.ok()) return changed;
     if (rec) recordLocked(*rec, "key_removed");
     return okStatus();

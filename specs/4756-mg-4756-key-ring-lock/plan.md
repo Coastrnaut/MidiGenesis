@@ -50,7 +50,7 @@ Re-checked after the design below: no change, no violation to justify.
 ### Order inside one update
 
 1. Refuse at once when this thread is already inside an update (a Windows mutex would let the same thread in twice).
-2. Take the lock (try, 10 ms sleep, until the wait ends) or refuse with `keyring.ledger_busy`.
+2. Take the record's one lock (`holdKeyRing` of MG-5239) or refuse with `keyring.ledger_busy` or `keyring.lock_failed`.
 3. Read the record. A read or parse fault is returned as it is.
 4. `apply` on a copy. A refusal is returned as it is; the vault is untouched.
 5. Guard: spend not lower, no key or rollover entry gone, no removed key live, reservation not lower unless the change settles a cost
@@ -70,10 +70,10 @@ Re-checked after the design below: no change, no violation to justify.
 | `keys terms` | session `recordTerms` |
 | `keys import` | labels, duplicates and ring limit computed inside `apply`; all credentials put, or all taken back |
 | session `preflight`, `settle`, `creditExhausted` | the decision and the amounts computed inside `apply` |
-| `tests/tools/real_validation.cpp` | opens its session with a `KeyRingStore` instead of a save function |
+| `tests/tools/real_validation.cpp` | its session follows the file (MG-5239): the same lock, held while it reads again, decides, changes and saves |
 
 `KeyRingSession` keeps its old constructor for a ring held in memory by its caller (tests); `KeyRingStore` is the file one.
-`saveKeyRingLedger` stays public for test fixtures; no product code calls it outside `updateKeyRingLedger`.
+`saveKeyRingLedger` stays public for test fixtures; no product code calls it outside `updateKeyRingLedger` and a session that follows the file.
 
 ### First check before the person types
 

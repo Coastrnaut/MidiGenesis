@@ -42,6 +42,12 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Is the real-validation tool, which keeps a paid session on the ring, in scope? → A: Yes. It is the only program that opens such a session today, so without it the largest gap would stay.
 - Q: How long is a short wait? → A: 5 seconds for every writer. A change holds the lock for milliseconds; the time covers a slow disk or a virus scanner.
 
+### Session 2026-12-28 (join for gate 13)
+
+- Q: MG-5239 locks the same record for the commands, the window and the paid client. Which lock stays? → A: MG-5239's, because two locks would not exclude each other. This feature's shared operation takes that lock, and its own lock name and first two sentences of text 1 are gone. The code `keyring.ledger_busy` stays; a lock that can't be made is `keyring.lock_failed`.
+- Q: How long does the window wait? → A: 2 seconds, as MG-5239 has it, because the window stands still meanwhile. Every other writer waits 5 seconds.
+- Q: How does the paid client change the record? → A: Its session follows the file (MG-5239): it holds the lock while it reads the record again, decides, changes and saves. The record's guard against lowered spend is then the comparison of MG-5239 (`keyring.ledger_changed`), and a busy lock before a request stops the run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Two programs change the key ring and both changes stay (Priority: P1)
@@ -65,6 +71,10 @@ the ring. When the paste arrives, the new key is added to the ring as it is now.
    **Then** it waits for the other to finish and both changes are in the record.
 5. **Given** several separate programs that each make many changes to one record at the same time, **When** all have ended,
    **Then** every change that was reported as made is in the record.
+6. **Given** a paid session is waiting for the answer to a request it sent, **When** another command changes the ring, **Then** that
+   command does not have to wait for the answer, and its change is in the record.
+7. **Given** a record written by the version before this feature, **When** it is saved again with the same content, **Then** the file is
+   the same byte for byte.
 
 ---
 
@@ -89,6 +99,10 @@ A paid session reserves and books cost on the ring while a person changes the ri
 
 ### User Story 3 - A refused change is said and leaves the two halves together (Priority: P1)
 
+A person adds, imports, changes or removes a key, and it can't be done: the label was taken meanwhile, the file can't be written, or
+the secure store refuses. They read why, and what is true now. Entry and credential still belong together; where that could not be
+kept, the message names the label.
+
 **Why this priority**: a credential nobody knows about is a security fault; an entry without its credential stops paid work.
 
 **Independent Test**: take the label, remove the key or make the record unwritable while a command waits, then finish it.
@@ -110,12 +124,19 @@ A paid session reserves and books cost on the ring while a person changes the ri
 8. **Given** a program was killed between saving the record and storing or deleting the credential, **When** the keys are listed by
    command or panel, **Then** the entry is shown as "credential missing" (add, import), or the list says that a key is still stored
    under the removed entry (removal).
-9. **Given** a paid session, **When** the disk does not confirm a booked cost, **Then** the session says that the cost is booked and
+9. **Given** a change that is refused or fails for any reason above, **When** its message, the record and the names of the locks are
+   read, **Then** none of them holds any part of a key.
+10. **Given** a paid session, **When** the disk does not confirm a booked cost, **Then** the session says that the cost is booked and
    stops; **When** it does not confirm a reservation, **Then** nothing is sent and the message names the amount that stays reserved.
 
 ---
 
 ### User Story 4 - The Keys panel shows what is there now (Priority: P2)
+
+A person leaves the Keys panel open while a command or a paid session changes the ring. After their next action in the panel, done
+or refused, the table shows the ring as it is now.
+
+**Why this priority**: an old table misleads, but it can't undo anything: story 1 already makes each change on the fresh record.
 
 **Independent Test**: open the panel, change the record from outside, then act in the panel.
 
@@ -150,9 +171,8 @@ A paid session reserves and books cost on the ring while a person changes the ri
 - **FR-002**: The lock MUST NOT be held while a person types, pastes or is asked something, nor while a request is sent.
 - **FR-003**: A change MUST be refused, with the record unchanged, when it would lower a key's recorded spend, drop a key or a
   rollover entry, or make a removed key live again. A key's reservation may only go down when a cost is settled.
-- **FR-004**: A paid session MUST decide on the fresh record which key a request uses and whether it fits the caps.
-  In memory it may keep only the record as it was at its last change, for the label of the request now being sent and for display, and
-  the fact that it has stopped.
+- **FR-004**: Before each request a paid session MUST decide on the fresh record which key the request uses and whether it fits the caps,
+  never on what it read earlier. Once a session has stopped, it MUST send nothing more.
 - **FR-005**: When the change no longer applies (label taken, key removed, ring full), it MUST be refused with the reason before the
   secure store is touched. `keys add` and the panel's add MUST then also say that the given key was not stored.
 - **FR-006**: The credential MUST be stored or deleted while the lock is held, after the changed record was saved. When that fails, the
@@ -163,15 +183,14 @@ A paid session reserves and books cost on the ring while a person changes the ri
   NOT be deleted, and the message MUST say that the change is in place (code `keyring.ledger_unconfirmed`). A paid session MUST then
   say that a cost is booked, never that it could not be recorded, and stop; an unconfirmed reservation MUST stay reserved, MUST send
   nothing, and its amount and key MUST be named.
-- **FR-008**: A lock that is not free within 5 seconds MUST lead to a refusal with the code `keyring.ledger_busy` (exit code of an
+- **FR-008**: A lock that is not free within 5 seconds (2 seconds in the window) MUST lead to a refusal with the code `keyring.ledger_busy` (exit code of an
   input/output failure) that says nothing was changed. A lock whose holder ended or was killed MUST NOT block.
 - **FR-009**: The Keys panel MUST show the record as it is on disk after every action, refused actions included.
 - **FR-010**: The record's format and bytes for the same content MUST stay the same. No message, record or lock name holds key text.
 
 ### Owner texts (wait for the owner's yes)
 
-1. `try again: another program is changing the key ring and did not finish within 5 seconds; nothing was changed`; when the lock cannot be made:
-   `the key ring could not be locked for this change; nothing was changed`; from inside another change:
+1. The two sentences of MG-5239 (contracts/booking-and-refusals.md) for a busy lock and for a lock that can't be made; from inside another change:
    `the key ring is already being changed by this program; nothing was changed`
 2. `...; the key you gave was not stored` (added to the reason of a refused add)
 3. `the change would lower recorded spend or bring back a removed key; nothing was changed`
@@ -216,6 +235,8 @@ A paid session reserves and books cost on the ring while a person changes the ri
 
 ## Assumptions
 
+- MG-4756 and MG-4683 join together. MG-4756 alone can still say "nothing was changed" after a key was deleted, because it doesn't ask the
+  key store again when the store reports a fault (lead's ruling, 2026-12-26).
 - Every program that writes the record on this computer is of this version. An older program does not take the lock.
 - All programs run as the same user in one sign-in session on one computer, with the same temporary folder on Linux and macOS. A second
   session of that user (remote desktop, a background task) and a record on a network share used from two computers have another lock and

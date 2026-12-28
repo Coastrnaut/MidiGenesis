@@ -31,20 +31,21 @@ public:
     QString summaryText() const;  // the window's summary: what the ring governs and what governs the studio's own sends
 
     QString statusText() const;
-    // Asks before a removal (MG-4864, MG-4683); empty: a question box, with "Keep the key" as the default answer.
+    // Asks before every removal (MG-4864, MG-4683); empty: a question box, with "Keep the key" as the default answer.
     void setConfirm(std::function<bool(const QString& question)> confirm) { confirm_ = std::move(confirm); }
+    void setRemovalSave(mg::ai::KeyRingUpdateOptions options) { removalSave_ = std::move(options); }  // test switch; no product caller
     QTableWidget* table() const { return table_; }
     QListWidget* rolloverLog() const { return log_; }
 
 public slots:
     void refresh();
     void addFromClipboard();  // label from the label field, cap from the cap box
-    void removeSelected();
+    void removeSelected();  // asks first
     void setCapSelected();
 
 private:
     QString selectedLabel() const;
-    bool askRemove(const QString& label, const std::string& more);
+    bool askRemove(const QString& label, const std::string& why);
     void setStatus(const QString& text);
     bool recordNamed();  // MG-4741: false, with a status line, when there is no key-ring record to change
 
@@ -53,6 +54,7 @@ private:
     std::function<QString()> clipboard_;
     std::function<QDateTime()> now_;
     std::function<bool(const QString&)> confirm_;
+    mg::ai::KeyRingUpdateOptions removalSave_;
     QTableWidget* table_ = nullptr;
     QLabel* combined_ = nullptr;
     QListWidget* log_ = nullptr;

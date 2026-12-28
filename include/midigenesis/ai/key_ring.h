@@ -296,14 +296,14 @@ std::string stillListedText(const KeyVault& vault, const std::vector<StoredCrede
 std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const KeyVault& vault);
 
 // What a person must agree to before `label` is removed, or "". An entry without a mark cannot tell its own key from another
-// ring's, so removing it deletes whatever key is stored under its label. The callers of removeKey ask.
+// ring's, so removing it deletes whatever key is stored under its label. removeKey decides by it on the fresh ledger.
 std::string removalQuestion(const KeyRingLedger& l, const std::string& label);
 
 // Where a session keeps its ledger when other programs can change it too.
 struct KeyRingStore {
     std::function<Result<KeyRingLedger>(const KeyRingChange&)> update;
 };
-KeyRingStore keyRingStore(std::string pathUtf8, std::chrono::milliseconds wait = kKeyRingLockWait);  // the ledger file, through updateKeyRingLedger
+KeyRingStore keyRingStore(std::string pathUtf8, KeyRingUpdateOptions options = {});  // the ledger file, through updateKeyRingLedger
 
 // ---------------- session ----------------
 struct KeyRingNotice {
@@ -348,8 +348,11 @@ public:
     // Deletes the credential (vault) once the change is accepted, then marks the key removed (spend kept). When it was the active key, the
     // next usable key becomes active with an announced key_removed record.
     // MG-4683: `told` gets what happened to the stored key ("" when none was stored): deleted for every ring on the computer, or
-    // kept because it is not this entry's key, cannot be compared, or another entry uses the same name.
-    Status removeKey(const std::string& label, KeyVault& vault, std::string* told = nullptr);
+    // kept because it is not this entry's key, cannot be compared, or another entry uses the same name. The error
+    // keyring.ledger_unconfirmed says it in its own message, because the removal is in place then.
+    // Without `deleteAgreed` it refuses with keyring.confirm_delete and the removalQuestion as the message, when the ledger as it
+    // is under the lock asks for it; nothing is changed then. The caller asks the person and calls again.
+    Status removeKey(const std::string& label, KeyVault& vault, std::string* told = nullptr, bool deleteAgreed = false);
 
     // Request lifecycle (KeyRolloverProvider). preflight applies a rollover (announced, recorded) and reserves `worst`
     // on the resulting active key. Errors (nothing may be sent): keyring.combined_cap, keyring.all_keys_exhausted,

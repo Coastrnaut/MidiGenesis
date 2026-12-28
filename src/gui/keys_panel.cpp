@@ -202,10 +202,14 @@ void KeysPanel::addFromClipboard() {
     setStatus(text);
 }
 
-// MG-4864: the Delete key alone never removes a key and its stored secret. `more` is what MG-4683 adds to the one question.
-bool KeysPanel::askRemove(const QString& label, const std::string& more) {
-    QString question = tr("Remove key %1 and its stored secret? Its spend stays in the ledger.").arg(label);
-    if (const QString text = QString::fromStdString(more); !text.isEmpty()) question += QStringLiteral("\n\n") + text.left(1).toUpper() + text.mid(1) + QLatin1Char('.');
+// MG-4864: the Delete key alone never removes a key and its stored secret. MG-4683 adds what happens to the stored key: `why` for an
+// entry that can't tell whose key it is (removalQuestion), else the usual sentence.
+bool KeysPanel::askRemove(const QString& label, const std::string& why) {
+    const QString text = QString::fromStdString(why);
+    const QString stored = text.isEmpty() ? tr("The stored key is deleted on this computer for every ring and can't be brought back, unless this ring "
+                                               "didn't add it or another entry uses it.")
+                                          : text.left(1).toUpper() + text.mid(1) + QLatin1Char('.');
+    const QString question = tr("Remove key %1 and its stored secret? Its spend stays in the ledger.").arg(label) + QStringLiteral("\n\n") + stored;
     if (confirm_) return confirm_(question);
     QMessageBox box(QMessageBox::Warning, tr("Remove key"), question, QMessageBox::NoButton, this);
     box.setObjectName(QStringLiteral("keysRemoveBox"));
@@ -225,12 +229,25 @@ void KeysPanel::removeSelected() {
     if (!vault_) return setStatus(tr("No secure key store is available."));
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    if (!askRemove(label, mg::ai::removalQuestion(l.value(), label.toStdString()))) return setStatus(tr("Key %1 was not removed.").arg(label));
-    mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString(), mg::kWindowRecordWait));  // locked from here, not while the question is open
+    auto options = removalSave_;
+    options.lockWait = mg::kWindowRecordWait;  // the window stands still meanwhile; nothing is locked while the question is open
+    mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString(), options));
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
     std::string told;  // MG-4683: whether the stored key was deleted or kept
-    const auto removed = session.removeKey(label.toStdString(), *vault_, &told);
+    const auto kept = [&] {
+        refresh();
+        setStatus(tr("Key %1 was not removed.").arg(label));
+    };
+    // A deleted key can't be brought back, so every removal asks first.
+    const mg::ai::RingKey* entry = l.value().find(label.toStdString());
+    const std::string why = mg::ai::removalQuestion(l.value(), label.toStdString());
+    if (entry && !entry->removed && !askRemove(label, why)) return kept();
+    auto removed = session.removeKey(label.toStdString(), *vault_, &told, !why.empty());
+    if (!removed.ok() && removed.error().code == "keyring.confirm_delete") {  // the ring changed meanwhile: now the key would go for every ring
+        if (!askRemove(label, removed.error().message)) return kept();
+        removed = session.removeKey(label.toStdString(), *vault_, &told, true);
+    }
     refresh();
     if (!removed.ok()) return setStatus(notDone(tr("The key was not removed: %1"), removed.error()));
     QString text = tr("Key %1 removed; its spend stays in the ledger.").arg(label);

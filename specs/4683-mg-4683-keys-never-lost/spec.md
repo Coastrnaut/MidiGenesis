@@ -21,14 +21,16 @@ takes another one with `--ledger`, and a record can be lost.
   lost record this happens by default.
 - When saving the record then fails, the undo step deletes the key under that label. The earlier key is gone as well.
 - `keys remove` deletes the key first and writes the record second. When the second step fails, the key is gone although its
-  entry is still listed. (MG-4756 repairs this one.)
+  entry is still listed.
 
 A lost key has to be created again at the provider, and until someone notices, a run can spend on the wrong key.
 
 This feature builds on MG-4756, which owns the order of the two steps for every change: save the record, then store or delete the
-key, and put the record back when that step fails. It also owns the notices about what a killed program leaves behind. User
-story 3 below is therefore met by MG-4756's code; this feature adds only that a store which cannot answer is not taken for an empty
-one. Stories 1 and 2 are this feature's own work.
+key, and put the record back when that step fails. It also owns the notices about what a killed program leaves behind. Stories 1 and
+2 are this feature's own work. Story 3 is shared: that order and those notices (scenarios 1 to 5) come from MG-4756. This feature adds
+that a stored key is compared with its entry before it is deleted, that the panel asks before every removal, and the
+command when an entry has nothing to compare with, that labels differing only in upper and lower case are one stored key, and that a store which can't answer is not taken for an
+empty one (scenarios 6 to 15).
 
 ## Clarifications
 
@@ -44,15 +46,27 @@ Autonomous run (owner's standing rule: documented defaults for reversible choice
 - Q: May `keys remove` be repeated for an entry that is already removed, to delete a leftover key? → A: No. The key under that label
   can belong to another record by now. The list shows the notice, and the person decides.
 - Q: How does a removal know that the stored key is the one of its own entry? → A: Adding or importing a key puts a check value into
-  the entry: a random salt and a shortened hash of salt and key. It holds no part of the key. Before deleting, the stored key is
+  the entry. It can tell whether a key is the same one, but it holds no part of the key. Before deleting, the stored key is
   compared with it. A key that differs or can't be read is kept, and the answer says so.
 - Q: And entries made before this feature? → A: They have nothing to compare with. The key under the label is deleted, but only after the
-  person agreed: the panel asks first, and the command does nothing without `--confirm-delete`; both say that the key is deleted for every
+  person agreed: the panel's question says so, and the command does nothing without `--confirm-delete`; both say that the key is deleted for every
   ring on this computer. Keeping it would mean that no older key could be removed any more (lead's ruling, 2026-12-25).
 - Q: What if two labels differ only in upper and lower case? → A: On Windows they are one stored key. A new label must differ from every
   label the ring has or had in more than that, on every system. In a ring that already has both, the stored key goes with the last live
   entry of the two.
 - Q: Is a stored value that is not a valid Claude key protected too? → A: Yes. It is never replaced.
+
+### Session 2026-12-26
+
+- Q: Does the Keys panel ask before it removes a key whose entry has a check value? → A: Yes, before every removal, by the Delete key or the
+  button. The question names the label, and Cancel is the default, because a deleted key can't be brought back (lead's ruling 404). The
+  command stays as it is: the person types the label there, and only the case above needs `--confirm-delete`.
+
+### Session 2026-12-28 (join for gate 13)
+
+- Q: MG-4864 already asks before a removal in the Keys panel. Which of the two questions stays? → A: One question: the box of MG-4864 with its
+  first two sentences, its buttons `Remove the key` and `Keep the key` (preset; Enter, Esc and closing the window keep the key) and its status
+  text `Key k1 was not removed.` This feature adds one paragraph: what happens to the stored key. "Cancel" above means `Keep the key`.
 
 ## User Scenarios & Testing
 
@@ -79,6 +93,12 @@ lost or another record is in use.
    nothing is stored and the person is told that the store could not be asked.
 6. **Given** two programs with different records add different keys under the same label at the same moment, **When** both have
    ended, **Then** one key is stored, and the other program was refused.
+7. **Given** the ring has or had `k1`, **When** a key is added as `K1`, **Then** it is refused with the reason and nothing is stored;
+   an import passes over such a label and takes the next number.
+8. **Given** the refusal of scenario 1, **When** the person reads it, **Then** it says when the old key may be deleted: if no ring uses it.
+9. **Given** any add, import, removal or list, **When** its output and the record are read, **Then** they hold no part of a key.
+10. **Given** a record from before this feature, **When** it is read, **Then** it loads and works. **Given** a record with a key added by
+    this feature, **When** a program from before it reads that record, **Then** that program refuses it and changes nothing.
 
 ---
 
@@ -121,14 +141,24 @@ A person removes a key and one of the two steps fails.
 4. **Given** both steps work, **When** a key is removed, **Then** entry and key are gone as before.
 5. **Given** a program ended between the two steps, **When** the keys are listed by command or panel, **Then** the removed entry
    is shown with the notice that a key is still stored under its label.
-
 6. **Given** record 1 lists `k1` for key A, and record 2 has stored B under `k1`, **When** `k1` is removed in record 1, **Then** the
    entry is removed, B is still stored, and the person is told that it was kept.
 7. **Given** a record that has both `k1` and `K1`, **When** one is removed, **Then** the stored key stays and the person is told why.
 8. **Given** an entry from before the check value, **When** it is removed by command without `--confirm-delete`, or the panel's question is
-   answered with No, **Then** nothing is changed and the person has read that the key would be deleted for every ring on this computer.
+   answered with `Keep the key`, **Then** nothing is changed and the person has read that the key would be deleted for every ring on this computer.
 9. **Given** a store that cannot say, **When** the keys are listed by command or panel, **Then** the list names the labels it could not
    ask about, and does not call their keys missing.
+10. **Given** a removed entry `k1` and a damaged value stored under `k1`, **When** the keys are listed by command or panel, **Then** the
+    list says that something is still stored under `k1`.
+11. **Given** a live entry `k1` and another ring's key stored under `k1`, **When** the keys are listed by command, **Then** the list says that
+    the stored key is not the one this ring added.
+12. **Given** a ring without keys, **When** the keys are listed by command, **Then** the answer says that keys of a lost or another record are
+    not listed.
+13. **Given** the store reports a fault for a deletion, **When** it then says that nothing is stored, **Then** the removal is complete.
+14. **Given** entries `k1` and `K1` from before the check value, which share one stored key, **When** another program removes `K1` while the
+    removal of `k1` is starting, **Then** nothing is removed and the person is asked first, as in scenario 8.
+15. **Given** a selected key in the Keys panel, **When** the person presses Delete and then Enter or Esc, or closes the window, **Then** they were asked with the key's
+    label, and entry and key are still there. **When** they press Delete and choose `Remove the key`, **Then** that key is removed and no other.
 
 ### Edge Cases
 
@@ -167,7 +197,10 @@ A person removes a key and one of the two steps fails.
   Before the key is deleted it MUST be compared with the entry's check value. A key that differs or can't be read MUST be kept, and the
   message says so. The key is also kept while another live entry has the same label in other upper and lower case. An entry without
   a check value MUST be removed only after the person agreed to a text that says the key is deleted for every ring on this computer; the
-  command refuses with `keyring.confirm_delete` until `--confirm-delete` is given. Every answer of a
+  command refuses with `keyring.confirm_delete` until `--confirm-delete` is given. Whether the person must be asked MUST be decided on the
+  record as it is read under the lock, just before the removal. When another program changed it so that the key would now be deleted,
+  nothing is removed and the person is asked. The Keys panel MUST ask before every removal, MUST name the label in the question, and
+  `Keep the key` MUST be the default answer; Enter, Esc and closing the window MUST remove nothing. Every answer of a
   removal says whether the key was deleted, and that this holds for every ring on the computer.
 - **FR-010**: `keys list` and the Keys panel MUST show when anything is still stored under the label of a removed entry, a damaged
   value included. When the store can't say, they MUST say that, with the labels. `keys list` MUST also name a live entry under which
@@ -179,7 +212,7 @@ A person removes a key and one of the two steps fails.
 ### Key Entities
 
 - **Stored key**: a key in the person's key store under a label.
-- **Check value** (`key_mark`): a random salt and 32 hex characters of a SHA-256 of salt and key.
+- **Check value** (`key_mark`): tells whether a stored key is the one the entry was made for; the key can't be worked out from it.
 - **Entry**: label, cap, spend, terms, check value and state of a key in a key-ring record.
 - **Key-ring record**: the file with the entries; several can exist beside one key store.
 
@@ -188,7 +221,7 @@ A person removes a key and one of the two steps fails.
 New wording a person can see:
 
 1. `another key is already stored under "k1" on this computer, or one that could not be compared with yours; it was not replaced. Choose another label. If no ring uses the old key, you can delete it in the system's key store; the key you gave was not stored`
-2. `the key store could not say whether a key is already stored under "k1"; the key you gave was not stored` (import: `; nothing was changed`)
+2. `the key store could not say whether a key is already stored under "k1"; unlock the key store and try again; the key you gave was not stored` (import: `; nothing was changed`)
 3. `try again: another program is changing the key store and did not finish within 5 seconds; nothing was changed`, or `the key store could not be locked for this change; nothing was changed`
 4. `this key was already stored under "k1"; the ring now uses it` (a notice, not an error)
 5. `the key given for "k1" is stored but has no entry in the ring, because it could not be deleted again; add the same key as "k1" and then remove it` (replaces text 6 of MG-4756; `may still be stored` when the store cannot say)
@@ -209,9 +242,11 @@ New wording a person can see:
     `the key store could not say whether keys are stored under "k1", "k2"`;
     `this ring has no keys; keys that belong to a lost or another key-ring record are not listed here`
 11. In the panel's State column: `another key is stored`, `the key store could not say whether its key is stored`
-12. When the disk did not confirm the record: `...; the key you gave is stored`, import `...; the imported keys are stored`
+12. When the disk did not confirm the record: `...; the key you gave is stored`, import `...; the imported keys are stored`; after a removal `...; ` and the answer of text 9
 13. `"k1" is removed from the ring, but its key is still stored on this computer; if no other ring uses it, delete it in the system's key store` (MG-4756's text 7 with the condition added; `may be` when the store cannot say)
-14. Before an entry from an older version is removed: `the entry "k1" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every ring on this computer`; command: `; nothing was changed. To do it, add --confirm-delete`; panel: window title `Remove a Claude key`, `Remove k1?`, and after No `Nothing was removed.`
+14. Before an entry from an older version is removed: `the entry "k1" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every ring on this computer`; command: `; nothing was changed. To do it, add --confirm-delete`; panel: the same two sentences as the second paragraph of MG-4864's question
+15. Before every other removal in the panel, as the second paragraph of MG-4864's question: `The stored key is deleted on this computer for every ring
+    and can't be brought back, unless this ring didn't add it or another entry uses it.`
 
 The other wording of a failed removal and of leftovers is MG-4756's.
 
@@ -222,17 +257,20 @@ The other wording of a failed removal and of leftovers is MG-4756's.
 - **SC-001**: In every tested add, import and undo, all keys stored before the command are stored unchanged after it (100%).
 - **SC-002**: In every tested failure of a removal, the key is still stored, or the entry is removed and the key deleted.
 - **SC-003**: Of two programs that store different keys under one label at the same moment, exactly one succeeds, in 20 of 20 tries.
+- **SC-006**: After Delete and then Enter, Esc or closing the window in the Keys panel, 0 keys and 0 entries are gone.
 - **SC-004**: Every planted return to today's behaviour (replace, undo by label, delete first) is found by a named test.
-- **SC-005**: A person who sees one of the messages can tell from it whether the key is stored and whether it is in the ring.
+- **SC-005**: Each of the 5 messages for a key that was stored but whose record could not be put back (text 7), and each of the 4 answers
+  after a removal (text 9), says for its label whether the key is stored: 9 of 9. An answer of text 9 is also given when the disk didn't confirm the record.
 
 ## What this feature proves, and what MG-4756 proves
 
-- **MG-4683 (here)**: user stories 1 and 2, and FR-001 to FR-007; of FR-009 only that a deletion the store did not confirm is asked about;
-  of FR-010 only that a damaged value counts. Tests: `backlog.mg_4683.store`, `.remove`, `.race`, `.commands`, the MG-4683 cases at
+- **MG-4683 (here)**: user stories 1 and 2; of story 3 scenarios 6 to 15; FR-001 to FR-007; of FR-009 the check value, the question and
+  `--confirm-delete`, upper and lower case, what every answer says about the stored key, and that a deletion the store did not confirm is
+  asked about; of FR-010 a damaged value, a store that can't say, another key under a live entry and the empty ring; FR-011. Tests: `backlog.mg_4683.store`, `.remove`, `.race`, `.commands`, `deleteAsksAndEnterKeepsTheKey` and the MG-4683 cases at
   the end of `anotherProgramChangesTheRing` in `gui.r6_keys_panel`, and `onlyNotFoundMeansNothingIsStored` in
   `backlog.cap_0014.ac01_keyring_unavailable_no_canary`.
-- **MG-4756**: the lock and the fresh record, FR-008, the rest of FR-009 (record first, put back, the wording) and of FR-010 (the
-  notices). Tests: `backlog.mg_4756.*`.
+- **MG-4756**: the lock and the fresh record; of story 3 scenarios 1 to 5; FR-008, the rest of FR-009 (record first, put back, the wording)
+  and of FR-010 (the notice under a removed entry). Tests: `backlog.mg_4756.*`.
 
 ## What is not proven yet
 
@@ -259,14 +297,16 @@ per store:
 
 - **Keys without an entry are not listed.** The keys of a lost record, or of another `--ledger`, stay in the store, and no list shows
   them. A key that an undo could not delete is named once, in that message. Listing the store's own entries would be a new feature.
-- **A send does not compare the key.** When another ring's key lies under an entry's label, the list says so, but a run still uses that key.
+- **A send does not compare the key.** When another ring's key lies under an entry's label, the list says so, but a run still uses that key. That is MG-4882.
 - **Entries from before the check value**: a removal deletes whatever key lies under the label, after the person agreed to that.
+- **An import keeps the ring's turn while it asks the store**: with a slow store another program can be told to try again. That is MG-5146.
+- **Other places that delete a key**: Remove key on the AI settings page and in the model panel, and Remove local connection, still delete at
+  once. That they ask first, with Cancel as the default, is MG-5182.
 - **One sign-in session**: the locks work between programs of one sign-in session of the person (MG-4756 states the same); Windows shows
   the keys in all of them.
-- **Two parts of the ledger's scope are left out and need ids of their own** (the lead allocates them):
-  - `tools/ledger/ledger.cpp`: a writer that does not take the ledger's lock can still write between the last hash check and the replacement.
-  - `tests/tools/real_validation.cpp`: the paid-run tool gives its key-ring session an empty journal sink, so a change of key is in the
-    key-ring record and the run's log but not in a song's journal (MG-871 FR-013, MG-872 FR-005).
+- **Two parts of the ledger's scope are left out and have ids of their own**:
+  - MG-4880: a program that does not take the work ledger's lock can still write between the last check and the replacement.
+  - MG-4881: a paid validation run records a change of key in the key-ring record and in its log, but not in a journal.
 - The ledger line says "refuses if it does" for any stored label. The same key again is accepted here instead, see Clarifications.
 
 ## Assumptions
@@ -276,5 +316,9 @@ per store:
   both, and the answer says so; the other then shows "credential missing".
 - The single Claude account key of the studio (not a ring key) has its own path, which already puts the earlier key back.
 - MG-4756 is part of the base: the lock, the fresh record and the refusal of stale changes are its work.
+- MG-4756 and MG-4683 join together. MG-4756 alone can still say "nothing was changed" after a key was deleted, because it doesn't ask the
+  key store again when the store reports a fault (lead's ruling, 2026-12-26).
+- MG-4874 builds on this feature. There a missing key-ring record counts as lost while a key is stored (lead's ruling, 2026-12-26). Here such a
+  record is still read as an empty ring, and the list says so.
 - Tests use a key store in memory and records in their own folder. The exception is T019: entries below `MidiGenesis/test/<random>` in the
   Windows Credential Manager, removed at the end, run only by the gate.

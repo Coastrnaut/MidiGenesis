@@ -60,6 +60,7 @@ struct Bench {
     fs::path dir;
     std::shared_ptr<mgtest::MemoryVault> vault = std::make_shared<mgtest::MemoryVault>();
     mg::studio::Host host;
+    mg::platform::SaveStep failRemovalSave = mg::platform::SaveStep::None;
     // A ring with k1 and k2, each with its credential.
     explicit Bench(const fs::path& d) : record(mg::pathToUtf8(d / "ring.json")), dir(d) {
         host.program = "host-double";
@@ -67,6 +68,7 @@ struct Bench {
             mg::studio::KeyRingAccess a;
             a.vault = vault;
             a.defaultLedger = record;
+            a.failRemovalSave = failRemovalSave;
             return a;
         };
         for (char c : {'1', '2'}) check(ai::addKeyToRing(record, *vault, std::string("k") + c, key(c)).ok(), "the ring is set up");
@@ -306,6 +308,35 @@ void lostRecord(const fs::path& dir) {
         const auto done = b.run({"remove", "k1", "--confirm-delete"});
         check(done.exit == 0 && !b.vault->has("k1") && b.now().find("k1")->removed, "confirmed: " + done.text);
         check(b.run({"remove", "k2"}).exit == 0, "an entry with a check value needs no flag");
+    }
+    // The question depends on the record under the lock: "K1" shares the key when the command starts, and is removed while it waits.
+    {
+        Bench b(dir / "question-under-lock");
+        ai::KeyRingLedger l = b.now();
+        l.find("k1")->mark.clear();
+        ai::RingKey twin;
+        twin.label = "K1";
+        l.keys.push_back(twin);
+        check(ai::saveKeyRingLedger(b.record, l).ok() && ai::removalQuestion(b.now(), "k1").empty(), "k1 and K1 share a key");
+        ai::KeyRingChange other;
+        other.apply = [](ai::KeyRingLedger& ring) {
+            ring.find("K1")->removed = true;
+            return mg::okStatus();
+        };
+        Bench::Run r;
+        check(mgtest::whileAnotherProgramChanges(b.record, other, [&] { r = b.run({"remove", "k1"}); }), "K1 is removed by another program");
+        check(r.exit == 7 && r.env["error"]["code"].asString() == "keyring.confirm_delete" && has(r.text, "add --confirm-delete"), "asked now: " + r.text);
+        check(b.vault->text("k1") == key('1') && !b.now().find("k1")->removed && b.now().find("K1")->removed, "and nothing was removed");
+    }
+    // The disk does not confirm the record: the command still says whether the key was deleted or kept.
+    for (const bool own : {true, false}) {
+        Bench b(dir / (own ? "unconfirmed-own" : "unconfirmed-other"));
+        if (!own) b.vault->place("k1", key('9'));
+        b.failRemovalSave = mg::platform::SaveStep::FolderFlush;
+        const auto r = b.run({"remove", "k1"});
+        check(r.exit != 0 && r.env["error"]["code"].asString() == "keyring.ledger_unconfirmed" && b.now().find("k1")->removed, "remove, not confirmed: " + r.text);
+        check(has(r.text, own ? "is deleted for every ring on this computer" : "was kept") && !has(r.text, "nothing was changed"), "it says what happened to the key: " + r.text);
+        check(b.vault->text("k1") == (own ? std::string() : key('9')), "and that is what happened");
     }
     // Another ring's key lies under this ring's label: remove keeps it and says so. "K1" beside "k1" is refused.
     {

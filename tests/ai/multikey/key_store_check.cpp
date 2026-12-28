@@ -262,7 +262,21 @@ void removeCases(const fs::path& dir) {
         CHECK(ai::saveKeyRingLedger(file, l).ok());
         std::string told;
         ai::KeyRingSession s(read(file), ai::keyRingStore(file));
-        CHECK(s.removeKey("k1", vault, &told).ok() && vault.labels().empty() && has(told, "is deleted for every ring on this computer"));
+        CHECK(s.removeKey("k1", vault, &told, !marked).ok() && vault.labels().empty() && has(told, "is deleted for every ring on this computer"));
+    }
+    // The disk did not confirm the record: the removal is in place, and the error itself says what happened to the stored key.
+    for (const bool own : {true, false}) {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, own ? "unconfirmed-own" : "unconfirmed-other");
+        CHECK(ai::addKeyToRing(file, vault, "k1", kA).ok());
+        if (!own) vault.place("k1", kB);
+        ai::KeyRingUpdateOptions o;
+        o.save.failAt = mg::platform::SaveStep::FolderFlush;
+        ai::KeyRingSession s(read(file), ai::keyRingStore(file, o));
+        const auto r = s.removeKey("k1", vault);
+        CHECK(!r.ok() && r.error().code == "keyring.ledger_unconfirmed" && read(file).find("k1")->removed);
+        CHECK(has(r.error().message, own ? "is deleted for every ring on this computer" : "was kept") && !has(r.error().message, "nothing was changed") && !showsKey(r.error().message));
+        CHECK(vault.text("k1") == (own ? std::string() : kB));
     }
     // A ring from before that has both "k1" and "K1": one stored key. It goes only with the last entry that may use it.
     {
@@ -279,7 +293,29 @@ void removeCases(const fs::path& dir) {
         std::string told;
         ai::KeyRingSession s(read(file), ai::keyRingStore(file));
         CHECK(s.removeKey("k1", vault, &told).ok() && vault.text("K1") == kA && has(told, "because \"K1\"") && leftovers(file, vault) == 0);
-        CHECK(s.removeKey("K1", vault, &told).ok() && vault.labels().empty());
+        CHECK(s.removeKey("K1", vault, &told, true).ok() && vault.labels().empty());
+    }
+    // Two entries share the key, so nobody has to be asked. Then another program removes one of them: now the removal would delete
+    // the key. It is refused with the question, and nothing is changed until the person agreed.
+    {
+        mgtest::MemoryVault vault;
+        const std::string file = record(dir, "question-under-lock");
+        ai::KeyRingLedger l;
+        for (const char* label : {"k1", "K1"}) {
+            ai::RingKey k;
+            k.label = label;
+            l.keys.push_back(k);
+        }
+        l.active = "k1";
+        CHECK(ai::saveKeyRingLedger(file, l).ok() && vault.put("k1", kA).ok());
+        ai::KeyRingSession mine(read(file), ai::keyRingStore(file)), other(read(file), ai::keyRingStore(file));
+        CHECK(ai::removalQuestion(mine.snapshot(), "k1").empty());
+        CHECK(other.removeKey("K1", vault).ok() && vault.text("k1") == kA);
+        const std::string before = bytesOf(file);
+        const auto refused = mine.removeKey("k1", vault);
+        CHECK(!refused.ok() && refused.error().code == "keyring.confirm_delete" && has(refused.error().message, "for every ring on this computer"));
+        CHECK(vault.text("k1") == kA && bytesOf(file) == before);
+        CHECK(mine.removeKey("k1", vault, nullptr, true).ok() && vault.labels().empty() && read(file).find("k1")->removed);
     }
     // The store cannot say, and an empty ring: the list says so.
     {
