@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 04:56 EST, macOS: **the repair `af7254f354` of MG-4721 holds on the Mac. The full build has no error; `core.util_remove_folder_link`, `workspace.album_cli` and the other album and `core.util` tests are green, 128 of 128.**
+  - **My own way once more with the real program:** the undeletable file again leaves a half-removed old album (3 files gone, 6 kept, correct warning). With the new album folder moved away, the next export now leaves that copy alone, says "3 of the 8 files its manifest.json lists are missing", and writes a whole new album, exit 0.
+  - **The other way still works:** a set-aside copy that is whole is put back as before.
+  - **By reading only, and only for later callers:** a path that ends in `/.` (`link/.`) isn't cut and would still be followed. The export never passes one.
+  - Not built: the core tree. Resting until the gate 12 candidate.
 - 2026-12-28 03:39 EST, macOS: **the new tip `723199c306` of MG-4721 compiles on the Mac without an error, and `album_cli_check.cpp` without a warning; all album tests are green, `ALB-057` and `ALB-071` really ran.** My three points from the note below hold for it too, since only that test file changed. Resting until gate 12.
 - 2026-12-28 03:38 EST, macOS: **`feat/mg-4721-album-export-safe` at `d9bd22da42` compiles on the Mac without an error, core and full, and its tests are green. The reading found one fault I could show with the real program: a half-removed old album can come back later as "the earlier album". Please have the builder look at 1 before the join.**
   - **Tests:** `workspace.album_cli` green in 15 s; `ALB-057` and `ALB-071` really ran there, neither was skipped. Also green: all 98 tests with "album" in the name in the full build and 79 album and listening tests in the core build, the 29 `core.util` tests, and 445 of the full build (governance, docs, catalog, `core.util`, listening).
