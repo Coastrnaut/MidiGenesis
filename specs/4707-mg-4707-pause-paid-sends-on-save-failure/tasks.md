@@ -77,7 +77,7 @@ MVP is US1 (window, transports, journal). US2 and US3 join in the same part.
 
 - [ ] T036 FR-010 (ruling 488): a send of the new-song window goes without a song folder when the place for its answer can be written: `answerKeptBesideSongs` in src/qt/cli_studio_route.cpp (set by src/gui/cli_verb_transport.cpp), `answerPlaceProblem` in src/ai/api_verb_route.cpp (asked by src/gui/api_verb_transport.cpp before the consent); the three tests named in FR-010
 
-- [ ] T037 FR-009 with MG-4650 FR-017: `pauseUnlessReadOnly` in include/midigenesis/qt/paid_work_gate.h, used by the AI connection (after the chain's own read-only refusal) and by Check status; the read-only cases of tests/gui/test_mg4650_song_limits.cpp, unchanged, are the check
+- [ ] T037 FR-009 with MG-4650 FR-017 (ruling 489): `pauseUnlessReadOnly` in include/midigenesis/qt/paid_work_gate.h, used by the AI connection (after the chain's own read-only refusal) and by Check status; the read-only cases of tests/gui/test_mg4650_song_limits.cpp, unchanged, are the check
 
 ## How to go on (2026-12-27)
 

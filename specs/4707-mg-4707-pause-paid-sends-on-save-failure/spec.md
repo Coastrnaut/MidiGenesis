@@ -70,6 +70,10 @@ Autonomous run: each question is answered with a documented default (lead decisi
 - Q: One central check or one per door? → A: One check (the studio's "may start paid work" answer from the open song),
   asked by every studio door right before it sends, plus the journal tracker; the Claude Code route and the factory add
   their own record-write checks.
+- Q: The song is open read-only in this window: what still goes? (MG-4650's ruling 483 lets what isn't paid per request go; FR-009 held
+  everything.) → A (ruling 489, 2026-12-28): over the studio's AI connection, Check status, the connection test and a request that isn't
+  paid go; a paid one is refused with MG-4650's sentence, which names the way out. Compose, the composer session and the AI song flow
+  wait in a read-only song, also with a local model, because their answers belong in that song.
 - Q: Does the new-song window ask for a song folder first? → A (ruling 488, 2026-12-28): no. It opens only while no song is open, so the
   question could never be met, and its answer has a place in the data folder. That place must be writable before anything is sent.
 - Q: Does Compose with Claude ask for a song folder first? → A (2026-12-27, at the join; reversible, the lead's ruling is
@@ -159,7 +163,8 @@ playing music that cannot be approved, misleads the person.
   window and what to do (owner wording).
 - Local LM Studio and mock providers: paused like the others while saving fails (their answers could not be saved either); the
   Provider studio's mock test call, which stores nothing, still runs. A read-only song alone doesn't hold Check status, the
-  connection test and a request to a model on this computer over the studio's AI connection (MG-4650 FR-017, ruling 483).
+  connection test and a request to a model on this computer over the studio's AI connection (MG-4650 FR-017, rulings 483 and 489). Compose, the composer session
+  and the AI song flow wait there, also with a local model.
 - The consent dialog is not shown when the send is paused (the pause comes first).
 - A factory run from the command line has no studio song: only its own record checks apply.
 - A save failure that clears between the check and the send: the send goes; the answer is saved by the normal path.
@@ -252,8 +257,8 @@ playing music that cannot be approved, misleads the person.
   `criticalPersistenceAvailable()`) turns the read-only case of `test_composer_session` red (one request seen).
   Where MG-4650 FR-017 also refuses the request (the AI connection), its refusal `budget.song_read_only` is the one shown,
   because it names the way out. What FR-017 leaves alone isn't held by a read-only song here either: Check status, the
-  connection test and a request that isn't paid (reversible decision of 2026-12-28, when the two parts met; the composer session,
-  Compose and the AI song flow still wait, because their answers belong in the song). Tests: `TestMg4650SongLimits::readOnlyNothingPaid`,
+  connection test and a request that isn't paid (ruling 489, 2026-12-28; the composer session,
+  Compose and the AI song flow still wait, also with a local model, because their answers belong in the song). Tests: `TestMg4650SongLimits::readOnlyNothingPaid`,
   `readOnlyFreeGoes`, `readOnlyHeldConnection`.
 
 ### Key Entities
