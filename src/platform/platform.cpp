@@ -241,12 +241,34 @@ bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::fu
     }
 }
 
+namespace {
+
+// The path for a message. On Windows a name can hold half a character pair, which has no UTF-8 form: u8string() then throws (MG-4970), and
+// each such half is shown as U+FFFD.
+std::string nativeUtf8(const std::filesystem::path& p) {
+    std::u8string s;
+    try {
+        s = p.u8string();
+    } catch (const std::system_error&) {
+        std::u16string units = p.u16string();
+        const auto within = [&](std::size_t i, int from, int to) { return i < units.size() && units[i] >= from && units[i] <= to; };
+        for (std::size_t i = 0; i < units.size(); ++i) {
+            if (within(i, 0xD800, 0xDBFF) && within(i + 1, 0xDC00, 0xDFFF)) ++i;  // a whole pair
+            else if (within(i, 0xD800, 0xDFFF)) units[i] = 0xFFFD;
+        }
+        s = std::filesystem::path(units).u8string();
+    }
+    return std::string(s.begin(), s.end());
+}
+
+}  // namespace
+
 mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to) {
     const HeldFileWait limit(std::max(heldFileWait, std::chrono::milliseconds(1000)));
     std::error_code ec;
     if (tryWhileHeld({from}, [&] { std::filesystem::rename(from, to, ec); return !ec; })) return mg::okStatus();
-    const std::u8string held = heldFile(from).filename().u8string();
-    return mg::Status::fail("io.rename", held.empty() ? ec.message() : "another program has " + std::string(held.begin(), held.end()) + " open");
+    const std::string held = nativeUtf8(heldFile(from).filename());
+    return mg::Status::fail("io.rename", held.empty() ? ec.message() : "another program has " + held + " open");
 }
 
 DurableFlushCounts durableFlushCounts() {
@@ -285,11 +307,6 @@ std::string computerMark() {
 namespace {
 
 std::atomic<unsigned long long> saveCounter{0};
-
-std::string nativeUtf8(const std::filesystem::path& p) {
-    const std::u8string s = p.u8string();
-    return std::string(s.begin(), s.end());
-}
 
 std::string withSystem(std::string message, const std::string& sys) {
     if (!sys.empty()) message += ": " + sys;

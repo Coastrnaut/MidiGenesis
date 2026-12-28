@@ -134,7 +134,7 @@ private:
 // The file that somebody has open: the path itself, or the first file in that folder. Empty: none (always on Linux and macOS).
 std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder);
 // Renames a finished folder; `to` must not exist. Waits for a held file in it, on the window's thread up to 1 s (ruling 463). io.rename:
-// "another program has <file name> open", else the system's reason. Messages name no folder.
+// "another program has <file name> open", else the system's reason. Messages name no folder. Never throws for a file name (MG-4970, below).
 mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to);
 
 // ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
@@ -151,7 +151,8 @@ mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem
 // synced folder) and everything else are kept; without a mark nothing is removed; a removal that fails is ignored.
 // Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
 // replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
-// Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws.
+// Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws. MG-4970: a part of a name that
+// has no UTF-8 form (Windows: half a character pair) is shown as U+FFFD.
 // MG-5245: a target that another program has open is waited for (tryWhileHeld); after that the reason is "another program has it open".
 enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaced, then fails
 struct SaveOptions {
