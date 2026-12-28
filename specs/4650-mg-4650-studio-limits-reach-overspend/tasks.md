@@ -1,0 +1,100 @@
+# Tasks: The person's spending limits reach the song's stored spending (MG-4650)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/song-span-check.md, quickstart.md
+**Tests**: required (red first). Each test task comes before its code task and names its CTest name. A task box is ticked only
+from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 12-26). Plants are patches in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/plants/, written and never run without the owner's yes.
+**Builds**: only in turn by C:/GIT/MidiGenesis-tmp/BUILD-ORDER.md, named targets (mg_core_tests, mg_studio_tests), -j by its rules.
+
+## Phase 1: Setup
+
+- [ ] T001 Create C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ and C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/plants/; record the base (feat/mg-5239-paid-client 69dca78e4a) and the branch tip in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/base.txt
+
+## Phase 2: Foundational (the span in the ledger's types)
+
+- [ ] T002 Add struct SongSpan (labelPrefix "studio " 1..16 printable bytes; way "claude" or "local_compatible"; maxRequests,
+  maxTotalTokens, maxCostMicros with "0 = no limit; same ranges as BudgetLimitValues"; currency "1..8 bytes"; requestsPlace,
+  tokensPlace, costPlace "plain words, at most 96 bytes each"), `std::optional<SongSpan> span` in ReservationRequest and in
+  BudgetBinding, and the codes ws.budget.song_exceeded / ws.budget.song_cost_unknown in include/midigenesis/workspace/provider_budget.h
+  (declarations only; existing callers compile unchanged)
+
+## Phase 3: User Story 1 - A restart doesn't reset the person's limits (P1) MVP
+
+**Goal**: the person's limits hold against the song's studio total since the newest renewal, per way.
+**Independent test**: planted earlier periods; a request that fits the window but not the song is refused, nothing inserted.
+
+### Tests (red first)
+
+- [ ] T003 [US1] Core cases in tests/core_standalone/budget_limits_check.cpp, registered in tests/orchestration/CMakeLists.txt:
+  backlog.mg_4650.core_restart_requests, core_restart_tokens, core_restart_cost (two earlier "studio " periods, a new one; one
+  request over each limit refused with ws.budget.song_exceeded and nothing inserted; one that fits is admitted),
+  core_renewal_start (a budget.renewed after them: only later rows plus still-open reservations count), core_no_renewal_all,
+  core_open_rows_count, core_unknown_cost_refuses (ws.budget.song_cost_unknown), core_other_way_free (local rows don't count for
+  Claude and the reverse; old "claude" rows and "claude:pp_..." rows both count), core_old_labels (the "studio <second>Z" form),
+  core_check_same_verdict (check() gives reserve()'s verdict, inserts nothing), core_two_windows_race (20 runs, two threads, room
+  for one: never two reserved; SC-003), core_many_periods_time (1,000 planted periods, one reservation under 1 s; SC-006),
+  core_no_span_unchanged (no span: admitted as today). Log the red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-core.log
+- [ ] T004 [US1] Window cases in tests/gui/test_mg4650_song_limits.cpp, registered in tests/qt/CMakeLists.txt (offscreen, MOCK
+  adapter, stand-in on 127.0.0.1, invented keys): backlog.mg_4650.window_restart_refused (send up to the limit, close, reopen the
+  song: the first request refused, stand-in count unchanged, sentence names the song's total and the page),
+  window_two_windows_share, window_renewal_counts_after, window_local_own_count. Log the red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-window.log
+- [ ] T005 [P] [US1] Plants: p01-record-only.patch (the window passes no span: FR-001), p02-refusal-reserves.patch (inserts before
+  refusing: FR-002), p03-own-period-only.patch (sums only the window's own period: FR-003/FR-006), p05-no-lock.patch (sums in a
+  read before the write transaction: FR-005), p06-renewal-ignored.patch (FR-006), p10-way-ignored.patch (FR-010),
+  p11-adopted-no-span.patch (reservationFor drops the span: FR-011), in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/plants/
+
+### Implementation
+
+- [ ] T006 [US1] Span admission in src/workspace/provider_budget.cpp: inside reserve() and check(), after admitAll, sum the counted
+  rows (research R2/R3: budgets whose label starts with the prefix, rows of the span's way, created after the newest budget.renewed
+  of such a budget or still open, charged by attemptCharge) and refuse per contract §Ledger; validate the span
+  (ws.budget.text / ws.budget.limits); nothing inserted on a refusal
+- [ ] T007 [US1] Decorator in src/workspace/provider_budget.cpp: reservationFor copies binding_.span; reserve's refusal mapping sends
+  ws.budget.song_exceeded / song_cost_unknown to budget.persistent_refused (LimitExceeded) with the ledger's sentence unchanged
+- [ ] T008 [US1] Window in src/gui/mainwindow.cpp enterInSongRecord: span from o.budget (maxRequests, maxTotalTokens, maxCost to
+  micros rounded down), its places, the chain's way and the currency; the window's own period stays record-only
+- [ ] T009 [US1] Green run of T003/T004 logged in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-us1.log
+
+## Phase 4: User Story 2 - A ledger that can't be read is never zero (P1)
+
+- [ ] T010 [US2] Core case backlog.mg_4650.core_unreadable_refuses (a store whose read of attempts or events fails: reserve returns
+  the error, nothing inserted) and window case backlog.mg_4650.window_unreadable_between_sends (US2 AS2) and
+  window_free_request_goes (US2 AS3); red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-us2.log
+- [ ] T011 [P] [US2] Plant p04-unreadable-zero.patch (a failed read counts as an empty list: FR-004) in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/plants/
+- [ ] T012 [US2] Any gap found by T010 fixed in src/workspace/provider_budget.cpp (no catch that counts zero); green in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-us2.log
+
+## Phase 5: User Story 3 - The record names the profile (P2)
+
+- [ ] T013 [US3] Window case backlog.mg_4650.window_rows_name_profile (one send: the attempt and audit rows name
+  "claude:pp_" + 16 hex; with no model, "claude"); red run in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-us3.log
+- [ ] T014 [P] [US3] Plant p07-kind-only.patch (FR-007) in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/plants/
+- [ ] T015 [US3] src/gui/mainwindow.cpp: binding and audit providerProfile = "<kind>:" + deriveProfileId(kind, origin, model) when
+  derivable, else "<kind>" ("at most 64 bytes (existing rule)"); green in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-us3.log
+
+## Phase 6: Polish & cross-cutting
+
+- [ ] T016 FR-012: limitReachedText's earlier-cost sentence without "or open the studio again to start a new count" in
+  src/ai/keys/budget.cpp, and every test that expects the old words updated; plant p12-restart-advice.patch
+- [ ] T017 FR-013: tests/gui/test_mg4735_one_count.cpp resumeInNewWindow expects the song's total after the restart; named in the commit
+- [ ] T018 docs/guides/ai-composer.md: the restart sentence holds for songs with a workspace; known limits (no workspace, test
+  batches, no renewal action) named
+- [ ] T019 Words: every new or changed sentence (plan.md §Owner texts 1-4) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md
+  (when shown, words, before)
+- [ ] T020 Targeted tests: the feature's cases, the workspace/orchestration and qt area tests, backlog.mg_4735.*, through the test
+  token with the NOT-OUTSIDE-THE-GATE.txt pattern and the key-store list excluded; `ctest --preset agent-ninja-product` (tests/
+  and CMake changed); log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/targeted.log, and the left-out tests named
+- [ ] T021 speckit-converge through the Skill tool; implement anything it appends
+- [ ] T022 Renew the generated lists in a separate last commit
+
+## Dependencies
+
+T001 → T002 → (T003, T004, T005) → T006 → T007 → T008 → T009 → US2 (T010-T012) and US3 (T013-T015) → T016-T022.
+US2 and US3 need US1's span types; they are independent of each other.
+
+## Parallel opportunities
+
+T005, T011, T014 (plants, separate files) beside the tests; T018/T019 (docs and words) beside any build.
+
+## Implementation strategy
+
+MVP is US1 (the restart fault). US2 hardens it; US3 is the record's naming. One build per turn of BUILD-ORDER.md covers all
+targets touched so far.
