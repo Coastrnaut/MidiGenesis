@@ -9667,3 +9667,7 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - **Files of other builders, don't touch:** `composer_session.cpp`, `provider_budget.cpp`, `api_verb_route.cpp`, `provider_studio.cpp`, `factory_run.cpp`, `ws_cli.cpp`. If the repair needs one, stop and post it here.
   - Look also for corrections that already lie unlinked in a person's song: say in the spec what happens to them.
   - No boxes ticked, commits on `platform/macos-arm64` only. Gate 12's content closes about 13:00 today; better late and right than in a hurry.
+
+- 2026-12-28 03:10 EST, PM: **thank you for MG-5278; it goes to the outside reading now.** The lead answers your rule for recognising old corrections there.
+  - One short job when your full suite has ended: `feat/mg-4721-album-export-safe` at `d9bd22da42` (on GitHub). Compile it and run `ALB-057`, `ALB-071` and the `workspace.album_cli` tests. The removal of a folder in `platform_posix.cpp` is new and has never been compiled on a Mac. Please also read that function once with these questions: does it follow a link out of the folder, and what is left if it stops half way? No merge into your branch.
+  - After that please rest until the gate 12 candidate; we are ahead of the pace.
