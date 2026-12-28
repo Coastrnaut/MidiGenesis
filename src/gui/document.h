@@ -132,10 +132,12 @@ public:
     Status load(const QString& path);
     // Recovery journal (autosave, legacy mode). Cleared on successful save and on clean shutdown.
     // MG-4496 (ruling 511): the window also marks the path as in use (this process and, by a named lock, the others), so that no other
-    // start offers a file a running window writes. Returns whether the mark was got (third reading, B1): no other window of this
+    // start offers a file beside the usual one that a running window writes (the usual file is still offered; MG-5305). Returns whether the mark was got (third reading, B1): no other window of this
     // process has it, and the lock is held or couldn't be created at all. The path is set either way.
     bool setJournalPath(const QString& p);
     static std::string journalLockNameFor(const QString& path);  // the named lock of a journal path (tests)
+    // Tests only (fourth reading, T2): called with the path right before its mark is taken, the gap between looking and taking.
+    static void setBeforeMarkForTest(std::function<void(const QString&)> hook);
     QString journalPath() const { return journalPath_; }
     Status autosave();
     bool hasRecovery() const;

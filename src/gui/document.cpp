@@ -1048,10 +1048,20 @@ struct StudioDocument::JournalClaim {
     }
 };
 
+namespace {
+std::function<void(const QString&)>& beforeMarkForTest() {
+    static std::function<void(const QString&)> hook;
+    return hook;
+}
+}  // namespace
+
+void StudioDocument::setBeforeMarkForTest(std::function<void(const QString&)> hook) { beforeMarkForTest() = std::move(hook); }
+
 bool StudioDocument::setJournalPath(const QString& p) {
     journalPath_ = p;
     journalClaim_.reset();
     if (p.isEmpty()) return true;
+    if (beforeMarkForTest()) beforeMarkForTest()(p);
     journalClaim_ = std::make_shared<JournalClaim>(journalKey(p));
     return journalClaim_->got;
 }
