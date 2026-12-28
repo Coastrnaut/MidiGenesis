@@ -505,6 +505,35 @@ OpenCall openCallOf(const Json& j) {
     return c;
 }
 
+// MG-4803: the calls of one record whose answer arrived and was not kept. The order of the lines doesn't matter.
+// Join of gate 13: two kinds of `answer` line share the event. MG-5231's (`state`, `stored`) says that an answer arrived and
+// whether its file was written; MG-4803's (`way`) says how it was kept. An answer whose file was written is not lost: MG-5231
+// offers it again when its song opens (ruling 487), so it isn't named as not kept.
+struct AnswerLines {
+    std::map<std::int64_t, Json> open, arrived;
+    std::set<std::int64_t> kept, stored;
+    void take(const Json& r) {
+        const std::string event = r["event"].asString();
+        const std::int64_t call = r["call"].asInt();
+        if (event == "open") open[call] = r;
+        else if (event == "close" && r["answer"].asString() == "arrived") arrived[call] = r;  // no `answer`: an earlier version
+        else if (event == "answer" && r["way"].isString()) kept.insert(call);
+        else if (event == "answer" && r["stored"].asBool(false)) stored.insert(call);
+    }
+    void addTo(std::vector<AnswerNotKept>& out, const std::string& project) const {
+        for (const auto& [call, close] : arrived) {
+            const auto o = open.find(call);
+            if (o == open.end() || kept.count(call) == 1 || stored.count(call) == 1) continue;
+            AnswerNotKept a{o->second["id"].asString(), project, o->second["model"].asString(), o->second["key_label"].asString(), o->second["at"].asInt()};
+            if (close["cost_micros"].isInt() && close["cost_micros"].asInt() >= 0) a.costMicros = close["cost_micros"].asInt();
+            a.mock = o->second["mock"].asBool(false);
+            a.noStoredSong = o->second["no_stored_song"].asBool(false);
+            out.push_back(std::move(a));
+        }
+        std::stable_sort(out.begin(), out.end(), [](const AnswerNotKept& a, const AnswerNotKept& b) { return a.at < b.at; });
+    }
+};
+
 // "yyyy-MM-dd HH:mm UTC" of a time in milliseconds since 1970 (days to civil date: H. Hinnant's algorithm).
 std::string utcMinute(std::int64_t ms) {
     const std::int64_t minutes = ms / 60000 - (ms % 60000 < 0 ? 1 : 0);
@@ -630,7 +659,9 @@ OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
     std::map<std::string, std::int64_t> resentAt;  // original call id -> the first resend line's time
     std::set<std::string> reopened;                // ids named by `resend_of` on a new call's open line (G-code 2d)
     std::set<std::string> listed;                  // T065: every call id that has an open line
+    AnswerLines answers;                           // MG-4803
     for (const auto& [line, r] : log.value().records) {
+        answers.take(r);
         if (r["event"].asString() == "open") {
             open[r["call"].asInt()] = r;
             listed.insert(r["id"].asString());
@@ -694,6 +725,17 @@ OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
                 }
             }
         }
+        // MG-4803: booked, so answered and paid, though the closing line is missing. Kept: nothing to tell. Not kept: named as an
+        // answer not kept. Its file written (MG-5231): offered again when the song opens, so it stays a booked request here.
+        if (c.group == OpenCallGroup::Booked && j["answers_recorded"].asBool(false) && answers.stored.count(n) == 0) {
+            if (answers.kept.count(n) == 0) {
+                AnswerNotKept a{c.id, key, c.model, c.keyLabel, c.at};
+                a.mock = c.mock;
+                a.noStoredSong = c.noStoredSong;
+                out.answersNotKept.push_back(std::move(a));
+            }
+            continue;
+        }
         out.calls.push_back(std::move(c));
     }
     // T065 (RECHECK c 6): amounts the song's own journal still holds for requests this record doesn't list.
@@ -717,7 +759,9 @@ OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
                          entry.first == JournalRequestState::Uncertain))
                         ++out.unlistedHeld;
         }
+    answers.addTo(out.answersNotKept, key);
     std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
+    std::stable_sort(out.answersNotKept.begin(), out.answersNotKept.end(), [](const AnswerNotKept& a, const AnswerNotKept& b) { return a.at < b.at; });
     return out;
 }
 }  // namespace
@@ -746,6 +790,120 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     return out;
 }
 
+OpenCallsRead newSongAnswersNotKept(const fs::path& folder) {
+    OpenCallsRead out;
+    out.newSongs = true;
+    out.folder = folder / "projects";
+    std::error_code ec;
+    if (!fs::exists(out.folder, ec)) {
+        if (ec) ++out.unreadableRecords;
+        return out;
+    }
+    for (fs::directory_iterator it(out.folder, ec), end; !ec && it != end; it.increment(ec)) {
+        const fs::path file = it->path() / "calls.jsonl";
+        std::error_code fe;
+        if (!fs::exists(file, fe)) {
+            if (fe || recordMissing(it->path()) != 0) ++out.unreadableRecords;  // ruling 367: it may have been a new song's
+            continue;
+        }
+        const auto log = fs::is_regular_file(file, fe) ? readCalls(file) : Result<CallsLog>(Error{"route.api.record_unreadable", "no file"});
+        if (!log.ok()) {
+            ++out.unreadableRecords;
+            continue;
+        }
+        AnswerLines answers;
+        bool openingLineGone = false;
+        for (const auto& [line, r] : log.value().records) {
+            answers.take(r);
+            const std::string event = r["event"].asString();
+            openingLineGone = openingLineGone || ((event == "close" || event == "answer") && answers.open.count(r["call"].asInt()) == 0);
+        }
+        // Join of gate 13: the requests of such a song that have no closing line are named at every opening of any song (ruling
+        // 450); here only its answers that were not kept, once.
+        for (AnswerNotKept& a : openCallsInKey(folder, pathToUtf8(it->path().filename())).answersNotKept)
+            if (a.noStoredSong) out.answersNotKept.push_back(std::move(a));
+        // A song with a folder names its own damaged lines when it opens; a new song has only this place. A record with no
+        // readable opening line may be either.
+        const bool newSong = answers.open.empty() || std::any_of(answers.open.begin(), answers.open.end(), [](const auto& o) { return o.second["no_stored_song"].asBool(false); });
+        if (newSong && (openingLineGone || !log.value().damaged.empty() || !log.value().newer.empty())) ++out.unreadableRecords;
+    }
+    if (ec) ++out.unreadableRecords;
+    std::stable_sort(out.answersNotKept.begin(), out.answersNotKept.end(), [](const AnswerNotKept& a, const AnswerNotKept& b) { return a.at < b.at; });
+    return out;
+}
+
+namespace {
+// Ruling 367: only the opening line of a request makes the record. A line about call `line["call"]` is refused, inside the record's
+// lock, when the record is gone or holds no opening line of it, so that a record that vanished stays noticeable.
+RecordCheck lineOfCall(const fs::path& calls, const Json& line) {
+    return [calls, call = line["call"].asInt(), text = line.dump()]() -> Result<std::string> {
+        std::error_code ec;
+        if (!fs::exists(calls, ec) || ec) return bad("route.api.record_missing", "the record of this song's Claude API requests is not there; nothing was written");
+        const auto log = readCalls(calls);
+        if (!log.ok()) return log.error();
+        for (const auto& [n, r] : log.value().records)
+            if (r["event"].asString() == "open" && r["call"].asInt() == call) return text;
+        return bad("route.api.no_such_call", "the record holds no opening line of this call; nothing was written");
+    };
+}
+}  // namespace
+
+Status recordAnswer(const fs::path& folder, const std::string& project, const std::string& callId, const std::string& way) {
+    constexpr std::string_view kPrefix = "api-call-";
+    const std::string number = callId.rfind(kPrefix, 0) == 0 ? callId.substr(kPrefix.size()) : std::string();
+    if (number.empty() || number.size() > 18 || number.find_first_not_of("0123456789") != std::string::npos)
+        return bad("route.api.no_such_call", "\"" + callId + "\" is not the id of a Claude API call");
+    if (way != kInSong && way != kInFile && way != kDropped && way != kTold)
+        return bad("route.api.unknown_way", "\"" + way + "\" is not a way to keep an answer");
+    Json j = Json::object();
+    j["schema"] = kCallSchema;
+    j["event"] = "answer";
+    j["call"] = Json(static_cast<std::int64_t>(std::stoll(number)));
+    j["id"] = callId;
+    j["way"] = way;
+    j["at"] = Json(nowMs());
+    RecordAppendOptions ao;
+    ao.lockWait = std::chrono::milliseconds(2000);  // on the window's thread; without the line the call is named, the safe side
+    const fs::path calls = folder / "projects" / project / "calls.jsonl";
+    const auto added = appendRecordLine(calls, lineOfCall(calls, j), ao);
+    if (!added.ok()) return added.error();
+    return okStatus();
+}
+
+namespace {
+// MG-4803: the group of the answers that were not kept (wording: specs/4803-mg-4803-paid-answer-kept/contracts/).
+std::string answersNotKeptText(const OpenCallsRead& read) {
+    std::string text = read.newSongs ? "These requests were made in the New song with AI window for a song that had no folder then. They were answered, but there is"
+                                     : "These requests for this song were answered, but there is";
+    text += " no record that the answer was kept: the studio may have stopped before that, or the record could not be written. ";
+    text += read.newSongs ? "Look first in your recent songs, in a file that you saved, and in a New song with AI window that is still open."
+                          : "Look first in this song's candidates and draft lines, in a file that you saved, and in an AI window that is still open.";
+    text += " If the answer is in none of them, its text is lost; an encrypted copy in the song's transcripts can't be shown by the studio."
+            " The studio did not send them again and will not send them again by itself."
+            " They are listed only this once.\n";
+    for (std::size_t i = 0; i < read.answersNotKept.size() && i < kAnswersListed; ++i) {
+        const AnswerNotKept& a = read.answersNotKept[i];
+        text += "\n" + utcMinute(a.at) + " - " + a.model + " (key " + a.keyLabel + ")" + (a.costMicros ? ", cost " + usd(*a.costMicros) : ", cost unknown") +
+                (a.mock ? ", mock, never charged" : "");
+    }
+    if (read.answersNotKept.size() > kAnswersListed) text += "\nand " + std::to_string(read.answersNotKept.size() - kAnswersListed) + " more answers, named the next time";
+    if (read.newSongs) {  // no song leads to them, so the notice says where they are
+        const auto where = read.folder.u8string();
+        text += "\n\nThe record of these requests, without their text, is in " + std::string(where.begin(), where.end()) + ".";
+        if (std::any_of(read.answersNotKept.begin(), read.answersNotKept.end(), [](const AnswerNotKept& a) { return !a.mock; }))
+            text += " Your Claude account shows what they cost.";
+        if (const std::string more = unreadableNewSongRecordsText(read); !more.empty()) text += "\n\n" + more;
+    }
+    return text;
+}
+}  // namespace
+
+std::string unreadableNewSongRecordsText(const OpenCallsRead& read) {
+    if (read.unreadableRecords == 0) return {};
+    return std::to_string(read.unreadableRecords) + (read.unreadableRecords == 1 ? " record" : " records") +
+           " of Claude API requests can't be read in full, so an answer for a new song that was not kept may be missing here. Check your Claude account.";
+}
+
 namespace {
 // "Line 4 of this song's record of Claude API requests " or "Lines 1, 2 and 3 of ...": the first five by number.
 std::string whichLines(const std::vector<std::size_t>& lines) {
@@ -771,11 +929,13 @@ std::string newerLinesText(const std::vector<std::size_t>& lines) {
 }
 
 std::string reopenNoticeText(const OpenCallsRead& read) {
-    if (read.calls.empty() && read.damagedLines.empty() && read.newerLines.empty() && read.missingRecord.empty() && !read.folderUnreadable && read.unlistedHeld == 0)
-        return {};
+    const bool open = !read.calls.empty() || !read.damagedLines.empty() || !read.newerLines.empty() || !read.missingRecord.empty() ||
+                      read.folderUnreadable || read.unlistedHeld > 0;
+    if (!open && read.answersNotKept.empty()) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
-    std::string text = "Claude API requests whose record wasn't closed";  // ruling 329: one title for every notice
+    // Ruling 329: one title for every open call. MG-4803: without one the title names the answers, also beside a damaged or newer line.
+    std::string text = !open && !read.answersNotKept.empty() ? "Claude API answers with no record that they were kept" : "Claude API requests whose record wasn't closed";
     // RECHECK c 4: every group with calls is named; the 20 listed lines go to the newest calls, newest first in each group,
     // and a group says how many older ones it has.
     constexpr std::size_t kListed = 20;
@@ -846,6 +1006,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
         }
         if (older > 0) text += "\nand " + std::to_string(older) + (older == 1 ? " older one" : " older ones");
     }
+    if (!read.answersNotKept.empty()) text += "\n\n" + answersNotKeptText(read);
     std::string tail;
     const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
     if (read.unlistedHeld > 0)  // T065 (RECHECK c 6)
@@ -1065,7 +1226,7 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
     std::map<std::string, std::string> states;  // call id -> state of its answer line (FR-016)
     if (const auto log = readCalls(folder / "projects" / projectKey(projectId) / "calls.jsonl"); log.ok())
         for (const auto& rec : log.value().records)
-            if (rec.json["event"].asString() == "answer") states[rec.json["id"].asString()] = rec.json["state"].asString();
+            if (rec.json["event"].asString() == "answer" && rec.json["state"].isString()) states[rec.json["id"].asString()] = rec.json["state"].asString();
     for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
         const auto a = answerName(pathToUtf8(it->path().filename()));
         if (!a || a->used || !it->is_regular_file(ec)) continue;
@@ -1152,7 +1313,7 @@ void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, 
         }
     }
     bool stored = false;
-    if (!file.empty() && !std::exchange(o_.failAnswerWriteForTest, false)) {
+    if (!file.empty() && !std::exchange(o_.failAnswerWriteForTest, false) && !o_.failAnswerWritesForTest) {
         fs::create_directories(dir, ec);
         stored = writeTextAtomic(pathToUtf8(file), out.reply, false).ok();
     }
@@ -1547,6 +1708,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["request_sha256"] = sha256Hex(text);
     open["resend_key"] = newResendKey();  // MG-1364
     if (resend) open["resend_of"] = resend->callId;
+    open["answers_recorded"] = true;  // MG-4803: this version writes an answer line once the answer was kept
     open["reservation"] = reservation.value();
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
@@ -1682,6 +1844,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     close["call"] = Json(call);
     close["id"] = id;
     close["outcome"] = out.outcome;
+    close["answer"] = out.reply.empty() ? "none" : "arrived";  // MG-4803: not yet kept; recordAnswer says so once it is
     close["code"] = out.failureCode;
     close["model_served"] = r.model;  // MG-3798: empty when the provider named none
     close["model_pinned"] = o_.model;
@@ -1698,7 +1861,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         ao.append.failAt = platform::AppendFault::Open;
         failNextClose_ = false;
     }
-    (void)appendRecordLine(calls, close.dump(), ao);  // a failed close stays open: reported as uncertain
+    (void)appendRecordLine(calls, lineOfCall(calls, close), ao);  // a failed close stays open: reported as uncertain
     return out;
 }
 

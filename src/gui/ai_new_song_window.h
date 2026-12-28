@@ -58,6 +58,7 @@ signals:
     void songKept(const QString& folder, const QString& text);  // MG-4349: it holds the chart and is not attached
 
 public slots:
+    void done(int result) override;  // MG-4803: closed for good: the answers the person let go are gone
     void reject() override;  // MG-4260: Close, Escape and the window's X; asks before a paid answer is lost
 
 protected:

@@ -64,6 +64,9 @@ struct Options {
     std::function<void()> afterAnswerStoredForTest;
     // MG-5231 test seam: the next answer's file fails to be written after the answer came (a full disk). False in the product.
     bool failAnswerWriteForTest = false;
+    // Join of gate 13 (MG-4803's window tests): every answer's file fails to be written, so that only the record can tell what
+    // became of an answer. False in the product.
+    bool failAnswerWritesForTest = false;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
@@ -169,9 +172,37 @@ struct OpenCall {
 // route never resends them.
 std::vector<OpenCall> openCalls(const std::filesystem::path& folder);
 
+// MG-4803: a call that was answered (`answer: arrived` in its closing line, or booked without one) and has no `answer` line that
+// says that the answer was kept (`way`), nor one of MG-5231 that says its file was written (`stored`). Paid, never sent again.
+struct AnswerNotKept {
+    std::string id;
+    std::string project;  // the project key (the folder's name)
+    std::string model;
+    std::string keyLabel;
+    std::int64_t at = 0;
+    std::optional<std::int64_t> costMicros;  // nothing: unknown
+    bool mock = false;
+    bool noStoredSong = false;  // its open line's `no_stored_song` (ruling 450): told only by newSongAnswersNotKept
+};
+
+// MG-4803: how an answer was kept: in the song, in a file that the person saved, dropped by the person's choice, or told as not
+// kept in the reopen notice. An encrypted transcript doesn't count: the studio can't show its text.
+inline constexpr const char* kInSong = "in_song";
+inline constexpr const char* kInFile = "file";
+inline constexpr const char* kDropped = "dropped";
+inline constexpr const char* kTold = "told";
+inline constexpr std::size_t kAnswersListed = 20;  // the notice names so many answers at once; only those are told
+// Appends one durable `answer` line (call, way and time; never a text or a path). Call it only after the answer was kept. Refused
+// when the record is gone or holds no opening line of the call: it never makes a record (ruling 367).
+Status recordAnswer(const std::filesystem::path& folder, const std::string& projectKey, const std::string& callId, const std::string& way);
+
 // MG-4716: the open calls of one song's project, as read at reopen.
 struct OpenCallsRead {
     std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
+    std::vector<AnswerNotKept> answersNotKept;  // MG-4803: oldest first
+    bool newSongs = false;  // MG-4803: read by newSongAnswersNotKept, which fills only these three fields and answersNotKept
+    std::size_t unreadableRecords = 0;  // records that can't be read in full and may hide a lost answer of a new song
+    std::filesystem::path folder;       // where the records are, for the notice
     std::vector<std::size_t> damagedLines;  // MG-4776: numbers of the lines of calls.jsonl that are no record: never repaired
     std::vector<std::size_t> newerLines;    // MG-4776: numbers of the lines that a newer version of the studio wrote: no damage
     std::string missingRecord;              // MG-4776: the path of calls.jsonl when it is gone although the budget journal shows requests
@@ -190,6 +221,11 @@ std::string journalNameUnder(const std::filesystem::path& folder, const std::fil
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
 // Test seam (T076): runs after openCallsOf has read calls.jsonl and before it reads the journal; empty to clear.
 void setOpenCallsAfterRecordReadForTest(std::function<void()> hook);
+// MG-4803: the answers not kept of every song that never had a folder (the New song with AI window), whatever its project. Their
+// calls without a closing line are named at every opening of any song (ruling 450), not here. Reads only.
+OpenCallsRead newSongAnswersNotKept(const std::filesystem::path& folder);
+// MG-4803: says how many of those records can't be read in full. Empty for none.
+std::string unreadableNewSongRecordsText(const OpenCallsRead& read);
 // MG-4776: names the damaged lines (the first five by number) and what to check. No number of requests: one line can hide several. Empty for none.
 std::string damagedLinesText(const std::vector<std::size_t>& lines);
 // MG-4776: names the lines that a newer version wrote, in the same way. Empty for none.
