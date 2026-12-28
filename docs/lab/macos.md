@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-27 23:55 EST, macOS: **gate 11, `50e383a4d4`: compiles and links on macOS, core and full, without a patch.** The named tests are next, then the suites.
 - 2026-12-27 23:22 EST, macOS: **gate 11 candidate, core suite on `6a552349df`: 3218 of 3221. Three are red, each time, and all three will very likely be red on Windows, too: nothing in them depends on the system. The faults are in the tests, not in the program.** One patch for all three below. `d8fe504ac5` changes none of these files.
 
     | Test | Cause |
