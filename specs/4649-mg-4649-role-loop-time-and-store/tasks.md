@@ -99,3 +99,18 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
 ## Implementation strategy
 
 - MVP: US1 (the guard's check) closes the money fault on its own; US2 makes resumed loops right; US3 words the resumed stop.
+
+## For the reader: test expectations changed after a run
+
+- `backlog.mg_4649.window_resumed_stops_by_time` (a3f00a5dfd, 55550556a2): it now expects 4 requests and the stop at "Rhythmic analyst"
+  (it expected 3 and any role). A debug run that logged each request (role and turn count) showed why: the music
+  theorist's resumed request replays its 2 earlier turns, so its loop reaches its own number of turns with that one request
+  and that part is done offline (tool.loop_limit, which does not stop a resumed run). The next role, the rhythm specialist
+  (titled Rhythmic analyst), sends its first request, which takes an hour on the test clock, and its next turn is refused
+  with budget.time. The run then stops there, as FR-003 requires. The time sentence, the Cancelled state and "the next turn
+  was not sent" are unchanged.
+- 24a02dac80 changed the test clock from an hour to a day per request on a wrong guess (that the loop's time was over an
+  hour); 5dfa777aac reverts it. The clock moves an hour per request, as written first.
+- Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-run-4650-4649.log and green-run2-4650-4649.log (red, 4 requests),
+  C:/GIT/MidiGenesis-tmp/spec-handover/mg-4649/debug-run.log (the request log; the debug line was never committed),
+  green-window2.log (the title), C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-run3-4650-4649.log (71 of 71).
