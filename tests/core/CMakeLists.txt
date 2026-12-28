@@ -2582,6 +2582,10 @@ foreach(_part cost_without_usage cost_record_clock)
     set_tests_properties(core.mg5240_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(${_part}\\)" TIMEOUT 300 ENVIRONMENT
         "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")
 endforeach()
+add_test(NAME core.mg5268_other_model COMMAND mg_core_tests cost_counts_enough_check other_model)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
+set_tests_properties(core.mg5268_other_model PROPERTIES PASS_REGULAR_EXPRESSION "cost_counts_enough_check: OK other_model" TIMEOUT 300 ENVIRONMENT
+    "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
 foreach(_part endings limits estimate)
     add_test(NAME core.mg5240_${_part} COMMAND mg_core_tests cost_counts_enough_check ${_part})
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")

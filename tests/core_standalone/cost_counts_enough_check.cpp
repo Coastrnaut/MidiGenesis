@@ -5,6 +5,8 @@
 //   cost_counts_enough_check limits    core.mg5240_limits    what the next request may do after it (SC-002, FR-011), and what is booked
 //                                                            when only one count can be read (FR-004)
 //   cost_counts_enough_check estimate  core.mg5240_estimate  the estimate of a request that sends thinking back (FR-007 to FR-009)
+//   cost_counts_enough_check other_model  core.mg5268_other_model  MG-5268: another model answered, without a full usage. The table of
+//                                                            specs/5268-mg-5268-unusable-answer-higher-price/contracts/worst-case.md
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -76,12 +78,12 @@ struct Window {
     std::optional<ai::SpendRecord> record;  // the request's cost record
 };
 // `paid`: as the studio sets up a paid address, whose answers name their model.
-Window windowBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000), bool paid = false) {
+Window windowBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000), bool paid = false, const ai::PriceTable& table = prices()) {
     Answers inner({answer});
     ai::BudgetLimits l;
     l.maxRateLimitRetries = 0;
     FakeClock clock;
-    ai::BudgetedProvider b(inner, l, prices(), {}, &clock);
+    ai::BudgetedProvider b(inner, l, table, {}, &clock);
     b.expectNamedModel(paid);
     Window w;
     b.setSpendRecorder([&](const ai::SpendObservation& o) {
@@ -102,7 +104,7 @@ Window windowBooks(const ai::StructuredResponse& answer, const ai::StructuredReq
 struct Song {
     std::int64_t cost = 0, held = 0, reservedInput = 0, input = 0, output = 0;
 };
-Song songBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000)) {
+Song songBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest& q = request("critic", 1000), const ai::PriceTable& table = prices()) {
     Song out;
     ws::MemoryWorkspaceStore store;
     if (!ws::WorkspaceService::create(store, "counts").ok()) {
@@ -113,7 +115,7 @@ Song songBooks(const ai::StructuredResponse& answer, const ai::StructuredRequest
     check(ledger.openSession("s", ws::BudgetLimitValues{}).ok(), "a cost record for the song");
     ws::DirectBudgetPort port(store);
     Answers inner({answer});
-    ws::PersistentBudgetProvider p(inner, port, ws::BudgetBinding{"s", "critic", "prof_test", ""}, prices());
+    ws::PersistentBudgetProvider p(inner, port, ws::BudgetBinding{"s", "critic", "prof_test", ""}, table);
     (void)p.send(q);
     out.held = p.reservationFor(q).costMicros.value_or(-1);
     out.reservedInput = p.reservationFor(q).inputTokens;
@@ -143,7 +145,7 @@ std::int64_t keyBooks(const ai::StructuredResponse& answer, const ai::Structured
 struct Verb {
     std::int64_t booked = 0, worst = 0;
 };
-Verb verbBooks(const ai::StructuredResponse& answer) {
+Verb verbBooks(const ai::StructuredResponse& answer, const ai::PriceTable& table = prices()) {
     const fs::path d = fs::temp_directory_path() / "mg_cost_counts_enough";
     std::error_code ec;
     fs::remove_all(d, ec);
@@ -154,7 +156,7 @@ Verb verbBooks(const ai::StructuredResponse& answer) {
     o.capMicros = 5'000'000;
     o.maxOutputTokens = 1000;
     o.folder = d;
-    o.prices = prices();
+    o.prices = table;
     auto route = ai::apiroute::ApiVerbRoute::create(std::make_shared<Answers>(std::vector{answer}), o);
     Verb v;
     if (!route.ok()) {
@@ -274,7 +276,7 @@ void endings() {
         same(v.booked, row.costs ? v.worst : 0, row.what + ", verb");
         // The words stay those of before (contracts/cost-decision.md).
         if (row.failure.httpStatus >= 400)
-            check(row.costs ? w.reason.starts_with("usage not reported; worst case charged; ")
+            check(row.costs ? w.reason.starts_with("usage not reported; worst case counted; ")
                             : w.reason == "error response (HTTP " + std::to_string(row.failure.httpStatus) + "), no usage reported; assumed not billed",
                   row.what + ", the window's words: " + w.reason);
     }
@@ -439,7 +441,7 @@ void oneGoodCount() {
             same(w.cost, expected, what + ", window");
             same(w.input, in, what + ", window's input tokens");
             same(w.output, out, what + ", window's output tokens");
-            check(w.reason.starts_with("usage not reported; worst case charged; "), what + ": the window says that the cost isn't known: " + w.reason);
+            check(w.reason.starts_with("usage not reported; worst case counted; "), what + ": the window says that the cost isn't known: " + w.reason);
             check(w.record.has_value(), what + ": a cost record");
             if (w.record) {
                 same(w.record->bookedMicros.value_or(-1), expected, what + ", the request's cost record");
@@ -549,6 +551,195 @@ void limits() {
         ai::BudgetedProvider b(inner, {}, prices(), {}, &clock);
         (void)b.send(q);
         check(static_cast<int>(inner.seen.size()) == sent, "sends after " + std::to_string(status) + ": " + std::to_string(inner.seen.size()));
+    }
+}
+
+// ---------------- MG-5268: another model answered, without a full usage ----------------
+struct Served {
+    const char* name;
+    double in, out;  // USD for a million tokens; 0: no known price
+    enum Mark { None, Higher, Unknown } mark;  // expected without a usable count
+};
+// The models a request to `asked` (3 and 15 USD) can be answered by.
+std::vector<Served> servedModels(const std::string& asked) {
+    static std::string dated;
+    dated = asked + "-20261201";
+    return {{"", 0, 0, Served::None},          {dated.c_str(), 0, 0, Served::None},       {"cheap", 1, 5, Served::None}, {"dear", 10, 50, Served::Higher},
+            {"dear-output", 1, 50, Served::Higher}, {"dear-input", 5, 5, Served::None}, {"no-price", 0, 0, Served::Unknown}};
+}
+// Stored input costs a quarter more than plain input.
+ai::PriceTable tableWith(const std::string& asked, bool askedPriced = true) {
+    ai::PriceTable t;
+    if (askedPriced) check(t.set({asked, 3.0, 15.0, 3.75, 0.30, "USD"}).ok(), "a price");
+    for (const Served& m : servedModels(asked))
+        if (m.in > 0) check(t.set({m.name, m.in, m.out, m.in * 1.25, m.in / 10, "USD"}).ok(), "a price");
+    return t;
+}
+// Worked out by hand: the higher of two whole sums, never a mix of two price lists.
+std::int64_t higherSum(const Served& m, std::int64_t in, std::int64_t out, double stored = 1.0) {
+    const auto sum = [&](double pi, double po) { return micros((static_cast<double>(in) * pi * stored + static_cast<double>(out) * po) / 1e6); };
+    return std::max(sum(3, 15), m.in > 0 ? sum(m.in, m.out) : 0);
+}
+// A damaged answer, or a good one, that names its model and gives no full usage.
+ai::StructuredResponse without(const char* model, std::int64_t in, std::int64_t out, bool ok) {
+    auto r = ok ? okReply() : failed(ai::makeFailure(K::MalformedResponse, "response.malformed", "a damaged part", 200));
+    r.model = model;
+    r.usage = {};
+    r.usage.inputTokens = in;
+    r.usage.outputTokens = out;
+    return r;
+}
+void reasonSays(const std::string& reason, const Served& m, bool higher, const std::string& what) {
+    check(reason.starts_with("usage not reported; worst case counted; "), what + ": the beginning of the reason: " + reason);
+    check(reason.ends_with("; another model answered, the higher price is booked") == higher, what + ": the higher price in the reason: " + reason);
+    check((reason.find("cost unknown: no price for no-price, which answered; ") != std::string::npos) == (m.mark == Served::Unknown), what + ": the unknown cost in the reason: " + reason);
+}
+
+void otherModel() {
+    const ai::PriceTable table = tableWith("mock-model");
+    const auto q = request("critic", 1000);
+    const std::int64_t estimate = ai::estimateInputTokensUpperBound(q);
+    for (const Served& m : servedModels("mock-model"))
+        for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{0, 0}, {0, 3'000}, {20'000, 0}})
+            for (const bool ok : {false, true}) {
+                const std::string what = std::string(ok ? "a good" : "a damaged") + " answer of \"" + m.name + "\" with " + std::to_string(in) + "/" + std::to_string(out) + " tokens";
+                const auto answer = without(m.name, in, out, ok);
+                const std::int64_t allIn = std::max(estimate, in), allOut = std::max<std::int64_t>(1000, out);
+                const std::int64_t expected = higherSum(m, allIn, allOut);
+                const bool higher = expected > allIn * 3 + allOut * 15;
+                if (in + out == 0) check(higher == (m.mark == Served::Higher), what + ": the test's own table");
+                const Window w = windowBooks(answer, q, false, table);
+                same(w.cost, expected, what + ", session");
+                same(w.input, allIn, what + ", session's input tokens");
+                same(w.output, allOut, what + ", session's output tokens");
+                reasonSays(w.reason, m, higher, what + ", session");
+                check(w.record.has_value(), what + ": a cost record");
+                if (w.record) {
+                    same(w.record->bookedMicros.value_or(-1), expected, what + ", the request's cost record");
+                    check(!w.record->billedMicros, what + ": the cost record gives no billed amount");
+                }
+                const Song s = songBooks(answer, q, table);
+                same(s.cost, expected, what + ", song");
+                check(s.cost >= s.held, what + ", song: never below what was held");
+                same(s.input, allIn, what + ", song's input tokens");
+                same(s.output, allOut, what + ", song's output tokens");
+                const Verb v = verbBooks(answer, table);
+                same(v.booked, higherSum(m, std::max((v.worst - 15'000) / 3, in), allOut), what + ", single AI action");
+            }
+    // The model asked for has no price, the one that answered has one: its price counts, the input as if it was to be stored.
+    const ai::PriceTable unpriced = tableWith("mock-model", false);
+    const std::int64_t known = micros((static_cast<double>(estimate) * 12.5 + 1000 * 50.0) / 1e6);
+    for (const bool ok : {false, true}) {
+        const Window w = windowBooks(without("dear", 0, 0, ok), q, false, unpriced);
+        same(w.cost, known, "an asked model without a price, session");
+        if (w.record) same(w.record->bookedMicros.value_or(-1), known, "an asked model without a price, the request's cost record");
+        same(songBooks(without("dear", 0, 0, ok), q, unpriced).cost, known, "an asked model without a price, song");
+    }
+    same(windowBooks(without("no-price", 0, 0, false), q, false, unpriced).cost, 0, "no price for either model, session");
+    same(songBooks(without("no-price", 0, 0, false), q, unpriced).cost, 0, "no price for either model, song");
+    // An error that costs nothing (the closed list of MG-5240) stays free, whatever model it names.
+    auto freeError = failed(fromCompatible(429));
+    freeError.model = "dear";
+    same(windowBooks(freeError, q, false, table).cost, 0, "a free error that names a dearer model, session");
+    same(songBooks(freeError, q, table).cost, 0, "a free error that names a dearer model, song");
+    same(verbBooks(freeError, table).booked, 0, "a free error that names a dearer model, single AI action");
+}
+
+// The batch keeps only the tokens and the cost of its worst case (its item: at most 100 output tokens).
+void otherModelInABatch() {
+    namespace batch = mg::test::batch;
+    const auto books = [](const ai::StructuredResponse& answer, bool stored, const ai::PriceTable& table) {
+        batch::MockRoute route;
+        ai::BudgetLedger ledger;
+        ai::BatchSender sender(route, [](const std::string&) { return batch::ready(); }, table, ai::PrivacyPolicy{}, [](const ai::BatchRecord&) { return okStatus(); }, ledger);
+        std::vector<ai::BatchItem> items{batch::item("a", "One.")};
+        items[0].request.cachePrefix = stored;
+        const auto offer = sender.offer(items);
+        check(sender.accept(offer.id) && sender.send(offer.id, items).ok, "a batch is sent");
+        const auto held = sender.openWorst();
+        route.answer = {true, true, {{"a", answer}}, ""};
+        check(sender.collect("batch-1").ok, "the batch is collected");
+        return std::tuple{held, ledger.totals(), ledger.attempts().back().cost.reason};
+    };
+    const ai::PriceTable table = tableWith("m");
+    for (const Served& m : servedModels("m"))
+        for (const bool stored : {false, true})
+            for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{0, 0}, {0, 300}, {20'000, 0}})
+                for (const bool ok : {false, true}) {
+                    const std::string what = std::string("batch, ") + (ok ? "a good" : "a damaged") + " answer of \"" + m.name + "\" with " + std::to_string(in) + "/" + std::to_string(out) +
+                                             " tokens" + (stored ? ", a stored prompt" : "");
+                    const auto [held, t, reason] = books(without(m.name, in, out, ok), stored, table);
+                    const std::int64_t allIn = std::max<std::int64_t>(held.inputTokens, in), allOut = std::max<std::int64_t>(100, out);
+                    const std::int64_t expected = higherSum(m, allIn, allOut, stored ? 1.25 : 1.0);
+                    same(micros(t.knownCost), expected, what);
+                    same(t.inputTokens, allIn, what + ", input tokens");
+                    same(t.outputTokens, allOut, what + ", output tokens");
+                    check(micros(t.knownCost) >= micros(held.knownCost), what + ": never below what was held");
+                    Served plain{"m", 0, 0, Served::None};
+                    reasonSays(reason, m, expected > higherSum(plain, allIn, allOut, stored ? 1.25 : 1.0), what);
+                }
+    auto freeError = failed(fromCompatible(429));
+    freeError.model = "dear";
+    check(std::get<1>(books(freeError, false, table)).knownCost == 0, "a free error that names a dearer model, batch");
+}
+
+// Room for two requests at the asked price, but not for one after a dearer model's damaged answer: the second isn't sent.
+void nextRequestAfterADearerModel() {
+    const ai::PriceTable table = tableWith("mock-model");
+    const auto q = request("critic", 1000);
+    const double worst = ai::preflightEstimate(q, table, "mock-model").cost.amount;
+    for (const auto& [model, sent] : {std::pair{"dear", 1}, std::pair{"cheap", 2}}) {
+        const auto answer = without(model, 0, 0, false);
+        {
+            Answers inner({answer});
+            ai::BudgetLimits l;
+            l.maxCost = worst * 2.5;
+            FakeClock clock;
+            ai::BudgetedProvider b(inner, l, table, {}, &clock);
+            (void)b.send(q);
+            const auto second = b.send(q);
+            same(static_cast<int>(inner.seen.size()), sent, std::string("requests that leave after an answer of ") + model + ", session");
+            check(sent == 2 || second.failure.code == "budget.cost", "the session's refusal: " + second.failure.code);
+        }
+        {
+            ws::MemoryWorkspaceStore store;
+            check(ws::WorkspaceService::create(store, "counts").ok(), "an in-memory song");
+            ws::ProviderBudgetLedger ledger(store);
+            ws::BudgetLimitValues l;
+            l.maxCostMicros = micros(worst * 2.5);
+            check(ledger.openSession("s", l).ok(), "a cost record for the song");
+            ws::DirectBudgetPort port(store);
+            Answers inner({answer});
+            ws::PersistentBudgetProvider p(inner, port, ws::BudgetBinding{"s", "critic", "prof_test", ""}, table);
+            (void)p.send(q);
+            const auto second = p.send(q);
+            same(static_cast<int>(inner.seen.size()), sent, std::string("requests that leave after an answer of ") + model + ", song");
+            check(sent == 2 || !second.ok, "the song refuses the second request");
+        }
+        {
+            const std::int64_t held = verbBooks(answer, table).worst;
+            const fs::path d = fs::temp_directory_path() / "mg_other_model_next";
+            std::error_code ec;
+            fs::remove_all(d, ec);
+            fs::create_directories(d, ec);
+            ai::apiroute::Options o;
+            o.model = "mock-model";
+            o.keyLabel = "studio";
+            o.capMicros = held * 5 / 2;
+            o.maxOutputTokens = 1000;
+            o.folder = d;
+            o.prices = table;
+            const auto inner = std::make_shared<Answers>(std::vector{answer});
+            auto route = ai::apiroute::ApiVerbRoute::create(inner, o);
+            check(route.ok(), "the verb route");
+            if (!route.ok()) continue;
+            check(route.value()->grantConsent("song").ok(), "consent for the verb route");
+            (void)route.value()->send("song", "Write a bar.", ai::SongContent::noSong());
+            const auto second = route.value()->send("song", "Write a bar.", ai::SongContent::noSong());
+            same(static_cast<int>(inner->seen.size()), sent, std::string("requests that leave after an answer of ") + model + ", single AI action");
+            check(second.providerCalled == (sent == 2), "the single AI action's second request: " + second.failureCode);
+            fs::remove_all(d, ec);
+        }
     }
 }
 
@@ -703,8 +894,12 @@ MG_TEST_MAIN_ARGS(cost_counts_enough_check, int argc, char** argv) {
         oneGoodCount();
     } else if (part == "estimate") {
         estimate();
+    } else if (part == "other_model") {
+        otherModel();
+        otherModelInABatch();
+        nextRequestAfterADearerModel();
     } else {
-        std::printf("usage: cost_counts_enough_check endings|limits|estimate\n");
+        std::printf("usage: cost_counts_enough_check endings|limits|estimate|other_model\n");
         return 2;
     }
     if (failures == 0) std::printf("cost_counts_enough_check: OK %s\n", part.c_str());
