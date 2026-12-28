@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/budget.h"
@@ -211,6 +212,44 @@ const ProposalAuthor* toolAuthor(const Coordinator& c) {
         if (p.summary.find("theorist bass colour") != std::string::npos) return &p.author;
     return nullptr;
 }
+
+// MG-4708: a provider that breaks the store's next write while it answers, so the answer's record is what fails.
+enum class Break { FailCommit, ReportFailedButStored, ReadOnly, StoredThenReadsFail };
+class StoreBreakingProvider : public ai::ScriptedModelProvider {
+public:
+    StoreBreakingProvider(ws::MemoryWorkspaceStore& store, Break how, std::vector<ai::StructuredResponse> script)
+        : ScriptedModelProvider("qwen-mock", ai::localCompatibleCapabilities(false), std::move(script)), store_(store), how_(how) {}
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        auto r = ScriptedModelProvider::send(req);
+        if (how_ == Break::FailCommit) store_.failNextCommitForTest();
+        else if (how_ == Break::ReportFailedButStored) store_.reportNextCommitFailedForTest();
+        else if (how_ == Break::StoredThenReadsFail) {
+            store_.reportNextCommitFailedForTest();
+            store_.failSubjectReadsForTest();
+        } else store_.setReadOnly(true);
+        return r;
+    }
+
+private:
+    ws::MemoryWorkspaceStore& store_;
+    Break how_;
+};
+int answeredRecords(ws::MemoryWorkspaceStore& store, const ws::TaskId& task) {
+    auto rd = store.read();
+    if (!rd.ok()) return -1;
+    auto evs = rd.value()->eventsFor(task.str());
+    if (!evs.ok()) return -1;
+    int n = 0;
+    for (const auto& e : evs.value()) n += e.kind == "toolloop.turn_answered" ? 1 : 0;
+    return n;
+}
+ai::StructuredRequest oneTurnRequest() {
+    ai::StructuredRequest r;
+    r.system = "You are the theorist role.";
+    r.turns = {{"user", "Say done.", {}, {}}};
+    r.maxTokens = 256;
+    return r;
+}
 }  // namespace
 
 MG_TEST_MAIN(role_loop_resume_check) {
@@ -262,6 +301,73 @@ MG_TEST_MAIN(role_loop_resume_check) {
         ai::ScriptedModelProvider fresh("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
         runSession(fresh, f.policy("cb"));
         check(fresh.calls() == 4, "another run id starts fresh");
+    }
+
+    // ---- MG-4708: the paid answer of a turn whose record fails is kept, never sent again ----
+    {
+        {  // the first write fails, the second works: the answer is used and nothing more is sent
+            Fixture f;
+            check(f.setup(), "fixture (4708 retry)");
+            StoreBreakingProvider p(f.store, Break::FailCommit, {endTurn("done")});
+            auto run = ws::runDurableToolLoop(f.store, f.task, "mg4708-a", p, oneTurnRequest(), {});
+            check(run.ok() && run->result.ok && run->result.text == "done", "4708: the answer is used after the second write");
+            check(p.calls() == 1 && run->providerCalls == 1, "4708: 0 further requests for that turn");
+            check(answeredRecords(f.store, f.task) == 1 && run->status == ws::LoopStatus::FinishedOk, "4708: one answered record");
+            check(!run->result.unrecordedAnswer, "4708: nothing left unrecorded");
+        }
+        std::size_t readBackCommits = 0;
+        {  // the first write is stored though it reports a failure: read back, never a second answered record
+            Fixture f;
+            check(f.setup(), "fixture (4708 read back)");
+            StoreBreakingProvider p(f.store, Break::ReportFailedButStored, {endTurn("done")});
+            auto run = ws::runDurableToolLoop(f.store, f.task, "mg4708-b", p, oneTurnRequest(), {});
+            check(run.ok() && run->result.ok && p.calls() == 1, "4708: read back, the answer is used");
+            check(answeredRecords(f.store, f.task) == 1, "4708: the turn never has two answered records");
+            readBackCommits = f.store.publishedCommitsForTest();
+        }
+        {  // judge 2026-12-26: stored, reported failed, and the read-back fails: nothing is written again (one commit fewer
+           // would be impossible, one more is the second answered record), the code is toolloop.record
+            Fixture f;
+            check(f.setup(), "fixture (4708 read fails)");
+            StoreBreakingProvider p(f.store, Break::StoredThenReadsFail, {endTurn("done"), endTurn("again")});
+            auto run = ws::runDurableToolLoop(f.store, f.task, "mg4708-b", p, oneTurnRequest(), {});
+            check(run.ok() && !run->result.ok && run->result.failure.code == "toolloop.record", "4708: a failed read-back ends on toolloop.record");
+            check(p.calls() == 1 && f.store.publishedCommitsForTest() <= readBackCommits, "4708: nothing is written again when the read fails");
+        }
+        {  // both writes fail: toolloop.record (MG-4749 ends the run), the answer and its tokens kept in memory
+            Fixture f;
+            check(f.setup(), "fixture (4708 lost)");
+            StoreBreakingProvider p(f.store, Break::ReadOnly, {endTurn("done"), endTurn("again")});
+            auto run = ws::runDurableToolLoop(f.store, f.task, "mg4708-c", p, oneTurnRequest(), {});
+            f.store.setReadOnly(false);
+            check(run.ok() && !run->result.ok && run->result.failure.code == "toolloop.record", "4708: the code stays toolloop.record");
+            check(run->result.unrecordedAnswer && run->result.unrecordedAnswer->text == "done", "4708: the paid answer is kept in memory");
+            check(run->result.usage.outputTokens == 7, "4708: its tokens are counted");
+            check(p.calls() == 1 && answeredRecords(f.store, f.task) == 0, "4708: nothing more sent, nothing stored");
+        }
+        {  // judge 2026-12-26: the studio's runner hands the lost answer to the person (onLostAnswer), with the role's name
+            Fixture f;
+            check(f.setup(), "fixture (4708 shown)");
+            StoreBreakingProvider p(f.store, Break::ReadOnly, {endTurn("done"), endTurn("again")});
+            orch::DurableRoleLoopConfig c;
+            c.openStore = [&f]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+                return std::shared_ptr<ws::WorkspaceStore>(&f.store, [](ws::WorkspaceStore*) {});
+            };
+            const ws::TaskId task = f.task;
+            c.taskFor = [task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; };
+            c.runId = "r4708";
+            std::vector<std::pair<std::string, std::string>> shown;
+            c.onLostAnswer = [&shown](std::string_view role, const std::string& text) { shown.emplace_back(std::string(role), text); };
+            const auto runner = orch::durableRoleLoopRunner(std::move(c));
+            ai::ToolLoopOptions opts;
+            opts.maxIterations = 1;
+            const ai::ToolLoopResult r = runner("bass_specialist", p, oneTurnRequest(), {}, opts);
+            f.store.setReadOnly(false);
+            check(!r.ok && r.failure.code == "toolloop.record", "4708: the runner ends on toolloop.record");
+            check(shown.size() == 1 && shown[0].first == "bass_specialist" && shown[0].second == "done",
+                  "4708: the lost answer is handed on once with its role");
+            check(p.calls() == 1, "4708: nothing is sent again");
+        }
     }
 
     // ---- unknown outcome: the dispatch of turn 2 is recorded, its answer is not ----
