@@ -33,10 +33,12 @@
 #include "ai_verb_transport.h"
 #include "claude_cli_test_util.h"
 #include "cli_route_settings_panel.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/consent.h"
@@ -454,6 +456,16 @@ struct OpenBatch {
         QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
         QVERIFY(button("studioBatchCollect")->isEnabled() && button("studioBatchStop")->isEnabled());
         asked = 0;
+    }
+    // MG-4707, ruling 369: a new request waits then. What is with the provider already is still collected or stopped.
+    void toASongWithoutAFolder() {
+        const QString project = d.filePath("plain.mgproj");
+        QVERIFY(saveProject(project.toStdString(), Composition{}).ok());
+        QVERIFY(w->openProject(project).ok());
+        QVERIFY(w->document()->workspaceFolder().isEmpty());
+        const int connections = server.connections;
+        QCOMPARE(studio->checkStatus(), ProviderStudio::Outcome::Failed);
+        QCOMPARE(int(server.connections), connections);
     }
     void answersAreThere() {
         const MockHttpServer::Reply ended{200, "OK",
@@ -955,14 +967,20 @@ void TestMg4353Revoke::countsGoOn() {
 void TestMg4353Revoke::openBatchStaysReachable_data() {
     QTest::addColumn<QString>("which");
     QTest::addColumn<QString>("button");
+    QTest::addColumn<bool>("folder");
     for (const char* which : {"studioRevokeAll", "studioRevoke"})
-        for (const char* button : {"studioBatchCollect", "studioBatchStop"}) QTest::addRow("%s, %s", which, button) << QString(which) << QString(button);
+        for (const char* button : {"studioBatchCollect", "studioBatchStop"})
+            for (const bool folder : {false, true})
+                QTest::addRow("%s, %s, %s", which, button, folder ? "in its song" : "the open song has no folder") << QString(which) << QString(button) << folder;
 }
 void TestMg4353Revoke::openBatchStaysReachable() {
     QFETCH(QString, which);
     QFETCH(QString, button);
+    QFETCH(bool, folder);
     OpenBatch b;
     b.send();
+    if (QTest::currentTestFailed()) return;
+    if (!folder) b.toASongWithoutAFolder();
     if (QTest::currentTestFailed()) return;
     b.studio->findChild<QPushButton*>(which)->click();
     const QString said = b.studio->revokedText();

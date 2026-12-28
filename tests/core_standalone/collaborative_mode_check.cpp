@@ -2,12 +2,14 @@
 // session with two milestones stages every safe candidate on the draft, main's version token is identical after every
 // step until the person's merge, and the merge is the only new version of main.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <string>
 
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/merge_record.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -109,8 +111,12 @@ int checkSameAsMergeFromBranch() {
     // Both songs remember what this merge settled, by the numbers of their own versions; the music is compared without them.
     CHECK(ws::mergeRecords(a.envelope.score).size() == 1 && ws::mergeRecords(b.envelope.score).size() == 1);
     CHECK(ws::mergeRecords(a.envelope.score)[0].items == ws::mergeRecords(b.envelope.score)[0].items);
-    ws::setMergeRecords(a.envelope.score, {});
-    ws::setMergeRecords(b.envelope.score, {});
+    const auto na = ws::rememberedNumbers(a.envelope.score), nb = ws::rememberedNumbers(b.envelope.score);
+    CHECK(na.size() == nb.size() && std::equal(na.begin(), na.end(), nb.begin(), [](const auto& x, const auto& y) { return x.second == y.second; }));
+    for (auto* score : {&a.envelope.score, &b.envelope.score}) {
+        ws::setMergeRecords(*score, {});
+        ws::rememberNumbers(*score, {});
+    }
     const std::string one = toJson(a.envelope.score).dump(), other = toJson(b.envelope.score).dump();
     if (one != other) {
         std::size_t at = 0;
