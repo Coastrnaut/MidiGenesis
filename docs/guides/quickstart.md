@@ -144,7 +144,8 @@ section: the current song and a candidate side by side with A/B listening and me
    song itself is never changed by an export. For a DAW-ready folder see [Export](professional.md#export).
 
 **Where your song is.** A song made from the "Create a song" page is a song folder, by default under
-`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page). It saves every finished change as
+`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page for one song, or name one for all new songs in
+**Settings > Advanced > Folder for new songs**; the program never moves songs that are there already). It saves every finished change as
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
 
@@ -504,7 +505,8 @@ Tested by `test_review_hub`, `test_compare_metrics_panel` and `test_timeline_com
 Tested by `test_export_assistant` and `core.export_assistant_standalone`.
 
 **Where your song is.** A song made from the "Create a song" page is a song folder, by default under
-`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page). It saves every finished change as
+`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page for one song, or name one for all new songs in
+**Settings > Advanced > Folder for new songs**; the program never moves songs that are there already). It saves every finished change as
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
 

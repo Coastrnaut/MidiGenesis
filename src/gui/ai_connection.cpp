@@ -41,6 +41,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
@@ -184,9 +185,13 @@ StudioAiConnection::StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPo
       ask_(std::move(ask)),
       claudeAccepted_(std::make_shared<std::atomic<bool>>(false)) {
     setObjectName(QStringLiteral("studioAiConnection"));
+    if (window) withdrawalListener_ = window->consentStore().addWithdrawalOverListener([this] { consentWithdrawn(); });
 }
 
 StudioAiConnection::~StudioAiConnection() {
+    // While the window is being destroyed `window_` is empty; its consent store lives until its last child is gone and tells
+    // nobody any more.
+    if (MainWindow* w = window_.data(); w && withdrawalListener_) w->consentStore().removeRevocationListener(withdrawalListener_);
     if (verbApiOwner() == this) {
         clearVerbRoute("api");
         verbApiOwner() = nullptr;
@@ -997,6 +1002,22 @@ void StudioAiConnection::verbApiLimitsChanged() {
     if (retireStaleVerbApiRoute()) emit connectionChanged();
 }
 
+void StudioAiConnection::consentWithdrawn() {
+    chain_.reset();
+    chainKey_.clear();
+    chainRoute_ = {};
+    verbChain_.reset();
+    verbChainKey_.clear();
+    verbChainRoute_ = {};
+    // The AI verbs' sessions, also those left before: a running request ends and names the reason, a preview sends nothing.
+    leaveVerbApiRoute();
+    for (const LeftSession& l : leftVerbApiRoutes_)
+        if (const auto route = l.route.lock()) route->retire("the consent was withdrawn");
+    leftVerbApiRoutes_.clear();
+    verbApiProblem_.clear();
+    emit connectionChanged();
+}
+
 void StudioAiConnection::configurationChanged() {
     chain_.reset();
     chainKey_.clear();
@@ -1388,7 +1409,31 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
     // MG-4071: the Models panel's network mode, hosts and LAN servers reach the kept providers.
     if (ModelManager* m = window->models()) QObject::connect(m, &ModelManager::providerChanged, c, &StudioAiConnection::networkSettingsChanged);
     // MG-4106: a cap or price saved in the Provider Studio retires a kept API route session built with the old figures.
-    if (ProviderStudio* ps = window->providerStudio()) QObject::connect(ps, &ProviderStudio::prefsChanged, c, &StudioAiConnection::verbApiLimitsChanged);
+    if (ProviderStudio* ps = window->providerStudio()) {
+        QObject::connect(ps, &ProviderStudio::prefsChanged, c, &StudioAiConnection::verbApiLimitsChanged);
+        // MG-4353: Revoke all means all: the AI verbs and Claude Code too, although that page doesn't know them.
+        const auto claudeCode = [w = QPointer<MainWindow>(window)]() -> std::shared_ptr<qt::CliStudioRoute> {
+            auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+            return wiring ? wiring->cliRoute() : nullptr;
+        };
+        ProviderStudio::OtherWays ways;
+        ways.hasConsent = [self = QPointer<StudioAiConnection>(c), claudeCode](const QString& model) {
+            if (self && self->verbsHaveConsent(model)) return true;
+            const auto route = model.isEmpty() ? claudeCode() : nullptr;
+            return route && route->countConsents() > 0;
+        };
+        ways.obey = [self = QPointer<StudioAiConnection>(c), claudeCode](const QString& model) {
+            ProviderStudio::OtherWays::Done done;
+            if (self && !self->clearVerbConsents(model).ok()) done.leftovers << QStringLiteral("consent.json");
+            if (const auto route = model.isEmpty() ? claudeCode() : nullptr) {
+                const auto r = route->obeyWithdrawal();
+                done.stopped = r.stopped;
+                if (!r.cleared.ok()) done.leftovers << QFileInfo(route->settingsFile()).fileName();
+            }
+            return done;
+        };
+        ps->setOtherWays(std::move(ways));
+    }
     // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
     if (auto* acts = window->findChild<ContextAiActions*>(QStringLiteral("contextAiActions"))) c->bindContextActions(acts);
     return c;
@@ -1444,6 +1489,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     o.maxOutputTokens = ps.limits.maxOutputTokens > 0 ? ps.limits.maxOutputTokens : 8192;
     o.prices = qt::priceTableFor(prefs);
     o.folder = verbApiFolder(settingsFile_);  // MG-4716: the same folder the reopen notice reads
+    o.consentStore = mg::ws::resolveConsentStorePath(settingsFile_.toStdString());  // MG-4365: this window's consent place
     if (auto* chain = dynamic_cast<qt::ProviderChain*>(r.provider.get())) o.chainLayers = chain->layers();
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);
@@ -1454,6 +1500,15 @@ QString StudioAiConnection::buildVerbApiRoute() {
     verbApiLimitsKey_ = storedVerbApiLimitsKey();
     verbApiProblem_.clear();
     return QString();
+}
+
+bool StudioAiConnection::verbsHaveConsent(const QString& model) const {
+    const auto n = mg::ai::apiroute::countConsents(verbApiFolder(settingsFile_), mg::ws::resolveConsentStorePath(settingsFile_.toStdString()), model.toStdString());
+    return !n || *n > 0;
+}
+
+Status StudioAiConnection::clearVerbConsents(const QString& model) const {
+    return mg::ai::apiroute::removeConsents(verbApiFolder(settingsFile_), model.toStdString());
 }
 
 QString StudioAiConnection::storedVerbApiLimitsKey() const {

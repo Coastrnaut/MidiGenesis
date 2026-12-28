@@ -600,7 +600,7 @@ private slots:
         QTemporaryDir songs;
         QVERIFY(songs.isValid());
         StudioDocument doc;
-        AiNewSongWindow win(&doc, songs.path());
+        AiNewSongWindow win(&doc, [folder = songs.path()] { return folder; });
         win.panel()->setTransport(mock(fixture("replies/create_valid.txt")));
         win.prepareCreate(QStringLiteral("an industrial metal song at 140 BPM with a half-time bridge"));
         QVERIFY(win.panel()->confirmSend());

@@ -527,7 +527,9 @@ int modeMigrate(const fs::path&, const fs::path& scratch) {
     CHECK(!songOf(projects, "planted").viewPreference(ws::kSongConsentScope, ws::kSongConsentAnchorKey).value().has_value());
 
     // Legacy settings key of the window: imported once (actor studio), key kept until revoke.
-    const fs::path ini = d / "window.ini";
+    // In a folder of its own: "revoke all" above holds for every older consent of its folder (MG-4365, next step).
+    const fs::path own = freshDir(scratch, "migrate_window");
+    const fs::path ini = own / "window.ini";
     const QString legacyValue = "claude@api.anthropic.com|https://api.anthropic.com:443|opus";
     const QString legacyKey = "consent/" + QString::fromLatin1(QCryptographicHash::hash(legacyValue.toUtf8(), QCryptographicHash::Sha256).toHex().left(32));
     {
@@ -543,7 +545,7 @@ int modeMigrate(const fs::path&, const fs::path& scratch) {
         first.textVersion = ws::kFirstConsentTextVersion;
         CHECK(window.grantFor(first) == mg::qt::ConsentScope::Persistent);
         CHECK(window.grantFor(request("opus")) == mg::qt::ConsentScope::None);
-        ws::ConsentStoreFile beside(d / ws::kConsentStoreFileName);
+        ws::ConsentStoreFile beside(own / ws::kConsentStoreFileName);
         auto pg = beside.providerGrants().value();
         CHECK(pg.size() == 1 && pg[0].source == "imported" && pg[0].actor == "studio");
         QSettings s(QString::fromStdWString(ini.wstring()), QSettings::IniFormat);
@@ -560,6 +562,23 @@ int modeMigrate(const fs::path&, const fs::path& scratch) {
     }
     mg::qt::ConsentStore again(QString::fromStdWString(ini.wstring()));
     CHECK(again.grantFor(request("opus")) == mg::qt::ConsentScope::None);
+    {
+        // MG-4365 FR-007: the same key first read in a folder where everything was taken back is older than that: it stays withdrawn.
+        const fs::path late = d / "window.ini";
+        {
+            QSettings s(QString::fromStdWString(late.wstring()), QSettings::IniFormat);
+            s.setValue(legacyKey, legacyValue);
+            s.sync();
+        }
+        mg::qt::ConsentStore window(QString::fromStdWString(late.wstring()));
+        mg::qt::ConsentRequest first = request("opus");
+        first.textVersion = ws::kFirstConsentTextVersion;
+        CHECK(window.grantFor(first) == mg::qt::ConsentScope::None);
+        CHECK(ws::ConsentStoreFile(d / ws::kConsentStoreFileName).load().value().imports.size() == 2);  // it was read here, and only then refused
+        CHECK(ws::ConsentStoreFile(d / ws::kConsentStoreFileName).providerGrants().value().empty());
+        window.grant(first, mg::qt::ConsentScope::Persistent);  // a new yes counts
+        CHECK(window.grantFor(first) == mg::qt::ConsentScope::Persistent);
+    }
     std::printf("r6_consent_single_store: OK migrate\n");
     return 0;
 }

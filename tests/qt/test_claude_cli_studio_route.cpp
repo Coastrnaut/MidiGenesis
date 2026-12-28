@@ -29,6 +29,7 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -307,6 +308,87 @@ private slots:
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
     }
+    // MG-4365 US1: two windows with the same settings file. What the second one withdraws holds in the first one, which has the
+    // old consent in its memory and writes it back; a new yes in one window counts in both. Nothing is started.
+    void openWindowObeysAWithdrawalMadeElsewhere() {
+        for (const bool byCommand : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto p = r.prepare();
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            const auto window = [&] {
+                auto w = std::make_unique<CliStudioRoute>(file, r.tmp.filePath("data"));
+                w->setClock([&r] { return r.t; });
+                if (w->load().ok()) w->setProgram(r.program());
+                return w;
+            };
+            auto there = window();
+            QVERIFY(there->hasConsent("proj-1"));
+            if (byCommand) QVERIFY(ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+            else QVERIFY(there->withdrawAllConsent().ok());
+            QVERIFY(!r.route->hasConsent("proj-1"));
+            const auto out = r.route->send(p, r.reading());
+            QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+            QVERIFY(!out.started && !QFileInfo::exists(r.record()));
+            // The first window stores a setting, and with it the consents as the file has them (MG-4793). The command does not
+            // touch this file, so there the entry still says "not withdrawn".
+            auto s = r.route->state().settings;
+            QVERIFY(r.route->setSettings(s).ok());
+            QCOMPARE(readJson(file)["consents"]["proj-1"]["withdrawn"].asBool(byCommand), !byCommand);
+            QVERIFY(!r.route->hasConsent("proj-1") && !there->hasConsent("proj-1") && !window()->hasConsent("proj-1"));
+            // A new yes in the other window.
+            QVERIFY(there->recordConsent("proj-1").ok());
+            QCOMPARE(readJson(file)["consents"]["proj-1"]["after"].asInt(0), std::int64_t{1});
+            QVERIFY(there->hasConsent("proj-1") && r.route->hasConsent("proj-1") && window()->hasConsent("proj-1"));
+        }
+    }
+    // MG-4365 US1: a request that was sent and waits for its last look when the consent goes in another program: nothing is started
+    // and nothing is counted.
+    void withdrawalBeforeTheProgramStarts() {
+        for (const bool withdrawn : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            auto p = r.prepare();
+            const auto before = r.route->state().personalCallsStarted;
+            int looks = 0;
+            p.lastCheck = [&] {
+                ++looks;
+                return withdrawn ? ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("cli")).stored : okStatus();
+            };
+            const auto out = r.route->send(p, r.reading());
+            QCOMPARE(looks, 1);
+            QCOMPARE(out.started, !withdrawn);
+            QCOMPARE(QFileInfo::exists(r.record()), !withdrawn);
+            QCOMPARE(r.route->state().personalCallsStarted, before + (withdrawn ? 0 : 1));
+            if (withdrawn) QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+        }
+    }
+    // MG-4365 US1: without a withdrawal the settings file has no new field and no folder is made. A withdrawal leaves
+    // everything else in the file as it is.
+    void consentFileIsAsBeforeWithoutAWithdrawal() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const QString file = r.tmp.filePath("settings/cli-route.json");
+        const Json before = readJson(file);
+        std::vector<std::string> names;
+        const Json entry = before["consents"]["proj-1"];
+        for (const auto& [k, v] : entry.asObject()) names.push_back(k);
+        QCOMPARE(names, (std::vector<std::string>{"accepted_at", "cli_version", "model", "withdrawn", "wording_sha256"}));
+        QVERIFY(!QFileInfo::exists(r.tmp.filePath("settings/consent-withdrawals")));
+        const auto done = r.route->withdrawConsents();
+        QVERIFY(done.stored.ok() && done.cleared.ok() && done.hadConsent);
+        QVERIFY(QFileInfo::exists(r.tmp.filePath("settings/consent-withdrawals/000001.json")));
+        Json after = readJson(file);
+        QVERIFY(after["consents"]["proj-1"]["withdrawn"].asBool(false));
+        after["consents"]["proj-1"]["withdrawn"] = false;
+        // The settings log gets one line more, as before MG-4365.
+        QVERIFY(after["settings_log"].asArray().size() == before["settings_log"].asArray().size() + 1);
+        after["settings_log"] = before["settings_log"];
+        QCOMPARE(after.dump(), before.dump());
+    }
     // MG-4398: the whole text, letter by letter; the end is what the owner approved on 2026-12-23, the rest is unchanged.
     void consentWordingIsTheApprovedText() {
         QCOMPARE(CliStudioRoute::consentWording("1.2.3", "claude-opus-5-5"),
@@ -338,6 +420,10 @@ private slots:
             r.open();  // the next start of the studio
             QVERIFY(!r.route->hasConsent("proj-1"));
             QVERIFY(r.route->hasConsent("proj-2"));
+            // T008: the guard itself gets no entry, so its own check names the consent, before the provider asks.
+            const auto guard = r.route->check(r.prepare(), r.reading());
+            QVERIFY(!guard.allow);
+            QCOMPARE(QString::fromStdString(guard.code), QString("consent.required"));
             const auto out = r.route->send(r.prepare(), r.reading());
             QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
             QVERIFY(!out.started);
@@ -889,6 +975,44 @@ private slots:
         const auto failed = f.route->send(f.prepare(), f.reading());
         QVERIFY(failed.started);
         QCOMPARE(f.route->programStarts(), 1);
+    }
+    // MG-4353 US1, FR-007: the consent is taken back while Claude Code runs. The program ends, the send says why and that it may be
+    // charged, and it is not started again. After the same withdrawal the settings of the route are as they were.
+    void withdrawalEndsTheRunningProgram() {
+        for (const bool everything : {false, true}) {
+            Rig r;
+            r.open(true, "truncated.jsonl", "hang");
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            QVERIFY(!r.route->stopForWithdrawal());  // nothing runs
+            const auto p = r.prepare();
+            const std::string settings = r.route->state().settings.model;
+            CliSendOutcome out;
+            std::thread sender([&] { out = r.route->send(p, r.reading()); });
+            for (int i = 0; i < 400 && !QFileInfo::exists(r.record()); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            CliStudioRoute::ConsentWithdrawal done;
+            bool stored = true;
+            if (everything) {  // "Revoke all" has put its entry into the record; the route obeys it
+                stored = ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("studio")).stored.ok();
+                done = r.route->obeyWithdrawal();
+            } else {
+                done = r.route->withdrawConsents();
+            }
+            sender.join();
+            QVERIFY(stored && done.stopped && done.stored.ok() && done.cleared.ok());
+            QVERIFY(out.started && !out.response.ok);
+            QCOMPARE(QString::fromStdString(out.response.failure.code), QString("consent.revoked"));
+            QVERIFY2(out.response.failure.message.find("may be charged") != std::string::npos, out.response.failure.message.c_str());
+            QCOMPARE(r.route->programStarts(), 1);
+            r.t += 10;
+            QCOMPARE(QString::fromStdString(r.route->send(p, r.reading()).decision.code), QString("consent.required"));
+            QCOMPARE(r.route->programStarts(), 1);
+            QVERIFY(r.route->state().chosen && r.route->state().settings.model == settings);
+            // A new yes works at once.
+            r.t += 10;
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            r.route->setProgram(r.program());
+            QVERIFY(r.route->send(r.prepare(), r.reading()).response.ok);
+        }
     }
     // MG-1031 FR-015 / SC-007 (review residual RR15-0005, CX012-0163): one text with planted fake values gets the same
     // free-text redaction on the CLI route preview, the desktop consent preview and the record text, and no planted value

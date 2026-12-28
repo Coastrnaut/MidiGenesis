@@ -77,6 +77,21 @@ CpuTimes processCpuTimes();
 // True when a directory scan must not follow the entry: a symbolic link, and on Windows also a junction (the MSVC
 // file_type::junction extension). POSIX: is_symlink only (chore C45, WSL finding B5).
 bool isLinkOrReparsePoint(const std::filesystem::file_status& status);
+
+// MG-4721 FR-015: removes `folder` and the regular files directly in it, all or nothing where the system allows it.
+// Nothing is removed when the folder holds anything else (a folder, a link) or when a check cannot be made.
+// Windows: every file is opened for deletion and marked first; when an open or a mark fails (a file held open without
+// share-delete, a deletion an ACL denies, a read-only file) every mark is cleared and nothing is removed.
+// macOS and Linux: the immutable and append-only flags of every file and of the folder, and write access to the folder,
+// are checked first; any hit removes nothing. A removal that still fails part way stops at once.
+// `removed` and `kept` name the files (by file name, sorted); `folderGone` is true when the folder no longer exists.
+struct FolderRemoval {
+    bool folderGone = false;
+    std::vector<std::string> removed;
+    std::vector<std::string> kept;
+    std::string reason;  // why something is kept; empty when the folder is gone
+};
+FolderRemoval removeFolderWhole(const std::filesystem::path& folder);
 // The temp folder for scratch copies a store opens with QSQLITE_OPEN_NOFOLLOW (SQLite refuses a symbolic link in any
 // part of the path). Windows: temp_directory_path as given. POSIX: its canonical form (macOS /var -> /private/var).
 // Sets ec on failure (chore C45, port of e023ad1c0's studio dry-run fix).
@@ -384,8 +399,9 @@ std::optional<std::string> cpuBrand();
 std::vector<std::string> otherProcessExeNames();
 
 // A lock shared by the processes of this user on this machine, named by `name` (letters, digits, '-' and '_').
-// Windows: the named mutex Local\<name>. POSIX: flock on <temp directory>/midigenesis-<name>.lock (removed by the holder
-// when it releases, so no file is left). Released by the destructor (or when the process ends).
+// Windows: the named mutex Local\<name>. POSIX: flock on midigenesis-<name>.lock in one folder per user that doesn't depend on
+// the environment (MG-5233), and on the same name in the temporary folder, where older programs look (both removed by the
+// holder when it releases, so no file is left). Released by the destructor (or when the process ends).
 class NamedProcessLock {
 public:
     explicit NamedProcessLock(std::string name);

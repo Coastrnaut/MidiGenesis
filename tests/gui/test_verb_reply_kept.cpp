@@ -55,7 +55,9 @@
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/sentence_song.h"
+#include "midi_recorder.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/midi_devices.h"
 #include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/archive_import.h"
@@ -554,6 +556,7 @@ private slots:
     void savedReplyAsksNothing();
     void newSongThatCannotBeStored();
     void mainWindowAsksBeforeClosing();
+    void answerIsAskedAboutBeforeATake();
     void deleteTheReply();
     void archiveHoldsNoReply();
     void apiReplyIsOnlyInItsOwnFile();
@@ -863,7 +866,7 @@ void TestVerbReplyKept::newSongThatCannotBeStored() {
     const std::string reply = verbFile("replies/create_valid.txt");
     auto stub = std::make_shared<Stub>(reply);
     StudioDocument doc;
-    AiNewSongWindow win(&doc, tmp.filePath("songs"));
+    AiNewSongWindow win(&doc, [folder = tmp.filePath("songs")] { return folder; });
     Person person;
     person.answers(*win.panel());
     win.panel()->setTransport(stub);
@@ -871,7 +874,7 @@ void TestVerbReplyKept::newSongThatCannotBeStored() {
     QVERIFY(sendAndWait(*win.panel()));
     QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
     QVERIFY(win.savedFolder().isEmpty() && !doc.workspaceService());
-    QVERIFY2(win.statusText().contains("cannot be created in") && win.statusText().endsWith(kOnlyHere), qPrintable(win.statusText()));
+    QVERIFY2(win.statusText().contains("cannot be created in") && win.statusText().contains(kOnlyHere) && win.statusText().endsWith("press Save the song. Nothing is sent again."), qPrintable(win.statusText()));
     QCOMPARE(win.panel()->keptReplyText().toStdString(), reply);
     QVERIFY(win.isVisible());
     auto* close = win.findChild<QPushButton*>("aiNewSongClose");
@@ -931,6 +934,67 @@ void TestVerbReplyKept::mainWindowAsksBeforeClosing() {
     QCOMPARE(person.asked.size(), 2);
     QCOMPARE(stub->sends, 1);
     clearVerbRoute("api");
+}
+
+// MG-4461: an AI answer and a recorded take wait: the answer is asked about first, and staying for it leaves the take alone.
+void TestVerbReplyKept::answerIsAskedAboutBeforeATake() {
+    QTemporaryDir dir;
+    qt::MockMidiInputPort* keys = nullptr;
+    MainWindow::Options o = studioOptions(dir);
+    o.midiInputPortFactory = [&keys] {
+        auto p = std::make_unique<qt::MockMidiInputPort>();
+        p->setDevices({"Keys A"});
+        keys = p.get();
+        return std::unique_ptr<qt::MidiInputPort>(std::move(p));
+    };
+    MainWindow w(o);
+    w.show();
+    Composition song;
+    Track piano;
+    piano.id = song.allocateId();
+    piano.name = "Piano";
+    piano.notes.push_back({song.allocateId(), 0, 240, 48, 80});
+    song.tracks.push_back(piano);
+    w.document()->setComposition(song, "test");
+    auto stub = std::make_shared<Stub>(verbFile("replies/create_unreadable.txt"));
+    VerbRoute route;
+    route.chosen = [] { return true; };
+    route.transport = [stub] { return stub; };
+    setVerbRoute("api", route);
+    const auto noRoute = qScopeGuard([] { clearVerbRoute("api"); });
+    auto* page = w.studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 140 BPM"));
+    QVERIFY(page->create());
+    auto* panel = w.findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    QStringList order;
+    bool dropAnswer = false;
+    panel->setReplyQuestionRunner([&](const QString&) { order << "answer"; return dropAnswer; });
+    QVERIFY2(sendAndWait(*panel) && panel->hasKeptReply(), qPrintable(panel->statusText()));
+    MidiRecorder* rec = w.midiRecorder();
+    QVERIFY(w.midiInput()->choose("Keys A").ok());
+    QVERIFY(rec->arm(w.document()->comp().tracks[0].id) && rec->start());
+    keys->inject(midi::live::packShort(0x90, 60, 100), rec->originMs());
+    keys->inject(midi::live::packShort(0x80, 60, 0), rec->originMs() + 400);
+    QCoreApplication::processEvents();
+    QVERIFY(rec->stop());
+    QTimer person;
+    connect(&person, &QTimer::timeout, &person, [&] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box || !box->isVisible() || box->objectName() != QLatin1String("recordedTakeDropBox")) return;
+        order << "take";
+        for (QAbstractButton* b : box->buttons())
+            if (b->text().remove('&') == QLatin1String("Discard recording")) return b->click();
+        box->reject();
+    });
+    person.start(20);
+    QVERIFY(!w.close());
+    QCOMPARE(order, QStringList({"answer"}));
+    QVERIFY(rec->hasPendingTake());
+    dropAnswer = true;
+    QVERIFY(w.close());
+    QCOMPARE(order, QStringList({"answer", "answer", "take"}));
+    QCOMPARE(stub->sends, 1);
 }
 
 // MG-4398: the question box names the place, once, at the end. "Do not allow" starts nothing and stores no answer. A consent to the
@@ -1409,7 +1473,7 @@ void TestVerbReplyKept::briefReplyIsNamed() {
     StudioDocument doc;
     std::optional<AiNewSongWindow> window;
     std::optional<ProofEPanel> own;
-    if (newSong) window.emplace(&doc, tmp.filePath("songs"));
+    if (newSong) window.emplace(&doc, [folder = tmp.filePath("songs")] { return folder; });
     else own.emplace(*s.svc);
     ProofEPanel* panel = newSong ? window->findChild<ProofEPanel*>("proofEPanel") : &*own;
     QVERIFY(panel);
@@ -1756,7 +1820,7 @@ void TestVerbReplyKept::newSongWindowClosesAfterTheStop() {
         QTemporaryDir tmp;
         auto slow = std::make_shared<SlowStub>(text);
         StudioDocument doc;
-        AiNewSongWindow win(&doc, tmp.filePath("songs"));
+        AiNewSongWindow win(&doc, [folder = tmp.filePath("songs")] { return folder; });
         Person person;
         person.answers(*win.panel());
         bool stop = false;
@@ -2047,7 +2111,7 @@ void TestVerbReplyKept::briefPartStoresTheNewSong() {
             QVERIFY(notAFolder.open(QIODevice::WriteOnly));
         }
         StudioDocument doc;
-        AiNewSongWindow win(&doc, tmp.filePath("songs"));
+        AiNewSongWindow win(&doc, [folder = tmp.filePath("songs")] { return folder; });
         Person person;
         person.answers(*win.panel());
         ProofEPanel* brief = win.panel()->proofE();
@@ -2086,7 +2150,7 @@ void TestVerbReplyKept::briefPartStoresTheNewSong() {
 void TestVerbReplyKept::storedSongKeepsTheWindowForOtherAnswers() {
     QTemporaryDir tmp;
     StudioDocument doc;
-    AiNewSongWindow win(&doc, tmp.filePath("songs"));
+    AiNewSongWindow win(&doc, [folder = tmp.filePath("songs")] { return folder; });
     Person person;
     person.answers(*win.panel());
     win.panel()->setTransport(std::make_shared<PaidStub>(std::vector<std::string>{kProse, verbFile("replies/create_valid.txt")}));

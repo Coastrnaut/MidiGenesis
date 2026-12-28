@@ -995,6 +995,11 @@ void AiVerbPanel::setRecordSong(CopyNotice::RecordSong song) {
     proofE_->copyNotice()->setRecordSong(std::move(song));
 }
 
+void AiVerbPanel::answerAppliedAgain(bool ofVerb) {
+    if (ofVerb) answerBox_->setApplied(true);
+    else proofE_->resultAppliedAgain();
+}
+
 QString AiVerbPanel::answerNotStored(const QString& reason) {
     proofE_->resultNotStored(reason);
     if (!answerBox_->applied()) return {};  // the brief part's result: it says where its answers are

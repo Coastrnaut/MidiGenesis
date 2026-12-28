@@ -8,8 +8,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write a plan without chords in tests/cli/fixtures/mg4739-no-chords.mgl
-- [ ] T002 Register `cli.analyze_no_chords` in tests/cli/CMakeLists.txt
+- [x] T001 (`closeout/boxes-gate12.md` at 6ce317f03b; cli.analyze_no_chords green in gate 11, MG-1807 run 20261228T052659Z) Write a plan without chords in tests/cli/fixtures/mg4739-no-chords.mgl
+- [x] T002 (`closeout/boxes-gate12.md` at 6ce317f03b; tests/cli/CMakeLists.txt:138, cli.analyze_no_chords ran green in gate 11, MG-1807 run 20261228T052659Z) Register `cli.analyze_no_chords` in tests/cli/CMakeLists.txt
 
 ## Phase 2: Foundational
 
@@ -21,9 +21,9 @@ None. The change has one place and needs nothing before it.
 
 **Independent Test**: analyze one song without chords and one with chords through the real program.
 
-- [ ] T003 [US1] Test a plan without chords, a MIDI file and a project with chords in tests/cli/analyze_no_chords_mg4739.cmake: null, null and "no chord map" without chords (FR-001, FR-002, SC-001); numbers and no `reason` with chords (FR-004)
-- [ ] T004 [US1] For a song without chords print null for `chord_tone_time` and `strong_beat_chord_tones` and add `reason` "no chord map" to each track of `melodyChordFit` in src/cli/main.cpp; the other values stay (FR-001 to FR-004)
-- [ ] T005 [P] [US1] Say in docs/cli/README.md when the two shares are null (FR-005)
+- [x] T003 (`closeout/boxes-gate12.md` at 6ce317f03b; cli.analyze_no_chords green in gate 11, MG-1807 run 20261228T052659Z) [US1] Test a plan without chords, a MIDI file and a project with chords in tests/cli/analyze_no_chords_mg4739.cmake: null, null and "no chord map" without chords (FR-001, FR-002, SC-001); numbers and no `reason` with chords (FR-004)
+- [x] T004 (`closeout/boxes-gate12.md` at 6ce317f03b; cli.analyze_no_chords green in gate 11, MG-1807 run 20261228T052659Z) [US1] For a song without chords print null for `chord_tone_time` and `strong_beat_chord_tones` and add `reason` "no chord map" to each track of `melodyChordFit` in src/cli/main.cpp; the other values stay (FR-001 to FR-004)
+- [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b: docs/cli/README.md:2777-2779 read) [P] [US1] Say in docs/cli/README.md when the two shares are null (FR-005)
 
 ## Phase 4: Polish
 

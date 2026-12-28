@@ -2045,6 +2045,17 @@ foreach(_r6 IN ITEMS cancel_is_per_request role_late_answer_kept)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK" TIMEOUT 120)
 endforeach()
 
+# MG-4649: a role's tool loop keeps its time budget (budget.time before a turn at or over the loop's budget; replayed turns count no
+# time; one late answer alone never stops a loop, MG-832). Scripted providers and an injected clock only, Qt-free, no network, 0 USD.
+mg_test_program(mg_core_tests role_loop_time_check r6/provider_cancel/role_loop_time_check.cpp)
+target_link_libraries(role_loop_time_check PRIVATE mg_mcp)
+mg_apply_flags(role_loop_time_check)
+foreach(_lt IN ITEMS over_budget_refused at_budget_refused under_budget_sent late_single_answer_kept default_budget no_time_set
+                     staged_kept words replayed_no_time replay_only_never_refused clock_back saturating)
+    add_test(NAME backlog.mg_4649.core_${_lt} COMMAND mg_core_tests role_loop_time_check ${_lt})
+    set_tests_properties(backlog.mg_4649.core_${_lt} PROPERTIES PASS_REGULAR_EXPRESSION "role_loop_time_check: OK \\(${_lt}\\)" TIMEOUT 120)
+endforeach()
+
 # MG-833 (plan item 257, RP-178 F5-06): every role request is recorded in the song's provider ledger before it is sent (with the
 # calling role); a save failure before sending sends nothing; an unrecorded answer is uncertain after recovery. Scripted
 # providers only (tests/r6/spend_safety), Qt-free, every preset, no network, 0 USD.
@@ -2399,6 +2410,20 @@ foreach(_r7seam r7_platform_seam_check r7_campaign_identity_check)
 endforeach()
 add_test(NAME core.r7_platform_seam COMMAND mg_core_tests r7_platform_seam_check)
 set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300)
+# MG-5233: off Windows the named process lock lies in one folder per user, whatever TMPDIR says (Windows: a mutex without a folder).
+if(NOT WIN32)
+  mg_test_program(mg_core_tests posix_lock_folder_check core_standalone/posix_lock_folder_check.cpp)
+  target_link_libraries(posix_lock_folder_check PRIVATE mg_core)
+  mg_apply_flags(posix_lock_folder_check)
+  add_test(NAME core.posix_lock_folder COMMAND mg_core_tests posix_lock_folder_check)
+  set_tests_properties(core.posix_lock_folder PROPERTIES PASS_REGULAR_EXPRESSION "posix_lock_folder_check: OK" TIMEOUT 300)
+  # MG-5242: is the process that a record names by its id and start time still alive?
+  mg_test_program(mg_core_tests process_life_check core_standalone/process_life_check.cpp)
+  target_link_libraries(process_life_check PRIVATE mg_core)
+  mg_apply_flags(process_life_check)
+  add_test(NAME core.process_life COMMAND mg_core_tests process_life_check)
+  set_tests_properties(core.process_life PROPERTIES PASS_REGULAR_EXPRESSION "process_life_check: OK" TIMEOUT 60)
+endif()
 # MG-1200 (FR-018): runCommand from 4 threads at once, each child with its own working directory and environment value;
 # this process's current directory and environment stay unchanged. Qt-free; every preset incl. core-only.
 mg_test_program(mg_core_tests platform_run_command_threads core_standalone/platform_run_command_threads.cpp)
@@ -2524,6 +2549,9 @@ set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill cor
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")
 add_test(NAME core.util_save_cut_off COMMAND mg_core_tests util_file_io_check cut_off "${MG_UTIL_FILE_IO_WORK}/cut_off")
 set_tests_properties(core.util_save_full_flush core.util_save_cut_off PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+# MG-4721 FR-012 (Mac run at 723199c306, ALB-084): removeFolderWhole refuses a link written with a trailing separator.
+add_test(NAME core.util_remove_folder_link COMMAND mg_core_tests util_file_io_check remove_folder_link "${MG_UTIL_FILE_IO_WORK}/remove_folder_link")
+set_tests_properties(core.util_remove_folder_link PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 # Not RUN_SERIAL: each kill case works in its own folder (util_file_io/kill, util_file_io/replace) and its child blocks
 # forever before the replace until it is killed (pauseBeforeReplace), so load only delays it within the 30 s waits.
 set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES TIMEOUT 120)

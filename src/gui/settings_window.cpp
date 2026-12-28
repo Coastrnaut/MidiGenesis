@@ -23,7 +23,9 @@
 
 #include "ai_connection_wiring.h"
 #include "ai_settings_page.h"
+#include "ai_new_song_window.h"
 #include "mainwindow.h"
+#include "new_song_folder.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/shell/settings_catalog.h"
@@ -415,6 +417,16 @@ SettingsWindow* installSettingsWindow(MainWindow* window) {
             if (w) w->showPanel(QStringLiteral("instrumentPreviewDock"));
         });
         return b;
+    });
+    // MG-5250: an open window New song with AI names the new folder at once.
+    sw->setPageFactory(QStringLiteral("newSongFolder"), [w](QWidget* parent) -> QWidget* {
+        if (!w) return nullptr;
+        auto* page = new NewSongFolderPage(w->settingsFile(), parent);
+        QObject::connect(page, &NewSongFolderPage::folderChanged, page, [w] {
+            if (!w) return;
+            for (auto* open : w->findChildren<AiNewSongWindow*>()) open->showFolder();
+        });
+        return page;
     });
     for (const auto& e : st::entries())
         if (e.kind != st::EntryKind::Page)

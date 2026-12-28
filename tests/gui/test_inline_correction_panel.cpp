@@ -61,6 +61,39 @@ private slots:
         QCOMPARE(chain.size(), std::size_t(2));
         QCOMPARE(chain.front(), parent.recordHash);
     }
+
+    // MG-5278: the store fails at one write of the correction; the person presses the button again and gets the correction.
+    void pressedAgainAfterAFailedWrite() {
+        for (int through = 0; through < 3; ++through) {  // the request, the version, the correction with its link
+            ws::MemoryWorkspaceStore store;
+            ws::IdGenerator ids;
+            auto song = ws::WorkspaceService::create(store, "correct", ids).take();
+            auto person = ws::DocumentBridge::attach(song).take();
+            QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+            SessionService sessions(store, ids, mgtest::StepClock{});
+            const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+            const auto parent = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main").take();
+            InlineCorrectionPanel panel(song);
+            QVERIFY(panel.setCandidate(QString::fromStdString(parent.recordHash)));
+            panel.setBars(1, 1);
+            panel.setTracks({"Bass"});
+            panel.setCorrection(NativeCorrectionKind::Transpose, 2);
+            panel.setInstructionText("raise the passing tone");
+            auto* request = panel.findChild<QPushButton*>("inlineCorrectionRequest");
+
+            store.failCommitAfterForTest(through);
+            request->click();
+            QVERIFY(panel.lastChild().isEmpty());
+            QCOMPARE(listCandidates(song, parent.record.task).take().size(), std::size_t(1));
+            store.failCommitAfterForTest(-1);
+            request->click();
+            QVERIFY2(!panel.lastChild().isEmpty(), qPrintable(panel.statusText()));
+            QCOMPARE(listCandidates(song, parent.record.task).take().size(), std::size_t(2));
+            QCOMPARE(correctionRequests(song, parent.record.task).take().size(), std::size_t(1));
+            QCOMPARE(panel.lineageLines().size(), 1);
+            QVERIFY(panel.lineageLines().front().contains("corrected into"));
+        }
+    }
 };
 
 MG_QTEST_MAIN(test_inline_correction_panel, TestInlineCorrectionPanel)

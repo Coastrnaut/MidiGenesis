@@ -218,7 +218,9 @@ MG_TEST_MAIN_ARGS(factory_held_files, int argc, char** argv) {
         a.scanWhile(holds);
         const Out o = a.command(a.runArguments());
         const Out s = finish(a.scanner, 20000);
-        a.ok(s.code == 0 && s.text.count("held") == holds.size(), "the second program held every file");
+        // Where an open file stops nothing (Linux, macOS), the batch doesn't wait and may be done before the second program gets to
+        // the lock, which is gone then. So the holds count only where they hold.
+        if (mg::test::kHoldsBlock) a.ok(s.code == 0 && s.text.count("held") == holds.size(), "the second program held every file");
         a.ok(o.code == 0 && a.songsSent() == 5, "the batch goes on, " + std::to_string(a.songsSent()) + " songs sent, exit " + std::to_string(o.code) + "\n" + o.text.toStdString());
         a.ok(!read(a.run + "/events.log").contains("superseded") && !QFileInfo::exists(a.run + "/runner.lock"), "nobody speaks of another runner, no lock is left");
     }

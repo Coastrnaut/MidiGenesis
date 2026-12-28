@@ -6,9 +6,12 @@
 // "r6_studio_album_export_check: OK <mode>". Offline, 0 USD.
 #include "mg_test_main.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -399,6 +402,114 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
         EXPECT(errCode(r) == "studio.io.output" && !fs::exists(albumManifest), "album manifest not saved: the old one is removed");
         EXPECT(message(r).find("original preserved") == std::string::npos, "no preserved original claimed: " + message(r));
         host.exportFaults = {};
+    }
+    // (The MG-1282 block above leaves `out` without its export manifest; no later step exports onto `out` again, since
+    // MG-4478 would now refuse every album file there as changed.)
+
+    // MG-4478: with --overwrite an album file changed since the last export is kept unless the person names it.
+    {
+        const fs::path c = work / "album-changed";
+        fs::create_directories(c);
+        const auto exportC = [&](std::vector<std::string> more) {
+            std::vector<std::string> v = cmd({"album", "export", "--out", c.generic_string()}, proj.dir);
+            v.insert(v.end(), more.begin(), more.end());
+            return runStudio(v, host);
+        };
+        const auto snapshot = [&] {
+            std::map<std::string, std::string> s;
+            for (const auto& e : fs::directory_iterator(c)) s[e.path().filename().string()] = readFile(e.path());
+            return s;
+        };
+        const auto message = [](const RunOut& r) { return r.env["error"]["message"].asString(); };
+        EXPECT(exportC({}).code == 0, "ALB-S: first export");
+        std::vector<std::string> mids;
+        for (const auto& e : fs::directory_iterator(c))
+            if (e.path().extension() == ".mid") mids.push_back(e.path().filename().string());
+        std::sort(mids.begin(), mids.end());
+        EXPECT(mids.size() == 3, "ALB-S: three .mid files");
+        if (mids.size() == 3) {
+            // ALB-S2: an unchanged export is replaced as before; files the export does not write are left alone.
+            std::ofstream(c / "mix.wav", std::ios::binary) << "my mix";
+            const auto clean = snapshot();
+            auto s2 = exportC({"--overwrite"});
+            EXPECT(s2.code == 0 && snapshot() == clean, "ALB-S2: an unchanged export is replaced as before: " + s2.err);
+            EXPECT(s2.out.find("mix.wav") == std::string::npos && s2.err.find("mix.wav") == std::string::npos, "ALB-S2: mix.wav is not named");
+
+            // ALB-S1: one changed byte: refused (dry run too), named, every file kept.
+            std::string edited = readFile(c / mids[0]);
+            edited.back() = static_cast<char>(edited.back() ^ 0x01);
+            std::ofstream(c / mids[0], std::ios::binary | std::ios::trunc) << edited;
+            const auto before = snapshot();
+            const std::string one = "'" + mids[0] + "' changed since the last export and was kept; nothing was written. "
+                                    "Name it with --replace-changed to replace it";
+            auto s1 = exportC({"--overwrite"});
+            EXPECT(s1.code == 7 && errCode(s1) == "studio.output.exists" && message(s1) == one, "ALB-S1: a changed file is refused and named: " + message(s1));
+            EXPECT(snapshot() == before, "ALB-S1: every file keeps its bytes");
+            auto s1d = exportC({"--overwrite", "--dry-run"});
+            EXPECT(s1d.code == 7 && message(s1d) == one && snapshot() == before, "ALB-S1: a dry run refuses the same way and writes nothing");
+            auto other = exportC({"--overwrite", "--replace-changed", mids[1] + ",mix.wav"});
+            EXPECT(other.code == 7 && message(other) == one && snapshot() == before, "ALB-S1: naming other files lets nothing through");
+
+            // Several changed files: the plural wording.
+            std::string edited2 = readFile(c / mids[1]);
+            edited2.back() = static_cast<char>(edited2.back() ^ 0x01);
+            std::ofstream(c / mids[1], std::ios::binary | std::ios::trunc) << edited2;
+            const auto before2 = snapshot();
+            auto two = exportC({"--overwrite"});
+            EXPECT(two.code == 7 && message(two) == "'" + mids[0] + "', '" + mids[1] + "' changed since the last export and were kept; nothing was written. "
+                                                    "Name them with --replace-changed to replace them" && snapshot() == before2,
+                   "ALB-S1: two changed files are named in the plural wording: " + message(two));
+
+            // ALB-S3: named files are replaced (the CLI option and the JSON parameter).
+            auto s3 = exportC({"--overwrite", "--replace-changed", mids[0] + ", " + mids[1]});
+            EXPECT(s3.code == 0 && snapshot() == clean, "ALB-S3: the named changed files are replaced: " + message(s3));
+            std::ofstream(c / mids[0], std::ios::binary | std::ios::trunc) << edited;
+            auto s3p = exportC({"--overwrite", "--params", "{\"replace_changed\":\"" + mids[0] + "\"}"});
+            EXPECT(s3p.code == 0 && snapshot() == clean, "ALB-S3: replace_changed as a parameter: " + message(s3p));
+
+#if defined(_WIN32) || defined(__APPLE__)
+            // ALB-S5 (outside reading, finding 3): a DAW saved the file under other letter case ("01-Ignition.MID" for
+            // "01-ignition.mid") on a drive that ignores case: it is the file the export would replace, so it counts as changed.
+            {
+                std::string upper = mids[0];
+                for (auto& ch : upper) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+                std::string savedByDaw = clean.at(mids[0]);
+                savedByDaw.back() = static_cast<char>(savedByDaw.back() ^ 0x01);
+                fs::remove(c / mids[0]);
+                std::ofstream(c / upper, std::ios::binary | std::ios::trunc) << savedByDaw;
+                const auto before5 = snapshot();
+                auto s5 = exportC({"--overwrite"});
+                EXPECT(s5.code == 7 && message(s5).rfind("'" + mids[0] + "' changed since the last export", 0) == 0 && snapshot() == before5,
+                       "ALB-S5: a file saved in other letter case is refused and kept: " + message(s5));
+                fs::remove(c / upper);
+                std::ofstream(c / mids[0], std::ios::binary | std::ios::trunc) << clean.at(mids[0]);
+                EXPECT(snapshot() == clean, "ALB-S5: the test put the export back");
+            }
+#endif
+
+            // ALB-S4: a file with an export's name that the manifest does not list, or no manifest at all, counts as changed.
+            const fs::path manifest = c / "album.export.manifest.json";
+            const std::string manifestBytes = readFile(manifest);
+            auto m = Json::parse(manifestBytes);
+            EXPECT(m.ok() && m.value()["files"].isArray(), "ALB-S4: the export manifest lists its files");
+            if (m.ok() && m.value()["files"].isArray()) {
+                Json pruned = m.value();
+                Json kept = Json::array();
+                for (const auto& e : m.value()["files"].asArray())
+                    if (e["name"].asString() != mids[2]) kept.push(e);
+                pruned["files"] = kept;
+                std::ofstream(manifest, std::ios::binary | std::ios::trunc) << pruned.dump(1) << "\n";
+                const auto unlisted = snapshot();
+                auto s4 = exportC({"--overwrite"});
+                EXPECT(s4.code == 7 && message(s4).rfind("'" + mids[2] + "' changed since the last export", 0) == 0 && snapshot() == unlisted,
+                       "ALB-S4: an unlisted file is refused and kept: " + message(s4));
+                fs::remove(manifest);
+                const auto noManifest = snapshot();
+                auto s4n = exportC({"--overwrite"});
+                EXPECT(s4n.code == 7 && message(s4n).find(" and ") != std::string::npos && snapshot() == noManifest,
+                       "ALB-S4: without a manifest every album file is refused and kept: " + message(s4n));
+            }
+        }
     }
 
     // MG-3542: the album keeps a lane layout and exports every song with it, all files or none.

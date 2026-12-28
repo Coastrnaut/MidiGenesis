@@ -1741,6 +1741,13 @@
       "reason": "Group 16 part B (cli.g16_generate_export_e2e: MG-2116) through midigenesis: a wrong exit code or answer, a song file without the option that differs from the bytes of before, a refused value that writes a file, a generate that is not killed at its first write into the song folder, a file left torn by the stop, or a restarted generate that writes another song ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement."
     },
     {
+      "id": "ai-verbs-consent-guide-mg4437",
+      "programs": [
+        "ai_verbs_consent.cmake"
+      ],
+      "reason": "MG-4437 FR-010 (docs.ai_verbs_consent): reads docs/guides/privacy-security.md; a missing part about the tab AI verbs with the Claude API, a missing point about the cost limit after it, or either of the two promised sentences missing between them ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script. It checks the words of the guide only: test_api_verb_route checks the behaviour."
+    },
+    {
       "id": "export-cli-production-revision-mg1786",
       "programs": [
         "export_cli_production_revision.cmake"

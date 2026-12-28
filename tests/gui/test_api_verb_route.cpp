@@ -1245,7 +1245,7 @@ private slots:
         QTemporaryDir d;
         const QString apiFolder = d.filePath("claude-api");
         MainWindow w(windowOptions(d));
-        AiNewSongWindow win(w.document(), d.filePath("songs"), &w);
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
         int asked = 0;
         win.panel()->answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
         win.show();
@@ -1297,7 +1297,7 @@ private slots:
         const QString answerB = asQt(storedAnswer(apiFolder, id, 2, "whole", "answer of song B"));
         const auto answerC = storedAnswer(apiFolder, otherId, 3, "whole", "answer of song C");
         MainWindow w(windowOptions(d));
-        AiNewSongWindow first(w.document(), d.filePath("songs"), &w);
+        AiNewSongWindow first(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
         AiAnswerBox* box = first.panel()->answerBox();
         QVERIFY(w.openSongWorkspace(song, QStringLiteral("B")).ok());
         QVERIFY2(!box->hasAnswer(), qPrintable(box->shownText()));  // the first song's panel doesn't get the second song's answer
@@ -1340,7 +1340,7 @@ private slots:
         // The new-song window's panel marks its send (answered here: its record is closed, so it is never listed).
         {
             MainWindow w(windowOptions(d));
-            AiNewSongWindow win(w.document(), d.filePath("songs"));
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; });
             auto p1 = provider(fixture("replies/create_valid.txt"));
             QVERIFY(ask(*win.panel(), p1, apiFolder));
             QCOMPARE(p1->calls(), 1);

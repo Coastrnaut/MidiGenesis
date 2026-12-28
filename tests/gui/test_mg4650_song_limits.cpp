@@ -846,7 +846,6 @@ void TestMg4650SongLimits::childSendsThenWaits() {
     const QString dir = qEnvironmentVariable("MG_4650_KILL_DIR");
     if (dir.isEmpty()) QSKIP("the child of killAndRestart; started only by it");
     StudioWindow s;
-    s.d.setAutoRemove(false);
     s.open(paid(2));
     if (QTest::currentTestFailed()) return;
     QCOMPARE(send(s), QStringLiteral("answered"));

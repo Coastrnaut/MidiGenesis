@@ -415,11 +415,13 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
         if (dispatch.status == DispatchStatus::Ok && dispatch.reply.size() > options.replyLimit) actual["reply_over_limit"] = Json(true);
         att["actual"] = actual;
         actRep += counted;
+        if (dispatch.status == DispatchStatus::Failed && !dispatch.failureCode.empty()) att["code"] = Json(dispatch.failureCode);  // MG-4374
         const auto recordOutcome = [&]() {
             Json e = Json::object();
             e["run"] = Json(run);
             e["attempt"] = Json(attempt);
             e["status"] = att["status"];
+            if (att.contains("code")) e["code"] = att["code"];
             if (dispatch.status == DispatchStatus::Ok) {
                 e["reply_sha256"] = Json(sha256Hex(dispatch.reply));
                 e["reply_bytes"] = actual["reply_bytes"];

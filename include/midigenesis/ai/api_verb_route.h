@@ -57,6 +57,8 @@ struct Options {
     platform::AppendFault failNewCostRecordForTest = platform::AppendFault::None;
     // MG-5240 test seam: the clock of the call and cost records, in milliseconds since 1970. Empty in the product: the computer's.
     std::function<std::int64_t()> nowForTest;
+    // MG-4365: the shared consent file whose record of withdrawals this route obeys; empty: consent-store.json beside `folder`.
+    std::filesystem::path consentStore;
     // MG-5231 test seam: runs once the answer's file and its `answer` line are written, before the settle and the closing line.
     // Empty in the product.
     std::function<void()> afterAnswerStoredForTest;
@@ -92,6 +94,11 @@ struct Preview {
 
 // The question that asks for the consent of one song. The studio shows exactly this text, and a yes counts only for it (MG-4437).
 std::string consentText(const Preview& p, const std::string& song);
+
+// MG-4365: the songs' stored consents below `folder`, for one model or (empty) for all. count: those that count today, or nothing
+// when the folder can't be read. remove: tidies them away after a withdrawal; the first failure's reason, which names no path.
+std::optional<int> countConsents(const std::filesystem::path& folder, const std::filesystem::path& consentStore, const std::string& model = {});
+Status removeConsents(const std::filesystem::path& folder, const std::string& model = {});
 
 struct SendOutcome {
     bool ok = false;
@@ -226,8 +233,10 @@ public:
     Result<Preview> preview(const std::string& text) const;
 
     // Per-song consent: covers a send only when model, cap, key label and the text of the question all match. The amount of the
-    // single request and the song's name differ from send to send and are not compared (MG-4437).
+    // single request and the song's name differ from send to send and are not compared (MG-4437). MG-4365: and no later
+    // withdrawal covers it; the record of withdrawals is read at every call.
     bool consentCovers(const std::string& projectId) const;
+    // Errors: ws.consent.withdrawals_unreadable, ws.consent.withdrawal_not_stored (nothing is stored then), io.*.
     Status grantConsent(const std::string& projectId);
 
     // MG-4833 (ruling 294): the first cost record that doesn't count, or nothing: this song's (route.api.cost_record), another song's or

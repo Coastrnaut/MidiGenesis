@@ -689,7 +689,7 @@ void TestVerbApiRouteFollowsLimits::newSongWindowNamesTheSongThatKeepsACopy() {
     QVERIFY(st.open(false));
     StudioDocument* doc = st.w->document();
     QVERIFY(!doc->workspaceService());
-    AiNewSongWindow window(doc, st.d.filePath("songs"));
+    AiNewSongWindow window(doc, [folder = st.d.filePath("songs")] { return folder; });
     AiVerbPanel* panel = window.panel();
     panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
     auto* line = panel->findChild<QLabel*>(QStringLiteral("aiVerbCopyNotice"));
@@ -1072,7 +1072,7 @@ void TestVerbApiRouteFollowsLimits::newSongWithoutAPlaceForTheAnswer() {
 void TestVerbApiRouteFollowsLimits::briefPartNamesTheSettingThatStopped() {
     Studio st;
     QVERIFY(st.open(false));
-    AiNewSongWindow window(st.w->document(), st.d.filePath("songs"));
+    AiNewSongWindow window(st.w->document(), [folder = st.d.filePath("songs")] { return folder; });
     window.panel()->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
     window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));  // connects the window to the studio's AI
     QVERIFY2(!window.panel()->outboundText().isEmpty(), qPrintable(window.panel()->statusText()));

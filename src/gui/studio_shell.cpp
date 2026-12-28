@@ -59,6 +59,7 @@
 #include "approval_inbox_panel.h"
 #include "compare_dock.h"
 #include "quick_start_wizard.h"
+#include "new_song_folder.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
 #include "brief_panel.h"
@@ -1375,7 +1376,7 @@ void StudioShell::consolidateDocks() {
                 // MG-3660: no song open -> the new-song window (an in-memory song until the AI's reply is applied).
                 if (!w_->document()->workspaceService()) {
                     if (!newSong_) {
-                        newSong_ = new AiNewSongWindow(w_->document(), newSongFolder(), w_);
+                        newSong_ = new AiNewSongWindow(w_->document(), [this] { return newSongFolder(); }, w_);
                         // Forget the window at once when it finishes, so a Create right after Close opens a fresh one
                         // instead of reusing a window whose deletion is already queued.
                         AiNewSongWindow* made = newSong_;
@@ -1584,6 +1585,10 @@ void StudioShell::consolidateDocks() {
         // MG-3929 amendment 001: the Run page shares each reply with the login and honours its stored hold, as the
         // ask view does, although its figures are typed in.
         QPointer<QWidget> win(w_);
+        runPage->setConsentPlace([win]() -> std::filesystem::path {  // MG-4365
+            auto route = studioCliRoute(win);
+            return route ? route->consentPlace() : std::filesystem::path();
+        });
         runPage->setUsageShare(
             [win](const std::string& raw) -> std::optional<ai::UsageReading> {
                 auto route = studioCliRoute(win);
@@ -2178,9 +2183,10 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
     return QString();
 }
 
+void StudioShell::setNewSongFolder(const QString& folder) { settings()->setValue(QLatin1String(kNewSongFolderKey), folder); }
+
 QString StudioShell::newSongFolder() const {
-    if (!newSongFolder_.isEmpty()) return newSongFolder_;
-    return QDir(qt::studioDocumentsFolder()).filePath(QStringLiteral("MidiGenesis"));
+    return mg::gui::newSongFolder(*settings()).path;
 }
 
 bool StudioShell::connectAi() {

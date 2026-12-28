@@ -792,6 +792,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         }
         if (!r.ok) {
             cp::Dispatch d{cp::DispatchStatus::Failed, r.failureText};
+            d.failureCode = r.failureCode;  // MG-4374: the draft's entry names why, for example consent.required
             if (r.failureCode == ai::kPinMismatchCode || r.failureCode == ai::kPinNotReportedCode) d.code = r.failureCode;  // MG-4969 FR-002
             return d;
         }
@@ -995,6 +996,12 @@ void ProofEPanel::resultStored(bool briefToo) {
     briefBox_ = nullptr;
 }
 
+// MG-4260 FR-009 (reader HH 2): after a refused Apply (songGone), one that works stores the song of these answers again
+void ProofEPanel::resultAppliedAgain() {
+    for (std::size_t i = 0; i < answerBoxes_.size(); ++i)
+        if (answerBoxes_[i] && (i == 0 || i + 1 == answerBoxes_.size())) answerBoxes_[i]->setApplied(true);
+}
+
 void ProofEPanel::resultNotStored(const QString& reason) { notStored_ = reason; }
 
 void ProofEPanel::settingsChanged(const QString& note) {
@@ -1170,9 +1177,7 @@ bool ProofEPanel::apply() {
         return false;
     }
     run_->outcome = "applied";
-    // MG-4260 FR-009 (reader HH 2): after a refused Apply (songGone), one that works stores the song of these answers again
-    for (std::size_t i = 0; i < answerBoxes_.size(); ++i)
-        if (answerBoxes_[i] && (i == 0 || i + 1 == answerBoxes_.size())) answerBoxes_[i]->setApplied(true);
+    resultAppliedAgain();
     notStored_.clear();
     emit applied(q(run_->brief->sentence), false);
     if (notStored_.isEmpty()) {

@@ -116,6 +116,8 @@ public:
     void setNetworkKeySource(std::function<QString()> f) { networkKey_ = std::move(f); }
     // MG-4227: whether the stored network mode is Offline (the status then says Offline stopped the run).
     void setOfflineSource(std::function<bool()> f) { offline_ = std::move(f); }
+    // MG-4649: a clock in milliseconds for the roles' budgets (a test seam; empty in the product, which uses the steady clock).
+    void setRoleClock(std::function<std::int64_t()> f) { roleClock_ = std::move(f); }
     // MG-4105: the network settings may have changed. A run whose provider was granted with other network settings is
     // cancelled (what arrived stays; nothing is resent); equal settings, no run or the AI song flow's own provider: nothing.
     void networkSettingsChanged();
@@ -301,6 +303,7 @@ private:
     ProviderSupplier providerSupplier_;
     std::function<QString()> networkKey_;  // MG-4105
     std::function<bool()> offline_;        // MG-4227
+    std::function<std::int64_t()> roleClock_;  // MG-4649
     QString runNetworkKey_;                // MG-4105: the key when the running run took its provider; empty = not judged
     qt::ConsentStore* consentStore_ = nullptr;
     ConsentPrompter consentPrompter_;

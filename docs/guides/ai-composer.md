@@ -154,7 +154,9 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **When you are asked:** before the first request to Claude or any server on another computer, and to a local server
   if you ticked **Ask before contacting model servers on this computer**.
 - **What you allow:** one destination and one model, for this session or persistently. The dialog defaults to deny.
-- **Revoking** cancels the request in flight and queued ones. Granting again does not restart refused work.
+- **Revoking** cancels this window's request in flight and its queued ones. A request already on its way in another MidiGenesis
+  program is not stopped. Granting again does not restart refused work, but your next request works at once. **Revoke all**
+  covers every kind of consent (see [Withdrawing a consent](privacy-security.md#withdrawing-a-consent)).
 - **Never on your behalf:** reopening a project, resuming a task, switching provider or choosing "retry" never grants
   consent.
 - **Seeing the text:** the tab **AI verbs** shows it before you press **Send**. With the Claude API, the text can still change
@@ -483,8 +485,8 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   as requests too.
 - **What you allow:** one destination and one model, for this session (forgotten when MidiGenesis closes) or
   persistently. The consent dialog defaults to deny.
-- **Revoking:** the request in flight is cancelled and queued requests never start. Granting again does not restart the
-  refused work; you start it again yourself.
+- **Revoking:** this window's request in flight is cancelled and its queued ones never start. A request already on its way in
+  another MidiGenesis program is not stopped. Granting again does not restart the refused work; you start it again yourself.
 - **Never on your behalf:** reopening a project, resuming a task, switching a task to another provider or choosing
   "retry" never grants consent. Only your answer in the consent dialog does. A request chain for a provider that
   needs consent but has no way to ask is refused before anything is sent (`factory.consent_missing`).
@@ -806,9 +808,10 @@ Status checks and model lists are not exempt, because they contact the server to
 Composing asks you with the consent dialog. A check or model list that has no consent is refused, and the reason is
 shown.
 
-When you revoke consent, the request in flight is cancelled and queued requests never start. Granting consent again
-does not reopen work that was already refused. That work starts again only when you start it. A "this session"
-answer is forgotten when MidiGenesis closes. Reopening a project or resuming a task never grants consent on your
+Revoking cancels this window's request in flight and its queued ones. A request already on its way in another MidiGenesis
+program is not stopped; a running Claude Code request of this window is stopped too. A line below the buttons says what was
+taken back, and why if it could not be stored. Granting consent again does not reopen work that was already refused. That work starts again only
+when you start it, and it works at once, without a restart. A "this session" answer is forgotten when MidiGenesis closes. Reopening a project or resuming a task never grants consent on your
 behalf. Only your answer in the consent dialog does, which the architecture check enforces (rule
 `consent-grant-user-sites-only`).
 
