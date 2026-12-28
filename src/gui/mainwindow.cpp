@@ -3986,15 +3986,13 @@ bool MainWindow::mayLoseSessionAnswer() {
     return box.clickedButton() == discard;
 }
 
-// MG-4802: an answer of a paid Compose that has no file: it was refused by a safety check, or the write failed. The question of the
-// other AI windows (MG-4260), with the answer in view.
-// When the studio has only waited for a batch since the person gave these answers up (MG-4850), it asks about newer ones only.
 void MainWindow::showTakeReview() {
     if (!takeReview_) takeReview_ = new TakeReviewDialog(recorder_, this);
     takeReview_->refresh();
     takeReview_->show();
     takeReview_->raise();
 }
+
 // MG-4461: a take that waits is stored nowhere, so closing asks first. A recording that still runs is stopped; without a note there is
 // nothing to ask about.
 bool MainWindow::mayLoseRecordedTake() {
@@ -4024,6 +4022,10 @@ bool MainWindow::mayLoseRecordedTake() {
     if (takeReview_) takeReview_->close();
     return true;
 }
+
+// MG-4802: an answer of a paid Compose that has no file: it was refused by a safety check, or the write failed. The question of the
+// other AI windows (MG-4260), with the answer in view.
+// When the studio has only waited for a batch since the person gave these answers up (MG-4850), it asks about newer ones only.
 bool MainWindow::mayLosePlans() {
     const auto same = [](const KeptPlan& a, const KeptPlan& b) { return a.when == b.when && a.text == b.text; };
     if (closesAfterBatch_ && std::all_of(unsavedPlans_.begin(), unsavedPlans_.end(), [&](const KeptPlan& p) {

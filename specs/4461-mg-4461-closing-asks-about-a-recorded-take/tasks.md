@@ -15,7 +15,7 @@
 **Goal**: no take goes without a question. **Independent test**: slots waitingTakeIsAskedAbout, goBackKeepsTheTake, keepPutsTheNotesInTheSong.
 
 - [ ] T002 [US1] Slots goBackKeepsTheTake, keepPutsTheNotesInTheSong, refusedKeepStaysOpen, runningRecordingIsStoppedAndAskedAbout, emptyRecordingAsksNothing,
-  noTakeNoQuestion, keptTakeStaysAfterCancel in tests/gui/test_close_asks_about_a_take.cpp; answerIsAskedAboutBeforeATake in tests/gui/test_verb_reply_kept.cpp
+  noTakeNoQuestion, keptTakeStaysAfterCancel, saveFailsAfterKeep in tests/gui/test_close_asks_about_a_take.cpp; answerIsAskedAboutBeforeATake in tests/gui/test_verb_reply_kept.cpp
 - [ ] T003 [US1] `mayLoseRecordedTake()` in src/gui/mainwindow.h and src/gui/mainwindow.cpp with the words of contracts/question.md; `closeEvent` calls it after the
   questions about AI answers (FR-001 to FR-006)
 

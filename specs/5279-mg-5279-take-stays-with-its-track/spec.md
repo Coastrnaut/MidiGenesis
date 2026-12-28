@@ -117,7 +117,7 @@ A person records a part and presses "Record arm active track" to end. The review
 
 ## Limits
 
-- Closing the studio with a take that waits still drops it without a question: MG-4461 (allocated, spec written, needs the owner's words).
+- Closing the studio with a take that waits is not part of this feature: MG-4461 asks there. Without MG-4461 the take is dropped without a question.
 - A crash or a kill loses a take that waits. Proposed sentence for a further id: "A take that waits is stored on this computer, outside the song, before the review window shows it; after a crash the review window comes back with it when its song is opened; Keep and Discard remove the stored copy. [planted: stored only at close]". It changes MG-522 FR-012.
 - When Windows ends the session (shutdown, restart, logoff), a take that waits is lost without a question, as in a crash: MG-5280.
 - Opening another song asks nothing about the take. While a recording runs, its notes are then counted with the other song's tempo: MG-4499.

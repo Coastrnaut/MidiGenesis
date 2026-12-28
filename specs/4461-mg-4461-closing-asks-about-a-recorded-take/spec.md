@@ -33,7 +33,7 @@ Built on MG-5279 (a take is kept on the track it was played for). Read again at 
 
 - Q: Which track does the question name after the person armed another one? → A: The one the take was played for, where Keep writes it (MG-5279).
 - Q: Another song was opened while the take waited. What does Keep do? → A: It is refused as in the review window (MG-5279): the studio stays open and says why;
-  Discard and Go back work as always.
+  Discard and Go back work as always, and in the review window the person can give the take to the armed track.
 - Q: What about a crash? → A: Still lost. MG-5280 (a waiting take is stored) covers it.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -59,10 +59,10 @@ A person plays a part on the keyboard and stops. The review window opens. They c
 
 - Recording runs but no note was played, or the count-in still runs: there is nothing to lose; the recording ends and no question comes.
 - Keep is refused (the track was locked or deleted, or another song is open): nothing is lost; the studio stays open and says why; the take still waits.
-- The song folder can't be written after Keep: the present questions about a failed save follow; "close anyway" there says that changes are lost, and now they include
+- The song can't be saved after Keep: the notes are in the song once, and no take waits any more. The present questions about a failed save follow; "close anyway" there says that changes are lost, and now they include
   the kept notes.
 - An AI answer waits too: its question comes first, as today (MG-4260); "Go back" in either question leaves everything open.
-- Windows logs off or shuts down: the same question on closing, as far as Windows gives time (MG-4132, MG-4370 cover this way for edits).
+- Windows logs off or shuts down: the take is lost, as in a crash, and as before this feature. The program stores the song there and asks nothing. Not changed here (MG-5280).
 - A kill or a crash: the take is lost, as today. MG-522 FR-012 says that a waiting take isn't stored. Not changed here (MG-5280).
 - Opening another song while a take waits: not part of this feature; see Assumptions.
 
@@ -85,7 +85,7 @@ A person plays a part on the keyboard and stops. The review window opens. They c
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In 0 of 4 ways of closing with a take (after stop, while recording; song file, song folder) the take goes without a question.
+- **SC-001**: In 0 of 4 ways in which the person closes the studio with a take (after stop, while recording; song file, song folder) the take goes without a question.
 - **SC-002**: After Keep, the reopened song holds the played notes, note for note, in 2 of 2 kinds of song.
 - **SC-003**: After Go back the same take can still be kept: same number of notes, same track.
 - **SC-004**: Closing without a take shows no new question.

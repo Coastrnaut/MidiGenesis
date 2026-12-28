@@ -11,6 +11,7 @@
 | FR-005, SC-001 | runningRecordingIsStoppedAndAskedAbout, emptyRecordingAsksNothing | a running recording isn't stopped |
 | FR-006, SC-004 | noTakeNoQuestion | the question comes always |
 | Edge: Cancel in a later question | keptTakeStaysAfterCancel (Undo takes it back; the review window shows no old take) | the take is discarded when closing is cancelled |
+| Edge: the song can't be saved after Keep | saveFailsAfterKeep (stored at once, stored after a moment) | the take is written again at the next close |
 | Edge: order | `answerIsAskedAboutBeforeATake` in `test_verb_reply_kept` (stand-in answer) | the take is asked about first |
 | FR-007 | the guide's text check | the paragraph is missing |
 
