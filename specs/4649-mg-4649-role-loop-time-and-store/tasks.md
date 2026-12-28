@@ -115,9 +115,10 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
   C:/GIT/MidiGenesis-tmp/spec-handover/mg-4649/debug-run.log (the request log; the debug line was never committed),
   green-window2.log (the title), C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green-run3-4650-4649.log (71 of 71).
 
-- T003 and T006 (outside reading of 12-28): the guard cases among them (under_budget_sent, late_single_answer_kept,
-  no_time_set, staged_kept in T003; replay_only_never_refused, clock_back, saturating in T006: seven in all) were green before
-  the code, as guards are: they check that nothing that should go is refused. Their red logs show only the refusing cases red.
+- T003 and T006 (outside reading of 12-28): seven cases were green before the code, as guards are, because they check that a
+  turn that should go is sent: under_budget_sent, late_single_answer_kept and no_time_set (T003), and replayed_no_time,
+  replay_only_never_refused, clock_back and saturating (T006). The red run (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/
+  red-run-4650-4649.log) shows the other five red: over_budget_refused, at_budget_refused, default_budget, staged_kept, words.
   The cases are registered from tests/r6/provider_cancel (CMake in tests/core), as backlog.mg_4649.core_<case>.
 - Finding 10 (outside reading of 12-28): `backlog.mg_4649.window_time_stop_no_calls_left` (6649760172, test first) runs 4 calls
   and expects the stop to say "this run has no calls left" without the Resume sentence; the code is 8840978fad. Logs:
