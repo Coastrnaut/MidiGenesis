@@ -1057,6 +1057,104 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         check(s.wait(120) == 0 && folderNames(dirOf / "a") == expected, "ALB-077", "ALB-077 the first export finishes: " + s.stderrText());
     }
 
+    // ALB-078 (finding 2, FR-012): between the second check and the set-aside, T is swapped for a link (or junction) to a
+    // byte-identical copy: refused with the link sentence; the copy and the link stay as they were.
+    // ALB-079 (finding 2, FR-012/FR-015): between the third check and the removal, the set-aside folder is swapped for a link to a
+    // byte-identical copy: the album is exported, the link is kept and named, and the copy stays whole.
+    const auto swapForLink = [&](const fs::path& folder, const fs::path& copy) {
+        std::error_code sec;
+        fs::copy(folder, copy, fs::copy_options::recursive, sec);
+        fs::remove_all(folder, sec);  // made by this test (an export copy under its own folder)
+        return makeDirLink(copy, folder);
+    };
+    {
+        const fs::path c = exportCopy("c78");
+        const fs::path copy = c.parent_path() / "copy";
+        mgh::RunSpec spec;
+        spec.program = exe;
+        spec.args = {"album", "export", text(wsPath), "--out", text(c), "--overwrite", "--json"};
+        spec.env = {{"MG_TEST_ALBUM_EXPORT_GATE", text(c.parent_path() / "gate")}};
+        spec.timeoutSeconds = 120;
+        mgh::Session s(spec);
+        check(pauseAt(s, c.parent_path() / "gate"), "ALB-078", "ALB-078 the export reached the pause before the set-aside");
+        const std::string why = swapForLink(c, copy);
+        const Tree copyBefore = treeOf(copy);
+        mgh::writeBytes(c.parent_path() / "gate", "go\n");
+        const int rc = s.wait(120);
+        const std::string outText = s.stdoutRest();
+        if (!why.empty()) {
+            std::printf("ALB-078 skipped: links cannot be made here (%s)\n", why.c_str());
+        } else {
+            check(rc != 0 && outText.find("the target is a link") != std::string::npos, "ALB-078",
+                  "ALB-078 refused with the link sentence: rc=" + std::to_string(rc) + " " + outText + s.stderrText());
+            check(isLink(c) && treeOf(copy) == copyBefore, "ALB-078", "ALB-078 the link and the copy are unchanged:" + treeDiff(copyBefore, treeOf(copy)));
+            check(namesStarting(c.parent_path(), "export.mgold-").empty() && namesStarting(c.parent_path(), "export.mgtmp-").empty(), "ALB-078",
+                  "ALB-078 no run-owned folder left: " + pyStrList(folderNames(c.parent_path())));
+        }
+        fs::remove(c, ec);  // the link only
+    }
+    {
+        const fs::path c = exportCopy("c79");
+        const fs::path copy = c.parent_path() / "copy";
+        const Tree oldTree = treeOf(c);
+        mgh::RunSpec spec;
+        spec.program = exe;
+        spec.args = {"album", "export", text(wsPath), "--out", text(c), "--overwrite", "--json"};
+        spec.env = {{"MG_TEST_ALBUM_EXPORT_REMOVE_GATE", text(c.parent_path() / "gate")}};
+        spec.timeoutSeconds = 120;
+        mgh::Session s(spec);
+        check(pauseAt(s, c.parent_path() / "gate"), "ALB-079", "ALB-079 the export reached the pause before its final removal");
+        const std::vector<std::string> aside = namesStarting(c.parent_path(), "export.mgold-");
+        const fs::path setAside = aside.size() == 1 ? c.parent_path() / u8path(aside[0]) : fs::path{};
+        const std::string why = setAside.empty() ? std::string("no set-aside folder") : swapForLink(setAside, copy);
+        mgh::writeBytes(c.parent_path() / "gate", "go\n");
+        const int rc = s.wait(120);
+        const std::string outText = s.stdoutRest();
+        if (!why.empty()) {
+            std::printf("ALB-079 skipped: links cannot be made here (%s)\n", why.c_str());
+        } else {
+            check(rc == 0 && folderNames(c) == expected, "ALB-079", "ALB-079 the album is exported: rc=" + std::to_string(rc) + " " + outText);
+            check(treeOf(copy) == oldTree, "ALB-079", "ALB-079 the copy behind the link stays whole:" + treeDiff(oldTree, treeOf(copy)));
+            check(isLink(setAside) && outText.find("old_folder_kept") != std::string::npos, "ALB-079",
+                  "ALB-079 the link is kept and named: " + outText + s.stderrText());
+            check(outText.find("old_files_removed") == std::string::npos, "ALB-079", "ALB-079 nothing was removed: " + outText);
+        }
+        if (!setAside.empty()) fs::remove(setAside, ec);  // the link only
+    }
+#ifdef _WIN32
+    // ALB-080 (finding 5a, Windows): the put-back of a stopped export's set-aside copy fails (a file in it is held open); the
+    // refusal comes with the leftover notice, which names the other leftover too.
+    {
+        const fs::path c = exportCopy("c80");
+        const fs::path dirOf = c.parent_path();
+        const fs::path aside = dirOf / "export.mgold-00000000000000cc";
+        fs::rename(c, aside, ec);
+        const fs::path earlier = dirOf / "export.mgtmp-00000000000000aa";
+        fs::create_directories(earlier, ec);
+        JsonOut j;
+        {
+            std::ifstream held(aside / "manifest.json", std::ios::binary);
+            j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c), "--overwrite"});
+        }
+        check(j.code != 0 && errorMessage(j).find("could not be put back") != std::string::npos, "ALB-080",
+              "ALB-080 the put-back is refused: " + shown(j.doc, j.err));
+        check(j.err.find("export.mgtmp-00000000000000aa") != std::string::npos, "ALB-080",
+              "ALB-080 the other leftover is named in that outcome too: " + j.err);
+        check(fs::is_directory(aside, ec) && fs::is_directory(earlier, ec), "ALB-080", "ALB-080 both are kept");
+    }
+    // ALB-081 (finding 5b, Windows): a set-aside copy in other letter case ("EXPORT.mgold-<hex>" beside --out export) is named.
+    {
+        const fs::path c = exportCopy("c81");
+        const fs::path other = c.parent_path() / "EXPORT.mgold-00000000000000bb";
+        fs::create_directories(other, ec);
+        mgh::writeBytes(other / "keep.txt", "kept\n");
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c), "--overwrite"});
+        check(j.err.find("EXPORT.mgold-00000000000000bb") != std::string::npos, "ALB-081",
+              "ALB-081 the leftover in other case is named: " + shown(j.doc, j.err));
+        check(fs::is_regular_file(other / "keep.txt", ec), "ALB-081", "ALB-081 and kept");
+    }
+#endif
+
     // ALB-055 (Windows): setting the old target aside fails while a file in it is open; nothing is changed.
 #ifdef _WIN32
     {

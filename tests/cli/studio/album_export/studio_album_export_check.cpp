@@ -7,6 +7,7 @@
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -465,6 +466,26 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
             std::ofstream(c / mids[0], std::ios::binary | std::ios::trunc) << edited;
             auto s3p = exportC({"--overwrite", "--params", "{\"replace_changed\":\"" + mids[0] + "\"}"});
             EXPECT(s3p.code == 0 && snapshot() == clean, "ALB-S3: replace_changed as a parameter: " + message(s3p));
+
+#if defined(_WIN32) || defined(__APPLE__)
+            // ALB-S5 (outside reading, finding 3): a DAW saved the file under other letter case ("01-Ignition.MID" for
+            // "01-ignition.mid") on a drive that ignores case: it is the file the export would replace, so it counts as changed.
+            {
+                std::string upper = mids[0];
+                for (auto& ch : upper) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+                std::string savedByDaw = clean.at(mids[0]);
+                savedByDaw.back() = static_cast<char>(savedByDaw.back() ^ 0x01);
+                fs::remove(c / mids[0]);
+                std::ofstream(c / upper, std::ios::binary | std::ios::trunc) << savedByDaw;
+                const auto before5 = snapshot();
+                auto s5 = exportC({"--overwrite"});
+                EXPECT(s5.code == 7 && message(s5).rfind("'" + mids[0] + "' changed since the last export", 0) == 0 && snapshot() == before5,
+                       "ALB-S5: a file saved in other letter case is refused and kept: " + message(s5));
+                fs::remove(c / upper);
+                std::ofstream(c / mids[0], std::ios::binary | std::ios::trunc) << clean.at(mids[0]);
+                EXPECT(snapshot() == clean, "ALB-S5: the test put the export back");
+            }
+#endif
 
             // ALB-S4: a file with an export's name that the manifest does not list, or no manifest at all, counts as changed.
             const fs::path manifest = c / "album.export.manifest.json";
