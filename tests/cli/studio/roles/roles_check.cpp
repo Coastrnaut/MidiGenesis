@@ -510,6 +510,113 @@ int modeWorstCase(const fs::path& dir) {
     return 0;
 }
 
+// ---------------- mode output_budget (MG-1365 FR-004, CAP-0079 AC-3) ----------------
+// studio role run --output-budget N --min-tool-tokens M: once less than M output tokens are left, the next request goes
+// without tools (named in the events); without the option the same script runs as before; values out of range are refused
+// before anything is sent.
+int modeOutputBudget(const fs::path& dir) {
+    const auto withUsage = [](Json reply, std::int64_t out) {
+        Json u = Json::object();
+        u["input_tokens"] = Json(std::int64_t(100));
+        u["output_tokens"] = Json(out);
+        reply["usage"] = u;
+        return reply;
+    };
+    const auto run = [&](const std::string& name, std::vector<std::string> extra) {
+        Song song;
+        const auto before = song.head();
+        mg::Composition changed = before.envelope.score;
+        changed.tracks[0].notes[2].pitch += 1;
+        const auto script = mockScript(dir / (name + ".mock.json"),
+                                       {withUsage(toolReply({proposeCall("call_1", before.token.str(), changed)}), 450), withUsage(endReply("done"), 40)});
+        std::vector<std::string> a{"studio", "role", "run", "bass_specialist", "--task", "raise the third note", "--provider", "mock:" + script.generic_string(),
+                                   "--max-turns", "4", "--project", "p", "--events"};
+        a.insert(a.end(), extra.begin(), extra.end());
+        return runStudio(a, song.host);
+    };
+    RunOut r = run("budget", {"--output-budget", "600", "--min-tool-tokens", "200"});
+    EXPECT(r.code == 0 && r.result()["provider_calls"].asInt() == 2, "budget run: two calls " + describe(r));
+    EXPECT(r.err.find("tools withheld: budget left 150 < minimum call 200") != std::string::npos, "budget run: the second request went without tools " + describe(r));
+    r = run("plain", {});
+    EXPECT(r.code == 0 && r.result()["provider_calls"].asInt() == 2, "no budget: two calls " + describe(r));
+    EXPECT(r.err.find("tools withheld") == std::string::npos, "no budget: tools are never withheld " + describe(r));
+    r = run("zero", {"--output-budget", "0", "--min-tool-tokens", "200"});
+    EXPECT(r.code == 0 && r.err.find("tools withheld") == std::string::npos, "budget 0 is off " + describe(r));
+    for (const char* bad : {"70000"}) {
+        r = run(std::string("bad") + bad, {"--output-budget", bad});
+        EXPECT(r.code == 2 && r.errCode() == "studio.usage.params" && r.err.find("output_budget") != std::string::npos,
+               std::string("--output-budget ") + bad + " is refused by the command's schema " + describe(r));
+    }
+    r = run("badmin", {"--output-budget", "600", "--min-tool-tokens", "0"});
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.params" && r.err.find("min_tool_tokens") != std::string::npos,
+           "--min-tool-tokens 0 is refused by the command's schema " + describe(r));
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK output_budget\n");
+    return 0;
+}
+
+// ---------------- mode call_limit (MG-4822) ----------------
+// The check of the call limit in the result of a role run, against what the scripted provider can have answered.
+int modeCallLimit(const fs::path& dir) {
+    const auto noInput = [](const char* id) {  // a tool call without its input: answered as an error, and the loop goes on
+        Json call = Json::object();
+        call["id"] = id;
+        call["name"] = "song_propose";
+        call["input"] = Json::object();
+        return toolReply({call});
+    };
+    const auto counts = [](const Json& c) {
+        return std::to_string(c["at_provider"].asInt(-1)) + "/" + std::to_string(c["counted"].asInt(-1)) + "/" + std::to_string(c["reserved"].asInt(-1)) + "/" +
+               std::to_string(c["limit"].asInt(-1));
+    };
+    const auto warned = [](const RunOut& r) { return r.env["warnings"].dump().find("the call-limit check failed") != std::string::npos; };
+    const auto run = [&](const std::string& name, std::vector<Json> replies, int turns, std::vector<std::string> extra = {}, int sessionRequests = 0) {
+        Song song;
+        if (sessionRequests > 0) {
+            ws::BudgetLimitValues limits;
+            limits.maxRequests = sessionRequests;
+            limits.currency = "USD";
+            EXPECT(ws::ProviderBudgetLedger(*song.store).openSession("s", limits).ok(), "open the budget session");
+            extra.insert(extra.end(), {"--session", "s"});
+        }
+        const auto script = mockScript(dir / (name + ".mock.json"), std::move(replies));
+        std::vector<std::string> a{"studio", "role", "run", "bass_specialist", "--task", "x", "--provider", "mock:" + script.generic_string(),
+                                   "--max-turns", std::to_string(turns), "--project", "p", "--events"};
+        a.insert(a.end(), extra.begin(), extra.end());
+        return runStudio(a, song.host);
+    };
+    // Ends before the limit.
+    RunOut r = run("early", {noInput("call_1"), endReply("done")}, 4);
+    Json c = r.result()["call_limit"];
+    EXPECT(r.code == 0 && c["ok"].asBool() && counts(c) == "2/2/5/4" && c["reasons"].size() == 0 && !warned(r), "early end " + describe(r));
+    // Ends at the limit with the final turn's answer: the limit plus one.
+    r = run("limit", {noInput("call_1"), noInput("call_2"), endReply("done")}, 2);
+    c = r.result()["call_limit"];
+    EXPECT(r.code == 0 && c["ok"].asBool() && counts(c) == "3/3/3/2" && !warned(r), "final turn " + describe(r));
+    // The final turn is no usable answer: named by the check; the command's own error is as before.
+    r = run("refused", {noInput("call_1"), noInput("call_2"), noInput("call_3")}, 2);
+    c = r.result()["call_limit"];
+    EXPECT(r.code == 7 && r.errCode() == "studio.role.tool_refused" && r.result()["failure"].asString() == "tool.final_turn_invalid", "refused " + describe(r));
+    EXPECT(!c["ok"].asBool(true) && counts(c) == "3/3/3/2" && c["reasons"].size() == 1 && c["reasons"].asArray()[0].asString() == "ceiling.final_not_text",
+           "refused: the reason " + c.dump());
+    EXPECT(warned(r) && r.err.find("\"event\":\"call_limit\"") != std::string::npos, "refused: a warning and an event line " + describe(r));
+    // Charged to a session: the reserved requests are the ledger's attempts.
+    r = run("session", {noInput("call_1"), endReply("done")}, 4, {}, 10);
+    c = r.result()["call_limit"];
+    EXPECT(r.code == 0 && c["ok"].asBool() && counts(c) == "2/2/2/4" && r.result()["provider_attempts"].size() == 2, "session " + describe(r));
+    // The session admits one request; the second is refused here and never leaves: no hidden and no missing call.
+    r = run("one", {noInput("call_1"), endReply("done")}, 4, {}, 1);
+    c = r.result()["call_limit"];
+    EXPECT(r.code == 10 && r.result()["failure"].asString() == "budget.persistent_refused", "one request admitted " + describe(r));
+    EXPECT(c["ok"].asBool() && counts(c) == "1/1/1/4" && !warned(r), "one request admitted: the counts " + c.dump());
+    // A dry run sends nothing and checks nothing.
+    r = run("dry", {endReply("done")}, 4, {"--dry-run"});
+    EXPECT(r.code == 0 && !r.result().contains("call_limit"), "dry run " + describe(r));
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK call_limit\n");
+    return 0;
+}
+
 // ---------------- mode role_run ----------------
 int modeRoleRun(const fs::path& dir) {
     Song song;
@@ -973,12 +1080,15 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     std::error_code ec;
     try {
-        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale" || mode == "dry_run_price" || mode == "worst_case") && argc == 3) {
+        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale" || mode == "dry_run_price" || mode == "worst_case" ||
+             mode == "output_budget" || mode == "call_limit") && argc == 3) {
             const fs::path dir = fs::path(argv[2]) / mode;
             fs::remove_all(dir, ec);
             fs::create_directories(dir, ec);
             if (mode == "dry_run_price") return modeDryRunPrice(dir);
             if (mode == "worst_case") return modeWorstCase(dir);
+            if (mode == "output_budget") return modeOutputBudget(dir);
+            if (mode == "call_limit") return modeCallLimit(dir);
             return mode == "role_run" ? modeRoleRun(dir) : mode == "merge_stale" ? modeMergeStale(dir) : modeProposalAccept(dir);
         }
         if (mode == "cli" && argc == 5) {
@@ -991,6 +1101,6 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_studio_roles_check role_run|proposal_accept|merge_stale|dry_run_price|worst_case <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
+    std::printf("usage: r6_studio_roles_check role_run|proposal_accept|merge_stale|dry_run_price|worst_case|output_budget|call_limit <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
     return 2;
 }

@@ -15,7 +15,7 @@ write the spec (lead rule 2026-12-22).
 
 ## Requirement Clarity
 
-- [ ] CHK004 Are the possible range sources named with fixed words? [Clarity, Spec §FR-003]
+- [x] CHK004 Are the possible range sources named with fixed words? [Clarity, Spec §FR-003] (gate 4c review 2026-12-25: outside reader: met, FR-003 fixes the source words program, tuning and role_default)
 - [x] CHK005 Is "the version of the check" given a value and a starting point? [Clarity, Spec §FR-004, §Assumptions] (reader acac, 2026-12-23: right)
 - [x] CHK006 Is the cello's range given in notes and numbers? [Clarity, Spec §US1, §Assumptions] (reader acac, 2026-12-23: right)
 

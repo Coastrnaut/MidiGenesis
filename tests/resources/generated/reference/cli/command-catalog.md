@@ -3069,6 +3069,57 @@ Output schema (`result`):
     "active": {
       "type": "string"
     },
+    "carryovers": {
+      "description": "MG-1377: requests a key refused for credit, one row each; absent when none",
+      "items": {
+        "properties": {
+          "charged_usd": {
+            "type": "number"
+          },
+          "from": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "refused_at": {
+            "type": "string"
+          },
+          "released_usd": {
+            "type": "number"
+          },
+          "reserved_usd": {
+            "type": "number"
+          },
+          "state": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "used_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "state",
+          "refused_at",
+          "used_at",
+          "released_usd",
+          "reserved_usd",
+          "charged_usd",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "combined_cap_usd": {
       "type": "number"
     },
@@ -3243,7 +3294,7 @@ Output schema (`result`):
 
 ## studio keys import
 
-import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most)
+import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown, not even a part of it (MG-4535: lines by number, label and cap)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -3323,6 +3374,7 @@ Output schema (`result`):
     },
     "imported": {
       "items": {
+        "additionalProperties": false,
         "properties": {
           "cap_usd": {
             "type": "number"
@@ -3332,16 +3384,12 @@ Output schema (`result`):
           },
           "line": {
             "type": "integer"
-          },
-          "masked": {
-            "type": "string"
           }
         },
         "required": [
           "line",
           "label",
-          "cap_usd",
-          "masked"
+          "cap_usd"
         ],
         "type": "object"
       },
@@ -3849,6 +3897,18 @@ Parameter schema:
       "minimum": 2,
       "type": "integer"
     },
+    "min_tool_tokens": {
+      "description": "with --output-budget: below this many output tokens left, the request goes without tools (default 128)",
+      "maximum": 65536,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "output_budget": {
+      "description": "output tokens for the whole role run (0 = no budget, the default); each request asks for at most what is left",
+      "maximum": 65536,
+      "minimum": 0,
+      "type": "integer"
+    },
     "prices": {
       "description": "your prices per million tokens for the dry run's price and for what --session books; the model studio-cli needs an input and an output price; without them the price is 0 USD. A price never makes the mock a real model",
       "items": {
@@ -3917,6 +3977,41 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "call_limit": {
+      "description": "not in a dry run: requests counted at the provider against the run's own count, the reserved requests and the limit (max turns plus one final request without tools); reasons holds a code for each mismatch, and a failed check changes nothing else",
+      "properties": {
+        "at_provider": {
+          "type": "integer"
+        },
+        "counted": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reserved": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ok",
+        "limit",
+        "at_provider",
+        "counted",
+        "reserved",
+        "reasons"
+      ],
+      "type": "object"
+    },
     "content_scope": {
       "enum": [
         "literal_notes",
@@ -4868,8 +4963,14 @@ Output schema (`result`):
     "role": {
       "type": "string"
     },
+    "role_answer": {
+      "type": "string"
+    },
     "schema": {
       "type": "string"
+    },
+    "spoke": {
+      "type": "boolean"
     },
     "state": {
       "enum": [
@@ -4899,6 +5000,12 @@ Output schema (`result`):
         "metrics"
       ],
       "type": "object"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "why_not": {
+      "type": "string"
     }
   },
   "required": [
@@ -4977,6 +5084,9 @@ Output schema (`result`):
             "type": "string"
           },
           "role": {
+            "type": "string"
+          },
+          "role_answer": {
             "type": "string"
           },
           "state": {
@@ -5116,8 +5226,14 @@ Output schema (`result`):
     "role": {
       "type": "string"
     },
+    "role_answer": {
+      "type": "string"
+    },
     "schema": {
       "type": "string"
+    },
+    "spoke": {
+      "type": "boolean"
     },
     "state": {
       "enum": [
@@ -5147,6 +5263,12 @@ Output schema (`result`):
         "metrics"
       ],
       "type": "object"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "why_not": {
+      "type": "string"
     }
   },
   "required": [
@@ -17722,6 +17844,7 @@ Examples:
 
 - `studio melody motifs --input {song} --json` -> exit 0: the literal repeats of every pitched part, ostinatos listed apart
 - `studio melody motifs --input {song} --params {"min_notes":2} --json` -> exit 2: an unknown parameter is refused (studio.usage.params)
+- `studio melody motifs --input {song} --params {"start":"1:1"} --json` -> exit 2: a chosen start without track is refused (studio.usage.params)
 
 Parameter schema:
 
@@ -17732,6 +17855,18 @@ Parameter schema:
     "branch": {
       "description": "branch whose head is read (--project)",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start": {
+      "description": "MG-3004: BAR:BEAT (from 1, the beat in halves, e.g. 1:4.5) where the person says the motif starts; needs track",
+      "maxLength": 16,
+      "minLength": 3,
+      "type": "string"
+    },
+    "start_notes": {
+      "description": "MG-3004: notes of the chosen motif, 4 to 8 (default 4); needs start",
+      "maxLength": 1,
       "minLength": 1,
       "type": "string"
     },
@@ -17751,12 +17886,16 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "chosen": {
+      "description": "MG-3004, only with start: track, start, position, notes, pitches, static, places, relatives, relatives_truncated",
+      "type": "object"
+    },
     "figure_notes": {
       "type": "object"
     },
     "motifs": {
       "items": {
-        "description": "track, notes, pitches, tagged, places [{start, position, end, note_ids, tagged}] (two or more)",
+        "description": "track, notes, pitches, tagged, static, places [{start, position, end, note_ids, tagged, first_bar, last_bar, loop_bars, section, pickup, downbeat_bar}] (two or more), relatives [{kind transposed (semitones) or rhythm_changed (changed_onsets, changed_lengths), start, position, end, note_ids, first_bar, last_bar, loop_bars, section, pickup, downbeat_bar}] (at most 64, never counted as places), relatives_truncated",
         "type": "object"
       },
       "type": "array"
@@ -17769,7 +17908,7 @@ Output schema (`result`):
     },
     "ostinatos": {
       "items": {
-        "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged",
+        "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged, static, first_bar, last_bar, loop_bars",
         "type": "object"
       },
       "type": "array"

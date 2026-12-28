@@ -65,7 +65,7 @@ private slots:
         o.local = loopbackConfig();
         auto chain = f.build(std::move(o));
         QVERIFY(chain.ok());
-        const std::vector<std::string> layers{"validation", "audit", "private_gate", "privacy", "budget", "private_check", "adapter"};
+        const std::vector<std::string> layers{"audit", "validation", "private_gate", "privacy", "budget", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), layers);  // no new layer
         QVERIFY(chain.value()->send(simpleRequest()).ok);
         QCOMPARE(seen.size(), std::size_t(2));

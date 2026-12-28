@@ -63,7 +63,7 @@ description: "Task list for MG-4170: a replay notices a different tool result"
 - [X] T020 [US1] In `ReplayProvider::send` in src/ai/consent/audit.cpp add the clause of contracts/request-fingerprint.md to both messages when an answer served earlier was redacted (done: the message is checked by test_audit and core.mg4170_replay_tool_results, both passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
 - [X] T021 [P] Say in docs/guides/ai-composer.md ("Transcripts and replay") and docs/cli/README.md (replay file) that a redacted recording can stop a replay on an unchanged song (done: docs/guides/ai-composer.md:1239-1242 "Transcripts and replay" and docs/cli/README.md:4849-4850 say it, commit 5a446791c7)
 - [X] T022 Build and run the regex of quickstart.md; save the log (done: the 6 tests of the quickstart regex passed: docs.audit_fields at fd41692173 (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-rerun3-fd41692173.log), the other 5 in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
-- [ ] T023 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4170-tool-blamed-after-redaction.patch in a build of its own: test_audit and core.mg4170_replay_tool_results are red; save the log
+- [x] T023 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4170-tool-blamed-after-redaction.patch in a build of its own: test_audit and core.mg4170_replay_tool_results are red; save the log (ticked from C:/GIT/MidiGenesis-tmp/slot4-next/plbatch1-4170-test.log, 2026-12-26 at 432cb8db7c: both red; green without the fault before and after, plbatch1-start-test.log, plbatch1-end-test.log)
 
 ## Dependencies
 
@@ -78,3 +78,7 @@ description: "Task list for MG-4170: a replay notices a different tool result"
 ## Implementation Strategy
 
 US1 is the MVP (the fault); US2 and US3 land in the same change.
+
+## Gate 4c review (2026-12-25)
+
+- T023 stays open: the plant log group-logs/g1/plant-4170-tool-blamed-after-redaction.log ran only core.mg4170_replay_tool_results (red), not test_audit.

@@ -51,6 +51,11 @@ std::vector<Diagnostic> pickupDiagnostics(const Document& doc, const Arrangement
         d.path = "/themes/" + std::to_string(i) + "/pickup";
         d.location = t.loc;
         d.hint = "write PICKUP " + t.pickup->toString() + " before the sections, so that the song starts with the upbeat";
+        if (const auto start = tl.barStart(1); start.ok()) {  // MG-4024: only the first time, however often the theme plays
+            d.place = WarningPlace{};
+            d.place->tick = start.value();
+            d.place->places = 1;
+        }
         out.push_back(std::move(d));
     }
     return out;

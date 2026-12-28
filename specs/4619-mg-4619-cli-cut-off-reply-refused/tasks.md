@@ -74,7 +74,7 @@ Goal: FR-008, FR-010 (FR-011 is in Phase 2). Independent test: `ctest -R "proof_
 
 - [ ] T027 Owner-text gate: list every changed user-visible sentence in the diff (`git diff main -- src`) and match it to T1-T6 in spec.md. Any other sentence is removed or gets an FR. Report T1-T6 as "waits for the owner's yes" in the hand-off. No AI-sent text changed
 - [x] T028 [P] Regression of R174's "none needed" rows: `ctest -R "proof_e_flow|factory_run_check|role_output_budget_check|role_fallback_check|role_loop_resume_check|mg4048_verb_reply_refused|proof_e_gui|claude_cli_flags|claude_cli_invoker|claude_cli_mg4067_reply_kept|factory_cli_route"` green (`cli.factory_cli_route` holds `factory_truncated_empty.jsonl` as `truncated`, FR-002) (ticked by hand from MidiGenesis-tmp/t1-build-logs/cutoff-targeted1.log, spec-handover/mg-4619/green.log and P<n>.log)
-- [ ] T029 Plant run: apply each of P1-P13 and P11b from `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4619/` in turn, run its named test, record red (test name and failing line), and revert. Save the results beside the patches. All 14 must go red
+- [x] T029 Plant run: apply each of P1-P13 and P11b from `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4619/` in turn, run its named test, record red (test name and failing line), and revert. Save the results beside the patches. All 14 must go red (ticked from the test logs P1.log to P11b.log and P13.log of 2026-12-24 there, each with its named test red, and P12-2026-12-26.log at 432cb8db7c: test_verb_reply_kept cutOffWriteNotResent red. The P12.log of 2026-12-24 was green: the test did not count the sends then)
 - [ ] T030 Final targeted run (cycle-time rule 2) after the last `git merge main`: (a) this feature's tests `ctest --preset agent-ninja-release -R "claude_cli_stream|verb_reply_kept|claude_cli_studio_route|proof_e_flow|factory_run_check|role_tool_use_check"`, (b) the touched areas' suites (src/gui, src/qt, src/orchestration, src/ai tests and the studio suite), (c) `ctest --preset agent-ninja-product`, because tests/ and the fixtures change
 - [ ] T031 Ledger: a wording note on MG-4619's acceptance ("same normalizeResponse" → the API route's refusal at the verb route; research.md D3), through `mg_ledger wording`
 
@@ -113,3 +113,7 @@ then the polish phase. One commit per logical step.
 | P11b | FR-011 | drop `None` from the final-turn check (toolloop.cpp:304) | role_tool_use_check no-stop final turn |
 | P12 | FR-012 | resend once on `route.cli.reply_cut_off` (brief_editor.cpp dispatcher) | test_verb_reply_kept `cutOffWriteNotResent` (`programStarts()` 1) |
 | P13 | FR-013 | write the reply text into the call record | test_claude_cli_studio_route no-text record check (marker search over the record line) |
+
+## Gate 4c review (2026-12-25)
+
+- T005, T019, T027, T029-T031 stay open: owner texts T1-T6 wait for the owner's yes (checklist CHK017/CHK019 too), the plant run and final targeted run are not recorded, the ledger wording note is not written.

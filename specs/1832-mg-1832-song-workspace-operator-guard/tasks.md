@@ -36,7 +36,7 @@ deleted; (c) the alternative branch not exported → its head hash is missing; (
 
 ## Phase 4: Polish
 
-- [ ] T005 Re-configure, build `mg_qt_tests`, run the feature regex and the reruns; apply planted faults (a)-(d) one at
+- [x] T005 Re-configure, build `mg_qt_tests`, run the feature regex and the reruns; apply planted faults (a)-(d) one at (ticked 2026-12-26 from the logs, confirmed by the outside reader's second look (closeout-gate8-reader.md, Second look): green, gate 8, MG-1807 run 20261226T203601Z at c2fe184ad3: "Test #4908: test_workspace_archive_import ... Passed", "Test #4909: workspace.archive_cross_machine_roundtrip ... Passed"; red with planted (a) and (d), integration check join-r2/g8b at c2fe184ad3, p33-1832-a-missing-default-1.log and p33-1832-d-range-accepts-0.log: "Test #4909: workspace.archive_cross_machine_roundtrip ...***Failed", "FAIL!  : TestWorkspaceArchiveImport::missingSchemaVersionRefused() 'r.error().message.find(says) != std::string::npos' returned FALSE"; green again in p33-clean.log ("Test #4909: workspace.archive_cross_machine_roundtrip ... Passed"); (b) and (c) have no product line to plant)
   a time (in a scratch copy, never committed) and confirm each fails; add the honesty-reasons entry
   (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`. If the
   check finds a real fault, fix it in a scoped change and note it here.
@@ -61,3 +61,7 @@ T001 → T002 → T003 → T004 → T005 (one test file).
 ## Implementation strategy
 
 Both stories in one pass; test-only unless a fault appears.
+
+## Gate 4c review (2026-12-25)
+
+- T005 open: the tests passed in gate 4c, but planted fault (d) (zero accepted) was never shown red (masked by archive.cpp:308), so 'confirm each fails' is not met; the reader must judge whether (d) is waived.

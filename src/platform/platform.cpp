@@ -2,6 +2,7 @@
 // portable steps of the atomic writer and the bounded reader (MG-1025).
 #include "midigenesis/core/platform.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <chrono>
@@ -10,6 +11,7 @@
 #include <random>
 #include <system_error>
 #include <thread>
+#include <utility>
 
 namespace mg::platform {
 
@@ -179,6 +181,10 @@ unsigned long currentProcessId();
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys);
 // Flushes the existing file `path` to the device. 0 ok, 3 open, flush or close failed (MG-1282).
 int flushFileDurably(const std::filesystem::path& path, std::string& sys);
+// How a file stands (Windows): Held also when it is free at this moment, because the step before failed for some reason; Refused:
+// read-only, or the right is missing. A folder: Held while a file in it is open, else Free.
+enum class Standing { Missing, Refused, Free, Held };
+Standing standingOf(const std::filesystem::path& path);
 // Replaces `target` with `tmp`. 0 ok, 1 replace failed (tmp still there), 2 replaced but the folder flush failed.
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
 // Flushes a file's naming to the device after it was renamed or linked (MG-1282). 0 ok or not supported by this disk,
@@ -198,6 +204,46 @@ void noteFlush(int kind) { flushCounts[kind].fetch_add(1, std::memory_order_rela
 std::atomic<bool> plainOnly{false};
 bool plainFlushOnly() { return plainOnly.load(std::memory_order_relaxed); }
 }  // namespace detail
+
+namespace {
+thread_local std::chrono::milliseconds heldFileWait{2500};
+}  // namespace
+
+std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit) { return std::exchange(heldFileWait, limit); }
+
+bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::function<bool()>& step) {
+    using Clock = std::chrono::steady_clock;
+    using std::chrono::milliseconds;
+    if (step()) return true;
+    if constexpr (!kWindows) return false;
+    const auto start = Clock::now();
+    bool wasHeld = false;
+    for (milliseconds pause{1};; pause = std::min(pause * 2, milliseconds(50))) {
+        bool held = false, there = false, refused = false;
+        for (const auto& f : files) {
+            const detail::Standing s = detail::standingOf(f);
+            held = held || s == detail::Standing::Held;
+            there = there || s != detail::Standing::Missing;
+            refused = refused || s == detail::Standing::Refused;
+        }
+        held = held && !refused;
+        // A hold can end between the try and the look: then the limit of a hold still counts for one more try.
+        const milliseconds limit = held || (there && wasHeld) ? heldFileWait : there ? std::min(heldFileWait, milliseconds(31)) : milliseconds(0);
+        wasHeld = held;
+        const auto left = std::chrono::duration_cast<milliseconds>(limit - (Clock::now() - start));
+        if (left.count() <= 0) return false;
+        std::this_thread::sleep_for(std::min(pause, left));
+        if (step()) return true;
+    }
+}
+
+mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to) {
+    const HeldFileWait limit(std::max(heldFileWait, std::chrono::milliseconds(1000)));
+    std::error_code ec;
+    if (tryWhileHeld({from}, [&] { std::filesystem::rename(from, to, ec); return !ec; })) return mg::okStatus();
+    const std::u8string held = heldFile(from).filename().u8string();
+    return mg::Status::fail("io.rename", held.empty() ? ec.message() : "another program has " + std::string(held.begin(), held.end()) + " open");
+}
 
 DurableFlushCounts durableFlushCounts() {
     DurableFlushCounts c;
@@ -368,13 +414,26 @@ mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size
     using R = mg::Result<std::string>;
     const std::string where = nativeUtf8(path);
     std::error_code ec;
-    const auto size = fs::file_size(path, ec);
+    std::uintmax_t size = fs::file_size(path, ec);
     if (ec) return R::fail("io.not_found", withSystem("cannot read '" + where + "'", ec.message()));
     if (fs::is_directory(path, ec)) return R::fail("io.not_found", "cannot read '" + where + "': not a regular file");
     if (size > maxBytes)
         return R::fail("io.too_large", "'" + where + "' is larger than " + std::to_string(maxBytes) + " bytes");
-    std::ifstream in(path, std::ios::binary);
-    if (!in) return R::fail("io.open", "cannot open '" + where + "'");
+    std::ifstream in;
+    int tries = 0;
+    const bool open = tryWhileHeld({path}, [&] {
+        ++tries;
+        in.clear();
+        in.open(path, std::ios::binary);
+        return static_cast<bool>(in);
+    });
+    if (!open) return R::fail("io.open", withSystem("cannot open '" + where + "'", heldFile(path).empty() ? std::string() : std::string(kHeldText)));
+    if (tries > 1) {  // MG-5245: the file may be a new one after the wait
+        size = static_cast<std::uintmax_t>(in.seekg(0, std::ios::end).tellg());
+        in.seekg(0);
+        if (!in) return R::fail("io.read", "short read on '" + where + "'");
+        if (size > maxBytes) return R::fail("io.too_large", "'" + where + "' is larger than " + std::to_string(maxBytes) + " bytes");
+    }
     std::string s(static_cast<std::size_t>(size), '\0');
     if (size) in.read(s.data(), static_cast<std::streamsize>(size));
     if (!in && size) return R::fail("io.read", "short read on '" + where + "'");
@@ -392,6 +451,85 @@ std::string compilerDescription() {
 #else
     return "unknown";
 #endif
+}
+
+// MG-4848: the part of the stop key that is the same everywhere. Only lock-free atomics are touched in pressed().
+namespace {
+std::atomic<std::atomic<bool>*> keyStop{nullptr};  // null: no key is held
+std::atomic<const std::string*> keyFirst{nullptr}, keySecond{nullptr};
+std::atomic<bool> keyAsked{false}, keyEnd{false};
+std::atomic<int> keyBusy{0};        // handlers at work; the key's object waits for them before it goes
+std::atomic<long long> keyLast{0};  // when Ctrl+C came last, in milliseconds
+static_assert(std::atomic<bool>::is_always_lock_free && std::atomic<const std::string*>::is_always_lock_free &&
+              std::atomic<int>::is_always_lock_free && std::atomic<long long>::is_always_lock_free);
+}  // namespace
+
+std::atomic<long long> StopKey::groups_[64];
+
+StopKey::StopKey(std::atomic<bool>& stop, std::string first, std::string second)
+    : first_(std::move(first) + "\n"), second_(std::move(second) + "\n") {
+    std::atomic<bool>* none = nullptr;
+    if (!keyStop.compare_exchange_strong(none, &stop)) return;
+    mine_ = true;
+    keyAsked = false;
+    keyEnd = false;
+    keyFirst = &first_;
+    keySecond = &second_;
+    listen(true);
+}
+
+StopKey::~StopKey() {
+    if (!mine_) return;
+    keyStop = nullptr;  // first: a handler that waits for the end of the work goes on
+    listen(false);
+    while (keyBusy.load() > 0) std::this_thread::yield();
+}
+
+bool StopKey::asked() { return keyStop.load() && keyAsked; }
+bool StopKey::endNow() { return keyStop.load() && keyEnd; }
+
+bool StopKey::holdGroup(long long pid) {
+    for (auto& g : groups_) {
+        long long none = 0;
+        if (pid > 0 && g.compare_exchange_strong(none, pid)) return true;
+    }
+    return false;
+}
+
+void StopKey::releaseGroup(long long pid) {
+    for (auto& g : groups_) {
+        long long held = pid;
+        if (pid > 0 && g.compare_exchange_strong(held, 0)) return;
+    }
+}
+
+void StopKey::pressed(Press press) {
+    ++keyBusy;
+    if (std::atomic<bool>* stop = keyStop.load()) take(press, *stop);
+    --keyBusy;
+}
+
+void StopKey::take(Press press, std::atomic<bool>& stop) {
+    if (press == Press::Key) {  // a key that is held down comes again and again: one press
+        const long long now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        if (now - keyLast.exchange(now) < 1000 && keyAsked) return;
+    }
+    if (keyEnd) {
+        if (press == Press::Close) return;
+        quit();
+    }
+    const bool end = keyAsked.exchange(true) || press != Press::Key;
+    stop.store(true);
+    if (end) {
+        keyEnd = true;
+        quitLater();
+    }
+    const std::string* text = end ? keySecond.load() : keyFirst.load();
+    say(text->data(), text->size());
+}
+
+void StopKey::timeIsUp() {
+    if (endNow()) quit();
 }
 
 }  // namespace mg::platform

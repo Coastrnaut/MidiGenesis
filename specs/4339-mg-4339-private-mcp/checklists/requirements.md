@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-001: SC-001/002; FR-002: US2; FR-003: US2-2 and SC-001; FR-004: SC-003; FR-005: US1-4; FR-006: US1-3.
 - [x] User scenarios cover primary flows -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): A connected song, a mark set meanwhile, a folder of plan files, an open session.
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; its tests are not in gate 1's log
+- [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; its tests are not in gate 1's log (gate 4c review 2026-12-25: second look: met, private.route.r12_song, r12_song_states and r12_files passed in gate 4c and each PF was seen red (T008))
 - [x] No implementation details leak into specification -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): As the first box.
 
 ## Notes

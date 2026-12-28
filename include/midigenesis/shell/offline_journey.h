@@ -4,7 +4,8 @@
 // song, generate offline, play, save, export MIDI. Each step names its surface, its control (objectName, for the GUI
 // window walk), its keyboard path as a catalogue id (the IA catalogue, resources/ux/ia-catalogue.json, is the single
 // source of key text) or a start item id, further key parts typed in the surface the previous step opened, the spoken
-// name and the words announced when it finishes. No step contacts a provider or asks for consent. Qt-free, no I/O.
+// name and the opening words of what the studio says when it finishes. No step contacts a provider or asks for consent.
+// Qt-free, no I/O. tests/gui/test_offline_journey_window.cpp walks the table in the real window.
 // Contract: specs/2422-mg-2422-extends-mg-292-provider-studio-ux/contracts/offline-journey.md.
 #include <string>
 #include <string_view>
@@ -26,7 +27,7 @@ struct JourneyStep {
     bool focusOnly = false;  // read where the previous step left focus: its path is checked but counts no action
     char accessKey = 0;      // the step's own Alt access key (start items), 0 when none
     std::string spokenName;    // accessible name
-    std::string announcement;  // words announced when the step finishes (no song content, paths or provider text)
+    std::string announcement;  // opening words announced when the step finishes (no song content, paths or provider text)
 };
 
 struct JourneyVerdict {

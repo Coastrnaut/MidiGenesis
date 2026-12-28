@@ -3,6 +3,36 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "analyze-no-chords-mg4739",
+      "programs": [
+        "analyze_no_chords_mg4739.cmake"
+      ],
+      "reason": "MG-4739. A command that fails or a chord fit that differs from the expected block ends the script with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "chart-warnings-mg4575-mg4576",
+      "programs": [
+        "chart_warnings_place.cmake",
+        "range_before_render.cmake"
+      ],
+      "reason": "MG-4575 and MG-4576. A wrong exit code, a missing or changed warning, a changed MIDI hash or count, or too few charts ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
+    },
+    {
+      "id": "worktree-songs-mg4730",
+      "programs": [
+        "unindexed_songs.cmake",
+        "worktree_songs.cmake"
+      ],
+      "reason": "MG-4730. Every failed check is collected, and one or more of them ends the script with message(FATAL_ERROR) and the list (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "build-token-queue-mg4906",
+      "programs": [
+        "build_token_queue_test.cmake"
+      ],
+      "reason": "MG-4906. The first case that fails ends the script with message(FATAL_ERROR) (non-zero exit); the line build token queue: OK with the number of cases is the last line and differs from the lines of the single cases."
+    },
+    {
       "id": "dispositions-note-mg4203",
       "programs": [
         "dispositions_note.cmake"
@@ -97,6 +127,13 @@
         "song_backup.cmake"
       ],
       "reason": "MG-1836 guarded worktree cleanup on a temporary git repository. A wrong exit code, a missing MISSING or REFUSED line, a worktree removed or changed when it must stay, a worktree kept when it must go, or a backup that changed is collected and ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
+    },
+    {
+      "id": "promise-texts-t1-parts",
+      "programs": [
+        "promise_texts.cmake"
+      ],
+      "reason": "MG-4465, MG-4573, MG-4535, MG-4574 and MG-4462 user-facing promise texts in the docs. A text that is missing, there fewer times than wanted, or still there when it must be gone, or an unknown check name, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end, after every text of the check was found."
     },
     {
       "id": "mgl-import-abc-end-mg4063",
@@ -209,6 +246,14 @@
         "factory_marks.cmake"
       ],
       "reason": "MG-4188 cli.factory_marks and cli.factory_marks_planted through midigenesis factory record init, post, rebuild and status on mock song folders. A failed command, a missing remark or warning line, a wrong post.json entry, a rebuild event without the entry, a status without the song lines or the run total, a remark that changes the exit code or state, or a remarks list for a song without remarks ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every expectation must miss on the twins without the marks or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "factory-endcheck-song-usage-mg1333-mg1378",
+      "programs": [
+        "factory_endcheck.cmake",
+        "factory_song_usage.cmake"
+      ],
+      "reason": "MG-1333 factory endcheck and MG-1378 factory song-usage CLI drivers on a synthetic mock run (nothing is sent). Each case checks the exit code and the printed text, and the first one that differs ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the script's last statement, so the pattern adds nothing to the exit code."
     },
     {
       "id": "network-census-mg3303",
@@ -1575,6 +1620,42 @@
       "reason": "MG-4425 old build trees. The script plants one work folder for each rule, counts every check that fails and hands the count to finish(), which ends with message(FATAL_ERROR) when it is not 0; the OK line is printed last and only without a failure."
     },
     {
+      "id": "g15-analyze-reports",
+      "programs": [
+        "analyze_reports_g15.cmake"
+      ],
+      "reason": "MG-3043, MG-3045, MG-3042, MG-3000, MG-3027, MG-3003 and MG-3041 analyze reports. A failed command, a report value that differs from the planted one, a report shown with --all, byRole without --by-role or a changed project file ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
+    },
+    {
+      "id": "g15-localize-change-mg2416",
+      "programs": [
+        "localize_change_mg2416.cmake"
+      ],
+      "reason": "MG-2416 change localization through metric_tool localize-change. A failed compile or command, a changed-bar list, ranking, region or added-note count other than the planted one, an unknown metric that is not refused, or a changed project ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
+    },
+    {
+      "id": "g15-song-context-mg3000",
+      "match": "analysis\\.song_context_.*",
+      "reason": "MG-3000 song_context_check on mg_core_tests: planted songs with known counts; each case prints `song_context_check <case>: OK` only after every check of the case passed, and a failed check returns non-zero before that line."
+    },
+    {
+      "id": "g15-motif-reference-mg3003",
+      "match": "analysis\\.motif_reference_.*",
+      "reason": "MG-3003 motif_reference_check on mg_core_tests: planted melodies with a known reference cell and theme; each case prints `motif_reference_check <case>: OK` only after every check of the case passed, and a failed check returns non-zero before that line."
+    },
+    {
+      "id": "g15-motif-details-check-mg3004",
+      "match": "analysis\\.motif_details_.*",
+      "reason": "MG-3004 motif_details_check on mg_core_tests: planted melodies with known places and relatives; each case prints `motif_details_check <case>: OK` only after every check of the case passed, and a failed check returns non-zero before that line."
+    },
+    {
+      "id": "g15-motif-details-mg3004",
+      "programs": [
+        "studio_melody_motifs_details.cmake"
+      ],
+      "reason": "MG-3004 motif details. Any failed check is counted, and a count above zero ends the script with message(FATAL_ERROR) before the OK line; the OK line is its last command."
+    },
+    {
       "id": "gate2-markov-compare-mg2288",
       "programs": [
         "analyze_markov_compare_mg2288.cmake"
@@ -1637,6 +1718,39 @@
         "mg_evidence_spend_reconcile_test.exe"
       ],
       "reason": "MG-1336 backlog.cap_0050.ac01..ac04. Each failed check prints FAIL and the program returns 1 after 'spend_reconcile_test <case>: N failure(s)'; the OK line is printed only when every report cell equals the test's own answer key and every planted reconciler is caught."
+    },
+    {
+      "id": "group16-midi-import-e2e",
+      "programs": [
+        "midi_import_part_e2e.cmake"
+      ],
+      "reason": "Group 16 part A (cli.g16_midi_import_e2e: MG-1606, MG-4264) through midigenesis_ws: a wrong exit code, a missing or repeated warning line, a wrong part count or name, an import reply that does not name the tracks left out, a compose that is not killed at its first stored write, or a song that changes main or its exported bytes after the stop ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed."
+    },
+    {
+      "id": "group16-import-zip-refused-mg1607",
+      "programs": [
+        "import_zip_refused.cmake"
+      ],
+      "reason": "MG-1607 US1 (backlog.cap_0222.ac01): a zip import that does not exit 2, an answer without ws.import.zip or 'unzip it', a refused import that leaves a new folder, or a song beside it whose bytes change ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every archive name was refused."
+    },
+    {
+      "id": "group16-generate-export-e2e",
+      "programs": [
+        "generate_export_part_e2e.cmake"
+      ],
+      "reason": "Group 16 part B (cli.g16_generate_export_e2e: MG-2116) through midigenesis: a wrong exit code or answer, a song file without the option that differs from the bytes of before, a refused value that writes a file, a generate that is not killed at its first write into the song folder, a file left torn by the stop, or a restarted generate that writes another song ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement."
+    },
+    {
+      "id": "export-cli-production-revision-mg1786",
+      "programs": [
+        "export_cli_production_revision.cmake"
+      ],
+      "reason": "MG-1786 (backlog.cap_0299.ac02): a failed step, a headless production export whose files differ from the window's, a planted production-drop-conductor that is not caught, a note count other than revision R1's or a song file without the tempo map first fails a ps_check (tests/cmake/production_song.cmake; the script's run macro checks each exit code with it), which ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement."
+    },
+    {
+      "id": "whole-song-crossing-mg1327",
+      "match": "backlog\\.cap_0041\\.ac01_whole_song_hatching_crossing_notes",
+      "reason": "MG-1327 whole-song bench with proposal hatching and notes that start off screen (program whole_song_crossing_check on mg_core_tests). Qt-free bench with an independent geometric reference and a start-only culling plant that must fail: each failed check prints FAIL and the program returns 1 after 'whole_song_crossing_check: FAIL <n>'; the OK line is printed only when both timing rows were measured, all 17 views drew every reference note and mark, every window held a crossing note and the plant was caught with bench.missing_crossing."
     }
   ]
 }

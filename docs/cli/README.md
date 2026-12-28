@@ -298,7 +298,11 @@ The notes of MG-4187 (`chart.note.over_kit`, `chart.note.layer_skipped`, `chart.
 but never counted, so no exit code changes.
 The chart check's note `chart.note.louder_hit_lost` (MG-4221: a softer drum hit replaces a louder one at the same place) is
 listed by `studio chart check` and not printed here.
-`--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
+`--strict-warnings` makes any warning exit 5 before a file is written, except the warnings of the next two sentences.
+`--keymap MAP.json [--kit KITFILE]`, also for `chart lint`, names notes on keys that a kit does not sound; notes outside an instrument's range are named without it
+(MG-4576, [Notes out of range and silent keys](../mgl/chart.md#notes-out-of-range-and-silent-keys)); neither changes an exit code or a count. Both commands
+also name bends that fall back under a ringing note, lanes that `mute KIT` takes along and silences over 2 seconds, in the same way
+(MG-4575, [Bends that fall back, mutes and silences](../mgl/chart.md#bends-that-fall-back-mutes-and-silences)). A drum row longer than one bar that stops inside a
 bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
 (`warning chart.count.bar_steps: line 10: ...`, MG-4253). `kick-lock`, `chart lint`, `chart check --identity`, `chart-extract`,
 `chart-write`, `chart-morph`, `chart-replace`, `target` and `suggest` print the same warning; it changes no exit code. The JSON results of
@@ -744,6 +748,12 @@ not be read, does not list `--effort`, or does not list that level), before cons
 checks the arm of every run that still has a cell to send before its first position, so a refusal means no cell of any
 run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled_by_cli` or `not_requested`) and
 `effort` (the level passed, or empty).
+The plan shows the command-line hash of every call (MG-4574): each cell line of `factory plan` reads
+`cell N request_sha256 <hash> argv_sha256 <hash>  <title>` (`argv_sha256 -` for a mock arm), followed by cell 1's command
+line, one argument per line, and both are part of the plan that `factory consent` approves. A send with another command line
+is refused with `factory.argv_mismatch` (exit 4) before Claude Code starts; read the plan and approve it again. A `cli` run
+folder planned before command lines were pinned is refused with `factory.plan_without_argv` (exit 4); plan it again in a new
+run folder.
 A `cli` run starts only
 when Claude Code's `--help` lists every flag the calls need. The help is read a second time if the first read fails. If
 both fail, the help saved from the last full read of the same program and version is used. A flag that none of these
@@ -771,6 +781,14 @@ and for the CLI route consent and a fresh usage reading: a reading is typed in w
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
 refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
+For the CLI route these checks are made again after the usage reading. On every route no song starts while another one's reply
+has come but its record isn't finished.
+
+**Stop with Ctrl+C** (MG-4848): one press works like `factory stop`, but leaves no `STOP` file. No further song starts, the songs under
+way are finished and stored, and the command ends with exit code 5 (`factory.stop_asked`). A second press at least a second later, Ctrl+Break or closing
+the console ends Claude Code and the command at once; a song under way whose whole answer has not come is then recorded as uncertain
+(`cli.ended_now`), because it may have been charged. The same `factory run` or `factory interleave` goes on with the songs that have no
+attempt yet; only `factory rerun` sends an uncertain or refused song. The same `factory rerun` sends its song again. A run started with `--detach` has no console: use `factory stop`.
 
 **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
 sending to Anthropic. To stop it, run `factory stop` with its run folder.
@@ -892,6 +910,16 @@ environment the sends get, input closed, stopped after 90 s) and reads its two l
 figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
 unchanged except the stop moved to 100% (MG-3907): weekly at 100% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
 pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
+A song starts only when the usage left can finish it (MG-4573): before each send the runner adds one song's estimated use, for
+this song and for each song still going, to the figure, and when that reaches the limit (five-hour: the arm's pause limit;
+weekly: 100%) it starts nothing. The estimate is the largest use of one song so far in this run folder and arm (a song's
+reading after it minus its reading before it; songs without a settled reading after them are left out), or, before any such
+song, the arm's optional `usage_points_per_song` (0.1..100, part of the plan the person approves); with neither, only the
+figure is checked as above. The refusal is `factory.usage_headroom_five_hour` (paused, exit code 4) or
+`factory.usage_headroom_weekly` (stopped, exit code 5); with `--wait-for-reset` the run waits for the reset as for a limit.
+The line, `factory status` and one `usage_headroom` event in `events.log` say, for example, "five-hour usage 93% + about 4
+points for one song (the largest use of one song so far) would pass the limit 95%; cell 3 was not started; nothing was sent".
+No option starts a refused song; a higher limit needs a new plan and a new consent.
 A reply's own rate-limit event (MG-3929; statuses as in the Agent SDK reference, SDKRateLimitEvent): `allowed` and
 `allowed_warning` go by the percentage; `rejected` for the weekly window stops the run (`cli.usage.weekly_stop`), for the
 five-hour window pauses it until the reset (`cli.usage.five_hour_pause`); an unknown or missing status gives no reading
@@ -938,6 +966,10 @@ as `usage-raw-<at>.txt` beside `usage-log.jsonl` (at most 64 KiB, e-mail address
 strings as `[token]`), names it in that log line (`raw_file`), tries again after 3, 30 and 60 seconds (each try its own log line with its reason), and only then pauses
 with `factory.usage_unknown`, the pause message naming the kept file. An API-key refusal is not retried. Reads of the
 report on one machine take turns (a lock file in the temporary folder), so two runs reading at once both get readings.
+A program that is ended while it takes the turn can leave an empty lock file; on Windows the next run takes it over when it
+is 10 seconds old and no program holds it, on Linux and macOS a person removes it when no run is reading:
+`midigenesis-claude-usage.lock` or `midigenesis-claude-usage-shared.lock` in that folder, with 0 bytes (MG-5236). A run that has waited 5 seconds
+for another reading says so in one line on the error output and names the lock file.
 The studio's own readings keep no text. The studio's factory view writes such a reading to the run's `usage.json` the
 same way (MG-3770), and the runner reads a typed `usage.json` with `five_hour_reported` false as weekly-only.
 
@@ -974,6 +1006,44 @@ with `--json` also `answered_after_safety_stop_cells` and `safety_stop_unknown_c
 before. `mg_evidence backend-check` reads the same mark as `safety_stop_group` on a cell record and refuses a unit that mixes
 such cells with others (`backend_check.safety_pooled`) unless the unit says `"safety_stop_group": "included"`. Research's
 own scripts read these counts; they are not part of the product.
+
+#### Song factory: reported tokens per song (MG-1378)
+
+```text
+midigenesis factory song-usage --run DIR [--json]   (one line per planned cell, in cell order)
+```
+
+Each line reads `cell N attempts A reported R missing M input S|- output S|- reasoning S|- (K of A) complete|incomplete`.
+The figures are the sums of the attempts whose usage was reported; an attempt that reported no usage, has no usage block or
+whose record cannot be read is missing for every figure (`-` when no attempt reported it), never 0. Reasoning tokens come
+only from the provider's own breakdown, which the runner records as `usage.reasoning_tokens` (records written before this
+field have none, so their reasoning is missing). `--json` gives `mg.factory.song_usage/1`: per song `input_tokens`,
+`output_tokens` and `reasoning_tokens` as `{sum, attempts, origin: "reported"}` or null, `reasoning_missing`,
+`mean_per_reported_attempt` (`{input_tokens, output_tokens, denominator}`, rounded down, over the reported attempts),
+`complete` and the attempt numbers in `unreadable`. It reads the run folder only. Exit 0; 2 for a usage error; 3 for
+`factory.run` (not a factory run folder).
+
+#### Song factory: the end check of a finished block (MG-1333)
+
+```text
+midigenesis factory endcheck --run DIR [--out FILE]
+```
+
+Prints one `mg.factory.endcheck/1` line: `checker`, `label`, `plan_sha256`, `route` (a mock block says `mock`), four checks
+(`options`, `attempts`, `model_pin`, `artifacts`, each `{pass, failures [{cell, attempt, code, field}]}`), the `tally` of
+every planned cell by its last attempt (`replied`, `held`, `refused`, `failed`, `uncertain`, `not_run`, `not_run_pilot` and
+`cells`) and `pass`. `options` compares each attempt record's label, assigned route, seed and request hash with the plan
+and its route identity with the other attempts and with `envelope.json`; `attempts` names a last attempt still open
+(`attempts.open`), a cell with no attempt outside an unreleased pilot or an attempt whose folder is gone
+(`attempts.missing`), a record that can't be read in a folder that is there (`attempts.unreadable`), a
+`status.tsv` row that differs from the folders (`attempts.summary_differs`) and a `start` line of `events.log` with no end
+(`attempts.event_unmatched`); `model_pin` compares the served model with the pinned one (`model.mismatch`) and refuses a
+mock record in an arm that is not mock (`model.mock_in_real_arm`); `artifacts` hashes `reply.txt` and `joined.txt` and
+compares with the recorded sha256 (`artifacts.hash_mismatch`, `artifacts.missing_file`, `artifacts.no_recorded_hash`; a
+path outside the block or naming a holdout is never hashed, `artifacts.path_refused`). Files are only hashed: the report
+holds no brief, prompt or reply text. It writes nothing in the block and takes no lock; `--out` saves the same line to a
+file outside the block. Exit 0 when every check passes, 5 when one fails (the report is printed first), 2 for
+`cli.usage`, `factory.run`, `factory.runner_busy` (a live runner holds the folder) or `factory.endcheck_out` (FILE inside DIR).
 
 #### Song factory: detach, watch and the needs-a-person list (MG-3669)
 
@@ -1020,7 +1090,11 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
   reached limit or no figures. A session limit's own reset time (`resets_at`) is waited for before the next reading; a new
   command that finds such a time in the records waits with `factory.session_limit`. In an
   interleave such a reply still ends the command; start it again with the same options, and it waits.
-- When a reading says that the login uses extra usage, the run stops (`cli.usage.extra_usage`, exit 5).
+- When a reading says that the login uses extra usage, the run stops (`cli.usage.extra_usage`, exit 5). The login's stored
+  usage hold (an extra-usage note or a usage state that cannot be read) is asked again right before each song starts, with
+  `--auto-usage` and with typed figures alike, after the check of the program: the song gets a refused attempt with the
+  hold's code and nothing is started. Extra usage stops the run (exit 5); an unreadable usage state pauses it
+  (`cli.usage.state_unreadable`, exit 4) (MG-4462, tested by `cli.factory_hold_before_start`).
 - When both figures are under their limits, the plan and the consent are checked again. A changed plan ends the run with
   `factory.plan_changed`, a consent that no longer holds with `consent.stale`; both exit 4 and nothing is sent. A consent
   holds for 24 hours: approve the same plan again with `factory consent` during a longer wait.
@@ -1169,7 +1243,8 @@ reply (`reply-1.txt` and so on) cannot be written, for example on a full disk, t
 code. The run stops before the next send with `factory.reply_unsaved` and exit code 5, also when the cell met the session limit or a
 model limit; a weekly, credit or login stop keeps its own code. Make room on the disk, take the text from
 `record.json`, and start `factory run` again: it sends only songs that were never sent. When `record.json` cannot be written
-either, the cell is uncertain and the run stops with `factory.io`.
+either, the cell is uncertain and the run stops with `factory.io`. A song that was next in line but had not started when the run was
+told to stop is `refused` with `factory.run_stopping`: nothing was sent for it, and `factory rerun --cell N` sends it.
 
 `stream.jsonl` grows while Claude Code answers, so a long song can be followed. Each time Claude Code goes on after the output limit,
 `events.log` gets a line `continuation` with its number and time.
@@ -1199,6 +1274,18 @@ stall alarm, and `status --json` gains `runner_live`. Only with no live runner d
 Unattended safeguards (MG-3675). Each lock take raises an ownership `epoch` in `runner.lock`; a stale claim is taken by a
 rename that only one runner can win, and the lock is read back before any send. A runner whose lock now names another
 owner sends nothing more, never heartbeats, removes or rewrites that lock, and stops (`factory.runner_superseded`, exit 5).
+
+A lock that another program holds open is no takeover (MG-5245). A song starts only when the lock was just read with this runner's name and was
+renewed less than 90 s ago. Otherwise no new song starts, the songs under way go on, and the runner tries again. After 5 s it says so
+(`lock_wait` and `lock_free` in `events.log`); after 120 s it stops with the file's name (`factory.lock_held`, exit 5). A lock
+that is gone stops the run at once (`factory.runner_lost`, exit 5). A song that was already booked waits in its place; when the wait is too
+long it isn't sent; make it later with Rerun, or with `factory rerun --cell N`. The folder of an attempt is made in one step before its send: when it
+is there already, another runner has started that song, and it isn't sent again (`song_taken`). When `events.log` or a
+song's folder can't be read, nobody can tell whether the next song was started before; the run waits in the same way and then stops
+(`factory.log_unreadable`, exit 5). No song starts while another program holds `consent.json`
+(`consent.unreadable`): "`{folder}\consent.json` can't be opened now, because another program has it open; nothing was sent. Start the run
+again when the file is free."
+
 `consent` also records the CLI version, the program's sha256 and the time; before each CLI send the consent must still
 match the plan, the CLI version the route reports and the running program, and be younger than the age limit
 (`--consent-max-age-hours 1..168`, default 24), or the run pauses (`consent.stale` with the reason). After each CLI send the
@@ -1225,7 +1312,7 @@ or checks the folder first, so a wrong folder is refused at once.
 The studio's **Song factory** tab (Composer) drives the same commands with the same runner and records; it is not a
 second path. **Briefs** makes, imports, checks and saves a brief pool (`factory pool`, never overwriting a file);
 **Sheets** shows each brief's exact outbound text; **Run** chooses the arm and pool files, makes the plan (Alt+M, as
-`factory plan`), approves that plan once (Alt+R, as `factory consent`), takes the usage reading (Alt+U), starts
+`factory plan`), approves that plan once (Alt+W, as `factory consent`), takes the usage reading (Alt+U), starts
 (Alt+B), pauses (Alt+S), continues (Alt+C), stops (Alt+O) and reruns one held, failed, refused or uncertain cell on
 request (Alt+I, as `factory rerun`), with per-cell state, code, next action and tokens; **Songs** lists the song folders,
 records listening notes and decisions and rebuilds the MIDI. Nothing is sent before the approval on a guarded route, and
@@ -2686,6 +2773,19 @@ still use the full score. Omit the selector for automatic lead detection.
 (playability findings) with each section-end fill listed apart as a fill intent (`fill_intents`: track, bar,
 section, reason `toms` or `density`, hits, the other bars' mean) and every finding marked `in_fill` when it lies in a
 fill bar. A fill is never a playability problem. Without `--drums` the output is unchanged.
+`melodyChordFit` lists every melodic track with its share of note time on chord tones (`chord_tone_time`), its share of
+strong-beat notes on chord tones (`strong_beat_chord_tones`), its share in the scale, its notes and its range. When the song
+has no chords (for example an imported MIDI file), both chord shares are `null` and `reason` says `no chord map`; the other
+values stay.
+Without `--all`, `midigenesis analyze` also prints reports beside the metrics; none of them is a metric or is read by the
+CHART, a range or a score: `coverage` (each part playing, stray or silent by the bars it sounds in; MG-3043), `density`
+(note counts and sounding time in quarter-note beats per part and per section; MG-3045), `dynamics` (what carries a
+part's swell, accent steps within one part, levels within a role and across roles; MG-3042), `context` (accents and bar
+coverage per role, the key of each section read from its notes with its coverage, and the metre runs; MG-3000), `phrases`
+(the melody phrases as the phrase-length metric splits them, and the section ends where a cadence closes a phrase with or
+without a rest; MG-3027) and `motifReference` (the cell the development metrics measure against, and the theme after a
+leading intro; MG-3003). `--by-role` adds `byRole`: every catalogue metric computed on each role's parts alone, with the
+song's chords, sections, key, tempo and metre and the default rules (MG-3041); without it the output is unchanged.
 For the 200 industrial titles, `--lead-title 001` (MG-3684, industrial only, not with `--lead-lane`) takes the lane
 from the pinned lead-lane map (`resources/factory/industrial/lead-lanes.tsv`) and adds `lead_map` (title, lane, state
 mapped, unknown or absent, the map's and the original chart's sha256, and whether this chart is that original). A title
@@ -2730,7 +2830,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | Command | What it does |
 |---|---|
 | `--version [--json]` | Version; `--json` prints the build provenance as one JSON object |
-| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N \| --duration SECONDS\|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints "A;B"] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass \| --drums-follow-parts] [--drum-rules 1\|2] [--no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. For a new `--prompt` brief, an instrument the prompt names (for example "with a cello") is played by a part and printed as `prompt instrument: cello for <part>: realised (program ...)`, or with the fallback and its reason when no part can play it; a metre, tempo beat and length come from the prompt's words ("in 4/4", "waltz", "two minutes long") and a last `sources:` line says where each came from (explicit, inherited or default). Stored briefs and projects replay unchanged. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. `--duration 90` (or `1:30`) takes the nearest whole number of bars at the song's tempo and metre and prints the length it made. With `--beats dotted` a song in 6/8, 9/8 or 12/8 (from `--meter`, the profile or the prompt) has drum, bass, arpeggio and chord patterns that count dotted beats (three eighths); the project file (.mgproj) remembers it for bars made later. A .mid file does not carry the dotted counting, only the .mgproj does. Without it the patterns count every eighth, as before; in any other metre it is refused. `--instruments piano,flute` chooses the parts by whole words (an unknown word is refused with the list of known ones) and prints them with the parts that the profile keeps (its drums, bass, lead and pad). `--mood`, `--constraints`, `--layers` and `--tuning` are fields of a brief that only AI songs use: they are checked, kept in the project file and answered with a `notice:` line, and change no note. `--lyrics "'ev-ery 'night I 'dream / of 'you"` sets the lead line of the first verse to one note per syllable (hyphens split syllables, `/` splits lines, an apostrophe marks a stressed syllable, which lands on a strong beat; stress is never guessed) and prints `note: lyric:` lines with the number of syllables set and left out. Opt-in switches (off by default, stored in the project): `--reuse-theme` restates an earlier section's theme in a later section of the same type and length, re-fitting its strong beats to the new chords; `--independent-bass` keeps each bass section's rhythm with its own chord tones; `--drum-rules 2` asks the drum engines for drum rules 2 (no closed hi-hat under an open one; fewer hits below energy 0.5); 1, the default, is the pattern every stored song was made with. `--drums-follow-bass` (off by default) moves each section's kicks onto the bass onsets on the eighth-note grid (the downbeat kick stays) and prints one `note:` line per changed section with the number of kicks added or removed. `--drums-follow-parts` (off by default) goes further: bars without drums stay silent, a bar in which the bass rests gets its kicks on the chord changes, and the fill in the last bar before a section change fits the other parts (a hit on every part onset, no hit off the eighth notes where no part plays), with one `note:` line per fill. `--kick-bass` cannot be combined with either. The pad and bass guard (on for a new song, `--no-guard-pad-bass` switches it off) repairs pad and bass lines that hold one pitch too long and prints one `pad_bass_repair:` line per repaired section (section, track, bars, engine, reasons). Engines that hold notes on purpose (drones, pedal points, `ambient_texture`) are left alone, a pad is judged by its whole chord, and `--one-note-riff Bass` keeps an intended one-note part. `--kick-bass` guides each section's bass by its kick (off by default); `--bass-budget N` then keeps at most N bass notes per section and prints a `note:` line for every kick whose bass note was dropped. `--boundary-melody` (off by default) ends each section's lead line on a chord tone held to the end of the section, longer than the section's median note, and prints one `note:` line per changed section; the song and the project remember it. |
+| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N \| --duration SECONDS\|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints "A;B"] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass \| --drums-follow-parts] [--drum-rules 1\|2] [--no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]] [--boundary-melody] [--velocity-arc phrase\|section] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--velocity-arc section` shapes the loudness of every humanized part (percussion included; drums are not humanized) per section, softest in its first bar, says `velocity arc: per section` and stores the choice in the project; `phrase`, the default, is the four-bar arc of before, byte for byte; any other value is refused with exit 2 (`cli.bad_velocity_arc`, MG-2116). `--prompt` uses the offline rule-based planner. For a new `--prompt` brief, an instrument the prompt names (for example "with a cello") is played by a part and printed as `prompt instrument: cello for <part>: realised (program ...)`, or with the fallback and its reason when no part can play it; a metre, tempo beat and length come from the prompt's words ("in 4/4", "waltz", "two minutes long") and a last `sources:` line says where each came from (explicit, inherited or default). Stored briefs and projects replay unchanged. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. `--duration 90` (or `1:30`) takes the nearest whole number of bars at the song's tempo and metre and prints the length it made. With `--beats dotted` a song in 6/8, 9/8 or 12/8 (from `--meter`, the profile or the prompt) has drum, bass, arpeggio and chord patterns that count dotted beats (three eighths); the project file (.mgproj) remembers it for bars made later. A .mid file does not carry the dotted counting, only the .mgproj does. Without it the patterns count every eighth, as before; in any other metre it is refused. `--instruments piano,flute` chooses the parts by whole words (an unknown word is refused with the list of known ones) and prints them with the parts that the profile keeps (its drums, bass, lead and pad). `--mood`, `--constraints`, `--layers` and `--tuning` are fields of a brief that only AI songs use: they are checked, kept in the project file and answered with a `notice:` line, and change no note. `--lyrics "'ev-ery 'night I 'dream / of 'you"` sets the lead line of the first verse to one note per syllable (hyphens split syllables, `/` splits lines, an apostrophe marks a stressed syllable, which lands on a strong beat; stress is never guessed) and prints `note: lyric:` lines with the number of syllables set and left out. Opt-in switches (off by default, stored in the project): `--reuse-theme` restates an earlier section's theme in a later section of the same type and length, re-fitting its strong beats to the new chords; `--independent-bass` keeps each bass section's rhythm with its own chord tones; `--drum-rules 2` asks the drum engines for drum rules 2 (no closed hi-hat under an open one; fewer hits below energy 0.5); 1, the default, is the pattern every stored song was made with. `--drums-follow-bass` (off by default) moves each section's kicks onto the bass onsets on the eighth-note grid (the downbeat kick stays) and prints one `note:` line per changed section with the number of kicks added or removed. `--drums-follow-parts` (off by default) goes further: bars without drums stay silent, a bar in which the bass rests gets its kicks on the chord changes, and the fill in the last bar before a section change fits the other parts (a hit on every part onset, no hit off the eighth notes where no part plays), with one `note:` line per fill. `--kick-bass` cannot be combined with either. The pad and bass guard (on for a new song, `--no-guard-pad-bass` switches it off) repairs pad and bass lines that hold one pitch too long and prints one `pad_bass_repair:` line per repaired section (section, track, bars, engine, reasons). Engines that hold notes on purpose (drones, pedal points, `ambient_texture`) are left alone, a pad is judged by its whole chord, and `--one-note-riff Bass` keeps an intended one-note part. `--kick-bass` guides each section's bass by its kick (off by default); `--bass-budget N` then keeps at most N bass notes per section and prints a `note:` line for every kick whose bass note was dropped. `--boundary-melody` (off by default) ends each section's lead line on a chord tone held to the end of the section, longer than the section's median note, and prints one `note:` line per changed section; the song and the project remember it. |
 | `additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]` | Compares one additive drum request (eighth-note unit) under two groupings of the same bar, for example 3+2+2 and 2+2+3 in 7/8: for each role (kick, snare, hats) the stated places, the places read from the notes and whether they agree, the counts read from the notes (kicks, kick accents, snares, hats, hat accents) and the roles that differ. `--hats-per-unit` sets the hats' density apart from the unit. `--out FOLDER` also writes both versions as MIDI files (`additive-3-2-2.mid`, ...) to hear side by side. Exit 0 when every role is as stated, 1 if not, 2 for a malformed option (`--bars 2x`, a word), 3 when a file cannot be written, 5 for bad groupings, bars or hats. |
 | `beat-feel FILE.mgproj\|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R \| --regions A-B:R[,...]] --out FILE.mgproj\|FILE.mid` | One track's feel; every other track stays as it was. `--delay-beats 1 --delay-ms 30` plays the track's downbeats 30 ms late (0..60 ms, converted at the tempo there); `--swing R` (0.5..0.75) moves the off-beat eighths. A note is either delayed or swung, never both. Locked notes, notes that sound in locked bars and notes that would move into them stay, and the command says so ([locks](#locks)). `--regions 1-4:0.6,5-8:0.66` swings bar regions on their own and prints each region as done or not done with the reason (overlaps an earlier region, nothing to swing, bad ratio). Exit 2 for a malformed option or `--swing` with `--regions`, 5 for a refused value or an unknown or locked track. |
 | `bass-lag FILE.mgproj\|FILE.mid --bass NAME --drums NAME [--window TICKS]` | How late the bass plays against the kick: each bass note is matched to the latest kick at or before it within the window (default a quarter of the beat). Prints the matched notes and the offsets, and `constant lag: N ticks (M ms)` when the bass is late by the same amount everywhere, else `constant lag: none`. |
@@ -2787,7 +2887,7 @@ different: they refuse an existing target.
 
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
 `lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr,
-and so is a part that the score lists and has no music for.
+and so is a part that the score lists and has no music for (`score-check --json` lists it under `not_read` as `part_missing`).
 
 ### Locks
 
@@ -3317,6 +3417,16 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 | `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
 | `import.too_long` | at most 1024 bars (the MGL section limit) |
 
+`midigenesis_ws import` names in the same line form, one line each, a channel that changes to another instrument after
+its first note (`import.channel_instrument_change`, value `instrument <old> -> <new>`, 1-based, in any file format): the
+notes of that channel stay in one part, which keeps the change. A format 0 file gives one part per channel, named
+`<track name> ch<channel>` (MG-1606).
+
+A zip archive (a file that starts with the zip signature, whatever its name, `.mxl` included) is refused before anything
+is made, with exit 2 and `ws.import.zip`: unzip it and import each `.mid`, `.musicxml`, `.mgproj` or `.mgl` file; a
+`.mgarchive` opens with `midigenesis_ws restore`. A limit error gives the value and the limit with units, for example
+`render lasts 1250 seconds, limit 1200 seconds` (MG-1607).
+
 The other `midigenesis` commands that read a song file (`render`, `analyze` and the rest) print the same warnings on the
 error output, one line each: the line above after `warning `, every other import warning as `warning [<code>] <message>`
 (for example `import.meta_unsupported` for a lyric the song cannot keep). Their output and files do not change (MG-2742).
@@ -3609,7 +3719,7 @@ in `pad_bass_repairs` and is stored with the song. It is on for a plan in an emp
 song (`auto run`, `auto album`, `song create`); a song that has notes keeps its own setting, and `--guard-pad-bass true` or `false`
 decides otherwise; `--plan-audit-id N` names the provider audit row of the exchange that wrote
 the plan, and the version then records its model label and id (`plan_model`, `plan_audit_id` in `revision show` and
-`history search`; an unknown, failed or model-less row is refused with `ws.plan.audit`). An approval of a stored draft, in full or in part, names that draft: `revision show` and `history list` print `draft` (its version and hash), `draft_role`, `draft_model` and `edited` (true when the approved music differs from the draft); other versions print none of them. `plan lint` needs no song; `plan diff` prints the change by track and section
+`history search`; an unknown, failed or model-less row is refused with `ws.plan.audit`). An approval of a stored draft, in full or in part, names that draft: `revision show` and `history list` print `draft` (its version and hash), `draft_role`, `draft_model` and `edited` (true when the approved music differs from the draft; a lock alone is no edit; left out when one of the two can't be read); other versions print none of them. `plan lint` needs no song; `plan diff` prints the change by track and section
 without writing; with `--melody-metrics` (MG-2304) it adds `melody_metrics`: the seed and one row per melody-category
 registry metric, in registry order, with the normalized value before and after, `delta` (after minus before, null when
 either side is unknown) and `unknown_before`/`unknown_after`. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
@@ -3876,6 +3986,10 @@ line names the version its result came from (`read_from`). An unknown branch is 
 before anything is sent. Proposals are made against main, so a role that proposes changes says first, in `draft_note` and as a
 warning (also in a dry run), that it can stage nothing on a draft.
 
+The result of a run names its `call_limit`: the requests counted at the provider, the run's own count, the reserved requests and
+the limit (`--max-turns` plus one final request without tools). When they do not fit, or the final request brought no usable answer in words, `ok` is false, `reasons` names why, and a
+warning says it; the run's outcome and exit code stay the same.
+
 ### Command index
 
 One row per studio command. The catalog entry has its parameters, output, exit codes and examples.
@@ -3906,7 +4020,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio handoff show` | the handoffs the person approved in a session with the moved tasks and scope hash, and the stored results of each moved task with their provenance; reads only, sends nothing | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-handoff-show) |
 | `studio keys list` | the Claude key ring: labels, caps, spend, the active key and the rollover log (never key text) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-list) |
 | `studio keys add` | add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-add) |
-| `studio keys import` | import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-import) |
+| `studio keys import` | import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown, not even a part of it (MG-4535: lines by number, label and cap) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-import) |
 | `studio keys remove` | remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-remove) |
 | `studio keys caps` | set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or clear its exhausted mark; the combined cap is fixed | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-caps) |
 | `studio keys terms` | record the provider terms that apply to a key: --version (version or date) and --source (where they were read); a paid request on the key ring refuses a key without terms (keyring.terms_missing). Never key text | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-terms) |
@@ -4136,7 +4250,8 @@ midigenesis factory takes DIR [--json]
   were delivered under (more than 4 unreadable lines hold, 1-4 are a remark and the song is still built, recorded as
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
-  tuning) (MG-3670).
+  tuning) (MG-3670). Each finding gives its bars, its chart lines or "whole song" (MG-4577,
+  [Where a finding of the judge is](../mgl/chart.md#where-a-finding-of-the-judge-is)).
 - A song asked for in 6/8, 9/8 or 12/8 that starts at the felt number instead of 1.5 times that number plays at two thirds
   of the asked speed. `post` then prints `remark factory.tempo.felt: ...`, and `post.json` has the list `remarks` {code,
   message, felt, expected, metre, request_sha256} (MG-4204). A remark never holds a song and changes no note, state or
@@ -4159,7 +4274,10 @@ midigenesis factory takes DIR [--json]
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
-  (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
+  (`factory.sound_silent`). A track's lane is the map's entry with exactly its name, else with its lane code (`GTR`),
+  else with its lane number (`11 ...` for "11 Chord chops guitar"); words are never compared, and two entries with one
+  number count as none (MG-4847); `sound.lane_rules` names this rule. A map whose names are those of the other dialect judges nothing: sound is `pending` and
+  `sound.reason` says so (`studio sound check`: `reason` and `keymap_unused`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
   pass; `--require-sound` then holds the song (`factory.sound_pending`).
 - `--genre-keymap` (MG-3688) takes the key map from the pinned genre table (`resources/factory/genre-selection.json`,
   the table `accept.py --genre` reads) for the dialect's genre, and `post.json` carries `selection` {genre,
@@ -4231,6 +4349,8 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
   below and the step's own re-proof is clean (`parity: proved`); otherwise `not_proved` or `failed`. The named cases
   023-s003, 026-s003 and 131-s003 stay quarantined until then.
 - Numbers that differ but match within the tolerance are disclosed in `drift` (path and both values), never dropped.
+- Key maps (MG-4847): a song record without `sound.lane_rules` was checked when a lane was still found by comparing words. If its `sound` differs
+  now, the song is quarantined as for any other difference, and `lane_rules_note` says that the newer rule alone can be the reason.
 - Rule versions (MG-3676 amendment 001): each step result names the accept.py rule version of its archived and reproved
   verdicts in `rule_versions` {archived, reproved}, read from the verdict's `rule_hashes` (rule 128-142's code hash, and
   chain_revoked's where known): `pre-MG-3678` (851e406c…), `MG-3678` (47f9e17c… with c06bf6c9…), `MG-3676` (6e6dd77c…
@@ -4864,6 +4984,9 @@ machine-readable document.
   file are not changed.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
   name the holder (application, version, start time) and write nothing. Close the song there and run again.
+- A write command upgrades a song file of an older version, after a copy, and says so in one line on stderr that starts with
+  `note: this song's file was upgraded` and ends with the folder of the copy. Older versions can't open the song afterwards; see
+  [the way back](../guides/troubleshooting.md#an-older-version-of-midigenesis-doesnt-open-my-song-any-more).
 - Requests act as the person whatever fields they contain (an `actor` field is ignored). A request prepared against an
   older version is refused as stale; locked notes and tracks stay protected.
 - A command line never clears a lock by itself: a `command` request whose change (or restore) removes a track, chord,
@@ -5188,10 +5311,12 @@ A damaged song (MG-4384) is opened read-only even with a grant. Before it starts
 tool (`song.propose`, `song.compose_draft`, `song.merge`, `song.promote`, and every other tool that can store, such as
 `mgl.compile_candidate` with `base_revision` and `chart.patch`), the server runs the same check that
 `midigenesis_ws` runs before a write. While the check fails, each of these tools is refused with that check's code
-and words, the same text `midigenesis_ws` prints after `error: `, followed by `Nothing was run.`, and nothing is
-written. For example, `ws.health.corrupt` means a stored object no longer matches its hash. The start-up line ends
-with `read-only (saving stopped: CODE: words)`. `song.read`, `song.history` and `song.export` still answer, and
-`song.info` adds `saving_stopped` with the `code` and the `message`; without a grant `song.info` names the damage too.
+and words, followed by `Nothing was run.`, and nothing is written. For example, `ws.health.corrupt` means a stored
+object no longer matches its hash. Which object, version and version name it is stands only in the server's own log
+(standard error), never in an answer: the private marks of a version that cannot be read count as private. The start-up
+line there ends with `read-only (saving stopped: CODE: words)`. `song.read`, `song.history` and `song.export` still answer, and
+`song.info` adds `saving_stopped` with the `code` and the `message`; without a grant `song.info` says so too. A tool
+that meets the damaged version itself answers `private.refused`.
 Run `midigenesis_ws health DIR` to see the problems and the ways out.
 
 ## Reference: Provider state from the command line

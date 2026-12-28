@@ -342,6 +342,83 @@ other word is refused with `chart.syntax.option` (error). Hits at different plac
 sound, and pitched lanes stay as they are. Two hits less than 9 ticks apart but not at one place do not meet: the later one
 stays there, with the line too. Programs from before MG-4221 refuse a chart with the line.
 
+## Notes out of range and silent keys
+
+`midigenesis chart lint` and `midigenesis midi-export` name notes that will not be heard as written, before anything is rendered (MG-4576).
+They look at the notes as the export writes them: after mutes, `over`, TAKE and `up=`. The lines go to standard error and are
+**warnings only**: no note is moved, no exit code changes, `--strict-warnings` does not count them, and nothing is stored.
+
+| Code | When |
+|---|---|
+| `chart.range.instrument` | a note lies outside what the lane's instrument plays (funk lanes; the same list as the judge of finished songs) |
+| `chart.range.kit_silent` | the key map says that the key was tested and makes no sound |
+| `chart.range.kit_untested` | the key map does not say whether the key sounds |
+
+Names that begin with `chart.range.` stand for errors in the written text too (see "Refusals and codes"). The word in front of the name,
+or `severity` in the JSON answer, tells which one it is.
+
+A kit is checked only when you name its **key map**, a file of the form `mg.kit.keymap/1` that lists for each lane which keys sounded
+(`ranges` or `keys`) and which were tested (`probed`):
+
+```text
+midigenesis chart lint song.mgchart --dialect funk --keymap kit-map.json --kit kit-file
+midigenesis midi-export song.mgchart --dialect funk --out song.mid --keymap kit-map.json --kit kit-file
+```
+
+- **Lane.** A lane is looked up by its code, then by its exact track name, then by its number (11 for GTR in funk). The words of a name
+  are not compared, and a new name given with `LANE ... name=` does not count.
+- **Kit.** `--kit` names the kit's own file. If its hash is not the one in the map, the map belongs to another kit and is not used. Without
+  `--kit` the map is used, and a line says that the kit was not compared.
+- **Place.** Each line gives the lane, the section with its bar and the bar of the song of the first such note. The bar is that of the written step,
+  also when the note sounds a little earlier.
+- **Not checked.** Lanes without a known range and lanes that the map does not have are listed. `chart lint` always says when no kit was
+  checked; `midi-export` prints nothing for a song without a finding when no key map is given. No range line from `midi-export` doesn't
+  mean that every note sounds. `chart lint` names what wasn't checked.
+
+`studio chart check --lanes FILE` is another check: it compares the chart with a list of lanes that you write, and a note outside that list is
+the error `chart.lane.out_of_range`.
+
+## Bends that fall back, mutes and silences
+
+`midigenesis chart lint` and `midigenesis midi-export` also say where a chart probably sounds other than meant (MG-4575). The lines go
+to standard error and are **warnings only**, like those of the section above: no note, no exit code and no count changes, and nothing is stored.
+
+| Code | When |
+|---|---|
+| `chart.bend.falls_back` | a BEND ends away from 0 and falls back a quarter of a sixteenth later, while its note rings on for half a sixteenth or more. The line gives the second BEND that holds the pitch; when none in the pattern can, it says to end the note with the pattern or to make the pattern longer |
+| `chart.mute.more_lanes` | `mute KIT` also takes notes of a lane that has a pattern of its own, such as PERC. A lane that you write into the KIT pattern isn't named |
+| `chart.song.silence` | all lanes are silent for more than 2 seconds, also before the first note. The factory holds a finished song for the same silence. A `#` line that says stop, rest, break, gap, hole or silence allows up to 4 seconds |
+
+- **Place.** Each line gives the lane, the section with its bar and the bar of the song, both counted from 1, the number of places when there
+  are more, and the line of the chart. A silence names the first and the last bar of the song that it touches.
+- **A bend that holds.** The warning gives the second BEND that holds the pitch until just before the note ends: `BEND 9 0 > -2 4` under a
+  note of 16 steps is followed by `BEND 13 -2 > -2 3.7`. Start and length count in the steps of the pattern (`unit=`). The bend never runs
+  past the end of its pattern; when no such bend can hold the note, none is given.
+- **Controls that are never played** (`chart.control.outside` and the four others) name the place where their pattern is used in front of
+  their text: `LEAD, pattern used at section "A" bar 1 (song bar 1), 2 places: BEND is never played: ...`. They still count, and
+  `--strict-warnings` still refuses them.
+
+## Where a finding of the judge is
+
+`midigenesis factory post` judges the finished song and writes the result into `attempt-N/post.json`. Each hold, each remark and each read-back value
+to inspect says where it is (MG-4577). The sentence is the same as before; the place stands beside it in `where`:
+
+| `where` | Meaning |
+|---|---|
+| `bars 9, 20` | two bars of the song, counted from 1 with the metre |
+| `bars 2 to 3` | one place that covers both bars, such as a silence |
+| `bar 12 BASS and GTR, bar 13 BASS and EP, and 5 more` | the first six places with their lanes, and how many more there are |
+| `bars 41 to 48 equal bars 17 to 24; 14 copied bars in all` | the longest run of copied bars and the bars that it repeats |
+| `chart lines 14, 22` | lines of the chart text |
+| `whole song, SNARE` | a value of the whole song; it has no bar |
+
+- For a program, `kind` is `bars`, `chart_lines` or `whole_song`, `at` lists up to six places (`lane`, `lanes`, `section`, `section_bar`, `song_bar`,
+  `last_song_bar`, `equals_song_bar`; for a line of the chart only `line`), and `places` is the number of all places.
+- A note that sounds up to 12 ticks before a bar line counts for the next bar. `chart lint` names the bar of the written step, so the two can differ by one bar.
+- A passed rule and a value that was not measured have no place. The reason of a hold has the same `where`.
+- `"places_rules": "mg.factory.places/1"` marks a result with places. `factory reprove` makes a record without the mark again without places, so an older
+  song shows no difference.
+
 ## Header directives
 
 ### `header.chart`

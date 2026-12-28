@@ -430,7 +430,8 @@ private slots:
               {"src/gui/factory_ask_view.cpp", 1}}},   // the Ask view
             {"the unchecked route", R"(\bmakeFactoryCliRoute\()", product,
              {{"include/midigenesis/qt/factory_cli_route.h", 1}, {"src/qt/factory_cli_route.cpp", 2}}},
-            {"callers that ask for no help", R"(\bhelpNotAsked\s*=\s*true)", all, {{"tests/tools/real_validation.cpp", 1}}},
+            {"callers that ask for no help", R"(\bhelpNotAsked\s*=\s*true)", all, {{"src/ai/factory/factory_run.cpp", 1},  // MG-4574: the plan makes the command line without starting the program; a send whose line differs is refused
+                                                                                      {"tests/tools/real_validation.cpp", 1}}},
         };
         for (const Row& row : rows) {
             const Places found = placesOf(root, row.where, row.call);

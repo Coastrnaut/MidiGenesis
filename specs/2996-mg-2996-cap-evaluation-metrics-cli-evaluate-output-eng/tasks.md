@@ -33,8 +33,8 @@ description: "Task list for MG-2996 evaluation output repetition"
 
 ## Phase 4: Polish
 
-- [ ] T011 Regenerate `tests/resources/generated/reference/cli/command-catalog.md`, `cli-reference.md`, `parity-report.md` (and `tests/cli/studio/parity/parity-map.json` if a parity row is needed) with `cmake -DCLASS=catalogs "-DREASON=MG-2996 --trace" -P cmake/goldens_update.cmake`, and the interface index (`MODE=write`)
-- [ ] T012 Run the feature and regression regexes and `ctest --preset agent-ninja-product`; record results in `specs/2996-mg-2996-cap-evaluation-metrics-cli-evaluate-output-eng/evidence/results.md`
+- [x] T011 Regenerate `tests/resources/generated/reference/cli/command-catalog.md`, `cli-reference.md`, `parity-report.md` (and `tests/cli/studio/parity/parity-map.json` if a parity row is needed) with `cmake -DCLASS=catalogs "-DREASON=MG-2996 --trace" -P cmake/goldens_update.cmake`, and the interface index (`MODE=write`) (gate 4c review 2026-12-25: command-catalog.md:7445 and cli-reference.md:521 carry --trace; governance.r6_studio_catalog_docs, governance.r6_cli_reference_complete, governance.r6_cli_parity and governance.interface_index passed in gate 4c)
+- [x] T012 Run the feature and regression regexes and `ctest --preset agent-ninja-product`; record results in `specs/2996-mg-2996-cap-evaluation-metrics-cli-evaluate-output-eng/evidence/results.md` (gate 4c review 2026-12-25: every feature and regression test passed in gate 4c's product run (the agent-ninja-product scope); written to evidence/results.md)
 
 ## Dependencies
 
@@ -47,3 +47,7 @@ T001 [occurrences] beside T002 [lead_repetition header]; T010 (planted program) 
 ## Implementation strategy
 
 MVP = MG-2996a (US1). Then MG-2996b. The CHART metric part waits for a research or owner ruling; the studio analysis view display is a studio window split.
+
+## Gate 4c review (2026-12-25)
+
+- T008 open: the 200-bar --trace timing case (under 50 ms) is still not written in tests/cli/studio_analyze_trace.cmake.

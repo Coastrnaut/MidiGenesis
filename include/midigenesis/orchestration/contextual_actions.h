@@ -29,9 +29,12 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/steering.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/inline_correction.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/task_dag.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
 #include "midigenesis/timeline/selection.h"
 #include "midigenesis/workspace/ids.h"
@@ -168,6 +171,12 @@ struct ContextProviderCall {
     // MG-4443: set by the action's window. A seam calls it right before each request: which one (from 1), of how many, and how
     // to end that request while it runs. False: the person has cancelled; nothing more is sent (kContextCancelled).
     std::function<bool(int number, int of, std::function<void()> stop)> onRequest;
+    // MG-4740: set by the service. A seam asks it right before each request: a refusal (ctx.locked) names the lock that is now in
+    // the way of every answer; nothing more is sent.
+    std::function<Status()> stillAllowed;
+    // MG-4822: set by the action's window. A seam calls it before onRequest with the question how many milliseconds that request is
+    // still held back here after a rate limit (0 = not held, or it has left).
+    std::function<void(std::function<std::int64_t()> waitMs)> waitSource;
     // MG-4036: set by the service from the base version: the song's origin and identity. The seam puts it on every
     // request it sends, so the provider chain refuses an imported song the person has not confirmed. Never sent.
     ai::sendrights::Material material;
@@ -182,6 +191,10 @@ inline constexpr const char* kContextReplyMalformed = "ctx.reply_malformed";
 struct ContextProviderFailure {  // MG-4048: the request that ended the action early
     std::string code, message;
     std::string servedModel;  // MG-4131: the model that served a received reply ("" = none or unknown)
+    std::string replyText;    // MG-4448: the reply's own words, only to show them to the person; never stored, sent or logged
+    // MG-4969: the answer arrived and was refused for its model: it is kept with its notes, whatever the code says.
+    bool otherModel = false;
+    std::optional<Json> answer;  // nullopt: it could not be read as one object
 };
 // MG-4131 FR-007: a failure that is a paid reply the chain or the action refused after it was received (cut off, not one
 // result object, or any response.* refusal of the provider chain, and provider.malformed), so it is kept under "Refused
@@ -239,6 +252,14 @@ inline constexpr std::size_t kMaxSelectionEdits = 100;
 // The sessions named by context.action records (older ones held one action each).
 Result<std::set<ws::SessionId>> contextActionSessions(ws::WorkspaceStore& store);
 
+// MG-4448: an answer that arrived, was judged, and could not be stored in the song. In memory only.
+struct UnstoredAnswer {
+    std::string text;                      // the reply's own words, for the person to read and copy; "" = it had none
+    CandidateProvenance provenance;
+    IngestResult accepted;                 // a usable answer: becomes a candidate
+    std::optional<RefusedAnswer> refused;  // set: goes under "Refused AI answers" instead
+};
+
 // MG-4400: an action whose answers are stored in the song, but whose end could not be written (the song file was locked, for
 // example): Approvals does not list them yet. In memory only; reopening the song lists them as recovered.
 struct UnfinishedAction {
@@ -250,6 +271,16 @@ struct UnfinishedAction {
     int asked = 0;                        // how many answers the person asked for
     std::string unstoredText;             // as ContextActionView::unstoredText()
     std::string reason;                   // why the last try failed, in words
+    bool recorded = false;                // the second write succeeded for all that is stored now
+    // MG-4448: what storeUnstored() needs. The answers belong to `base`, the song's version when the request was made.
+    std::vector<UnstoredAnswer> unstored;
+    std::string unstoredReason;           // why storing them failed last, in words
+    ws::TaskId task;
+    std::string stage;                    // the candidate that puts the task into Approvals
+    PlannedTask plan;                     // for a task of its own, once the first one is decided
+    std::string branch;
+    std::uint64_t seed = 0;
+    std::optional<ws::Snapshot> base;
 };
 
 class ContextActionService {
@@ -264,11 +295,18 @@ public:
     // ctx.no_change, ctx.provider_unavailable and preview errors. Afterwards the outcome is recorded in the view.
     // MG-4400: a store error ends the action; the answers stored before it are listed. ctx.kept_unlisted: they are stored, but
     // listing them failed; `unfinished` (when given) is then set and finish() tries it again.
+    // MG-4448: `unfinished` also holds each answer that could not be stored. ctx.answer_unstored: no answer became a candidate;
+    // the action stays open until storeUnstored() or discardUnstored().
     Result<ContextActionView> create(std::string_view branch, const ContextActionRequest& request, std::string_view digest,
                                      const TaskActor& actor, const ContextProviderSeam& seam = {},
                                      std::optional<UnfinishedAction>* unfinished = nullptr);
     // Lists the stored answers in Approvals and records the action's end. Can be called again until it succeeds; sends nothing.
     Status finish(UnfinishedAction& action);
+    // MG-4448: stores the answers that wait in `action.unstored`, as they would have been on arrival, lists them and counts them
+    // in the action's record. Each one leaves the list once it is stored, so another try never stores it twice. Sends nothing.
+    Status storeUnstored(UnfinishedAction& action);
+    // The person gives them up. Records the action's end; an error means only that the end could not be written.
+    Status discardUnstored(UnfinishedAction& action);
     // From records only; never runs or sends anything. Oldest first. Errors: ctx.record, ws.store.*.
     Result<std::vector<ContextActionView>> list();
     Result<ContextActionView> load(std::string_view actionId);  // ctx.unknown
@@ -276,6 +314,11 @@ public:
 private:
     ws::UtcTime now() const;
     Status append(const char* kind, const Json& payload);
+    // Moves the task on when it is in state `from`; otherwise it does nothing.
+    Status moveTask(const ws::SessionId& session, const ws::TaskId& task, TaskState from, TaskState to, const std::string& why);
+    Status startTask(const ws::SessionId& session, const ws::TaskId& task, const TaskActor& actor);  // approves the plan, up to Running
+    Status openTaskFor(UnfinishedAction& action);  // a task that takes a late candidate
+    Status storeLate(UnfinishedAction& action, const UnstoredAnswer& answer, Json& record);
     // Adds `task` to the branch's selection-edits session, or starts one with it.
     Result<std::pair<ws::SessionId, ws::TaskId>> addEdit(std::string_view branch, PlannedTask task, std::uint64_t seed, const TaskActor& actor);
     ws::WorkspaceService* song_;

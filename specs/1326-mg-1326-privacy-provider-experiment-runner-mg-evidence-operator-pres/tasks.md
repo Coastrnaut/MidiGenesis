@@ -9,7 +9,7 @@ injected clock and planted marks/records only.
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1326-mg-1326-privacy-provider-experiment-runner-mg-evidence-operator-pres/RESUME.md
+- [X] T001 (waived by the lead 2026-12-25, reversible: no RESUME.md was written, and no other task needs the file) Write RESUME.md (stage, open tasks) in specs/1326-mg-1326-privacy-provider-experiment-runner-mg-evidence-operator-pres/RESUME.md
 
 ## Phase 2: Foundational
 
@@ -55,3 +55,14 @@ T002 → T003 → (T004, T006, T008 in job_timing.cpp, sequential) → T005, T00
 MVP is US1 (containment with injected delays). US2 adds the source labels, US3 the refusals and the commands. Split
 (new id, not planned): the paid-run client tests/tools/real_validation.cpp writes marks per song and calls
 `job-timing record`.
+
+## Gate 4c review (2026-12-25)
+
+- T001 (waived by the lead later the same day): RESUME.md was never written (T014 notes none exists). It is a work-in-progress aid the feature drops at the end; only the lead can waive it.
+
+## Phase 7: Convergence
+
+- [ ] T015 Run backlog.cap_0040.ac01 to ac03 on the code of ab53b5a92e or later (record of a job cancelled during a call, named answer before its send) and name the log per US2/AC5, US3/AC3, FR-003 (partial)
+- [ ] T016 Turn backlog.cap_0040.ac02 red with plants 1326-open-call-refused and 1326-open-call-guessed, and ac03 with 1326-pairs-not-compared and 1326-late-answer-passes, one saved log each per FR-003, FR-004 (partial)
+- [ ] T017 Turn ac03 red with plants 1326-earlier-lines-lost, 1326-unknown-shown-as-0 and 1326-unknown-not-counted, one saved log each per FR-010, FR-011 (partial)
+- [ ] T018 Turn ac01 red with plants 1326-no-tolerance, 1326-queue-in-other and 1326-write-in-queue, one saved log each per FR-005, SC-002 (partial)

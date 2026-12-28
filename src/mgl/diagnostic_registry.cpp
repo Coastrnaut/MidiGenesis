@@ -40,6 +40,7 @@ constexpr const char* kBriefDuration = "plan length differs from the brief (MG-1
 constexpr const char* kNames = "the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it";
 constexpr const char* kRegisterFit = "register cannot host engine (MG-1972): the census plans give every engine a register it plays; mgl.register_warning covers it";
 constexpr const char* kEngineCells = "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it";
+constexpr const char* kCadenceCells = "raised only when the lint is asked for engine cells (`mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mg4837_true_guides_check covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
 // clang-format off
@@ -48,6 +49,7 @@ const Row kRows[] = {
     {"lint.channels.budget", 'e', 'a', "", ""},
     {"lint.directive.no_effect", 'w', 'a', "", ""},
     {"lint.engine.precondition", 'e', 'a', "before compile: engine {x} failed for track {x} in section {x} ([{x}] {x}); {x}", kEngineCells},
+    {"lint.harmony.cadence_not_realised", 'w', 'a', "CADENCE {x} at score bar {n} is declared but not realised: {x}", kCadenceCells},  // MG-4837
     {"lint.names.duplicate", 'e', 'a', "", ""},
     {"lint.range.role_gate", 'e', 'a', "", ""},
     {"lint.register.engine_minimum", 'e', 'a', "", ""},
@@ -93,6 +95,7 @@ const Row kRows[] = {
     {"mgl.compile.locked_chord", 'e', 's', "{lock message}", kBase},
     {"mgl.compile.locked_section", 'e', 's', "locked section '{x}' (score bar {x}, {x} bars) ...", kBase},
     {"mgl.compile.locked_track", 'e', 's', "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track", kBase},
+    {"mgl.compile.mark_only", 'n', 'n', "", ""},  // MG-4839
     {"mgl.compile.max_leap", 'w', 'a', "", ""},
     {"mgl.compile.no_effect", 'w', 'a', "", ""},  // MG-1401: emitted (directiveNoEffectDiagnostics, VOICING and CADENCE in compile)
     {"mgl.compile.no_sections", 'n', 'a', "", ""},

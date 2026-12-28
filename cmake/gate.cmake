@@ -429,9 +429,14 @@ endfunction()
 function(_gate_known_flaky run_dir)
     set(flaky "")
     file(GLOB logs "${run_dir}/test-*.log" "${run_dir}/core-test*.log")
+    list(FILTER logs EXCLUDE REGEX "-attempt-[0-9]+[.]log$")  # earlier attempts of a resumed step are not this run's
     list(SORT logs)
     foreach(log IN LISTS logs)
-        file(STRINGS "${log}" lines)
+        # CMake doesn't split a list at ";" after an unclosed "[". CTest cuts a long "Regex=[..." message, and each result
+        # line after such a message was missed (gate 8, 2026-12-26).
+        file(READ "${log}" text)
+        string(REGEX REPLACE "[][;\\]" " " text "${text}")
+        string(REGEX REPLACE "\r?\n" ";" lines "${text}")
         set(failed "")
         foreach(l IN LISTS lines)
             if(l MATCHES "^ *[0-9]+/[0-9]+ +Test +#([0-9]+): +([^ ]+) .*[*][*][*]")
@@ -747,7 +752,7 @@ function(_gate_prune_temp)
 endfunction()
 
 # Test steps, and build steps since 2026-12-21, run through mg_job_run (tools/job_run, lead 2026-12-06): the runner sets an error mode without modal
-# boxes as its first statement and ctest plus every test inherit it, so a test that fails to start under load
+# boxes for itself and for every program it sees start, so a test that fails to start under load
 # (0xC0000142) ends with its status instead of an "Application Error" dialog; the runner also ends leftovers (chore
 # C6). The gate takes no build token: the runner runs from a copy job-run-gate.exe in the token folder (or in place
 # when the copy fails). Lookup: GATE_JOB_RUNNER (OFF: run ctest directly), MG_JOB_RUNNER, then the Release build trees
@@ -1395,6 +1400,63 @@ macro(_gate_load_steps)
                 endforeach()
             endforeach()
         endif()
+        # Earlier attempts of resumed steps (see _gate_archive_attempt). A null field (an attempt that was interrupted
+        # before it was recorded) is kept as the word null.
+        string(JSON _gate_n ERROR_VARIABLE _gate_e LENGTH "${_gate_mj}" step_attempts)
+        if(_gate_e STREQUAL "NOTFOUND" AND _gate_n GREATER 0)
+            math(EXPR _gate_last "${_gate_n} - 1")
+            foreach(_i RANGE ${_gate_last})
+                string(JSON _gate_name GET "${_gate_mj}" step_attempts ${_i} step)
+                string(JSON _gate_k GET "${_gate_mj}" step_attempts ${_i} attempt)
+                set(_GA_${_gate_name}_n ${_gate_k})
+                foreach(_f exit_code log log_sha256 duration_s finished_utc)
+                    string(JSON _gate_t ERROR_VARIABLE _gate_e TYPE "${_gate_mj}" step_attempts ${_i} ${_f})
+                    if(_gate_t STREQUAL "NULL" OR NOT _gate_e STREQUAL "NOTFOUND")
+                        set(_GA_${_gate_name}_${_gate_k}_${_f} null)
+                    else()
+                        string(JSON _GA_${_gate_name}_${_gate_k}_${_f} GET "${_gate_mj}" step_attempts ${_i} ${_f})
+                    endif()
+                endforeach()
+                # An attempt archived by a resume that stopped before writing the manifest still names <step>.log.
+                if(EXISTS "${GATE_RUN_DIR}/${_gate_name}-attempt-${_gate_k}.log")
+                    set(_GA_${_gate_name}_${_gate_k}_log "${_gate_rel_run_dir}/${_gate_name}-attempt-${_gate_k}.log")
+                endif()
+            endforeach()
+        endif()
+    endif()
+endmacro()
+
+# A step about to run again keeps its earlier attempts (2026-12-25, lead's ask after gate 5 run 20261225T090138Z lost
+# the failed attempt's test-product.log): the step's newest attempt always writes <step>.log, the log the manifest's
+# "steps" entry names and `mg_ledger record` reads; before a new attempt, the existing <step>.log is renamed to
+# <step>-attempt-<k>.log, k being the attempt that wrote it. A log no attempt recorded (the run was stopped during the
+# step) becomes an attempt of its own with a null exit code. Attempts are kept as _GA_<step>_<k>_<field>, with
+# _GA_<step>_n the count; the manifest lists them under "step_attempts" once a step has more than one.
+macro(_gate_archive_attempt _step)
+    if(NOT DEFINED _GA_${_step}_n)
+        set(_GA_${_step}_n 0)
+    endif()
+    if(_GA_${_step}_n EQUAL 0 AND "${_step}" IN_LIST GATE_DONE)  # the recorded step is the first attempt
+        set(_GA_${_step}_n 1)
+        foreach(_f exit_code log log_sha256 duration_s finished_utc)
+            set(_GA_${_step}_1_${_f} "${_GS_${_step}_${_f}}")
+        endforeach()
+    endif()
+    if(EXISTS "${GATE_RUN_DIR}/${_step}.log")
+        file(SHA256 "${GATE_RUN_DIR}/${_step}.log" _gate_asha)
+        set(_gate_k ${_GA_${_step}_n})
+        if(_gate_k EQUAL 0 OR NOT "${_GA_${_step}_${_gate_k}_log}" STREQUAL "${_gate_rel_run_dir}/${_step}.log"
+           OR NOT "${_GA_${_step}_${_gate_k}_log_sha256}" STREQUAL "${_gate_asha}")
+            math(EXPR _gate_k "${_gate_k} + 1")
+            set(_GA_${_step}_n ${_gate_k})
+            set(_GA_${_step}_${_gate_k}_exit_code null)
+            set(_GA_${_step}_${_gate_k}_log_sha256 "${_gate_asha}")
+            set(_GA_${_step}_${_gate_k}_duration_s null)
+            set(_GA_${_step}_${_gate_k}_finished_utc null)
+        endif()
+        file(RENAME "${GATE_RUN_DIR}/${_step}.log" "${GATE_RUN_DIR}/${_step}-attempt-${_gate_k}.log")
+        set(_GA_${_step}_${_gate_k}_log "${_gate_rel_run_dir}/${_step}-attempt-${_gate_k}.log")
+        message("[gate] ${_step}: attempt ${_gate_k}'s log kept as ${_step}-attempt-${_gate_k}.log")
     endif()
 endmacro()
 
@@ -1591,6 +1653,41 @@ macro(_gate_write_manifest)
         string(APPEND _t "\n  ")
     endif()
     string(APPEND _t "],\n")
+    # Every attempt of each step that ran more than once, oldest first; absent when no step was run again, so the
+    # manifest of a run without a resume keeps its keys.
+    set(_sep "")
+    foreach(_s IN LISTS GATE_STEP_LIST)
+        if(DEFINED _GA_${_s}_n AND _GA_${_s}_n GREATER 1)
+            if(_sep STREQUAL "")
+                string(APPEND _t "  \"step_attempts\": [")
+            endif()
+            foreach(_k RANGE 1 ${_GA_${_s}_n})
+                string(APPEND _t "${_sep}\n    {\n")
+                _gate_json_str(_q "${_s}")
+                string(APPEND _t "      \"step\": ${_q},\n      \"attempt\": ${_k},\n")
+                string(APPEND _t "      \"exit_code\": ${_GA_${_s}_${_k}_exit_code},\n")
+                foreach(_f log log_sha256)
+                    if("${_GA_${_s}_${_k}_${_f}}" STREQUAL "null")
+                        string(APPEND _t "      \"${_f}\": null,\n")
+                    else()
+                        _gate_json_str(_q "${_GA_${_s}_${_k}_${_f}}")
+                        string(APPEND _t "      \"${_f}\": ${_q},\n")
+                    endif()
+                endforeach()
+                string(APPEND _t "      \"duration_s\": ${_GA_${_s}_${_k}_duration_s},\n")
+                if("${_GA_${_s}_${_k}_finished_utc}" STREQUAL "null")
+                    string(APPEND _t "      \"finished_utc\": null\n    }")
+                else()
+                    _gate_json_str(_q "${_GA_${_s}_${_k}_finished_utc}")
+                    string(APPEND _t "      \"finished_utc\": ${_q}\n    }")
+                endif()
+                set(_sep ",")
+            endforeach()
+        endif()
+    endforeach()
+    if(NOT _sep STREQUAL "")
+        string(APPEND _t "\n  ],\n")
+    endif()
     _gate_build_block(_gate_bb)  # MG-3693
     string(APPEND _t "${_gate_bb}")
     if(GATE_USE_WT)
@@ -1637,6 +1734,7 @@ macro(_gate_do_step _step)
         set(_gate_skip ON)
     endif()
     if(NOT _gate_skip)
+        _gate_archive_attempt("${_step}")
         list(REMOVE_ITEM GATE_DONE "${_step}")
         set(_gate_waive_rx "")
         set(_gate_waive_problem "")
@@ -1749,6 +1847,10 @@ macro(_gate_do_step _step)
         set(_GS_${_step}_exit_code "${_gate_rc}")
         _gate_duration(_GS_${_step}_duration_s ${_gate_s0} ${_gate_u0} ${_gate_s1} ${_gate_u1})
         set(_GS_${_step}_finished_utc "${_gate_iso}")
+        math(EXPR _GA_${_step}_n "${_GA_${_step}_n} + 1")
+        foreach(_f exit_code log log_sha256 duration_s finished_utc)
+            set(_GA_${_step}_${_GA_${_step}_n}_${_f} "${_GS_${_step}_${_f}}")
+        endforeach()
         list(APPEND GATE_DONE "${_step}")
         # Persist after every step so an interruption never loses completed evidence.
         _gate_write_manifest()
@@ -2171,8 +2273,12 @@ if(GATE_ACTION STREQUAL "probe")
     endif()
     if(GATE_PROBE_CTEST)
         # Planted ctest --repeat until-pass:2 output (format of CMake 3.31/4.x): demo.flaky fails its counted run with
-        # a wrapped PASS_REGULAR_EXPRESSION message and passes on the rerun (listed); demo.broken fails both (not listed).
-        message("    Start 1: demo.flaky
+        # a wrapped PASS_REGULAR_EXPRESSION message and passes on the rerun (listed); demo.broken and demo.cut fail both
+        # (not listed). demo.cut comes first: its message is cut, so its "[" is never closed.
+        message("    Start 4: demo.cut
+4/4 Test #4: demo.cut .........................***Failed  Required regular expression not found. Regex=[demo_c
+    Test #4: demo.cut .........................***Failed  Required regular expression not found. Regex=[demo_c
+    Start 1: demo.flaky
 1/3 Test #1: demo.flaky .......................***Failed  Required regular expression not found. Regex=[demo: OK
 
 ]  0.02 sec

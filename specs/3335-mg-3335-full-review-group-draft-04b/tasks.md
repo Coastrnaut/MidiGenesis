@@ -20,7 +20,7 @@ AC-6 is checked in cli.r7_smf (T008), and the other nine ACs in `backlog.mg3335.
 
 ## Phase 1: Setup
 
-- [ ] T001 Make the MG-3334 placement public. Move `place` (src/midi/smf_located.cpp:31) into `mg::midi::doc` as `placeTick`,
+- [x] T001 Make the MG-3334 placement public. Move `place` (src/midi/smf_located.cpp:31) into `mg::midi::doc` as `placeTick`, (gate 4c review 2026-12-25: placeTick is declared in include/midigenesis/midi/smf_located.h:33 and used at smf_located.cpp:100 and smf_layers.cpp:125; test_smf_located and cli.r7_smf passed in gate 4c)
   declare it in include/midigenesis/midi/smf_located.h, and update its one caller (smf_located.cpp:96). MG-3334 behaviour stays unchanged: run
   `test_smf_located` and `cli.r7_smf`.
 
@@ -91,7 +91,7 @@ AC-6 is checked in cli.r7_smf (T008), and the other nine ACs in `backlog.mg3335.
 
 ## Phase 5: Polish
 
-- [ ] T010 Through the test pool, run the feature regex, the touched-area regexes and agent-ninja-product, and report the result.
+- [x] T010 Through the test pool, run the feature regex, the touched-area regexes and agent-ninja-product, and report the result. (gate 4c review 2026-12-25: the 12 backlog.mg3335.* tests, cli.r7_smf, cli.studio.* and test_smf_located passed in gate 4c's product run (the agent-ninja-product scope))
   No provider calls, no files written by the command, mg_core stays Qt-free.
 
 ## Dependencies

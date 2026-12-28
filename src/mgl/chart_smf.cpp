@@ -109,6 +109,13 @@ std::vector<int> wirePitchOrder(const BuiltLane& lane) {
     return order;
 }
 
+std::vector<const BuiltNote*> soundingNotes(const BuiltLane& lane) {
+    std::vector<const BuiltNote*> out;
+    for (const auto& group : soundingGroups(lane))
+        for (const auto& n : group) out.push_back(n.from);
+    return out;
+}
+
 std::vector<LouderHitLost> louderHitsLost(const BuiltSong& song, Dialect dialect) {
     std::vector<LouderHitLost> out;
     for (const auto& code : dialectInfo(dialect).drumLanes)

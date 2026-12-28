@@ -76,7 +76,7 @@ A person sees, for each role with two or more parts, the spread of levels betwee
 - A part with no notes: left out of the report and named as left out.
 - Drum and percussion parts: their velocities count for accents and levels; swells are read on them too.
 - Controller swell and velocity swell on the same part: "both".
-- Controllers that apply to no note (after the last note): ignored. A part with no volume or expression events has no controller readings.
+- Controllers that apply to no note (after the bar of the last note): ignored. A part with no volume or expression events has no controller readings.
 - Songs of every kind the analysis reads (project, MGL or MIDI file) are covered; nothing is written back.
 - The full analysis listing (`--all`) is unchanged and does not show the report.
 

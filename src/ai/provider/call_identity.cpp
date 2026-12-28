@@ -3,14 +3,11 @@
 
 #include <algorithm>
 #include <cctype>
-#include <chrono>
 #include <cmath>
 #include <fstream>
 #include <limits>
-#include <thread>
 
 #include "midigenesis/core/fs.h"
-#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::ai {
@@ -227,20 +224,6 @@ CallIdentityRecord resolveCallIdentity(std::int64_t call, const ModelProvider& p
     return r;
 }
 
-namespace {
-
-// Waits a bounded time for the other programs that use the same log.
-bool waitFor(platform::NamedProcessLock& lock) {
-    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-    while (!lock.acquire(false)) {
-        if (std::chrono::steady_clock::now() >= end) return false;
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    }
-    return true;
-}
-
-}  // namespace
-
 // Names the file only, not its folder: this text also reaches the workspace's audit records.
 Error CallIdentityLog::writeFailed(const std::string& why) const {
     return Error{"identity.write_failed",
@@ -291,54 +274,46 @@ Result<CallIdentityLog::Scan> CallIdentityLog::scan() const {
     return out;
 }
 
-Status CallIdentityLog::appendLocked(const CallIdentityRecord& r) {
-    platform::AppendOptions o;
-    if (failNextAppend.exchange(false)) o.failAt = platform::AppendFault::Write;
-    // Never glue onto a torn line: start on a fresh line when the file does not end with a line end.
-    std::string bytes;
-    std::error_code ec;
-    if (std::filesystem::exists(path_, ec) && std::filesystem::file_size(path_, ec) > 0) {
-        std::ifstream in(path_, std::ios::binary);
-        char last = 0;
-        if (!in.seekg(-1, std::ios::end) || !in.get(last)) return Status(writeFailed("io.read"));
-        if (last != '\n') bytes = "\n";
-    }
-    bytes += callIdentityToJson(r).dump() + "\n";
-    auto st = platform::appendDurable(path_, bytes, o);
-    if (!st.ok()) return Status(writeFailed(st.error().code));
-    return okStatus();
+// MG-4774: the shared step (lock, check, fresh line after a cut-off one, durable append) under this log's own lock name.
+Result<std::uintmax_t> CallIdentityLog::appendStep(const RecordCheck& check) {
+    using R = Result<std::uintmax_t>;
+    RecordAppendOptions o;
+    o.lockName = lockName();
+    if (failNextAppend.exchange(false)) o.append.failAt = platform::AppendFault::Write;
+    auto size = appendRecordLine(path_, check, o);
+    if (size.ok() || size.error().code == "identity.write_failed") return size;
+    return R(writeFailed(size.error().code == "io.lock_timeout" ? "another program holds the log" : size.error().code));
 }
 
 Status CallIdentityLog::append(const CallIdentityRecord& r) {
     std::lock_guard guard(mutex_);
-    platform::NamedProcessLock lock(lockName());
-    if (!waitFor(lock)) return Status(writeFailed("another program holds the log"));
     nextCall_ = 0;  // the caller chose the number: scan again before the next one is given out
-    return appendLocked(r);
+    auto size = appendStep([&]() -> Result<std::string> { return callIdentityToJson(r).dump(); });
+    return size.ok() ? okStatus() : Status(size.error());
 }
 
 Result<CallIdentityRecord> CallIdentityLog::appendNext(const std::function<CallIdentityRecord(std::int64_t call)>& make) {
     using R = Result<CallIdentityRecord>;
     std::lock_guard guard(mutex_);
-    platform::NamedProcessLock lock(lockName());
-    if (!waitFor(lock)) return R(writeFailed("another program holds the log"));
-    auto sizeNow = [this] {
+    CallIdentityRecord rec;
+    std::int64_t given = 0;
+    auto size = appendStep([&]() -> Result<std::string> {
         std::error_code ec;
         const auto n = std::filesystem::file_size(path_, ec);
-        return ec ? std::uintmax_t{0} : n;
-    };
-    if (nextCall_ == 0 || sizeNow() != knownSize_) {
-        auto s = scan();
-        if (!s.ok()) return R(writeFailed(s.error().code));
-        if (s.value().nextCall == 0) return R(writeFailed("it already holds the largest call number"));
-        nextCall_ = s.value().nextCall;
-    }
-    const CallIdentityRecord rec = make(nextCall_);
-    const std::int64_t given = nextCall_;
-    nextCall_ = 0;  // unknown until this append has succeeded
-    if (auto st = appendLocked(rec); !st.ok()) return R(st.error());
+        if (nextCall_ == 0 || (ec ? std::uintmax_t{0} : n) != knownSize_) {
+            auto s = scan();
+            if (!s.ok()) return writeFailed(s.error().code);
+            if (s.value().nextCall == 0) return writeFailed("it already holds the largest call number");
+            nextCall_ = s.value().nextCall;
+        }
+        given = nextCall_;
+        rec = make(given);
+        nextCall_ = 0;  // unknown until this append has succeeded
+        return callIdentityToJson(rec).dump();
+    });
+    if (!size.ok()) return R(size.error());
     nextCall_ = given == std::numeric_limits<std::int64_t>::max() ? 0 : given + 1;  // 0: scan again, which then refuses
-    knownSize_ = sizeNow();
+    knownSize_ = size.value();  // the size while the lock was held: another program's line after it forces a new scan
     return rec;
 }
 

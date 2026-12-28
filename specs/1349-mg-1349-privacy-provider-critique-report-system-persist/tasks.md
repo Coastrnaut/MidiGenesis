@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1349-mg-1349-privacy-provider-critique-report-system-persist/RESUME.md
+- [X] T001 Write RESUME.md (stage, open tasks) in specs/1349-mg-1349-privacy-provider-critique-report-system-persist/RESUME.md (not needed, waived by the lead 2026-12-25, reversible: a work-in-progress aid that T010 deletes at the end; the work ended without one, and the outside converge of 2026-12-25 found no gap)
 
 ## Phase 2: Foundational
 
@@ -47,3 +47,7 @@ overlap [P] once T002 is done; T005..T007 are parts of one file and run in order
 
 MVP is US1 + US2 (the acceptance's check and its failure message); US3 adds the step-skipped proof the ledger plants.
 No splits.
+
+## Gate 4c review (2026-12-25)
+
+- T001: RESUME.md was never written (T010 notes none existed). A work-in-progress aid; the lead waived it later the same day (see T001).

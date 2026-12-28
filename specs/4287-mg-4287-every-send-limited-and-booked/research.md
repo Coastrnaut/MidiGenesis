@@ -6,7 +6,7 @@ Read on 240aa7fc49. The red tests are to prove each finding by a run before the 
 
 | Place | Read in (240aa7fc49) | Limits | Song's cost record | Finding |
 |---|---|---|---|---|
-| Models panel, Test connection | `src/gui/panels.cpp:941` | none | none | real. The address must be on this computer (`validateLoopbackUrl`, `src/qt/llm.cpp:35`), so the request costs nothing |
+| Models panel, Test connection | `src/gui/panels.cpp:941` | none | none | real. The address is on this computer or an approved local-network server (research R161, `src/gui/panels.cpp:1025-1031`); a non-loopback endpoint is billable |
 | Provider studio, Check status | `src/gui/provider_studio.cpp:941` | yes, kept over all checks | none | real, a paid request |
 | Provider studio, batch | `src/gui/provider_studio.cpp:550`, `:590` | yes, at the highest possible cost | none; its own record in the song's folder, written before sending | real as a gap in the cost view, which does not name it |
 | Composer session | `src/gui/mainwindow.cpp:518` | yes, but a new count at every run | yes | real, paid requests |

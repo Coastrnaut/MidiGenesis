@@ -6,6 +6,7 @@
 #include <QCheckBox>
 #include <QDockWidget>
 #include <QHBoxLayout>
+#include <QKeyEvent>
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
@@ -213,6 +214,11 @@ void SettingsWindow::ensurePages(const QString& section) {
         host->addWidget(w);
         pages_.insert(target, w);
     }
+}
+
+void SettingsWindow::keyPressEvent(QKeyEvent* event) {
+    if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) return;
+    QDialog::keyPressEvent(event);
 }
 
 void SettingsWindow::setPageFactory(const QString& pageTarget, PageFactory f) {

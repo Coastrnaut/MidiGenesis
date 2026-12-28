@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <iterator>
 #include <memory>
 #include <optional>
@@ -41,6 +42,7 @@
 
 #include <QSettings>
 
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/privacy.h"
@@ -171,6 +173,7 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     if (!opened.ok()) return opened.error();
     if (opened->readOnly)
         return R::fail("ws.cli.in_use", "the workspace is open in another session; nothing was written. Close it there and run the command again");
+    if (const auto& copy = opened->store->migrationBackup()) std::cerr << songUpgradeLine(copy->manifest, copy->directory) << "\n";  // MG-5235
     auto hold = std::make_shared<WriteHold>();
     hold->opened = std::move(opened).take();
     hold->guard = std::make_unique<HealthGuardedStore>(*hold->opened.store, [dir] { return freeBytesAt(dir); }, kDefaultMinFreeBytes);
@@ -186,7 +189,6 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
 
 // ---------------- MG-872 key ring ----------------
 [[maybe_unused]] constexpr const char* kRingPrefix = "MidiGenesis/claude-api-key/ring/";
-constexpr const char* kTestPrefixStart = "MidiGenesis/test/";
 
 // MG-991: through the platform seam (MG-986); empty when unset, as before. Values are UTF-8 on both platforms, which
 // pathFromUtf8 below expects (the old Windows read returned the ANSI code page).
@@ -196,7 +198,7 @@ std::string envText(const char* name) { return mg::platform::getEnv(name).value_
 // production ring prefix or another program's credentials).
 [[maybe_unused]] std::string testPrefix() {
     const std::string p = envText("MIDIGENESIS_KEYRING_TEST_PREFIX");
-    if (p.size() > std::string_view(kTestPrefixStart).size() && p.rfind(kTestPrefixStart, 0) == 0 && p.back() == '/') return p;
+    if (ai::isTestCredentialTarget(p) && p.back() == '/') return p;
     return {};
 }
 
@@ -514,7 +516,10 @@ Result<studio::KeyRingAccess> openKeyRing() {
 #ifdef _WIN32
     studio::KeyRingAccess a;
     const std::string test = testPrefix();
-    a.vault = std::make_shared<Win32KeyVault>(test.empty() ? std::string(kRingPrefix) : test);
+    // MG-4741: with MG_NO_LIVE_CALLS=1 only a test prefix reaches the Credential Manager, and without one there is no
+    // default record: the command asks for --ledger.
+    const std::string prefix = test.empty() ? std::string(kRingPrefix) : test;
+    a.vault = ai::guardedKeyVault(std::make_shared<Win32KeyVault>(prefix), prefix);
     // The studio's ledger (QStandardPaths::AppLocalDataLocation of organisation MidiGenesis, application MidiGenesis
     // Studio). With a valid test prefix, MIDIGENESIS_KEYRING_TEST_LEDGER replaces it so tests never read the person's.
     const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
@@ -524,7 +529,7 @@ Result<studio::KeyRingAccess> openKeyRing() {
         a.defaultLedger.clear();  // a test run without a test ledger must pass --ledger
     } else {
         const std::string base = envText("LOCALAPPDATA");
-        if (!base.empty()) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
+        if (!base.empty() && ai::defaultKeyRingRecordAllowed(prefix)) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
     }
     a.readClipboard = readClipboardText;
     return a;
@@ -545,10 +550,10 @@ Result<studio::KeyRingAccess> openKeyRing() {
         a.defaultLedger = testLedger;
         return a;
     }
-    a.vault = std::make_shared<MacKeyVault>(std::string(kRingPrefix));
+    a.vault = ai::guardedKeyVault(std::make_shared<MacKeyVault>(std::string(kRingPrefix)), std::string(kRingPrefix));  // MG-4741
     {
         const std::string home = envText("HOME");
-        if (!home.empty())
+        if (!home.empty() && ai::defaultKeyRingRecordAllowed(kRingPrefix))
             a.defaultLedger = pathToUtf8(pathFromUtf8(home) / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" /
                                          "keyring-ledger.json");
     }

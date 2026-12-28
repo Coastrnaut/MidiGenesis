@@ -4,6 +4,7 @@
 // contextual AI action sends one request. Each test names the planted fault it catches. Every provider here is a MOCK,
 // labelled as such; no network, no spend.
 #include "mg_test_main.h"
+#include <QDirIterator>
 #include <QApplication>
 #include <QDir>
 #include <QFile>
@@ -37,6 +38,7 @@
 #include "context_ai_actions.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/parallel_roles.h"
@@ -248,6 +250,7 @@ struct Studio {
         lm->body = "{}";
         StudioAiConnection* conn = findStudioAiConnection(w.get());
         if (!conn) return false;
+        conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         conn->setDetectPorts({static_cast<int>(lm->server.serverPort())});
         auto models = std::make_shared<MockModels>();
         conn->setModelsPortFactory([models] { return models; });
@@ -586,6 +589,28 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
     QVERIFY(first.ok() && second.ok());
     const auto before = s.svc().snapshot("main").value().revision;
     const auto historyBefore = s.svc().history("main", 1000).value().size();
+    // MG-4776: the song's title beside the Claude API records goes with the records, and it is in no archive and no backup.
+    const auto apiFolder = verbApiFolder(s.dir.filePath("settings.ini"));
+    const std::string songId = s.svc().info().id.str();
+    ai::apiroute::noteSongTitle(apiFolder, songId, "Title kept beside the API records");
+    const QString titleFile = QString::fromStdWString((apiFolder / "projects" / ai::apiroute::projectKey(songId) / "song.json").wstring());
+    QVERIFY(QFile::exists(titleFile));
+    const auto holdsTitle = [](const QString& path) {
+        QFile f(path);
+        const QByteArray all = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("song.json: can't be read");
+        return all.contains("song.json") || all.contains("Title kept beside the API records");
+    };
+    const QString archive = s.dir.filePath("title.mgarchive");
+    QVERIFY(s.w->document()->exportArchive(archive).ok() && !holdsTitle(archive));
+    const auto backup = s.w->document()->backupNow(ws::BackupReason::Manual, "title");
+    QVERIFY2(backup.ok(), backup.ok() ? "" : backup.error().message.c_str());
+    int backupFiles = 0;
+    for (QDirIterator it(QString::fromStdString(backup.value().directory), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext(); ++backupFiles) {
+        const QString file = it.next();
+        QVERIFY2(!file.endsWith("song.json") && !holdsTitle(file), qPrintable(file));
+    }
+    QVERIFY(backupFiles > 0);
+
     QString told, asked, done, toldAfter;
     bool offered = false, offeredAfter = true;
     int afterNo = -1;
@@ -600,7 +625,7 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
             return false;
         });
         button->click();
-        afterNo = int(s.rows().size());
+        afterNo = QFile::exists(titleFile) ? int(s.rows().size()) : -2;
         d.setConfirmer([](const QString&) { return true; });
         button->click();
         done = d.statusText();
@@ -617,6 +642,7 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
     QVERIFY2(toldAfter.contains(QStringLiteral("holds 0 of them")), qPrintable(toldAfter));
     QVERIFY(!offeredAfter);
     QCOMPARE(int(s.rows().size()), 0);
+    QVERIFY(!QFile::exists(titleFile));
     const auto after = s.svc().snapshot("main").value().revision;
     QCOMPARE(after.id.str(), before.id.str());
     QCOMPARE(after.scoreHash, before.scoreHash);

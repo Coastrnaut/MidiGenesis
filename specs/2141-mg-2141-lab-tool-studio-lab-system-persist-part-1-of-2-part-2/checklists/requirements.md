@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch) (gate 4c review 2026-12-25: still open: the Release tests passed in gate 4c, but SC-001 also needs the Debug fuzz run, which tasks.md T006 has not recorded)
 - [x] No implementation details leak into specification
 
 ## Notes

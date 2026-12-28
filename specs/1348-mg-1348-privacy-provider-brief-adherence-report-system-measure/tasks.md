@@ -20,7 +20,7 @@ Mock provider only, planted test prices, fresh temporary workspace, 0 outbound c
 ## Phase 2: User Story 2 - Upper-bound line always kept (P1)
 
 - [x] T004 [US2] Always set `worst_case.upper_bound = kRoleRunUpperBound` (no condition on session or prices) (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0062.ac01 passed; plant W1 red)
-- [ ] T005 [US2] Add `worst_case` to the `price` output schema of the `role run` row (studio_roles.cpp:379); regenerate tests/resources/generated/reference/interfaces/interface-index.json
+- [x] T005 [US2] Add `worst_case` to the `price` output schema of the `role run` row (studio_roles.cpp:379); regenerate tests/resources/generated/reference/interfaces/interface-index.json (reader judge D, 2026-12-24: right; gate 3 20261224T145510Z)
 
 ## Phase 3: Tests
 
@@ -37,5 +37,5 @@ About 1-1.5 hours after MG-1319 on the same group branch; no split.
 
 ## Phase 4: Convergence
 
-- [ ] T008 Check the upper-bound sentence in the text output of `studio role run --dry-run` (without `--json`), per FR-002 (partial)
-- [ ] T009 Regenerate the interface index so the `role run` price schema lists `worst_case`, per T005 (partial)
+- [X] T008 Check the upper-bound sentence in the text output of `studio role run --dry-run` (without `--json`), per FR-002 (partial) (tests/cli/studio/roles/roles_check.cpp:499-506, in backlog.cap_0062.ac01_price_role_call_real_limit_dry_run: Passed in gate 4c, run 20261225T034316Z; red with planted-1348-W1-no-upper-bound-line, group-logs/g1/plants-result2.txt)
+- [X] T009 Regenerate the interface index so the `role run` price schema lists `worst_case`, per T005 (partial) (2026-12-25: nothing to regenerate. The index has one row per command, with owner and support, and no output schemas, interface-index.json:9524-9531; governance.interface_index, which compares it with a fresh one, Passed in gates 4c and 5. The schema that lists `worst_case` is src/mcp/studio/studio_roles.cpp:596-599)

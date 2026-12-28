@@ -88,6 +88,14 @@ target_link_libraries(workspace_storage_budget_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_storage_budget_core_check)
 add_test(NAME core.workspace_storage_budget_standalone COMMAND mg_core_tests workspace_storage_budget_core_check)
 set_tests_properties(core.workspace_storage_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_storage_budget_check: OK")
+# MG-4609: the guide's words about Storage and cleanup pinned to a real cleanup and a scan of the guide pages. Decided by the
+# exit status (and any FAIL line), not by a pass pattern on the OK line.
+mg_test_program(mg_core_tests workspace_cleanup_text_core_check core_standalone/workspace_cleanup_text_check.cpp)
+target_link_libraries(workspace_cleanup_text_core_check PRIVATE mg_core)
+target_compile_definitions(workspace_cleanup_text_core_check PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+mg_apply_flags(workspace_cleanup_text_core_check)
+add_test(NAME core.workspace_cleanup_text_matches COMMAND mg_core_tests workspace_cleanup_text_core_check)
+set_tests_properties(core.workspace_cleanup_text_matches PROPERTIES FAIL_REGULAR_EXPRESSION "FAIL")
 # MG-4263: older workspaces get the rest of an earlier limited merge back (earlierPartial, conflicts, unclear).
 mg_test_program(mg_core_tests mg4263_merge_rest_core_check core_standalone/merge_rest_check.cpp)
 target_link_libraries(mg4263_merge_rest_core_check PRIVATE mg_core)

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <iostream>
 #include <thread>
 #include <memory>
 #include <mutex>
@@ -61,7 +62,7 @@ mg::cli::HostRoutes factoryHostRoutes() {
             f.program = fakeProgram(fake->second, arm.cliVersion,
                                     {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
                                      "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_SECOND_REPLY", "FAKE_CLAUDE_FIXTURE_SEQ",
-                                     "FAKE_CLAUDE_SEQ_COUNTER"});  // MG-3909: per-call fixtures
+                                     "FAKE_CLAUDE_SEQ_COUNTER", "FAKE_CLAUDE_VERSION_MARK", "FAKE_CLAUDE_WAIT_FOR"});  // MG-3909: per-call fixtures; MG-4462
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
@@ -70,6 +71,8 @@ mg::cli::HostRoutes factoryHostRoutes() {
                     return R::fail("cli.usage", "--fake-wall-limit-ms is a number of milliseconds");
                 }
             }
+            // MG-4574 test seam (the fake only): one argument added to the command line after consent, so a test sees the send refused.
+            if (const auto t = opt.find("--fake-extra-arg"); t != opt.end()) f.testExtraArgs = {t->second};
             if (const auto t = opt.find("--fake-no-output-ms"); t != opt.end()) {  // MG-4200: the same seam for the silent start
                 try {
                     f.noOutputMs = std::clamp(std::stoi(t->second), 100, 600000);
@@ -80,9 +83,23 @@ mg::cli::HostRoutes factoryHostRoutes() {
         } else {
             auto given = opt.find("--claude");
             auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
+            if (platform::StopKey::endNow()) return R::fail("cli.ended_now", kCliEndedBeforeStart);  // MG-4848
             if (!prog) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
             f.program = *prog;
         }
+        // MG-4462 FR-004: the login's stored usage hold, read by the studio route's own reader (the usage state and its notes in the
+        // login's share folder; no credential is read), asked before each song and again right before the program starts.
+        struct HoldReader {
+            std::mutex m;
+            std::unique_ptr<CliStudioRoute> route;
+        };
+        auto holder = std::make_shared<HoldReader>();
+        holder->route = std::make_unique<CliStudioRoute>(QString(), QString());  // no settings path: nothing is ever written
+        holder->route->setProgram(f.program);
+        f.usageHold = [holder]() -> std::optional<Error> {
+            std::lock_guard<std::mutex> lock(holder->m);
+            return holder->route->storedUsageHold();
+        };
         // MG-3915, MG-4116: the version, the arm's effort and the flags are checked here, before consent and before any send,
         // by the one check the studio's factory pages use too.
         return makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);
@@ -113,6 +130,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
         auto r = std::make_shared<Reader>();
         r->route = std::make_unique<CliStudioRoute>(QString(), QString::fromStdString(mg::pathToUtf8(logDir)));
         r->route->setKeepRawUsageReport(true);  // MG-3773
+        r->route->setUsageWaitNote([](const std::string& line) { std::cerr << "note: " + line + "\n" << std::flush; });  // MG-5236
         // MG-3929: a finished reply's rate-limit event is the after-send reading and goes to the shared file; the
         // route needs no program for it (nothing is started).
         if (fromReply)
@@ -133,7 +151,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                     // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
                     r->route->setProgram(fakeProgram(*fake, std::string(),
                                                      {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY", "FAKE_CLAUDE_USAGE_DELAY_MS",
-                                                      "FAKE_CLAUDE_COUNT"}));
+                                                      "FAKE_CLAUDE_CHILD_PID", "FAKE_CLAUDE_COUNT", "FAKE_CLAUDE_USAGE_WAIT_FILE"}));  // MG-5223
                 } else {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
                     r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
@@ -148,7 +166,9 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             // kept (usage-raw-<at>.txt) and named in the pause.
             std::string kept = r->route->lastUsageRawFile();
             for (std::size_t i = 0; i < ai::kUsageRetryWaitsMs.size() && !reading.ok() && reading.error().code == "cli.usage.reader_failed"; ++i) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(usageRetryWaitMs(i)));
+                for (int left = usageRetryWaitMs(i); left > 0 && !platform::StopKey::asked(); left -= 100)
+                    std::this_thread::sleep_for(std::chrono::milliseconds(std::min(left, 100)));
+                if (platform::StopKey::asked()) break;  // MG-4848: Ctrl+C ends the wait; no further reading
                 reading = r->route->readUsage();
                 if (!r->route->lastUsageRawFile().empty()) kept = r->route->lastUsageRawFile();
             }

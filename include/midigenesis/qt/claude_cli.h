@@ -53,6 +53,8 @@ struct ClaudeCliConfig {
     // MG-3592 SC-003: called with the exact bytes about to reach the program (the --system-prompt value, a blank line,
     // then standard input; standard input alone without a system prompt), before beforeStart. A failure refuses the run.
     std::function<mg::ai::ProviderFailure(const std::string& transmitted)> checkTransmitted;
+    // MG-4574 test seam: appended to the built command line (the factory sets it only for its fake program).
+    std::vector<std::string> testExtraArgs;
 };
 
 enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused, Continued };

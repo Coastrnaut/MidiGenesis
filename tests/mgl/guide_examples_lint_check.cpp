@@ -56,6 +56,10 @@ const std::vector<std::string> kFrozenReferenceFindings = {
     "pickup_melody 10 lint.register.missing",
 };
 
+// MG-4837: the lint names a cadence that no track realises. The served reference keeps its bytes until the owner accepts a new text, so this
+// one finding is known; it leaves this list when the served text changes.
+const std::string kServedCadenceExample = "lint-clean model reference#roman_harmony", kServedCadenceKey = "6 lint.harmony.cadence_not_realised";
+
 // Guide files: README.md and docs/**.md without docs/lab (research notes), sorted.
 std::vector<fs::path> guideFiles(const fs::path& root) {
     std::vector<fs::path> out = {root / "README.md"};
@@ -94,7 +98,10 @@ MG_TEST_MAIN_ARGS(mgl_guide_examples_lint_check, int argc, char** argv) {
 
     std::vector<Example> examples;
     for (const auto& [where, text] : texts) {
-        const auto r = examine(text);
+        auto r = examine(text);
+        if (where == kServedCadenceExample) {
+            if (std::erase(r.keys, kServedCadenceKey) != 1) ++failures;
+        }
         std::printf("%s: findings=%zu skipped=%zu\n", where.c_str(), r.keys.size(), r.skipped);
         for (const auto& l : r.lines) std::printf("  %s\n", l.c_str());
         if (!r.parsed || !r.keys.empty() || r.skipped > 0) ++failures;

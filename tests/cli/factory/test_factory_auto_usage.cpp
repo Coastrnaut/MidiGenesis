@@ -170,11 +170,12 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(before.value("five_hour_percent").toDouble() == 10 && before.value("weekly_percent").toDouble() == 20,
               "AC-1: the reading's figures are the report's");
         const auto lines = logLines(r);
-        bool allOk = lines.size() == 6;
+        // MG-5223: a reply that comes while the other job reads the usage makes that job read again, so each of the 3 replies can add one line
+        bool allOk = lines.size() >= 6 && lines.size() <= 9;
         for (const auto& l : lines)
             allOk = allOk && l.value("schema").toString() == "mg.cli_usage_reading/1" && l.value("ok").toBool() &&
                     l.value("source").toString() == "claude /usage";
-        check(allOk, "AC-1: six usage-log lines (before and after each send), all ok");
+        check(allOk, "AC-1: a usage-log line before and after each send, at most one more for each reply, all ok (" + std::to_string(lines.size()) + ")");
         check(!read(r + "/usage-log.jsonl").contains("resets 3pm"), "the report text is never kept");
 
         // rerun one cell: gated and settled the same way
@@ -317,7 +318,8 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
     // ---- AC-6 (owner decision 322): weekly-only reports ----
     {
         const QString r = d + "/run6";
-        Out o = run(ws, prepared(r, d + "/pool.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly.txt"});
+        // one job, so that the number of readings is exact (MG-5223)
+        Out o = run(ws, prepared(r, d + "/pool.json") << "--jobs" << "1", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly.txt"});
         bool all = o.code == 0 && o.out.contains("run done");
         for (int c = 1; c <= 3; ++c) {
             const QJsonObject rec = record(r, c, 1);
@@ -526,12 +528,20 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         const QString w = d + "/runWarn";
         QDir().mkpath(d + "/share8");
         write(d + "/stream-warning.jsonl", streamWith("0.80", "allowed_warning"));
+        // MG-4573: the report before the first send reads 79%, so one song uses about 1 point and the next one fits under 100%
+        write(d + "/warn.txt", "Usage\nCurrent session: 10% used\nresets 3pm\nCurrent week (all models): 79% used\n");
         QStringList a8 = prepared(w, d + "/pool.json");
         a8 << "--jobs" << "1";
-        Out o8 = run(ws, a8, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-warning.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share8"});
+        Out o8 = run(ws, a8, {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/warn.txt", "FAKE_CLAUDE_FIXTURE=" + d + "/stream-warning.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share8"});
         check(o8.code == 0 && o8.out.contains("run done") && QFile::exists(w + "/cells/003/attempt-1/record.json") &&
                   !(o8.out + o8.err).contains("cli.usage.weekly_stop"),
               "MG-3929 FR-009: allowed_warning at 80% sends every cell");
+        if (o8.code != 0) std::printf("FR-009 run: code %d\n%s\n%s\n", o8.code, o8.out.toUtf8().constData(), o8.err.toUtf8().constData());
+        // MG-4462: a song held before its start keeps a refused attempt with no stream; it was never sent.
+        const auto notSent = [&](const QString& a) {
+            return !QFile::exists(a + "/stream.jsonl") &&
+                   (!QFile::exists(a + "/record.json") || read(a + "/record.json").contains("\"state\": \"refused\""));
+        };
         // FR-014: isUsingOverage stops the run before its next send with cli.usage.extra_usage.
         const QString x = d + "/runOverage";
         QDir().mkpath(d + "/share9");
@@ -540,8 +550,8 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         a9 << "--jobs" << "1";
         Out o9 = run(ws, a9, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-overage.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share9"});
         check(o9.code == 5 && (o9.out + o9.err).contains("cli.usage.extra_usage") && (o9.out + o9.err).contains("could cost money") &&
-                  QFile::exists(x + "/cells/001/attempt-1/record.json") && !QFile::exists(x + "/cells/002/attempt-1/record.json"),
-              "MG-3929 FR-014: extra usage stops the run before its next send");
+                  QFile::exists(x + "/cells/001/attempt-1/record.json") && notSent(x + "/cells/002/attempt-1"),
+              "MG-3929 FR-014: extra usage stops the run before its next send (MG-4462: a held song may keep a refused, unsent attempt)");
         if (o9.code != 5) std::printf("FR-014 run: code %d\n%s\n%s\n", o9.code, o9.out.toUtf8().constData(), o9.err.toUtf8().constData());
 
         // MG-4108 FR-012: `factory usage --clear-suspected` removes only the folder stop (the count stays), starts and

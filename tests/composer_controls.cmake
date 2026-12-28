@@ -30,6 +30,13 @@ mg_apply_flags(session_controls_check)
 add_test(NAME core.session_controls COMMAND mg_core_tests session_controls_check)
 set_tests_properties(core.session_controls PROPERTIES PASS_REGULAR_EXPRESSION "session_controls_check: OK" TIMEOUT 300)
 
+# MG-4749: the run send gate (go, wait, stop; the stored session status; late sends and tool turns ask first).
+mg_test_program(mg_core_tests run_send_gate_check core_standalone/run_send_gate_check.cpp)
+target_link_libraries(run_send_gate_check PRIVATE mg_core)
+mg_apply_flags(run_send_gate_check)
+add_test(NAME core.run_send_gate COMMAND mg_core_tests run_send_gate_check)
+set_tests_properties(core.run_send_gate PROPERTIES PASS_REGULAR_EXPRESSION "run_send_gate_check: OK" TIMEOUT 300)
+
 # MG-460: next action (derived from the task DAG with the readiness oracle; waiting reasons; honest counts; read-only).
 mg_test_program(mg_core_tests next_action_check core_standalone/next_action_check.cpp)
 target_link_libraries(next_action_check PRIVATE mg_core)

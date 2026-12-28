@@ -36,7 +36,7 @@
 ## Phase 7: Polish
 
 - [X] T013 Header comments naming MG-4196 in album_duplicates.h/.cpp and the new test
-- [ ] T014 With the next shared build (a77): `ctest -R "^core\.album_dup_hints_|album_dup|r6_album_duplicates|album_findings|auto_album|catalog"`; the recorded guard report (tests/fixtures/album_duplicates/album-dup-report.txt) must keep its bytes; regenerate the catalog pages
+- [x] T014 With the next shared build (a77): `ctest -R "^core\.album_dup_hints_|album_dup|r6_album_duplicates|album_findings|auto_album|catalog"`; the recorded guard report (tests/fixtures/album_duplicates/album-dup-report.txt) must keep its bytes; regenerate the catalog pages (reader judge B, 2026-12-24: right; gate 3 20261224T145510Z; the tests Passed, no test named album_findings is registered, and the catalog pages are shown only by the green catalog checks, not by a regenerated file)
 
 T001-T013: written, not yet compiled or run.
 - T004 (in tests/r6/autonomy/album_duplicates/album_dup_hints_check.cpp, linked with mg_studio_cli; the honesty row is the existing mg_core_tests.exe entry)
@@ -48,4 +48,4 @@ T001 → T003, T007, T008, T011. T002 → T005, T009, T010. US1 before US3 (same
 
 ## Phase 8: Convergence
 
-- [x] T015 Turn core.album_dup_hints_* red with the code plants planted-4196-no-level.patch, planted-4196-no-bent.patch and planted-4196-near-miss.patch (outside the repository), beside the in-test answer plants, per FR-009, SC-005 and group brief rule 4 (missing)
+- [x] T015 Turn core.album_dup_hints_* red with the code plants planted-4196-no-level.patch, planted-4196-no-bent.patch and planted-4196-near-miss.patch (outside the repository), beside the in-test answer plants, per FR-009, SC-005 and group brief rule 4 (missing) (logs read 2026-12-25 in C:/GIT/MidiGenesis-tmp/spec-handover/g6-plants-run-2026-12-24/, each with its build log, rc=0, naming the patch: near-miss, round1-test.log:1050-1053, core.album_dup_hints_bent Failed, "a note moved by 3 is not bent"; no-level, round3-test.log:731-735 and 752-755, core.album_dup_hints_contour Failed, "the pair has no level worth_a_look", and core.album_dup_hints_studio Failed, "pair one-two breaks the level rule"; no-bent, round9-test.log:663-666, core.album_dup_hints_bent Failed, "0 bent entries in four, expected 2")

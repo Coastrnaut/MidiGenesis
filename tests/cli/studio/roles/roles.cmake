@@ -8,6 +8,16 @@ target_link_libraries(r6_studio_roles_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_studio_roles_check)
 add_test(NAME core.r6_studio_role_run COMMAND mg_core_tests r6_studio_roles_check role_run "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles")
 set_tests_properties(core.r6_studio_role_run PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK role_run")
+# MG-1365 FR-004 (CAP-0079 AC-3): the role run's output budget and the tool-call minimum (scripted usage, mock only).
+add_test(NAME backlog.cap_0079.ac03_set_role_call_token_limit_budget
+         COMMAND mg_core_tests r6_studio_roles_check output_budget "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles_budget")
+set_tests_properties(backlog.cap_0079.ac03_set_role_call_token_limit_budget PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK output_budget" TIMEOUT 300)
+# MG-4822: the role run's requests, counted at the provider, against its call limit and its reservations (mock only).
+add_test(NAME backlog.mg_4822.ac01_role_run_names_its_call_limit
+         COMMAND mg_core_tests r6_studio_roles_check call_limit "${CMAKE_CURRENT_BINARY_DIR}/mg4822_call_limit")
+set_tests_properties(backlog.mg_4822.ac01_role_run_names_its_call_limit PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK call_limit" TIMEOUT 300)
 add_test(NAME core.r6_studio_proposal_accept COMMAND mg_core_tests r6_studio_roles_check proposal_accept "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles")
 set_tests_properties(core.r6_studio_proposal_accept PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK proposal_accept")
 # MG-1319 (CAP-0033 AC-1): the dry run's price is the real run's first reservation, with 0 requests dispatched.

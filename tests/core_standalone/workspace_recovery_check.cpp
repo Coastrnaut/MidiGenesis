@@ -341,6 +341,47 @@ int checkSharedHead() {
     return 0;
 }
 
+// MG-4603 T014 (FR-004): a task left Running in a session that is neither Active nor Paused is moved on reopen to
+// Interrupted: never left Running for ever and never started by itself, and nothing is sent. The service never writes this
+// state by itself (an Interrupted session takes no task start, Completed needs every task finished, Cancelled cancels them),
+// so the stored session status is set directly, as a store written by another program or version may hold it. An
+// Interrupted session keeps its status, so the person's Resume (one action, MG-370) puts the task back in the queue.
+// Planted fault: planted-4603-no-reopen-step.patch (the reopen step skips sessions that are not Active or Paused).
+int checkRunningTaskInOtherSessions() {
+    for (const SessionStatus status : {SessionStatus::Interrupted, SessionStatus::Completed, SessionStatus::Cancelled}) {
+        World w;
+        CHECK(w.open());
+        SessionService sessions(w.store);
+        mg::orch::DurableSessionConfig cfg;
+        cfg.branch = "main";
+        auto created = sessions.create(cfg, mg::orch::planSongDag({{"a", 1, 8}}).value(), TaskActor::user());
+        CHECK(created.ok());
+        const auto sid = created->record.id;
+        const auto harmony = created->task("harmony@song")->record.id;
+        // An offline run: Running with no dispatch mark; the program is killed while it runs.
+        CHECK(sessions.transition(harmony, TaskState::Queued, 0, TaskState::Ready, TaskActor::systemActor(), "").ok());
+        CHECK(sessions.transition(harmony, TaskState::Ready, 1, TaskState::Running, TaskActor::systemActor(), "").ok());
+        {
+            auto tx = std::move(w.store.write()).take();
+            auto rec = tx->session(sid);
+            CHECK(rec.ok() && rec.value());
+            WorkspaceSessionRecord changed = *rec.value();
+            changed.status = status;
+            CHECK(tx->updateSession(changed).ok() && tx->commit().ok());
+        }
+        const int sendsBefore = w.sends;
+        RequestJournal journal(w.store);
+        auto rec = recoverSession(*w.svc, journal);
+        CHECK(rec.ok());
+        auto loaded = sessions.load(sid);
+        CHECK(loaded.ok());
+        CHECK(loaded->task("harmony@song")->state == TaskState::Interrupted);
+        CHECK(loaded->record.status == status);  // the reopen step changes no session status here
+        CHECK(w.sends == sendsBefore);
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_recovery_core_check) {
@@ -348,6 +389,7 @@ MG_TEST_MAIN(workspace_recovery_core_check) {
     if (checkCrashAndRecover()) return 1;
     if (checkInFlightWithoutCheckpoint()) return 1;
     if (checkSharedHead()) return 1;
+    if (checkRunningTaskInOtherSessions()) return 1;
     std::puts("workspace_recovery_check: OK");
     return 0;
 }

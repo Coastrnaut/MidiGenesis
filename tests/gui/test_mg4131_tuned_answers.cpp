@@ -105,7 +105,7 @@ public:
         out.providerName = name();
         out.providerKind = ai::ProviderKind::Claude;
         out.isMock = true;
-        out.model = r.model;
+        out.model = n == otherAt ? "claude-other-mock-9" : r.model;
         if (n >= pitches.size()) {
             out.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "mock.unscripted", "no scripted reply (mock)");
             return out;
@@ -120,6 +120,7 @@ public:
     }
     void cancel() override {}
     const std::vector<int> pitches;
+    std::size_t otherAt = static_cast<std::size_t>(-1);  // MG-4969: this answer (from 0) names another model
     std::atomic<int> calls{0};
 };
 class Forwarder : public ai::ModelProvider {
@@ -164,6 +165,7 @@ struct Studio {
         w.reset();
         w = std::make_unique<MainWindow>(opts(dir, keys));
         if (StudioAiConnection* conn = findStudioAiConnection(w.get())) {  // before the window is shown: only MOCK ports are asked
+            conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
             conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
             conn->setModelsPortFactory([m = models] { return m; });
         }
@@ -287,6 +289,41 @@ private slots:
         }
         QTest::qWait(200);
         QCOMPARE(s.adapter->calls.load(), 3);  // nothing was sent again
+    }
+
+    // MG-4969: the second of three answers comes from another model than the pinned one. The first stays a candidate, the second is
+    // listed as refused with its note and both model names, the third isn't asked for, and nothing is sent afterwards.
+    void otherModelKept() {
+        Studio s({36, 37, 38});
+        s.adapter->otherAt = 1;
+        {
+            QSettings stored(s.dir.filePath("settings.ini"), QSettings::IniFormat);
+            auto p = qt::loadProviderSettings(stored);
+            p.claudePinnedModel = "claude-opus-mock-8";
+            qt::saveProviderSettings(stored, p);
+        }
+        s.start();
+        bool created = false;
+        const QString text = s.act(ContextActionKind::Vary, 3, &created);
+        QVERIFY2(created && text.contains(QStringLiteral("claude-other-mock-9")), qPrintable(text));
+        QCOMPARE(s.adapter->calls.load(), 2);
+        QCOMPARE(s.waiting(), std::size_t(1));
+        for (int round = 0; round < 2; ++round) {
+            AiActivityView* view = s.activity();
+            QVERIFY(view && view->refresh());
+            QVERIFY2(view->detailText().contains(QStringLiteral("Refused AI answers (1)")) && view->detailText().contains(QStringLiteral("claude-other-mock-9")) &&
+                         view->detailText().contains(QStringLiteral("claude-opus-mock-8")), qPrintable(view->detailText()));
+            QTreeWidgetItem* row = refusedRow(view, 0);
+            QVERIFY(row && row->childCount() == 1);
+            QVERIFY2(row->child(0)->text(0).contains(QStringLiteral("(37)")), qPrintable(row->child(0)->text(0)));
+            if (round == 0) {
+                (void)s.act(ContextActionKind::Regenerate, 1, &created);
+                QVERIFY(!created);
+                QCOMPARE(refusedAnswers(s.song()->store()).value().answers.size(), std::size_t(1));  // a request that never left keeps nothing
+                s.open();  // a new window on the same folder
+            }
+        }
+        QCOMPARE(s.adapter->calls.load(), 2);
     }
 
     void refusedRevision() {

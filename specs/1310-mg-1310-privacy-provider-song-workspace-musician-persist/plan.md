@@ -18,6 +18,7 @@ code changes.
 ## Technical Context
 
 **Language**: C++20, Qt 6 Test (studio test runner `mg_studio_tests`).
+**No window change**: nothing under src/gui changes (spec Assumptions; the folder name moved here on 2026-12-25).
 **Code read** (all opened):
 - `src/gui/brief_panel.cpp:262-284`. `planSong` saves the brief as a draft (`composer::saveForDispatch` →
   `ws::saveDraft`), then records the request (`composer::recordPrompt(..., "plan")`).

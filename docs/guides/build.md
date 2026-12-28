@@ -212,6 +212,11 @@ configured Qt plugins folder, and a fatal Qt error is printed to stderr with a n
 (`governance.qt_tests_headless`). Python-based tests are skipped
 when Python is not installed.
 
+Tests never reach a real model or your stored keys: CTest sets `MG_NO_LIVE_CALLS=1`, and `mg_core_tests`, `mg_qt_tests` and
+`mg_studio_tests` set it themselves when started directly. Only the exact value `0` turns this off, and the runner says so;
+any other value counts as `1`. `mg_core_tests --live-call-guard` prints the state. With the guard on, only stored keys whose
+name starts with `MidiGenesis/test/` can be read, written or deleted.
+
 Build outputs (multi-config, `build/windows-msvc/<Config>/`):
 
 | File | Purpose |
@@ -609,8 +614,12 @@ commit, `clean_tree` and the sha256 of every `.exe` and `.dll` in `build/<preset
 drop holds the binaries a gate tested, run
 `cmake -DDROP=<MidiGenesis-tmp/build-proto-<sha>> [-DCOMMIT=<sha>] [-DEVIDENCE=<folder>] -P cmake/drop_match.cmake`
 from the main checkout. It prints `match` (exit 0), `differs` with each file and both hashes (exit 1), `no gate` (exit 2)
-or a refusal (exit 3). Only passed gate runs of the same commit count. Only record a feature
-when its required tests actually passed at that revision. Use `mg_ledger record` with the manifest and the
+or a refusal (exit 3). Only passed gate runs of the same commit count.
+Start the studio of a drop or of a build slot, by hand or from a script, only with
+`midigenesis_studio --profile <scratch folder>`. Without it the program uses your own settings, recent songs and stored
+key.
+
+Only record a feature when its required tests actually passed at that revision. Use `mg_ledger record` with the manifest and the
 feature's test filter, then validate the ledger. Check hosted CI separately for the same commit. A cancelled job
 gives no verdict. For a file move, use `mg_ledger registration-unchanged --base <pre-move-commit>` to check
 the registered inputs. If an approved move changes spec references, record the old and new paths with

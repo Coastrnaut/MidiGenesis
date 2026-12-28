@@ -62,3 +62,7 @@ MVP is US1 (T001-T008); then US2 and US3 add their planted modes; the CLI rows a
 ## Phase 7: Convergence
 
 - [ ] T016 Implement and register every task T001-T015 (nothing exists at 8d6b3e0d23: no cell_retry.h/.cpp, no ledger fields, no keys retry CLI rows, no cap_0035 tests), per FR-001..FR-011 and SC-001..SC-005 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T001-T016 stay open: not implemented (converge.md: 16 gaps).

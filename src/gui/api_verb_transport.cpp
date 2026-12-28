@@ -10,12 +10,14 @@
 #include <filesystem>
 
 #include "midigenesis/core/json.h"
-#include "midigenesis/core/platform.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
-ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner, CurrentRoute current)
-    : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)) {}
+ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner, CurrentRoute current,
+                                             LimitReached limitReached, ModelHeld modelHeld)
+    : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)), limitReached_(std::move(limitReached)),
+      modelHeld_(std::move(modelHeld)) {}
 
 QString ApiRouteVerbTransport::label() const {
     const auto& o = route_->options();
@@ -25,6 +27,7 @@ QString ApiRouteVerbTransport::label() const {
 }
 
 bool ApiRouteVerbTransport::isMock() const { return route_->isMock(); }
+std::int64_t ApiRouteVerbTransport::waitBeforeSendMs() const { return route_->waitBeforeSendMs(); }
 bool ApiRouteVerbTransport::replaced() const { return route_->retired() && !route_->stopping(); }
 
 bool ApiRouteVerbTransport::keptInSongRecord() const {
@@ -38,6 +41,16 @@ void ApiRouteVerbTransport::setProject(const std::string& projectId, const QStri
     projectId_ = projectId;
 }
 
+void ApiRouteVerbTransport::setSongStored(bool stored) {
+    std::lock_guard<std::mutex> l(m_);
+    songStored_ = stored;
+}
+
+void ApiRouteVerbTransport::setSongTitle(const std::string& title) {
+    std::lock_guard<std::mutex> l(m_);
+    songTitle_ = title;
+}
+
 std::string ApiRouteVerbTransport::projectId() const {
     std::lock_guard<std::mutex> l(m_);
     return projectId_.empty() ? std::string("studio-song") : projectId_;
@@ -49,13 +62,51 @@ bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
            QMessageBox::Yes;
 }
 
+namespace {
+OpenCallsNoticeSink& openCallsSink() {
+    static OpenCallsNoticeSink sink;
+    return sink;
+}
+}  // namespace
+
+void setOpenCallsNoticeSink(OpenCallsNoticeSink sink) { openCallsSink() = std::move(sink); }
+
+void showOpenCallsNotice(QWidget* parent, const std::string& text) {
+    if (text.empty()) return;
+    const QString all = QString::fromStdString(text);
+    const qsizetype cut = all.indexOf(QLatin1Char('\n'));
+    const QString title = cut < 0 ? all : all.left(cut);
+    const QString body = cut < 0 ? QString() : all.mid(cut + 1).trimmed();
+    if (openCallsSink()) {
+        openCallsSink()(title, body);
+        return;
+    }
+    QMessageBox box(QMessageBox::Warning, title, body, QMessageBox::Ok, parent);
+    box.setObjectName(QStringLiteral("openApiCallsBox"));
+    box.exec();
+}
+
 bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
     const QString song = QString::fromStdString(projectId());
     return runner_ ? runner_(p, song) : askApiConsentBox(p, song);
 }
 
-VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request) {
+VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepared) {
     VerbSendResult out;
+    ai::verbs::VerbRequest request = prepared;
+    if (modelHeld_) {  // MG-2576: no session goes on with a retired model, however long ago it was built
+        if (const auto held = modelHeld_()) {
+            out.failureCode = held->code;
+            out.failureText = held->message;
+            return out;
+        }
+        request.lastCheck = [own = prepared.lastCheck, held = modelHeld_]() -> Status {
+            if (own)
+                if (Status st = own(); !st.ok()) return st;
+            const auto why = held();
+            return why ? Status(*why) : okStatus();
+        };
+    }
     if (current_) {  // MG-4106: the settings may have changed since the preview the person confirmed
         bool same = false;
         const auto check = [this, &same] { same = current_() == route_; };
@@ -69,6 +120,11 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         }
     }
     const std::string project = projectId();
+    bool stored = true;  // ruling 450: read with the project, at the start of this send
+    {
+        std::lock_guard<std::mutex> l(m_);
+        stored = songStored_;
+    }
     if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before every question, record and cost
         out.failureCode = no->code;
         out.failureText = no->message;
@@ -84,6 +140,30 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         if (const auto refusal = route_->refusalBeforeSend(request.text)) {
             out.failureCode = refusal->code;
             out.failureText = refusal->message;
+            return out;
+        }
+    }
+    // MG-4833: the person decides before the consent, about one cost record at a time.
+    for (std::filesystem::path decided; !route_->stopped();) {
+        const auto problem = route_->costRecordProblem(project);
+        if (!problem) break;
+        bool startNew = false;
+        const auto ask = [this, &startNew, &problem] {
+            const QString text = QString::fromStdString(problem->error.message);
+            startNew = costRecordRunner_ ? costRecordRunner_(text)
+                                         : QMessageBox::question(nullptr, QObject::tr("Cost record of the Claude API"),
+                                                                 text + QStringLiteral("\n\n") + QObject::tr("Start a new cost record?"),
+                                                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+        };
+        if (!problem->file.empty() && problem->file != decided) {  // a new record that doesn't count either is no way out
+            if (!qApp || QThread::currentThread() == qApp->thread()) ask();
+            else QMetaObject::invokeMethod(qApp, ask, Qt::BlockingQueuedConnection);
+        }
+        decided = problem->file;
+        const Status made = startNew ? route_->startNewCostRecord(problem->file) : Status(problem->error);
+        if (!made.ok()) {
+            out.failureCode = made.error().code;
+            out.failureText = made.error().message;
             return out;
         }
     }
@@ -108,18 +188,36 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
+    if (request.lastCheck) {  // MG-4740: the song may have changed while the consent question was open; before the record of rights
+        if (const Status st = request.lastCheck(); !st.ok()) {
+            out.failureCode = st.error().code;
+            out.failureText = st.error().message;
+            return out;
+        }
+    }
+    if (!route_->stopped()) {  // MG-4776
+        std::string title;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            title = songTitle_;
+        }
+        ai::apiroute::noteSongTitle(route_->options().folder, project, title);
+    }
     if (request.material.imported() && !route_->stopped()) {
         // MG-3449: the person's Yes is recorded with this request, beside the route's call records, before the send.
         const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(project);
-        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString(), kWindowRecordWait); !s.ok()) {
             out.failureCode = s.error().code;
             out.failureText = s.error().message;
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content);
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored, request.lastCheck);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
+    out.requestLeft = o.requestLeft;
+    if (o.cancelled && o.providerCalled && o.requestLeft)  // MG-4865
+        out.callNote = QObject::tr("The request had been sent to the Claude API (%1) and may be charged.").arg(QString::fromStdString(o.callRecordId)).toStdString();
     out.ok = o.ok;
     out.reply = o.reply;
     out.recordedExchange = o.recordedExchange;
@@ -127,6 +225,8 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         out.failureCode = o.failureCode;
         out.failureText = o.failureText;
     }
+    const bool noRoom = o.failureCode == "journal.over_pot" || o.failureCode == "journal.over_global";
+    if (limitReached_ && (noRoom || o.providerCalled)) limitReached_(route_, noRoom);  // MG-4866
     return out;
 }
 
@@ -144,17 +244,20 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(projectId());
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
-    (void)platform::appendDurable(dir / "outcomes.jsonl", j.dump() + "\n");
+    RecordAppendOptions wait;
+    wait.lockWait = std::chrono::seconds(2);  // this runs in the window's own thread
+    (void)appendRecordLine(dir / "outcomes.jsonl", j.dump(), wait);  // MG-4774
 }
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
-                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner) {
+                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner,
+                             ApiRouteVerbTransport::LimitReached limitReached, ApiRouteVerbTransport::ModelHeld modelHeld) {
     VerbRoute r;
     r.chosen = std::move(chosen);
-    r.transport = [route, runner]() -> std::shared_ptr<VerbTransport> {
+    r.transport = [route, runner, limitReached, modelHeld]() -> std::shared_ptr<VerbTransport> {
         auto rt = route ? route() : nullptr;
         if (!rt) return nullptr;
-        return std::make_shared<ApiRouteVerbTransport>(rt, runner, route);
+        return std::make_shared<ApiRouteVerbTransport>(rt, runner, route, limitReached, modelHeld);
     };
     r.probe = std::move(probe);
     setVerbRoute("api", std::move(r));

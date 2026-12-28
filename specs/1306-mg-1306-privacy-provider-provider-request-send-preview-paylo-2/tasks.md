@@ -75,3 +75,7 @@ outside this feature.
 - [ ] T017 Show scopedContextFields' harmony row and localExclusionMarkers in the studio's send preview (payload inspector: give it a source), per FR-003/FR-005 (missing)
 - [ ] T018 Add a registered gate test that drives a send preview from a product entry point and checks the statement, the count and that the marker and private name are not in the sent bytes, per FR-002/FR-006/SC-001/SC-003 (missing)
 - [ ] T019 Record the pre-change request bytes of the three fixtures (T001) and compare them, per FR-007/SC-005 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T001, T013-T019 stay open: converge.md lists 9 gaps (the scoped context is not built from a product entry point, the send preview shows no harmony row or marker, no pre-change byte baseline); not ticked while those remain.

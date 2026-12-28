@@ -27,9 +27,9 @@ Each item was judged on its own; the note names the section that meets it.
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23: wrong, FR-009 had no scenario; US2 scenario 4 added; open for a second look) (was: Met: FR-001..004 map to US1 scenarios 1-4, FR-005 to US1.3, FR-006 to US1.1, FR-007 to US2.1-3, FR-008/009 to edge cases and SC.)
+- [x] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23: wrong, FR-009 had no scenario; US2 scenario 4 added; open for a second look) (was: Met: FR-001..004 map to US1 scenarios 1-4, FR-005 to US1.3, FR-006 to US1.1, FR-007 to US2.1-3, FR-008/009 to edge cases and SC.) (gate 4c review 2026-12-25: second look: met, US2 scenario 4 (spec.md:71) proves FR-009 with a planted text that must appear in neither the tab nor the command)
 - [x] User scenarios cover primary flows (met: Met: the tab and the command line, the two places the lead named.)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (met: Met: SC-001..005 follow from FR-001..007.) -> reopened, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: converge.md says SC-005 is not met for the tab (no planted fault has made ac01_tab_names_damaged fail; T014 open)
+- [x] Feature meets measurable outcomes defined in Success Criteria (met: Met: SC-001..005 follow from FR-001..007.) -> reopened, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: converge.md says SC-005 is not met for the tab (no planted fault has made ac01_tab_names_damaged fail; T014 open) (gate 4c review 2026-12-25: second look: met, T014 ran: with planted-4186-old-stop.patch ac01_tab_names_damaged failed (spec-handover/g4-batches-plants-run-2026-12-24/B03-red.log), so SC-005 holds for the tab; the feature tests passed in gate 4c)
 - [x] No implementation details leak into specification (reader W 2026-12-23: as above, the internal names are out of Assumptions; for the reader) -> wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: as above; removed; open for a second look (right on second look, reader GG round 2, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md)
 
 ## Notes

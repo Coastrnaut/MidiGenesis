@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -20,6 +21,7 @@
 
 #include "ai_verb_transport.h"
 #include "copy_notice.h"
+#include "wait_notice.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 
@@ -50,6 +52,8 @@ public:
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
     using RightsRunner = std::function<bool(const QString& question)>;
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
+    // MG-4740, tests only: the last question before a send takes the song as unchanged, so that the question about the locks stands alone.
+    void takeSongAsUnchangedForTest() { takenAsUnchanged_ = true; }
     // MG-3939: asks before the only copy of a reply is lost, and before a kept reply is deleted; true = Yes. Empty: a modal
     // box, No is the default and Escape.
     using ReplyQuestionRunner = std::function<bool(const QString& question)>;
@@ -122,6 +126,9 @@ public:
     QString backendText() const;
     // MG-3603 (proof E): sentence to song through an editable brief (Brief, Write, each send previewed, the person's Apply).
     ProofEPanel* proofE() const { return proofE_; }
+    // Ruling 450: false for the new-song window's song, which has no stored folder; its sends are marked so that every
+    // opening of any song lists them while they stay open. The brief part follows.
+    void setSongStored(bool stored);
 
 signals:
     void barRequested(int bar);
@@ -136,6 +143,9 @@ private:
     bool paidRequestRuns() const;
     bool mayStopRequest();
     void requestEnded();
+    std::string lockInTheWay(ai::verbs::Verb verb, const ai::verbs::VerbScope& scope) const;  // MG-4740: in the song as it is now
+    bool stopBeforeSend();  // MG-4740: the song changed or a lock is in the way; said on the status line
+    void notSent(const std::string& code, const std::string& why);  // the status line for a send that was refused at the last question
     void reply(const VerbSendResult& r);
     void record(std::string kind, std::string code, std::string version = {});
     void setStatus(const QString& s);
@@ -148,6 +158,7 @@ private:
     void sayEncryptedCopy(std::int64_t exchange);  // MG-4260: whether the song's transcripts hold this call (written by the chain, MG-4207)
 
     ws::WorkspaceService* song_;
+    bool songStored_ = true;  // ruling 450
     std::string branch_;
     std::shared_ptr<VerbTransport> transport_;
     std::function<QString()> beforeWrite_;
@@ -166,6 +177,7 @@ private:
     std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
     std::string modelAsked_;
     QLabel* modelNote_ = nullptr;
+    bool takenAsUnchanged_ = false;  // takeSongAsUnchangedForTest
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
     std::string headToken() const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;
@@ -207,6 +219,9 @@ private:
     bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
+    std::shared_ptr<std::atomic<bool>> stopAsked_;  // MG-4805: the person cancelled the running send
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
     bool awaitingReply_ = false;  // from Send until reply() has handled the result
 };
 

@@ -39,7 +39,7 @@ Independent test: the spelling table and the dns case in tests/qt/test_endpoint_
 ## Phase 6: Polish
 
 - [X] T010 (2026-12-24: plan.md Results, logs in C:/GIT/MidiGenesis-tmp/spec-handover/4072-plants-run-2026-12-24/) Build mg_qt_tests, run `^(test_endpoint_policy|test_local_compatible|test_netpolicy)$`, apply each planted fault, rebuild, run, revert; fill plan.md Results
-- [ ] T011 Converge with a table of each FR, SC and AC, the code line and the assertion read
+- [X] T011 Converge with a table of each FR, SC and AC, the code line and the assertion read (gate 4c review 2026-12-25: converge.md holds the table of each FR, SC and AC with the code line and the assertion; test_endpoint_policy, test_local_compatible, test_netpolicy passed in gate 4c test-product.log)
 
 ## Requirement map
 
@@ -56,3 +56,8 @@ Independent test: the spelling table and the dns case in tests/qt/test_endpoint_
 
 T002 before T003/T004. US1, US2 and US3 are independent after T002 (US2 and US3 touch only netpolicy.cpp's range rule and the
 test file). T010 after all. [P]: T005 can be written beside T006-T009 (different test files).
+
+## Phase 7: Convergence
+
+- [ ] T012 Run lanServerNeverUsesAProxy (tests/qt/test_local_compatible.cpp) in the form that asks the transport itself for an approved LAN server behind a stand-in proxy (skipsProxy in the result of guardedPostJson, refused before any network object), name its log, and turn it red with plant 4072-loopback-only, with a saved log per FR-001, SC-001, SC-004 (partial)
+- [X] T013 Correct converge.md's FR-001 row: its evidence was the policy function, not a transport call with 0 connections at the stand-in proxy per FR-001 (contradicts)

@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <set>
 #include <sstream>
@@ -22,6 +23,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/midi/note_events.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/edit_trace.h"
@@ -586,6 +588,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     std::string midiSha;
     Json filledRows = Json::array();  // MG-4253: remarks
     Json unplayed = Json::array();    // MG-4188: remarks after those
+    std::string keymapUnused;  // MG-4847: why the key map judges nothing here
     Json soundAbs;  // MG-3678: the absolute sound check of the built MIDI (null when not built or no key map)
     if (!hasChartStatement(chartText)) {
         reasons.push(reason("factory.reply.no_chart", "the reply holds no chart (no SONG or PAT line)"));
@@ -610,8 +613,10 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         record["check"] = c;
         judge::ChartFindings findings;
         for (const auto& d : check.findings) {
-            if (d.severity == chart::Severity::Error) findings.errors.push_back(d.code + ": " + d.text());
-            else if (d.severity == chart::Severity::Warning) findings.warnings.push_back(d.code + ": " + d.text());
+            const bool error = d.severity == chart::Severity::Error;
+            if (!error && d.severity != chart::Severity::Warning) continue;
+            (error ? findings.errors : findings.warnings).push_back(d.code + ": " + d.text());
+            (error ? findings.errorLines : findings.warningLines).push_back(d.songLevel ? 0 : d.span.line);  // MG-4577
         }
         // judge-400 builds a chart with 1-4 unreadable lines, as the 400 were delivered (MG-3670 FR-004).
         const bool tolerated = *ruleSet == judge::RuleSet::Judge400 && !findings.errors.empty() && findings.errors.size() <= 4;
@@ -652,13 +657,20 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
                 if (tolerated) record["built_with_errors"] = static_cast<std::int64_t>(findings.errors.size());
                 const auto view = judge::songViewFromChart(out.song, out.doc);
                 const auto jd = judge::judgeSong(view, profile, *ruleSet, findings);
-                Json jj = judge::judgementJson(jd);
+                Json jj = judge::judgementJson(jd, o.judgePlaces);
                 jj["midi_sha256"] = midiSha;
                 record["judge"] = jj;
-                for (const auto* g : jd.holds()) reasons.push(reason(g->code, g->message));
+                for (const auto* g : jd.holds()) {
+                    Json r = reason(g->code, g->message);
+                    if (o.judgePlaces) r["where"] = g->place.where;  // MG-4577
+                    reasons.push(r);
+                }
                 if (keymap) {  // MG-3678: each note's own key state under the render setup's kit (no parent: absolute)
                     auto ev = midi::noteEvents(out.smf);
-                    if (ev.ok()) soundAbs = analysis::sound::absoluteSound(*keymap, ev.value());
+                    if (ev.ok()) {
+                        soundAbs = analysis::sound::absoluteSound(*keymap, ev.value());
+                        keymapUnused = analysis::sound::keymapUnused(*keymap, ev.value());
+                    }
                 }
                 // MG-3671: unisons (written grid against the delivered build), answers, bend reset on the delivered bytes.
                 Json extras = Json::object();
@@ -764,6 +776,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     // MG-3678: sound with the key map's hash; pending (never pass) without a key map, a built MIDI or with unknown notes.
     Json sound = Json::object();
     sound["keymap_sha256"] = keymap ? Json(keymap->sha256) : Json();
+    if (keymap && o.laneRulesMark) sound["lane_rules"] = analysis::sound::kLaneRules;  // MG-4847
     if (!keymap || soundAbs.isNull()) {
         sound["status"] = "pending";
         sound["reason"] = !keymap ? "no keymap" : "no MIDI built";
@@ -771,6 +784,10 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         Json check = Json::object();
         check["keymap_sha256"] = keymap->sha256;
         check["absolute"] = soundAbs;
+        if (!keymapUnused.empty()) {
+            check["keymap_unused"] = keymapUnused;
+            sound["reason"] = keymapUnused;
+        }
         sound["status"] = analysis::sound::soundStatus(check);
         sound["silent"] = soundAbs["silent"];
         sound["unknown"] = soundAbs["unknown"];
@@ -1042,6 +1059,33 @@ std::vector<std::string> csvCells(const std::string& line) {
     out.push_back(cur);
     return out;
 }
+// True when a data row of this CSV text has exactly `value` in column `column`. Quoted cells may hold line ends.
+bool csvHasCell(const std::string& text, std::size_t column, const std::string& value) {
+    std::string cur;
+    std::size_t at = 0;
+    bool q = false, header = true, found = false;
+    const auto cellEnds = [&] {
+        found = found || (!header && at == column && cur == value);
+        cur.clear();
+        ++at;
+    };
+    for (std::size_t i = 0; i < text.size() && !found; ++i) {
+        const char c = text[i];
+        if (q) {
+            if (c != '"') cur += c;
+            else if (i + 1 < text.size() && text[i + 1] == '"') cur += text[++i];
+            else q = false;
+        } else if (c == '"') q = true;
+        else if (c == ',') cellEnds();
+        else if (c == '\n' || c == '\r') {
+            cellEnds();
+            at = 0;
+            header = false;  // the empty line between \r and \n is one empty cell and never a path
+        } else cur += c;
+    }
+    cellEnds();
+    return found;
+}
 std::string csvCell(const std::string& v) {
     if (v.find_first_of(",\"\r\n") == std::string::npos) return v;
     std::string o = "\"";
@@ -1082,6 +1126,95 @@ std::string cleanName(const std::string& text, std::size_t limit) {
     if (w.size() > limit) w = w.substr(0, limit);
     return trim(w);
 }
+
+namespace {
+
+// MG-4777: the index and the print store belong to every delivery of a run. Each is read, checked and saved under its own
+// lock, one at a time, so two deliveries never save over each other. `write` false: only the checks.
+Result<bool> withStoreLock(const std::string& file, const std::function<Result<bool>()>& step) {
+    platform::NamedProcessLock lock(recordLockName(pathFromUtf8(file)));
+    if (!waitForLock(lock, std::chrono::seconds(10)))
+        return failR<bool>("factory.busy", lock.createFailed() ? "the lock for " + file + " could not be made on this computer; nothing was written to it"
+                                                              : "another delivery is using " + file + "; deliver the song again");
+    return step();
+}
+
+// Adds the print of `number`; true when it was missing. A different print there: factory.prints.duplicate.
+Result<bool> addPrint(const std::string& file, const std::string& number, const Json& mine, bool write) {
+    return withStoreLock(file, [&]() -> Result<bool> {
+        Json prints = Json::object();
+        std::error_code ec;
+        const bool there = fs::exists(pathFromUtf8(file), ec);
+        if (ec) return failR<bool>("factory.catalogue.bad", "cannot look at the print store " + file + ": " + ec.message());  // never taken as empty
+        if (there) {
+            auto bytes = readFile(file);
+            if (!bytes.ok()) return bytes.error();
+            auto j = Json::parse(bytes.value());
+            if (!j.ok() || !j.value().isObject()) return failR<bool>("factory.catalogue.bad", file + " is not a JSON object of prints");
+            prints = j.value();
+        }
+        if (prints.contains(number)) {
+            auto theirs = judge::fingerprintFromJson(prints[number]);
+            if (!theirs.ok() || judge::fingerprintJson(theirs.value()).dump() != mine.dump())
+                return failR<bool>("factory.prints.duplicate", "the print store holds a different print under " + number);
+            return false;
+        }
+        if (!write) return true;
+        prints[number] = mine;
+        if (auto st = platform::saveAtomic(pathFromUtf8(file), prints.dump(1) + "\n"); !st.ok() && st.error().code != "io.folder_flush")
+            return failR<bool>("factory.io", "cannot write the print store: " + st.error().message);
+        return true;
+    });
+}
+
+// Adds one row for `indexPath` with the cells of the index's own columns; true when it was missing.
+Result<bool> addIndexRow(const std::string& file, const std::string& indexPath, const std::map<std::string, std::string>& cells, bool write) {
+    return withStoreLock(file, [&]() -> Result<bool> {
+        auto bytes = readFile(file);
+        if (!bytes.ok()) return failR<bool>("factory.index.bad", "cannot read the index " + file);
+        const std::string& old = bytes.value();
+        std::string text = old;
+        if (text.rfind("\xEF\xBB\xBF", 0) == 0) text = text.substr(3);
+        const std::string nl = old.substr(0, 3000).find("\r\n") != std::string::npos ? "\r\n" : "\n";
+        const std::vector<std::string> head = csvCells(text.substr(0, text.find_first_of("\r\n")));
+        const auto pathColumn = std::find(head.begin(), head.end(), "path");
+        if (text.empty() || pathColumn == head.end())
+            return failR<bool>("factory.index.bad", file + " has no header with a path column");
+        if (csvHasCell(text, static_cast<std::size_t>(pathColumn - head.begin()), indexPath)) return false;
+        if (!write) return true;
+        std::string row;
+        for (std::size_t i = 0; i < head.size(); ++i) {
+            auto it = cells.find(head[i]);
+            row += (i ? "," : "") + csvCell(it == cells.end() ? "" : it->second);
+        }
+        const std::string add = (old.empty() || old.back() == '\n' ? "" : nl) + row + nl;
+        if (auto st = platform::saveAtomic(pathFromUtf8(file), old + add); !st.ok() && st.error().code != "io.folder_flush")
+            return failR<bool>("factory.io", "cannot append to the index: " + st.error().message);
+        return true;
+    });
+}
+
+// N when `midi` is "... - version N.mid" (N from 2) and no delivery record of the folder names it: a delivery stopped before its
+// record. Else 0. A record that can't be read counts as naming it, so nothing is written on a guess.
+int unfinishedVersion(const fs::path& folder, const fs::path& midi) {
+    const std::string name = pathToUtf8(midi.filename()), mark = " - version ";
+    const auto at = name.rfind(mark);
+    if (at == std::string::npos || name.size() < at + mark.size() + 5) return 0;
+    const std::string number = name.substr(at + mark.size(), name.size() - at - mark.size() - 4);
+    if (number.empty() || number.size() > 6 || number.find_first_not_of("0123456789") != std::string::npos) return 0;
+    std::error_code ec;
+    for (const auto& f : fs::directory_iterator(folder, ec)) {
+        if (pathToUtf8(f.path().filename()).rfind("delivery", 0) != 0 || f.path().extension() != ".json") continue;
+        auto bytes = readFile(pathToUtf8(f.path()));
+        if (!bytes.ok()) return 0;
+        auto j = Json::parse(bytes.value());
+        if (!j.ok() || j.value()["files"].contains(name)) return 0;
+    }
+    const int n = std::stoi(number);
+    return !ec && n >= 2 ? n : 0;
+}
+
+}  // namespace
 
 Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     using R = Result<DeliverResult>;
@@ -1175,12 +1308,75 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     int version = 1;
     std::string midiName = title + " - " + std::to_string(tracks) + " tracks.mid", sourceName = "source.txt", recName = "delivery.json";
     const std::string midiSha = sha256Hex(midi.value());
+
+    // MG-4777: the entries of this delivery in the shared index and print store, for the MIDI file `mid` of the album folder.
+    std::string indexPath;
+    std::map<std::string, std::string> cells;
+    Json mine;
+    const auto prepareEntries = [&](const fs::path& mid) -> Status {
+        if (!o.prints.empty()) {
+            auto fpBytes = readFile(pathToUtf8(adir / "fingerprint.json"));
+            if (!fpBytes.ok()) return fpBytes.error();
+            auto fpj = Json::parse(fpBytes.value());
+            if (!fpj.ok()) return Status::fail("factory.record_mismatch", "fingerprint.json is not JSON");
+            auto fpv = judge::fingerprintFromJson(fpj.value());
+            if (!fpv.ok()) return fpv.error();
+            mine = judge::fingerprintJson(fpv.value());
+        }
+        if (o.index.empty()) return okStatus();
+        const fs::path root = o.indexRoot.empty() ? pathFromUtf8(o.index).parent_path() : pathFromUtf8(o.indexRoot);
+        indexPath = pathToGenericUtf8(fs::absolute(mid, ec).lexically_normal().lexically_relative(
+            fs::absolute(root.empty() ? fs::path(".") : root, ec).lexically_normal()));
+        // The note: "not listened to" plus every likeness exemption of the delivered attempt.
+        std::string note = "not listened to";
+        for (const auto& e : recordEvents(o.songDir))
+            if (e["kind"].asString() == "override" && e["data"]["attempt"].asInt(-1) == attempt && e["data"]["rule"].asString().rfind("factory.likeness.", 0) == 0)
+                note += "; likeness exemption: " + e["reason"].asString();
+        if (rec["joined_reply"].asBool(false)) note += "; from several replies";  // MG-3912
+        note += filledRowNote(rec);  // MG-4253
+        note += unplayedNote(rec);   // MG-4188
+        const Json& facts = rec["judge"]["facts"];
+        cells = {{"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},
+                 {"idea", o.idea.empty() ? rec["dialect"].asString() : o.idea}, {"brief", number}, {"form", "full-song"}, {"label", o.label},
+                 {"workflow", o.workflow}, {"model", o.model}, {"bars", facts.contains("bars") ? std::to_string(facts["bars"].asInt()) : ""},
+                 {"seconds", facts.contains("seconds") ? numberText(facts["seconds"].asDouble()) : ""}, {"note", note}, {"sha256", midiSha},
+                 {"arm", o.arm}};
+        return okStatus();
+    };
+    // The song's "delivered" event for delivery record `d`, saved as `name`. `row`, `print`: it is there, added now or before.
+    const auto recordDelivered = [&](const Json& d, const std::string& name, const std::string& recordSha, bool row, bool print) -> Status {
+        const int v = static_cast<int>(d["version"].asInt());
+        frec::EventInput ev = authorInput(author);
+        ev.kind = "state";
+        ev.reason = v == 1 ? "delivered to the album" : "delivered as version " + std::to_string(v);
+        Json delivered = Json::object();
+        delivered["folder"] = pathToUtf8(folder);
+        delivered["version"] = v;
+        Json all = d["files"];
+        all[name] = recordSha;
+        delivered["files"] = all;
+        delivered["index_row"] = row ? Json(indexPath) : Json();
+        delivered["prints"] = print;
+        Json data = Json::object();
+        data["value"] = "delivered";
+        data["reasons"] = Json::array();
+        data["attempt"] = attempt;
+        data["delivered"] = delivered;
+        ev.data = data;
+        auto appended = frec::appendEvent(o.songDir, ev);
+        return appended.ok() ? okStatus() : Status(appended.error());
+    };
     if (!folder.empty()) {
         // Unchanged when any delivered MIDI of this folder has the same bytes.
         for (const auto& e : fs::directory_iterator(folder, ec)) {
             if (e.path().extension() != ".mid") continue;
             auto h = fileSha256(pathToUtf8(e.path()));
             if (h.ok() && h.value() == midiSha) {
+                if (const int unfinished = unfinishedVersion(folder, e.path()); unfinished > 0) {
+                    version = unfinished;  // MG-4777: finished below; the files that are there already stay
+                    midiName = pathToUtf8(e.path().filename());
+                    break;
+                }
                 auto d = readFile(pathToUtf8(folder / "delivery.json"));
                 DeliverResult r;
                 r.state = "unchanged";
@@ -1189,12 +1385,46 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                     auto j = Json::parse(d.value());
                     if (j.ok()) r.record = j.value();
                 }
+                // MG-4777: put back what a delivery that stopped, or another one that ran beside it, left out.
+                if (auto st = prepareEntries(e.path()); !st.ok()) return st.error();
+                bool print = false, row = false, printThere = false;
+                if (!o.prints.empty()) {
+                    auto added = addPrint(o.prints, number, mine, true);
+                    if (!added.ok() && added.error().code != "factory.prints.duplicate") return added.error();
+                    printThere = added.ok();  // another print of this number, from a later version, stays
+                    print = added.ok() && added.value();
+                }
+                if (!o.index.empty()) {
+                    auto added = addIndexRow(o.index, indexPath, cells, true);
+                    if (!added.ok()) return added.error();
+                    row = added.value();
+                }
+                if (print) r.putBack.push_back("print");
+                if (row) r.putBack.push_back("index row");
+                bool told = false;
+                for (const auto& ev : recordEvents(o.songDir))
+                    told = told || (ev["kind"].asString() == "state" && ev["data"]["value"].asString() == "delivered" && ev["data"]["attempt"].asInt(-1) == attempt);
+                if (told) return r;
+                // The delivery record of this MIDI, when this very attempt was delivered.
+                for (const auto& f : fs::directory_iterator(folder, ec)) {
+                    const std::string fn = pathToUtf8(f.path().filename());
+                    if (fn.rfind("delivery", 0) != 0 || f.path().extension() != ".json") continue;
+                    auto bytes = readFile(pathToUtf8(f.path()));
+                    if (!bytes.ok()) continue;
+                    auto j = Json::parse(bytes.value());
+                    if (!j.ok() || j.value()["attempt"].asInt(-1) != attempt || !j.value()["files"].contains(pathToUtf8(e.path().filename()))) continue;
+                    if (auto st = recordDelivered(j.value(), fn, sha256Hex(bytes.value()), !o.index.empty(), printThere); !st.ok()) return st.error();
+                    r.putBack.push_back("delivered event");
+                    break;
+                }
                 return r;
             }
         }
-        version = 2;
-        while (fs::exists(folder / (title + " - version " + std::to_string(version) + ".mid"), ec)) ++version;
-        midiName = title + " - version " + std::to_string(version) + ".mid";
+        if (version == 1) {
+            version = 2;
+            while (fs::exists(folder / (title + " - version " + std::to_string(version) + ".mid"), ec)) ++version;
+            midiName = title + " - version " + std::to_string(version) + ".mid";
+        }
         sourceName = "source - version " + std::to_string(version) + ".txt";
         recName = "delivery - version " + std::to_string(version) + ".json";
     } else {
@@ -1219,79 +1449,21 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     }
 
     // The print store and the index are checked before the album is touched.
-    Json prints = Json::object();
-    bool addPrint = false;
-    std::string printsOld;
-    if (!o.prints.empty()) {
-        auto fpBytes = readFile(pathToUtf8(adir / "fingerprint.json"));
-        if (!fpBytes.ok()) return fpBytes.error();
-        auto fpj = Json::parse(fpBytes.value());
-        if (!fpj.ok()) return R::fail("factory.record_mismatch", "fingerprint.json is not JSON");
-        auto fpv = judge::fingerprintFromJson(fpj.value());
-        if (!fpv.ok()) return fpv.error();
-        const Json mine = judge::fingerprintJson(fpv.value());
-        if (fs::exists(pathFromUtf8(o.prints), ec)) {
-            auto pb = readFile(o.prints);
-            if (!pb.ok()) return pb.error();
-            printsOld = pb.value();
-            auto pj = Json::parse(printsOld);
-            if (!pj.ok() || !pj.value().isObject()) return R::fail("factory.catalogue.bad", o.prints + " is not a JSON object of prints");
-            prints = pj.value();
-        }
-        if (prints.contains(number)) {
-            auto theirs = judge::fingerprintFromJson(prints[number]);
-            if (!theirs.ok() || judge::fingerprintJson(theirs.value()).dump() != mine.dump())
-                return R::fail("factory.prints.duplicate", "the print store holds a different print under " + number);
-        } else {
-            prints[number] = mine;
-            addPrint = true;
-        }
-    }
-    std::string indexOld, indexAdd, indexPath;
-    if (!o.index.empty()) {
-        auto ib = readFile(o.index);
-        if (!ib.ok()) return R::fail("factory.index.bad", "cannot read the index " + o.index);
-        indexOld = ib.value();
-        std::string text = indexOld;
-        if (text.rfind("\xEF\xBB\xBF", 0) == 0) text = text.substr(3);
-        const std::string nl = indexOld.substr(0, 3000).find("\r\n") != std::string::npos ? "\r\n" : "\n";
-        const auto eol = text.find_first_of("\r\n");
-        const std::vector<std::string> head = csvCells(text.substr(0, eol));
-        if (text.empty() || head.empty() || std::find(head.begin(), head.end(), "path") == head.end())
-            return R::fail("factory.index.bad", o.index + " has no header with a path column");
-        const fs::path root = o.indexRoot.empty() ? pathFromUtf8(o.index).parent_path() : pathFromUtf8(o.indexRoot);
-        indexPath = pathToGenericUtf8(fs::absolute(folder / midiName, ec).lexically_normal().lexically_relative(
-            fs::absolute(root.empty() ? fs::path(".") : root, ec).lexically_normal()));
-        if (text.find(indexPath) == std::string::npos) {
-            // The note: "not listened to" plus every likeness exemption of the delivered attempt.
-            std::string note = "not listened to";
-            for (const auto& e : recordEvents(o.songDir))
-                if (e["kind"].asString() == "override" && e["data"]["attempt"].asInt(-1) == attempt && e["data"]["rule"].asString().rfind("factory.likeness.", 0) == 0)
-                    note += "; likeness exemption: " + e["reason"].asString();
-            if (rec["joined_reply"].asBool(false)) note += "; from several replies";  // MG-3912
-            note += filledRowNote(rec);  // MG-4253
-            note += unplayedNote(rec);   // MG-4188
-            const Json& facts = rec["judge"]["facts"];
-            std::map<std::string, std::string> cells = {
-                {"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},
-                {"idea", o.idea.empty() ? rec["dialect"].asString() : o.idea}, {"brief", number}, {"form", "full-song"}, {"label", o.label},
-                {"workflow", o.workflow}, {"model", o.model}, {"bars", facts.contains("bars") ? std::to_string(facts["bars"].asInt()) : ""},
-                {"seconds", facts.contains("seconds") ? numberText(facts["seconds"].asDouble()) : ""}, {"note", note}, {"sha256", midiSha},
-                {"arm", o.arm}};
-            std::string row;
-            for (std::size_t i = 0; i < head.size(); ++i) {
-                auto it = cells.find(head[i]);
-                row += (i ? "," : "") + csvCell(it == cells.end() ? "" : it->second);
-            }
-            indexAdd = (indexOld.empty() || indexOld.back() == '\n' ? "" : nl) + row + nl;
-        }
-    }
+    if (auto st = prepareEntries(folder / midiName); !st.ok()) return st.error();
+    if (!o.prints.empty())
+        if (auto ok = addPrint(o.prints, number, mine, false); !ok.ok()) return ok.error();
+    if (!o.index.empty())
+        if (auto ok = addIndexRow(o.index, indexPath, cells, false); !ok.ok()) return ok.error();
 
     // Write: every file once.
     fs::create_directories(folder, ec);
     if (!fs::is_directory(folder, ec)) return R::fail("factory.io", "cannot create " + pathToUtf8(folder));
     Json files = Json::object();
     for (const auto& [n, bytes] : want) {
+        if (auto same = fileSha256(pathToUtf8(folder / n)); version > 1 && same.ok() && same.value() == sha256Hex(bytes)) {
+            files[n] = same.value();  // MG-4777: written by the delivery that stopped
+            continue;
+        }
         if (auto st = writeNew(folder / n, bytes); !st.ok())
             return R::fail(st.error().code == "factory.attempt_exists" ? "factory.io" : st.error().code, st.error().message);
         files[n] = sha256Hex(bytes);
@@ -1304,7 +1476,8 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     }
     if (!audio.empty()) {
         const std::string dn = version == 1 ? "do-not-commit.txt" : "do-not-commit - version " + std::to_string(version) + ".txt";
-        if (!fs::exists(folder / dn, ec) && writeNew(folder / dn, audio).ok()) files[dn] = sha256Hex(audio);
+        if (!fs::exists(folder / dn, ec)) (void)writeNew(folder / dn, audio);
+        if (auto h = fileSha256(pathToUtf8(folder / dn)); h.ok() && h.value() == sha256Hex(audio)) files[dn] = h.value();
     }
     Json d = Json::object();
     d["schema"] = kDeliverySchema;
@@ -1317,33 +1490,12 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     d["version"] = version;
     d["files"] = files;
     if (auto st = writeNew(folder / recName, d.dump(1) + "\n"); !st.ok()) return R::fail("factory.io", st.error().message);
-    if (addPrint) {
-        if (auto st = platform::saveAtomic(pathFromUtf8(o.prints), prints.dump(1) + "\n"); !st.ok() && st.error().code != "io.folder_flush")
-            return R::fail("factory.io", "cannot write the print store: " + st.error().message);
-    }
-    if (!indexAdd.empty()) {
-        if (auto st = platform::saveAtomic(pathFromUtf8(o.index), indexOld + indexAdd); !st.ok() && st.error().code != "io.folder_flush")
-            return R::fail("factory.io", "cannot append to the index: " + st.error().message);
-    }
-    frec::EventInput ev = authorInput(author);
-    ev.kind = "state";
-    ev.reason = version == 1 ? "delivered to the album" : "delivered as version " + std::to_string(version);
-    Json delivered = Json::object();
-    delivered["folder"] = pathToUtf8(folder);
-    delivered["version"] = version;
-    Json all = files;
-    all[recName] = sha256Hex(d.dump(1) + "\n");
-    delivered["files"] = all;
-    delivered["index_row"] = indexAdd.empty() ? Json() : Json(indexPath);
-    delivered["prints"] = addPrint;
-    Json data = Json::object();
-    data["value"] = "delivered";
-    data["reasons"] = Json::array();
-    data["attempt"] = attempt;
-    data["delivered"] = delivered;
-    ev.data = data;
-    auto appended = frec::appendEvent(o.songDir, ev);
-    if (!appended.ok()) return appended.error();
+    // MG-4777: read again under the lock, so an entry that another delivery added since the check stays.
+    if (!o.prints.empty())
+        if (auto added = addPrint(o.prints, number, mine, true); !added.ok()) return added.error();
+    if (!o.index.empty())
+        if (auto added = addIndexRow(o.index, indexPath, cells, true); !added.ok()) return added.error();
+    if (auto st = recordDelivered(d, recName, sha256Hex(d.dump(1) + "\n"), !o.index.empty(), !o.prints.empty()); !st.ok()) return st.error();
     DeliverResult r;
     r.state = "delivered";
     r.folder = pathToUtf8(folder);

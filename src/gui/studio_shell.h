@@ -79,6 +79,7 @@ class ReviewHub;
 class FocusRecovery;
 class PanelsTab;
 class FactoryAskView;
+class FactoryBatchStrip;
 class AiNewSongWindow;
 
 class StudioShell : public QObject {
@@ -162,6 +163,7 @@ public:
     // and branch: song workspace -> its view preferences (scope "branch:<id>"); .mgproj file -> per-user settings keyed by
     // a hash of the path; untitled -> nothing. Saving or restoring never changes the song or its revision.
     mg::shell::ViewSession captureViewSession() const;
+    bool viewResting() const;  // MG-2211: a view was shown and does not count for Alt+Left yet (the rest time runs)
     void applyViewSession(mg::shell::ViewSession v);
     bool restoreViewSession();  // true when a saved view was applied
     bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)
@@ -190,6 +192,9 @@ public:
     PianoKeyboardWidget* rollKeyboard() const;
     ArrangementTimelineView* arrangeTimeline() const;
     QTabWidget* editViews() const { return editViews_; }
+    // MG-4986: the active track of the roll in front: the shown edit tab's roll, or for another tab the roll tab shown
+    // last (the layered roll at start); 0 when that roll has none.
+    mg::StableId frontRollTrack() const;
     mg::tl::SharedSelection& selection() { return selection_; }
     mg::tl::SharedPlayhead& playhead() { return playhead_; }
     QLabel* analyzeSummary() const { return analyzeSummary_; }
@@ -300,6 +305,7 @@ private:
     SimpleComposePage* composePage_ = nullptr;  // MG-394
     QPointer<AiNewSongWindow> newSong_;          // MG-3660
     QPointer<FactoryAskView> askView_;           // MG-3665
+    QPointer<FactoryBatchStrip> batchStrip_;     // MG-4850: the status bar shows a batch whose window is hidden
     QString newSongFolder_;                      // MG-3660 (empty: Documents/MidiGenesis)
     DevelopIdeaPanel* developIdea_ = nullptr;   // MG-1075
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
@@ -337,6 +343,12 @@ private:
     bool viewRestoring_ = false;
     bool viewReady_ = false;  // the project's view was restored (or there was none): from now on changes are saved
     QString viewMessage_;
+    // MG-1620: the last view that was refused for its size; the message is shown once for the same view, not on every
+    // periodic save. Kept in this window only.
+    std::optional<mg::shell::ViewSession> refusedView_;
+    // MG-1315: songs warned about for their place (synchronised folder, network share) in this session; never stored.
+    void noticeSyncedLocation();
+    void showViewNotSaved(const mg::shell::ViewSession& v, const std::string& code);
     void scheduleViewSave();
     // MG-2211: views the person rested on (0.6 s), for View > Go (Alt+Left, Alt+Right). Kept in this window only.
     mg::shell::ViewHistory viewHistory_;
@@ -345,6 +357,9 @@ private:
     void noteViewChange();
     void restartViewHistory();
     void stepView(bool back);
+    // MG-4519: a roll's new active track becomes the shared selection's active track (selected tracks kept when it is
+    // among them, else it alone); the Tracks panel's row follows. 0 or the active track again changes nothing.
+    void followRollTrack(mg::StableId id);
     void showPlace(int track, mg::Tick tick, int pitch);  // MG-3113: a finding's bar in the roll; Alt+Left returns
     void showAllTracks();  // MG-1562
     QString legacyViewKey() const;
@@ -369,6 +384,7 @@ private:
     void fitToWindow();
     // Edit
     QTabWidget* editViews_ = nullptr;
+    bool singleRollInFront_ = false;  // MG-4986: the roll tab shown last is the single-track roll
     QPointer<LayeredRollWidget> roll_;
     QPointer<PianoKeyboardWidget> keys_;
     std::unique_ptr<TransportAuditionOutput> audition_;

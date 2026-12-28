@@ -13,6 +13,8 @@
 #include <system_error>
 #include <utility>
 
+#include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/counterexamples.h"
@@ -878,7 +880,7 @@ RejectedTurnRecord rejectedTurnOf(int turn, const std::vector<PlanReason>& reaso
 Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const std::string& attempt, int turn,
                                   const std::string& digest, const std::string& briefHash, const PlanProviderLabel& who, bool continuation = false,
                                   bool defaultsMarked = false, const ai::StructuredRequest* request = nullptr,
-                                  const RejectedTurnRecord* rejected = nullptr) {
+                                  const RejectedTurnRecord* rejected = nullptr, const std::string& retryOf = {}) {
     if (song.readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was sent");
     auto eid = ids.next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
@@ -900,6 +902,10 @@ Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& i
         p["grammarDecoding"] = ai::grammarRecordToJson(g);
     }
     if (continuation) p["kind"] = Json("continuation");  // MG-1128 (absent on first and repair requests)
+    if (!retryOf.empty()) {  // MG-1316: the person's retry of a rate-limited attempt (absent on every other request)
+        p["kind"] = Json("retry");
+        p["retryOf"] = Json(clip(retryOf, 128));
+    }
     if (defaultsMarked) p["defaultsMarked"] = Json(true);  // MG-1965 (absent when the request carried no marks)
     if (rejected) {
         Json r = Json::object();
@@ -944,13 +950,52 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     return ask;
 }
 
+bool planAttemptRateLimited(const PlanAttemptView& a) {
+    return a.status == LlmPlanStatus::ProviderFailed &&
+           (a.failureKind == ai::failureKindName(ai::FailureKind::RateLimited) || a.failureCode == ai::kRateLimitWaitCode);
+}
+
+Result<PlanAsk> SongSessionPlanner::retryRateLimited(std::string_view failedAttempt, const PlanDraft& base, const PlanProviderLabel& who,
+                                                     int maxTokens) {
+    auto h = history();
+    if (!h.ok()) return h.error();
+    if (h.value().empty() || h.value().back().attempt != failedAttempt)
+        return fail("orch.llmplan.not_rate_limited", "only the newest plan attempt can be retried; nothing was sent");
+    const PlanAttemptView failed = h.value().back();
+    if (!planAttemptRateLimited(failed))
+        return fail("orch.llmplan.not_rate_limited", "the newest plan attempt did not end rate limited; nothing was sent");
+    if (who.provider != failed.provenance.provider || who.model != failed.provenance.model)
+        return fail("orch.llmplan.retry_provider", "the rate-limited request went to " + failed.provenance.provider + " (" +
+                                                       failed.provenance.model + "); the current connection is " + who.provider + " (" + who.model +
+                                                       "); nothing was sent");
+    const ai::SongContent content = ai::SongContent::askedIn(song_->privateMarksSource());
+    if (auto no = ai::privateRefusal(content)) return *no;
+    PlanAsk ask;
+    ask.base = base;
+    ask.briefHash = failed.provenance.briefHash;
+    ask.who = who;
+    ask.options = options_;
+    ask.request = llmPlanRequest(base, who.model, maxTokens, {}, ask.options);
+    ask.request.content = content;
+    if (auto no = ai::privateWords(ask.request)) return *no;
+    ask.digest = llmPlanRequestDigest(ask.request);
+    if (failed.provenance.requestDigests.empty() || ask.digest != failed.provenance.requestDigests.front())
+        return fail("orch.llmplan.retry_changed", "the plan request would differ from the rate-limited one; nothing was sent");
+    auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who, false, planRequestMarksDefaults(ask.options), &ask.request,
+                            nullptr, failed.attempt);
+    if (!id.ok()) return id.error();
+    ask.attempt = id.value();
+    ask.digests.push_back(ask.digest);
+    return ask;
+}
+
 Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredResponse& reply) {
     if (ask.finished) return fail("orch.llmplan.state", "this plan attempt already has its result");
     ask.replyRefused = false;
     if (reply.usage.reported) {
         ask.inputTokens += reply.usage.inputTokens;
         ask.outputTokens += reply.usage.outputTokens;
-    } else {
+    } else if (reply.failure.code != kPlanLocked) {  // MG-4740: a request that was not sent used nothing
         ask.usageReported = false;
     }
     LlmPlanOutcome out;
@@ -973,14 +1018,15 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
 
     // MG-1128: the joined text of a continued reply (the cut-off part, then the continuation).
     const bool continued = ask.continuation;
-    const std::string replyText = continued ? ask.cutText + reply.text : reply.text;
+    const std::string cutText = std::exchange(ask.cutText, {});
+    const std::string replyText = continued ? cutText + reply.text : reply.text;
     ask.continuation = false;
-    ask.cutText.clear();
     const std::string stopCode = planStopCode(reply);
     // MG-1254: a constrained reply is not continued: the grammar describes a whole plan, not the rest of one.
     const bool canContinue = continuation_.enabled && !ask.request.grammar && ask.repairTurns == 0 && ask.continuationTurns < kMaxLlmPlanContinuationTurns && reply.ok &&
                              reply.stopReason == ai::StopReason::MaxTokens && reply.text.find_first_not_of(" \t\r\n") != std::string::npos;
-    if (canContinue) {
+    const auto mayAskAgain = [this] { return !mayAskAgain_ || mayAskAgain_(); };  // MG-4740
+    if (canContinue && mayAskAgain()) {
         // One continuation: the conversation so far (the cut-off reply as the model's turn) plus one continue turn,
         // with the plan limit; its worst case is reserved before it is recorded and handed out.
         ai::StructuredRequest next = ask.request;
@@ -1008,12 +1054,33 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         out.failureKind = ai::failureKindName(ai::FailureKind::LimitExceeded);
         out.failureCode = kPlanStopReserve;
         out.reasons.push_back(PlanReason{kPlanStopReserve, "continuation", clip(*refused, kMaxLlmPlanReasonBytes), {}});
+    } else if (ai::answeredByOtherModel(reply)) {
+        // MG-4969: a plan of another model was paid for: kept as a refused plan, which the person can read and repair.
+        const std::string text = cutText + reply.refusedText;
+        const bool tooLong = text.size() > kMaxLlmPlanReplyBytes, repair = ask.repairTurns > 0;
+        std::string why = reply.failure.message;
+        if (tooLong) why += ". The plan is larger than 64 KiB, so only its beginning is kept";
+        if (repair) why += text.empty() ? ". The plan before the repair is kept" : ". The answer to the repair request is kept, not the plan before it";
+        out.status = LlmPlanStatus::Refused;
+        out.reasons.push_back(PlanReason{reply.failure.code, "", clip(why, kMaxLlmPlanReasonBytes), {}});
+        out.refusedMgl = tooLong ? clip(text, kMaxLlmPlanReplyBytes) : text.empty() ? (repair ? ask.rejectedText : std::string()) : extractMgl(text).value_or(text);
     } else if (!stopCode.empty()) {
         // MG-1128: one code per stop reason (an empty max-token reply is provider.max_tokens too, never
         // response.truncated, and a second cut after the continuation ends the attempt the same way).
         out.status = LlmPlanStatus::ProviderFailed;
         out.failureKind = reply.stopReason == ai::StopReason::Refusal ? "refusal" : "incomplete";
         out.failureCode = stopCode;
+    } else if (!reply.ok && reply.failure.code == kPlanLocked && ask.repairTurns > 0) {
+        // MG-4740: the repair request was recorded and then not sent. The answer that was paid for stays, refused as it was.
+        out.status = LlmPlanStatus::Refused;
+        out.reasons = ask.rejectedReasons;
+        out.droppedReasons = ask.rejectedDropped;
+        if (out.reasons.size() >= kMaxLlmPlanReasons) {
+            out.reasons.resize(kMaxLlmPlanReasons - 1);
+            ++out.droppedReasons;
+        }
+        out.reasons.push_back(PlanReason{kPlanLocked, "repair", clip("the repair request was not sent: " + reply.failure.message, kMaxLlmPlanReasonBytes), {}});
+        out.refusedMgl = ask.rejectedText;
     } else if (!reply.ok) {
         out.status = LlmPlanStatus::ProviderFailed;
         out.failureKind = ai::failureKindName(reply.failure.kind);
@@ -1032,7 +1099,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.flags = std::move(check.flags);  // MG-1982: accepted with its flags, no further request
             out.translation = std::move(check.translation);
             if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, check.sentMgl);
-        } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
+        } else if (ask.repairTurns < kMaxLlmPlanRepairTurns && mayAskAgain()) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             // MG-1964: the full payload (reasons hard, advisories soft, the rejected plan as written, the lint report).
             ai::StructuredRequest next = llmPlanRepairRequest(ask.base, ask.who.model, ask.request.maxTokens,
@@ -1046,7 +1113,9 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             ask.turn += 1;
             ask.repairTurns += 1;
             ask.rejectedMgl = check.sentMgl;  // MG-1982
+            ask.rejectedText = check.mgl;     // MG-4740
             ask.rejectedReasons = check.reasons;
+            ask.rejectedDropped = check.droppedReasons;  // MG-4740
             ask.request = std::move(next);
             ask.digest = digest;
             ask.digests.push_back(digest);
@@ -1361,6 +1430,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
                 v.provenance.briefHash = p["briefHash"].asString();
             }
             v.provenance.requestDigests.push_back(p["requestDigest"].asString());
+            if (p["kind"].asString() == "retry") v.retryOf = p["retryOf"].asString();  // MG-1316
             // MG-1980: the rejected turn this repair request answers (old events carry none).
             if (p["rejected"].isObject()) {
                 const Json& rj = p["rejected"];

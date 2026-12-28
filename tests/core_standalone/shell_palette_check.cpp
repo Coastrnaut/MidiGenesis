@@ -55,6 +55,7 @@ const std::vector<std::pair<const char*, const char*>> kCommands = {
     {"actionShowFindingAudition", "View > Panels > Finding audition"},
     {"actionImportMidi", "File > Import MIDI..."}, {"actionSongTuning", "Edit > Tuning..."},
     {"actionMarkHook", "Edit > Mark selection as hook"}, {"actionPrivateParts", "Edit > Private parts..."}, {"actionPadBassGuard", "Generate > Pad and bass guard"},
+    {"actionKeptPlans", "Generate > Kept AI plans..."}, {"actionUseComposedSong", "Generate > Use the composed song"},
 };
 
 std::vector<PaletteEntry> entries() {

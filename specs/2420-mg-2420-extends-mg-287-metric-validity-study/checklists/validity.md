@@ -12,7 +12,7 @@
 
 - [x] CHK001 Is the full stated-direction vocabulary listed, including "none stated"? [Completeness, Spec §FR-001]
 - [x] CHK002 Is the mapping from existing expectation words to stated directions defined for every word in use? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Is the rule for the observed direction defined for both invariance and known-groups rows? [Completeness, Spec §FR-001, §Clarifications] (reader acac, 2026-12-23: wrong, FR-001 named only the tolerance rule; repaired 2026-12-23, open for the next reader)
+- [x] CHK003 Is the rule for the observed direction defined for both invariance and known-groups rows? [Completeness, Spec §FR-001, §Clarifications] (reader acac, 2026-12-23: wrong, FR-001 named only the tolerance rule; repaired 2026-12-23, open for the next reader) (gate 4c review 2026-12-25: second look: met, FR-001 and Clarifications define the observed direction for invariance and known-groups rows)
 - [x] CHK004 Are the per-arm outputs of the stratified ranking (mean rank, stratum count, excluded strata) all named? [Completeness, Spec §FR-002]
 - [x] CHK005 Is the error for a non-rhythm metric named? [Completeness, Spec §Clarifications]
 

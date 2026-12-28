@@ -5,7 +5,7 @@
 ## Summary
 
 Wire two built but unused pieces: the status bar indicator takes the open song folder's uncertain count and uses `connectionStatusText(status, n)`; the
-composer session (and the workbench run) calls `announceRoleModelChanges` before its first send and shows and records the lines.
+composer session calls `announceRoleModelChanges` before its first send and shows and records the lines.
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ composer session (and the workbench run) calls `announceRoleModelChanges` before
 3. Composer session start (src/gui/composer_session.cpp, the start path near :640): before the coordinator's first send, call
    `orch::announceRoleModelChanges(roles, proposals, configured)`; join their `text` into the status shown at Start; write them to the session record
    (`modelChanges` list).
-4. The workbench run does the same in its run summary line (its start path; file named in tasks).
+4. No workbench case: The workbench never sends to a provider, so it has no model change line to show (lead ruling, 2026-12-24); it is out of scope.
 
 ## Code places (from the spec's gap)
 
@@ -36,7 +36,7 @@ uses the one-argument form (src/gui/connection_status_indicator.cpp:40). The cou
 printed only by cost_token_view.cpp:145. The journal marks attempts uncertain at src/workspace/request_journal.cpp:373-385. `announceRoleModelChanges`
 (include/midigenesis/orchestration/role_model_change.h:47-50, src/orchestration/role_model_change.cpp:43) has no caller; it compares profile and model only
 (:56), and `RoleConfiguration` has no mock flag, so a mock-only switch gives no line (spec Edge Cases). The revision panel's own comparison:
-src/gui/revision_request_panel.cpp:205-220. The workbench run's line is tested by `backlog.mg_4558.ac03` (new).
+src/gui/revision_request_panel.cpp:205-220.
 
 ## Same place, other ids
 
@@ -47,7 +47,6 @@ MG-536, MG-494, MG-4207, MG-4535, MG-4554; revision panel gate (src/gui/revision
 ```text
 src/gui/connection_status_indicator.cpp (+ .h), src/gui/ai_connection_wiring.cpp   count shown
 src/gui/composer_session.cpp (+ .h)                                              announce before first send
-the workbench run's start file in src/gui                                        same lines
 tests/gui/ (indicator test), tests/gui/test_composer_session.cpp, tests/qt/CMakeLists.txt   backlog.mg_4558.ac01|ac02
 ```
 

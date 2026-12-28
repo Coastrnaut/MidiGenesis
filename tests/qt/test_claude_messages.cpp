@@ -9,6 +9,7 @@
 #include <QtTest>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/qt/claude.h"
 
 using namespace mg;
@@ -66,6 +67,8 @@ private slots:
     void requestContract();
     void successParsing();
     void usageNeedsBothCounts();
+    void anErrorCanNameItsUsage();
+    void aRefusedAnswerKeepsItsCounts();
     void stopReasons();
     void refusalIsAFailure();
     void errorTable();
@@ -180,6 +183,83 @@ void TestClaudeMessages::usageNeedsBothCounts() {
     QVERIFY(cached("cache_creation", QJsonValue::Null));
     QVERIFY(!cached("cache_creation", QJsonObject{{"ephemeral_1h_input_tokens", 1.5}}));
     QVERIFY(!cached("cache_creation", "x"));
+    // MG-5240: a question has at least one input token, new or from the cache. Another address that speaks this format can answer 0.
+    QVERIFY(!reported({{"input_tokens", 0}, {"output_tokens", 0}}));
+    QVERIFY(!reported({{"input_tokens", 0}, {"output_tokens", 9}, {"cache_creation_input_tokens", 0}, {"cache_read_input_tokens", 0}}));
+    QVERIFY(reported({{"input_tokens", 0}, {"output_tokens", 9}, {"cache_read_input_tokens", 25}}));
+    QVERIFY(reported({{"input_tokens", 0}, {"output_tokens", 9}, {"cache_creation_input_tokens", 25}}));
+}
+
+namespace {
+// 3 USD and 15 USD for a million tokens; the stand-in server on this computer counts as a paid address.
+PriceTable testPrices() {
+    PriceTable t;
+    (void)t.set(ModelPrice{"claude-test-model", 3.0, 15.0, std::nullopt, std::nullopt, "USD"});
+    return t;
+}
+StructuredRequest pricedRequest() {
+    auto r = req();
+    r.model = "claude-test-model";
+    return r;
+}
+bool sameCost(double usd, std::int64_t in, std::int64_t out) { return qAbs(usd - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9; }
+}  // namespace
+
+// MG-5240 FR-016 (ruling 462): a usage in the body of an error never lowers what is booked. When it names a token, whole or not, the
+// worst case stays, or the higher amount, also after an error that is otherwise free. Without a token the status decides.
+void TestClaudeMessages::anErrorCanNameItsUsage() {
+    const PreflightEstimate worst = preflightEstimate(pricedRequest(), testPrices(), "claude-test-model");
+    struct Case {
+        const char* usage;  // nullptr: none
+        std::int64_t in, out;  // the counts that can be read
+    };
+    for (const Case& c : {Case{R"({"input_tokens":5,"output_tokens":7})", 5, 7}, Case{R"({"input_tokens":5,"output_tokens":3000})", 5, 3000},
+                          Case{R"({"input_tokens":20000,"output_tokens":3000})", 20000, 3000}, Case{R"({"output_tokens":7})", 0, 7},
+                          Case{R"({"output_tokens":3000})", 0, 3000}, Case{R"({"input_tokens":5})", 5, 0}, Case{R"({"input_tokens":0,"output_tokens":0})", 0, 0},
+                          Case{"{}", 0, 0}, Case{R"("none")", 0, 0}, Case{nullptr, 0, 0}})
+        for (const int status : {401, 429, 529}) {
+            MockHttpServer srv;
+            srv.status = status;
+            srv.reason = "ERR";
+            srv.extraHeaders = "x-should-retry: false\r\n";
+            srv.body = errorBody("some_error", "no");
+            if (c.usage) srv.body.insert(1, QByteArray("\"usage\":") + c.usage + ",");
+            ClaudeMessagesProvider inner(cfgFor(baseOf(srv)));
+            BudgetLimits once;
+            once.maxRateLimitRetries = 0;
+            BudgetedProvider p(inner, once, testPrices());
+            p.expectNamedModel(true);  // as the studio does for every paid address
+            const auto r = p.send(pricedRequest());
+            remember(r);
+            const QByteArray label = QByteArray::number(status) + " " + QByteArray(c.usage ? c.usage : "no usage");
+            QVERIFY2(!r.ok && !r.usage.reported && r.usage.inputTokens == c.in && r.usage.outputTokens == c.out, label.constData());
+            const bool free = c.in == 0 && c.out == 0 && status != 529;
+            const std::int64_t in = free ? 0 : std::max(worst.inputTokens, c.in), out = free ? 0 : std::max(worst.outputTokens, c.out);
+            const auto t = p.ledger().totals();
+            QVERIFY2(t.inputTokens == in && t.outputTokens == out && sameCost(t.knownCost, in, out), (label + " booked " + QByteArray::number(t.knownCost, 'f', 6)).constData());
+        }
+}
+
+// MG-5240 FR-015: a whole answer that this program refuses (a tool call without a name or with a text as its input) is booked at the
+// higher of the worst case and its own counts.
+void TestClaudeMessages::aRefusedAnswerKeepsItsCounts() {
+    const PreflightEstimate worst = preflightEstimate(pricedRequest(), testPrices(), "claude-test-model");
+    const QJsonObject nameless{{"type", "tool_use"}, {"id", "t"}, {"name", ""}, {"input", QJsonObject{}}};
+    const QJsonObject textInput{{"type", "tool_use"}, {"id", "t"}, {"name", "x"}, {"input", "str"}};
+    for (const QJsonObject& call : {nameless, textInput})
+        for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{5, 7}, {5, 3000}, {20000, 7}}) {
+            MockHttpServer srv;
+            srv.body = message(QJsonArray{call}, "tool_use", QJsonObject{{"usage", QJsonObject{{"input_tokens", qint64{in}}, {"output_tokens", qint64{out}}}}});
+            ClaudeMessagesProvider inner(cfgFor(baseOf(srv)));
+            BudgetedProvider p(inner, {}, testPrices());
+            const auto r = p.send(pricedRequest());
+            remember(r);
+            QCOMPARE(r.failure.kind, FailureKind::MalformedResponse);
+            QVERIFY(!r.usage.reported && r.usage.inputTokens == in && r.usage.outputTokens == out);
+            const auto t = p.ledger().totals();
+            const std::int64_t bookedIn = std::max(worst.inputTokens, in), bookedOut = std::max(worst.outputTokens, out);
+            QVERIFY(t.inputTokens == bookedIn && t.outputTokens == bookedOut && sameCost(t.knownCost, bookedIn, bookedOut));
+        }
 }
 
 void TestClaudeMessages::successParsing() {

@@ -68,12 +68,11 @@ is saved, and both changes are in the song; the earlier view is kept unchanged.
 - **SC-001**: 2 of 2 oversized views (by size, by hidden tracks) are refused with the view message; 0 are dropped without a message.
 - **SC-002**: The song gains exactly the 2 versions saved around the refusal; the earlier view reads back unchanged.
 - **SC-003**: Planted faults (refusal that fails the song save; silent drop; trimming; an exclusive limit) make the test fail.
-- **SC-004**: In the studio (split, studio window slot), both refusal paths show the message once; proven by that slot's test.
+- **SC-004**: In the studio window, both refusal paths show the message once; proven by the studio window's test.
 
 ## Assumptions
 
 - Song kinds: workspace songs keep the view in the workspace; an untitled or classic song keeps its view in the studio settings
-  (studio_shell's legacy key) and is covered by the studio message only.
-- The studio message is a src/gui change: a split for the studio window slot. The Qt-free part (refusal, song still saved) is this
-  feature's test.
+  and is covered by the studio message only.
+- The studio message is a change in the studio window. The Qt-free part (refusal, song still saved) is this feature's test.
 - Offline; no provider calls or spend; no metric registry rows.

@@ -1,6 +1,6 @@
 # MG-1081 (Round 8): the paid-run client is its own executable, never a test program (build.real_run_split).
 #   cmake -DSOURCE=<repo> -DBUILD_DIR=<build under test> [-DREAL_RUN=ON|OFF] -P real_run_split_test.cmake
-# Configure-time facts only; mg_real_run is never started:
+# Facts read from the sources and the build folder; mg_real_run is never started:
 #   - no test runner holds the program real_validation (tests/qt/CMakeLists.txt registers none, the runner guard in
 #     tests/cmake/MidiGenesisTestRunners.cmake refuses one) (SC-001);
 #   - the mg_real_run target exists in the build under test when MIDIGENESIS_BUILD_REAL_RUN is ON and not when OFF, and the
@@ -8,6 +8,8 @@
 #   - the executable is defined only inside if(MIDIGENESIS_BUILD_REAL_RUN) and has no install rule (FR-004, FR-006);
 #   - the tier reconciliation refuses it as a test's executable (cmake/tier_manifest.cmake, FR-005; planted cases T8/T9
 #     in tests/cmake/tiers_test.cmake).
+#   - MG-4742: it leaves MG_NO_LIVE_CALLS as given (the test runners turn the guard on), and the tool loop may start a
+#     real program only there, for a run that is not a mock. No other test source may name one of the switches.
 # Prints `real_run_split: OK` last.
 cmake_minimum_required(VERSION 3.25)
 foreach(v SOURCE BUILD_DIR)
@@ -44,6 +46,36 @@ string(FIND "${qt}" "target_link_libraries(test_real_validation_authz PRIVATE mg
 if(mock_reg EQUAL -1)
     fail("the mock tests no longer link the command library")
 endif()
+
+# MG-4742: who may leave the live-call guard off, and who may start the real program. The files that may name each switch;
+# any other test source that names one fails.
+file(READ "${SOURCE}/tests/tools/real_validation_main.cpp" real_main)
+foreach(line "prepareHeadlessStart(argc, argv, mg::test::LiveCalls::AsGiven);" "return mgrv::runPaidClient(app.arguments());")
+    string(FIND "${real_main}" "${line}" at)
+    if(at EQUAL -1)
+        fail("real_validation_main.cpp lacks: ${line}")
+    endif()
+endforeach()
+file(READ "${SOURCE}/tests/tools/real_validation.cpp" real_run)
+string(FIND "${real_run}" "g_paidClient && !c.mock ? clibridge::CliPrograms::RealAllowed : clibridge::CliPrograms::StandInsOnly" at)
+string(FIND "${real_run}" "RealAllowed" real_first)
+string(FIND "${real_run}" "RealAllowed" real_last REVERSE)
+if(at EQUAL -1 OR NOT real_first EQUAL real_last)
+    fail("real_validation.cpp does not let the tool loop start a real program in exactly one place, for the paid client without a mock")
+endif()
+set(may_AsGiven support/mg_headless.h tools/real_validation_main.cpp)
+set(may_runPaidClient tools/real_validation.h tools/real_validation.cpp tools/real_validation_main.cpp)
+set(may_RealAllowed tools/cli_bridge/cli_tool_loop.h tools/cli_bridge/cli_tool_loop.cpp tools/real_validation.cpp
+    qt/test_cli_tool_loop.cpp)  # the test uses a file that is no program
+file(GLOB_RECURSE sources RELATIVE "${SOURCE}/tests" "${SOURCE}/tests/*.cpp" "${SOURCE}/tests/*.h")
+foreach(source IN LISTS sources)
+    file(STRINGS "${SOURCE}/tests/${source}" hits REGEX "LiveCalls::AsGiven|runPaidClient|RealAllowed")
+    foreach(switch AsGiven runPaidClient RealAllowed)
+        if("${hits}" MATCHES "(^|[^A-Za-z])${switch}" AND NOT source IN_LIST may_${switch})
+            fail("tests/${source} names ${switch}; only the paid client may")
+        endif()
+    endforeach()
+endforeach()
 
 file(READ "${SOURCE}/tests/cmake/MidiGenesisTestRunners.cmake" runners)
 string(FIND "${runners}" "p STREQUAL \"real_validation\"" guard)

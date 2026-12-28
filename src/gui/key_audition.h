@@ -32,8 +32,9 @@ public:
 
     // One-note composition for `pitch` with the active track's program/channel/role (piano when there is none).
     static Composition noteComposition(const Composition& song, StableId track, int pitch, int velocity = kVelocity);
-    // pitch 0..127, velocity clamped to 1..127; restarts when another key (or the same key at another velocity) is held
-    bool press(int pitch, QString* error = nullptr, int velocity = kVelocity);
+    // pitch 0..127, velocity clamped to 1..127; restarts when another key (or the same key at another velocity, or for
+    // another track) is held. MG-4489: `track` names the track to sound; absent, the constructor's question answers it.
+    bool press(int pitch, QString* error = nullptr, int velocity = kVelocity, std::optional<StableId> track = std::nullopt);
     void release();                                   // reason "release"
     void cancel(const QString& reason);               // focus_lost, hidden, escape, app_inactive, ...
     bool active() const { return active_; }
@@ -59,6 +60,7 @@ private:
     bool active_ = false;
     int pitch_ = -1;
     int velocity_ = kVelocity;
+    StableId track_ = 0;  // MG-4489: the track of the sounding key
     QString lastStop_, status_;
 };
 

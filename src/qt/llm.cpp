@@ -231,6 +231,14 @@ private:
     QElapsedTimer since_;
 };
 
+// MG-1357: the timing figures in order, never past the total: connectMs <= firstByteMs <= elapsedMs.
+void clampTransportTiming(GuardedHttpResult& out) {
+    if (out.firstByteMs && *out.firstByteMs > out.elapsedMs) out.firstByteMs = out.elapsedMs;
+    if (out.connectMs && *out.connectMs > out.elapsedMs) out.connectMs = out.elapsedMs;
+    if (out.connectMs && out.firstByteMs && *out.connectMs > *out.firstByteMs) out.connectMs = out.firstByteMs;
+    if (!out.connectMs && out.firstByteMs) out.connectMs = out.firstByteMs;  // an answer means the connection was there
+}
+
 void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, GuardedHttpResult& out) {
     const QUrl& url = out.decision.url;
     QByteArray target = url.path(QUrl::FullyEncoded).toUtf8();
@@ -263,8 +271,13 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
         const bool cancelAsked = cancel.load() || (r.shouldCancel && r.shouldCancel());
         if (live.ends(out, cancelAsked, done)) stop();  // an answer that is complete is kept
     });
-    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { out.getSent = socket.write(request) > 0; });
+    QElapsedTimer timer;
+    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] {
+        if (!out.connectMs) out.connectMs = timer.elapsed();  // MG-1357
+        out.getSent = socket.write(request) > 0;
+    });
     QObject::connect(&socket, &QTcpSocket::readyRead, &loop, [&] {
+        if (!out.firstByteMs) out.firstByteMs = timer.elapsed();  // MG-1357
         if (done) return;
         raw += socket.readAll();
         if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
@@ -278,7 +291,6 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
         else if (out.errorString.isEmpty()) out.errorString = socket.errorString();
         stop();
     });
-    QElapsedTimer timer;
     timer.start();
     socket.connectToHost(url.host(), static_cast<quint16>(url.port(80)));
     deadline.start(r.timeoutMs);
@@ -286,6 +298,7 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
     if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
     if (!done) loop.exec();
     out.elapsedMs = timer.elapsed();
+    clampTransportTiming(out);  // MG-1357
     if (!out.timedOut && !out.cancelled && !out.tooLarge) {
         raw += socket.readAll();
         parsed = parsePlainHttpResponse(raw, eof);
@@ -341,6 +354,16 @@ bool refuseLiveCall(GuardedHttpResult& out) {
     out.decision.reason = QString::fromStdString(refusal->message);
     return true;
 }
+
+// With the live-call switch on, the one remote request that may start: one with a planted resolver (tests), over HTTPS,
+// whose proxy is itself a planted loopback stand-in. Such a proxy never forwards, so nothing leaves this computer.
+bool goesToPlantedProxy(const QNetworkProxy& proxy) {
+    return proxy.type() == QNetworkProxy::HttpProxy && mg::ai::isPlantedHttpTarget(proxy.hostName().toStdString(), proxy.port());
+}
+bool mayUsePlantedProxy(const PolicyDecision& decision) {
+    return !requestGoesDirect(decision) && decision.url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0 &&
+           goesToPlantedProxy(QNetworkProxy::applicationProxy());
+}
 }  // namespace
 
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
@@ -358,6 +381,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     // MG-2335: and judged again against the person's current settings before every request (every tool round).
     out.decision = evaluateAtSendTime(r.url, r.network, r.liveNetwork);
     if (!out.decision.allowed) return out;
+    out.skipsProxy = requestGoesDirect(out.decision);  // MG-4072
     // MG-2334: the request goes only to the address the consent was given for, before any lookup or network object.
     if (!r.checkedOrigin.isEmpty() && !sameOrigin(r.checkedOrigin, out.decision.url.toString())) {
         out.decision.allowed = false;
@@ -384,7 +408,8 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
                 return out;
             }
     }
-    if (plantedResolver && refuseLiveCall(out)) return out;
+    const bool plantedProxyOnly = plantedResolver && mg::ai::noLiveCalls() && mayUsePlantedProxy(out.decision);
+    if (plantedResolver && !plantedProxyOnly && refuseLiveCall(out)) return out;
     detail::countNetworkObject();  // MG-292: only after the policy and the resolved-address checks
     // MAC-TEST-038: a plain-http GET (local model listing and detection) uses one connection attempt, never resent.
     if (r.method == "GET" && !r.onChunk && out.decision.url.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0) {
@@ -396,7 +421,12 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
     // MG-1196, MG-4072: a request to this computer or to an approved LAN server goes to the admitted endpoint itself, never
     // through a system or application proxy (as plainHttpGet); approved remote hosts keep the proxy settings of this computer.
-    if (requestGoesDirect(out.decision)) nam.setProxy(QNetworkProxy::NoProxy);
+    if (out.skipsProxy) nam.setProxy(QNetworkProxy::NoProxy);
+    // The request was let through only for its planted proxy: judged again on the proxy this manager will really use, so a
+    // request that skips the proxy is refused here, before anything is sent.
+    if (plantedProxyOnly && !goesToPlantedProxy(nam.proxy().type() == QNetworkProxy::DefaultProxy ? QNetworkProxy::applicationProxy() : nam.proxy()) &&
+        refuseLiveCall(out))
+        return out;
     QNetworkRequest nreq(out.decision.url);
     for (const auto& [name, value] : r.headers) nreq.setRawHeader(name, value);
     nreq.setTransferTimeout(r.timeoutMs);
@@ -444,6 +474,16 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         }
     });
     if (r.method == "GET") QObject::connect(reply, &QNetworkReply::requestSent, &loop, [&] { out.getSent = true; });
+    // MG-1357: the connection accepted the request (TLS done, first body bytes taken, or a GET written), and the first
+    // answer byte (its headers), on the clock of elapsedMs.
+    auto connected = [&] {
+        if (!out.connectMs) out.connectMs = timer.elapsed();
+    };
+    QObject::connect(reply, &QNetworkReply::requestSent, &loop, connected);
+    QObject::connect(reply, &QNetworkReply::encrypted, &loop, connected);
+    QObject::connect(reply, &QNetworkReply::metaDataChanged, &loop, [&] {
+        if (!out.firstByteMs) out.firstByteMs = timer.elapsed();
+    });
     // MG-175: streaming reader with an idle bound; 2xx bytes go to onChunk, error bodies are collected (bounded).
     QTimer idle;
     idle.setSingleShot(true);
@@ -468,6 +508,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     }
     // RP-179: uploadProgress(sent, total) with sent == total means the whole body was handed to the connection.
     QObject::connect(reply, &QNetworkReply::uploadProgress, &loop, [&](qint64 sent, qint64 total) {
+        if (sent > 0 && !out.connectMs) out.connectMs = timer.elapsed();  // MG-1357
         if (sent > 0) out.uploadStarted = true;
         if (total > 0 && sent >= total) out.uploadComplete = true;
     });
@@ -478,6 +519,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     poll.start(25);
     if (!reply->isFinished()) loop.exec();
     out.elapsedMs = timer.elapsed();
+    clampTransportTiming(out);  // MG-1357
     out.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     for (const auto& [name, value] : reply->rawHeaderPairs()) out.headers[name.toLower()] = value;
     if (r.onChunk) pump();  // bytes that arrived together with the end of the reply
@@ -649,10 +691,33 @@ mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
 mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::StructuredRequest& req) {
     keyReadMs_ = 0;
     handedOver_ = false;
+    connectMs_.reset();
+    firstByteMs_.reset();
     auto r = sendOnce(req);
     r.credentialReadMs = keyReadMs_;
+    r.transportConnectMs = connectMs_;  // MG-1357
+    r.transportFirstByteMs = firstByteMs_;
     r.sentEffort = handedOver_ ? req.reasoning : std::string();  // MG-2620: the reasoning value the body carried
     return r;
+}
+
+// The counts and the name of the model in an answer or in an error.
+void OpenAiCompatibleProvider::readUsageAndModel(const QJsonObject& root, mg::ai::StructuredResponse& out) {
+    if (root["usage"].isObject()) {
+        const auto u = root["usage"].toObject();
+        // MG-5240: -1 for a missing count, a negative one, a fraction, a text or null. A question has at least one input token, so
+        // an input count of 0 is none either. One count alone is kept (worstCaseWith), but then the usage isn't given.
+        const auto count = [](const QJsonValue& v) { return std::max<std::int64_t>(v.toInteger(-1), -1); };
+        const std::int64_t input = count(u["prompt_tokens"]), output = count(u["completion_tokens"]);
+        const std::int64_t reasoning = count(u["completion_tokens_details"].toObject()["reasoning_tokens"]);
+        out.usage.inputTokens = std::max<std::int64_t>(input, 0);
+        out.usage.outputTokens = std::max<std::int64_t>(output, 0);
+        out.usage.reasoningTokens = std::max<std::int64_t>(reasoning, 0);  // MG-178
+        out.usage.reasoningReported = reasoning >= 0;                      // MG-1293: a breakdown was reported
+        out.usage.reported = input >= 1 && output >= 0;
+    }
+    out.model = root["model"].toString().toStdString();  // MG-3798: empty when the server names none
+    if (!out.model.empty()) last_.model = QString::fromStdString(out.model);
 }
 
 mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::StructuredRequest& req) {
@@ -720,20 +785,37 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     handedOver_ = true;  // MG-2620
     if (cfg_.onTransport) cfg_.onTransport(hr.body, requestLeft(res));  // MG-1196
     last_.elapsedMs = res.elapsedMs;
+    connectMs_ = res.connectMs;  // MG-1357
+    firstByteMs_ = res.firstByteMs;
     last_.httpStatus = res.status;
     const int status = res.status;
-    if (auto f = compatibleFailure(res)) return scrub(failedResponse(*this, *f));
+    if (auto f = compatibleFailure(res)) {
+        if (res.status >= 400) {  // MG-5240: a usage in the body of an error never lowers what is booked, so it doesn't count as given
+            StructuredResponse said;
+            readUsageAndModel(QJsonDocument::fromJson(res.body).object(), said);
+            f->usage = said.usage;
+            f->usage.reported = false;
+        }
+        return scrub(failedResponse(*this, *f));
+    }
     const QByteArray& data = res.body;
-    auto malformed = [&](const std::string& m) { return failedResponse(*this, makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
+    StructuredResponse out;
+    // MG-5240: a whole answer that is refused keeps its counts, but not as a given usage: the higher of them and the worst case is booked.
+    auto refused = [&](ProviderFailure f) {
+        f.usage = out.usage;
+        f.usage.reported = false;
+        return failedResponse(*this, std::move(f));
+    };
+    auto malformed = [&](const std::string& m) { return refused(makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
     QJsonParseError pe;
     const auto doc = QJsonDocument::fromJson(data, &pe);
     if (pe.error != QJsonParseError::NoError || !doc.isObject()) return malformed("invalid JSON response");
     const auto root = doc.object();
+    readUsageAndModel(root, out);
     const auto choices = root["choices"].toArray();
     if (choices.isEmpty() || !choices[0].isObject()) return malformed("no choices in response");
     const auto choice = choices[0].toObject();
     const auto msg = choice["message"].toObject();
-    StructuredResponse out;
     // MG-178: only the answer content is read; a reasoning model's hidden "reasoning_content" is ignored on purpose
     // (privacy and size) and never returned, logged or stored.
     out.text = msg["content"].toString().toStdString();
@@ -743,25 +825,14 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
         auto args = Json::parse(fn["arguments"].toString().toStdString());
         if (!args) {  // MG-1954: the shared rule tells an argument cut off by the output limit from a malformed one
             const std::string finish = choice["finish_reason"].toString().toStdString();
-            return failedResponse(*this, toolArgumentsFailure(stopReasonFromFinishReason(finish), finish, "response.malformed",
-                                                              "tool call arguments are not valid JSON", fn["name"].toString().toStdString(), status));
+            return refused(toolArgumentsFailure(stopReasonFromFinishReason(finish), finish, "response.malformed",
+                                                "tool call arguments are not valid JSON", fn["name"].toString().toStdString(), status));
         }
         out.toolCalls.push_back({tc["id"].toString().toStdString(), fn["name"].toString().toStdString(), args.value()});
     }
-    if (auto f = validateToolCalls(out.toolCalls)) return failedResponse(*this, *f);
+    if (auto f = validateToolCalls(out.toolCalls)) return refused(std::move(*f));
     out.stopReasonRaw = choice["finish_reason"].toString().toStdString();
     out.stopReason = stopReasonFromFinishReason(out.stopReasonRaw);
-    if (root["usage"].isObject()) {
-        const auto u = root["usage"].toObject();
-        out.usage.inputTokens = u["prompt_tokens"].toInteger();
-        out.usage.outputTokens = u["completion_tokens"].toInteger();
-        const auto details = u["completion_tokens_details"].toObject();
-        out.usage.reasoningTokens = details["reasoning_tokens"].toInteger();  // MG-178
-        out.usage.reasoningReported = details.contains("reasoning_tokens");   // MG-1293: a breakdown was reported
-        out.usage.reported = true;
-    }
-    out.model = root["model"].toString().toStdString();  // MG-3798: empty when the server names none
-    if (!out.model.empty()) last_.model = QString::fromStdString(out.model);
     out.requestId = root["id"].toString().toStdString();
     out.providerName = name();
     out.providerKind = ProviderKind::LocalCompatible;

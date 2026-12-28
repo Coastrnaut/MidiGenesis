@@ -67,3 +67,7 @@ T006 and T007 after T005; T017 beside T015.
 ## Implementation Strategy
 
 US1 with US2 is the smallest useful step: the number is in new requests, and nothing old breaks. US3 follows on its own.
+
+## Gate 4c review (2026-12-25)
+
+- Checklists judged by an outside reader in this review: all met. converge.md is the group builder's first look; its only gap (FR-015 text not checked by a test) is a documentation requirement met at docs/cli/README.md:762, :2906 and :4141.

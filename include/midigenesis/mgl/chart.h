@@ -164,6 +164,7 @@ struct Mute {
     int a = 0, b = 0, st = 0;
     double en = 999.0;
     std::vector<std::string> who;
+    int line = 0;  // MG-4575
 };
 
 struct TempoChange {
@@ -375,6 +376,25 @@ struct BuiltMeta {
     int kind = 0;  // 0x51 tempo, 0x58 metre, 0x59 signature, 1 mode text, 6 marker
     std::vector<std::uint8_t> data;
 };
+// MG-4575: what the expansion saw and chartWarnings (chart_places.h) puts into words. Never in doc.problems, so neither the chart
+// check nor a stored record nor --strict-warnings reads it.
+struct BendFall {  // a bend whose lane falls back to 0 while a note under it rings on
+    std::string lane, pattern;
+    int line = 0;          // the BEND line
+    double tick = 0;       // the end of the ramp, in the song
+    int controlBar = 0;    // the bar of the BEND inside its pattern, from 0
+    double from = 0;       // the end of the ramp in sixteenths from the pattern's start
+    double rings = 0;      // where the note ends, or the lane's next note begins, counted the same way
+    double value = 0;      // half steps held at the ramp's end
+    int pitch = 0;
+};
+struct MuteTook {  // one mute line in one playing of its section, and the lanes it silences without naming them
+    int section = 0;  // index of the section
+    int line = 0;
+    double tick = 0;  // the written step of the first such note
+    std::vector<std::string> who;                     // the words of the line
+    std::vector<std::pair<std::string, int>> lanes;   // lane and its notes (each of a chord), in track order
+};
 struct SectionRow {
     std::string name;
     int bars = 0;
@@ -391,6 +411,10 @@ struct BuiltSong {
     std::string timingRules = kTimingRules;  // the rules that built it (FR-010)
     int ppq = 480;  // MG-3714: the SMF division (the chart's PPQ line)
     std::vector<LouderHitLost> takeWins;  // MG-4221: with `HITS louder`, louder hits that gave way to a TAKE note
+    // MG-4575: the ticks at which each pattern begins to play (every pass of every use), and the finds above
+    std::map<std::string, std::vector<double>> plays;
+    std::vector<BendFall> bendFalls;
+    std::vector<MuteTook> muteTook;
 };
 
 struct ExpandOptions {
@@ -417,6 +441,8 @@ Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options =
 
 // The builder's Standard MIDI file bytes (kit.Song.save): format 1, PPQ 480, conductor track then one track per lane.
 std::vector<int> wirePitchOrder(const BuiltLane& lane);
+// MG-4576: the notes of a lane that the writer puts into the MIDI, by pitch and then time.
+std::vector<const BuiltNote*> soundingNotes(const BuiltLane& lane);
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song);
 // MG-4221: every place where a softer drum hit is in the MIDI and a louder one of the same drum is not, by lane and time. The
 // writer starts each hit at its shifted time and cuts it at the next of its pitch, so of two hits at one place the later stays.

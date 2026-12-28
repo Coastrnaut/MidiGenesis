@@ -73,6 +73,7 @@ private slots:
     void providerFailuresAreNotRepaired();
     void constrainedVersusUnconstrainedRequests();
     void fallbackIsOfflineOnly();
+    void answersAreHandedOnFirst();
     void attemptBoundIsClamped();
     void hostileRepliesAreRejected();
     void engineCatalogIsValidBoundedAndDeterministic();
@@ -339,6 +340,33 @@ void TestStructured::fallbackIsOfflineOnly() {
     FallbackReport rep3;
     QVERIFY(planWithStructuredFallback(nullptr, "x", 7, &rep3).ok());
     QVERIFY(!rep3.usedProvider);
+}
+
+// MG-4802: each answer is handed on before it is checked, the requests stay as they are, and "not stored" ends the asking.
+void TestStructured::answersAreHandedOnFirst() {
+    const std::string bad = withField(kGoodPlan, R"("tempo":100)", R"("tempo":999)");
+    ScriptedModelProvider plain("claude-mock", constrainedCaps(), {reply(bad), reply(kGoodPlan)});
+    QVERIFY(requestPlanStructured(plain, "plan", {}).ok());
+    ScriptedModelProvider p("claude-mock", constrainedCaps(), {reply(bad), reply(kGoodPlan)});
+    std::vector<std::string> got;
+    StructuredOptions o;
+    o.received = [&](const StructuredResponse& r) {
+        got.push_back(r.text);
+        return true;
+    };
+    QVERIFY(requestPlanStructured(p, "plan", o).ok());
+    QCOMPARE(got, (std::vector<std::string>{bad, kGoodPlan}));
+    QCOMPARE(p.calls(), 2);
+    QCOMPARE(p.lastRequest().system, plain.lastRequest().system);
+    QCOMPARE(p.lastRequest().turns.size(), plain.lastRequest().turns.size());
+    for (std::size_t i = 0; i < p.lastRequest().turns.size(); ++i) QCOMPARE(p.lastRequest().turns[i].text, plain.lastRequest().turns[i].text);
+    ScriptedModelProvider full("claude-mock", constrainedCaps(), {reply(bad), reply(kGoodPlan)});
+    o.received = [](const StructuredResponse&) { return false; };
+    QVERIFY(!requestPlanStructured(full, "plan", o).ok());
+    QCOMPARE(full.calls(), 1);
+    QCOMPARE(planFromKeptText(kGoodPlan).value().title, std::string("Night Drive"));
+    QVERIFY(!planFromKeptText(bad).ok());
+    QVERIFY(!planFromKeptText("Sure! Lovely.").ok());
 }
 
 void TestStructured::attemptBoundIsClamped() {

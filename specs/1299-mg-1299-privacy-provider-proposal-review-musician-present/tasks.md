@@ -9,7 +9,7 @@ Scripted counting mock only; no provider is contacted. Shared file with MG-1297:
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1299-mg-1299-privacy-provider-proposal-review-musician-present/RESUME.md (left open, 2026-12-24: no RESUME.md was written; T012 removes it in any case)
+- [X] T001 (waived by the lead 2026-12-25, reversible: no RESUME.md was written, and no other task needs the file) Write RESUME.md (stage, open tasks) in specs/1299-mg-1299-privacy-provider-proposal-review-musician-present/RESUME.md (left open, 2026-12-24: no RESUME.md was written; T012 removes it in any case)
 
 ## Phase 2: Foundational
 
@@ -51,3 +51,7 @@ All checks are in one test file (sequential); T004 and T007 are separate functio
 MVP: US1 + US2 (reason stored and presented; Retry only on click). US3 is the plant. GUI split: the revision request
 panel (src/gui/revision_request_panel.cpp) "Answer cut off" heading, reason and Retry button need a new id in the
 studio window slot.
+
+## Gate 4c review (2026-12-25)
+
+- T001 open: RESUME.md was never written (no commit adds it); T012 deletes it at the end, so the end state matches, but the task itself was not done. The lead waived it later the same day.

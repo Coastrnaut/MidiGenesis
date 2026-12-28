@@ -12,14 +12,19 @@
 #include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QThread>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrent>
 
 #include "composer_session.h"
 #include "document.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/verbs.h"
+#include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
@@ -29,10 +34,14 @@
 #include "midigenesis/workspace/name_list.h"
 #include "midigenesis/workspace/private_present.h"
 #include "refused_plan_dialog.h"
+#include "wait_notice.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
 namespace {
+constexpr const char* kNotAskedAgain = "plan.cancelled";  // MG-4749
+
 QString qs(const std::string& s) { return QString::fromStdString(s); }
 QString qs(std::string_view s) { return QString::fromUtf8(s.data(), static_cast<int>(s.size())); }
 
@@ -45,16 +54,41 @@ QString sourceText(const orch::PlanProvenance& p) {
     if (p.personRepaired) who += AiSongFlow::tr(" (refused plan repaired by you)");  // MG-624
     return who;
 }
+
+QString waitingText(int seconds, const QString& who) {  // MG-4822
+    return AiSongFlow::tr("Waiting %1 s before asking %2, which asked for this pause after too many requests. Nothing has been sent yet; Cancel "
+                          "step now costs nothing.")
+        .arg(seconds)
+        .arg(who);
+}
+QString cancelledWaitText(const QString& who) {
+    return AiSongFlow::tr("Cancelled while waiting: the plan request to %1 was not sent and costs nothing. You can ask again; Continue offline uses "
+                          "the built-in planner.")
+        .arg(who);
+}
 }  // namespace
 
 AiSongFlow::AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent) : QObject(parent), doc_(doc), composer_(composer) {
     watcher_ = new QFutureWatcher<ai::StructuredResponse>(this);
     connect(watcher_, &QFutureWatcher<ai::StructuredResponse>::finished, this, &AiSongFlow::onReply);
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_; }, [this](const QString& s) { setStatus(s); }, [this](int seconds) {
+        return waitingText(seconds, ask_ ? qs(ask_->who.provider) : tr("the provider"));
+    });
+    pause_ = new QTimer(this);
+    pause_->setInterval(100);
+    connect(pause_, &QTimer::timeout, this, &AiSongFlow::lookAtThePause);
+    const auto otherSong = [this] { dropHeld(tr("Not asked: another song was opened while the plan request waited. Nothing was sent.")); };
+    if (doc_) {
+        connect(doc_, &StudioDocument::workspaceAttached, this, otherSong);
+        connect(doc_, &StudioDocument::songLoaded, this, otherSong);
+        connect(doc_, &StudioDocument::projectOpened, this, otherSong);
+    }
     if (composer_) connect(composer_, &ComposerSessionService::updated, this, &AiSongFlow::composerUpdated);
     status_ = tr("Step 1 of 5: describe the song in the Brief tab, then choose Ask AI for a plan.");
 }
 
 AiSongFlow::~AiSongFlow() {
+    *closing_ = true;
     if (watcher_->isRunning()) {
         if (inFlight_) inFlight_->cancel();
         watcher_->waitForFinished();
@@ -62,17 +96,20 @@ AiSongFlow::~AiSongFlow() {
 }
 
 // Keep the request reserved through queued completion and any recorded repair.
-bool AiSongFlow::isBusy() const { return ask_.has_value() || (composer_ && composer_->isRunning() && generating_); }
+bool AiSongFlow::isBusy() const { return ask_.has_value() || held_.has_value() || (composer_ && composer_->isRunning() && generating_); }
 
 void AiSongFlow::waitForIdle() {
     for (int i = 0; i < 1000; ++i) {
-        if (watcher_->isRunning()) watcher_->waitForFinished();
+        while (watcher_->isRunning()) {  // a request asks this thread for the locks before it leaves
+            QCoreApplication::processEvents();
+            QThread::msleep(1);
+        }
         QCoreApplication::processEvents();
         if (composer_ && composer_->isRunning()) {
             composer_->waitForRun();
             QCoreApplication::processEvents();
         }
-        if (!ask_ && !(composer_ && composer_->isRunning())) return;
+        if (!ask_ && !held_ && !(composer_ && composer_->isRunning())) return;
     }
 }
 
@@ -157,8 +194,11 @@ bool AiSongFlow::begin() {
             emit planReady(proposal_->draft, qs(proposal_->mgl), sourceText(proposal_->provenance));
             break;
         case composer::AiFlowStep::Generate:
-            setStatus(tr("Step 4 of 5: the plan is approved and its session started. If the generation was interrupted, "
-                         "choose Resume interrupted run in the composer Session tab (answered turns are not sent again)."));
+            // MG-4749: Resume is named only when it is offered (a cancelled run isn't).
+            setStatus(composer_ && composer_->resumeInfo().available
+                          ? tr("Step 4 of 5: the plan is approved and its session started. If the generation was interrupted, "
+                               "choose Resume interrupted run in the composer Session tab (answered turns are not sent again).")
+                          : tr("Step 4 of 5: the plan is approved and its session started."));
             break;
         case composer::AiFlowStep::Approve:
             setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));
@@ -168,104 +208,217 @@ bool AiSongFlow::begin() {
     return true;
 }
 
-bool AiSongFlow::askForPlan() {
+LockInTheWay AiSongFlow::lockInTheWayOf(const orch::PlanDraft& base) const {
+    if (!composer_ || !mgl::compositionHasLocks(doc_->comp())) return {};
+    return composer_->lockObstacleOf(qs(composer::standInPlanText(base)));
+}
+
+void AiSongFlow::sayNotAsked(const LockInTheWay& lock) {
+    fallbackReason_.clear();  // the built-in plan is no way round the lock
+    fallbackShown_ = false;
+    if (!lock.readable) {  // MG-4362
+        setStatus(tr("Not asked: the song's region locks can't be read, so nobody can tell what is protected. Nothing was sent. Remove those "
+                     "locks in the Region locks panel, or go back to a version whose locks can be read, then ask again."));
+        return;
+    }
+    setStatus(tr("Not asked: a plan from this brief cannot keep what is locked in this song: %1. Nothing was sent. Unlock it and "
+                 "ask again, or make the new song in a song folder of its own.")
+                  .arg(lock.why));
+}
+
+std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
+    const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question, QString* namesNote) {
     if (isBusy()) {
         setStatus(tr("The flow is busy; wait for the current step or cancel it."));
-        return false;
+        return std::nullopt;
     }
     ws::WorkspaceService* svc = song();
     if (!svc) {
         setStatus(tr("Open or create a song first (File > New song...); the flow saves every step in the song."));
-        return false;
+        return std::nullopt;
     }
     if (const auto no = ai::privateRefusal(svc->presentPrivateMarks().marks)) {  // MG-4338: before consent and any record
         setStatus(qs(no->message));
-        return false;
+        return std::nullopt;
+    }
+    // MG-4783: the generation would be refused for it, so no plan is asked for and paid first.
+    if (const QString no = composer_ ? composer_->unreadableRecords(false) : QString(); !no.isEmpty()) {
+        setStatus(no);
+        return std::nullopt;
     }
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
-    composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
-    // MG-1982 T017: "Ask for a new plan" is offered for a plan in review also when the song was opened again, where the Brief
-    // tab is empty. Then the new plan is asked for with the brief saved in the song before the plan shown.
-    if (composer::briefIsEmpty(b) && step() == composer::AiFlowStep::Review)
-        if (auto stored = composer::loadBriefDraft(*svc, branch()); stored.ok() && stored.value()) b = *stored.value();
-    if (const auto no = ai::privateTextRefusal({composer::canonicalBriefText(b)})) {
+    std::optional<PlanQuestion> q = question(*svc);
+    if (!q) return std::nullopt;
+    if (const auto no = ai::privateTextRefusal({q->words})) {
         setStatus(qs(no->message));
-        return false;
+        return std::nullopt;
     }
-    auto ticket = composer::saveForDispatch(*svc, branch(), b);  // saved before anything is asked
-    if (!ticket.ok()) {
-        setStep(composer::AiFlowStep::Brief);
-        setStatus(tr("The brief was not saved, so nothing was asked: %1").arg(qs(ticket.error().message)));
-        return false;
-    }
-    orch::PlanDraft base = composer::planDraftFromBrief(b);
+    if (q->save && !q->save(*q)) return std::nullopt;  // the brief is saved before anything is asked
     // MG-4043: a lock that the session would refuse is told before anything is asked or paid. A plan that is in review stays.
-    if (composer_ && mgl::compositionHasLocks(doc_->comp()))
-        if (const QString lock = composer_->lockInTheWayOf(qs(composer::standInPlanText(base))); !lock.isEmpty()) {
-            fallbackReason_.clear();  // the built-in plan is no way round the lock
-            fallbackShown_ = false;
-            setStatus(tr("Not asked: a plan from this brief cannot keep what is locked in this song: %1. Nothing was sent. Unlock it and "
-                         "ask again, or make the new song in a song folder of its own.")
-                          .arg(lock));
-            return false;
+    if (const LockInTheWay lock = lockInTheWayOf(q->base); !lock.isEmpty()) {
+        sayNotAsked(lock);
+        return std::nullopt;
+    }
+    base_ = std::move(q->base);
+    briefHash_ = std::move(q->briefHash);
+    Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    if (c.provider && composer_ && ai::mayCharge(*c.provider))
+        if (const QString no = composer_->unreadableRecords(); !no.isEmpty()) {
+            setStatus(no);
+            return std::nullopt;
         }
-    base_ = std::move(base);
-    briefHash_ = ticket.value().hash;
-    const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
-    QString namesNote;
     if (c.provider) {  // MG-4149: read anew for each question; a list that cannot be read stops it before it is recorded
         auto list = ws::readNameList(settingsFile_.toStdString());
         if (!list.ok()) {
             setStatus(tr("Nothing was asked: %1").arg(qs(list.error().message)));
-            return false;
+            return std::nullopt;
         }
-        if (list.value().present) namesNote = QLatin1Char(' ') + tr("%1 name(s) of your list are checked.").arg(qulonglong(list.value().names.size()));
+        if (namesNote && list.value().present)
+            *namesNote = QLatin1Char(' ') + tr("%1 name(s) of your list are checked.").arg(qulonglong(list.value().names.size()));
         planner_->setArtistDenyList(std::move(list.value().names));
     }
     refused_ = false;
-    fallbackReason_.clear();
-    fallbackShown_ = false;
     if (!c.provider) {
         announceFallback(c.unavailable);
-        return false;
+        return std::nullopt;
     }
     const ai::ProviderCapabilities caps = c.provider->capabilities();
     const ai::GrammarOption grammar{c.constrainToGrammar};
     if (const auto refusal = ai::grammarRefusal(caps, grammar)) {  // MG-1254: never sent without the grammar instead
         announceFallback(qs(*refusal));
-        return false;
+        return std::nullopt;
     }
     orch::PlanPromptOptions options = planner_->promptOptions();
     options.grammarFormat = !grammar.enabled ? std::string() : caps.grammarFormat.empty() ? std::string(ai::kGrammarFormatEbnf) : caps.grammarFormat;
     planner_->setPromptOptions(options);
-    auto ask = planner_->begin(*base_, briefHash_, orch::labelOf(*c.provider, c.model.toStdString()), c.maxTokens);
-    if (!ask.ok()) {
-        setStatus(tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));
-        return false;
-    }
-    ask_ = std::move(ask).take();
-    inFlight_ = c.provider;
+    return c;
+}
+
+bool AiSongFlow::askForPlan() {
+    QString namesNote;
+    const auto c = clearedToSend(
+        [this](ws::WorkspaceService& svc) -> std::optional<PlanQuestion> {
+            composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+            // MG-1982 T017: "Ask for a new plan" is offered for a plan in review also when the song was opened again, where the
+            // Brief tab is empty. Then the new plan is asked for with the brief saved in the song before the plan shown.
+            if (composer::briefIsEmpty(b) && step() == composer::AiFlowStep::Review)
+                if (auto stored = composer::loadBriefDraft(svc, branch()); stored.ok() && stored.value()) b = *stored.value();
+            PlanQuestion q;
+            q.words = composer::canonicalBriefText(b);
+            q.base = composer::planDraftFromBrief(b);
+            q.save = [this, &svc, b](PlanQuestion& asked) {
+                auto ticket = composer::saveForDispatchAndRecord(svc, branch(), b, "plan");  // MG-4806: no entry in History, no request
+                if (!ticket.ok()) {
+                    setStep(composer::AiFlowStep::Brief);
+                    const bool full = ticket.error().code == "composer.history.full";  // MG-5256
+                    setStatus((full ? tr("Nothing was asked. %1") : tr("Nothing was asked: %1")).arg(qs(ticket.error().message)));
+                    return false;
+                }
+                asked.briefHash = ticket.value().hash;
+                return true;
+            };
+            return q;
+        },
+        &namesNote);
+    if (!c) return false;
+    const orch::PlanProviderLabel who = orch::labelOf(*c->provider, c->model.toStdString());
+    return afterThePause(c->provider, qs(who.provider), [this, c = *c, who, namesNote] {
+        auto ask = planner_->begin(*base_, briefHash_, who, c.maxTokens);
+        if (!ask.ok()) {
+            setStatus(tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));
+            return false;
+        }
+        fallbackReason_.clear();
+        fallbackShown_ = false;
+        ask_ = std::move(ask).take();
+        inFlight_ = c.provider;
+        setStep(composer::AiFlowStep::Plan);
+        setStatus(tr("Step 2 of 5: asking %1 for the plan (the request is recorded; it is not resent automatically)...")
+                      .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())) +
+                  namesNote);
+        sendAsync();
+        return true;
+    });
+}
+
+bool AiSongFlow::afterThePause(const std::shared_ptr<ai::ModelProvider>& provider, const QString& who, std::function<bool()> go) {
+    if (provider->pauseBeforeNextMs() <= 0) return go();
+    fallbackReason_.clear();
+    fallbackShown_ = false;
+    held_ = Held{provider, who, std::move(go), song(), branch()};
     setStep(composer::AiFlowStep::Plan);
-    setStatus(tr("Step 2 of 5: asking %1 for the plan (the request is recorded; it is not resent automatically)...")
-                  .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())) +
-              namesNote);
-    sendAsync();
+    pause_->start();
+    lookAtThePause();
     return true;
+}
+
+void AiSongFlow::lookAtThePause() {
+    if (!held_) return;
+    if (song() != held_->song || branch() != held_->branch)
+        return dropHeld(tr("Not asked: another song or branch was opened while the plan request waited. Nothing was sent."));
+    if (const std::int64_t ms = held_->provider->pauseBeforeNextMs(); ms > 0) {
+        if (const QString s = waitingText(static_cast<int>((ms + 999) / 1000), held_->who); s != status_) setStatus(s);
+        return;
+    }
+    // What the person marked private or locked during the wait holds too: nothing is recorded or sent before this look.
+    if (const auto no = ai::privateRefusal(held_->song->presentPrivateMarks().marks)) return dropHeld(qs(no->message));
+    if (const LockInTheWay lock = lockInTheWayOf(*base_); !lock.isEmpty()) {
+        dropHeld(QString());
+        sayNotAsked(lock);
+        return;
+    }
+    pause_->stop();
+    const Held now = std::move(*held_);
+    held_.reset();
+    now.go();
+}
+
+void AiSongFlow::dropHeld(const QString& why) {
+    if (!held_) return;
+    pause_->stop();
+    held_.reset();
+    if (!why.isEmpty()) setStatus(why);
 }
 
 void AiSongFlow::sendAsync() {
     std::shared_ptr<ai::ModelProvider> p = inFlight_;
     ai::StructuredRequest req = ask_->request;
+    // MG-4740: the request may wait for its turn or for a rate limit; the locks are asked again when it is about to leave.
+    req.lastCheck = [this, closing = closing_, base = *base_] {
+        return inWindowThread<Status>(closing, [this, base]() -> Status {
+            sendLock_ = lockInTheWayOf(base);
+            return sendLock_.isEmpty() ? okStatus() : Status::fail(orch::kPlanLocked, sendLock_.why.toStdString());
+        }, Status::fail(kNotAskedAgain, "the window was closed"));
+    };
+    cancelled_ = cancelledWait_ = false;
     watcher_->setFuture(QtConcurrent::run([p, req] { return p->send(req); }));
+    waitNotice_->follow(waitOf(p));
 }
 
 void AiSongFlow::onReply() {
+    waitNotice_->stop();
     if (!ask_ || !planner_) return;
-    const ai::StructuredResponse reply = watcher_->result();
+    ai::StructuredResponse reply = watcher_->result();
+    requestLeft_ = requestLeft_ || reply.ok || reply.usage.reported || !ai::failedBeforeSending(reply.failure);  // MG-4784
+    // The repair is a second paid request, so the song is asked again before it is recorded or sent: MG-4740 the locks, unless the
+    // person has cancelled (MG-4749), which is told in its own words below.
+    repairLock_ = {};
+    planner_->setNextRequestCheck([this] {
+        repairLock_ = base_ && !cancelled_ ? lockInTheWayOf(*base_) : LockInTheWay{};
+        return repairLock_.isEmpty();
+    });
     auto step = planner_->receive(*ask_, reply);
+    if (cancelled_ && step.ok() && step.value().status == orch::LlmPlanStatus::NeedsRepair) {
+        // MG-4749: the answer that was paid for needs another request; after Cancel it is recorded as not sent.
+        reply = ai::failedResponse(*inFlight_, ai::makeFailure(ai::FailureKind::Cancelled, kNotAskedAgain,
+                                                               tr("you cancelled, and the plan that arrived was not complete or not valid; it was not asked "
+                                                                  "for again").toStdString()));
+        step = planner_->receive(*ask_, reply);
+    }
     if (!step.ok()) {
         ask_.reset();
         inFlight_.reset();
+        requestLeft_ = false;
         setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
         return;
     }
@@ -274,15 +427,23 @@ void AiSongFlow::onReply() {
         sendAsync();
         return;
     }
+    if (!reply.ok && reply.failure.code == orch::kPlanLocked) repairLock_ = {qs(reply.failure.message), sendLock_.readable};
     ask_.reset();
     inFlight_.reset();
     // MG-4227: how a call ended that the network mode stopped (it may be charged) is told in its own words. MG-4314: and so is
     // a text that is too long, with what to do.
     const std::string& code = reply.failure.code;
     // MG-4379: and so is a lost limit, with the way to confirm it.
-    const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
+    // MG-4735: and so is a spending limit, with its value, what is used and where it is set; and a wait that the provider asked for (MG-4822).
+    const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && (code.rfind("budget.", 0) == 0 || code == "consent.max_requests");
+    const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
     showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
+    // MG-4784: after a Cancel; net.uncertain_delivery has said it in its own words.
+    if (cancelled_ && requestLeft_ && step.value().status == orch::LlmPlanStatus::ProviderFailed && code != "net.uncertain_delivery")
+        setStatus(qs(ai::verbs::cancelledAfterSend()) + QLatin1Char(' ') + status_);
+    requestLeft_ = false;
+    repairLock_ = {};
 }
 
 void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& detail) {
@@ -317,18 +478,58 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
             break;
         }
         case orch::LlmPlanStatus::Refused: {
+            const QString kept = out.refusedMgl.empty() ? tr("The reply held no MGL text to keep; choose Show refused plan to type a plan yourself.")
+                                                        : tr("Its text is kept in this song: choose Show refused plan to read and repair it locally.");
+            if (!repairLock_.isEmpty()) {  // MG-4740: the built-in plan is no way round the lock, so it is not offered
+                fallbackReason_.clear();
+                fallbackShown_ = false;
+                setStatus((repairLock_.readable
+                               ? tr("The model's plan was not valid, and it was not asked again: a plan from this brief cannot keep what is locked in this "
+                                    "song: %1. Unlock it and ask again, or make the new song in a song folder of its own.")
+                                     .arg(repairLock_.why)
+                               : tr("The model's plan was not valid, and it was not asked again: %1.").arg(repairLock_.why) + QLatin1Char(' ') +
+                                     LockInTheWay::wayOut(tr("ask again"))) +
+                          QLatin1Char(' ') + kept);
+                break;
+            }
             QStringList rs;
             for (const auto& r : out.reasons) rs << qs(r.code) + (r.where.empty() ? QString() : QStringLiteral(" (") + qs(r.where) + QStringLiteral(")"));
-            announceFallback(tr("the model's plan was refused after one repair turn: %1").arg(rs.join(QStringLiteral(", "))));
+            if (!out.reasons.empty() && (out.reasons.front().code == ai::kPinMismatchCode || out.reasons.front().code == ai::kPinNotReportedCode))
+                announceFallback(tr("the model's plan was not used: %1").arg(qs(out.reasons.front().message)));  // MG-4969
+            else announceFallback(tr("the model's plan was refused after one repair turn: %1").arg(rs.join(QStringLiteral(", "))));
             // MG-624: the refused text was saved beside its reasons before this is shown.
-            setStatus(status_ + QLatin1Char(' ') +
-                      (out.refusedMgl.empty() ? tr("The reply held no MGL text to keep; choose Show refused plan to type a plan yourself.")
-                                              : tr("Its text is kept in this song: choose Show refused plan to read and repair it locally.")));
+            setStatus(status_ + QLatin1Char(' ') + kept);
             break;
         }
         case orch::LlmPlanStatus::ProviderFailed:
+            if (!repairLock_.isEmpty()) {  // MG-4740
+                if (out.failureCode == orch::kPlanLocked && out.provenance.attempts <= 1) {
+                    sayNotAsked(repairLock_);
+                    break;
+                }
+                fallbackReason_.clear();  // the first request was sent, so nothing is said about that
+                fallbackShown_ = false;
+                setStatus(repairLock_.readable
+                              ? tr("The model's plan was not complete, and the rest was not asked for: a plan from this brief cannot keep what is locked in "
+                                   "this song: %1. Unlock it and ask again, or make the new song in a song folder of its own.")
+                                    .arg(repairLock_.why)
+                              : tr("The model's plan was not complete, and the rest was not asked for: %1.").arg(repairLock_.why) + QLatin1Char(' ') +
+                                    LockInTheWay::wayOut(tr("ask again")));
+                break;
+            }
             announceFallback(tr("the plan request failed (%1, %2)").arg(qs(out.failureKind), qs(out.failureCode)) +
                              (detail.isEmpty() ? QString() : QStringLiteral(": ") + detail));
+            // MG-1316: a rate limit is told in its own words; Continue offline stays offered and Retry this step is added.
+            if (out.failureKind == ai::failureKindName(ai::FailureKind::RateLimited))
+                setStatus(tr("The plan request was rate limited by %1. Nothing is sent automatically. Retry this step sends the same "
+                             "request once; Continue offline uses the built-in planner.")
+                              .arg(qs(out.provenance.provider.empty() ? (ask_ ? ask_->who.provider : std::string()) : out.provenance.provider)));
+            else if (out.failureCode == ai::kRateLimitWaitCode)  // MG-4822: held back; the retry stays
+                setStatus(tr("The plan request to %1 was held back: %2. Retry this step sends the same request once when the wait is over; "
+                             "Continue offline uses the built-in planner.")
+                              .arg(qs(out.provenance.provider), detail));
+            else if (out.failureCode == "budget.cancelled" && cancelledWait_)  // MG-4822: refused before it left
+                setStatus(cancelledWaitText(qs(out.provenance.provider)));
             break;
         default: break;
     }
@@ -386,6 +587,49 @@ Result<orch::LlmPlanOutcome> AiSongFlow::saveRepair(const QString& text) {
                       .arg(rs.join(QStringLiteral(", "))));
     }
     return out;
+}
+
+bool AiSongFlow::retryAvailable() const {
+    ws::WorkspaceService* svc = song();
+    if (!svc || isBusy()) return false;
+    orch::SongSessionPlanner planner(*svc);
+    auto h = planner.history();
+    return h.ok() && !h.value().empty() && orch::planAttemptRateLimited(h.value().back());
+}
+
+bool AiSongFlow::retryPlanStep() {
+    std::string failed;  // the rate-limited attempt
+    const auto c = clearedToSend([this, &failed](ws::WorkspaceService&) -> std::optional<PlanQuestion> {
+        auto h = planner_->history();
+        if (!retryAvailable() || !h.ok() || h.value().empty()) {
+            setStatus(tr("Nothing was sent: only a rate-limited plan request can be retried."));
+            return std::nullopt;
+        }
+        failed = h.value().back().attempt;
+        PlanQuestion q;
+        q.base = repairBase();  // never the Brief tab: the brief saved for the failed request, and it is not saved again
+        q.words = composer::standInPlanText(q.base);
+        q.briefHash = h.value().back().provenance.briefHash;
+        return q;
+    });
+    if (!c) return false;
+    const orch::PlanProviderLabel who = orch::labelOf(*c->provider, c->model.toStdString());
+    return afterThePause(c->provider, qs(who.provider), [this, c = *c, who, failed] {
+        auto ask = planner_->retryRateLimited(failed, *base_, who, c.maxTokens);
+        if (!ask.ok()) {
+            setStatus(tr("Nothing was sent: %1").arg(qs(ask.error().message)));
+            return false;
+        }
+        fallbackReason_.clear();
+        fallbackShown_ = false;
+        ask_ = std::move(ask).take();
+        inFlight_ = c.provider;
+        setStep(composer::AiFlowStep::Plan);
+        setStatus(tr("Step 2 of 5: asking %1 again for the plan with the same request (recorded as a retry; it is not resent automatically)...")
+                      .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())));
+        sendAsync();
+        return true;
+    });
 }
 
 bool AiSongFlow::continueOffline() {
@@ -479,10 +723,15 @@ bool AiSongFlow::approvePlan() {
         return false;
     }
     // MG-4043: asked again for this plan and the locks as they are now, before the approval is stored.
-    if (const QString lock = composer_->lockInTheWayOf(qs(mgl.value())); !lock.isEmpty()) {
+    if (const LockInTheWay lock = composer_->lockObstacleOf(qs(mgl.value())); !lock.isEmpty()) {
+        if (!lock.readable) {  // MG-4362: nobody can unlock what cannot be read
+            setStatus(tr("Not approved: %1. Nothing was started or sent, and the plan is kept.").arg(lock.why) + QLatin1Char(' ') +
+                      LockInTheWay::wayOut(tr("approve again")));
+            return false;
+        }
         setStatus(tr("Not approved: the plan cannot keep what is locked in this song: %1. Nothing was started or sent, and the plan is "
                      "kept: unlock it and approve again.")
-                      .arg(lock));
+                      .arg(lock.why));
         return false;
     }
     orch::DurableSessionConfig cfg;
@@ -497,12 +746,13 @@ bool AiSongFlow::approvePlan() {
     ComposerSessionService::StartParams p;
     p.seed = 1;
     std::shared_ptr<ai::ModelProvider> roleProvider;
-    QString generationNote;
+    QString generationNote, roleModel;
     if (proposal_->provenance.source == orch::kPlanSourceModel) {
         // The roles use the same connection that planned (its consent was given there); without one the generation
         // runs offline and the status says so.
         const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
         roleProvider = c.provider;
+        roleModel = c.model;
         if (!roleProvider) generationNote = tr(" The roles run offline: %1.").arg(c.unavailable);
     } else {
         generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
@@ -524,7 +774,7 @@ bool AiSongFlow::approvePlan() {
                               .arg(p.providerCalls)
                               .arg(ComposerSessionService::toolCostNote());
     composer_->setDurableLoopSession(adopted.value().start.session.record.id);
-    const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider);
+    const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider, roleModel);
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
     if (started) startedRoles_ = p.roles;
     if (!started) {
@@ -659,9 +909,20 @@ QString AiSongFlow::generationEndText(const GenerationEnd& end) {
 }
 
 void AiSongFlow::cancel() {
+    if (held_) {  // MG-4822: nothing of it was stored, so there is no outcome to record
+        const QString who = held_->who;
+        dropHeld(QString());
+        announceFallback(tr("you cancelled the plan request before it was sent"));
+        setStatus(cancelledWaitText(who));
+        return;
+    }
+    if (ask_) cancelled_ = true;  // MG-4749
     if (watcher_->isRunning() && inFlight_) {
+        cancelledWait_ = inFlight_->waitBeforeSendMs() > 0;  // MG-4822
+        waitNotice_->stop();
         inFlight_->cancel();
-        setStatus(tr("Cancelling the plan request; its recorded outcome stays unknown until it answers. Nothing is resent."));
+        setStatus(cancelledWait_ ? tr("Cancelling the wait; the plan request had not been sent when you cancelled.")
+                                 : tr("Cancelling the plan request; its recorded outcome stays unknown until it answers. Nothing is resent."));
     }
     if (generating_ && composer_) composer_->cancel();
 }
@@ -767,6 +1028,9 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     newPlan_ = new QPushButton(tr("Ask for a new plan"), this);
     newPlan_->setObjectName(QStringLiteral("aiSongNewPlan"));
     newPlan_->setAccessibleName(tr("Ask the AI for a new plan instead of this one"));
+    retry_ = new QPushButton(tr("Retry this step"), this);
+    retry_->setObjectName(QStringLiteral("aiSongRetry"));
+    retry_->setAccessibleName(tr("Retry the rate-limited plan request"));
     refused_ = new QPushButton(tr("Show refused plan"), this);
     refused_->setObjectName(QStringLiteral("aiSongRefused"));
     refused_->setAccessibleName(tr("Show the refused plan and its reasons to repair it locally"));
@@ -775,6 +1039,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     cancel->setAccessibleName(tr("Cancel the running step"));
     row->addWidget(primary_);
     row->addWidget(newPlan_);
+    row->addWidget(retry_);
     row->addWidget(offline_);
     row->addWidget(refused_);
     row->addWidget(cancel);
@@ -783,6 +1048,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     lay->addStretch(1);
     connect(primary_, &QPushButton::clicked, this, [this] { (void)triggerPrimary(); });
     connect(offline_, &QPushButton::clicked, flow_, [this] { (void)flow_->continueOffline(); });
+    connect(retry_, &QPushButton::clicked, flow_, [this] { (void)flow_->retryPlanStep(); });
     connect(newPlan_, &QPushButton::clicked, flow_, [this] { (void)flow_->askForPlan(); });
     connect(refused_, &QPushButton::clicked, this, [this] { (void)openRefusedPlan(); });
     connect(cancel, &QPushButton::clicked, flow_, &AiSongFlow::cancel);
@@ -911,6 +1177,7 @@ void AiSongFlowPanel::refresh() {
     newPlan_->setVisible(flow_->step() == composer::AiFlowStep::Review && plan && mgl::countsApart(plan->flags));
     newPlan_->setEnabled(!flow_->isBusy());
     offline_->setVisible(flow_->fallbackAnnounced());
+    retry_->setVisible(flow_->retryAvailable());  // MG-1316
     refused_->setVisible(flow_->hasRefusedPlan() && flow_->step() == composer::AiFlowStep::Plan);
     // The status line above is the announcement; it counts as shown once this panel is on screen.
     if (flow_->fallbackAnnounced() && isVisible()) flow_->noteFallbackShown();

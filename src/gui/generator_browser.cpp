@@ -204,7 +204,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     keepB_ = button(tr("Keep as B (Alt+B)"), "generatorKeepB", tr("Keep preview as candidate B"));
     applyBtn_ = button(tr("Apply (Alt+A)"), "generatorApply", tr("Apply preview to the target track (undoable)"));
     exportBtn_ = button(tr("Export MIDI... (Alt+X)"), "generatorExport", tr("Export preview as MIDI"));  // MG-527: was Alt+E (hid the Edit menu)
-    resetBtn_ = button(tr("Reset parameters (Alt+R)"), "generatorResetParams", tr("Reset parameters to defaults"));
+    resetBtn_ = button(tr("Reset parameters (Alt+Z)"), "generatorResetParams", tr("Reset parameters to defaults"));
     // Explicit panel shortcuts (not mnemonics): they work on every platform plugin and never clash with a mnemonic.
     // MG-527: each shortcut carries a stable id for the keyboard action map (editable bindings) and the button it
     // presses, so a rebinding also updates the button text; Alt+X replaces Alt+E, which hid the Edit menu's access key.
@@ -219,7 +219,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
                              {keepB_, QKeySequence(Qt::ALT | Qt::Key_B), "generators.keepB", tr("Keep as B")},
                              {applyBtn_, QKeySequence(Qt::ALT | Qt::Key_A), "generators.apply", tr("Apply")},
                              {exportBtn_, QKeySequence(Qt::ALT | Qt::Key_X), "generators.export", tr("Export MIDI...")},
-                             {resetBtn_, QKeySequence(Qt::ALT | Qt::Key_R), "generators.reset", tr("Reset parameters")}};
+                             {resetBtn_, QKeySequence(Qt::ALT | Qt::Key_Z), "generators.reset", tr("Reset parameters")}};
     for (const auto& [b, k, id, label] : keys) {
         auto* sc = new QShortcut(k, this);
         sc->setContext(Qt::WidgetWithChildrenShortcut);

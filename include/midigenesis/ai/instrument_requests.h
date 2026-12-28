@@ -25,6 +25,22 @@ struct InstrumentRequest {
 // woodwind, trumpet, horn) is for that part; otherwise for its own part.
 std::vector<InstrumentRequest> instrumentRequestsInPrompt(const std::string& prompt);
 
+// MG-4134 (reading 3, contracts/reading3.md §3 of specs/4134-mg-4134-brief-text-read-right): the refusal directly before the
+// word at `at` of the lower-cased text ("without", "no", "minus", "except", with "a", "an", "the" or "any" allowed between)
+// as written, or "". Only blanks (one line break at most) or one hyphen may stand between the words, so "no, drums up front"
+// refuses nothing.
+std::string refusalBefore(const std::string& lowered, std::size_t at);
+// The words after the refusal of such a phrase: "without an electric bass" gives "electric bass".
+std::string refusedPart(const std::string& phrase);
+
+struct RefusedInstrument {
+    std::string phrase;               // "without electric bass", lower case
+    std::size_t from = 0, to = 0;     // the bytes of the name (with a part word right after it) in the prompt
+    bool askedElsewhere = false;      // the same name is also asked for ("no violin at first, violin later")
+};
+// As above, but a refused name is no request: it goes to `refused` instead.
+std::vector<InstrumentRequest> instrumentRequestsInPrompt(const std::string& prompt, std::vector<RefusedInstrument>& refused);
+
 struct InstrumentEntry {
     InstrumentRequest request;
     int programWanted = -1;  // 0-based GM program of the catalogue instrument; -1 when uncatalogued

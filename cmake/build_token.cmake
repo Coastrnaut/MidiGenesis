@@ -11,6 +11,29 @@
 #
 # MODE=wait (default) retries every 15 s for at most MAX_WAIT seconds and exits 3 if no token came free.
 # MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
+# Wait record (B15.5, the evening machine numbers): a wait-mode caller that had to wait appends one tab-separated line
+# to <TOKEN_DIR>/waits.log when it gets a token or gives up: end time (UTC), pool, seconds waited, taken or timeout,
+# folder, last reason. A caller that got a token at once writes nothing; try mode writes nothing.
+#
+# Waiting line (MG-4906): the caller that has waited longest gets the next token. A caller that finds no token leaves a
+# ticket, an empty file in <TOKEN_DIR>/queue/ whose name says everything, so nobody has to read another caller's file:
+#   <pool>-<SLOTS>-<GATE_SLOTS>_<start>_<last sign of life>_<w|l>_<folder key>_<id>.ticket   (w: waiting, l: has left)
+# A waiting caller renames its ticket at every look (15 s). While an earlier ticket of the same pool and limits is
+# waiting, a caller takes no shared token; try mode then returns 2. The rules that keep the line from blocking anyone:
+#   - a waiting ticket without a sign of life for 120 s (a killed caller) no longer counts;
+#   - a waiting caller holds a lock on <TOKEN_DIR>/queue/<id>.lock, which the system frees when the caller ends in any way.
+#     So a new call from the folder of a killed caller sees at once that it is gone, and takes its place without the 120 s.
+#     A ticket without a lock file (an older copy of this file) keeps the 120 s;
+#   - a caller that gives up (exit 2 or 3) marks its ticket as left. It no longer counts, but the next call from the same
+#     folder within 10 minutes gets the old place back (also after a kill). Tickets older than that are deleted;
+#   - the reserved critical-path token does not go through the line;
+#   - a file whose name is no ticket name is skipped, and the caller names it once in its output; the line goes on;
+#   - a ticket that cannot be renamed (another program has it open; CMake itself tries for about 2 s) keeps its place, and
+#     the next look tries again;
+#   - no ticket can be written: this caller goes on without the line, as before MG-4906, and writes one `no-queue` line
+#     with the reason to waits.log. MAX_WAIT holds in every case;
+#   - a checkout with an older copy of this file has no tickets. It cannot hold up this one, but it can still take a token
+#     out of turn until it has this copy too.
 # Gates do not take a token: they keep priority (owner 2026-12-03/05).
 # Gate share (chore C12): a running gate holds <TOKEN_DIR>/gate.lock (cmake/gate.cmake). While it does, agents may take
 # only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 4 in the build pool,
@@ -343,10 +366,199 @@ function(_quiet_reason out)
     set(${out} "${reason}" PARENT_SCOPE)
 endfunction()
 
+# One line in waits.log per caller that waited (header). Seconds come from the clock, so probe time counts too. The
+# lock keeps two callers' lines apart; a record that cannot be written never stops the caller.
+function(_log_wait outcome reason)
+    string(TIMESTAMP _now "%s" UTC)
+    math(EXPR _secs "${_now} - ${_wait_start}")
+    if(_secs LESS_EQUAL 0 AND NOT outcome STREQUAL "no-queue")
+        return()
+    endif()
+    string(TIMESTAMP _stamp "%Y-%m-%dT%H:%M:%SZ" UTC)
+    string(REGEX REPLACE "[\t\r\n]" " " reason "${reason}")
+    file(LOCK "${TOKEN_DIR}/waits.log.lock" GUARD FUNCTION RESULT_VARIABLE _lr TIMEOUT 5)
+    if(NOT _lr STREQUAL "0")
+        return()
+    endif()
+    file(APPEND "${TOKEN_DIR}/waits.log" "${_stamp}\t${POOL}\t${_secs}\t${outcome}\t${_cwd}\t${reason}\n")
+endfunction()
+
+string(TIMESTAMP _wait_start "%s" UTC)
+# The waiting line (header). _ticket is this caller's ticket file, empty while it has none.
+set(_queue "${TOKEN_DIR}/queue")
+set(_queue_on TRUE)
+set(_line "${POOL}-${SLOTS}-${GATE_SLOTS}")
+set(_ticket "")
+set(_queue_skipped "")
+string(TIMESTAMP _ticket_start "%s%f" UTC)  # 16 digits, so that text order is time order
+string(RANDOM LENGTH 12 ALPHABET 0123456789abcdef _ticket_id)
+set(_ticket_key "${_cwd}")
+if(CMAKE_HOST_WIN32)
+    string(TOLOWER "${_ticket_key}" _ticket_key)
+endif()
+string(MD5 _ticket_key "${_ticket_key}")
+set(_ticket_pattern "^([a-z]+-[0-9]+-[0-9]+)_([0-9]+)_([0-9]+)_([wl])_([0-9a-f]+)_([0-9a-f]+)[.]ticket$")
+
+# Child commands, because file(MAKE_DIRECTORY) and file(TOUCH) would end this script when they fail.
+function(_queue_touch file)
+    if(NOT IS_DIRECTORY "${_queue}")
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E make_directory "${_queue}" OUTPUT_QUIET ERROR_QUIET)
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E touch "${file}" OUTPUT_QUIET ERROR_QUIET)
+endfunction()
+
+# Holds this caller's lock file until the caller ends (header). Called before its first waiting ticket appears, so nobody
+# ever sees that ticket with a free lock. Without a lock file only the 120 s rule holds.
+function(_ticket_hold)
+    set(lock "${_queue}/${_ticket_id}.lock")
+    _queue_touch("${lock}")
+    if(EXISTS "${lock}")
+        file(LOCK "${lock}" GUARD PROCESS RESULT_VARIABLE result TIMEOUT 0)
+        if(NOT result STREQUAL "0")
+            file(REMOVE "${lock}")
+        endif()
+    endif()
+endfunction()
+
+# Frees the lock file. It stays when the ticket could not be marked as left, so that this folder's next call sees at once
+# that nobody waits behind that ticket.
+function(_ticket_free)
+    set(lock "${_queue}/${_ticket_id}.lock")
+    if(EXISTS "${lock}")
+        file(LOCK "${lock}" RELEASE)
+        if(NOT EXISTS "${_ticket}" OR NOT _ticket MATCHES "_w_[0-9a-f]+_[0-9a-f]+[.]ticket$")
+            file(REMOVE "${lock}")
+        endif()
+    endif()
+endfunction()
+
+# Writes this caller's ticket, or renews its sign of life. STATE: w (waiting) or l (has left). ERROR names the variable
+# that gets the reason when no ticket can be written; the loop below then goes on without the line.
+function(_ticket_write state error)
+    string(TIMESTAMP now "%s" UTC)
+    set(new "${_queue}/${_line}_${_ticket_start}_${now}_${state}_${_ticket_key}_${_ticket_id}.ticket")
+    if(new STREQUAL _ticket)
+        return()
+    endif()
+    if(NOT _ticket STREQUAL "")
+        file(RENAME "${_ticket}" "${new}" RESULT result)
+        if(result STREQUAL "0")
+            set(_ticket "${new}" PARENT_SCOPE)
+            return()
+        elseif(EXISTS "${_ticket}")
+            return()  # another program has the file open: the place stays, the next look tries again
+        endif()
+    endif()
+    _queue_touch("${new}")
+    if(EXISTS "${new}")
+        set(_ticket "${new}" PARENT_SCOPE)
+    else()
+        set(${error} "no ticket can be written in ${_queue}" PARENT_SCOPE)
+    endif()
+endfunction()
+
+# AHEAD: how many earlier callers are waiting. MINE_BEFORE: the oldest ticket that an earlier call from this folder left,
+# by giving up or by being killed. Only the first look (FIRST is TRUE) asks whether a waiting caller of this folder is gone.
+function(_queue_look first ahead mine_before)
+    set(count 0)
+    set(before "")
+    string(TIMESTAMP now "%s" UTC)
+    file(GLOB names RELATIVE "${_queue}" "${_queue}/*.ticket")
+    list(SORT names)
+    foreach(name IN LISTS names)
+        if(NOT name MATCHES "${_ticket_pattern}")
+            if(NOT name IN_LIST _queue_skipped)
+                message(STATUS "build_token: not a ticket name, skipped: ${_queue}/${name}")
+                list(APPEND _queue_skipped "${name}")
+                set(_queue_skipped "${_queue_skipped}" PARENT_SCOPE)
+            endif()
+            continue()
+        endif()
+        set(line "${CMAKE_MATCH_1}")
+        set(place "${CMAKE_MATCH_2}_${CMAKE_MATCH_6}")
+        set(state "${CMAKE_MATCH_4}")
+        set(key "${CMAKE_MATCH_5}")
+        set(id "${CMAKE_MATCH_6}")
+        math(EXPR age "${now} - ${CMAKE_MATCH_3}")
+        if(age LESS 0)
+            math(EXPR age "0 - ${age}")  # the clock was set back
+        endif()
+        if(first AND state STREQUAL "w" AND key STREQUAL _ticket_key AND line STREQUAL _line
+           AND EXISTS "${_queue}/${id}.lock")
+            # In a child process (top of this file), so no handle on that lock stays open here.
+            execute_process(COMMAND "${CMAKE_COMMAND}" "-D_MG_PROBE_GATE=${_queue}/${id}.lock" -P "${_mg_self}"
+                            RESULT_VARIABLE gone OUTPUT_QUIET ERROR_QUIET)
+            if(gone STREQUAL "0")
+                set(state l)
+            endif()
+        endif()
+        if(id STREQUAL _ticket_id)
+            continue()
+        elseif(age GREATER 600)
+            file(REMOVE "${_queue}/${name}" "${_queue}/${id}.lock")
+        elseif(NOT line STREQUAL _line)
+            continue()
+        elseif(state STREQUAL "w" AND age LESS_EQUAL 120)
+            if(_ticket STREQUAL "" OR place STRLESS "${_ticket_start}_${_ticket_id}")
+                math(EXPR count "${count} + 1")
+            endif()
+        elseif(key STREQUAL _ticket_key AND before STREQUAL "")
+            set(before "${name}")
+        endif()
+    endforeach()
+    set(${ahead} ${count} PARENT_SCOPE)
+    set(${mine_before} "${before}" PARENT_SCOPE)
+endfunction()
+
+# Something is wrong with the line: say so once and go on without it.
+macro(_queue_leave)
+    message(STATUS "build_token: going on without the waiting line: ${_queue_error}")
+    _log_wait(no-queue "${_queue_error}")
+    if(NOT _ticket STREQUAL "")
+        file(REMOVE "${_ticket}")
+    endif()
+    _ticket_free()
+    set(_ticket "")
+    set(_queue_on FALSE)
+    set(_queue_error "")
+    set(_ahead 0)
+endmacro()
+
+set(_queue_error "")
+_queue_look(TRUE _ahead _before)
+if(NOT _before STREQUAL "" AND _before MATCHES "${_ticket_pattern}")
+    # Take the old place back. Of two callers from one folder only one can rename the file; the other starts anew.
+    set(_own_start "${_ticket_start}")
+    set(_ticket "${_queue}/${_before}")
+    set(_ticket_start "${CMAKE_MATCH_2}")
+    set(_before_lock "${_queue}/${CMAKE_MATCH_6}.lock")
+    _ticket_hold()
+    string(TIMESTAMP _now "%s" UTC)
+    set(_new "${_queue}/${_line}_${_ticket_start}_${_now}_w_${_ticket_key}_${_ticket_id}.ticket")
+    file(RENAME "${_ticket}" "${_new}" RESULT _renamed)
+    if(_renamed STREQUAL "0")
+        set(_ticket "${_new}")
+        file(REMOVE "${_before_lock}")
+    else()
+        set(_ticket "")
+        _ticket_free()
+        set(_ticket_start "${_own_start}")
+    endif()
+endif()
+
 set(_token "")
 set(_waited 0)
+set(_busy "")
 while(TRUE)
     _quiet_reason(_quiet)
+    # The waiting line: renew this caller's sign of life, then count who is before it.
+    set(_ahead 0)
+    if(_queue_on)
+        if(NOT _ticket STREQUAL "")
+            _ticket_write(w _queue_error)
+        endif()
+        _queue_look(FALSE _ahead _before)
+    endif()
     # Chore C12: a running gate holds gate.lock; then agents scan only tokens 1..GATE_SLOTS. The probe runs in a child
     # process (top of this file), so no handle stays open here. A gate holds the lock for its whole run, another
     # waiter's probe only for an instant, so a busy lock counts as a gate only when a second probe 1 s later agrees.
@@ -388,9 +600,14 @@ while(TRUE)
             list(APPEND _scan ${SLOTS})
         endif()
     endif()
-    foreach(i RANGE 1 ${_open})
-        list(APPEND _scan ${i})
-    endforeach()
+    if(NOT _queue_error STREQUAL "")
+        _queue_leave()
+    endif()
+    if(_ahead EQUAL 0)
+        foreach(i RANGE 1 ${_open})
+            list(APPEND _scan ${i})
+        endforeach()
+    endif()
     if(_quiet STREQUAL "")
         foreach(i IN LISTS _scan)
             file(LOCK "${TOKEN_DIR}/${_file_prefix}-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
@@ -411,6 +628,8 @@ while(TRUE)
     endif()
     if(NOT _quiet STREQUAL "")
         set(_busy "${_quiet}")
+    elseif(_ahead GREATER 0)
+        set(_busy "earlier callers are waiting for a ${_noun} (${_ahead} in line before this one)")
     elseif(_limit LESS SLOTS)
         set(_busy "gate running: agents limited to ${_open} ${_noun}s; all ${_open} are taken")
         # gate.owner (cmake/gate.cmake) names the holder of gate.lock, so a refusal says which gate it is.
@@ -423,12 +642,26 @@ while(TRUE)
     else()
         set(_busy "all ${SLOTS} ${_noun}s are taken")
     endif()
+    # Keep or take a place in the line. A caller that stops here marks its ticket as left.
+    if(_queue_on)
+        if(MODE STREQUAL "try" OR _waited GREATER_EQUAL MAX_WAIT)
+            _ticket_write(l _queue_error)
+            _ticket_free()
+        elseif(_ticket STREQUAL "")
+            _ticket_hold()
+            _ticket_write(w _queue_error)
+        endif()
+        if(NOT _queue_error STREQUAL "")
+            _queue_leave()
+        endif()
+    endif()
     if(MODE STREQUAL "try")
         message(STATUS "build_token: ${_busy} (try mode)")
         cmake_language(EXIT 2)
     endif()
     if(_waited GREATER_EQUAL MAX_WAIT)
         message(STATUS "build_token: no ${_noun} came free in ${MAX_WAIT} s; last reason: ${_busy}")
+        _log_wait(timeout "${_busy}")
         cmake_language(EXIT 3)
     endif()
     math(EXPR _report "${_waited} % 300")
@@ -439,6 +672,13 @@ while(TRUE)
     math(EXPR _waited "${_waited} + 15")
 endwhile()
 
+if(NOT _ticket STREQUAL "")
+    file(REMOVE "${_ticket}")
+    _ticket_free()
+endif()
+if(_waited GREATER 0)
+    _log_wait(taken "${_busy}")
+endif()
 if(_mine AND _token EQUAL SLOTS)
     message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} taken (reserved for the critical path)")
 else()

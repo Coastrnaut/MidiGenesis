@@ -14,17 +14,18 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/provider_parameters.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "provider_parameters_panel.h"
 
 namespace mg::gui {
 
 QString ConnectClaudeDialog::consentStatement() {
-    return tr("Connect sends this key to the official Claude API (api.anthropic.com, secure connection) to check it and to list "
+    return qt::keyStoreWords(tr("Connect sends this key to the official Claude API (api.anthropic.com, secure connection) to check it and to list "
               "the models it can use; MidiGenesis then picks the newest Opus model, or the model pinned in the settings. After "
               "connecting, your prompts and the "
               "musical context you choose are sent to Claude only when you ask for AI work. Anthropic bills that use to your "
               "account. The key is kept only in Windows Credential Manager, never in settings, projects or logs. Pressing "
-              "Connect allows this; you can disconnect or revoke consent later.");
+              "Connect allows this; you can disconnect or revoke consent later."));
 }
 
 ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPort> models, std::shared_ptr<mg::ai::ClaudeConnectCommitPort> commit,
@@ -62,7 +63,7 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     openSettings_ = new QPushButton(tr("Open AI &settings"), this);
     openSettings_->setObjectName("connectClaudeOpenAiSettings");
     openSettings_->setAccessibleName(tr("Open AI settings"));
-    openSettings_->setAccessibleDescription(tr("Fix the local model in the AI settings. Nothing is contacted."));
+    openSettings_->setAccessibleDescription(tr("Fix the local model in the AI settings."));
     openSettings_->setAutoDefault(false);
     openSettings_->setVisible(false);
     composeOffline_ = new QPushButton(tr("Compose o&ffline"), this);
@@ -236,7 +237,7 @@ void ConnectClaudeDialog::showResult(const mg::ai::ConnectResult& r) {
     last_ = r;
     connected_ = r.connected;
     // Every message is produced by the connector (fixed texts plus redaction); re-redact against the field anyway.
-    status_->setText(QString::fromStdString(mg::ai::redactKey(r.statusText, key_->text().toStdString())));
+    status_->setText(qt::keyStoreWords(QString::fromStdString(mg::ai::redactKey(r.statusText, key_->text().toStdString()))));
     const QString details = r.connected ? tr("Model id: %1").arg(QString::fromStdString(r.model.id)) : QString();
     status_->setToolTip(details);
     status_->setAccessibleDescription(details);

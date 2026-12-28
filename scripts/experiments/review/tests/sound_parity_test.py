@@ -96,7 +96,7 @@ def same(tmp, name, keymap, final, parent, original=None, chain=None, proven=(),
 
 KEYMAP = {"schema": "mg.kit.keymap/1", "note": "synthetic map, no kit data é—",
           "sources": {"render": "planted ü"},
-          "lanes": {"FX": {"keys": [60]}, "09 Pad": {"shift": -12, "ranges": [[40, 72]], "probed": [[30, 90]]},
+          "lanes": {"23 FX hits": {"keys": [60]}, "09 Pad": {"shift": -12, "ranges": [[40, 72]], "probed": [[30, 90]]},
                     "Bass": {"ranges": [[28, 60]]}, "bass": {"keys": [1]}}}
 
 with tempfile.TemporaryDirectory() as d:
@@ -124,12 +124,24 @@ with tempfile.TemporaryDirectory() as d:
     step1 = smf(fx([(0, 60)]), pad([(0, 61)]))
     r = same(tmp, "chain", KEYMAP, smf(fx([(0, 60)]), pad([(0, 49)])), smf(fx([(0, 60)]), pad([(0, 50)])), o, chain=[o, step1])
     assert r["silent"]["pairing"].endswith("O carried along the parent chain")
-    # Unmapped lane: a key O's lane plays sounds; any other is unknown. Word match: "Bass" before "bass" (file order).
+    # Unmapped lane: a key O's lane plays sounds; any other is unknown. MG-4847: "Synth Bass" is not the
+    # lane "Bass": words are never compared.
     lead = lambda notes: track("Lead 'solo' \"x\" é", notes)
     p3 = smf(lead([(0, 70), (480, 72)]), track("Synth Bass", [(0, 30)]))
     c3 = smf(lead([(0, 72), (480, 75)]), track("Synth Bass", [(0, 20)]))
-    r = same(tmp, "unmapped and word match", KEYMAP, c3, p3)
-    assert r["silent"]["unknown_new"] == 1 and r["silent"]["silent_new"] == 1
+    r = same(tmp, "unmapped, no word match", KEYMAP, c3, p3)
+    assert r["silent"]["unknown_new"] == 2 and r["silent"]["silent_new"] == 0
+    # MG-4847: lanes by exact code, by number, two entries with one number, and a map of the other dialect.
+    guitar = lambda keys: smf(track("11 Chord chops guitar", [(i * 480, k) for i, k in enumerate(keys)]), track("09 Synth bass", [(0, 40)]))
+    sounds = {"ranges": [[40, 80]], "probed": [[40, 84]]}
+    for name, lanes, silent, unknown in (
+            ("by code", {"GTR": sounds, "BASS": {"keys": [1]}}, 1, 0),
+            ("by number", {"11 Made-up chord guitar": sounds, "13 Guitar": {"keys": [1]}}, 1, 0),
+            ("one number twice", {"11 One": sounds, "011 Two": sounds}, 0, 1),
+            ("other dialect", {"09 Picked bass": {"keys": [1]}, "11 Sequenced synth bass": {"keys": [1]}}, 0, 1)):
+        r = same(tmp, name, {"schema": "mg.kit.keymap/1", "lanes": lanes}, guitar([80, 81]), guitar([80, 79]))
+        assert (r["silent"]["silent_new"], r["silent"]["unknown_new"]) == (silent, unknown), (name, r["silent"])
+        assert ("keymap_unused" in r) == (name == "other dialect"), (name, r)
     # Controller context at the attack goes into the cells.
     r = same(tmp, "cc context", KEYMAP, smf(fx([(0, 28), (480, 27)], cc=[(0, 7, 90), (240, 11, 64)])), smf(fx([(0, 60), (480, 60)])))
     assert {c["cc7"] for c in r["silent"]["cells"]} == {90}
@@ -157,7 +169,7 @@ with tempfile.TemporaryDirectory() as d:
     assert rc == 0 and r["status"] == "pending" and r["reason"] == "no keymap" and r["silent"] is None, r
     rc, r, doc = product(tmp, parent, parent, parent, extra=["--enforce"])
     assert rc == 7, (rc, doc)
-    rc, r, _ = product(tmp, parent, parent, parent, keymap={"schema": "mg.kit.keymap/1", "lanes": {"FX": {"keys": [60]}, "09 Pad": {"ranges": [[0, 127]]}}}, extra=["--enforce"])
+    rc, r, _ = product(tmp, parent, parent, parent, keymap={"schema": "mg.kit.keymap/1", "lanes": {"23 FX hits": {"keys": [60]}, "09 Pad": {"ranges": [[0, 127]]}}}, extra=["--enforce"])
     assert rc == 0 and r["status"] == "pass", r
     # Absolute mode (no parent, the factory): each note's own key state; an unlisted lane is unknown.
     rc, r, _ = product(tmp, child, keymap=KEYMAP)

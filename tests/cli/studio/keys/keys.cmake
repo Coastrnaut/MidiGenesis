@@ -10,6 +10,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         target_link_libraries(r6_studio_keys_cli_check PRIVATE "-framework Security" "-framework CoreFoundation")
     endif()
     mg_apply_flags(r6_studio_keys_cli_check)
+    # MG-4741: no default record of caps, spend and terms in a test run (a planted folder; no key is stored or read).
+    mg_test_program(mg_core_tests key_record_check "${_mg872_dir}/key_record_check.cpp")
+    target_link_libraries(key_record_check PRIVATE mg_core)
+    mg_apply_flags(key_record_check)
+    add_test(NAME cli.mg4741_key_record_guard COMMAND mg_core_tests key_record_check $<TARGET_FILE:midigenesis_ws>
+             "${CMAKE_CURRENT_BINARY_DIR}/mg4741_key_record")
+    set_tests_properties(cli.mg4741_key_record_guard PROPERTIES TIMEOUT 120  # judged by its exit code
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     add_test(NAME cli.r6_studio_keys COMMAND mg_core_tests r6_studio_keys_cli_check cli $<TARGET_FILE:midigenesis_ws>
              $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/cli"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/transcript.txt")
@@ -21,6 +29,12 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
              $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/import"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/import-transcript.txt")
     set_tests_properties(cli.r6_studio_keys_import PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK import" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4535: the same import run, named for its acceptance: no part of a key in any keys output, the ledger or the log.
+    add_test(NAME backlog.mg_4535.ac02 COMMAND mg_core_tests r6_studio_keys_cli_check import $<TARGET_FILE:midigenesis_ws>
+             $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/import-4535"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/import-4535-transcript.txt")
+    set_tests_properties(backlog.mg_4535.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK import" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(cli.r6_studio_keys PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK cli" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

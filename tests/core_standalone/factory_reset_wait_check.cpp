@@ -12,6 +12,7 @@
 #include <map>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "midigenesis/ai/factory.h"
@@ -58,13 +59,18 @@ struct Rig {
     Arm arm;
     std::vector<Cell> cells;
     std::atomic<std::int64_t> clock{kStart};
-    std::int64_t step = 20;
+    // MG-5245: seconds per look: few while songs start, so that the lock is no older than the few seconds that the looks really take; more
+    // while the run waits for a reset.
+    std::int64_t step = 5, waitStep = 15;
+    std::atomic<bool> waiting{false};
     std::function<void(std::int64_t)> onClock;  // sees every time
     std::function<std::optional<UsageReading>(int call)> figures;
     std::vector<std::int64_t> readAt;  // when each reading was asked for
     std::function<SendOutcome(int cell)> answer;
     std::vector<int> sent;  // cell numbers in the order they were sent
     std::vector<std::string> printed;
+    std::function<void(const std::string&)> onPrint;  // MG-4562
+    std::atomic<bool> offline{false};                  // MG-4562: the route may send nothing now
     std::mutex m;
     std::string planSha;
 
@@ -85,7 +91,7 @@ struct Rig {
     }
     void approve() { check(writeConsent(run, planSha, clock, kTestProgramSha256).ok(), "consent recorded"); }
     std::int64_t tick() {
-        const std::int64_t t = clock += step;
+        const std::int64_t t = clock += waiting ? waitStep : step;
         if (onClock) onClock(t);
         return t;
     }
@@ -123,6 +129,10 @@ public:
     bool isMock() const override { return true; }
     bool usesSubscriptionGuard() const override { return true; }
     Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::optional<Error> sendHold() const override {
+        if (!r_.offline) return std::nullopt;
+        return Error{"net.offline", "networking is off"};
+    }
     std::unique_ptr<RouteSender> makeSender() override {
         struct Sender : RouteSender {
             Rig& r;
@@ -131,9 +141,11 @@ public:
                 int number = 0;
                 for (const auto& c : r.cells)
                     if (cellRequestText(c).value() == req.turns.front().text) number = c.number;
-                std::lock_guard<std::mutex> lock(r.m);
-                r.sent.push_back(number);
-                return r.answer(number);
+                {
+                    std::lock_guard<std::mutex> lock(r.m);
+                    r.sent.push_back(number);
+                }
+                return r.answer(number);  // not under the lock: eight songs answer at once (MG-4810)
             }
         };
         return std::make_unique<Sender>(r_);
@@ -147,9 +159,15 @@ Result<RunResult> Rig::go(RunOptions o) {
     o.runDir = run;
     if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
     o.clock = [this] { return tick(); };
+    waiting = false;
     o.print = [this](const std::string& l) {
-        std::lock_guard<std::mutex> lock(m);
-        printed.push_back(l);
+        if (l.find("\"waiting\"") != std::string::npos) waiting = true;
+        if (l.find("\"resumed\"") != std::string::npos) waiting = false;
+        {
+            std::lock_guard<std::mutex> lock(m);
+            printed.push_back(l);
+        }
+        if (onPrint) onPrint(l);
     };
     return runFactory(arm, cells, "pool-sha",
                       [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> { return std::unique_ptr<Route>(new PlantedRoute(*this)); }, o);
@@ -353,7 +371,8 @@ void resets(const fs::path& root) {
         Rig r(root, "cap", 6);
         std::atomic<bool> waited{false};
         r.figures = [&](int) -> std::optional<UsageReading> {
-            if (r.attempts() < 2 || waited) return r.reading(20);
+            // MG-4573: 99% before the limit, so one song uses about 1 point and the songs after the reset (20%) fit
+            if (r.attempts() < 2 || waited) return r.reading(waited ? 20 : 99);
             if (r.events().find("reset_wait") != std::string::npos) waited = true;  // the first poll is still at the limit
             return r.reading(100);
         };
@@ -452,6 +471,7 @@ void safeWaiting(const fs::path& root) {
         Rig r(root, "earlier", 4);
         writeFile(r.run / "cells" / "001" / "attempt-1" / "record.json", R"({"schema":"mg.factory.attempt/1","state":"sending","started_at":1799990000})");
         writeFile(r.run / "cells" / "002" / "attempt-1" / "record.json", R"({"schema":"mg.factory.attempt/1","state":"failed","started_at":1799990000})");
+        writeFile(r.run / "events.log", "2027-01-15T05:13:20Z\tstart\t1\t1\tsending\t\n2027-01-15T05:13:20Z\tstart\t2\t1\tsending\t\n");  // MG-4833
         r.figures = [&](int call) -> std::optional<UsageReading> { return r.reading(call < 4 ? 100 : 1); };
         const auto res = r.wait();
         check(ended(res, "incomplete", "factory.uncertain", 3) && r.sent == std::vector<int>({3, 4}) && r.attempts() == 4,
@@ -573,6 +593,30 @@ void endings(const fs::path& root) {
                   r.events().find("reset_resume") == std::string::npos,
               flag + " ends the wait, nothing sent");
     }
+    // MG-4562: set after the wait has taken its own last look: when the run says that it goes on, or while the usage is read again
+    // before the next song (reading 3). Nothing is booked, nothing is sent.
+    for (const std::string when : {"going-on", "next-reading"})
+        for (const std::string why : {"STOP", "PAUSE", "consent", "offline"}) {
+            Rig r(root, "after_wait_" + when + "_" + why, 1);
+            const auto set = [&] {
+                if (why == "offline") r.offline = true;
+                else if (why == "consent") fs::remove(r.run / "consent.json");
+                else (void)setFlag(r.run, why, true);
+            };
+            r.onPrint = [&](const std::string& line) {
+                if (when == "going-on" && line.find("\"resumed\"") != std::string::npos) set();
+            };
+            r.figures = [&](int call) -> std::optional<UsageReading> {
+                if (when == "next-reading" && call == 3) set();
+                return r.reading(call == 1 ? 100 : 1);
+            };
+            const auto res = r.wait();
+            const std::string code = why == "STOP" ? "factory.stop_file" : why == "PAUSE" ? "factory.pause_file" : why == "consent" ? "consent.stale" : "net.offline";
+            check(ended(res, why == "STOP" ? "stopped" : "paused", code, why == "STOP" ? 5 : 4) && r.sent.empty() && r.attempts() == 0 &&
+                      countOf(r.events(), "\treset_resume\t") == 1 && static_cast<int>(r.readAt.size()) == (when == "going-on" ? 2 : 3),
+                  "MG-4562: " + why + " after the wait (" + when + "): nothing booked or sent (" + (res.ok() ? res.value().code : std::string("error")) + ", sent " +
+                      std::to_string(r.sent.size()) + ", readings " + std::to_string(r.readAt.size()) + ")");
+        }
     {
         Rig r(root, "expired", 1);
         r.figures = [&](int) -> std::optional<UsageReading> { return r.reading(100); };
@@ -606,6 +650,45 @@ void endings(const fs::path& root) {
         check((w.events() + f.events()).find("reset_") == std::string::npos && w.printed.empty(), "without the flag nothing new is written or printed");
     }
 }
+
+// MG-4810: eight songs go at once. The limit halts the run after the first answer, and then one of the others turns out not to
+// have left: the message is about the songs that did leave. [planted: the number put in at the halt -> 8]
+void countedWhenAllEnded(const fs::path& root) {
+    Rig r(root, "eight", 9);
+    r.step = 1;  // eight jobs look at the same time
+    std::atomic<bool> full{false};
+    std::atomic<int> going{0};
+    r.figures = [&](int) -> std::optional<UsageReading> { return full ? r.reading(20, 96) : r.reading(20, 10); };
+    r.answer = [&](int cell) {
+        ++going;
+        const auto until = [](const std::function<bool()>& ready) {
+            for (int i = 0; i < 2000 && !ready(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        };
+        SendOutcome o;
+        o.response.ok = true;
+        o.response.text = "x";
+        if (cell == 8) {
+            until([&] { return going == 8; });
+            full = true;
+            return o;
+        }
+        until([&] { return full.load(); });
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));  // the halt comes first
+        if (cell != 1) return o;
+        SendOutcome no = failed(FailureKind::InvalidRequest, "test.not_sent", "refused before it left");
+        no.reachedModel = false;
+        return no;
+    };
+    const auto res = r.wait([](RunOptions& o) {
+        o.waitForReset = false;
+        o.jobs = 8;
+    });
+    check(ended(res, "paused", "cli.usage.five_hour_pause", 4) && r.sent.size() == 8, "eight songs at once, then the limit");
+    const std::string stored = readFile(r.run / "status.json");
+    check(res.ok() && res.value().message.find("no further song was sent; 7 were sent before") != std::string::npos &&
+              stored.find("7 were sent before") != std::string::npos,
+          "the song that did not leave isn't counted: " + (res.ok() ? res.value().message : res.error().message) + "\n" + stored);
+}
 }  // namespace
 
 MG_TEST_MAIN(factory_reset_wait_check) {
@@ -615,6 +698,7 @@ MG_TEST_MAIN(factory_reset_wait_check) {
     safeWaiting(root);
     approvals(root);
     endings(root);
+    countedWhenAllEnded(root);
     std::error_code ec;
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_reset_wait_check: OK\n");

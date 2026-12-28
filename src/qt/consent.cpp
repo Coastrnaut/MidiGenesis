@@ -6,6 +6,7 @@
 #include <QCryptographicHash>
 #include <QSettings>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/workspace/service.h"
@@ -157,6 +158,8 @@ void ConsentStore::revokeAll() {
     for (const auto& k : keys) notify(k);
 }
 
+// MG-4218 FR-008: no window asks this today. The studio window checks provider consents, which belong to the person and not to a
+// song; a later caller in the window that checks a song consent must use this function with the song's folder.
 bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope, const QString& songFolder) {
     if (songFolder.isEmpty()) {  // MG-4218: the folder is required (an empty place would match a copy)
         lastError_ = QStringLiteral("ws.consent.place_required");
@@ -250,10 +253,13 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
         if (request_.maxOutputTokensPerRequest > 0 && req.maxTokens > request_.maxOutputTokensPerRequest)
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_tokens", "the request exceeds the consented output-token limit"));
         if (request_.maxRequestsPerSession > 0 && sent_ >= request_.maxRequestsPerSession)
-            return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_requests", "the consented number of requests for this session is used up"));
+            return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_requests", "it could go past your request limit of " + std::to_string(request_.maxRequestsPerSession) + " (used " + std::to_string(sent_) +
+                                                                                                  " on this connection, this request up to 1); nothing was sent. The limit "
+                                                                                                  "is set in " + (request_.requestsPlace.empty() ? std::string("AI settings (Models panel)") : request_.requestsPlace)));
     }
-    ++sent_;
+    ++sent_;  // before the send, so that a second request at the same time sees it
     auto r = inner_.send(req);
+    if (!r.ok && failedBeforeSending(r.failure)) --sent_;  // MG-4735: refused further in; it never left
     if (revoked_ && !r.ok && r.failure.kind == FailureKind::Cancelled) r.failure.message = "cancelled: consent was revoked";
     return r;
 }

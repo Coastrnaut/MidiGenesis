@@ -4,10 +4,10 @@
 
 ## Summary
 
-A new `ToolLoopOptions.budgetNotice` (off by default) makes `runToolLoop` set the text of each results turn to one
+A new `ToolLoopOptions.budgetNotice`, a function the caller gives (unset by default), makes `runToolLoop` set the text of each results turn to one
 line: "Budget: <c> of <N> calls left" plus, when MG-1954's output budget is set, "; about <t> output tokens left" or
-"; output tokens left unknown". `c` counts the request that carries the line. The line is built by a small pure
-function, so the counts come from the loop's own state (iteration, reported output so far), never from the options
+"; output tokens left unknown". `c` counts the request that carries the line. The function gets the counts and
+returns the text, so the counts come from the loop's own state (iteration, reported output so far), never from the options
 alone. Both adapters already send a results turn's text after its tool results.
 
 ## Technical Context
@@ -43,8 +43,8 @@ alone. Both adapters already send a results turn's text after its tool results.
 ## Project Structure
 
 ```text
-include/midigenesis/ai/toolloop.h         ToolLoopOptions.budgetNotice; budgetNoticeLine() declaration
-src/ai/provider/toolloop.cpp              set results.text before req.turns.push_back(results) when the option is on
+include/midigenesis/ai/toolloop.h         ToolLoopOptions.budgetNotice (function); BudgetNoticeCounts
+src/ai/provider/toolloop.cpp              set results.text before req.turns.push_back(results) when the function is set
 tests/core_standalone/mg1371_budget_notice_check.cpp   new (Qt-free)
 tests/privacy_provider_r7.cmake           registration
 ```

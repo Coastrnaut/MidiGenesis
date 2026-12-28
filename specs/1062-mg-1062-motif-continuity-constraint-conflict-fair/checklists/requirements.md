@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-005 gave only the failure, not the retarget of plan Design 5; FR-005 repaired, awaits a new reading)
+- [ ] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-005 gave only the failure, not the retarget of plan Design 5; FR-005 repaired, awaits a new reading) (gate 4c review 2026-12-25: open, second look: FR-005 now gives the retarget, but Clarifications (spec.md:38) still says counting the move in the report is out of scope while FR-005 and FR-007 say the report counts final-beat retargets; one of the two must go)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined

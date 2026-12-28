@@ -13,6 +13,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
@@ -127,6 +128,22 @@ std::string rolloverNoticeText(const RolloverRecord& r) {
     std::string t = "Claude key \"" + r.from + "\" -> \"" + r.to + "\" (" + rolloverReasonName(r.reason) + "). Spent: " + spent + ".";
     if (r.reason == RolloverReason::CreditExhausted) t += " The refused request was not resent.";
     return t;
+}
+
+Json carryoverJson(const Carryover& c) {
+    Json j = Json::object();
+    j["id"] = Json(c.id);
+    j["request_sha256"] = Json(c.requestSha256);
+    j["from"] = Json(c.from);
+    j["to"] = Json(c.to);
+    j["refused_at"] = Json(c.refusedAt);
+    j["released_micros"] = Json(c.releasedMicros);
+    j["state"] = Json(c.state);
+    j["used_at"] = Json(c.usedAt);
+    j["reserved_micros"] = Json(c.reservedMicros);
+    j["outcome"] = Json(c.outcome);
+    j["charged_micros"] = Json(c.chargedMicros);
+    return j;
 }
 
 // ---------------- ledger ----------------
@@ -255,6 +272,11 @@ Json ledgerToJson(const KeyRingLedger& l) {
     Json rs = Json::array();
     for (const auto& r : l.rollovers) rs.push(rolloverRecordJson(r));
     j["rollovers"] = rs;
+    if (!l.carryovers.empty()) {  // MG-1377: only when any exist (a ledger without carry-overs keeps its bytes)
+        Json cs = Json::array();
+        for (const auto& c : l.carryovers) cs.push(carryoverJson(c));
+        j["carryovers"] = cs;
+    }
     return j;
 }
 
@@ -286,6 +308,24 @@ Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::str
     Json rs = Json::array();
     for (const auto& r : l.rollovers) rs.push(rolloverRecordJson(r));
     j["rollovers"] = rs;
+    if (!l.carryovers.empty()) {  // MG-1377: labels, states, times and amounts; no request hash in the person view
+        Json cs = Json::array();
+        for (const auto& c : l.carryovers) {
+            Json o = Json::object();
+            o["id"] = Json(c.id);
+            o["from"] = Json(c.from);
+            o["to"] = Json(c.to);
+            o["state"] = Json(c.state);
+            o["refused_at"] = Json(c.refusedAt);
+            o["used_at"] = Json(c.usedAt);
+            o["released_usd"] = usd(c.releasedMicros);
+            o["reserved_usd"] = usd(c.reservedMicros);
+            o["charged_usd"] = usd(c.chargedMicros);
+            o["outcome"] = Json(c.outcome);
+            cs.push(o);
+        }
+        j["carryovers"] = cs;
+    }
     return j;
 }
 
@@ -297,11 +337,31 @@ bool closedObject(const Json& j, std::initializer_list<const char*> fields) {
     return true;
 }
 bool nonNegInt(const Json& j) { return j.isInt() && j.asInt() >= 0; }
+// MG-1377: 64 lowercase hex characters.
+bool sha256Text(std::string_view s) {
+    if (s.size() != 64) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    return true;
+}
+// MG-1377: "co-<n>", n >= 1 without leading zeros.
+bool carryoverIdText(std::string_view s) {
+    if (s.size() < 4 || s.size() > 22 || s.substr(0, 3) != "co-" || s[3] == '0') return false;
+    for (char c : s.substr(3))
+        if (c < '0' || c > '9') return false;
+    return true;
+}
+bool carryoverOutcomeText(std::string_view s) {
+    return s.empty() || s == "charged" || s == "released" || s == "uncertain" || s == "spend_refused";
+}
 }  // namespace
 
 Result<KeyRingLedger> ledgerFromJson(const Json& j) {
     auto corrupt = [](const std::string& why) { return Result<KeyRingLedger>::fail("keyring.ledger_corrupt", "the key-ring ledger is damaged (" + why + "); it was not changed or reset"); };
-    if (!closedObject(j, {"format", "combined_cap_micros", "active", "keys", "rollovers"})) return corrupt("unexpected or missing fields");
+    const bool withCarryovers = j.isObject() && j.contains("carryovers");  // MG-1377: optional, only when not empty
+    if (!(withCarryovers ? closedObject(j, {"format", "combined_cap_micros", "active", "keys", "rollovers", "carryovers"})
+                         : closedObject(j, {"format", "combined_cap_micros", "active", "keys", "rollovers"})))
+        return corrupt("unexpected or missing fields");
     if (j["format"].asString() != kKeyRingLedgerFormat) return corrupt("unknown format");
     if (!j["combined_cap_micros"].isInt() || j["combined_cap_micros"].asInt() <= 0) return corrupt("combined cap");
     if (!j["active"].isString() || !j["keys"].isArray() || !j["rollovers"].isArray()) return corrupt("field types");
@@ -359,6 +419,37 @@ Result<KeyRingLedger> ledgerFromJson(const Json& j) {
         }
         l.rollovers.push_back(r);
     }
+    if (withCarryovers) {  // MG-1377 (data-model.md): closed objects, unique ids, known labels, whole amounts >= 0
+        const Json& cs = j["carryovers"];
+        if (!cs.isArray() || cs.size() == 0 || cs.size() > kMaxCarryoverRecords) return corrupt("carry-over list");
+        std::set<std::string> ids;
+        for (const auto& o : cs.asArray()) {
+            if (!closedObject(o, {"id", "request_sha256", "from", "to", "refused_at", "released_micros", "state", "used_at", "reserved_micros",
+                                  "outcome", "charged_micros"}))
+                return corrupt("carry-over fields");
+            for (const char* f : {"id", "request_sha256", "from", "to", "refused_at", "state", "used_at", "outcome"})
+                if (!o[f].isString()) return corrupt("carry-over record");
+            for (const char* f : {"released_micros", "reserved_micros", "charged_micros"})
+                if (!nonNegInt(o[f])) return corrupt("carry-over amounts");
+            Carryover c;
+            c.id = o["id"].asString();
+            c.requestSha256 = o["request_sha256"].asString();
+            c.from = o["from"].asString();
+            c.to = o["to"].asString();
+            c.refusedAt = o["refused_at"].asString();
+            c.releasedMicros = o["released_micros"].asInt();
+            c.state = o["state"].asString();
+            c.usedAt = o["used_at"].asString();
+            c.reservedMicros = o["reserved_micros"].asInt();
+            c.outcome = o["outcome"].asString();
+            c.chargedMicros = o["charged_micros"].asInt();
+            if (!carryoverIdText(c.id) || !ids.insert(c.id).second) return corrupt("carry-over id");
+            if (!sha256Text(c.requestSha256)) return corrupt("carry-over request identity");
+            if (!l.find(c.from) || !l.find(c.to)) return corrupt("carry-over key");
+            if ((c.state != "open" && c.state != "used") || !carryoverOutcomeText(c.outcome)) return corrupt("carry-over state");
+            l.carryovers.push_back(std::move(c));
+        }
+    }
     return l;
 }
 
@@ -400,6 +491,14 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
 
 // ---------------- hard stop (chore C32) ----------------
 bool keyRingHardStopReached(std::string_view t) { return keyRingHardStopReached(t, kKeyRingHardStopUtc); }
+
+KeyRingGovernance keyRingGovernanceFacts(const KeyRingLedger& ledger, std::string_view utcNow, std::string_view stopUtc, std::string_view stopText) {
+    KeyRingGovernance g;
+    g.empty = std::none_of(ledger.keys.begin(), ledger.keys.end(), [](const RingKey& k) { return !k.removed; });
+    g.stopped = keyRingHardStopReached(utcNow, stopUtc);
+    g.stopText = std::string(stopText);
+    return g;
+}
 
 bool keyRingHardStopReached(std::string_view t, std::string_view stopUtc) {
     // "YYYY-MM-DDTHH:MM:SS" then optional ".fff..." and a final 'Z'.
@@ -485,16 +584,32 @@ FailureClass classOf(FailureKind k) {
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
+// MG-5240, ruling 457: the closed list of statuses that a service sends without having run the model. A 400 says too little by
+// itself: it counts when the service is known not to bill it (knownFree) or when it names a spend limit. Any other status, a new
+// one included, keeps the worst case.
+bool refusedFree(const ProviderFailure& f) {
+    switch (f.httpStatus) {
+        case 401:
+        case 402:
+        case 403:
+        case 404:
+        case 413:
+        case 429: return true;
+        case 400: return f.knownFree || f.kind == FailureKind::SpendLimit;
+        default: return false;
+    }
+}
 }  // namespace
 
 KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f) {
     const FailureClass c = classOf(f.kind);
     if (c == FailureClass::Answered) return KeyRingCost::ChargeWorst;
-    if (c == FailureClass::CreditRefusal) return f.httpStatus >= 400 ? KeyRingCost::Release : KeyRingCost::KeepReserved;
+    if (namesTokens(f.usage)) return KeyRingCost::KeepReserved;  // the service counted tokens, so the request ran, whatever the status
     if (c == FailureClass::Uncertain || f.code.starts_with("response.")) return KeyRingCost::KeepReserved;
+    if (c == FailureClass::CreditRefusal) return refusedFree(f) ? KeyRingCost::Release : KeyRingCost::KeepReserved;
     // The provider's own error type without an HTTP error status is an error inside an answer that had started.
     const bool insideAnswer = f.httpStatus < 400 && f.code == "claude.invalid_request_error";
-    const bool refused = c == FailureClass::RefusedByProvider && f.httpStatus >= 400;
+    const bool refused = c == FailureClass::RefusedByProvider && refusedFree(f);
     return refused || (failedBeforeSending(f) && !insideAnswer) ? KeyRingCost::Release : KeyRingCost::KeepReserved;
 }
 bool keyRingFailureUncertain(FailureKind k) { return classOf(k) == FailureClass::Uncertain; }
@@ -711,10 +826,28 @@ Status KeyRingSession::settle(const std::string& label, std::int64_t worst, std:
     }));
 }
 
-Status KeyRingSession::creditExhausted(const std::string& label) {
+// MG-871 behaviour: no carry-over (the MG-1377 overload with confirmedUnprocessed false stores none and changes nothing else).
+Status KeyRingSession::creditExhausted(const std::string& label) { return creditExhausted(label, std::string(), 0, false); }
+
+namespace {
+// MG-1377: the next carry-over id, one past the highest stored sequence number, so an id is never reused.
+std::string nextCarryoverId(const KeyRingLedger& l) {
+    std::uint64_t top = 0;
+    for (const auto& c : l.carryovers) {
+        std::uint64_t n = 0;
+        for (char ch : std::string_view(c.id).substr(std::min<std::size_t>(3, c.id.size())))
+            if (ch >= '0' && ch <= '9') n = n * 10u + static_cast<std::uint64_t>(ch - '0');
+        top = std::max(top, n);
+    }
+    return "co-" + std::to_string(top + 1u);
+}
+}  // namespace
+
+Status KeyRingSession::creditExhausted(const std::string& label, const std::string& requestSha256, std::int64_t worst, bool confirmedUnprocessed) {
     std::lock_guard<std::mutex> g(m_);
     std::optional<RolloverRecord> rec;
     RolloverDecision d;
+    bool full = false;
     auto s = mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k) return bad("keyring.unknown_label", "no key with this label is in the ring");
@@ -731,15 +864,52 @@ Status KeyRingSession::creditExhausted(const std::string& label) {
         l.rollovers.push_back(r);
         l.active = r.to;
         rec = r;
+        // MG-1377 (FR-001, FR-008): one open carry-over, in this same write, only after a confirmed unprocessed refusal that
+        // rolled over to a live key, and never a second one for an identity that has one (open or used).
+        if (confirmedUnprocessed && d.action == RolloverDecision::Action::Rollover && sha256Text(requestSha256) &&
+            std::none_of(l.carryovers.begin(), l.carryovers.end(), [&](const Carryover& c) { return c.requestSha256 == requestSha256; })) {
+            if (l.carryovers.size() >= kMaxCarryoverRecords) {
+                full = true;  // the rollover is still written
+            } else {
+                Carryover c;
+                c.id = nextCarryoverId(l);
+                c.requestSha256 = requestSha256;
+                c.from = label;
+                c.to = r.to;
+                c.refusedAt = r.at;
+                c.releasedMicros = std::max<std::int64_t>(0, worst);
+                l.carryovers.push_back(std::move(c));
+            }
+        }
         return okStatus();
     });
     if (!s.ok()) return blockWhenUnsavedLocked(s);
     if (rec) recordLocked(*rec, isStopReason(rec->reason) ? "stop" : "rollover");
+    if (full)  // said, never silent: the send below this call has only the provider's refusal to return
+        noticeLocked(KeyRingNotice{"carryover_full", "The list of requests that a Claude key refused for credit is full (" +
+                                                         std::to_string(kMaxCarryoverRecords) +
+                                                         " entries). The key change was recorded, but this request was not added to the list. Nothing was sent again."});
+    if (full)
+        return bad("keyring.carryover_full", "the carry-over list holds " + std::to_string(kMaxCarryoverRecords) +
+                                                 " records; the rollover was recorded and no carry-over was stored");
     return okStatus();
 }
 
+std::optional<Carryover> KeyRingSession::openCarryover(const std::string& requestSha256) const {
+    std::lock_guard<std::mutex> g(m_);
+    for (const auto& c : ledger_.carryovers)
+        if (c.state == "open" && c.requestSha256 == requestSha256) return c;
+    return std::nullopt;
+}
+
 // ---------------- decorator ----------------
+namespace {
+thread_local std::string t_lastUsedLabel;  // MG-1337
+}  // namespace
+std::string keyRingLastUsedLabel() { return t_lastUsedLabel; }
+
 StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
+    t_lastUsedLabel.clear();  // MG-1337
     const PreflightEstimate pre = preflightEstimate(req, prices_, req.model);
     if (!pre.cost.known)
         return failedResponse(*this, makeFailure(FailureKind::SpendLimit, "keyring.unreservable",
@@ -752,6 +922,7 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     if (!label.ok())  // MG-3528: missing terms is a policy refusal, never a spend refusal (no key switch follows it)
         return failedResponse(*this, makeFailure(label.error().code == "keyring.terms_missing" ? FailureKind::PolicyRefused : FailureKind::SpendLimit,
                                                  label.error().code, label.error().message));
+    t_lastUsedLabel = label.value();  // MG-1337: the key this request is reserved on
     StructuredResponse resp = inner_.send(req);  // exactly one call; never repeated here
     // Every key loaded in this process is a registered session secret; a failure text never carries one onward.
     if (!resp.ok) resp.failure.message = redactText(resp.failure.message, PrivacyPolicy{});
@@ -759,15 +930,33 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     std::optional<std::int64_t> charged;  // the priced usage; empty when no usage or no price is known
     KeyRingCost cost = KeyRingCost::ChargeWorst;
     if (resp.usage.reported) {
-        const CostEstimate c = estimateCost(resp.usage, prices_, req.model);
+        // MG-4969: the price of the model that answered. Without that price, or without a name from a real connection, the cost
+        // can't be known and the worst case is booked.
+        const bool unnamed = resp.model.empty() && !inner_.isMock();
+        const CostEstimate asked = estimateCost(resp.usage, prices_, req.model);
+        const CostEstimate c = unnamed ? CostEstimate{} : estimateCost(resp.usage, prices_, billedModel(prices_, req.model, resp.model));
         if (c.known) charged = chargedMicros(c.amount);
+        else if (asked.known) charged = std::max(worst, chargedMicros(asked.amount));
     } else if (!resp.ok) {
         cost = keyRingCostWithoutUsage(resp.failure);
     }
+    // MG-5240: a count that could be read shows that the answer cost more than what was held: that much is charged.
+    if (!resp.usage.reported && cost != KeyRingCost::Release)
+        if (const auto more = worstCaseWith(pre, resp.usage, prices_, req.model).cost; more.known && more.amount > pre.cost.amount) {
+            charged = std::max(worst, worstMicros(more.amount));
+            cost = KeyRingCost::ChargeWorst;
+        }
     // A write that fails here never loses the answer: the session remembers it, says so in a notice, keeps the worst case
     // reserved and refuses the next request (keyring.ledger_unsaved) until the program is started again.
     (void)session_.settle(used, worst, charged, cost == KeyRingCost::Release, cost == KeyRingCost::KeepReserved);
-    if (!resp.ok && resp.failure.kind == FailureKind::SpendLimit) (void)session_.creditExhausted(used);
+    if (!resp.ok && resp.failure.kind == FailureKind::SpendLimit) {
+        // MG-1377: the request identity is requestHash version 2 (research ruling R168): unlike version 1 it also covers
+        // each turn's tool calls and tool results, so two requests that differ only there are different identities. A
+        // carry-over is stored only when the refusal is confirmed unprocessed: an HTTP error status, no reported usage
+        // (amendment 001 Release). The failure returned keeps the provider's kind, code and message.
+        const bool confirmedUnprocessed = !resp.usage.reported && keyRingCostWithoutUsage(resp.failure) == KeyRingCost::Release;
+        (void)session_.creditExhausted(used, requestHash(req, 2), worst, confirmedUnprocessed);
+    }
     return resp;
 }
 

@@ -193,6 +193,8 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-4716: records of different arms read as one set: refused as the reading command's parse refusals.
+    if (code == "gen.arms_mixed") return kExitParse;
     // MG-4338: a rule of the private marks refused (nothing sent, nothing changed).
     if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
@@ -404,6 +406,7 @@ Status Invocation::checkOutputPlace(const std::string& path, bool probe, const O
                             "outputs are copies and are never written inside the project directory; choose a path outside it");
     if (fs::exists(target, ec) && !params["overwrite"].asBool())
         return Status::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
+    if (fs::is_directory(target, ec)) return Status::fail("studio.io.output", path + " is a folder; choose another file name");  // MG-4811
     const fs::path parent = fs::absolute(target, ec).parent_path();
     if (!fs::is_directory(parent, ec)) return Status::fail("studio.io.output", "the output folder does not exist; create it first");
     if (probe && !dryRun) {  // MG-4363: a file can be made there; the probe is removed at once
@@ -422,6 +425,8 @@ Status Invocation::checkOutputPlace(const std::string& path, bool probe, const O
         }
         fs::remove(probePath, ec);
         if (!made) return Status::fail("studio.io.output", "no file can be made in the output folder " + pathToUtf8(parent));
+        if (const Status s = platform::checkReplaceable(target); !s.ok())  // MG-4811
+            return Status::fail("studio.io.output", path + " cannot be replaced: " + s.error().message);
     }
     return okStatus();
 }
@@ -445,7 +450,7 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
             warnFolderNotFlushed(s.error().message);
         } else if (!s.ok()) {
             if (save) save->cause = s.error();
-            return Result<Json>::fail("studio.io.output", s.error().message + "; the song was not changed");
+            return Result<Json>::fail("studio.io.output", "the output file " + path + " was not written: " + s.error().message);
         }
         written = true;
     }
@@ -455,6 +460,37 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     j["sha256"] = sha256Hex(bytes);
     j["written"] = written;
     return j;
+}
+
+namespace {
+std::function<void(const std::vector<OutputItem>&)>& outputProbe() {
+    static std::function<void(const std::vector<OutputItem>&)> p;
+    return p;
+}
+}  // namespace
+void setOutputProbeForTest(std::function<void(const std::vector<OutputItem>& items)> p) { outputProbe() = std::move(p); }
+
+Result<std::vector<Json>> Invocation::writeOutputs(const std::vector<OutputItem>& items) {
+    if (outputProbe()) outputProbe()(items);
+    std::vector<Json> done;
+    std::string written, replaced, missing;
+    const auto name = [](std::string& list, const std::string& path) { list += (list.empty() ? "" : ", ") + path; };
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        std::error_code ec;
+        const bool older = fs::exists(pathFromUtf8(items[i].path), ec);
+        auto w = writeOutput(items[i].path, items[i].bytes, items[i].format, items[i].save);
+        if (w.ok()) {
+            done.push_back(w.value());
+            name(older ? replaced : written, items[i].path);
+            continue;
+        }
+        for (std::size_t k = i; k < items.size(); ++k) name(missing, items[k].path);
+        std::string text = w.error().message;
+        if (dryRun || i == 0) text += "; no file was written";
+        else text += (written.empty() ? "" : "; already written: " + written) + (replaced.empty() ? "" : "; already replaced: " + replaced);
+        return Result<std::vector<Json>>::fail(w.error().code, text + "; not written: " + missing);
+    }
+    return done;
 }
 
 // ---------------- MG-4363: the replies a command received ----------------

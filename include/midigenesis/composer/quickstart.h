@@ -22,6 +22,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/song_location.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::composer {
@@ -68,6 +69,10 @@ struct LocationCheck {
     bool ok() const { return problems.empty(); }
 };
 LocationCheck checkLocation(std::string_view parent, std::string_view folder, const LocationFacts& facts);
+// MG-1315: the same rules for one path, shared with the notice on opening a song (midigenesis/core/song_location.h).
+using mg::LocationRisk;
+using mg::LocationRiskKind;
+using mg::locationRisk;
 
 // ---------------- providers ----------------
 struct ProviderOption {

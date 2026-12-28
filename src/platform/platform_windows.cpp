@@ -476,17 +476,13 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     if (failAt == AppendFault::Open) return 1;
     // A durable append writes through the cache (FILE_FLAG_WRITE_THROUGH: WriteFile returns once the bytes and the
     // file size are on the device), cheaper than FlushFileBuffers on the whole file (MG-1079 amendment 003, SC-007).
-    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+    // MG-4774: append access only (no FILE_WRITE_DATA), so the file system places each write at the end the file has then.
+    // With GENERIC_WRITE and a seek, two programs could look up the same end and the second wrote over the first one's line.
+    HANDLE h = CreateFileW(path.c_str(), FILE_APPEND_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | (flush ? FILE_FLAG_WRITE_THROUGH : 0), nullptr);
     if (h == INVALID_HANDLE_VALUE) {
         lastError();
         return 1;
-    }
-    LARGE_INTEGER zero{};
-    if (!SetFilePointerEx(h, zero, nullptr, FILE_END)) {
-        lastError();
-        CloseHandle(h);
-        return 2;
     }
     if (failAt == AppendFault::DiskFull || failAt == AppendFault::Write) {
         CloseHandle(h);
@@ -541,18 +537,39 @@ int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
 
 int flushNaming(const std::filesystem::path& target, std::string& sys) { return flushFileDurably(target, sys) == 0 ? 0 : 2; }
 
+enum class Standing { Missing, Refused, Free, Held };  // as in platform.cpp
+Standing standingOf(const std::filesystem::path& path) {
+    const DWORD attributes = GetFileAttributesW(path.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) return Standing::Missing;
+    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return heldFile(path).empty() ? Standing::Free : Standing::Held;
+    if (attributes & FILE_ATTRIBUTE_READONLY) return Standing::Refused;
+    const HANDLE h = CreateFileW(path.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                 FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_SHARING_VIOLATION ? Standing::Held : Standing::Refused;
+    CloseHandle(h);  // a holder that shares everything looks like this, too
+    return Standing::Held;
+}
+
+namespace {
+bool explainedByHold(DWORD error) { return error == ERROR_ACCESS_DENIED || error == ERROR_SHARING_VIOLATION; }
+std::string reasonFor(DWORD error, const std::filesystem::path& file) {
+    return explainedByHold(error) && !heldFile(file).empty() ? std::string(kHeldText)
+                                                             : std::system_category().message(static_cast<int>(error));
+}
+}  // namespace
+
+// MG-5245: the same atomic step again while the old or the new file is held. The old file is never removed first.
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
-    // A transient open handle can block replacement during successive saves.
-    // Retry the same atomic operation only. Never unlink the destination first.
-    for (DWORD delay = 1;; delay *= 2) {
-        if (MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return 0;
-        const DWORD error = GetLastError();
-        if (delay > 16 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION)) {
-            sys = std::system_category().message(static_cast<int>(error));
-            return 1;
-        }
-        Sleep(delay);
-    }
+    const DWORD attributes = GetFileAttributesW(target.c_str());
+    const bool folder = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+    DWORD error = 0;
+    (void)tryWhileHeld({tmp, target}, [&] {
+        error = MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : GetLastError();
+        return folder || !explainedByHold(error);
+    });
+    if (error == 0) return 0;
+    sys = folder ? std::system_category().message(static_cast<int>(error)) : reasonFor(error, heldFile(tmp).empty() ? target : tmp);
+    return 1;
 }
 
 int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
@@ -565,6 +582,21 @@ int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::pat
 
 }  // namespace detail
 
+std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder) {
+    // Opened without sharing: that fails while anybody else has the file open.
+    const auto inUse = [](const std::filesystem::path& file) {
+        const HANDLE h = CreateFileW(file.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_SHARING_VIOLATION;
+        CloseHandle(h);
+        return false;
+    };
+    std::error_code ec;
+    if (!std::filesystem::is_directory(fileOrFolder, ec)) return inUse(fileOrFolder) ? fileOrFolder : std::filesystem::path();
+    for (std::filesystem::recursive_directory_iterator it(fileOrFolder, ec), end; !ec && it != end; it.increment(ec))
+        if (std::error_code none; !it->is_directory(none) && inUse(it->path())) return it->path();
+    return {};
+}
+
 Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::path& target,
                       const std::function<void()>& check) {
     std::string sys;
@@ -576,17 +608,35 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
             HANDLE handle;
             ~Target() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle); }
         };
-        const Target held{CreateFileW(target.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE,
-                                      nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)};
-        if (held.handle == INVALID_HANDLE_VALUE) {
-            const DWORD error = GetLastError();
-            if (error != ERROR_FILE_NOT_FOUND)
-                return Status::fail("io.rename", std::system_category().message(static_cast<int>(error)));
-        }
+        Target held{INVALID_HANDLE_VALUE};
+        DWORD error = 0;
+        (void)tryWhileHeld({target}, [&] {
+            held.handle = CreateFileW(target.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE,
+                                      nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+            error = held.handle == INVALID_HANDLE_VALUE ? GetLastError() : 0;
+            return !detail::explainedByHold(error);
+        });
+        if (error != 0 && error != ERROR_FILE_NOT_FOUND) return Status::fail("io.rename", detail::reasonFor(error, target));
         if (check) check();
     }
     if (detail::replaceDurably(tmp, target, sys) != 0) return Status::fail("io.rename", sys);
     return okStatus();
+}
+
+Status checkReplaceable(const std::filesystem::path& target) {
+    const DWORD attributes = GetFileAttributesW(target.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) return okStatus();  // no such file
+    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return Status::fail("io.rename", "it is a folder");
+    if (attributes & FILE_ATTRIBUTE_READONLY) return Status::fail("io.rename", "it is read-only");
+    DWORD error = 0;  // the replacing rename needs the right to delete
+    (void)tryWhileHeld({target}, [&] {
+        const HANDLE h = CreateFileW(target.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                     FILE_ATTRIBUTE_NORMAL, nullptr);
+        error = h == INVALID_HANDLE_VALUE ? GetLastError() : 0;
+        if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+        return !detail::explainedByHold(error);
+    });
+    return error == 0 || error == ERROR_FILE_NOT_FOUND ? okStatus() : Status::fail("io.rename", detail::reasonFor(error, target));
 }
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
@@ -924,6 +974,37 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     }
     CloseHandle(h);
     return result;
+}
+
+// MG-4848: the console calls this in a thread of its own. After the closing of the window the program is ended as soon as this
+// returns, so it waits until the work has recorded what happened.
+static BOOL WINAPI onConsoleEvent(DWORD event) {
+    const bool closing = event == CTRL_CLOSE_EVENT || event == CTRL_LOGOFF_EVENT || event == CTRL_SHUTDOWN_EVENT;
+    StopKey::pressed(closing ? StopKey::Press::Close : event == CTRL_BREAK_EVENT ? StopKey::Press::End : StopKey::Press::Key);
+    for (int i = 0; closing && i < 80 && StopKey::endNow(); ++i) Sleep(50);
+    return TRUE;
+}
+
+void StopKey::listen(bool on) {
+    if (on) SetConsoleCtrlHandler(nullptr, FALSE);  // a caller that ignores Ctrl+C passes that on
+    SetConsoleCtrlHandler(onConsoleEvent, on ? TRUE : FALSE);
+}
+
+void StopKey::say(const char* text, std::size_t size) {
+    DWORD written = 0;
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), text, static_cast<DWORD>(size), &written, nullptr);
+}
+
+void StopKey::quitLater() {
+    std::thread([] {
+        std::this_thread::sleep_for(std::chrono::seconds(8));
+        timeIsUp();
+    }).detach();
+}
+
+void StopKey::quit() {
+    TerminateProcess(GetCurrentProcess(), 5);  // the job objects of the started programs close with it (MG-3668)
+    std::abort();                              // not reached
 }
 
 }  // namespace mg::platform

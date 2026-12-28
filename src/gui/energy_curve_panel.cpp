@@ -113,7 +113,7 @@ EnergyCurvePanel::EnergyCurvePanel(StudioDocument* doc, QWidget* parent) : QWidg
     set_ = new QPushButton(tr("Set &target"), this);
     set_->setObjectName("energySetTarget");
     set_->setAccessibleName(tr("Set the energy target (no notes change)"));
-    request_ = new QPushButton(tr("&Request generation for this section..."), this);
+    request_ = new QPushButton(tr("Re&quest generation for this section..."), this);
     request_->setObjectName("energyRequestGeneration");
     request_->setAccessibleName(tr("Request generation for the selected section"));
     buttons->addWidget(set_);

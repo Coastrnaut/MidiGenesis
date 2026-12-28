@@ -88,7 +88,9 @@ struct MockRequests {
     QStringList owners;             // whose key each request carried, read at the send as the real adapter does
     std::string answer = "OK";
     std::atomic<bool> rejectKeys{false};  // answers every request like a provider that does not accept the key (401)
+    std::atomic<bool> rateLimited{false};  // answers every request with "too many requests" (429)
     std::function<void()> onSend;   // runs on the sending thread while the request is "on its way"
+    std::function<void(const mg::ai::StructuredRequest&, mg::ai::StructuredResponse&)> shape;  // MG-4735: changes an accepted answer
     QStringList list() {
         std::lock_guard<std::mutex> l(m);
         return owners;
@@ -119,6 +121,12 @@ struct MockRequests {
                 r.failure = mg::ai::makeFailure(mg::ai::FailureKind::Authentication, "anthropic.authentication_error", "invalid key (test)", 401);
                 return r;
             }
+            if (requests.rateLimited) {
+                r.isMock = true;
+                r.providerKind = kind;
+                r.failure = mg::ai::makeFailure(mg::ai::FailureKind::RateLimited, "provider.rate_limited", "too many requests (test)", 429, 30000);
+                return r;
+            }
             r.ok = true;
             r.isMock = true;
             r.providerName = name();
@@ -129,6 +137,7 @@ struct MockRequests {
             r.usage.reported = true;
             r.usage.inputTokens = 1000;
             r.usage.outputTokens = 200;
+            if (requests.shape) requests.shape(req, r);
             return r;
         }
         MockRequests& requests;
@@ -161,6 +170,7 @@ struct Start {
     double maxCost = 0;
     bool paidAddress = false;       // Claude at its own address (MG-4379): never reached, the MOCK answers
     QString lostLine;               // MG-4379: a stored line that is gone when the window opens
+    std::optional<QDateTime> startedAt;  // the window's start time; empty = now
 };
 
 struct StudioWindow {
@@ -236,6 +246,7 @@ struct StudioWindow {
         o.shell = QStringLiteral("studio2");
         if (how.workspace) o.workspaceDir = d.filePath("song.mgworkspace");
         o.credentialStore = keys;
+        o.startedAt = how.startedAt;
         w = std::make_unique<mg::gui::MainWindow>(o);
         w->providerFactory().setAdapterBuilder([this](const mg::qt::AdapterSpec& s) -> std::unique_ptr<mg::ai::ModelProvider> {
             return std::make_unique<MockRequests::Adapter>(requests, s);

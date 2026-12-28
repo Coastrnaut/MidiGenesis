@@ -1,0 +1,337 @@
+{
+ "pairs": [
+  {
+   "a": "main-01",
+   "b": "main-02",
+   "containment_a_in_b": 0.07547169811320754,
+   "containment_b_in_a": 0.0625,
+   "known": true,
+   "n": 6,
+   "representation": "contour",
+   "resemblance": 0.035398230088495575,
+   "shared": 4,
+   "size_a": 53,
+   "size_b": 64,
+   "unit": "steps",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-01",
+   "b": "main-03",
+   "containment_a_in_b": 0.03773584905660377,
+   "containment_b_in_a": 0.041666666666666664,
+   "known": true,
+   "n": 6,
+   "representation": "contour",
+   "resemblance": 0.020202020202020204,
+   "shared": 2,
+   "size_a": 53,
+   "size_b": 48,
+   "unit": "steps",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-01",
+   "b": "main-04",
+   "containment_a_in_b": 0.09433962264150944,
+   "containment_b_in_a": 0.10416666666666667,
+   "known": true,
+   "n": 6,
+   "representation": "contour",
+   "resemblance": 0.052083333333333336,
+   "shared": 5,
+   "size_a": 53,
+   "size_b": 48,
+   "unit": "steps",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-02",
+   "b": "main-03",
+   "containment_a_in_b": 0.4375,
+   "containment_b_in_a": 0.5833333333333334,
+   "known": true,
+   "n": 6,
+   "representation": "contour",
+   "resemblance": 0.3333333333333333,
+   "shared": 28,
+   "size_a": 64,
+   "size_b": 48,
+   "unit": "steps",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-02",
+   "b": "main-04",
+   "containment_a_in_b": 0.109375,
+   "containment_b_in_a": 0.14583333333333334,
+   "known": true,
+   "n": 6,
+   "representation": "contour",
+   "resemblance": 0.06666666666666667,
+   "shared": 7,
+   "size_a": 64,
+   "size_b": 48,
+   "unit": "steps",
+   "version": "mg-743/1"
+  },
+  {
+   "a": "main-03",
+   "b": "main-04",
+   "containment_a_in_b": 0.20833333333333334,
+   "containment_b_in_a": 0.20833333333333334,
+   "known": true,
+   "n": 6,
+   "representation": "contour",
+   "resemblance": 0.11627906976744186,
+   "shared": 10,
+   "size_a": 48,
+   "size_b": 48,
+   "unit": "steps",
+   "version": "mg-743/1"
+  }
+ ],
+ "sets": [
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 53,
+   "song": "main-01",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 658
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 64,
+   "song": "main-02",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 572
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 48,
+   "song": "main-03",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 702
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 48,
+   "song": "main-04",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 938
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 90,
+   "song": "main-05",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 576
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 69,
+   "song": "main-06",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 490
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 81,
+   "song": "main-07",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 1026
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 94,
+   "song": "main-08",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 585
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 99,
+   "song": "main-09",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 1021
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 57,
+   "song": "main-10",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 450
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 13,
+   "song": "main-11",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 1122
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 34,
+   "song": "main-12",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 674
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 90,
+   "song": "main-13",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 398
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 16,
+   "song": "main-14",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 302
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 106,
+   "song": "main-15",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 413
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 50,
+   "song": "main-16",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 758
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 49,
+   "song": "main-17",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 428
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 64,
+   "song": "main-18",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 578
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 38,
+   "song": "main-19",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 404
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 92,
+   "song": "main-20",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 677
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 41,
+   "song": "main-21",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 298
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 21,
+   "song": "main-22",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 476
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 21,
+   "song": "main-23",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 276
+  },
+  {
+   "n": 6,
+   "representation": "contour",
+   "size": 28,
+   "song": "main-24",
+   "unit": "steps",
+   "version": "mg-743/1",
+   "voices": "all",
+   "windows": 284
+  }
+ ],
+ "version": "mg-743/1"
+}

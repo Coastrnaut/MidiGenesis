@@ -76,6 +76,9 @@ inline constexpr const char* kPlanStopMaxTokens = "provider.max_tokens";
 inline constexpr const char* kPlanStopRefusal = "provider.refusal";
 inline constexpr const char* kPlanStopPauseTurn = "provider.pause_turn";
 inline constexpr const char* kPlanStopContextWindow = "provider.context_window_exceeded";
+// MG-4740: a plan request that was recorded and then not sent, because a lock is in the way. As the answer to a repair request it
+// leaves the first answer refused with its reasons and its text.
+inline constexpr const char* kPlanLocked = "plan.locked";
 inline constexpr const char* kPlanStopReserve = "budget.tokens";
 inline constexpr const char* kPlanSourceModel = "model";
 inline constexpr const char* kPlanSourceOffline = "offline_fallback";
@@ -326,7 +329,9 @@ struct PlanAsk {
     bool finished = false;
     // MG-1982: the refused first answer and why, for the repair report.
     std::string rejectedMgl;
+    std::string rejectedText;  // MG-4740: the text that the reasons point into
     std::vector<PlanReason> rejectedReasons;
+    int rejectedDropped = 0;  // MG-4740: reasons beyond kMaxLlmPlanReasons
     // MG-4363: the last reply given to receive() did not pass the plan checks. Set before anything is stored, so it also
     // holds when receive() fails or throws because the song cannot be written.
     bool replyRefused = false;
@@ -404,6 +409,7 @@ struct PlanAttemptView {
     std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted
     std::vector<PlanValueDecision> planValueDecisions;  // MG-674: decisions recorded at adoption (empty when none)
     std::vector<PlanRejectedTurn> rejectedTurns;  // MG-1980: in turn order
+    std::string retryOf;  // MG-1316: the rate-limited attempt this attempt retries (the person's retry); empty otherwise
 };
 
 struct PlanAdoption {
@@ -424,6 +430,10 @@ struct PlanContinuationOptions {
 // or a provider failure without a stop reason, which keeps its own code).
 std::string planStopCode(const ai::StructuredResponse& reply);
 
+// MG-4822: the attempt ended rate limited, or was held back because the provider's wait was still running (nothing sent). The
+// person may retry either.
+bool planAttemptRateLimited(const PlanAttemptView& attempt);
+
 class SongSessionPlanner {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -432,6 +442,15 @@ public:
 
     // Errors: ws.service.read_only, ws.store.*. Nothing is sent here.
     Result<PlanAsk> begin(const PlanDraft& base, std::string briefHash, const PlanProviderLabel& who, int maxTokens = kDefaultLlmPlanMaxTokens);
+    // MG-1316 (contract specs/1316-mg-1316-privacy-provider-studio-window-musician-persist/contracts/plan-retry.md): the
+    // person's retry of the newest plan attempt when it ended rate limited. Records one new attempt (turn 1, retryOf, kind
+    // "retry") with the failed attempt's brief hash before returning its request; the caller sends it once. Nothing is sent
+    // here, and the failed attempt's stored result is not changed. Errors: orch.llmplan.not_rate_limited (not the newest
+    // attempt, or not provider_failed/rate_limited), orch.llmplan.retry_provider (another provider label or model; the
+    // message names both), orch.llmplan.retry_changed (the rebuilt request's digest differs from the failed attempt's first
+    // request), ws.service.read_only, ws.store.*.
+    Result<PlanAsk> retryRateLimited(std::string_view failedAttempt, const PlanDraft& base, const PlanProviderLabel& who,
+                                     int maxTokens = kDefaultLlmPlanMaxTokens);
     // Errors: orch.llmplan.state (finished ask), ws.store.*. NeedsRepair updates `ask` (turn 2, new request recorded).
     Result<PlanStep> receive(PlanAsk& ask, const ai::StructuredResponse& reply);
     // begin, send, receive (at most two sends). Errors as begin/receive.
@@ -471,6 +490,9 @@ public:
     const PlanPromptOptions& promptOptions() const { return options_; }
     // MG-1128: the bounded continuation (default off: the studio and the GUI flow keep their behaviour).
     void setContinuation(PlanContinuationOptions options) { continuation_ = std::move(options); }
+    // MG-4740: asked by receive() before a further request of an attempt (repair or continuation) is recorded. False: no further request;
+    // the attempt ends with the answer it has: refused with its reasons and its kept text, or as a reply that was cut off.
+    void setNextRequestCheck(std::function<bool()> mayAskAgain) { mayAskAgain_ = std::move(mayAskAgain); }
     // MG-1977: the deny list every plan check of this planner uses (first replies and repair replies).
     void setArtistDenyList(std::vector<std::string> list) { artistDenyList_ = std::move(list); }
 
@@ -482,6 +504,7 @@ private:
     Clock clock_;
     PlanPromptOptions options_;
     PlanContinuationOptions continuation_;
+    std::function<bool()> mayAskAgain_;
     std::vector<std::string> artistDenyList_;  // MG-1977
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };

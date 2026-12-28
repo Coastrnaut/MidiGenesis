@@ -12,6 +12,11 @@
 //   share_open                   MG-1079b: owner-only share closed, opened by a ledger line for this profile's sha,
 //                                closed again for another sha or share; malformed ledger lines; the key-ring hard stop
 //                                taken from a profile end (setHardStop)
+//   rate_limit_arm_wait          MG-1363 (backlog.cap_0077.ac02_rate_limit_arm_wait): an arm with no automatic resend and
+//                                the hold option gets 429 retry-after 1500 ms through the key ring: one request seen, the
+//                                attempt kept as sent with arm_wait 1500, the next send waits 1500 ms on the fake clock,
+//                                no key rollover; without the option nothing changes; no header records 0; a cancel
+//                                during the hold sends nothing
 // All values are fake. Nothing is read from disk and nothing is sent.
 #include "mg_test_main.h"
 
@@ -266,6 +271,283 @@ void shareOpenCase() {
            "profile end reached, named in the message");
 }
 
+// ---------------- MG-1363 rate_limit_arm_wait ----------------
+class FakeClock : public ai::BudgetClock {
+public:
+    std::int64_t now = 1'000'000;
+    bool cancelOnSleep = false;
+    std::int64_t nowMs() override { return now; }
+    bool sleepMs(std::int64_t ms, const std::atomic<bool>&) override {
+        if (cancelOnSleep) return false;
+        now += ms;
+        return true;
+    }
+};
+
+// Loopback stand-in: 429 with the given retry-after on the first request, then an answer; counts every request.
+class Loopback : public ai::ModelProvider {
+public:
+    explicit Loopback(int retryAfterMs) : retryAfterMs_(retryAfterMs) {}
+    int requests = 0;
+    std::string name() const override { return "loopback"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::offlineCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        ++requests;
+        ai::StructuredResponse out;
+        out.isMock = true;
+        out.model = r.model;
+        if (requests == 1) {
+            out.failure = ai::makeFailure(ai::FailureKind::RateLimited, "http.429", "rate limited", 429, retryAfterMs_);
+            return out;
+        }
+        out.ok = true;
+        out.text = "{}";
+        out.stopReason = ai::StopReason::EndTurn;
+        out.usage.reported = true;
+        out.usage.outputTokens = 5;
+        return out;
+    }
+
+private:
+    int retryAfterMs_;
+};
+
+ai::StructuredRequest armRequest() {
+    ai::StructuredRequest r;
+    r.model = "claude-test";
+    r.system = "s";
+    r.turns.push_back(ai::ChatTurn{"user", "cell", {}, {}});
+    r.maxTokens = 100;
+    return r;
+}
+
+ai::KeyRingLedger twoKeys() {
+    ai::KeyRingLedger l;
+    for (const char* label : {"k1", "k2"}) {
+        (void)ai::addKey(l, label);
+        l.find(label)->terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-18T00:00:00.000Z"};
+    }
+    return l;
+}
+
+// Plants under the arm: PF-3 sends the request again after its 429; PF-4 reports the 429 as a spend refusal, which is what
+// makes the key ring move on.
+enum class ArmPlant { None, Replay, RolloverTrigger };
+class PlantLayer : public ai::ModelProvider {
+public:
+    PlantLayer(ai::ModelProvider& inner, ArmPlant plant) : inner_(inner), plant_(plant) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        auto out = inner_.send(r);
+        if (out.ok || out.failure.kind != ai::FailureKind::RateLimited) return out;
+        if (plant_ == ArmPlant::Replay) (void)inner_.send(r);
+        if (plant_ == ArmPlant::RolloverTrigger) out.failure.kind = ai::FailureKind::SpendLimit;
+        return out;
+    }
+
+private:
+    ai::ModelProvider& inner_;
+    ArmPlant plant_;
+};
+
+struct ArmRun {
+    int requests = 0;
+    std::vector<ai::AttemptRecord> attempts;
+    std::string summary;
+    std::int64_t clockAfter = 0;
+    std::string activeAfter;
+    std::size_t rollovers = 0;
+    bool secondOk = false;
+    std::string secondCode;
+    bool thirdOk = false;
+    std::int64_t pauseMs = 0;  // MG-4822: told after the 429, before the next send
+};
+
+// No automatic resend (maxRetries 0); `hold` sets the MG-1363 option. Two sends: the 429 and the arm's next send.
+ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false, ArmPlant plant = ArmPlant::None, std::int64_t maxDurationMs = 0,
+              std::int64_t laterMs = 0) {
+    Loopback wire(retryAfterMs);
+    ai::KeyRingSession session(twoKeys(), [](const ai::KeyRingLedger&) { return okStatus(); }, {}, {}, [] { return std::string("2026-12-06T00:00:00.000Z"); });
+    session.setCredentialCheck([](const std::string&) { return true; });
+    ai::PriceTable prices;
+    ai::ModelPrice mp;
+    mp.model = "claude-test";
+    mp.inputPerMTok = 0.0;
+    mp.outputPerMTok = 1.0;
+    (void)prices.set(mp);
+    PlantLayer planted(wire, plant);
+    ai::KeyRolloverProvider ring(planted, session, prices);
+    FakeClock clock;
+    ai::BudgetLimits limits;
+    limits.maxDurationMs = maxDurationMs;
+    ai::BudgetedProvider arm(ring, limits, prices, {}, &clock);
+    ai::RetryPolicy policy;
+    policy.maxRetries = 0;
+    policy.holdNextAfterRateLimit = hold;
+    arm.setRetryPolicy(policy);
+    ArmRun out;
+    const auto first = arm.send(armRequest());
+    expect(!first.ok && (plant == ArmPlant::RolloverTrigger || first.failure.kind == ai::FailureKind::RateLimited), "arm: the 429 comes back to the caller");
+    out.requests = wire.requests;
+    out.pauseMs = arm.pauseBeforeNextMs();
+    if (cancelDuringHold) clock.cancelOnSleep = true;
+    const auto second = arm.send(armRequest());
+    out.secondOk = second.ok;
+    out.secondCode = second.failure.code;
+    out.requests = wire.requests;
+    if (cancelDuringHold) {  // the person sends again after the cancel
+        clock.cancelOnSleep = false;
+        out.thirdOk = arm.send(armRequest()).ok;
+    }
+    if (laterMs > 0) {  // MG-4822: time passes, then the person sends again
+        clock.now += laterMs;
+        out.thirdOk = arm.send(armRequest()).ok;
+        out.requests = wire.requests;
+    }
+    out.attempts = arm.ledger().attempts();
+    out.summary = arm.ledger().summary();
+    out.clockAfter = clock.now - 1'000'000;
+    out.activeAfter = session.activeLabel();
+    out.rollovers = session.snapshot().rollovers.size();
+    return out;
+}
+
+// The pause is looked at with the request limit: with no request left nobody waits for a refusal, also when the last one is used up
+// by another connection during the wait. A person who may allow one more request (the approver) still waits.
+void pauseAsksTheRequestLimit() {
+    struct Arm {
+        Loopback wire{1500};
+        FakeClock clock;
+        ai::BudgetedProvider budget;
+        Arm(int maxRequests, std::shared_ptr<ai::SpendCount> count, ai::OverCapApprover approver = {})
+            : budget(wire, limitsOf(maxRequests), {}, std::move(approver), &clock) {
+            ai::RetryPolicy policy;
+            policy.maxRetries = 0;
+            policy.holdNextAfterRateLimit = true;
+            budget.setRetryPolicy(policy);
+            budget.shareCount(std::move(count));
+        }
+        static ai::BudgetLimits limitsOf(int maxRequests) {
+            ai::BudgetLimits l;
+            l.maxRequests = maxRequests;
+            return l;
+        }
+    };
+    {
+        auto count = std::make_shared<ai::SpendCount>();
+        Arm used(1, count);
+        (void)used.budget.send(armRequest());
+        expect(used.budget.pauseBeforeNextMs() == 0, "no request left: no pause is named before the refusal");
+        const auto r = used.budget.send(armRequest());
+        expect(!r.ok && r.failure.code == "budget.requests" && used.wire.requests == 1 && used.clock.now == 1'000'000,
+               "no request left: refused at once, nothing sent (" + r.failure.code + ")");
+        expect(count->totals().requestsSent == 1, "no request left: one request is booked, not two");
+    }
+    {
+        auto count = std::make_shared<ai::SpendCount>();
+        Arm waits(2, count), other(2, count);
+        (void)waits.budget.send(armRequest());
+        expect(waits.budget.pauseBeforeNextMs() == 1500, "one request left: the pause is named");
+        waits.clock.now += 500;
+        (void)other.budget.send(armRequest());
+        expect(waits.budget.pauseBeforeNextMs() == 0, "the last request is used up during the wait: the wait ends");
+        const auto r = waits.budget.send(armRequest());
+        expect(!r.ok && r.failure.code == "budget.requests" && waits.wire.requests == 1 && count->totals().requestsSent == 2,
+               "the last request is used up during the wait: nothing sent, nothing booked (" + r.failure.code + ")");
+    }
+    {
+        Arm asks(1, std::make_shared<ai::SpendCount>(), [](const ai::OverCapRequest&) { return true; });
+        (void)asks.budget.send(armRequest());
+        expect(asks.budget.pauseBeforeNextMs() == 1500, "no request left, but a person can allow one more: the pause is named");
+    }
+}
+
+void rateLimitArmWaitCase() {
+    pauseAsksTheRequestLimit();
+    // Hold on: 1 request for the 429 (kept as sent, arm_wait 1500), the next send after 1500 ms, no key rollover.
+    {
+        const auto r = runArm(true, 1500);
+        expect(r.requests == 2, "hold: the loopback saw the 429 request once and the next send once (got " + std::to_string(r.requests) + ")");
+        expect(r.attempts.size() == 2, "hold: two attempts");
+        if (r.attempts.size() == 2) {
+            expect(r.attempts[0].sent && r.attempts[0].failureCode == "http.429", "hold: the 429 attempt is kept as sent");
+            expect(r.attempts[0].armWaitMs == 1500, "hold: arm wait 1500 ms recorded (got " + std::to_string(r.attempts[0].armWaitMs) + ")");
+            expect(r.attempts[1].waitBeforeMs == 1500 && r.attempts[1].retryIndex == 0, "hold: the next send waited 1500 ms and is a new call");
+            expect(r.attempts[1].armWaitMs == -1, "hold: the answered attempt has no arm wait");
+        }
+        expect(r.clockAfter == 1500, "hold: the fake clock advanced 1500 ms (got " + std::to_string(r.clockAfter) + ")");
+        expect(r.summary.find("failure=http.429 arm_wait=1500") != std::string::npos, "hold: the ledger line shows arm_wait=1500");
+        expect(r.activeAfter == "k1" && r.rollovers == 0, "hold: no key rollover on a 429");
+        expect(r.secondOk, "hold: the next send is answered");
+    }
+    // Hold off (maxRetries 0 as today): nothing recorded, no wait, no arm_wait text.
+    {
+        const auto r = runArm(false, 1500);
+        expect(r.requests == 2, "no hold: two requests (the 429 is not resent)");
+        if (r.attempts.size() == 2) {
+            expect(r.attempts[0].armWaitMs == -1 && r.attempts[1].waitBeforeMs == 0, "no hold: no arm wait and no wait");
+        }
+        expect(r.clockAfter == 0, "no hold: the clock did not move");
+        expect(r.summary.find("arm_wait") == std::string::npos, "no hold: no arm_wait in the ledger text");
+        expect(r.activeAfter == "k1" && r.rollovers == 0, "no hold: no key rollover");
+    }
+    // No retry-after header: the arm wait is 0.
+    {
+        const auto r = runArm(true, -1);
+        expect(!r.attempts.empty() && r.attempts[0].armWaitMs == 0 && !r.attempts[0].armWaitGiven, "no header: arm wait 0, marked as not given");
+        expect(r.summary.find("arm_wait=0(no retry-after)") != std::string::npos, "no header: the ledger line says that no wait was named");
+        expect(r.clockAfter == 0, "no header: no wait");
+    }
+    // A retry-after of 0 is a wait the provider named.
+    {
+        const auto r = runArm(true, 0);
+        expect(!r.attempts.empty() && r.attempts[0].armWaitMs == 0 && r.attempts[0].armWaitGiven, "retry-after 0: arm wait 0, given");
+        expect(r.summary.find("arm_wait=0") != std::string::npos && r.summary.find("no retry-after") == std::string::npos, "retry-after 0: the ledger line says 0");
+    }
+    // Cancellation during the hold: nothing more is sent.
+    {
+        const auto r = runArm(true, 1500, true);
+        expect(r.requests == 1, "cancel during hold: only the 429 request was seen (got " + std::to_string(r.requests) + ")");
+        expect(!r.secondOk && r.secondCode == "budget.cancelled", "cancel during hold: budget.cancelled");
+        // The cancel does not use the hold up: the send after it still waits out the 1500 ms.
+        expect(r.thirdOk && r.clockAfter == 1500 && r.attempts.size() == 3 && r.attempts[2].waitBeforeMs == 1500,
+               "cancel during hold: the next send still waits 1500 ms (clock moved " + std::to_string(r.clockAfter) + ")");
+    }
+    // A hold that ends after the session time limit is refused at once: nothing is sent and nothing is waited.
+    {
+        const auto r = runArm(true, 1500, false, ArmPlant::None, 1000);
+        expect(r.requests == 1 && !r.secondOk && r.secondCode == "budget.pace" && r.clockAfter == 0,
+               "hold past the session time: refused with budget.pace, nothing sent (got " + r.secondCode + ")");
+        expect(r.attempts.size() == 2 && !r.attempts[1].sent, "hold past the session time: recorded as not sent");
+        const auto fits = runArm(true, 1500, false, ArmPlant::None, 2000);
+        expect(fits.secondOk && fits.clockAfter == 1500, "hold within the session time: waited and sent");
+    }
+    // MG-4822: a wait above the policy's longest retry wait (60 s) is refused at once; the hold stays until its time has passed.
+    {
+        const auto r = runArm(true, 90'000);
+        expect(r.requests == 1 && !r.secondOk && r.secondCode == ai::kRateLimitWaitCode && r.clockAfter == 0,
+               "long wait: refused at once, nothing sent (got " + r.secondCode + ", clock moved " + std::to_string(r.clockAfter) + ")");
+        expect(r.attempts.size() == 2 && !r.attempts[1].sent, "long wait: recorded as not sent");
+        const auto passed = runArm(true, 90'000, false, ArmPlant::None, 0, 90'000);
+        expect(!passed.secondOk && passed.thirdOk && passed.requests == 2, "long wait: sent after the time has passed");
+        const auto rest = runArm(true, 90'000, false, ArmPlant::None, 0, 40'000);
+        expect(r.pauseMs == 0 && runArm(false, 1500).pauseMs == 0 && runArm(true, 1500).pauseMs == 1500,
+               "the pause before the next request is told before it is sent; 0 when it would be refused or is not kept");
+        expect(rest.thirdOk && rest.clockAfter == 90'000, "long wait: what is left (50 s) is waited out, not forgotten");
+        const auto exact = runArm(true, 60'000);
+        expect(exact.secondOk && exact.clockAfter == 60'000, "a wait of exactly 60 s is waited out");
+    }
+    // PF-3 and PF-4 (plants): the counts checked above see a resend after the 429 and a rollover on it.
+    {
+        expect(runArm(true, 1500, false, ArmPlant::Replay).requests == 3, "PF-3: a resend after the 429 is seen as a third request");
+        const auto r = runArm(true, 1500, false, ArmPlant::RolloverTrigger);
+        expect(r.rollovers == 1 && r.activeAfter == "k2", "PF-4: a 429 treated as a spend refusal is seen as a key rollover");
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(budget_limits_check, int argc, char** argv) {
@@ -275,8 +557,9 @@ MG_TEST_MAIN_ARGS(budget_limits_check, int argc, char** argv) {
     else if (which == "provider_budget_crash") crashCase();
     else if (which == "profile_parse") profileParseCase();
     else if (which == "share_open") shareOpenCase();
+    else if (which == "rate_limit_arm_wait") rateLimitArmWaitCase();  // MG-1363
     else {
-        std::printf("usage: budget_limits_check deadline|provider_budget_concurrency|provider_budget_crash|profile_parse|share_open\n");
+        std::printf("usage: budget_limits_check deadline|provider_budget_concurrency|provider_budget_crash|profile_parse|share_open|rate_limit_arm_wait\n");
         return 2;
     }
     if (g_fail) return 1;
