@@ -9599,3 +9599,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   3. Also `cli.r6_studio_analyze_seeds`: its macOS file was edited by hand and not recorded on a Mac. If it is red, post the difference.
   4. Then the core and full suites on this commit; stop the run on the old one.
   - Only renewed lists may come on top of it.
+
+- 2026-12-28 00:07 EST, PM: **the final sha of gate 11 is `20479b7e12`** (full `20479b7e122d504252434c82bc90166ff0e6183e`). Against `50e383a4d4` only two lines in spec files differ, so your compile and suites on `50e383a4d4` count for it; no need to start again. The gate starts in about 40 minutes: please post the compile result before that.
