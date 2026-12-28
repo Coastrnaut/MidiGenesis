@@ -2238,7 +2238,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "lower_limit_no_room;lowerLimitNoRoom" "same_limit_no_room;sameLimitNoRoom" "raise_limit_room;raiseLimitRoom"
                 "new_count_this_song_only;newCountThisSongOnly" "kill_and_restart;killAndRestart"
                 "params_new_count;paramsNewCount" "new_count_no_song;newCountNoSong"
-                "read_only_nothing_paid;readOnlyNothingPaid" "scope_date_of_selected_way;scopeDateOfSelectedWay"
+                "read_only_nothing_paid;readOnlyNothingPaid" "read_only_free_goes;readOnlyFreeGoes" "scope_date_of_selected_way;scopeDateOfSelectedWay"
                 "rows_profile_fallback;rowsProfileFallback")
         list(GET _sl 0 _sl_name)
         list(GET _sl 1 _sl_slot)

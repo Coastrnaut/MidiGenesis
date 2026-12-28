@@ -307,6 +307,20 @@ int readOnly() {
     CHECK(withoutCountFilePath("the start of their count in /home/jane/.config/MidiGenesis/song-limit-count.txt is damaged") ==
           "the start of their count in song-limit-count.txt beside the studio settings is damaged");
     CHECK(withoutCountFilePath("it could go past your request limit of 3") == "it could go past your request limit of 3");
+    // T029 (FR-018): the attempt the song keeps holds the sentence without the folder of the count file.
+    BudgetLimits withPath;
+    withPath.songReadOnly = "your limits cannot be checked: the start of their count in C:\\Users\\Jane Doe\\AppData\\Roaming\\MidiGenesis\\"
+                            "song-limit-count.txt is damaged; nothing was sent";
+    Way kept(withPath, std::make_shared<SpendCount>());
+    CHECK(!kept.budget.send(request()).ok && kept.inner.sends == 0);
+    const auto& attempts = kept.budget.ledger().attempts();
+    CHECK(!attempts.empty());
+    if (!attempts.empty()) {
+        const std::string& said = attempts.back().limitText;
+        CHECK(said == "your limits cannot be checked: the start of their count in song-limit-count.txt beside the studio settings is damaged; "
+                      "nothing was sent");
+        CHECK(said.find("Jane Doe") == std::string::npos && said.find("AppData") == std::string::npos);
+    }
     return 0;
 }
 

@@ -121,6 +121,7 @@ private slots:
     void damagedCountRefused();
     void clockBehindRefused();
     void readOnlyNothingPaid();
+    void readOnlyFreeGoes();
     void scopeWords();
     void scopeDateOfSelectedWay();
     void rowsProfileFallback();
@@ -434,6 +435,40 @@ void TestMg4650SongLimits::readOnlyNothingPaid() {
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(s.requests.count(), 2);
     QCOMPARE(int(s.songRecord().size()), 2);
+}
+
+// T028 (FR-017, converge of 12-28): the read-only window leaves alone what isn't paid per request and what doesn't belong to the
+// song: Claude at this computer's address is sent, and the Models panel's connection test is not refused for the read-only song.
+void TestMg4650SongLimits::readOnlyFreeGoes() {
+    StudioWindow s;
+    Start free = paid(5);
+    free.paidAddress = false;  // 127.0.0.1: not paid per request
+    s.open(free);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    auto first = std::move(s.w);
+    s.open(free);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(s.w->document()->workspaceReadOnly(), "precondition: the second window has the song open read-only");
+    QCOMPARE(send(s), QStringLiteral("answered"));
+    QCOMPARE(s.requests.count(), 2);
+    s.w.reset();
+    s.w = std::move(first);
+
+    StudioWindow p;
+    p.open(paid(5));
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(send(p), QStringLiteral("answered"));
+    auto holder = std::move(p.w);
+    p.open(paid(5));
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(p.w->document()->workspaceReadOnly(), "precondition: the second window has the song open read-only");
+    p.w->models()->findChild<QPushButton*>("testLlmConnection")->click();
+    const QString tested = p.w->models()->findChild<QLabel*>("llmTestResult")->text();
+    QVERIFY2(!tested.contains("read-only") && !tested.contains("song_read_only"), qPrintable(tested));
+    QVERIFY2(p.requests.count() == 2, qPrintable(tested));  // the connection test was sent from the read-only window
+    p.w.reset();
+    p.w = std::move(holder);
 }
 
 // Ruling 480 (1): the pages say what counts now; "per session" is gone from the limits.
