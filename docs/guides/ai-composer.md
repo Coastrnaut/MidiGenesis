@@ -236,7 +236,7 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   fails, nobody can ask: the answer is lost, although you paid for it. So save an answer that you want to keep.
   When you open that song again, a notice names, once, each request whose answer could not be stored and has no record that it
   was kept, with its time, model and cost. It says where to look first: the answer may be in the song all the same.
-  For a new song that had no folder yet, the studio names such a request at its next start and says where to look. Nothing is sent again.
+  For a new song that had no folder yet, the studio names such a request at its next start or when you next make a New song with AI window, whichever comes first, and says where to look. Nothing is sent again.
   If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
   still asks. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
   open song. A line above **Send** says so in every case and names the song.
