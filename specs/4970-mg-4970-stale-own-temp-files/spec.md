@@ -114,14 +114,18 @@ file is gone and the target holds the new bytes.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: After a stopped save and one more save of the same file, 0 hidden temporary files of finished processes are
+- **SC-001**: After a stopped save and one more save of the same file a week later, 0 hidden temporary files of finished processes are
   left for that file.
-- **SC-002**: 0 files of running processes or of other names are removed in every planted case.
-- **SC-003**: Save time does not change measurably: one listing of the target's folder per save.
+- **SC-002**: 0 files of running processes, of other names or younger than 7 days are removed in every planted case.
+- **SC-003**: One save costs one listing of the target's folder: less than 1 ms more beside 1,000 files and less than 5 ms more beside
+  10,000 files on the owner's PC (median of 101 saves).
+- **SC-004**: 0 saves fail because of the longer temporary name.
 
 ## Assumptions
 
 - "Not running" is decided by a check that says so only when the system reports that no process has that id (the existing
   start-time reading also returns nothing for a process it may not read, so it cannot decide this; plan R1). On a system
   with no such check nothing is removed.
-- Saves in very large folders pay one folder listing; a folder of 10,000 entries is assumed fine (to be measured in plan).
+- Saves in very large folders pay one folder listing; measured on 2026-12-28 (Windows, the folder on
+  the built-in drive, two runs): a save took 2.8 to 3.5 ms alone, 3.5 to 3.8 ms beside 1,000 files and 6.3 to 6.5 ms beside 10,000.
+  A network folder can be slower; it was not measured.

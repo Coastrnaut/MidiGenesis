@@ -20,8 +20,8 @@
 
 ## R4 Large folders
 
-- **Decision**: one `directory_iterator` per save; names are compared as strings, no file is opened. Measured cost is
-  recorded in the T-task log after gate 6 (a folder of 10,000 entries).
+- **Decision**: one `directory_iterator` per save; names are compared as strings, no file is opened. Measured on
+  2026-12-28: about 3.5 ms more for one save beside 10,000 files (MidiGenesis-tmp/closeout/logs-a12b-g12/mg4970-timing.log).
 
 ## R5 Another computer's temporary file
 
