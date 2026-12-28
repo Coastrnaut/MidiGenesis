@@ -749,7 +749,9 @@ int readersUseTheRule(const fs::path& root) {
     // The words by which a stored consent is read. Reading past the rule is allowed for the rights answers and marks only.
     const std::vector<std::string> marks{"\"consents\"]", "\"consent.json\"", "loadWithoutWithdrawals()", "mg.studio_api_consent", "ConsentStoreFile store(", "wording_sha256\"]", "consentStale(*c"};
     // Files with such a word that read no consent for a send.
-    const std::set<std::string> noReaders{"src/workspace/consent_withdrawals.cpp", "src/ai/factory/factory_watch.cpp", "src/ai/factory/factory_interleave.cpp",
+    // factory_guards reads the cap and the lost records that the approval names; factory_run asks the record before each song.
+    const std::set<std::string> noReaders{"src/workspace/consent_withdrawals.cpp", "src/ai/factory/factory_guards.cpp", "src/ai/factory/factory_watch.cpp",
+                                          "src/ai/factory/factory_interleave.cpp",
                                           "src/cli/factory_batch_cli.cpp", "src/gui/factory_run_page.cpp", "src/gui/factory_ask_view.cpp",
                                           "src/gui/ai_connection.cpp"};  // the last one only names the file that could not be deleted
     for (const auto& [file, words] : readers) {
