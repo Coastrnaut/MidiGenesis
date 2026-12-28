@@ -1,0 +1,478 @@
+// MG-5284: a stored paid answer of an AI verb on the Claude API is offered again until the person uses or discards it. At the
+// opening a brought-back answer is only checked and shown; a whole Create or Section edit answer is then applied with one press of
+// Apply, with no send. Offscreen, a scripted stand-in only: no network, no real model.
+// A stop of the program is played by the transport's own send with no panel to take the answer: the record and the answer file on
+// disk are then as after a kill once the answer was stored, because every line and the file are written before send() returns.
+#include "mg_test_main.h"
+#include <QFile>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "ai_answer_box.h"
+#include "ai_verb_panel.h"
+#include "ai_verb_preview.h"
+#include "ai_verb_transport.h"
+#include "api_verb_transport.h"
+#include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+using namespace mg;
+using namespace mg::gui;
+namespace v = mg::ai::verbs;
+namespace ar = mg::ai::apiroute;
+namespace cp = mg::ws::chartproj;
+
+namespace {
+std::string fixture(const std::string& rel) {
+    std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/" + rel, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+std::string replaceAll(std::string s, const std::string& from, const std::string& to) {
+    for (std::size_t i = 0; (i = s.find(from, i)) != std::string::npos; i += to.size()) s.replace(i, from.size(), to);
+    return s;
+}
+std::string readFile(const std::filesystem::path& p) {
+    std::ifstream f(p, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+void writeFile(const std::filesystem::path& p, const std::string& text) { std::ofstream(p, std::ios::binary | std::ios::trunc) << text; }
+std::filesystem::path pathOf(const QString& p) { return std::filesystem::path(p.toStdWString()); }
+
+// The scripted provider reported as a real one, so that its answers count as paid. Nothing real is called.
+class Paid : public ai::ScriptedModelProvider {
+public:
+    using ai::ScriptedModelProvider::ScriptedModelProvider;
+    bool isMock() const override { return false; }
+};
+std::shared_ptr<Paid> paid(std::vector<std::string> texts) {
+    std::vector<ai::StructuredResponse> script;
+    for (std::string& t : texts) {
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.text = std::move(t);
+        r.stopReason = ai::StopReason::EndTurn;
+        r.requestId = "req-stand-in";
+        r.usage.reported = true;
+        r.usage.inputTokens = 1000;
+        r.usage.outputTokens = 2000;
+        script.push_back(std::move(r));
+    }
+    return std::make_shared<Paid>("api-stand-in", ai::localCompatibleCapabilities(false), std::move(script));
+}
+
+std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, const QString& folder, const std::string& model = "claude-test-model") {
+    ar::Options o;
+    o.model = model;
+    o.keyLabel = "studio";
+    o.capMicros = 5'000'000;
+    o.maxOutputTokens = 2000;
+    o.folder = pathOf(folder);
+    ai::ModelPrice price;
+    price.model = o.model;
+    price.inputPerMTok = 1.0;
+    price.outputPerMTok = 5.0;
+    (void)o.prices.set(price);
+    return ar::ApiVerbRoute::create(std::move(p), std::move(o)).value();
+}
+std::shared_ptr<ApiRouteVerbTransport> apiTransport(std::shared_ptr<ai::ModelProvider> p, const QString& folder,
+                                                    const std::string& model = "claude-test-model") {
+    return std::make_shared<ApiRouteVerbTransport>(route(std::move(p), folder, model), [](const ar::Preview&, const QString&) { return true; });
+}
+
+struct Song {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> svc;
+    explicit Song(bool withChart = true) {
+        svc.emplace(ws::WorkspaceService::create(store, "answers-offered-again").take());
+        if (!withChart) return;
+        ws::Actor person = ws::Actor::user();
+        person.fileImport = true;
+        (void)cp::importChart(*svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person);
+    }
+    std::string id() const { return svc->info().id.str(); }
+    Composition score() { return svc->snapshot("main").value().envelope.score; }
+    std::string token() { return svc->snapshot("main").value().token.str(); }
+    std::string hash() { return edit::canonicalEventHash(score()); }
+    Tick bar(int b) { return score().timeMap.barToTick(b - 1); }
+};
+
+v::VerbScope drums(Song& s) {
+    v::VerbScope sc;
+    sc.occurrenceId = "s2";
+    sc.lanes = {"KICK", "SNARE", "HATS"};
+    sc.begin = s.bar(5);
+    sc.end = s.bar(9);
+    return sc;
+}
+const std::string kEditSentence = "make the drums half-time here";
+const std::string kCreateSentence = "an industrial metal song at 140 BPM with a half-time bridge";
+
+// The request a panel makes for these inputs (the same inputs give the same bytes).
+v::VerbRequest requestFor(Song& s, v::Verb verb, const Composition& base) {
+    auto head = s.svc->snapshot("main").value();
+    v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
+    in.verb = verb;
+    in.sentence = verb == v::Verb::Create ? kCreateSentence : kEditSentence;
+    if (verb != v::Verb::Create) {
+        in.baseRevision = head.revision.id.str();
+        in.baseToken = head.token.str();
+        in.song = &base;
+        in.scope = drums(s);
+    }
+    v::VerbRequest req = *v::buildVerbRequest(in).value().request;
+    req.branch = head.branch.id.str();
+    return req;
+}
+// A Section edit reply with its echoed blocks filled for that request.
+std::string sectionReply(const v::VerbRequest& r, const Composition& base, const std::string& name = "section_valid.txt") {
+    const auto fill = [&](const std::string& removed) {
+        std::string ctx = "BEGIN CONTEXT BEFORE\n";
+        for (const auto& l : r.contextBefore) ctx += l + "\n";
+        ctx += "END CONTEXT\nBEGIN CONTEXT AFTER\n";
+        for (const auto& l : r.contextAfter) ctx += l + "\n";
+        ctx += "END CONTEXT";
+        std::string t = replaceAll(fixture("replies/" + name), "{{CONTEXT}}", ctx);
+        t = replaceAll(t, "{{PLACEMENT}}", r.placements.front().substr(0, r.placements.front().find(' ')));
+        return replaceAll(t, "{{REMOVED}}", removed);
+    };
+    auto probe = v::checkVerbReply(r, &base, fill("none"));
+    std::string removed = "none";
+    if (probe.ok() && !probe.value().removedEvents.empty()) {
+        removed.clear();
+        for (const auto& e : probe.value().removedEvents) removed += (removed.empty() ? "" : " ") + e;
+    }
+    return fill(removed);
+}
+
+// The answer arrives through the transport's own send and the studio stops before any panel has it. Returns the call record id.
+std::string sendThenStop(Song& s, const QString& api, const v::VerbRequest& req, const std::string& reply, std::shared_ptr<Paid>* provider = nullptr) {
+    auto p = paid({reply});
+    if (provider) *provider = p;
+    auto t = apiTransport(p, api);
+    t->setProject(s.id());
+    t->setSongStored(true);
+    const VerbSendResult r = t->send(req);
+    return r.ok && r.replyFileComplete ? r.callRecordId : std::string();
+}
+
+std::filesystem::path recordDir(const QString& api, Song& s) { return pathOf(api) / "projects" / ar::projectKey(s.id()); }
+std::vector<std::string> namesIn(const std::filesystem::path& dir) {
+    std::vector<std::string> out;
+    std::error_code ec;
+    for (std::filesystem::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) out.push_back(it->path().filename().string());
+    std::sort(out.begin(), out.end());
+    return out;
+}
+bool anyTaken(const std::filesystem::path& replies) {
+    for (const std::string& n : namesIn(replies))
+        if (n.find(".taken.txt") != std::string::npos) return true;
+    return false;
+}
+std::vector<orch::FlowCandidate> candidates(Song& s) {
+    auto f = orch::CandidateFlow::open(*s.svc, "main");
+    return f.ok() ? f.value().list() : std::vector<orch::FlowCandidate>{};
+}
+// The opening line of a call, as it stands in the record.
+std::string openLineOf(const QString& api, Song& s, const std::string& call) {
+    std::istringstream in(readFile(recordDir(api, s) / "calls.jsonl"));
+    for (std::string line; std::getline(in, line);) {
+        const auto j = Json::parse(line);
+        if (j.ok() && j.value()["event"].asString() == "open" && j.value()["id"].asString() == call) return line;
+    }
+    return {};
+}
+void replaceInRecord(const QString& api, Song& s, const std::string& from, const std::string& to) {
+    const auto file = recordDir(api, s) / "calls.jsonl";
+    writeFile(file, replaceAll(readFile(file), from, to));
+}
+
+// A new opening of the song: claims released, a panel with a transport on the same folder (the offer runs when it is set).
+std::unique_ptr<AiVerbPanel> reopen(Song& s, const QString& api, std::shared_ptr<Paid> provider, const std::string& model = "claude-test-model",
+                                    const std::string& branch = "main") {
+    releaseKeptAnswerClaims();
+    auto panel = std::make_unique<AiVerbPanel>(*s.svc, branch);
+    panel->setTransport(apiTransport(std::move(provider), api, model));
+    return panel;
+}
+}  // namespace
+
+class TestMg5284AnswersOfferedAgain : public QObject {
+    Q_OBJECT
+private slots:
+    // FR-003, S1: the opening only checks and shows; the song, its candidates and the answer file stay byte for byte; nothing is
+    // taken; the same in a read-only window, where Apply is off with the reason.
+    void openingWritesNothing() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        const std::string call = sendThenStop(s, api, req, sectionReply(req, base));
+        QCOMPARE(call, std::string("api-call-1"));
+        const auto replies = recordDir(api, s) / "replies";
+        const std::string token = s.token(), answer = readFile(replies / "api-call-1.txt"), record = readFile(recordDir(api, s) / "calls.jsonl");
+        const auto files = namesIn(replies);
+        const std::size_t kept = candidates(s).size();
+        for (const bool readOnly : {false, true}) {
+            s.store.setReadOnly(readOnly);
+            auto q = paid({});
+            auto panel = reopen(s, api, q);
+            QVERIFY2(panel->answerBox()->hasAnswer(), qPrintable(panel->statusText()));
+            QCOMPARE(panel->answerBox()->bytes(), answer);
+            QCOMPARE(s.token(), token);
+            QCOMPARE(candidates(s).size(), kept);
+            QCOMPARE(namesIn(replies), files);
+            QVERIFY(!anyTaken(replies));
+            QCOMPARE(readFile(replies / "api-call-1.txt"), answer);
+            QCOMPARE(readFile(recordDir(api, s) / "calls.jsonl"), record);
+            QCOMPARE(q->calls(), 0);
+            if (readOnly) {
+                QVERIFY(!panel->preview()->applyEnabled());
+                QVERIFY2(panel->statusText().contains(QStringLiteral("This song is open read-only, so the answer can't be applied here.")),
+                         qPrintable(panel->statusText()));
+                QVERIFY(!panel->applyResult());
+                QCOMPARE(s.token(), token);
+            } else {
+                QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+            }
+            panel.reset();  // closed without Apply: still nothing written
+            QCOMPARE(namesIn(replies), files);
+            QCOMPARE(readFile(recordDir(api, s) / "calls.jsonl"), record);
+        }
+        s.store.setReadOnly(false);
+    }
+
+    // FR-003, SC-003: a brought-back whole Create answer gets the preview and Apply as a fresh one: one press of Apply makes the song;
+    // the stand-in counts one send in all.
+    void createBroughtBackApplied() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s(false);
+        std::shared_ptr<Paid> first;
+        const std::string call = sendThenStop(s, api, requestFor(s, v::Verb::Create, Composition{}), fixture("replies/create_valid.txt"), &first);
+        QCOMPARE(call, std::string("api-call-1"));
+        const std::string before = s.token();
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY2(panel->statusText().contains(QStringLiteral("An earlier answer from the Claude API (api-call-1) that you didn't use is back. You can review and apply it. Nothing was sent.")),
+                 qPrintable(panel->statusText()));
+        QVERIFY(panel->applyResult());  // one press
+        QVERIFY(s.token() != before);
+        QVERIFY(!s.score().tracks.empty());
+        QVERIFY(!panel->outcomes().empty() && panel->outcomes().back().kind == "applied");
+        QCOMPARE(first->calls() + q->calls(), 1);
+    }
+
+    // A brought-back Section edit is applied to the same occurrence, lanes and ticks, under the same locks, as the same answer that
+    // came now (a twin song applies it fresh).
+    void editBroughtBackApplied() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s, twin;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        const std::string reply = sectionReply(req, base);
+        QCOMPARE(sendThenStop(s, api, req, reply), std::string("api-call-1"));
+        {  // the twin: the same answer, fresh
+            AiVerbPanel fresh(*twin.svc, "main");
+            ai::StructuredResponse r;
+            r.ok = true;
+            r.text = reply;
+            r.stopReason = ai::StopReason::EndTurn;
+            auto p = std::make_shared<ai::ScriptedModelProvider>("verbs-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+            fresh.setTransport(std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Mock"), 1024));
+            fresh.setVerb(v::Verb::SectionEdit);
+            fresh.setSelection(drums(twin));
+            fresh.setSentence(QString::fromStdString(kEditSentence));
+            QVERIFY(fresh.prepare() && fresh.confirmSend());
+            QTRY_VERIFY_WITH_TIMEOUT(!fresh.busy() && fresh.preview()->applyEnabled(), 10000);
+            QVERIFY(fresh.applyResult());
+        }
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY(panel->applyResult());
+        QCOMPARE(s.hash(), twin.hash());
+        const auto kept = candidates(s);
+        QCOMPARE(kept.size(), std::size_t(1));
+        QCOMPARE(kept[0].record.scope.begin, drums(s).begin);
+        QCOMPARE(kept[0].record.scope.end, drums(s).end);
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // The song changed since the answer's base revision: said at the opening beside the answer, Apply off, nothing written, the answer
+    // still there and unused.
+    void editBroughtBackStale() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        {  // the person changes the song afterwards
+            auto b = ws::DocumentBridge::attach(*s.svc);
+            QVERIFY(b.ok());
+            Composition c = b.value().score();
+            c.tracks.front().notes.front().velocity = c.tracks.front().notes.front().velocity == 90 ? 91 : 90;
+            QVERIFY(b.value().edit(c, "a change by hand").ok());
+        }
+        const std::string token = s.token();
+        auto panel = reopen(s, api, paid({}));
+        QVERIFY(panel->answerBox()->hasAnswer());
+        QVERIFY(!panel->preview()->applyEnabled());
+        QVERIFY2(panel->statusText().contains(QStringLiteral("The song changed since this answer, so it can't be applied. You can show, copy, save or delete it.")),
+                 qPrintable(panel->statusText()));
+        QVERIFY(!panel->applyResult());
+        QCOMPARE(s.token(), token);
+        QVERIFY(std::filesystem::exists(recordDir(api, s) / "replies" / "api-call-1.txt"));
+        QVERIFY(!anyTaken(recordDir(api, s) / "replies"));
+    }
+
+    // Made on another branch, or on a branch the song no longer has: said at the opening, Apply off.
+    void wrongBranch() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        QVERIFY(s.svc->createBranch("draft-1", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        {
+            auto panel = reopen(s, api, paid({}), "claude-test-model", "draft-1");
+            QVERIFY(panel->answerBox()->hasAnswer());
+            QVERIFY(!panel->preview()->applyEnabled());
+            QVERIFY2(panel->statusText().contains(QStringLiteral("This answer was made for another branch of the song (main), so it can't be applied here.")),
+                     qPrintable(panel->statusText()));
+        }
+        Song other;  // a branch id that this song doesn't have
+        const std::string gone = other.svc->snapshot("main").value().branch.id.str();
+        replaceInRecord(api, s, "\"branch\":\"" + req.branch + "\"", "\"branch\":\"" + gone + "\"");
+        QVERIFY(openLineOf(api, s, "api-call-1").find(gone) != std::string::npos);
+        auto panel = reopen(s, api, paid({}));
+        QVERIFY(panel->answerBox()->hasAnswer());
+        QVERIFY(!panel->preview()->applyEnabled());
+        QVERIFY2(panel->statusText().contains(QStringLiteral("This answer was made for a branch that this song no longer has, so it can't be applied.")),
+                 qPrintable(panel->statusText()));
+    }
+
+    // The candidate names the model on the request's opening line, not the one connected now; "not recorded" when that can't be read.
+    void modelNamedFromRecord() {
+        for (const bool recorded : {true, false}) {
+            QTemporaryDir d;
+            const QString api = d.filePath("claude-api");
+            Song s;
+            const Composition base = s.score();
+            const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+            QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+            if (!recorded) replaceInRecord(api, s, "\"model\":\"claude-test-model\",", "");
+            auto panel = reopen(s, api, paid({}), "claude-other-model");
+            QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+            QVERIFY(panel->applyResult());
+            const auto kept = candidates(s);
+            QCOMPARE(kept.size(), std::size_t(1));
+            const auto& p = kept[0].record.details.parameters;
+            QVERIFY(p.count("model_served") == 1);
+            QCOMPARE(p.at("model_served"), std::string(recorded ? "claude-test-model" : "not recorded"));
+            for (const auto& [name, value] : p) QVERIFY2(value.find("claude-other-model") == std::string::npos, name.c_str());
+        }
+    }
+
+    // N7: the candidate's label is "Answer <call> brought back", never the sentence now in the box; it names the opening line's call and
+    // request sha256, never the rebuilt request's.
+    void labelNotTheBoxText() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        const auto open = Json::parse(openLineOf(api, s, "api-call-1"));
+        QVERIFY(open.ok());
+        const std::string sha = open.value()["request_sha256"].asString();
+        QCOMPARE(sha, sha256Hex(req.text));
+        auto panel = reopen(s, api, paid({}));
+        panel->setSentence(QStringLiteral("something else entirely, typed after the opening"));
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY(panel->applyResult());
+        const auto kept = candidates(s);
+        QCOMPARE(kept.size(), std::size_t(1));
+        QCOMPARE(kept[0].note, std::string("Answer api-call-1 brought back"));
+        QCOMPARE(kept[0].record.details.parameters.at("call_record"), std::string("api-call-1"));
+        QCOMPARE(kept[0].record.details.parameters.at("request_sha256"), sha);
+        for (const auto& [name, value] : kept[0].record.details.parameters) QVERIFY2(value.find("something else") == std::string::npos, name.c_str());
+    }
+
+    // FR-004: an answer whose opening line has no facts (an older studio) can be shown, copied, saved or deleted; the reason is in the
+    // status line; Apply stays off.
+    void factsUnknownNotApplicable() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s(false);
+        {
+            auto r = route(paid({fixture("replies/create_valid.txt")}), api);
+            QVERIFY(r->grantConsent(s.id()).ok());
+            const auto o = r->send(s.id(), requestFor(s, v::Verb::Create, Composition{}).text, ai::SongContent::noSong());  // no facts
+            QVERIFY(o.ok && o.answerStored);
+        }
+        QVERIFY(openLineOf(api, s, "api-call-1").find("\"verb\"") == std::string::npos);
+        const std::string before = s.token();
+        auto panel = reopen(s, api, paid({}));
+        QVERIFY(panel->answerBox()->hasAnswer());
+        QVERIFY(!panel->preview()->applyEnabled());
+        QVERIFY2(panel->statusText().contains(QStringLiteral("The studio didn't record what it was asked for, so it can't be applied. You can show, copy, save or delete it.")),
+                 qPrintable(panel->statusText()));
+        QVERIFY(!panel->applyResult());
+        QCOMPARE(s.token(), before);
+    }
+
+    // FR-007: an answer the check refuses is shown with the reason only when no usable answer waits; a usable older one comes first.
+    void refusedByCheckBehindUsable() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s(false);
+        const v::VerbRequest req = requestFor(s, v::Verb::Create, Composition{});
+        QCOMPARE(sendThenStop(s, api, req, fixture("replies/create_valid.txt")), std::string("api-call-1"));
+        QCOMPARE(sendThenStop(s, api, req, fixture("replies/create_unreadable.txt")), std::string("api-call-2"));  // newer, refused
+        {
+            auto panel = reopen(s, api, paid({}));
+            QCOMPARE(panel->answerBox()->bytes(), fixture("replies/create_valid.txt"));
+            QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        }
+        std::error_code ec;  // the usable one is gone (deleted by the person): the refused one is shown, with the reason
+        std::filesystem::remove(recordDir(api, s) / "replies" / "api-call-1.txt", ec);
+        QVERIFY(!ec);
+        auto panel = reopen(s, api, paid({}));
+        QCOMPARE(panel->answerBox()->bytes(), fixture("replies/create_unreadable.txt"));
+        QVERIFY(!panel->preview()->applyEnabled());
+        QVERIFY2(panel->statusText().contains(QStringLiteral("An earlier answer from the Claude API (api-call-2) is back, but it can't be applied: ")),
+                 qPrintable(panel->statusText()));
+        QVERIFY(!panel->statusText().contains(QStringLiteral("ai.verb.")));  // a plain reason, never a code
+    }
+};
+
+MG_QTEST_MAIN(test_mg5284_answers_offered_again, TestMg5284AnswersOfferedAgain)
+#include "test_mg5284_answers_offered_again.moc"
