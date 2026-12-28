@@ -158,7 +158,7 @@ void TestMg4965TranscriptsAskFirst::allAsksFirst() {
         }
         QCOMPARE(int(s.files().size()), 1);
         QVERIFY(s.files().at("notes.json") == before.at("notes.json"));
-        QVERIFY2(note.contains("3 stored transcripts deleted.") && note.contains("notes.json"), qPrintable(note));
+        QVERIFY2(note.contains("2 transcript file(s) deleted.") && note.contains("notes.json"), qPrintable(note));
     }
 }
 
@@ -234,7 +234,7 @@ void TestMg4965TranscriptsAskFirst::nothingStoredNoQuestion() {
     s.button("studioDeleteTranscripts")->click();
     QVERIFY2(person.asked.isEmpty(), qPrintable(person.asked.join(" | ")));
     QCOMPARE(int(s.files().size()), 1);
-    QVERIFY2(s.page()->transcriptNoteText().contains("0 stored transcripts deleted."), qPrintable(s.page()->transcriptNoteText()));
+    QVERIFY2(s.page()->transcriptNoteText().contains("0 transcript file(s) deleted."), qPrintable(s.page()->transcriptNoteText()));
 }
 
 // A reply writes a transcript while the question is open: a yes to the old numbers deletes nothing, and the question comes again.

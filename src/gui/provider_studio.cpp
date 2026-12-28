@@ -1257,14 +1257,9 @@ qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
 int ProviderStudio::deleteAllTranscripts() {
     if (!agreedToDelete([this] { return deletionQuestion(true, 0); })) return 0;
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
-    const auto entries = [this] {  // counted as the question counts them
-        return qt::TranscriptStore(transcriptDir_, 0, qt::defaultPrivacyPolicy()).planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc()).entriesRemoved;
-    };
-    const int before = entries();
     const int n = store.deleteAll();
     // MG-4173: name what stays: studio transcripts that could not be deleted, and files that are not studio transcripts.
-    const int gone = before - entries();
-    QString note = gone == 1 ? tr("1 stored transcript deleted.") : tr("%1 stored transcripts deleted.").arg(gone);
+    QString note = tr("%1 transcript file(s) deleted.").arg(n);
     QStringList stuck;
     for (const auto& id : store.sessions()) stuck << id + ".json";
     const auto rest = store.planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());

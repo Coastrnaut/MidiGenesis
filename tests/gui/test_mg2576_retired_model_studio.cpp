@@ -231,7 +231,7 @@ void TestMg2576RetiredModelStudio::keptAtConnect() {
 void TestMg2576RetiredModelStudio::reopenAnnounces() {
     Folder f;
     f.saveRetired(true);
-    const QString announcement = QStringLiteral("The saved Claude model claude-opus-old is retired, so it won't be used. Use claude-opus-new instead?");
+    const QString announcement = QStringLiteral("The saved Claude model claude-opus-old is retired. Nothing was sent. Use claude-opus-new instead?");
     {
         const auto t0 = qt::transportCounters();
         auto w = f.open();
@@ -248,7 +248,7 @@ void TestMg2576RetiredModelStudio::reopenAnnounces() {
         const auto route = c->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("an AI song"));
         QVERIFY(!route.provider);
         QVERIFY2(route.unavailable.contains(kHeld), qPrintable(route.unavailable));
-        QVERIFY(route.unavailable.startsWith(QStringLiteral("The saved Claude model claude-opus-old is retired, so it isn't used. Nothing was sent.")));
+        QVERIFY(route.unavailable.startsWith(QStringLiteral("The saved Claude model claude-opus-old is retired. Nothing was sent.")));
         QVERIFY(!c->songConnection().provider);
         QVERIFY(!c->peek(qt::ProviderEntryPoint::StudioComposeClaude).provider);
         QVERIFY(w->models());
