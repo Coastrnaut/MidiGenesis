@@ -6,7 +6,8 @@
 
 **Status**: Draft
 
-**Input**: MG-4666 (MONEY and LOST WORK), AC-2: "an uncertain send is offered Retry or Abandon and is never resent by itself". Rulings of 25 Dec in its ledger notes:
+**Input**: MG-4666 (MONEY and LOST WORK), AC-2: "an uncertain send is offered Retry or Abandon and is never resent by itself".
+Ruling 478 (28 Dec) narrows the acceptance to this: "an AI-verb request through the Claude API with no known outcome is offered Ask again or Close this record, and is never resent by itself". Rulings of 25 Dec in its ledger notes:
 neither button frees the reserved amount; the status count is MG-4558's; the receipt of an AI verb is MG-4803's.
 
 **The gap in this version** (read at 609765cd20; code places in plan.md):
@@ -196,8 +197,8 @@ TEST      test_uncertain_request_choice (new), gate tier
 |---|---|
 | AC-1, the receipt of an AI verb | MG-5231 (the answer's file and its fingerprint) with MG-4803 (what became of it) |
 | the count in the status bar (MG-2451) | MG-4558, which isn't finished |
-| requests of the AI verbs through Claude Code with no known outcome | no choice here. MG-5228 records them and names them at opening; "Ask again" and "Close this record" for them need an id of their own (proposed) |
-| AC-3: a failed call record stops further sends; a Claude Code request that is under way leaves a record | MG-5228 |
+| requests of the AI verbs through Claude Code with no known outcome | no choice here. MG-5228 records them and names them at opening; "Ask again" and "Close this record" for them are MG-5272 |
+| AC-3: a failed call record stops further sends, on both routes (ruling 479); a Claude Code request that is under way leaves a record | MG-5228 |
 | AC-4: a dry run takes no lock and reads no key ring (MG-1078) | MG-5229 |
 | an amount that is held for a request of which no record was opened | own id (proposed); see Edge Cases |
 | the request journal of role tasks: receipt, Send, Retry, Abandon, alternate answer (MG-339, MG-341, MG-2986; that part of MG-558, MG-559) | MG-5230 |
