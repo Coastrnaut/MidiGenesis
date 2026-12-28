@@ -79,11 +79,14 @@ shows today.
   settle (200 ms after it was shown or last changed), whatever its width.
 - **FR-002**: The texts shown MUST be as today at every width: the same controls short, shortened in the same order (lowest
   rank first, then in the order they were made), and the full text kept in the tooltip and the accessible description; a
-  control whose text is its spoken name keeps today's rule for its accessible name.
-- **FR-003**: A change of the bar's width, its font, a control's full or short text, the visibility of a widget in it, or the
-  size of a widget without a short text MUST still lead to a new check of the fit, as today.
-- **FR-004**: A check MUST change nothing, and so ask for no new layout, when the bar's width, its font, the texts of its
-  controls and the sizes of its other widgets are the same as at the last check.
+  control whose text is its spoken name has its full text as accessible name while it shows a short text that differs
+  from the full one, and no accessible name of its own otherwise.
+- **FR-003**: A change of the bar's width, its font, a control's full or short text or its rank, a text set on a control
+  directly, the visibility of a widget in it, or the size of a widget without a short text MUST still lead to a new check
+  of the fit, as today.
+- **FR-004**: A check MUST change nothing, and so ask for no new layout, when everything FR-003 names is the same as when
+  the last check ended: the bar's width; the size and visibility of each widget the fit counts (a font change shows in
+  these sizes); and each control's full and short texts, rank and the text it shows.
 - **FR-005**: Other places in the window's code where a layout or resize handler changes texts or sizes MUST be listed in the
   plan (file, what changes, whether it can repeat by itself) and MUST NOT be changed by this feature.
 
@@ -91,8 +94,9 @@ shows today.
 
 ### Measurable Outcomes
 
-- **SC-001**: At each tested width (the full texts fit; a little too narrow; much too narrow), a bar left alone is laid out
-  at most 5 times in one second; today the narrow cases are laid out thousands of times.
+- **SC-001**: At each tested width (the full texts fit; a little too narrow; much too narrow; 420 px), and in a real studio
+  window 420 px wide whose bar shows short texts, a bar left alone is laid out at most 5 times in one second; today the
+  narrow cases are laid out thousands of times.
 - **SC-002**: After a text change, a change to longer words and a resize back to wide, the bar again is laid out at most 5
   times in the following second.
 - **SC-003**: At every tested width and after every tested change, the texts shown are those that today's rule gives (checked
