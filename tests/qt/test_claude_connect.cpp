@@ -16,28 +16,78 @@
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
 using namespace mg::ai;
 using namespace mg::qt;
 
 namespace {
+// Takes the key and the permission as the studio does; `afterConsent` runs behind the permission step, and `profileFails` ends the connection.
+struct StepsPort final : ClaudeConnectCommitPort {
+    StudioConnectCommitPort& real;
+    std::function<void()> afterConsent;
+    bool profileFails = false;
+    explicit StepsPort(StudioConnectCommitPort& r) : real(r) {}
+    Status storeKey(const std::string& k) override { return real.storeKey(k); }
+    Status recordConsent(const ListedClaudeModel& m) override {
+        const Status s = real.recordConsent(m);
+        if (afterConsent) afterConsent();
+        return s;
+    }
+    Status applyProfile(const ListedClaudeModel& m) override {
+        return profileFails ? Status::fail("connect.settings_write", "simulated settings failure") : real.applyProfile(m);
+    }
+    Status rollback() override { return real.rollback(); }
+};
+ConsentRequest consentForModel(const QString& id) {
+    ProviderSettings p;
+    p.provider = ProviderChoice::Claude;
+    p.claudeModel = id;
+    return consentRequestFor(p);
+}
 const QString kFakeKey = QStringLiteral("sk-ant-api03-fake-connect-service-0000000000");
 
 class MemoryStore : public CredentialStore {
 public:
     std::map<QString, QString> items;
-    bool failWrites = false;
+    bool failWrites = false, failRemove = false;
+    int goodWrites = -1;       // MG-4855: after this many the store refuses; -1: no limit
+    bool unreadable = false;   // the store is there but answers no question
+    bool noValue = false;      // something is stored, and its value can't be read
+    bool lateAnswer = false;   // the next write is done, and reported as failed
+    bool unsupported = false;  // this computer has no key store
+    bool lostAfter = false;    // after the late answer the store can't be read any more
+    int writes = 0, removes = 0;
+    Result<bool> holds(const QString& t) const override {
+        if (unsupported) return Result<bool>::fail("cred.unsupported", "no key store (simulated)");
+        if (unreadable) return Result<bool>::fail("cred.read_failed", "simulated Credential Manager failure (read)");
+        return items.count(t) > 0;
+    }
     std::optional<QString> read(const QString& t) const override {
+        if (unreadable || noValue) return std::nullopt;
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
     Result<bool> write(const QString& t, const QString& s) override {
-        if (failWrites) return Result<bool>::fail("cred.write_failed", "simulated Credential Manager failure");
+        if (unsupported) return Result<bool>::fail("cred.unsupported", "no key store (simulated)");
+        if (failWrites || goodWrites == 0) return Result<bool>::fail("cred.write_failed", "simulated Credential Manager failure");
+        if (goodWrites > 0) --goodWrites;
+        ++writes;
         items[t] = s;
+        if (lateAnswer) {
+            lateAnswer = false;
+            if (lostAfter) unreadable = true, goodWrites = 0;
+            return Result<bool>::fail("cred.write_failed", "the store's answer came too late (simulated)");
+        }
         return true;
     }
-    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    Result<bool> remove(const QString& t) override {
+        if (unsupported) return Result<bool>::fail("cred.unsupported", "no key store (simulated)");
+        if (failRemove) return Result<bool>::fail("cred.delete_failed", "simulated Credential Manager failure (delete)");
+        ++removes;
+        return items.erase(t) > 0;
+    }
     QString backendName() const override { return "memory (test)"; }
 };
 
@@ -165,6 +215,14 @@ private slots:
     void typedFailuresStoreNothing();
     void refusalsSendNothing();
     void storeFailureRollsBack();
+    void aRollbackThatFailsIsNamed();
+    void aPermissionThatCannotBeSavedOrWithdrawnIsNamed();
+    void aPermissionThatWasSavedButReportedAsFailedIsTakenBack();
+    void anEarlierPermissionOutlivesAFailedConnection();
+    void aSavedPermissionBelowASessionOneIsKept();
+    void aPermissionWithdrawnElsewhereIsSavedAgain();
+    void anUnreadableStoreLosesNoKey();
+    void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
     void realGuardedTransportOnLoopback();
     void keyNeverLeaksAnywhere();
@@ -330,6 +388,266 @@ void TestClaudeConnect::storeFailureRollsBack() {
     QVERIFY(fx2.store->items.empty());
     QSettings s2(fx2.settingsFile, QSettings::IniFormat);
     QVERIFY(s2.allKeys().isEmpty());
+}
+
+// MG-4855 (X-6): a later step fails and the earlier state can't be put back: the message names it and never says "Nothing was changed".
+void TestClaudeConnect::aRollbackThatFailsIsNamed() {
+    const QString earlier = "sk-ant-api03-fake-earlier-key-3333333333";
+    const auto badModel = pageJson({modelJson("claude opus bad id", "Claude Opus Bad", "2026-11-30T00:00:00Z", "opus")}, false, "");
+    const auto attempt = [&](Fixture& fx) {
+        fx.transport.script = {{200, badModel}};  // a later step refuses this model id
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        const QString text = QString::fromStdString(r.error.message);
+        if (r.connected || r.error.kind != ConnectErrorKind::StoreFailed || r.statusText != r.error.message || text.contains(kFakeKey) || text.contains(earlier))
+            return QStringLiteral("unexpected: ") + text;
+        return text;
+    };
+    {   // the earlier key can't be written back
+        Fixture fx;
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->goodWrites = 1;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("your earlier Claude key could not be put back") && !text.contains("Nothing was changed"), qPrintable(text));
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], kFakeKey);  // as the message says, the new key is there instead
+    }
+    {   // there was no key, and the new one can't be deleted
+        Fixture fx;
+        fx.store->failRemove = true;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("the key you just entered could not be deleted") && !text.contains("Nothing was changed"), qPrintable(text));
+    }
+    {   // everything is put back
+        Fixture fx;
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], earlier);
+    }
+}
+
+// MG-4855: the consent file is damaged before the consent step, or after it (then a later step fails).
+void TestClaudeConnect::aPermissionThatCannotBeSavedOrWithdrawnIsNamed() {
+    const auto damage = [](const QString& file) {
+        QFile f(file);
+        return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write("{ damaged") > 0;
+    };
+    const auto newest = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
+    {
+        Fixture fx;
+        QVERIFY(damage(fx.consent->storePath()));
+        fx.transport.script = {{200, newest}};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        const QString text = QString::fromStdString(r.error.message);
+        QVERIFY(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed);
+        QVERIFY2(text.contains("saving the permission to contact Claude failed") && text.contains("Nothing was changed"), qPrintable(text));
+        QVERIFY(fx.store->items.empty());
+    }
+    struct LaterStepFails final : ClaudeConnectCommitPort {
+        StudioConnectCommitPort& real;
+        std::function<void()> before;
+        bool profileFirst = false;
+        explicit LaterStepFails(StudioConnectCommitPort& r) : real(r) {}
+        Status storeKey(const std::string& k) override { return real.storeKey(k); }
+        Status recordConsent(const ListedClaudeModel& m) override { return real.recordConsent(m); }
+        Status applyProfile(const ListedClaudeModel& m) override {
+            if (profileFirst && !real.applyProfile(m).ok()) return Status::fail("test.profile", "the profile was not applied");
+            before();
+            return Status::fail("connect.settings_write", "simulated settings failure");
+        }
+        Status rollback() override { return real.rollback(); }
+    };
+    Fixture fx;
+    LaterStepFails port(*fx.commit);
+    bool damaged = false;
+    port.before = [&] { damaged = damage(fx.consent->storePath()); };
+    fx.transport.script = {{200, newest}};
+    const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+    const QString text = QString::fromStdString(r.error.message);
+    QVERIFY(damaged && !r.connected);
+    QVERIFY2(text.contains("permission to contact Claude may have been saved") && text.contains("press Revoke all") && !text.contains("Nothing was changed"), qPrintable(text));
+    QVERIFY(fx.store->items.empty());  // the key itself was taken back
+
+    // The settings were written and can't be written back: the file is read-only by then.
+    Fixture fx2;
+    LaterStepFails port2(*fx2.commit);
+    port2.profileFirst = true;
+    bool locked = false;
+    port2.before = [&] { locked = QFile::setPermissions(fx2.settingsFile, QFile::ReadOwner | QFile::ReadUser); };
+    fx2.transport.script = {{200, newest}};
+    const auto r2 = ClaudeConnector(*fx2.models, port2).connect(kFakeKey.toStdString(), true, g_noCancel);
+    const QString text2 = QString::fromStdString(r2.error.message);
+    QVERIFY(QFile::setPermissions(fx2.settingsFile, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadUser | QFile::WriteUser));
+    QVERIFY(locked && !r2.connected);
+    QVERIFY2(text2.contains("the earlier AI settings could not be written back") && !text2.contains("Nothing was changed"), qPrintable(text2));
+    QVERIFY(fx2.store->items.empty());
+}
+
+// MG-4855 (ruling 490): the permission is in the file although its saving was reported as failed. It is taken back, and only it.
+void TestClaudeConnect::aPermissionThatWasSavedButReportedAsFailedIsTakenBack() {
+    const auto off = qScopeGuard([] { mg::ws::setConsentSavedForTest({}); });
+    const auto newest = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
+    const auto cr = consentForModel("claude-opus-z"), other = consentForModel("claude-opus-old");
+    for (const bool lost : {false, true}) {  // lost: after that the file can't be read any more, so it can't be taken back
+        Fixture fx;
+        fx.consent->grant(other, ConsentScope::Persistent);
+        int asked = 0;
+        ConsentScope between = ConsentScope::None;
+        mg::ws::setConsentSavedForTest([&] { return ++asked == 1 ? Status::fail("ws.consent.store_io", "simulated: saved, and reported as failed") : okStatus(); });
+        StepsPort port(*fx.commit);
+        port.afterConsent = [&] {
+            between = fx.consent->grantFor(cr);
+            QFile f(fx.consent->storePath());
+            if (lost) QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write("{ damaged") > 0);
+        };
+        fx.transport.script = {{200, newest}};
+        const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+        mg::ws::setConsentSavedForTest({});
+        const QString text = QString::fromStdString(r.error.message);
+        QVERIFY(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed);
+        QCOMPARE(between, ConsentScope::Persistent);  // it was in the file
+        QVERIFY(fx.store->items.empty());
+        if (!lost) {
+            ConsentStore restarted(fx.consentFile);
+            QCOMPARE(restarted.grantFor(cr), ConsentScope::None);
+            QCOMPARE(restarted.grantFor(other), ConsentScope::Persistent);
+        }
+        QVERIFY2(text.contains("saving the permission to contact Claude failed; try to connect again"), qPrintable(text));
+        QCOMPARE(text.contains("may have been saved") && text.contains("press Revoke all"), lost);
+        QCOMPARE(text.contains("Nothing was changed"), !lost);
+    }
+}
+
+// The person had allowed Claude before, for this session or for good. A connection that fails takes back its own permission, not
+// that one, and no running AI job hears of a withdrawal. A real withdrawal is still heard.
+void TestClaudeConnect::anEarlierPermissionOutlivesAFailedConnection() {
+    const auto newest = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
+    const auto cr = consentForModel("claude-opus-z");
+    for (const ConsentScope given : {ConsentScope::Session, ConsentScope::Persistent}) {
+        for (const bool withdrawn : {false, true}) {  // the person withdraws it while the program connects
+            Fixture fx;
+            fx.consent->grant(cr, given);
+            QStringList heard;
+            fx.consent->addRevocationListener([&heard](const QString& key) { heard << key; });
+            StepsPort port(*fx.commit);
+            port.profileFails = true;
+            if (withdrawn) port.afterConsent = [&] { (void)fx.consent->revokeAll(); };
+            fx.transport.script = {{200, newest}};
+            const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+            QVERIFY(!r.connected);
+            QCOMPARE(fx.consent->grantFor(cr), withdrawn ? ConsentScope::None : given);
+            QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), withdrawn || given == ConsentScope::Session ? ConsentScope::None : given);
+            QCOMPARE(heard.contains(consentKey(cr)), withdrawn);
+            if (!withdrawn) QVERIFY2(heard.isEmpty(), qPrintable(heard.join(' ')));
+        }
+    }
+}
+
+// The person allowed Claude for good, and later for one session with imported material as well. A connection needs no new permission
+// then: the saved one stays as it was, with its date, whether the connection fails or not, and so does the one for the session.
+void TestClaudeConnect::aSavedPermissionBelowASessionOneIsKept() {
+    const auto newest = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
+    const auto cr = consentForModel("claude-opus-z");
+    auto imported = cr;
+    imported.importedOrigin = "smf-import";
+    imported.rightsConfirmed = true;
+    for (const bool fails : {true, false}) {
+        Fixture fx;
+        fx.consent->grant(cr, ConsentScope::Persistent);
+        fx.consent->grant(imported, ConsentScope::Session);
+        const auto saved = [&] {
+            QFile f(fx.consent->storePath());
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        const QByteArray before = saved();
+        QVERIFY(!before.isEmpty());
+        StepsPort port(*fx.commit);
+        port.profileFails = fails;
+        fx.transport.script = {{200, newest}};
+        const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+        QCOMPARE(r.connected, !fails);
+        QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::Persistent);  // after a restart
+        QCOMPARE(saved(), before);
+        QCOMPARE(fx.consent->grantFor(imported), ConsentScope::Session);
+    }
+}
+
+// Another window or program took the saved permission back; then the person connects here. That is a new yes, and it is saved.
+void TestClaudeConnect::aPermissionWithdrawnElsewhereIsSavedAgain() {
+    const auto cr = consentForModel("claude-opus-z");
+    Fixture fx;
+    fx.consent->grant(cr, ConsentScope::Persistent);
+    ConsentStore other(fx.consentFile);
+    QVERIFY(!other.revoke(cr).notStored);
+    QCOMPARE(fx.consent->grantFor(cr), ConsentScope::None);
+    fx.transport.script = {{200, pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "")}};
+    const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+    QVERIFY2(r.connected, r.statusText.c_str());
+    for (const ConsentStore* store : {fx.consent.get(), &other}) QCOMPARE(store->grantFor(cr), ConsentScope::Persistent);
+    QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::Persistent);  // after a restart
+}
+
+// MG-4855: a store that can't be read may hold a key. It is neither replaced nor deleted.
+void TestClaudeConnect::anUnreadableStoreLosesNoKey() {
+    const QString earlier = "sk-ant-api03-fake-earlier-key-3333333333";
+    for (const bool silent : {true, false}) {
+        Fixture fx;
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        (silent ? fx.store->unreadable : fx.store->noValue) = true;
+        fx.transport.script = {{200, kPage1}, {200, kPage2}};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        QVERIFY(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed);
+        const QString text = QString::fromStdString(r.error.message);
+        QVERIFY2(text.contains("Nothing was changed") && text.contains(silent ? "an earlier key could be lost; unlock the key store if it is locked, and try to connect again (" : "remove the stored key first"), qPrintable(text));
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], earlier);
+        QCOMPARE(fx.store->writes + fx.store->removes, 0);
+        QVERIFY(QSettings(fx.settingsFile, QSettings::IniFormat).allKeys().isEmpty());
+    }
+}
+
+// MG-4855: the store did take the new key, although it said that it failed. The earlier state is put back all the same, or named.
+void TestClaudeConnect::aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey() {
+    const QString earlier = "sk-ant-api03-fake-earlier-key-3333333333";
+    const auto attempt = [](Fixture& fx) {
+        fx.transport.script = {{200, kPage1}, {200, kPage2}};
+        const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+        return r.connected || r.error.kind != ConnectErrorKind::StoreFailed ? QStringLiteral("unexpected") : QString::fromStdString(r.error.message);
+    };
+    {   // with an earlier key
+        Fixture fx;
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->lateAnswer = true;
+        const QString text = attempt(fx);
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], earlier);
+        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
+    }
+    {   // without one
+        Fixture fx;
+        fx.store->lateAnswer = true;
+        const QString text = attempt(fx);
+        QVERIFY(fx.store->items.empty());
+        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
+    }
+    {   // the earlier key can't be written back either
+        Fixture fx;
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->lateAnswer = true;
+        fx.store->goodWrites = 1;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("could not be put back, and another key is stored instead") && !text.contains("Nothing was changed"), qPrintable(text));
+    }
+    for (const bool had : {true, false}) {   // after that the store can't be read: it is not known what is stored
+        Fixture fx;
+        if (had) fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->lateAnswer = fx.store->lostAfter = fx.store->failRemove = true;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains(had ? "it is not known which Claude key is stored now" : "may still be stored") && !text.contains("Nothing was changed"), qPrintable(text));
+    }
+    {   // a computer without a key store: nothing can have been stored
+        Fixture fx;
+        fx.store->unsupported = true;
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
+    }
 }
 
 void TestClaudeConnect::noOpusOffersBestAvailable() {

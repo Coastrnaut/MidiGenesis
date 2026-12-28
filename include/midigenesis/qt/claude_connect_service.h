@@ -9,7 +9,7 @@
 //    consent grant (MG-171) for the official destination and the selected model, the provider settings (provider claude,
 //    model, official endpoint), the network allowlist (approved-remote + the official origin, nothing removed) and the
 //    provider profile registry (MG-483), with the parameters derived from the model (MG-588). Every step is snapshotted
-//    first; rollback() restores the previous key, consent and settings exactly. No secret is ever written to settings,
+//    first; rollback() restores the previous key, consent and settings exactly, or names what it could not restore. No secret is ever written to settings,
 //    consent records, profiles or logs.
 #include <QString>
 #include <QStringList>
@@ -73,7 +73,7 @@ public:
     Status storeKey(const std::string& key) override;
     Status recordConsent(const mg::ai::ListedClaudeModel& model) override;
     Status applyProfile(const mg::ai::ListedClaudeModel& model) override;
-    void rollback() override;
+    Status rollback() override;  // MG-4855: names what could not be put back
     std::vector<std::string> notices() const override;
     // MG-2576: applyProfile writes this list with the settings (providers/claude/keptModelList) for the reopen check.
     void keepModelList(const std::vector<mg::ai::ListedClaudeModel>& models) override;

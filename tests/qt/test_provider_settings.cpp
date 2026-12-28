@@ -57,6 +57,10 @@ private slots:
     void migrationMapsLegacyKeys();
     void migrationMovesAndErasesSecrets();
     void migrationNeverOverwritesStoredKey();
+    void migrationLosesNoKeyWhenTheStoredValueIsUnusable();
+    void migrationLosesNoKeyWhenTheStoreFails();
+    void aKeptKeyIsMaskedInTexts();
+    void aKeptKeyIsNeverReadAsAModelOrAnAddress();
     void migrationLeavesFutureVersionUntouched();
     void migrationIsIdempotent();
     void capabilitiesPerProvider();
@@ -267,6 +271,228 @@ void TestProviderSettings::migrationNeverOverwritesStoredKey() {
     QCOMPARE(rep2.secretsErased, 1);
     s2.sync();
     QVERIFY(!fileBytes(d.filePath("nostore.ini")).contains(kFakeKey));
+}
+
+// MG-4962: a stored value that isn't a usable key is no reason to erase the usable one in the file, and it isn't overwritten.
+void TestProviderSettings::migrationLosesNoKeyWhenTheStoredValueIsUnusable() {
+    class CountingStore : public MemoryStore {
+    public:
+        int writes = 0;
+        Result<bool> write(const QString& t, const QString& s) override {
+            ++writes;
+            return MemoryStore::write(t, s);
+        }
+    };
+    const QString unusable = "not a key", saved = "test-key-saved-later-0001";
+    QVERIFY(!validateClaudeApiKey(unusable).ok());
+    QVERIFY(validateClaudeApiKey(saved).ok());
+    for (const bool personSaves : {true, false}) {  // else the person removes the stored value
+        QTemporaryDir d;
+        const QString path = d.filePath("old.ini");
+        {
+            QSettings s(path, QSettings::IniFormat);
+            s.setValue("claude/apiKey", kFakeKey);
+            s.setValue("llm/token", "short");  // not usable: erased as before
+        }
+        CountingStore store;
+        store.items["target"] = unusable;
+        for (int start = 0; start < 2; ++start) {  // it stays at every start until the person does something
+            QSettings s(path, QSettings::IniFormat);
+            const auto rep = migrateProviderSettings(s, &store, "target");
+            QCOMPARE(rep.secretsKept, 1);
+            QCOMPARE(rep.secretsMoved, 0);
+            QCOMPARE(rep.secretsErased, start == 0 ? 1 : 0);
+            QCOMPARE(rep.actions.filter("left the secret in claude/apiKey").size(), 1);
+            const QString said = rep.actions.join('\n');
+            QVERIFY2(!said.contains(kFakeKey) && !said.contains(unusable), qPrintable(said));
+        }
+        QCOMPARE(store.writes, 0);
+        QCOMPARE(store.items["target"], unusable);
+        QVERIFY(fileBytes(path).contains(kFakeKey));
+        QVERIFY(!fileBytes(path).contains("short"));
+        if (personSaves) store.items["target"] = saved;
+        else store.items.erase("target");
+        {
+            QSettings s(path, QSettings::IniFormat);
+            const auto rep = migrateProviderSettings(s, &store, "target");
+            QCOMPARE(rep.secretsKept, 0);
+            QCOMPARE(rep.secretsMoved, personSaves ? 0 : 1);
+            QCOMPARE(rep.secretsErased, 1);
+        }
+        QCOMPARE(store.items["target"], personSaves ? saved : QString(kFakeKey));
+        QVERIFY(!fileBytes(path).contains(kFakeKey));
+    }
+}
+
+// MG-4962: whatever the store can't do, neither its key nor the one in the file is lost, and a later start finishes the move.
+void TestProviderSettings::migrationLosesNoKeyWhenTheStoreFails() {
+    enum Fault { None, CannotSay, Damaged, RefusesWrite };
+    class FaultyStore : public MemoryStore {
+    public:
+        Fault fault = None;
+        int writes = 0;
+        std::optional<QString> read(const QString& t) const override {
+            return fault == CannotSay || fault == Damaged ? std::nullopt : MemoryStore::read(t);
+        }
+        Result<bool> holds(const QString& t) const override {
+            if (fault == CannotSay) return Result<bool>::fail("cred.read_failed", "the store could not be asked (test)");
+            return items.count(t) > 0;
+        }
+        Result<bool> write(const QString& t, const QString& s) override {
+            ++writes;
+            if (fault == RefusesWrite) return Result<bool>::fail("cred.write_failed", "refused " + s.toStdString());
+            return MemoryStore::write(t, s);
+        }
+    };
+    const QString earlier = "test-key-already-stored-0001";
+    int n = 0;
+    for (const Fault fault : {CannotSay, Damaged, RefusesWrite}) {
+        for (const bool stored : {false, true}) {
+            if ((fault == Damaged) != stored && fault != CannotSay) continue;  // damaged: something is there; refused write: nothing is
+            QTemporaryDir d;
+            const QString path = d.filePath(QString("old%1.ini").arg(++n));
+            {
+                QSettings s(path, QSettings::IniFormat);
+                s.setValue("claude/apiKey", kFakeKey);
+                s.setValue("llm/token", "short");  // not usable: erased as before
+            }
+            FaultyStore store;
+            if (stored) store.items["target"] = earlier;
+            store.fault = fault;
+            {
+                QSettings s(path, QSettings::IniFormat);
+                const auto rep = migrateProviderSettings(s, &store, "target");
+                QCOMPARE(rep.secretsKept, 1);
+                QCOMPARE(rep.secretsMoved, 0);
+                QCOMPARE(rep.secretsErased, 1);
+                QCOMPARE(rep.actions.filter("left the secret in claude/apiKey").size(), 1);
+                QVERIFY2(!rep.actions.join(' ').contains(kFakeKey), qPrintable(rep.actions.join('\n')));
+            }
+            QCOMPARE(store.writes, fault == RefusesWrite ? 1 : 0);
+            QCOMPARE(store.items.count("target"), std::size_t(stored ? 1 : 0));
+            if (stored) QCOMPARE(store.items["target"], earlier);
+            QVERIFY(fileBytes(path).contains(kFakeKey));
+            QVERIFY(!fileBytes(path).contains("short"));
+            // The next start, with a store that works: the file is clean, and the store holds the earlier key or this one.
+            store.fault = None;
+            {
+                QSettings s(path, QSettings::IniFormat);
+                const auto rep = migrateProviderSettings(s, &store, "target");
+                QCOMPARE(rep.secretsKept, 0);
+                QCOMPARE(rep.secretsMoved, stored ? 0 : 1);
+                QCOMPARE(rep.secretsErased, 1);
+            }
+            QCOMPARE(store.items["target"], stored ? earlier : QString(kFakeKey));
+            QVERIFY(!fileBytes(path).contains(kFakeKey));
+        }
+    }
+    QCOMPARE(n, 4);
+    // Two keys stay for two reasons: the store refuses the first one, and can't be asked for the second. The refusal still counts.
+    class RefusingThenSilentStore : public MemoryStore {
+    public:
+        bool refused = false;
+        Result<bool> holds(const QString&) const override {
+            return refused ? Result<bool>::fail("cred.read_failed", "the store could not be asked (test)") : Result<bool>(false);
+        }
+        Result<bool> write(const QString&, const QString&) override {
+            refused = true;
+            return Result<bool>::fail("cred.write_failed", "refused (test)");
+        }
+    };
+    QTemporaryDir d;
+    QSettings s(d.filePath("two.ini"), QSettings::IniFormat);
+    s.setValue("claude/apiKey", kFakeKey);
+    s.setValue("llm/apiKey", earlier);
+    RefusingThenSilentStore store;
+    const auto rep = migrateProviderSettings(s, &store, "target");
+    QCOMPARE(rep.secretsKept, 2);
+    QVERIFY(store.refused && rep.storeRefused);
+    for (const QString& name : {QString("claude/apiKey"), QString("llm/apiKey")}) {  // the notice ends with the last key, not before
+        QVERIFY(keptKeyInFile(s, rep));
+        s.setValue(name, "something-else");
+    }
+    QVERIFY(!keptKeyInFile(s, rep));
+}
+
+// MG-4962: the old key stays under one of the three names that an old file's model ids and address are taken over from, or under
+// their names of today. It stays where it is, and nothing reads it as a model id or an address.
+// MG-4962 (FR-004): the program knows a key that stays in the file as a secret, so no later message shows it. The keys have no
+// prefix by which a text would be masked anyway.
+void TestProviderSettings::aKeptKeyIsMaskedInTexts() {
+    class SilentStore : public MemoryStore {
+    public:
+        bool silent = false;
+        std::optional<QString> read(const QString& t) const override { return silent ? std::nullopt : MemoryStore::read(t); }
+        Result<bool> holds(const QString& t) const override {
+            if (silent) return Result<bool>::fail("cred.read_failed", "the store could not be asked (test)");
+            return items.count(t) > 0;
+        }
+    };
+    for (const bool silent : {true, false}) {  // the store can't say, or holds a value that is no usable key
+        const QString key = silent ? "test-key-kept-silent-store-0001" : "test-key-kept-unusable-value-0002";
+        const QString text = "the provider answered: " + key + " is unknown";
+        QCOMPARE(redactSecrets(text), text);
+        QTemporaryDir d;
+        QSettings s(d.filePath("old.ini"), QSettings::IniFormat);
+        s.setValue("claude/apiKey", key);
+        SilentStore store;
+        store.silent = silent;
+        if (!silent) store.items["target"] = "not a key";
+        QCOMPARE(migrateProviderSettings(s, &store, "target").secretsKept, 1);
+        QCOMPARE(s.value("claude/apiKey").toString(), key);
+        QVERIFY(!redactSecrets(text).contains(key));
+    }
+}
+
+void TestProviderSettings::aKeptKeyIsNeverReadAsAModelOrAnAddress() {
+    class SilentStore : public MemoryStore {
+    public:
+        bool silent = true;
+        std::optional<QString> read(const QString& t) const override { return silent ? std::nullopt : MemoryStore::read(t); }
+        Result<bool> holds(const QString& t) const override {
+            if (silent) return Result<bool>::fail("cred.read_failed", "the store could not be asked (test)");
+            return items.count(t) > 0;
+        }
+    };
+    const QString key = "sk-ant-api03-made-up-old-key-0000000000000";
+    const QStringList old{"claude/model", "llm/model", "llm/endpoint"};
+    const QStringList today{"providers/claude/model", "providers/local/model", "providers/local/endpoint", "providers/claude/pinnedModel", "providers/claude/endpoint"};
+    for (const QString& name : old + today) {
+        QTemporaryDir d;
+        const QString path = d.filePath("old.ini");
+        {
+            QSettings s(path, QSettings::IniFormat);
+            if (old.contains(name))
+                for (const QString& other : old) s.setValue(other, "ordinary-" + other.section('/', 0, 0));
+            else saveProviderSettings(s, ProviderSettings{});
+            s.setValue(name, key);
+        }
+        SilentStore store;
+        {
+            QSettings s(path, QSettings::IniFormat);
+            const auto rep = migrateProviderSettings(s, &store, "target");
+            QCOMPARE(rep.secretsKept, 1);
+            QVERIFY2(!rep.actions.join(' ').contains(key), qPrintable(rep.actions.join('\n')));
+            QCOMPARE(s.value(name).toString(), key);
+            for (const QString& other : s.allKeys()) QVERIFY2(other == name || !s.value(other).toString().contains(key), qPrintable(name + " -> " + other));
+            const ProviderSettings p = loadProviderSettings(s);
+            for (const QString& shown : {p.claudeModel, p.claudePinnedModel, p.claudeEndpoint, p.localModel, p.localEndpoint})
+                QVERIFY2(!shown.contains(key), qPrintable(name));
+            if (old.contains(name)) {  // the two others are taken over as before
+                QCOMPARE(p.claudeModel, name == old[0] ? QString() : QString("ordinary-claude"));
+                QCOMPARE(p.localModel, name == old[1] ? QString() : QString("ordinary-llm"));
+                QCOMPARE(p.localEndpoint, name == old[2] ? QString() : QString("ordinary-llm"));
+            }
+            saveProviderSettings(s, p);  // the window saves its settings, for example at a new limit: the key is still there
+            QCOMPARE(s.value(name).toString(), key);
+        }
+        store.silent = false;  // the next start
+        QSettings s(path, QSettings::IniFormat);
+        QCOMPARE(migrateProviderSettings(s, &store, "target").secretsMoved, 1);
+        QCOMPARE(store.items["target"], key);
+        s.sync();
+        QVERIFY2(!fileBytes(path).contains(key.toUtf8()), qPrintable(name));
+    }
 }
 
 void TestProviderSettings::migrationLeavesFutureVersionUntouched() {

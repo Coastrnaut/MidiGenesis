@@ -185,8 +185,8 @@ public:
     Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor = "studio");
     Status revokeAll(std::string_view actor = "studio");
     // The undo of a grant that this program has just stored (connecting failed half-way). No withdrawal by the person: it
-    // writes no entry and touches no other grant.
-    Status forgetProvider(std::string_view provider, std::string_view destination, std::string_view model);
+    // writes no entry and touches no other grant. `recordedAt`: only the grant of that moment, not a later one of another window.
+    Status forgetProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view recordedAt = {});
     Result<std::vector<ConsentGrant>> providerGrants() const;  // sorted by provider, destination, model
 
 private:
@@ -223,6 +223,10 @@ void setSongFileIdentityForTest(SongFileIdentityForTest fn);
 using SongFileStatusForTest = std::function<std::filesystem::file_status(const std::filesystem::path& db, std::error_code& ec)>;
 void setSongFileStatusForTest(SongFileStatusForTest fn);
 inline constexpr const char* kSongDatabaseFileName = "workspace.sqlite";  // the same name as ws::kDatabaseFileName (Qt side)
+// MG-4855 test hook: asked after a change has replaced the store's file; its error is reported as the change's, although the change
+// is in the file (null = no fault). Tests only.
+using ConsentSavedForTest = std::function<Status()>;
+void setConsentSavedForTest(ConsentSavedForTest fn);
 // An empty folder text, or a folder without the database file: an empty place. A database file whose identity cannot
 // be read, or any file system error other than "not there": ws.consent.place (callers treat it as no consent).
 Result<SongPlace> songPlaceOf(const std::string& folderUtf8, const std::string& databaseFileName = kSongDatabaseFileName);

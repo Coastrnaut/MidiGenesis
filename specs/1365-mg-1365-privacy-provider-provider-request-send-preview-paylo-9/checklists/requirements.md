@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain - the proxy question is a recorded owner ruling with a default, not a marker.
+- [x] No [NEEDS CLARIFICATION] markers remain - the proxy question is settled by FR-001 (lead ruling), the option parked for the owner.
 - [x] Requirements are testable and unambiguous - FR-001..005 map to scenarios.
 - [x] Success criteria are measurable - SC-001..003 are counts.
 - [x] Success criteria are technology-agnostic - connections, lines, requests.

@@ -214,6 +214,13 @@ void TestConsent::undoOfAConnectionIsNoWithdrawal() {
     }
     QCOMPARE(store.grantFor(other), ConsentScope::Persistent);
     QVERIFY(!QFile::exists(d.filePath("consent-withdrawals")));
+    // Another window gave the same consent meanwhile: that one is the person's own and stays.
+    store.grant(cr, ConsentScope::Persistent);
+    QTest::qWait(20);
+    ConsentStore window(d.filePath("s.ini"));
+    window.grant(cr, ConsentScope::Persistent);
+    store.undoGrant(cr);
+    QCOMPARE(window.grantFor(cr), ConsentScope::Persistent);
 }
 
 // MG-4353 T003: the listener for "the withdrawal is over" comes once, after all others, and may let go of a provider that listens

@@ -408,6 +408,14 @@ Result<ConsentSnapshot> ConsentStoreFile::readFile(WhenHeld held) const {
     return s;
 }
 
+namespace {
+ConsentSavedForTest& savedHook() {
+    static ConsentSavedForTest hook;
+    return hook;
+}
+}  // namespace
+void setConsentSavedForTest(ConsentSavedForTest fn) { savedHook() = std::move(fn); }
+
 Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& change) { return rewrite(change, nullptr); }
 
 Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& change, const Withdrawal* remove) {
@@ -482,7 +490,7 @@ Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& 
         return err("ws.consent.store_io", "the consent store cannot be replaced: " + ec.message());
     }
     for (const auto& y : newYes) withdrawals_->rememberYes(y);
-    return okStatus();
+    return savedHook() ? savedHook()() : okStatus();
 }
 
 std::int64_t ConsentStoreFile::highestNote() const {
@@ -554,9 +562,11 @@ Status ConsentStoreFile::revokeProvider(std::string_view provider, std::string_v
 
 Status ConsentStoreFile::revokeAll(std::string_view actor) { return firstError(withdraw(Withdrawal::all(std::string(actor)))); }
 
-Status ConsentStoreFile::forgetProvider(std::string_view provider, std::string_view destination, std::string_view model) {
+Status ConsentStoreFile::forgetProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view recordedAt) {
     return update([&](ConsentSnapshot& s) -> Status {
-        s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return sameProvider(e, provider, destination, model); }),
+        s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) {
+                           return sameProvider(e, provider, destination, model) && (recordedAt.empty() || e.recordedAt == recordedAt);
+                       }),
                        s.grants.end());
         return okStatus();
     });

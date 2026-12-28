@@ -44,8 +44,21 @@ public:
         return inner_->remove(label);
     }
     bool has(const std::string& label) const override { return !credentialRefusal(prefix_ + label) && inner_->has(label); }
+    // MG-4683: the store's own answer, so a damaged value or a store that can't be asked is not taken for a free label.
+    Result<bool> stored(const std::string& label) const override {
+        if (credentialRefusal(prefix_ + label)) {
+            if (auto s = validateKeyLabel(label); !s.ok()) return s.error();
+            return false;
+        }
+        return inner_->stored(label);
+    }
     bool holdsSecret(const std::string& label, const std::string& secret) const override {
         return !credentialRefusal(prefix_ + label) && inner_->holdsSecret(label, secret);
+    }
+    // MG-4683: a refused store is not compared; "no key can be read" is what removal treats as "cannot say".
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {
+        if (credentialRefusal(prefix_ + label)) return std::nullopt;
+        return inner_->holdsMarked(label, mark);
     }
 
 private:

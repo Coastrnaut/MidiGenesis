@@ -5,6 +5,7 @@
 //   r6_multikey_check no_resend <scratch dir>   core.r6_multikey_no_resend
 //   r6_multikey_check hard_stop <scratch dir>   core.r6_multikey_hard_stop (chore C32: 2026-12-12 23:59 EST, injected clock)
 //   r6_multikey_check failure_costs <scratch dir>   core.r6_multikey_failure_costs (amendment 001: what a failed request costs)
+//   r6_multikey_check own_key   <scratch dir>   core.r6_multikey_own_key (MG-4882: another ring's key is never used)
 // Prints "r6_multikey_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
@@ -13,7 +14,9 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -332,7 +335,7 @@ int caps(const fs::path& dir) {
             bool has(const std::string& l) const override { return labels.count(l) > 0; }
         } vault;
         Rig rig(dir, "remove", ring({{"a", 5'000'000}, {"b", 1'000'000}}));
-        CHECK(rig.session->removeKey("a", vault).ok());
+        CHECK(rig.session->removeKey("a", vault, nullptr, true).ok());
         CHECK(!vault.has("a"));
         auto l2 = rig.session->snapshot();
         CHECK(l2.find("a")->removed && l2.find("a")->spentMicros == 5'000'000);
@@ -707,9 +710,67 @@ int terms(const fs::path& dir) {
     return 0;
 }
 
+// ---------------- core.r6_multikey_own_key (MG-4882) ----------------
+struct MapVault : ai::KeyVault {
+    std::map<std::string, std::string> items;
+    mg::Status put(const std::string& label, const std::string& secret) override {
+        items[label] = secret;
+        return mg::okStatus();
+    }
+    mg::Result<bool> remove(const std::string& label) override { return items.erase(label) > 0; }
+    bool has(const std::string& label) const override { return items.count(label) > 0; }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {
+        const auto it = items.find(label);
+        if (it == items.end()) return std::nullopt;
+        return ai::keyHasMark(it->second, mark);
+    }
+};
+
+int ownKey(const fs::path& dir) {
+    const std::string mine = "sk-ant-test-own-0123456789abcdefghij", other = "sk-ant-test-other-0123456789abcdefgh";
+    const auto refused = [&](const std::string& name, ai::KeyRingLedger l, const std::string& label, int worst) -> int {
+        auto vault = std::make_shared<MapVault>();
+        vault->items = {{"k1", mine}, {"k2", mine}};
+        for (auto& k : l.keys) k.mark = ai::makeKeyMark(mine);
+        vault->items[label] = other;  // another ring stored its key under this label
+        Rig rig(dir, name, l);
+        rig.session->setKeyStore(vault);
+        Double d(*rig.session, {okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        const auto r = p.send(request(worst));
+        CHECK(!r.ok && r.failure.code == "keyring.other_key" && r.failure.kind == ai::FailureKind::PolicyRefused && d.calls == 0);
+        CHECK(r.failure.message.find("stored under \"" + label + "\"") != std::string::npos);
+        CHECK(r.failure.message.find("this ring added as \"" + label + "\"") != std::string::npos);
+        CHECK(r.failure.message.find("sk-ant") == std::string::npos);
+        const auto s = rig.session->snapshot();
+        CHECK(s.active == "k1" && s.combinedReservedMicros() == 0 && s.rollovers.empty() && rig.journalCount() == 0 && rig.notices.empty());
+        vault->items[label] = mine;  // with the ring's own key the same request goes out
+        CHECK(p.send(request(worst)).ok && d.calls == 1);
+        return 0;
+    };
+    // The key in use, and the key a full one would hand over to.
+    if (refused("own-stay", ring({{"k1", 0}, {"k2", 0}}), "k1", 1000)) return 1;
+    if (refused("own-roll", ring({{"k1", 199'990'000}, {"k2", 0}}), "k2", 50'000)) return 1;
+    // An entry from before the check value cannot tell and works as before; a key that is gone keeps its own answer.
+    {
+        auto vault = std::make_shared<MapVault>();
+        vault->items = {{"k1", other}};
+        Rig rig(dir, "own-old", ring({{"k1", 0}}));
+        rig.session->setKeyStore(vault);
+        Double d(*rig.session, {okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(p.send(request(1000)).ok && d.calls == 1);
+        vault->items.clear();
+        const auto r = p.send(request(1000));
+        CHECK(!r.ok && r.failure.code == "keyring.all_keys_exhausted" && d.calls == 1);
+    }
+    std::printf("r6_multikey_check: OK own_key\n");
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop|failure_costs|terms <scratch dir>\n");
+        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop|failure_costs|terms|own_key <scratch dir>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -722,6 +783,7 @@ MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (mode == "hard_stop") return hardStop(dir);
     if (mode == "failure_costs") return failureCosts(dir);
     if (mode == "terms") return terms(dir);
+    if (mode == "own_key") return ownKey(dir);
     std::fprintf(stderr, "unknown mode %s\n", mode.c_str());
     return 2;
 }

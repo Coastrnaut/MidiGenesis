@@ -1,5 +1,5 @@
-// MG-871 governance.r6_multikey_redaction: planted fake keys go through the real secure credential store (an isolated
-// test prefix, removed afterwards), a scripted rollover, a credit-exhausted refusal whose provider text echoes the key,
+// MG-871 governance.r6_multikey_redaction: planted fake keys go through the Windows store over a stand-in for the Windows calls,
+// in memory (MG-4831), a scripted rollover, a credit-exhausted refusal whose provider text echoes the key,
 // an uncertain request and a combined-cap stop, with the rollover journal in a SQLite song workspace. Then the
 // key-ring ledger file, the workspace database file, every journal event, every notice, every failure text, a log of
 // all of them and a portable archive export are scanned for every planted key and every 8-character run of one.
@@ -7,7 +7,6 @@
 //   r6_multikey_redaction_check <scratch dir>     prints "r6_multikey_redaction_check: OK" and writes redaction-scan.json
 #include "mg_test_main.h"
 
-#include <QScopeGuard>
 #include <QCoreApplication>
 #include <QUuid>
 
@@ -15,12 +14,12 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <map>
 #include <optional>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include "../../support/mg4741_counting_stores.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
@@ -44,30 +43,6 @@ std::string readAll(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
     return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 }
-
-#if !defined(_WIN32)
-// Off Windows (docs/lab/macos.md, F3 follow-up): no test may write to a real Keychain or Secret Service, so the planted
-// keys go to this in-process test store instead of the platform store. The vault, ring, journal and every scan are the
-// same; only the Windows run exercises the real Credential Manager.
-class TestMemoryCredentialStore : public mg::qt::CredentialStore {
-public:
-    std::optional<QString> read(const QString& target) const override {
-        const auto it = items_.find(target);
-        return it == items_.end() ? std::nullopt : std::optional<QString>(it->second);
-    }
-    mg::Result<bool> write(const QString& target, const QString& secret) override {
-        auto ok = mg::qt::validateApiKey(secret);
-        if (!ok.ok()) return ok.error();
-        items_[target] = secret;
-        return true;
-    }
-    mg::Result<bool> remove(const QString& target) override { return items_.erase(target) > 0; }
-    QString backendName() const override { return "memory (test)"; }
-
-private:
-    std::map<QString, QString> items_;
-};
-#endif
 
 // Hits of every planted key and every 8-character run of one in `text`.
 int hits(const std::string& text, const std::vector<std::string>& keys) {
@@ -119,15 +94,8 @@ MG_TEST_MAIN_ARGS(r6_multikey_redaction_check, int argc, char** argv) {
     std::vector<std::string> keys;
     for (int i = 0; i < 3; ++i) keys.push_back("sk-ant-test-" + QUuid::createUuid().toString(QUuid::Id128).toStdString() + "-plant" + std::to_string(i));
     const QString prefix = "MidiGenesis/test/" + QUuid::createUuid().toString(QUuid::Id128) + "/ring/";
-#if defined(_WIN32)
-    auto store = std::make_shared<mg::qt::WindowsCredentialStore>();
-#else
-    auto store = std::make_shared<TestMemoryCredentialStore>();
-#endif
+    auto store = std::make_shared<mg::qt::WindowsCredentialStore>(std::make_shared<mgtest::CountingWindowsApi>());
     auto vault = std::make_shared<mg::qt::CredentialKeyVault>(store, prefix);
-    const auto cleanUp = qScopeGuard([&] {  // also after a failed check (MG-4741)
-        for (const char* label : {"first", "second", "third"}) (void)vault->remove(label);
-    });
     int rc = 0;
     {
         // Workspace for the journal.
