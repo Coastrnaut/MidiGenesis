@@ -14,6 +14,8 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
+#include <QTimer>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <atomic>
@@ -264,6 +266,99 @@ Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalMo
     return providerSettings();
 }
 
+mg::ai::ConnectFlow StudioAiConnection::planConnectFlow(const std::optional<mg::ai::DetectedLocal>& detected) {
+    lastConnectFlow_ = mg::ai::connectFlowSteps(mg::ai::ConnectEntry::FileConnectAi, detected);
+    return lastConnectFlow_;
+}
+
+mg::ai::ReopenCheck StudioAiConnection::savedModelCheck() const {
+    const qt::ProviderSettings ps = providerSettings();
+    if (ps.provider != qt::ProviderChoice::Claude) return {};
+    return mg::ai::checkSavedModelOnReopen(qt::savedConnectionOf(ps), qt::savedModelClock());  // never sends
+}
+
+Result<qt::ProviderSettings> StudioAiConnection::answerSavedModelCheck(const mg::ai::ReopenCheck& check, bool accept) {
+    qt::ProviderSettings ps = providerSettings();
+    const mg::ai::SavedConnection before = qt::savedConnectionOf(ps);
+    // The check must still describe the stored settings (another window may have connected meanwhile).
+    if (mg::ai::checkSavedModelOnReopen(before, qt::savedModelClock()).offeredModel != check.offeredModel || check.state != mg::ai::ReopenState::RetiredOffer)
+        return ps;
+    const mg::ai::SavedConnection after = mg::ai::applyReopenAnswer(before, check, accept);
+    if (after.model == before.model) return ps;  // declined: unchanged, the next step stays held
+    const qt::ProviderSettings stored = ps;
+    const QString was = ps.claudeModel.trimmed();
+    ps.claudeModel = QString::fromStdString(after.model);
+    if (!ps.claudePinnedModel.isEmpty() && ps.claudePinnedModel == was) ps.claudePinnedModel = ps.claudeModel;  // the person chose it
+    {
+        auto s = openSettings(settingsFile_);
+        qt::saveProviderSettings(*s, ps);
+        s->sync();
+        if (s->status() != QSettings::NoError) {
+            // QSettings keeps a failed write in memory and hands it to every later reader of the file: take it back, so that the
+            // saved model stays the one in the file and the next step stays held.
+            qt::saveProviderSettings(*s, stored);
+            return Error{"connect.settings_write", "the provider settings could not be written"};
+        }
+    }
+    // MG-588: the parameters of the newly chosen model, as at connect.
+    for (const auto& m : ps.claudeKeptModels)
+        if (m.id == after.model) {
+            qt::ProviderParameterStore params(settingsFile_);
+            if (auto d = params.deriveAndApply(mg::ai::metadataFromListedModel(m)); !d.ok()) return d.error();
+        }
+    configurationChanged();
+    return providerSettings();
+}
+
+void StudioAiConnection::askLocalLook(QWidget* parent, std::function<void(bool)> answered) {
+    if (localLookAsk_) {
+        answered(localLookAsk_());
+        return;
+    }
+    const QString text = tr("Look for a local model on this computer (127.0.0.1 only)? Nothing is contacted until you choose Allow.");
+    auto* box = new QMessageBox(QMessageBox::Question, tr("Connect AI"), text, QMessageBox::NoButton, parent ? parent : window_.data());
+    box->setObjectName(QStringLiteral("localLookQuestion"));
+    box->setAccessibleName(text);
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    QPushButton* allow = box->addButton(tr("Allow"), QMessageBox::AcceptRole);
+    allow->setObjectName(QStringLiteral("localLookAllow"));
+    allow->setAutoDefault(false);
+    QPushButton* deny = box->addButton(tr("Do not allow"), QMessageBox::RejectRole);
+    deny->setObjectName(QStringLiteral("localLookDeny"));
+    box->setDefaultButton(deny);  // Enter never allows
+    box->setEscapeButton(deny);
+    connect(box, &QMessageBox::finished, this, [box, allow, answered = std::move(answered)](int) { answered(box->clickedButton() == allow); });
+    box->open();
+}
+
+void StudioAiConnection::askSavedModelOnReopen() {
+    const mg::ai::ReopenCheck check = savedModelCheck();
+    if (check.announcement.empty()) return;  // old route or a current model: nothing to say
+    MainWindow* w = window_.data();
+    const bool offer = check.state == mg::ai::ReopenState::RetiredOffer;
+    auto* box = new QMessageBox(offer ? QMessageBox::Question : QMessageBox::Information, tr("Connect AI"),
+                                QString::fromStdString(check.announcement), offer ? (QMessageBox::Yes | QMessageBox::No) : QMessageBox::Ok, w);
+    box->setObjectName(QStringLiteral("savedModelRetiredQuestion"));
+    box->setAccessibleName(QString::fromStdString(check.announcement));
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    if (offer) {
+        box->setDefaultButton(QMessageBox::No);
+        box->setEscapeButton(QMessageBox::No);
+    }
+    connect(box, &QMessageBox::finished, this, [this, check, box](int) {
+        const bool yes = box->clickedButton() == box->button(QMessageBox::Yes);
+        if (check.state != mg::ai::ReopenState::RetiredOffer) return;
+        if (answerSavedModelCheck(check, yes).ok()) return;
+        const QString text = tr("Your answer could not be saved. The saved Claude model is %1. Nothing was sent.").arg(providerSettings().claudeModel);
+        auto* failed = new QMessageBox(QMessageBox::Warning, tr("Connect AI"), text, QMessageBox::Ok, window_.data());
+        failed->setObjectName(QStringLiteral("savedModelNotSaved"));
+        failed->setAccessibleName(text);
+        failed->setAttribute(Qt::WA_DeleteOnClose);
+        failed->open();
+    });
+    box->open();  // window-modal; the studio's event loop keeps running
+}
+
 ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
     MainWindow* w = window_.data();
     auto models = std::make_shared<PolicyGatedModelsPort>(modelsPort(), claudeAccepted_);
@@ -297,6 +392,12 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     }
     if (!qt::validateModelId(r.model).ok()) {
         r.unavailable = tr("no model is selected for %1").arg(kindLabel(r.kind));
+        return r;
+    }
+    // MG-2576 (T011): a saved Claude model that the kept model list marks retired is never used silently; the step is held
+    // (connect.saved_model_retired) until the person accepts the offer or connects again. Before the kept chain is handed out.
+    if (const QString held = qt::savedModelHold(ps); !held.isEmpty()) {
+        r.unavailable = held;
         return r;
     }
     // MG-4281: the Claude account chosen in the Models panel, also before a kept chain is handed out. The key source below
@@ -454,6 +555,12 @@ StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry
     MainWindow* w = window_.data();
     if (!w) {
         r.unavailable = tr("the studio window is closing");
+        return r;
+    }
+    if (const QString held = qt::savedModelHold(ps); !held.isEmpty()) {  // MG-2576 (T011): nothing is asked or sent
+        r.unavailable = held;
+        r.model = ps.claudeModel;
+        r.kind = mg::ai::ProviderKind::Claude;
         return r;
     }
     if (auto offered = offeredCloudRoute(ps, entry, feature)) return *offered;  // MG-1291
@@ -762,6 +869,13 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
             r.failure = failureFromConnect(v.error);
             return r;
         }
+        {   // MG-2576: the newer list of the key replaces the kept one, unless a connect changed the settings meanwhile.
+            auto now = openSettings(file);
+            const qt::ProviderSettings fresh = qt::loadProviderSettings(*now);
+            if (fresh.provider == qt::ProviderChoice::Claude && fresh.claudeModel == ps.claudeModel &&
+                mg::ai::keptModelsToJson(fresh.claudeKeptModels).dump() == mg::ai::keptModelsToJson(ps.claudeKeptModels).dump())
+                qt::saveKeptModelList(*now, v.models);
+        }
         for (const auto& m : v.models)
             if (QString::fromStdString(m.id) == ps.claudeModel) {
                 r.ok = true;
@@ -1004,21 +1118,45 @@ public:
         // MG-828 (R6-252): the session as it was before this journey; Cancel returns to it (RP-178 F1-02).
         before_ = policy.snapshot();
         claudeBefore_ = c_->contactAllowedForClaude();
-        // MG-585 first: the person chose AI; accept a model on this computer before anything is contacted. Probing the
-        // loopback server is only allowed now (MG-589 ai_accepted).
-        (void)policy.accept(localSearchTarget());
+        // MG-2576 (T014): nothing goes out, not even to 127.0.0.1, before the person allows the look; No goes on to Claude.
+        c_->askLocalLook(parent, [self = QPointer<StudioConnectionFlow>(this)](bool allowed) {
+            if (!self || !self->done_ || !self->c_) return;
+            if (allowed) {
+                self->look();
+                return;
+            }
+            (void)self->c_->planConnectFlow(std::nullopt);
+            self->openClaude();
+        });
+    }
+
+private:
+    void look() {
+        // MG-585: the person allowed it; accept a model on this computer before anything is contacted. Probing the loopback
+        // server is only allowed now (MG-589 ai_accepted).
+        (void)policy_->accept(localSearchTarget());
         if (!detector_) {
             detector_ = new qt::LocalDetectService(this, c_->detectRunner());
             connect(detector_, &qt::LocalDetectService::finished, this, [this](const qt::LocalDetectResult& r) { onDetected(r); });
         }
-        if (!detector_->start(c_->detectOptions(qt::ProbeTrigger::AiAccepted)) && !detector_->running() && done_ && !detector_->last())
+        qt::LocalDetectOptions options = c_->detectOptions(qt::ProbeTrigger::AiAccepted);
+        options.consent = [] { return true; };  // the answer just given, also under "Ask before contacting model servers"
+        if (!detector_->start(options) && !detector_->running() && done_ && !detector_->last()) {
+            (void)c_->planConnectFlow(std::nullopt);  // MG-2576: consent statement, connect
             openClaude();
+        }
     }
 
-private:
     void onDetected(const qt::LocalDetectResult& r) {
         if (!done_ || !c_) return;
-        if (r.state == qt::DetectState::Found && r.offer) showOffer(*r.offer);
+        // MG-2576 (T012): the steps come from connectFlowSteps for the entry the person used; a found model is offered only
+        // when its server is on this computer (loopback host).
+        std::optional<mg::ai::DetectedLocal> found;
+        if (r.state == qt::DetectState::Found && r.offer)
+            found = mg::ai::DetectedLocal{QUrl(r.offer->model.baseUrl).host().toStdString(), r.offer->model.id.toStdString()};
+        const mg::ai::ConnectFlow plan = c_->planConnectFlow(found);
+        if (plan.localOffer) showOffer(*r.offer);
+        else if (found) openClaude();
         else openClaude(qt::detectStateText(r.state));  // MG-828: say why no local model was offered (RP-178 F1-01)
     }
 
@@ -1212,6 +1350,8 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
     if (!window) return nullptr;
     if (auto* existing = findStudioAiConnection(window)) return existing;
     auto* c = new StudioAiConnection(window, policy, settingsFile, std::move(store), std::move(ask));
+    // MG-2576 (T010): a saved Claude model that the kept list marks retired is announced when the studio opens; nothing is sent.
+    QTimer::singleShot(0, c, [c] { c->askSavedModelOnReopen(); });
     c->installVerbApiRoute();  // MG-3655: the "api" verb route while the Claude API is the chosen AI
     // MG-590 Retry for Claude and MG-591 Test key / Detect run the MG-587 key check and the MG-589 detection.
     if (AiConnectionWiring* wiring = installAiConnectionStatus(window, settingsFile)) {

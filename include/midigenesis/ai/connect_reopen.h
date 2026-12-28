@@ -9,6 +9,7 @@
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/core/json.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -33,7 +34,9 @@ struct ReopenCheck {
 };
 
 // Never sends. Old route when there is no kept list, no saved model, or the kept list does not name the saved model.
-ReopenCheck checkSavedModelOnReopen(const SavedConnection& saved);
+// A model counts as retired when the kept list says so, or when its retirement date there is before today (UTC, from
+// `nowEpoch` in seconds). A missing or unreadable date counts as not stated. A model whose date has passed is never offered.
+ReopenCheck checkSavedModelOnReopen(const SavedConnection& saved, std::int64_t nowEpoch);
 // accept with an offer: the saved model becomes the offer (the pin flag is kept as it was). Otherwise unchanged.
 SavedConnection applyReopenAnswer(SavedConnection saved, const ReopenCheck& check, bool accept);
 
@@ -42,9 +45,12 @@ struct NextStepModel {
     bool allowed = false;
     std::string model;
     std::string reason;  // kSavedModelRetired when held
+    // When held: the no-offer announcement of the reopen check ("The saved Claude model <id> is retired. Nothing was sent.
+    // Connect again to choose a model."), for the studio to show instead of sending (T011).
+    std::string message;
 };
 // Held while the kept list marks the saved model retired; otherwise the saved model (the old route included).
-NextStepModel nextStepModel(const SavedConnection& saved);
+NextStepModel nextStepModel(const SavedConnection& saved, std::int64_t nowEpoch);
 
 enum class ConnectEntry { FileConnectAi, SettingsAiSection };
 std::string connectEntryName(ConnectEntry e);  // file_connect_ai | settings_ai_section
@@ -59,6 +65,12 @@ struct ConnectFlow {
 };
 // The same steps for both entries; the consent statement first; a local offer only when isLoopbackHost(host).
 ConnectFlow connectFlowSteps(ConnectEntry entry, const std::optional<DetectedLocal>& detected);
+
+// T012: the model list kept with the saved settings (providers/claude/keptModelList). Only the fields the reopen check and
+// selectNewestOpus read: id, display_name, created_epoch, lifecycle, retires_at (as given), line, line_known, list_index. Entries without a usable
+// id are skipped; a value that is not an array gives an empty list.
+Json keptModelsToJson(const std::vector<ListedClaudeModel>& models);
+std::vector<ListedClaudeModel> keptModelsFromJson(const Json& j);
 
 Json reopenCheckToJson(const ReopenCheck& c);   // state, announcement, requests_sent, offered_model
 Json connectFlowToJson(const ConnectFlow& f);   // entry, steps, local_offer (null or {host, model})

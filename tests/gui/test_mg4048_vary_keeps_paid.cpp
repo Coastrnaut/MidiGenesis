@@ -327,6 +327,7 @@ void TestMg4048VaryKeepsPaid::secondReplyEnds(SecondReply kind) {
     auto w = std::make_unique<MainWindow>(opts(d, store));
     StudioAiConnection* conn = findStudioAiConnection(w.get());
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
     conn->setModelsPortFactory([models] { return models; });
     w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
@@ -418,6 +419,7 @@ void TestMg4048VaryKeepsPaid::fencedSecondReplyRead() {
     auto w = std::make_unique<MainWindow>(opts(d, store));
     StudioAiConnection* conn = findStudioAiConnection(w.get());
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
     conn->setModelsPortFactory([models] { return models; });
     w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
@@ -481,6 +483,7 @@ void TestMg4048VaryKeepsPaid::everyAction(bool local) {
     auto w = std::make_unique<MainWindow>(opts(d, store));
     StudioAiConnection* conn = findStudioAiConnection(w.get());
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({static_cast<int>(lm.server.serverPort())});
     conn->setModelsPortFactory([models] { return models; });
     w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
@@ -563,6 +566,7 @@ void TestMg4048VaryKeepsPaid::varyKeepsPaidAnswers() {
     auto w = std::make_unique<MainWindow>(opts(d, store));
     StudioAiConnection* conn = findStudioAiConnection(w.get());
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
     conn->setModelsPortFactory([models] { return models; });
     w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {

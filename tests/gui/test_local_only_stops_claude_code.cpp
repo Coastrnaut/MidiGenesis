@@ -597,6 +597,7 @@ private slots:
         StudioAiConnection* conn = findStudioAiConnection(s.w.get());
         auto* page = s.w->findChild<FactoryRunPage*>();
         QVERIFY(conn && page && page->routeResolver());
+        conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         conn->setDetectRunner([](const LocalDetectOptions& o, const std::atomic<bool>&) {  // scripted: no socket
             LocalModelOffer offer;
             offer.model.id = offer.model.displayName = QStringLiteral("test-local");

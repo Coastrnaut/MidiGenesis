@@ -9,6 +9,12 @@
 #include <QString>
 #include <QStringList>
 
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+#include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/result.h"
@@ -82,6 +88,10 @@ struct ProviderSettings {
     // and Credential Manager precedence. Persisted as providers/claude/keyRingLabel. A stored text that is no label is
     // loaded as it is, so that the connect refuses it (connect.ring_label_invalid) instead of using another key.
     QString keyRingLabel;
+    // MG-2576: the provider's model list kept at the last connect (providers/claude/keptModelList, JSON). false/empty for
+    // settings written before MG-2576: the reopen check then takes the old route. Never holds key or account text.
+    bool claudeHasKeptList = false;
+    std::vector<mg::ai::ListedClaudeModel> claudeKeptModels;
 };
 inline constexpr int kMaxKeyFilePathLength = 1024;
 // Trimmed path, at most 1024 characters and free of key-like text; otherwise empty.
@@ -111,6 +121,17 @@ struct ProviderMigrationReport {
 // and providers/* (key name containing key/token/secret/password, or a value redactSecrets() recognises); a valid
 // one is first written to `store` under `target` when the store has no key there yet.
 ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* store, const QString& target);
+
+// MG-2576: the saved Claude connection the reopen check and the next AI step read (model, pin, kept list).
+mg::ai::SavedConnection savedConnectionOf(const ProviderSettings& p);
+// MG-2576 (T011): empty when the next Claude step may use the saved model; otherwise the hold text and its reason
+// (connect.saved_model_retired) while the kept list marks the saved model retired. Offline and local settings: empty.
+QString savedModelHold(const ProviderSettings& p);
+// The time (UTC seconds) the two checks above compare retirement dates with; tests set a later one.
+std::int64_t savedModelClock();
+void setSavedModelClockForTests(std::optional<std::int64_t> epochSeconds);
+// Replaces only the kept model list (a check of the key read a new one). The saved model and every other setting stay.
+void saveKeptModelList(QSettings& s, const std::vector<mg::ai::ListedClaudeModel>& models);
 
 mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p);
 QString describeCapabilities(const mg::ai::ProviderCapabilities& c);  // human-readable summary

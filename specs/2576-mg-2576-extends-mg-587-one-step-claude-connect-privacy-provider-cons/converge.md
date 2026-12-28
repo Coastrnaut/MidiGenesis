@@ -28,3 +28,47 @@ slot 8 split that is not in this commit.
 
 Gaps: 8 (FR-001..FR-005, SC-001..SC-003 not reached from any product entry point). First gap: decisions are test-only;
 the slot 8 window split is absent.
+
+# Converge record 2: MG-2576
+
+- Date: 2026-12-25
+- Commit: cebc399231 (code as committed; read from HEAD)
+- Reader: slot-4 agent (built T010-T013), speckit-converge
+- Outcome: **1 gap (MEDIUM, partial)**, appended as T014
+
+| Item | (a) caller from a product entry point | (b) registered gate test | Verdict |
+|---|---|---|---|
+| FR-001 reopen check, announcement, 0 requests, offer | installStudioAiConnection -> QTimer -> StudioAiConnection::askSavedModelOnReopen (question box savedModelRetiredQuestion) | backlog.r8_303.ac03_studio_reopen_holds_retired_model (reopenAnnounces) | met |
+| FR-002 old route | savedModelCheck / savedModelHold over settings without providers/claude/keptModelList | ac03 (oldRoute) | met |
+| FR-003 accept/decline, next step held | StudioAiConnection::route and ::build, ModelManager::providerGateReason (so claudeConfig, MainWindow and Provider Studio sends) through qt::savedModelHold -> nextStepModel; answerSavedModelCheck on Yes | ac03 (reopenAnnounces: route, songConnection, peek, Models gate; Yes uses claude-opus-new) | met |
+| Kept list written at connect | ClaudeConnector::commit -> ClaudeConnectCommitPort::keepModelList -> StudioConnectCommitPort::applyProfile | ac03 (keptAtConnect) | met |
+| FR-004 one flow, both entries | StudioShell::connectAi(entry) from File > Connect AI and the settings AI section button aiConnectAi; StudioConnectionFlow plans with connectFlowSteps | backlog.r8_303.ac04_studio_connect_entries | partial: the window shows the local offer before the consent statement (T014) |
+| FR-005 loopback-only offer | StudioConnectionFlow::onDetected shows the offer only when the plan has localOffer | ac04 (remote host: no offer dialog) | met |
+| FR-006 / SC-004 plants | core plants in mg2576_connect_reopen_check; studio plants p1-p5 in C:/GIT/MidiGenesis-tmp/spec-handover/mg-2576/ | ac01..ac04 | met |
+
+Person-visible text (owner wording): there is no new sentence. The reopen question and the held-step reason use the existing
+announcement texts of connect_reopen.cpp, and the held reason adds the code "(connect.saved_model_retired)". The settings
+AI section's new button reuses the File menu item's text "Conn&ect AI..." and its status tip. The question box title "Connect AI"
+reuses the menu item's words. T014 needs a new consent sentence, which is owner wording.
+
+# Converge record 3: MG-2576
+
+- Date: 2026-12-25 (after the usage pause)
+- Commit: 4b3542bc9b
+- Outcome: **no new gap**; the one open item is still T014 (FR-004/US2-AC1/SC-003, partial, MEDIUM). tasks.md is unchanged.
+- Checked again at HEAD: qt::savedModelHold in StudioAiConnection::route/build and ModelManager::providerGateReason (every
+  Claude send through claudeConfig), the reopen question from installStudioAiConnection, ClaudeConnector::commit ->
+  keepModelList, StudioConnectionFlow planned by connectFlowSteps for both entries, and the settings AI section button aiConnectAi.
+- Evidence: backlog.r8_303.ac01..ac04 green in the targeted run (292 of 292,
+  C:/GIT/MidiGenesis-tmp/spec-handover/mg-2576/logs/final-ctest.log). Studio plants p1-p5 are each red alone and green after
+  (logs/p*-red.log, logs/green-after-plants.log).
+- T014 stays open. It needs a new consent sentence shown before the local offer (owner wording), and that extra dialog
+  changes the walked order of the existing connect-flow tests (r6_connect_flow, test_local_offer_asks_first), so it is left
+  for the owner's wording instead of being written here.
+
+
+## Lead decision 2026-12-25 (reversible)
+
+The settings AI section button `aiConnectAi` was taken out: its text "nothing is sent until you agree" is not true while the
+connect flow looks for a local model server before any statement is shown. FR-004 and SC-003 are therefore met for File >
+Connect AI only; T014 (owner question) and T015 (the button) are open. MG-2576 is not converged until both are done.

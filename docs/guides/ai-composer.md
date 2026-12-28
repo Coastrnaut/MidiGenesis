@@ -46,8 +46,9 @@ the keyboard alone.
   key sends nothing. MidiGenesis lists the models the key can use, picks the newest Opus model (or the model you
   pinned in AI settings), stores the key in Windows Credential Manager, records your consent and shows
   "Connected: <model>". If storing fails, everything is rolled back. Errors never repeat the key.
-- **A local model (LM Studio).** Start the LM Studio server with a chat model loaded. After you accept AI on the start
-  screen, or when you open **AI settings**, MidiGenesis looks for LM Studio on this computer only (`127.0.0.1`, port
+- **A local model (LM Studio).** Start the LM Studio server with a chat model loaded. **File > Connect AI...** and
+  the start screen first ask whether to look for a local model; nothing is contacted until you choose **Allow**. After that,
+  or when you open **AI settings**, MidiGenesis looks for LM Studio on this computer only (`127.0.0.1`, port
   1234 or your configured local port) and offers "Use local model <name>" with its context length and derived limits.
   Detection sends nothing to the model, and nothing changes until you confirm. A server on this computer needs no
   consent and no key.

@@ -75,6 +75,8 @@ public:
     Status applyProfile(const mg::ai::ListedClaudeModel& model) override;
     void rollback() override;
     std::vector<std::string> notices() const override;
+    // MG-2576: applyProfile writes this list with the settings (providers/claude/keptModelList) for the reopen check.
+    void keepModelList(const std::vector<mg::ai::ListedClaudeModel>& models) override;
     std::string pinnedModel() const override;  // providers/claude/pinnedModel of the settings file (empty = newest Opus)
     QString settingsFile() const { return settingsFile_; }
     // MG-588: notices from the last applyProfile (saved overrides that did not fit the new model and were reset).
@@ -95,6 +97,7 @@ private:
     std::map<QString, QVariant> previousSettings_;   // providers/, network/, providerProfiles/ keys
     bool settingsWritten_ = false;
     QStringList lastNotices_;
+    std::optional<std::vector<mg::ai::ListedClaudeModel>> keptModels_;  // MG-2576: the list of this connect
 };
 
 // The settings keys a connect may change (prefixes); used for the snapshot and by tests.
