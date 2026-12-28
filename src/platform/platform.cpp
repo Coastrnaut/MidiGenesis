@@ -296,7 +296,10 @@ std::string withSystem(std::string message, const std::string& sys) {
 }
 
 // MG-4970: the temporary files `.<name>.<this computer's mark>.<pid>-<n>.tmp` of earlier saves of `target` that were stopped
-// inside their write. Only plain files of exactly that name, of a process known gone and not this one; every error is ignored.
+// inside their write. Only plain files of exactly that name, of a process known gone and not this one, and at least 7 days old: a
+// save stopped right before its rename leaves the newest bytes only there. Every error is ignored.
+constexpr auto kKeepStoppedSave = std::chrono::hours(7 * 24);
+
 void clearStoppedSaves(const std::filesystem::path& target) {
     namespace fs = std::filesystem;
     const std::string mark = computerMark();
@@ -318,6 +321,8 @@ void clearStoppedSaves(const std::filesystem::path& target) {
         if (dash == std::string::npos || !digits(mid.substr(0, dash)) || !digits(mid.substr(dash + 1))) continue;
         std::error_code sec;
         if (!fs::is_regular_file(fs::symlink_status(it->path(), sec))) continue;
+        const auto written = fs::last_write_time(it->path(), sec);
+        if (sec || written > fs::file_time_type::clock::now() - kKeepStoppedSave) continue;
         const long long pid = std::stoll(mid.substr(0, dash));
         if (pid != self && processKnownGone(pid)) stale.push_back(it->path());
     }
@@ -335,18 +340,27 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
     const fs::path name = target.filename();
     if (name.empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
     clearStoppedSaves(target);
-    fs::path tmpName = ".";
-    tmpName += name;
-    if (const std::string mark = computerMark(); !mark.empty()) tmpName += "." + mark;  // MG-4970
-    tmpName += "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
-    const fs::path tmp = target.parent_path() / tmpName;
+    const std::string ending = "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
+    const auto temporary = [&](const std::string& mark) {
+        fs::path n = ".";
+        n += name;
+        n += mark + ending;
+        return target.parent_path() / n;
+    };
+    const std::string mark = computerMark();
+    fs::path tmp = temporary(mark.empty() ? mark : "." + mark);  // MG-4970
     const auto discard = [&tmp]() {
         std::error_code ec;
         fs::remove(tmp, ec);
     };
 
     std::string sys;
-    switch (detail::writeNewFileDurably(tmp, bytes, options.failAt, sys)) {
+    int step = detail::writeNewFileDurably(tmp, bytes, options.failAt, sys);
+    if (step == 1 && !mark.empty()) {  // MG-4970 FR-006: the mark can make the name too long for the system; the name without it is shorter
+        tmp = temporary({});
+        step = detail::writeNewFileDurably(tmp, bytes, options.failAt, sys);
+    }
+    switch (step) {
         case 0: break;
         case 1: return mg::Status::fail("io.open", withSystem("cannot create a temporary file for '" + where + "'", sys));
         case 2: discard(); return mg::Status::fail("io.write", withSystem("cannot write '" + where + "'", sys));

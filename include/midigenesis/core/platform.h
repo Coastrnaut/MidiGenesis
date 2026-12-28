@@ -124,14 +124,15 @@ mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem
 
 // ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
 // One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<mark>.<pid>-<counter>.tmp`
-// (MG-4970: <mark> is computerMark(); without a mark the name is `.<target name>.<pid>-<counter>.tmp`) in
+// (MG-4970: <mark> is computerMark(); without a mark, or when a name so long can't be created, `.<target name>.<pid>-<counter>.tmp`) in
 // the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
 // copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
 // replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
 // folder). On every failure but io.folder_flush the temporary file is removed and the old target is left as it was.
 // MG-4970: before it writes, it removes the temporary files of earlier saves of the same target that were stopped inside
 // their write on this computer: plain files named exactly `.<target name>.<this mark>.<digits>-<digits>.tmp` whose process
-// id is not this program's and is known gone (processKnownGone). Unmarked names, another computer's mark (a network or
+// id is not this program's and is known gone (processKnownGone), once they are 7 days old: a save stopped right before the
+// replacing leaves the newest bytes only there. Links, unmarked names, another computer's mark (a network or
 // synced folder) and everything else are kept; without a mark nothing is removed; a removal that fails is ignored.
 // Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
 // replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
