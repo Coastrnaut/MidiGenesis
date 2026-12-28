@@ -5,7 +5,6 @@
 #include "mg_test_main.h"
 #include "paid_answer_studio.h"
 
-#include <QLabel>
 #include <QSqlRecord>
 
 using namespace paid_answer;
@@ -72,26 +71,6 @@ void askPlan(Studio& s, std::vector<ai::StructuredResponse> answers, const std::
     QCoreApplication::processEvents();
 }
 
-struct Shown {
-    bool button = false;
-    QString intro, reasons, text;
-};
-// Presses "Show refused plan" as the person does.
-Shown showRefused(Studio& s) {
-    Shown v;
-    auto* panel = s.w->findChild<AiSongFlowPanel*>();
-    auto* button = panel ? panel->findChild<QPushButton*>(QStringLiteral("aiSongRefused")) : nullptr;
-    v.button = button && !button->isHidden() && button->isEnabled();
-    if (!v.button) return v;
-    button->click();
-    QCoreApplication::processEvents();
-    auto* dialog = panel->findChild<QDialog*>(QStringLiteral("refusedPlanDialog"));
-    if (!dialog || !dialog->isVisible()) return v;
-    if (auto* l = dialog->findChild<QLabel*>(QStringLiteral("refusedPlanIntro"))) v.intro = l->text();
-    v.reasons = dialog->findChild<QLabel*>(QStringLiteral("refusedPlanReasons"))->text();
-    v.text = dialog->findChild<QPlainTextEdit*>(QStringLiteral("refusedPlanText"))->toPlainText();
-    return v;
-}
 #define OPENS(shown, words, why)                                         \
     do {                                                                 \
         const Shown open = (shown);                                      \

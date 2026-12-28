@@ -9,6 +9,7 @@
 #include <QDirIterator>
 #include <QDockWidget>
 #include <QFile>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -312,6 +313,28 @@ inline void copyAndSave(const Box& box, const QString& file, const std::string& 
     QFile f(file);
     QVERIFY(f.open(QIODevice::ReadOnly));
     QCOMPARE(f.readAll().toStdString(), words);
+}
+
+// What "Show refused plan" shows (MG-5293).
+struct Shown {
+    bool button = false;
+    QString intro, reasons, text;
+};
+// Presses "Show refused plan" as the person does.
+inline Shown showRefused(Studio& s) {
+    Shown v;
+    auto* panel = s.w->findChild<AiSongFlowPanel*>();
+    auto* button = panel ? panel->findChild<QPushButton*>(QStringLiteral("aiSongRefused")) : nullptr;
+    v.button = button && !button->isHidden() && button->isEnabled();
+    if (!v.button) return v;
+    button->click();
+    QCoreApplication::processEvents();
+    auto* dialog = panel->findChild<QDialog*>(QStringLiteral("refusedPlanDialog"));
+    if (!dialog || !dialog->isVisible()) return v;
+    if (auto* l = dialog->findChild<QLabel*>(QStringLiteral("refusedPlanIntro"))) v.intro = l->text();
+    v.reasons = dialog->findChild<QLabel*>(QStringLiteral("refusedPlanReasons"))->text();
+    v.text = dialog->findChild<QPlainTextEdit*>(QStringLiteral("refusedPlanText"))->toPlainText();
+    return v;
 }
 
 }  // namespace paid_answer
