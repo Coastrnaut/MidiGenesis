@@ -2167,7 +2167,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4965: both buttons that delete transcripts ask first; Enter, Escape, closing and No delete nothing
     # (tests/gui/test_mg4965_transcripts_ask_first.cpp, offscreen, invented transcripts in a fresh temporary folder).
     foreach(_td "all_asks_first;allAsksFirst" "kept_asks_first;keptAsksFirst" "nothing_stored_no_question;nothingStoredNoQuestion"
-                "change_while_open_asks_again;changeWhileOpenAsksAgain" "all_clears_the_kept_count;allClearsTheKeptCount")
+                "change_while_open_asks_again;changeWhileOpenAsksAgain" "all_clears_the_kept_count;allClearsTheKeptCount"
+                "kept_question_reads_well;keptQuestionReadsWell")
         list(GET _td 0 _td_name)
         list(GET _td 1 _td_slot)
         add_test(NAME backlog.mg_4965.${_td_name} COMMAND mg_studio_tests test_mg4965_transcripts_ask_first ${_td_slot})
