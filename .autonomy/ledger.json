@@ -266872,7 +266872,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5266-version-token-before-song-tests",
-      "spec_path": "specs/5266-mg-5266-version-token-before-song-tests",
+      "spec_path": "specs/5266-mg-5266-waiting-edit-proposals",
       "scope": "With an edit waiting, Generate into selected track (extension) and answering a motif took the version token after the song was read; both were repaired in gate 11 without an id and have no test. A search found no further place",
       "acceptance": "AC-1: a test for each of the two places, with an edit waiting, is red on the code before the repair and green now | AC-2: the waiting edit is in the song afterwards and nothing is lost",
       "state": "pending",
@@ -266886,7 +266886,8 @@
       "divergence": null,
       "notes": [
         "reserved 2026-12-28 from the gate-11 repairs; the search for other places found none",
-        "the Mac builds both tests (platform/macos-arm64), outside reading here"
+        "the Mac builds both tests (platform/macos-arm64), outside reading here",
+        "Ledger 2026-12-28 (respec): spec_path set to the folder main holds since gate 12. Not recorded from gate 12: at the gated commit c7e3200f22 tasks.md has 8 open boxes and the checklists 30. (spec_path changed from specs/5266-mg-5266-version-token-before-song-tests to specs/5266-mg-5266-waiting-edit-proposals)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267193,7 +267194,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5278-request-and-correction-one-step",
-      "spec_path": "specs/5278-mg-5278-request-and-correction-one-step",
+      "spec_path": "specs/5278-mg-5278-correction-and-link-together",
       "scope": "Item A4 of MG-4691 (row 456 of the count of the serious rows, lost work): after a stop between storing the request and its correction a repeat can make a second request. No work on MG-4691 exists; the Mac builds this from main",
       "acceptance": "The request and its correction are stored in one step, or a repeat after a stop reuses the open request. After a stop between the two there is at most one request",
       "state": "pending",
@@ -267206,7 +267207,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 (row 456), lost work; item A4 of MG-4691, built by the Mac from main"
+        "reserved 2026-12-28 (row 456), lost work; item A4 of MG-4691, built by the Mac from main",
+        "Ledger 2026-12-28 (respec): spec_path set to the folder main holds since gate 12. Not recorded from gate 12: at the gated commit c7e3200f22 tasks.md has 14 open boxes and the checklists 30. (spec_path changed from specs/5278-mg-5278-request-and-correction-one-step to specs/5278-mg-5278-correction-and-link-together)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267240,7 +267242,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T23:42:10+00:00",
+  "updated_utc": "2026-12-28T23:43:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
