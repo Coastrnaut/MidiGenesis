@@ -11,23 +11,23 @@
 - [ ] CHK001 Does the table say for every kind of answer (full usage, one count, no count, error, no name, unknown price) what is booked? [Completeness, Spec §FR-001]
 - [ ] CHK002 Is it clear for each of the four books which worst case it uses, and why they can differ? [Clarity, Spec §FR-002]
 - [ ] CHK003 Can no reading of the table lead to an amount below the real cost, apart from the closed list? [Consistency, Spec §FR-001, §FR-003]
-- [ ] CHK004 Is it said where the closed list stands, instead of a second list here? [Consistency, Spec §Assumptions]
+- [x] CHK004 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is it said where the closed list stands, instead of a second list here? [Consistency, Spec §Assumptions]
 - [ ] CHK005 Is the case "a cheaper model answers" decided on purpose, with its reason? [Coverage, Spec §US1.5]
 - [ ] CHK006 Is a price that holds only for short prompts covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK007 Is it said that old files stay as they are and are still accepted? [Coverage, Spec §FR-003, §Assumptions]
+- [x] CHK007 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is it said that old files stay as they are and are still accepted? [Coverage, Spec §FR-003, §Assumptions]
 
 - [ ] CHK029 Is it said for a dearer, a cheaper, an unknown and an unnamed answering model whether the run goes on, and why? [Completeness, Spec §FR-024, §Clarifications]
 - [ ] CHK030 Is it clear at which price a single good count of another model is booked? [Clarity, Spec §FR-001]
 
 ## Key ring file
 
-- [ ] CHK008 Are all programs that change the file named, and is each covered? [Completeness, Spec §FR-006]
+- [x] CHK008 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Are all programs that change the file named, and is each covered? [Completeness, Spec §FR-006]
 - [ ] CHK009 Is the longest wait given as a number, with what happens after it for a person and for a paid run? [Clarity, Spec §FR-008]
-- [ ] CHK010 Is it defined which differences show an older copy, and which are a person's normal change? [Clarity, Spec §FR-009, §Clarifications]
-- [ ] CHK011 Are the requirements clear for a key that is removed while its request is under way? [Coverage, Spec §Clarifications]
-- [ ] CHK012 Is it said what holds when an older program writes without the lock, and what can't be prevented? [Assumption, Spec §Assumptions]
-- [ ] CHK013 Is the order of secret and file given for a failure in between? [Exception Flow, Spec §FR-010]
-- [ ] CHK014 Can "nothing is lost" be measured? [Measurability, Spec §SC-002]
+- [x] CHK010 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is it defined which differences show an older copy, and which are a person's normal change? [Clarity, Spec §FR-009, §Clarifications]
+- [x] CHK011 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Are the requirements clear for a key that is removed while its request is under way? [Coverage, Spec §Clarifications]
+- [x] CHK012 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is it said what holds when an older program writes without the lock, and what can't be prevented? [Assumption, Spec §Assumptions]
+- [x] CHK013 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is the order of secret and file given for a failure in between? [Exception Flow, Spec §FR-010]
+- [x] CHK014 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Can "nothing is lost" be measured? [Measurability, Spec §SC-002]
 
 - [ ] CHK031 Is it said where an amount stands that can't be booked on the key, who books it later, and what happens when that fails too? [Exception Flow, Spec §FR-026, §FR-027]
 - [ ] CHK032 Is it said what a spend file of another share does that can't be read or is damaged, and what differs for the run's own share? [Coverage, Spec §FR-028, §Clarifications]
@@ -37,15 +37,15 @@
 
 - [ ] CHK015 Is "safe-looking option" defined well enough that two people make the same list? [Clarity, Spec §Background]
 - [ ] CHK016 Are pairs of options covered, not only single ones? [Coverage, Spec §FR-015]
-- [ ] CHK017 Is it clear which command lines end by a refusal and which may run without a record, and that none of them reads a key? [Consistency, Spec §US3.1, Contract §Which command lines]
-- [ ] CHK018 Is the change for `--preflight yes` against ruling 372 named with its reason? [Conflict, Spec §Clarifications]
+- [x] CHK017 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is it clear which command lines end by a refusal and which may run without a record, and that none of them reads a key? [Consistency, Spec §US3.1, Contract §Which command lines]
+- [x] CHK018 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is the change for `--preflight yes` against ruling 372 named with its reason? [Conflict, Spec §Clarifications]
 - [ ] CHK019 Is it required that the tests' own safety stop can't make the test green? [Measurability, Spec §FR-015]
-- [ ] CHK020 Is a control required that shows that the counters count? [Completeness, Spec §FR-017]
+- [x] CHK020 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is a control required that shows that the counters count? [Completeness, Spec §FR-017]
 
 ## Pause
 
-- [ ] CHK021 Is the reserved amount given for a higher, a lower and an unknown price? [Completeness, Spec §FR-012, §FR-013]
-- [ ] CHK022 Is it said that the pause stays open after a refusal? [Clarity, Spec §FR-013]
+- [x] CHK021 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is the reserved amount given for a higher, a lower and an unknown price? [Completeness, Spec §FR-012, §FR-013]
+- [x] CHK022 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is it said that the pause stays open after a refusal? [Clarity, Spec §FR-013]
 
 ## Without a lock
 
@@ -55,6 +55,6 @@
 
 ## Limits of this work
 
-- [ ] CHK023 Is it unmistakable that passing the tests doesn't lift the ban, and who lifts it? [Clarity, Spec §FR-019]
+- [x] CHK023 (`closeout/judge-5239-spec.md` at 67a2e13183; the text is unchanged since) Is it unmistakable that passing the tests doesn't lift the ban, and who lifts it? [Clarity, Spec §FR-019]
 - [ ] CHK024 Are the planted faults tied to requirements, and is it said that they wait for the owner's yes? [Traceability, Spec §FR-020]
 - [ ] CHK025 Are all new words for the person listed for the owner? [Completeness, Contract §New and changed words]

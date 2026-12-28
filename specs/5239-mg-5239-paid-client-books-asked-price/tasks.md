@@ -18,10 +18,10 @@
 
 **Independent test**: `test_real_validation_budget`
 
-- [ ] T004 [US1] Add the answers "another dearer model", "a cheaper model", "a model without a known price", "a cheap model with a prompt above its price limit", "one good count", "an error that isn't on the closed list" and the run through a key ring to the probe in tests/tools/real_validation.h and tests/tools/real_validation.cpp (test part only)
+- [x] T004 [US1] (`closeout/judge-5239-spec.md`; each answer is a row that ran in `mg5239-run/red3-test.log`, 4bd2f94794) Add the answers "another dearer model", "a cheaper model", "a model without a known price", "a cheap model with a prompt above its price limit", "one good count", "an error that isn't on the closed list" and the run through a key ring to the probe in tests/tools/real_validation.h and tests/tools/real_validation.cpp (test part only)
 - [ ] T005 [US1] Write `booksTheAnsweringModel` in tests/qt/test_real_validation_budget.cpp: each row of FR-001 with the amount worked out by hand, read from the spend file, the journal, the run's limit (`--allowance-usd`) and the key ring file; also `price_unknown` (FR-001, FR-002, FR-004)
 - [ ] T006 [US1] Write `anErrorThatIsNotFreeKeepsItsWorstCase` there: a rate error with another status than 429 keeps the worst case in the journal, a 429 books 0 in the journal and the worst case in the spend file, and the start check accepts both files (FR-003)
-- [ ] T007 [US1] Run the tests of T005 and T006 on the commit with only the tests; keep the red log with its commit
+- [x] T007 [US1] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183, and row by row `mg5239-run/red3-test.log`, 4bd2f94794) Run the tests of T005 and T006 on the commit with only the tests; keep the red log with its commit
 - [ ] T008 [US1] Fill `driverPrices` with every confirmed price without a prompt limit and the asked model's price in tests/tools/real_validation.cpp (research.md R1)
 - [ ] T009 [US1] Write `bookedFor` and use it in `WireGuard::send` for the spend file, the run total and the journal; add `price_unknown` (FR-001 to FR-005)
 - [ ] T010 [US1] Give `journalSettle` the booked amount; 0 only when the kind and the closed list both say so (FR-003)
@@ -32,10 +32,10 @@
 
 **Independent test**: `core.key_ring_file`
 
-- [ ] T011 [US2] Declare `HeldKeyRing`, `holdKeyRing`, `kKeyRingLockWait` (5 seconds) and `KeyRingSession::followFile` in include/midigenesis/ai/key_ring.h with bodies in src/ai/keys/key_ring.cpp that lock nothing yet
+- [x] T011 [US2] (`closeout/judge-5239-spec.md`, at 67a2e13183) Declare `HeldKeyRing`, `holdKeyRing`, `kKeyRingLockWait` (5 seconds) and `KeyRingSession::followFile` in include/midigenesis/ai/key_ring.h with bodies in src/ai/keys/key_ring.cpp that lock nothing yet
 - [ ] T012 [US2] Write tests/ai/multikey/key_ring_file_check.cpp and register `core.key_ring_file` in tests/ai/multikey/multikey.cmake: scenarios 1 to 6 of User Story 2; two threads and two programs with 200 changes each (SC-002); two spellings of one path; a file that doesn't exist yet; a program that ends while it holds the lock (FR-006 to FR-009, FR-011)
-- [ ] T013 [P] [US2] Write tests/cli/studio/keys/key_ring_busy_check.cpp, registered as `cli.mg5239_busy_key_ring`, and add to tests/cli/studio/keys/test_keys_panel.cpp: a busy file changes nothing, leaves no new secret behind and shows the text of the contract; showing the ring doesn't wait (FR-008, FR-010, FR-011)
-- [ ] T014 [US2] Run T012 and T013 on the commit with only the tests; keep the red log
+- [x] T013 [P] [US2] (`closeout/judge-5239-spec.md`, at 67a2e13183; both tests are unchanged since) Write tests/cli/studio/keys/key_ring_busy_check.cpp, registered as `cli.mg5239_busy_key_ring`, and add to tests/cli/studio/keys/test_keys_panel.cpp: a busy file changes nothing, leaves no new secret behind and shows the text of the contract; showing the ring doesn't wait (FR-008, FR-010, FR-011)
+- [x] T014 [US2] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183, and `mg5239-run/red3-test.log`, 4bd2f94794) Run T012 and T013 on the commit with only the tests; keep the red log
 - [ ] T015 [US2] Write the lock, the reading and the comparison in src/ai/keys/key_ring.cpp; each changing action of the session starts with them; a failed step in reserve, settle or credit used up stops the session (FR-006 to FR-009)
 - [ ] T016 [US2] Let `ensureRing` in tests/tools/real_validation.cpp follow the file; a stopped session ends the run with exit 3 (FR-007 to FR-009)
 - [ ] T017 [US2] Hold the file in `keys add`, `caps`, `import`, `remove` and `terms` in src/cli/studio/studio_keys.cpp (FR-006, FR-010)
@@ -48,11 +48,11 @@
 **Independent test**: `test_real_validation_authz`
 
 - [ ] T019 [US3] Write `noSafeLookingOptionReachesAKey` in tests/qt/test_real_validation_authz.cpp: every command, every safe-looking option alone and in pairs, with and without a share, without a record and without practice answers; for each 0 key store reads, 0 key files opened, 0 connections, 0 requests, safety stop not used (FR-014, FR-015, SC-003)
-- [ ] T020 [US3] Write there `everyOptionIsSortedHere`: every option of the program is in the list of safe-looking ones or in the list of the others, and every command is in the table (FR-016); and the control that both counters count (FR-017)
-- [ ] T021 [US3] Change `switchesTakeYesOrNoOnly` there: `--preflight yes` on `resume` and `resolve` ends with 3
-- [ ] T022 [US3] Run T019 to T021 on the commit with only the tests; keep the red log: `--preflight yes` with a share is stopped only by the safety stop
-- [ ] T023 [US3] Let `authorizationGate` in tests/tools/real_validation.cpp ask for a Claude record at `--preflight yes` without practice answers, before anything else can let the run through (FR-014)
-- [ ] T024 [P] [US3] Correct the key check line in docs/lab/engineering/runs/cli-backend-runbook.md: it needs `--authorization`
+- [x] T020 [US3] (`closeout/judge-5239-spec.md`, at 67a2e13183; unchanged since) Write there `everyOptionIsSortedHere`: every option of the program is in the list of safe-looking ones or in the list of the others, and every command is in the table (FR-016); and the control that both counters count (FR-017)
+- [x] T021 [US3] (`closeout/judge-5239-spec.md`, at 67a2e13183; unchanged since) Change `switchesTakeYesOrNoOnly` there: `--preflight yes` on `resume` and `resolve` ends with 3
+- [x] T022 [US3] (`mg5239-run/red3-test.log`, 4bd2f94794: "resume --preflight yes (share): only the safety stop of this test ended it"; the same for `resolve` and `connect`, and with `--dry-run yes` beside it for `fullsong`, `bench`, `aisong` and `production`) Run T019 to T021 on the commit with only the tests; keep the red log: `--preflight yes` with a share is stopped only by the safety stop
+- [x] T023 [US3] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183; unchanged since) Let `authorizationGate` in tests/tools/real_validation.cpp ask for a Claude record at `--preflight yes` without practice answers, before anything else can let the run through (FR-014)
+- [x] T024 [P] [US3] (`closeout/judge-5239-spec.md`, at 67a2e13183; unchanged since) Correct the key check line in docs/lab/engineering/runs/cli-backend-runbook.md: it needs `--authorization`
 
 ## Phase 5: User Story 4 - "Wait and try again" reserves today's price (P2)
 
@@ -60,10 +60,10 @@
 
 **Independent test**: `core.failover_policy_standalone`
 
-- [ ] T025 [US4] Declare `PauseResolution::prices` in include/midigenesis/workspace/provider_pause.h
-- [ ] T026 [US4] Add to tests/core_standalone/failover_policy_check.cpp: price up, price down, stored input dearer, no price, over the limit, a request that never had a price, retained tokens taken over; the pause stays open after each refusal (FR-012, FR-013)
-- [ ] T027 [US4] Run T026 on the commit with only the tests; keep the red log
-- [ ] T028 [US4] Reserve the amount of FR-012 in src/workspace/provider_pause.cpp, refuse with `ws.pause.price`, take over the retained tokens; adapt tests/workspace_qt/test_provider_budget_sqlite.cpp if its request has a price (FR-012, FR-013)
+- [x] T025 [US4] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183; unchanged since) Declare `PauseResolution::prices` in include/midigenesis/workspace/provider_pause.h
+- [x] T026 [US4] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183; unchanged since) Add to tests/core_standalone/failover_policy_check.cpp: price up, price down, stored input dearer, no price, over the limit, a request that never had a price, retained tokens taken over; the pause stays open after each refusal (FR-012, FR-013)
+- [x] T027 [US4] (`closeout/judge-5239-spec.md`; `mg5239-run/red-us34-test.log`, ccea1ae325; again in `mg5239-run/red3-test.log`, 4bd2f94794) Run T026 on the commit with only the tests; keep the red log
+- [x] T028 [US4] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183; unchanged since) Reserve the amount of FR-012 in src/workspace/provider_pause.cpp, refuse with `ws.pause.price`, take over the retained tokens; adapt tests/workspace_qt/test_provider_budget_sqlite.cpp if its request has a price (FR-012, FR-013)
 
 ## Phase 5b: User Story 5 - Without the money lock nothing is sent (P1)
 
@@ -71,11 +71,11 @@
 
 **Independent test**: `test_real_validation_authz`, `test_real_validation_budget`
 
-- [ ] T037 [US5] Declare `testing::setLockThatFails` in tests/tools/real_validation.h: the money lock or the run lock gets a name that no system can make; the client's own paths unchanged
+- [x] T037 [US5] (`closeout/judge-5239-spec.md`, at 67a2e13183; unchanged since) Declare `testing::setLockThatFails` in tests/tools/real_validation.h: the money lock or the run lock gets a name that no system can make; the client's own paths unchanged
 - [ ] T038 [US5] Write `withoutTheMoneyLockNoKeyIsRead` in tests/qt/test_real_validation_authz.cpp: every command that may use Claude, the key check included, with a fitting record; exit 3, the sentence, 0 keys, 0 key files, 0 requests, safety stop not used; the same lines with a good lock reach the safety stop; dry run, offline, local model and giving up go on (FR-021, FR-023, SC-007)
-- [ ] T039 [US5] Write `theMoneyLockFailsInTheMiddle` and `aCorrectionNeedsTheMoneyLock` in tests/qt/test_real_validation_budget.cpp: the second request isn't sent, reserved or booked, and the third neither; the files of a correction keep their bytes, also when only the run lock can't be made; and `moneyLock` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_money_lock`): a whole practice run ends with exit 3 (FR-022, FR-023)
+- [x] T039 [US5] (`closeout/judge-5239-spec.md`, at 67a2e13183; these three are unchanged since) Write `theMoneyLockFailsInTheMiddle` and `aCorrectionNeedsTheMoneyLock` in tests/qt/test_real_validation_budget.cpp: the second request isn't sent, reserved or booked, and the third neither; the files of a correction keep their bytes, also when only the run lock can't be made; and `moneyLock` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_money_lock`): a whole practice run ends with exit 3 (FR-022, FR-023)
 - [ ] T040 [US5] Add to tests/ai/multikey/key_ring_file_check.cpp a key ring file whose lock can't be made: `keyring.lock_failed` and its sentence, nothing changed, the run stops (FR-023)
-- [ ] T041 [US5] Run T038 to T040 on the commit with only the tests; keep the red log
+- [x] T041 [US5] (`closeout/judge-5239-spec.md`; `mg5239-run/red2-test.log`, 67a2e13183; again in `mg5239-run/red3-test.log`, 4bd2f94794) Run T038 to T040 on the commit with only the tests; keep the red log
 - [ ] T042 [US5] In tests/tools/real_validation.cpp let `SpendLock` say whether it holds the lock, ask it at every use, add `spendLockGate` after `authorizationGate`, and tell busy from failed in `RingRunLock` (FR-021 to FR-023)
 
 ## Phase 5c: Ruling 469 - after another model's answer, a missing amount, another share's file (P1)
@@ -89,8 +89,8 @@
 - [ ] T045 [US2] Write `aDearAnswerWhileTheKeyListIsBusy` there: the key list held, and its lock not to be made; the `key_missing` line, the reservation on the key, the text with key and amount and without "nothing was changed"; and `missingAmount` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_missing_amount`): the next run is refused while the list is held, before a key is read, and books the amount afterwards, once, also for another share's line (FR-026, FR-027, FR-029, SC-009)
 - [ ] T046 [US2] Add to tests/ai/multikey/key_ring_file_check.cpp: `setExtraRecord` is called before and after the file is changed, only above the reservation; the texts of a run before and after a request (FR-026, FR-029)
 - [ ] T047 [US2] Write `anotherSharesFileCantBeRead` in tests/qt/test_real_validation_budget.cpp and `damagedShare` in tests/qt/fs/fsc_records.cpp (`fullsong.fsc_damaged_share`): a folder in place of the file, a damaged line, a cut-off last line; nothing sent, file and line named; the dry run says refused; a file that doesn't exist counts as 0 (FR-028)
-- [ ] T048 [US3] In `noSafeLookingOptionReachesAKey` try each line with a share first, so that the dangerous line is the first one seen red (T022)
-- [ ] T049 Run T043 to T048 on the commit with only the tests; keep the red log, its first line names the commit
+- [x] T048 [US3] (`mg5239-run/red3-test.log`, 4bd2f94794: for each of the seven commands the first red line is one with a share) In `noSafeLookingOptionReachesAKey` try each line with a share first, so that the dangerous line is the first one seen red (T022)
+- [x] T049 (`mg5239-run/red3-test.log`, 4bd2f94794: 10 of 45 tests red) Run T043 to T048 on the commit with only the tests; keep the red log, its first line names the commit
 - [ ] T050 [US1] Write `bookAnswer` in include/midigenesis/ai/budget.h and src/ai/keys/budget.cpp and use it in `KeyRolloverProvider::send` and `bookedFor` (FR-001)
 - [ ] T051 [US1] Stop the run in `WireGuard::send` in tests/tools/real_validation.cpp after another model's answer (FR-024, FR-025)
 - [ ] T052 [US2] Write `setExtraRecord` and the texts of a run in src/ai/keys/key_ring.cpp, the two lines in `ensureRing` and `sharesGate` in tests/tools/real_validation.cpp (FR-026, FR-027, FR-029)
