@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
 ## Notes
@@ -39,4 +39,6 @@
 - Added after the second reading, at that reader's wish or by ruling 473: the last sentence of FR-008, the consent sentence in
   FR-012, and FR-014. The reader confirmed "All functional requirements have clear acceptance criteria" with FR-014 in
   `closeout/converge-5234.md`, "Last look at 8717bbf513". "Feature meets measurable outcomes" waits for the gate's product run (SC-005).
+- "Feature meets measurable outcomes" was then confirmed by an outside reader in `closeout/boxes-gate12.md` (read at 6ce317f03b):
+  SC-001 to SC-006 by gate 11 (MG-1807 run 20261228T052659Z), SC-007 by governance.gate_build_manifest in `slot4-next/5234-ownA4.log` (8717bbf513).
 - Program, option and test names (`--profile`, `studio.startup`) are public names of the product, not implementation details.
