@@ -1222,9 +1222,24 @@ QString ProviderStudio::deletionQuestion(bool all, int retentionDays) const {
     const auto plan = qt::TranscriptStore(transcriptDir_, all ? 0 : retentionDays, qt::defaultPrivacyPolicy())  // 0 days: every entry counts
                           .planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
     if (plan.filesDeleted + plan.filesShortened == 0) return {};
-    // Sentences the program already has: the transcripts window's for "all", the one for a changed setting for the kept ones.
-    return all ? tr("Delete all %1 transcripts? The music, its history, candidates and the audit records are kept.").arg(plan.entriesRemoved)
-               : retentionQuestion(retentionDays, plan);
+    if (all)
+        return tr("Delete all %1 stored transcripts? MidiGenesis can't bring them back. The music, its history, candidates and the audit "
+                  "records are kept.").arg(plan.entriesRemoved);
+    const QString folder = QDir::toNativeSeparators(transcriptDir_);
+    const auto files = [](int n) { return n == 1 ? tr("1 file") : tr("%1 files").arg(n); };
+    const auto are = [](int n) { return n == 1 ? tr("is") : tr("are"); };
+    const bool one = plan.entriesRemoved == 1;
+    const QString first = localDate(plan.oldestRemoved), last = localDate(plan.newestRemoved);
+    QString text = one ? tr("Delete 1 kept transcript entry now? ") : tr("Delete %1 kept transcript entries now? ").arg(plan.entriesRemoved);
+    if (plan.filesDeleted == 0) {
+        text += tr("%1 in %2 %3 shortened. ").arg(files(plan.filesShortened), folder, are(plan.filesShortened));
+    } else {
+        text += tr("%1 in %2 %3 deleted").arg(files(plan.filesDeleted), folder, are(plan.filesDeleted));
+        if (plan.filesShortened > 0) text += tr(" and %1 %2 shortened").arg(plan.filesShortened).arg(are(plan.filesShortened));
+        text += tr(". ");
+    }
+    text += (one ? tr("The entry is") : tr("The entries are")) + (first == last ? tr(" dated %1. ").arg(first) : tr(" dated %1 to %2. ").arg(first, last));
+    return text + (one ? tr("MidiGenesis can't bring it back. ") : tr("MidiGenesis can't bring them back. ")) + tr("Musical work is not touched.");
 }
 
 qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
@@ -1242,9 +1257,14 @@ qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
 int ProviderStudio::deleteAllTranscripts() {
     if (!agreedToDelete([this] { return deletionQuestion(true, 0); })) return 0;
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
+    const auto entries = [this] {  // counted as the question counts them
+        return qt::TranscriptStore(transcriptDir_, 0, qt::defaultPrivacyPolicy()).planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc()).entriesRemoved;
+    };
+    const int before = entries();
     const int n = store.deleteAll();
     // MG-4173: name what stays: studio transcripts that could not be deleted, and files that are not studio transcripts.
-    QString note = tr("%1 transcript file(s) deleted.").arg(n);
+    const int gone = before - entries();
+    QString note = gone == 1 ? tr("1 stored transcript deleted.") : tr("%1 stored transcripts deleted.").arg(gone);
     QStringList stuck;
     for (const auto& id : store.sessions()) stuck << id + ".json";
     const auto rest = store.planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());

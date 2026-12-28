@@ -231,7 +231,7 @@ void TestMg2576RetiredModelStudio::keptAtConnect() {
 void TestMg2576RetiredModelStudio::reopenAnnounces() {
     Folder f;
     f.saveRetired(true);
-    const QString announcement = QStringLiteral("The saved Claude model claude-opus-old is retired. Nothing was sent. Use claude-opus-new instead?");
+    const QString announcement = QStringLiteral("The saved Claude model claude-opus-old is retired, so it won't be used. Use claude-opus-new instead?");
     {
         const auto t0 = qt::transportCounters();
         auto w = f.open();
@@ -248,7 +248,7 @@ void TestMg2576RetiredModelStudio::reopenAnnounces() {
         const auto route = c->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("an AI song"));
         QVERIFY(!route.provider);
         QVERIFY2(route.unavailable.contains(kHeld), qPrintable(route.unavailable));
-        QVERIFY(route.unavailable.startsWith(QStringLiteral("The saved Claude model claude-opus-old is retired. Nothing was sent.")));
+        QVERIFY(route.unavailable.startsWith(QStringLiteral("The saved Claude model claude-opus-old is retired, so it isn't used. Nothing was sent.")));
         QVERIFY(!c->songConnection().provider);
         QVERIFY(!c->peek(qt::ProviderEntryPoint::StudioComposeClaude).provider);
         QVERIFY(w->models());
@@ -300,7 +300,7 @@ void TestMg2576RetiredModelStudio::datedModel() {
     QVERIFY(w);
     QMessageBox* q = retiredQuestion(w.get());
     QVERIFY2(q, "no warning although the model's date has passed");
-    QCOMPARE(q->text(), QStringLiteral("The saved Claude model claude-opus-dated was due to retire on 2031-03-01. Nothing was sent. Use claude-opus-next instead?"));
+    QCOMPARE(q->text(), QStringLiteral("The saved Claude model claude-opus-dated was due to retire on 2031-03-01, so it won't be used. Use claude-opus-next instead?"));
     q->button(QMessageBox::No)->click();
     QTest::qWait(50);
     QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
@@ -336,7 +336,7 @@ void TestMg2576RetiredModelStudio::answerNotSaved() {
     const QString text = said ? said->text() : QString();
     if (said) said->accept();
     QVERIFY(QFile::setPermissions(f.settingsFile(), before));
-    QCOMPARE(text, QStringLiteral("Your answer could not be saved. The saved Claude model is claude-opus-dated. Nothing was sent."));
+    QCOMPARE(text, QStringLiteral("Your choice could not be saved, so the saved Claude model is still claude-opus-dated. Nothing was sent."));
     QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
     QVERIFY2(qt::savedModelHold(f.load()).contains(kHeld), "the next step is not held although the answer was not saved");
 }
@@ -418,7 +418,8 @@ void TestMg2576RetiredModelStudio::asksBeforeTheLook() {
                 for (auto* b : w->findChildren<QMessageBox*>(QStringLiteral("localLookQuestion")))
                     if (b->isVisible()) box = b;
                 QVERIFY2(box, "the person is not asked before the look");
-                QVERIFY(box->text().contains(QStringLiteral("127.0.0.1")));
+                QCOMPARE(box->text(), QStringLiteral("Look for an AI model that runs on this computer? Only this computer is checked, and nothing is contacted until "
+                                                      "you choose Allow. Allow covers this look only."));
                 auto* allow = box->findChild<QPushButton*>(QStringLiteral("localLookAllow"));
                 auto* deny = box->findChild<QPushButton*>(QStringLiteral("localLookDeny"));
                 QVERIFY(allow && deny);

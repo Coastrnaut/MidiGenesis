@@ -29,7 +29,7 @@ bool datePassed(const ListedClaudeModel& m, std::int64_t nowEpoch) { return m.re
 bool isRetired(const ListedClaudeModel& m, std::int64_t nowEpoch) { return m.lifecycle == "retired" || datePassed(m, nowEpoch); }
 std::string retiredHead(const ListedClaudeModel& m) {
     const std::string what = m.lifecycle == "retired" ? " is retired" : " was due to retire on " + utcDateOf(m.retiresEpoch);
-    return "The saved Claude model " + m.id + what + ". Nothing was sent. ";
+    return "The saved Claude model " + m.id + what;
 }
 }  // namespace
 
@@ -44,7 +44,7 @@ ReopenCheck checkSavedModelOnReopen(const SavedConnection& saved, std::int64_t n
     std::vector<ListedClaudeModel> usable = saved.keptModels;
     usable.erase(std::remove_if(usable.begin(), usable.end(), [&](const auto& m) { return isRetired(m, nowEpoch); }), usable.end());
     const ModelSelection offer = selectNewestOpus(usable);
-    const std::string head = retiredHead(*kept);
+    const std::string head = retiredHead(*kept) + ", so it won't be used. ";
     if (offer.found) {
         c.state = ReopenState::RetiredOffer;
         c.offeredModel = offer.model.id;
@@ -67,7 +67,7 @@ NextStepModel nextStepModel(const SavedConnection& saved, std::int64_t nowEpoch)
     const ListedClaudeModel* kept = findKept(saved);
     if (kept && isRetired(*kept, nowEpoch)) {
         n.reason = kSavedModelRetired;
-        n.message = retiredHead(*kept) + "Connect again to choose a model.";
+        n.message = retiredHead(*kept) + ", so it isn't used. Nothing was sent. Connect again to choose a model.";
         return n;
     }
     n.allowed = true;

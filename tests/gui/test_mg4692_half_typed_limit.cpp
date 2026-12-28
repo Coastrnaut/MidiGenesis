@@ -221,7 +221,7 @@ private slots:
             QCOMPARE(s.server.requests.size(), qsizetype(halfTyped ? 0 : 1));  // the finished limit is the control: it goes out once
             if (!halfTyped) continue;
             QCOMPARE(batchNote->text(), offer);
-            QCOMPARE(studioNote(s), n1(half, "Max cost", field->locale().toString(kOld, 'f', 4)));
+            QCOMPARE(studioNote(s), n1(half, "Max cost", "5"));
             QVERIFY(stored(s) == before);
             QCOMPARE(valueOf(field), kOld);
         }
@@ -236,16 +236,17 @@ private slots:
         QCOMPARE(studioNote(s).split('\n').size(), 2);
     }
     void refusalIsNamed() {
-        for (const double old : {kOld, 0.0}) {
+        for (const double old : {kOld, 0.25, 0.0}) {
             StudioWindow s;
             s.open(limited(old));
             if (QTest::currentTestFailed()) return;
             auto* page = s.w->providerStudio();
+            QCOMPARE(note(s.w->models(), "providerLimitsRefused")->accessibleName(), note(page, "studioLimitsRefused")->accessibleName());
             auto* field = find(s, kFields[2]);
             field->setFocus();
             put(field, "-");
             end(field, End::Tab);
-            const QString value = old == 0 ? QStringLiteral("no limit") : field->locale().toString(old, 'f', 4);
+            const QString value = old == 0 ? QStringLiteral("no limit") : old == kOld ? QStringLiteral("5") : "0" + QString(field->locale().decimalPoint()) + "25";
             QCOMPARE(studioNote(s), n1("-", "Max cost", value));
             QCOMPARE(note(page, "studioLimitsRefused")->accessibleDescription(), n1("-", "Max cost", value));
             QCOMPARE(s.w->focusWidget(), static_cast<QWidget*>(field));

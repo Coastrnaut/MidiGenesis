@@ -95,19 +95,19 @@ docs                                           the guide's lines about a stopped
 ## Wording for the owner (not approved yet)
 
 1. In every save that fails so: "another program has it open" (instead of Windows' "Access is denied").
-2. While a batch waits, once after 5 seconds, in the command line and in the window: "Another program has <path>\runner.lock open. No song starts until it is free." Damaged: "<path>\runner.lock can't be read. No song starts until it can." Reserved: "Another runner may be taking this folder. No song starts until that is clear." Another reason: "<path>\runner.lock can't be written. No song starts until it can."
-3. "The batch stopped: another program has had <path>\runner.lock open for N seconds. No further song was started; the songs so far are saved. Start the run again when the file is free."
-   - Damaged: "The batch stopped: <path>\runner.lock can't be read since N seconds. No further song was started; the songs so far are saved. Check that no other batch runs in this folder, delete the file, then start the run again."
+2. While a batch waits, once after 5 seconds, in the command line and in the window: "Another program has <path>\runner.lock open. No song starts until it is free." When no hold was seen, for example after standby: "<path>\runner.lock can't be used at the moment. No song starts until it is free." Damaged: "<path>\runner.lock is damaged and can't be read. No song starts until it can." Reserved: "Another runner may be taking this folder. No song starts until that is clear." Another reason: "<path>\runner.lock can't be written. No song starts until it can."
+3. "The batch stopped: <path>\runner.lock could not be renewed for N seconds, because another program has it open. No further song was started; the songs so far are saved. Start the run again when the file is free."
+   - Damaged: "The batch stopped: <path>\runner.lock is damaged and could not be read for N seconds. No further song was started; the songs so far are saved. Check that no other batch runs in this folder, delete the file, then start the run again."
    - Reserved: "The batch stopped: for N seconds another runner seemed to be taking this folder (<path>\runner.lock.claim). No further song was started; the songs so far are saved. Start the run again in two minutes."
-   - Another reason: "The batch stopped: <path>\runner.lock could not be written for N seconds (<reason>). No further song was started; the songs so far are saved."
+   - Another reason: "The batch stopped: <path>\runner.lock could not be written for N seconds (<reason>). No further song was started; the songs so far are saved. Start the run again when that is solved."
 4. "<path>\runner.lock is gone; no further song was started. Start the run again."
 5. "the record could not be rewritten: cannot replace '<path>\record.json': another program has it open. Claude's answer is saved and won't be sent for again. Start the run again when the file is free." (the last two sentences only when that is so)
 6. Backup and restore: "... could not be finished: another program has <file name> open". Upgrade copy: the same, and "your song is unchanged" as today's sentence around it says.
-7. "cell N: another runner has already started this song in this folder; it isn't sent a second time. Don't rerun it until that run has ended."
-8. "<path>\consent.json can't be read, because another program has it open; nothing was sent. Start the run again when the file is free."
-9. In a song's own record: "the runner's lock could not be checked before this song started; nothing was sent". At the end of the run then also: "Cell N was booked and not sent; it is sent only by factory rerun --cell N."
+7. "cell N: this song has already been started, by another runner or by an earlier run; it isn't sent a second time. Don't rerun it until that run has ended."
+8. "<path>\consent.json can't be opened now, because another program has it open; nothing was sent. Start the run again when the file is free."
+9. In a song's own record: "the runner's lock could not be checked before this song started; nothing was sent". At the end of the run then also: "Song N was not sent. Make it with Rerun, or with factory rerun --cell N."
 10. The log, while waiting: "It can't be told whether the next song was started before: <path>\events.log can't be read. No song starts until it can." At the end: "The batch stopped: for N seconds it could not be told whether the next song was started before, because <path>\events.log can't be read. No further song was started; the songs so far are saved. Start the run again when the file is free."
-11. At a Start: "<path>\runner.lock can't be read, because another program has it open; nothing was sent. Start the run again when the file is free."
+11. At a Start: "<path>\runner.lock can't be opened now, because another program has it open; nothing was sent. Start the run again when the file is free."
 
 ## Risks
 

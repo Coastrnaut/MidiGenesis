@@ -2644,8 +2644,11 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
     // MG-5022: a paid answer that is only in memory would be gone with the old run, and paid for once more.
     if (unsavedAnswers() > 0 && !saveUnsavedAnswers())
-        return refuse(tr("Not resumed: %n change(s) of the last AI answer are not saved in the song yet. Approve or reject them, or resume when "
-                         "the song can be saved. Nothing was sent.", nullptr, unsavedAnswers()));
+        return refuse(unsavedAnswers() == 1
+                          ? tr("Not resumed: 1 change of the last AI answer is not saved in the song yet. Approve or reject it, or resume when the song "
+                               "can be saved. Nothing was sent.")
+                          : tr("Not resumed: %1 changes of the last AI answer are not saved in the song yet. Approve or reject them, or resume when "
+                               "the song can be saved. Nothing was sent.").arg(unsavedAnswers()));
     if (!info.decisions.empty() && !loopPrompter_)
         return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
     if (resume_ && resume_->params.useProvider)  // MG-4338: before the person decides about the turns
@@ -2924,7 +2927,7 @@ void ComposerSessionPanel::build() {
         svc_->setLoopDecisionPrompter([](const ComposerSessionService::LoopDecision& d) {
             QMessageBox box(QMessageBox::Warning, tr("Answer lost"),
                             (d.noAnswer ? tr("Turn %1 of %2 was sent, but no answer came. It may already have been charged.\n\n")
-                                        : tr("Turn %1 of %2 was sent, but its answer was not saved. It may already have been charged. A change made from it may be in the list.\n\n"))
+                                        : tr("Turn %1 of %2 was sent, but its answer was not saved. It may already have been charged. A change made from it may already be waiting in the list of changes.\n\n"))
                                     .arg(d.turn)
                                     .arg(d.role.isEmpty() ? tr("a role") : d.role) +
                             (d.noCallsLeft ? tr("This run has no calls left, so the turn can't be sent again. ")

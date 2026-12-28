@@ -153,7 +153,7 @@ Result<StudioProfile> openStudioProfile(const QString& folder) {
     const std::vector<fs::path> persons = personsPlaces();
     for (const QString& place : places) {
         const auto real = resolved(toPath(place));
-        if (!real) return refused("profile.folder", p.folder, QStringLiteral("it cannot be found out where it leads"));
+        if (!real) return refused("profile.folder", p.folder, QStringLiteral("MidiGenesis can't tell where this folder leads"));
         for (const fs::path& own : persons)
             if (overlap(*real, own)) return refused("profile.persons_place", p.folder, QStringLiteral("it holds or lies in a folder where the studio keeps your own things"));
     }

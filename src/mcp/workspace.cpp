@@ -622,8 +622,9 @@ Result<SongState> WorkspaceSessions::commitSong(const std::string& sessionId, co
         const std::string headToken = head.value().token.str();
         if (p->second.baseToken != headToken)
             // Owner wording (MG-4670 FR-002, draft).
-            return Error{"ws.service.stale", "proposal " + proposalId + " was prepared on " + p->second.baseToken + " but the song is at " +
-                                                 headToken + "; prepare the change again with workspace.revise_song; nothing was stored"};
+            return Error{"ws.service.stale", "The song has changed since this change was prepared. Storing it would undo the newer changes, so nothing was "
+                                             "stored. Read the song again and make the change on the current version (workspace.open_song, then "
+                                             "workspace.revise_song). Change " + proposalId + ", made on " + p->second.baseToken + "; the song is at " + headToken + "."};
     }
     ws::ChangeRequest req;
     req.branch = kSongBranch;

@@ -33,6 +33,8 @@ using namespace mg::gui;
 namespace {
 const QString kWhy = QStringLiteral("the region locks of this song cannot be read, so nobody can tell what is protected");
 const QString kOut = QStringLiteral("Remove them in the Region locks panel, or go back to a version whose locks can be read, then ");
+const QString kNotAsked = QStringLiteral("Not asked: the song's region locks can't be read, so nobody can tell what is protected. Nothing was sent. Remove "
+                                         "those locks in the Region locks panel, or go back to a version whose locks can be read, then ask again.");
 const std::string kNoPlan = "MGL 1\nthis is not a plan\n";
 
 class NoKeys : public qt::CredentialStore {
@@ -149,7 +151,7 @@ void TestMg4362UnreadableLocks::notAsked() {
     Page p(std::make_shared<Mock>(0, std::vector<ai::StructuredResponse>{answer(examplePlan())}));
     QVERIFY(p.breakLocks());
     QVERIFY(!p.flow->askForPlan());
-    QCOMPARE(p.flow->statusText(), "Not asked: " + kWhy + ". Nothing was sent. " + kOut + "ask again.");
+    QCOMPARE(p.flow->statusText(), kNotAsked);
     QCOMPARE(p.mock->calls(), 0);
 
     // The way out works.
@@ -221,7 +223,7 @@ void TestMg4362UnreadableLocks::notAskedAgain() {
     QVERIFY(p.breakLocks());
     p.mock->go = true;
     p.finish();
-    QCOMPARE(p.flow->statusText(), "Not asked: " + kWhy + ". Nothing was sent. " + kOut + "ask again.");
+    QCOMPARE(p.flow->statusText(), kNotAsked);
     QCOMPARE(p.mock->calls(), 0);
 }
 

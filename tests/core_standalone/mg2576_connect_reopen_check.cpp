@@ -76,14 +76,14 @@ int reopenMode() {
     check(reopenHolds(checkNow, nextNow), "AC-1 retired saved model announced, offer applied");
     const SavedConnection s = savedRetired();
     const ReopenCheck c = checkNow(s);
-    check(c.announcement == "The saved Claude model claude-opus-old is retired. Nothing was sent. Use claude-opus-new instead?",
+    check(c.announcement == "The saved Claude model claude-opus-old is retired, so it won't be used. Use claude-opus-new instead?",
           "announcement wording");
     // AS3: declining keeps the setting and holds the next step.
     const SavedConnection declined = applyReopenAnswer(s, c, false);
     check(declined.model == "claude-opus-old", "decline keeps the saved model");
     const NextStepModel held = nextNow(declined);
     check(!held.allowed && held.reason == kSavedModelRetired, "decline holds the next step with connect.saved_model_retired");
-    check(held.message == "The saved Claude model claude-opus-old is retired. Nothing was sent. Connect again to choose a model.",
+    check(held.message == "The saved Claude model claude-opus-old is retired, so it isn't used. Nothing was sent. Connect again to choose a model.",
           "hold text is the existing no-offer announcement");
     // The kept list survives the settings round trip (providers/claude/keptModelList).
     const auto back = keptModelsFromJson(Json::parse(keptModelsToJson(s.keptModels).dump()).value());
@@ -114,7 +114,7 @@ int reopenMode() {
     noOpus.keptModels = {model("claude-opus-old", "opus", "retired", 100, 0), model("claude-sonnet-x", "sonnet", "active", 290, 1)};
     const ReopenCheck nc = checkNow(noOpus);
     check(nc.state == ReopenState::RetiredNoOffer && nc.offeredModel.empty() &&
-              nc.announcement == "The saved Claude model claude-opus-old is retired. Nothing was sent. Connect again to choose a model.",
+              nc.announcement == "The saved Claude model claude-opus-old is retired, so it won't be used. Connect again to choose a model.",
           "retired with no replacement offered");
     check(applyReopenAnswer(noOpus, nc, true).model == "claude-opus-old", "accept without an offer changes nothing");
     // A date in the kept list: retired from the day after it (UTC), also without the word; the date survives the settings.
@@ -134,9 +134,9 @@ int reopenMode() {
     };
     const ReopenCheck past = withDate("2026-12-20T00:00:00Z", "");
     check(past.state == ReopenState::RetiredOffer && past.requestsSent == 0 &&
-              past.announcement == "The saved Claude model claude-opus-a was due to retire on 2026-12-20. Nothing was sent. Use claude-opus-b instead?",
+              past.announcement == "The saved Claude model claude-opus-a was due to retire on 2026-12-20, so it won't be used. Use claude-opus-b instead?",
           "passed date announced: " + past.announcement);
-    check(!nextNow(d).allowed && nextNow(d).message.find("was due to retire on 2026-12-20") != std::string::npos, "passed date holds the next step");
+    check(!nextNow(d).allowed && nextNow(d).message.find("was due to retire on 2026-12-20, so it isn't used. Nothing was sent. ") != std::string::npos, "passed date holds the next step");
     check(withDate("2026-12-20T00:00:00Z", "2026-12-24T23:59:59Z").offeredModel == "claude-opus-c", "a model whose own date has passed is not offered");
     for (const char* at : {"2026-12-25T00:00:00Z", "2027-06-01T00:00:00Z", "", "soon"})
         check(withDate(at, "").state == ReopenState::Current && nextNow(d).allowed, std::string("no warning for the date '") + at + "'");

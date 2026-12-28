@@ -748,7 +748,7 @@ static std::optional<Json> readApproval(const fs::path& run, std::optional<Error
     fs::path file = run / "consent.json";
     auto text = platform::readLimited(file, std::size_t{1} << 20);
     if (!text.ok() && text.error().message.find(platform::kHeldText) != std::string::npos)
-        held = Error{"consent.unreadable", pathToUtf8(file.make_preferred()) + " can't be read, because " + std::string(platform::kHeldText) +
+        held = Error{"consent.unreadable", pathToUtf8(file.make_preferred()) + " can't be opened now, because " + std::string(platform::kHeldText) +
                                                "; nothing was sent. Start the run again when the file is free."};
     auto j = text.ok() ? Json::parse(text.value()) : Result<Json>::fail("consent.required", "");
     return j.ok() ? std::optional<Json>(j.value()) : std::nullopt;
@@ -1407,13 +1407,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         const std::string seconds = std::to_string(std::max(age, static_cast<std::int64_t>(waited))) + " seconds";
         std::string text = "The batch stopped: ";
         if (why.code == "factory.lock_held")
-            text += "another program has had " + lockName + " open for " + seconds + "." + kSaved + kWhenFree;
+            text += lockName + " could not be renewed for " + seconds + (lockFailure || !s.ok() ? ", because another program has it open." : ".") + kSaved + kWhenFree;
         else if (why.code == "factory.lock_unreadable")
-            text += lockName + " can't be read since " + seconds + "." + kSaved + " Check that no other batch runs in this folder, delete the file, then start the run again.";
+            text += lockName + " is damaged and could not be read for " + seconds + "." + kSaved + " Check that no other batch runs in this folder, delete the file, then start the run again.";
         else if (why.code == "factory.lock_claimed")
             text += "for " + seconds + " another runner seemed to be taking this folder (" + lockName + ".claim)." + kSaved + " Start the run again in two minutes.";
         else
-            text += lockName + " could not be written for " + seconds + " (" + why.message + ")." + kSaved;
+            text += lockName + " could not be written for " + seconds + " (" + why.message + ")." + kSaved + " Start the run again when that is solved.";
         return Stop{"stopped", "factory.lock_held", text, "", ""};
     };
     // Without `lockWaits` a lock that isn't ready is no reason: the gate or the last look asks again before a song starts.
@@ -1491,7 +1491,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         std::string code = "factory.log_unreadable";
         if (!forLog) {
             std::lock_guard<std::mutex> g(lockMutex);
-            code = lockFailure ? lockFailure->code : std::string("factory.lock_held");
+            code = lockFailure ? lockFailure->code : std::string("factory.lock_unsure");  // no hold was seen, for example after standby
         }
         if (!renewedNow || waited > 1) {
             std::lock_guard<std::mutex> lock(m);
@@ -1503,8 +1503,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 waitLineSaid = true;
                 const std::string line =
                     forLog ? "It can't be told whether the next song was started before: " + logName + " can't be read. No song starts until it can."
-                    : code == "factory.lock_unreadable" ? lockName + " can't be read. No song starts until it can."
+                    : code == "factory.lock_unreadable" ? lockName + " is damaged and can't be read. No song starts until it can."
                     : code == "factory.lock_claimed"    ? "Another runner may be taking this folder. No song starts until that is clear."
+                    : code == "factory.lock_unsure"     ? lockName + " can't be used at the moment. No song starts until it is free."
                     : code == "factory.lock_held"       ? "Another program has " + lockName + " open. No song starts until it is free."
                                                         : lockName + " can't be written. No song starts until it can.";
                 if (opt.print) opt.print(line);
@@ -1733,7 +1734,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (attemptsSeen(run, cell->number).last >= attempt || (!fs::create_directory(dir, none) && fs::exists(dir, none))) {
                     appendEvent(run, now(), "song_taken", cell->number, attempt, "skipped", "another runner");
                     if (opt.print)
-                        opt.print("cell " + std::to_string(cell->number) + ": another runner has already started this song in this folder; it isn't sent "
+                        opt.print("cell " + std::to_string(cell->number) + ": this song has already been started, by another runner or by an earlier run; it isn't sent "
                                   "a second time. Don't rerun it until that run has ended.");
                     if (opt.control) --opt.control->going;
                     continue;
@@ -2339,7 +2340,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (booked.end && halt.empty()) gateWords = stops(booked.end);
                 if (booked.tooLate || (booked.end && haltCode == booked.end->code)) {
                     if (haltMessage.empty() || haltMessage.back() != '.') haltMessage += '.';
-                    haltMessage += " Cell " + std::to_string(cell->number) + " was booked and not sent; it is sent only by factory rerun --cell " +
+                    haltMessage += " Song " + std::to_string(cell->number) + " was not sent. Make it with Rerun, or with factory rerun --cell " +
                                    std::to_string(cell->number) + ".";
                     if (gateWords) gateMessage = haltMessage;  // MG-4810: the songs sent before are still put in
                 }

@@ -91,8 +91,8 @@ held, the message names it. The old file stays as it was. Close the other progra
 
 A song batch waits longer. When it can't check or renew its `runner.lock`, no new song starts, and the songs under way go on. After 120
 seconds the batch stops and says why. The songs so far are saved; start the run again when the file is free. If the message says that the
-file can't be read, no other program holds it but its content is damaged: check that no other batch runs in this folder, delete
-`runner.lock`, then start the run again.
+file is damaged and can't be read, no other program holds it: check that no other batch runs in this folder, delete `runner.lock`,
+then start the run again.
 
 A folder that isn't synced avoids these holds.
 

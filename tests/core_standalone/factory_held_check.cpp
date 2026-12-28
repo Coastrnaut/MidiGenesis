@@ -318,7 +318,7 @@ MG_TEST_MAIN(factory_held_check) {
         check(d.sends[3] == 0 && d.allSends() == 2, name + ": no song starts after 90 s without a renewal");
         check(d.state(2) == "replied", name + ": the song under way is saved, not " + d.state(2));
         check(has(r.message, d.lock().string()) && !has(r.message, "another runner") &&
-                  has(r.message, damaged ? "can't be read since " : "another program has had"),
+                  has(r.message, damaged ? " is damaged and could not be read for " : " could not be renewed for ") && has(r.message, "because another program has it open") != damaged,
               name + ": the text names the lock file and the reason" + told(r));
         const auto words = r.message.find(" seconds");
         const auto figure = words == std::string::npos ? std::string::npos : r.message.find_last_not_of("0123456789", words - 1);
@@ -365,7 +365,7 @@ MG_TEST_MAIN(factory_held_check) {
         };
         const RunResult r = d.go();
         check(d.sent(2) == 0 && d.sent(3) == 1, "M0 a song that another runner has started isn't sent; the next one is" + told(r));
-        check(has(get(d.run / "events.log"), "\tsong_taken\t2\t") && d.saidOnce("cell 2: another runner has already started this song"), "M0 it is logged and said");
+        check(has(get(d.run / "events.log"), "\tsong_taken\t2\t") && d.saidOnce("cell 2: this song has already been started, by another runner or by an earlier run"), "M0 it is logged and said");
     }
     {   // M1: the first runner's name comes back into the lock after the second one has started the next song
         Drill d(root, "name-back", 3);
@@ -449,7 +449,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go();
         if (time.joinable()) time.join();
         check(r.code == "factory.lock_held" && r.exitCode == 5 && d.allSends() == 1 && r.sends == 1, "B1 the run ends, the booked song isn't sent" + told(r));
-        check(d.state(2) == "refused" && has(r.message, "Cell 2 was booked and not sent") && has(r.message, "factory rerun --cell 2"), "B1 the text says how it is sent later" + told(r));
+        check(d.state(2) == "refused" && has(r.message, "Song 2 was not sent.") && has(r.message, "factory rerun --cell 2"), "B1 the text says how it is sent later" + told(r));
         d.booked = nullptr;
         fs::remove(d.lock());
         const RunResult rest = d.go();
@@ -478,7 +478,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go(2);
         check(r.code == "factory.lock_held" && d.sent(1) == 1 && d.sent(3) == 0, "B2 the run ends itself" + told(r));
         check(d.sent(2) == 0 && r.sends == 1 && d.state(2) == "refused", "B2 the booked song doesn't start after that" + told(r));
-        check(has(r.message, "Cell 2 was booked and not sent") && has(r.message, "factory rerun --cell 2"), "B2 the text names the song" + told(r));
+        check(has(r.message, "Song 2 was not sent.") && has(r.message, "factory rerun --cell 2"), "B2 the text names the song" + told(r));
     }
     if (kHoldsBlock) {  // N1: the log is held from the moment at which the run's files are checked: no song is left out silently
         Drill d(root, "log-at-start", 3);
@@ -506,7 +506,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go();
         const std::string log = get(d.run / "events.log");
         check(r.state == "done" && d.eachOnce() && !has(log, "song_taken") && !has(log, "log_lost"), "G1 the songs wait for the log and are all made" + told(r));
-        check(d.began[2] >= d.freeFrom() && !d.saidOnce("another runner has already"), "G1 no song starts before, and nobody blames another runner");
+        check(d.began[2] >= d.freeFrom() && !d.saidOnce("has already been started"), "G1 no song starts before, and nobody blames another runner");
     }
     {   // G2: the log can't be read for longer
         Drill d(root, "log-gone", 3);
@@ -626,7 +626,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go();
         check(r.state == "paused" && r.code == "consent.unreadable" && d.allSends() == 0 && r.sends == 0 && has(r.message, "another program has it open"),
               "C2 a held approval ends the run with the true reason" + told(r));
-        check(has(r.message, "Cell 1 was booked and not sent") && has(r.message, "factory rerun --cell 1"), "C2 the text names the song" + told(r));
+        check(has(r.message, "Song 1 was not sent.") && has(r.message, "factory rerun --cell 1"), "C2 the text names the song" + told(r));
     }
     if (kHoldsBlock) {  // M8: a hold while the run waits for the usage reset
         Drill d(root, "reset", 2);
