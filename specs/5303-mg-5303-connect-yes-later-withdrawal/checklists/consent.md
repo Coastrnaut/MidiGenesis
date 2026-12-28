@@ -12,7 +12,7 @@
 
 - [x] CHK001 Is it defined which presses are a yes, and when each one is noted? [Completeness, Spec §Background, §FR-001]
 - [x] CHK002 Is it specified for each stored thing (key, permission, settings) what is left after a refusal? [Completeness, Spec §FR-002, §SC-001, US1]
-- [x] CHK003 Are all ways to connect with a key named, and the other places that store a yes listed with a reason why they stay? [Completeness, Spec §FR-007, Research R5]
+- [ ] CHK003 Are all ways to connect with a key named, and the other places that store a yes listed with a reason why they stay? [Completeness, Spec §FR-007, Research R5]
 - [x] CHK004 Is the case covered that putting things back fails? [Completeness, Spec §FR-006, Edge Cases]
 
 ## Requirement Clarity
@@ -31,7 +31,7 @@
 
 ## Scenario and Edge Case Coverage
 
-- [x] CHK013 Are withdrawals from the same program, another window and the command line all covered? [Coverage, Spec §Background, §SC-001]
+- [ ] CHK013 Are withdrawals from the same program, another window and the command line all covered? [Coverage, Spec §Background, §SC-001]
 - [x] CHK014 Is the offer of another model with its second yes covered in both directions? [Coverage, Spec US2 scenario 3, §SC-002]
 - [x] CHK015 Is an earlier connection with its own key, permission and settings covered? [Coverage, Spec US1 scenario 2]
 - [x] CHK016 Is it stated what happens to the request that is already on its way? [Coverage, Spec Edge Cases, Clarifications]
@@ -46,5 +46,5 @@
 ## Notes
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied.
-- Ticked by hand on 28 December from the outside reader's report, C:/GIT/MidiGenesis-tmp/closeout/converge-5303-g15.md, "(4) Boxes", read at e68cd64b6e: all but CHK003 and CHK013. Those two were open there for one row (F5) and one sentence (F3); both stand in the reader's sense since d82c8efa2c, and they are ticked on the lead's order.
+- Ticked by hand on 28 December from the outside reader's report, C:/GIT/MidiGenesis-tmp/closeout/converge-5303-g15.md, "(4) Boxes", read at e68cd64b6e: all but CHK003 and CHK013. Those two were open there for one row (F5) and one sentence (F3); their text was added at d82c8efa2c. They were ticked at 9767a15bd7 before the reader had seen that text, and are open again until the reader confirms them.
 - Author's own reading, 28 December: two gaps found and closed in the spec. CHK008: FR-005 didn't say what holds when a saved permission counts although the record couldn't be read at the yes. CHK013: SC-001 named programs, and the command line only in the background; story 1 now names it.
