@@ -30,7 +30,9 @@ implementation work is complete.
 
 ## Requirement Consistency
 
-- [ ] CHK010 Do FR-001 and FR-002 agree with MG-5231's take-for-use between windows, so that two windows still can't apply one answer? [Consistency, Spec §FR-005, research R1]
+- [x] CHK010 Do FR-001 and FR-002 agree with MG-5231's take-for-use between windows, so that two windows still can't apply one answer? [Consistency, Spec §FR-005, research R1]
+  (Ticked 2026-12-28 by hand from the outside reader's written report C:/GIT/MidiGenesis-tmp/closeout/converge-5284-core.md, which
+  judges CHK010 met.)
 - [x] CHK011 Is ruling 487 (Ask and declined marked once shown) kept unchanged and stated as kept? [Consistency, Spec §FR-007]
 - [x] CHK012 Do the read-only rules agree across FR-011, the edge cases and the contract (shown, nothing applied, nothing renamed)? [Consistency, Spec §FR-011, contract]
 - [x] CHK013 Do the requirements agree with MG-4803 (no text or path in the call record, answers with a stored file not named as not kept)? [Consistency, Spec §FR-012, §Assumptions]

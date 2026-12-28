@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [ ] Edge cases are identified
+- [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
@@ -45,3 +45,6 @@
   from the outside reader's written report C:/GIT/MidiGenesis-tmp/closeout/converge-5284-g15.md ("Third short reading", Boxes:
   "requirements.md, met now"). Open for the reader: "testable and unambiguous" (V2), "edge cases" (V4 and the unreadable song; both
   now in the texts, 4594bd3f17) and "measurable outcomes" until a green log.
+- 2026-12-28: "Requirements are testable and unambiguous" and "Edge cases are identified" ticked by hand from the outside reader's
+  written report C:/GIT/MidiGenesis-tmp/closeout/converge-5284-core.md (section 5): its sentence for FR-009 and its two edge cases
+  stand word for word in spec.md (24b0cd1a04). "Feature meets measurable outcomes" waits for the green log.
