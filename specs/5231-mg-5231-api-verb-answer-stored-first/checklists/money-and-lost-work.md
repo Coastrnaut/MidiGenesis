@@ -9,27 +9,27 @@ ticks nothing (tick rule, owner 12-26). Defaults: depth standard, audience the o
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the moment of storing fixed relative to the closing line and to showing the answer? [Completeness, Spec §FR-001, Clarifications]
+- [x] CHK001 Is the moment of storing fixed relative to the closing line and to showing the answer? [Completeness, Spec §FR-001, Clarifications]
 - [ ] CHK002 Is every kind of text that comes back listed as stored (whole, cut off, refused, with a failure, before a cancel), and is "a request that never left stores nothing" stated? [Completeness, Spec §FR-001, US1 AS4]
-- [ ] CHK003 Is the file name rule, including the next free name, defined so that two calls never share a file? [Completeness, Spec §FR-002, Key Entities]
+- [x] CHK003 Is the file name rule, including the next free name, defined so that two calls never share a file? [Completeness, Spec §FR-002, Key Entities]
 - [ ] CHK004 Are the states of a stored answer (unused, used, gone) and what moves it between them defined? [Completeness, data-model.md, Spec §FR-006, §FR-009]
-- [ ] CHK005 Is the `answer` line defined (call id, state, stored, fingerprint; no text or path), including "not stored" and "no text, no line"? [Completeness, Spec §FR-003]
+- [x] CHK005 Is the `answer` line defined (call id, state, stored, fingerprint; no text or path), including "not stored" and "no text, no line"? [Completeness, Spec §FR-003]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "used" defined by named moments (applied, kept as a candidate) and are non-uses (saved elsewhere, hidden, copied) excluded explicitly? [Clarity, Spec §FR-006, Clarifications]
+- [x] CHK006 Is "used" defined by named moments (applied, kept as a candidate) and are non-uses (saved elsewhere, hidden, copied) excluded explicitly? [Clarity, Spec §FR-006, Clarifications]
 - [ ] CHK007 Is "brought back" defined precisely: which answer (the newest unused), where (the answer area), and what the status line says with more than one? [Clarity, Spec §FR-007]
-- [ ] CHK008 Is "beside the call record" made concrete (folder name and place) without leaving room for a second store? [Clarity, Spec §FR-001, Clarifications]
+- [x] CHK008 Is "beside the call record" made concrete (folder name and place) without leaving room for a second store? [Clarity, Spec §FR-001, Clarifications]
 
 ## Requirement Consistency
 
 - [ ] CHK009 Do the failure-path requirements agree with the coordinator's limit (nothing thrown away, closing asks) and with the existing answer-area texts? [Consistency, Spec §FR-005, contracts/answer-file.md]
-- [ ] CHK010 Does the order of a send in the contract agree with MG-4776's order (store between the provider call and the closing line)? [Consistency, contracts/answer-file.md]
+- [x] CHK010 Does the order of a send in the contract agree with MG-4776's order (store between the provider call and the closing line)? [Consistency, contracts/answer-file.md]
 - [ ] CHK011 Do FR-007's "after MG-4716's notice and status text" and MG-4716's own status-line rule agree? [Consistency, Spec §FR-007]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-001 (1 of 1 brought back, 0 requests after the restart) be judged from a test log alone? [Measurability, Spec §SC-001]
+- [x] CHK012 Can SC-001 (1 of 1 brought back, 0 requests after the restart) be judged from a test log alone? [Measurability, Spec §SC-001]
 - [ ] CHK013 Is AC-3 turned into planted faults with a named red test for each? [Measurability, Spec §SC-003, plan.md Plants]
 
 ## Scenario and Edge Case Coverage
@@ -47,8 +47,8 @@ ticks nothing (tick rule, owner 12-26). Defaults: depth standard, audience the o
 
 ## Dependencies and Assumptions
 
-- [ ] CHK021 Are MG-4716, MG-4776 and MG-5240 named as the base, and MG-4803 as a neighbour whose lines this feature doesn't write? [Dependency, Spec §Assumptions, research.md §7]
-- [ ] CHK022 Is the choice of the folder beside the record over MG-4802's kept-plans folder justified? [Assumption, research.md §2]
+- [x] CHK021 Are MG-4716, MG-4776 and MG-5240 named as the base, and MG-4803 as a neighbour whose lines this feature doesn't write? [Dependency, Spec §Assumptions, research.md §7]
+- [x] CHK022 Is the choice of the folder beside the record over MG-4802's kept-plans folder justified? [Assumption, research.md §2]
 
 ## Notes
 
