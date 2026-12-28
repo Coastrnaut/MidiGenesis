@@ -797,24 +797,53 @@ private slots:
         QVERIFY(QFile::exists(file.left(file.size() - 4) + QStringLiteral(".used.txt")));
         QVERIFY(ar::unusedAnswers(std::filesystem::path(dir.path().toStdWString()), s.svc->info().id.str()).empty());
     }
-    void notWritableStaysInWindow() {
+    // MG-5231 ruling 467: an AI verbs panel built after the opening (the studio window builds it late) brings the newest unused
+    // answer back once, as not used; an older one and a used one are not shown; nothing is sent or written.
+    void latePanelBringsItBack() {
         QTemporaryDir dir;
         Song s;
         const std::string id = s.svc->info().id.str();
         const QString replies = QDir(dir.path()).filePath(QStringLiteral("projects/%1/replies").arg(QString::fromStdString(ar::projectKey(id))));
-        QVERIFY(QDir().mkpath(QFileInfo(replies).path()));
-        {
-            QFile block(replies);  // a file where the folder would be
-            QVERIFY(block.open(QIODevice::WriteOnly));
-            block.write("not a folder");
-        }
+        QVERIFY(QDir().mkpath(replies));
+        const auto put = [&](const QString& name, const QByteArray& bytes) {
+            QFile f(QDir(replies).filePath(name));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(bytes);
+        };
+        put(QStringLiteral("api-call-2.txt"), "older answer");
+        put(QStringLiteral("api-call-3.txt"), "newest answer");
+        put(QStringLiteral("api-call-4.used.txt"), "used answer");
+        auto p = provider("CHART v1");
+        installApiVerbTransport([] { return true; }, [p, folder = dir.path()] { return route(p, folder); }, [] {});
+        const auto before = filesUnder(dir.path());
+        AiVerbPanel panel(*s.svc, "main");
+        QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("newest answer"));
+        QVERIFY(panel.answerBox()->unused());
+        QVERIFY2(panel.answerBox()->routeFile().endsWith(QStringLiteral("replies/api-call-3.txt")), qPrintable(panel.answerBox()->routeFile()));
+        QVERIFY(panel.statusText().contains(QStringLiteral("(api-call-3)")));
+        panel.offerKeptAnswer();  // once
+        QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("newest answer"));
+        QCOMPARE(p->calls(), 0);
+        QVERIFY(filesUnder(dir.path()) == before);
+        installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {});
+    }
+
+    void notWritableStaysInWindow() {
+        QTemporaryDir dir;
+        Song s;
         AiVerbPanel panel(*s.svc, "main");
         int asked = 0;
         panel.answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
-        QVERIFY(ask(panel, paid(answered(fixture("replies/create_unreadable.txt"))), dir.path()));
+        auto r = route(paid(answered(fixture("replies/create_unreadable.txt"))), dir.path());
+        r->failNextAnswerWriteForTest();  // the disk fills after the answer came
+        panel.setTransport(std::make_shared<ApiRouteVerbTransport>(r, [](const ar::Preview&, const QString&) { return true; }));
+        panel.setVerb(v::Verb::Create);
+        panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+        QVERIFY(panel.prepare() && panel.confirmSend() && QTest::qWaitFor([&] { return !panel.busy(); }, 10000));
         QVERIFY(panel.answerBox()->routeFile().isEmpty());
         QCOMPARE(panel.answerBox()->whereText(), QString("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it."));
-        QVERIFY(QFileInfo(replies).isFile());
+        QVERIFY(!panel.mayLoseReply());  // closing asks (Go back chosen)
+        QCOMPARE(asked, 1);
     }
 
     // Ruling 450 (reader 1): a paid request of the new-song window (the song only in memory) is marked "no stored song". When

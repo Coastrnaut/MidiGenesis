@@ -245,6 +245,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     refreshSong();
     resetRun();
     updateHeader();
+    offerKeptAnswer();  // MG-5231 ruling 467: a panel built late brings it back too
 }
 
 void AiVerbPanel::refreshSong() {
@@ -297,13 +298,30 @@ AiVerbPanel::~AiVerbPanel() {
     }
 }
 
-void AiVerbPanel::showKeptAnswer(const QString&, const QString&, const QString&) {}  // MG-5231 stand-in (T002), written in T011
+void AiVerbPanel::showKeptAnswer(const QString& text, const QString& file, const QString& callId) {
+    // MG-5231: as an answer that came now and wasn't used; its file holds all of it, so nothing is asked before it is dropped.
+    answerBox_->setAnswer({text.toStdString(), callId.toStdString(), true, file});
+    answerBox_->setUnused();
+    gotText_ = true;
+    setStatus(tr("An answer of an earlier Claude API request (%1) that wasn't used is back. Nothing was sent.").arg(callId));
+}
+
+void AiVerbPanel::offerKeptAnswer() {
+    if (keptOffered_ || answerBox_->hasAnswer()) return;
+    const auto t = transport_ ? transport_ : currentVerbTransport();
+    if (!t) return;
+    keptOffered_ = true;
+    const auto kept = t->keptAnswers(song_->info().id.str());
+    if (!kept.empty() && kept.front().problem.empty())
+        showKeptAnswer(QString::fromStdString(kept.front().text), QString::fromStdString(kept.front().file), QString::fromStdString(kept.front().callId));
+}
 
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
     transport_ = std::move(transport);
     pinnedTransport_ = transport_ != nullptr;
     proofE_->setTransport(transport_);
     updateHeader();
+    offerKeptAnswer();
 }
 
 void AiVerbPanel::setVerb(v::Verb verb) {

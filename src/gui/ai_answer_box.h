@@ -46,9 +46,15 @@ public:
     QString privateText() const;  // whether it holds e-mail addresses, file paths or keys; shown above Save, and in the question
     QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
-    void setApplied(bool on) { applied_ = on; }
+    void setApplied(bool on) {
+        applied_ = on;
+        if (on) markUsed();
+    }
     bool applied() const { return applied_; }
-    void setKeptInSong(bool on) { keptInSong_ = on; }  // its edit is a kept candidate of the song
+    void setKeptInSong(bool on) {  // its edit is a kept candidate of the song
+        keptInSong_ = on;
+        if (on) markUsed();
+    }
     // The song itself is only in memory (the new-song window): neither applied nor kept in it makes the answer safe.
     void setSongInMemory(bool on) { songInMemory_ = on; }
     // The draft line of the open song that holds the song of this answer ("" when none does); said in whereText.
@@ -73,6 +79,8 @@ private:
     void updateWhere();
     void updateControls();
     bool onDisk() const;  // a file holds all of it now
+    // MG-5231 FR-006: a stored answer of the Claude API route is marked used (its file renamed); Delete then removes that file.
+    void markUsed();
     void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 

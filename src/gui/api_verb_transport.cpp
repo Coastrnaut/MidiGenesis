@@ -34,6 +34,10 @@ bool ApiRouteVerbTransport::keptInSongRecord() const {
     return std::find(layers.begin(), layers.end(), "persistent_audit") != layers.end();
 }
 
+std::vector<ai::apiroute::UnusedAnswer> ApiRouteVerbTransport::keptAnswers(const std::string& projectId) const {
+    return route_ ? ai::apiroute::unusedAnswers(route_->options().folder, projectId) : std::vector<ai::apiroute::UnusedAnswer>{};
+}
+
 void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
     (void)projectDir;  // the route keeps its records in its own data folder, per project
     std::lock_guard<std::mutex> l(m_);
@@ -205,6 +209,8 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         out.callNote = QObject::tr("The request had been sent to the Claude API (%1) and may be charged.").arg(QString::fromStdString(o.callRecordId)).toStdString();
     out.ok = o.ok;
     out.reply = o.reply;
+    out.replyFile = o.answerFile;  // MG-5231: the route stored it before it came back
+    out.replyFileComplete = o.answerStored;
     out.recordedExchange = o.recordedExchange;
     if ((!o.ok && !o.cancelled) || o.failureCode == "route.api.stopped_by_settings") {  // MG-4260: a setting stopped it
         out.failureCode = o.failureCode;

@@ -60,6 +60,8 @@ struct Options {
     // MG-5231 test seam: runs once the answer's file and its `answer` line are written, before the settle and the closing line.
     // Empty in the product.
     std::function<void()> afterAnswerStoredForTest;
+    // MG-5231 test seam: the next answer's file fails to be written after the answer came (a full disk). False in the product.
+    bool failAnswerWriteForTest = false;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
@@ -125,6 +127,8 @@ std::vector<UnusedAnswer> unusedAnswers(const std::filesystem::path& folder, con
 // Marks a stored answer used by renaming `api-call-<n>[-k].txt` to `<same>.used.txt`. Only a file with such a name in a `replies`
 // folder is renamed; false when it isn't one or the rename failed (it is then offered again).
 bool markAnswerUsed(const std::string& file);
+// The name a stored answer file has once markAnswerUsed renamed it.
+std::string usedAnswerFile(const std::string& file);
 // Deletes the song's stored answers: the person deleted the records of this song's AI exchanges.
 void forgetAnswers(const std::filesystem::path& folder, const std::string& projectId);
 
@@ -258,12 +262,15 @@ public:
 
     // Test switch only: the next closing line fails to be written (FR-016).
     void failNextCloseForTest() { failNextClose_ = true; }
+    void failNextAnswerWriteForTest() { o_.failAnswerWriteForTest = true; }  // MG-5231
 
 private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
     std::filesystem::path projectDir(const std::string& projectId) const;
     std::optional<CostRecordProblem> checkCostRecords(const std::string& projectId, std::int64_t* elsewhere) const;
     bool takeLimitLock(std::optional<platform::NamedProcessLock>& lock) const;
+    // MG-5231: writes the answer to its file and the call's answer line (before the settle and the closing line).
+    void storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r, SendOutcome& out);
     Result<std::int64_t> nextCallNumber(const std::string& projectId) const;  // refuses when a song's record can't be read
     struct Resend {
         std::string callId;

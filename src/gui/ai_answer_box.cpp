@@ -1,5 +1,6 @@
 // MG-4260: the AI's answer as it came. See ai_answer_box.h.
 #include "ai_answer_box.h"
+#include "midigenesis/ai/api_verb_route.h"  // MG-5231: markAnswerUsed
 
 #include <QClipboard>
 #include <QDir>
@@ -221,6 +222,14 @@ bool AiAnswerBox::onDisk() const {
         return !path.isEmpty() && f.size() == size && f.open(QIODevice::ReadOnly) && f.readAll().toStdString() == answer_->text;
     };
     return answer_ && (holdsAll(savedFile_) || holdsAll(answer_->routeFile));
+}
+
+void AiAnswerBox::markUsed() {
+    if (!answer_ || answer_->routeFile.isEmpty()) return;
+    const std::string file = answer_->routeFile.toUtf8().toStdString();
+    if (!ai::apiroute::markAnswerUsed(file)) return;  // not an answer of that route, or the rename failed: offered again
+    answer_->routeFile = QString::fromStdString(ai::apiroute::usedAnswerFile(file));
+    updateWhere();
 }
 
 void AiAnswerBox::remove() {

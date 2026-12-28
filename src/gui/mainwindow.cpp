@@ -1720,7 +1720,10 @@ Status MainWindow::openProject(const QString& path) {
     const bool kept = !st && st.error().code == "doc.open.cancelled";  // MG-4349: no failure, the person's answer
     statusBar()->showMessage(st ? tr("Opened %1").arg(path) : kept ? why : tr("Could not open project: %1").arg(why));
     // MG-4716: a song file without a workspace keeps its Claude API records under the "studio-song" key (api_verb_transport.cpp).
-    if (st && !doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
+    if (st && !doc_->workspaceService()) {
+        (void)showOpenApiCalls(verbApiProjectId());
+        offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
+    }
     return st;
 }
 
@@ -2136,7 +2139,10 @@ void MainWindow::afterSongAttached() {
     startBackups();  // MG-348
     offerKeptEdits();
     // MG-4716: the song's paid Claude API requests with no known outcome, after the other opening messages; read-only too.
-    if (doc_->workspaceService()) (void)showOpenApiCalls(verbApiProjectId());
+    if (doc_->workspaceService()) {
+        (void)showOpenApiCalls(verbApiProjectId());
+        offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
+    }
 }
 
 std::string MainWindow::verbApiProjectId() const {
@@ -2175,6 +2181,32 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     }
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     return openApiCalls_;
+}
+
+void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
+    // MG-5231 FR-007: reads only; after MG-4716's notice and status text, never in their place. Nothing is sent or written.
+    unusedApiAnswers_ = ai::apiroute::unusedAnswers(verbApiFolder(opt_.settingsFile), projectId);
+    if (unusedApiAnswers_.empty()) return;
+    QStringList said;
+    const auto readable = std::find_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
+    for (const auto& a : unusedApiAnswers_)
+        if (!a.problem.empty())
+            said << tr("An answer of an earlier Claude API request can't be read (%1: %2).")
+                        .arg(QDir::toNativeSeparators(QString::fromStdString(a.file)), QString::fromStdString(a.problem));
+    if (readable != unusedApiAnswers_.end()) {
+        const QString file = QString::fromStdString(readable->file);
+        const auto n = std::count_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
+        said.prepend(n > 1 ? tr("%1 answers of earlier Claude API requests weren't used; they are in %2.")
+                                 .arg(n)
+                                 .arg(QDir::toNativeSeparators(QFileInfo(file).path()))
+                           : tr("An answer of an earlier Claude API request (%1) wasn't used; it is in %2.")
+                                 .arg(QString::fromStdString(readable->callId), QDir::toNativeSeparators(file)));
+        for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
+            if (!panel->answerBox()->hasAnswer()) panel->showKeptAnswer(QString::fromStdString(readable->text), file, QString::fromStdString(readable->callId));
+    }
+    const QString now = statusBar()->currentMessage();
+    const QString add = said.join(QStringLiteral("  "));
+    statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
 }
 
 void MainWindow::offerKeptEdits() {
@@ -4126,7 +4158,10 @@ void MainWindow::openTranscriptControls() {
     }
     TranscriptControlsDialog dlg(*port, this);
     if (const auto* song = doc_->workspaceService())  // MG-4776
-        dlg.setRecordsDeleted([folder = verbApiFolder(opt_.settingsFile), id = song->info().id.str()] { ai::apiroute::forgetSongTitle(folder, id); });
+        dlg.setRecordsDeleted([folder = verbApiFolder(opt_.settingsFile), id = song->info().id.str()] {
+            ai::apiroute::forgetSongTitle(folder, id);
+            ai::apiroute::forgetAnswers(folder, id);  // MG-5231 FR-009: used or not
+        });
     const auto cipher = qt::makePlatformTranscriptCipher();
     dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
     if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));

@@ -114,6 +114,8 @@ public:
     bool applyResult();               // the person's Apply
     // MG-5231: puts a stored answer of an earlier Claude API request that wasn't used back into the answer area, as not used.
     void showKeptAnswer(const QString& text, const QString& file, const QString& callId);
+    // MG-5231 ruling 467: once, when a transport is first known, the newest stored answer of this song that wasn't used.
+    void offerKeptAnswer();
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
     void setBeforeWrite(std::function<QString()> store);  // also the brief editor's Apply in this tab
@@ -212,6 +214,7 @@ private:
     AiVerbPreview* preview_ = nullptr;
     AiAnswerBox* answerBox_ = nullptr;
     CopyNotice* copyNotice_ = nullptr;
+    bool keptOffered_ = false;  // MG-5231: offerKeptAnswer ran with a transport
     QString notStored_;  // answerNotStored's reason while applyResult() runs
     StopQuestionRunner stopQuestion_;
     bool closeWhenStopped_ = false;

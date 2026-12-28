@@ -45,6 +45,7 @@ public:
     void cancel() override;
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
+    std::vector<ai::apiroute::UnusedAnswer> keptAnswers(const std::string& projectId) const override;  // MG-5231
     void setSongTitle(const std::string& title) override;
     void setSongStored(bool stored) override;  // ruling 450
 

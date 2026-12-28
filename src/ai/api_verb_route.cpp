@@ -937,10 +937,138 @@ void forgetSongTitle(const fs::path& folder, const std::string& projectId) {
     fs::remove(folder / "projects" / projectKey(projectId) / kSongFile, ec);
 }
 
-// MG-5231 stand-ins for the red tests (T002); written in T005-T006.
-std::vector<UnusedAnswer> unusedAnswers(const fs::path&, const std::string&) { return {}; }
-bool markAnswerUsed(const std::string&) { return false; }
-void forgetAnswers(const fs::path&, const std::string&) {}
+// MG-5231: the stored answers of the AI verbs, in `replies` beside the call record. A name is `api-call-<n>.txt` or
+// `api-call-<n>-<k>.txt` (k from 2, when the first name was taken), `<same>.used.txt` once used.
+namespace {
+constexpr const char* kAnswerFolder = "replies";
+struct AnswerName {
+    std::int64_t call = 0, k = 1;
+    bool used = false;
+};
+std::optional<AnswerName> answerName(const std::string& name) {
+    const std::string head = "api-call-", tail = ".txt", usedTail = ".used.txt";
+    if (name.rfind(head, 0) != 0 || name.size() <= head.size() + tail.size() || name.compare(name.size() - tail.size(), tail.size(), tail) != 0)
+        return std::nullopt;
+    AnswerName a;
+    std::string mid = name.substr(head.size(), name.size() - head.size() - tail.size());
+    if (mid.size() > 5 && mid.compare(mid.size() - 5, 5, ".used") == 0) {
+        a.used = true;
+        mid.resize(mid.size() - 5);
+    }
+    const auto dash = mid.find('-');
+    const std::string n = mid.substr(0, dash), k = dash == std::string::npos ? std::string() : mid.substr(dash + 1);
+    const auto digits = [](const std::string& t) { return !t.empty() && t.size() < 16 && t.find_first_not_of("0123456789") == std::string::npos; };
+    if (!digits(n) || (dash != std::string::npos && !digits(k))) return std::nullopt;
+    a.call = std::stoll(n);
+    if (!k.empty()) a.k = std::stoll(k);
+    if (a.call < 1 || (dash != std::string::npos && a.k < 2)) return std::nullopt;
+    (void)usedTail;
+    return a;
+}
+// MG-5231 FR-005: the folder can be made and written; checked before a send.
+bool answerFolderUsable(const fs::path& dir) {
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    if (!fs::is_directory(dir, ec)) return false;
+    const fs::path probe = dir / ".write-check";
+    if (!writeTextAtomic(probe.string(), "", false).ok()) return false;
+    fs::remove(probe, ec);
+    return true;
+}
+}  // namespace
+
+std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::string& projectId) {
+    std::vector<std::pair<AnswerName, UnusedAnswer>> found;
+    std::error_code ec;
+    const fs::path dir = folder / "projects" / projectKey(projectId) / kAnswerFolder;
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+        const auto a = answerName(pathToUtf8(it->path().filename()));
+        if (!a || a->used || !it->is_regular_file(ec)) continue;
+        UnusedAnswer u;
+        u.file = pathToGenericUtf8(it->path());
+        u.callId = "api-call-" + std::to_string(a->call);
+        std::ifstream in(it->path(), std::ios::binary);
+        if (!in) {
+            u.problem = "it can't be opened";
+        } else {
+            std::stringstream bytes;
+            bytes << in.rdbuf();
+            if (in.bad()) u.problem = "it can't be read";
+            else u.text = bytes.str();
+        }
+        found.emplace_back(*a, std::move(u));
+    }
+    std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
+        return x.first.call != y.first.call ? x.first.call > y.first.call : x.first.k > y.first.k;
+    });
+    std::vector<UnusedAnswer> out;
+    for (auto& f : found) out.push_back(std::move(f.second));
+    return out;
+}
+
+bool markAnswerUsed(const std::string& file) {
+    if (file.empty()) return false;
+    const fs::path p = pathFromUtf8(file);
+    const auto a = answerName(pathToUtf8(p.filename()));
+    if (!a || a->used || pathToUtf8(p.parent_path().filename()) != kAnswerFolder) return false;
+    const std::string name = pathToUtf8(p.filename());
+    const fs::path used = p.parent_path() / pathFromUtf8(name.substr(0, name.size() - 4) + ".used.txt");
+    std::error_code ec;
+    if (!fs::is_regular_file(p, ec) || fs::exists(used, ec)) return false;
+    fs::rename(p, used, ec);
+    return !ec;
+}
+
+std::string usedAnswerFile(const std::string& file) {
+    const std::string tail = ".txt";
+    if (file.size() < tail.size() || file.compare(file.size() - tail.size(), tail.size(), tail) != 0) return file;
+    return file.substr(0, file.size() - tail.size()) + ".used.txt";
+}
+
+void forgetAnswers(const fs::path& folder, const std::string& projectId) {
+    std::error_code ec;
+    fs::remove_all(folder / "projects" / projectKey(projectId) / kAnswerFolder, ec);
+}
+
+void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r,
+                               SendOutcome& out) {
+    const fs::path dir = projectDir(projectId) / kAnswerFolder;
+    std::error_code ec;
+    fs::path file;
+    for (int k = 1; k < 1000; ++k) {  // a file that is there is never replaced (FR-002)
+        const std::string stem = id + (k == 1 ? std::string() : "-" + std::to_string(k));
+        if (!fs::exists(dir / (stem + ".txt"), ec) && !fs::exists(dir / (stem + ".used.txt"), ec) && !ec) {
+            file = dir / (stem + ".txt");
+            break;
+        }
+    }
+    bool stored = false;
+    if (!file.empty() && !std::exchange(o_.failAnswerWriteForTest, false)) {
+        fs::create_directories(dir, ec);
+        stored = writeTextAtomic(file.string(), out.reply, false).ok();
+    }
+    if (stored) {
+        out.answerFile = pathToGenericUtf8(file);
+        out.answerStored = true;
+    }
+    // F1: the answer line says that an answer arrived for this call, and how; never its text or a path.
+    const bool broken = r.failure.kind == FailureKind::Network || r.failure.kind == FailureKind::Timeout || r.failure.kind == FailureKind::Cancelled ||
+                        r.failure.kind == FailureKind::ServerError || r.failure.kind == FailureKind::Overloaded;
+    const std::string state = r.text.empty() && !broken ? "refused"
+                              : (!r.ok || r.stopReason == StopReason::MaxTokens || cancelled_) ? "cut_off"
+                                                                                                 : "whole";
+    Json a = Json::object();
+    a["schema"] = kCallSchema;
+    a["event"] = "answer";
+    a["call"] = Json(call);
+    a["id"] = id;
+    a["state"] = state;
+    a["stored"] = stored;
+    a["sha256"] = sha256Hex(out.reply);
+    a["bytes"] = Json(static_cast<std::int64_t>(out.reply.size()));
+    a["at"] = Json(recordTime(o_));
+    (void)appendRecordLine(projectDir(projectId) / "calls.jsonl", a.dump());  // a failed line changes nothing else
+}
 
 Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) const {
     std::int64_t n = 0;
@@ -1211,6 +1339,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
+    // MG-5231 FR-005: an answer that can't be kept is not paid for.
+    if (const fs::path answers = projectDir(projectId) / kAnswerFolder; !answerFolderUsable(answers))
+        return refuse("route.api.answer_folder_unwritable", "the folder for this song's answers (" + pathToUtf8(answers) +
+                                                                ") can't be made or written, so an answer couldn't be kept; nothing was sent");
 
     StructuredRequest req = requestFor(o_, text, content);
     bool heldBack = false;  // MG-4805: the last question refused, so nothing left, also when a Cancel came meanwhile
@@ -1317,6 +1449,8 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     out.usage = r.usage;
     // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.
     out.reply = r.text.empty() ? r.refusedText : r.text;
+    if (!out.reply.empty()) storeAnswer(projectId, call, id, r, out);  // MG-5231: before the settle, the closing line and the return
+    if (o_.afterAnswerStoredForTest) o_.afterAnswerStoredForTest();
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
     std::optional<std::int64_t> booked;  // what is booked as spent; empty: the reservation stays

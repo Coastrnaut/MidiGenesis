@@ -704,9 +704,16 @@ void answerStoredFirstCase() {
         EXPECT(!answerLine(ls, six.callRecordId) && !fs::exists(replies / (six.callRecordId + ".txt")) && !six.answerStored);
         EXPECT(!answerLine(ls, seven.callRecordId) && !fs::exists(replies / (seven.callRecordId + ".txt")) && seven.answerFile.empty());
     }
-    // (d) a `replies` that can't be written: the outcome, the booking and the closing line as before; the answer line says so
+    // (d) ruling 467: a `replies` that can't be made before the send: nothing is sent, said truly
     fs::remove_all(replies);
     { std::ofstream(replies, std::ios::binary) << "a file in the folder's place"; }
+    const std::size_t sentBefore = p->seen.size();
+    const SendOutcome blocked = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(!blocked.providerCalled && p->seen.size() == sentBefore && blocked.failureCode == "route.api.answer_folder_unwritable");
+    EXPECT(blocked.failureText.find("nothing was sent") != std::string::npos && blocked.failureText.find(pathToUtf8(replies)) != std::string::npos);
+    fs::remove(replies);
+    // a write that fails after the answer came: the outcome, the booking and the closing line as before; the answer line says so
+    r->failNextAnswerWriteForTest();
     const SendOutcome eight = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(eight.ok && eight.reply == "not writable" && !eight.answerStored && eight.answerFile.empty() && eight.costMicros.has_value());
     {
@@ -714,7 +721,6 @@ void answerStoredFirstCase() {
         const Json* a = answerLine(ls, eight.callRecordId);
         EXPECT(a && !(*a)["stored"].asBool(true) && hasClose(ls, eight.callRecordId));
     }
-    fs::remove(replies);
     // a cancel with text is stored as cut off
     p->during = [&] { r->cancel(); };
     const SendOutcome nine = r->send(kProject, kText, mg::ai::SongContent::noSong());
@@ -728,6 +734,7 @@ void answerStoredFirstCase() {
     EXPECT(!before.empty() && before.front().callId == nine.callRecordId && before.front().text == "cancelled text");
     // (e) markAnswerUsed renames only an answer of this route
     const fs::path nineFile = pathFromUtf8(nine.answerFile);
+    EXPECT(usedAnswerFile(nine.answerFile) == pathToUtf8(replies / (nine.callRecordId + ".used.txt")));
     EXPECT(markAnswerUsed(nine.answerFile) && !fs::exists(nineFile) && fs::exists(replies / (nine.callRecordId + ".used.txt")));
     EXPECT(unusedAnswers(d, kProject).size() + 1 == before.size());
     fs::create_directories(replies);
