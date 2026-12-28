@@ -701,6 +701,7 @@ private slots:
             Song s("in-memory");
             AiVerbPanel panel(*s.svc, "main");
             panel.setSongInMemory(true);
+            panel.setSongStored(false);  // join of gate 13: as the New song with AI window does (ruling 450's marker)
             QString why = QStringLiteral("the disk is full");
             connect(&panel, &AiVerbPanel::resultApplied, &panel, [&] {
                 if (why.isEmpty()) panel.answerStored(false);
