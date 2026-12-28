@@ -259,6 +259,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `instrumentBrowserStatus` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 1 | MG-515 status |
 | `saveBadge` | control | Status bar (permanent save status) | Global | Both | Always visible in the status bar; Tab focus reads "Save status: ..." | 0 | MG-342: no changes / unsaved changes / saving / saved (version N) / save failed |
 | `branchBadge` | control | Status bar (permanent active branch) | Global | Both | Always visible for song workspaces; Tab focus reads "Active branch: ..." | 0 | MG-382: text, not colour |
+| `ownProfileNote` | control | Status bar, only when the studio was started with `--profile` | Global | Both | Always visible in the status bar while the studio uses a profile of its own | 0 | MG-5234: names the profile folder and says that keys are forgotten when the studio closes; text, not colour |
 | `historyAuthor` | control | History search dialog: Author (anyone, you, any agent, system) | History | Both | Edit menu > Search history | 1 | MG-387 |
 | `historyBranch` | control | History search dialog: Branch (all or one branch) | History | Both | Edit menu > Search history | 1 | MG-387 |
 | `historyDecision` | control | History search dialog: Decision kind | History | Both | Edit menu > Search history | 1 | MG-387: reject lists versions on which a proposal was rejected |
