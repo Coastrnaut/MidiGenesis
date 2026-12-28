@@ -18,7 +18,8 @@ MidiRecorder::MidiRecorder(StudioDocument* doc, qt::MidiInputService* input, QOb
     connect(input_, &qt::MidiInputService::messageReceived, this, &MidiRecorder::onMessage);
     connect(input_, &qt::MidiInputService::stateChanged, this, &MidiRecorder::onInputState);
     connect(doc_, &StudioDocument::changed, this, [this] {
-        if (doc_->otherSongComing()) return;  // MG-4499: songLoaded or projectOpened follows
+        if (doc_->loadingSong()) return;  // MG-4499: songLoaded or projectOpened follows
+        if (armed_ && doc_->shownSong() != armedSong_) return onOtherSong();  // another branch says only changed()
         // An edit of the tempo while recording counts; the tempo of another song doesn't.
         if (recording() && doc_->shownSong() == takeFrom_.song) takeFrom_.map = doc_->comp().timeMap;
         // The armed track was deleted: the arm is cleared (a pending take stays; Keep then reports record.no_track).
@@ -101,6 +102,7 @@ bool MidiRecorder::arm(StableId track, QString* error) {
     if (!t) return fail("record.no_track", tr("There is no track to arm."), error);
     if (t->locked) return fail("edit.locked", tr("The track is locked: unlock it to record into it."), error);
     armed_ = track;
+    armedSong_ = doc_->shownSong();
     input_->setReconnectSameName(true);  // MG-1434: the armed track finds the same input again after a replug
     status_ = tr("Armed for recording: %1").arg(armedTrackName());
     emit stateChanged();

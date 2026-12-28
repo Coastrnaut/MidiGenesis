@@ -13,7 +13,7 @@ or running recording is asked about before closing or opening."
 
 - The recorder remembers only the number of the armed track (`src/gui/midi_recorder.cpp:49`) and ends the arm only when the song shown has no track of that number
   (`:22-30`). Every song numbers its tracks from 1. So after another song is opened, one of its tracks is armed although nobody armed it.
-- A recording that waits for Keep or Discard isn't tied to the song it was played for. Keep writes it into the armed number of whatever song is shown (`:150-167`).
+- A recording that waits for Keep or Discard isn't tied to the song it was played for. Keep writes it into the armed number of whatever song is shown (`:150-167`). MG-5279 has repaired this part since: `keepNeverWritesIntoAnotherSong` was red only because of the arm.
 - Opening another song asks about an unsaved song (`src/gui/document.cpp:746`, MG-4349), never about a recording. A song in a song folder isn't asked about at all.
 - A recording that still runs goes on across the change, and its notes are then placed by the tempo of the new song (`:139`).
 - Closing drops the recording without a question (`src/gui/mainwindow.cpp`, `closeEvent`). That part is specified in MG-4461.
@@ -71,7 +71,7 @@ A person plays a part and stops. The review window is open. They open another so
 
 1. **Given** an armed track, **When** another song is shown, **Then** no track is armed, the menu shows it, and the status bar says that the arm ended.
 2. **Given** that, **When** the person starts a recording, **Then** it is refused with the present text "Arm a track first".
-3. **Given** an armed track, **When** the same song is edited, undone, saved or switched to another branch, **Then** it stays armed as today.
+3. **Given** an armed track, **When** the same song is edited, undone, saved or switched to another branch, **Then** it stays armed as today, as far as the studio can tell that it is the same song. A version that this session has not shown before counts as another song (FR-006).
 
 ### User Story 3 - Keep never writes into another song (Priority: P1)
 
@@ -89,17 +89,20 @@ A song can also change without a question: a composition ends, or Undo goes back
    again.
 3. **Given** a waiting or running recording, **When** a composition ends, **Then** the composed song isn't put in place but kept, with the present notice and its
    button "Use the composed song"; the button asks the question of Story 1.
+4. **Given** the same and an open song folder, **When** a composition ends, **Then** the composed song is on a branch of its own there, the song shown is unchanged, and the notice names the branch.
+5. **Given** a recording that runs or waits and a composed song that waits, **When** the person presses Compose, **Then** nothing is composed or sent, and the text gives the reason.
+6. **Given** two compositions under way, **When** a recording starts and both end during it, **Then** both songs are kept, and each can be put in place.
 
 ### Edge Cases
 
 - The file to open is damaged or missing, or the open is refused because the window already has a song folder: no question about the recording.
-- The song folder to open turns out to be damaged after the answer: the present song stays; kept notes are in it, a discarded recording is gone because the person said so.
+- The song folder to open turns out to be damaged, or a lock refuses the new song, after the answer: the present song stays; kept notes are in it, a discarded recording is gone because the person said so.
 - Recording runs but no note was played, or the count-in still runs: the recording ends and no question comes.
 - Keep is refused (the track was locked or deleted): nothing is lost; the studio stays open and says why; the recording still waits. Switching the arm off doesn't refuse Keep.
 - The person armed another track of the same song while the recording waited: the notes go into the track they were played for. If that track is gone, Keep is refused (MG-5279).
 - A window without the notice area keeps the composed song, too: its status bar says so, and the menu Generate offers it.
 - The new song was made in its own folder already (new AI song): "Go back" leaves it there with the present message "saved in …, but not opened".
-- The person keeps the recording and then answers Cancel about the unsaved song: the notes stay in the song as a step that Undo takes back.
+- The person keeps the recording and then answers Cancel about the unsaved song: the notes stay in the song as a step that Undo takes back, and the text says only that nothing was opened.
 - Closing while the recording belongs to another song than the one shown: MG-4461 asks; Keep is refused there and the studio stays open.
 - A kill or a crash: the recording is lost, as today (MG-522 FR-012).
 
@@ -116,7 +119,7 @@ A song can also change without a question: a composition ends, or Undo goes back
 - **FR-006**: A recording MUST stay tied to its song and its track. Keep MUST write only into that song, and otherwise refuse with the song's title and leave the
   recording waiting. A version reached by Undo, Redo or History that this session has not shown before MUST be treated as another song: Keep is refused and the recording waits. A new edit stays in the song shown.
 - **FR-007**: The notes of a recording MUST be placed by the tempo of the song they were played for, also when the recording ends because the song changed.
-- **FR-008**: A composition that ends while a recording runs or waits MUST NOT replace the song. If a song folder is open, the composed song MUST be stored there first, without becoming the song shown; if that fails, or no folder is open, the notice MUST say that it is only in this window. While one composed song waits, Compose MUST be refused with the reason, so a second one never replaces it.
+- **FR-008**: A composition that ends while a recording runs or waits MUST NOT replace the song. If a song folder is open, the composed song MUST be stored there first, without becoming the song shown; if that fails, or no folder is open, the notice MUST say that it is only in this window. While a recording runs or waits and one composed song waits or is being made, Compose MUST be refused with the reason. Compositions that were under way before the recording MUST all be kept, each with its own notice.
 - **FR-009**: Without a waiting or running recording every way of opening MUST ask as today.
 - **FR-010**: The guide MUST say that a recording belongs to its song, that opening asks about it and that the arm ends.
 
@@ -129,11 +132,13 @@ A song can also change without a question: a composition ends, or Undo goes back
 - **SC-001**: On 0 of the ways of FR-001 (10 in the test) a waiting recording goes, or changes songs, without an answer.
 - **SC-002**: After another song is shown, 0 tracks are armed, on every way and after Undo and Redo.
 - **SC-003**: 0 notes of a recording reach a song other than its own; after coming back all of them can be kept, note for note.
+- **SC-005**: 0 composed songs are lost or replace the song while a recording runs or waits.
 - **SC-004**: The tests of MG-522 and MG-4349 pass unchanged.
 
 ## Assumptions
 
 - MG-4461 and MG-5279 are built; the question exists in MG-4461, and what Keep refuses in MG-5279. This feature adds the words for opening and the callers.
 - MG-4349 is in this version; its question and its order stay.
-- A branch of the same song is the same song.
+- A branch of the same song is the same song. A branch that shows another song counts as another song.
+- Exporting an archive and restoring a backup make a new file or folder and open no song, so they don't ask.
 - Nothing is sent to an AI. Nothing new is stored except the composed song of FR-008, in the song folder that is open.

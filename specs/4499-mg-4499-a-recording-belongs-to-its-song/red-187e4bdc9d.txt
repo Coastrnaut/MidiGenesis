@@ -1,0 +1,12 @@
+The cases of the outside reading on the program of 187e4bdc9d (macOS arm64, 2026-12-28)
+
+FAIL!  : TestRecordingBelongsToSong::branchWithAnotherSongEndsTheArm(armed) '!s.rec()->armed() && !s.rec()->recording()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::branchWithAnotherSongEndsTheArm(recording) '!s.rec()->armed() && !s.rec()->recording()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::branchWithAnotherSongEndsTheArm(branch of a composed song, armed) '!s.rec()->armed() && !s.rec()->recording()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::branchWithAnotherSongEndsTheArm(branch of a composed song, recording) '!s.rec()->armed() && !s.rec()->recording()' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::twoUnderWayAreBothKept(song file) 'n && !n->resolved' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::twoUnderWayAreBothKept(song folder) 'n && !n->resolved' returned FALSE. ()
+FAIL!  : TestRecordingBelongsToSong::keptThenCancelDoesntSayUnchanged() Compared values are not the same
+   Actual   (s.status())                           : "Nothing was opened; the song in the window is as it was."
+   Expected (QStringLiteral("Nothing was opened.")): "Nothing was opened."
+Totals: 57 passed, 7 failed, 0 skipped, 0 blacklisted, 13872ms

@@ -70,3 +70,9 @@ US2 and US3 first: they stop a wrong write even on a way nobody thought of. US1 
 
 - [ ] T016 [US3] Store the composed song in the open song folder first and refuse a second Compose (FR-008 as of 2026-12-28), in src/gui/document.cpp, src/gui/mainwindow.cpp,
   src/gui/simple_compose_page.cpp and src/shell/notifications.cpp; slots composedSongWaitsForTheTake, secondComposeWhileOneIsMade, folderThatCantBeWrittenSaysSo
+
+## After the outside reading of 187e4bdc9d (docs/lab/macos.md, 2026-12-28 15:05 EST)
+
+- [ ] T017 [US2] F1: the arm ends on a branch that shows another song (src/gui/midi_recorder.cpp); slot branchWithAnotherSongEndsTheArm, [red-187e4bdc9d.txt](red-187e4bdc9d.txt)
+- [ ] T018 [US3] F2: two compositions under way are both kept (src/gui/mainwindow.cpp, src/gui/notification_area.cpp); slot twoUnderWayAreBothKept, red there, too
+- [ ] T019 F3 to F7: FR-008, the criteria, "Nothing was opened.", the row "composed song" left out, spec.md, plan.md, contracts/words.md; slots keptThenCancelDoesntSayUnchanged (red first), lockedTrackStillSaysWhereTheSongIs

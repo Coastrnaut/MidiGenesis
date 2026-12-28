@@ -2412,10 +2412,10 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4499: another song is opened only after the recording is decided about (tests/gui/test_recording_belongs_to_song.cpp, offscreen, MOCK).
-    foreach(_rs "ac01_every_way_asks;everyWayAsksAboutTheTake;keptTakeThenSongQuestion;theQuestionNamesNotesAndTrack;goBackOpensNothing;refusedKeepOpensNothing;runningTakeStopsThenAsks;emptyTakeAsksNothing;noQuestionWhenNothingCanOpen"
-                "ac02_no_track_is_armed_by_itself;otherSongEndsTheArm;undoToAnotherSongEndsTheArm;sameSongKeepsTheArm"
+    foreach(_rs "ac01_every_way_asks;everyWayAsksAboutTheTake;keptTakeThenSongQuestion;theQuestionNamesNotesAndTrack;goBackOpensNothing;refusedKeepOpensNothing;keptThenCancelDoesntSayUnchanged;runningTakeStopsThenAsks;emptyTakeAsksNothing;noQuestionWhenNothingCanOpen"
+                "ac02_no_track_is_armed_by_itself;otherSongEndsTheArm;undoToAnotherSongEndsTheArm;branchWithAnotherSongEndsTheArm;sameSongKeepsTheArm"
                 "ac03_keep_stays_in_its_song;keepNeverWritesIntoAnotherSong;versionOfAnEarlierSessionIsAnotherSong;notesFollowTheirOwnTempo;whatIsHeardKeepsItsTempo;tempoEditOfTheSameSongCounts"
-                "ac04_composed_song_waits;composedSongWaitsForTheTake;secondComposeWhileOneIsMade;folderThatCantBeWrittenSaysSo"
+                "ac04_composed_song_waits;composedSongWaitsForTheTake;secondComposeWhileOneIsMade;twoUnderWayAreBothKept;lockedTrackStillSaysWhereTheSongIs;folderThatCantBeWrittenSaysSo"
                 "ac05_without_a_recording_as_before;noTakeAsksAsBefore")
         list(POP_FRONT _rs _rs_name)
         add_test(NAME backlog.mg_4499.${_rs_name} COMMAND mg_studio_tests test_recording_belongs_to_song ${_rs})

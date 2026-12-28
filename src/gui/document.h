@@ -251,6 +251,7 @@ public:
     QString activeBranch() const;    // name ("" in legacy mode)
     // MG-4044: true while changed() tells of another song and songLoaded() or projectOpened() has not said so yet.
     bool otherSongComing() const;
+    bool loadingSong() const { return loadingSong_; }  // songLoaded() or projectOpened() follows for certain
     // MG-4749: which of this session's songs is shown, by its content; an edit keeps the number. A version that Undo, Redo, Restore or
     // another program brings, and that this session has not shown before, may be of another song: it gets a number of its own.
     int shownSong() const;

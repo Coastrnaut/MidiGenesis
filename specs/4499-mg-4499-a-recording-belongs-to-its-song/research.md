@@ -21,8 +21,9 @@ stops the take by the new song's tempo. The noted map avoids this on every way.
 ## Found when building (2026-12-28)
 
 - MG-5279 already compares song and track by content (`shownSong()`, `trackMark()`), so a version of an earlier session is another song for Keep. The test was green before.
-- The arm goes by `songLoaded` and `projectOpened`: Undo to a version this session hasn't seen keeps the arm if a track of that number is there, because another branch
-  of the same song looks the same. Keep then writes only where the recording was made, so nothing goes wrong.
+- The arm notes the number of the song shown (`shownSong()`), as the take does, because another branch tells only `changed()`. A version that this session hasn't seen ends the arm.
+- A locked track in the song shown doesn't keep the composed song out of the folder (lockedTrackStillSaysWhereTheSongIs).
+- On the start screen, Go back shows the review window behind it; it can be used once the start screen is closed. Left as it is.
 - `song_` alone doesn't say whether a take's song is back after the same file was loaded again; MG-5279 compares the path for that.
 
 ## What is heard while recording (measured, 2026-12-28)

@@ -1935,14 +1935,27 @@ void MainWindow::keepComposedSong(ComposedSong made, const QString& why) {
                                        "\"Use the composed song\" puts it in place.")
                                   : tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
                                        "Generate > \"Use the composed song\" puts it in place.")).arg(keptReason_) + made.planFallback);
-    if (keptSong_ && keptSong_->job != made.job) {
-        if (hub) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
-        tellKeptPlans(keptSong_->plans, false);  // MG-4802
+    made.keptWhy = why;
+    const auto same = [&](const ComposedSong& kept) { return kept.job == made.job; };
+    const bool again = std::erase_if(alsoKept_, same) > 0;
+    if (keptSong_ && !same(*keptSong_)) {
+        if (again || !recordingText().isEmpty()) alsoKept_.push_back(std::move(*keptSong_));  // MG-4499: neither replaces the other
+        else dropKeptSongs();
     }
     if (hub) hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString(), made.keptAt.toStdString()));
     keptSong_ = std::move(made);
     showComposedSongAction();
     emit keptSongChanged();
+}
+
+void MainWindow::dropKeptSongs() {
+    auto* hub = findChild<NotificationHub*>();
+    if (keptSong_) alsoKept_.push_back(std::move(*keptSong_));
+    keptSong_.reset();
+    for (const auto& kept : std::exchange(alsoKept_, {})) {
+        if (hub) (void)hub->center().resolve("job:" + std::to_string(kept.job));
+        tellKeptPlans(kept.plans, false);  // MG-4802
+    }
 }
 
 QString MainWindow::recordingText() const {
@@ -1976,10 +1989,20 @@ Status MainWindow::placeComposedSong(ComposedSong made) {
     }
     plansUsed(made.plans);
     if (keptSong_) {
-        if (hub) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
-        if (keptSong_->job != made.job) tellKeptPlans(keptSong_->plans, false);  // MG-4802: another song took its place
-        keptSong_.reset();
-        keptReason_.clear();
+        const auto same = [&](const ComposedSong& kept) { return kept.job == made.job; };
+        if (std::erase_if(alsoKept_, same) > 0) {
+            if (hub) (void)hub->center().resolve("job:" + std::to_string(made.job));
+        } else if (!same(*keptSong_)) {
+            dropKeptSongs();
+        } else {
+            if (hub) (void)hub->center().resolve("job:" + std::to_string(made.job));
+            keptSong_.reset();
+            if (!alsoKept_.empty()) {
+                keptSong_ = std::move(alsoKept_.back());
+                alsoKept_.pop_back();
+            }
+        }
+        keptReason_ = keptSong_ ? keptSong_->keptWhy : QString();
         showComposedSongAction();
         emit keptSongChanged();
     }
@@ -2082,17 +2105,23 @@ int MainWindow::composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& pl
     }, lines, repairs, {kept});
 }
 
-Status MainWindow::useComposedSong() {
+Status MainWindow::useComposedSong(std::optional<int> wanted) {
     if (!keptSong_) return Status::fail("compose.none_kept", "no composed song is kept");
     // MG-4843: the person decides, so the place is not compared again; but no other unsaved project goes without a question.
-    const int job = keptSong_->job;
-    const bool otherSong = keptSong_->madeFor.song != doc_->openedSong();
+    const int job = wanted.value_or(keptSong_->job);
+    const auto kept = [&]() -> const ComposedSong* {
+        if (keptSong_ && keptSong_->job == job) return &*keptSong_;
+        const auto it = std::find_if(alsoKept_.begin(), alsoKept_.end(), [&](const ComposedSong& c) { return c.job == job; });
+        return it == alsoKept_.end() ? nullptr : &*it;
+    };
+    if (!kept()) return Status::fail("compose.none_kept", "that composed song is not kept any more");
+    const bool otherSong = kept()->madeFor.song != doc_->openedSong();
     if (otherSong || !recordingText().isEmpty()) {
         const Status st = otherSong ? askBeforeOtherSong(tr("Use the composed song"), true) : askAboutRecordedTake(TakeAt::Opening);
         if (!st.ok()) return st;
-        if (!keptSong_ || keptSong_->job != job) return Status::fail("compose.none_kept", "another composed song is kept now");  // it came while the question was open
+        if (!kept()) return Status::fail("compose.none_kept", "another composed song is kept now");  // it came while the question was open
     }
-    return placeComposedSong(*keptSong_);
+    return placeComposedSong(*kept());
 }
 
 QString MainWindow::notReplacedText(const Error& why) const {
@@ -3115,7 +3144,8 @@ Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
 Status MainWindow::askAboutUnsavedSong(const QString& title) {
     const Status st = askBeforeOtherSong(title, true);
     if (st.ok()) return st;
-    if (st.error().code == "doc.open.cancelled" && recordingText().isEmpty()) statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+    if (st.error().code == "doc.open.cancelled" && recordingText().isEmpty())
+        statusBar()->showMessage(takeKeptOnTheWay_ ? tr("Nothing was opened.") : tr("Import cancelled; the song is unchanged."));
     return Status::fail("import.cancelled", st.error().message);
 }
 
@@ -3131,7 +3161,7 @@ Status MainWindow::askAboutPrivateParts(const QString& title, const QString& nam
     box.setEscapeButton(QMessageBox::Cancel);
     box.exec();
     if (box.clickedButton() != whole) {
-        statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+        statusBar()->showMessage(takeKeptOnTheWay_ ? tr("Nothing was opened.") : tr("Import cancelled; the song is unchanged."));
         return Status::fail("import.cancelled", "the question about private parts was cancelled");
     }
     markWholeSongPrivate(song);
@@ -3180,7 +3210,7 @@ Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBac
         box.setEscapeButton(QMessageBox::Cancel);
         const int answer = box.exec();
         if (answer != QMessageBox::Save && answer != QMessageBox::Discard)
-            return keep("doc.open.cancelled", tr("Nothing was opened; the song in the window is as it was."));
+            return keep("doc.open.cancelled", takeKeptOnTheWay_ ? tr("Nothing was opened.") : tr("Nothing was opened; the song in the window is as it was."));
         // The program goes on while the question is open, so a Compose job may have put its song here: the answer was not
         // about that one (as in MG-4077).
         if (doc_->revisionToken() != asked) continue;
@@ -3348,7 +3378,7 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     if (preview) {  // MG-2995: the person sees the roles and may name the lead before anything changes
         ImportPreviewDialog dialog(name, song, this);
         if (dialog.exec() != QDialog::Accepted) {
-            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+            statusBar()->showMessage(takeKeptOnTheWay_ ? tr("Nothing was opened.") : tr("Import cancelled; the song is unchanged."));
             return Status::fail("import.cancelled", "the preview was cancelled");
         }
         if (const auto lead = dialog.chosenLead()) analysis::applyLead(song, *lead);
@@ -4263,6 +4293,7 @@ void MainWindow::showTakeReview() {
 // MG-4461, MG-4499: a take that waits is stored nowhere, so closing and opening ask first. A recording that still runs is stopped; without
 // a note there is nothing to ask about.
 Status MainWindow::askAboutRecordedTake(TakeAt at) {
+    takeKeptOnTheWay_ = false;
     if (!recorder_) return okStatus();
     if (recorder_->recording()) (void)recorder_->stop();
     if (!recorder_->hasPendingTake()) return okStatus();
@@ -4292,6 +4323,7 @@ Status MainWindow::askAboutRecordedTake(TakeAt at) {
         statusBar()->showMessage(said);
         return Status::fail("doc.open.cancelled", said.toStdString());
     }
+    takeKeptOnTheWay_ = box.clickedButton() == keep;
     if (takeReview_) takeReview_->close();
     return okStatus();
 }

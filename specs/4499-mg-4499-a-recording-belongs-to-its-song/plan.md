@@ -46,14 +46,14 @@ After the design: no change, no violation.
 is refused before the question when a folder is attached already. `storeBeside()` stores a song on a new branch of the open folder.
 
 **Recorder.** MG-5279 notes song, track and mark of a take; this feature adds the tempo map (`Origin::map`), which places the notes. An edit of the
-song shown renews it while recording; nothing does while `otherSongComing()`. On `songLoaded` and `projectOpened`: stop a running take, end the arm, say so.
+song shown renews it while recording; nothing does while `otherSongComing()`. The arm notes `shownSong()` when it is set. When that differs, and on `songLoaded` and `projectOpened`: stop a running take, end the arm, say so.
 
 **Window.** `askAboutRecordedTake(Closing or Opening)` is the question of MG-4461. `askBeforeOtherSong()` asks it first; `newSongCommand()` after its question
 about the song folder and before the one about the unsaved song; `useComposedSong()` before it places the song. It lies over the open modal window
 (start screen, wizard), as the MG-4349 one does.
 
 **Composed song.** When a job ends while the recorder records or holds a take, the song is stored beside the one shown (`keepBeside()`) and kept as in MG-3935, with
-its own reason and place. `composeRefusal()` stops a second Compose before anything is asked or sent.
+its own reason and place. `composeRefusal()` stops a second Compose before anything is asked or sent. Songs that were under way already are kept beside each other (`alsoKept_`); a notice's button names its job.
 
 **Review window.** Unchanged since MG-5279.
 
@@ -74,7 +74,7 @@ specs/4499-mg-4499-a-recording-belongs-to-its-song/
 └── checklists/requirements.md, checklists/recording.md
 ```
 
-No data-model.md: nothing is stored.
+No data-model.md: only the composed song of FR-008 is stored, as an ordinary branch.
 
 ### Source Code (repository root)
 

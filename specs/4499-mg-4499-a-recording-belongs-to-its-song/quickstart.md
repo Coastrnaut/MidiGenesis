@@ -10,11 +10,14 @@
 | FR-003 | runningTakeStopsThenAsks, emptyTakeAsksNothing | the running recording isn't stopped |
 | FR-004 | goBackOpensNothing, refusedKeepOpensNothing (locked track) | opening goes on after a refused Keep |
 | FR-005, SC-002 | otherSongEndsTheArm, undoToAnotherSongEndsTheArm | the arm looks only for the track number |
+| FR-005 (branch) | branchWithAnotherSongEndsTheArm | the arm looks only at `songLoaded` |
 | FR-005 (same song) | sameSongKeepsTheArm (edit, Undo, save, branch) | the arm ends at every change |
 | FR-006, SC-003 | keepNeverWritesIntoAnotherSong | the song isn't compared |
 | FR-006 (earlier session) | versionOfAnEarlierSessionIsAnotherSong | unknown counts as the song shown |
 | FR-007 | notesFollowTheirOwnTempo, whatIsHeardKeepsItsTempo, tempoEditOfTheSameSongCounts | the tempo of the song shown is used |
-| FR-008 | composedSongWaitsForTheTake, secondComposeWhileOneIsMade, folderThatCantBeWrittenSaysSo | the composed song is put in place |
+| FR-008 | composedSongWaitsForTheTake, secondComposeWhileOneIsMade, folderThatCantBeWrittenSaysSo, lockedTrackStillSaysWhereTheSongIs | the composed song is put in place |
+| FR-008 (two) | twoUnderWayAreBothKept | the second takes the place of the first |
+| FR-004 (text) | keptThenCancelDoesntSayUnchanged | the usual text |
 | FR-009 | noTakeAsksAsBefore | the question comes always |
 | FR-010 | read the paragraph in docs/guides/professional.md | the paragraph is missing |
 

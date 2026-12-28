@@ -15,3 +15,5 @@ The question of MG-4461 (`recordedTakeDropBox`: title, buttons, Go back as the d
 | Where the composed song is | "The composed song is stored in the song folder, on the branch %1. The song shown did not change." |
 | The same, only in the window | "The composed song is only in this window, until you compose again or close the studio."; when storing failed, before it: "The composed song could not be stored in the song folder: %1." |
 | Compose is refused | "Not composed: a composed song waits already, and %1. Keep or discard the recording first." or "Not composed: another song is being composed, and %1. ..." |
+| The simple Compose page then | the same sentence, and "Then press Create again." |
+| Keep, then Cancel at the question about the unsaved song or at the import | "Nothing was opened." (a part of present texts; "the song is unchanged" would be untrue) |

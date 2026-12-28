@@ -93,6 +93,7 @@ bool write(const QString& path, const QByteArray& bytes) {
 // Answers the questions of the window: the one about the recording with `take`, the one about an unsaved song with Discard.
 struct Person {
     QString take = QStringLiteral("Go back");
+    QMessageBox::StandardButton unsaved = QMessageBox::Discard;
     QStringList asked;  // "take: ..." or "song: ...", in the order in which they came
     QPointer<QMessageBox> answered;
     QTimer watch;
@@ -111,7 +112,7 @@ struct Person {
                 if (auto* empty = box->findChild<QAbstractButton*>("newEmptyThisSongButton")) return empty->click();
             for (QAbstractButton* b : box->buttons())
                 if (b->text().remove('&') == take && aboutTake) return b->click();
-            if (QAbstractButton* discard = aboutTake ? nullptr : box->button(QMessageBox::Discard)) return discard->click();
+            if (QAbstractButton* discard = aboutTake ? nullptr : box->button(unsaved)) return discard->click();
             asked << QStringLiteral("no answer to: ") + box->text();
             box->reject();
         });
@@ -418,10 +419,13 @@ private slots:
         QVERIFY(s.threeWait());
     }
 
-    void noTakeAsksAsBefore_data() { ways(); }
+    void noTakeAsksAsBefore_data() {  // the composed song: MG-4843's own tests
+        QTest::addColumn<int>("way");
+        for (int i = 0; i <= kFolder; ++i)
+            if (i != kComposed) QTest::newRow(kWays[i]) << i;
+    }
     void noTakeAsksAsBefore() {  // FR-009
         QFETCH(int, way);
-        if (way == kComposed) return;  // MG-4843's own tests
         Studio s;
         s.arm(0);
         s.go(way);
@@ -468,6 +472,52 @@ private slots:
             QCOMPARE(s.title(), QStringLiteral("Other song"));
             QVERIFY(!s.rec()->armed());
         }
+    }
+
+    void branchWithAnotherSongEndsTheArm_data() {
+        QTest::addColumn<bool>("composed");
+        QTest::addColumn<bool>("running");
+        QTest::newRow("armed") << false << false;
+        QTest::newRow("recording") << false << true;
+        QTest::newRow("branch of a composed song, armed") << true << false;
+        QTest::newRow("branch of a composed song, recording") << true << true;
+    }
+    void branchWithAnotherSongEndsTheArm() {  // FR-005
+        QFETCH(bool, composed);
+        QFETCH(bool, running);
+        Studio s(true);
+        QString other = QStringLiteral("second");
+        if (composed) {
+            s.take();
+            QVERIFY(s.ended(s.compose("Other song")));
+            s.rec()->discard();
+            const auto branches = s.doc()->workspaceService()->branches();
+            QVERIFY(branches.ok());
+            for (const auto& b : branches.value())
+                if (b.name != "main") other = QString::fromStdString(b.name);
+        } else {
+            QVERIFY(s.doc()->flushAutosave());
+            QVERIFY(s.doc()->workspaceService()->createBranch("second", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+            QVERIFY(s.doc()->switchBranch("second"));
+            QVERIFY(s.doc()->loadSong(piece("Other song", 60), "open").ok());
+            QVERIFY(s.doc()->flushAutosave());
+            QVERIFY(s.doc()->switchBranch("main"));
+        }
+        QCOMPARE(s.title(), QStringLiteral("Morning song"));
+        s.arm(0);
+        if (running) s.playThree();
+        QVERIFY(s.doc()->switchBranch(other));
+        QCOMPARE(s.title(), QStringLiteral("Other song"));
+        QVERIFY(!s.rec()->armed() && !s.rec()->recording());
+        QVERIFY(!s.w->findChild<QAction*>("actionRecordArm")->isChecked());
+        QTRY_VERIFY2(s.status().contains("another song is shown"), qPrintable(s.status()));
+        if (!running) return;
+        QVERIFY(s.threeWait());
+        s.click("takeKeep");
+        QVERIFY(s.threeWait());
+        QVERIFY(s.doc()->switchBranch("main"));
+        s.click("takeKeep");
+        QCOMPARE(s.played(0), QStringLiteral("0+384 480+384 960+384"));
     }
 
     void sameSongKeepsTheArm() {  // US2-3
@@ -719,6 +769,69 @@ private slots:
         QCOMPARE(s.compose("Second song"), -1);
         QVERIFY(s.ended(first));
         QCOMPARE(s.w->keptSongJob(), std::optional<int>(first));
+    }
+
+    void twoUnderWayAreBothKept_data() {
+        QTest::addColumn<bool>("folder");
+        QTest::newRow("song file") << false;
+        QTest::newRow("song folder") << true;
+    }
+    void twoUnderWayAreBothKept() {  // FR-008: both were started before the recording
+        QFETCH(bool, folder);
+        Studio s(folder);
+        const auto slow = [&](const std::string& name, int ms) {
+            return s.w->startComposeJob("Compose", [name, ms](JobContext) -> Result<Composition> {
+                QThread::msleep(static_cast<unsigned long>(ms));
+                return piece(name);
+            });
+        };
+        const int first = slow("First composed", 300), second = slow("Second composed", 600);
+        QVERIFY(first >= 0 && second >= 0);
+        s.arm(0);
+        s.playThree();
+        QVERIFY(s.ended(first) && s.ended(second));
+        QCOMPARE(s.title(), QStringLiteral("Morning song"));
+        auto* hub = s.w->findChild<NotificationHub*>();
+        for (const int job : {first, second}) {
+            const auto* n = hub->center().find("job:" + std::to_string(job));
+            QVERIFY(n && !n->resolved);
+        }
+        s.press("actionRecord");
+        s.person.take = QStringLiteral("Keep recording");
+        hub->runAction("useComposedSong", hub->center().find("job:" + std::to_string(first))->id);
+        QCOMPARE(s.title(), QStringLiteral("First composed"));
+        QCOMPARE(s.w->keptSongJob(), std::optional<int>(second));
+        QVERIFY(hub->center().find("job:" + std::to_string(first))->resolved);
+        QVERIFY(s.w->useComposedSong().ok());
+        QCOMPARE(s.title(), QStringLiteral("Second composed"));
+        QVERIFY(!s.w->keptSongJob());
+    }
+
+    void lockedTrackStillSaysWhereTheSongIs() {  // FR-008: whatever the locks of the song shown make of it, the notice is true
+        Studio s(true);
+        QVERIFY(s.doc()->apply("lock", [](Composition& c) { c.tracks[1].locked = true; return okStatus(); }));
+        s.take();
+        const int job = s.compose("Composed song");
+        QVERIFY(s.ended(job));
+        QCOMPARE(s.w->keptSongJob(), std::optional<int>(job));
+        const QString said = QString::fromStdString(s.w->findChild<NotificationHub*>()->center().find("job:" + std::to_string(job))->safe);
+        const auto branches = s.doc()->workspaceService()->branches();
+        QVERIFY(branches.ok());
+        QCOMPARE(said.contains("only in this window"), branches->size() == 1);
+        qInfo().noquote() << said;
+    }
+
+    void keptThenCancelDoesntSayUnchanged() {  // the kept notes are in the song
+        for (const int way : {kProjectFile, 3}) {
+            Studio s;
+            s.take();
+            s.person.take = QStringLiteral("Keep recording");
+            s.person.unsaved = QMessageBox::Cancel;
+            s.go(way);
+            QCOMPARE(s.title(), QStringLiteral("Morning song"));
+            QCOMPARE(s.played(0), QStringLiteral("0+384 480+384 960+384"));
+            QCOMPARE(s.status(), QStringLiteral("Nothing was opened."));
+        }
     }
 
     void folderThatCantBeWrittenSaysSo() {  // FR-008

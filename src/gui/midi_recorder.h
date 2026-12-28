@@ -80,6 +80,7 @@ private:
     qt::MidiInputService* input_;
     std::function<Tick()> startTick_;
     StableId armed_ = 0;
+    int armedSong_ = 0;  // MG-4499: shownSong() when it was armed
     struct Origin {  // MG-5279: the track and the song a recording is played for, noted when it starts
         StableId track = 0;
         QString trackName, title, file;
