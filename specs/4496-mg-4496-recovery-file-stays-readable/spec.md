@@ -31,6 +31,14 @@ Unattended run: each question was answered with the careful default; all are rev
 - Q: A song within 256 MiB with more elements than a project file may hold (12,000,000) was written and then couldn't be read back (R2). What is done? → A: It is refused and named like a song above 256 MiB, before any cut, so the earlier readable song stays (FR-007).
 - Q: A file that another program holds at the start was "can't be read" (R3). What is done? → A: Reading the end of the file waits for it, as saving does (FR-009). The rest of R3 is in the edge cases.
 
+### Session 2026-12-28 (second outside reading of gate 15, ruling 511)
+
+- Q: A good file that another program only holds longer than the window's wait was passed over silently or moved aside (F1). What is done? → A: The start reads each file once and keeps the result. A file that can't be opened or read at that moment is never moved: it is kept, named, and offered at the next start that can read it. Only a file that gives no song for another reason (empty, not JSON, not a song) is moved aside (FR-006, US3 scenario 4).
+- Q: The window that writes beside a kept file wrote where no start looked, the same loss as R1 (ruling 511). What is done? → A: The start also looks at every recovery file beside the usual one that no running window uses, and offers the newest readable song; the others stay and are named (FR-010, US3 scenario 5).
+- Q: The file is gone when the move is tried, because another window moved it first (N1)? → A: Nothing is said; the window goes on with the usual file.
+- Q: Can the move replace a file that took the new name in between (N2)? → A: No. The move refuses a name that is taken, in one step where the system offers one.
+- Q: A recovery file written by a newer version (N3)? → A: It stays where it is and is named; it is not moved, so the newer version still offers it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The newest song comes back, however long I worked (Priority: P1)
@@ -49,6 +57,7 @@ A person works for days without saving, and the computer stops. At the next star
 4. **Given** the file can't be replaced at that moment, **When** the autosave is written, **Then** the new song is added to it all the same.
 5. **Given** a song whose record is larger than the reading limit, or that the limits of a project file can't read back, **When** the autosave is written, **Then** it fails with a message and the file is unchanged.
 6. **Given** a recovery file above 256 MiB that another program holds for a moment, **When** it is read, **Then** the studio waits for it and returns the newest song.
+7. **Given** a recovery file written by an earlier version, with a damaged record in it, **When** it is read, **Then** its newest whole song is returned as before.
 
 ### User Story 2 - An unchanged song isn't written again (Priority: P2)
 
@@ -76,13 +85,19 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 1. **Given** a recovery file that isn't empty and gives no song, **When** the studio starts, **Then** the status bar names the file, the reason, the name it was moved to, and that the file is kept.
 2. **Given** scenario 1, **When** the person works on and closes normally, **Then** the moved file is unchanged, byte for byte.
 3. **Given** scenario 1, **When** the person works on and the computer stops, **Then** the next start offers that work.
+4. **Given** a recovery file with a whole song that another program holds longer than the wait, **When** the studio starts, **Then** the file stays under its name, unchanged, the status bar says that it can't be opened now, and the next start offers the song.
+5. **Given** a recovery file that is kept where it is (it can't be moved, can't be opened now, or was written by a newer version) and a window that wrote its work beside it, **When** the computer stops and the studio starts again, **Then** that work is offered, unless a running window still uses its file; the kept file stays unchanged and is named.
 
 ### Edge Cases
 
 - No whole song in a file above 64 MiB: nothing is thrown away; the new song is added.
 - A song that alone is above 256 MiB, or has more elements than a project file may hold, can't be read back: the autosave fails and the existing notice says so; the file keeps the earlier song.
 - A file of an earlier version whose newest song alone is above 256 MiB gives no song; it is named and moved aside (FR-006).
-- The unreadable file can't be moved (another program holds it longer than the wait, or the folder refuses it): it is kept where it is, the status line says so, and this window writes beside it as before. Until that file is deleted, a later crash of such a window is not offered; the line says that the person can delete it.
+- The unreadable file can't be moved (another program holds it longer than the wait, or the folder refuses it): it is kept where it is, the status line says so, and this window writes beside it. A later crash of that window is offered at the next start (FR-010).
+- A good file that another program holds longer than the wait (0.25 s in the window), or that this user may not read: it is not moved and the status line says that it can't be opened now; the next start tries it again (FR-006).
+- The file is gone when the move is tried (another window moved it first): nothing is said, and the window goes on with the usual file.
+- A file written by a newer version stays where it is and is named (FR-006).
+- Several files beside the usual one hold songs: the newest is offered and the others stay and are named. A file that a running window writes is not offered while it runs.
 - Another window writes its first autosave in the very instant of this start, and this window sees a torn record: it is moved aside. The other window's next autosave writes into the usual file again (FR-005 compares with the end of the file).
 - A cut stopped by a crash may leave a temporary file beside the recovery file, up to the size of two songs. It is not read.
 - The status line at the start can be replaced by a later status message; the moved file stays where the line said.
@@ -99,10 +114,11 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 - **FR-003**: That replacement MUST happen in one step, so that a stop at any moment leaves the old file or the new one whole.
 - **FR-004**: If the file can't be replaced, or holds no whole song, the new song MUST be added to it, and nothing removed.
 - **FR-005**: A song equal to the last record of the file MUST NOT be written again.
-- **FR-006**: At its start the studio MUST name a recovery file that gives no song, with the reason, and MUST move it aside under a new name that no file has, with its bytes unchanged, so that later autosaves and a later crash use the usual file. It MUST NOT change or delete it. If it can't be moved, it MUST be kept where it is and the window writes beside it.
+- **FR-006**: At its start the studio MUST name a recovery file that gives no song, with the reason, and MUST move it aside under a new name that no file has, with its bytes unchanged, so that later autosaves and a later crash use the usual file. It MUST NOT change or delete it. If it can't be moved, it MUST be kept where it is and the window writes beside it. A file that can't be opened or read at that moment (another program has it open, or the right is missing) MUST NOT be moved: it is kept where it is, named, and offered at the next start that can read it. A file written by a newer version MUST NOT be moved either; it is kept and named. Each file is read once at the start.
 - **FR-007**: A song whose record is larger than 256 MiB, or that the limits of a project file can't read back (12,000,000 elements), MUST be refused with an error before any cut, and the file MUST stay as it was.
 - **FR-008**: The form of the records and the rule for damaged records MUST stay as they are.
 - **FR-009**: Reading the end of a recovery file that another program holds for a moment MUST wait for it, as saving does.
+- **FR-010**: At its start the studio MUST look at the usual recovery file and at every recovery file beside it (`recovery-<number>.mgj`) that no running window uses, and MUST offer the newest readable song; the other files MUST stay unchanged and be named.
 
 ### Key Entities
 
