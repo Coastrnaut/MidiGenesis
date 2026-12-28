@@ -355,6 +355,8 @@ fs::path resolveConsentStorePath(const std::string& settingsFileUtf8) {
     return userSettingsFolder() / kConsentStoreFileName;
 }
 
+bool consentPlaceIsGiven() { return userSettingsFolderIsSet() || environmentPath(kConsentStoreEnv).has_value(); }
+
 ConsentStoreFile::ConsentStoreFile(fs::path path, ConsentStoreOptions options)
     : path_(std::move(path)), options_(options), withdrawals_(ConsentWithdrawals::at(path_)) {}
 

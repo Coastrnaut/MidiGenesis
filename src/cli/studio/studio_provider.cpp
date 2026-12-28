@@ -864,7 +864,8 @@ std::vector<WithdrawnKind> consentsThatCount(const ws::ConsentStoreFile& store) 
     }
     std::optional<int> verbs = 0, code = 0;
     const auto add = [](std::optional<int>& sum, std::optional<int> n) { sum = sum && n ? std::optional<int>(*sum + *n) : std::nullopt; };
-    std::set<std::filesystem::path> folders{store.path().parent_path().lexically_normal(), ws::studioDataFolder().lexically_normal()};
+    std::set<std::filesystem::path> folders{store.path().parent_path().lexically_normal()};
+    if (!ws::consentPlaceIsGiven()) folders.insert(ws::studioDataFolder().lexically_normal());  // a given place stands alone
     for (const auto& f : folders) {
         add(verbs, ai::apiroute::countConsents(f / "claude-api", store.path()));
         add(code, ws::countClaudeCodeConsents(f / "claude-cli" / "cli-route.json", store.path()));

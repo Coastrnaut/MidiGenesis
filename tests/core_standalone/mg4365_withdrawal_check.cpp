@@ -835,12 +835,15 @@ struct Run {
 
 class Command {
 public:
-    Command(std::string exe, fs::path dir) : exe_(std::move(exe)), dir_(std::move(dir)) {}
+    using Env = std::vector<std::pair<std::string, std::string>>;
+    Command(std::string exe, fs::path dir)
+        : Command(std::move(exe), Env{{kConsentStoreEnv, pathToUtf8(dir / kConsentStoreFileName)}, {"MIDIGENESIS_STUDIO_SETTINGS", pathToUtf8(dir / "studio-settings.ini")}}) {}
+    Command(std::string exe, Env env) : exe_(std::move(exe)), env_(std::move(env)) {}
     Run run(std::vector<std::string> args) const {
         platform::BoundedOptions o;
         o.timeoutSeconds = 120;
         o.stdinText = "";  // nobody can answer a question
-        o.env = {{kConsentStoreEnv, pathToUtf8(dir_ / kConsentStoreFileName)}, {"MIDIGENESIS_STUDIO_SETTINGS", pathToUtf8(dir_ / "studio-settings.ini")}};
+        o.env = env_;
         const auto r = platform::runBounded(exe_, args, o);
         Run x;
         x.code = r.exitCode.value_or(-1);
@@ -852,7 +855,7 @@ public:
 
 private:
     std::string exe_;
-    fs::path dir_;
+    Env env_;
 };
 std::string describe(const Run& r) { return "exit " + std::to_string(r.code) + " " + r.out.substr(0, 600) + r.err.substr(0, 300); }
 void namesNothingPrivate(const Run& r, const fs::path& dir) {
@@ -996,6 +999,60 @@ int commandLineObeys(const std::string& exe, const std::string& mockFile, const 
     return g_failures;
 }
 
+// A consent place given by MIDIGENESIS_CONSENT_STORE is the only one: the command never writes to, and never counts in, the
+// place of the user who runs it. That user is planted here: every folder of their own that a program could ask for.
+int givenPlaceIsNeverLeft(const std::string& exe, const fs::path& work) {
+    const fs::path dir = fresh(work, "given_place"), home = dir / "home", given = dir / "given" / "deeper" / kConsentStoreFileName;
+    const fs::path settings = dir / "studio" / "studio-settings.ini";
+    const auto program = [&](const std::string& place) {
+        Command::Env env{{kConsentStoreEnv, place}, {"MIDIGENESIS_STUDIO_SETTINGS", pathToUtf8(settings)}};
+        for (const char* name : {"APPDATA", "LOCALAPPDATA", "USERPROFILE", "HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"}) env.emplace_back(name, pathToUtf8(home));
+        return Command(exe, env);
+    };
+    const fs::path own = home / "MidiGenesis" / kConsentStoreFileName;
+    std::error_code ec;
+    fs::create_directories(home, ec);
+    const auto homeHasConsents = [&] {
+        for (const auto& e : fs::recursive_directory_iterator(home))
+            if (pathToUtf8(e.path().filename()).find("consent") != std::string::npos) return true;
+        return false;
+    };
+    const std::string song = pathToUtf8(dir / "song");
+    const std::vector<std::string> yes{"studio", "consent", "record", "--project", song, "--scope", "mock", "--i-agree", "--json"};
+    const std::vector<std::string> count{"studio", "consent", "withdraw", "--dry-run", "--json"};
+    EXPECT(program(pathToUtf8(given)).run({"create", song, "--title", "Made up", "--json"}).code == 0, "a song folder");
+    fs::create_directories(settings.parent_path() / "claude-cli", ec);
+    writeAll(settings.parent_path() / "claude-cli" / "cli-route.json", cliRouteText());
+
+    // Without a given place the consent goes to the planted user, and their songs are counted: the plant is seen.
+    const Run plain = program("").run(yes);
+    EXPECT(plain.code == 0 && fs::exists(own), "no place given: " + describe(plain));
+    const auto plainKinds = kindsOf(program("").run(count));
+    EXPECT(plainKinds.count("claude_code") == 1 && plainKinds.count("mock_replay") == 1, "their consents are counted");
+    fs::remove_all(home / "MidiGenesis", ec);
+    EXPECT(!homeHasConsents(), "the planted user has no consents again");
+
+    // Its folder isn't there yet, and is gone a second time: it is made there.
+    for (int i = 0; i < 2; ++i) {
+        const Run r = program(pathToUtf8(given)).run(yes);
+        EXPECT(r.code == 0 && fs::exists(given) && !homeHasConsents(), "the folder is missing: " + describe(r));
+        const auto kinds = kindsOf(program(pathToUtf8(given)).run(count));
+        EXPECT(kinds.count("mock_replay") == 1 && kinds.count("claude_code") == 0, "only the given place is counted");
+        fs::remove_all(dir / "given", ec);
+    }
+    // It can't be written: a file stands where its folder belongs, then a folder where the file belongs.
+    for (const bool folderInTheWay : {false, true}) {
+        if (folderInTheWay) fs::create_directories(given / "in the way", ec);
+        else writeAll(dir / "given", "in the way");
+        const Run r = program(pathToUtf8(given)).run(yes);
+        const std::string code = r.env["error"]["code"].asString();
+        EXPECT(r.code == 8 && code.rfind("studio.consent.", 0) == 0, "it is refused: " + describe(r));
+        EXPECT(!homeHasConsents(), "and nothing goes to the user's own place");
+        fs::remove_all(dir / "given", ec);
+    }
+    return g_failures;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg4365_withdrawal_check, int argc, char** argv) {
@@ -1017,6 +1074,7 @@ MG_TEST_MAIN_ARGS(mg4365_withdrawal_check, int argc, char** argv) {
     if (which == "readers_use_the_rule" && a.size() == 3) failed = readersUseTheRule(pathFromUtf8(a[2]));
     if (which == "command_withdraws_all" && a.size() == 3) failed = commandWithdrawsAll(a[2], work);
     if (which == "command_names_what_was_not_stored" && a.size() == 3) failed = commandNamesWhatWasNotStored(a[2], work);
+    if (which == "given_place_is_never_left" && a.size() == 3) failed = givenPlaceIsNeverLeft(a[2], work);
     if (which == "command_line_obeys" && a.size() == 4) failed = commandLineObeys(a[2], a[3], work);
     if (failed < 0) return 2;
     if (failed == 0) std::printf("%s: OK %s\n", kName, which.c_str());

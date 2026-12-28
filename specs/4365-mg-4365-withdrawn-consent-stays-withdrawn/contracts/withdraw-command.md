@@ -28,3 +28,5 @@ removes the old entries of the shared consent file.
 - The entry is written even when no consent was found: the approvals of song batches can't be seen from here.
 - When a count can't be read, the kind is named without a number. That doesn't stop the withdrawal.
 - A window started with a settings file of its own has its own consent place. The help text says so.
+- When the consent place was given (`MIDIGENESIS_CONSENT_STORE`), only what lies in its folder is counted. Without one, the songs' consents in the
+  studio's data folder of the same user are counted too.

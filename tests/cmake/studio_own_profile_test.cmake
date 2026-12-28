@@ -72,6 +72,10 @@ set(KNOWN_PLACES
     "src/gui/system_prefs.cpp|Accessibility"                               # the computer's text size, only read
     "src/qt/cli_studio_route.cpp|TempLocation"
     "src/workspace/consent_store.cpp|\"APPDATA\", \"LOCALAPPDATA\", \"HOME\""  # userSettingsFolder, which asks for the profile's first
+    # studioDataFolder: only `studio consent withdraw` asks for it, to count the songs' consents, and only when no consent place
+    # was given. The studio itself takes its data folder from the profile and never calls this.
+    "src/workspace/consent_store.cpp|if (auto base = environmentPath(\"APPDATA\"))"
+    "src/workspace/consent_store.cpp|if (auto base = environmentPath(\"HOME\"))"
     "src/qt/lmstudio_log.cpp|USERPROFILE"                                  # another program's settings, only read
     "src/qt/usersettings.cpp|s.format() == QSettings::NativeFormat")       # asks for the kind of a settings object
 
