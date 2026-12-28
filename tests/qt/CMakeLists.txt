@@ -2513,7 +2513,8 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_up sessionAnswerShown sessionUsedAnswerNotShown sessionUsedAnswerAllRefused sessionOtherModelAnswerShown sessionNoTextSaysSo
                 sessionResumedAnswerShown sessionOfflineChangesDontCount sessionDecidedOnce sessionDeletedStaysDeleted sessionLeftSong
                 planAnswerShown planRepairNotRecorded planCancelledAnswerShown planPausedRepairShown planWithoutMglShown planDeletedMessage
-                planFailureWithoutText closeAsksSession closeAsksPlan closeAsksBothOnce endOfWindowsSessionAsksNothing freeModelQuestion
+                planFailureWithoutText closeAsksSession closeAsksPlan closeAsksBothOnce closeBeforeTheEndIsToldAsks closeDuringTheRunAsks
+                endOfWindowsSessionAsksNothing freeModelQuestion
                 nextSessionAsks resumeAsks nextPlanAsks retryAsks offlineStartLeavesTheBox refusedConsentLeavesTheBox approvedPlanGoBack
                 otherSongLeavesTheBox textIsInNoFile)
         add_test(NAME backlog.mg5292.${_up} COMMAND mg_studio_tests test_unstored_paid_answer ${_up})

@@ -18,6 +18,7 @@
 #include <QStatusBar>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QTimer>
 #include <QtTest>
 
@@ -183,6 +184,7 @@ struct Studio {
     std::shared_ptr<Mock> mock, planMock;
     std::vector<std::string> roles = {kCritic, kReviser};
     bool tools = false;
+    bool endUntold = false;  // ended() stops when the run's thread has ended and the window hasn't heard of it yet
 
     explicit Studio(const QTemporaryDir& dir, const char* folder = "song.mgworkspace") : d(dir.path()), song(d.filePath(QString::fromLatin1(folder))) {
         MainWindow::Options o;
@@ -232,6 +234,13 @@ struct Studio {
         return run()->startFromPlanText(QString::fromUtf8(kSong), p, mock);
     }
     void ended() {
+        if (endUntold) {  // only what the run itself hands to the window
+            for (int i = 0; i < 30000 && run()->isRunning(); ++i) {
+                QCoreApplication::sendPostedEvents(run(), QEvent::MetaCall);
+                QThread::msleep(2);
+            }
+            return;
+        }
         run()->waitForRun();
         (void)QTest::qWaitFor([&] { return !run()->isRunning() && !run()->endNotToldYet(); }, 60000);
         QCoreApplication::processEvents();
@@ -349,6 +358,8 @@ private slots:
     void closeAsksSession();
     void closeAsksPlan();
     void closeAsksBothOnce();
+    void closeBeforeTheEndIsToldAsks();
+    void closeDuringTheRunAsks();
     void endOfWindowsSessionAsksNothing();
     void freeModelQuestion();
     void nextSessionAsks();
@@ -729,6 +740,43 @@ void TestUnstoredPaidAnswer::closeAsksBothOnce() {
     Presser discard(QStringLiteral("Discard the answer"));
     QVERIFY(s.w->close());
     QCOMPARE(discard.asked.size(), 2);  // one for each answer
+}
+
+namespace {
+// The window learns of the run's end; the closing that waited for it asks, and Go back keeps the window and the text.
+void waitedClosingAsks(Studio& s) {
+    Presser back(QStringLiteral("Go back"));
+    QVERIFY2(QTest::qWaitFor([&] { return !back.asked.empty(); }, 20000), "closed, or still waiting, without a question");
+    QCoreApplication::processEvents();
+    QCOMPARE(back.asked, QStringList{kPaidQuestion});
+    QVERIFY(s.w->isVisible());
+    SHOWS(s.session(), kReadable);
+}
+}  // namespace
+
+// The run's thread has ended, but the window hasn't judged the answer yet: closing waits for that moment.
+void TestUnstoredPaidAnswer::closeBeforeTheEndIsToldAsks() {
+    QTemporaryDir d;
+    Studio s(d);
+    s.endUntold = true;
+    QVERIFY(s.lose(says(kReadable)));
+    QVERIFY(s.run()->endNotToldYet() && !s.session().shown());
+    QVERIFY2(!s.w->close(), "closed without asking");
+    waitedClosingAsks(s);
+}
+
+// Closed while the last request runs, "Stop the request and close"; its answer arrives and the song can't record it.
+void TestUnstoredPaidAnswer::closeDuringTheRunAsks() {
+    QTemporaryDir d;
+    Studio s(d);
+    s.endUntold = true;
+    QVERIFY(s.lose(says(kReadable), 1, kAnswered, [&] {
+        Presser stop(QStringLiteral("Stop the request and close"));
+        QVERIFY(!s.w->close());
+        QCOMPARE(stop.asked.size(), 1);
+    }));
+    QVERIFY(s.run()->endNotToldYet());  // the closing's own wake-up is waiting already
+    waitedClosingAsks(s);
 }
 
 void TestUnstoredPaidAnswer::endOfWindowsSessionAsksNothing() {
