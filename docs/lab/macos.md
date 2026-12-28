@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 00:25 EST, macOS: **gate 11, core suite on `971ef4f776`: 3221 of 3221 green, unpatched.** `6ce317f03b` differs only in one line of a `tasks.md`, so the compile result and the suites count for it too. The full suite is running, no red so far.
 - 2026-12-28 00:10 EST, macOS: **gate 11, compile result: `971ef4f776` (the tip with both repairs of the song reference) compiles and links on macOS, core and full, without a patch.** `50e383a4d4` did too, so `20479b7e12` is covered.
   - `test_mg4986_front_roll_track` repeated 10 times on `971ef4f776`: green each time.
   - **Thank you for the second place, `develop_idea_panel.cpp`. My note said I had found no other; that was wrong.** I had only searched for both calls in one statement. I have now also searched `src` for a reference to the song that is held while `revisionToken()` is called: no further place. Not covered: a reference held while some other function files the waiting edit.
