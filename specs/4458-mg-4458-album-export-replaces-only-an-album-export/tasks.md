@@ -21,7 +21,7 @@
 - [x] T006 [US1] In src/cli_ws/ws_cli.cpp add `testPause("MG_TEST_ALBUM_EXPORT_MOVE_GATE")` between setting T aside and moving the new folder in (FR-005)
 - [x] T007 [US1] In src/cli_ws/ws_cli.cpp put back the single unchanged `.mgold-` when T is missing (FR-002), with the owner-wording notice, JSON `restored_folder` and the `ws.cli.io` refusal when the rename fails
 
-- [ ] T016 [US1] In tests/scripts/album_cli_check.cpp ALB-085 (FR-006 (g), added after the outside reading at 2861ecda81; written in a4eaba202f): no T and one set-aside copy that holds every listed file, one of them changed by a person: not put back, named in the notice and in `leftover_folders`, every byte kept, T written as a first export. Log: `workspace.album_cli` in test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22). Open until a reader has confirmed it there. Its red comes only from a plant that drops the unchanged-export check of the put-back; that plant isn't written yet (p25 switches the whole put-back off) and belongs to T012
+- [ ] T016 [US1] In tests/scripts/album_cli_check.cpp ALB-085 (FR-006 (g), added after the outside reading at 2861ecda81; written in a4eaba202f): no T and one set-aside copy that holds every listed file, one of them changed by a person: not put back, named in the notice and in `leftover_folders`, every byte kept, T written as a first export. Log: `workspace.album_cli` in test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22). Open until a reader has confirmed it there. Its red comes only from a plant that drops the unchanged-export check of the put-back; that plant is p33-changed-copy-put-back.patch beside make_plants.py; it isn't run and belongs to T012
 
 ## Phase 4: User Story 2 - leftovers named, never deleted (P1)
 
@@ -39,7 +39,7 @@
 
 ## Phase 6: Polish and proof (after gate 6)
 
-- [ ] T012 Add plants to C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/make_plants.py: p24 lock off (ALB-077 red), p25 put-back off (ALB-074 red), p26 leftovers removed (ALB-075/076 red), p27 leftover notice off (ALB-075/076 red), and one for the unchanged-export check of the put-back off (ALB-085 red; no number yet); each red with its own failure, then green
+- [ ] T012 Add plants to C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/make_plants.py: p24 lock off (ALB-077 red), p25 put-back off (ALB-074 red), p26 leftovers removed (ALB-075/076 red), p27 leftover notice off (ALB-075/076 red), and one for the unchanged-export check of the put-back off (ALB-085 red; p33-changed-copy-put-back.patch, a patch file beside make_plants.py); each red with its own failure, then green
 - [x] T013 Build midigenesis_ws through the build token and run `workspace.album_cli` plus the MG-4721 targeted set (cycle-time rule 2) through the test token; log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/
 - [x] T014 Mac run of ALB-074..077 with ALB-057/071 (lead posts the sha)
 - [ ] T015 Converge through the Skill tool; owner wording marked in converge.md

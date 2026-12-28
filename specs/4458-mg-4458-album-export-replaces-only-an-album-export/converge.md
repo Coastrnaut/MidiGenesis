@@ -20,7 +20,7 @@ research and Constitution I-VII. No contradicting or unrequested code was found.
 | FR-003 | `takeAlbumExportLock` on the parent folder before the listing, held to the end | ALB-077 | passes |
 | FR-004 | MG-4721's second check and its last check on the set-aside copy run under the lock | ALB-073 (MG-4721) | passes |
 | FR-005 | `testPause("MG_TEST_ALBUM_EXPORT_MOVE_GATE")` between the two moves | ALB-074 | passes |
-| FR-006 | tests/scripts/album_cli_check.cpp | ALB-074..ALB-077, ALB-080, ALB-081, ALB-085 | (a)-(f) pass on Windows; (g) passes in `workspace.album_cli` of gate 12 (MG-1807 run 20261228T161514Z, c7e3200f22), its plant isn't written; ALB-074..077 ran on the Mac at 723199c306 |
+| FR-006 | tests/scripts/album_cli_check.cpp | ALB-074..ALB-077, ALB-080, ALB-081, ALB-085 | (a)-(f) pass on Windows; (g) passes in `workspace.album_cli` of gate 12 (MG-1807 run 20261228T161514Z, c7e3200f22), its plant p33 is written and not run; ALB-074..077 ran on the Mac at 723199c306 |
 
 ## Owner wording (contracts/album-export-leftovers.md)
 
@@ -33,7 +33,7 @@ research and Constitution I-VII. No contradicting or unrequested code was found.
 
 ## Open items
 
-- T012: plants p24-p27 are written in make_plants.py and not run (the owner's yes). The plant for ALB-085 isn't written.
+- T012: plants p24-p27 are written in make_plants.py and not run (the owner's yes). The plant for ALB-085 is p33-changed-copy-put-back.patch in the same folder, also not run.
 - T016: ALB-085 waits for a reader.
 - A whole copy whose put-back keeps failing (a program holds a file open) refuses every export to that T, naming the path;
   two `.mgold-` copies are both kept and named and neither is put back. Both are the design, as the outside reading notes.
