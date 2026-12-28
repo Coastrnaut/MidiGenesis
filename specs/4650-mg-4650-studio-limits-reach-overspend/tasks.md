@@ -137,6 +137,10 @@ targets touched so far.
 - Not a test change: the targeted area run found MG-4735's `pages_say_what_counts` red, because this feature's scope text said
   "since it opened" where MG-4735 checks "since this window opened". The product text went back to MG-4735's words; MG-4735's test
   is unchanged.
+- Other features' tests changed by FR-007 (found by the targeted area run): `test_mg4280_compose_limits` (recordBeforeAndAfter) and
+  `test_mg4287_every_send_booked` (statusCheckEntered, connectionTestEntered) compared the attempt row's profile with the bare kind
+  ("claude", "local-compatible"); FR-007 makes it "<kind>:<profile id>" when the id can be derived, as it can there, so they now
+  check the "<kind>:pp_" start. Nothing else in them changed.
 - Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red-run-4650-4649.log, green-run-4650-4649.log (first, 5 red),
   green-run2-4650-4649.log, green-run3-4650-4649.log (71 of 71).
 
