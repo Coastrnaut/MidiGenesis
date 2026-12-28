@@ -5380,7 +5380,8 @@ and is bound to the song: to its project id and to a random consent anchor that 
 A grant for one song never covers another song, even one with the same project id minted again by a pinned run. The
 song keeps only the anchor, never the consent itself. Since MG-4218 the grant is also tied to the song's place: a
 fingerprint of its folder's full path and one of its database file, never the path itself. So a copied folder, a
-restored backup or an unpacked archive carries no consent, and neither does a moved song: each shows `recorded` false
+restored backup or an unpacked archive carries no consent (for mock and replay on the command line; the studio's own
+consents for Claude Code and the Claude API still come along with a copy), and neither does a moved song: each shows `recorded` false
 with a `note` (`copy` or `moved`) and the sentence `note_text`, and a provider call there is refused until you consent
 again in it. Consenting again in a copy leaves the original's consent alone. Saving, autosave, crash recovery and
 reopening keep the consent. Consents recorded before MG-4218 have no place. Such an old consent keeps covering its

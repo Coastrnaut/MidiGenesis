@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_songs.h"
+#include "midigenesis/workspace/consent_store.h"
 
 #include "option_table.h"
 
@@ -247,6 +248,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         io.capCells = static_cast<int>(*c);
     }
     io.base.attended = !opt.count("--unattended");
+    io.base.consentStore = ws::resolveConsentStorePath();  // MG-4365
     // MG-3690 amendment 001: purpose and study hashes, pinned in every run as factory plan pins them.
     if (opt.count("--purpose")) {
         io.base.purpose = opt["--purpose"];
@@ -425,7 +427,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     if (sub == "consent") {
         const Json boundaries = fac::pendingModelBoundaries(run);  // MG-3909: accepted by this consent
-        auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()));
+        auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()), ws::resolveConsentStorePath());
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
         for (const auto& b : boundaries.asArray())
             out << "model boundary accepted: " << b["from"].asString() << " -> " << b["to"].asString() << " at cell "
@@ -637,6 +639,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     ro.dialect = dialect;
     ro.programSha256 = mg::envelope::programSha256(factoryProgram());  // MG-3675: also compared with consent.json
+    ro.consentStore = ws::resolveConsentStorePath();                   // MG-4365: a withdrawal anywhere ends the run before its next song
     if (has("--gate-ref")) ro.gateRef = opt["--gate-ref"];  // MG-3771
     if (has("--consent-max-age-hours")) {
         auto h = number(opt["--consent-max-age-hours"]);

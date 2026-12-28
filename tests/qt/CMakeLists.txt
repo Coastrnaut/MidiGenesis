@@ -708,7 +708,7 @@ if(MIDIGENESIS_BUILD_QT)
             target_compile_definitions(${n} PRIVATE MG_SRC_DIR="${PROJECT_SOURCE_DIR}/src")
         endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced)$")
+        if(n MATCHES "^test_(cli_send_preview|mg4353_revoke|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -815,6 +815,17 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0044.ac09_studio_control_uses_live_route COMMAND mg_studio_tests test_batch_control)
     set_tests_properties(backlog.cap_0044.ac09_studio_control_uses_live_route PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4353: a person takes consents back in the window (scripted MOCK, loopback stand-in, planted Claude Code; offscreen).
+    foreach(_mg4353 IN ITEMS "revoke_all_means_all|revokeAllMeansAll" "revoke_one_takes_what_builds_on_it|revokeOneTakesWhatBuildsOnIt"
+                             "running_requests_stop|runningRequestsStop|planningJobStops|songBatchStops" "not_stored_is_said|notStoredIsSaid"
+                             "old_entry_stays_is_said|oldEntryStaysIsSaid" "new_yes_works|newYesWorks" "counts_go_on|countsGoOn"
+                             "open_batch_stays_reachable|openBatchStaysReachable")
+        string(REPLACE "|" ";" _mg4353 "${_mg4353}")
+        list(POP_FRONT _mg4353 _name)
+        add_test(NAME backlog.mg_4353.${_name} COMMAND mg_studio_tests test_mg4353_revoke ${_mg4353})
+        set_tests_properties(backlog.mg_4353.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3802 (CAP-0044): batch records of a song after a restart (offscreen, loopback stand-in).
     foreach(_mg3802 IN ITEMS "ac10_batch_resumes_without_resend|submittedBatchIsCollected|amountsAndChecksWithoutTheText|recordsStayWithTheirSong|recordsStayOnThisComputer"
                              "ac11_saved_only_batch_is_uncertain|savedOnlyIsUncertain|savedOnlyIsNeverSubmitted|damagedRecordIsNamed")

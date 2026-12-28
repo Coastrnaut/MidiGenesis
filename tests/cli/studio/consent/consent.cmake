@@ -41,3 +41,14 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
     set_tests_properties(cli.consent_place PROPERTIES PASS_REGULAR_EXPRESSION "consent_place_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-4365: the built command line on a consent place of its own, after a withdrawal made by another program; mock only.
+if(TARGET midigenesis_ws)
+    foreach(_case command_line_obeys)
+        add_test(NAME backlog.mg_4365.${_case} COMMAND mg_core_tests mg4365_withdrawal_check ${_case}
+                 "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work" "$<TARGET_FILE:midigenesis_ws>"
+                 "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures/ok.mock.json")
+        set_tests_properties(backlog.mg_4365.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK ${_case}" TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()

@@ -138,6 +138,8 @@ R cmdCritiqueS5a(Invocation& inv) {
         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
         // A grant given under the earlier consent text (a short summary of the song) does not cover the whole plan.
         auto g = store.findProvider("openai-compatible@" + ep->authority, ep->origin, model, ws::kLocalConsentTextVersion);
+        if (!g.ok() && g.error().code == ws::kWithdrawalsUnreadable)  // MG-4365: a new consent would not count either
+            return failJ("studio.consent.withdrawals_unreadable", g.error().message + "; nothing was sent");
         if (!g.ok() || !g.value())
             return failJ("studio.consent.required",
                          "no consent is recorded for " + ep->origin + " and model " + model +

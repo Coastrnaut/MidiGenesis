@@ -57,7 +57,7 @@ std::unique_ptr<QSettings> open(const QString& file) {
 }  // namespace
 
 ConsentStore::ConsentStore(QString settingsFile) : settingsFile_(std::move(settingsFile)) {
-    shared_ = std::make_unique<mg::ws::ConsentStoreFile>(mg::ws::resolveConsentStorePath(settingsFile_.toStdString()));
+    shared_ = std::make_shared<mg::ws::ConsentStoreFile>(mg::ws::resolveConsentStorePath(settingsFile_.toStdString()));
     importLegacy();
 }
 
@@ -89,19 +89,52 @@ void ConsentStore::importLegacy() {
     }
 }
 
+std::optional<ConsentStore::SessionGrant> ConsentStore::sessionGrant(const QString& key) const {
+    std::lock_guard<std::mutex> l(sessionMutex_);
+    const auto it = session_.find(key);
+    return it == session_.end() ? std::nullopt : std::optional<SessionGrant>(it->second);
+}
+
+namespace {
+mg::ws::ConsentSubject subjectFor(const ConsentRequest& r) {
+    const auto p = partsOf(r);
+    return mg::ws::ConsentSubject::providerGrant(p.provider, p.destination, p.model);
+}
+// MG-4365: a consent for this session counts by the same rule as a stored one.
+bool stillStands(const mg::ws::ConsentWithdrawals& record, const mg::ws::ConsentSubject& subject, std::int64_t after) {
+    const auto view = record.read();
+    return view.ok() && view.value().standing(subject, after) == mg::ws::ConsentStanding::Counts;
+}
+}  // namespace
+
 ConsentScope ConsentStore::grantFor(const ConsentRequest& r) const {
-    const QString key = consentKey(r);
     const bool imported = !r.importedOrigin.isEmpty();
-    if (auto it = session_.find(key); it != session_.end()) {
+    if (const auto session = sessionGrant(consentKey(r))) {
         // MG-2530: imported material needs the rights confirmation given with the session grant.
         mg::ws::ConsentGrant g;
-        if (auto rt = sessionRights_.find(key); rt != sessionRights_.end() && rt->second) g.rights = mg::ws::kConsentRightsStatement;
-        if (mg::ws::consentCoversMaterial(g, imported)) return it->second;
+        if (session->rights) g.rights = mg::ws::kConsentRightsStatement;
+        if (mg::ws::consentCoversMaterial(g, imported) && stillStands(shared_->withdrawals(), subjectFor(r), session->after)) return ConsentScope::Session;
     }
     const auto p = partsOf(r);
     auto g = shared_->findProvider(p.provider, p.destination, p.model, r.textVersion);
     if (!g.ok() || !g.value()) return ConsentScope::None;  // a damaged store is not consent
     return mg::ws::consentCoversMaterial(*g.value(), imported) ? ConsentScope::Persistent : ConsentScope::None;
+}
+
+ConsentCheck ConsentStore::standaloneCheck(const ConsentRequest& r) const {
+    const auto file = shared_;
+    if (grantFor(r) == ConsentScope::Session)
+        if (const auto session = sessionGrant(consentKey(r)))
+            return [file, subject = subjectFor(r), after = session->after] { return stillStands(file->withdrawals(), subject, after); };
+    return [file, p = partsOf(r), version = r.textVersion, imported = !r.importedOrigin.isEmpty()] {
+        const auto g = file->findProvider(p.provider, p.destination, p.model, version);
+        return g.ok() && g.value() && mg::ws::consentCoversMaterial(*g.value(), imported);
+    };
+}
+
+std::optional<mg::Error> ConsentStore::withdrawalsProblem() const {
+    const auto view = shared_->withdrawals().read();
+    return view.ok() ? std::nullopt : std::optional<mg::Error>(view.error());
 }
 
 void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
@@ -110,13 +143,24 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
     // MG-2530: the rights confirmation is recorded only for imported material the person confirmed; a grant without it
     // replaces an earlier confirmed grant whole (fail closed).
     const bool rights = !r.importedOrigin.isEmpty() && r.rightsConfirmed;
+    {
+        std::lock_guard<std::mutex> l(sessionMutex_);
+        session_.erase(key);
+    }
     if (scope == ConsentScope::Session) {
-        session_[key] = ConsentScope::Session;
-        sessionRights_[key] = rights;
+        const auto note = shared_->withdrawals().noteForNewConsent(shared_->highestNote());
+        if (!note.ok()) {  // MG-4365: whether it would count can't be known, so there is no grant
+            lastError_ = QString::fromStdString(note.error().code);
+            return;
+        }
+        {
+            std::lock_guard<std::mutex> l(sessionMutex_);
+            session_[key] = SessionGrant{rights, note.value()};
+        }
+        shared_->withdrawals().rememberYes(subjectFor(r));
+        lastError_.clear();
         return;
     }
-    session_.erase(key);
-    sessionRights_.erase(key);
     const auto p = partsOf(r);
     // only the destination/provider/model identity and the rights statement id, never secrets
     auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", mg::ws::utcNow(), "recorded", {}, r.textVersion,
@@ -124,42 +168,90 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
     lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
 }
 
-void ConsentStore::revoke(const ConsentRequest& r) {
+namespace {
+WithdrawalResult resultOf(const mg::ws::ConsentStoreFile::Withdrawn& w, const mg::ws::ConsentStoreFile& file, bool hadConsent) {
+    WithdrawalResult r;
+    r.hadConsent = hadConsent;
+    if (!w.stored.ok()) r.notStored = w.stored.error();
+    if (!w.cleared.ok()) r.leftover = QString::fromStdWString(file.path().filename().wstring());
+    return r;
+}
+// "" when both steps went well.
+QString errorCodeOf(const mg::ws::ConsentStoreFile::Withdrawn& w) {
+    return w.stored.ok() && w.cleared.ok() ? QString() : QString::fromStdString((w.stored.ok() ? w.cleared : w.stored).error().code);
+}
+}  // namespace
+
+WithdrawalResult ConsentStore::revoke(const ConsentRequest& r) {
     const QString key = consentKey(r);
-    session_.erase(key);
-    sessionRights_.erase(key);
+    const bool had = grantFor(r) != ConsentScope::None || shared_->withdrawals().holdsUnstored();  // MG-4353: pressed again
     const auto p = partsOf(r);
-    auto st = shared_->revokeProvider(p.provider, p.destination, p.model);
-    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
+    const auto w = shared_->withdraw(mg::ws::Withdrawal::of(p.provider, p.destination, p.model, "studio"));  // MG-4365: before anything else
+    {
+        std::lock_guard<std::mutex> l(sessionMutex_);
+        session_.erase(key);
+    }
+    lastError_ = errorCodeOf(w);
     auto s = open(settingsFile_);
     s->remove(settingsKeyFor(key));  // an older build must not honour a revoked grant either
     s->sync();
-    notify(key);
+    stoppedRequest_ = false;
+    notify({key});
+    auto result = resultOf(w, *shared_, had);
+    result.stopped = stoppedRequest_;
+    return result;
 }
 
-void ConsentStore::revokeAll() {
+WithdrawalResult ConsentStore::revokeAll() {
     std::vector<QString> keys;
-    for (const auto& [k, v] : session_) keys.push_back(k);
-    session_.clear();
-    sessionRights_.clear();
     if (auto pg = shared_->providerGrants(); pg.ok())
         for (const auto& g : pg.value())
             keys.push_back(QString::fromStdString(g.provider + "|" + g.destination + "|" + g.model));
-    auto st = shared_->revokeAll();
-    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
+    bool had = !keys.empty() || shared_->withdrawals().holdsUnstored();
+    const auto w = shared_->withdraw(mg::ws::Withdrawal::all("studio"));  // MG-4365: before anything else
+    {
+        std::lock_guard<std::mutex> l(sessionMutex_);
+        for (const auto& [k, v] : session_) keys.push_back(k);
+        had = had || !session_.empty();
+        session_.clear();
+    }
+    lastError_ = errorCodeOf(w);
     auto s = open(settingsFile_);
     s->beginGroup("consent");
     for (const auto& k : s->childKeys()) keys.push_back(s->value(k).toString());
     s->remove("");
     s->endGroup();
     s->sync();
-    std::sort(keys.begin(), keys.end());
-    keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
-    for (const auto& k : keys) notify(k);
+    {
+        std::lock_guard<std::recursive_mutex> l(listenersMutex_);
+        for (const auto& [id, listener] : listeners_)
+            if (!listener.key.isEmpty()) keys.push_back(listener.key);
+    }
+    stoppedRequest_ = false;
+    notify(keys);
+    auto result = resultOf(w, *shared_, had);
+    result.stopped = stoppedRequest_;
+    return result;
 }
 
-// MG-4218 FR-008: no window asks this today. The studio window checks provider consents, which belong to the person and not to a
-// song; a later caller in the window that checks a song consent must use this function with the song's folder.
+void ConsentStore::undoGrant(const ConsentRequest& r) {
+    const QString key = consentKey(r);
+    {
+        std::lock_guard<std::mutex> l(sessionMutex_);
+        session_.erase(key);
+    }
+    const auto p = partsOf(r);
+    auto st = shared_->forgetProvider(p.provider, p.destination, p.model);
+    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
+    auto s = open(settingsFile_);
+    s->remove(settingsKeyFor(key));
+    s->sync();
+    notify({key});
+}
+
+// MG-4218 FR-008: no window asks for a mock or replay grant today. The studio's own consents per song, for Claude Code and for the
+// tab AI verbs with the Claude API, are kept elsewhere and are not tied to the song's place: MG-4937. A later caller in the window
+// that checks a mock or replay grant must use this function with the song's folder.
 bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope, const QString& songFolder) {
     if (songFolder.isEmpty()) {  // MG-4218: the folder is required (an empty place would match a copy)
         lastError_ = QStringLiteral("ws.consent.place_required");
@@ -204,15 +296,40 @@ std::optional<bool> ConsentStore::rightsAnswer(mg::ws::WorkspaceService& song, c
     return r.value()->yes;
 }
 
-int ConsentStore::addRevocationListener(std::function<void(const QString&)> fn) {
+int ConsentStore::addRevocationListener(std::function<void(const QString&)> fn, const QString& key) {
+    std::lock_guard<std::recursive_mutex> l(listenersMutex_);
     const int id = nextListener_++;
-    listeners_[id] = std::move(fn);
+    listeners_[id] = Listener{std::move(fn), {}, key};
     return id;
 }
-void ConsentStore::removeRevocationListener(int id) { listeners_.erase(id); }
-void ConsentStore::notify(const QString& key) {
-    auto copy = listeners_;
-    for (auto& [id, fn] : copy) fn(key);
+
+int ConsentStore::addWithdrawalOverListener(std::function<void()> fn) {
+    std::lock_guard<std::recursive_mutex> l(listenersMutex_);
+    const int id = nextListener_++;
+    listeners_[id] = Listener{{}, std::move(fn), {}};
+    return id;
+}
+
+void ConsentStore::removeRevocationListener(int id) {
+    std::lock_guard<std::recursive_mutex> l(listenersMutex_);
+    listeners_.erase(id);
+}
+
+void ConsentStore::notify(const std::vector<QString>& revoked) {
+    std::vector<QString> keys = revoked;
+    std::sort(keys.begin(), keys.end());
+    keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
+    std::lock_guard<std::recursive_mutex> l(listenersMutex_);
+    std::vector<int> ids;
+    for (const auto& [id, listener] : listeners_) ids.push_back(id);
+    // MG-4353: a listener can remove others, so each is looked up again; its function is copied, because it can remove itself.
+    for (const auto& key : keys)
+        for (const int id : ids)
+            if (const auto it = listeners_.find(id); it != listeners_.end())
+                if (const auto fn = it->second.revoked) fn(key);
+    for (const int id : ids)
+        if (const auto it = listeners_.find(id); it != listeners_.end())
+            if (const auto fn = it->second.over) fn();
 }
 
 ConsentCheck consentCheckFor(ConsentStore& store, ConsentRequest request) {
@@ -225,8 +342,9 @@ ConsentGatedProvider::ConsentGatedProvider(mg::ai::ModelProvider& inner, Consent
     listener_ = store_.addRevocationListener([this, mine](const QString& key) {
         if (key != mine) return;
         revoked_ = true;
+        if (running_ > 0) store_.noteStoppedRequest();
         inner_.cancel();  // aborts the request in flight (the transports poll their cancel flag)
-    });
+    }, mine);
 }
 ConsentGatedProvider::~ConsentGatedProvider() { store_.removeRevocationListener(listener_); }
 
@@ -240,6 +358,8 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
                                                       "you have not confirmed you may send this imported song to " +
                                                           request_.destination.toStdString() + "; nothing was sent"));
         if (store_.grantFor(request_) == ConsentScope::None) {
+            if (const auto why = store_.withdrawalsProblem())  // MG-4365: a yes would not count either; say what is wrong
+                return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, why->code, why->message + "; nothing was sent"));
             // MG-2530: a grant exists but does not record the person's rights confirmation for this imported material.
             ConsentRequest own = request_;
             own.importedOrigin.clear();
@@ -258,7 +378,9 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
                                                                                                   "is set in " + (request_.requestsPlace.empty() ? std::string("AI settings (Models panel)") : request_.requestsPlace)));
     }
     ++sent_;  // before the send, so that a second request at the same time sees it
+    ++running_;
     auto r = inner_.send(req);
+    --running_;
     if (!r.ok && failedBeforeSending(r.failure)) --sent_;  // MG-4735: refused further in; it never left
     if (revoked_ && !r.ok && r.failure.kind == FailureKind::Cancelled) r.failure.message = "cancelled: consent was revoked";
     return r;

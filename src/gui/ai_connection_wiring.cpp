@@ -34,6 +34,7 @@
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/usersettings.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "panels.h"
 
 namespace mg::gui {
@@ -198,6 +199,7 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
                                                      : QFileInfo(settingsFile_).absolutePath();
         const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
+        cliRoute_->setConsentPlace(ws::resolveConsentStorePath(settingsFile_.toStdString()));  // MG-4365: this window's consent place
         // MG-4793: an unreadable file leaves the route off, is never written over, and is named once the window runs.
         if (const Status read = cliRoute_->load(); !read)
             QTimer::singleShot(0, this, [this, text = QString::fromStdString(read.error().message)] {
@@ -224,6 +226,7 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
 
 void AiConnectionWiring::setCliRoute(std::shared_ptr<qt::CliStudioRoute> r) {
     cliRoute_ = std::move(r);
+    if (cliRoute_) cliRoute_->setConsentPlace(ws::resolveConsentStorePath(settingsFile_.toStdString()));  // MG-4365
     if (cliRoute_) installCliVerbTransport(cliRoute_, QFileInfo(cliRoute_->settingsFile()).absolutePath());
 }
 
