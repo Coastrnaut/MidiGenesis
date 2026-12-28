@@ -66,7 +66,7 @@ Checked again after the design below: unchanged.
 6. **`src/gui/mainwindow.cpp`**: the status-bar note `ownProfileNote`.
 7. **Starters**: see [contracts/profile-switch.md](contracts/profile-switch.md), "Starters".
 8. **Guard** `build.studio_own_profile` (`tests/cmake/studio_own_profile_test.cmake`).
-9. **Proof** `gui.studio_own_profile` (`tests/gui/studio_own_profile_test.cpp`), and `studio.startup_own_profile`: the real
+9. **Proof** `test_studio_own_profile` (`tests/gui/test_studio_own_profile.cpp`), and `studio.startup_own_profile`: the real
    program started twice with one profile, checking the profile's folder, the note's text on the output line of
    `--smoke-window` and the refusals' exit codes.
 10. `docs/guides/quickstart.md`: the switch, beside `--workspace` and `--monitor`.
@@ -81,7 +81,7 @@ src/gui/studio_start.h, studio_start.cpp     new; src/gui/main.cpp becomes the c
 src/gui, src/qt                              the callers of the person's folders
 src/workspace/consent_store.cpp, name_list.cpp
 tests/qt/test_studio_profile.cpp             the unit: arguments, refusals, folders, key store
-tests/gui/studio_own_profile_test.cpp        the proof with a stand-in person
+tests/gui/test_studio_own_profile.cpp        the proof with a stand-in person
 tests/gui/studio_own_profile.cmake           registration of the tests of this feature
 tests/qt/studio_startup_own_profile.cmake    the real program with an own profile
 tests/cmake/studio_own_profile_test.cmake    the guard

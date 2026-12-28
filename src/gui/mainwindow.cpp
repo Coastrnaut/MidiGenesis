@@ -85,7 +85,6 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QSplitter>
-#include <QStandardPaths>
 #include <QStatusBar>
 #include <QScrollArea>
 #include <QScopeGuard>
@@ -146,6 +145,7 @@
 #endif
 #include "transcript_controls.h"
 #include "midigenesis/qt/usersettings.h"
+#include "midigenesis/qt/studio_profile.h"
 
 namespace mg::gui {
 
@@ -161,7 +161,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     // old form "studio <second>Z" stay as they are: every reader takes the whole text or the prefix "studio ".
     spendPeriod_ = QStringLiteral("studio ") + opt_.startedAt.value_or(QDateTime::currentDateTimeUtc()).toUTC().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz")) +
                    QStringLiteral("Z ") + QUuid::createUuid().toString(QUuid::Id128).right(12);
-    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    QString dataDir = qt::studioAppLocalDataFolder();
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
     if (opt_.libraryPath.isEmpty()) opt_.libraryPath = dataDir + "/library.sqlite";
@@ -3679,7 +3679,7 @@ bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut, const QString&
     if (recoveryFolderChooser_) {
         folder = recoveryFolderChooser_();
     } else {
-        const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        const QString docs = qt::studioDocumentsFolder();
         const QString suggested = QString::fromStdString(ws::suggestRecoveryFolder(docs.toStdString(), doc_->workspaceFolder().toStdString()));
         QDir().mkpath(suggested);
         folder = QFileDialog::getExistingDirectory(this, tr("Folder for the recovery copy"), suggested);

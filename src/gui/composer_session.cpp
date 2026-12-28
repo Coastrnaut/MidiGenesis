@@ -25,7 +25,6 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <QDateTime>
-#include <QStandardPaths>
 #include <atomic>
 #include <chrono>
 #include <thread>
@@ -71,6 +70,7 @@
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/workbench_bridge.h"
+#include "midigenesis/qt/studio_profile.h"
 
 namespace mg::gui {
 
@@ -752,7 +752,7 @@ bool ComposerSessionService::confirmSendRights(const ai::sendrights::Material& m
         *why = tr("you did not confirm that you may send this imported song (%1)").arg(q(ai::sendrights::kDeclinedCode));
         return false;
     }
-    const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
+    const QString dir = rightsDir_.isEmpty() ? qt::studioAppDataFolder() : rightsDir_;
     const std::int64_t at = QDateTime::currentSecsSinceEpoch();
     if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at, kWindowRecordWait); !s.ok()) {
         *why = q(s.error().code + ": " + s.error().message);
