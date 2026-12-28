@@ -370,9 +370,24 @@ std::string waitsWhileSavingFails() {
     std::thread run([&] { answer = g.beginSend().ok() ? 1 : 0; });
     std::this_thread::sleep_for(std::chrono::milliseconds(700));
     const bool waited = answer == -1 && g.waitsForSave() && !g.inFlight() && !g.stopped() && refusals == 0;
+    // A role that may send nothing starts all the same; a tool turn waits. A paused or stopped run starts no role.
+    RunSendGate roles([&] { return failing ? Status::fail(kRunWaitsForSaveCode, "saving the song is failing") : okStatus(); });
+    const bool roleStarts = roles.admitRole().ok() && !roles.waitsForSave();
+    std::atomic<int> turn{-1}, paused{-1};
+    std::thread tools([&] { turn = roles.admit().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool turnWaits = turn == -1 && roles.waitsForSave();
+    roles.pause();
+    std::thread next([&] { paused = roles.admitRole().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool pauseHolds = paused == -1;
+    roles.stop();
+    tools.join();
+    next.join();
     failing = false;  // a save succeeded
     run.join();
     SG_CHECK(waited);
+    SG_CHECK(roleStarts && turnWaits && pauseHolds && turn == 0 && paused == 0);
     SG_CHECK(answer == 1 && g.inFlight() && !g.waitsForSave());
     g.endSend();
     return {};

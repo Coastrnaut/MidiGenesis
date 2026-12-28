@@ -1069,6 +1069,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     setStatus(tr("Starting offline."));
     openSendGate();
     cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
+    cfg.mayStartRole = [gate = sendGate_] { return gate->admitRole().ok(); };
     chooseProvider(cfg);
     // MG-4765: consent refused after all: the run is not finished offline in place of its model.
     if (resuming_ && params_.useProvider && !cfg.provider) {

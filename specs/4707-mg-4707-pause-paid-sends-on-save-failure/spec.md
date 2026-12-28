@@ -202,7 +202,8 @@ playing music that cannot be approved, misleads the person.
   draft). When a save fails because the folder can't be written (`ws.store.permission`), or the song is open read-only,
   the run ends with the reason: "The song folder can't be written any more, so the run has ended. Nothing more was
   sent." No request that has left is sent again. Test for Cancel: `TestComposerSession::cancelWhileTheRunWaitsForASave`. A lock set during the run whose save fails
-  counts as a failed save too: the run's next request waits (`TestRunControlsStopSends::lockThatCannotBeStored`). Given a paused send outside a composer run and a later successful save, When no new action is taken,
+  counts as a failed save too: the run's next request waits. Work of the run that sends nothing doesn't wait: when no request is left, the run ends
+  and says that its changes are not saved (`TestRunControlsStopSends::lockThatCannotBeStored`). Given a paused send outside a composer run and a later successful save, When no new action is taken,
   Then the provider counts zero requests. Planted-fault test: a retry-on-recovery hook turns this case red; treating
   read-only as "wait" again keeps a read-only run waiting (red).
 
