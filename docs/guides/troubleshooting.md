@@ -76,6 +76,8 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
   start. **Discard** asks once more and deletes the journal only when you confirm. Save often with `Ctrl+S`.
+  If there are several journals (`recovery-<number>.mgj` beside the usual one), the studio offers the one written last. The others
+  stay, the status bar names them, and a later start offers them.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
@@ -283,6 +285,8 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
   start. **Discard** asks once more and deletes the journal only when you confirm (tested by `test_studio` and
   `test_recovery_journal_kept`). Save often with `Ctrl+S`.
+  If there are several journals (`recovery-<number>.mgj` beside the usual one), the studio offers the one written last. The others
+  stay, the status bar names them, and a later start offers them.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
