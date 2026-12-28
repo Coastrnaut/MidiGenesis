@@ -278,6 +278,8 @@ named by nobody.
   line's sha256 gets the request's facts; the other's facts are unknown, so it can't be applied (V2).
 - The song a mark names, or the songs folder, is there but can't be read: the mark stays, the answer is shown, Apply is off, and
   the window says why.
+- The `song-stored` mark can't be read: the answer is shown with Apply off and the reason.
+- A new song's call record is missing or damaged: its answers aren't offered; the status line says how many there are and in which folder.
 - An older version of the studio doesn't see a taken file; the newer one finds it again.
 - A call number repeats after a new cost record: an old candidate with that number doesn't count as holding the new answer, because
   the request's sha256 differs (FR-002).
@@ -345,6 +347,7 @@ named by nobody.
   answer may give it back at once, when its Apply failed or its window closed without storing (N2). The running mark holds for a new song's answer. For a song with a folder, a failed mark or rename never stops the answer from being
   kept or applied; the next opening finds it held (FR-002) (V4). When the song a mark names, or the songs folder, is there but can't
   be read (damaged, in use, drive not connected), the mark MUST be left as it is and the answer shown with Apply off and the reason.
+  The songs folder that is set but isn't there, and a recent song whose drive isn't there, count as can't be read. A recent song that is missing from a drive that is there counts as not found.
   Answers of songs without a workspace (MG-5231 FR-014) stay counted only. A new song's answer MUST never
   be offered in a song's panel, and a song's answer never in the New song window.
 - **FR-010**: One stored answer MUST be held by at most one panel of a studio at a time, also by a panel made later. A claim follows

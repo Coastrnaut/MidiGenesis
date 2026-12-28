@@ -53,7 +53,8 @@
 
 None of them sends, books, settles or closes; the only record line is MG-4803's kept line (`recordAnswer`), written by the window; no
 closing line is written (N6). `openCallsInKey` lets a booked call with a kept line leave the open list also
-when its file is stored; its amount stays booked (ruling 498).
+when its file is stored; its amount stays booked (ruling 498). For a file whose text doesn't match its answer line no kept line is
+written: it would land on the newer call (core reading).
 
 ## Window behaviour
 
@@ -112,10 +113,19 @@ Neither consent words nor words before a Send. Two speak about privacy and wait 
   Global change: "Global change, tempo and key, asked …")
 - What wasn't checked (N7): "Not checked: whether it does what you asked for. Your request isn't stored with this answer."
   **(privacy, owner's yes: it says the request isn't stored with the answer; the reader's wording, third reading)**
-- The studio can't mark itself, or the rename is refused (N1, V4): "This answer can't be used right now. Nothing was changed. Try again,
+- A new song's answer only: the studio can't mark itself, or the rename is refused (N1, V4): "This answer can't be used right now. Nothing was changed. Try again,
   or start the studio again."
-- The song or the songs folder can't be read: "The studio can't read the song this answer went into (%1), so it can't tell whether
-  the answer is in it. The answer is only shown; nothing was changed." (builder's default, for the reader)
+- A song that can't be read (%1 its folder): "This answer may already be in a song that the studio can't read right now (%1), so it
+  can't be applied. You can show, copy, save or delete it. Nothing was changed. Close other programs that may be using the song, or
+  connect its drive, and open this window again." (the reader's wording, core reading; the song id is never shown)
+- The songs folder can't be read (%1 the folder): "This answer may already be in a song, but the studio can't read your songs folder
+  right now (%1), so it can't be applied. You can show, copy, save or delete it. Nothing was changed. Connect the drive, or choose the
+  folder again, and open this window again." (the reader's wording, core reading)
+- The `song-stored` mark can't be read: "The studio can't tell whether this answer is already in a song, so it can't be applied. You
+  can show, copy, save or delete it. Nothing was changed." (builder's default, for the reader)
+- New song window, answers whose record is missing or damaged (%1 how many, %2 the folder): "%1 earlier answers from the Claude API
+  for new songs can't be offered, because their record of requests is missing or damaged. They are in %2. Nothing was sent."
+  (builder's default, for the reader; **privacy**: it says where text stays)
 - "Put aside", when the pointer rests on it: "Put this answer aside. It won't be offered again; its file stays until you delete it."
   **(privacy, owner's yes: it says the file stays)**
 

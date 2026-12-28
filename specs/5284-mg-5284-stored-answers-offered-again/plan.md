@@ -88,7 +88,7 @@ src/gui/api_verb_transport.cpp/.h         passes RequestFacts to send(); keptAns
                                           answer's key (M5)
 src/gui/ai_answer_box.cpp/.h              take on Apply only; markUsed after the song holds it; Cancel and "Put aside" discard (S7)
 src/gui/ai_verb_panel.cpp/.h              brought-back answer checked and shown at opening (no keep, no send); a request built from
-                                          the facts without a sentence; claims by key and call (F6)
+                                          the facts without a sentence; claims by key and the answer's own name (F6, V2)
 src/gui/ai_new_song_window.cpp/.h         offers new songs' answers; the two-step song-stored mark
 src/gui/mainwindow.cpp                    offerUnusedApiAnswers: resolve taken files first (F7 is built by MG-5231)
 src/gui/ai_proof_e_panel.cpp              the brief part's requests carry verb `brief` (M4)
@@ -146,7 +146,7 @@ tests/core/CMakeLists.txt, tests/qt/CMakeLists.txt   test registration
    looked for in the songs folder and among the recent songs; found with the answer's chart, the mark is completed; found without
    it, or not found, the song wasn't stored and the answer is offered (N4). A Section edit or Global change of a new song is only
    shown, copied, saved or deleted (N3). Only the id stands in the mark, no path.
-9. **Claims** (FR-010): a claim follows the answer (key and call), lives while a panel holds it and is released when the panel lets it
+9. **Claims** (FR-010): a claim follows the answer (key and its own name `api-call-<n>[-k]`, V2), lives while a panel holds it and is released when the panel lets it
    go; `offerUnusedApiAnswers` skips panels of a song in memory (F7, built by MG-5231).
 10. **Kept lines** (FR-014, FR-016, S4, M5, ruling 498). When a brought-back answer is held by the song, saved to a file or discarded,
     the panel writes MG-4803's line (`in_song`, `file` or `dropped`) through `recordAnswer` in the record of the answer's key; a Question
