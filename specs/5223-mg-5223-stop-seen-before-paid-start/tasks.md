@@ -42,8 +42,8 @@ A box is ticked only from a reader's report or a test log, and the line names it
 - [x] T013 (judge-5223-join.md, read at 651a69266c) [P] The sentence of the spec's Assumptions in docs/cli/README.md, after "Before each send it checks, in order ..."
 - [x] T014 (judge-5223-join.md, read at 651a69266c) [P] Bring the MG-5223 comment in tests/cli/factory/test_factory_unsaved_two_jobs.cpp up to date
 - [x] T015 (judge-5223-join.md: 18 patches, all apply to 651a69266c, none run) Write planted faults A to G as patches (text, `git apply --check` only) in C:/GIT/MidiGenesis-tmp/slot4-next/; after the join with MG-4562 cut anew in its folder join-faults/
-- [ ] T016 After the owner's yes: run each fault; the named tests are red, the program is green before and after (SC-004)
-- [ ] T017 Product guards (`agent-ninja-product`), then the generated lists as a separate last commit
+- [x] T016 (judge-faults-34a.md and judge-faults-18.md: A, C, D and E ran on 69ac74aed6 from the newer copies slot4-next/second/patches/5223-A.patch, -C, -D and -E, logs second/logs/5223-<fault>-test.log; B, F and G ran on bbeace9d79, logs slot4-next/pl5223-5223-<fault>-test.log; each red, green before and after) After the owner's yes: run each fault; the named tests are red, the program is green before and after (SC-004)
+- [x] T017 (gate 10, MG-1807 run 20261227T200616Z at 69ac74aed6, product guards green; the generated lists in their own commit, judge-faults-34a.md) Product guards (`agent-ninja-product`), then the generated lists as a separate last commit
 - [ ] T018 Another agent converges on the last commit: converge.md in this folder
 
 ## Dependencies
