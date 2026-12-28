@@ -309,7 +309,8 @@ bool AiSongFlow::askForPlan() {
                 auto ticket = composer::saveForDispatchAndRecord(svc, branch(), b, "plan");  // MG-4806: no entry in History, no request
                 if (!ticket.ok()) {
                     setStep(composer::AiFlowStep::Brief);
-                    setStatus(tr("Nothing was asked: %1").arg(qs(ticket.error().message)));
+                    const bool full = ticket.error().code == "composer.history.full";  // MG-5256
+                    setStatus((full ? tr("Nothing was asked. %1") : tr("Nothing was asked: %1")).arg(qs(ticket.error().message)));
                     return false;
                 }
                 asked.briefHash = ticket.value().hash;

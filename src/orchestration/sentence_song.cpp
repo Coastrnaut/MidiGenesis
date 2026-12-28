@@ -144,7 +144,7 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
                 return R::fail(run.code, "the " + send.step + " send was stopped: " + d.reply + "; it is never resent, and the person closes it");
             }
             run.code = "proof_e.send_cancelled";
-            if (d.requestLeft) return R::fail(run.code, ai::verbs::cancelledAfterSend() + " The " + send.step + " send is never resent, and the person closes it");  // MG-4784
+            if (d.requestLeft) return R::fail(run.code, kSendCancelled);  // MG-4784, MG-5256
             return R::fail(run.code, "the " + send.step + " send was cancelled after it started; it is never resent, and the person closes it");
         case cp::DispatchStatus::Failed:
             run.outcome = "failed";
@@ -542,9 +542,10 @@ Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, cons
 }
 
 std::string closedSendsText(int closed, int left) {
-    std::string text = "Closed " + std::to_string(closed) + " send(s) with no known outcome (uncertain_closed). ";
-    if (left > 0) text += std::string(ai::verbs::kMayBeCharged) + " ";
-    return text + "Nothing was resent; a new run can start.";
+    std::string text = "Closed " + std::to_string(closed) + (closed == 1 ? " send" : " sends") + " whose outcome is not known. ";
+    if (left > 0 && left < closed) text += std::string(ai::verbs::kMayBeCharged) + " ";  // not known of all of them
+    else if (left > 0) text += closed == 1 ? "It had already been sent, so it may still be charged. " : "They had already been sent, so they may still be charged. ";
+    return text + "Nothing was sent again; you can start a new run.";
 }
 
 }  // namespace mg::orch::sentence
