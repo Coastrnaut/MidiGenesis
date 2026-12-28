@@ -233,6 +233,11 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
   **Show refused plan**.
 - **Your words for AI Regenerate, AI Vary and AI Revise** are kept in the song with the record of the action.
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
+- **Answers of the AI roles.** When a run of the **Session** tab in a song folder asks a model that can cost money, the song keeps every answer of
+  the roles, and what the roles read from the song with their tools. An interrupted run can then go on without asking again for these answers.
+  With a model on your own computer the song keeps them only in some runs, for example in a resumed one or in one from an AI plan with tools.
+  They stay in the song after the run has ended, without a time limit. No command deletes them, **Delete all records...** neither.
+  They are in every archive (also a portable one), every backup and every copy of the song folder, but not in an exported `.mgproj` file.
 - **Claude Code.** Every answer is kept as a file in your application data folder. Parts of an answer, such as the chart, can also be
   in the song; see the next section.
 
