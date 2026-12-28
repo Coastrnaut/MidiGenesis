@@ -5,6 +5,9 @@
 // nothing reaches a provider. The harness follows tests/gui/test_mg4765_resume_model.cpp.
 #include "mg_test_main.h"
 #include <QApplication>
+#include <QDirIterator>
+#include <QProcess>
+#include <QSaveFile>
 #include <QPushButton>
 #include <QtTest>
 #include <atomic>
@@ -139,6 +142,8 @@ private slots:
     void reopenSendsNothing();
     void resumeGivesNewTime();
     void freeModelWords();
+    void killAndRestart();
+    void childStopsThenWaits();
 };
 
 // FR-003, FR-007: the resumed run stops at the role whose time ran out, names it, keeps the run, and says Resume sends paid requests.
@@ -207,6 +212,85 @@ void TestMg4649LoopTime::freeModelWords() {
     if (QTest::currentTestFailed()) return;
     const QString said = service(song.s)->statusText();
     QVERIFY2(said.contains(kTimeStop + kFreeResume) && !said.contains(QStringLiteral("paid")), qPrintable(said));
+}
+
+// Cycle-time rule 2(d), the part's user path with a kill: a separate studio process resumes a run whose loop then uses up its
+// time, and is killed (TerminateProcess: no Save, no close, no destructor) right after the stop is stored. A new studio window
+// opens the same song folder: opening sends nothing and starts nothing, the run can still be resumed, and Resume goes on with
+// new time.
+void TestMg4649LoopTime::killAndRestart() {
+    QTemporaryDir t;
+    QVERIFY(t.isValid());
+    const QString ready = QDir(t.path()).filePath("child-stopped.txt");
+    QProcess child;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("MG_4649_KILL_DIR"), t.path());
+    // The killed child can't remove its own folder, so it makes it inside this test's folder, which is removed at the end.
+    for (const char* name : {"TEMP", "TMP", "TMPDIR"}) env.insert(QString::fromLatin1(name), QDir::toNativeSeparators(t.path()));
+    child.setProcessEnvironment(env);
+    child.setProcessChannelMode(QProcess::ForwardedChannels);
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_mg4649_loop_time"), QStringLiteral("childStopsThenWaits")});
+    QVERIFY2(child.waitForStarted(30000), qPrintable(child.errorString()));
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(ready) || child.state() == QProcess::NotRunning, 240000);
+    QVERIFY2(QFile::exists(ready), "the child studio ended before its run stopped by time");
+    child.kill();
+    QVERIFY(child.waitForFinished(30000));
+    QVERIFY2(child.exitStatus() == QProcess::CrashExit || child.exitCode() != 0, "the child studio was not killed");
+    QFile f(ready);
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QStringList lines = QString::fromUtf8(f.readAll()).split('\n');
+    QVERIFY(lines.size() >= 2);
+    const QString childDir = lines[0].trimmed();
+    const auto task = ws::TaskId::parse(lines[1].trimmed().toStdString());
+    QVERIFY2(QFileInfo(childDir).isDir() && task.ok(), qPrintable(lines.join('|')));
+
+    Song song;
+    // Every file the killed studio left (the store with its journal files, the settings) as it left it.
+    QDirIterator it(childDir, QDir::Files | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString from = it.next();
+        const QString to = song.s.d.filePath(QDir(childDir).relativeFilePath(from));
+        QVERIFY(QDir().mkpath(QFileInfo(to).absolutePath()));
+        QVERIFY2(QFile::copy(from, to), qPrintable(from));
+    }
+    song.how.way = Way::Claude;
+    song.how.paidAddress = song.paid = true;
+    song.task = task.value();
+    song.window();
+    if (QTest::currentTestFailed()) return;
+    song.oneTask();
+    QTest::qWait(1500);
+    settle();
+    QVERIFY(!service(song.s)->isRunning());
+    QCOMPARE(song.s.requests.count(), 0);  // nothing is sent on reopening
+    QVERIFY2(service(song.s)->resumeInfo().available, qPrintable(service(song.s)->resumeInfo().reason));
+    pressResume(song.s);  // the clock stands still: the new budget is not used up
+    if (QTest::currentTestFailed()) return;
+    stopped(song.s);
+    QVERIFY2(song.s.requests.count() > 1, qPrintable(QString::number(song.s.requests.count())));
+    QVERIFY2(!service(song.s)->statusText().contains(kTimeStop), qPrintable(service(song.s)->statusText()));
+}
+
+// The child of killAndRestart only (it skips unless MG_4649_KILL_DIR is set): its resumed run stops by time; it says where its
+// folder is and which task the run has, then waits to be killed.
+void TestMg4649LoopTime::childStopsThenWaits() {
+    const QString dir = qEnvironmentVariable("MG_4649_KILL_DIR");
+    if (dir.isEmpty()) QSKIP("the child of killAndRestart; started only by it");
+    Song song;
+    song.s.d.setAutoRemove(false);
+    song.open(true);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    song.resumeIntoTheTimeLimit();
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(service(song.s)->statusText().contains(kTimeStop), qPrintable(service(song.s)->statusText()));
+    QSaveFile f(QDir(dir).filePath("child-stopped.txt"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write((song.s.d.path() + "\n" + QString::fromStdString(song.task->str()) + "\n").toUtf8());
+    QVERIFY(f.commit());
+    QTest::qWait(240000);  // killed here
+    QFAIL("the child studio was not killed");
 }
 
 MG_QTEST_MAIN(test_mg4649_loop_time, TestMg4649LoopTime)

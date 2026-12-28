@@ -80,6 +80,10 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
 - [ ] T014 Targeted tests after the last merge of main: the feature's cases, the orchestration and qt area tests with the
   NOT-OUTSIDE-THE-GATE pattern and the key-store list excluded (names in the log), `ctest --preset agent-ninja-product` because
   tests/ and CMake changed; logs $H/area.log, $H/product.log
+- [ ] T017 The part's user path with a kill (cycle-time rule 2(d)): backlog.mg_4649.window_kill_and_restart, a separate studio
+  process resumes a run that stops by time and is killed after the stop is stored; a new window on the same song sends
+  nothing and starts nothing on opening, the run can still be resumed, and Resume goes on with new time; log in
+  C:/GIT/MidiGenesis-tmp/spec-handover/mg-4649/
 - [ ] T015 Run /speckit-converge through the Skill tool and implement what it appends
 - [ ] T016 Renew the generated lists in a separate last commit
 

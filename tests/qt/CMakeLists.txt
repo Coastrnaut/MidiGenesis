@@ -2574,8 +2574,9 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4649: a resumed run whose role loop used up its time stops at that role, says so, sends nothing on reopening, and Resume gives a
     # new time budget (tests/gui/test_mg4649_loop_time.cpp, offscreen, invented keys, MOCK adapter, a test clock for the roles).
+    # kill_and_restart is the part's user path (cycle-time rule 2(d)): its child studio process is killed after the run stopped by time.
     foreach(_lt "resumed_stops_by_time;resumedStopsByTime" "reopen_sends_nothing;reopenSendsNothing" "resume_gives_new_time;resumeGivesNewTime"
-                "free_model_words;freeModelWords")
+                "free_model_words;freeModelWords" "kill_and_restart;killAndRestart")
         list(GET _lt 0 _lt_name)
         list(GET _lt 1 _lt_slot)
         add_test(NAME backlog.mg_4649.window_${_lt_name} COMMAND mg_studio_tests test_mg4649_loop_time ${_lt_slot})
