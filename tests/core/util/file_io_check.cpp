@@ -202,8 +202,10 @@ void killCase(const fs::path& dir, const fs::path& runner, bool replace = false)
     const auto left = leftovers(target);
     expect(left.size() == 1, "the killed child's temporary file is left beside the target");
     expect(pf::saveAtomic(target, "after\n", {}).ok() && readFile(target) == "after\n", "next save succeeds");
-    // MG-4970 FR-005 (a): the killed child is gone, so the next save of the same file removed its temporary file.
-    expect(leftovers(target).empty(), "MG-4970: the next save removed the killed child's temporary file");
+    // MG-4970 FR-005 (a): the killed child is gone, so the next save of the same file removed its temporary file. A file that
+    // another part of the program prepared under a name of its own is not the saver's and stays (FR-003).
+    expect(leftovers(target).empty() != replace, replace ? "MG-4970: the next save left the prepared file of another name alone"
+                                                         : "MG-4970: the next save removed the killed child's temporary file");
     for (const auto& p : left) fs::remove(p, ec);
 }
 
