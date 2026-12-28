@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
+#include "midigenesis/ai/provider_profile.h"  // MG-4650: chainProfileText
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/qt/payload.h"
@@ -535,6 +536,17 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (observer_) observer_(rec);
     }
     return Result<std::unique_ptr<ProviderChain>>(std::move(chain));
+}
+
+std::string chainProfileText(const ProviderChainOptions& o) {
+    const auto kind = o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    const std::string name = mg::ai::providerKindName(kind);
+    const QString url = o.claude ? o.claude->baseUrl : o.local ? o.local->baseUrl : QString();
+    const QString model = o.claude ? o.claude->model : o.local ? o.local->model : QString();
+    if (model.trimmed().isEmpty()) return name;
+    const auto origin = mg::ai::canonicalOrigin(url.toStdString());
+    if (!origin.ok()) return name;
+    return name + ":" + mg::ai::deriveProfileId(kind, origin.value(), model.trimmed().toStdString());
 }
 
 }  // namespace mg::qt

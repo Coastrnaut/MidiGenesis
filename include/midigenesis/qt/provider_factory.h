@@ -329,4 +329,8 @@ private:
     mutable std::map<std::string, std::shared_ptr<mg::ai::PinStop>> pinStops_;  // MG-1329: per pinned model id
 };
 
+// MG-4650 (FR-007): "<kind>:<MG-483 profile id>" of the provider the chain sends to, or the kind alone when the id can't be
+// derived (no model, an address that isn't valid). Attempt and audit rows name it.
+std::string chainProfileText(const ProviderChainOptions& o);
+
 }  // namespace mg::qt

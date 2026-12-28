@@ -271,17 +271,6 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
 }
 
 namespace {
-// MG-4650 (FR-007): "<kind>:<MG-483 profile id>" of the provider the chain sends to, or the kind alone when the id can't be derived.
-std::string chainProfileText(const qt::ProviderChainOptions& o) {
-    const auto kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible;
-    const std::string name = ai::providerKindName(kind);
-    const QString url = o.claude ? o.claude->baseUrl : o.local ? o.local->baseUrl : QString();
-    const QString model = o.claude ? o.claude->model : o.local ? o.local->model : QString();
-    if (model.trimmed().isEmpty()) return name;
-    const auto origin = ai::canonicalOrigin(url.toStdString());
-    if (!origin.ok()) return name;
-    return name + ":" + ai::deriveProfileId(kind, origin.value(), model.trimmed().toStdString());
-}
 // MG-4650 (FR-001): the person's limits of this chain against what the song used in all its studio windows.
 ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimits& l, const std::string& currency) {
     ws::SongSpan sp;
@@ -324,7 +313,7 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
         pb.port = std::move(port);
         pb.sessionLabel = spendPeriod_.toStdString();
         pb.role = role;
-        pb.providerProfile = chainProfileText(o);  // MG-4650 (FR-007)
+        pb.providerProfile = qt::chainProfileText(o);  // MG-4650 (FR-007)
         // MG-4650: the window's own period stays record-only; the person's limits reach the song's total in every studio window.
         const auto prefs = qt::loadStudioProviderPrefs(*s);
         const ai::BudgetLimits limits = o.budget ? *o.budget
@@ -402,7 +391,7 @@ void MainWindow::applySessionRecord(qt::ProviderChainOptions& o, const std::stri
     pa.port = std::make_shared<TellingAuditPort>(inner, tell);
     pa.sessionLabel = spendPeriod_.toStdString();
     pa.role = role;
-    pa.providerProfile = chainProfileText(o);  // MG-4650 (FR-007); the row's providerKind still names the kind
+    pa.providerProfile = qt::chainProfileText(o);  // MG-4650 (FR-007); the row's providerKind still names the kind
     pa.onRecorded = [inner, tell](std::int64_t seq, const mg::ai::StructuredRequest& req, const mg::ai::StructuredResponse& resp,
                                   const mg::ai::PrivacyPolicy& policy) {
         if (!mg::ai::exchangeHasText(req, resp)) return;  // nothing to keep (Edge Cases)

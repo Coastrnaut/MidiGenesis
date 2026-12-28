@@ -21,6 +21,7 @@
 #include <QSpinBox>
 
 #include "../support/studio_accounts.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "provider_studio.h"
 #include "ai_connection.h"
@@ -122,6 +123,7 @@ private slots:
     void readOnlyNothingPaid();
     void scopeWords();
     void scopeDateOfSelectedWay();
+    void rowsProfileFallback();
     void lowerLimitNoRoom();
     void sameLimitNoRoom();
     void raiseLimitRoom();
@@ -474,6 +476,23 @@ void TestMg4650SongLimits::scopeDateOfSelectedWay() {
     }
     const QString text = qt::limitScopeText(ini);
     QVERIFY2(!text.contains("2026-01-02") && text.contains("since its first paid request after this update"), qPrintable(text));
+}
+
+// T013 (FR-007, outside reading of 12-28): with no model, or an address that isn't valid, the row names the kind alone; with both,
+// "<kind>:pp_" and 16 hex. Written after the code: a guard.
+void TestMg4650SongLimits::rowsProfileFallback() {
+    qt::ProviderChainOptions o;
+    o.claude = qt::ClaudeConfig{};
+    o.claude->baseUrl = QStringLiteral("https://api.anthropic.com");
+    o.claude->model = QString();
+    QCOMPARE(QString::fromStdString(qt::chainProfileText(o)), QStringLiteral("claude"));
+    o.claude->model = QStringLiteral("  ");
+    QCOMPARE(QString::fromStdString(qt::chainProfileText(o)), QStringLiteral("claude"));
+    o.claude->model = QString::fromLatin1(kStudioModel);
+    static const QRegularExpression id(QStringLiteral("^claude:pp_[0-9a-f]{16}$"));
+    QVERIFY2(id.match(QString::fromStdString(qt::chainProfileText(o))).hasMatch(), qt::chainProfileText(o).c_str());
+    o.claude->baseUrl = QStringLiteral("not an address");
+    QCOMPARE(QString::fromStdString(qt::chainProfileText(o)), QStringLiteral("claude"));
 }
 
 // Ruling 481: lowering a limit makes no room (someone who used 2 of 3 and lowers it to 2 gets no fresh 2).
