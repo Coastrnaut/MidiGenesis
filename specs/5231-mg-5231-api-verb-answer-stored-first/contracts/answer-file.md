@@ -2,7 +2,7 @@
 
 ## Files
 
-See data-model.md. One file per text that came back; never replaced; `.used` once applied or kept.
+See data-model.md. One file per text that came back; never replaced; `.used` once applied or kept, or once shown when there is nothing to apply.
 
 ## Texts the person sees and the proposed guide sentence
 

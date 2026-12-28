@@ -27,7 +27,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 **Independent test**: child studio sends, the answer arrives, the child is killed before use; a new window opens the song.
 
-- [ ] T009 [P] [US2] In tests/gui/test_api_verb_route.cpp: child mode `answer_then_kill` (sends through the transport with the scripted stand-in, waits until the panel shows the answer, then ends without using it); test `answerBackAfterKill`: reopen in a new window: the answer area holds the text, names the file, is marked not used, the panel status names the call, the stand-in counts 0 requests after the restart; `usedAnswerNotBack`: after apply (or keep) the file is `.used.txt` and the next opening brings nothing back; `twoAnswersCounted`: two unused give the newest and a status sentence with 2 and the folder, after MG-4716's text; `readOnlyBringsBack`: read-only opening shows it and renames nothing
+- [ ] T009 [P] [US2] In tests/gui/test_api_verb_route.cpp: a child that is killed once the answer is stored (built as mode `answer_kill` of mg_core_tests, api_verb_route_check); test `answerBackAfterKill`: reopen in a new window: the answer area holds the text, names the file, is marked not used, the panel status names the call, the stand-in counts 0 requests after the restart; `usedAnswerNotOfferedAgain`: after apply (or keep) the file is `.used.txt` and the next opening brings nothing back; `twoAnswersCounted`: two unused give the newest and a status sentence with 2 and the folder, after MG-4716's text; `readOnlyBringsBack`: read-only opening shows it and renames nothing
 - [x] T010 [US2] Build test_api_verb_route and run it: red at its own checks (log red-gui.log) (red-gui.log: answerBackAfterKill said "returned", usedAnswerNotOfferedAgain no file, apiAnswerIsNotStoredByItself no route file)
 - [x] T011 [US2] AiVerbPanel (src/gui/ai_verb_panel.{h,cpp}): `markAnswerUsed(answerBox_->routeFile())` where setApplied(true) and setKeptInSong(true) are set, for the Claude API transport; new `showKeptAnswer(text, file, callId)` with the contract's status text
 - [x] T012 [US2] MainWindow (src/gui/mainwindow.cpp): after both `showOpenApiCalls` calls, bring back the newest unused answer into the AI verbs panel and add the contract's status sentences after the message that is there
@@ -35,7 +35,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 ## Phase 5: User Story 3 - the person controls the text (P2)
 
-- [ ] T014 [P] [US3] In tests/gui/test_api_verb_route.cpp: `deleteRemovesFile` (answer area Delete with the question answered yes: file gone, record and song stay); `recordsDialogDeletesAnswers` (the records dialog hook removes `replies`); `notWritableAsksOnClose` (unwritable `replies`: the box says only in this window and asks on close); `archiveHoldsNoAnswer` (a song archive made after a stored answer holds no `replies` file); `storedClosesWithoutQuestion` (a stored answer: closing and a new send ask nothing, analyze A4); `unreadableAnswerNamed` (a stored file that can't be read at opening: not shown, the status line names the file and reason, analyze A2); `newSongWindowStores` (the New song with AI window: the answer area names the file, analyze A5)
+- [ ] T014 [P] [US3] In tests/gui/test_api_verb_route.cpp: `deleteRemovesAnswerFiles` (answer area Delete with the question answered yes: file gone, record and song stay; the records dialog hook removes the answers); `notWritableStaysInWindow` (the write fails after the answer came: the box says only in this window and asks on close); `archiveHoldsNoAnswer` (a song archive made after a stored answer holds no `replies` file); `storedClosesWithoutQuestion` (a stored answer: closing and a new send ask nothing, analyze A4); `unreadableAnswerNamed` (a stored file that can't be read at opening: not shown, the status line names the file and reason, analyze A2); `newSongWindowStores` (the New song with AI window: the answer area names the file, analyze A5)
 - [x] T015 [US3] Records dialog hook in src/gui/mainwindow.cpp also calls `forgetAnswers`
 - [ ] T016 [US3] Those tests green (log green-gui.log)
 
@@ -57,6 +57,11 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 - [ ] T028 [US1] Test for the join in tests/ai/budget/api_verb_route_check.cpp (`otherModelsAnswerStoredCase`): a dearer model's refused answer is stored as it came before anything is booked, then its own price is booked, with a usage and without one
 - [ ] T029 [US1] Move test_mg4048_verb_reply_refused and core.shared_log to the new contract (the answer has its file, no record holds its words, one `answer` line per answer)
 - [ ] T030 [US2] Red test `markTakenBackWhenTheSongIsNotStored` in tests/gui/test_api_verb_route.cpp, then the code: `setApplied(false)` takes the used mark back (src/gui/ai_answer_box.h, ai_answer_box.cpp)
+- [ ] T032 [US1] Move the 11 functions of tests/gui/test_verb_reply_kept.cpp that use the Claude API route to the new contract (T029 forgot this file); converge.md says for each what it proves now
+- [ ] T033 [US2] Ruling 487. Red test `askAndDeclinedAreUsedOnceShown` in tests/gui/test_verb_reply_kept.cpp, then the code: an answer to Ask and a declined one are marked used once shown (src/gui/ai_verb_panel.cpp)
+- [ ] T034 [US2] Words of an answer that was brought back ("You can show or copy it"; Apply is off): checks in `latePanelBringsItBack`, `cantTellNotMarked` and `refusedShownOnceThenSeen`, then the texts; the status line says "The newest is shown" only when a panel shows it (`twoAnswersCounted`)
+- [ ] T035 [US2] Red test `secondSongInTheSameWindow` in tests/gui/test_api_verb_route.cpp, then the code: an answer is only given to a panel of its own song (src/gui/mainwindow.cpp, src/gui/ai_verb_panel.h)
+- [ ] T036 [US1] Core: a whole answer that came after Cancel is stored as `whole` (tests/ai/budget/api_verb_route_check.cpp, src/ai/api_verb_route.cpp)
 - [ ] T031 Own tests of MG-5231, MG-5239 and MG-5268 green in the joined tree, then the tests of the areas they touch
 
 ## Phase 6: Plants and polish
@@ -68,7 +73,7 @@ Logs: C:/GIT/MidiGenesis-tmp/spec-handover/mg-5231/. A box is ticked only from i
 
 ## Dependencies
 
-T001 → T002 → (T003, T009, T014 in parallel) → T004/T010 red → T005-T007 → T008 → T011-T012 → T013 → T015 → T016 → T017-T020. T027 → T028-T030 → T031.
+T001 → T002 → (T003, T009, T014 in parallel) → T004/T010 red → T005-T007 → T008 → T011-T012 → T013 → T015 → T016 → T017-T020. T027 → T028-T030 → T032-T036 → T031.
 US2 needs US1's store; US3 needs US1's file.
 
 ## Implementation strategy

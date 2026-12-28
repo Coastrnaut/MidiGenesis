@@ -87,7 +87,7 @@ tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used;
    is never opened for writing). Success sets `out.answerFile` (UTF-8 path) and `out.answerStored`; failure leaves both empty and
    changes nothing else. Then the `answer` line (call, id, state, stored, sha256, bytes, at) is appended whenever text came
    back, stored or not; then settle and close as today. State: `refused` when `text` is empty and the outermost checks refused
-   it; `cut_off` for a length stop, a failure or a cancel with text; `whole` otherwise.
+   it; `cut_off` for a length stop or a failure with text (a cancel that broke it off is one); `whole` otherwise, also after Cancel.
 2. **Order seam.** `Options::afterAnswerStoredForTest` (empty by default) runs between the store and the settle, so a test can
    read the folder and the record at that moment (the file is there, the close line is not).
 3. **Readers (core).** `unusedAnswers(folder, projectId)` lists `replies/api-call-*.txt` without `.used` in the name, newest
@@ -98,10 +98,11 @@ tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used;
 4. **Transport.** `out.replyFile = o.answerFile; out.replyFileComplete = o.answerStored;` The answer box already names the file
    and treats an answer whose file holds all its bytes as safe (no question on close or send).
 5. **Panel.** At the existing moments `setApplied(true)` and `setKeptInSong(true)`, call `markAnswerUsed(answerBox_->routeFile())`
-   when the transport is the Claude API one. New `showKeptAnswer(text, file, callId)`: `setAnswer({text, callId, true, file})`,
+   when the transport is the Claude API one; an answer to Ask and a declined one are marked as soon as they are shown (ruling
+   487). New `showKeptAnswer(text, file, callId)`: `setAnswer({text, callId, true, file})`,
    `setUnused()`, status "An answer that wasn't used is back: ..." (contract wording).
 6. **Opening.** After `showOpenApiCalls(projectId)` in both opening places, `offerUnusedApiAnswers(projectId)`: reads
-   `unusedAnswers`; the newest readable one goes to the AI verbs panel; with more than one, or with unreadable ones, a status
+   `unusedAnswers`; the newest readable one goes to an AI verbs panel of that song (`songId()`); with more than one, or with unreadable ones, a status
    sentence is added after the message that is there (never in its place). Read-only: same, no rename happens anyway.
 7. **Deleting.** The records dialog's `setRecordsDeleted` hook also calls `forgetAnswers`.
 8. **Guide.** Not changed in this feature until the owner says yes; contracts/answer-file.md holds the proposed sentence.
@@ -112,7 +113,8 @@ tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used;
 - R2: store skipped (out.answerFile empty) → core case and kill test red.
 - R3: existing file overwritten → the "never replaced" core case red.
 - R4: opening doesn't bring back → kill test red.
-- R5: markAnswerUsed not called on apply → the "used" window case red.
+- R5: neither using nor showing an answer marks its file → the "used" window cases and the Ask case red (written again for the
+  joined code).
 - R6: forgetAnswers not called → the records-dialog case red.
 - R7: renames a Claude Code reply file (pattern check removed) → the core pattern case red.
 - R8: no `answer` line (or written after the close line) → the core order case and the keyed resend check of a stored call red.
@@ -128,29 +130,34 @@ tests/gui/test_api_verb_route.cpp         # kill after the answer, reopen; used;
 ## Owner texts (one list; none joins before the owner's yes, ruling 467)
 
 Wording by the outside reader (judge-5231-spec.md, first and second look) unless marked "lead"; every one is in the code
-exactly as here except the guide sentence, which is not in the guide before the yes.
+exactly as here except the guide sentence, which is not in the guide before the yes. Texts 1, 4, 5, 6 and 8 were changed on
+2026-12-28 after the outside reading closeout/converge-5231-g12.md.
 
 1. Guide sentence, docs/guides/privacy-security.md (replaces "An answer that was not used is only in the window. ... except
-   when the program crashes or the power fails."): **An answer from the Claude API** is saved as plain text (not encrypted)
-   before it is shown, in `claude-api/projects/<song>/replies/` in your application data folder, outside the song. It holds
-   only the answer. It stays until you delete it (Delete in the answer area, or deleting the song's AI exchanges, which deletes
-   used and unused answers); it is in no song archive and no song backup. When you open the song again, the newest usable
-   answer you didn't use is shown and the others are named; for a song without a song folder they are only named. If that
-   folder can't be written, nothing is sent. If saving fails after the answer came (a full disk), the answer is only in the
-   window and the studio asks before it is lost, except when the program crashes or the power fails.
+   when the program crashes or the power fails."):
+   **An answer from the Claude API** is saved as plain text (not encrypted) before it is shown. It is in
+   `claude-api/projects/<song>/replies/` in your application data folder, outside the song. The file holds the answer as
+   it came, also personal data that it repeats; the program adds no key and no request to it. It stays until you delete
+   it: with Delete in the answer area, or by deleting the song's AI exchanges, which deletes used and unused answers. It
+   is in no song archive and no song backup. When you open the song again, the AI verbs panel shows the newest answer you
+   didn't use, and you can show or copy it there; the status line says how many wait, and where. An incomplete or refused
+   answer is shown once. For a song without a song folder, only the folder is named. If the folder can't be written,
+   nothing is sent. If saving fails after the answer came (a full disk), the answer is only in the window, and the studio
+   asks before it is lost. It is lost only if the program crashes or the power fails first.
 2. Answer area, stored (existing, unchanged): "The full reply is saved in <file>." and, not used, "The full reply is saved in
    <file>. You can show or copy it below."
 3. Answer area, not stored (Claude API in the AI verbs panel only; Claude Code and the brief part keep the older sentence): "This answer couldn't be
    saved and is only in this window. If the program stops or the power fails, it is lost. Save it as a file to keep it."
-4. Panel status, a whole answer back: "An earlier answer from the Claude API (<call id>) that you didn't use is back. Nothing
-   was sent."
+4. Panel status, a whole answer back: "An earlier answer from the Claude API (<call id>) that you didn't use is back. You can
+   show or copy it. Nothing was sent."
 5. Panel status, an answer whose state can't be told (lead): "An earlier answer from the Claude API (<call id>) that you
-   didn't use is back; whether it came whole can't be told, so check it before you use it. Nothing was sent."
-6. Panel status, a refused or cut-off text back: "An earlier answer from the Claude API (<call id>) came back incomplete or
-   refused and can't be applied; it is shown once. Nothing was sent."
+   didn't use is back; whether it came whole can't be told. You can show or copy it. Nothing was sent."
+6. Panel status, a refused or cut-off text back: "An earlier answer from the Claude API (<call id>) is incomplete or was
+   refused. It is shown once; you can show or copy it now. Nothing was sent."
 7. Status line, one answer: "An earlier answer from the Claude API (<call id>) wasn't used; it is in <file>. Nothing was sent."
-8. Status line, more than one: "<n> earlier answers from the Claude API weren't used. The newest is shown; all of them are in
-   <folder>."
+8. Status line, more than one, a panel shows one: "<n> earlier answers from the Claude API weren't used. The newest is shown;
+   all of them are in <folder>. Nothing was sent." No panel shows one: "<n> earlier answers from the Claude API weren't used;
+   all of them are in <folder>. Nothing was sent."
 9. Status line, songs without a workspace: "<n> earlier answers from the Claude API of songs without a workspace weren't
    used; they are in <folder>. They aren't shown, because those songs share one record. Nothing was sent."
 10. Status line, a file that can't be read: "An answer of an earlier Claude API request can't be read (<file>: <reason>).

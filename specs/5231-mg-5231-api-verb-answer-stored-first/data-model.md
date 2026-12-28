@@ -6,7 +6,8 @@
 - Name: `api-call-<n>.txt`; when taken, `api-call-<n>-<k>.txt` with the smallest free k from 2. Once used:
   `<same stem>.used.txt`.
 - Bytes: the text that came back, exactly (UTF-8 as received); never rewritten.
-- States: unused (offered at opening) → used (renamed); unused or used → gone (deleted by the person or with the song's AI
+- States: unused (offered at opening) → used (renamed when applied or kept, or once shown when it is an answer to Ask, a declined
+  one, or a refused or cut-off one that was brought back); unused or used → gone (deleted by the person or with the song's AI
   exchanges). A failed rename stays unused.
 
 ## Answer line (`mg.studio_api_call/1`, event `answer`)

@@ -1,6 +1,6 @@
 # Converge: how MG-5231 was joined with MG-5239 and MG-5268
 
-**Written by**: the builder of the join, not an outside reader. The outside reading of the joined state is still open.
+**Written by**: the builder of the join, not an outside reader. Outside reading: closeout/converge-5231-g12.md at 8c51e49c1b; what changed after it is still to be read.
 **Joined**: ca51c63756 = MG-5231 at 215fd0d423 with MG-5239 and MG-5268 at a7cd5d1480 (which holds the gate-11 state 6ce317f03b).
 
 ## Place by place
@@ -25,9 +25,39 @@
 - **Older tests moved to the new contract**, because they still expected "only in this window" or no `answer` line:
   - `test_mg4048_verb_reply_refused`: a cut-off, refused or broken answer and another model's answer are in their file; no record holds their words.
   - `core.shared_log`: 50 requests of two programs give 50 open, 50 answer and 50 closing lines, and 50 stored answers.
+  - `test_verb_reply_kept`: 11 functions, see the next section.
 - **One fault found while reading, fixed** (FR-017, last part): when the song of an applied answer could not be stored after
   all, or a brief's song could not be applied any more, the answer kept its used mark and was not offered again. The mark is now
   taken back. Test: `markTakenBackWhenTheSongIsNotStored` in `test_api_verb_route`.
+
+## Changed after the outside reading (closeout/converge-5231-g12.md)
+
+| Finding | How it stands now | Test |
+|---|---|---|
+| F1: an answer to Ask, or one in which the AI declined, came back at every opening as "that you didn't use" | It is marked used as soon as it has been shown (ruling 487) | `askAndDeclinedAreUsedOnceShown` in `test_verb_reply_kept` |
+| F2: an answer that was brought back can't be applied, but the words suggested it | The words say "You can show or copy it", and FR-006 says it too. Applying it is MG-5284 | `latePanelBringsItBack`, `cantTellNotMarked`, `refusedShownOnceThenSeen` |
+| F4: a whole answer after Cancel was stored as `cut_off` | It is stored as `whole` | Case (c) of `answer_stored_first` |
+| F7: could a panel get another song's answer? | Yes, in one case: while the window **New song with AI** was open, its panel got the answer of the song that was opened beside it, and that song's own panel then didn't. An answer now goes only to a panel of its own song. A second stored song can't be opened in the same studio window at all (`doc.ws.attached`) | `secondSongInTheSameWindow` |
+| "The newest is shown" was said even when no panel showed it | Said only when a panel shows it | `twoAnswersCounted` |
+
+Not repaired here, for MG-5284: F3 (dropping an answer marks nothing), F5 (Linux and macOS: a file whose folder can't be flushed counts
+as not saved) and F6 (a second panel built later can show an answer that the first panel received in this session).
+
+### What each moved function of `test_verb_reply_kept` proves now, for the Claude API
+
+| Function | What it proves now |
+|---|---|
+| `refusedReply` | After a refused check, a failed keep or a refused Apply, the reply is in its own file and in no other, byte for byte; the status and the answer area name that file; closing asks nothing |
+| `failedCallWithText` | The part that came before a failure is in its file, and the status names it |
+| `unreadableReply` | A reply that can't be read is in its file and in no other, and the status names it |
+| `privatePartsAreNamed` (was `privatePartsAreOnlyInTheWindow`) | A reply with an e-mail address is stored as it came, in that one file only. The window still names the kind of personal data, before the person's own file is written |
+| `unsavedReplyIsAskedAboutBeforeTheNextSend` | When the write fails after the reply came, no file holds it, the new sentence says so, and the next send asks first |
+| `savedReplyAsksNothing` | A stored reply counts by itself while its file is there. One that couldn't be stored counts once the person saved it. When the file is gone, the program asks again |
+| `deleteTheReply` | Delete asks, then removes the reply's file; the record keeps its three lines (open, answer, close). Without a file it still asks whether the reply may be lost |
+| `archiveHoldsNoReply` | The reply's one file lies outside the song, and the portable archive and the song's folder don't hold it |
+| `apiReplyIsOnlyInItsOwnFile` (was `apiReplyIsStoredNowhere`) | A refused and a failed reply are each in their own file and in no other: not in the song, not in a record. The next send asks nothing, and the first file stays |
+| `briefReplyIsNamed` | The brief part names the file and opens its folder, as for Claude Code |
+| `unsavedBriefReply` | When the write fails, the brief part offers the reply in the window, and no file holds it |
 
 ## For whoever joins MG-4365 (withdrawn consent) next
 
@@ -47,6 +77,10 @@ Git names conflicts in `api_verb_route.h` and `api_verb_route.cpp`:
    again.
 4. The window **New song with AI**: its answers are on the disk, but nothing offers them again, because that window's temporary song is
    never opened again. Songs without a song folder: only the folder is named.
-5. A refused or cut-off answer comes back once. Afterwards it stays on the disk as `….used.txt`, and nothing names it.
+5. A refused or cut-off answer comes back once. Afterwards it stays on the disk as `….used.txt`, and nothing names it. The same
+   holds for an answer to Ask and a declined one, once it has been shown.
 6. User folders with letters outside the Windows code page (Chinese letters on a western Windows, for example): no request goes
    out there, so nothing is paid or lost.
+7. Deleting the song's AI exchanges deletes its stored answers too, also paid ones that weren't used. The guide sentence (A1) says so.
+8. A whole answer that the panel's check refused stays unused and comes back at every opening until the person deletes it. An
+   older unused answer then waits behind it; the status line counts it and names the folder. MG-5284.

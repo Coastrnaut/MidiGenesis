@@ -40,8 +40,9 @@ Autonomous run: each answer is the writer's careful default (lead decision, reve
 - Q: What if the file can't be written? → A: Nothing is thrown away and nothing is refused after the fact: the answer is shown
   as today, the answer area says it is only in this window, and closing or a new send asks first (as today).
 - Q: When is a stored answer "used"? → A: When its song or edit was applied or kept as a candidate of the song (the panel's
-  existing moments). Its file is then marked used by renaming it (`api-call-<n>.used.txt`), as MG-4802 does. A rename that
-  fails only means that the answer is offered again.
+  existing moments), or when it had nothing to apply and has been shown (an answer to Ask, or one in which the AI declined:
+  ruling 487, session 2026-12-28). Its file is then marked used by renaming it (`api-call-<n>.used.txt`), as MG-4802 does. A
+  rename that fails only means that the answer is offered again.
 - Q: What brings it back? → A: The song-opening step that shows MG-4716's notice. A song with stored answers not marked used
   puts the newest into the AI verbs panel's answer area as an answer that wasn't used ("The full reply is saved in <file>. You
   can show or copy it below."), and the status line says how many there are and in which folder. Nothing is sent, booked or
@@ -82,8 +83,8 @@ Autonomous run, careful defaults (lead decision, reversible).
 - Q: Where does the opening's sentence about brought-back answers go when MG-4716's notice or its status line is there too? →
   A: After them, never in their place: the notice box comes first, then the answer area is filled; in a window that asks no
   questions the sentence is added to the status line after what is there (as MG-4716 does).
-- Q: Is an answer brought back at opening marked used when the person applies it then? → A: Yes, by the same rule as a fresh
-  answer: the panel knows its file.
+- Q: Is an answer brought back at opening marked used when the person applies it then? → A: (Replaced on 2026-12-28.) It can't
+  be applied in this feature. It can be shown, copied, saved or deleted; applying it is MG-5284.
 
 ### Session 2026-12-27 (ruling 467 of the coordinator)
 
@@ -110,8 +111,8 @@ Autonomous run, careful defaults (lead decision, reversible).
   after the answer came leaves the answer in the window.
 - Q: A kill between the file and the `answer` line? → A: The keyed resend check also looks in `replies`: a file of that call
   (used or not) means an answer arrived, and the resend is refused. If the folder can't be looked at, that is a refusal too.
-- Q: Which answer comes back? → A: The newest one that can be applied (state `whole`, or a file whose `answer` line is
-  missing). A refused or cut-off text is put in the answer area only when no applicable one waits; shown once, it is marked
+- Q: Which answer comes back? → A: The newest whole one, then one whose `answer` line is missing. A refused or cut-off text is
+  put in the answer area only when neither waits; shown once, it is marked
   seen (renamed as used) so it does not come back; in a read-only window nothing is renamed. Every other waiting text is
   named in the status line. Delete removes any of them.
 - Q: Two panels? → A: Once per opening, the first AI verbs panel that is shown or built takes the answer; another panel of the
@@ -126,6 +127,21 @@ Autonomous run, careful defaults (lead decision, reversible).
   price is booked after it is stored.
 - Q: The song of an applied answer can't be stored after all (the window New song with AI, a refused Apply of a brief). → A: The
   answer counts as not used again, so its used mark is taken back (FR-017).
+
+### Session 2026-12-28 (outside reading closeout/converge-5231-g12.md and ruling 487 of the coordinator)
+
+- Q: When is an answer to Ask used, and one in which the AI declined? → A: As soon as it has been shown. There is nothing to
+  apply. It is never offered again as one that the person "didn't use", and it never stands in front of one that really waits.
+- Q: What can the person do with an answer that was brought back? → A: Show, copy, save or delete it, and the words say so
+  ("You can show or copy it."). Applying it, and the stop between the used mark and the stored song, belong to MG-5284.
+- Q: Opening renames nothing (FR-007), yet a refused text is marked once shown (FR-016)? → A: Two steps. Looking for answers when
+  a song opens writes nothing. Showing a refused or cut-off text in the panel marks its file, except in a read-only window.
+- Q: The person pressed Cancel, but the answer came whole all the same? → A: It is stored as `whole`. Only a text that broke off
+  or was stopped at the length limit is `cut_off`.
+- Q: Two songs in one studio window? → A: An answer is only given to a panel of its own song. The window New song with AI holds
+  its own song, so its panel never gets an answer of the song that is opened beside it.
+- Known limit: a whole answer that a check of the panel refused (an unknown part, for example) counts as whole and unused. It
+  comes back at every opening until the person deletes it, also in front of an older one. MG-5284.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -170,10 +186,11 @@ song is opened again in a new studio.
 
 1. **Given** a stored answer not marked used, **When** the song opens, **Then** the newest such answer is in the answer area as
    an answer that wasn't used, its file is named, and the stand-in counts 0 requests after the restart.
-2. **Given** two or more such answers, **When** the song opens, **Then** the newest applicable one is shown and the status line
-   says how many there are and names the folder; a refused or cut-off text never hides an applicable one.
-3. **Given** the person applied the answer or kept it as a candidate, **When** the song opens again, **Then** it is not brought
-   back (its file is marked used).
+2. **Given** two or more such answers, **When** the song opens, **Then** the newest whole one is shown and the status line
+   says how many there are and names the folder; a refused or cut-off text never hides a whole one. The status line says that
+   the newest is shown only when a panel shows it.
+3. **Given** the person applied the answer or kept it as a candidate, or it was an answer to Ask or one in which the AI declined
+   and it was shown, **When** the song opens again, **Then** it is not brought back (its file is marked used).
 4. **Given** the person deleted it in the answer area, **When** the song opens again, **Then** it is not brought back.
 5. **Given** the song opens read-only, **When** it opens, **Then** the answer is shown the same way and nothing is renamed or
    written.
@@ -183,11 +200,16 @@ song is opened again in a new studio.
 7. **Given** a song without a workspace and answers stored under the shared key, **When** any song without a workspace opens,
    **Then** no answer is put in its answer area; the status line names the folder only.
 8. **Given** an answer brought back in one AI verbs panel, **When** a second panel is built, **Then** it doesn't show it.
-9. **Given** the same answer is open in two studio windows on one song, **When** it is applied or kept in the second after the
-   first used it, **Then** the second says that it was used already in another window and changes nothing.
+9. **Given** an answer that just came and can still be applied, and another studio window on the same song marked its file used,
+   **When** the person applies or keeps it, **Then** the window says that it was used already in another window and changes
+   nothing.
 10. **Given** a stored answer without an `answer` line (the kill came between the file and the line), **When** the song opens,
     **Then** it is shown after any whole answer, its status says that whether it came whole can't be told, showing it marks
-    nothing, and nothing uses it unless the person does.
+    nothing, and it stays until the person deletes it.
+11. **Given** an answer that was brought back, **When** the person looks at it, **Then** they can show, copy, save or delete it, the
+    words say "You can show or copy it", and Apply is off.
+12. **Given** the window New song with AI is open, **When** a song with a waiting answer is opened in the same studio window,
+    **Then** only that song's own panel gets the answer, and no panel of that song shows an answer of the new song.
 
 ---
 
@@ -228,7 +250,7 @@ song is opened again in a new studio.
   written and before the text is shown.
 - **FR-002**: A file that is already there MUST NOT be replaced, renamed or changed; the new file takes the next free name.
 - **FR-003**: After the file is written, or its write failed, and before the closing line, the call record MUST get an `answer`
-  line for the call: its id, the state of the text (`whole`: complete; `cut_off`: stopped at the length limit, broken off or
+  line for the call: its id, the state of the text (`whole`: complete, also when the person had pressed Cancel; `cut_off`: stopped at the length limit, broken off or
   cancelled before its end; `refused`: refused by the outermost checks), whether it is stored, its SHA-256 and byte count. It
   MUST NOT hold the text or a file path. A request that brought back no text (a 5xx without text, for example) gets no file and
   no `answer` line, and its reservation stays as MG-5240 says. A failed `answer` line changes nothing else.
@@ -237,14 +259,16 @@ song is opened again in a new studio.
   truly (code `route.api.answer_folder_unwritable`). When the write fails after the answer came, the answer MUST be shown as
   today, the answer area MUST say that it is only in this window, and closing or a new send MUST ask first. The booking of the
   call MUST NOT change because of it.
-- **FR-006**: When the answer's song or edit is applied or kept as a candidate of the song (also for an answer brought back
-  at opening), its file MUST be marked used by renaming. Saving it elsewhere, hiding or copying it does not mark it. A rename
-  that fails changes nothing else.
+- **FR-006**: The file of an answer MUST be marked used by renaming (a) when its song or edit is applied or kept as a candidate
+  of the song, and (b) as soon as it has been shown, when it is an answer to Ask or one in which the AI declined. Saving it
+  elsewhere, hiding or copying it does not mark it. A rename that fails changes nothing else. An answer that was brought back
+  (FR-007) can be shown, copied, saved or deleted, and the words MUST say no more than that; it can't be applied (MG-5284).
 - **FR-007**: When a song opens (every song-opening step that shows MG-4716's notice, writable or read-only), the newest stored
   answer of that song not marked used MUST be put in the answer area as an answer that wasn't used, with its file named; with
   more than one, the status line MUST say how many and name the folder, after MG-4716's notice and status text, never in their
-  place. An AI verbs panel built later for that song MUST do the same once when it is first built. Opening MUST NOT send, book,
-  settle, close, rename or write anything.
+  place. An AI verbs panel built later for that song MUST do the same once when it is first built. Which answer is the newest
+  is FR-016's order. Opening the song MUST NOT send, book, settle, close or write anything, and it renames no file; the only
+  file that is renamed afterwards is the refused or cut-off text that a panel has shown (FR-016).
 - **FR-008**: Nothing in this feature may send or resend a request.
 - **FR-009**: Delete in the answer area MUST delete the answer's stored file after a question, also once it is marked used;
   deleting the song's records of AI exchanges MUST delete all the song's stored answers, used or not. Nothing deletes them by
@@ -263,11 +287,13 @@ song is opened again in a new studio.
   refuse; a `replies` folder that can't be looked at MUST refuse too.
 - **FR-016**: The answer brought back MUST be the newest whole one (state `whole`). A file without an `answer` line has a state
   that can't be told: it MUST come after every whole one and before refused or cut-off texts, its status MUST say that whether
-  it came whole can't be told, showing it MUST NOT mark it, and nothing may use it without the person's choice. A refused or
-  cut-off text MUST be shown only when no other one waits, its status MUST say that it can't be applied, and once shown it
-  MUST be marked seen (renamed as used), except in a read-only window. The others MUST be named in the status line.
+  it came whole can't be told, and showing it MUST NOT mark it. A refused or
+  cut-off text MUST be shown only when no other one waits, its status MUST say that it is incomplete or was refused and that it
+  is shown once, and once a panel has shown it, it MUST be marked seen (renamed as used), except in a read-only window. The
+  others MUST be counted in the status line, with their folder.
 - **FR-017**: Once per opening, a brought-back answer MUST be shown in one AI verbs panel only: the first one shown or built
-  after the opening, also when it is built late. No second panel of the studio shows the same file. Two studio windows on one
+  after the opening, also when it is built late. No second panel of the studio shows the same file. A panel MUST only get an
+  answer of its own song. Two studio windows on one
   song are two openings: before an answer is applied or kept, it MUST be marked used; when that mark can't be set because
   another window used it already, nothing MUST change and the panel MUST say so; when applying or keeping then fails, the mark
   MUST be taken back.
@@ -291,7 +317,9 @@ song is opened again in a new studio.
 - **SC-003**: A planted fault that shows the answer before it is stored, or stores it after the closing line, turns the kill
   test red (AC-3).
 - **SC-004**: 0 files replaced in the test with an existing file of the same name.
-- **SC-005**: 0 stored answers in a song archive made in the test.
+- **SC-005**: 0 stored answers in a song archive made in the test, while the answer waits and after it is applied. (After Apply
+  the song holds the chart that the answer brought; that is the song itself.)
+- **SC-006**: 0 answers to Ask, and 0 in which the AI declined, among the answers offered again after they were shown.
 
 ## Assumptions
 
