@@ -1,0 +1,44 @@
+# Tasks: Track commands use the active track of the roll in front
+
+**Input**: `specs/4986-mg-4986-layered-roll-active-track/` (spec, plan, research, data-model, contracts/front-roll-track.md, quickstart)
+
+**Tests**: requested (FR-006). **Rule**: no build or test before the lead names a slot; a box is ticked only from a named log
+under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986/`. Starts after MG-4519's T012 on the same branch (same part).
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm MG-4489 and MG-4519 are on the branch; build `mg_qt_tests` through the build token; log `mg-4986/build-base.log`
+
+## Phase 2: Foundational
+
+- [ ] T002 Write tests/gui/test_mg4986_front_roll_track.cpp: an offscreen studio2 `MainWindow` with tracks Lead and Bass (the spec's track 1 and track 2; notes in bars 1-2), bars 1-2 selected in the timeline, one enabled extension fixture; helpers to show a tab of `shell->editViews()`, make Bass active through the layered roll only (Alt+Down in the layered view), start each command by its action object name, and close a modal dialog with a zero-time timer after reading its preset track
+
+## Phase 3: User Story 1 - layered roll tab (P1) 🎯 MVP
+
+- [ ] T003 [US1] Case `layeredTabUsesLayeredTrack`: single-track roll on Lead, layered tab in front with Bass active; Record arm → armed track Bass, status names Bass; Regenerate selection → proposal for Bass; Mark hook → hook on Bass; extension → works on Bass; Private parts → dialog preset Bass; Merge → dialog track Bass (US1 AS1-AS6); run red on the base build, log `mg-4986/red-today.log`
+- [ ] T004 [US1] In src/gui/studio_shell.h/.cpp: `StableId frontRollTrack() const` per data-model.md ("the shown edit tab's roll; for another tab, the roll tab shown last (layered roll at start)"; 0 when that roll has none) and the last-roll-tab member updated on `editViews_`'s `currentChanged`
+- [ ] T005 [US1] In src/gui/mainwindow.h/.cpp: `StableId activeTrackInFront() const` (`shell_ ? shell_->frontRollTrack() : (roll_ ? roll_->track() : 0)`); use it at (line numbers at 4fd72c77b9; MG-4489 and MG-4519 may move them) Merge (:1107), Private parts (:1164), Record arm (:1259), `markSelectionAsHook` (:2758), `generateFromExtension` (:3007) and Regenerate selection (:3031, :3034); leave :708, :754, :800, :802
+- [ ] T006 [US1] Plants 01 Record arm, 02 Regenerate selection, 03 Mark hook, 04 extension, 05 Private parts, 06 Merge (`C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986-plant-0N-*.patch`, each restoring `roll_->track()` at its one site): each red on T003 naming its command; green after revert; logs `mg-4986/plant-0N-red.log`, `plant-0N-green.log`
+
+## Phase 4: User Story 2 - single-track roll tab (P1)
+
+- [ ] T007 [US2] Case `singleTabUsesSingleTrack`: single-track tab in front on Lead, Bass active in the layered roll → all six take Lead, with today's texts (US2 AS1)
+- [ ] T008 [US2] Cases `noTrackInFront` (each command's no-track result, never Lead), `otherTabUsesLastRollTab`, `armKeepsTrackAfterSwitch`, `lockedLayeredTrackRefused` (the recorder's lock text) (Edge Cases, FR-004)
+
+## Phase 5: Polish
+
+- [ ] T009 Run the GUI tests of the area (`-R "test_mg4986|test_mg4519|test_mg4489|record|regenerate|hook|extension|private|merge"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4986/targeted.log`, `mg-4986/product.log`
+- [ ] T010 Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
+- [ ] T011 Renew the generated lists (tests/test-audit.tsv) in a separate last commit for the part; log `mg-4986/lists.log`
+
+## Dependencies
+
+MG-4519 → T001 → T002 → T003 (red) → T004 → T005 → T006 → T007-T008 → T009-T011.
+
+## Parallel opportunities
+
+T003, T007 and T008 are cases of one file; T004 and T005 are separate files but T005 needs T004.
+
+## Implementation strategy
+
+MVP: US1 with its six plants; US2 in the same commit series (it guards the "always the layered roll" mistake).

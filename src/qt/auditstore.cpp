@@ -8,9 +8,9 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QSaveFile>
-#include <QStandardPaths>
 
 #include "midigenesis/qt/transcripts.h"
+#include "midigenesis/qt/studio_profile.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -63,7 +63,7 @@ Result<mg::ai::SessionAudit> parseJson(const QByteArray& json) {
 }
 }  // namespace
 
-QString defaultAuditDirectory() { return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + "/audits"; }
+QString defaultAuditDirectory() { return studioAppLocalDataFolder() + "/audits"; }
 
 Result<QByteArray> encodeAuditFile(const mg::ai::SessionAudit& a, bool encrypt) {
     const QByteArray json = QByteArray::fromStdString(mg::ai::auditToJson(a).dump(2));

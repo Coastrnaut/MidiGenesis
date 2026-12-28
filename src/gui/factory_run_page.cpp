@@ -485,6 +485,14 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
             if (self->running_ && (self->hold_.stopAsked() || self->hold_.pauseAsked())) self->sayAsked(false);  // MG-4852: the count goes down
         }, Qt::QueuedConnection);
     };
+    const QString running = rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running...");
+    ro.onWaiting = [self, running](const std::string& line) {  // MG-5245 FR-019
+        QMetaObject::invokeMethod(qApp, [self, text = line.empty() ? running : qs(line)] {
+            if (!self || !self->running_ || self->hold_.stopAsked() || self->hold_.pauseAsked()) return;
+            self->setState(text);
+            self->post(text);
+        }, Qt::QueuedConnection);
+    };
     runningDir_ = ro.runDir;  // MG-4852
     hold_.useFolder(runningDir_);
     ro.control = hold_.control();
@@ -499,7 +507,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     lastCode_.clear();
     setRunning(true);
     emit batchChanged();
-    setState(rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running..."));
+    setState(running);
     post(state_->text());
     auto routes = routes_;
     if (synchronous_) {

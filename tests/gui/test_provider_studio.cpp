@@ -490,6 +490,7 @@ void TestProviderStudio::transcriptsOffByDefaultAndRedactedWhenEnabled() {
     QCOMPARE(int(entries.size()), 1);
     QVERIFY(!entries[0].request.contains(kCmKey));
     QCOMPARE(entries[0].model, QString("test-model"));
+    ps->setTranscriptDeleteConfirmation([](const QString&) { return true; });  // MG-4965: the question has its own test
     QCOMPARE(ps->deleteAllTranscripts(), 1);
     QVERIFY(reader.sessions().isEmpty());
 }
@@ -600,6 +601,7 @@ void TestProviderStudio::expiredTranscriptsGoAtStartAfterWriteAndOnFolderChange(
     QCOMPARE(int(reader.load(sessions.front()).size()), 1);
     QCOMPARE(fileBytes(QDir(dir).filePath("notes.json")), notes);
     // "Delete all transcripts" deletes the studio's session only and names the file it leaves (US3-AC3).
+    ps->setTranscriptDeleteConfirmation([](const QString&) { return true; });  // MG-4965: the question has its own test
     QCOMPARE(ps->deleteAllTranscripts(), 1);
     QVERIFY(reader.sessions().isEmpty());
     QCOMPARE(fileBytes(QDir(dir).filePath("notes.json")), notes);
@@ -811,6 +813,7 @@ void TestProviderStudio::firstStartWithOldFilesAsksFirst() {
         QVERIFY2(ps->transcriptNoteText().contains("2 older transcript entries are kept because you said no"), qPrintable(ps->transcriptNoteText()));
         if (answer == BoxAnswer::No) {
             // The person deletes the kept entries from the screen; then the setting counts as confirmed.
+            ps->setTranscriptDeleteConfirmation([](const QString&) { return true; });  // MG-4965: the question has its own test
             deleteKept->click();
             QVERIFY(reader.sessions().isEmpty());
             QCOMPARE(ps->keptTranscriptEntries(), 0);

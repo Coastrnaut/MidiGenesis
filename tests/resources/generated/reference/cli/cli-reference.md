@@ -360,7 +360,7 @@ the studio's critique of a revision (--revision, else the head of --branch): the
 
 - Side effect: write
 - Needs: base revision none
-- Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `schema`, `state`, `thresholds`
+- Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `role_answer`, `schema`, `spoke`, `state`, `thresholds`, `used`, `why_not`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 10 provider_failure
 
 ### studio critique list
@@ -378,7 +378,7 @@ one recorded critique by id, with its report
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `schema`, `state`, `thresholds`
+- Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `role_answer`, `schema`, `spoke`, `state`, `thresholds`, `used`, `why_not`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse
 
 ### studio critique check

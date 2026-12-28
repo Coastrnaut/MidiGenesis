@@ -7,6 +7,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+#include "midigenesis/qt/studio_profile.h"
+
 namespace mg::gui {
 
 namespace {
@@ -84,10 +86,11 @@ void GuidedTourDialog::showStep() {
     const QString position = qs(mg::shell::tourPositionText(session_.index()));
     position_->setText(position);
     title_->setText(qs(step.title));
-    text_->setText(qs(step.text));
+    const QString text = qt::keyStoreWords(qs(step.text));
+    text_->setText(text);
     keys_->setText(tr("Where: %1").arg(qs(step.keys)));
     // The window says the whole step, so a screen reader announces it when the step changes.
-    setAccessibleDescription(tr("%1: %2. %3 Where: %4").arg(position, qs(step.title), qs(step.text), qs(step.keys)));
+    setAccessibleDescription(tr("%1: %2. %3 Where: %4").arg(position, qs(step.title), text, qs(step.keys)));
     back_->setEnabled(!session_.atFirst());
     const bool last = session_.atLast();
     next_->setText(last ? tr("F&inish") : tr("Ne&xt"));

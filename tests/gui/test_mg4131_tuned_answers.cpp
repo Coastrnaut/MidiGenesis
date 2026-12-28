@@ -165,6 +165,7 @@ struct Studio {
         w.reset();
         w = std::make_unique<MainWindow>(opts(dir, keys));
         if (StudioAiConnection* conn = findStudioAiConnection(w.get())) {  // before the window is shown: only MOCK ports are asked
+            conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
             conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
             conn->setModelsPortFactory([m = models] { return m; });
         }

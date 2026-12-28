@@ -10,35 +10,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all windows with a Cancel of a paid request named, or excluded with a reason? [Completeness, Spec §FR-001, §Edge Cases]
-- [ ] CHK002 Are the brief, the Write, the repair and the closing of a send each covered? [Completeness, Spec §User Story 2, §FR-005]
-- [ ] CHK003 Is it specified what stays of today's texts beside the sentence? [Completeness, Spec §FR-004]
+- [x] CHK001 Are all windows with a Cancel of a paid request named, or excluded with a reason? [Completeness, Spec §FR-001, §Edge Cases]
+- [x] CHK002 Are the brief, the Write, the repair and the closing of a send each covered? [Completeness, Spec §User Story 2, §FR-005]
+- [x] CHK003 Is it specified what stays of today's texts beside the sentence? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "had left" defined for a connection where the studio can't see the request itself? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is the exact wording given for each place? [Clarity, contracts/texts.md]
-- [ ] CHK006 Is the order of the sentence and today's words specified? [Clarity, Spec §FR-004]
+- [x] CHK004 Is "had left" defined for a connection where the studio can't see the request itself? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is the exact wording given for each place? [Clarity, contracts/texts.md]
+- [x] CHK006 Is the order of the sentence and today's words specified? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the words follow the same fact as the booking of the call? [Consistency, Spec §FR-003, §FR-006]
-- [ ] CHK008 Is the separation from a stop by a setting consistent across the windows? [Consistency, Spec §Clarifications]
+- [x] CHK007 Do the words follow the same fact as the booking of the call? [Consistency, Spec §FR-003, §FR-006]
+- [x] CHK008 Is the separation from a stop by a setting consistent across the windows? [Consistency, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Can "equals today's text" be measured objectively? [Measurability, Spec §SC-002]
+- [x] CHK009 Can "equals today's text" be measured objectively? [Measurability, Spec §SC-002]
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK010 Is a Cancel while the request waits for its turn addressed? [Coverage, Spec §User Story 1, §User Story 3]
-- [ ] CHK011 Is a Cancel between two requests of one action addressed? [Coverage, Spec §User Story 3]
-- [ ] CHK012 Is an answer that arrived just before the Cancel addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the state after closing and opening the song again addressed? [Recovery, Spec §User Story 2]
+- [x] CHK010 Is a Cancel while the request waits for its turn addressed? [Coverage, Spec §User Story 1, §User Story 3]
+- [x] CHK011 Is a Cancel between two requests of one action addressed? [Coverage, Spec §User Story 3]
+- [x] CHK012 Is an answer that arrived just before the Cancel addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is the state after closing and opening the song again addressed? [Recovery, Spec §User Story 2]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK014 Is the wording marked as changeable by the owner? [Assumption, Spec §Assumptions]
+- [x] CHK014 Is the wording marked as changeable by the owner? [Assumption, Spec §Assumptions]
 
 ## Notes
 

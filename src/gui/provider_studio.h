@@ -11,12 +11,14 @@
 // (Claude: account failover) -> adapter. Mock mode
 // uses an in-process scripted provider and is always labelled as not a real model.
 #include <QDateTime>
+#include <QMap>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "midigenesis/ai/batch_send.h"
 #include "midigenesis/ai/budget.h"
@@ -27,6 +29,7 @@
 #include "midigenesis/qt/studioprefs.h"
 #include "midigenesis/qt/transcripts.h"
 
+class QAbstractSpinBox;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -39,6 +42,7 @@ class QTimer;
 namespace mg::gui {
 
 class ModelManager;
+class NoLimitField;
 
 class ProviderStudio : public QWidget {
     Q_OBJECT
@@ -94,7 +98,8 @@ public:
     // MG-4379: the person's "Use these limits": the limits shown count as theirs (0 = no limit), also those that were lost.
     void confirmLimits();
     // MG-4396: stores a limit whose typing is not finished yet; the buttons of this page call it first.
-    void takeTypedLimits();
+    // MG-4692: false (nothing stored, N1 shown, the button's action does not go ahead) while a limit holds an unfinished text.
+    bool takeTypedLimits();
     QString lostLimitsNote() const;  // empty while every limit is known
     // Settings that were lost while this window was open: the page then shows its notes, and beside them the values it still knows.
     void readLostSettings();
@@ -108,6 +113,7 @@ public:
     // without it a billable request with no price is refused with budget.price_missing.
     void setAllowUnpricedBillable(bool on);
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
+    // MG-4965: both ask first and name what goes; anything but Yes deletes nothing. The number of files deleted.
     int deleteAllTranscripts();
     // MG-4173: deletes the expired entries kept because the person said no ("Delete the kept transcripts", shown only
     // while there are some); the setting then counts as confirmed.
@@ -121,7 +127,7 @@ public:
     qt::TranscriptExpiry expireTranscripts();
     QString transcriptNoteText() const;
     // Test seams: the clock used for expiry (default: current UTC time) and the question before transcripts are deleted
-    // under a new or unconfirmed setting (default: a Yes/No box; true = delete; closing the box = No).
+    // (default: a Yes/No box; true = delete; closing the box = No).
     void setTranscriptClock(std::function<QDateTime()> clock) { clock_ = std::move(clock); }
     void setTranscriptDeleteConfirmation(std::function<bool(const QString&)> confirm) { confirmDelete_ = std::move(confirm); }
     // MG-1330, MG-3801: the batch route for the status-check request. offerBatch() returns the offer or the first condition
@@ -222,6 +228,10 @@ private:
     QSpinBox* maxTokens_ = nullptr;
     QDoubleSpinBox* maxCost_ = nullptr;
     QLabel* limitsLost_ = nullptr;       // MG-4379
+    QLabel* limitsRefused_ = nullptr;    // MG-4692: N1, one line per limit field whose typed text was not taken
+    QMap<QAbstractSpinBox*, QString> limitRefusals_;
+    std::vector<mg::gui::NoLimitField*> limitGuards_;  // MG-4692
+    void showLimitRefusal(QAbstractSpinBox* field, const QString& text);
     QPushButton* confirmLimits_ = nullptr;
     QLabel* payloadLost_ = nullptr;
     QLabel* cost_ = nullptr;
@@ -266,6 +276,10 @@ private:
     QString batchStateText() const;
     void bookBatches();                 // after each use of the sender: adds what it booked and reads what is open
     mg::ai::BudgetTotals openBatchWorst() const;
+    // MG-4965: true when the person agreed to what `question` says at the end, or when it is empty (nothing would go).
+    bool agreedToDelete(const std::function<QString()>& question);
+    QString deletionQuestion(bool all, int retentionDays) const;  // names what would go; empty = nothing
+    QString retentionQuestion(int days, const mg::qt::TranscriptExpiry& plan) const;
     void recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response);
 };
 

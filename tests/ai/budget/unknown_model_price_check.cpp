@@ -77,6 +77,8 @@ void sessionLayer() {
         check(t.unknownCostAttempts == 0, std::string(c.what) + ": counted against the limit, not left out");
         const std::string reason = b.ledger().attempts().back().cost.reason;
         check((reason.find("cost unknown") == 0) == (c.cost == 0), std::string(c.what) + ": the record says that the cost isn't known: " + reason);
+        const std::string words = c.served.empty() ? "cost unknown: the answer named no model; worst case counted; " : "cost unknown: no price for " + c.served + ", which answered; worst case counted; ";
+        check(c.cost != 0 || reason.find(words) == 0, std::string(c.what) + ": the words of the record (MG-5256): " + reason);
         check(t.outputTokens == 50, std::string(c.what) + ": the tokens stay as reported");
         check(spend && (spend->outcome == ai::SpendOutcome::Unpriced) == (c.cost == 0), std::string(c.what) + ": the run's cost record");
         const auto second = b.send(request("critic", 1000));
@@ -239,6 +241,8 @@ void batchRoute() {
         check(same(ledger.totals().knownCost, expected) && ledger.totals().unknownCostAttempts == 0, what + ": what the limit counts");
         const std::string reason = ledger.attempts().back().cost.reason;
         check((reason.find("cost unknown") == 0) == (c.cost == 0) && reason.find(c.reason) != std::string::npos, what + ": the record says why: " + reason);
+        const std::string words = c.served.empty() ? "cost unknown: the answer named no model; worst case counted; " : "cost unknown: no price for " + c.served + ", which answered; worst case counted; ";
+        check(c.cost != 0 || reason.find(words) == 0, what + ": the words of the record (MG-5256): " + reason);
         check(ledger.totals().outputTokens == 20, what + ": the tokens stay as reported");
     }
 }

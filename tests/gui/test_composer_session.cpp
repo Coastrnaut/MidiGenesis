@@ -1376,7 +1376,8 @@ void TestComposerSession::noOfferWithoutThePlanOfTheSong() {
             ComposerSessionPanel p(&doc);
             p.setPlanSupplier([&] { return c.plan; });
             QVERIFY2(!p.startFromBrief(), c.what);
-            QVERIFY2(p.statusText().startsWith("Not started:") && p.statusText().endsWith(kPlainRefusal), qPrintable(QString(c.what) + ": " + p.statusText()));
+            QVERIFY2(p.statusText().startsWith("Not started:") && p.statusText().endsWith(regionLocksOf(song).ok() ? kPlainRefusal : "then start again."),
+                     qPrintable(QString(c.what) + ": " + p.statusText()));  // MG-4362: what can't be read can't be unlocked
             QVERIFY2(!offerShown(p), c.what);
         }
 }

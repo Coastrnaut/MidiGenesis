@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/ai/model_names.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -428,17 +429,25 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         if (response->model.empty() || (billed != a.model && !served.known)) {  // MG-4969: the cost can't be known: the worst case stays booked
             if (worst.cost.known && (!a.cost.known || worst.cost.amount > a.cost.amount)) a.cost = worst.cost;
             a.cost.reason = "cost unknown: " + (response->model.empty() ? std::string("the answer named no model") : "no price for " + clipModelName(billed) + ", which answered") +
-                            "; worst case charged; " + a.cost.reason;
+                            "; worst case counted; " + a.cost.reason;
         } else if (billed != a.model) {  // MG-1329 FR-013: the provider bills the model that answered
             if (!a.cost.known || served.amount > a.cost.amount) a.cost = served;
             a.cost.reason += "; another model answered, the higher price is booked";
         }
-    } else if (response != nullptr && !response->ok && response->failure.httpStatus >= 400) {
+    } else if (response != nullptr && !response->ok && response->failure.httpStatus >= 400 && !namesTokens(response->usage) &&
+               (response->failure.knownFree || keyRingCostWithoutUsage(response->failure) == KeyRingCost::Release)) {
+        // MG-5240: Claude's documentation (Message Batches) says that a failed request of a batch isn't billed; the route marks it
+        // at Claude's own address, whatever its error. Elsewhere the status decides, as for a single request.
         a.cost = {true, 0, {}, "error result without usage; assumed not billed"};
     } else {
-        a.chargedInput = worst.inputTokens;
-        a.chargedOutput = worst.outputTokens;
-        a.cost = worst.cost;
+        PreflightEstimate e;
+        e.inputTokens = worst.inputTokens;
+        e.outputTokens = worst.outputTokens;
+        e.cost = worst.cost;
+        if (response != nullptr) e = worstCaseWith(e, response->usage, prices_, a.model);  // MG-5240: one good count can be above its part
+        a.chargedInput = e.inputTokens;
+        a.chargedOutput = e.outputTokens;
+        a.cost = e.cost;
         a.cost.reason = "usage not reported; worst case charged; " + worst.cost.reason;
     }
     if (response == nullptr) a.failureCode = "batch.no_result";

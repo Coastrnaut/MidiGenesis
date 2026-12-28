@@ -584,16 +584,32 @@ FailureClass classOf(FailureKind k) {
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
+// MG-5240, ruling 457: the closed list of statuses that a service sends without having run the model. A 400 says too little by
+// itself: it counts when the service is known not to bill it (knownFree) or when it names a spend limit. Any other status, a new
+// one included, keeps the worst case.
+bool refusedFree(const ProviderFailure& f) {
+    switch (f.httpStatus) {
+        case 401:
+        case 402:
+        case 403:
+        case 404:
+        case 413:
+        case 429: return true;
+        case 400: return f.knownFree || f.kind == FailureKind::SpendLimit;
+        default: return false;
+    }
+}
 }  // namespace
 
 KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f) {
     const FailureClass c = classOf(f.kind);
     if (c == FailureClass::Answered) return KeyRingCost::ChargeWorst;
-    if (c == FailureClass::CreditRefusal) return f.httpStatus >= 400 ? KeyRingCost::Release : KeyRingCost::KeepReserved;
+    if (namesTokens(f.usage)) return KeyRingCost::KeepReserved;  // the service counted tokens, so the request ran, whatever the status
     if (c == FailureClass::Uncertain || f.code.starts_with("response.")) return KeyRingCost::KeepReserved;
+    if (c == FailureClass::CreditRefusal) return refusedFree(f) ? KeyRingCost::Release : KeyRingCost::KeepReserved;
     // The provider's own error type without an HTTP error status is an error inside an answer that had started.
     const bool insideAnswer = f.httpStatus < 400 && f.code == "claude.invalid_request_error";
-    const bool refused = c == FailureClass::RefusedByProvider && f.httpStatus >= 400;
+    const bool refused = c == FailureClass::RefusedByProvider && refusedFree(f);
     return refused || (failedBeforeSending(f) && !insideAnswer) ? KeyRingCost::Release : KeyRingCost::KeepReserved;
 }
 bool keyRingFailureUncertain(FailureKind k) { return classOf(k) == FailureClass::Uncertain; }
@@ -924,6 +940,12 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     } else if (!resp.ok) {
         cost = keyRingCostWithoutUsage(resp.failure);
     }
+    // MG-5240: a count that could be read shows that the answer cost more than what was held: that much is charged.
+    if (!resp.usage.reported && cost != KeyRingCost::Release)
+        if (const auto more = worstCaseWith(pre, resp.usage, prices_, req.model).cost; more.known && more.amount > pre.cost.amount) {
+            charged = std::max(worst, worstMicros(more.amount));
+            cost = KeyRingCost::ChargeWorst;
+        }
     // A write that fails here never loses the answer: the session remembers it, says so in a notice, keeps the worst case
     // reserved and refuses the next request (keyring.ledger_unsaved) until the program is started again.
     (void)session_.settle(used, worst, charged, cost == KeyRingCost::Release, cost == KeyRingCost::KeepReserved);

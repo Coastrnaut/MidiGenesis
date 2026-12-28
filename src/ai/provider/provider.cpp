@@ -222,6 +222,7 @@ StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f) {
     r.providerName = p.name();
     r.providerKind = p.capabilities().kind;
     r.isMock = p.isMock();
+    r.usage = f.usage;
     r.failure = std::move(f);
     return r;
 }

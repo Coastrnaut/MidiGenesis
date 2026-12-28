@@ -29,6 +29,7 @@
 #include <string>
 #include <vector>
 
+#include "lock_in_the_way.h"
 #include "document.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
@@ -211,7 +212,8 @@ public:
     bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
     // MG-4043: why a session from this plan would not start over what is locked in the open song; empty when no lock is in the
     // way (a plan with an error of its own included). Changes and sends nothing.
-    QString lockInTheWayOf(const QString& planText) const;
+    QString lockInTheWayOf(const QString& planText) const { return lockObstacleOf(planText).why; }
+    LockInTheWay lockObstacleOf(const QString& planText) const;  // MG-4362: the same with its cause
     // MG-592: the provider the session would use, with the consent decision of chooseProvider (asks the consent prompter
     // when no grant exists). `provider` null = unavailable or refused, `notice` says why ("Offline: ...").
     struct ProviderGrant {
@@ -231,6 +233,8 @@ public:
     bool isPaused() const;
     bool requestInFlight() const;  // a request to an AI is under way
     bool runGoing() const;         // running, paused, or waiting for the decision about its plan
+    // MG-4765: another run of the song shown was interrupted while the plan of this one waits. Resume then says so.
+    bool resumeWaitsForPlan() const;
     bool endNotToldYet() const { return !endTold_ && !isRunning(); }  // the run's thread has ended; its result comes with updated()
     // The saved session the run belongs to; none for a run started in the Session tab.
     std::optional<ws::SessionId> runSession() const { return runSession_; }
@@ -405,6 +409,12 @@ private:
     std::vector<ws::SessionOfflineRole> runOffline_;  // MG-4735: offlineRoles() while the run goes on
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
+    // MG-5022: the entries of runKept_ (by id) that come from before a resume and that the resumed run has not replaced yet.
+    std::set<std::string> carried_;
+    void renameKept(const std::string& from, const std::string& to);
+    std::string setAsideAnother(const orch::SessionProposal& p);  // an earlier change that only shares its id with `p` gets an id of its own
+    void keepInRun(const ws::SessionProposalRecord& stored);  // into runKept_, in the place of the change it replaces
+    int keptWaiting() const;                                  // the changes that only runKept_ lists, after such a resume
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
     std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up

@@ -4963,8 +4963,14 @@ Output schema (`result`):
     "role": {
       "type": "string"
     },
+    "role_answer": {
+      "type": "string"
+    },
     "schema": {
       "type": "string"
+    },
+    "spoke": {
+      "type": "boolean"
     },
     "state": {
       "enum": [
@@ -4994,6 +5000,12 @@ Output schema (`result`):
         "metrics"
       ],
       "type": "object"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "why_not": {
+      "type": "string"
     }
   },
   "required": [
@@ -5072,6 +5084,9 @@ Output schema (`result`):
             "type": "string"
           },
           "role": {
+            "type": "string"
+          },
+          "role_answer": {
             "type": "string"
           },
           "state": {
@@ -5211,8 +5226,14 @@ Output schema (`result`):
     "role": {
       "type": "string"
     },
+    "role_answer": {
+      "type": "string"
+    },
     "schema": {
       "type": "string"
+    },
+    "spoke": {
+      "type": "boolean"
     },
     "state": {
       "enum": [
@@ -5242,6 +5263,12 @@ Output schema (`result`):
         "metrics"
       ],
       "type": "object"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "why_not": {
+      "type": "string"
     }
   },
   "required": [

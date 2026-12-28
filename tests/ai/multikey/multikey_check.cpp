@@ -8,6 +8,7 @@
 // Prints "r6_multikey_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -575,13 +576,14 @@ int failureCosts(const fs::path& dir) {
         K kind;
         int http;
         C refused, noStatus;
+        bool knownFree = false;  // MG-5240
     };
     const std::vector<Row> table = {
         {K::None, 200, C::ChargeWorst, C::ChargeWorst},       {K::Refusal, 200, C::ChargeWorst, C::ChargeWorst},
-        {K::SpendLimit, 402, C::Release, C::KeepReserved},    {K::InvalidRequest, 400, C::Release, C::Release},
+        {K::SpendLimit, 402, C::Release, C::KeepReserved},    {K::InvalidRequest, 400, C::Release, C::Release, true},
         {K::Authentication, 401, C::Release, C::KeepReserved}, {K::Permission, 403, C::Release, C::KeepReserved},
         {K::NotFound, 404, C::Release, C::KeepReserved},      {K::RateLimited, 429, C::Release, C::KeepReserved},
-        {K::ContextExhausted, 400, C::Release, C::KeepReserved}, {K::Offline, 200, C::KeepReserved, C::Release},
+        {K::ContextExhausted, 400, C::Release, C::KeepReserved, true}, {K::Offline, 200, C::KeepReserved, C::Release},
         {K::PolicyRefused, 200, C::KeepReserved, C::Release}, {K::ConsentRequired, 200, C::KeepReserved, C::Release},
         {K::CredentialMissing, 200, C::KeepReserved, C::Release}, {K::Unsupported, 200, C::KeepReserved, C::Release},
         {K::RemoteFallbackRefused, 200, C::KeepReserved, C::Release}, {K::LimitExceeded, 200, C::KeepReserved, C::Release},
@@ -591,10 +593,19 @@ int failureCosts(const fs::path& dir) {
     std::set<K> kinds;
     for (const auto& row : table) {
         kinds.insert(row.kind);
-        CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(row.kind, "test.code", "", row.http)) == row.refused);
+        auto refused = ai::makeFailure(row.kind, "test.code", "", row.http);
+        refused.knownFree = row.knownFree;
+        CHECK(ai::keyRingCostWithoutUsage(refused) == row.refused);
         CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(row.kind, "test.code", "")) == row.noStatus);
     }
     CHECK(kinds.size() == static_cast<std::size_t>(K::ContextExhausted) + 1);  // the last kind of the list
+    // MG-5240, ruling 457: a refusal costs nothing only with a status of the closed list. A 400 that nobody marked, and every other
+    // status, keeps the worst case, whatever the error calls itself.
+    for (const K kind : {K::InvalidRequest, K::Authentication, K::Permission, K::NotFound, K::RateLimited, K::ContextExhausted, K::SpendLimit}) {
+        for (const int http : {401, 402, 403, 404, 413, 429}) CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(kind, "test.code", "", http)) == C::Release);
+        for (const int http : {200, 405, 408, 409, 422, 424, 498, 499, 500, 503, 529}) CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(kind, "test.code", "", http)) == C::KeepReserved);
+        CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(kind, "test.code", "", 400)) == (kind == K::SpendLimit ? C::Release : C::KeepReserved));
+    }
     // An error inside a started answer, and an answer refused by the checks after it arrived.
     CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(K::InvalidRequest, "claude.invalid_request_error", "")) == C::KeepReserved);
     CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(K::LimitExceeded, "response.oversized", "")) == C::KeepReserved);
@@ -606,6 +617,16 @@ int failureCosts(const fs::path& dir) {
         CHECK(!p.send(request(1000)).ok);
         const auto l = rig.session->snapshot();
         CHECK(l.find("a")->reservedMicros == 1000 && l.find("a")->spentMicros == 0 && l.find("a")->exhausted && l.active == "b");
+    }
+    // MG-5240: a billing error with a server's status isn't confirmed as not run, so no carry-over is stored and its cost stays.
+    for (const int http : {500, 402}) {
+        Rig rig(dir, "billing-status", ring({{"a", 0}, {"b", 0}}));
+        Double d(*rig.session, {failReply(K::SpendLimit, http), okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(!p.send(request(1000)).ok);
+        const auto l = rig.session->snapshot();
+        CHECK(l.find("a")->reservedMicros == (http == 500 ? 1000 : 0) && l.find("a")->exhausted);
+        CHECK(std::any_of(l.carryovers.begin(), l.carryovers.end(), [](const auto& c) { return c.state == "open"; }) == (http == 402));
     }
     std::printf("r6_multikey_check: OK failure_costs\n");
     return 0;

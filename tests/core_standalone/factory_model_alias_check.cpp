@@ -372,7 +372,7 @@ MG_TEST_MAIN(factory_model_alias_check) {
         r.adjust = [&](RunOptions& o) {
             o.waitForReset = true;
             o.resetTickMs = 1;
-            o.clock = [&] { return r.clock += 20; };
+            o.clock = [&] { return r.clock += 5; };
             o.usage = [&, usual = o.usage] {  // reads 1 and 2 before and after song 1, 3 and 4 before and after song 2
                 auto u = usual();
                 if (++reads == 4) u->fiveHourPercent = 100;

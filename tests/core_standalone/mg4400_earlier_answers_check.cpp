@@ -47,7 +47,7 @@ std::string laterStoreFails() {
     int sent = 0;
     std::optional<UnfinishedAction> unfinished;
     auto v = vary(w, counted(sent, goodAnswers(), [&](int n) { if (n == 3) w.store.failNextCommitForTest(); }), unfinished);
-    T_CHECK(v.ok() && !unfinished);
+    T_CHECK(v.ok() && unfinished && unfinished->recorded && unfinished->unstored.size() == 1);  // MG-4448
     T_CHECK(sent == 3 && v.value().requests == 3);
     T_CHECK(v.value().state == ContextActionState::Stored && v.value().candidates.size() == 2);
     T_CHECK(w.patchesWaiting() == 2);
@@ -83,7 +83,7 @@ std::string recordOnlyAfter(int writes, bool& listed) {
     auto v = vary(w, counted(sent, goodAnswers(), [&](int n) {
         if (n == 3) w.store.failCommitAfterForTest(writes);
     }), unfinished);
-    listed = unfinished && unfinished->listed;
+    listed = unfinished && unfinished->listed && unfinished->unstored.empty();  // MG-4448: not when an answer itself was not stored
     if (!listed) return {};
     T_CHECK(!v.ok() && v.error().code == "ctx.kept_unlisted");
     T_CHECK(has(v.error().message, "3 answers are stored and listed in Approvals") && unfinished->unstoredText.empty());
@@ -108,7 +108,8 @@ std::string firstStoreFails() {
     int sent = 0;
     std::optional<UnfinishedAction> unfinished;
     auto v = vary(w, counted(sent, goodAnswers(), [&](int) { w.store.failNextCommitForTest(); }), unfinished);
-    T_CHECK(!v.ok() && v.error().code == "ws.store.io" && !unfinished && sent == 1);
+    T_CHECK(!v.ok() && v.error().code == "ctx.answer_unstored" && sent == 1);  // MG-4448: the caller gets the answer
+    T_CHECK(unfinished && unfinished->candidates.empty() && unfinished->unstored.size() == 1);
     T_CHECK(w.patchesWaiting() == 0);
     return {};
 }
@@ -119,10 +120,12 @@ std::string refusedThenStoreFails() {
     std::optional<UnfinishedAction> unfinished;
     auto v = vary(w, counted(sent, {answer(guitarNote(10)), answer(guitarNote(45))}, [&](int n) { if (n == 2) w.store.failNextCommitForTest(); }),
                   unfinished);
-    T_CHECK(v.ok() && !unfinished && sent == 2);
-    T_CHECK(v.value().state == ContextActionState::Failed && v.value().code == "ws.store.io");
-    T_CHECK(v.value().refused == 1 && v.value().unstored == 1 && v.value().requests == 2);
-    T_CHECK(has(v.value().stateText(), "AI activity") && has(v.value().stateText(), "1 more answer arrived but could not be stored"));
+    T_CHECK(!v.ok() && v.error().code == "ctx.answer_unstored" && unfinished && unfinished->unstored.size() == 1 && sent == 2);  // MG-4448
+    T_CHECK(w.actions->discardUnstored(*unfinished).ok());
+    const auto view = w.actions->load(unfinished->id);
+    T_CHECK(view.ok() && view.value().state == ContextActionState::Failed && view.value().code == "ws.store.io");
+    T_CHECK(view.value().refused == 1 && view.value().unstored == 1 && view.value().requests == 2);
+    T_CHECK(has(view.value().stateText(), "AI activity") && has(view.value().stateText(), "1 more answer arrived but could not be stored"));
     T_CHECK(w.patchesWaiting() == 0);
     return {};
 }

@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "analyze-no-chords-mg4739",
+      "programs": [
+        "analyze_no_chords_mg4739.cmake"
+      ],
+      "reason": "MG-4739. A command that fails or a chord fit that differs from the expected block ends the script with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
       "id": "chart-warnings-mg4575-mg4576",
       "programs": [
         "chart_warnings_place.cmake",

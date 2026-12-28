@@ -1080,10 +1080,16 @@ int cmdAnalyze(const Args& a) {
         JsonArray fits;
         for (const auto& f : analysis::melodyChordFitByTrack(c.value(), analysis::harmonicSettingsFrom(c.value()))) {
             JsonArray range{Json(static_cast<std::int64_t>(f.low)), Json(static_cast<std::int64_t>(f.high))};
-            fits.emplace_back(JsonObject{{"track", Json(f.track)}, {"role", Json(f.role)}, {"notes", Json(static_cast<std::int64_t>(f.notes))},
-                                         {"chord_tone_time", Json(f.chordToneTime)},
-                                         {"strong_beat_chord_tones", f.strongBeatChordTones ? Json(*f.strongBeatChordTones) : Json()},
-                                         {"in_scale_time", Json(f.inScaleTime)}, {"range", Json(std::move(range))}});
+            JsonObject fit{{"track", Json(f.track)}, {"role", Json(f.role)}, {"notes", Json(static_cast<std::int64_t>(f.notes))},
+                           {"chord_tone_time", Json(f.chordToneTime)},
+                           {"strong_beat_chord_tones", f.strongBeatChordTones ? Json(*f.strongBeatChordTones) : Json()},
+                           {"in_scale_time", Json(f.inScaleTime)}, {"range", Json(std::move(range))}};
+            if (c.value().chords.empty()) {  // MG-4739: no chords to compare with, so no share (as in studio adherence)
+                fit["chord_tone_time"] = Json();
+                fit["strong_beat_chord_tones"] = Json();
+                fit["reason"] = Json("no chord map");
+            }
+            fits.emplace_back(std::move(fit));
         }
         out["melodyChordFit"] = Json(std::move(fits));
     }

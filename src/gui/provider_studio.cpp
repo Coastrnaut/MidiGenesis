@@ -56,6 +56,7 @@
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/workspace/batch_store.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
@@ -256,14 +257,21 @@ void ProviderStudio::build() {
     maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Session cost limit (0 = unlimited)"));
     maxCost_->setRange(0, qt::kMaxStudioCost);
     maxCost_->setDecimals(4);
-    for (QSpinBox* limit : {maxRequests_, maxTokens_}) storeWhenTyped(limit);  // MG-4396
-    storeWhenTyped(maxCost_);
+    // MG-4396 and MG-4692: a typed limit counts when the typing ends, and only as a finished number (N1 otherwise).
+    const auto report = [this](QAbstractSpinBox* field, const QString& text) { showLimitRefusal(field, text); };
+    limitGuards_ = {storeWhenTypedNoLimit(maxRequests_, tr("Max requests"), report), storeWhenTypedNoLimit(maxTokens_, tr("Max tokens"), report),
+                    storeWhenTypedNoLimit(maxCost_, tr("Max cost"), report)};
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
     auto* scope = named(new QLabel(qt::limitScopeText(), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
     scope->setWordWrap(true);
     costForm->addRow(scope);
+    limitsRefused_ = named(new QLabel(costBox), "studioLimitsRefused", tr("Typed limits that were not taken"));  // MG-4692
+    limitsRefused_->setWordWrap(true);
+    limitsRefused_->setTextFormat(Qt::PlainText);
+    limitsRefused_->setVisible(false);
+    costForm->addRow(limitsRefused_);
     limitsLost_ = named(new QLabel(costBox), "studioLimitsLost", tr("Limits that cannot be read"));  // MG-4379
     limitsLost_->setWordWrap(true);
     costForm->addRow(limitsLost_);
@@ -363,7 +371,7 @@ void ProviderStudio::build() {
     // MG-4396: a click does not leave the limit's field on every system, so the number in it is taken first.
     const auto batchButton = [this](QPushButton* button, QString (ProviderStudio::*act)()) {
         connect(button, &QPushButton::clicked, this, [this, act] {
-            takeTypedLimits();
+            if (!takeTypedLimits()) return;  // MG-4692: nothing is offered, sent or collected; N1 names the field
             batchNote_->setText((this->*act)());
         });
     };
@@ -468,8 +476,8 @@ QString ProviderStudio::credentialText() const {
     const Mode m = mode();
     if (m == Mode::Offline || m == Mode::Mock) return tr("No credentials are used in this mode.");
     if (m == Mode::Local)
-        return tr("Local server: an optional bearer token is read from the Windows Credential Manager when configured; LM Studio needs none by default.");
-    QString s = tr("Credential source: %1.").arg(QString::fromStdString(mg::ai::keySourceName(models_->keySource())));
+        return qt::keyStoreWords(tr("Local server: an optional bearer token is read from the Windows Credential Manager when configured; LM Studio needs none by default."));
+    QString s = tr("Credential source: %1.").arg(qt::keyStoreWords(QString::fromStdString(mg::ai::keySourceName(models_->keySource()))));
     const auto pool = models_->accountPool();
     const int idx = pool->activeIndex();
     if (idx >= 0) {
@@ -477,7 +485,7 @@ QString ProviderStudio::credentialText() const {
         const QString mask = idx < static_cast<int>(masks.size()) ? QString::fromStdString(masks[static_cast<std::size_t>(idx)]) : QString();
         s += tr(" Active account: %1 (%2).").arg(QString::fromStdString(pool->activeEmail()), mask);
     } else if (models_->hasUsableKey()) {
-        s += tr(" Active key: Windows Credential Manager (stored there; never shown).");
+        s += qt::keyStoreWords(tr(" Active key: Windows Credential Manager (stored there; never shown)."));
     } else if (const QString why = models_->chosenAccountProblem(); !why.isEmpty() && !pool->exhausted()) {
         s += tr(" Not usable: %1.").arg(why);  // MG-4286
     } else {
@@ -868,7 +876,7 @@ void ProviderStudio::refresh() {
             const QString e = QString::fromStdString(emails[i]);
             accounts_->addItem(QString("%1 (%2)").arg(e, i < masks.size() ? QString::fromStdString(masks[i]) : QString()), e);
         }
-        if (models_->hasApiKey()) accounts_->addItem(tr("Windows Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
+        if (models_->hasApiKey()) accounts_->addItem(qt::keyStoreWords(tr("Windows Credential Manager key")), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
     }
@@ -1014,15 +1022,7 @@ bool ProviderStudio::setTranscriptRetention(int days) {
         // unconfirmed setting remain) says first what it deletes, and deletes only after the person agrees.
         const auto plan = qt::TranscriptStore(transcriptDir_, days, qt::defaultPrivacyPolicy()).planExpiry(clock_());
         if (plan.filesDeleted > 0 || plan.filesShortened > 0 || plan.entriesRemoved > 0) {
-            const QString question =
-                tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now, "
-                   "dated %6 to %7. Musical work is not touched. Delete them?")
-                    .arg(days == 0 ? tr("0 days (off)") : tr("%1 days").arg(days))
-                    .arg(plan.filesDeleted)
-                    .arg(plan.filesShortened)
-                    .arg(plan.entriesRemoved)
-                    .arg(QDir::toNativeSeparators(transcriptDir_))
-                    .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
+            const QString question = retentionQuestion(days, plan);
             asking_ = true;  // while this box is open, the hourly check neither deletes nor asks
             const bool agreed = confirmDelete_ && confirmDelete_(question);
             asking_ = false;
@@ -1137,12 +1137,31 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
     refresh();
 }
 
-void ProviderStudio::takeTypedLimits() {
+bool ProviderStudio::takeTypedLimits() {
+    bool refused = false;  // every field is checked, so each unfinished one gets its own N1 line
+    for (NoLimitField* guard : limitGuards_) {
+        const bool now = guard->refuse(), clicked = guard->takeClickRefusal();  // both are asked every time
+        refused = refused || now || clicked;
+    }
+    if (refused) return false;
     for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
+    return true;
+}
+
+void ProviderStudio::showLimitRefusal(QAbstractSpinBox* field, const QString& text) {
+    if (!limitsRefused_) return;
+    if (text.isEmpty()) limitRefusals_.remove(field);
+    else limitRefusals_[field] = text;
+    QStringList lines;
+    for (QAbstractSpinBox* f : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_})
+        if (limitRefusals_.contains(f)) lines << limitRefusals_.value(f);
+    limitsRefused_->setText(lines.join('\n'));
+    limitsRefused_->setAccessibleDescription(limitsRefused_->text());  // read by screen readers
+    limitsRefused_->setVisible(!lines.isEmpty());
 }
 
 void ProviderStudio::confirmLimits() {
-    takeTypedLimits();
+    if (!takeTypedLimits()) return;  // MG-4692: nothing is confirmed; a lost limit stays unconfirmed
     edit([shown = prefs_](qt::StudioProviderPrefs& p) {  // the values the person sees, also when another program stored others meanwhile
         p.budgetMaxRequests = shown.budgetMaxRequests;
         p.budgetMaxTotalTokens = shown.budgetMaxTotalTokens;
@@ -1172,10 +1191,65 @@ void ProviderStudio::setTranscriptDirectory(const QString& dir) {
     expireTranscripts();  // refreshes
 }
 
+bool ProviderStudio::agreedToDelete(const std::function<QString()>& question) {
+    if (asking_) return false;  // the open question decides first
+    for (QString asked = question(); !asked.isEmpty();) {  // empty: nothing would go
+        asking_ = true;
+        const bool yes = confirmDelete_ && confirmDelete_(asked);
+        asking_ = false;
+        if (!yes) {
+            expiryNote_ = tr("Nothing was deleted.");
+            refresh();
+            return false;
+        }
+        // A reply can have written a transcript while the box was open: a yes counts only for what the box named.
+        const QString now = question();
+        if (now == asked) break;
+        asked = now;
+    }
+    return true;
+}
+
+QString ProviderStudio::retentionQuestion(int days, const qt::TranscriptExpiry& plan) const {
+    return tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now, "
+              "dated %6 to %7. Musical work is not touched. Delete them?")
+        .arg(days == 0 ? tr("0 days (off)") : tr("%1 days").arg(days))
+        .arg(plan.filesDeleted)
+        .arg(plan.filesShortened)
+        .arg(plan.entriesRemoved)
+        .arg(QDir::toNativeSeparators(transcriptDir_))
+        .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
+}
+
+QString ProviderStudio::deletionQuestion(bool all, int retentionDays) const {
+    const auto plan = qt::TranscriptStore(transcriptDir_, all ? 0 : retentionDays, qt::defaultPrivacyPolicy())  // 0 days: every entry counts
+                          .planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    if (plan.filesDeleted + plan.filesShortened == 0) return {};
+    if (all)
+        return tr("Delete all %1 stored transcripts? MidiGenesis can't bring them back. The music, its history, candidates and the audit "
+                  "records are kept.").arg(plan.entriesRemoved);
+    const QString folder = QDir::toNativeSeparators(transcriptDir_);
+    const auto files = [](int n) { return n == 1 ? tr("1 file") : tr("%1 files").arg(n); };
+    const auto are = [](int n) { return n == 1 ? tr("is") : tr("are"); };
+    const bool one = plan.entriesRemoved == 1;
+    const QString first = localDate(plan.oldestRemoved), last = localDate(plan.newestRemoved);
+    QString text = one ? tr("Delete 1 kept transcript entry now? ") : tr("Delete %1 kept transcript entries now? ").arg(plan.entriesRemoved);
+    if (plan.filesDeleted == 0) {
+        text += tr("%1 in %2 %3 shortened. ").arg(files(plan.filesShortened), folder, are(plan.filesShortened));
+    } else {
+        text += tr("%1 in %2 %3 deleted").arg(files(plan.filesDeleted), folder, are(plan.filesDeleted));
+        if (plan.filesShortened > 0) text += tr(" and %1 %2 shortened").arg(plan.filesShortened).arg(are(plan.filesShortened));
+        text += tr(". ");
+    }
+    text += (one ? tr("The entry is") : tr("The entries are")) + (first == last ? tr(" dated %1. ").arg(first) : tr(" dated %1 to %2. ").arg(first, last));
+    return text + (one ? tr("MidiGenesis can't bring it back. ") : tr("MidiGenesis can't bring them back. ")) + tr("Musical work is not touched.");
+}
+
 qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
     // The person's own action on the kept entries: the setting counts as confirmed, and they expire as it says.
     const auto stored = readRetention();
     if (!stored.stored() || heldEntries_ <= 0) return {};
+    if (!agreedToDelete([this, days = stored.days] { return deletionQuestion(false, days); })) return {};
     {
         auto st = openSettings(settingsFile_);
         qt::saveRetentionAnswer(*st, stored.days, true);
@@ -1184,6 +1258,7 @@ qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
 }
 
 int ProviderStudio::deleteAllTranscripts() {
+    if (!agreedToDelete([this] { return deletionQuestion(true, 0); })) return 0;
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
     const int n = store.deleteAll();
     // MG-4173: name what stays: studio transcripts that could not be deleted, and files that are not studio transcripts.
@@ -1191,6 +1266,7 @@ int ProviderStudio::deleteAllTranscripts() {
     QStringList stuck;
     for (const auto& id : store.sessions()) stuck << id + ".json";
     const auto rest = store.planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    if (stuck.isEmpty()) heldEntries_ = 0;  // MG-4965: the kept ones went too
     stuck << rest.failed;  // files that could not even be read
     if (!stuck.isEmpty()) note += " " + tr("Could not be deleted: %1.").arg(stuck.join(", "));
     if (!rest.foreign.isEmpty()) note += " " + tr("Not studio transcripts, left in place: %1.").arg(rest.foreign.join(", "));
@@ -1237,7 +1313,7 @@ bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request, const QStr
 
 // ---------------- the one provider action ----------------
 ProviderStudio::Outcome ProviderStudio::checkStatus() {
-    takeTypedLimits();
+    if (!takeTypedLimits()) return Outcome::Gated;  // MG-4692: nothing is sent; N1 names the field
     const Mode m = mode();
     if (m == Mode::Offline) {
         setLastCheck(tr("Not sent: the studio is offline; choose a provider first."));

@@ -299,6 +299,7 @@ public:
     // MG-1560 hearing a note while it is dragged to another key; off at the start. The output must outlive this widget or
     // be detached first (setAuditionOutput(nullptr)).
     void setAuditionOutput(mg::roll::AuditionOutput* out) { audition_.setOutput(out); }
+    mg::roll::AuditionOutput* auditionOutput() const { return audition_.output(); }  // MG-4489
     void setHearMoves(bool on);
     bool hearMoves() const { return hearMoves_; }
     void setKeepDragDirection(bool on);  // MG-1564: RollGesture::setFirstAxisLock, off at first and never stored

@@ -18,7 +18,6 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QStackedWidget>
-#include <QStandardPaths>
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
@@ -28,6 +27,7 @@
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/qt/studio_profile.h"
 
 namespace mg::gui {
 
@@ -147,7 +147,7 @@ QuickStartWizard::QuickStartWizard(StudioDocument* doc, QSettings& settings, mg:
 
     loadKeptDraft();
     if (parent_->text().isEmpty()) {
-        const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        const QString docs = qt::studioDocumentsFolder();
         if (!docs.isEmpty()) parent_->setText(nativeDir(QDir(docs).filePath(QStringLiteral("MidiGenesis"))));
     }
     showStep();

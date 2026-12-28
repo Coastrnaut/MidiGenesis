@@ -49,6 +49,8 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
     return replaceFile(tmp, target);
 }
 
+std::filesystem::path heldFile(const std::filesystem::path&) { return {}; }  // an open file stops nothing here (MG-5245)
+
 // A rename replaces read-only and open files here; only a folder stays in the way.
 Status checkReplaceable(const std::filesystem::path& target) {
     std::error_code ec;
@@ -336,6 +338,9 @@ int flushNaming(const std::filesystem::path& target, std::string& sys) {
     sys = std::generic_category().message(e);
     return 2;
 }
+
+enum class Standing { Missing, Refused, Free, Held };  // as in platform.cpp; nobody asks here
+Standing standingOf(const std::filesystem::path&) { return Standing::Free; }
 
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (std::rename(tmp.c_str(), target.c_str()) != 0) {

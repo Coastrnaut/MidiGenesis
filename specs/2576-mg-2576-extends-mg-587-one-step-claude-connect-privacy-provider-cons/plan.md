@@ -10,6 +10,10 @@ answer and choosing the next AI step's model; (2) the ordered connect-flow steps
 loopback-only LM Studio offer. MG-587's `selectNewestOpus` gives the offer and `isLoopbackHost` (live_call_guard) decides
 loopback, so no ordering or host rule is duplicated. The window wiring is a split for slot 8 (src/gui).
 
+Added 2026-12-26: the wiring is part of this feature. src/gui/ai_connection.cpp asks before the look (askLocalLook), says when an
+answer was not saved and renews the kept list after a key check; src/qt/providersettings.cpp gives the clock (tests can set it) and
+saveKeptModelList. Tests: tests/gui/test_mg2576_retired_model_studio.cpp against a counting server on this computer.
+
 ## Technical Context
 
 **Language/Version**: C++20 (MSVC, CMake presets)

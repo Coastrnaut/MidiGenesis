@@ -34,3 +34,18 @@ Reading noted: the spec's KILL line says "cell 3 not started until the folder ta
 (corrected 2026-12-25; this note first said that it was removed) and checks that cell 1 is never resent and cells 3 and 4 are sent once. The spec's KILL
 line was corrected the same day: a cell whose record is held or uncertain is shown, never resent. Plan.md was corrected by the writer meanwhile (only weekly, credit and login
 replace the early code); the code follows it. Not tested: a stop during the store of reply-N.txt beyond reply.txt (same call path, FR-007).
+
+## Outside readings
+
+The table above is the builder's own look. Two outside readings (readers who did not build this feature; read only, nothing built, run or ticked)
+followed it. Their findings, copied without a result of the recorder's own:
+
+| Reading | When, read at | Verdict | What stayed open |
+|---|---|---|---|
+| judge-5223-join.md (the join reading of MG-5223 and MG-4562) | 2026-12-27, feat/mg-5223-join-4562 at 651a69266c (base 609765cd20); run evidence the coordinator's join log, 82 of 82 passed | code and tests converged, no money gap; MG-4562's spec not converged because of one stale SC-001 text (B1: the CLI test no longer proves "2 sends in all, cell 3 never started"; the exact count is proven by core.factory_run) | B1 (wording); T011-T014, the plant runs |
+| closeout/judge-4562-last-song.md (a run whose last song is stopped during the program check) | 2026-12-27, acc7186705 (test) and 2812ba1a48 (code) | met for STOP, PAUSE, withdrawn consent, another runner and the limits; no uncertain song is hidden | 1. Rare gap: if the reason is gone again between the last look and the run's end, the run ends with factory.uncertain, exit 3 (nothing sent or lost, only the reason wrong). 2. No last-song test for consent and another runner. Suggestion, not a fault: the number of uncertain songs in the last line of a stopped run |
+
+Later: closeout/judge-faults-34a.md (69ac74aed6) and closeout/judge-faults-18.md (bbeace9d79) read the plant runs behind T011-T014. judge-faults-34a.md
+also notes 4562-no-stop-coming and 4562-no-model-look are red but no task names them.
+
+Recorder's note (not part of the outside readings): B1 was already repaired by 0a5b8c36ec: spec.md:177 (SC-001) and spec.md:167 (the table row) name core.factory_run for the exact count.

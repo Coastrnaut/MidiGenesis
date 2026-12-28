@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/service.h"
 
@@ -404,6 +405,22 @@ int checkDraftApproval() {
         }
         CHECK(withDraft == 2);
     }
+    // MG-4319: the same music with a lock added isn't edited, although the content differs.
+    // An approval can't set a lock itself: the person locks the first note, and the approval then brings the draft's second note.
+    auto locked = s.snapshotAt(d2->revision.str())->envelope;
+    locked.score.tracks[0].notes[1].pitch += 1;
+    CHECK(s.commit(change(s.snapshot("main").value(), locked, ChangeKind::ManualEdit, "another second note"), Actor::user()).ok());
+    locked.score.tracks[0].notes[0].locked = true;
+    auto lockNote = envelopeWithScore(s.snapshot("main")->envelope, locked.score, "lock the first note");
+    CHECK(lockNote.ok() && s.commit(change(s.snapshot("main").value(), lockNote.value(), ChangeKind::LockChange, "lock"), Actor::user()).ok());
+    locked.score.tracks[0].notes[1].pitch -= 1;
+    auto lockedEnv = envelopeWithScore(s.snapshot("main")->envelope, locked.score, "approved with a lock");
+    CHECK(lockedEnv.ok());
+    auto a4 = approve(lockedEnv.value(), d2->revision);
+    CHECK(a4.ok());
+    auto m4 = s.revisionMetadata(a4->revision.str());
+    CHECK(m4.ok() && m4->draftSource && m4->resultHash != d2Hash);
+    CHECK(m4->editedKnown && !m4->editedBeforeApproval);
     return 0;
 }
 

@@ -7,8 +7,10 @@
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <optional>
 #include <thread>
 
+#include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/ai/privacy.h"
 
 namespace mg::ai {
@@ -89,16 +91,26 @@ std::string formatCost(const CostEstimate& c) {
 
 std::int64_t estimateInputTokensUpperBound(const StructuredRequest& req) {
     std::size_t chars = req.system.size();
+    std::int64_t thinking = 0;
     for (const auto& t : req.turns) {
-        chars += t.text.size() + t.role.size();
+        std::size_t own = t.text.size() + t.role.size();
         // Tool-loop turns: the assistant's tool calls and the tool results are sent as input too.
-        for (const auto& c : t.toolCalls) chars += c.id.size() + c.name.size() + c.input.dump().size();
-        for (const auto& r : t.toolResults) chars += r.toolUseId.size() + r.content.size();
+        for (const auto& c : t.toolCalls) own += c.id.size() + c.name.size() + c.input.dump().size();
+        for (const auto& r : t.toolResults) own += r.toolUseId.size() + r.content.size();
+        chars += own;
+        if (t.contentBlocks.empty()) continue;
+        // MG-5240: an answer that goes back with its thinking. The service bills all of it as input, also the thinking that it only
+        // sent as a short signature, so the answer counts at least what the service counted for it, or its size when that is more.
+        std::size_t kept = own;
+        for (const auto& b : t.contentBlocks)
+            if (const std::string type = b["type"].asString(); type != "text" && type != "tool_use") kept += b.dump().size();
+        const auto bytes = static_cast<std::int64_t>((kept + 1) / 2);
+        thinking += std::max<std::int64_t>(0, std::max(std::min<std::int64_t>(t.answerTokens, 1'000'000'000), bytes) - static_cast<std::int64_t>(own / 2));
     }
     for (const auto& t : req.tools) chars += t.name.size() + t.description.size() + t.inputSchema.dump().size();
     if (req.outputSchema) chars += req.outputSchema->dump().size();
     const auto turns = static_cast<std::int64_t>(req.turns.size()) + 1;  // +1 for the system/tool preamble
-    return static_cast<std::int64_t>((chars + 1) / 2) + 16 * turns;
+    return static_cast<std::int64_t>((chars + 1) / 2) + 16 * turns + thinking;
 }
 
 PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTable& prices, const std::string& model) {
@@ -122,6 +134,30 @@ PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTab
     }
     if (e.cost.known) e.cost.reason = "preflight estimate from user prices and token estimates";
     return e;
+}
+
+PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& counts, const PriceTable& prices, const std::string& model) {
+    const auto good = [](std::int64_t n) { return std::clamp<std::int64_t>(n, 0, 1'000'000'000'000); };  // no overflow from an absurd count
+    const auto costOf = [&](std::int64_t input, std::int64_t output, bool cacheWrite) {
+        TokenUsage u;
+        (cacheWrite ? u.cacheCreationInputTokens : u.inputTokens) = input;
+        u.outputTokens = output;
+        return estimateCost(u, prices, model);
+    };
+    const std::int64_t input = good(good(counts.inputTokens) + good(counts.cacheCreationInputTokens) + good(counts.cacheReadInputTokens));
+    const std::int64_t output = good(counts.outputTokens);
+    if (input <= worst.inputTokens && output <= worst.outputTokens) return worst;
+    // A prompt that may have been written to the cache was held at the dearer price (MG-1330); it stays there.
+    const CostEstimate plain = costOf(worst.inputTokens, worst.outputTokens, false);
+    const bool cacheWrite = counts.cacheCreationInputTokens > 0 || (plain.known && worst.cost.known && worst.cost.amount > plain.amount + 1e-9);
+    worst.inputTokens = std::max(worst.inputTokens, input);
+    worst.outputTokens = std::max(worst.outputTokens, output);
+    for (const bool dearer : {false, true}) {
+        if (dearer && !cacheWrite) continue;
+        const CostEstimate c = costOf(worst.inputTokens, worst.outputTokens, dearer);
+        if (worst.cost.known && c.known) worst.cost.amount = std::max(worst.cost.amount, c.amount);
+    }
+    return worst;
 }
 
 // ---------------- limits ----------------
@@ -831,6 +867,8 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.approvedOverCap = approved;
     a.approvedUnpriced = approvedUnpriced;
     a.waitBeforeMs = waited;
+    std::optional<std::int64_t> aboveHeld;  // MG-5240: the booked amount when it is more than what was held
+    const auto roundedUp = [](double amount) { return static_cast<std::int64_t>(std::ceil(std::min(amount, 1e12) * 1e6 - 1e-6)); };
     if (accountLabel_) a.account = accountLabel_();
     a.failureCode = r.ok ? std::string() : r.failure.code;
     a.sent = r.ok || r.usage.reported || !failedBeforeSending(r.failure);  // reported usage proves an answer
@@ -847,21 +885,24 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.cost = estimateCost(r.usage, prices_, model);
         if (priceUnknown) {  // what was held for the request stays booked
             const CostEstimate worst = preflightEstimate(req, prices_, model).cost;
-            if (worst.known) a.cost.amount = std::max(worst.amount, a.cost.known ? a.cost.amount : 0.0);
+            const double used = a.cost.known ? a.cost.amount : 0.0;
+            if (worst.known && used > worst.amount) aboveHeld = roundedUp(used);  // the request's cost record books the same amount
+            if (worst.known) a.cost.amount = std::max(worst.amount, used);
             a.cost.known = worst.known;
             a.cost.currency = worst.currency;
             a.cost.reason = "cost unknown: " + (r.model.empty() ? std::string("the answer named no model") : "no price for " + r.model.substr(0, 60) + ", which answered") +
-                            "; worst case charged; " + worst.reason;
+                            "; worst case counted; " + worst.reason;
         }
-    } else if (!r.ok && r.failure.httpStatus >= 400) {
+    } else if (!r.ok && r.failure.httpStatus >= 400 && keyRingCostWithoutUsage(r.failure) == KeyRingCost::Release) {
         a.cost = {true, 0, {}, "error response (HTTP " + std::to_string(r.failure.httpStatus) + "), no usage reported; assumed not billed"};
     } else {
-        TokenUsage worst;
-        worst.inputTokens = estimateInputTokensUpperBound(req);
-        worst.outputTokens = req.maxTokens > 0 ? req.maxTokens : 0;
+        const PreflightEstimate held = preflightEstimate(req, prices_, model);
+        const PreflightEstimate worst = worstCaseWith(held, r.usage, prices_, model);  // MG-5240: one good count can be above its part
         a.chargedInput = worst.inputTokens;
         a.chargedOutput = worst.outputTokens;
-        a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
+        a.cost = worst.cost;
+        if (a.cost.known && !req.cachePrefix) a.cost.reason = "estimate from user prices";
+        if (worst.cost.known && worst.cost.amount > held.cost.amount) aboveHeld = roundedUp(worst.cost.amount);
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
     const bool sent = a.sent;
@@ -886,6 +927,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
             o.worstMicros = spendWorstCaseMicros(req, t.value());
             o.tariff = std::move(t).take();
         }
+        if (aboveHeld && o.worstMicros) o.worstMicros = std::max(*o.worstMicros, *aboveHeld);
         Status s = okStatus();
         try {
             s = spendRecorder_(o);

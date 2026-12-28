@@ -303,8 +303,10 @@ private:
     PriceTable prices_;
 };
 
-// What a request without reported usage costs its key (specs/871-*/amendments/001.md has the table). Reported usage is
-// always charged, whatever the failure.
+// What a request without reported usage costs. Reported usage is always charged, whatever the failure. MG-5240: the one rule for
+// the key, the window's limit, the verb limit, the request's cost record and batches; the table is in
+// specs/5240-mg-5240-limits-count-enough/contracts/cost-decision.md. Release: the closed list of refusals that cost nothing, and
+// what this program refused before sending.
 enum class KeyRingCost { ChargeWorst, Release, KeepReserved };
 KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f);
 // Uncertain kinds (the request may have reached the provider; the worst case stays reserved until a person resolves it):

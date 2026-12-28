@@ -22,6 +22,11 @@ std::string nextCorrelationId() {
     static std::atomic<unsigned long long> counter{0};
     return "toolloop-" + std::to_string(++counter);
 }
+// MG-5240: what an answer that goes back with its thinking counts in the next input estimate.
+std::int64_t answerTokensOf(const StructuredResponse& r, int outputLimit) {
+    if (r.contentBlocks.empty()) return 0;
+    return r.usage.reported ? r.usage.outputTokens : std::max<std::int64_t>(outputLimit, r.usage.outputTokens);
+}
 bool isLimitStop(StopReason s) { return s == StopReason::MaxTokens || s == StopReason::ContextWindowExceeded; }
 }  // namespace
 
@@ -176,6 +181,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         addUsage(r);
         ChatTurn assistant{"assistant", r.text, r.toolCalls, {}};
         assistant.contentBlocks = r.contentBlocks;  // MG-1214: thinking goes back unchanged on the next request
+        assistant.answerTokens = answerTokensOf(r, req.maxTokens);
         switch (r.stopReason) {
             case StopReason::EndTurn:
             case StopReason::None:  // MG-4619 FR-011: Claude Code reported no stop reason; read as an ended turn, never guessed as end_turn
@@ -335,6 +341,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     }
     ChatTurn last{"assistant", r.text, {}, {}};
     last.contentBlocks = r.contentBlocks;  // MG-1214
+    last.answerTokens = answerTokensOf(r, req.maxTokens);
     out.transcript.push_back(std::move(last));
     out.text = r.text;
     out.finalTurn = FinalTurn::Answered;

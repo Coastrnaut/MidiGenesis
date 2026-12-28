@@ -11,6 +11,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/schema.h"
@@ -421,10 +422,10 @@ Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& reque
         removeQuietly(staging);
         return manifest.error();
     }
-    fs::rename(staging, finalDir, ec);  // one folder rename on the same volume; never replaces an existing folder
-    if (ec) {
+    // One folder rename on the same volume; never replaces an existing folder. MG-5245: a scanner may still be reading the copy.
+    if (const auto s = platform::renameFolder(staging, finalDir); !s.ok()) {
         removeQuietly(staging);
-        return R::fail("ws.backup.io", "the backup could not be published");
+        return R::fail("ws.backup.io", "the backup could not be finished: " + s.error().message);
     }
     return BackupInfo{u8string(finalDir), std::move(manifest).take()};
 }

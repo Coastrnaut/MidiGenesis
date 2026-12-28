@@ -46,8 +46,9 @@ the keyboard alone.
   key sends nothing. MidiGenesis lists the models the key can use, picks the newest Opus model (or the model you
   pinned in AI settings), stores the key in Windows Credential Manager, records your consent and shows
   "Connected: <model>". If storing fails, everything is rolled back. Errors never repeat the key.
-- **A local model (LM Studio).** Start the LM Studio server with a chat model loaded. After you accept AI on the start
-  screen, or when you open **AI settings**, MidiGenesis looks for LM Studio on this computer only (`127.0.0.1`, port
+- **A local model (LM Studio).** Start the LM Studio server with a chat model loaded. **File > Connect AI...** and
+  the start screen first ask whether to look for a local model; nothing is contacted until you choose **Allow**. After that,
+  or when you open **AI settings**, MidiGenesis looks for LM Studio on this computer only (`127.0.0.1`, port
   1234 or your configured local port) and offers "Use local model <name>" with its context length and derived limits.
   Detection sends nothing to the model, and nothing changes until you confirm. A server on this computer needs no
   consent and no key.
@@ -204,6 +205,10 @@ In a song session of a workspace project:
 - **Several alternatives, and the song can't be saved any more.** The answers stored before are listed in Approvals at once. The
   window says how many of how many are stored, why the rest stopped, and that the last answer arrived but could not be stored.
   If the song is still locked, it says that they are not listed yet, and **Open approvals** tries again. Nothing is sent again.
+- **An answer that can't be stored** stays in the action's window with its text. **Store the answer** tries again and sends nothing;
+  you can also copy the text or save a copy to a file. Of a reply that was cut off, the song stores only the reason, so copy its text first. Until the answer is stored or discarded the window sends no new request.
+  Closing the window or the studio tries once more to store it. If that fails, you are asked; **Discard the answer** loses it.
+  A copy in a file is not the song, so closing still asks. When Windows ends its session, the studio only tries once and asks nothing.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
@@ -979,7 +984,12 @@ wrapped around any provider:
   `limit_exceeded` (`budget.requests`, `budget.cost`, ...).
 - **Recorded spend comes from the provider.** After the exchange the ledger charges the tokens the
   provider reported (input, cache creation, cache read and output), priced with your prices. Only
-  when the provider reports no usage is the preflight estimate charged, labeled "usage not reported".
+  when the provider reports no usage is the preflight estimate counted, labeled "usage not reported".
+  A compatible server's usage counts only when it has both numbers, input and output; if one is missing,
+  the estimate is counted, or that number when it is higher.
+- **A limit isn't exact.** What is held for a request before it is sent, and what is counted when no
+  usage comes back, are estimates. A request can cost more than was held for it; the next one is then
+  measured against the higher amount.
 - **Prices are yours.** MidiGenesis ships no prices and no model ids. Enter the per-million-token
   prices from your provider's pricing page (for Claude: the official pricing page) for the exact
   model id you use. Without a price the cost reads `unknown (no price configured for model ...)`,
@@ -994,8 +1004,16 @@ wrapped around any provider:
   count as this approval. Loopback servers (LM Studio) and scripted mocks are not billable.
 - **The ledger** lists every attempt: sent or not, retry index, reported tokens (or the preflight estimate,
   labeled "usage not reported", when the provider reports none), and the estimated or unknown cost.
-  Error responses with no usage are counted as requests and assumed not billed. The ledger holds
-  counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
+  An error response with no usage is counted as a request. Some errors cost nothing, because the service
+  refused the request before it ran:
+  - HTTP 401, 402, 403, 404, 413 and 429;
+  - HTTP 400 from Claude's own address;
+  - HTTP 400 from another address, when it names a spend limit or the context length.
+
+  Claude also doesn't bill a failed request of a batch, so it costs nothing at Claude's own address. After every
+  other error (500, 529, a lost connection, an error inside a started answer) the estimate is counted, because
+  nobody knows the cost. When an error names tokens, the estimate is counted, or the tokens when they cost more.
+  The ledger holds counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
   is the authoritative bill.
 - **Rate limits (HTTP 429).** A retryable rate limit is retried at most `maxRateLimitRetries` times
   (default 2, maximum 5), after the provider's `retry-after` (or 1 s when none is given), only while the

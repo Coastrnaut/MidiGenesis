@@ -81,6 +81,9 @@ struct PreflightEstimate {
     std::string label = kPreflightEstimateLabel;
 };
 PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTable& prices, const std::string& model);
+// MG-5240: the worst case of a request whose answer gave no complete usage (`counts` holds what could be read; 0 = no good count).
+// A count above its part of `worst` takes that part's place, and the cost is never below `worst`. It is still an estimate.
+PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& counts, const PriceTable& prices, const std::string& model);
 
 // RP-179 C12-R1: admission of a billable request without a configured price. A request is billable when it goes to a
 // real (non-mock) provider at a destination other than this machine. When no complete price (input and output) is

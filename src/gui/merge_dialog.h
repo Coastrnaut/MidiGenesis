@@ -30,6 +30,7 @@ public:
     // Test and automation hooks (the same paths the buttons use).
     QComboBox* sourceBox() const { return source_; }
     QComboBox* scopeBox() const { return scope_; }
+    StableId activeTrack() const { return activeTrack_; }  // MG-4986: the track "Active track only" merges
     QTableWidget* table() const { return table_; }
     QPushButton* prepareButton() const { return prepare_; }
     QPushButton* mergeButton() const { return merge_; }

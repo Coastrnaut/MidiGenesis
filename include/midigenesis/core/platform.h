@@ -97,6 +97,31 @@ std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::s
 // possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
 std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
 
+// ---- a file that another program has open (MG-5245) -----------------------------------------------------------------
+// A sync program or a virus scanner often holds a file for a moment. On Windows a held file can't be replaced or removed, whatever the
+// other program shares, a folder with a held file in it can't be renamed, and sometimes the file can't even be read.
+// tryWhileHeld does `step` until it says true ("finished", also for a failure that no hold explains) or the time is over: this thread's
+// limit while one of `files` is held, 31 ms when they are there and not held, no second try otherwise. Linux and macOS: one try.
+inline constexpr std::string_view kHeldText = "another program has it open";  // the reason that a save or a reading then gives
+bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::function<bool()>& step);
+// This thread's limit: 2.5 s, and 0.25 s on the window's thread (jobs::registerUiThread). Returns the earlier one.
+std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit);
+class HeldFileWait {  // another limit until the end of the scope
+public:
+    explicit HeldFileWait(std::chrono::milliseconds limit) : before_(setHeldFileWait(limit)) {}
+    ~HeldFileWait() { setHeldFileWait(before_); }
+    HeldFileWait(const HeldFileWait&) = delete;
+    HeldFileWait& operator=(const HeldFileWait&) = delete;
+
+private:
+    std::chrono::milliseconds before_;
+};
+// The file that somebody has open: the path itself, or the first file in that folder. Empty: none (always on Linux and macOS).
+std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder);
+// Renames a finished folder; `to` must not exist. Waits for a held file in it, on the window's thread up to 1 s (ruling 463). io.rename:
+// "another program has <file name> open", else the system's reason. Messages name no folder.
+mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to);
+
 // ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
 // One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<pid>-<counter>.tmp` in
 // the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
@@ -106,6 +131,7 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
 // Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
 // replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
 // Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws.
+// MG-5245: a target that another program has open is waited for (tryWhileHeld); after that the reason is "another program has it open".
 enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaced, then fails
 struct SaveOptions {
     bool keepBackup = false;
@@ -122,8 +148,8 @@ struct SaveOptions {
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
 
 // MG-4811: could saveAtomic replace `target` at this moment? Nothing is changed. Ok when there is no such file. Refused
-// (io.rename, with the system's reason): a folder and, on Windows, a read-only file or one that another program holds open; a
-// short lock is tried again as long as the real replacement would.
+// (io.rename, with the system's reason): a folder and, on Windows, a read-only file or one that another program holds open; it
+// is waited for as long as the real replacement would (MG-5245).
 mg::Status checkReplaceable(const std::filesystem::path& target);
 
 // MG-3838: on macOS each flush of a durable save (the temporary file, flushFileDurably, the folder) first asks the drive to
@@ -163,7 +189,7 @@ mg::Status checkPlaceNewFile(const std::filesystem::path& probe, const std::file
 bool folderFlushUnsupported(int error);
 
 // Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
-// io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never
+// io.too_large (no content read), io.open (a held file is waited for first, MG-5245), io.read (short read). An empty file is an empty success; a failure is never
 // returned as "".
 mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size_t maxBytes);
 

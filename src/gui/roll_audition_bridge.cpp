@@ -1,6 +1,8 @@
 // Layered-roll key audition through the shared transport (MG-421 follow-up connecting MG-416 to MG-520).
 #include "roll_audition_bridge.h"
 
+#include <optional>
+
 namespace mg::gui {
 
 void TransportAuditionOutput::noteOn(int pitch, int velocity) {
@@ -10,7 +12,8 @@ void TransportAuditionOutput::noteOn(int pitch, int velocity) {
         return;
     }
     QString error;
-    if (!auditioner_->press(pitch, &error, velocity)) lastError_ = error.isEmpty() ? QStringLiteral("Audition did not start.") : error;
+    const std::optional<StableId> track = track_ ? std::optional<StableId>(track_()) : std::nullopt;  // MG-4489
+    if (!auditioner_->press(pitch, &error, velocity, track)) lastError_ = error.isEmpty() ? QStringLiteral("Audition did not start.") : error;
 }
 
 void TransportAuditionOutput::noteOff(int pitch) {

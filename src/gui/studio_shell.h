@@ -192,6 +192,9 @@ public:
     PianoKeyboardWidget* rollKeyboard() const;
     ArrangementTimelineView* arrangeTimeline() const;
     QTabWidget* editViews() const { return editViews_; }
+    // MG-4986: the active track of the roll in front: the shown edit tab's roll, or for another tab the roll tab shown
+    // last (the layered roll at start); 0 when that roll has none.
+    mg::StableId frontRollTrack() const;
     mg::tl::SharedSelection& selection() { return selection_; }
     mg::tl::SharedPlayhead& playhead() { return playhead_; }
     QLabel* analyzeSummary() const { return analyzeSummary_; }
@@ -354,6 +357,9 @@ private:
     void noteViewChange();
     void restartViewHistory();
     void stepView(bool back);
+    // MG-4519: a roll's new active track becomes the shared selection's active track (selected tracks kept when it is
+    // among them, else it alone); the Tracks panel's row follows. 0 or the active track again changes nothing.
+    void followRollTrack(mg::StableId id);
     void showPlace(int track, mg::Tick tick, int pitch);  // MG-3113: a finding's bar in the roll; Alt+Left returns
     void showAllTracks();  // MG-1562
     QString legacyViewKey() const;
@@ -378,6 +384,7 @@ private:
     void fitToWindow();
     // Edit
     QTabWidget* editViews_ = nullptr;
+    bool singleRollInFront_ = false;  // MG-4986: the roll tab shown last is the single-track roll
     QPointer<LayeredRollWidget> roll_;
     QPointer<PianoKeyboardWidget> keys_;
     std::unique_ptr<TransportAuditionOutput> audition_;
