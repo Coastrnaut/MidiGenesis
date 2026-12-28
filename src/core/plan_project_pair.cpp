@@ -190,7 +190,10 @@ Result<PairNews> savePlanAndProject(const PlanProjectFiles& f, const PairOptions
     }
     if (options.reached) options.reached(PairStep::Plan);
 
-    const auto project = writeTextAtomic(pathToUtf8(f.project), f.projectText);
+    // "Song" and "song" are one file on many disks, which shows only when there is one.
+    const bool same = fs::equivalent(f.plan, f.project, ec) && !ec;
+    const auto project = same ? Status::fail("pair.same_file", "the plan and the project can't be one file")
+                              : writeTextAtomic(pathToUtf8(f.project), f.projectText);
     if (!inPlace(project)) {
         bool back = false;
         if (oldPlan) back = inPlace(writeTextAtomic(pathToUtf8(f.plan), *oldPlan, false));

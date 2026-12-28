@@ -81,7 +81,7 @@ The program is stopped (power cut, closed window, end of the process) after the 
 
 ### Edge Cases
 
-- The plan and the project are the same file: refused before anything is written. Today the project silently replaces the plan.
+- The plan and the project are the same file: refused, and nothing is left behind. Today the project silently replaces the plan. The same for two names that differ only in capitals, where the disk takes them for one.
 - The plan and the project lie in different folders, and the song's folder is moved or renamed after a stop.
 - Two commands save the same project at the same time: one waits for the other. If that takes too long, it changes nothing and says so.
 - The old plan can't be put back after a failed project save: the message says which file is new and which is old, and the note stays, so that the next command finishes the pair.
@@ -102,7 +102,7 @@ The program is stopped (power cut, closed window, end of the process) after the 
 - **FR-007**: An unfinished save MUST only be applied when the command names the same plan and the same project. A save to that project finishes it first in any case.
 - **FR-008**: Two programs that save the same project MUST NOT mix their steps.
 - **FR-009**: Without a failure, both files, the answer, the exit code and the folder's content MUST be as before this change.
-- **FR-010**: The same file for plan and project MUST be refused as a usage error, with nothing written.
+- **FR-010**: The same file for plan and project MUST be refused as a usage error, with nothing left behind.
 
 ### Key Entities
 

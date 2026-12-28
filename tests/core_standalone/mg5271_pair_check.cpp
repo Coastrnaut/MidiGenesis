@@ -205,6 +205,16 @@ void failedSaves() {
     }
 }
 
+// Names that differ only in capitals: one file on some disks, two on others. Never a project that has replaced the plan.
+void capitals() {
+    Pair p = fresh("capitals", false);
+    p = {p.project.parent_path() / "Song.file", p.project.parent_path() / "song.file"};
+    const auto r = mg::savePlanAndProject(p.change());
+    if (r.ok()) check(p.holds(kNewPlan, kNewSong), "two files: " + p.now());
+    else check(r.error().code == "pair.same_file" && p.holds("(none)", "(none)"), "one file, nothing is left: " + p.now());
+    check(!p.noteLeft(), "no note is left");
+}
+
 void twoPrograms() {
     {
         const Pair p = fresh("busy");
@@ -267,6 +277,7 @@ MG_TEST_MAIN_ARGS(mg5271_pair_check, int argc, char** argv) {
     changedSince();
     damagedNotes();
     failedSaves();
+    capitals();
     twoPrograms();
     if (failures) return 1;
     std::puts("mg5271_pair_check: OK");
