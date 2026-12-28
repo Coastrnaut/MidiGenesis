@@ -1384,6 +1384,11 @@ std::vector<std::pair<AnswerName, UnusedAnswer>> answersIn(const fs::path& folde
                     if (line->sha256 == sha) {
                         u.state = line->state;
                         if (auto f = readRequestFacts(line->open)) u.factsKnown = factsComplete(*f), u.facts = std::move(*f);
+                        if (line->open.isObject()) {  // N7: the opening line's model and request sha256 name a candidate kept from it
+                            u.model = line->open["model"].asString();
+                            u.requestSha256 = line->open["request_sha256"].asString();
+                            u.askedAtMs = line->open["at"].asInt();
+                        }
                         break;
                     }
             }

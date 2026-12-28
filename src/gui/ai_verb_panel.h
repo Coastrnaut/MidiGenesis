@@ -170,6 +170,20 @@ private:
     // inPreview: the reason also takes the place of the preview.
     void notUsed(const QString& reason, bool inPreview = true);
     void sayEncryptedCopy(std::int64_t exchange);  // MG-4260: whether the song's transcripts hold this call (written by the chain, MG-4207)
+    // MG-5284 (FR-003, FR-007, T016): what a brought-back answer is at this opening, from its recorded facts and the song at its base
+    // revision, with no sentence and no question; reads only (nothing kept, taken, written or sent). rank: 0 can be applied, 1 facts
+    // unknown, 2 can't be applied (the check, the branch, a changed song; `status` says why), 3 only shown (MG-5231's words).
+    struct KeptLook {
+        int rank = 3;
+        QString status;
+        std::optional<ai::verbs::VerbRequest> request;
+        std::optional<Composition> base;
+        std::optional<ai::verbs::VerbCheck> check;
+        QString note;  // kind, place and time, and what wasn't checked (N7)
+    };
+    KeptLook lookAtKept(const ai::apiroute::UnusedAnswer& answer) const;
+    bool keepBroughtBack();  // T016: Apply of a brought-back edit keeps its candidate first, named by the opening line (N7)
+    std::string broughtBackLabel() const;  // "Answer <call> brought back"
 
     ws::WorkspaceService* song_;
     bool songStored_ = true;  // ruling 450
@@ -190,6 +204,7 @@ private:
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
     std::string answerKey_;  // MG-5284 (M5): the record of the brought-back answer in this run; empty for a fresh send
+    std::optional<ai::apiroute::UnusedAnswer> brought_;  // MG-5284: the brought-back answer that Apply would use, else none
     QString repeatsNote_;  // MG-4369: Claude Code repeated the request in spite of the 0 (plain words), else empty
     std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
     std::string modelAsked_;

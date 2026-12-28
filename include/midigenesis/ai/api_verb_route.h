@@ -154,6 +154,10 @@ struct UnusedAnswer {
     bool newSong = false;     // MG-5284: an answer of a new song that was never stored (newSongAnswers)
     std::string storingIn;    // MG-5284: the song id of its key's incomplete `song-stored` mark; empty when there is none
     bool markUnreadable = false;  // MG-5284: its key's `song-stored` mark is there but can't be read: shown, Apply off, the reason
+    // MG-5284 (FR-003, N7): from its request's opening line, under the same sha256 rule as the facts; empty or 0 when not recorded.
+    std::string model;          // the model the request named
+    std::string requestSha256;  // the sha256 of the request as it was sent
+    std::int64_t askedAtMs = 0; // when the request was made (ms since 1970, UTC)
     bool taken = false;       // MG-5284: taken for use and not yet used (`<call id>.<ms>.taken.txt`)
     std::int64_t takenAt = -1;  // MG-5284: the take time from the name, ms since 1970; -1 when it can't be read
 };

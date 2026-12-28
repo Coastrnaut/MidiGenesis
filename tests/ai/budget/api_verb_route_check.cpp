@@ -3205,6 +3205,8 @@ void requestFactsCase() {
         EXPECT(u->facts.occurrence == std::optional<std::int64_t>(2) && u->facts.lanes == (std::vector<std::string>{"bass", "drums"}));
         EXPECT(u->facts.ticks == std::make_optional(std::make_pair(std::int64_t{960}, std::int64_t{1919})));
         EXPECT(u->key == projectKey(kProject));
+        // N7: the opening line's model, request sha256 and time come with it
+        EXPECT(u->model == "claude-test-model" && u->requestSha256 == sha256Hex(text) && u->askedAtMs > 0);
     } else {
         EXPECT(false);
     }
