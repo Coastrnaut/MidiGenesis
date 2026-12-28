@@ -234,6 +234,7 @@ private slots:
     void aWithdrawalThatCouldNotBeStoredHoldsToo();
     void inDoubtNothingIsSaved();
     void onlyALaterWithdrawalOfThisPermissionStopsIt();
+    void usingTheOfferedModelIsANewYes();
     void anUnreadableStoreLosesNoKey();
     void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
@@ -759,6 +760,29 @@ void TestClaudeConnect::inDoubtNothingIsSaved() {
     fx.transport.script = {{200, kOpusZ}};
     const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
     QVERIFY2(r.connected, r.statusText.c_str());
+
+    // The same, but the stored permission is withdrawn elsewhere while the key is written. This press can't renew it: when it was
+    // isn't known.
+    const QString earlier = "sk-ant-api03-fake-earlier-key-4444444444";
+    Fixture late;
+    ConsentStore other(late.consentFile);
+    late.consent->grant(cr, ConsentScope::Persistent);
+    late.store->items[kClaudeCredentialTarget] = earlier;
+    const auto lateRecord = mg::ws::ConsentWithdrawals::at(mg::ws::resolveConsentStorePath(late.consentFile.toStdString()));
+    cannotList(true)(other, *lateRecord);
+    late.transport.onRequest = [&] { cannotList(false)(other, *lateRecord); };
+    int written = 0;
+    late.store->onWrite = [&] {
+        if (++written == 1) (void)other.revokeAll();
+    };
+    late.transport.script = {{200, kOpusZ}};
+    const auto refused = late.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
+    const QString text = QString::fromStdString(refused.statusText);
+    QVERIFY2(!refused.connected && refused.error.kind == ConnectErrorKind::StoreFailed, qPrintable(text));
+    QVERIFY2(text.contains("saving the permission to contact Claude failed; try to connect again") && text.contains("Nothing was changed"), qPrintable(text));
+    for (const ConsentStore* store : {late.consent.get(), &other}) QCOMPARE(store->grantFor(cr), ConsentScope::None);
+    QCOMPARE(ConsentStore(late.consentFile).grantFor(cr), ConsentScope::None);  // after a restart
+    QCOMPARE(late.store->items[kClaudeCredentialTarget], earlier);
 }
 
 // What doesn't take this yes back doesn't stop the connection, and the permission counts afterwards.
@@ -796,6 +820,28 @@ void TestClaudeConnect::onlyALaterWithdrawalOfThisPermissionStopsIt() {
         const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
         QVERIFY2(r.connected, qPrintable(QString(c.name) + ": " + QString::fromStdString(r.statusText)));
         QVERIFY2(fx.consent->grantFor(cr) == ConsentScope::Persistent && other.grantFor(cr) == ConsentScope::Persistent, c.name);
+    }
+}
+
+// A key without an Opus model: everything is withdrawn while the other model is offered. "Use <model>" is a new yes and connects;
+// without a new press the first yes is over.
+void TestClaudeConnect::usingTheOfferedModelIsANewYes() {
+    const auto cr = consentForModel("claude-sonnet-x");
+    for (const bool pressed : {true, false}) {
+        Fixture fx;
+        ConsentStore other(fx.consentFile);
+        fx.transport.script = {{200, pageJson({modelJson("claude-sonnet-x", "Claude Sonnet X", "2026-10-01T00:00:00Z", "sonnet")}, false, "")}};
+        auto connector = fx.connector();
+        fx.commit->noteYes();
+        const auto offer = connector.validate(kFakeKey.toStdString(), true, g_noCancel);
+        QCOMPARE(int(offer.error.kind), int(ConnectErrorKind::NoOpus));
+        (void)other.revokeAll();
+        if (pressed) fx.commit->noteYes();
+        const auto r = connector.commit(kFakeKey.toStdString(), offer, true);
+        QVERIFY2(r.connected == pressed, r.statusText.c_str());
+        QCOMPARE(int(r.error.kind), int(pressed ? ConnectErrorKind::None : ConnectErrorKind::Cancelled));
+        for (const ConsentStore* store : {fx.consent.get(), &other}) QCOMPARE(store->grantFor(cr), pressed ? ConsentScope::Persistent : ConsentScope::None);
+        QCOMPARE(fx.store->items.empty(), !pressed);
     }
 }
 
