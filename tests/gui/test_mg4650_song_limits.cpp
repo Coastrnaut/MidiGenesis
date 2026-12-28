@@ -505,6 +505,9 @@ void TestMg4650SongLimits::paramsNewCount() {
     QTest::qWait(5);  // the new count starts after the last row
     button->click();
     QVERIFY2(says->text().startsWith("A new count of this song and this window started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
+    auto* scope = page->findChild<QLabel*>("paramsLimitScope");  // A43: still true after the press
+    QVERIFY(scope);
+    QVERIFY2(scope->text().contains("used since this window opened or since its newest new count, and"), qPrintable(scope->text()));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QCOMPARE(send(s), QStringLiteral("answered"));
     QVERIFY(send(s).startsWith("budget."));  // once
