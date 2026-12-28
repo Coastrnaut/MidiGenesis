@@ -27,6 +27,10 @@
 namespace mg::orch::sentence {
 
 inline constexpr const char* kRunSchema = "mg.proof_e.run/1";
+// MG-5256: the owner's words for a brief or a Write that was stopped after its request had left. The window shows them alone;
+// without kSendMayBeCharged where the note of the call names the charge already.
+inline constexpr const char* kSendCancelled = "Cancelled. The request had already been sent, so it may still be charged. It is never sent again. Press \"Close the open send\" when you have checked it.";
+inline constexpr const char* kSendMayBeCharged = "The request had already been sent, so it may still be charged.";
 inline constexpr int kMaxSends = 4;  // 1 brief, 1 write, 2 repairs (spec SC-001)
 inline constexpr const char* kBriefEvent = "proof_e.brief";  // the brief a run writes from (draft branch)
 // MG-1365 FR-003: the local reading of the sentence, written before the brief send (counts only, no words).
@@ -129,6 +133,8 @@ Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service);
 // The person's close of an open send (chartpatch::closeOpenSend: uncertain_closed, never resent). Errors:
 // candidate.person_only, chart.repair.not_open.
 Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, const ws::Actor& person);
+// MG-5256: what the window says after `closed` sends were closed; of `left` of them it is known that the request had gone out.
+std::string closedSendsText(int closed, int left);
 
 // MG-3603: the person's Apply of a kept run. Imports the kept chart onto `main` byte for byte as the person (writer =
 // the run's backend, so the notes stay AI-written) and records a proof_e.apply event on main with the brief, its hash,

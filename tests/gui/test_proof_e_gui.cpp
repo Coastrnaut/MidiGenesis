@@ -35,6 +35,7 @@
 #include "mainwindow.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -137,6 +138,11 @@ private:
     std::vector<Answer> answers_;
 };
 using Answers = std::vector<SavingTransport::Answer>;
+
+// MG-5256: the sentences that the owner approved on 2026-12-27, word for word.
+const QString kCancelledAfterSend = QStringLiteral("Cancelled. The request had already been sent, so it may still be charged. It is never sent again. "
+                                                   "Press \"Close the open send\" when you have checked it.");
+const QString kStoppedBefore = QStringLiteral("Stopped before anything was sent. The song is unchanged.");
 
 // MG-4369: the scripted replies, with Claude Code's own repeats named on the calls in `on` (as CliRouteVerbTransport
 // names them from the call record).
@@ -620,8 +626,9 @@ private slots:
         QVERIFY(!panel.write());  // a new run is refused
         QVERIFY(panel.statusText().contains("proof_e.open_send"));
         QCOMPARE(t->calls, 1);  // nothing resent
+        QCOMPARE(panel.closeSendButton()->text(), QStringLiteral("Close the open send"));  // MG-5256: as the sentence after Stop names it
         QTest::mouseClick(panel.closeSendButton(), Qt::LeftButton);
-        QVERIFY(panel.statusText().contains("uncertain_closed"));
+        QVERIFY(panel.statusText().startsWith("Closed 1 send whose outcome is not known. "));
         QVERIFY(!panel.closeSendButton()->isEnabled());
         QVERIFY(panel.write());  // the person starts a new run
         QCOMPARE(t->calls, 1);
@@ -706,6 +713,34 @@ private slots:
             }
     }
 
+    // MG-5256: a reply had arrived before the Stop: the approved sentence, then where the reply is.
+    void stoppedAfterTheReplyArrived() {
+        for (const bool write : {false, true}) {
+            QTemporaryDir tmp;
+            Song s;
+            ProofEPanel panel(*s.svc);
+            auto t = std::make_shared<SavingTransport>(tmp.path(), Answers{{"half a reply", false, true}});
+            t->left = true;
+            panel.setTransport(t);
+            panel.setSentence(kFunk);
+            if (write) QVERIFY(panel.localBrief() && panel.write());
+            else QVERIFY(panel.prepareAiBrief());
+            QVERIFY(!panel.confirmSend());
+            QCOMPARE(panel.statusText(), kCancelledAfterSend + ' ' + savedIn(t->file(1)));
+        }
+    }
+
+    // MG-5256: one and several; "they had been sent" only when that is known of all of them.
+    void closedSendsWords() {
+        const auto text = [](int closed, int left) { return QString::fromStdString(orch::sentence::closedSendsText(closed, left)); };
+        const QString end = QStringLiteral("Nothing was sent again; you can start a new run.");
+        QCOMPARE(text(1, 1), "Closed 1 send whose outcome is not known. It had already been sent, so it may still be charged. " + end);
+        QCOMPARE(text(1, 0), "Closed 1 send whose outcome is not known. " + end);
+        QCOMPARE(text(3, 3), "Closed 3 sends whose outcome is not known. They had already been sent, so they may still be charged. " + end);
+        QCOMPARE(text(3, 0), "Closed 3 sends whose outcome is not known. " + end);
+        QCOMPARE(text(3, 1), "Closed 3 sends whose outcome is not known. A request had already been sent, so it may still be charged. " + end);
+    }
+
     // MG-4784: the brief, the Write or the repair is stopped; the song is opened again and the send is closed. A possible charge is
     // named only when the request had left. Planted faults: the words of before; the record doesn't hold that the request had left.
     void stopNamesTheCharge() {
@@ -735,23 +770,23 @@ private slots:
                     QVERIFY(!panel.confirmSend());
                     QCOMPARE(t->calls, static_cast<int>(answers.size()));
                     const QString text = panel.statusText();
-                    QCOMPARE(text.contains("Cancelled. " + charged), left);
                     QCOMPARE(panel.run()->sends, static_cast<int>(answers.size()) - (left ? 0 : 1));
-                    QCOMPARE(text.contains(unsent) && text.contains("ai.verb.stopped"), !left);
                     if (step == Step::Repair) {
+                        QCOMPARE(text.contains("Cancelled. " + charged), left);
+                        QCOMPARE(text.contains(unsent) && text.contains("ai.verb.stopped"), !left);
                         QCOMPARE(text.contains("proof_e.repair_cancelled"), left);
                         QCOMPARE(panel.resultText().contains("Cancelled. " + charged), left);
                     } else {
-                        QCOMPARE(text.contains("proof_e.send_cancelled"), left);
-                        QCOMPARE(text.contains(unsent + ". Nothing was sent"), !left);
+                        QCOMPARE(text, left ? kCancelledAfterSend : kStoppedBefore);  // MG-5256
+                        QCOMPARE(panel.run()->code, std::string(left ? "proof_e.send_cancelled" : "ai.verb.stopped"));
                     }
                 }
                 auto again = ws::WorkspaceService::open(s.store);
                 QVERIFY(again.ok());
                 ProofEPanel panel(again.value());
                 QCOMPARE(panel.closeOpenSends(), left);
-                if (left) QCOMPARE(panel.statusText(), QStringLiteral("Closed 1 send(s) with no known outcome (uncertain_closed). ") + charged +
-                                                 QStringLiteral(" Nothing was resent; a new run can start."));
+                if (left) QCOMPARE(panel.statusText(), QStringLiteral("Closed 1 send whose outcome is not known. It had already been sent, so it may still be charged. "
+                                                                      "Nothing was sent again; you can start a new run."));  // MG-5256
             }
     }
 
@@ -863,7 +898,8 @@ private slots:
             panel.setSentence(kFunk);
             QVERIFY(panel.prepareAiBrief());
             QVERIFY(!panel.confirmSend());
-            QVERIFY2(panel.statusText().startsWith("The AI brief did not arrive (") && panel.statusText().endsWith("It is not resent."), qPrintable(panel.statusText()));
+            if (cancelled) QCOMPARE(panel.statusText(), kStoppedBefore);  // MG-5256
+            else QVERIFY2(panel.statusText().startsWith("The AI brief did not arrive (") && panel.statusText().endsWith("It is not resent."), qPrintable(panel.statusText()));
             QVERIFY(panel.replyFolderButton()->isHidden());
         }
     }

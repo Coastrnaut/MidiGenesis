@@ -805,6 +805,12 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
     };
 }
 
+// MG-5256: the owner's words for a stopped brief or Write are whole sentences and stand alone. Empty: any other reason.
+static QString stoppedWords(const Error& why) {
+    if (why.code == ai::verbs::kStoppedBeforeSendCode) return QObject::tr("Stopped before anything was sent. The song is unchanged.");
+    return why.message == se::kSendCancelled ? q(why.message) : QString();
+}
+
 bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
     if (!copyNotice_->stillTrue(runTransport_.get())) {  // MG-4260
@@ -864,7 +870,8 @@ bool ProofEPanel::confirmSend() {
             ok = true;
         } else {
             const QString what = replies_.empty() ? tr("The AI brief did not arrive (%1): %2. It is not resent.") : tr("The AI brief was not used (%1): %2. It is not resent.");
-            noteUnusedReplies(what.arg(q(b.error().code), q(b.error().message)));
+            const QString stopped = stoppedWords(b.error());
+            noteUnusedReplies(stopped.isEmpty() ? what.arg(q(b.error().code), q(b.error().message)) : stopped);
         }
     } else if (approved) {
         auto flow = orch::CandidateFlow::open(*song, run->branch);
@@ -902,7 +909,8 @@ bool ProofEPanel::confirmSend() {
             showResult();
             ok = run->outcome == "kept";
         } else {
-            noteUnusedReplies(tr("Write did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(rec.error().code), q(rec.error().message)));
+            const QString stopped = stoppedWords(rec.error());
+            noteUnusedReplies(stopped.isEmpty() ? tr("Write did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(rec.error().code), q(rec.error().message)) : stopped);
         }
     }
     // MG-4369 FR-007: Claude Code repeated a request of this send by itself (brief, Write or repair): the status says so
@@ -1006,9 +1014,9 @@ bool ProofEPanel::closeOpenSends() {
     auto open = se::openSongSends(*song_);
     if (!open.ok() || open.value().empty()) return false;
     std::set<std::string> done;  // one close per run closes all its open attempts
-    bool requestLeft = false;    // MG-4784
+    std::set<std::string> left;  // MG-4784: the runs of which a request had gone out
     for (const auto& s : open.value()) {
-        requestLeft = requestLeft || s.requestLeft;
+        if (s.requestLeft) left.insert(s.branch + "|" + s.run);
         if (!done.insert(s.branch + "|" + s.run).second) continue;
         auto c = se::closeSend(*song_, s, ws::Actor::user());
         if (!c.ok()) {
@@ -1017,8 +1025,7 @@ bool ProofEPanel::closeOpenSends() {
             return false;
         }
     }
-    setStatus(tr("Closed %1 send(s) with no known outcome (uncertain_closed).").arg(done.size()) + QLatin1Char(' ') +
-              (requestLeft ? q(ai::verbs::kMayBeCharged) + QLatin1Char(' ') : QString()) + tr("Nothing was resent; a new run can start."));
+    setStatus(q(se::closedSendsText(static_cast<int>(done.size()), static_cast<int>(left.size()))));
     updateButtons();
     return true;
 }
@@ -1088,7 +1095,8 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
     openReplyFolder_->setVisible(!replyFolder_.isEmpty());
     QStringList said;
     QString why = reason;
-    if (!callNote_.isEmpty()) why.remove(QLatin1Char(' ') + q(ai::verbs::kMayBeCharged));  // MG-4784: the call's note says it already
+    if (!callNote_.isEmpty())  // MG-4784: the call's note says it already
+        for (const char* charge : {ai::verbs::kMayBeCharged, se::kSendMayBeCharged}) why.remove(QLatin1Char(' ') + q(charge));
     for (const QString& s : {callNote_, why, last})  // MG-4865: the call comes before any word about not sending again
         if (!s.isEmpty()) said << s;
     setStatus(said.join(QLatin1Char(' ')));
