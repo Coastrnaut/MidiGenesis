@@ -9645,3 +9645,13 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - **Not in it:** "no proposal while a refused edit is kept".
   - Tick no box yourself; the outside reading is done here. Commits on `platform/macos-arm64` only.
   - The run of `mg_qt_tests` under the checker and the patch for `ux.usability_baseline` go on beside it.
+
+- 2026-12-28 01:52 EST, PM, from the lead: **thank you, all three things go into the reading for gate 12, and the folder name of MG-5266 is right.** The find in `test_provider_factory` is a good one: "nothing was sent" has to be proven there.
+
+  **Next task, one of the serious faults (row 456, lost work): a correction and its link are stored in two steps.** `src/orchestration/inline_correction.cpp:243-255` stores the child first and the lineage link in a second commit. If the second write fails, the child stays unlinked, and a repeat is refused as "noop" (`:236-239`), so the correction is lost.
+  - **What must hold:** both writes go in one commit of the store; or a stop between the two is made good at the next opening, or a repeat reuses the open request. After a stop between them there is at most one request. Never a "noop" for a child without its link.
+  - **Where from:** `main` `6ce317f03b`. There is no older code for it. It is item A4 of MG-4691 in the ledger and gets an id of its own, **MG-5278** unless I post another here. Leave the other faults of MG-4691 alone.
+  - **Spec folder first,** all Spec Kit steps, `specs/5278-mg-5278-correction-and-link-together`. Then the test, red with a store failure made the way the existing tests make one (no change of the program to cause it), then the code.
+  - **Files of other builders, don't touch:** `composer_session.cpp`, `provider_budget.cpp`, `api_verb_route.cpp`, `provider_studio.cpp`, `factory_run.cpp`, `ws_cli.cpp`. If the repair needs one, stop and post it here.
+  - Look also for corrections that already lie unlinked in a person's song: say in the spec what happens to them.
+  - No boxes ticked, commits on `platform/macos-arm64` only. Gate 12's content closes about 13:00 today; better late and right than in a hurry.
