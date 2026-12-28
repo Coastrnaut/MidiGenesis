@@ -194,8 +194,13 @@ private slots:
         QWidget host;
         AiSettingsPage* page = wiring->createAiSettingsPage(&host);  // not shown, so it looks for no local model
         all += textsOf(host);
-        all << page->replaceKey(mgtest::kInventedKey) << page->removeKey() << ConnectClaudeDialog::consentStatement()
-            << qt::keyStateText(qt::KeyState::Stored);
+        all << page->replaceKey(mgtest::kInventedKey) << page->removeKey() << qt::keyStateText(qt::KeyState::Stored);
+        // The stored key is chosen and then gone: the reason and the note of the Models panel name the store too.
+        if (!models->saveApiKey(mgtest::kInventedKey) || !models->switchAccount(QString(mg::ai::kCredentialManagerAccount))) return {"the key was not chosen"};
+        all += textsOf(*models);
+        models->removeApiKey();
+        all << models->providerGateReason();
+        all += textsOf(*models);
         GuidedTourDialog tour(nullptr, {});
         for (int i = 0; i < 40 && all.last() != tour.textLabel()->text(); ++i) {
             all << textsOf(tour) << tour.textLabel()->text();
@@ -209,7 +214,7 @@ private slots:
         };
         *named << part("apiKeyField", "placeholderText") << part("saveApiKey", "accessibleName") << part("saveAccountToCredentialManager", "accessibleName")
                << part("saveAccountToCredentialManager", "text") << part("aiKeyReplace", "accessibleName") << part("aiKeyRemove", "accessibleName")
-               << ConnectClaudeDialog::consentStatement() << qt::keyStateText(qt::KeyState::Stored);
+               << qt::keyStateText(qt::KeyState::Stored);
         return all;
     }
     void keyTextsNameTheStoreInUse() {
@@ -219,22 +224,51 @@ private slots:
         QVERIFY2(all.size() > 100, qPrintable(all.join('\n')));
         for (const QString& text : all)
             QVERIFY2(!text.contains(computers) && !text.contains("credential-manager"), qPrintable(text));
-        QCOMPARE(named.size(), 8);
+        QCOMPARE(named.size(), 7);
         for (const QString& text : named) QVERIFY2(text.contains(memory), qPrintable(text));
+        QVERIFY2(all.filter("the key in " + memory + " is chosen in the Models panel, but there is no API key stored").size() > 0, "the reason why nothing is sent");
         QVERIFY2(all.filter("key in " + memory).size() >= 2, "the lists of accounts");
         QVERIFY2(all.filter("Guided", Qt::CaseInsensitive).size() > 0 && all.filter("keeps it in " + memory).size() > 0, "the guided tour");
         QVERIFY2(all.filter("bearer token is read from " + memory).size() > 0, "the local server's token");
         QCOMPARE(person_->keys->calls, 0);
 
-        // Without the switch every one of them names the computer's store, as before.
+        // Without the switch every one of them is byte for byte as before this feature (copied from main 06b817af03).
         mg::qt::clearStudioProfileForTests();
         person_->settingsHere();
         named.clear();
         (void)start({"--smoke-test"}, [&](MainWindow& w) { all = keyTexts(w, &named); });
-        QCOMPARE(named.size(), 8);
-        for (const QString& text : named) QVERIFY2(text.contains(computers), qPrintable(text));
+        const QString stored = "A Claude key is stored in Windows Credential Manager. It is never shown.";
+        const QStringList asBefore{"apiKeyField: paste your API key; it is stored only in Windows Credential Manager",
+                                   "saveApiKey: Save the API key to Windows Credential Manager",
+                                   "saveAccountToCredentialManager: Save the account key to Windows Credential Manager",
+                                   "saveAccountToCredentialManager: Save to Credential Manager",
+                                   "aiKeyReplace: Store the pasted key in Windows Credential Manager",
+                                   "aiKeyRemove: Delete the stored key from Windows Credential Manager", stored};
+        QCOMPARE(named, asBefore);
         QVERIFY(all.filter(memory).isEmpty());
-        QCOMPARE(mg::qt::keyStoreWords("the Credential Manager key"), QStringLiteral("the Credential Manager key"));
+        for (const QString& text :
+             {QStringLiteral("Credential Manager key"), QStringLiteral("Windows Credential Manager key"), QStringLiteral("Credential source: credential-manager."),
+              QStringLiteral(" Active key: Windows Credential Manager (stored there; never shown)."),
+              QStringLiteral("Switched to the Credential Manager key by your choice."),
+              QStringLiteral("Local server: an optional bearer token is read from the Windows Credential Manager when configured; LM Studio needs none by default."),
+              QStringLiteral("For Claude, paste your Anthropic API key: the studio checks it, keeps it in Windows Credential Manager and picks the newest Opus model. Use is "
+                             "billed to your key.")})
+            QVERIFY2(!all.filter(text).isEmpty(), qPrintable(text));
+        // Texts that need a state the stand-in's store never has: the words pass through unchanged.
+        for (const QString& text :
+             {QStringLiteral("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key was used. "
+                             "Store the key again or choose an account of the key file there"),
+              QStringLiteral("the selected Credential Manager key is not stored any more"),
+              QStringLiteral("the stored key is still present after the delete; remove it in Windows Credential Manager"), QStringLiteral("credential-manager"),
+              QStringLiteral("The connection could not be saved securely (Windows Credential Manager or settings). Nothing was changed.")})
+            QCOMPARE(mg::qt::keyStoreWords(text), text);
+        QCOMPARE(ConnectClaudeDialog::consentStatement(),
+                 QStringLiteral("Connect sends this key to the official Claude API (api.anthropic.com, secure connection) to check it and to list "
+                                "the models it can use; MidiGenesis then picks the newest Opus model, or the model pinned in the settings. After "
+                                "connecting, your prompts and the "
+                                "musical context you choose are sent to Claude only when you ask for AI work. Anthropic bills that use to your "
+                                "account. The key is kept only in Windows Credential Manager, never in settings, projects or logs. Pressing "
+                                "Connect allows this; you can disconnect or revoke consent later."));
     }
 
     // The offer at the start reads its settings without a file name: they are the profile's by then.

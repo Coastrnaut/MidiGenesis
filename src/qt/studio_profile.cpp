@@ -193,6 +193,11 @@ QString keyStoreWords(QString text) {
     return text;
 }
 
+QString ownProfileNote() {
+    if (!inUse()) return {};
+    return QStringLiteral("Own profile: %1. Keys are forgotten when the studio closes.").arg(QDir(inUse()->profile.folder).dirName());
+}
+
 void setPersonFoldersForTests(std::optional<PersonFolders> folders) { standIn() = std::move(folders); }
 
 void clearStudioProfileForTests() {

@@ -894,7 +894,7 @@ void MainWindow::build() {
     backupLabel_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(backupLabel_);
     if (const qt::StudioProfile* own = qt::studioProfile()) {  // MG-5234
-        auto* note = new QLabel(tr("Own profile: %1. Keys are forgotten when the studio closes.").arg(QDir(own->folder).dirName()), this);
+        auto* note = new QLabel(qt::ownProfileNote(), this);
         note->setObjectName("ownProfileNote");
         note->setToolTip(QDir::toNativeSeparators(own->folder));
         note->setAccessibleDescription(note->toolTip());

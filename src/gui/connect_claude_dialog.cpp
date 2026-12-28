@@ -20,12 +20,12 @@
 namespace mg::gui {
 
 QString ConnectClaudeDialog::consentStatement() {
-    return qt::keyStoreWords(tr("Connect sends this key to the official Claude API (api.anthropic.com, secure connection) to check it and to list "
+    return tr("Connect sends this key to the official Claude API (api.anthropic.com, secure connection) to check it and to list "
               "the models it can use; MidiGenesis then picks the newest Opus model, or the model pinned in the settings. After "
               "connecting, your prompts and the "
               "musical context you choose are sent to Claude only when you ask for AI work. Anthropic bills that use to your "
               "account. The key is kept only in Windows Credential Manager, never in settings, projects or logs. Pressing "
-              "Connect allows this; you can disconnect or revoke consent later."));
+              "Connect allows this; you can disconnect or revoke consent later.");
 }
 
 ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPort> models, std::shared_ptr<mg::ai::ClaudeConnectCommitPort> commit,

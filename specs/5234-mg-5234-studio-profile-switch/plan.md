@@ -72,7 +72,8 @@ Checked again after the design below: unchanged.
 10. `docs/guides/quickstart.md`: the switch, beside `--workspace` and `--monitor`.
 11. **Key texts** (FR-012): `keyStoreWords(text)` in the profile unit puts the studio's memory in the place of the computer's
     key store. The texts of the window that name Windows Credential Manager go through it; without a profile they come back
-    unchanged, so their wording and the checks that read it stay as they are. `adviseFailure` in `src/ai` also names it, but
+    unchanged, so their wording and the checks that read it stay as they are. The consent sentence of the Connect Claude
+    window is a commit of its own, waiting for the owner's yes (ruling 473); the version without the yes is kept as a patch. `adviseFailure` in `src/ai` also names it, but
     the studio doesn't show that text.
 12. **Starts outside the repository** (FR-013): a rule in `docs/guides/build.md`; `cmake/drop_match.cmake` prints it for a drop
     that holds the studio.

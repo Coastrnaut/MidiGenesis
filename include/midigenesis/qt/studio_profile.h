@@ -43,6 +43,8 @@ QString studioDocumentsFolder();
 // A text that tells the person where a key is kept, with the store in use. Every text that names Windows Credential
 // Manager goes through here before it is shown. Without a profile it comes back as it is.
 QString keyStoreWords(QString text);
+// The lasting note of a window with a profile of its own; empty without one.
+QString ownProfileNote();
 
 // Tests only: the folders of a stand-in person, and the way back from a profile.
 struct PersonFolders {
