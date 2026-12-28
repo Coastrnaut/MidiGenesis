@@ -3566,6 +3566,10 @@ Parameter schema:
       "minItems": 1,
       "type": "array"
     },
+    "confirm_delete": {
+      "description": "remove an entry from an older version although its key is deleted for every ring on this computer",
+      "type": "boolean"
+    },
     "ledger": {
       "description": "key-ring ledger file (default: the studio ledger)",
       "maxLength": 4096,
@@ -20101,6 +20105,10 @@ Output schema (`result`):
     "plan_prompt": {
       "description": "with --plan-prompt: the prompt version of the plan request",
       "type": "integer"
+    },
+    "plan_run_note": {
+      "description": "only when the song is made and the note that its plan's generation has run could not be stored: why, and that --resume stores it",
+      "type": "string"
     },
     "prerequisites": {
       "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail",

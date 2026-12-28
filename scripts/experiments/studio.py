@@ -1220,7 +1220,7 @@ class api:
         return client.call("keys list", *words, **given(locals()))
 
     @staticmethod
-    def keys_remove(client, *words, ledger: str = None, **host) -> Result:
+    def keys_remove(client, *words, confirm_delete: bool = None, ledger: str = None, **host) -> Result:
         return client.call("keys remove", *words, **given(locals()))
 
     @staticmethod
