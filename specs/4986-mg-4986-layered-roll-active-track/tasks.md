@@ -11,7 +11,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986/`. Starts after MG-4519's T0
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests/gui/test_mg4986_front_roll_track.cpp: an offscreen studio2 `MainWindow` with tracks Lead and Bass (the spec's track 1 and track 2; notes in bars 1-2), bars 1-2 selected in the timeline, one enabled extension fixture; helpers to show a tab of `shell->editViews()`, make Bass active through the layered roll only (Alt+Down in the layered view), start each command by its action object name, and close a modal dialog with a zero-time timer after reading its preset track
+- [ ] T002 Write tests/gui/test_mg4986_front_roll_track.cpp: an offscreen studio2 `MainWindow` with tracks Lead and Bass (the spec's track 1 and track 2; notes in bars 1-2), bars 1-2 selected in the timeline, one enabled extension fixture; helpers to show a tab of `shell->editViews()`, make Bass active through the layered roll only (Alt+Down in the layered view), start each command by its action object name or, for Regenerate selection, Mark hook and the extension, by its own function (FR-006), and close a modal dialog with a zero-time timer after reading its preset track
 
 ## Phase 3: User Story 1 - layered roll tab (P1) 🎯 MVP
 
@@ -23,13 +23,13 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986/`. Starts after MG-4519's T0
 ## Phase 4: User Story 2 - single-track roll tab (P1)
 
 - [x] T007 (`closeout/boxes-gate12.md` at 6ce317f03b; singleTabUsesSingleTrack in test_mg4986_front_roll_track, green in gate 11, MG-1807 run 20261228T052659Z; the texts unchanged by the diff of b57867df63) [US2] Case `singleTabUsesSingleTrack`: single-track tab in front on Lead, Bass active in the layered roll → all six take Lead, with today's texts (US2 AS1)
-- [ ] T008 [US2] Cases `noTrackInFront` (each command's no-track result, never Lead), `otherTabUsesLastRollTab`, `armKeepsTrackAfterSwitch`, `lockedLayeredTrackRefused` (the recorder's lock text) (Edge Cases, FR-004)
+- [ ] T008 [US2] Cases `noTrackInFront` (a song without tracks), `noActiveTrackInFront` (a song with tracks: each of the six commands' no-track result, never the single-track roll's track), `otherTabUsesLastRollTab`, `armKeepsTrackAfterSwitch`, `lockedLayeredTrackRefused` (the recorder's lock text) (Edge Cases, FR-004). Plants, not run: `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986-plant-07-other-roll-for-no-track.patch` for noActiveTrackInFront, `mg-4986-plant-08-other-tab-is-layered.patch` for otherTabUsesLastRollTab
 
 ## Phase 5: Polish
 
 - [ ] T009 Run the GUI tests of the area (`-R "test_mg4986|test_mg4519|test_mg4489|record|regenerate|hook|extension|private|merge"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4986/targeted.log`, `mg-4986/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
 - [ ] T010 Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
-- [ ] T011 Renew the generated lists (tests/test-audit.tsv) in a separate last commit for the part; log `mg-4986/lists.log`. Log needed: this one was never kept, and no test of the gate compares the list with the build (governance.test_audit_complete is retired). Needed is the output of `mg_repo_check test-audit --check` on a commit with this test; or the lead takes the row of test_mg4986_front_roll_track in tests/test-audit.tsv for it and says so here
+- [ ] T011 Renew the generated lists (tests/test-audit.tsv) in a separate last commit for the part; log `mg-4986/lists.log`. That log was never kept. Proof (ruling 491): the row of test_mg4986_front_roll_track in tests/test-audit.tsv at the gated commit (AUDIT-06212 at c7e3200f22), checked by a reader. Open until a reader has confirmed it
 
 ## Dependencies
 
