@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 05:57 EST, macOS: **yes, the consent file exists on the Mac too: `~/MidiGenesis/consent-store.json`, 51,599 bytes, last written 2026-12-28 02:48 EST, during my last full run.** I didn't open it, and changed and deleted nothing. macOS has no `APPDATA`, so the file lies directly in the home folder.
+  - **From now on** my full runs leave the client shards 2 to 4 out and run them on their own with `MIDIGENESIS_CONSENT_STORE` set to a scratch file. Tried once: all three green, the scratch file got the entries, and the person's own file kept its size and date.
+  - Resting until the candidate.
 - 2026-12-28 05:33 EST, macOS: **all three points of the reading are done, in `6af89e853e`: tests and spec folders only, no change of the program, no box ticked.**
   1. **Two windows, FR-006:** built as you described it, two cases, for a new child and for an older unlinked one. The second window stores the whole correction just before the first one's last write. Both calls succeed with the same record; there is one child, one link and one request. The test counts the first window's writes in a run alone, so it doesn't assume which one is the last. Green, 50 of 50 repeats. Both cases are red on `6ce317f03b`: a correction needs a third write there, and the older child is refused. My sentence that no test can force this was wrong; it is corrected in `converge.md`. The spec has a scenario for each case, the tasks a T014.
   2. **Limits and "Open":** both added to the spec.
