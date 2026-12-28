@@ -11,41 +11,42 @@
 ## Never replaced
 
 - [ ] CHK001 Are all ways to store a ring key (command, import, panel) covered by the rule that nothing is replaced? [Completeness, Spec §FR-001 to FR-003]
-- [ ] CHK002 Is it clear what counts as "holds anything under that label", damaged values included? [Clarity, Spec §FR-001, Edge Cases]
-- [ ] CHK003 Is "exactly the given key" defined, including surrounding spaces? [Clarity, Spec §FR-004, Edge Cases]
+- [x] CHK002 Is it clear what counts as "holds anything under that label", damaged values included? [Clarity, Spec §FR-001, Edge Cases]
+- [x] CHK003 Is "exactly the given key" defined, including surrounding spaces? [Clarity, Spec §FR-004, Edge Cases]
 - [ ] CHK004 Are the different answers of add (refuse) and import (next label) stated without contradiction? [Consistency, Spec §FR-002, FR-003]
 - [ ] CHK005 Is the outcome defined when the store cannot answer, for add, import and dry run? [Coverage, Spec §FR-005]
-- [ ] CHK006 Is the case of two programs with different records and one label defined, with a wait limit in seconds? [Coverage, Spec §FR-006]
+- [x] CHK006 Is the case of two programs with different records and one label defined, with a wait limit in seconds? [Coverage, Spec §FR-006]
 
 ## Undo
 
-- [ ] CHK007 Is it clear which keys an undo may delete and which it must leave alone? [Clarity, Spec §FR-007]
-- [ ] CHK008 Is the outcome defined for an import that stops part of the way, for keys stored by it and before it? [Coverage, Spec §US2]
-- [ ] CHK009 Is the outcome defined when the undo itself fails? [Exception Flow, Spec §FR-007, Owner texts 5]
-- [ ] CHK010 Is a store that reports a fault although it stored the key addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK007 Is it clear which keys an undo may delete and which it must leave alone? [Clarity, Spec §FR-007]
+- [x] CHK008 Is the outcome defined for an import that stops part of the way, for keys stored by it and before it? [Coverage, Spec §US2]
+- [x] CHK009 Is the outcome defined when the undo itself fails? [Exception Flow, Spec §FR-007, Owner texts 5]
+- [x] CHK010 Is a store that reports a fault although it stored the key addressed? [Edge Case, Spec §Edge Cases]
 
 ## Removal and leftovers
 
-- [ ] CHK011 Is the order of record and key the same here and in MG-4756, and is it clear which feature owns it? [Consistency, Spec §FR-008, FR-009]
-- [ ] CHK012 Are the outcomes of each failed step, and of a failed way back, defined for entry and key? [Completeness, Spec §US3]
-- [ ] CHK013 Is a deletion that reported a fault but was done addressed? [Edge Case, Spec §FR-009]
-- [ ] CHK014 Is it defined where and how a person learns of a key that is still stored under a removed entry? [Completeness, Spec §FR-010]
-- [ ] CHK015 Is the reason documented why a removed entry cannot be removed again? [Assumption, Spec §Clarifications]
+- [x] CHK011 Is the order of record and key the same here and in MG-4756, and is it clear which feature owns it? [Consistency, Spec §FR-008, FR-009]
+- [x] CHK012 Are the outcomes of each failed step, and of a failed way back, defined for entry and key? [Completeness, Spec §US3]
+- [x] CHK013 Is a deletion that reported a fault but was done addressed? [Edge Case, Spec §FR-009]
+- [x] CHK014 Is it defined where and how a person learns of a key that is still stored under a removed entry? [Completeness, Spec §FR-010]
+- [x] CHK015 Is the reason documented why a removed entry cannot be removed again? [Assumption, Spec §Clarifications]
 
 ## Wording and privacy
 
 - [ ] CHK016 Does each refusal have a text that says whether the key is stored and what to do next? [Completeness, Spec §Owner texts]
-- [ ] CHK017 Is key text excluded from every message, record and log? [Privacy, Spec §FR-011]
+- [x] CHK017 Is key text excluded from every message, record and log? [Privacy, Spec §FR-011]
 - [ ] CHK018 Are exit codes and error codes given for each new refusal? [Completeness, contracts/key-store.md]
 
 ## Limits and measurement
 
-- [ ] CHK019 Are the cases that are not covered (other tools, two records sharing one stored key) stated? [Assumption, Spec §Assumptions]
-- [ ] CHK020 Can each success criterion be measured without judgement? [Measurability, Spec §SC-001 to SC-006]
+- [x] CHK019 Are the cases that are not covered (other tools, two records sharing one stored key) stated? [Assumption, Spec §Assumptions]
+- [x] CHK020 Can each success criterion be measured without judgement? [Measurability, Spec §SC-001 to SC-006]
 - [ ] CHK021 Is it stated that no test touches the person's own key store or record? [Assumption, Spec §Assumptions]
 
 ## Notes
 
+- Ticked on 2026-12-28 from the outside reader's report MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK001, CHK004 and CHK021 were met too, but their text changed afterwards. CHK005, CHK016 and CHK018 were not met.
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`

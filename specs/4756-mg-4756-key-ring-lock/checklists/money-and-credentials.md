@@ -9,9 +9,9 @@ mean that the work is done. The building agent does not tick items.
 
 ## Requirement Completeness
 
-- [x] CHK001 - Are all programs and actions that write the key-ring record named, including the paid session and the tool that opens it? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is it specified what a paid session decides on the fresh record and what it may keep in memory? [Completeness, Spec §FR-004]
-- [ ] CHK003 - Are requirements defined for every point where the record and the credential can come apart (add, import, removal)? [Completeness, Spec §FR-006]
+- [ ] CHK001 - Are all programs and actions that write the key-ring record named, including the paid session and the tool that opens it? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is it specified what a paid session decides on the fresh record and what it may keep in memory? [Completeness, Spec §FR-004]
+- [x] CHK003 - Are requirements defined for every point where the record and the credential can come apart (add, import, removal)? [Completeness, Spec §FR-006]
 - [x] CHK004 - Is it documented which other money records are out of scope? [Completeness, Spec §Assumptions]
 
 ## Requirement Clarity
@@ -38,8 +38,8 @@ mean that the work is done. The building agent does not tick items.
 - [x] CHK015 - Are scenarios written for another program's added key, lowered cap, changed terms and removal during the wait? [Coverage, Spec §US1]
 - [x] CHK016 - Are two sessions that both book cost on one key covered? [Coverage, Spec §US2]
 - [x] CHK017 - Is it specified what happens when the roll-back itself fails? [Coverage, Spec §US3, §FR-006]
-- [x] CHK018 - Is it specified what happens when a cost cannot be booked because the lock is busy? [Coverage, Spec §Clarifications]
-- [ ] CHK019 - Are a killed lock holder, a damaged record and a record replaced without confirmation all covered? [Edge Case, Spec §US3, §Edge Cases]
+- [ ] CHK018 - Is it specified what happens when a cost cannot be booked because the lock is busy? [Coverage, Spec §Clarifications]
+- [x] CHK019 - Are a killed lock holder, a damaged record and a record replaced without confirmation all covered? [Edge Case, Spec §US3, §Edge Cases]
 - [x] CHK020 - Is the panel's view specified after refused actions as well as after successful ones? [Coverage, Spec §FR-009]
 
 ## Dependencies and Assumptions
@@ -51,3 +51,5 @@ mean that the work is done. The building agent does not tick items.
 
 - `/speckit-implement` reads the state of this checklist but does not change its marks.
 - 17 items ticked on the verdict of the outside reader (MidiGenesis-tmp/judge-files/4756.md, read at 3e8525588d); CHK002, 003, 010, 011 and 019 wait for a second reading.
+- CHK002, 003 and 019 ticked on 2026-12-28 from the second reading, MidiGenesis-tmp/closeout/converge-4962-g13.md, part (f), read at 59f7266c53. CHK011 was met too, but the contract's table of codes changed afterwards. CHK010 is not met yet.
+- CHK001 and CHK018 are open again since 2026-12-28: FR-001 and the answer about a busy lock changed after their reading.
