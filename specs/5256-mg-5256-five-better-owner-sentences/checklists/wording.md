@@ -8,32 +8,32 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every approved sentence given whole, with its place and its condition? [Completeness, Spec §FR-001, Contract texts]
-- [ ] CHK002 - Are the forms for one and for several closed sends both given? [Completeness, Contract texts]
-- [ ] CHK003 - Is it said what stands there when an approved sentence would be untrue? [Completeness, Spec §FR-003]
+- [x] CHK001 - Is every approved sentence given whole, with its place and its condition? [Completeness, Spec §FR-001, Contract texts]
+- [x] CHK002 - Are the forms for one and for several closed sends both given? [Completeness, Contract texts]
+- [x] CHK003 - Is it said what stands there when an approved sentence would be untrue? [Completeness, Spec §FR-003]
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is it clear which words the owner approved and which were made from them? [Clarity, Contract texts]
-- [ ] CHK005 - Is it clear which texts of the same windows stay, and why? [Clarity, Spec §Assumptions, Contract texts "Unchanged"]
+- [x] CHK004 - Is it clear which words the owner approved and which were made from them? [Clarity, Contract texts]
+- [x] CHK005 - Is it clear which texts of the same windows stay, and why? [Clarity, Spec §Assumptions, Contract texts "Unchanged"]
 
 ## Requirement Consistency
 
-- [ ] CHK006 - Do the contracts of the four older features and this one say the same? [Consistency, Spec §FR-004]
-- [ ] CHK007 - Does the button that entry 14 names have that name in its window? [Consistency, research.md]
+- [x] CHK006 - Do the contracts of the four older features and this one say the same? [Consistency, Spec §FR-004]
+- [x] CHK007 - Does the button that entry 14 names have that name in its window? [Consistency, research.md]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 - Can "only the words change" be measured? [Measurability, Spec §FR-002, §SC-002]
-- [ ] CHK009 - Is a red run with the old words asked for, for each sentence? [Acceptance Criteria, Spec §FR-005, §SC-003]
+- [x] CHK008 - Can "only the words change" be measured? [Measurability, Spec §FR-002, §SC-002]
+- [x] CHK009 - Is a red run with the old words asked for, for each sentence? [Acceptance Criteria, Spec §FR-005, §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK010 - Are Stop before and after the request left covered for the brief and for Write? [Coverage, Spec §US1]
-- [ ] CHK011 - Is a stop with an answer that had already arrived covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 - Is another reason than a full history covered? [Edge Case, Spec §US2]
+- [x] CHK010 - Are Stop before and after the request left covered for the brief and for Write? [Coverage, Spec §US1]
+- [x] CHK011 - Is a stop with an answer that had already arrived covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 - Is another reason than a full history covered? [Edge Case, Spec §US2]
 
 ## Dependencies & Assumptions
 
 - [ ] CHK013 - Is the owner's approval named, with where it is kept? [Assumption, Spec §Assumptions]
-- [ ] CHK014 - Is it said that the tests send nothing? [Coverage, Spec §FR-005]
+- [x] CHK014 - Is it said that the tests send nothing? [Coverage, Spec §FR-005]

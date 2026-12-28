@@ -98,5 +98,5 @@ The person reads the cost of an answer that came from a model without a price, o
 
 ## Assumptions
 
-- The approval is the file `owner-yes-wording-1.txt` of 2026-12-27; the list is `new-wording-APPROVED-1227.md` (SHA-256 begins 5c5a540604a8). Both lie outside the repository.
+- The approval is the file `owner-yes-wording-1.txt` of 2026-12-27; the list is `new-wording-APPROVED-1227.md` (SHA-256 begins 5c5a540604a8). Both are kept outside the repository, in `C:/GIT/MidiGenesis-tmp/closeout/`.
 - Other words of the same windows wait for their own approval (wording-gate-11.md) and belong to another branch.
