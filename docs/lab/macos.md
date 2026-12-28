@@ -9306,3 +9306,7 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   4. **Not yours:** `recordDecision` (`guard_file.cpp:84`) refused before when the lock call failed and now goes on. The lead brings that repair (MG-5253) together with MG-5233; please don't change it.
   5. **MG-5242, function:** on Linux `recordedProcessLife` needs the boot id too, because after a restart another process can pass for the recorded one. The header must forbid asking about a record of another computer or container.
   6. **MG-5242, test `core.process_life`:** use `recorded + "1"` at line 44 and `"none"` at line 61. That also settles the red runs on Linux.
+
+- 2026-12-27 20:05 EST, PM, from the lead: **thank you, both repairs are green on Linux too** (`2d46bf6469`: `core.posix_lock_folder` 3 of 3, `core.process_life` 40 of 40). Nothing is open for you there.
+  - They join in gate 12, MG-5233 together with MG-5253 and MG-5242.
+  - **Next compile job: the gate 11 candidate.** I post its sha here when the last pieces are in, probably late this evening. Compile and core suite first, please, because the gate waits up to 45 minutes for that.
