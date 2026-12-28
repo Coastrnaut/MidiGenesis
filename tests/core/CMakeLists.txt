@@ -2610,6 +2610,11 @@ foreach(_part cost_without_usage cost_record_clock)
     set_tests_properties(core.mg5240_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(${_part}\\)" TIMEOUT 300 ENVIRONMENT
         "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5240_${_part}_temp")
 endforeach()
+# MG-5231: the answer is stored, and an answer line written, before the settle and the closing line.
+add_test(NAME core.mg5231_answer_stored_first COMMAND mg_core_tests api_verb_route_check answer_stored_first)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp")
+set_tests_properties(core.mg5231_answer_stored_first PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(answer_stored_first\\)" TIMEOUT 300
+    ENVIRONMENT "TEMP=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp;TMP=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp;TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/mg5231_temp")
 add_test(NAME core.mg5268_other_model COMMAND mg_core_tests cost_counts_enough_check other_model)
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mg5268_temp")
 set_tests_properties(core.mg5268_other_model PROPERTIES PASS_REGULAR_EXPRESSION "cost_counts_enough_check: OK other_model" TIMEOUT 300 ENVIRONMENT

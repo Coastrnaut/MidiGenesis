@@ -24,6 +24,7 @@
 #include <map>
 #include <memory>
 #include <sstream>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -243,16 +244,21 @@ void races(const fs::path& work) {
         check(route && route->grantConsent(kApiProject).ok(), "api_calls: consent for the mock route");
         for (const auto& r : race("api", dir / "start", {"a", "b"}, 25)) check(r.exitCode == 0, "api_calls: every send came back");
         std::map<std::string, int> events;
-        std::map<std::string, std::string> requests;  // MG-4776 FR-008: no two requests share a number; one open and one close each
+        std::map<std::string, std::string> requests;  // MG-4776 FR-008: no two requests share a number; one open, one answer and one close each
         for (const auto& l : linesOf(dir / "projects" / ai::apiroute::projectKey(kApiProject) / "calls.jsonl")) {
             const auto j = Json::parse(l);
             ++events[j.ok() && j.value().isObject() ? j.value()["event"].asString() : std::string("broken")];
             if (j.ok()) requests[j.value()["id"].asString()] += j.value()["event"].asString() + " ";
         }
-        check(events.size() == 2 && events["open"] == 50 && events["close"] == 50, "api_calls: 50 open and 50 closing lines, all whole");
-        check(requests.size() == 50 && std::all_of(requests.begin(), requests.end(), [](const auto& r) { return r.second == "open close "; }),
-              "api_calls: 50 requests of two programs have 50 different numbers, each with one open and then one closing line (" +
+        check(events.size() == 3 && events["open"] == 50 && events["answer"] == 50 && events["close"] == 50,
+              "api_calls: 50 open, 50 answer and 50 closing lines, all whole");  // MG-5231: an answer line for each stored answer
+        check(requests.size() == 50 && std::all_of(requests.begin(), requests.end(), [](const auto& r) { return r.second == "open answer close "; }),
+              "api_calls: 50 requests of two programs have 50 different numbers, each with one open, one answer and one closing line in this order (" +
                   std::to_string(requests.size()) + ")");
+        std::set<std::string> kept;  // MG-5231: no answer of two programs takes the place of another
+        for (const auto& u : ai::apiroute::unusedAnswers(dir, kApiProject))
+            if (u.text == "CHART v1" && u.state == "whole") kept.insert(u.callId);
+        check(kept.size() == 50, "api_calls: 50 answers are stored whole, one per request (" + std::to_string(kept.size()) + ")");
     }
     int one = 0;
     for (int i = 0; i < 20; ++i) {

@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/api_verb_route.h"  // MG-5231: UnusedAnswer
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
@@ -31,6 +32,7 @@ struct VerbSendResult {
     std::string reply;         // the reply text (ok); also the text that arrived with a failed call
     std::string replyFile;     // MG-3939: the file (UTF-8 path) to which the backend saved the reply, "" when there is none
     bool replyFileComplete = false;  // that file equals `reply` byte for byte
+    bool replyStoreFailed = false;   // MG-5231: the backend tried to store `reply` and couldn't (only in the window)
     bool unusedReply = false;  // MG-4046: cancelled, but `reply` had arrived whole; replyFile is "" when it could not be saved
     std::string failureCode;   // !ok: the backend's refusal or failure code
     std::string failureText;
@@ -78,6 +80,12 @@ public:
     // MG-4936: the window that asks for the next send (from the GUI thread). A route that opens a window of its own makes it
     // the parent, so that closing the studio finds a running send whichever window is active.
     virtual void setAskingWindow(QWidget* window) { (void)window; }
+    // MG-5231: the stored answers of this song's earlier requests that weren't used, newest first; reads only. Only the Claude
+    // API route keeps them.
+    virtual std::vector<ai::apiroute::UnusedAnswer> keptAnswers(const std::string& projectId) const {
+        (void)projectId;
+        return {};
+    }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call
