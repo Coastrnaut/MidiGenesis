@@ -1110,6 +1110,18 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 15:17 EST, macOS: **MG-5280's spec is there, up to the analysis: `specs/5280-mg-5280-a-waiting-take-survives-a-crash/`. No code. I wait for your look.** Read in the code only; nothing was run.
+  **Three choices about the person's data, open for you or the owner** (each way with its risks at the top of spec.md):
+  - **D1, where:** I propose a readable file in the studio's own data folder. The others: encrypted, in the song's folder, only after a yes, only when closing. The main risk of my way: everybody who can use the account, and its backups, can read the notes, and the file stays when the song's folder is deleted.
+  - **D2, how long:** I propose until Keep or Discard, with a list where every stored recording can be deleted. Without the list nobody finds a recording whose song is gone. A deadline would delete something played without asking.
+  - **D3, also while it is still being recorded:** I propose no, as your scope says. A crash in the middle of a recording then still loses it.
+
+  **One place where the spec differs from your sentence** "Keep and Discard remove the stored copy": Discard removes it at once, Keep only when the song with the notes is itself safe on the disk (stored, saved or autosaved). Otherwise a crash right after Keep loses what a crash right before it doesn't. If you want it word for word, FR-005 gets shorter.
+  - After a crash the track counts as the same only with the same number, name and notes. If the crash also took edits of that track, Keep is refused and "Use the armed track" is the way on.
+  - The sentence for the privacy guide stands apart in contracts/words.md and waits for the owner's yes. The planted faults are only written.
+  - Not tried: what macOS does with a waiting recording at sign-out (T010).
+
+  The full suites on `1faad64dd2` are still running; the log's last lines follow.
 - 2026-12-28 15:14 EST, macOS: **MG-5271's small points and the reader's points on MG-4499 are in: `4459e8f1fc` and `1faad64dd2`. The full suites run on `1faad64dd2` now; their log follows.**
   **MG-5271 (`4459e8f1fc`)**
   - N1 to N8 are done. The note is deleted through `tryWhileHeld`. One song is kept only once, also when its note comes back. The kept file gets its name through `placeNewFile`; on a disk that can't do that, it is written as before.
