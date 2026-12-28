@@ -2805,6 +2805,20 @@ int studioMarkedOnThreadChild(const fs::path& folder) {
     waitForStop(folder);
     return 0;
 }
+// MG-5306 (F1): the holding thread couldn't start at the first mark: that studio stays unmarked, and the next mark tries again.
+int markRetryChild(const fs::path& folder) {
+    const auto runFiles = [&] {
+        std::size_t n = 0;
+        std::error_code ec;
+        for (fs::directory_iterator it(folder / "running", ec), end; !ec && it != end; it.increment(ec)) ++n;
+        return n;
+    };
+    failNextMarkThreadStartForTest();
+    markStudioRunning(folder);
+    if (runFiles() != 0) return 5;
+    markStudioRunning(folder);
+    return runFiles() == 1 ? 0 : 6;
+}
 int studioRunningChild(const fs::path& folder) {  // a studio that could still send, running until told
     markStudioRunning(folder);
     std::ofstream(folder / "running.flag") << "1";
@@ -3068,6 +3082,11 @@ void runningMarkCase() {
         const auto left = names(d / "running");
         EXPECT(left.count(ended) == 0 && left.count(live) == 1 && left.count("notes.txt") == 1 && left.size() == 3);  // and its own
     }
+    {  // F1 (edge case): a holding thread that couldn't start is tried again at the next mark; in a child, whose first mark it is
+        const fs::path d = freshDir("running_mark_retry");
+        const auto c = runChild({"mark_retry", pathToUtf8(d)});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 0);
+    }
 }
 
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
@@ -3125,6 +3144,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         return answerUnstoredStopChild(fs::path(argv[2]), argv[3]);
     } else if (which == "studio_running" && argc > 2) {
         return studioRunningChild(fs::path(argv[2]));
+    } else if (which == "mark_retry" && argc > 2) {  // MG-5306 F1
+        return markRetryChild(fs::path(argv[2]));
     } else if (which == "studio_marked_on_thread" && argc > 2) {  // MG-5306
         return studioMarkedOnThreadChild(fs::path(argv[2]));
     } else if (which == "running_mark") {

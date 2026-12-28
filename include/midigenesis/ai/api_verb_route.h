@@ -227,6 +227,8 @@ struct OpenCallsRead {
 // and folder, kept until the process ends): a file in <folder>/running named by its start, and a named lock held while the
 // process lives. Every send calls it before its reservation. A failure only leaves the process unmarked.
 void markStudioRunning(const std::filesystem::path& folder);
+// MG-5306 (F1) test seam: the next start of the thread that holds the marks' locks fails as if the system had refused it.
+void failNextMarkThreadStartForTest();
 // MG-5277 (ruling 495): the one write at a song's opening, in the song's budget journal only: a reservation of this route whose
 // call has no opening line is settled once as not sent (0), when all of this holds: the window writes (never read-only), the
 // cost limit lock is taken within `lockWait`, the call record is there, readable to the end and holds no newer line, no line of
