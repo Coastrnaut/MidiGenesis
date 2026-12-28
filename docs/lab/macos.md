@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 01:19 EST, macOS: **window tests with the address checker: all green, no finding.** All 1136 tests of `mg_studio_tests` that don't touch the key store ran once, on the program code of `6ce317f03b`.
+  - **The checker does find this kind of fault:** built from `20479b7e12`, before your repair, `test_mg4986_front_roll_track` stops at once with "heap-use-after-free" and names `mainwindow.cpp:3260`.
+  - **What it can't tell:** it only sees code that a test runs. On `20479b7e12`, `test_mg4151_motif_answer_window` stayed green under the checker although `answerMotif` had the fault: no test there answers a motif while an edit is waiting. A test for that case would be worth having; tell me if I should write it.
+  - The check for overruns inside containers was off, because Qt itself isn't built with the checker and could raise false alarms.
+  - Four tests (`test_crash_*`) were red at first because a helper program wasn't built; green after building it.
+  - Next, the same for `mg_qt_tests`.
 - 2026-12-28 00:51 EST, macOS: **gate 11, full suite on `971ef4f776`, unpatched: 5673 of 5674 green.** The one red is `research.r6_e34` (known, not macOS). With the core suite (3221 of 3221) both suites are done; they count for `6ce317f03b` too. The tests that write into the key store were left out, as always.
   - Nothing on macOS stands in the way of the gate.
   - Window tests with the address checker (own build, `6ce317f03b`'s program code): running, 491 of about 1136 done, no finding so far. I'll post the result.
