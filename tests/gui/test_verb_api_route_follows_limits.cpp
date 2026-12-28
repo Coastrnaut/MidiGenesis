@@ -8,9 +8,12 @@
 // Provider Studio, of the model in the Models panel, of the connection (configurationChanged) or of the settings by another
 // writer: the person's Send is refused with route.api.retired and the adapter gets 0 calls; the kept session is retired at
 // once on the first three.
+// MG-2576: a saved model that retires after the preview (the key check read a newer list, or its date passed, also while the
+// consent question is open) holds this session too: 0 calls, no call record, and the hold is said.
 #include "mg_test_main.h"
 #include <QTimer>
 #include <QDir>
+#include <QDirIterator>
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QSettings>
@@ -48,6 +51,8 @@
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/studioprefs.h"
@@ -324,6 +329,8 @@ private slots:
     void briefPartNamesTheSettingThatStopped();  // MG-4260 FR-032, reader HH 1
     void cancelledApiRequestSaysItWent();      // MG-4865
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
+    void retiredModelIsHeldAtEverySend_data();  // MG-2576 FR-001, FR-003, FR-009
+    void retiredModelIsHeldAtEverySend();
 };
 
 // US1, SC-001: the cap, each price, the output limit and the model (4 kinds, 8 values).
@@ -873,6 +880,68 @@ void TestVerbApiRouteFollowsLimits::windowOtherWriterRefusedAtSend() {
     storePrefs(st.ini(), lower);
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
     QVERIFY(st.session->retired());
+}
+
+namespace {
+// MOCK model list: one scripted page, no network.
+struct OneList : ai::ClaudeModelsPort {
+    std::string body;
+    ai::ModelsPageResponse fetchPage(const std::string&, const std::string&, const std::atomic<bool>&) override { return {{}, body}; }
+    bool isMock() const override { return true; }
+};
+struct ModelClock {  // the real time again after each case
+    ~ModelClock() { qt::setSavedModelClockForTests(std::nullopt); }
+};
+std::string modelList(const std::string& retiresAt) {
+    return R"({"data":[{"id":"claude-test-model","display_name":"Test","created_at":"2026-05-01T00:00:00Z","line":"opus","lifecycle":"active","retires_at":")" +
+           retiresAt + R"(","type":"model"}],"has_more":false,"first_id":"claude-test-model","last_id":"claude-test-model"})";
+}
+}  // namespace
+
+void TestVerbApiRouteFollowsLimits::retiredModelIsHeldAtEverySend_data() {
+    QTest::addColumn<QString>("when");
+    for (const char* c : {"key check", "date", "during the question", "write"}) QTest::newRow(c) << QString::fromLatin1(c);
+}
+
+void TestVerbApiRouteFollowsLimits::retiredModelIsHeldAtEverySend() {
+    QFETCH(QString, when);
+    ModelClock clock;
+    Studio st;
+    QVERIFY(st.open());
+    auto list = std::make_shared<OneList>();
+    st.conn->setModelsPortFactory([list] { return list; });
+    st.conn->noteClaudeAccepted();
+    const auto keyCheck = [&](const std::string& retiresAt) {  // the product's check of the key, which keeps the list that it reads
+        list->body = modelList(retiresAt);
+        return st.conn->claudeChecker()().ok;
+    };
+    if (when != "key check") QVERIFY(keyCheck("2031-03-01T00:00:00Z"));
+    const auto datePasses = [] { qt::setSavedModelClockForTests(ai::parseRfc3339("2031-03-02T00:00:00Z")); };
+    if (when == "during the question")
+        st.conn->setVerbApiConsentRunner([datePasses](const ar::Preview&, const QString&) { return datePasses(), true; });
+    QVERIFY(st.prepare());
+    if (when == "key check") QVERIFY(keyCheck("2026-06-01T00:00:00Z"));
+    if (when == "date" || when == "write") datePasses();
+    QString said;
+    if (when == "write") {
+        ProofEPanel* write = st.panel->proofE();
+        QVERIFY(write);
+        write->setSentence(QStringLiteral("a funk song at 100 BPM"));
+        QVERIFY2(write->prepareAiBrief(), qPrintable(write->statusText()));
+        QVERIFY(!write->confirmSend());
+        said = write->statusText();
+    } else {
+        QVERIFY(st.panel->confirmSend());
+        QVERIFY(QTest::qWaitFor([&] { return !st.panel->busy(); }, 10000));
+        said = st.panel->statusText();
+    }
+    QCOMPARE(st.adapter->calls(), 0);
+    QVERIFY2(said.contains(QLatin1String(ai::kSavedModelRetired)) && said.contains(QStringLiteral("Nothing was sent")) && said.contains(QStringLiteral("Connect again to choose a model.")), qPrintable(said));
+    QDirIterator records(st.d.path(), {QStringLiteral("calls.jsonl"), QStringLiteral("budget-journal.jsonl")}, QDir::Files, QDirIterator::Subdirectories);
+    QVERIFY2(!records.hasNext(), "a held send left a call record or a booking");
+    // The next click makes no new session on that model and says why.
+    QVERIFY(st.conn->buildVerbApiRoute().contains(QLatin1String(ai::kSavedModelRetired)));
+    QVERIFY(!st.conn->verbApiRoute());
 }
 
 // MG-4260 FR-032: a request of the AI panel runs, and the person changes a setting. A cap, a price, the model, the connection or

@@ -198,6 +198,33 @@ private slots:
                 if (pressable) QVERIFY2(!studioNote(s).isEmpty(), qPrintable(which + ": no notice"));
             }
         }
+        // Send after a real offer: the button is enabled, and the batch would go to the stand-in server on this computer
+        for (const bool halfTyped : {true, false}) {
+            StudioWindow s;
+            Start how = limited();
+            how.paidAddress = false;
+            s.open(how);
+            if (QTest::currentTestFailed()) return;
+            auto* page = s.w->providerStudio();
+            page->setBatchSave([](const ai::BatchRecord&) { return okStatus(); });
+            page->findChild<QPushButton*>("studioBatchOffer")->click();
+            auto* send = page->findChild<QPushButton*>("studioBatchSend");
+            auto* batchNote = page->findChild<QLabel*>("studioBatchNote");
+            QVERIFY2(send->isEnabled(), qPrintable("no offer: " + batchNote->text()));
+            const QString offer = batchNote->text();
+            const auto before = stored(s);
+            auto* field = find(s, kFields[2]);
+            const QString half = "0" + QString(field->locale().decimalPoint());
+            if (halfTyped) put(field, half);
+            send->click();
+            QCoreApplication::processEvents();
+            QCOMPARE(s.server.requests.size(), qsizetype(halfTyped ? 0 : 1));  // the finished limit is the control: it goes out once
+            if (!halfTyped) continue;
+            QCOMPARE(batchNote->text(), offer);
+            QCOMPARE(studioNote(s), n1(half, "Max cost", "5"));
+            QVERIFY(stored(s) == before);
+            QCOMPARE(valueOf(field), kOld);
+        }
         // two unfinished fields at one press: one line each, nothing goes ahead
         StudioWindow s;
         s.open(limited());
@@ -209,16 +236,17 @@ private slots:
         QCOMPARE(studioNote(s).split('\n').size(), 2);
     }
     void refusalIsNamed() {
-        for (const double old : {kOld, 0.0}) {
+        for (const double old : {kOld, 0.25, 0.0}) {
             StudioWindow s;
             s.open(limited(old));
             if (QTest::currentTestFailed()) return;
             auto* page = s.w->providerStudio();
+            QCOMPARE(note(s.w->models(), "providerLimitsRefused")->accessibleName(), note(page, "studioLimitsRefused")->accessibleName());
             auto* field = find(s, kFields[2]);
             field->setFocus();
             put(field, "-");
             end(field, End::Tab);
-            const QString value = old == 0 ? QStringLiteral("no limit") : field->locale().toString(old, 'f', 4);
+            const QString value = old == 0 ? QStringLiteral("no limit") : old == kOld ? QStringLiteral("5") : "0" + QString(field->locale().decimalPoint()) + "25";
             QCOMPARE(studioNote(s), n1("-", "Max cost", value));
             QCOMPARE(note(page, "studioLimitsRefused")->accessibleDescription(), n1("-", "Max cost", value));
             QCOMPARE(s.w->focusWidget(), static_cast<QWidget*>(field));

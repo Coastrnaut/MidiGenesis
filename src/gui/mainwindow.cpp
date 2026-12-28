@@ -3297,7 +3297,8 @@ Status MainWindow::generateFromExtension(const QString& id) {
     if (notes.value().empty()) return Status::fail("extension.empty", "the extension returned no valid notes for this range");
     // MG-3575: the extension's notes go beside the track's notes on a copy; nothing is erased and nothing is written
     // until the person accepts the proposal.
-    return keepSelectionProposal(edit::proposeExtensionInsert(doc_->comp(), doc_->revisionToken().toStdString(), trackId, a, b, notes.value()),
+    const std::string token = doc_->revisionToken().toStdString();  // first: a waiting edit becomes part of the base and replaces comp()
+    return keepSelectionProposal(edit::proposeExtensionInsert(doc_->comp(), token, trackId, a, b, notes.value()),
                                  tr("Extension %1 into selection").arg(id));
 }
 

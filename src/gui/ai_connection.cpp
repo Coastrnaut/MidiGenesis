@@ -320,7 +320,7 @@ void StudioAiConnection::askLocalLook(QWidget* parent, std::function<void(bool)>
         answered(localLookAsk_());
         return;
     }
-    const QString text = tr("Look for a local model on this computer (127.0.0.1 only)? Nothing is contacted until you choose Allow.");
+    const QString text = tr("Look for an AI model that runs on this computer? Only this computer is checked, and nothing is contacted until you choose Allow. Allow covers this look only.");
     auto* box = new QMessageBox(QMessageBox::Question, tr("Connect AI"), text, QMessageBox::NoButton, parent ? parent : window_.data());
     box->setObjectName(QStringLiteral("localLookQuestion"));
     box->setAccessibleName(text);
@@ -354,7 +354,7 @@ void StudioAiConnection::askSavedModelOnReopen() {
         const bool yes = box->clickedButton() == box->button(QMessageBox::Yes);
         if (check.state != mg::ai::ReopenState::RetiredOffer) return;
         if (answerSavedModelCheck(check, yes).ok()) return;
-        const QString text = tr("Your answer could not be saved. The saved Claude model is %1. Nothing was sent.").arg(providerSettings().claudeModel);
+        const QString text = tr("Your choice could not be saved, so the saved Claude model is still %1. Nothing was sent.").arg(providerSettings().claudeModel);
         auto* failed = new QMessageBox(QMessageBox::Warning, tr("Connect AI"), text, QMessageBox::Ok, window_.data());
         failed->setObjectName(QStringLiteral("savedModelNotSaved"));
         failed->setAccessibleName(text);
@@ -975,7 +975,8 @@ void StudioAiConnection::tellSendsAboutNewSettings() const {
 bool StudioAiConnection::retireStaleVerbApiRoute() {
     if (!verbApiRoute_) return false;
     const bool settings = !verbApiSettingsCurrent();
-    if (!settings && verbApiSongKey_ == openSongKey()) return false;  // MG-4260 FR-022: its calls go to the record of the song of then
+    const bool held = qt::savedModelRefusal(providerSettings()).has_value();  // MG-2576: the next Prepare names the retired model
+    if (!settings && !held && verbApiSongKey_ == openSongKey()) return false;  // MG-4260 FR-022: its calls go to the record of the song of then
     leaveVerbApiRoute();
     stopForbiddenVerbApiSends();
     if (settings) tellSendsAboutNewSettings();
@@ -1546,7 +1547,8 @@ void StudioAiConnection::installVerbApiRoute() {
                                 QMetaObject::invokeMethod(qApp, [self, sent = std::weak_ptr(session), reached] {  // the message keeps no session alive
                                     if (const auto s = sent.lock(); s && self && self->verbApiRoute_ == s) self->showPanelLimit(reached);  // not of a dropped session
                                 }, Qt::QueuedConnection);
-                            });
+                            },
+                            [file = settingsFile_] { return qt::savedModelRefusal(qt::loadProviderSettings(*openSettings(file))); });
 }
 
 }  // namespace mg::gui

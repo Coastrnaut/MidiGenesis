@@ -16,6 +16,8 @@
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
+#include <QDir>
+#include <QFile>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
@@ -194,6 +196,7 @@ private slots:
     void oldRoute();
     void entries();
     void asksBeforeTheLook();
+    void allowCoversOneLook();
 };
 
 // T012 (data): a connect through the studio's commit port keeps the provider's model list with the saved settings.
@@ -297,7 +300,7 @@ void TestMg2576RetiredModelStudio::datedModel() {
     QVERIFY(w);
     QMessageBox* q = retiredQuestion(w.get());
     QVERIFY2(q, "no warning although the model's date has passed");
-    QCOMPARE(q->text(), QStringLiteral("The saved Claude model claude-opus-dated was due to retire on 2031-03-01. Nothing was sent. Use claude-opus-next instead?"));
+    QCOMPARE(q->text(), QStringLiteral("The saved Claude model claude-opus-dated was due to retire on 2031-03-01, so it won't be used. Use claude-opus-next instead?"));
     q->button(QMessageBox::No)->click();
     QTest::qWait(50);
     QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
@@ -333,7 +336,7 @@ void TestMg2576RetiredModelStudio::answerNotSaved() {
     const QString text = said ? said->text() : QString();
     if (said) said->accept();
     QVERIFY(QFile::setPermissions(f.settingsFile(), before));
-    QCOMPARE(text, QStringLiteral("Your answer could not be saved. The saved Claude model is claude-opus-dated. Nothing was sent."));
+    QCOMPARE(text, QStringLiteral("Your choice could not be saved, so the saved Claude model is still claude-opus-dated. Nothing was sent."));
     QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
     QVERIFY2(qt::savedModelHold(f.load()).contains(kHeld), "the next step is not held although the answer was not saved");
 }
@@ -415,7 +418,8 @@ void TestMg2576RetiredModelStudio::asksBeforeTheLook() {
                 for (auto* b : w->findChildren<QMessageBox*>(QStringLiteral("localLookQuestion")))
                     if (b->isVisible()) box = b;
                 QVERIFY2(box, "the person is not asked before the look");
-                QVERIFY(box->text().contains(QStringLiteral("127.0.0.1")));
+                QCOMPARE(box->text(), QStringLiteral("Look for an AI model that runs on this computer? Only this computer is checked, and nothing is contacted until "
+                                                      "you choose Allow. Allow covers this look only."));
                 auto* allow = box->findChild<QPushButton*>(QStringLiteral("localLookAllow"));
                 auto* deny = box->findChild<QPushButton*>(QStringLiteral("localLookDeny"));
                 QVERIFY(allow && deny);
@@ -438,6 +442,76 @@ void TestMg2576RetiredModelStudio::asksBeforeTheLook() {
                             requireSetting ? " (ask setting on)" : "", static_cast<int>(answer), listener.connections);
                 closeDialogs();
             }
+}
+
+// What the question says: "Allow" is for this one look. Nothing is stored, a found model is offered before it is connected, and the next
+// look is asked for again; also with "Ask before contacting model servers on this computer" on.
+void TestMg2576RetiredModelStudio::allowCoversOneLook() {
+    for (const bool requireSetting : {false, true}) {
+        Folder f;
+        qt::ProviderSettings before;
+        before.loopbackConsent = requireSetting ? ai::LoopbackConsent::Require : ai::LoopbackConsent::Exempt;
+        f.save(before);
+        mgtest::MockHttpServer listener;
+        listener.body = R"({"models":[{"type":"llm","key":"test/mock-local","display_name":"Mock Local",
+            "loaded_instances":[{"id":"test/mock-local","config":{"context_length":32768}}]}]})";
+        auto w = f.open();
+        QVERIFY(w);
+        StudioAiConnection* c = findStudioAiConnection(w.get());
+        QVERIFY(c);
+        c->setDetectPorts({static_cast<int>(listener.server.serverPort())});
+        auto models = std::make_shared<ScriptedModels>();
+        c->setModelsPortFactory([models] { return models; });
+        auto* action = w->findChild<QAction*>(QStringLiteral("actionConnectAi"));
+        QVERIFY(action);
+        const auto stored = [&f] {
+            QSettings s(f.settingsFile(), QSettings::IniFormat);
+            QStringList all;
+            for (const QString& key : s.allKeys()) all << key + '=' + s.value(key).toStringList().join(',');
+            for (const QString& name : QDir(f.dir.path()).entryList({"*consent*"}, QDir::Files)) {
+                QFile file(f.dir.filePath(name));
+                all << name + ':' + (file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString());
+            }
+            return all;
+        };
+        const auto question = [&w]() -> QMessageBox* {
+            for (auto* b : w->findChildren<QMessageBox*>(QStringLiteral("localLookQuestion")))
+                if (b->isVisible()) return b;
+            return nullptr;
+        };
+        const QStringList settings = stored();
+
+        action->trigger();
+        QTRY_VERIFY(question());
+        question()->findChild<QPushButton*>(QStringLiteral("localLookAllow"))->click();
+        const auto offered = [&w] { auto* d = w->findChild<LocalModelOfferDialog*>(); return d && d->isVisible(); };
+        QTRY_VERIFY(offered());
+        QVERIFY(!listener.requests.isEmpty());
+        for (const QByteArray& r : listener.requests) QVERIFY2(r.startsWith("GET ") && r.contains("models"), r.constData());  // it lists, it runs nothing
+        const auto nothingKept = [&] {
+            QCOMPARE(stored(), settings);
+            QVERIFY(f.load().provider == qt::ProviderChoice::Offline && w->models()->loopbackConsentRequired() == requireSetting);
+            qt::ProviderSettings local;
+            local.provider = qt::ProviderChoice::LocalCompatible;
+            QVERIFY(w->consentStore().grantFor(qt::consentRequestFor(local)) == qt::ConsentScope::None);
+            QCOMPARE(f.prompts + f.chains.load() + models->calls.load(), 0);
+        };
+        nothingKept();
+        if (QTest::currentTestFailed()) return;
+        closeDialogs();
+        QTRY_VERIFY(!offered());
+        nothingKept();
+        if (QTest::currentTestFailed()) return;
+
+        const int looked = listener.connections;
+        action->trigger();
+        QTRY_VERIFY(question());  // asked again
+        QTest::qWait(400);
+        QCOMPARE(listener.connections, looked);
+        closeDialogs();
+        QCOMPARE(listener.connections, looked);
+        closeDialogs();
+    }
 }
 
 // T012: File > Connect AI runs the connect flow built from connectFlowSteps.

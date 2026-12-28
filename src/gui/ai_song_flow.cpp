@@ -217,7 +217,8 @@ void AiSongFlow::sayNotAsked(const LockInTheWay& lock) {
     fallbackReason_.clear();  // the built-in plan is no way round the lock
     fallbackShown_ = false;
     if (!lock.readable) {  // MG-4362
-        setStatus(tr("Not asked: %1. Nothing was sent.").arg(lock.why) + QLatin1Char(' ') + LockInTheWay::wayOut(tr("ask again")));
+        setStatus(tr("Not asked: the song's region locks can't be read, so nobody can tell what is protected. Nothing was sent. Remove those "
+                     "locks in the Region locks panel, or go back to a version whose locks can be read, then ask again."));
         return;
     }
     setStatus(tr("Not asked: a plan from this brief cannot keep what is locked in this song: %1. Nothing was sent. Unlock it and "
@@ -309,7 +310,8 @@ bool AiSongFlow::askForPlan() {
                 auto ticket = composer::saveForDispatchAndRecord(svc, branch(), b, "plan");  // MG-4806: no entry in History, no request
                 if (!ticket.ok()) {
                     setStep(composer::AiFlowStep::Brief);
-                    setStatus(tr("Nothing was asked: %1").arg(qs(ticket.error().message)));
+                    const bool full = ticket.error().code == "composer.history.full";  // MG-5256
+                    setStatus((full ? tr("Nothing was asked. %1") : tr("Nothing was asked: %1")).arg(qs(ticket.error().message)));
                     return false;
                 }
                 asked.briefHash = ticket.value().hash;

@@ -134,9 +134,9 @@ int reopenMode() {
     };
     const ReopenCheck past = withDate("2026-12-20T00:00:00Z", "");
     check(past.state == ReopenState::RetiredOffer && past.requestsSent == 0 &&
-              past.announcement == "The saved Claude model claude-opus-a was due to retire on 2026-12-20. Nothing was sent. Use claude-opus-b instead?",
+              past.announcement == "The saved Claude model claude-opus-a was due to retire on 2026-12-20, so it won't be used. Use claude-opus-b instead?",
           "passed date announced: " + past.announcement);
-    check(!nextNow(d).allowed && nextNow(d).message.find("was due to retire on 2026-12-20") != std::string::npos, "passed date holds the next step");
+    check(!nextNow(d).allowed && nextNow(d).message.find("was due to retire on 2026-12-20, so it isn't used. Nothing was sent. ") != std::string::npos, "passed date holds the next step");
     check(withDate("2026-12-20T00:00:00Z", "2026-12-24T23:59:59Z").offeredModel == "claude-opus-c", "a model whose own date has passed is not offered");
     for (const char* at : {"2026-12-25T00:00:00Z", "2027-06-01T00:00:00Z", "", "soon"})
         check(withDate(at, "").state == ReopenState::Current && nextNow(d).allowed, std::string("no warning for the date '") + at + "'");

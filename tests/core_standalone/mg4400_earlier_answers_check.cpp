@@ -83,7 +83,7 @@ std::string recordOnlyAfter(int writes, bool& listed) {
     auto v = vary(w, counted(sent, goodAnswers(), [&](int n) {
         if (n == 3) w.store.failCommitAfterForTest(writes);
     }), unfinished);
-    listed = unfinished && unfinished->listed;
+    listed = unfinished && unfinished->listed && unfinished->unstored.empty();  // MG-4448: not when an answer itself was not stored
     if (!listed) return {};
     T_CHECK(!v.ok() && v.error().code == "ctx.kept_unlisted");
     T_CHECK(has(v.error().message, "3 answers are stored and listed in Approvals") && unfinished->unstoredText.empty());

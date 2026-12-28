@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/schema.h"
 
@@ -117,11 +118,9 @@ Result<MigrationBackupManifest> readPublishedCopy(const fs::path& dir) {
     const auto size = fs::file_size(manifestPath, ec);
     if (ec) return RM::fail("ws.migration.missing", "the safety copy manifest is unreadable");
     if (size > kMaxMigrationManifestBytes) return RM::fail("ws.migration.manifest", "the safety copy manifest is too large");
-    std::ifstream in(manifestPath, std::ios::binary);
-    std::string text(static_cast<std::size_t>(size), '\0');
-    in.read(text.data(), static_cast<std::streamsize>(text.size()));
-    if (!in && !text.empty()) return RM::fail("ws.migration.missing", "the safety copy manifest is unreadable");
-    auto m = migrationManifestFromJson(text);
+    const auto text = platform::readLimited(manifestPath, kMaxMigrationManifestBytes);  // MG-5245: waits for a short hold
+    if (!text.ok()) return RM::fail("ws.migration.missing", "the safety copy manifest is unreadable");
+    auto m = migrationManifestFromJson(text.value());
     if (!m.ok()) return m.error();
     if (m.value().id != pathToUtf8(dir.filename())) return RM::fail("ws.migration.manifest", "the safety copy id does not match its folder");
     return m;

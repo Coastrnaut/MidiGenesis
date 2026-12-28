@@ -128,8 +128,9 @@ The person lets the resumed run go on to the end.
   the same short id but another role or summary is not the same change: both stay listed, each with its own id.
   This also holds when the new change can't be stored, and then also for a change with the same role and summary: the earlier one stays.
 - **FR-005**: When a resumed run that uses its AI model has reached every role, the list MUST hold only this run's changes, and
-  the earlier changes of each role that can use the AI model but worked offline in this run, for whatever reason (no answer, no usable answer,
-  no calls or tokens left). Such offline work MUST NOT replace an earlier change with other music.
+  the earlier changes of each role that can use the AI model but worked offline in this run, for whatever reason (for example no answer or no
+  usable answer). Such offline work MUST NOT replace an earlier change with other music. When no calls or output tokens are left, the resumed
+  run stops at that role instead (MG-4765, FR-018); every earlier change that this run hasn't given again MUST then stay listed (FR-004).
 - **FR-006**: Approving an earlier change MUST withdraw every other undecided change of the list, also those the resumed run gave again. Approving a
   change of the resumed run MUST withdraw the undecided earlier ones; its own others are handled as in a run without an interruption.
 - **FR-007**: The number of changes in the end text MUST include the earlier ones. While the run goes on, "stored so far" MUST count only what
@@ -137,14 +138,18 @@ The person lets the resumed run go on to the end.
 - **FR-008**: Listing, approving and rejecting MUST send nothing. When an answer couldn't be saved, the warning MUST NOT count the earlier changes, which are saved.
 - **FR-009**: Four new or changed texts, for the owner: the reason shown in the row of a withdrawn change ("made for the version before an
   approved change"); the question about a lost answer ("Turn *n* of *role* was sent, but its answer was not saved. It may already have
-  been charged. A change made from it may be in the list."); the refusal of FR-012 ("Not resumed: *n* change(s) of the last AI answer are not saved
-  in the song yet. Approve or reject them, or resume when the song can be saved. Nothing was sent.") and the reason of FR-011 ("the lead composer worked in this run, and such a run cannot be continued; its stored changes
+  been charged. A change made from it may already be waiting in the list of changes."); the refusal of FR-012 ("Not resumed: *n* changes of the last AI answer are not saved
+  in the song yet. Approve or reject them, or resume when the song can be saved. Nothing was sent.", for one change "1 change ... is not saved ... it") and the reason of FR-011 ("the lead composer worked in this run, and such a run cannot be continued; its stored changes
   stay listed").
 - **FR-010**: When an interrupted run used an AI model and no model can be used at Resume (consent not given, Offline, no key, an imported song that
   the person doesn't confirm), the run MUST NOT start. The list, the stored changes and the offer to resume stay as they are, and nothing is sent.
   The window says so with the text of MG-4765 that fits the cause.
 - **FR-011**: Resume MUST NOT be offered while a run goes on or waits for a decision, nor for a run with the lead composer. Nobody is asked about
-  such a run first.
+  such a run first. When the plan of one run waits and another run of the song shown was interrupted, the Resume button stays, but it starts
+  nothing: it only says which run's plan waits (MG-4765, FR-019). The reason that names the lead composer is for a run started from a plan. An
+  interrupted run started from a brief gives MG-4783's reason instead, which says that a new start is paid for again. That warning is still
+  missing for such a run that was cancelled, or whose session is closed or can't be read, for older records, and for a run from an approved
+  plan with the lead composer (MG-5263, later).
 - **FR-012**: Before Resume asks or changes anything, changes of the last answer that are not saved MUST be saved. If that fails, the run MUST NOT
   start, and the changes stay listed.
 - **FR-013**: A run that ended with an error, for example because the song couldn't store a change, MUST be offered for Resume like an

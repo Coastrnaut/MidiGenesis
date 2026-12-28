@@ -313,11 +313,15 @@ void saveKeptModelList(QSettings& s, const std::vector<mg::ai::ListedClaudeModel
     s.setValue(kClaudeKeptList, QString::fromStdString(mg::ai::keptModelsToJson(models).dump()));
 }
 
-QString savedModelHold(const ProviderSettings& p) {
-    if (p.provider != ProviderChoice::Claude) return {};
+std::optional<mg::Error> savedModelRefusal(const ProviderSettings& p) {
+    if (p.provider != ProviderChoice::Claude) return std::nullopt;
     const mg::ai::NextStepModel n = mg::ai::nextStepModel(savedConnectionOf(p), savedModelClock());
-    if (n.allowed) return {};
-    return QStringLiteral("%1 (%2)").arg(QString::fromStdString(n.message), QString::fromStdString(n.reason));
+    return n.allowed ? std::nullopt : std::optional<mg::Error>(mg::Error{n.reason, n.message});
+}
+
+QString savedModelHold(const ProviderSettings& p) {
+    const auto held = savedModelRefusal(p);
+    return held ? QStringLiteral("%1 (%2)").arg(QString::fromStdString(held->message), QString::fromStdString(held->code)) : QString();
 }
 
 mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {

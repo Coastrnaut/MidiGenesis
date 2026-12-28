@@ -7,8 +7,7 @@
 **Note**: `[x]` means an independent reader confirmed in a written report that the requirement is well written. It says
 nothing about the code. The builder's own view ticks no box here. Ticked: `closeout/judge-5234-spec.md` (outside reader,
 2026-12-27, read at 25dc32f67e) and, for CHK001, 003, 004, 006, 009, 010, 017 and 022, the same reader's
-`closeout/converge-5234.md` (read at 2307dab05e). The reader also accepted CHK015 there; FR-014 was added after that, so the
-box waits for a look at FR-014.
+`closeout/converge-5234.md` (read at 2307dab05e); CHK015 from the same file, "Last look at 8717bbf513", which covers FR-014.
 
 ## Requirement Completeness
 
@@ -36,7 +35,7 @@ box waits for a look at FR-014.
 
 - [x] CHK013 Can "unchanged" for the stand-in person's places be measured, reads included? [Measurability, Spec SC-001, research R5]
 - [x] CHK014 Is it required that the comparison itself is shown to see a change? [Acceptance Criteria, Spec FR-011]
-- [ ] CHK015 Does every functional requirement have a success criterion or an acceptance scenario? [Traceability]
+- [x] CHK015 Does every functional requirement have a success criterion or an acceptance scenario? [Traceability]
 
 ## Scenario and Edge Case Coverage
 

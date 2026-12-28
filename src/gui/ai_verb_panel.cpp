@@ -22,6 +22,7 @@
 #include "midigenesis/workspace/transcripts.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "brief_editor.h"
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/model_names.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -720,7 +721,7 @@ bool AiVerbPanel::confirmSend() {
         if (locks)
             if (const Status st = locks(); !st.ok()) return *stop ? stopped : st;
         const Status same = inWindowThread<Status>(closing, [this]() -> Status {
-            return headToken() == preparedToken_ ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
+            return takenAsUnchanged_ || headToken() == preparedToken_ ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
         }, stopped);
         return *stop ? stopped : same;
     };
@@ -802,6 +803,10 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         }
         if (r.failureCode == kLockedCode || r.failureCode == kNotStoredCode || r.failureCode == kSongChangedCode) {
             notSent(r.failureCode, r.failureText);  // MG-4740: refused at the last question before the send
+            return;
+        }
+        if (r.failureCode == ai::kSavedModelRetired) {  // MG-2576: the hold's own words; nothing was sent
+            setStatus(QStringLiteral("%1 (%2)").arg(q(r.failureText), q(r.failureCode)));
             return;
         }
         notUsed(tr("The AI call did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(r.failureCode), q(r.failureText)) + arrived);

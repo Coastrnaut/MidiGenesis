@@ -233,6 +233,8 @@ public:
     bool isPaused() const;
     bool requestInFlight() const;  // a request to an AI is under way
     bool runGoing() const;         // running, paused, or waiting for the decision about its plan
+    // MG-4765: another run of the song shown was interrupted while the plan of this one waits. Resume then says so.
+    bool resumeWaitsForPlan() const;
     bool endNotToldYet() const { return !endTold_ && !isRunning(); }  // the run's thread has ended; its result comes with updated()
     // The saved session the run belongs to; none for a run started in the Session tab.
     std::optional<ws::SessionId> runSession() const { return runSession_; }

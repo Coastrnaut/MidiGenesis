@@ -9,15 +9,16 @@
  "hardGatePassed": true,
  "melodyChordFit": [
   {
-   "chord_tone_time": 0.0,
+   "chord_tone_time": null,
    "in_scale_time": 1.0,
    "notes": 7,
    "range": [
     60,
     67
    ],
+   "reason": "no chord map",
    "role": "piano",
-   "strong_beat_chord_tones": 0.0,
+   "strong_beat_chord_tones": null,
    "track": "piano"
   }
  ],

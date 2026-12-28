@@ -45,8 +45,8 @@ struct NextStepModel {
     bool allowed = false;
     std::string model;
     std::string reason;  // kSavedModelRetired when held
-    // When held: the no-offer announcement of the reopen check ("The saved Claude model <id> is retired. Nothing was sent.
-    // Connect again to choose a model."), for the studio to show instead of sending (T011).
+    // When held, for the studio to show instead of sending (T011): "The saved Claude model <id> is retired. Nothing was sent.
+    // Connect again to choose a model."; with a passed date "... was due to retire on <date>, so it isn't used. Nothing was sent. ..."
     std::string message;
 };
 // Held while the kept list marks the saved model retired; otherwise the saved model (the old route included).

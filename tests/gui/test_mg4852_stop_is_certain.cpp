@@ -271,7 +271,7 @@ void TestMg4852StopIsCertain::waitForTheLockIsSaid() {
     const std::string mine = bytes(lock).toStdString();
     put(lock, "{");  // a damaged lock file, on every system
     valve->set(true);
-    const QString line = QStringLiteral("runner.lock can't be read. No song starts until it can.");
+    const QString line = QStringLiteral("runner.lock is damaged and can't be read. No song starts until it can.");
     QTRY_VERIFY2_WITH_TIMEOUT(shown().contains(line), qPrintable(shown()), 20000);
     QCOMPARE(valve->started.load(), going);
     valve->set(false);

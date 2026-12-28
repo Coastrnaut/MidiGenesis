@@ -127,6 +127,7 @@ private slots:
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
     void allAsksFirst();
     void keptAsksFirst();
+    void keptQuestionReadsWell();
     void nothingStoredNoQuestion();
     void changeWhileOpenAsksAgain();
     void allClearsTheKeptCount();
@@ -148,7 +149,7 @@ void TestMg4965TranscriptsAskFirst::allAsksFirst() {
         s.button("studioDeleteTranscripts")->click();
         QCOMPARE(person.asked.size(), 1);
         const QString q = person.asked.front();
-        QCOMPARE(q, QString("Delete all 3 transcripts? The music, its history, candidates and the audit records are kept."));
+        QCOMPARE(q, QString("Delete all 3 stored transcripts? MidiGenesis can't bring them back. The music, its history, candidates and the audit records are kept."));
         const QString note = s.page()->transcriptNoteText();
         if (a != Answer::Yes) {
             QVERIFY(s.files() == before);
@@ -182,9 +183,9 @@ void TestMg4965TranscriptsAskFirst::keptAsksFirst() {
         s.button("studioDeleteKeptTranscripts")->click();
         QCOMPARE(person.asked.size(), 1);
         const QString q = person.asked.front();
-        QVERIFY2(q.contains("deletes 2 transcript file(s) and shortens 1, removing 3 entr(y/ies)"), qPrintable(q));
-        QVERIFY2(q.contains(QString("dated %1 to %2").arg(s.day(20), s.day(10))), qPrintable(q));
-        QVERIFY2(q.contains(QDir::toNativeSeparators(s.dir)) && q.contains("Musical work is not touched"), qPrintable(q));
+        QCOMPARE(q, QString("Delete 3 kept transcript entries now? 2 files in %1 are deleted and 1 is shortened. The entries are dated %2 to %3. "
+                            "MidiGenesis can't bring them back. Musical work is not touched.")
+                        .arg(QDir::toNativeSeparators(s.dir), s.day(20), s.day(10)));
         const QSettings after = s.ini();
         if (a != Answer::Yes) {
             QVERIFY(s.files() == before);
@@ -199,6 +200,27 @@ void TestMg4965TranscriptsAskFirst::keptAsksFirst() {
         QCOMPARE(int(qt::TranscriptStore(s.dir, 365, qt::defaultPrivacyPolicy()).load("mixed").size()), 1);
         QCOMPARE(s.page()->keptTranscriptEntries(), 0);
         QCOMPARE(after.value("studio/transcriptRetentionConfirmedDays").toInt(), 7);
+    }
+}
+
+// The question stays a sentence when no file is shortened, none is deleted, or one entry goes.
+void TestMg4965TranscriptsAskFirst::keptQuestionReadsWell() {
+    for (const int what : {0, 1, 2}) {
+        Studio s;
+        s.retention(7, true);
+        s.entry("one", 10);
+        if (what == 0) s.entry("two", 20);
+        if (what == 1) s.entry("one", 1);
+        s.open();
+        Person person(Answer::No);
+        s.button("studioDeleteKeptTranscripts")->click();
+        QCOMPARE(person.asked.size(), 1);
+        const QString folder = QDir::toNativeSeparators(s.dir);
+        QCOMPARE(person.asked.front(),
+                 what == 0 ? QString("Delete 2 kept transcript entries now? 2 files in %1 are deleted. The entries are dated %2 to %3. MidiGenesis can't "
+                                     "bring them back. Musical work is not touched.").arg(folder, s.day(20), s.day(10))
+                           : QString("Delete 1 kept transcript entry now? 1 file in %1 is %2. The entry is dated %3. MidiGenesis can't bring it back. "
+                                     "Musical work is not touched.").arg(folder, what == 1 ? "shortened" : "deleted", s.day(10)));
     }
 }
 
@@ -234,8 +256,8 @@ void TestMg4965TranscriptsAskFirst::changeWhileOpenAsksAgain() {
         });
         s.button("studioDeleteTranscripts")->click();
         QCOMPARE(asked.size(), 2);
-        QVERIFY2(asked[0].contains("Delete all 1 transcripts?"), qPrintable(asked[0]));
-        QVERIFY2(asked[1].contains("Delete all 3 transcripts?"), qPrintable(asked[1]));
+        QVERIFY2(asked[0].contains("Delete all 1 stored transcripts?"), qPrintable(asked[0]));
+        QVERIFY2(asked[1].contains("Delete all 3 stored transcripts?"), qPrintable(asked[1]));
         QCOMPARE(s.sessions(), second ? QStringList{} : (QStringList{"expired", "late", "one"}));
     }
 }

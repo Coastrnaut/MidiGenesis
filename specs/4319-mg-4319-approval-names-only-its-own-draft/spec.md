@@ -120,5 +120,5 @@ A person reads the history and wants to know whether an approved version is the 
 - MG-4749 is joined first: it stores each answer of a resumed run as it arrives, and offers Resume only for the same song.
 - MG-4147 (passed) keeps its rule that every approval of a stored draft names it. Its spec folder is not changed.
 - The owner sees no new sentence in the window; the existing texts of MG-4399 say what isn't saved.
-- The text for the release notes: "`edited` in `studio revision show` and `studio history list` now speaks of the music only. Older approvals that
-  differ from their draft only in locks change from yes to no."
+- The text for the release notes: "`edited` in `studio revision show` and `studio history list` now looks at the music only: a lock alone no longer
+  counts as an edit. Older approvals that differ from their draft only in locks now show no instead of yes."

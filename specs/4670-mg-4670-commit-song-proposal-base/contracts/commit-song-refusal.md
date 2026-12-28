@@ -12,5 +12,6 @@ Inputs and the success answer are unchanged (MG-3757 contract). One refusal case
 | caller `base_revision` differs from the head | `ws.service.stale` (service) | nothing; proposal kept |
 | otherwise | success: new revision; proposal removed | one version |
 
-Message for the new case (owner wording, draft): `proposal <id> was prepared on <base token> but the song is at
-<head token>; prepare the change again with workspace.revise_song; nothing was stored`.
+Message for the new case (approved by the owner on 2026-12-27): `The song has changed since this change was prepared. Storing it would undo
+the newer changes, so nothing was stored. Read the song again and make the change on the current version (workspace.open_song, then
+workspace.revise_song). Change <id>, made on <base token>; the song is at <head token>.`

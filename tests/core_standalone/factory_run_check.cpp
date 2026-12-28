@@ -421,6 +421,13 @@ void stopFromAnotherReply(const fs::path& root, const Arm& arm) {
         };
         c.ends(c.run(), "factory.cap_usd", 4, 1);
     }
+    {  // the cell cap: song 2 waits for song 1 to be closed and is the last one that may be sent; song 3 never starts
+        StopRig c(root, "song-cap", arm);
+        c.approve();
+        c.o.capCells = 2;
+        c.ends(c.run(), "factory.cap", 4, 2);
+        check(readJson(c.attempt(2) / "record.json")["state"].asString() == "replied", "MG-5223 song-cap: song 2 is stored");
+    }
     {  // songs 1 and 2 are under way; song 2 ends while the usage after song 1's refusal is still being read
         StopRig c(root, "ends-during-reading", arm);
         c.approve();

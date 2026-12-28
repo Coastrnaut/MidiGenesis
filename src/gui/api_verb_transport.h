@@ -10,6 +10,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 
 #include "ai_verb_transport.h"
 #include "midigenesis/ai/api_verb_route.h"
@@ -28,8 +29,11 @@ public:
     // MG-4866: true when a request was refused because the cost limit has no room for it, false when one was sent; called on the
     // sending thread with the session that was asked, which may have been replaced since.
     using LimitReached = std::function<void(const std::shared_ptr<ai::apiroute::ApiVerbRoute>& session, bool reached)>;
+    // MG-2576: why the saved model may not be used now (it retired, also after the preview), else empty. Any thread; it reads the stored
+    // settings itself. Asked first at every send, and again as the last step before the request leaves.
+    using ModelHeld = std::function<std::optional<Error>()>;
     ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {}, CurrentRoute current = {},
-                          LimitReached limitReached = {});
+                          LimitReached limitReached = {}, ModelHeld modelHeld = {});
 
     // MG-4833: shows why the cost record doesn't count and asks whether to start a new one; true = the person said yes. GUI thread.
     // Empty: a modal question box.
@@ -41,7 +45,7 @@ public:
     std::int64_t waitBeforeSendMs() const override;
     bool keptInSongRecord() const override;
     bool replaced() const override;
-    VerbSendResult send(const ai::verbs::VerbRequest& request) override;
+    VerbSendResult send(const ai::verbs::VerbRequest& prepared) override;
     void cancel() override;
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
@@ -58,6 +62,7 @@ private:
     CostRecordRunner costRecordRunner_;
     CurrentRoute current_;
     LimitReached limitReached_;
+    ModelHeld modelHeld_;
     mutable std::mutex m_;
     std::string projectId_;
     std::string songTitle_;  // MG-4776
@@ -78,6 +83,6 @@ void showOpenCallsNotice(QWidget* parent, const std::string& text);
 // (cached state only, null when not built or not available); probe() builds it on the person's click.
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
                              std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner = {},
-                             ApiRouteVerbTransport::LimitReached limitReached = {});
+                             ApiRouteVerbTransport::LimitReached limitReached = {}, ApiRouteVerbTransport::ModelHeld modelHeld = {});
 
 }  // namespace mg::gui

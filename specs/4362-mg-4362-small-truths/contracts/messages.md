@@ -14,7 +14,8 @@
   (request hash mismatch, fingerprint version V)", and for the first record, when the run holds another output limit: "; it differs in its output limit (4096 recorded, 2048 now)".
 - US7, only when the region locks can't be read; WHY = "the region locks of this song cannot be read, so nobody can tell what is protected", OUT = "Remove them in the Region
   locks panel, or go back to a version whose locks can be read":
-  1. Question not asked: "Not asked: WHY. Nothing was sent. OUT, then ask again."
+  1. Question not asked: "Not asked: the song's region locks can't be read, so nobody can tell what is protected. Nothing was sent. Remove those locks in the Region locks
+     panel, or go back to a version whose locks can be read, then ask again."
   2. Approval: "Not approved: WHY. Nothing was started or sent, and the plan is kept. OUT, then approve again."
   3. Start from a brief or a plan: "Not started: WHY. Nothing was sent. OUT, then start again."; resuming: "Not resumed: WHY. Nothing was sent. OUT, then start again."
   4. Repair not asked for: "The model's plan was not valid, and it was not asked again: WHY. OUT, then ask again." and what was kept, as before.

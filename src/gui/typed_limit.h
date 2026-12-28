@@ -91,6 +91,14 @@ public:
         if (!box_->isGroupSeparatorShown()) s.remove(l.groupSeparator());
         return s;
     }
+    QString shortNumber() const {  // 5.0000 is said as 5, 0.2500 as 0.25
+        QString s = display();
+        const QString point = box_->locale().decimalPoint();
+        if (!s.contains(point)) return s;
+        while (s.endsWith(QLatin1Char('0'))) s.chop(1);
+        if (s.endsWith(point)) s.chop(point.size());
+        return s;
+    }
     double stored() const {
         if (const auto* d = qobject_cast<const QDoubleSpinBox*>(box_)) return d->value();
         if (const auto* n = qobject_cast<const QSpinBox*>(box_)) return n->value();
@@ -111,7 +119,7 @@ public:
         if (!unfinished()) return false;
         const QString typed = text();
         restore();
-        report_(box_, notTakenNotice(typed, label_, stored() == 0 ? QCoreApplication::translate("mg::gui::NoLimitField", "no limit") : display()));
+        report_(box_, notTakenNotice(typed, label_, stored() == 0 ? QCoreApplication::translate("mg::gui::NoLimitField", "no limit") : shortNumber()));
         if (keepFocus) QTimer::singleShot(0, box_, [b = box_] { b->setFocus(Qt::OtherFocusReason); });
         return true;
     }

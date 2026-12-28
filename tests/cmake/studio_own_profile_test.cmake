@@ -77,7 +77,7 @@ set(KNOWN_PLACES
 
 set(KEY_TEXT "\"[^\"]*Credential Manager")
 set(KNOWN_KEY_TEXTS
-    "src/gui/connect_claude_dialog.cpp|The key is kept only in"  # the consent sentence (FR-012: the owner decides on it)
+    "src/gui/connect_claude_dialog.cpp|The key is kept only in"  # the consent sentence: one text over several lines, in keyStoreWords
     "src/qt/credentials.cpp|cred."                 # what the Windows store itself says
     "src/qt/studio_profile.cpp|")                  # keyStoreWords
 
@@ -128,8 +128,9 @@ function(faults root out out_starts)
     set(files "")
     foreach(folder IN LISTS folders ITEMS "${root}/cmake" "${root}/tools" "${root}/scripts" "${root}/.github/workflows")
         if(IS_DIRECTORY "${folder}")
-            foreach(kind "*.cmake" "CMakeLists.txt" "*.cpp" "*.h" "*.yml" "*.sh" "*.ps1" "*.py" "*.lua")
-                file(GLOB_RECURSE more RELATIVE "${root}" "${folder}/${kind}")
+            # Endings, not "*." names: the tooling-portable check takes a name with a script's ending for a command.
+            foreach(kind ".cmake" "CMakeLists.txt" ".cpp" ".h" ".yml" ".sh" ".ps1" ".py" ".lua")
+                file(GLOB_RECURSE more RELATIVE "${root}" "${folder}/*${kind}")
                 list(APPEND files ${more})
             endforeach()
         elseif(EXISTS "${folder}")

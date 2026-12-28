@@ -891,7 +891,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
             a.cost.known = worst.known;
             a.cost.currency = worst.currency;
             a.cost.reason = "cost unknown: " + (r.model.empty() ? std::string("the answer named no model") : "no price for " + r.model.substr(0, 60) + ", which answered") +
-                            "; worst case charged; " + worst.reason;
+                            "; worst case counted; " + worst.reason;
         }
     } else if (!r.ok && r.failure.httpStatus >= 400 && keyRingCostWithoutUsage(r.failure) == KeyRingCost::Release) {
         a.cost = {true, 0, {}, "error response (HTTP " + std::to_string(r.failure.httpStatus) + "), no usage reported; assumed not billed"};

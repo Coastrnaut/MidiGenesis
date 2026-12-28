@@ -1155,7 +1155,10 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
 
 bool ProviderStudio::takeTypedLimits() {
     bool refused = false;  // every field is checked, so each unfinished one gets its own N1 line
-    for (NoLimitField* guard : limitGuards_) refused = (guard->refuse() | guard->takeClickRefusal()) || refused;
+    for (NoLimitField* guard : limitGuards_) {
+        const bool now = guard->refuse(), clicked = guard->takeClickRefusal();  // both are asked every time
+        refused = refused || now || clicked;
+    }
     if (refused) return false;
     for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
     return true;
@@ -1238,9 +1241,24 @@ QString ProviderStudio::deletionQuestion(bool all, int retentionDays) const {
     const auto plan = qt::TranscriptStore(transcriptDir_, all ? 0 : retentionDays, qt::defaultPrivacyPolicy())  // 0 days: every entry counts
                           .planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
     if (plan.filesDeleted + plan.filesShortened == 0) return {};
-    // Sentences the program already has: the transcripts window's for "all", the one for a changed setting for the kept ones.
-    return all ? tr("Delete all %1 transcripts? The music, its history, candidates and the audit records are kept.").arg(plan.entriesRemoved)
-               : retentionQuestion(retentionDays, plan);
+    if (all)
+        return tr("Delete all %1 stored transcripts? MidiGenesis can't bring them back. The music, its history, candidates and the audit "
+                  "records are kept.").arg(plan.entriesRemoved);
+    const QString folder = QDir::toNativeSeparators(transcriptDir_);
+    const auto files = [](int n) { return n == 1 ? tr("1 file") : tr("%1 files").arg(n); };
+    const auto are = [](int n) { return n == 1 ? tr("is") : tr("are"); };
+    const bool one = plan.entriesRemoved == 1;
+    const QString first = localDate(plan.oldestRemoved), last = localDate(plan.newestRemoved);
+    QString text = one ? tr("Delete 1 kept transcript entry now? ") : tr("Delete %1 kept transcript entries now? ").arg(plan.entriesRemoved);
+    if (plan.filesDeleted == 0) {
+        text += tr("%1 in %2 %3 shortened. ").arg(files(plan.filesShortened), folder, are(plan.filesShortened));
+    } else {
+        text += tr("%1 in %2 %3 deleted").arg(files(plan.filesDeleted), folder, are(plan.filesDeleted));
+        if (plan.filesShortened > 0) text += tr(" and %1 %2 shortened").arg(plan.filesShortened).arg(are(plan.filesShortened));
+        text += tr(". ");
+    }
+    text += (one ? tr("The entry is") : tr("The entries are")) + (first == last ? tr(" dated %1. ").arg(first) : tr(" dated %1 to %2. ").arg(first, last));
+    return text + (one ? tr("MidiGenesis can't bring it back. ") : tr("MidiGenesis can't bring them back. ")) + tr("Musical work is not touched.");
 }
 
 qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
