@@ -98,6 +98,10 @@ public:
     // request hasn't been sent.
     bool paidRequestRuns() const { return ask_ && !ask_->who.mock; }
     bool requestHeldBack() const { return inFlight_ && inFlight_->waitBeforeSendMs() > 0; }
+    // A question that waits for the provider's pause isn't recorded yet: closing gives it up, or it would leave while closing asks.
+    void cancelUnrecorded() {
+        if (held_) cancel();
+    }
     // MG-5292: the words of a plan's answer that the song could not store. In memory only, until the person deletes them or the next
     // request for a plan is recorded.
     const std::optional<AiAnswerBox::Answer>& unstoredAnswer() const { return unstoredAnswer_; }

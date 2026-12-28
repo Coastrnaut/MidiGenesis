@@ -15,7 +15,8 @@ What is new is only what follows from the code that came later (MG-4749, MG-4822
 - **A1, what counts as running** (adds to FR-013). The question comes while a plan request to a model that isn't a stand-in has left, or is about to
   be sent. A request that is held back because the provider asked for a wait (MG-4822) hasn't been sent and costs nothing: closing cancels it without
   this question, waits until its end is stored, and then goes on. When the request held back is the repair of a plan, that first plan has been
-  paid for: it stays kept with the attempt (MG-5293).
+  paid for: it stays kept with the attempt (MG-5293). A question that waits for the provider's pause and isn't recorded yet is cancelled as soon as
+  closing goes on, so that it can't leave while closing asks something else.
 - **A2, the request stays booked** (adds to FR-003). Stop MUST NOT settle, release or resend the request. The attempt ends as
   failed with the code of the stop, and its worst case stays booked, also after the song is opened again. Only when the end can't be stored does the
   attempt keep an unknown outcome.
@@ -58,6 +59,7 @@ None new. "The AI is still working", "Stop the request and close" and "Keep the 
 |---|---|
 | closingDuringThePlanRequest, keptOpenThePlanComes (exist there) | the question; keep open: the plan comes; Stop: 0 further requests, the studio closes by itself. Changed for a plan with errors: the attempt is failed, holds the first plan, 2 requests counted, 1 sent (today the case asks for 1 and "refused") |
 | waitingPlanRequestNotAsked | a request held back by the provider's wait; closing: no question, 0 requests, nothing charged, the end is stored |
+| pauseEndsWhileClosingAsks | the question for a plan waits for the provider's pause and isn't recorded; closing asks about an answer, or about unsaved changes, and the pause ends meanwhile: 0 requests, no attempt in the song |
 | waitingRepairKeepsFirstPlan | the repair is held back; closing: no question, 1 request sent in all; the song opened again: "Show refused plan" shows the first plan |
 | stoppedPlanStaysBooked | Stop while the request is out; the song opened again: the attempt is failed with the code of the stop, its worst case still counts, 0 further requests |
 | stoppedPlanNotStored | the answer arrives during the stop and the song can't be written: one question in all; the studio stays open, the box holds the whole answer |

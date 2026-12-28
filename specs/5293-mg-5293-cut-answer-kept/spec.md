@@ -141,6 +141,8 @@ A safety check refuses an answer that the person paid for. The person can read i
 - The person cancels while a role's answer comes in: what came is shown.
 - Another model gave a role's answer: it is shown. Its notes can also stand under "Refused AI answers", as today.
 - After "Continue offline" or a new plan request, "Show refused plan" opens the newest attempt only, as today. An older kept text stays in the song.
+- The program doesn't switch on the continuation of a cut-off plan (MG-1128). Whoever switches it on must first check the joined text of the parts
+  as a single part is checked, before a repair is recorded and before the plan is accepted.
 - An answer without words but with tool calls: the calls are shown with name and content (MG-5292 FR-005).
 - An answer without any words, or with private reasoning only: nothing is shown; the message and the code stay as today, for a plan and for a role.
 - A role that uses tools fails after some rounds: only the last answer is shown, the one that couldn't be used. The changes from the rounds before are
