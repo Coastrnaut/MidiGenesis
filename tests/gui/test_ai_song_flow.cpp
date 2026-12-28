@@ -197,14 +197,14 @@ struct Page {
     std::string song() { return toJson(doc().comp()).dump(); }
 };
 
-// MG-4871: while this lives, the song folder refuses the record of an approval (another program's rule in the song file).
+// MG-4871: while this lives, the song folder refuses one kind of record, else that of an approval (another program's rule in the song file).
 class NoApprovals {
 public:
-    explicit NoApprovals(const QString& song) {
+    explicit NoApprovals(const QString& song, const char* kind = orch::kLlmPlanAdoptedEvent) {
         db_ = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4871_other"));
         db_.setDatabaseName(QDir(song).filePath(QString::fromUtf8(ws::kDatabaseFileName)));
         ok = db_.open() && QSqlQuery(db_).exec(QStringLiteral("CREATE TRIGGER mg4871 BEFORE INSERT ON events WHEN NEW.kind = '%1' "
-                                                              "BEGIN SELECT RAISE(ABORT, 'full'); END").arg(QString::fromUtf8(orch::kLlmPlanAdoptedEvent)));
+                                                              "BEGIN SELECT RAISE(ABORT, 'full'); END").arg(QString::fromUtf8(kind)));
     }
     ~NoApprovals() {
         QSqlQuery(db_).exec(QStringLiteral("DROP TRIGGER IF EXISTS mg4871"));
@@ -285,6 +285,7 @@ private slots:
     void journalsRefuseWhileSavingFails();   // MG-4707 FR-003 (T008, T018, T019)
     void finishedOfflineRunIsNotOffered();   // MG-4871 FR-009 (outside reading S3)
     void runWithoutResumeNamesTheWay();      // MG-4871 (outside reading S4)
+    void repairWaitsWhileSavingFails();      // MG-4707 FR-002 (outside reading S1, S2)
 };
 
 void TestAiSongFlow::journey() {
@@ -1526,6 +1527,52 @@ void TestAiSongFlow::runWithoutResumeNamesTheWay() {
     QVERIFY2(!said.contains("resume it", Qt::CaseInsensitive) && !said.contains("Choose Resume"), qPrintable(said));
     QVERIFY(!p.flow->canStartGeneration());
     QCOMPARE(p.mock->calls(), asked);
+}
+
+// MG-4707 FR-002: the first answer is no valid plan and saving fails before the repair. The repair isn't sent and the words say so and
+// name a command that exists. When that end can't be stored either, a Cancel of the next question claims no request that has left.
+void TestAiSongFlow::repairWaitsWhileSavingFails() {
+    class NeverLeft : public ai::ScriptedModelProvider {
+    public:
+        NeverLeft() : ScriptedModelProvider("scripted-flow-mock", ai::localCompatibleCapabilities(false), {}) {}
+        ai::StructuredResponse send(const ai::StructuredRequest&) override {
+            held = true;
+            for (int i = 0; i < 2000 && !gone; ++i) QThread::msleep(5);
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
+        }
+        void cancel() override { gone = true; }
+        std::atomic<bool> held{false}, gone{false};
+    };
+    for (const bool stored : {true, false}) {
+        Page p(ownSong());
+        p.mock = mockProvider("MGL 1\nthis is not a plan\n");
+        QVERIFY(p.flow->askForPlan());
+        QThread::msleep(500);  // the answer ends; no event runs, so the window has not taken it
+        p.doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        {
+            std::optional<NoApprovals> full;
+            if (!stored) full.emplace(p.dir.filePath("locks.mgworkspace"), orch::kLlmPlanResultEvent);
+            QVERIFY(stored || full->ok);
+            p.flow->waitForIdle();
+            settle();
+        }
+        p.doc().saveTracker()->clearFailure();
+        QCOMPARE(p.mock->calls(), 1);
+        const QString said = p.flow->statusText();
+        if (stored)
+            QVERIFY2(said.contains("Edit > Retry save") && said.contains("then try again. The repair request was not sent. "), qPrintable(said));
+        else
+            QVERIFY2(said.startsWith("The answer could not be stored"), qPrintable(said));
+        auto waits = std::make_shared<NeverLeft>();
+        p.mock = waits;
+        const auto end = qScopeGuard([&] { waits->gone = true; });
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(waits->held.load(), 20000);
+        p.flow->cancel();
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY2(p.flow->statusText().startsWith("AI planning is not available: the plan request failed ("), qPrintable(p.flow->statusText()));
+    }
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

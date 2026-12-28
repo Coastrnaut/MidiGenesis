@@ -446,7 +446,9 @@ private slots:
         r.t += 5;
         const auto held = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
         QCOMPARE(QString::fromStdString(held.decision.code), QString("persistence.paused"));
-        QVERIFY(QString::fromStdString(held.decision.message).contains("call record could not be saved"));
+        const QString why = QString::fromStdString(held.decision.message);
+        QVERIFY2(why.contains("call record could not be saved") && why.contains(QDir::toNativeSeparators(folder)) && why.contains("no restart is needed"),
+                 qPrintable(why));
         QVERIFY(!held.started);
         QCOMPARE(r.route->programStarts(), 1);
         // The folder is fixed: the kept record is written first, then the send goes on.

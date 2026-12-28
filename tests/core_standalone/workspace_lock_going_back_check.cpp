@@ -113,9 +113,9 @@ int checkStaleUndo() {
     for (int i = 0; i < 2; ++i) {  // the same answer every time
         auto refusedUndo = s.back(before->undoTarget->str(), ChangeKind::Undo);
         CHECK(CODE(refusedUndo, "ws.service.locked"));
-        // research recheck: an unlock would be a new step, so Undo names History, not "unlock it first"
+        // research recheck: an unlock would be a new step, so Undo names Edit > Restore version, not "unlock it first"
         CHECK(refusedUndo.error().message.find("this step cannot be undone while it is locked") != std::string::npos);
-        CHECK(refusedUndo.error().message.find("restore the version you want from History") != std::string::npos);
+        CHECK(refusedUndo.error().message.find("choose Edit > Restore version...") != std::string::npos);
         auto after = s.svc.undoState("main");
         CHECK(after.ok() && after->undoTarget == before->undoTarget && after->redoTarget == before->redoTarget);
         CHECK(after->undoDepth == before->undoDepth && after->redoDepth == before->redoDepth);
