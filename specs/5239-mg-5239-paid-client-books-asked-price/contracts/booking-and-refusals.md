@@ -29,20 +29,22 @@ Whoever saves a key ring file holds it: `holdKeyRing`, change `ledger`, `saveKey
 |---|---|---|
 | `keyring.ledger_busy` | the lock wasn't free within 5 seconds (2 in the window) | "another program is using the key list; nothing was changed. Try again" |
 | `keyring.lock_failed` | the lock couldn't be made | "the lock of the key list could not be made on this computer; nothing was changed" |
-| `keyring.ledger_changed` | the file holds less than the run knew | "the key list is older than what this run has seen (a key or an amount is missing); it was left as it is" |
+| `keyring.ledger_changed` | the file holds less than the run knew | "the key list is older than what this program has seen (a key or an amount is missing); it was left as it is" |
 | `real.spend_lock` at the start | the money lock couldn't be made, before a key is read | "the lock that keeps two paid runs apart could not be made on this computer; no key was read and nothing was sent" |
 | `real.spend_lock` before a later request | the same, in the middle of a run | "the lock that keeps two paid runs apart could not be made on this computer; this request was not sent" |
 | `real.spend_lock` when records are compared or corrected | the same | "the lock that keeps two paid runs apart could not be made on this computer; nothing was changed or sent" |
 | `keyring.ledger_busy`, `keyring.lock_failed`, `keyring.ledger_changed` in a run, before a request | the same three cases | "Paid Claude work stopped: another program is using the key list. The run was stopped; this request was not sent." or "... the lock of the key list could not be made on this computer. ..." |
 | the same in a run, after an answer that cost more than was reserved | the amount can't be booked on the key | "Paid Claude work stopped: the cost of a request could not be recorded: another program is using the key list. 0.011306 USD are missing on key "k1"; the next paid run books them first. The run was stopped." |
-| the same in a run, when a key without credit is to be marked | the mark isn't written | "Paid Claude work stopped: that key "k1" has no credit left could not be recorded: another program is using the key list. The run was stopped." |
+| the same in a run, when a key without credit is to be marked | the mark isn't written | "Paid Claude work stopped: key "k1" has no credit left, and this could not be recorded: another program is using the key list. The run was stopped." |
 | the same in a run, after an answer that cost no more than was reserved | the reservation stays | "Paid Claude work stopped: the cost of a request could not be recorded: another program is using the key list. Its worst case stays reserved on key "k1". The run was stopped." |
 | `real.key_amount_missing` | a paid run starts and an earlier missing amount can't be booked | "0.011306 USD of an earlier answer are missing on key "k1" and can't be booked now: <reason>. No key was read and nothing was sent" |
 | `real.other_model` | a dearer model answered | "this run asked for claude-sonnet-5-5, and claude-opus-5-5 answered, which costs more. 0.020612 USD were booked for the answer. The answer is kept; the run was stopped" |
 | `real.other_model` | a model without a known price answered, or the answer names none | "this run asked for claude-sonnet-5-5, and claude-invented-9 answered (or: the answer names no model): cost unknown. 0.020612 USD were booked for the answer, at the highest known price or as reserved. The answer is kept; the run was stopped" |
 | `real.other_model`, the answer can't be used | the same cases, when a part of the answer is damaged or it broke off after its model's name | the same sentence with another end: "... The answer could not be used; the run was stopped" |
 | `real.other_model` for each later request | the run has stopped | "another model answered an earlier request of this run; this request was not sent" |
-| `budget.share_unreadable` | another share's spend file can't be read or holds a damaged line | "the spend file "r6-share-engineering.jsonl" of another share can't be read" (or "... holds a damaged line (line 3)") "; what it holds can't be counted. Nothing was sent" (in the middle of a run: "This request was not sent"; in `spend-total`: "ERROR: the spend file ..., so more may be spent") |
+| `budget.share_unreadable` | another share's spend file can't be read or holds a damaged line | "the spend file "r6-share-engineering.jsonl" of another share can't be read" (or "... holds a damaged line (line 3)") "; what it holds can't be counted. How to repair it: cli-backend-runbook.md, "A damaged spend file of another share". Nothing was sent" (in the middle of a run: "This request was not sent"; in `spend-total`: "ERROR: the spend file ..., so more may be spent") |
+| (no code) | a cheaper model answered; once in a run, and the run goes on | "real_validation: this run asked for claude-opus-5-5, and claude-sonnet-5-5 answered, which costs no more. The run goes on" |
+| (no code) | a paid run starts and books what an earlier answer lacks on its key | "real_validation: 0.250000 USD of an earlier answer were booked on key "k1"" |
 | (no code, as today) | the lock for one key ring run at a time couldn't be made | "blocked: the lock that lets only one key-ring run go at a time could not be made on this computer; nothing was sent" (or "nothing was changed", for a correction) |
 | `ws.pause.price` | "wait and try again" without today's price for a request that had one | "the price of this model isn't known now, so the request can't be reserved; the pause stays open" |
 
@@ -82,5 +84,5 @@ As in MG-4538's contract, with one change: `--preflight yes` without `--mock yes
 
 ## New and changed words for the owner
 
-- The sentences in the table of error codes. New with ruling 469: `real.other_model` (three), `real.key_amount_missing`, `budget.share_unreadable`, and the three of the key list in a run.
+- The sentences in the table of error codes. New with ruling 469: `real.other_model` (three), `real.key_amount_missing`, `budget.share_unreadable`, the three of the key list in a run, and the line about an earlier answer that is booked at a start. New with ruling 477: `real.other_model` for an answer that can't be used, the line about a cheaper model, the hint how to repair a damaged file, and better words for a key without credit and for an older key list.
 - Nothing else. No confirmation text names a number that this feature finds wrong.

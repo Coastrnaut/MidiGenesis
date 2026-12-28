@@ -119,6 +119,13 @@
 - [ ] T061 Run T059 and T060 on the commit with only the tests, together with T057; keep the red log
 - [ ] T062 [US2] Let src/ai/keys/key_ring.cpp say which key a request under way uses and what an answer costs above its reservation; write the fields in `WireGuard::send` and `ensureRing`, and read them in `sharesGate` in tests/tools/real_validation.cpp (FR-026, FR-027)
 
+## Phase 5f: What the outside comparison found besides (P2)
+
+- [ ] T063 [US2] Add to `moneyLock` in tests/qt/fs/fsc_records.cpp a whole run whose key list is taken after its first request: exit 3 (closes T016's open half)
+- [ ] T064 Check the better words in tests/ai/multikey/key_ring_file_check.cpp and tests/qt/fs/fsc_records.cpp, and the line about a cheaper model in tests/qt/test_real_validation_budget.cpp (FR-028, FR-031)
+- [ ] T065 Write these words in src/ai/keys/key_ring.cpp and tests/tools/real_validation.cpp, and "A damaged spend file of another share" in docs/lab/engineering/runs/cli-backend-runbook.md (FR-028, FR-031)
+- [ ] T066 Let quickstart.md name the lead's list of tests that only the gate runs
+
 ## Phase 6: Together
 
 - [ ] T029 Syntax check of every changed .cpp in the quick pool, after gate 10 has ended
