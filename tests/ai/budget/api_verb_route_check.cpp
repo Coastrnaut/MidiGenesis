@@ -2640,11 +2640,12 @@ void answersWithoutClosingLineCase() {
         }
         const OpenCallsRead read = newSongAnswersNotKept(d);
         EXPECT(read.answersNotKept.size() == 1 && read.answersNotKept[0].id == ids[0]);
-        // Join of gate 13: the request without a closing line is named at every opening of any song (ruling 450), not at the
-        // start; the refused one cost nothing.
+        // Join of gate 13: the requests without a closing line are named at every opening of any song (ruling 450), not at the
+        // start, in MG-4716's groups as for a stored song: the refused one cost nothing and is named as ended without a charge.
         EXPECT(read.calls.empty());
         const OpenCallsRead other = openCallsOf(d, "another-song");
-        EXPECT(other.calls.size() == 1 && other.calls[0].id == ids[1] && other.calls[0].group == OpenCallGroup::NoKnownOutcome && other.calls[0].noStoredSong);
+        EXPECT(other.calls.size() == 2 && other.calls[0].id == ids[1] && other.calls[0].group == OpenCallGroup::NoKnownOutcome && other.calls[0].noStoredSong);
+        if (other.calls.size() == 2) EXPECT(other.calls[1].id == ids[2] && other.calls[1].group == OpenCallGroup::NoCharge && other.calls[1].noStoredSong);
         EXPECT(other.answersNotKept.empty());  // the answer is named once, at the start
         const std::string text = reopenNoticeText(read);
         EXPECT(text.rfind("Claude API answers with no record that they were kept\n\nThese requests were made in the New song with AI window for a song that had no folder then. "
