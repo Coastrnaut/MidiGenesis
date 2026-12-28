@@ -1274,6 +1274,16 @@ stall alarm, and `status --json` gains `runner_live`. Only with no live runner d
 Unattended safeguards (MG-3675). Each lock take raises an ownership `epoch` in `runner.lock`; a stale claim is taken by a
 rename that only one runner can win, and the lock is read back before any send. A runner whose lock now names another
 owner sends nothing more, never heartbeats, removes or rewrites that lock, and stops (`factory.runner_superseded`, exit 5).
+
+A lock that another program holds open is no takeover (MG-5245). A song starts only when the lock was just read with this runner's name and was
+renewed less than 90 s ago. Otherwise no new song starts, the songs under way go on, and the runner tries again. After 5 s it says so
+(`lock_wait` and `lock_free` in `events.log`); after 120 s it stops with the file's name (`factory.lock_held`, exit 5). A lock
+that is gone stops the run at once (`factory.runner_lost`, exit 5). A song that was already booked waits in its place; when the wait is too
+long it isn't sent, and only `factory rerun --cell N` sends it later. The folder of an attempt is made in one step before its send: when it
+is there already, another runner has started that song, and it isn't sent again (`song_taken`). When `events.log` or a
+song's folder can't be read, nobody can tell whether the next song was started before; the run waits in the same way and then stops
+(`factory.log_unreadable`, exit 5). A held `consent.json` pauses the run (`consent.unreadable`); approve nothing again, start again.
+
 `consent` also records the CLI version, the program's sha256 and the time; before each CLI send the consent must still
 match the plan, the CLI version the route reports and the running program, and be younger than the age limit
 (`--consent-max-age-hours 1..168`, default 24), or the run pauses (`consent.stale` with the reason). After each CLI send the

@@ -59,7 +59,10 @@ struct Rig {
     Arm arm;
     std::vector<Cell> cells;
     std::atomic<std::int64_t> clock{kStart};
-    std::int64_t step = 20;
+    // MG-5245: seconds per look: few while songs start, so that the lock is no older than the few seconds that the looks really take; more
+    // while the run waits for a reset.
+    std::int64_t step = 5, waitStep = 15;
+    std::atomic<bool> waiting{false};
     std::function<void(std::int64_t)> onClock;  // sees every time
     std::function<std::optional<UsageReading>(int call)> figures;
     std::vector<std::int64_t> readAt;  // when each reading was asked for
@@ -88,7 +91,7 @@ struct Rig {
     }
     void approve() { check(writeConsent(run, planSha, clock, kTestProgramSha256).ok(), "consent recorded"); }
     std::int64_t tick() {
-        const std::int64_t t = clock += step;
+        const std::int64_t t = clock += waiting ? waitStep : step;
         if (onClock) onClock(t);
         return t;
     }
@@ -156,7 +159,10 @@ Result<RunResult> Rig::go(RunOptions o) {
     o.runDir = run;
     if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
     o.clock = [this] { return tick(); };
+    waiting = false;
     o.print = [this](const std::string& l) {
+        if (l.find("\"waiting\"") != std::string::npos) waiting = true;
+        if (l.find("\"resumed\"") != std::string::npos) waiting = false;
         {
             std::lock_guard<std::mutex> lock(m);
             printed.push_back(l);
@@ -649,6 +655,7 @@ void endings(const fs::path& root) {
 // have left: the message is about the songs that did leave. [planted: the number put in at the halt -> 8]
 void countedWhenAllEnded(const fs::path& root) {
     Rig r(root, "eight", 9);
+    r.step = 1;  // eight jobs look at the same time
     std::atomic<bool> full{false};
     std::atomic<int> going{0};
     r.figures = [&](int) -> std::optional<UsageReading> { return full ? r.reading(20, 96) : r.reading(20, 10); };
