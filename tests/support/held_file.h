@@ -2,6 +2,8 @@
 // one of another program does (Windows). On Linux and macOS an open file stops nothing; there only the time passes.
 #pragma once
 
+#include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -14,7 +16,7 @@
 
 namespace mg::test {
 
-enum class Shares { Everything, ReadWrite, Nothing };  // what the other program lets others do; Nothing: they can't even read
+enum class Shares { Everything, ReadWrite, Read, Nothing };  // what the other program lets others do; Nothing: they can't even read
 
 class HeldFile {
 public:
@@ -23,6 +25,7 @@ public:
 #ifdef _WIN32
         const DWORD share = shares == Shares::Everything ? FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
                             : shares == Shares::ReadWrite ? FILE_SHARE_READ | FILE_SHARE_WRITE
+                            : shares == Shares::Read      ? FILE_SHARE_READ
                                                           : 0;
         // The program under test may be using the file in this instant; a scanner would come back, too.
         for (int i = 0; i < 400 && handle_ == INVALID_HANDLE_VALUE; ++i) {
@@ -36,7 +39,7 @@ public:
         held_ = std::filesystem::exists(file);
 #endif
         thread_ = std::thread([this] {
-            std::this_thread::sleep_until(until_);
+            while (!released_ && Clock::now() < until_) std::this_thread::sleep_until((std::min)(until_, Clock::now() + std::chrono::milliseconds(5)));
 #ifdef _WIN32
             if (handle_ != INVALID_HANDLE_VALUE) CloseHandle(handle_);
 #endif
@@ -47,6 +50,10 @@ public:
     ~HeldFile() { wait(); }
     bool held() const { return held_; }             // false: the test itself failed
     Clock::time_point until() const { return until_; }  // the file is free from here on
+    void release() {  // earlier than planned
+        released_ = true;
+        wait();
+    }
     void wait() {
         if (thread_.joinable()) thread_.join();
     }
@@ -54,6 +61,7 @@ public:
 private:
     Clock::time_point until_;
     bool held_ = false;
+    std::atomic<bool> released_{false};
 #ifdef _WIN32
     HANDLE handle_ = INVALID_HANDLE_VALUE;
 #endif

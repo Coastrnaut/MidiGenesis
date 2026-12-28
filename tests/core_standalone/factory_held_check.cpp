@@ -101,6 +101,7 @@ struct Drill {
         o.jobs = jobs;
         o.heartbeatSeconds = heartbeatSeconds;
         o.control = std::move(control);
+        o.programSha256 = std::string(64, 'e');  // the approval names it (MG-4369: "unknown" never matches)
         o.clock = [this] { return clock.load(); };
         o.steadyClock = [this] { return steady.load(); };
         o.onWaiting = [this](const std::string& text) {
@@ -191,7 +192,10 @@ SendOutcome PlantedSender::send(const StructuredRequest& req, const fs::path&) {
         first = d_.wasBooked.insert(n).second;
     }
     if (first && d_.booked) d_.booked(n);
-    if (const auto told = lastLook ? lastLook() : std::nullopt) {  // as the Claude Code route right before its program starts
+    std::optional<Error> told;  // Offline and the last look, as the Claude Code route right before its program starts
+    if (d_.offline) told = Error{"provider.offline", "Offline is on"};
+    else if (lastLook) told = lastLook();
+    if (told) {
         SendOutcome refused;
         refused.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
         refused.reachedModel = false;
@@ -573,12 +577,12 @@ MG_TEST_MAIN(factory_held_check) {
             o.waitForReset = true;
             o.resetPollSeconds = 60;
             o.resetTickMs = 5;
+            o.clock = [&] { return d.clock += 2; };  // so that the time for the next reading comes
             o.usage = [&, usage = o.usage] {
                 if (++readings == 1) {
                     auto r = usage();
                     d.hold(d.lock(), Shares::Nothing, 800ms);
                     d.usagePercent = 10;
-                    d.clock += 100;
                     return r;
                 }
                 return usage();

@@ -56,15 +56,19 @@ bool waitFor(const std::function<bool()>& what, int limitMs = 60000) {
 QString record(const QString& run, int song) { return run + QStringLiteral("/cells/%1/attempt-1/record.json").arg(song, 3, 10, QLatin1Char('0')); }
 
 // The scanner: "record 1 1500" means: once song 1 has started, hold its record for 1.5 s. One hold after the other. "booked 1 8000":
-// while song 1 is being booked, hold the lock; the log, held for a second, keeps the song from starting before that.
+// while song 1 is being booked, hold the lock; the log, which nobody can write until then, keeps the song from starting before that.
 int scan(const QString& run, const QStringList& holds) {
+    std::printf("ready\n");
+    std::fflush(stdout);
     for (const QString& h : holds) {
         const QStringList part = h.split(' ');
         const int song = part[1].toInt();
         if (part[0] == "booked") {
+            if (!waitFor([&] { return read(run + "/events.log").contains("runner_start"); })) return 1;
+            mg::test::HeldFile log(pathOf(run + "/events.log"), mg::test::Shares::Read, 60000ms);
             if (!waitFor([&] { return QFileInfo::exists(QFileInfo(record(run, song)).absolutePath()); })) return 1;
-            mg::test::HeldFile log(pathOf(run + "/events.log"), mg::test::Shares::Nothing, 1000ms);
             mg::test::HeldFile lock(pathOf(run + "/runner.lock"), mg::test::Shares::Nothing, std::chrono::milliseconds(part[2].toInt()));
+            log.release();
             if (!log.held() || !lock.held()) return 1;
             continue;
         }
@@ -169,7 +173,10 @@ struct Batch {
         return {"factory", "run", "--arm", dir + "/arm.json", "--pool", dir + "/pool.json", "--run", run,
                 "--fake-claude", QStringLiteral(MG_FAKE_CLAUDE), "--auto-usage", "--jobs", "1"};
     }
-    void scanWhile(const QStringList& holds) { scanner.start(QCoreApplication::applicationFilePath(), QStringList{"factory_held_files", "scan", run} + holds); }
+    void scanWhile(const QStringList& holds) {
+        scanner.start(QCoreApplication::applicationFilePath(), QStringList{"factory_held_files", "scan", run} + holds);
+        ok(scanner.waitForReadyRead(30000), "the second program is ready");
+    }
     int songsSent() const { return read(count).trimmed().toInt(); }  // written by the stand-in itself at each start
 };
 
