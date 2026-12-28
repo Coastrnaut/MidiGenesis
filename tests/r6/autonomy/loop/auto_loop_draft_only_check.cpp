@@ -59,7 +59,12 @@ MG_TEST_MAIN_ARGS(r6_auto_loop_draft_only_check, int argc, char** argv) {
         // the person promotes afterwards: main changes only then
         const std::string main0 = w.mainToken();
         auto mainPerson = ws::DocumentBridge::attach(*w.song).take();
-        CHECK(w.autonomy->promote(w.session, mainPerson, TaskActor::user(), "accept the loop's draft").ok());
+        // MG-4704 FR-011: the loop's draft has places that may sound wrong, so it is held until the person accepts them.
+        PromotionSummary held;
+        auto first = w.autonomy->promote(w.session, mainPerson, TaskActor::user(), "accept the loop's draft", &held);
+        CHECK(!first.ok() && first.error().code == "ws.merge.semantic" && w.mainToken() == main0);
+        const auto shown = held.findingKeys;
+        CHECK(w.autonomy->promote(w.session, mainPerson, TaskActor::user(), "accept the loop's draft", &held, shown).ok());
         CHECK(w.mainToken() != main0);
     }
     std::vector<fs::path> scripts;

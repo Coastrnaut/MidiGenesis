@@ -94,6 +94,8 @@ struct PromotionSummary {
     // note changes kept out by a lock on main ("note:<id> (locked)"). Not empty: the promotion is stored with one parent.
     std::vector<std::string> leftOut;
     bool partial = false;
+    // MG-4704 FR-011: refused with ws.merge.semantic: every musical finding that holds the promotion, by key and in words.
+    std::vector<std::string> findingKeys, findingTexts;
 };
 // The person's merge of the session's draft head into main: one merge version (first parent = the main version the
 // bridge holds, second parent = draft head) with an MG-338 promote decision in the same transaction, then a
@@ -104,11 +106,13 @@ struct PromotionSummary {
 // items (kind, identity, reason) and writes nothing. Errors: orch.<area>.not_permitted, orch.<area>.candidate (bridge
 // not on main), ws.merge.conflicts, ws.merge.* (nothing, no_ancestor, locked), ws.service.* (stale main, noop),
 // ws.store.*.
+// MG-4704 FR-011: musical findings refuse with ws.merge.semantic unless the person accepted every one of them;
+// `acceptedFindings` holds the keys that the person was shown. A finding that is not among them still refuses.
 // Research sweep AC-1: the merge into main is stored, but the session's record of it could not be written.
 inline constexpr const char* kPromotedUnrecordedCode = "orch.collab.promoted_unrecorded";
 Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
                                   ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area,
-                                  PromotionSummary* summary = nullptr);
+                                  PromotionSummary* summary = nullptr, const std::vector<std::string>& acceptedFindings = {});
 
 class CollaborativeMode {
 public:
@@ -135,7 +139,7 @@ public:
                                          std::string rationale);
     // Errors: orch.collab.not_ready (a milestone not approved), promoteDraft errors.
     Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale,
-                                 PromotionSummary* summary = nullptr);
+                                 PromotionSummary* summary = nullptr, const std::vector<std::string>& acceptedFindings = {});
 
 private:
     ws::UtcTime now() const;

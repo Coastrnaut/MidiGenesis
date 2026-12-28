@@ -264,7 +264,12 @@ private slots:
         QCOMPARE(r.collab->promote(r.sid, *r.mainPerson, TaskActor::user(), "").error().code, std::string("ws.service.stale"));
         QVERIFY(r.mainPerson->refresh().ok());
         const auto mainHead = r.song->snapshot("main").take();
-        auto merged = r.collab->promote(r.sid, *r.mainPerson, TaskActor::user(), "ship it");
+        // MG-4704 FR-011: the draft has places that may sound wrong; it is held until the person accepts them.
+        PromotionSummary held;
+        QCOMPARE(r.collab->promote(r.sid, *r.mainPerson, TaskActor::user(), "ship it", &held).error().code, std::string("ws.merge.semantic"));
+        QCOMPARE(r.token("main"), mainHead.token.str());
+        const auto shown = held.findingKeys;
+        auto merged = r.collab->promote(r.sid, *r.mainPerson, TaskActor::user(), "ship it", &held, shown);
         QVERIFY2(merged.ok(), merged.ok() ? "" : merged.error().message.c_str());
         const auto after = r.song->snapshot("main").take();
         const auto draft = r.song->snapshot("draft-1").take();

@@ -106,12 +106,14 @@ void TestRoleToolOption::toolTurnsAreUsedAndKept() {
     auto* wsvc = doc.workspaceService();
     auto head = wsvc->snapshot("main");
     QVERIFY(head.ok());
-    auto tx = wsvc->store().write();
-    QVERIFY(tx.ok());
     const ws::UtcTime t = ws::utcNow();
     ws::WorkspaceSessionRecord s{ws::processIdGenerator().next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided,
                                  std::nullopt, "{}", ws::SessionStatus::Active, t, t};
-    QVERIFY(tx.value()->insertSession(s).ok() && tx.value()->commit().ok());
+    {  // let go at once: while a write is held, saving the song fails and a run waits (MG-4707)
+        auto tx = wsvc->store().write();
+        QVERIFY(tx.ok());
+        QVERIFY(tx.value()->insertSession(s).ok() && tx.value()->commit().ok());
+    }
     ComposerSessionService svc(&doc);
     svc.setDurableLoopSession(s.id);
     auto mock = std::make_shared<Counter>();

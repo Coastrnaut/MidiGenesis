@@ -45,6 +45,8 @@ public:
         promoteConfirm_ = std::move(c);
     }
     void setPromoter(Promoter p);
+    // MG-4704 FR-011: the promoter asks this when musical findings hold the draft; No is the default answer.
+    bool askFindings(const QStringList& findings);
     // MG-3940: with an items source, Resume first shows the resume choice (one thumbnail per resumable task, sized for
     // the available screen, a legend of the marks drawn). The screen source and the chooser are test seams (defaults:
     // the screen the bar is on, read once when the choice opens; exec() == Accepted).

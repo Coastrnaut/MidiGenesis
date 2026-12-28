@@ -334,7 +334,7 @@ private slots:
         const QString locked = dir.filePath("locked.mgworkspace");
         QVERIFY(storeOf(locked).add(plantedRecord(ai::BatchState::Saved, 'b')).ok());
         const QByteArray before = onlyRecord(locked);
-        Session reader(server, QString());
+        Session reader(server, dir.filePath("reader.mgworkspace"));  // a check at Claude needs a song folder (MG-4707, ruling 369)
         reader.ready();
         const int connections = server.connections;
         reader.studio->setSongFolder(locked, true);

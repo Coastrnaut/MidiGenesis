@@ -1017,10 +1017,14 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     // MG-833 (RP-178 F5-06): no billable work starts while saving the song fails (save before requests; MG-337 FR-007).
     // MG-4707 FR-009: a read-only song folder pauses it too (an answer could not be stored there).
     if (params_.useProvider && doc_ && !doc_->mayStartPaidWork()) {
-        setRefusal(doc_->criticalPersistenceAvailable()  // read-only: owner wording (MG-4707, draft)
-                       ? *doc_->paidWorkPause()
-                       : tr("Not started: saving the song is failing, so no AI request is sent until a save succeeds. Retry the save "
-                            "(File menu or the save status) and start again."));
+        // MG-4783: a song with damaged records opens read-only too; then the damage is the reason to name, with the file.
+        if (const QString damaged = resuming_ ? QString() : unreadableRecords(true); !damaged.isEmpty())
+            setStatus(damaged);
+        else
+            setRefusal(doc_->criticalPersistenceAvailable()  // read-only: owner wording (MG-4707, draft)
+                           ? *doc_->paidWorkPause()
+                           : tr("Not started: saving the song is failing, so no AI request is sent until a save succeeds. Retry the save "
+                                "(File menu or the save status) and start again."));
         emit updated();
         return false;
     }

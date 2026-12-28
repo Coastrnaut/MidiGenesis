@@ -39,11 +39,12 @@ struct World4704 {
         change(c);
         return b->edit(c, "edit " + branch).ok();
     }
-    Result<ModeDecision> promote(const std::string& rationale, PromotionSummary* summary, std::optional<ws::BranchId> branch = std::nullopt) {
+    Result<ModeDecision> promote(const std::string& rationale, PromotionSummary* summary, std::optional<ws::BranchId> branch = std::nullopt,
+                                 const std::vector<std::string>& accepted = {}) {
         auto view = sessions.load(sid).take();
         if (branch) view.record.branch = *branch;
         auto mainPerson = ws::DocumentBridge::attach(song).take();
-        return promoteDraft(song, ids, ws::UtcTime{1700000500000}, view, mainPerson, TaskActor::user(), rationale, "collab", summary);
+        return promoteDraft(song, ids, ws::UtcTime{1700000500000}, view, mainPerson, TaskActor::user(), rationale, "collab", summary, accepted);
     }
     std::size_t versions() { return song.history("main", 1000).take().size(); }
     std::optional<ws::DecisionRecord> decisionOf(const ws::RevisionId& rev) {
@@ -97,7 +98,7 @@ int checkFastForwardPromotion() {
 
 int checkSemanticHolds() {
     World4704 w;
-    CHECK(w.edit("draft-1", [](Composition& c) {  // a part in parallel fifths under the bass
+    const auto addFifths = [](Composition& c) {  // a part in parallel fifths over the bass
         Track t;
         t.id = c.allocateId();
         t.name = "Fifths";
@@ -109,7 +110,8 @@ int checkSemanticHolds() {
             t.notes.push_back(x);
         }
         c.tracks.push_back(t);
-    }));
+    };
+    CHECK(w.edit("draft-1", addFifths));
     {  // T018: a fast-forward with the same findings is held too
         const auto before = w.song.snapshot("main").take().revision.id;
         auto ff = w.promote("fifths", nullptr);
@@ -124,6 +126,26 @@ int checkSemanticHolds() {
     auto r = w.promote("fifths", nullptr);
     CHECK(!r.ok() && r.error().code == "ws.merge.semantic");  // FR-003
     CHECK(w.song.snapshot("main").take().revision.id == before && w.versions() == versions);
+    // FR-011: the summary names every finding; only a yes to all of them stores the draft, and the version says so.
+    PromotionSummary held;
+    CHECK(!w.promote("fifths", &held).ok());
+    CHECK(!held.findingKeys.empty() && held.findingKeys.size() == held.findingTexts.size());
+    auto some = held.findingKeys;
+    some.pop_back();
+    auto partly = w.promote("fifths", nullptr, std::nullopt, some);
+    CHECK(!partly.ok() && partly.error().code == "ws.merge.semantic");  // one finding that the person was not shown
+    CHECK(w.song.snapshot("main").take().revision.id == before && w.versions() == versions);
+    CHECK(w.promote("fifths", nullptr, std::nullopt, held.findingKeys).ok());
+    CHECK(w.versions() == versions + 1);
+    CHECK(w.song.snapshot("main").take().revision.scope.find("accept_semantic=" + std::to_string(held.findingKeys.size())) != std::string::npos);
+    // The same onto a main that has not moved: main equals the draft exactly.
+    World4704 u;
+    CHECK(u.edit("draft-1", addFifths));
+    PromotionSummary uh;
+    CHECK(!u.promote("fifths", &uh).ok() && !uh.findingKeys.empty());
+    CHECK(u.promote("fifths", &uh, std::nullopt, std::vector<std::string>(uh.findingKeys)).ok() && uh.fastForward);
+    CHECK(u.song.snapshot("main").take().revision.envelopeHash == u.song.snapshot("draft-1").take().revision.envelopeHash);
+    CHECK(u.song.snapshot("main").take().revision.scope.find("accept_semantic=") != std::string::npos);
     return 0;
 }
 

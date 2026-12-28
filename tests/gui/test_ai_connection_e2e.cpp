@@ -766,15 +766,25 @@ void TestAiConnectionE2e::sharedRouteWaitsWhileSavingFails() {
     auto* tracker = t.w->document()->saveTracker();
     QVERIFY(tracker);
     tracker->failed(Error{"ws.store.io", "planted save failure"});
-    const auto paused = t.ask();
+    // The way every AI action of the studio sends: through the connection's one-at-a-time provider, which asks right before the send.
+    const auto send = [&t] {
+        const auto c = t.conn->songConnection();
+        ai::StructuredRequest req;
+        req.content = mg::ai::SongContent::noSong();
+        req.model = c.model.toStdString();
+        req.maxTokens = 100;
+        req.turns.push_back(ai::ChatTurn{"user", "a plan please", {}, {}});
+        return c.provider ? c.provider->send(req) : ai::StructuredResponse{};
+    };
+    const auto paused = send();
     QVERIFY(!paused.ok);
     QCOMPARE(QString::fromStdString(paused.failure.code), QString::fromLatin1(qt::kPersistencePausedCode));
     QCOMPARE(t.claude->calls(), 0);
     tracker->clearFailure();  // a save succeeded
     QTest::qWait(50);
     QCOMPARE(t.claude->calls(), 0);  // nothing sent by itself
-    QString why;
-    QVERIFY2(t.ask(&why).ok, qPrintable(why));
+    const auto sent = send();
+    QVERIFY2(sent.ok, sent.failure.message.c_str());
     QCOMPARE(t.claude->calls(), 1);
 }
 

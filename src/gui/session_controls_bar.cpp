@@ -326,6 +326,17 @@ bool SessionControlsBar::promote() {
     return true;
 }
 
+// Owner wording, draft (MG-4704 FR-011).
+bool SessionControlsBar::askFindings(const QStringList& findings) {
+    constexpr qsizetype kShown = 12;  // the box must fit on the screen
+    QStringList shown = findings.mid(0, kShown);
+    if (findings.size() > kShown) shown << tr("and %1 more").arg(findings.size() - kShown);
+    const QString q = tr("With this draft, main gets %1 place(s) that may sound wrong and that it does not have now:\n\n%2\n\nPromote the draft anyway?")
+                          .arg(findings.size())
+                          .arg(shown.join(QLatin1Char('\n')));
+    return promoteConfirm_ && promoteConfirm_(q);
+}
+
 bool SessionControlsBar::start() {
     if (leftSong()) return false;
     if (runGoing()) return false;

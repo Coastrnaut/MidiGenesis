@@ -214,7 +214,7 @@ Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& s
 
 Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
                                   ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area,
-                                  PromotionSummary* summary) {
+                                  PromotionSummary* summary, const std::vector<std::string>& acceptedFindings) {
     if (auto s = checkPersonDecision(actor, rationale, area); !s.ok()) return s.error();
     if (closedStatus(view.record.status)) return fail("orch.session.closed", "the session is closed");
     if (mainPerson.head().branch.kind != ws::BranchKind::Main) return fail(code(area, "candidate"), "the merge is made on main");
@@ -250,6 +250,24 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
         return fail("ws.merge.conflicts", std::to_string(merge.conflicts.size()) + " conflict(s) between the draft and main since the draft started: " +
                                               items + "; resolve them with Edit > Merge from branch");
     }
+    // MG-4704 (T018, FR-011): musical findings hold a promotion, also one onto a main that has not moved, until the person accepted
+    // each of them. Nothing is stored before that.
+    const auto findings = ws::semanticFindings(merge);
+    const bool accepted = std::all_of(findings.begin(), findings.end(), [&](const ws::SemanticFinding& f) {
+        return std::find(acceptedFindings.begin(), acceptedFindings.end(), f.key) != acceptedFindings.end();
+    });
+    if (summary) summary->findingKeys.clear(), summary->findingTexts.clear();
+    if (!accepted) {
+        std::string keys;
+        for (std::size_t i = 0; i < findings.size() && i < 8; ++i) keys += (i ? ", " : "") + findings[i].key;
+        if (findings.size() > 8) keys += ", ...";
+        if (summary)
+            for (const auto& f : findings) {
+                summary->findingKeys.push_back(f.key);
+                summary->findingTexts.push_back(ws::semanticFindingText(f));
+            }
+        return fail("ws.merge.semantic", std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): " + keys);
+    }
     const ws::RevisionId before = mainPerson.head().revision.id;
     // Research sweep AC-1: the session's record of the promotion is written in the same transaction as main's new version
     // (with the Promote decision that version records), so a failed record leaves main unchanged and a retry is safe.
@@ -274,13 +292,6 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
     };
     Result<ws::CommitResult> c = fail("ws.service.merge", "not committed");
     if (fastForward) {
-        // MG-4704 (T018): semantic findings hold a fast-forward promotion as they hold every other merge (nothing stored).
-        if (const auto findings = ws::semanticFindings(staged0); !findings.empty()) {
-            std::string keys;
-            for (std::size_t i = 0; i < findings.size() && i < 8; ++i) keys += (i ? ", " : "") + findings[i].key;
-            if (findings.size() > 8) keys += ", ...";
-            return fail("ws.merge.semantic", std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): " + keys);
-        }
         // Main has not moved: main becomes exactly the draft, with the draft as second parent (unchanged).
         ws::ChangeRequest req;
         req.branch = mainPerson.head().branch.id.str();
@@ -288,14 +299,16 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
         req.proposed = draft.value().envelope;
         req.kind = ws::ChangeKind::Merge;
         req.reason = "promote draft " + draft.value().branch.name;
+        if (!findings.empty()) req.scope = "merge; accept_semantic=" + std::to_string(findings.size());  // as commitMerge records it
         req.mergeParents = {draft.value().revision.id};
         req.decision = ws::DecisionInput{ws::DecisionKind::Promote, std::nullopt, rationale};
         req.alsoInTransaction = record;
         c = song.commit(req, ws::Actor::user());
     } else {
-        // MG-4704: the shared merge commit, so semantic findings hold the promotion (ws.merge.semantic), a merge that leaves
+        // MG-4704: the shared merge commit: a merge that leaves
         // draft parts out is stored with one parent and the song remembers what it settled; the decision stays Promote.
         ws::MergeCommitOptions options;
+        options.acceptSemantic = !findings.empty();  // the person accepted every one of them (above)
         options.promoteRationale = rationale;
         options.alsoInTransaction = record;
         c = ws::commitMerge(mainPerson, merge, "promote draft " + draft.value().branch.name, options);
@@ -497,7 +510,7 @@ Result<ModeDecision> CollaborativeMode::decideMilestone(const ws::SessionId& ses
 }
 
 Result<ModeDecision> CollaborativeMode::promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor,
-                                                std::string rationale, PromotionSummary* summary) {
+                                                std::string rationale, PromotionSummary* summary, const std::vector<std::string>& acceptedFindings) {
     if (auto s = checkPersonDecision(actor, rationale, "collab"); !s.ok()) return s.error();
     auto view = collaborative(session);
     if (!view.ok()) return view.error();
@@ -513,7 +526,7 @@ Result<ModeDecision> CollaborativeMode::promote(const ws::SessionId& session, ws
             if (mv.state != MilestoneState::Approved)
                 return fail("orch.collab.not_ready", "milestone '" + mv.milestone.name + "' is not approved; main stays unchanged");
     }
-    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "collab", summary);
+    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "collab", summary, acceptedFindings);
 }
 
 }  // namespace mg::orch

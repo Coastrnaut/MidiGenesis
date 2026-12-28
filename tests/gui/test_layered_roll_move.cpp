@@ -75,7 +75,10 @@ struct Rig {
 int undoSteps(gui::StudioDocument& doc) {
     int n = 0;
     while (doc.canUndo()) {
+        const QString at = doc.displayToken();
+        const std::string before = toJson(doc.comp()).dump();
         doc.undo();
+        if (doc.displayToken() == at && toJson(doc.comp()).dump() == before) break;  // MG-4688: refused, it would change locked notes
         ++n;
     }
     for (int i = 0; i < n; ++i) doc.redo();

@@ -511,6 +511,60 @@ private slots:
         QCOMPARE(lastVelocity(w.document()->comp()), 41);
     }
 
+    // MG-4704 FR-011: a draft with places that may sound wrong is held until the person says yes to them in Run controls. No keeps
+    // main as it is; yes takes the whole draft. A yes to the first question alone is not enough.
+    void promoteAsksAboutMusicalFindings() {
+        QTemporaryDir d;
+        MainWindow w(opts(d, true, 0));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(storeSong(w));
+        auto& song = *w.document()->workspaceService();
+        QVERIFY(song.createBranch("draft-auto", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        orch::SessionService sessions(song.store());
+        QVERIFY(mgtest::createModeSession(sessions, ws::SessionMode::Autonomous, "draft-auto").ok());
+        {
+            auto draft = ws::DocumentBridge::attach(song, "draft-auto");
+            QVERIFY(draft.ok());
+            Composition c = draft->score();
+            Track t;  // parallel fifths over the bass
+            t.id = c.allocateId();
+            t.name = "Fifths";
+            t.channel = 1;
+            for (Note n : c.tracks[0].notes) {
+                n.id = c.allocateId();
+                n.pitch += 7;
+                t.notes.push_back(n);
+            }
+            c.tracks.push_back(t);
+            QVERIFY(draft->edit(c, "fifths").ok());
+        }
+        const std::string before = song.snapshot("main")->token.str();
+        QTabWidget* tabs = composerTabs(w);
+        QVERIFY(showTab(tabs, "run_controls"));
+        auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
+        QVERIFY(bar);
+        auto* promote = bar->findChild<QPushButton*>("sessionPromote");
+        QVERIFY(promote && promote->isEnabled());
+        QStringList asked;
+        bool takeAnyway = false;
+        bar->setConfirmer([&](const QString& q) {
+            asked << q;
+            return asked.size() % 2 == 1 || takeAnyway;  // the first question of a press: yes
+        });
+        promote->click();
+        QCOMPARE(asked.size(), 2);
+        QVERIFY2(asked[1].contains("may sound wrong") && asked[1].contains("Parallel fifths between"), qPrintable(asked[1]));
+        QVERIFY2(!asked[1].contains("semantic"), qPrintable(asked[1]));  // plain words, no internal keys
+        QVERIFY2(bar->statusText().startsWith("Not promoted: ") && bar->statusText().endsWith("Main is unchanged."), qPrintable(bar->statusText()));
+        QCOMPARE(QString::fromStdString(song.snapshot("main")->token.str()), QString::fromStdString(before));
+        takeAnyway = true;
+        promote->click();
+        QCOMPARE(asked.size(), 4);
+        QVERIFY2(bar->statusText().startsWith("Promoted: "), qPrintable(bar->statusText()));
+        QCOMPARE(json(song.snapshot("main")->envelope.score), json(song.snapshot("draft-auto")->envelope.score));
+    }
+
     // Candidate decisions, Accept part with an edit not yet stored: the edit is stored first, the accept (previewed on
     // the stored song) is refused as stale instead of the edit being stored over the accepted part; preview again and
     // accept: the song has both.

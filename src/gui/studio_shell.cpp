@@ -1492,7 +1492,7 @@ void StudioShell::consolidateDocks() {
                         }, Qt::QueuedConnection);
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
-                        b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {
+                        b->setPromoter([this, &s, b](const ws::SessionId& sid) -> Result<QString> {
                             // MG-4132 FR-007: the merge writes main, so an edit made just before is stored first
                             if (const QString why = storePendingEdits(); !why.isEmpty())
                                 return Error{"ws.edits.unsaved", why.toStdString() + " Nothing was promoted."};
@@ -1506,19 +1506,26 @@ void StudioShell::consolidateDocks() {
                             const std::string why = "promoted by the person in Run controls";
                             Result<orch::ModeDecision> r = Error{"orch.session.mode", "not promoted"};
                             orch::PromotionSummary merged;  // MG-834: the draft is merged into main (three-way)
-                            if (mode == ws::SessionMode::Autonomous) {
-                                orch::AutonomousMode autonomy(s.song, s.sessions, s.journal);
-                                r = autonomy.promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged);
-                            } else {
-                                orch::CollaborativeMode collaborative(s.song, s.sessions);
-                                r = collaborative.promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged);
+                            const auto promote = [&](const std::vector<std::string>& accepted) -> Result<orch::ModeDecision> {
+                                if (mode == ws::SessionMode::Autonomous)
+                                    return orch::AutonomousMode(s.song, s.sessions, s.journal)
+                                        .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
+                                return orch::CollaborativeMode(s.song, s.sessions)
+                                    .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
+                            };
+                            r = promote({});
+                            // MG-4704 FR-011: musical findings hold the draft until the person says yes to exactly these.
+                            if (!r.ok() && r.error().code == "ws.merge.semantic") {
+                                const auto keys = merged.findingKeys;
+                                QStringList found;
+                                for (const auto& t : merged.findingTexts) found << QString::fromStdString(t);
+                                if (!b->askFindings(found))
+                                    return Error{r.error().code, "you kept main as it is because of the places that may sound wrong"};
+                                r = promote(keys);
+                                if (!r.ok() && r.error().code == "ws.merge.semantic")
+                                    return Error{r.error().code, "the draft or main changed meanwhile, so other places may sound wrong now; promote again to see them"};
                             }
-                            if (!r.ok()) {
-                                // MG-4704 (owner wording, draft): semantic findings hold a promotion; say where to review them.
-                                if (r.error().code == "ws.merge.semantic")
-                                    return Error{r.error().code, r.error().message + "; review them in Edit > Merge from branch"};
-                                return r.error();
-                            }
+                            if (!r.ok()) return r.error();
                             followStoredSong();
                             auto draft = s.song.snapshot(view.value().record.branch.str());
                             const QString name = QString::fromStdString(draft.ok() ? draft.value().branch.name : view.value().record.branch.str());

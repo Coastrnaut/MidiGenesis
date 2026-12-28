@@ -277,11 +277,11 @@ Result<ModeDecision> AutonomousMode::decidePatch(const ws::SessionId& session, w
 }
 
 Result<ModeDecision> AutonomousMode::promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor,
-                                             std::string rationale, PromotionSummary* summary) {
+                                             std::string rationale, PromotionSummary* summary, const std::vector<std::string>& acceptedFindings) {
     if (auto s = checkPersonDecision(actor, rationale, "auto"); !s.ok()) return s.error();
     auto view = autonomous(session);
     if (!view.ok()) return view.error();
-    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "auto", summary);
+    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "auto", summary, acceptedFindings);
 }
 
 Result<AutonomousStatus> AutonomousMode::status(const ws::SessionId& session) {
