@@ -15,4 +15,21 @@
 | Reading, store not readable | `cred.read_failed` | `this computer's key store can't be read right now, so it is not known whether a Claude key is stored; try again later (REASON)` |
 | AI settings, and the key test (`key.unreadable`) | | `This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read.` |
 
+**"May still be stored":** the text for the new key says "may" in both cases: when the store still shows a key after the delete, and when it can't say. There is no
+text with "is stored", because the store has just refused a request, and the next step is the same in both cases.
+
+**Next steps:** three texts name none: "saving the permission to contact Claude failed", "this computer's key store can't be read right now, so an earlier key could be
+lost" and the text in the AI settings about a store that can't be read. After the first two the message also says "Nothing was changed.", so the person can press Connect
+again; the third says until when nothing is sent. Whether they should say so in words is open.
+
+**Compared with the neighbours:**
+
+| Situation | Here (the single Claude key) | MG-4683 (key ring) | MG-4823 (removing the single key) |
+|---|---|---|---|
+| The store can't say what is stored | "this computer's key store can't be read right now, so ..." | "the key store could not say whether a key is already stored under "k1"; unlock the key store and try again" | leaves this case to this feature |
+| Nothing is stored | "No Claude key is stored." with MG-4823's ending | no notice | "No Claude key is stored. " and its ending |
+| A new key can't be taken back | "could not be deleted and may still be stored; remove the stored key in the AI settings" | "is stored but has no entry in the ring, because it could not be deleted again; ..."; "may still be stored" when the store can't say | does not come up |
+
+The words differ because the ring has labels and commands and the single key has a page. No two of them say opposite things about the same situation.
+
 When everything was put back, the text is as before and says "Nothing was changed." The two texts about the permission are consent texts: they need the owner's yes.

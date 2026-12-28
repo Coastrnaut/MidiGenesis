@@ -190,10 +190,13 @@ or refused, the table shows the ring as it is now.
 
 ### Owner texts (wait for the owner's yes)
 
-1. The two sentences of MG-5239 (contracts/booking-and-refusals.md) for a busy lock and for a lock that can't be made; from inside another change:
+1. Busy lock: `another program is using the key list; nothing was changed. Try again`. A lock that can't be made:
+   `the lock of the key list could not be made on this computer; nothing was changed`. Both are MG-5239's words. From inside another change:
    `the key ring is already being changed by this program; nothing was changed`
 2. `...; the key you gave was not stored` (added to the reason of a refused add)
-3. `the change would lower recorded spend or bring back a removed key; nothing was changed`
+3. `the change would lower recorded spend or bring back a removed key; nothing was changed`. The same text stands for every loss that this guard finds: also
+   a key or an entry of the rollover log that would be missing, and a reservation that would get smaller without a booking. Only a fault in the program can
+   cause one of these, so the person has no separate step for each
 4. `the change would leave the key ring invalid; nothing was changed`
 5. `...; the new key-ring record is in place. Check it with studio keys list`
 6. `the credential of "k1" is stored but has no entry in the ring, because it could not be deleted again; add "k1" again and then remove it`

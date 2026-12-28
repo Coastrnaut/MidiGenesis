@@ -31,3 +31,13 @@ are shown or changed. If you did not start a test, remove MIDIGENESIS_KEYRING_TE
 | `real.windows_credential_store` | the only test of the real Windows stores; label `real_credential_store`, lock `windows-credential-store` |
 | `real.windows_credential_store_clean` | its clean-up step (CTest fixture), same label; removes entries of ended runs |
 | `build.tests_off_real_store` | no other test source names a Windows credential call or opens the real Windows store; the two above start nothing outside the gate and CI |
+
+## What `build.tests_off_real_store` looks for in a test source
+
+- a call of `CredRead`, `CredWrite`, `CredDelete` or `CredEnumerate`, with any ending, or the header `wincred.h`;
+- `makeWindowsCredentialApi`, the real Windows calls behind the store;
+- `makePlatformCredentialStore`, the computer's default store;
+- `WindowsCredentialStore` created with nothing given to it (`()`, `{}` or a variable without arguments): that is "without a stand-in";
+- the setting `MIDIGENESIS_KEYRING_TEST_REAL_STORE`.
+
+The allowed lines are written out in the check, each with its file. Any other line, also in the same file, fails.

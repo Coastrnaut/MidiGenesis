@@ -184,7 +184,9 @@ A person removes a key and one of the two steps fails.
   64 labels for each key; when none of them is free, the import MUST be refused with `keyring.no_free_label` and change nothing.
 - **FR-004**: When exactly the given key is already stored under the label, the entry MUST be made without writing to the store,
   and the person MUST be told. `keys import` MUST prefer such a label for that key.
-- **FR-005**: When the store cannot say whether a label is in use, nothing MUST be stored or changed; the message says so.
+- **FR-005**: When the store cannot say whether a label is in use, nothing MUST be stored or changed; the message says so. This holds for `keys add`,
+  the panel and `keys import`. An import with `--dry-run` asks the store the same questions and MUST end with the same refusal, not with a list of labels
+  that may not be free.
 - **FR-006**: Asking and storing MUST be one step for all MidiGenesis programs in the person's sign-in session, whichever record they use. A
   removal takes the same turn. A program
   that cannot take its turn within 5 seconds MUST refuse.
@@ -233,7 +235,8 @@ New wording a person can see:
    - `"k1" is listed in the ring with the key that was already stored before`
    - `"k1" is listed in the ring, but the key stored under it is not yours, or could not be compared with it; do not delete that key`
    - `"k1" is listed in the ring, but the key store could not say whether its key is stored; check studio keys list before you remove it`
-8. `a key with the label "k1" is or was in the ring, and some key stores do not tell upper and lower case apart; choose another label`
+8. `a key with the label "k1" is or was in the ring, and some key stores do not tell upper and lower case apart; choose another label`,
+   followed by `; the key you gave was not stored`
 9. After a removal:
    - `the key stored under "k1" is deleted for every ring on this computer`
    - `the key stored under "k1" was kept, because it is not the one this ring added`

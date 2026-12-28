@@ -21,6 +21,14 @@ The ten: `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_ke
 `test_credentials`, `test_credentials_multikey`, `test_provider_panel`, `test_real_validation_connect` and
 `governance.r6_multikey_redaction`. `cli.r6_studio_catalog_sufficiency` starts the same key commands and is treated with them.
 
+What each of the eleven uses instead:
+
+| Test | Store |
+|---|---|
+| `test_credentials`, `test_credentials_multikey`, `test_ai_account`, `test_provider_panel`, `governance.r6_multikey_redaction` | the program's Windows store over a stand-in for the Windows calls, in memory |
+| `test_real_validation_connect` | the store in memory of a practice run |
+| `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import`, `backlog.mg_4535.ac02`, `cli.r6_studio_catalog_sufficiency` | the test key store in the test's own folder |
+
 ## Clarifications
 
 ### Session 2026-12-25
@@ -60,6 +68,8 @@ deleted in the real key store, whatever happens to the test.
 2. **Given** a test of the key commands of the real program, **When** it adds, lists, imports and removes made-up keys, **Then**
    they are kept only in a folder of that test, and the test checks the same results as before.
 3. **Given** a practice run (`--mock yes`) of the paid-run tool, **When** it stores and removes its key, **Then** it uses a store in memory.
+4. **Given** a run marked as a test run, **When** a test creates the computer's default store itself and asks it to save, find or remove a key under a
+   test name, **Then** the store holds nothing, saves nothing, and the computer's store gets no question (FR-015).
 
 ### User Story 2 - The test key store can never hold a real key (Priority: P1)
 
@@ -83,6 +93,8 @@ never end up in a plain file through it.
 5. **Given** the test store is on, **When** the person's own record is named, by `--ledger` or as the test's record, **Then** it is refused in the
    same way, also when it lies inside the test's folder.
 6. **Given** the test store is on, **When** `--ledger` names another record inside the test's folder, **Then** it is used.
+7. **Given** the test store is on, **When** any key command ends, **Then** its answer has the warning that this is a test key store, with the name of the
+   setting to remove (FR-013).
 
 ### User Story 3 - One small test still shows that the real Windows stores work (Priority: P2)
 
@@ -153,12 +165,15 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **FR-007**: The real program MAY use the real Windows store below a test name only when this test asks for it with a setting of its
   own, which names the test's own folder. That setting MUST have no effect without a valid test name prefix, so it can never lead to the person's keys.
 - **FR-008**: The test MUST check, for the studio's store and for the command line's store: save, find, compare, remove, and the answers
-  "nothing stored" and "a key is stored"; for the studio's store also "a damaged value is stored"; and that another key for a taken
-  name is refused (T019 of MG-4683).
+  "nothing stored" and "a key is stored"; and that another key for a taken name is refused. For the studio's store also "a damaged value is
+  stored", and that Windows takes `k1` and `K1` for one name; for the command line's store also that the stored key is kept after the record was
+  lost. This is all that T019 of MG-4683 asks for (its amendment 001 lists it for each store).
 - **FR-009**: Entries of a killed run MUST be removed by a clean-up step that runs even when the test was killed or timed out, and
   otherwise by the next run before it starts. Only entries of runs that have ended are removed.
 - **FR-010**: A check MUST fail when any other test source names a Windows credential call, creates the Windows store or the computer's
-  default store without a stand-in, or names the setting of FR-007. The paid-run tool may create the real store in one place, for paid runs only;
+  default store without a stand-in, or names the setting of FR-007. The contract lists the calls and forms that it looks for; "without a
+  stand-in" means that the Windows store is created with nothing given to it, or that the default store is asked for.
+  The paid-run tool may create the real store in one place, for paid runs only;
   one test (`qt.r7_credential_store`) may create the default store to look at its type, and asks that store nothing;
   the test of FR-015 (`test_mg4741_credential_guard`) may create it over a stand-in.
 - **FR-011**: MG-4741's rule, its codes and its refusals MUST stay unchanged.
@@ -170,7 +185,9 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **FR-015**: In a run marked as a test run, the program's default store MUST be one that holds nothing, saves nothing and never asks the
   computer's store, whatever the name. MG-4741's refusals for the person's names stay the same. On Windows only FR-006's test
   reaches the real store.
-- **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before.
+- **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before
+  this feature (integ/rolling at c7e3200f22, apart from what MG-4683 and MG-4756 change on purpose). The key commands' tests over a store in memory
+  give none of the settings and keep their expected answers; which store the installed program opens then is read from the code (see below).
 
 ### Key Entities
 
@@ -186,7 +203,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **SC-002**: 0 test sources outside the one real-store test name a Windows credential call or open the real Windows store.
 - **SC-003**: 0 keys without the made-up mark are ever written by the test key store.
 - **SC-004**: In a run outside the gate and CI, the real-store test starts 0 programs.
-- **SC-005**: After a killed real-store test, 0 of its entries remain once its clean-up step has run.
+- **SC-005**: After a run of the real-store test, 0 of its entries remain: counted by the test itself at its end, in the gate. For a killed run
+  the same is required (FR-009), but it is read from the code and not counted (see "What this feature does not show").
 - **SC-007**: With a test store on, 0 of the five key commands that a test runs on a record outside the test's folder, and on a made-up record in the
   person's place, show or change it.
 - **SC-008**: In a test run without a given store, 0 questions reach the computer's store for a test name, counted on a stand-in in its place.
@@ -221,6 +239,8 @@ second program that is built only for tests; the tests would then no longer chec
   the test next runs on that computer. It holds a made-up key.
 - Entries that killed runs of the ten tests left on a computer before this feature are not looked for or removed: their names don't say
   whose they are.
+- No test starts the installed program's key commands without the test settings: that would open the person's own store. That its choice of the
+  person's store is unchanged (FR-012) is read from the code.
 - No test kills the real-store test on purpose, or makes the test's folder unwritable. That the clean-up step also runs after a kill is
   CTest's rule for such a step; which entries it removes is read from the code and from a finished run in the gate.
 - FR-015 depends on the mark of a test run. The build files set it for every test, and the test runners set it when it is missing. A test program

@@ -50,6 +50,7 @@ A person who already has a working key connects again with a new one, and someth
    where to remove it.
 3. **Given** a stored key, **When** a later step fails and everything is put back, **Then** the message says "Nothing was changed", and the earlier key is stored.
 4. **Given** the permission can't be saved, **When** the person connects, **Then** the connection fails, the new key is taken back, and the message names the permission.
+   When the store holds neither the new key nor this permission afterwards, the message also says "Nothing was changed".
 5. **Given** the permission was saved, **When** a later step fails and the permission can't be withdrawn, **Then** the message says
    that it may have been saved and where to take it back.
 6. **Given** a store that takes the new key and still reports a failure, **When** the person connects, **Then** the earlier key is stored again

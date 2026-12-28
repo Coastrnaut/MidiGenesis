@@ -18,7 +18,7 @@
 | `keyring.label_stored` | another value is stored under the label | 7 | unchanged | unchanged |
 | `keyring.no_free_label` | an import asked about 64 labels and another key is stored under each | 7 | unchanged | unchanged |
 | `keyring.store_unreadable` | the store cannot say | 3 | unchanged | unchanged |
-| `keyring.store_busy` | the store's lock was not free within 5 seconds | 3 | unchanged | unchanged |
+| `keyring.store_busy` | the store's lock was not free within 5 seconds, or it could not be made (owner text 3 has a form for each) | 3 | unchanged | unchanged |
 | `keyring.duplicate_label` | the label is or was in the ring, in any upper and lower case | 7 | unchanged | unchanged |
 | `keyring.confirm_delete` | the record under the lock has an entry without a check value whose key would be deleted, and `--confirm-delete` is missing | 7 | unchanged | unchanged |
 | `cred.*` from `put` | the store refused the new key | as today | put back | nothing new |

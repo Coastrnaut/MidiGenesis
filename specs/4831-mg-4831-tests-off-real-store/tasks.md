@@ -23,7 +23,7 @@ names below `MidiGenesis/test/real-store/`.
 
 - [ ] T003 [P] [US1] Put the Windows store over the stand-in of `tests/support/mg4741_counting_stores.h` in `tests/qt/test_credentials.cpp`, `tests/qt/test_credentials_multikey.cpp`, `tests/qt/test_ai_account.cpp`, `tests/gui/test_provider_panel.cpp` and `tests/ai/multikey/multikey_redaction_check.cpp` (FR-001, research R1)
 - [ ] T004 [P] [US1] Give practice runs a store in memory in `tests/tools/real_validation.cpp` and `tests/tools/real_validation.h`, with the real store created in one place for paid runs only; use it in `tests/qt/test_real_validation_connect.cpp` (FR-005)
-- [ ] T005 [US1] Read the test folder instead of Windows in `tests/cli/studio/keys/keys_cli_check.cpp` (FR-001)
+- [ ] T005 [US1] Read the test folder instead of Windows in `tests/cli/studio/keys/keys_cli_check.cpp`, the program of `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import` and `backlog.mg_4535.ac02`; `cli.r6_studio_catalog_sufficiency` gets the same store (FR-001)
 - [ ] T006 [US1] Take the lock `windows-credential-store` off tests that no longer use the store, and correct their reasons, in `tests/qt/CMakeLists.txt`, `tests/ai/multikey/multikey.cmake`, `tests/windows_only.cmake` and `tests/governance/repo_structure/serial_locks_b.cmake`. `test_credentials_multikey` and `test_real_validation_connect` were Windows only because of the store and now run on Linux and macOS too
 
 ## Phase 4: User Story 2 - The test key store can never hold a real key (P1)
@@ -57,7 +57,11 @@ names below `MidiGenesis/test/real-store/`.
 ## Phase 7: Polish and proof
 
 - [ ] T014 Build the touched targets and run the tests of quickstart.md; logs in `MidiGenesis-tmp/w-4831/`
-- [ ] T015 Plant faults one at a time and show each red without a real store: the test store takes any key; the prefix alone opens it; the gate script starts always; a test source names a Windows call; a practice run uses the real store; a record outside the test's folder is opened; the person's record inside the test's folder is opened; the warning is missing; a test run gets the computer's default store, seen on the stand-in; the comparison with the real names is left out (SC-006)
+- [ ] T015 Plant faults one at a time and show each red without a real store (SC-006). It needs the owner's yes first.
+  - red in `cli.r6_studio_keys`: the test store takes any key; the prefix alone opens it; no test record is needed; a record outside the test's folder is opened; the person's record inside the test's folder is opened (a made-up record in a planted folder); the warning is missing
+  - red in `build.tests_off_real_store`: the gate script starts always; a test source names a Windows call; a practice run uses the real store
+  - red in `test_mg4741_credential_guard`: a test run gets the computer's default store, seen on the stand-in. That build runs only this one test
+  - red in `core.credential_guard`: the guard doesn't pass on the comparison of a stored key with an entry's check value (T020)
 - [ ] T016 Name the product caller of each new function in the converge record
 - [ ] T017 Renew the generated lists in a separate last commit
 - [ ] T018 First run in the gate: `real.windows_credential_store` and its clean-up pass, not skipped (SC-005 for a finished run). Ticked from the gate log; it also closes T019 of MG-4683
