@@ -798,8 +798,7 @@ void TestMg4353Revoke::countsGoOn() {
     QVERIFY(chain);
     const auto third = chain->send(smallRequest());
     QCOMPARE(QString::fromStdString(third.failure.code), QString("budget.requests"));
-    const auto used = chain->budgetLedgerNow().totals();
-    QCOMPARE(used.requestsSent, 2);
+    QCOMPARE(st.w->spendCount(ai::ProviderKind::Claude)->totals().requestsSent, 2);  // the window's count (MG-4735)
     QCOMPARE(int(st.claude->calls), 2);
 }
 

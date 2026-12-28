@@ -458,7 +458,6 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
         return r;
     }
     ++built_;
-    if (before.key == key) before = {};
     std::shared_ptr<qt::ProviderChain> c(std::move(chain).take());
     r.mock = c->isMock();
     r.provider = c;

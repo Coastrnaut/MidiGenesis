@@ -829,6 +829,12 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
         if (!dir.ok()) return Status(dir.error());
         if (!dir.value().empty()) consent["claude_config_dir"] = Json(dir.value());
     }
+    // MG-4365: the last withdrawal known now; written only when there was one, so that the bytes are otherwise unchanged.
+    const auto before = loadJson(runDir / "consent.json");
+    const auto record = ws::ConsentWithdrawals::at(consentPlaceOf(consentStore));
+    const auto note = record->noteForNewConsent(before ? afterOf(*before) : 0);
+    if (!note.ok()) return Status(note.error());
+    if (note.value() > 0) consent["after"] = Json(note.value());
     // MG-3909: a new consent accepts the pending model boundaries (recorded here); without any the bytes are unchanged.
     auto accepted = acceptModelBoundaries(runDir, now);
     if (!accepted.ok()) return Status(accepted.error());
@@ -845,12 +851,6 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
                                                                      "another folder, and approve again; nothing was sent");
         }
     }
-    // MG-4365: the last withdrawal known now; written only when there was one, so that the bytes are otherwise unchanged.
-    const auto before = loadJson(runDir / "consent.json");
-    const auto record = ws::ConsentWithdrawals::at(consentPlaceOf(consentStore));
-    const auto note = record->noteForNewConsent(before ? afterOf(*before) : 0);
-    if (!note.ok()) return Status(note.error());
-    if (note.value() > 0) consent["after"] = Json(note.value());
     auto saved = saveJson(runDir / "consent.json", consent);
     if (saved.ok()) record->rememberYes(batchSubject(consent, runDir));
     return saved;
@@ -2485,8 +2485,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     const auto c = readApproval(run, inUse);
                     if (inUse) return end("paused", inUse->code, inUse->message);
                     std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
-                                                             now(), opt.consentMaxAgeSeconds)
-                                              : std::string("plan");
+                                                       now(), opt.consentMaxAgeSeconds)
+                                        : std::string("plan");
                     if (why.empty()) why = consentTakenBack(*c, run, opt.consentStore);  // MG-4365
                     if (!why.empty()) {
                         appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
