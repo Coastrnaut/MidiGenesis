@@ -97,6 +97,10 @@ The person opens the AI settings or starts a request while the key store can't b
   reader's finding; before, it stayed and the message said that it could not be saved).
 - The person had allowed Claude for this session only: that permission counts again after a failed connection, unless it was withdrawn meanwhile. While
   it counts, undoing the connection is no withdrawal: no AI request that is running under it is stopped (lead's ruling 493, 2026-12-28).
+- The person has a saved permission, and one for this session on top of it (for example for imported music): the connection writes no new permission, so both stay
+  as they were, whether the connection fails or not.
+- An AI request that starts at the very moment the connection saves its permission, while only a permission for this session counted before: it can be refused as "no
+  permission". Nothing is sent; the person can start it again.
 - The settings can't be written back: the message names the settings to check.
 - Several things can't be put back: the message names each of them.
 - A computer without a supported key store: the texts are as before.
