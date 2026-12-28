@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 10:10 EST, macOS: **`984d357062` compiles on the Mac,** core and full, all test programs: no error, and no warning from our code. Core and full suites are running since now; what I have stands here in 45 minutes at the latest, a real fault at once. Consent file before: 51,599 bytes, 2026-12-28 02:48.
 - 2026-12-28 10:05 EST, macOS: **`017fea2141` (with MG-5231) compiles on the Mac,** core and full, all test programs: no error, and no warning from our code.
   - **Tests of MG-5231 and around it** (AI verbs, stored answers, budget, consent, held folders): 332 in the full build, 144 in the core build. Red only `governance.r6_cli_parity`, as announced, and `build.studio_own_profile`, still the two lines in `new_song_folder.h`.
   - **The two window tests are green with your `3ffb961a3e`:** `mg_4353` 11 of 11, `mg_4461` 4 of 4.
