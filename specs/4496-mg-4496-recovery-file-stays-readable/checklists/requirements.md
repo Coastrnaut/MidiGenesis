@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
+- [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -28,7 +28,7 @@
 - [ ] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] No implementation details leak into specification
 
 ## Notes
 
@@ -43,3 +43,7 @@
   assumptions and US3 scenario 3 are unchanged since. "No implementation details" (both) stays open although the report calls it met:
   FR-010 and the new US3 scenarios are text it hasn't judged. The four boxes it calls not met carry its sentences now (FR-006's F1
   sentence, US3 scenario 4, the edge cases, US1 scenario 7) and wait for the next reading; "meets measurable outcomes" needs a green log.
+- 2026-12-28 (third reading): "No implementation details" (both) ticked by hand from the same report, section "Third reading",
+  (4) The boxes ("file names and sizes that a person can see"). The texts added since (US3 scenario 6, FR-010, the edge cases) are
+  the reader's words and the name MG-5305. "Testable", "acceptance scenarios", "edge cases" and "acceptance criteria" carry the
+  reader's texts word for word now and stay open until the reader has seen them (the edge case of two starts with B1 in the code).

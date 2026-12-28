@@ -20,7 +20,7 @@
 ## Requirement Consistency
 
 - [x] CHK006 Do FR-002 and SC-002 agree for songs that are larger than 32 MiB? [Consistency, Spec §FR-002, §SC-002]
-- [ ] CHK007 Does FR-006 agree with the existing rule that a window deletes only its own recovery file? [Consistency, Spec §FR-006]
+- [x] CHK007 Does FR-006 agree with the existing rule that a window deletes only its own recovery file? [Consistency, Spec §FR-006]
 
 ## Edge Case Coverage
 
@@ -41,3 +41,5 @@
 - 2026-12-28 (second reading): CHK003, CHK004, CHK008 and CHK009 ticked by hand from the same report, section "The open boxes"
   (second reading of 4cae7df5f2), where the text it judged is unchanged. CHK007 stays open although the report calls it met: FR-006
   got more than the reader's F1 sentence (a newer version's file kept, each file read once) and FR-010 is new (ruling 511).
+- 2026-12-28 (third reading): CHK007 ticked by hand from the same report, section "Third reading", (4) The boxes ("the window
+  deletes only the file it has taken over, and only after the person's word or its own close or save"); FR-006 is unchanged since.
