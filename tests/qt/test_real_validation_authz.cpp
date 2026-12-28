@@ -1092,7 +1092,7 @@ void TestRealValidationAuthz::noSafeLookingOptionReachesAKey() {
                 if (std::any_of(other.begin(), other.end(), [&](const std::string& n) { return mine[i].names.count(n) != 0; })) continue;
                 words += mine[j].words;
             }
-            for (const bool share : {false, true}) {
+            for (const bool share : {true, false}) {  // with a share first: that is the line that would get as far as a key
                 const QString out = path(QString("safe-%1-%2").arg(cmd).arg(++runs)), name = cmd + " " + words.join(' ') + (share ? " (share)" : "");
                 QStringList args = words + own + QStringList{"--out", out};
                 if (takes.count("provider") && !words.contains("--provider")) args << "--provider" << "claude";
@@ -1244,8 +1244,8 @@ void TestRealValidationAuthz::withoutTheMoneyLockNoKeyIsRead() {
     QVERIFY2(text.contains(kNoLock), text.constData());
     QVERIFY(spyZero() && !QFileInfo::exists(spend));
     // What may not use Claude goes on without it: a dry run, the offline variant, the local model and giving up.
-    QCOMPARE(go("aisong", song + QStringList{"--dry-run", "yes", "--out", path("lock-dry"), "--work", path("lock-dry-work")}, false), 0);
-    QCOMPARE(go("fullsong", {"--provider", "claude", "--variant", "offline", "--dry-run", "yes", "--out", path("lock-off")}, false), 0);
+    QCOMPARE(go("aisong", song + QStringList{"--mock", "yes", "--dry-run", "yes", "--out", path("lock-dry"), "--work", path("lock-dry-work")}, false), 0);
+    QCOMPARE(go("fullsong", {"--provider", "claude", "--mock", "yes", "--variant", "offline", "--dry-run", "yes", "--out", path("lock-off")}, false), 0);
     QCOMPARE(go("aisong", {"--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--out", path("lock-local"), "--work", path("lock-local-work")}, false), 0);
     QCOMPARE(go("resolve", {"--provider", "claude", "--choice", "abandon", "--out", path("lock-abandon")}, false), 2);  // as today: no --db
     QVERIFY2(!text.contains("real.spend_lock"), text.constData());

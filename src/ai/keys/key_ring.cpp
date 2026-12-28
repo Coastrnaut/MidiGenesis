@@ -632,6 +632,10 @@ void KeyRingSession::setCredentialCheck(HasCredential has) {
     has_ = std::move(has);
 }
 void KeyRingSession::followFile(std::string, std::chrono::milliseconds) {}
+void KeyRingSession::setExtraRecord(ExtraRecord record) {
+    std::lock_guard<std::mutex> g(m_);
+    extraRecord_ = std::move(record);
+}
 KeyRingLedger KeyRingSession::snapshot() const {
     std::lock_guard<std::mutex> g(m_);
     return ledger_;

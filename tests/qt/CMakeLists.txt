@@ -622,6 +622,7 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(fsc_records)
     foreach(_fsc IN ITEMS resume:resume result_fields:resultFields kept_song:keptSong tool_log:toolLog lineage:lineage usage_rows:usageRows
                           pause:pause summary:summary write_failures:writeFailures start_check:startCheck reconcile:reconcile money_lock:moneyLock
+                          other_model:otherModel missing_amount:missingAmount damaged_share:damagedShare
                           qualify_mock:qualifyMock qualify_local:qualifyLocal)
         string(REPLACE ":" ";" _fsc_pair "${_fsc}")
         list(GET _fsc_pair 0 _fsc_name)

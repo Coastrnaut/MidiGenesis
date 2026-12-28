@@ -78,6 +78,10 @@ struct WireProbeResult {
 std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, WireProbeMode mode, int threads = 1);
 // The share spend file's durable total (dispatched requests at their worst case until a result line), in micro-USD.
 std::int64_t spendTotalMicrosOf(const QString& spendFile);
+// MG-5239: what the run in this process counts as spent, in micro-USD (the amount that --allowance-usd limits).
+std::int64_t runSpentMicrosOf();
+// MG-5239: the scripted practice adapter answers as this model ("" = the model asked for).
+void setMockAnswerModel(const std::string& model);
 // MG-5239: how many requests the start check of a paid run finds booked differently in the spend file and its journal; -1 = not readable.
 int spendDifferencesOf(const QString& spendFile);
 // MG-5239, ruling 466: the money lock or the lock for one key-ring run at a time gets a name that no system can make, so that the

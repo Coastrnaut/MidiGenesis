@@ -6678,6 +6678,7 @@ struct MockAdapterState {
 };
 
 std::function<void(int)> g_mockSendHook;  // mgrv::testing::setMockSendHook (tests only)
+std::string g_mockAnswerModel;            // mgrv::testing::setMockAnswerModel (tests only)
 
 std::string mockPlanMgl() {
     for (const auto& e : mgl::modelExamples())
@@ -6710,7 +6711,7 @@ public:
         out.providerName = name();
         out.providerKind = kind_;
         out.isMock = true;
-        out.model = r.model;
+        out.model = g_mockAnswerModel.empty() ? r.model : g_mockAnswerModel;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
         if (s_->script.rfind("window_", 0) == 0 || s_->script.rfind("fsd_", 0) == 0 || s_->script == "accept_on_check")
             return windowAnswer(r, std::move(out));  // MG-1127, MG-1144, MG-1342
@@ -10839,6 +10840,11 @@ void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis)
 void plantGenTools(std::function<std::vector<mg::ai::ClientTool>(const std::string& role)> tools) { g_genHooks.tools = std::move(tools); }
 void setCensusBinaryPath(const QString& path) { g_genHooks.binaryPath = path; }
 void setMockSendHook(std::function<void(int)> hook) { g_mockSendHook = std::move(hook); }
+void setMockAnswerModel(const std::string& model) { g_mockAnswerModel = model; }
+std::int64_t runSpentMicrosOf() {
+    std::lock_guard<std::mutex> rl(g_runSpend.m);
+    return g_runSpend.spentMicros;
+}
 void plantRecordFault(const QString& file, const std::string& event, mg::platform::AppendFault fault) {
     std::lock_guard<std::mutex> lk(g_plantedRecordFault.m);
     g_plantedRecordFault.file = file;

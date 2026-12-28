@@ -237,6 +237,10 @@ public:
     // holds less than this session saw: a key, the mark "removed", an amount spent, a change-of-key record or, for a request, an amount
     // reserved. A request that can't take the file isn't sent, and neither is a later one of this session.
     void followFile(std::string pathUtf8, std::chrono::milliseconds wait = kKeyRingLockWait);
+    // MG-5239 FR-026: called with the key's label and the part of an answer's cost above its reservation, before the file is asked for
+    // (booked = false) and after the amount is in it (booked = true). Set once, before the first request.
+    using ExtraRecord = std::function<Status(const std::string& label, std::int64_t extraMicros, bool booked)>;
+    void setExtraRecord(ExtraRecord record);
     KeyRingLedger snapshot() const;
     std::string activeLabel() const;
     std::vector<KeyRingNotice> notices() const;      // every notice of this session, in order
@@ -287,6 +291,7 @@ private:
     NoticeSink noticeSink_;
     Clock clock_;
     HasCredential has_;
+    ExtraRecord extraRecord_;
     std::string hardStopUtc_ = kKeyRingHardStopUtc;    // MG-1079b setHardStop
     std::string hardStopText_ = kKeyRingHardStopText;
     std::vector<KeyRingNotice> notices_;

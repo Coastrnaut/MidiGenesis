@@ -3,6 +3,7 @@
 // itself as the other programs. Offline, invented keys without secrets, 0 sends.
 //   key_ring_file_check run <self exe> <work folder>
 #include "mg_test_main.h"
+#include "../../support/lock_name_taken.h"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -19,13 +20,6 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/record_append.h"
 
-#if defined(_WIN32)
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#endif
-
 namespace fs = std::filesystem;
 namespace ai = mg::ai;
 using namespace std::chrono_literals;
@@ -35,6 +29,9 @@ int failures = 0;
 std::string self;
 constexpr const char* kBusy = "another program is using the key list; nothing was changed. Try again";
 constexpr const char* kNoLock = "the lock of the key list could not be made on this computer; nothing was changed";
+// What a paid run says: from a request on "nothing was changed" isn't true for it (FR-029).
+constexpr const char* kBusyRun = "another program is using the key list";
+constexpr const char* kNoLockRun = "the lock of the key list could not be made on this computer";
 constexpr const char* kChanged = "the key list is older than what this run has seen (a key or an amount is missing); it was left as it is";
 
 void check(bool ok, const std::string& what) {
@@ -73,6 +70,13 @@ struct Run {
         session.followFile(file, wait);
     }
 };
+void saysForARun(const Run& run, const std::string& reason, const std::string& also, const std::string& what) {
+    const std::string text = run.notices.empty() ? std::string() : run.notices.back();
+    check(text.find("Paid Claude work stopped") != std::string::npos && text.find(reason) != std::string::npos && text.find(also) != std::string::npos &&
+              text.find("The run was stopped") != std::string::npos,
+          what + ", got: " + text);
+    for (const auto& n : run.notices) check(n.find("nothing was changed") == std::string::npos, what + ": a run says that nothing was changed: " + n);
+}
 
 // Changes for the counting test: each step of either kind is one change of the file. "pay" is a run that reserves and books 1; "cap" is
 // a person who raises the limit by 1.
@@ -193,7 +197,7 @@ void whileAnotherProgramHoldsIt(const fs::path& dir) {
         const auto cap = person.session.setKeyCap("k1", 2'000'000);
         check(!cap.ok() && cap.error().code == "keyring.ledger_busy" && cap.error().message == kBusy, "5: a change is refused with its reason");
         const auto r = reserving.session.preflight(100);
-        check(!r.ok() && r.error().code == "keyring.ledger_busy" && r.error().message == kBusy, "5: a run doesn't reserve");
+        check(!r.ok() && r.error().code == "keyring.ledger_busy" && r.error().message == std::string(kBusyRun) + "; this request was not sent", "5: a run doesn't reserve");
         check(!booking.session.settle("k1", 100, 60, false, false).ok(), "5: a run doesn't book");
         check(!refused.session.creditExhausted("k1").ok(), "5: a run doesn't mark a key");
         check(bytesOf(dir / "busy.json") == before, "5: nothing is changed");
@@ -204,8 +208,9 @@ void whileAnotherProgramHoldsIt(const fs::path& dir) {
     before = bytesOf(dir / "busy.json");
     for (Run* run : {&reserving, &booking, &refused}) {
         check(!run->session.preflight(1).ok(), "5: a run that was stopped sends nothing more");
-        check(!run->notices.empty() && run->notices.back().find(kBusy) != std::string::npos, "5: it says why");
+        saysForARun(*run, kBusyRun, run == &reserving ? "this request was not sent" : "", "5: it says why");
     }
+    saysForARun(booking, kBusyRun, "Its worst case stays reserved on key \"k1\"", "5: the cost was below the reservation");
     check(bytesOf(dir / "busy.json") == before, "5: a stopped run writes nothing");
 }
 
@@ -276,38 +281,6 @@ void anOlderFile(const fs::path& dir) {
     check(ai::saveKeyRingLedger(file, l).ok() && person.session.setKeyCap("k1", 300'000).ok(), "a reservation given back doesn't stop a person's change");
 }
 
-// The system's lock of this file can't be made while this lives: its name is taken by a thing of another kind.
-class NameTaken {
-public:
-    explicit NameTaken(const std::string& file) {
-        const std::string name = mg::recordLockName(mg::pathFromUtf8(file));
-#if defined(_WIN32)
-        event_ = ::CreateEventA(nullptr, TRUE, FALSE, ("Local\\" + name).c_str());
-        check(event_ != nullptr, "the name is taken");
-#else
-        folder_ = fs::temp_directory_path() / ("midigenesis-" + name + ".lock");
-        check(fs::create_directory(folder_), "the name is taken");
-#endif
-    }
-    ~NameTaken() {
-#if defined(_WIN32)
-        if (event_) ::CloseHandle(event_);
-#else
-        std::error_code ec;
-        fs::remove(folder_, ec);
-#endif
-    }
-    NameTaken(const NameTaken&) = delete;
-    NameTaken& operator=(const NameTaken&) = delete;
-
-private:
-#if defined(_WIN32)
-    HANDLE event_ = nullptr;
-#else
-    fs::path folder_;
-#endif
-};
-
 // Ruling 466: no lock means no, at once and with the true reason.
 void aLockThatCannotBeMade(const fs::path& dir) {
     const std::string file = mg::pathToUtf8(dir / "nolock.json");
@@ -317,20 +290,65 @@ void aLockThatCannotBeMade(const fs::path& dir) {
     const std::string before = bytesOf(dir / "nolock.json");
     const auto says = [](const auto& r) { return !r.ok() && r.error().code == "keyring.lock_failed" && r.error().message == kNoLock; };
     {
-        const NameTaken taken(file);
+        const mgtest::LockNameTaken name(file);
+        check(name.taken(), "the name is taken");
         const auto start = std::chrono::steady_clock::now();
         check(says(ai::holdKeyRing(file)), "no lock: the file can't be held");
         check(says(person.session.setKeyCap("k1", 2'000'000)), "no lock: a change is refused");
-        check(says(reserving.session.preflight(1)), "no lock: a run doesn't reserve");
+        const auto r = reserving.session.preflight(1);
+        check(!r.ok() && r.error().code == "keyring.lock_failed" && r.error().message == std::string(kNoLockRun) + "; this request was not sent", "no lock: a run doesn't reserve");
         check(!booking.session.settle("k1", 100, 60, false, false).ok(), "no lock: a run doesn't book");
         check(std::chrono::steady_clock::now() - start < 5s, "no lock: nobody waits for it");
     }
     for (Run* run : {&reserving, &booking}) {
         check(!run->session.preflight(1).ok(), "no lock: a run that was stopped sends nothing more");
-        check(!run->notices.empty() && run->notices.back().find(kNoLock) != std::string::npos, "no lock: it says why");
+        saysForARun(*run, kNoLockRun, "", "no lock: it says why");
     }
     check(bytesOf(dir / "nolock.json") == before, "no lock: nothing is changed");
     check(person.session.setKeyCap("k1", 2'000'000).ok(), "with the lock a person can try again");
+}
+
+// FR-026: the part of an answer's cost above its reservation is handed out before the file is asked for, and again when it is booked.
+void whatIsAboveTheReservation(const fs::path& dir) {
+    const std::string file = mg::pathToUtf8(dir / "above.json");
+    check(ai::saveKeyRingLedger(file, ring({"k1"})).ok(), "the file is made");
+    Run run(file, 200ms);
+    std::vector<std::string> told;  // label, amount, booked, and what the file held at that moment
+    run.session.setExtraRecord([&](const std::string& label, std::int64_t extra, bool booked) {
+        const auto l = saved(file);
+        told.push_back(label + " " + std::to_string(extra) + (booked ? " booked " : " missing ") + std::to_string(l.find("k1")->spentMicros) + "/" +
+                       std::to_string(l.find("k1")->reservedMicros));
+        return mg::okStatus();
+    });
+    const auto is = [&](const std::vector<std::string>& expected, const std::string& what) {
+        std::string got;
+        for (const auto& t : told) got += "[" + t + "]";
+        check(told == expected, what + ", got " + got);
+        told.clear();
+    };
+    check(run.session.preflight(100).ok() && run.session.settle("k1", 100, 60, false, false).ok(), "an answer below its reservation");
+    check(run.session.preflight(100).ok() && run.session.settle("k1", 100, 100, false, false).ok(), "an answer that cost its reservation");
+    check(run.session.preflight(100).ok() && run.session.settle("k1", 100, {}, true, false).ok(), "a free refusal");
+    is({}, "FR-026: nothing is above the reservation");
+    check(run.session.preflight(100).ok() && run.session.settle("k1", 100, 170, false, false).ok(), "an answer above its reservation");
+    is({"k1 70 missing 160/100", "k1 70 booked 330/0"}, "FR-026: before and after the file is written");
+    check(run.session.preflight(100).ok(), "one more request");
+    {
+        const auto held = ai::holdKeyRing(file);
+        check(held.ok() && !run.session.settle("k1", 100, 11'406, false, false).ok(), "the list is in use");
+    }
+    is({"k1 11306 missing 330/100"}, "FR-026: it isn't booked");
+    saysForARun(run, kBusyRun, "0.011306 USD are missing on key \"k1\"; the next paid run books them first", "FR-026: key and amount");
+    check(!run.session.preflight(1).ok() && saved(file).find("k1")->spentMicros == 330 && saved(file).find("k1")->reservedMicros == 100, "the run stopped");
+    // Nobody keeps the amount (the studio's own runs): the text promises nothing.
+    Run alone(file, 200ms);
+    check(alone.session.preflight(100).ok(), "a run without a record of its own");
+    {
+        const auto held = ai::holdKeyRing(file);
+        check(held.ok() && !alone.session.settle("k1", 100, 170, false, false).ok(), "the list is in use");
+    }
+    saysForARun(alone, kBusyRun, "0.000070 USD are missing on key \"k1\"", "FR-026: key and amount");
+    check(!alone.notices.empty() && alone.notices.back().find("next paid run") == std::string::npos, "no promise that nobody keeps");
 }
 
 void edges(const fs::path& dir) {
@@ -377,6 +395,7 @@ MG_TEST_MAIN_ARGS(key_ring_file_check, int argc, char** argv) {
     aRunSeesTheFile(work);
     whileAnotherProgramHoldsIt(work);
     aLockThatCannotBeMade(work);
+    whatIsAboveTheReservation(work);
     anOlderFile(work);
     edges(work);
     if (failures) {
