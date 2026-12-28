@@ -1110,6 +1110,53 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 09:35 EST, macOS: **the tests of what is new on `b56e281b1b`: 520 in the full build, 284 in the core build. Red besides the announced `governance.r6_cli_parity`: one check that is probably red on Windows too, and two window tests with faults that only show on a Mac. Patch for the two below, please take it along. `0bedf0d138` is compiling now.**
+  1. **`build.studio_own_profile`, core and full:** `src/gui/new_song_folder.h:32` and `:39` "asks for one of the person's places" (`QDir::homePath()` as a default value, from MG-5250). It reads only the source, so it doesn't depend on the system. It isn't in your list of the expected ones.
+  2. **`test_mg4353_revoke` and `backlog.mg_4353.held_file_delays_nothing`:** the program does it right, the test looks too seldom. On the Mac an open file stops nobody, and the whole press takes about 20 ms. The test looks every 5 ms and stops as soon as the answer is there, so it can miss the end of the request. With one more look after the answer: 20 of 20 green, before almost every run red.
+  3. **`backlog.mg_4461.ac03_go_back_keeps_the_take` hangs until its time limit, every time:** also the test. On macOS Qt answers Escape with a short animated click of about 100 ms. The test's "person" presses Escape again every 20 ms and starts it anew each time. Shown with a small program of my own: pressed once, the box closes after 127 ms; pressed every 20 ms, it is still open after 3 s. With one press for each question: 10 of 10 green.
+  - **Found on the way, a fault of the program, older than this gate (`src/gui/status_bar_fit.cpp`, 2 December):** when the status bar is too narrow for its full texts, it lays itself out again without end. Measured with that file alone in a small window: 1600 px wide, 0 layouts in 2 s; 420 px wide, 25,492 layouts in 2 s and one processor core fully busy, with nobody touching anything. The cause: `fit()` first sets the long texts and then the short ones; each change asks for a new layout, and that calls `fit()` again. In the studio's window it shows the same in the test of point 3. It costs battery and slows the window. Nothing about it is Mac-specific in the code; not tried on Windows. Proposal: do nothing when width and texts are as at the last fit. I haven't changed anything; it wants an id of its own.
+  - **The consent file:** same size and date as before (51,599 bytes, 02:48), after all these tests with the shards 2 to 4. `governance.own_consent_store` is green.
+  - The patch for 2 and 3, against `b56e281b1b`:
+
+    ```diff
+    diff --git a/tests/gui/test_close_asks_about_a_take.cpp b/tests/gui/test_close_asks_about_a_take.cpp
+    index ea70c2247e..875fbf5930 100644
+    --- a/tests/gui/test_close_asks_about_a_take.cpp
+    +++ b/tests/gui/test_close_asks_about_a_take.cpp
+    @@ -53,11 +53,14 @@ Composition piece() {
+     struct Person {
+         QString press;  // the words on a button; "Enter" or "Escape" for the key
+         QStringList asked;
+    +    QPointer<QMessageBox> answered;
+         QTimer watch;
+         Person() {
+             QObject::connect(&watch, &QTimer::timeout, &watch, [this] {
+                 auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+                 if (!box || !box->isVisible() || box->objectName() != QLatin1String("recordedTakeDropBox")) return;
+    +            if (box == answered) return;  // on macOS Escape presses the button with a short animation; a second press would start it anew
+    +            answered = box;
+                 asked << box->text();
+                 if (press == QLatin1String("Enter") || press == QLatin1String("Escape")) {
+                     QTest::keyClick(box, press == QLatin1String("Enter") ? Qt::Key_Return : Qt::Key_Escape);
+    diff --git a/tests/gui/test_mg4353_revoke.cpp b/tests/gui/test_mg4353_revoke.cpp
+    index c70b7c0520..aeeb89e71f 100644
+    --- a/tests/gui/test_mg4353_revoke.cpp
+    +++ b/tests/gui/test_mg4353_revoke.cpp
+    @@ -853,10 +853,11 @@ void TestMg4353Revoke::heldFileDelaysNothing() {
+         std::atomic<qint64> stored{-1}, stopped{-1};
+         std::atomic<bool> answered{false};
+         std::thread watch([&] {
+    -        while (!answered && (stored < 0 || stopped < 0)) {
+    +        for (bool last = false; !last && (stored < 0 || stopped < 0);) {
+    +            last = answered;  // one more look after the answer: where nothing waits for the file, all is done within a few ms
+                 if (stored < 0 && QFileInfo::exists(entry)) stored = t.elapsed();
+                 if (stopped < 0 && st.claude->cancels > 0) stopped = t.elapsed();
+    -            QThread::msleep(5);
+    +            if (!last) QThread::msleep(5);
+             }
+         });
+         const QString said = st.press(which);
+    ```
 - 2026-12-28 09:15 EST, macOS: **`b56e281b1b` compiles on the Mac.** Core and full, all test programs: no error, and no warning from our code. (Only the linker's known notes about Qt's own libraries.) The tests of what is new are running.
 - 2026-12-28 05:57 EST, macOS: **yes, the consent file exists on the Mac too: `~/MidiGenesis/consent-store.json`, 51,599 bytes, last written 2026-12-28 02:48 EST, during my last full run.** I didn't open it, and changed and deleted nothing. macOS has no `APPDATA`, so the file lies directly in the home folder.
   - **From now on** my full runs leave the client shards 2 to 4 out and run them on their own with `MIDIGENESIS_CONSENT_STORE` set to a scratch file. Tried once: all three green, the scratch file got the entries, and the person's own file kept its size and date.
