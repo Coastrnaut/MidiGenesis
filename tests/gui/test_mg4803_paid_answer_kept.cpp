@@ -110,7 +110,7 @@ std::string proofFile(const std::string& name) {
 
 std::filesystem::path pathOf(const QString& p) { return std::filesystem::path(p.toStdWString()); }
 
-std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
+std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, const QString& folder, bool failWrites = true) {
     ar::Options o;
     o.model = "claude-test-model";
     o.keyLabel = "studio";
@@ -118,8 +118,8 @@ std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, co
     o.maxOutputTokens = 2000;
     o.folder = pathOf(folder);
     // Join of gate 13: an answer whose file MG-5231 wrote is offered again when its song opens and never named as not kept;
-    // these tests show what MG-4803 names when that file is missing.
-    o.failAnswerWritesForTest = true;
+    // these tests show what MG-4803 names when that file is missing (storedAnswerNotNamed: the normal path, file written).
+    o.failAnswerWritesForTest = failWrites;
     ai::ModelPrice price;
     price.model = o.model;
     price.inputPerMTok = 1.0;
@@ -128,8 +128,8 @@ std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, co
     return ar::ApiVerbRoute::create(std::move(p), std::move(o)).value();
 }
 
-std::shared_ptr<ApiRouteVerbTransport> apiTransport(std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
-    return std::make_shared<ApiRouteVerbTransport>(route(std::move(p), folder), [](const ar::Preview&, const QString&) { return true; });
+std::shared_ptr<ApiRouteVerbTransport> apiTransport(std::shared_ptr<ai::ModelProvider> p, const QString& folder, bool failWrites = true) {
+    return std::make_shared<ApiRouteVerbTransport>(route(std::move(p), folder, failWrites), [](const ar::Preview&, const QString&) { return true; });
 }
 
 bool sendWith(AiVerbPanel& panel, std::shared_ptr<VerbTransport> t, v::Verb verb, const QString& sentence) {
@@ -261,6 +261,40 @@ private slots:
         QVERIFY2(body.contains(QStringLiteral("Look first in this song's candidates and draft lines, in a file that you saved, and in an AI window that is still open.")), qPrintable(body));
         QCOMPARE(int(body.count(QStringLiteral(" UTC - "))), 2);  // the song and the answer to the question
         QCOMPARE(waysOf(api, id), (QStringList{QStringLiteral("told"), QStringLiteral("told")}));
+        QCOMPARE(p->calls(), 1);
+    }
+
+    // T043 (g14 reading, gap of 4): the product's normal path, MG-5231's file written. Closing the panel asks nothing and writes
+    // `file` (FR-002); the song opened again shows no answers notice (FR-015, SC-002); MG-5231 offers the answer again instead.
+    void storedAnswerNotNamed() {
+        QTemporaryDir d;
+        Notices box;
+        const QString song = d.filePath("song.mgworkspace"), api = d.filePath("claude-api");
+        auto p = paid(fixture("replies/create_valid.txt"));
+        std::string id;
+        {
+            MainWindow w(options(d, false));
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Stored")).ok());
+            ws::WorkspaceService* svc = w.document()->workspaceService();
+            id = svc->info().id.str();
+            auto panel = std::make_unique<AiVerbPanel>(*svc, "main");
+            QVERIFY(sendWith(*panel, apiTransport(p, api, false), v::Verb::Create, kSong));
+            QVERIFY(panel->preview()->applyEnabled());
+            QVERIFY(panel->mayLoseReply());  // its whole answer is in MG-5231's file: nothing is asked
+            panel->answersLetGo();
+            panel.reset();
+            w.close();
+        }
+        QCOMPARE(waysOf(api, id), QStringList{QStringLiteral("file")});
+        QCOMPARE(notKept(api, id), std::size_t(0));
+        for (int i = 0; i < 2; ++i) {
+            MainWindow w(options(d, true));
+            recoverWithoutAsking(w);
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Stored")).ok());
+            QVERIFY2(w.statusBar()->currentMessage().contains(QStringLiteral("wasn't used")), qPrintable(w.statusBar()->currentMessage()));
+            w.close();
+        }
+        QCOMPARE(int(box.shown.size()), 0);
         QCOMPARE(p->calls(), 1);
     }
 
