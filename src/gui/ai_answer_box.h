@@ -24,6 +24,7 @@ public:
         std::string callId;   // for the suggested file name
         bool paid = false;    // from a real AI (a subscription's too), not from a stand-in
         QString routeFile;    // the file that holds all of it, written by the route ("" when there is none)
+        bool storeFailed = false;  // MG-5231: the route tried to store it and couldn't
     };
     enum class Choice { Save, Discard, GoBack };
     enum class Leave { Cancel, Send, Close };  // what would drop the answer
@@ -83,12 +84,15 @@ private:
     void markUsed();
 public:
     void markSeen() { markUsed(); }  // MG-5231 FR-016: a text that can't be applied was shown once
+    // MG-5231 FR-017: marks the stored answer used before it is applied or kept; false when another window used it already.
+    bool takeForUse();
+    void giveBackUse();  // applying or keeping failed after takeForUse: the mark is taken back
 private:
     void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 
     std::optional<Answer> answer_;
-    bool applied_ = false, keptInSong_ = false, unused_ = false, songInMemory_ = false;
+    bool applied_ = false, keptInSong_ = false, unused_ = false, songInMemory_ = false, tookUse_ = false;
     QString savedFile_, saveError_, copyNote_, draftLine_;
     DropRunner dropRunner_;
     QuestionRunner questionRunner_;

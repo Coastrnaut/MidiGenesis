@@ -122,6 +122,7 @@ public:
     void offerKeptAnswer();
     // The same for an answer the window found; false when it can't be read or another panel shows it already (FR-017).
     bool showKeptAnswer(const ai::apiroute::UnusedAnswer& answer);
+    static QString usedElsewhereText();  // MG-5231 FR-017
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
     void setBeforeWrite(std::function<QString()> store);  // also the brief editor's Apply in this tab

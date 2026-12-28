@@ -985,7 +985,7 @@ bool answerFolderUsable(const fs::path& dir) {
     fs::create_directories(dir, ec);
     if (!fs::is_directory(dir, ec)) return false;
     const fs::path probe = dir / ".write-check";
-    if (!writeTextAtomic(probe.string(), "", false).ok()) return false;
+    if (!writeTextAtomic(pathToUtf8(probe), "", false).ok()) return false;  // UTF-8, as every path here (second look a)
     fs::remove(probe, ec);
     return true;
 }
@@ -1006,7 +1006,7 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
         u.file = pathToGenericUtf8(it->path());
         u.callId = "api-call-" + std::to_string(a->call);
         if (const auto st = states.find(u.callId); st != states.end()) u.state = st->second;
-        u.applicable = u.state.empty() || u.state == "whole";
+        u.applicable = u.state == "whole";  // FR-016: without an answer line it can't be told
         std::ifstream in(it->path(), std::ios::binary);
         if (!in) {
             u.problem = "it can't be opened";
@@ -1019,7 +1019,9 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
         found.emplace_back(*a, std::move(u));
     }
     std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
-        if (x.second.applicable != y.second.applicable) return x.second.applicable;  // FR-016: applicable ones first
+        // FR-016: whole ones first, then those that can't be told (no answer line), then refused or cut-off texts
+        const auto rank = [](const UnusedAnswer& u) { return u.applicable ? 0 : u.state.empty() ? 1 : 2; };
+        if (rank(x.second) != rank(y.second)) return rank(x.second) < rank(y.second);
         return x.first.call != y.first.call ? x.first.call > y.first.call : x.first.k > y.first.k;
     });
     std::vector<UnusedAnswer> out;
@@ -1037,6 +1039,19 @@ bool markAnswerUsed(const std::string& file) {
     std::error_code ec;
     if (!fs::is_regular_file(p, ec) || fs::exists(used, ec)) return false;
     fs::rename(p, used, ec);
+    return !ec;
+}
+
+bool unmarkAnswerUsed(const std::string& usedFile) {
+    if (usedFile.empty()) return false;
+    const fs::path p = pathFromUtf8(usedFile);
+    const std::string name = pathToUtf8(p.filename());
+    const auto a = answerName(name);
+    if (!a || !a->used || pathToUtf8(p.parent_path().filename()) != kAnswerFolder) return false;
+    const fs::path back = p.parent_path() / pathFromUtf8(name.substr(0, name.size() - 9) + ".txt");
+    std::error_code ec;
+    if (!fs::is_regular_file(p, ec) || fs::exists(back, ec)) return false;
+    fs::rename(p, back, ec);
     return !ec;
 }
 
@@ -1072,7 +1087,7 @@ void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, 
     bool stored = false;
     if (!file.empty() && !std::exchange(o_.failAnswerWriteForTest, false)) {
         fs::create_directories(dir, ec);
-        stored = writeTextAtomic(file.string(), out.reply, false).ok();
+        stored = writeTextAtomic(pathToUtf8(file), out.reply, false).ok();
     }
     if (stored) {
         out.answerFile = pathToGenericUtf8(file);

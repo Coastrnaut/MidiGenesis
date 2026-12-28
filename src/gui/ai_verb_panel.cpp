@@ -312,6 +312,8 @@ bool claimKeptAnswer(const QString& file) {
 }
 void releaseKeptAnswerClaims() { keptAnswerClaims().clear(); }
 
+QString AiVerbPanel::usedElsewhereText() { return tr("This answer was used already in another studio window. Nothing was changed."); }
+
 void AiVerbPanel::showKeptAnswer(const QString& text, const QString& file, const QString& callId) {
     // MG-5231: as an answer that came now and wasn't used; its file holds all of it, so nothing is asked before it is dropped.
     answerBox_->setAnswer({text.toStdString(), callId.toStdString(), true, file});
@@ -323,9 +325,14 @@ void AiVerbPanel::showKeptAnswer(const QString& text, const QString& file, const
 bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     const QString file = QString::fromStdString(a.file);
     if (!a.problem.empty() || !claimKeptAnswer(file)) return false;
-    showKeptAnswer(QString::fromStdString(a.text), file, QString::fromStdString(a.callId));
-    // FR-016: a refused or cut-off text can never be applied: shown once, then marked seen (not in a read-only window).
-    if (!a.applicable && !song_->readOnly()) answerBox_->markSeen();
+    const QString callId = QString::fromStdString(a.callId);
+    showKeptAnswer(QString::fromStdString(a.text), file, callId);
+    if (a.state.empty())  // FR-016: no answer line, so whether it came whole can't be told; showing it marks nothing
+        setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back; whether it came whole can't be told, so check it before you use it. Nothing was sent.").arg(callId));
+    else if (!a.applicable) {  // a refused or cut-off text can never be applied: shown once, then marked seen (not read-only)
+        setStatus(tr("An earlier answer from the Claude API (%1) came back incomplete or refused and can't be applied; it is shown once. Nothing was sent.").arg(callId));
+        if (!song_->readOnly()) answerBox_->markSeen();
+    }
     return true;
 }
 
@@ -805,7 +812,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     gotText_ = !r.reply.empty();
     const QString file = r.replyFileComplete ? q(r.replyFile) : QString();
     if (gotText_) {
-        answerBox_->setAnswer({r.reply, r.callRecordId, transport_ && !transport_->isMock(), file});
+        answerBox_->setAnswer({r.reply, r.callRecordId, transport_ && !transport_->isMock(), file, r.replyStoreFailed});
         if (r.recordedExchange) sayEncryptedCopy(*r.recordedExchange);
     }
     const QString arrived =
@@ -925,8 +932,15 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         d.parameters["request_sha256"] = req.textSha256;
         d.parameters["base_revision"] = req.baseRevision;
         const auto proposal = c.proposal(req, *base_);
+        if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer
+            preview_->show(c, usedElsewhereText(), false);
+            return setStatus(usedElsewhereText());
+        }
         auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, input_.sentence.substr(0, 200));
-        if (!kept.ok()) return notStored(kept.error());
+        if (!kept.ok()) {
+            answerBox_->giveBackUse();
+            return notStored(kept.error());
+        }
         candidate_ = kept.value();
         answerBox_->setKeptInSong(true);
         // MG-4133 FR-004: what the kept candidate changes, in the fixed words of MG-4132 (bends are controllers)
@@ -1018,8 +1032,14 @@ bool AiVerbPanel::applyResult() {
         }
         // MG-4146: the person approves the model's new song; the backend's model is named as its author.
         const ws::ProviderRef model{"ai_verb.create", ws::modelLabel(transport_ ? transport_->label().toStdString() : std::string())};
+        if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer; nothing changes
+            setStatus(usedElsewhereText());
+            announce(this, AlertLevel::Assertive, statusText());
+            return false;
+        }
         auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user(), {}, model);
         if (!r.ok()) {
+            answerBox_->giveBackUse();
             record("refused", r.error().code);
             notUsed(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
             announce(this, AlertLevel::Assertive, statusText());  // MG-4866

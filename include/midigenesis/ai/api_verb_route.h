@@ -121,16 +121,21 @@ struct UnusedAnswer {
     std::string callId;   // api-call-<n>
     std::string text;     // empty when it can't be read
     std::string problem;  // empty, or why the file can't be read
-    std::string state;    // whole | cut_off | refused from its answer line; empty when the line is missing
-    bool applicable = true;  // whole, or no answer line: it may be applied; cut_off and refused never are
+    std::string state;    // whole | cut_off | refused from its answer line; empty when the line is missing (can't be told)
+    bool applicable = true;  // state whole only; can't-be-told, cut_off and refused texts are never used without the person
 };
-// The song's stored answers that aren't used: the applicable ones first, each group newest first. Reads only.
+// The key under which songs without a workspace keep their Claude API records; their answers are never put back (FR-014).
+inline constexpr const char* kSharedSongKey = "studio-song";
+// The song's stored answers that aren't used: whole ones first, then those that can't be told, then refused or cut-off texts;
+// each group newest first. Reads only.
 std::vector<UnusedAnswer> unusedAnswers(const std::filesystem::path& folder, const std::string& projectId);
 // Marks a stored answer used by renaming `api-call-<n>[-k].txt` to `<same>.used.txt`. Only a file with such a name in a `replies`
 // folder is renamed; false when it isn't one or the rename failed (it is then offered again).
 bool markAnswerUsed(const std::string& file);
 // The name a stored answer file has once markAnswerUsed renamed it.
 std::string usedAnswerFile(const std::string& file);
+// Takes a used mark back (`<same>.used.txt` to `api-call-<n>[-k].txt`) when applying or keeping failed after it was set (FR-017).
+bool unmarkAnswerUsed(const std::string& usedFile);
 // Deletes the song's stored answers: the person deleted the records of this song's AI exchanges.
 void forgetAnswers(const std::filesystem::path& folder, const std::string& projectId);
 

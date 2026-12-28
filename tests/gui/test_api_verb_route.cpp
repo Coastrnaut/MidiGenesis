@@ -936,6 +936,57 @@ private slots:
         QVERIFY(std::filesystem::exists(replies / "notes.txt"));
     }
 
+    // MG-5231 FR-005 (second look): a `replies` that can't be made: the panel says why, and nothing is sent.
+    void refusalSentenceShown() {
+        QTemporaryDir dir;
+        Song s;
+        const std::filesystem::path project = std::filesystem::path(dir.path().toStdWString()) / "projects" / ar::projectKey(s.svc->info().id.str());
+        std::filesystem::create_directories(project);
+        std::ofstream(project / "replies", std::ios::binary) << "a file in the folder's place";
+        AiVerbPanel panel(*s.svc, "main");
+        auto p = provider(fixture("replies/create_valid.txt"));
+        QVERIFY(ask(panel, p, dir.path()));
+        QCOMPARE(p->calls(), 0);
+        QVERIFY2(panel.statusText().contains(QStringLiteral("can't be made or written, so an answer couldn't be kept; nothing was sent")),
+                 qPrintable(panel.statusText()));
+    }
+
+    // MG-5231 FR-016 (second look c): an answer without an answer line can't be told: shown with that said, nothing marked.
+    void cantTellNotMarked() {
+        QTemporaryDir dir;
+        Song s;
+        const std::string id = s.svc->info().id.str();
+        const std::filesystem::path replies = std::filesystem::path(dir.path().toStdWString()) / "projects" / ar::projectKey(id) / "replies";
+        std::filesystem::create_directories(replies);
+        std::ofstream(replies / "api-call-7.txt", std::ios::binary) << "maybe whole";
+        auto p = provider("CHART v1");
+        installApiVerbTransport([] { return true; }, [p, folder = dir.path()] { return route(p, folder); }, [] {});
+        releaseKeptAnswerClaims();
+        AiVerbPanel panel(*s.svc, "main");
+        QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("maybe whole"));
+        QVERIFY2(panel.statusText().contains(QStringLiteral("whether it came whole can't be told")), qPrintable(panel.statusText()));
+        QVERIFY(std::filesystem::exists(replies / "api-call-7.txt") && !std::filesystem::exists(replies / "api-call-7.used.txt"));
+        QCOMPARE(p->calls(), 0);
+        installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {});
+    }
+
+    // MG-5231 FR-017 (second look d): two windows on one song; the other window used the stored answer first. Apply says so
+    // and the song doesn't change.
+    void usedInAnotherWindow() {
+        QTemporaryDir dir;
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        QVERIFY(ask(panel, provider(fixture("replies/create_valid.txt")), dir.path()));
+        const QString file = panel.answerBox()->routeFile();
+        QVERIFY2(file.endsWith(QStringLiteral("replies/api-call-1.txt")), qPrintable(file));
+        QVERIFY(QFile::rename(file, file.left(file.size() - 4) + QStringLiteral(".used.txt")));  // the other window's mark
+        const std::string before = s.svc->snapshot("main").value().token.str();
+        QVERIFY(!panel.applyResult());
+        QVERIFY2(panel.statusText().contains(QStringLiteral("This answer was used already in another studio window. Nothing was changed.")),
+                 qPrintable(panel.statusText()));
+        QCOMPARE(s.svc->snapshot("main").value().token.str(), before);
+    }
+
     void notWritableStaysInWindow() {
         QTemporaryDir dir;
         Song s;
@@ -949,7 +1000,7 @@ private slots:
         panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
         QVERIFY(panel.prepare() && panel.confirmSend() && QTest::qWaitFor([&] { return !panel.busy(); }, 10000));
         QVERIFY(panel.answerBox()->routeFile().isEmpty());
-        QCOMPARE(panel.answerBox()->whereText(), QString("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it."));
+        QCOMPARE(panel.answerBox()->whereText(), QString("This answer couldn't be saved and is only in this window. If the program stops or the power fails, it is lost. Save it as a file to keep it."));
         QVERIFY(!panel.mayLoseReply());  // closing asks (Go back chosen)
         QCOMPARE(asked, 1);
     }

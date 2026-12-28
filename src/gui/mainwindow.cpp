@@ -2153,7 +2153,7 @@ std::string MainWindow::verbApiProjectId() const {
 }
 
 std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
-    return workspaceId.empty() ? std::string("studio-song") : workspaceId;
+    return workspaceId.empty() ? std::string(ai::apiroute::kSharedSongKey) : workspaceId;
 }
 
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
@@ -2197,7 +2197,7 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
     if (unusedApiAnswers_.empty()) return;
     const QString now = statusBar()->currentMessage();
     const auto addToStatus = [&](const QString& add) { statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add); };
-    if (projectId == "studio-song") {  // FR-014: songs without a workspace share one record; never put into a song
+    if (projectId == ai::apiroute::kSharedSongKey) {  // FR-014: songs without a workspace share one record; never put into a song
         const auto n = static_cast<int>(unusedApiAnswers_.size());
         const QString folder = QDir::toNativeSeparators(QFileInfo(QString::fromStdString(unusedApiAnswers_.front().file)).path());
         unusedApiAnswers_.clear();
