@@ -215,6 +215,9 @@ playing music that cannot be approved, misleads the person.
     Open...)." (owner wording, draft). Test that the three steps work: `TestJourneyFollowups::wayOutOfNoFolderWorks`.
   - Check status and a batch are held too (ruling 496, 2026-12-28): they follow ruling 369 without an exception. Tests:
     `TestProviderStudio::noFolderRealCheckSendsNothing`, `TestBatchControl::batchWithoutAFolderSendsNothing`.
+  - Only new requests are held. A batch that is already with the provider, also one that an earlier version sent, is collected or stopped at
+    any time, also while the open song has no folder. Tests: `TestBatchResume::batchSentBeforeIsReachedWithoutAFolder`,
+    `TestMg4353Revoke::openBatchStaysReachable`.
   - Compose with Claude is not held, because its plan has a stored place of its own (clarification of 2026-12-27).
   - The new-song window is not held either (ruling 488, 2026-12-28). It opens only while no song is open, and its answer is kept in the data
     folder beside the songs. Before anything is sent it asks two things: whether saving works, and whether that place can be written. Ruling 488
