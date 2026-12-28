@@ -124,7 +124,7 @@ MidiGenesis-tmp/spec-handover/mg-4721/.
 | ID | Gap | Severity | Source | Evidence | Task |
 |----|-----|----------|--------|----------|------|
 | F4 | partial | MEDIUM | FR-012, FR-017, SC-005 | ALB-084 (`core.util_remove_folder_link`) passes on Windows before and after the fix; its red exists only as a WSL stand-alone call (wsl-alb084-red/green.log). The Mac last built 723199c306, before 23798604c5 changed platform_posix.cpp. | T088 (new) |
-| F5 | partial | MEDIUM | FR-009 (e), SC-005 | ALB-057 has no Linux run; the macOS row ran at 723199c306 (Mac notes 5821fef600, 879091e26a). | T029 (open) |
+| F5 | partial | MEDIUM | FR-009 (e), SC-005 | ALB-057 has no Linux run; the macOS row ran at 723199c306 (the Mac's note of 2026-12-28 03:39 EST in docs/lab/macos.md on platform/macos-arm64: "ALB-057 and ALB-071 really ran"). | T029 (open) |
 | F6 | partial | LOW | FR-015, FR-016 | Plants p21, p22 and p23 are written, not run (they need the owner's yes). | T067, T073 (open) |
 | F7 | partial | LOW | T026 | `agent-ninja-product` is left to gate 12. | T026 (open) |
 
@@ -139,7 +139,7 @@ found.
 | FR-012 (re-check, link refusal, trailing separator) | ws_cli.cpp: the link check again right before T is renamed; platform_windows.cpp / platform_posix.cpp `removeFolderWhole`: a trailing separator is cut, a folder that is itself a link or junction is refused and held while its files are removed | ALB-078, ALB-079 (red-findings.log, green-findings.log), ALB-084 (Windows green; WSL red/green) | passes on Windows; Linux and macOS at the candidate (T088) |
 | FR-015 | `removeFolderWhole` all or nothing (Windows marks every file first; POSIX checks every flag first) | ALB-069, ALB-070, ALB-071 (macOS), ALB-072 | passes on Windows; ALB-071 ran on the Mac at 723199c306 |
 | FR-016 | ws_cli.cpp: `notAnUnchangedExport` on the set-aside copy just before the removal | ALB-073 | passes; plant p23 written (T073) |
-| FR-017 | ws_cli.cpp: the only set-aside copy goes back only when every file its manifest.json lists is there (`albumListedFiles`) | ALB-082, ALB-083 (red-mac.log, green-mac2.log) | passes; plants p30-p32 written |
+| FR-017 | ws_cli.cpp: the only set-aside copy goes back only when every file its manifest.json lists is there (`albumListedFiles`) | ALB-082, ALB-083 (red-mac.log, green-mac2.log: Windows runs named after the Mac findings) | passes; plants p30-p32 written |
 | FR-009 (z), (aa) (MG-4458 rules) | ws_cli.cpp: the leftover notice also when the put-back is refused; a leftover in other letter case is named | ALB-080, ALB-081 (Windows) | passes |
 
 ### Owner wording added since the first record (contracts/album-export-target.md)
