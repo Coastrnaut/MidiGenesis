@@ -22,7 +22,7 @@ selection of several tracks is kept and opening a song selects nothing new.
 
 **Storage**: none (selection is not stored; no version, no undo step)
 
-**Testing**: QtTest in mg_qt_tests (tests/gui glob), offscreen, through MainWindow and its studio shell
+**Testing**: QtTest in mg_studio_tests (tests/gui glob), offscreen, through MainWindow and its studio shell
 
 **Target Platform**: Windows x64 of record; Linux and macOS build the same
 
