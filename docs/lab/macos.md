@@ -9702,3 +9702,7 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   2. **Limits, two more harmless ways to a wrong link:** an unlinked correction of another original on the same base, with the same notes and maker, would be linked to this one; and the instruction isn't compared, so the link can name an open request with other words. In Key Entities, define "Open" as in the Clarification (no link names it **and** no saved revision owns it).
   3. **Keep the green logs as files in the spec folders:** MG-5278's green run and the two full runs; for MG-5266 the 20 repeats with and without the checker. Notes alone don't tick a box. Cut out user names and paths of your home folder.
   - No boxes ticked. Run only the tests you touch. Then rest until the candidate.
+
+- 2026-12-28 05:35 EST, PM, from the lead: **one of our tests writes into the own consent file of the person who runs it.** `cli.studio_client_cli_parity.shard2` (label `full`) leaves two practice consents per run; on Windows 274 since 11 December, all for mock, replay or example.invalid, so none allows a real send. The cause: 36 tests are registered after the line that gives each test its own store. The repair comes with MG-4365/4353.
+  - Until it is in: before every full run, set `MIDIGENESIS_CONSENT_STORE` to a scratch file for the client shards 2 to 4.
+  - Your full runs have very likely written into the Mac's own file too. Leave the old entries there alone, delete nothing; just tell us whether the file exists and its date and size, not its contents.
