@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 #include <QAction>
 #include <QDir>
+#include <QDirIterator>
 #include <QListWidget>
 #include <QMessageBox>
 #include <QProcess>
@@ -19,7 +20,9 @@
 
 #include "ai_answer_box.h"
 #include "kept_plans.h"
+#include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/qt/credentials.h"
@@ -59,7 +62,7 @@ public:
     QString backendName() const override { return "memory"; }
 };
 
-MainWindow::Options opts(const QDir& d, const QString& shell = QStringLiteral("studio2")) {
+MainWindow::Options opts(const QDir& d, const QString& shell = QStringLiteral("studio2"), bool inFolder = true) {
     MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
@@ -68,7 +71,7 @@ MainWindow::Options opts(const QDir& d, const QString& shell = QStringLiteral("s
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.shell = shell;
-    o.workspaceDir = d.filePath("compose.mgworkspace");
+    if (inFolder) o.workspaceDir = d.filePath("compose.mgworkspace");
     o.credentialStore = std::make_shared<MemoryStore>();
     o.credentialTarget = "MidiGenesis/test-mg4802-memory";
     return o;
@@ -101,7 +104,7 @@ struct Studio {
     int consents = 0;
     std::string served;
     MainWindow w;
-    Studio(const QDir& d, Answers answers, const QString& shell = QStringLiteral("studio2")) : w(opts(d, shell)) {
+    Studio(const QDir& d, Answers answers, const QString& shell = QStringLiteral("studio2"), bool inFolder = true) : w(opts(d, shell, inFolder)) {
         w.providerFactory().setAdapterBuilder([this, answers](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
             auto caps = ai::claudeCapabilities();
             caps.maxOutputTokens = spec.claude->maxTokens;
@@ -153,6 +156,16 @@ std::vector<std::string> texts(const QDir& d, const QString& pattern) {
 std::vector<std::string> unused(const QDir& d) { return texts(d, "call-*.txt"); }
 std::vector<std::string> used(const QDir& d) { return texts(d, "used-call-*.txt"); }
 std::string title(MainWindow& w) { return w.document()->comp().title; }
+// The first file below a folder that holds the plan or its title; "" when none does.
+QString fileWithTheAnswer(const QString& folder) {
+    QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (!f.open(QIODevice::ReadOnly)) return "not readable: " + f.fileName();
+        if (f.readAll().contains("Night Drive")) return f.fileName();
+    }
+    return {};
+}
 }  // namespace
 
 class TestMg4802PaidPlanKept : public QObject {
@@ -173,6 +186,56 @@ private slots:
         QCOMPARE(atSecond, std::vector<std::string>{tooFast()});
         QCOMPARE(used(d).size(), std::size_t(2));
         QCOMPARE(title(s.w), std::string("Night Drive"));
+    }
+
+    // MG-4707: Compose asks no folder question. The song has no folder, and while the paid answer is on its way the person opens the
+    // folder of another song, another project or a new song. The answer lands in none of them: it is kept, and so is its song.
+    void answerNeverLandsInAnotherSong_data() {
+        QTest::addColumn<QString>("meanwhile");
+        for (const char* what : {"the folder of another song", "another project", "a new song"}) QTest::newRow(what) << QString(what);
+    }
+    void answerNeverLandsInAnotherSong() {
+        QFETCH(QString, meanwhile);
+        QTemporaryDir t, elsewhere;
+        const QDir d(t.path());
+        const QString folder = QDir(elsewhere.path()).filePath("other.mgworkspace"), project = QDir(elsewhere.path()).filePath("other.mgproj");
+        const auto named = [](const char* title) {
+            Composition c;
+            c.title = title;
+            return c;
+        };
+        {
+            StudioDocument other;
+            QVERIFY(other.attachWorkspace(folder, "Other").ok());
+            QVERIFY(other.setComposition(named("Other"), "seed") && other.flushAutosave());
+        }
+        QVERIFY(saveProject(project.toStdString(), named("Other")).ok());
+        Studio* at = nullptr;
+        bool opened = false;
+        Studio s(d, [&](int) {
+            QMetaObject::invokeMethod(&at->w, [&] {
+                opened = meanwhile == "another project" ? at->w.openProject(project).ok()
+                         : meanwhile == "a new song"    ? at->w.newSongCommand().ok()
+                                                        : at->w.openSongWorkspace(folder, "Other").ok();
+            }, Qt::BlockingQueuedConnection);
+            return std::string(kPlan);
+        }, QStringLiteral("studio2"), false);
+        at = &s;
+        QVERIFY(s.w.document()->setComposition(named("Mine"), "seed"));
+        QVERIFY(s.w.saveProjectAs(d.filePath("mine.mgproj")).ok());  // else the window asks about the unsaved project
+        QVERIFY(!s.w.document()->workspaceService());
+        const int job = s.compose();
+        QVERIFY(s.ends(job, "done"));
+        QVERIFY(opened);
+        QCOMPARE(s.sends.load(), 1);
+        const std::string shown = title(s.w);
+        QVERIFY2(shown != "Night Drive" && (meanwhile == "a new song" || shown == "Other"), shown.c_str());
+        QCOMPARE(s.w.keptSongJob(), std::optional<int>(job));
+        QCOMPARE(unused(d).size() + used(d).size(), std::size_t(1));  // the paid answer has its place
+        QVERIFY(s.w.document()->flushAutosave() || !s.w.document()->workspaceService());
+        QCOMPARE(fileWithTheAnswer(elsewhere.path()), QString());
+        QCOMPARE(loadProject(project.toStdString())->title, std::string("Other"));
+        QCOMPARE(loadProject(d.filePath("mine.mgproj").toStdString())->title, std::string("Mine"));
     }
 
     // Cancel is pressed when the answer is on its way back. The person then reads the plan and makes its song: no request.
