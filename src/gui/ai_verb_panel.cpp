@@ -298,16 +298,35 @@ AiVerbPanel::~AiVerbPanel() {
     }
 }
 
-// MG-5231 stand-ins for the red tests (T021), written in T022.
-bool claimKeptAnswer(const QString&) { return true; }
-void releaseKeptAnswerClaims() {}
+namespace {
+QStringList& keptAnswerClaims() {
+    static QStringList claims;  // GUI thread only
+    return claims;
+}
+}  // namespace
+// MG-5231 FR-017: one panel per opening shows a stored answer, so it can't be applied twice.
+bool claimKeptAnswer(const QString& file) {
+    if (keptAnswerClaims().contains(file)) return false;
+    keptAnswerClaims().append(file);
+    return true;
+}
+void releaseKeptAnswerClaims() { keptAnswerClaims().clear(); }
 
 void AiVerbPanel::showKeptAnswer(const QString& text, const QString& file, const QString& callId) {
     // MG-5231: as an answer that came now and wasn't used; its file holds all of it, so nothing is asked before it is dropped.
     answerBox_->setAnswer({text.toStdString(), callId.toStdString(), true, file});
     answerBox_->setUnused();
     gotText_ = true;
-    setStatus(tr("An answer of an earlier Claude API request (%1) that wasn't used is back. Nothing was sent.").arg(callId));
+    setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back. Nothing was sent.").arg(callId));
+}
+
+bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
+    const QString file = QString::fromStdString(a.file);
+    if (!a.problem.empty() || !claimKeptAnswer(file)) return false;
+    showKeptAnswer(QString::fromStdString(a.text), file, QString::fromStdString(a.callId));
+    // FR-016: a refused or cut-off text can never be applied: shown once, then marked seen (not in a read-only window).
+    if (!a.applicable && !song_->readOnly()) answerBox_->markSeen();
+    return true;
 }
 
 void AiVerbPanel::offerKeptAnswer() {
@@ -315,9 +334,11 @@ void AiVerbPanel::offerKeptAnswer() {
     const auto t = transport_ ? transport_ : currentVerbTransport();
     if (!t) return;
     keptOffered_ = true;
-    const auto kept = t->keptAnswers(song_->info().id.str());
-    if (!kept.empty() && kept.front().problem.empty())
-        showKeptAnswer(QString::fromStdString(kept.front().text), QString::fromStdString(kept.front().file), QString::fromStdString(kept.front().callId));
+    for (const auto& a : t->keptAnswers(song_->info().id.str()))  // applicable ones first (FR-016)
+        if (a.problem.empty()) {
+            (void)showKeptAnswer(a);
+            return;
+        }
 }
 
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {

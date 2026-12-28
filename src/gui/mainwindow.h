@@ -190,6 +190,8 @@ public:
     std::size_t showOpenApiCalls(const std::string& projectId);
     // MG-5231: after showOpenApiCalls: finds the song's stored answers that weren't used; reads only.
     void offerUnusedApiAnswers(const std::string& projectId);
+    // The person deleted the records of this song's AI exchanges (Tools > Transcripts): its title and stored answers go too.
+    void songAiExchangesDeleted(const std::string& projectId);
     std::size_t openApiCallCount() const { return openApiCalls_; }
     // MG-5231: the stored answers of this song's earlier Claude API requests that weren't used, as the last opening found them
     // (newest first); the newest is put back into every AI verbs panel, and the status line names them. Reads only.

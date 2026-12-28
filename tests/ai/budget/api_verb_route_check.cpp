@@ -727,14 +727,17 @@ void answerStoredFirstCase() {
     p->during = nullptr;
     {
         const Json* a = answerLine(callLines(d), nine.callRecordId);
-        EXPECT(nine.cancelled && nine.answerStored && a && (*a)["state"].asString() == "cut_off");
+        EXPECT(nine.cancelled);
+        EXPECT(nine.answerStored);
+        if (a && (*a)["state"].asString() != "cut_off") std::printf("state of a cancelled answer: %s\n", (*a)["state"].asString().c_str());
+        EXPECT(a && (*a)["state"].asString() == "cut_off");
     }
     // (f) the unused answers, newest first; a used one is skipped; nothing is written
     const auto before = unusedAnswers(d, kProject);
     EXPECT(!before.empty() && before.front().callId == nine.callRecordId && before.front().text == "cancelled text");
     // (e) markAnswerUsed renames only an answer of this route
     const fs::path nineFile = pathFromUtf8(nine.answerFile);
-    EXPECT(usedAnswerFile(nine.answerFile) == pathToUtf8(replies / (nine.callRecordId + ".used.txt")));
+    EXPECT(pathFromUtf8(usedAnswerFile(nine.answerFile)) == replies / (nine.callRecordId + ".used.txt"));
     EXPECT(markAnswerUsed(nine.answerFile) && !fs::exists(nineFile) && fs::exists(replies / (nine.callRecordId + ".used.txt")));
     EXPECT(unusedAnswers(d, kProject).size() + 1 == before.size());
     fs::create_directories(replies);

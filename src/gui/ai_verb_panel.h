@@ -120,6 +120,8 @@ public:
     void showKeptAnswer(const QString& text, const QString& file, const QString& callId);
     // MG-5231 ruling 467: once, when a transport is first known, the newest stored answer of this song that wasn't used.
     void offerKeptAnswer();
+    // The same for an answer the window found; false when it can't be read or another panel shows it already (FR-017).
+    bool showKeptAnswer(const ai::apiroute::UnusedAnswer& answer);
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
     void setBeforeWrite(std::function<QString()> store);  // also the brief editor's Apply in this tab

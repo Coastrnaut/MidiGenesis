@@ -35,7 +35,9 @@ bool ApiRouteVerbTransport::keptInSongRecord() const {
 }
 
 std::vector<ai::apiroute::UnusedAnswer> ApiRouteVerbTransport::keptAnswers(const std::string& projectId) const {
-    return route_ ? ai::apiroute::unusedAnswers(route_->options().folder, projectId) : std::vector<ai::apiroute::UnusedAnswer>{};
+    // FR-014: songs without a workspace share one key; their answers are never put back into a song.
+    if (!route_ || projectId.empty() || projectId == "studio-song") return {};
+    return ai::apiroute::unusedAnswers(route_->options().folder, projectId);
 }
 
 void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {

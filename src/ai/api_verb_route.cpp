@@ -965,6 +965,20 @@ std::optional<AnswerName> answerName(const std::string& name) {
     (void)usedTail;
     return a;
 }
+// MG-5231 FR-015: whether `replies` holds a file of this call (used or not); Unknown when the folder can't be looked at.
+enum class AnswerOnDisk { None, Found, Unknown };
+AnswerOnDisk answerOnDisk(const fs::path& dir, const std::string& callId) {
+    std::error_code ec;
+    const bool there = fs::exists(dir, ec);
+    if (ec) return AnswerOnDisk::Unknown;
+    if (!there) return AnswerOnDisk::None;
+    if (!fs::is_directory(dir, ec)) return AnswerOnDisk::Unknown;
+    fs::directory_iterator it(dir, ec), end;
+    for (; !ec && it != end; it.increment(ec))
+        if (const auto a = answerName(pathToUtf8(it->path().filename())); a && "api-call-" + std::to_string(a->call) == callId)
+            return AnswerOnDisk::Found;
+    return ec ? AnswerOnDisk::Unknown : AnswerOnDisk::None;
+}
 // MG-5231 FR-005: the folder can be made and written; checked before a send.
 bool answerFolderUsable(const fs::path& dir) {
     std::error_code ec;
@@ -981,12 +995,18 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
     std::vector<std::pair<AnswerName, UnusedAnswer>> found;
     std::error_code ec;
     const fs::path dir = folder / "projects" / projectKey(projectId) / kAnswerFolder;
+    std::map<std::string, std::string> states;  // call id -> state of its answer line (FR-016)
+    if (const auto log = readCalls(folder / "projects" / projectKey(projectId) / "calls.jsonl"); log.ok())
+        for (const auto& rec : log.value().records)
+            if (rec.json["event"].asString() == "answer") states[rec.json["id"].asString()] = rec.json["state"].asString();
     for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
         const auto a = answerName(pathToUtf8(it->path().filename()));
         if (!a || a->used || !it->is_regular_file(ec)) continue;
         UnusedAnswer u;
         u.file = pathToGenericUtf8(it->path());
         u.callId = "api-call-" + std::to_string(a->call);
+        if (const auto st = states.find(u.callId); st != states.end()) u.state = st->second;
+        u.applicable = u.state.empty() || u.state == "whole";
         std::ifstream in(it->path(), std::ios::binary);
         if (!in) {
             u.problem = "it can't be opened";
@@ -999,6 +1019,7 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
         found.emplace_back(*a, std::move(u));
     }
     std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
+        if (x.second.applicable != y.second.applicable) return x.second.applicable;  // FR-016: applicable ones first
         return x.first.call != y.first.call ? x.first.call > y.first.call : x.first.k > y.first.k;
     });
     std::vector<UnusedAnswer> out;
@@ -1026,8 +1047,14 @@ std::string usedAnswerFile(const std::string& file) {
 }
 
 void forgetAnswers(const fs::path& folder, const std::string& projectId) {
+    // FR-013: only this route's answer files (used and unused); the folder goes only when nothing else is in it.
     std::error_code ec;
-    fs::remove_all(folder / "projects" / projectKey(projectId) / kAnswerFolder, ec);
+    const fs::path dir = folder / "projects" / projectKey(projectId) / kAnswerFolder;
+    std::vector<fs::path> mine;
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        if (const std::string name = pathToUtf8(it->path().filename()); answerName(name) || name == ".write-check") mine.push_back(it->path());
+    for (const auto& f : mine) fs::remove(f, ec);
+    if (fs::is_empty(dir, ec) && !ec) fs::remove(dir, ec);
 }
 
 void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r,
@@ -1255,6 +1282,17 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
                                   " may have been answered or sent again already; check your Claude account; nothing was sent");
     };
     if (!open && !closed && (damaged || newer)) return unknownRefusal();
+    // MG-5231 FR-015: a kill between the answer's file and its answer line leaves the call open with its paid answer on disk.
+    if (open && !closed) {
+        const AnswerOnDisk a = answerOnDisk(calls.parent_path() / kAnswerFolder, callId);
+        if (a == AnswerOnDisk::Unknown)
+            return std::make_pair(std::string("route.api.resend_answers_unreadable"),
+                                  "the folder of this song's Claude API answers can't be read, so call " + callId +
+                                      " may have been answered already; nothing was sent");
+        if (a == AnswerOnDisk::Found)
+            return std::make_pair(std::string("route.api.resend_answered"),
+                                  "an answer of call " + callId + " is stored in this song's answers folder, so it is not sent again; nothing was sent");
+    }
     if (!open || closed)
         return std::make_pair(std::string("route.api.resend_not_uncertain"),
                               "call " + callId + " is not an uncertain call of this song (no open record, or it was answered); nothing was sent");

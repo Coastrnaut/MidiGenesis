@@ -81,6 +81,9 @@ private:
     bool onDisk() const;  // a file holds all of it now
     // MG-5231 FR-006: a stored answer of the Claude API route is marked used (its file renamed); Delete then removes that file.
     void markUsed();
+public:
+    void markSeen() { markUsed(); }  // MG-5231 FR-016: a text that can't be applied was shown once
+private:
     void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 

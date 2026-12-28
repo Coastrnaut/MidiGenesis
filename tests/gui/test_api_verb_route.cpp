@@ -320,7 +320,7 @@ private slots:
         QVERIFY(!textInFiles(dir.path() + QStringLiteral("/projects"), "SECTION") || textInFiles(QFileInfo(file).path(), "SECTION"));
         QVERIFY(ws::TranscriptVault(s.store).list().value().empty());
         QVERIFY(ws::ProviderAuditLog(s.store).entries(10).value().empty());
-        QVERIFY(!panel.mayLoseReply());
+        QVERIFY(panel.mayLoseReply());
         QCOMPARE(asked, 0);  // in its file: nothing is asked
         QCOMPARE(p->calls(), 1);
     }
@@ -343,7 +343,7 @@ private slots:
             QVERIFY(ask(panel, std::make_shared<Recording>(paid(answered(text)), s.store, works), dir.path()));
             QCOMPARE(ws::ProviderAuditLog(s.store).entries(10).value().size(), std::size_t{1});
             const QString where = panel.answerBox()->whereText();
-            QVERIFY2(where.contains("only in this window"), qPrintable(where));
+            QVERIFY2(where.startsWith("The full reply is saved in "), qPrintable(where));  // MG-5231 (replaces "only in this window")
             const auto kept = vault.list().value();
             if (works) {
                 QVERIFY2(where.contains("An encrypted copy is in this song's transcripts."), qPrintable(where));
@@ -377,7 +377,7 @@ private slots:
         QVERIFY(!panel.preview()->applyEnabled());
         QVERIFY2(panel.preview()->text().contains("test.connection_lost"), qPrintable(panel.preview()->text()));
         QCOMPARE(panel.answerBox()->shownText(), QString::fromStdString(r.text));
-        QVERIFY(!panel.mayLoseReply());
+        QVERIFY(panel.mayLoseReply());  // MG-5231: the part that arrived is stored in its file, so nothing is asked
         QCOMPARE(panel.outcomes().size(), std::size_t{1});
         QCOMPARE(panel.outcomes()[0].code, std::string("test.connection_lost"));
     }
@@ -645,7 +645,10 @@ private slots:
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 4);  // no box
             const QString sentence = QStringLiteral("2 Claude API request(s) with no known outcome for this song; see the record before sending again.");  // held + no known outcome
-            QVERIFY2(w.statusBar()->currentMessage().endsWith(sentence), qPrintable(w.statusBar()->currentMessage()));
+            // MG-5231: the sentence about the stored answer of the answered call (api-call-51) comes after MG-4716's, never before.
+            const QString status = w.statusBar()->currentMessage();
+            const QString after = status.mid(status.indexOf(sentence) + sentence.size());
+            QVERIFY2(status.contains(sentence) && (after.isEmpty() || after.startsWith(QStringLiteral("  An earlier answer from the Claude API"))), qPrintable(status));
             // Added after the message already there (a kept-edits or MG-4667 message), never in its place.
             w.statusBar()->showMessage(QStringLiteral("An earlier message."));
             QCOMPARE(w.showOpenApiCalls(id), std::size_t(2));
@@ -759,7 +762,7 @@ private slots:
             QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().callId), QStringLiteral("api-call-1"));
             const QString status = w.statusBar()->currentMessage();
             QVERIFY2(status.contains(QStringLiteral("1 Claude API request(s) with no known outcome")), qPrintable(status));  // MG-4716 first
-            QVERIFY2(status.indexOf(QStringLiteral("An answer of an earlier Claude API request (api-call-1) wasn't used")) >
+            QVERIFY2(status.indexOf(QStringLiteral("An earlier answer from the Claude API (api-call-1) wasn't used")) >
                          status.indexOf(QStringLiteral("no known outcome")), qPrintable(status));
             QVERIFY2(status.contains(QDir::toNativeSeparators(file)), qPrintable(status));
             w.close();
@@ -777,7 +780,7 @@ private slots:
         QVERIFY(panel.answerBox()->unused());
         QVERIFY2(panel.statusText().contains(QStringLiteral("(api-call-1)")) && panel.statusText().contains(QStringLiteral("Nothing was sent.")),
                  qPrintable(panel.statusText()));
-        QVERIFY(!panel.mayLoseReply());
+        QVERIFY(panel.mayLoseReply());  // in its file: closing may go on without a question
         QCOMPARE(asked, 0);
         QCOMPARE(p->calls(), 0);
     }
@@ -899,6 +902,38 @@ private slots:
         QVERIFY(t.keptAnswers("studio-song").empty());
         QCOMPARE(p->calls(), 0);
         installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {});
+    }
+
+    // MG-5231 US3, FR-009, FR-013: Delete in the answer area removes the answer's file, also once it is marked used; deleting the
+    // song's AI exchanges removes all its answers (used and unused) and nothing else; the record of the call stays.
+    void deleteRemovesAnswerFiles() {
+        QTemporaryDir dir;
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.answerBox()->setQuestionRunner([](const QString&) { return true; });
+        QVERIFY(ask(panel, provider(fixture("replies/create_valid.txt")), dir.path()));
+        QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
+        const QString used = panel.answerBox()->routeFile();
+        QVERIFY2(used.endsWith(QStringLiteral(".used.txt")) && QFile::exists(used), qPrintable(used));
+        auto* del = panel.answerBox()->findChild<QPushButton*>(QStringLiteral("aiVerbReplyDelete"));
+        QVERIFY(del);
+        del->click();
+        QVERIFY(!QFile::exists(used));
+        QVERIFY(textInFiles(dir.path(), "api-call-1"));  // the record of the call stays
+        // the records deletion of the window: used and unused answers of this song go, other files stay
+        QTemporaryDir d;
+        const std::string id = "song-with-answers";
+        const std::filesystem::path replies = verbApiFolder(d.filePath("settings.ini")) / "projects" /
+                                              ar::projectKey(id) / "replies";
+        std::filesystem::create_directories(replies);
+        for (const char* name : {"api-call-1.used.txt", "api-call-2.txt", "notes.txt"}) std::ofstream(replies / name, std::ios::binary) << name;
+        {
+            MainWindow w(windowOptions(d));
+            w.songAiExchangesDeleted(id);
+            w.close();
+        }
+        QVERIFY(!std::filesystem::exists(replies / "api-call-1.used.txt") && !std::filesystem::exists(replies / "api-call-2.txt"));
+        QVERIFY(std::filesystem::exists(replies / "notes.txt"));
     }
 
     void notWritableStaysInWindow() {
