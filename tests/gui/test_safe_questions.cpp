@@ -456,6 +456,7 @@ const Question kQuestions[] = {
     {"gui/ai_connection.cpp", "Connect AI", "deny", Kind::Risky, "test_mg2576_retired_model_studio::asksBeforeTheLook", "deny"},
     {"gui/ai_connection.cpp", "Connect AI", "No", Kind::Risky, "test_mg2576_retired_model_studio::reopenAnnounces", "No"},
     {"gui/ai_connection.cpp", "Connect AI", "none", Kind::Message, ""},
+    {"gui/ai_song_flow.cpp", "Start generation", "No", Kind::Risky, "test_ai_song_flow::unclearRunIsAskedOnce"},  // MG-4871
     {"gui/ai_verb_panel.cpp", "The AI is still working", "keep", Kind::Risky, "test_verb_reply_kept::runningPaidRequestIsAskedAbout", "keep"},
     {"gui/ai_verb_panel.cpp", "Imported song", "No", Kind::Risky, "importedSongInTheAiPanel", "No"},
     {"gui/api_verb_transport.cpp", "Claude API for this song", "No", Kind::Risky, "apiConsent"},
@@ -1136,6 +1137,7 @@ void TestSafeQuestions::consentDialogOfTheProviderStudio() {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg4864-memory";
         MainWindow w(o);
+        QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
         w.models()->setProvider(qt::ProviderChoice::Claude);
         QVERIFY(w.models()->setProviderModel("test-model"));
         w.models()->setProviderEndpoint(QStringLiteral("http://127.0.0.1:%1").arg(server.server.serverPort()));

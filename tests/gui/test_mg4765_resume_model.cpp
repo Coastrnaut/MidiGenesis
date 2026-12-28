@@ -287,6 +287,8 @@ private slots:
     void waitingPlanKeepsItsConnection();
     void refusedResumeKeepsTheEndedRun();
     void cancelledPlanAllowsResume();
+    void resumeWaitsForASong_data();  // MG-4707 FR-007, FR-009
+    void resumeWaitsForASong();
 };
 
 void TestMg4765ResumeModel::anotherModelIsAsked() {
@@ -1324,6 +1326,64 @@ void TestMg4765ResumeModel::cancelledPlanAllowsResume() {
     interrupted(s, before + 1);
     if (QTest::currentTestFailed()) return;
     QVERIFY(song.sentBy.back() != own);
+}
+
+// MG-4707: a Resume in a song that can't be saved asks and sends nothing. The person reads that the stored answers stay in the song and
+// how to go on; after that the run goes on, and no answer is asked for twice.
+void TestMg4765ResumeModel::resumeWaitsForASong_data() {
+    QTest::addColumn<bool>("readOnly");
+    QTest::newRow("open read-only, held by another program") << true;
+    QTest::newRow("saving fails") << false;
+}
+void TestMg4765ResumeModel::resumeWaitsForASong() {
+    QFETCH(bool, readOnly);
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    std::optional<StudioDocument> other;
+    const auto reopen = [&] {
+        song.window();
+        if (!QTest::currentTestFailed()) song.oneTask();
+    };
+    if (readOnly) {
+        s.w.reset();
+        QVERIFY(other.emplace().attachWorkspace(s.d.filePath("song.mgworkspace")).ok());
+        reopen();
+        if (QTest::currentTestFailed()) return;
+    } else {
+        s.w->document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    }
+    QCOMPARE(s.w->document()->workspaceReadOnly(), readOnly);
+    choose(s, qt::ProviderChoice::Claude, kOther);  // the question about the model waits too
+    {
+        Presser answer(kGoOn);
+        pressResume(s);
+        notResumed(s, before, 2);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+    }
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.contains("The answers that this run already has stay in the song and are not asked for again."), qPrintable(said));
+    QVERIFY2(said.contains(readOnly ? "resume there, or close it there and open the song here again; otherwise open the song from a folder you can write to" : "Edit > Retry save"), qPrintable(said));
+
+    if (readOnly) {
+        s.w.reset();
+        other.reset();
+        reopen();
+        if (QTest::currentTestFailed()) return;
+    } else {
+        s.w->document()->saveTracker()->clearFailure();
+    }
+    choose(s, qt::ProviderChoice::Claude, QString::fromLatin1(kStudioModel));
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 3);
+    if (QTest::currentTestFailed()) return;
+    song.nothingAskedTwice();
 }
 
 MG_QTEST_MAIN(test_mg4765_resume_model, TestMg4765ResumeModel)

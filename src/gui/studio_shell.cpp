@@ -1226,6 +1226,7 @@ void StudioShell::consolidateDocks() {
     {
         auto workspace = [this]() -> ws::WorkspaceService* { return w_->document() ? w_->document()->workspaceService() : nullptr; };
         auto* provider = new ComposerServicesProvider(workspace, composer);
+        provider->setSaveTrackerSource([this]() -> const ws::SaveTracker* { return w_->document() ? w_->document()->saveTracker() : nullptr; });  // MG-4707
         auto addTab = [composer](QWidget* page, const char* id, const QString& label) {
             page->setProperty("mgTab", QString::fromLatin1(id));
             composer->addTab(page, label);
@@ -1493,7 +1494,7 @@ void StudioShell::consolidateDocks() {
                         }, Qt::QueuedConnection);
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
-                        b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {
+                        b->setPromoter([this, &s, b](const ws::SessionId& sid) -> Result<QString> {
                             // MG-4132 FR-007: the merge writes main, so an edit made just before is stored first
                             if (const QString why = storePendingEdits(); !why.isEmpty())
                                 return Error{"ws.edits.unsaved", why.toStdString() + " Nothing was promoted."};
@@ -1507,18 +1508,38 @@ void StudioShell::consolidateDocks() {
                             const std::string why = "promoted by the person in Run controls";
                             Result<orch::ModeDecision> r = Error{"orch.session.mode", "not promoted"};
                             orch::PromotionSummary merged;  // MG-834: the draft is merged into main (three-way)
-                            if (mode == ws::SessionMode::Autonomous) {
-                                orch::AutonomousMode autonomy(s.song, s.sessions, s.journal);
-                                r = autonomy.promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged);
-                            } else {
-                                orch::CollaborativeMode collaborative(s.song, s.sessions);
-                                r = collaborative.promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged);
+                            const auto promote = [&](const orch::AcceptedFindings& accepted) -> Result<orch::ModeDecision> {
+                                if (mode == ws::SessionMode::Autonomous)
+                                    return orch::AutonomousMode(s.song, s.sessions, s.journal)
+                                        .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
+                                return orch::CollaborativeMode(s.song, s.sessions)
+                                    .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
+                            };
+                            r = promote({});
+                            // MG-4704 FR-011: musical findings hold the draft until the person says yes to exactly these, in this version of the draft.
+                            if (!r.ok() && r.error().code == "ws.merge.semantic") {
+                                const auto shown = merged.held;
+                                QStringList found;
+                                for (const auto& t : merged.findingTexts) found << QString::fromStdString(t);
+                                if (!b->askFindings(found))
+                                    return Error{r.error().code, "you kept main as it is because of the places that may sound wrong"};
+                                r = promote(shown);
+                                if (!r.ok() && r.error().code == "ws.merge.semantic")
+                                    return Error{r.error().code, "the draft changed meanwhile, so your yes does not count for it; promote again to see its places now"};
                             }
                             if (!r.ok()) return r.error();
                             followStoredSong();
                             auto draft = s.song.snapshot(view.value().record.branch.str());
                             const QString name = QString::fromStdString(draft.ok() ? draft.value().branch.name : view.value().record.branch.str());
                             if (merged.fastForward) return tr("main has one new version equal to draft %1; the draft is kept.").arg(name);
+                            if (!merged.leftOut.empty()) {  // MG-4704 (owner wording, draft): name every part not taken
+                                QStringList left;
+                                for (const auto& l : merged.leftOut) left << QString::fromStdString(l);
+                                return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept; left out: %3); the draft is kept.")
+                                    .arg(name)
+                                    .arg(static_cast<qulonglong>(merged.taken))
+                                    .arg(left.join(QStringLiteral("; ")));
+                            }
                             return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept); the draft is kept.")
                                 .arg(name)
                                 .arg(static_cast<qulonglong>(merged.taken));
@@ -1623,6 +1644,8 @@ void StudioShell::consolidateDocks() {
     {
         auto workspace = [this]() -> ws::WorkspaceService* { return w_->document() ? w_->document()->workspaceService() : nullptr; };
         auto* cmp = new CompareDock(workspace, w_->transport(), w_->midiOutput(), w_);
+        cmp->servicesProvider()->setSaveTrackerSource(  // MG-4707 FR-003 (converge T018)
+            [this]() -> const ws::SaveTracker* { return w_->document() ? w_->document()->saveTracker() : nullptr; });
         compare_ = cmp;
         if (findingAb_) {  // MG-3794
             cmp->abController()->setBeforeLoad([other = QPointer<AbAuditionController>(findingAb_)] { if (other && other->loaded()) other->cancel(); });

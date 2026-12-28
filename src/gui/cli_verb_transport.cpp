@@ -9,6 +9,7 @@
 #include <filesystem>
 
 #include "cli_send_preview.h"
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
@@ -28,6 +29,11 @@ void CliRouteVerbTransport::setProject(const std::string& projectId, const QStri
     projectDir_ = projectDir;
 }
 
+void CliRouteVerbTransport::setSongStored(bool stored) {
+    std::lock_guard lock(m_);
+    songStored_ = stored;
+}
+
 std::string CliRouteVerbTransport::projectId() const {
     std::lock_guard lock(m_);
     return projectId_.empty() ? std::string("studio-song") : projectId_;
@@ -42,6 +48,16 @@ QString CliRouteVerbTransport::projectDir() const {
 
 VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& request) {
     VerbSendResult out;
+    bool newSong = false;  // ruling 488: read with the project, at the start of this send
+    {
+        std::lock_guard lock(m_);
+        newSong = !songStored_;
+    }
+    if (const auto held = qt::cliAnswerHold(projectDir(), newSong)) {  // MG-4707 FR-002: before the record of rights and the preview
+        out.failureCode = held->code;
+        out.failureText = held->message;
+        return out;
+    }
     if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before the record of rights and the preview
         out.failureCode = no->code;
         out.failureText = no->message;
@@ -78,6 +94,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     std::optional<qt::CliSendOutcome> o;
     std::string refused, refusedText;
     p.value().lastCheck = request.lastCheck;  // MG-4805
+    p.value().answerKeptBesideSongs = newSong;
     {
         // MG-4936: the window has a parent, which may go first and take it along; so it isn't on the stack, and its outcome is
         // read from what it shares.

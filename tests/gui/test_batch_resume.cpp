@@ -11,6 +11,7 @@
 
 #include "../core_standalone/batch_send_cases.h"
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
@@ -294,6 +295,49 @@ private slots:
         QVERIFY(!batchFolder(two).exists());
     }
 
+    // MG-4707, rulings 369 and 513: a new request at Claude waits while the open song has no folder. A batch that an earlier program sent is no
+    // new request: after a restart the person opens the batch's own song and collects or stops it, with nothing checked or sent first ("in its
+    // song"). The other rows are a guard, no way of a person (the window never gives up a song's folder): the folder rule doesn't stop either button.
+    void batchSentBeforeIsReachedWithoutAFolder_data() {
+        QTest::addColumn<bool>("stop");
+        QTest::addColumn<bool>("folder");
+        for (const bool stop : {false, true})
+            for (const bool folder : {false, true})
+                QTest::addRow("%s, %s", stop ? "stop" : "collect", folder ? "in its song" : "the open song has no folder") << stop << folder;
+    }
+    void batchSentBeforeIsReachedWithoutAFolder() {
+        QFETCH(bool, stop);
+        QFETCH(bool, folder);
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        MockHttpServer server;
+        auto record = plantedRecord(ai::BatchState::Submitted, 'd');
+        record.batchId = "msgbatch_R1";
+        record.destination = "http://127.0.0.1:" + std::to_string(server.port());
+        QVERIFY(storeOf(song).add(record).ok());
+        Session s(server, folder ? song : QString());
+        auto* m = s.window->models();
+        m->setProvider(qt::ProviderChoice::Claude);
+        QVERIFY(m->setProviderModel("test-model"));
+        m->setProviderEndpoint(QString("http://127.0.0.1:%1").arg(server.port()));
+        m->setNetworkMode(qt::NetworkMode::LocalOnly);
+        QVERIFY(m->saveApiKey(kKey));
+        if (!folder) {
+            s.studio->setSongFolder(song, false);  // read from its folder, and shown on while a song without one is open
+            s.studio->setSongFolder({}, false);
+            QVERIFY(s.window->document()->workspaceFolder().isEmpty());
+            QCOMPARE(s.studio->checkStatus(), ProviderStudio::Outcome::Failed);  // the pause is on
+        }
+        QCOMPARE(int(server.connections), 0);
+        QVERIFY(s.canCollect() && s.button("studioBatchStop")->isEnabled());
+        endBatch(server);
+        if (stop) server.script.insert(server.script.begin(), server.script.front());  // the stop, then the state
+        const QString said = s.press(stop ? "studioBatchStop" : "studioBatchCollect");
+        QVERIFY2(said.contains(stop ? "Answered: status-check" : "Claude answered \"OK\""), qPrintable(said));
+        QVERIFY(onlyRecord(song).contains(stateText(stop ? "cancelled" : "finished")));
+        QCOMPARE(posts(server), stop ? 1 : 0);  // only the stop itself
+    }
+
     // FR-011.
     void recordsStayOnThisComputer() {
         QTemporaryDir dir;
@@ -334,7 +378,7 @@ private slots:
         const QString locked = dir.filePath("locked.mgworkspace");
         QVERIFY(storeOf(locked).add(plantedRecord(ai::BatchState::Saved, 'b')).ok());
         const QByteArray before = onlyRecord(locked);
-        Session reader(server, QString());
+        Session reader(server, dir.filePath("reader.mgworkspace"));  // a check at Claude needs a song folder (MG-4707, ruling 369)
         reader.ready();
         const int connections = server.connections;
         reader.studio->setSongFolder(locked, true);

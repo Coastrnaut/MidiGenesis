@@ -1490,6 +1490,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             }
         } else if (e.kind == kLlmPlanAdoptedEvent) {
             v.adoptedPlan = p["plan"].asString();
+            v.runsNoted = p["runs_noted"].asBool();
             v.provenance.attempt = attempt;
             v.provenance.plan = p["plan"].asString();
             v.provenance.revisionHash = p["revisionHash"].asString();
@@ -1502,6 +1503,8 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
                 v.session = sid.value();
                 v.provenance.session = sid.value();
             }
+        } else if (e.kind == kLlmPlanRunEvent) {
+            v.runStarted = true;
         }
     }
     return out;
@@ -1550,67 +1553,152 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
         return fail("orch.llmplan.not_proposed", "this plan attempt has no proposed plan (" + std::string(llmPlanStatusName(view.status)) + ")");
     if (view.adoptedPlan) return fail("orch.llmplan.adopted", "this proposal was already approved as plan " + *view.adoptedPlan);
 
+    // MG-4871 (research sweep AC-3): the approval is one store transaction. The plan, its session, the plan's start
+    // decision, the link to the proposal, the session's plan approval and the first ready tasks are stored together, or
+    // none of them is, so approving again after a failure stores exactly one plan and one session. Nothing is sent.
     PlanEditor editor(*song_, *ids_, clock_);
-    auto saved = editor.save("", reviewed, "", actor);
-    if (!saved.ok()) return saved.error();
     const ws::SessionMode mode = config.mode;
-    auto started = editor.start(saved.value().id, saved.value().headHash, std::move(config), sessions, actor);
-    if (!started.ok()) return started.error();
-    const PlanStart& start = started.value();
-    const std::string revision = start.record.headHash;
-    const bool edited = revision != view.provenance.draftHash;
+    std::string planId;
+    std::string revision;
+    ws::SessionId sessionId;
+    std::vector<ws::TaskId> readied;
     {
+        auto tx = song_->store().write();
+        if (!tx.ok()) return tx.error().code == "ws.store.read_only" ? Error{"ws.service.read_only", tx.error().message} : tx.error();
+        auto& w = *tx.value();
+        auto saved = editor.saveIn(w, reviewed, actor);
+        if (!saved.ok()) return saved.error();
+        planId = saved.value().plan;
+        revision = saved.value().headHash;
+        auto graph = planGraphFor(reviewed);
+        if (!graph.ok()) return graph.error();
+        config.brief = planBriefText(reviewed);
+        auto created = sessions.createIn(w, config, graph.value(), actor);
+        if (!created.ok()) return created.error();
+        sessionId = created.value();
+        if (auto st = editor.recordStartIn(w, planId, revision, sessionId); !st.ok()) return st.error();
+        const bool edited = revision != view.provenance.draftHash;
         auto eid = ids_->next<ws::IdKind::Event>();
-        Status recorded = eid.ok() ? okStatus() : Status(eid.error());
-        if (recorded.ok()) {
-            Json p = Json::object();
-            p["schema"] = Json(kLlmPlanEventSchema);
-            p["attempt"] = Json(view.attempt);
-            p["plan"] = Json(start.record.id);
-            p["revisionHash"] = Json(revision);
-            p["proposedHash"] = Json(view.provenance.draftHash);
-            p["edited"] = Json(edited);
-            if (!view.divergences.empty()) {  // item 11b: which plan values the person chose (brief values otherwise)
-                Json ds = divergencesToJson(view.divergences);
-                for (std::size_t i = 0; i < view.divergences.size(); ++i)
-                    ds.mutArray()[i]["adopted"] = Json(usesPlanValue(reviewed, view.divergences[i]));
-                p["divergences"] = std::move(ds);
-            }
-            if (pendingDecisions_ && !pendingDecisions_->empty()) p["decisions"] = planValueDecisionsJson(*pendingDecisions_);  // MG-674
-            p["session"] = Json(start.session.record.id.str());
-            p["actor"] = Json("user");
-            auto tx = song_->store().write();
-            if (!tx.ok()) recorded = tx.error();
-            else if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kLlmPlanAdoptedEvent, song_->info().id.str(), p.dump(), now()}); !s.ok())
-                recorded = s;
-            else recorded = tx.value()->commit();
+        if (!eid.ok()) return eid.error();
+        Json p = Json::object();
+        p["schema"] = Json(kLlmPlanEventSchema);
+        p["attempt"] = Json(view.attempt);
+        p["plan"] = Json(planId);
+        p["revisionHash"] = Json(revision);
+        p["proposedHash"] = Json(view.provenance.draftHash);
+        p["edited"] = Json(edited);
+        if (!view.divergences.empty()) {  // item 11b: which plan values the person chose (brief values otherwise)
+            Json ds = divergencesToJson(view.divergences);
+            for (std::size_t i = 0; i < view.divergences.size(); ++i)
+                ds.mutArray()[i]["adopted"] = Json(usesPlanValue(reviewed, view.divergences[i]));
+            p["divergences"] = std::move(ds);
         }
-        if (!recorded.ok())
-            return fail("orch.llmplan.adopt_record", "session " + start.session.record.id.str() + " was started from plan " + start.record.id +
-                                                         " but its link to the proposal could not be stored (" + recorded.error().code + ")");
+        if (pendingDecisions_ && !pendingDecisions_->empty()) p["decisions"] = planValueDecisionsJson(*pendingDecisions_);  // MG-674
+        p["session"] = Json(sessionId.str());
+        p["actor"] = Json("user");
+        p["runs_noted"] = Json(true);  // MG-4871 (ruling 502): absent in approvals of earlier versions
+        if (auto st = w.appendEvent(ws::EventRecord{eid.value(), kLlmPlanAdoptedEvent, song_->info().id.str(), p.dump(), now()}); !st.ok())
+            return st.error();
+        if (mode == ws::SessionMode::Guided) {
+            auto v = loadSessionFrom(w, sessionId);
+            if (!v.ok()) return v.error();
+            auto decided = decidePlanIn(w, *ids_, now(), v.value(), DecisionChoice::Approve, actor, "approved in the plan review (MG-593)");
+            if (!decided.ok()) return decided.error();
+            for (const auto& t : v.value().tasks) {
+                if (!t.prerequisites.empty() || t.state != TaskState::Queued) continue;
+                auto moved = sessions.transitionIn(w, t.record.id, TaskState::Queued, t.transitionCount(), TaskState::Ready, TaskActor::systemActor(),
+                                                   "prerequisites met: the person approved the plan");
+                if (!moved.ok()) return moved.error();
+                readied.push_back(t.record.id);
+            }
+        }
+        if (auto st = w.commit(); !st.ok()) return st.error();
     }
+    // MG-4871 (judge): the approval is stored now; a failure to read it back says so (orch.llmplan.stored_unread), so the
+    // studio offers Start generation instead of "approve it again".
+    const auto unread = [](const Error& e) {
+        return Error{"orch.llmplan.stored_unread", "the plan was approved and stored, but reading it back failed (" + e.code + ")"};
+    };
+    auto loaded = editor.load(planId);
+    if (!loaded.ok()) return unread(loaded.error());
+    auto session = sessions.load(sessionId);
+    if (!session.ok()) return unread(session.error());
     PlanAdoption out;
-    out.start = start;
+    out.start = PlanStart{loaded.value().record, std::move(session).take()};
     out.provenance = view.provenance;
     out.provenance.attempt = view.attempt;
-    out.provenance.plan = start.record.id;
+    out.provenance.plan = planId;
     out.provenance.revisionHash = revision;
-    out.provenance.edited = edited;
-    out.provenance.session = start.session.record.id;
-    if (mode == ws::SessionMode::Guided) {
-        GuidedMode guided(*song_, sessions, *ids_, clock_);
-        auto decided = guided.decidePlan(start.session.record.id, DecisionChoice::Approve, actor, "approved in the plan review (MG-593)");
-        if (!decided.ok()) return decided.error();
-        auto loaded = sessions.load(start.session.record.id);
-        if (!loaded.ok()) return loaded.error();
-        for (const auto& t : loaded.value().tasks) {
-            if (!t.prerequisites.empty() || t.state != TaskState::Queued) continue;
-            auto moved = guided.transition(t.record.id, TaskState::Queued, t.transitionCount(), TaskState::Ready, TaskActor::systemActor(),
-                                           "prerequisites met: the person approved the plan");
-            if (!moved.ok()) return moved.error();
-            out.readied.push_back(t.record.id);
+    out.provenance.edited = revision != view.provenance.draftHash;
+    out.provenance.session = sessionId;
+    out.readied = std::move(readied);
+    return out;
+}
+
+Status SongSessionPlanner::noteRunStarted(std::string_view attemptId) {
+    if (song_->readOnly()) return Status::fail("ws.service.read_only", "the workspace is open read-only; nothing was saved");
+    auto found = attempt(attemptId);
+    if (!found.ok()) return found.error();
+    if (!found.value()) return Status::fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
+    const PlanAttemptView& view = *found.value();
+    if (!view.adoptedPlan || !view.session) return Status::fail("orch.llmplan.not_adopted", "this plan is not approved yet; approve it first");
+    if (view.runStarted) return okStatus();
+    auto tx = song_->store().write();
+    if (!tx.ok()) return tx.error();
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    Json p = Json::object();
+    p["schema"] = Json(kLlmPlanEventSchema);
+    p["attempt"] = Json(view.attempt);
+    p["session"] = Json(view.session->str());
+    if (auto st = tx.value()->appendEvent(ws::EventRecord{eid.value(), kLlmPlanRunEvent, song_->info().id.str(), p.dump(), now()}); !st.ok())
+        return st;
+    return tx.value()->commit();
+}
+
+Result<PlanAdoption> SongSessionPlanner::resumeApproved(std::string_view attemptId, SessionService& sessions) {
+    auto found = attempt(attemptId);
+    if (!found.ok()) return found.error();
+    if (!found.value()) return fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
+    const PlanAttemptView& view = *found.value();
+    if (!view.adoptedPlan || !view.session) return fail("orch.llmplan.not_adopted", "this plan is not approved yet; approve it first");
+    if (view.runStarted) return fail("orch.llmplan.has_run", "the approved plan's generation has already run");  // offline ones too
+    auto session = sessions.load(*view.session);
+    if (!session.ok()) return session.error();
+    const SessionView& sv = session.value();
+    if (sv.record.status != ws::SessionStatus::Active)
+        return fail("orch.llmplan.has_run", "the approved plan's session is " + std::string(ws::sessionStatusName(sv.record.status)));
+    std::vector<ws::TaskId> ready;
+    for (const auto& t : sv.tasks) {
+        if (t.state == TaskState::Ready) ready.push_back(t.record.id);
+        else if (t.state != TaskState::Queued) return fail("orch.llmplan.has_run", "the approved plan's generation has already started");
+    }
+    {
+        auto rd = song_->store().read();
+        if (!rd.ok()) return rd.error();
+        auto attempts = rd.value()->attemptsForSession(*view.session);
+        if (!attempts.ok()) return attempts.error();
+        if (!attempts.value().empty()) return fail("orch.llmplan.has_run", "the approved plan's generation has already sent requests");
+        // MG-4871 (judge 2026-12-26): a run's role tool loops record their turns on the session's tasks before any proposal
+        // is saved; a recorded turn (sent, maybe paid) means the run has begun, and it is resumed, never started again.
+        for (const auto& t : sv.tasks) {
+            auto evs = rd.value()->eventsFor(t.record.id.str());
+            if (!evs.ok()) return evs.error();
+            for (const auto& e : evs.value())
+                if (e.kind.rfind("toolloop.", 0) == 0)
+                    return fail("orch.llmplan.has_run", "the approved plan's generation has already sent requests");
         }
     }
+    PlanEditor editor(*song_, *ids_, clock_);
+    auto loaded = editor.load(*view.adoptedPlan);
+    if (!loaded.ok()) return loaded.error();
+    PlanAdoption out;
+    out.start = PlanStart{loaded.value().record, std::move(session).take()};
+    out.provenance = view.provenance;
+    out.provenance.attempt = view.attempt;
+    out.provenance.plan = *view.adoptedPlan;
+    out.provenance.session = *view.session;
+    out.readied = std::move(ready);
     return out;
 }
 

@@ -37,6 +37,7 @@ public:
     void cancel() override;
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
+    void setSongStored(bool stored) override;  // ruling 488
     void setAskingWindow(QWidget* window) override { asking_ = window; }
 
     QString projectDir() const;
@@ -51,6 +52,7 @@ private:
     mutable std::mutex m_;
     std::string projectId_;
     QString projectDir_;
+    bool songStored_ = true;  // ruling 488
     QPointer<QWidget> asking_;               // GUI thread
     QPointer<CliSendPreviewDialog> dialog_;  // while a preview is open (GUI thread)
 };

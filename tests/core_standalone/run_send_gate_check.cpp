@@ -351,7 +351,45 @@ std::string lockText() {
     SG_CHECK(ws::lockNames(c).empty());
     c.tracks[0].locked = true;
     SG_CHECK(ws::lockNamesText(ws::lockNames(c)) == c.tracks[0].name);
+    c.tracks[0].locked = false;
+    c.chords.assign(2, ChordEvent{});
+    c.chords[1].locked = true;
+    SG_CHECK(ws::lockNamesText(ws::lockNames(c)) == "chord 2");  // MG-4688: a locked chord is named too
     SG_CHECK(ws::lockNamesText({"track:LEAD", "section:B", "chord:0", "note:7", "note:9", "region:x"}) == "chord 1, section B, LEAD, 2 notes, 1 region");
+    return {};
+}
+
+// MG-4707 FR-002: while saving the song fails the run's gate answers kRunWaitsForSaveCode; the request waits there (nothing
+// under way, the run not ended) and goes on only once a save succeeds.
+std::string waitsWhileSavingFails() {
+    std::atomic<bool> failing{true};
+    std::atomic<int> refusals{0};
+    RunSendGate g([&] { return failing ? Status::fail(kRunWaitsForSaveCode, "saving the song is failing") : okStatus(); }, {},
+                  [&] { ++refusals; });
+    std::atomic<int> answer{-1};
+    std::thread run([&] { answer = g.beginSend().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool waited = answer == -1 && g.waitsForSave() && !g.inFlight() && !g.stopped() && refusals == 0;
+    // A role that may send nothing starts all the same; a tool turn waits. A paused or stopped run starts no role.
+    RunSendGate roles([&] { return failing ? Status::fail(kRunWaitsForSaveCode, "saving the song is failing") : okStatus(); });
+    const bool roleStarts = roles.admitRole().ok() && !roles.waitsForSave();
+    std::atomic<int> turn{-1}, paused{-1};
+    std::thread tools([&] { turn = roles.admit().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool turnWaits = turn == -1 && roles.waitsForSave();
+    roles.pause();
+    std::thread next([&] { paused = roles.admitRole().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool pauseHolds = paused == -1;
+    roles.stop();
+    tools.join();
+    next.join();
+    failing = false;  // a save succeeded
+    run.join();
+    SG_CHECK(waited);
+    SG_CHECK(roleStarts && turnWaits && pauseHolds && turn == 0 && paused == 0);
+    SG_CHECK(answer == 1 && g.inFlight() && !g.waitsForSave());
+    g.endSend();
     return {};
 }
 
@@ -360,7 +398,8 @@ std::string lockText() {
 MG_TEST_MAIN(run_send_gate_check) {
     const std::pair<const char*, std::string (*)()> steps[] = {
         {"gate", gateGoesWaitsStops}, {"stored status", storedStatuses}, {"late sends", lateSends}, {"tool turns", toolTurns},
-        {"last check", lastCheck}, {"stored place", storedPlace}, {"lock text", lockText}};
+        {"last check", lastCheck}, {"stored place", storedPlace}, {"lock text", lockText},
+        {"save failing", waitsWhileSavingFails}};
     for (const auto& [name, step] : steps)
         if (const std::string why = step(); !why.empty()) {
             std::printf("run_send_gate_check: %s: %s\n", name, why.c_str());

@@ -120,15 +120,19 @@ int checkRefusals() {
     Composition locked = b.score();
     locked.tracks[0].notes[0].locked = true;
     CHECK(b.edit(locked, "lock").ok());
-    CHECK(restoreVersion(b, first.revision.id.str(), "before the lock").ok());
-    CHECK(!b.score().tracks[0].notes[0].locked && b.head().token.contentHash == first.token.contentHash);
+    // MG-4688: going back may not change material locked now (the note's pitch differs in `first`): refused, nothing stored.
+    CHECK(CODE(restoreVersion(b, first.revision.id.str(), "before the lock"), "ws.service.locked"));
+    CHECK(b.score().tracks[0].notes[0].locked);
+    // Restoring the version just before the lock changes only the lock mark: stored, and the lock state comes back.
+    CHECK(restoreVersion(b, second.revision.id.str(), "before the lock").ok());
+    CHECK(!b.score().tracks[0].notes[0].locked && b.head().token.contentHash == second.token.contentHash);
     // Stale: another writer moved the head.
     auto other = DocumentBridge::attach(svc).take();
     Composition o = other.score();
     o.tracks[0].notes[5].pitch = 20;
     CHECK(other.edit(o, "other").ok());
     const Counts staleCounts = counts(svc, store);
-    CHECK(CODE(restoreVersion(b, second.revision.id.str(), "stale"), "ws.service.stale"));
+    CHECK(CODE(restoreVersion(b, first.revision.id.str(), "stale"), "ws.service.stale"));
     CHECK(counts(svc, store) == staleCounts);
     // Read-only.
     store.setReadOnly(true);

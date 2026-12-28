@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/selective_merge.h"
 
 namespace mg::orch {
@@ -213,7 +214,7 @@ Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& s
 
 Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
                                   ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area,
-                                  PromotionSummary* summary) {
+                                  PromotionSummary* summary, const AcceptedFindings& accepted) {
     if (auto s = checkPersonDecision(actor, rationale, area); !s.ok()) return s.error();
     if (closedStatus(view.record.status)) return fail("orch.session.closed", "the session is closed");
     if (mainPerson.head().branch.kind != ws::BranchKind::Main) return fail(code(area, "candidate"), "the merge is made on main");
@@ -223,8 +224,24 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
     // merge base takes the draft exactly; otherwise main's later edits are kept and conflicts refuse.
     auto staged = ws::stageMerge(song, mainPerson.head().branch.id.str(), draft.value().revision.id.str(), {});
     if (!staged.ok()) return staged.error();
-    const ws::StagedMerge& merge = staged.value();
-    const bool fastForward = merge.baseRevision == merge.currentRevision;
+    const ws::StagedMerge& staged0 = staged.value();
+    // MG-4704: the merge is prepared against main as it is stored now; the person decided on the main they had open.
+    if (staged0.currentRevision != mainPerson.head().revision.id)
+        return fail("ws.service.stale", "main changed since it was opened here; look at it and promote again. Nothing was changed");
+    const bool fastForward = staged0.baseRevision == staged0.currentRevision;
+    // MG-4704: draft changes to material locked on main are left out (kept as main has it), as Edit > Merge from branch
+    // does when the person keeps main's side; the promotion is then stored as a partial merge naming them. Any other
+    // conflict still refuses.
+    std::optional<ws::StagedMerge> keptLocks;
+    if (!fastForward && !staged0.clean() &&
+        std::all_of(staged0.conflicts.begin(), staged0.conflicts.end(), [](const ws::MergeConflict& c) { return c.reason == "locked"; })) {
+        std::vector<ws::ConflictResolution> keep;
+        for (const auto& row : ws::conflictRows(staged0)) keep.push_back(ws::ConflictResolution{row.key, ws::ConflictChoice::KeepCurrent, std::nullopt});
+        auto resolved = ws::resolveConflicts(staged0, keep);
+        if (!resolved.ok()) return resolved.error();
+        keptLocks = std::move(resolved).take();
+    }
+    const ws::StagedMerge& merge = keptLocks ? *keptLocks : staged0;
     if (!fastForward && !merge.clean()) {
         std::string items;
         const std::size_t shown = std::min<std::size_t>(merge.conflicts.size(), 8);
@@ -236,34 +253,87 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
         return fail("ws.merge.conflicts", std::to_string(merge.conflicts.size()) + " conflict(s) between the draft and main since the draft started: " +
                                               items + "; resolve them with Edit > Merge from branch");
     }
-    ws::ChangeRequest req;
-    req.branch = mainPerson.head().branch.id.str();
-    req.baseToken = mainPerson.token();
-    req.proposed = fastForward ? draft.value().envelope : merge.proposed;
-    req.kind = ws::ChangeKind::Merge;
-    req.reason = "promote draft " + draft.value().branch.name;
-    req.mergeParents = {draft.value().revision.id};
-    req.decision = ws::DecisionInput{ws::DecisionKind::Promote, std::nullopt, rationale};
+    // MG-4704 (T018, FR-011): musical findings hold a promotion, also one onto a main that has not moved, until the person accepted
+    // exactly these in exactly this draft version. Nothing is stored before that.
+    const auto findings = ws::semanticFindings(merge);
+    AcceptedFindings now{{}, draft.value().revision.id};
+    for (const auto& f : findings) now.keys.push_back(f.key);
+    if (!findings.empty() && (accepted.draft != now.draft || accepted.keys != now.keys)) {
+        std::string keys;
+        for (std::size_t i = 0; i < findings.size() && i < 8; ++i) keys += (i ? ", " : "") + findings[i].key;
+        if (findings.size() > 8) keys += ", ...";
+        if (summary) {
+            summary->held = std::move(now);
+            summary->findingTexts.clear();
+            for (const auto& f : findings) summary->findingTexts.push_back(ws::semanticFindingText(f));
+        }
+        return fail("ws.merge.semantic", std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): " + keys);
+    }
     const ws::RevisionId before = mainPerson.head().revision.id;
-    auto c = song.commit(req, ws::Actor::user());
+    // Research sweep AC-1: the session's record of the promotion is written in the same transaction as main's new version
+    // (with the Promote decision that version records), so a failed record leaves main unchanged and a retry is safe.
+    ModeDecision d;
+    d.subject = DecisionSubject::Promotion;
+    d.choice = DecisionChoice::Approve;
+    d.actor = actor.label();
+    d.rationale = rationale;
+    d.planDigest = planDigest(view.graph);
+    d.baseRevision = before;
+    std::optional<ModeDecision> recorded;
+    const ws::TransactionHook record = [&](ws::StoreTransaction& tx, const ws::RevisionId& revision) -> Status {
+        ModeDecision md = d;
+        md.resultRevision = revision;
+        auto decisions = tx.decisions(8);  // newest first: the version's own Promote decision is among them
+        if (!decisions.ok()) return decisions.error();
+        for (const auto& r : decisions.value())
+            if (r.resultRevision && *r.resultRevision == revision) md.id = r.id;
+        if (auto st = writeModeDecisionIn(tx, ids, view.record.id, md, at, false); !st.ok()) return st;
+        recorded = std::move(md);
+        return okStatus();
+    };
+    Result<ws::CommitResult> c = fail("ws.service.merge", "not committed");
+    if (fastForward) {
+        // Main has not moved: main becomes exactly the draft, with the draft as second parent (unchanged).
+        ws::ChangeRequest req;
+        req.branch = mainPerson.head().branch.id.str();
+        req.baseToken = mainPerson.token();
+        req.proposed = draft.value().envelope;
+        req.kind = ws::ChangeKind::Merge;
+        req.reason = "promote draft " + draft.value().branch.name;
+        if (!findings.empty()) req.scope = "merge; accept_semantic=" + std::to_string(findings.size());  // as commitMerge records it
+        req.mergeParents = {draft.value().revision.id};
+        req.decision = ws::DecisionInput{ws::DecisionKind::Promote, std::nullopt, rationale};
+        req.alsoInTransaction = record;
+        c = song.commit(req, ws::Actor::user());
+    } else {
+        // MG-4704: the shared merge commit: a merge that leaves
+        // draft parts out is stored with one parent and the song remembers what it settled; the decision stays Promote.
+        ws::MergeCommitOptions options;
+        options.acceptSemantic = !findings.empty();  // the person accepted every one of them (above)
+        options.promoteRationale = rationale;
+        options.alsoInTransaction = record;
+        c = ws::commitMerge(mainPerson, merge, "promote draft " + draft.value().branch.name, options);
+    }
     if (!c.ok()) return c.error();
     (void)mainPerson.refresh();
     if (summary) {
         summary->fastForward = fastForward;
         summary->taken = fastForward ? 0 : merge.applied.size();
-        summary->droppedLocked = fastForward ? 0 : merge.droppedNotes.size();
+        summary->droppedLocked = fastForward ? 0 : staged0.droppedNotes.size();
         summary->baseRevision = merge.baseRevision;
+        summary->partial = !fastForward && merge.partial();
+        summary->leftOut.clear();
+        if (!fastForward) {
+            std::map<std::string, std::set<std::string>> parts;  // by reason; a locked note is in both lists
+            for (const auto& l : merge.leftOut) parts[l.reason].insert(l.part);
+            for (const auto& id : staged0.droppedNotes) parts["locked"].insert("note:" + std::to_string(id));
+            for (const auto& [reason, items] : parts)  // FR-002: by track and bar, with the words of Merge from branch
+                summary->leftOut.push_back(ws::changesText(staged0, {items.begin(), items.end()}) + " (" + reason + ")");
+        }
     }
-    ModeDecision d;
-    d.subject = DecisionSubject::Promotion;
-    d.choice = DecisionChoice::Approve;
-    d.actor = actor.label();
-    d.rationale = std::move(rationale);
-    d.planDigest = planDigest(view.graph);
-    d.baseRevision = before;
-    d.resultRevision = c.value().revision;
-    if (c.value().decision) d.id = *c.value().decision;
-    return recordModeDecision(song.store(), ids, view.record.id, std::move(d), at, false);
+    if (!recorded) return fail(kPromotedUnrecordedCode, "main has the new version " + c.value().revision.str() +
+                                             ", but the session's record of the promotion was not written; the draft is merged, do not promote it again");
+    return *recorded;
 }
 
 CollaborativeMode::CollaborativeMode(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, Clock clock)
@@ -444,7 +514,7 @@ Result<ModeDecision> CollaborativeMode::decideMilestone(const ws::SessionId& ses
 }
 
 Result<ModeDecision> CollaborativeMode::promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor,
-                                                std::string rationale, PromotionSummary* summary) {
+                                                std::string rationale, PromotionSummary* summary, const AcceptedFindings& accepted) {
     if (auto s = checkPersonDecision(actor, rationale, "collab"); !s.ok()) return s.error();
     auto view = collaborative(session);
     if (!view.ok()) return view.error();
@@ -460,7 +530,7 @@ Result<ModeDecision> CollaborativeMode::promote(const ws::SessionId& session, ws
             if (mv.state != MilestoneState::Approved)
                 return fail("orch.collab.not_ready", "milestone '" + mv.milestone.name + "' is not approved; main stays unchanged");
     }
-    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "collab", summary);
+    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "collab", summary, accepted);
 }
 
 }  // namespace mg::orch

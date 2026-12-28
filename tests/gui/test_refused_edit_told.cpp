@@ -12,6 +12,7 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QStatusBar>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
@@ -172,6 +173,8 @@ private slots:
     void anotherWriterTakesEditsBack();
     void readOnlyFolderSaysSo();
     void undoRefusedByTheFolder();
+    void undoOverALockedNoteTold();
+    void restoreOverALockedNoteTold();  // MG-4688 T015: the user path through a restore from history  // MG-4688
     void failedSaveKeepsEdits();
     void closingWhileEditsAreRefused();
     void realEditBesideNoChange();
@@ -454,6 +457,40 @@ void TestRefusedEditTold::undoRefusedByTheFolder() {
     QCOMPARE(dump(doc->comp()), dump(other.head()));
 }
 
+// MG-4688: an undo whose target would change a note locked now is refused; the person reads "Nothing was undone:" and
+// the locked note, and nothing changes.
+void TestRefusedEditTold::undoOverALockedNoteTold() {
+    QTemporaryDir dir;
+    const auto o = options(dir);
+    MainWindow w(o);
+    w.show();
+    auto* doc = w.document();
+    QVERIFY(doc->apply("seed", [](Composition& c) { c = song(false); return okStatus(); }));
+    QVERIFY(doc->apply("lock", [](Composition& c) { c.tracks[0].notes[1].locked = true; return okStatus(); }));
+    QVERIFY(doc->flushAutosave());
+    QVERIFY(doc->workspaceService());
+    const auto head = doc->workspaceService()->snapshot("main");
+    QVERIFY(head.ok());
+    const QString lockedVersion = QString::fromStdString(head.value().revision.id.str());
+    QVERIFY(doc->apply("unlock", [](Composition& c) { c.tracks[0].notes[1].locked = false; return okStatus(); }));
+    QVERIFY(doc->flushAutosave());
+    QVERIFY(doc->apply("move", [](Composition& c) { c.tracks[0].notes[1].pitch += 5; return okStatus(); }));
+    QVERIFY(doc->flushAutosave());
+    QString error;
+    QVERIFY2(doc->restoreVersion(lockedVersion, &error), qPrintable(error));  // N locked again, as it was
+    QVERIFY(!doc->comp().tracks.empty() && doc->comp().tracks[0].notes.size() > 1);
+    QVERIFY(doc->comp().tracks[0].notes[1].locked);
+    const std::string before = dump(doc->comp());
+    QSignalSpy refused(doc, &StudioDocument::undoRefused);
+    doc->undo();  // the undo target has N unlocked and moved
+    QCOMPARE(refused.count(), 1);
+    const QString text = refused.last().at(0).toString();
+    QVERIFY2(text.contains(QStringLiteral("Nothing was undone:")) && text.contains(QStringLiteral("going back would change locked material")),
+             qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("note")), qPrintable(text));
+    QCOMPARE(dump(doc->comp()), before);
+}
+
 void TestRefusedEditTold::failedSaveKeepsEdits() {
     QTemporaryDir dir;
     const auto o = options(dir);
@@ -539,6 +576,31 @@ void TestRefusedEditTold::realEditBesideNoChange() {
     }
     OtherWriter reader(o.workspaceDir);
     QCOMPARE(dump(reader.head()), dump(expected));
+}
+
+// MG-4688 T015 (user path): the person locks a note after moving it, then restores the version from before the move. The
+// restore is refused with the sentence the history view shows, nothing is stored, and the song stays as it is.
+void TestRefusedEditTold::restoreOverALockedNoteTold() {
+    QTemporaryDir dir;
+    MainWindow w(options(dir));
+    w.show();
+    auto* doc = w.document();
+    QVERIFY(doc->apply("seed", [](Composition& c) { c = song(false); return okStatus(); }));
+    QVERIFY(doc->flushAutosave());
+    QVERIFY(doc->workspaceService());
+    const QString seeded = QString::fromStdString(doc->workspaceService()->snapshot("main").value().revision.id.str());
+    QVERIFY(doc->apply("move", [](Composition& c) { c.tracks[0].notes[1].pitch += 5; return okStatus(); }));
+    QVERIFY(doc->flushAutosave());
+    QVERIFY(doc->apply("lock", [](Composition& c) { c.tracks[0].notes[1].locked = true; return okStatus(); }));
+    QVERIFY(doc->flushAutosave());
+    const std::string before = dump(doc->comp());
+    const std::size_t versions = doc->workspaceService()->history("main", 1000).value().size();
+    QString error;
+    QVERIFY(!doc->restoreVersion(seeded, &error));
+    QVERIFY2(error.contains(QStringLiteral("going back would change locked material")) && error.contains(QStringLiteral("unlock it first")),
+             qPrintable(error));
+    QCOMPARE(dump(doc->comp()), before);
+    QCOMPARE(doc->workspaceService()->history("main", 1000).value().size(), versions);  // nothing was stored
 }
 
 MG_QTEST_MAIN(test_refused_edit_told, TestRefusedEditTold)

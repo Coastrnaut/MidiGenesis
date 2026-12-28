@@ -30,6 +30,7 @@
 #include <thread>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "ai_connection.h"
 #include "ai_song_flow.h"
 #include "brief_panel.h"
@@ -432,6 +433,7 @@ private slots:
     void rejectThePlanAfterALock();
     void lockDuringARun_data();
     void lockDuringARun();
+    void lockThatCannotBeStored_data();
     void lockThatCannotBeStored();
     void endedByForceAfterALock();
     void childLocksThenWaits();
@@ -1683,10 +1685,26 @@ void TestRunControlsStopSends::lockDuringARun() {
 }
 
 // While the song takes no lock, the changes of the run are not saved without it either, and the text says so. The next save stores both.
+// MG-4707: that failed save also holds the run's next request back, so a run that is not at its last request waits for the save.
+void TestRunControlsStopSends::lockThatCannotBeStored_data() {
+    QTest::addColumn<bool>("lastRequest");
+    QTest::newRow("in the first request") << false;
+    QTest::newRow("in the last request") << true;
+}
 void TestRunControlsStopSends::lockThatCannotBeStored() {
+    QFETCH(bool, lastRequest);
+    int last = 0;
+    {
+        QTemporaryDir d;  // the same run without a lock tells how many requests it sends
+        Studio s(d);
+        QVERIFY(startLockRun(s, 0));
+        ENDS(s);
+        last = s.mock->requests.load();
+        QVERIFY(last > 1);
+    }
     QTemporaryDir d;
     Studio s(d);
-    QVERIFY(startLockRun(s, 1));
+    QVERIFY(startLockRun(s, lastRequest ? last : 1));
     auto* doc = s.w->document();
     QVERIFY(doc->apply("lock", [](Composition& c) { return lockTrack(c, "BASS"); }));
     {
@@ -1694,7 +1712,28 @@ void TestRunControlsStopSends::lockThatCannotBeStored() {
         QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON revisions WHEN NEW.reason NOT LIKE 'composer session%' "
                                          "BEGIN SELECT RAISE(ABORT, 'full'); END")));
     }
+    QString why;
+    QVERIFY(!doc->flushAutosave(&why));  // tried now, so the case does not depend on when the autosave comes
     s.mock->released = true;
+    if (!lastRequest) {
+        QTRY_VERIFY_WITH_TIMEOUT(s.run()->statusText().startsWith(QStringLiteral("Waiting: saving the song is failing")), 30000);
+        QTest::qWait(1500);  // the gate looks again every 0.5 s
+        QVERIFY(s.run()->isRunning());
+        QCOMPARE(s.mock->requests.load(), 1);
+        {
+            OtherProgram other(s.song);
+            QVERIFY(other.run(QStringLiteral("DROP TRIGGER mg4749")));
+        }
+        QVERIFY2(doc->flushAutosave(&why), qPrintable(why));
+        ENDS(s);
+        QCOMPARE(s.mock->requests.load(), last);
+        QVERIFY2(s.run()->unsavedAnswers() == 0, qPrintable(s.run()->statusText()));
+        QVERIFY(!storedChanges(s).empty());
+        s.close();
+        s.open();
+        QVERIFY(isLocked(s.w->document()->comp(), "BASS"));
+        return;
+    }
     ENDS(s);
     const int waiting = s.run()->unsavedAnswers();
     QVERIFY(waiting > 0);
@@ -1704,7 +1743,6 @@ void TestRunControlsStopSends::lockThatCannotBeStored() {
         OtherProgram other(s.song);
         QVERIFY(other.run(QStringLiteral("DROP TRIGGER mg4749")));
     }
-    QString why;
     QVERIFY2(doc->flushAutosave(&why), qPrintable(why));
     QTRY_COMPARE(s.run()->unsavedAnswers(), 0);
     QCOMPARE(storedChanges(s).size(), static_cast<std::size_t>(waiting));

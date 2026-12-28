@@ -1,6 +1,7 @@
 #include "session_controls_bar.h"
 
 #include "composer_session.h"
+#include "midigenesis/orchestration/collaborative_mode.h"  // kPromotedUnrecordedCode
 
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -313,12 +314,29 @@ bool SessionControlsBar::promote() {
     auto r = promoter_(*session_);
     if (!r.ok()) {
         refresh();
-        setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
+        // Research sweep AC-1 (owner wording, draft): "unchanged" only when nothing was committed.
+        if (r.error().code == mg::orch::kPromotedUnrecordedCode)
+            setStatus(tr("Promoted, but not recorded: %1.").arg(QString::fromStdString(r.error().message)));
+        else
+            setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
         return false;
     }
     refresh();
     setStatus(tr("Promoted: %1").arg(r.value()));
     return true;
+}
+
+// Owner wording, draft (MG-4704 FR-011).
+bool SessionControlsBar::askFindings(const QStringList& findings) {
+    constexpr qsizetype kShown = 12;  // the box must fit on the screen
+    QStringList shown = findings.mid(0, kShown);
+    if (findings.size() > kShown) shown << tr("and %1 more").arg(findings.size() - kShown);
+    const QString q = tr("With this draft, main gets %1 place(s) that may sound wrong and that it does not have now:\n\n%2\n\n"
+                         "If you say yes, they go into main as they are. Nothing checks how they sound, and a later promotion does not name "
+                         "them again. Your yes is for these places in this version of the draft only.\n\nPromote the draft anyway?")
+                          .arg(findings.size())
+                          .arg(shown.join(QLatin1Char('\n')));
+    return promoteConfirm_ && promoteConfirm_(q);
 }
 
 bool SessionControlsBar::start() {

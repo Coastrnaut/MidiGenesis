@@ -166,6 +166,7 @@ public:
         int openLoops = 0;
         std::vector<LoopDecision> decisions;  // turns whose answer was lost: the person decides before resuming
         QString reason;                       // why resuming is not offered
+        bool neverRan = false;                // MG-4871: the record of a start that was refused
         QString lockChange;                   // MG-4749: only locks changed since the start: which, and the way out
     };
     ResumeInfo resumeInfo() const;
@@ -464,6 +465,7 @@ private:
         };
         Model model;
         std::vector<Model> earlierModels;
+        bool neverRan = false;             // MG-4871: the start was refused after this record was made; no run of the plan
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
     bool planGuard_ = false;
@@ -518,6 +520,7 @@ private:
     }
     int refusals_ = 0;
     QString refusalText_;
+    static Status savingFailsCheck(const StudioDocument::SaveNote& note);  // MG-4707: the run waits while saving the song fails (openSendGate)
     ws::SessionRecord buildRecord() const;
     std::vector<ws::SessionOfflineRole> offlineRoles() const;                              // MG-4735
     static QString offlineRolesText(const std::vector<ws::SessionOfflineRole>& roles);

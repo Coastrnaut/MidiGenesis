@@ -57,6 +57,7 @@ inline constexpr const char* kLlmPlanRequestEvent = "plan.llm.request";
 inline constexpr const char* kLlmPlanResultEvent = "plan.llm.result";
 inline constexpr const char* kLlmPlanAdoptedEvent = "plan.llm.adopted";
 inline constexpr const char* kLlmPlanRepairEvent = "plan.llm.repair";  // MG-624
+inline constexpr const char* kLlmPlanRunEvent = "plan.llm.run";        // MG-4871: a generation of the approved plan has started
 // MG-1961: the announced fix of a refused attempt, staged for the person's review (the attempt stays refused).
 inline constexpr const char* kLlmPlanFixStagedEvent = "plan.llm.fix_staged";
 // MG-624: event payload field naming a `draft` blob that stays local (left out of portable archives by default).
@@ -394,6 +395,8 @@ struct PlanAttemptView {
     std::string failureKind, failureCode;
     std::optional<std::string> adoptedPlan;
     std::optional<ws::SessionId> session;
+    bool runsNoted = false;   // MG-4871 (ruling 502): approved by a version that notes every run; without it nobody can tell from a missing note
+    bool runStarted = false;  // MG-4871: a generation of the approved plan has started (offline ones leave no other record)
     ws::UtcTime at;  // newest event of the attempt
     // MG-624: the newest kept text of a refused attempt (the refused reply's MGL or the person's latest edit).
     std::string refusedMgl;
@@ -459,9 +462,10 @@ public:
     // Errors: orch.llmplan.fallback_not_shown, orch.llmplan.offline (the built-in planner failed), ws.service.read_only,
     // ws.store.*. Never contacts a provider.
     Result<LlmPlanOutcome> planOffline(const PlanDraft& base, std::string briefHash, const FallbackAnnouncement& announcement);
+    // MG-4871: one store transaction: the plan, its session, the start decision, the link to the proposal, the plan
+    // approval (guided) and the first ready tasks are stored together or not at all; nothing is sent.
     // Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_proposed, orch.llmplan.adopted,
-    // orch.llmplan.adopt_record (session started but the link could not be stored; the message names it),
-    // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.*.
+    // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.* (after any of them nothing is stored).
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, DurableSessionConfig config, SessionService& sessions,
                                        const TaskActor& actor);
     // MG-674: adoption with the scriptable approval: the stored proposal's divergences are resolved against
@@ -469,6 +473,13 @@ public:
     // adoption event. Errors: orch.llmplan.accept_field, then as adoptAndStart. Nothing waits for a person.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
                                        DurableSessionConfig config, SessionService& sessions, const TaskActor& actor);
+    // MG-4871 FR-009: records that a generation of the approved plan has started, with a model or offline. A second call writes
+    // nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, ws.service.read_only, ws.store.*.
+    Status noteRunStarted(std::string_view attempt);
+    // MG-4871: the stored adoption of an approved plan whose session has no run yet (no recorded start of a generation, no
+    // task past ready, no stored request attempt and no recorded tool turn), for "Start generation" and a repeated
+    // approval on the command line. Writes nothing, sends nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, orch.llmplan.has_run, orch.session.*, ws.store.*.
+    Result<PlanAdoption> resumeApproved(std::string_view attempt, SessionService& sessions);
     // MG-624: the person's local repair of a refused attempt. `base` carries the person's brief fields (as for a model
     // reply). Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_refused,
     // orch.llmplan.repair_text (empty or over kMaxLlmPlanReplyBytes), ws.service.read_only, ws.store.*. Returns status

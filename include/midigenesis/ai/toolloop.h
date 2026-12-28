@@ -161,6 +161,9 @@ struct ToolLoopResult {
     bool stoppedByTool = false;  // MG-1953: ended by ToolLoopOptions::stopAfterTool
     std::optional<AnsweredBy> answeredBy;  // MG-4765: who gave the last answer, when it is a stored one
     int earlierCalls = 0;  // MG-4765: requests of earlier parts of the run for this loop that are not among replayedTurns
+    // MG-4708: the paid answer of the last turn when the journal could not record it (failure toolloop.record). It is kept
+    // for this run only, its usage is in `usage`, and it is never sent for again.
+    std::optional<StructuredResponse> unrecordedAnswer;
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,

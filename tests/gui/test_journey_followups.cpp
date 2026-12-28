@@ -20,6 +20,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -39,6 +40,7 @@
 #include "studio_shell.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "session_controls_bar.h"
@@ -295,6 +297,50 @@ private slots:
         wizard->reject();
     }
 
+    // MG-4707, MG-4688, MG-4871 (outside reading S1): a command that a refusal names is in that menu, with that text.
+    void commandsNamedInMessagesExist() {
+        QTemporaryDir d;
+        MainWindow w(opts(d, false));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        StudioDocument::SaveNote::Now failing;
+        failing.hasFolder = failing.failing = true;
+        const QStringList messages{*StudioDocument::paidWorkPauseText(failing), QString::fromUtf8(mg::qt::kNoFolderPauseText),
+                                   QStringLiteral("Edit > Restore version...")};  // the last: workspace_lock_going_back_check has the sentence
+        const QRegularExpression command(QStringLiteral("(File|Edit) > ([A-Z][a-z]+(?: (?:song|save|version))?(?:\\.\\.\\.)?)"));
+        for (const QString& m : messages) {
+            int found = 0;
+            for (auto it = command.globalMatch(m); it.hasNext(); ++found) {
+                const auto hit = it.next();
+                bool there = false;
+                for (QAction* a : w.findChildren<QAction*>())
+                    there = there || (a->text().remove(QLatin1Char('&')) == hit.captured(2) && menuOf(w, a).remove(QLatin1Char('&')) == hit.captured(1));
+                QVERIFY2(there, qPrintable(hit.captured(0) + " is no command: " + m));
+            }
+            QVERIFY2(found > 0, qPrintable(m));
+        }
+    }
+
+    // MG-4707 ruling 369 (outside reading S1): the three steps that the refusal of a song without a folder names end the refusal, with the
+    // same music. The new-song page makes its folder by attachWorkspace.
+    void wayOutOfNoFolderWorks() {
+        QTemporaryDir d;
+        MainWindow w(opts(d, false));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(w.document()->loadSong(mgtest::modeSong(), QStringLiteral("song")).ok());
+        const auto held = mg::qt::paidRequestPause();
+        QVERIFY(held && *held == mg::qt::kNoFolderPauseText);
+        const QString file = d.filePath("kept.mgproj");
+        QVERIFY(w.saveProjectAs(file).ok());
+        const std::string music = toJson(w.document()->comp()).dump();
+        QVERIFY(mg::qt::paidRequestPause());  // a project file alone isn't enough
+        QVERIFY(w.document()->attachWorkspace(d.filePath("folder.mgworkspace"), QStringLiteral("Song")).ok());
+        QVERIFY(w.openProject(file).ok());
+        QVERIFY(!mg::qt::paidRequestPause());
+        QCOMPARE(toJson(w.document()->comp()).dump(), music);
+    }
+
     // The page for a new song's brief has no song behind it yet, so its line about private parts has nothing to read.
     void newSongWithoutASong_data() {
         QTest::addColumn<bool>("fromPanel");
@@ -386,6 +432,46 @@ private slots:
         auto ds = orch::sessionDecisions(*rd, sid.value()).take();
         QVERIFY(!ds.empty() && ds.back().subject == orch::DecisionSubject::Promotion);
         QVERIFY(bar->statusText().contains(QStringLiteral("Promoted")));
+    }
+
+    // MG-4704 FR-002, the window's line: a draft note that is locked in main is left out and named by track and bar.
+    void promoteNamesWhatIsLeftOut() {
+        QTemporaryDir d;
+        MainWindow w(opts(d, true));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(storeSong(w));
+        auto& song = *w.document()->workspaceService();
+        QVERIFY(song.createBranch("draft-auto", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        orch::SessionService sessions(song.store());
+        QVERIFY(mgtest::createModeSession(sessions, ws::SessionMode::Autonomous, "draft-auto").ok());  // no milestones to approve first
+        {
+            auto draft = ws::DocumentBridge::attach(song, "draft-auto").take();
+            Composition c = draft.score();
+            c.tracks[0].notes[2].pitch = 50;
+            c.tracks[0].notes[5].pitch = 52;
+            QVERIFY(draft.edit(c, "two notes").ok());
+        }
+        QVERIFY(w.document()->apply(QStringLiteral("lock"), [](Composition& c) {
+            c.tracks[0].notes[2].locked = true;
+            return okStatus();
+        }));
+        QVERIFY(w.document()->flushAutosave());
+        const int kept = w.document()->comp().tracks[0].notes[2].pitch;
+        const int barNumber = w.document()->comp().timeMap.tickToBar(w.document()->comp().tracks[0].notes[2].start).bar + 1;
+        QVERIFY(showTab(composerTabs(w), "run_controls"));
+        auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
+        QVERIFY(bar);
+        auto* promote = bar->findChild<QPushButton*>("sessionPromote");
+        QVERIFY(promote && promote->isEnabled());
+        bar->setConfirmer([](const QString&) { return true; });
+        promote->click();
+        QCoreApplication::processEvents();
+        const QString said = bar->statusText();
+        QVERIFY2(said.contains(QStringLiteral("left out: track ")) && said.contains(QStringLiteral(" bar %1, 1 change (locked)").arg(barNumber)) && !said.contains(QStringLiteral("note:")),
+                 qPrintable(said));
+        QCOMPARE(w.document()->comp().tracks[0].notes[2].pitch, kept);
+        QCOMPARE(w.document()->comp().tracks[0].notes[5].pitch, 52);
     }
 
     // MG-4132 FR-007 (the person's way): Approve in the Approvals tab with an edit not yet stored. The studio's shared
@@ -509,6 +595,61 @@ private slots:
         QVERIFY2(draftChangeKept && main.tracks[0].notes.size() == draft.tracks[0].notes.size(), qPrintable(bar->statusText()));
         QVERIFY(json(main) != json(draft));  // not the draft alone
         QCOMPARE(lastVelocity(w.document()->comp()), 41);
+    }
+
+    // MG-4704 FR-011: a draft with places that may sound wrong is held until the person says yes to them in Run controls. No keeps
+    // main as it is; yes takes the whole draft. A yes to the first question alone is not enough.
+    void promoteAsksAboutMusicalFindings() {
+        QTemporaryDir d;
+        MainWindow w(opts(d, true, 0));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(storeSong(w));
+        auto& song = *w.document()->workspaceService();
+        QVERIFY(song.createBranch("draft-auto", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        orch::SessionService sessions(song.store());
+        QVERIFY(mgtest::createModeSession(sessions, ws::SessionMode::Autonomous, "draft-auto").ok());
+        {
+            auto draft = ws::DocumentBridge::attach(song, "draft-auto");
+            QVERIFY(draft.ok());
+            Composition c = draft->score();
+            Track t;  // parallel fifths over the bass
+            t.id = c.allocateId();
+            t.name = "Fifths";
+            t.channel = 1;
+            for (Note n : c.tracks[0].notes) {
+                n.id = c.allocateId();
+                n.pitch += 7;
+                t.notes.push_back(n);
+            }
+            c.tracks.push_back(t);
+            QVERIFY(draft->edit(c, "fifths").ok());
+        }
+        const std::string before = song.snapshot("main")->token.str();
+        QTabWidget* tabs = composerTabs(w);
+        QVERIFY(showTab(tabs, "run_controls"));
+        auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
+        QVERIFY(bar);
+        auto* promote = bar->findChild<QPushButton*>("sessionPromote");
+        QVERIFY(promote && promote->isEnabled());
+        QStringList asked;
+        bool takeAnyway = false;
+        bar->setConfirmer([&](const QString& q) {
+            asked << q;
+            return asked.size() % 2 == 1 || takeAnyway;  // the first question of a press: yes
+        });
+        promote->click();
+        QCOMPARE(asked.size(), 2);
+        QVERIFY2(asked[1].contains("may sound wrong") && asked[1].contains("Parallel fifths between"), qPrintable(asked[1]));
+        QVERIFY2(asked[1].contains("Nothing checks how they sound") && asked[1].contains("this version of the draft only"), qPrintable(asked[1]));
+        QVERIFY2(!asked[1].contains("semantic"), qPrintable(asked[1]));  // plain words, no internal keys
+        QVERIFY2(bar->statusText().startsWith("Not promoted: ") && bar->statusText().endsWith("Main is unchanged."), qPrintable(bar->statusText()));
+        QCOMPARE(QString::fromStdString(song.snapshot("main")->token.str()), QString::fromStdString(before));
+        takeAnyway = true;
+        promote->click();
+        QCOMPARE(asked.size(), 4);
+        QVERIFY2(bar->statusText().startsWith("Promoted: "), qPrintable(bar->statusText()));
+        QCOMPARE(json(song.snapshot("main")->envelope.score), json(song.snapshot("draft-auto")->envelope.score));
     }
 
     // Candidate decisions, Accept part with an edit not yet stored: the edit is stored first, the accept (previewed on

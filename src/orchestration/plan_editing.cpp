@@ -689,6 +689,29 @@ Status checkHead(const PlanRecord& r, std::string_view expectedHead) {
 
 }  // namespace
 
+Result<PlanEditor::SavedIn> PlanEditor::saveIn(ws::StoreTransaction& w, const PlanDraft& draft, const TaskActor& actor) {
+    if (auto s = writable(*song_, actor); !s.ok()) return s.error();
+    auto text = planTextProblems(draft);
+    if (!text.empty()) return fail("orch.plan.invalid_text", text.front().field + ": " + text.front().message);
+    const std::string subject = song_->info().id.str();
+    auto f = foldPlans(w, subject);  // MG-4169: an unreadable history stores nothing
+    if (!f.ok() && f.error().code == "orch.plan.history_unreadable") return f.error();
+    auto id = appendRevision(w, *ids_, subject, "", draft, std::nullopt, std::nullopt, now());
+    if (!id.ok()) return id.error();
+    return SavedIn{id.value(), planDraftHash(draft)};
+}
+
+Status PlanEditor::recordStartIn(ws::StoreTransaction& w, std::string_view plan, std::string_view expectedHead, const ws::SessionId& session) {
+    const std::string subject = song_->info().id.str();
+    auto f = foldPlans(w, subject);
+    if (!f.ok()) return f.error();
+    auto r = findPlan(f.value(), plan);
+    if (!r.ok()) return r.error();
+    if (auto s = checkHead(*r.value(), expectedHead); !s.ok()) return s;
+    if (r.value()->status == PlanStatus::Rejected) return Status::fail("orch.plan.rejected", "the plan is rejected; edit and save it before starting");
+    return appendDecision(w, *ids_, subject, r.value()->id, "start", r.value()->headHash, "", session, now());
+}
+
 Result<PlanRecord> PlanEditor::save(std::string_view plan, const PlanDraft& draft, std::string_view expectedHead, const TaskActor& actor) {
     if (auto s = writable(*song_, actor); !s.ok()) return s.error();
     auto text = planTextProblems(draft);

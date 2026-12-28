@@ -171,6 +171,7 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
 // not applied any more.
 StudioDocument::~StudioDocument() {
     if (ws_ && ws_->writer) ws_->writer->stop();
+    saveNote_->follow(nullptr, false);
 }
 
 const Composition& StudioDocument::comp() const { return ws_ ? ws_->autosave->shown() : comp_; }
@@ -466,6 +467,36 @@ ws::SaveBadge StudioDocument::saveBadge() const {
 ws::SaveView StudioDocument::saveView() const { return ws_ ? ws_->tracker.view() : ws::SaveView{}; }
 
 bool StudioDocument::criticalPersistenceAvailable() const { return !ws_ || ws_->tracker.criticalPersistenceAvailable(); }
+
+void StudioDocument::SaveNote::follow(const ws::SaveTracker* tracker, bool readOnly) {
+    std::lock_guard lock(mutex_);
+    tracker_ = tracker;
+    readOnly_ = readOnly;
+}
+
+StudioDocument::SaveNote::Now StudioDocument::SaveNote::now() const {
+    std::lock_guard lock(mutex_);
+    Now n;
+    if (!tracker_) return n;
+    n.hasFolder = true;
+    n.readOnly = readOnly_;
+    n.failing = !tracker_->criticalPersistenceAvailable();
+    const auto why = n.failing ? tracker_->view().error : std::nullopt;
+    n.noPermission = why && (why->code == "ws.store.permission" || why->code == "ws.store.read_only");
+    return n;
+}
+
+std::optional<QString> StudioDocument::paidWorkPauseText(const SaveNote::Now& now) {
+    // Owner wording (MG-4707, draft).
+    if (now.readOnly)
+        return tr("Not sent: this song is open read-only in this window, so the answer could not be saved. If another window or program has the song "
+                  "open, go on there; otherwise open the song from a folder you can write to, then try again.");
+    if (now.failing)
+        return tr("Not sent: saving the song is failing. Retry the save (Edit > Retry save, or the save status), then try again.");
+    return std::nullopt;
+}
+
+ws::SaveTracker* StudioDocument::saveTracker() { return ws_ ? &ws_->tracker : nullptr; }
 
 void StudioDocument::beginPreview(const Composition& preview) {
     if (!ws_) return;
@@ -1725,6 +1756,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
             // Cancellable only here, before the recovery marks are written as one committed step.
             if (!proceed(ws::OpenPhase::Recovery)) return cancelled;
             ws::RequestJournal journal(*link->store);
+            journal.setSaveTracker(&link->tracker);  // MG-4707 FR-003
             auto rec = ws::recoverSession(*link->service, journal, link->bridge->branch(), &link->bridge->head());
             if (!rec.ok()) return rec.error();
             scan_ = std::make_shared<const ws::RecoveryScan>(std::move(rec).take());
@@ -1774,7 +1806,9 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         if (sched.ok()) link->backups.emplace(std::move(sched).take());
     }
     const ShowsSong shows(*this);
+    saveNote_->follow(nullptr, false);  // MG-4707: before the earlier song's tracker goes
     ws_ = std::move(link);
+    saveNote_->follow(&ws_->tracker, ws_->bridge->readOnly());
     removeStoredKeptEdits();
     if (observer) (void)observer(ws::OpenPhase::Done);
     checkpointTimer_->start();

@@ -11,6 +11,7 @@
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/theory/theory.h"
+#include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::composer {
 
@@ -303,6 +304,40 @@ std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, con
         out.push_back(std::move(row));
     }
     return out;
+}
+
+PlanRunTrace planRunTrace(ws::WorkspaceService& song, const orch::PlanAttemptView& approved) {
+    if (!approved.session) return PlanRunTrace::None;
+    auto rd = song.store().read();
+    if (!rd.ok()) return PlanRunTrace::Unclear;
+    const auto session = rd.value()->session(*approved.session);
+    const auto branches = rd.value()->branches();
+    rd.value().reset();
+    if (!session.ok() || !session.value() || !branches.ok()) return PlanRunTrace::Unclear;
+    const std::string id = approved.session->str();
+    PlanRunTrace trace = approved.runsNoted ? PlanRunTrace::None : PlanRunTrace::Unclear;
+    for (const auto& b : branches.value()) {
+        if (b.name.rfind("session/", 0) == 0) {  // a change that a composer session stored (MG-4147)
+            if (b.createdAt.ms >= session.value()->createdAt.ms) trace = PlanRunTrace::Unclear;
+            continue;
+        }
+        auto drafts = ws::latestDrafts(song, b.id.str());
+        if (!drafts.ok()) {
+            trace = PlanRunTrace::Unclear;
+            continue;
+        }
+        if (const auto text = drafts.value().get(kRunRecordDraftKey)) {
+            const auto r = Json::parse(*text);
+            if (!r.ok() || !r.value().isObject()) trace = PlanRunTrace::Unclear;
+            else if (r.value()["session"].asString() == id && !r.value()["never_ran"].asBool()) return PlanRunTrace::Ran;
+        }
+        if (const auto text = drafts.value().get("studio.song")) {  // `studio song create`
+            const auto r = Json::parse(*text);
+            if (!r.ok() || !r.value().isObject()) trace = PlanRunTrace::Unclear;
+            else if (r.value()["session"].asString() == id && r.value()["revision"].isString()) return PlanRunTrace::Ran;
+        }
+    }
+    return trace;
 }
 
 }  // namespace mg::composer

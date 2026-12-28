@@ -49,6 +49,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/llm.h"
@@ -746,6 +747,7 @@ QString ProviderStudio::sendBatch() {
         return text;
     };
     if (!canKeepBatch()) return say(tr("Nothing was sent: there is no place to keep the batch record. Open a song workspace first."));
+    if (const auto paused = qt::paidRequestPause()) return say(QString::fromStdString(*paused));  // MG-4707 FR-008: before consent
     auto cfg = batchConfig();
     if (!cfg || qt::addressOrigin(cfg->baseUrl).toStdString() != b.destination)
         return say(tr("Nothing was sent: the provider settings changed. Show a new offer."));
@@ -761,6 +763,8 @@ QString ProviderStudio::sendBatch() {
             return say(tr("Nothing was sent: %1.").arg(QString::fromStdString(a.error().message)));
         cfg->payloadGate = qt::payloadGateFor(approval);
     }
+    // MG-4707 FR-008 (research recheck): asked again after the last question, directly before the batch leaves.
+    if (const auto paused = qt::paidRequestPause()) return say(QString::fromStdString(*paused));
     b.route.setConfig(*cfg);
     // MG-4735: held in the window's count before it leaves; bookBatches() below puts in place what became of it.
     const auto lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, mg::ai::ProviderKind::Claude));
@@ -1397,6 +1401,12 @@ ProviderStudio::Outcome ProviderStudio::checkStatus() {
         setLastCheck(tr("Not sent: %1.").arg(why));
         return Outcome::Gated;
     }
+    // MG-4707 FR-008: a real test call waits before consent; the mock one runs. MG-4650 ruling 483: two fixed sentences, not the song,
+    // so a read-only song doesn't hold it.
+    if (const auto paused = qt::pauseUnlessReadOnly(false)) {
+        setLastCheck(QString::fromStdString(*paused));
+        return Outcome::Failed;
+    }
     const qt::ConsentRequest request = qt::consentRequestFor(models_->providerSettings());
     if (!ensureConsent(request, tr("checking the connection"))) {
         setLastCheck(tr("Not sent: consent was declined for %1 (model '%2').").arg(request.destination, request.model));
@@ -1423,6 +1433,11 @@ ProviderStudio::Outcome ProviderStudio::runMock() {
 }
 
 ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
+    // MG-4707 ruling 369: a Claude call also waits while the song has no folder; a local one asks only about saving.
+    if (const auto paused = qt::pauseUnlessReadOnly(m == Mode::Claude)) {  // FR-008: before payload approval and consent
+        setLastCheck(QString::fromStdString(*paused));
+        return Outcome::Failed;
+    }
     const auto& ps = models_->providerSettings();
     // Session budget: a used-up dimension needs an explicit approval for this one attempt (fail closed without one).
     // MG-4735: with what the window's other pages and the batches used (MG-3801: an open batch at its worst case); the chain
@@ -1534,6 +1549,11 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
             setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(a.error().message)));
             return Outcome::Gated;
         }
+    }
+    // MG-4707 FR-008 (research recheck): asked again after the consent and payload windows, directly before the call leaves.
+    if (const auto paused = qt::pauseUnlessReadOnly(m == Mode::Claude)) {
+        setLastCheck(QString::fromStdString(*paused));
+        return Outcome::Gated;
     }
     // MG-547: the request runs on a worker thread while this thread keeps painting (input excluded until it returns).
     const mg::ai::StructuredResponse r = runOffUiThread<mg::ai::StructuredResponse>([&chain, &req] { return chain.send(req); });

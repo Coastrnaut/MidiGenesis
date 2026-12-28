@@ -45,6 +45,7 @@
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/paid_work_gate.h"         // MG-4707
 #include "midigenesis/qt/provider_parameters.h"    // MG-4735
 #include "midigenesis/qt/studioprefs.h"            // MG-833
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
@@ -220,6 +221,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
 }
 
 MainWindow::~MainWindow() {
+    qt::clearPaidWorkCheck(this);  // MG-4707
     *gone_ = true;  // MG-4883: a Compose job asks this window nothing any more
     // MG-393: the shell detaches its views from the presentation model and the shared selection; destroy it while
     // they (and the docks and editors it references) still exist.
@@ -603,6 +605,15 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
+    // MG-4707: every paid door asks the open song whether paid work may start (FR-002, FR-004, FR-008), from any thread.
+    qt::setPaidWorkCheck([note = doc_->saveNote()]() -> std::optional<std::string> {
+        if (const auto why = StudioDocument::paidWorkPauseText(note->now())) return why->toStdString();
+        return std::nullopt;
+    }, this, [note = doc_->saveNote()]() -> std::optional<std::string> {
+        // MG-4707 ruling 369: without a song folder an answer that may cost money has no stored place (owner wording, draft).
+        if (note->now().hasFolder) return std::nullopt;
+        return std::string(qt::kNoFolderPauseText);
+    }, [note = doc_->saveNote()] { return note->now().readOnly; });
     doc_->setJournalPath(opt_.journalPath);
     doc_->setSecondKeptEditsFolder(QFileInfo(opt_.journalPath).absolutePath());  // MG-4370: when the song folder takes no file
     // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
@@ -1867,7 +1878,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
             statusBar()->showMessage(tr("Compose %1").arg(state));
             return;
         }
-        if (ai::endsPlanWithoutFallback(*failCode)) {  // MG-4883: its own words name the lock or the private mark, and the way on
+        if (ai::endsPlanWithoutFallback(*failCode)) {  // MG-4883, MG-4707: its own words name the lock, the failing save or the private mark, and the way on
             statusBar()->showMessage(tr("Compose: %1").arg(jobs_->errorText(id)));
             return;
         }
@@ -2576,13 +2587,17 @@ void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions
     o.songReadOnlyNow = prepared.songReadOnlyNow;    // MG-4650 (finding 12)
 }
 
-// MG-4883: what the person reads when a lock or a private mark stopped a plan's request. `sent`: the requests that left before it.
+static_assert(std::string_view(qt::kPersistencePausedCode) == ai::kSavePausedCode, "MG-4707: the save pause has one code");
+
+// MG-4883: what the person reads when a lock, a failing save (MG-4707) or a private mark stopped a plan's request. `sent`: the requests that left before it.
 Error noPlan(const Error& why, int sent) {
     if (!ai::endsPlanWithoutFallback(why.code)) return why;
     const std::string head = sent > 0 ? "the AI's answer could not be used, and it was not asked again: " : "nothing was sent: ";
     if (why.code == ai::kComposeLockedCode) return {why.code, head + why.message + "."};
-    const std::string notSent = "Not sent: ";  // MG-4338: a whole sentence of its own, which starts with this
-    return {why.code, head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message)};
+    const std::string notSent = "Not sent: ";  // MG-4338, MG-4707: a whole sentence of its own, which starts with this
+    const std::string said = head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message);
+    if (why.code == ai::kSavePausedCode) return {why.code, said + " No song was made in its place."};  // owner wording, draft
+    return {why.code, said};
 }
 
 // MG-4353: names the provider of a job while it is asked, so that a withdrawal of `consent` stops it. `list`: MainWindow's.
@@ -2660,6 +2675,11 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(tr("Model planning unavailable: %1").arg(why));
         return -1;
     }
+    // MG-4707 FR-001: nothing paid starts while the open song cannot be saved (before consent and any request).
+    if (const auto paused = doc_->paidWorkPause()) {
+        statusBar()->showMessage(*paused);
+        return -1;
+    }
     // MG-4338: with a private mark in the open song nothing is asked, built or sent.
     const auto content = ai::SongContent::askedIn(doc_->privateMarksSource());
     auto no = ai::privateRefusal(content);
@@ -2718,6 +2738,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
         std::unique_lock<std::timed_mutex> turn(*turns, std::defer_lock);
         if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
+        // MG-4707 FR-001: asked again once the job has its turn, directly before the plan request.
+        if (const auto paused = qt::paidWorkPause()) return noPlan(Error{ai::kSavePausedCode, *paused}, 0);
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); no automatic retries.
         // MG-4036 send-rights: no-opened-song: compose with Claude plans a new song from the typed prompt.
@@ -2736,7 +2758,11 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         ai::StructuredOptions planOptions;
         planOptions.received = ctx.received;  // MG-4802: on disk before it is checked
         planOptions.content = content;
-        provider.stateLastCheck(locks);
+        // MG-4707: saving is asked about first, then the locks (MG-4883), right before every request of the plan (the repair too).
+        provider.stateLastCheck([locks]() -> Status {
+            if (const auto paused = qt::paidWorkPause()) return Status::fail(qt::kPersistencePausedCode, *paused);
+            return locks();
+        });
         auto plan = [&] {
             const AskedNow now(asked, provider, consent);
             return ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
@@ -2830,7 +2856,11 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         provider.stateContent(content);
-        provider.stateLastCheck(locks);
+        // MG-4707: saving is asked about first, then the locks (MG-4883), right before every request of the plan (the repair too).
+        provider.stateLastCheck([locks]() -> Status {
+            if (const auto paused = qt::paidWorkPause()) return Status::fail(qt::kPersistencePausedCode, *paused);
+            return locks();
+        });
         auto plan = [&] {
             const AskedNow now(asked, provider, consent);  // without a consent no withdrawal names it
             return ai::planWithFallback(&provider, p, 2, seed, &rep);

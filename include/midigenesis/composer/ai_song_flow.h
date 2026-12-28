@@ -44,6 +44,17 @@ std::string planReviewNote(const std::vector<mgl::SongFlag>& flags, const std::v
 // Errors: ws.store.*, composer.brief.stored.
 Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch);
 
+// MG-4871: what the song's records, apart from the planner's own marks, tell about the generation of an approved plan.
+//   Ran      the composer's record of a run names the plan's session, in any state (done, interrupted, running), or the command line's
+//            record names it with the version it made. A record of a start that was refused ("never_ran") is no run.
+//   Unclear  no such record, but the approval is of an earlier version, which didn't note every run (PlanAttemptView::runsNoted), or a
+//            composer session stored changes after the approval, or the records can't be read.
+//   None     nothing of the kind: the generation has not started.
+// Read only. The newest record of a branch counts, as one is kept for each branch.
+inline constexpr const char* kRunRecordDraftKey = "composer.resume";  // MG-611: written by the composer session
+enum class PlanRunTrace { None, Unclear, Ran };
+PlanRunTrace planRunTrace(ws::WorkspaceService& song, const orch::PlanAttemptView& approved);
+
 // MG-3775: one row per section of an adopted plan and where it stands in its guided session (read only, nothing sent).
 // The section's tasks are the session's section tasks whose bar range overlaps it (song-wide tasks are left out). State,
 // first match: plan not approved | waiting for your approval (a task waits for the person's decision) | needs attention

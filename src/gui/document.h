@@ -20,6 +20,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <set>
 
@@ -477,6 +478,30 @@ public:
     // never over an existing file). Works in both modes; changes nothing in the workspace. Errors: ws.recovery.*.
     Status saveRecoveryCopy(const QString& folder, QString* writtenPath = nullptr);
     bool criticalPersistenceAvailable() const;  // false while a storage failure is unresolved (pauses paid work)
+    // MG-4707: why paid work must wait now (owner wording), or nullopt. Nothing attached: nullopt. Attached: a save
+    // failure that is not resolved, or a workspace open read-only (an answer could not be stored there, FR-009).
+    std::optional<QString> paidWorkPause() const { return paidWorkPauseText(saveNote_->now()); }
+    // MG-4707: the same for any thread, also while another song is opened or the window closes.
+    class SaveNote {
+    public:
+        struct Now {
+            bool hasFolder = false, readOnly = false, failing = false;
+            bool noPermission = false;  // it fails because the folder can't be written
+        };
+        Now now() const;
+        void follow(const ws::SaveTracker* tracker, bool readOnly);  // null: no song folder
+
+    private:
+        mutable std::mutex mutex_;
+        const ws::SaveTracker* tracker_ = nullptr;
+        bool readOnly_ = false;
+    };
+    std::shared_ptr<const SaveNote> saveNote() const { return saveNote_; }
+    static std::optional<QString> paidWorkPauseText(const SaveNote::Now& now);
+    bool mayStartPaidWork() const { return !paidWorkPause(); }
+    // MG-4707: the save status of the attached workspace (null when not attached); request journals refuse new paid
+    // intents while it reports a failure (FR-003), and tests plant a failure through it.
+    ws::SaveTracker* saveTracker();
     // Transient previews (drag/resize): shown by comp(), never stored. Attached mode only; no-ops in legacy mode.
     void beginPreview(const Composition& preview);
     void cancelPreview();
@@ -594,6 +619,7 @@ private:
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
     bool loadingSong_ = false;  // MG-4044: see otherSongComing()
     std::shared_ptr<ShownMark> shownMark_ = std::make_shared<ShownMark>();
+    std::shared_ptr<SaveNote> saveNote_ = std::make_shared<SaveNote>();  // MG-4707
     struct ShowsSong;
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
