@@ -181,11 +181,12 @@ class CutOffProvider : public ai::ScriptedModelProvider {
 public:
     using ScriptedModelProvider::ScriptedModelProvider;
     std::string arrived;
-    std::function<void()> during;  // runs while the request is out
+    std::function<void()> justArrived;  // runs when the answer is there, but before the route has it
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
-        if (during) during();
         auto r = ScriptedModelProvider::send(req);
         if (!r.ok) r.text = arrived;
+        if (justArrived) justArrived();
+        resetCancel();  // a Cancel counts for this request only
         return r;
     }
 };
@@ -2385,7 +2386,7 @@ void TestVerbReplyKept::askAfterCancelIsUsedOnceShown() {
     Song s;
     const std::string said = verbFile("replies/ask_answer.txt"), edit = sectionReply(*s.svc, "section_valid.txt");
     Api api(tmp.path(), {answer(said), answer(edit)});
-    api.provider->during = [&] { api.route->cancel(); };
+    api.provider->justArrived = [&] { api.route->cancel(); };
     const QString used = api.answerFile(*s.svc, 1).replace(".txt", ".used.txt");
     Person person;
     AiVerbPanel panel(*s.svc, "main");
