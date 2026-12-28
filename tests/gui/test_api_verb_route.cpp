@@ -814,6 +814,25 @@ private slots:
         QVERIFY(QFile::exists(file.left(file.size() - 4) + QStringLiteral(".used.txt")));
         QVERIFY(ar::unusedAnswers(std::filesystem::path(dir.path().toStdWString()), s.svc->info().id.str()).empty());
     }
+    // MG-5231 FR-017 (last part): the song of an applied answer couldn't be stored after all, so its mark is taken back and the
+    // answer is offered again.
+    void markTakenBackWhenTheSongIsNotStored() {
+        QTemporaryDir dir;
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        QVERIFY(ask(panel, provider(fixture("replies/create_valid.txt")), dir.path()));
+        const QString file = panel.answerBox()->routeFile();
+        QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
+        QVERIFY(!QFile::exists(file));  // marked used
+        const QString where = panel.answerNotStored(QStringLiteral("The folder is full."));
+        QVERIFY2(QFile::exists(file), qPrintable(where));
+        QCOMPARE(panel.answerBox()->routeFile(), file);
+        QVERIFY2(where.contains(QDir::toNativeSeparators(file)), qPrintable(where));
+        const auto waiting = ar::unusedAnswers(std::filesystem::path(dir.path().toStdWString()), s.svc->info().id.str());
+        QCOMPARE(waiting.size(), std::size_t(1));
+        QCOMPARE(QString::fromStdString(waiting.front().text), QString::fromStdString(fixture("replies/create_valid.txt")));
+    }
+
     // MG-5231 ruling 467: an AI verbs panel built after the opening (the studio window builds it late) brings the newest unused
     // answer back once, as not used; an older one and a used one are not shown; nothing is sent or written.
     void latePanelBringsItBack() {
