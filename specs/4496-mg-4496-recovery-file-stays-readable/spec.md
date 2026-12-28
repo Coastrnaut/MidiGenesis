@@ -23,7 +23,13 @@ Unattended run: each question was answered with the careful default; all are rev
 - Q: At which size is the file cut? → A: 64 MiB, a quarter of the reading limit (FR-002).
 - Q: How many songs stay? → A: Two. If the end is torn later, a whole song is still there (FR-002).
 - Q: Does a file that gives no song open a question at the start? → A: No, a line in the status bar; there is nothing to choose (FR-006).
-- Q: Is a file kept that holds only a torn first record? → A: Yes. The program can't know its worth; the line says that the person can delete it (FR-006).
+- Q: Is a file kept that holds only a torn first record? → A: Yes. The program can't know its worth; the line says that the person can delete it (FR-006). It is moved aside under a new name, so until it is deleted, later crashes are still offered (ruling 510).
+
+### Session 2026-12-28 (outside reading of gate 15, ruling 510)
+
+- Q: A kept unreadable file made every later session write beside it, where no start looks, so a later crash was never offered (R1). What is done? → A: The unreadable file is moved aside under a new name that no file has, its bytes unchanged, and named in the status line; the studio goes on with the usual recovery file (FR-006, US3 scenario 3).
+- Q: A song within 256 MiB with more elements than a project file may hold (12,000,000) was written and then couldn't be read back (R2). What is done? → A: It is refused and named like a song above 256 MiB, before any cut, so the earlier readable song stays (FR-007).
+- Q: A file that another program holds at the start was "can't be read" (R3). What is done? → A: Reading the end of the file waits for it, as saving does (FR-009). The rest of R3 is in the edge cases.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -41,6 +47,8 @@ A person works for days without saving, and the computer stops. At the next star
 2. **Given** a recovery file above 64 MiB, **When** the next autosave is written, **Then** the file holds the newest earlier song and the new one, and nothing else.
 3. **Given** the file of scenario 2 with a torn end, **Then** the earlier of the two songs is returned.
 4. **Given** the file can't be replaced at that moment, **When** the autosave is written, **Then** the new song is added to it all the same.
+5. **Given** a song whose record is larger than the reading limit, or that the limits of a project file can't read back, **When** the autosave is written, **Then** it fails with a message and the file is unchanged.
+6. **Given** a recovery file above 256 MiB that another program holds for a moment, **When** it is read, **Then** the studio waits for it and returns the newest song.
 
 ### User Story 2 - An unchanged song isn't written again (Priority: P2)
 
@@ -57,23 +65,30 @@ A person leaves the studio open with unsaved work and goes away. The recovery fi
 
 ### User Story 3 - An unreadable recovery file is named and kept (Priority: P2)
 
-A person starts the studio after a crash and the recovery file gives no song. The status bar names the file and the reason. The file stays as it is.
+A person starts the studio after a crash and the recovery file gives no song. The status bar names the file and the reason. The file is moved aside under a new name, unchanged, and a later crash is still offered.
 
 **Why this priority**: today the studio is silent and later deletes the file.
 
-**Independent Test**: a damaged file, a start, new work, a normal close.
+**Independent Test**: a damaged file, a start, new work, a normal close; and a damaged file, a start, new work, a crash, the next start.
 
 **Acceptance Scenarios**:
 
-1. **Given** a recovery file that isn't empty and gives no song, **When** the studio starts, **Then** the status bar names the file, the reason, and that the file is kept.
-2. **Given** scenario 1, **When** the person works on and closes normally, **Then** the file is unchanged, byte for byte.
+1. **Given** a recovery file that isn't empty and gives no song, **When** the studio starts, **Then** the status bar names the file, the reason, the name it was moved to, and that the file is kept.
+2. **Given** scenario 1, **When** the person works on and closes normally, **Then** the moved file is unchanged, byte for byte.
+3. **Given** scenario 1, **When** the person works on and the computer stops, **Then** the next start offers that work.
 
 ### Edge Cases
 
 - No whole song in a file above 64 MiB: nothing is thrown away; the new song is added.
-- A song that alone is above 256 MiB can't be read back: the autosave fails and the existing notice says so.
+- A song that alone is above 256 MiB, or has more elements than a project file may hold, can't be read back: the autosave fails and the existing notice says so; the file keeps the earlier song.
+- A file of an earlier version whose newest song alone is above 256 MiB gives no song; it is named and moved aside (FR-006).
+- The unreadable file can't be moved (another program holds it longer than the wait, or the folder refuses it): it is kept where it is, the status line says so, and this window writes beside it as before. Until that file is deleted, a later crash of such a window is not offered; the line says that the person can delete it.
+- Another window writes its first autosave in the very instant of this start, and this window sees a torn record: it is moved aside. The other window's next autosave writes into the usual file again (FR-005 compares with the end of the file).
+- A cut stopped by a crash may leave a temporary file beside the recovery file, up to the size of two songs. It is not read.
+- The status line at the start can be replaced by a later status message; the moved file stays where the line said.
+- For a song above 64 MiB every save cuts. That holds up to about four copies of the song's text in memory at once (the file read, the newest record, the new record and the joined text).
 - A recovery file above 256 MiB that is imported into a song folder gives its newest song too.
-- Two studio windows with the same file: at the moment of cutting, a song that the other window writes in that instant can be lost. Its next autosave writes it again (checked 2026-12-28: the other window autosaves every 60 s while it has unsaved changes, and FR-005 compares with the end of the file, which is then this window's song, so it writes; on Windows the replacement fails while the other window holds the file open, and the song is added instead, FR-004). Recovery only ever gives the newest whole song, so the cut takes away nothing it could have given, except in that instant; a stop of the other window before its next autosave loses its newest snapshot, as any stop between two autosaves does.
+- Two studio windows with the same file: at the moment of cutting, a song that the other window writes in that instant can be lost. Its next autosave writes it again (checked 2026-12-28: the other window autosaves every 60 s while it has unsaved changes, and FR-005 compares with the end of the file, which is then this window's song, so it writes; on Windows the replacement fails in the instant of the other window's own write, and the song is added instead, FR-004; on Linux and macOS the replacement goes ahead, and that write lands in the replaced file without an error; its next autosave writes again). Recovery only ever gives the newest whole song, so the cut takes away nothing it could have given, except in that instant; a stop of the other window before its next autosave loses its newest snapshot, as any stop between two autosaves does.
 
 ## Requirements *(mandatory)*
 
@@ -84,9 +99,10 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 - **FR-003**: That replacement MUST happen in one step, so that a stop at any moment leaves the old file or the new one whole.
 - **FR-004**: If the file can't be replaced, or holds no whole song, the new song MUST be added to it, and nothing removed.
 - **FR-005**: A song equal to the last record of the file MUST NOT be written again.
-- **FR-006**: At its start the studio MUST name a recovery file that gives no song, with the reason, and MUST NOT write to it or delete it.
-- **FR-007**: A song too large to be read back MUST be refused with an error, and the file MUST stay as it was.
+- **FR-006**: At its start the studio MUST name a recovery file that gives no song, with the reason, and MUST move it aside under a new name that no file has, with its bytes unchanged, so that later autosaves and a later crash use the usual file. It MUST NOT change or delete it. If it can't be moved, it MUST be kept where it is and the window writes beside it.
+- **FR-007**: A song whose record is larger than 256 MiB, or that the limits of a project file can't read back (12,000,000 elements), MUST be refused with an error before any cut, and the file MUST stay as it was.
 - **FR-008**: The form of the records and the rule for damaged records MUST stay as they are.
+- **FR-009**: Reading the end of a recovery file that another program holds for a moment MUST wait for it, as saving does.
 
 ### Key Entities
 
@@ -99,7 +115,8 @@ A person starts the studio after a crash and the recovery file gives no song. Th
 - **SC-001**: A file of 257 MiB gives its newest song (before: none).
 - **SC-002**: After each save the file is at most 64 MiB, or holds two songs only, unless FR-004 applies.
 - **SC-003**: 0 bytes are written for an unchanged song.
-- **SC-004**: 0 recovery files that give no song are deleted by a normal close.
+- **SC-004**: 0 recovery files that give no song are deleted or changed by the studio.
+- **SC-005**: After a recovery file that gives no song, a later crash is offered at the next start (before: never, until the file was deleted by hand).
 
 ## Assumptions
 

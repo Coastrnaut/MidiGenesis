@@ -42,9 +42,11 @@ After the design: no change, no violation.
 
 - Reading: a file above the limit is read from its end; the existing search for the last whole record starts inside the first cut record and finds the next header by itself (FR-001, FR-008). The song's text gets the limits of a project
   file instead of the smaller general ones, so a song that a project file may hold comes back too.
-- Writing: (1) a record above the reading limit is refused (FR-007); (2) if the last bytes of the file are this record, done (FR-005); (3) if the file would pass 64 MiB and holds a whole song, a new file with that song and the new
+- Writing: (1) a record above the reading limit is refused, and so is a song whose text is large enough to pass the element limit of a project file and that the parser with those limits refuses (FR-007; each element takes at least one byte and one more between two, so below 2 x 12,000,000 bytes the parse is left out); (2) if the last bytes of the file are this record, done (FR-005); (3) if the file would pass 64 MiB and holds a whole song, a new file with that song and the new
   one replaces it (FR-002, FR-003); (4) otherwise, or if the replacement fails, the record is added (FR-004).
-- Start: when no song can be offered but the file has content, the window uses the existing "keep for later" rule, so it saves beside the file and never owns it (FR-006).
+- Start: when no song can be offered but the file has content, the window moves it aside as `recovery.unreadable-<UTC>.mgj` (a number added when that name is taken), bytes unchanged, waiting for a held file as a save does, and names it in the status line; it goes on with `recovery.mgj` (FR-006, ruling 510). Only when it can't be moved does the window use the existing "keep for later" rule, so it saves beside the file and never owns it.
+- Reading the end of a file above the limit opens it after waiting for a held file, as `readLimited` does (FR-009, MG-5245).
+- The journal takes its read limits as a value (the limits of a project file in the product), so the tests can make them small.
 - Import of a recovery file: above the reading limit its check sum is made piece by piece.
 
 ## Project Structure
