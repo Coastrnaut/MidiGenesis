@@ -85,6 +85,21 @@ Autonomous run, careful defaults (lead decision, reversible).
 - Q: Is an answer brought back at opening marked used when the person applies it then? → A: Yes, by the same rule as a fresh
   answer: the panel knows its file.
 
+### Session 2026-12-27 (ruling 467 of the coordinator)
+
+- Q: Which earlier contracts does this replace? → A: MG-3939 ("the route stores the reply nowhere") and MG-4260 FR-010 ("an
+  answer that was not used is only in this window") are replaced by this feature for the Claude API route of the AI verbs. Their
+  spec folders are not edited; their tests move to the new contract in this feature's diff. Because this is a privacy change,
+  the feature joins main only after the owner's own yes to keeping these answers as plain text and to the guide sentence.
+- Q: Is the file plain text? → A: Yes, the answer exactly as it came, as on the Claude Code route; the guide sentence says so.
+  It claims no more than is true about whole-computer backups or synced folders: the file is in no song archive or song backup.
+- Q: What if `replies` can't be made or written? → A: Before a send: nothing is sent, with a true sentence (as MG-4802 does).
+  After the answer came (the write fails then): the window keeps it and closing asks, as before.
+- Q: The AI verbs panel is built late in the studio window. → A: When it is first built for a song, it puts the newest unused
+  answer in its answer area too, once. The status line alone isn't enough for a paid answer.
+- Q: How long do used answers stay? → A: Until the person deletes them: Delete in the answer area removes the answer's file
+  (used or not), deleting the song's AI exchanges removes all of them, or by hand. Nothing deletes them by time.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A paid answer is on disk before the person sees it (Priority: P1)
@@ -177,22 +192,26 @@ song is opened again in a new studio.
   MUST NOT hold the text or a file path. A request that brought back no text (a 5xx without text, for example) gets no file and
   no `answer` line, and its reservation stays as MG-5240 says. A failed `answer` line changes nothing else.
 - **FR-004**: The answer area MUST name the file of a stored answer and MUST NOT ask about losing an answer that is in its file.
-- **FR-005**: When the file can't be written, the answer MUST be shown as today, the answer area MUST say that it is only in this
-  window, and closing or a new send MUST ask first. The booking of the call MUST NOT change because of it.
+- **FR-005**: Before a send, when the `replies` folder can't be made or written, nothing MUST be sent and the refusal MUST say so
+  truly (code `route.api.answer_folder_unwritable`). When the write fails after the answer came, the answer MUST be shown as
+  today, the answer area MUST say that it is only in this window, and closing or a new send MUST ask first. The booking of the
+  call MUST NOT change because of it.
 - **FR-006**: When the answer's song or edit is applied or kept as a candidate of the song (also for an answer brought back
   at opening), its file MUST be marked used by renaming. Saving it elsewhere, hiding or copying it does not mark it. A rename
   that fails changes nothing else.
 - **FR-007**: When a song opens (every song-opening step that shows MG-4716's notice, writable or read-only), the newest stored
   answer of that song not marked used MUST be put in the answer area as an answer that wasn't used, with its file named; with
   more than one, the status line MUST say how many and name the folder, after MG-4716's notice and status text, never in their
-  place. Opening MUST NOT send, book, settle, close, rename or
-  write anything.
+  place. An AI verbs panel built later for that song MUST do the same once when it is first built. Opening MUST NOT send, book,
+  settle, close, rename or write anything.
 - **FR-008**: Nothing in this feature may send or resend a request.
-- **FR-009**: Delete in the answer area MUST delete the stored file after a question; deleting the song's records of AI
-  exchanges MUST delete the song's stored answers.
+- **FR-009**: Delete in the answer area MUST delete the answer's stored file after a question, also once it is marked used;
+  deleting the song's records of AI exchanges MUST delete all the song's stored answers, used or not. Nothing deletes them by
+  time: otherwise they stay until the person deletes them.
 - **FR-010**: Stored answers MUST NOT be in a song archive, a portable song or a song backup.
 - **FR-011**: A new sentence in the privacy guide or a consent text MUST wait for the owner's own yes (contracts/answer-file.md
-  holds the proposal).
+  holds the proposal). The feature replaces MG-3939's and MG-4260 FR-010's contract for this route and joins main only after the
+  owner's yes to plain-text answers and to the guide sentence (ruling 467).
 - **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection; window tests run offscreen.
 
 ### Key Entities

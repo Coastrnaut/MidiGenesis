@@ -13,6 +13,8 @@ See data-model.md. One file per text that came back; never replaced; `.used` onc
 - Panel status when an answer comes back at opening (new): "An answer of an earlier Claude API request (<call id>) that wasn't
   used is back. Nothing was sent."
 - Status line with more than one (new): "<n> answers of earlier Claude API requests weren't used; they are in <folder>."
+- Refusal before a send (new, code `route.api.answer_folder_unwritable`): "the folder for this song's answers (<folder>) can't be
+  made or written, so an answer couldn't be kept; nothing was sent"
 - Status line for a file that can't be read (new): "An answer of an earlier Claude API request can't be read (<file>: <reason>)."
 
 ## Proposed guide sentence (waits for the owner's yes; not in the guide before it)
@@ -21,11 +23,12 @@ In docs/guides/privacy-security.md, replacing "An answer that was not used is on
 When the window closes or the program stops, it is lost. The studio asks before an answer is lost, except when the program
 crashes or the power fails.":
 
-> **An answer from the Claude API** is saved as a file before it is shown, in `claude-api/projects/<song>/replies/` in your
-> application data folder, outside the song. It holds only the answer, not your request. It stays until you delete it (Delete
-> in the answer area, or deleting the song's AI exchanges); it is in no song archive or backup. An answer you didn't use comes
-> back the next time you open the song. When the file can't be written, the answer is only in the window and the studio asks
-> before it is lost, except when the program crashes or the power fails.
+> **An answer from the Claude API** is saved as plain text, exactly as it came, before it is shown, in
+> `claude-api/projects/<song>/replies/` in your application data folder, outside the song. It holds only the answer, not your
+> request. It stays, also after you used it, until you delete it: Delete in the answer area, deleting the song's AI exchanges,
+> or by hand. It is in no song archive or song backup. An answer you didn't use comes back the next time you open the song.
+> When that folder can't be written, nothing is sent; if the file can't be written after the answer came, the answer is only in
+> the window and the studio asks before it is lost, except when the program crashes or the power fails.
 
 ## Order of a send (adds step 5a to MG-4776's order)
 
