@@ -85,9 +85,14 @@ call (T034).
 
 MG-5277 (FR-016): in `src/ai/api_verb_route.cpp`, at the song opening that shows MG-4716's notice, under the cost limit lock
 (`takeLimitLock`, which every send holds from `reserveAndDispatch` to its opening line): read the song's journal and record;
-for each dispatched reservation of an `api-call-<n>` with no opening line, while neither file has a damaged or newer line,
-settle it `NotSent` with 0 once; then name it in the notice. A lock that isn't free leaves everything as it is. Plant: the
-same with the opening line present turns `reserve_without_record` red.
+for each dispatched reservation of an `api-call-<n>` that no line of the record names, with no answer file and older than the
+start of every running studio (`markStudioRunning`: a file `<folder>/running/<start ms>-<token>.run` and a named lock held
+while the process lives, made by each send right before its reservation), while neither file has a damaged or newer line,
+settle it `NotSent` with 0 once (`giveBackNeverSent`); the window then names it in the notice or its status line. A lock that
+isn't free, a read-only window, a missing record or anything that can't be told leaves everything as it is (ruling 495). Plant:
+the same with the opening line present turns `reserve_without_record` red.
+
+Ruling 494: `storeAnswer` appends MG-5231's answer line through `lineOfCall`.
 
 ## Complexity Tracking
 

@@ -55,7 +55,10 @@ Join decisions of the build slot, reversible, for the lead and the readers.
   was never sent.
 - Q: The opening that gives that amount back writes one settlement line; MG-4716 says that an opening writes nothing. → A: The
   one line of FR-016 is the only exception, in the budget journal and never in the call record; every other opening stays
-  byte for byte the same. To be confirmed by a ruling.
+  byte for byte the same (ruling 495, with its conditions in FR-016).
+- Q: MG-5231's answer line and ruling 367? → A: It goes through the same check as every line about a call (ruling 494): a record
+  that is gone or replaced between the send and the answer is named, never begun anew; the answer stays in the window and in its
+  file.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -210,12 +213,16 @@ but the amount counts against the cost limit for good, and no entry names it (MG
 - **FR-015**: A call whose answer MG-5231 stored (its `answer` line with `stored` true) MUST NOT be named as an answer not kept,
   for a song with a folder or without one: MG-5231 offers it again (ruling 487). A call whose answer could not be stored is named
   as FR-005 and FR-013 say.
-- **FR-016** (MG-5277): A reservation in a song's budget journal for a call of this route (`api-call-<n>`) whose opening line is
-  in no line of that song's call record was never sent. At the next opening of that song the studio MUST name the amount as never
-  sent and give it back once, by one settlement line (not sent) in that journal, taken under the studio's cost limit lock that
-  every send holds from its reservation to its opening line. The amount MUST stay held when the record holds the opening line,
-  when the record or the journal can't be read in full, when a damaged or newer line could be that opening line, and when the
-  lock can't be taken (another window may be between its two writes). A request that was sent MUST never be given back.
+- **FR-016** (MG-5277, ruling 495): A reservation in a song's budget journal for a call of this route (`api-call-<n>`) whose
+  opening line is in no line of that song's call record was never sent. At the next opening of that song the studio MUST name the
+  amount as never sent and give it back once, by one settlement line (not sent) in that journal; this is the only write of an
+  opening besides MG-4803's `told` lines, and never in the call record. It happens only when all of this holds: the window writes
+  (never read-only); the cost limit lock is held, which every send holds from its reservation to its opening line; the call record
+  is there, readable to the end and holds no newer line; no line of it names that call or that reservation; no answer file of that
+  call is there; the journal is readable in full; and the reservation is older than the start of every running studio that could
+  still send (a studio marks itself running before its reservation; when that can't be told, it stays booked). In every doubt it
+  stays booked: too much booked is safe, too little isn't. A missing call record counts as doubt. A request that was sent MUST
+  never be given back.
 - **FR-014**: A record that can't be read in full and may belong to such a song MUST be counted and said (Edge Cases); it is
   never repaired, and nothing is written about it. A record that is gone although the budget journal of the same song shows requests
   counts too, and so does one that holds a closing or an answer line without its opening line.

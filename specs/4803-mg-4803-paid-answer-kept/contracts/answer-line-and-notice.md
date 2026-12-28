@@ -55,4 +55,13 @@ Status line for those without a closing line: removed by the join for gate 13 (s
 
 Only answers whose text MG-5231 could not store are named (FR-015).
 
-MG-5277 (FR-016): the words that name an amount given back are not written yet; they go to the owner with the build.
+MG-5277 (FR-016), for the owner (C:/GIT/MidiGenesis-tmp/closeout/words-4803-4666-g13.md, part 6):
+
+Title when nothing else is listed: `Claude API amounts given back`
+
+> These requests were never sent: the studio stopped after it held an amount for them and before it recorded them. Nothing was
+> charged for them, and the amount no longer counts against your cost limit.
+
+Line: `<yyyy-MM-dd HH:mm> UTC - up to 0.0110 USD`
+
+Status line in a window that asks no questions: `%1 amount(s) held for Claude API requests that were never sent no longer count against your cost limit.`
