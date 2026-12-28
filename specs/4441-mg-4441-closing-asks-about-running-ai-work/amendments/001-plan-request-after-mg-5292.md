@@ -67,4 +67,12 @@ None new. "The AI is still working", "Stop the request and close" and "Keep the 
 
 Red first: closingDuringThePlanRequest and stoppedPlanNotStored can't pass at 35bed319c2, where closing asks nothing.
 The others may be green at once; then their plants say what they guard.
-Plant, described only: `mayStopSessionRequest` leaves the plan request out; expected red: closingDuringThePlanRequest. It runs only after the owner's own yes.
+Plants, written as patches; none is built or run, and they run only after the owner's own yes:
+
+| Plant | Fault | Expected red |
+|---|---|---|
+| q01 | closing leaves the plan request out | closingDuringThePlanRequest |
+| q02 | a stand-in counts as a paid request | standInIsNotWaitedFor |
+| q03 | loading another song cancels the plan request | otherSongKeepsThePlanRequest |
+| q04 | the end of a request isn't told | stoppedPlanNotStored |
+| q05 | a question that isn't recorded yet stays while closing asks | pauseEndsWhileClosingAsks |
