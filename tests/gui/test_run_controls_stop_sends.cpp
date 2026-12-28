@@ -2085,9 +2085,10 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
         for (const auto& r : s.run()->proposalRows())
             if (second.empty() && r.role != s.run()->proposalRows().front().role) second = r.role.toStdString();
         QVERIFY(!second.empty());
-        // The resumed run waits before that role: its thread asks here for the place of the role's answer.
+        // The resumed run waits before that role: its thread asks here for the place of the role's answer. The window's thread asks
+        // too, before the run starts (MG-4765), and must not wait.
         s.run()->setDurableLoopTaskResolver([&, second](ws::WorkspaceStore& store, std::string_view role) {
-            if (role == second) {
+            if (role == second && QThread::currentThread() != qApp->thread()) {
                 atSecond = true;
                 for (int i = 0; i < 12000 && !goOn; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
@@ -2320,8 +2321,8 @@ void TestRunControlsStopSends::offlineWorkDoesNotReplaceAnEarlierChange_data() {
     QTest::newRow("no calls left") << true;
 }
 
-// MG-5022: the role's AI answer can't be used, or no calls are left for it. So the resumed run does its work offline, with the same words
-// but other music. The earlier change stays beside it, also when the run finishes.
+// MG-5022: the role's AI answer can't be used. So the resumed run does its work offline, with the same words but other music, and the
+// earlier change stays beside it, also when the run finishes. With no calls left the run stops there, and all earlier changes stay.
 void TestRunControlsStopSends::offlineWorkDoesNotReplaceAnEarlierChange() {
     QFETCH(bool, noCallsLeft);
     const std::string text = noCallsLeft ? R"({"commentary":"Checked the song."})" : kNoAnswer;
@@ -2339,12 +2340,12 @@ void TestRunControlsStopSends::offlineWorkDoesNotReplaceAnEarlierChange() {
     std::optional<ws::SessionId> sid;
     interruptAt(d, whole.requests, &sid, text);
     if (QTest::currentTestFailed()) return;
-    std::string id, role;
+    std::string id;
     qsizetype given = 0;
     editRecord(d, [&](ws::SessionRecord& rec) {
         given = static_cast<qsizetype>(rec.proposals.size());
         for (auto& p : rec.proposals)
-            if (id.empty() && offline.count(p.role) && otherMusic(rec, p)) id = p.id, role = p.role;
+            if (id.empty() && offline.count(p.role) && otherMusic(rec, p)) id = p.id;
     });
     if (QTest::currentTestFailed()) return;
     QVERIFY2(!id.empty(), "no change of a role that worked offline");
@@ -2363,13 +2364,17 @@ void TestRunControlsStopSends::offlineWorkDoesNotReplaceAnEarlierChange() {
     s.mock->paid = true;
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
     ENDS(s);
-    QVERIFY(s.run()->coordinator()->status() == orch::SessionStatus::Completed);
     const QStringList ids = waitingIn(s);
+    if (noCallsLeft) {  // MG-4765 (FR-018): the run stops by name instead of working offline
+        const QString said = s.run()->statusText();
+        QVERIFY2(said.startsWith(QStringLiteral("Stopped at ")) && said.contains(QStringLiteral(": this run has no calls left.")), qPrintable(said));
+        QCOMPARE(ids.size(), given);
+        QVERIFY2(ids.contains(QString::fromStdString(id)), qPrintable(ids.join(QLatin1Char(' '))));
+        return;
+    }
+    QVERIFY2(s.run()->coordinator()->status() == orch::SessionStatus::Completed, qPrintable(s.run()->statusText()));
     QVERIFY2(ids.contains(QString::fromStdString(id)) && ids.contains(QString::fromStdString(id + "-earlier")), qPrintable(ids.join(QLatin1Char(' '))));
-    if (!noCallsLeft) QCOMPARE(ids.size(), given + 1);  // the others were given again with the same music
-    else
-        for (const auto& o : s.run()->coordinator()->roleOutcomes())  // offline without a call and without a reason
-            if (o.role == role) QVERIFY(o.source == "offline" && o.calls == 0 && !o.fallback);
+    QCOMPARE(ids.size(), given + 1);  // the others were given again with the same music
 }
 
 void TestRunControlsStopSends::earlierChangesStayWhenStoringFails_data() {

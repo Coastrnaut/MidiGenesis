@@ -59,22 +59,26 @@ ai::StructuredResponse answer(const std::string& text) {
     return r;
 }
 
-// Holds request number `holdAt` back as a full queue does, and asks the last question before it lets it go.
+// Holds request number `holdAt` back as a full queue does, and asks the last question before it lets it go. kFirstAnswer: the first
+// request has left, and its answer comes late.
+constexpr int kFirstAnswer = -1;
 class Mock : public ai::ScriptedModelProvider {
 public:
     Mock(int holdAt, std::vector<ai::StructuredResponse> script)
         : ScriptedModelProvider("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::move(script)), holdAt_(holdAt) {}
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
-        if (++number_ == holdAt_) {
-            waiting = true;
-            for (int i = 0; i < 2000 && !go; ++i) QThread::msleep(5);
-        }
+        if (++number_ == holdAt_) hold();
         if (auto f = ai::refusedAtLast(r)) return ai::failedResponse(*this, std::move(*f));
+        if (number_ == 1 && holdAt_ == kFirstAnswer) hold();
         return ScriptedModelProvider::send(r);
     }
     std::atomic<bool> waiting{false}, go{false};
 
 private:
+    void hold() {
+        waiting = true;
+        for (int i = 0; i < 2000 && !go; ++i) QThread::msleep(5);
+    }
     int holdAt_, number_ = 0;
 };
 
@@ -191,14 +195,14 @@ void TestMg4362UnreadableLocks::notStarted() {
     QCOMPARE(session.statusText(), refused);
 }
 
-// The first answer is no plan. The locks become unreadable while the answer is under way (held 0) or while the repair waits for its
+// The first answer is no plan. The locks become unreadable while the answer is under way or while the repair waits for its
 // turn (held 2). Planted faults: 4362-locks-repair-says-unlock, 4362-locks-cause-lost.
 void TestMg4362UnreadableLocks::notAskedAgain() {
-    for (const int held : {0, 2}) {
+    for (const int held : {kFirstAnswer, 2}) {
         Page p(std::make_shared<Mock>(held, std::vector<ai::StructuredResponse>{answer(kNoPlan), answer(examplePlan())}));
         const auto end = qScopeGuard([&] { p.mock->go = true; });
         QVERIFY(p.flow->askForPlan());
-        if (held) QTRY_VERIFY_WITH_TIMEOUT(p.mock->waiting.load(), 20000);
+        QTRY_VERIFY_WITH_TIMEOUT(p.mock->waiting.load(), 20000);
         QVERIFY(p.breakLocks());
         p.mock->go = true;
         p.finish();

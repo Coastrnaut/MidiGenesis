@@ -129,7 +129,8 @@ The person lets the resumed run go on to the end.
   This also holds when the new change can't be stored, and then also for a change with the same role and summary: the earlier one stays.
 - **FR-005**: When a resumed run that uses its AI model has reached every role, the list MUST hold only this run's changes, and
   the earlier changes of each role that can use the AI model but worked offline in this run, for whatever reason (no answer, no usable answer,
-  no calls or tokens left). Such offline work MUST NOT replace an earlier change with other music.
+  no calls or tokens left). Such offline work MUST NOT replace an earlier change with other music. Where a resumed run stops at a role
+  because no calls are left (MG-4765, FR-018), every earlier change MUST stay listed.
 - **FR-006**: Approving an earlier change MUST withdraw every other undecided change of the list, also those the resumed run gave again. Approving a
   change of the resumed run MUST withdraw the undecided earlier ones; its own others are handled as in a run without an interruption.
 - **FR-007**: The number of changes in the end text MUST include the earlier ones. While the run goes on, "stored so far" MUST count only what
