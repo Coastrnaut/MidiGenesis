@@ -18,6 +18,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/budget.h"
@@ -125,6 +126,18 @@ struct SendOutcome {
     bool answerStored = false;
 };
 
+// MG-5284 (FR-004): what a request asked for, recorded on its opening line; codes and numbers only, never a word the person wrote.
+struct RequestFacts {
+    std::string verb;         // create | ask | section_edit | global_change | brief; empty: not recorded (nothing is written)
+    std::string branch;       // the branch id the request was made on
+    std::string baseRevision; // an edit's base revision id
+    std::optional<std::int64_t> occurrence;  // a Section edit's section occurrence
+    std::vector<std::string> lanes;          // a Section edit's fixed lane codes (never a track name the person typed)
+    std::optional<std::pair<std::int64_t, std::int64_t>> ticks;  // a Section edit's first and last tick
+    std::vector<std::string> fields;         // a Global change's permitted field names
+    std::string dialect;      // Create's chart dialect
+};
+
 // MG-5231: an answer of an earlier call that is stored and not yet used (applied or kept as a candidate).
 struct UnusedAnswer {
     std::string file;     // UTF-8 path
@@ -133,7 +146,29 @@ struct UnusedAnswer {
     std::string problem;  // empty, or why the file can't be read
     std::string state;    // whole | cut_off | refused from its answer line; empty when the line is missing (can't be told)
     bool applicable = true;  // state whole only; can't-be-told, cut_off and refused texts are never used without the person
+    std::string key;          // MG-5284: the record (project key) it lies in; every mark, rename and record line goes there
+    RequestFacts facts;       // MG-5284: read from its request's opening line
+    bool factsKnown = false;  // MG-5284: the opening line carries the facts (an older one doesn't)
+    bool newSong = false;     // MG-5284: an answer of a new song that was never stored (newSongAnswers)
+    bool taken = false;       // MG-5284: taken for use and not yet used (`<call id>.<ms>.taken.txt`)
+    std::int64_t takenAt = -1;  // MG-5284: the take time from the name, ms since 1970; -1 when it can't be read
 };
+// MG-5284 (FR-001, FR-009, N1): what takeAnswer did. NotMarked: the studio couldn't mark itself as running, so nothing was taken.
+enum class TakeResult { Taken, NotUnused, NotMarked };
+// MG-5284: unused -> taken by key and call, after the studio marked itself as running; one rename to `<call id>.<ms>.taken.txt`.
+TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, std::int64_t call);
+// MG-5284: taken -> used, once the song holds the answer.
+bool settleTaken(const std::filesystem::path& folder, const std::string& key, std::int64_t call);
+// MG-5284 (N2): the taker's own give-back, at once (Apply failed, or the window closed without storing): taken -> unused.
+bool giveBackTaken(const std::filesystem::path& folder, const std::string& key, std::int64_t call);
+// MG-5284 (FR-009, ruling 508): a file found taken by another studio: taken -> unused; a new song's answer only when every studio
+// running at its take time has ended; otherwise, or when the take time can't be read, it stays taken.
+bool giveBackFoundTaken(const std::filesystem::path& folder, const std::string& key, std::int64_t call);
+// MG-5284 (FR-009): unused and taken answers of new songs that were never stored, newest first. Reads only.
+std::vector<UnusedAnswer> newSongAnswers(const std::filesystem::path& folder);
+// MG-5284 (FR-009): the two steps of `projects/<key>/song-stored`: "being stored in <id>", then complete; only the id, no path.
+Status markSongStoring(const std::filesystem::path& folder, const std::string& key, const std::string& songId);
+Status markSongStored(const std::filesystem::path& folder, const std::string& key, const std::string& songId);
 // The key under which songs without a workspace keep their Claude API records; their answers are never put back (FR-014).
 inline constexpr const char* kSharedSongKey = "studio-song";
 // The song's stored answers that aren't used: whole ones first, then those that can't be told, then refused or cut-off texts;
@@ -310,8 +345,9 @@ public:
     // Ruling 450: songStored false for a song that has no stored folder (the new-song window): its open line carries
     // `no_stored_song`, so that every opening of any song lists it while it stays open.
     // MG-4740: `lastCheck` is asked before the reservation and again by each layer that waits; its refusal sends and costs nothing.
+    // MG-5284 (FR-004): `facts` go on the opening line (codes and numbers only); empty facts write nothing, as before.
     SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored = true,
-                     std::function<Status()> lastCheck = {});
+                     std::function<Status()> lastCheck = {}, const RequestFacts& facts = {});
     // MG-1364: the person's resend of an uncertain call. Every open line carries a `resend_key` (32 lower-case hex) written
     // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
     // that key and only once per key: route.api.resend_not_uncertain (no such open call, or it closed),
@@ -353,7 +389,7 @@ private:
         std::string key;
     };
     SendOutcome sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
-                         bool songStored, std::function<Status()> lastCheck);
+                         bool songStored, std::function<Status()> lastCheck, const RequestFacts* facts);
 
     std::shared_ptr<ModelProvider> provider_;
     Options o_;

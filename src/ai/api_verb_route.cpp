@@ -741,6 +741,10 @@ OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
             }
             continue;
         }
+        // MG-5284 (FR-014, ruling 498): a booked call whose file is stored and that has a kept line leaves the open list as well; its
+        // amount stays booked, and no closing line is written (N6).
+        if (c.group == OpenCallGroup::Booked && j["answers_recorded"].asBool(false) && answers.stored.count(n) == 1 && answers.kept.count(n) == 1)
+            continue;
         // g14 reading P1: the answer came and its file couldn't be written, then the studio stopped before its settlement (held,
         // or no known outcome). Its amount stays listed under MG-4716's rule, and the answer is named as not kept as well, once
         // (the person's `told` line ends that), because the record tells that it came.
@@ -1198,6 +1202,49 @@ void forgetSongTitle(const fs::path& folder, const std::string& projectId) {
 // `api-call-<n>-<k>.txt` (k from 2, when the first name was taken), `<same>.used.txt` once used.
 namespace {
 constexpr const char* kAnswerFolder = "replies";
+// MG-5284 (FR-004): the request's facts on its opening line; codes and numbers only. Empty facts write nothing.
+void writeRequestFacts(Json& open, const RequestFacts& f) {
+    if (f.verb.empty()) return;
+    const auto strings = [](const std::vector<std::string>& v) {
+        Json a = Json::array();
+        for (const auto& s : v) a.push(Json(s));
+        return a;
+    };
+    open["verb"] = f.verb;
+    if (!f.branch.empty()) open["branch"] = f.branch;
+    if (!f.baseRevision.empty()) open["base_revision"] = f.baseRevision;
+    if (f.occurrence) open["occurrence"] = Json(*f.occurrence);
+    if (!f.lanes.empty()) open["lanes"] = strings(f.lanes);
+    if (f.ticks) {
+        Json t = Json::array();
+        t.push(Json(f.ticks->first));
+        t.push(Json(f.ticks->second));
+        open["ticks"] = t;
+    }
+    if (!f.fields.empty()) open["fields"] = strings(f.fields);
+    if (!f.dialect.empty()) open["dialect"] = f.dialect;
+}
+// MG-5284: the facts read back from an opening line; nullopt for a line without them (an older version: "facts unknown").
+std::optional<RequestFacts> readRequestFacts(const Json& open) {
+    if (!open["verb"].isString() || open["verb"].asString().empty()) return std::nullopt;
+    const auto strings = [](const Json& a) {
+        std::vector<std::string> v;
+        if (a.isArray())
+            for (const auto& s : a.asArray()) v.push_back(s.asString());
+        return v;
+    };
+    RequestFacts f;
+    f.verb = open["verb"].asString();
+    f.branch = open["branch"].asString();
+    f.baseRevision = open["base_revision"].asString();
+    if (open["occurrence"].isInt()) f.occurrence = open["occurrence"].asInt();
+    f.lanes = strings(open["lanes"]);
+    if (const Json& t = open["ticks"]; t.isArray() && t.size() == 2 && t.asArray()[0].isInt() && t.asArray()[1].isInt())
+        f.ticks = std::make_pair(t.asArray()[0].asInt(), t.asArray()[1].asInt());
+    f.fields = strings(open["fields"]);
+    f.dialect = open["dialect"].asString();
+    return f;
+}
 struct AnswerName {
     std::int64_t call = 0, k = 1;
     bool used = false;
@@ -1252,9 +1299,12 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
     std::error_code ec;
     const fs::path dir = folder / "projects" / projectKey(projectId) / kAnswerFolder;
     std::map<std::string, std::string> states;  // call id -> state of its answer line (FR-016)
+    std::map<std::string, Json> opens;          // MG-5284: call id -> its opening line, for the request's facts
     if (const auto log = readCalls(folder / "projects" / projectKey(projectId) / "calls.jsonl"); log.ok())
-        for (const auto& rec : log.value().records)
+        for (const auto& rec : log.value().records) {
             if (rec.json["event"].asString() == "answer" && rec.json["state"].isString()) states[rec.json["id"].asString()] = rec.json["state"].asString();
+            if (rec.json["event"].asString() == "open") opens[rec.json["id"].asString()] = rec.json;
+        }
     for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
         const auto a = answerName(pathToUtf8(it->path().filename()));
         if (!a || a->used || !it->is_regular_file(ec)) continue;
@@ -1263,6 +1313,9 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
         u.callId = "api-call-" + std::to_string(a->call);
         if (const auto st = states.find(u.callId); st != states.end()) u.state = st->second;
         u.applicable = u.state == "whole";  // FR-016: without an answer line it can't be told
+        u.key = projectKey(projectId);      // MG-5284
+        if (const auto o = opens.find(u.callId); o != opens.end())
+            if (auto f = readRequestFacts(o->second)) u.facts = std::move(*f), u.factsKnown = true;
         std::ifstream in(it->path(), std::ios::binary);
         if (!in) {
             u.problem = "it can't be opened";
@@ -1283,6 +1336,20 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
     std::vector<UnusedAnswer> out;
     for (auto& f : found) out.push_back(std::move(f.second));
     return out;
+}
+
+// MG-5284: declared and left empty until the outside reader's yes to the texts of N1 to N5 (T012, T013); until then every case
+// that uses them is red with its own failure.
+TakeResult takeAnswer(const fs::path&, const std::string&, std::int64_t) { return TakeResult::NotUnused; }
+bool settleTaken(const fs::path&, const std::string&, std::int64_t) { return false; }
+bool giveBackTaken(const fs::path&, const std::string&, std::int64_t) { return false; }
+bool giveBackFoundTaken(const fs::path&, const std::string&, std::int64_t) { return false; }
+std::vector<UnusedAnswer> newSongAnswers(const fs::path&) { return {}; }
+Status markSongStoring(const fs::path&, const std::string&, const std::string&) {
+    return bad("route.api.not_built", "the song-stored mark isn't built yet");
+}
+Status markSongStored(const fs::path&, const std::string&, const std::string&) {
+    return bad("route.api.not_built", "the song-stored mark isn't built yet");
 }
 
 bool markAnswerUsed(const std::string& file) {
@@ -1741,14 +1808,14 @@ bool ApiVerbRoute::retired() const {
 }
 
 SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored,
-                               std::function<Status()> lastCheck) {
-    return sendImpl(projectId, text, content, nullptr, songStored, std::move(lastCheck));
+                               std::function<Status()> lastCheck, const RequestFacts& facts) {
+    return sendImpl(projectId, text, content, nullptr, songStored, std::move(lastCheck), &facts);
 }
 
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                                  const std::string& text, const SongContent& content) {
     const Resend r{callId, resendKey};
-    return sendImpl(projectId, text, content, &r, true, {});
+    return sendImpl(projectId, text, content, &r, true, {}, nullptr);
 }
 
 namespace {
@@ -1839,7 +1906,7 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
 }  // namespace
 
 SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
-                                   bool songStored, std::function<Status()> lastCheck) {
+                                   bool songStored, std::function<Status()> lastCheck, const RequestFacts* facts) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -1978,6 +2045,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
     if (!songStored) open["no_stored_song"] = true;  // ruling 450: listed at every opening of any song until settled
+    if (facts) writeRequestFacts(open, *facts);      // MG-5284 (FR-004)
     // MG-5240: never before the last decision about this record (decisionTime), or the call would count as one that it started with.
     open["at"] = Json(std::max(recordTime(o_), decidedAbout(own).at));
     if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one
