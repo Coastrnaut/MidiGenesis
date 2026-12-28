@@ -128,7 +128,8 @@ An answer is in the box. The person closes the studio or asks for something new,
 - The song can be written again a moment later: the answer isn't stored by itself. It stays shown until the person acts. (Storing it later
   is a separate wish, listed under Out of scope.)
 - The answer holds both words and tool calls: both are shown, first the words, then the calls with name and content in their order.
-- The answer holds the model's private reasoning: it is never shown, copied or saved, as everywhere else.
+- The answer holds the model's private reasoning: it is never shown, copied or saved, as everywhere else. One exception exists today and stays: a
+  server's raw reply that can't be read as an answer is shown as it came (MG-4260), so nobody can say what it holds.
 - A safety check refused the answer: its text is shown and never written to a file by the program (MG-4612); saving is the person's own press.
 - The answer holds something like a key or a mail address: the box says so above Save, as today.
 - Saving the copy fails: the box says why; the answer is still there, and closing still asks.
