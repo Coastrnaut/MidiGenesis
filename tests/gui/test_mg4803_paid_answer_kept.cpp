@@ -489,7 +489,7 @@ private slots:
                 QVERIFY(f.open(QIODevice::WriteOnly));
             }
             StudioDocument doc;
-            AiNewSongWindow win(&doc, songs);
+            AiNewSongWindow win(&doc, [songs] { return songs; });  // the candidate takes the songs folder as a function
             win.panel()->setTransport(apiTransport(paid(fixture("replies/create_valid.txt")), api));
             win.prepareCreate(kSong);
             QVERIFY(win.panel()->confirmSend());
