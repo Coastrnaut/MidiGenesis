@@ -146,6 +146,12 @@ void stops() {
     }
 }
 
+int keptFiles(const Pair& p) {
+    int n = 0;
+    for (const auto& e : fs::directory_iterator(p.project.parent_path())) n += mg::pathToUtf8(e.path().filename()).find("stopped-save") != std::string::npos;
+    return n;
+}
+
 void changedSince() {
     for (const std::string which : {"project", "plan"}) {
         const Pair p = fresh("changed_" + which);
@@ -161,6 +167,19 @@ void changedSince() {
         check(read(which == "plan" ? second : kept) == kNewSong, "the project of that save is kept");
         check(which != "plan" || read(kept) == "of an earlier time", "under a free name");
         check(p.holds(plan, song) && !p.noteLeft(), "the change by hand is kept: " + p.now());
+        const std::string together = "The plan as it is now and '" + mg::pathToUtf8(which == "plan" ? second : kept) + "' belong together";
+        check(r.ok() && (r.value().message.find(together) != std::string::npos) == (which == "project"), "the way back is said only when the plan is still the new one");
+    }
+    {   // a note that couldn't be deleted is found again: the same song isn't kept twice
+        const Pair p = fresh("note_again");
+        stopAfter("plan", p);
+        const std::string note = read(mg::unfinishedSaveFile(p.project));
+        write(p.project, "by hand");
+        for (int i = 0; i < 3; ++i) {
+            write(mg::unfinishedSaveFile(p.project), note);
+            check(finishCode(p) == "mgl.pair.kept" && keptFiles(p) == 1 && !p.noteLeft(), std::to_string(keptFiles(p)) + " kept files");
+        }
+        check(p.holds(kNewPlan, "by hand"), p.now());
     }
     {   // stopped before anything had changed, then a change by hand: that is no split pair
         const Pair p = fresh("changed_after_note");
@@ -218,7 +237,7 @@ void noAccess() {
 void heldFiles() {
     using mg::test::HeldFile;
     using mg::test::Shares;
-    if (!mg::test::kHoldsBlock) return;
+    if constexpr (mg::test::kHoldsBlock) {
     const auto hold = [](const fs::path& f) { return std::make_shared<HeldFile>(f, Shares::Nothing, std::chrono::minutes(2)); };
     notJudged("held_after_stop", [&](const fs::path& file) -> std::function<void()> {
         auto h = hold(file);
@@ -239,8 +258,21 @@ void heldFiles() {
         mg::PairOptions o;
         o.reached = [&](PairStep s) { if (s == PairStep::Plan) h = hold(p.project); };
         const auto r = mg::savePlanAndProject(p.change(), o);
-        h->release();
+        check(h && h->held(), "the project is held once the plan is new");
+        if (h) h->release();
         check(!r.ok() && r.error().message.find("both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), "the plan is put back: " + p.now());
+    }
+    for (const bool briefly : {true, false}) {  // the note can be read but not deleted: a scanner looks at it
+        const Pair p = fresh(briefly ? "held_note_briefly" : "held_note");
+        stopAfter("plan", p);
+        write(p.project, "by hand");
+        HeldFile h(mg::unfinishedSaveFile(p.project), Shares::ReadWrite, briefly ? std::chrono::milliseconds(500) : std::chrono::milliseconds(120000));
+        check(h.held(), "the note is held");
+        check(finishCode(p) == "mgl.pair.kept" && p.noteLeft() == !briefly, "waited for as long as a held file is");
+        if (!briefly) check(finishCode(p) == "mgl.pair.kept", "said again while the note is there");
+        h.release();
+        finishCode(p);
+        check(keptFiles(p) == 1 && !p.noteLeft() && p.holds(kNewPlan, "by hand"), "one kept file: " + std::to_string(keptFiles(p)));
     }
     {   // the read-only attribute
         const Pair p = fresh("read_only");
@@ -249,6 +281,7 @@ void heldFiles() {
         const auto r = mg::savePlanAndProject(p.change());
         fs::permissions(p.project, write, fs::perm_options::add);
         check(!r.ok() && r.error().message.find("both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), p.now());
+    }
     }
 }
 
@@ -265,7 +298,11 @@ void damagedNotes() {
         write(mg::unfinishedSaveFile(p.project), damaged[i]);
         check(!reading(p.plan, p.project).projectText && finishCode(p) == "mgl.pair.damaged", "a damaged note is named and not followed");
         check(p.holds(kNewPlan, kOldSong), p.now());
-        check(mg::savePlanAndProject(p.change()).ok() && p.holds(kNewPlan, kNewSong) && !p.noteLeft(), "the next save works: " + p.now());
+        std::string said;
+        mg::PairOptions o;
+        o.say = [&](const mg::PairNews& n) { said = n.code; };
+        check(mg::savePlanAndProject(p.change(), o).ok() && p.holds(kNewPlan, kNewSong) && !p.noteLeft(), "the next save works: " + p.now());
+        check(said == "mgl.pair.damaged", "a save names it, too");
     }
 }
 
@@ -321,6 +358,13 @@ void capitals() {
     if (r.ok()) check(p.holds(kNewPlan, kNewSong), "two files: " + p.now());
     else check(r.error().code == "pair.same_file" && p.holds("(none)", "(none)"), "one file, nothing is left: " + p.now());
     check(!p.noteLeft(), "no note is left");
+    {   // the note's own name in capitals
+        Pair n = fresh("capitals_note", false);
+        n.plan = n.project.parent_path() / ".SONG.MGPROJ.UNFINISHED-SAVE";
+        const auto saved = mg::savePlanAndProject(n.change());
+        if (saved.ok()) check(n.holds(kNewPlan, kNewSong), "two files: " + n.now());
+        else check(saved.error().code == "pair.same_file" && n.holds("(none)", "(none)"), "one file, nothing is left: " + n.now());
+    }
     const Pair q = fresh("own_names");
     for (const fs::path& own : {fs::path(q.project) += ".bak", mg::unfinishedSaveFile(q.project)}) {
         auto change = q.change();

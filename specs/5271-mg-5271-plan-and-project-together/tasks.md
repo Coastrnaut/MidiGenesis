@@ -39,7 +39,15 @@ The smallest useful part is US1 (T001, T004, T005).
 - [ ] T014 F4: count only real stops, demand one between the two files, in tests/core_standalone/mg5271_killed_check.cpp. Done: 20 of 20 really stopped, all between the two files
 - [ ] T015 F1: a note or a file that can't be read stops the command, a damaged note is named, in src/core/plan_project_pair.cpp and src/cli/mgl_cli.cpp; cases noAccess and damagedNotes. Done
 - [ ] T016 F3: the project of the stopped save is kept under a name of its own, in src/core/plan_project_pair.cpp; case changedSince. Done
-- [ ] T017 F2: the lock is held from the reading to the saving, in src/cli/mgl_cli.cpp; case waitsWithReading in tests/core_standalone/mg5271_killed_check.cpp. Done; not shown red, because the test needs the new lock
+- [ ] T017 F2: the lock is held from the reading to the saving, in src/cli/mgl_cli.cpp; case waitsWithReading in tests/core_standalone/mg5271_killed_check.cpp. Done; shown red in T023
 - [ ] T018 S2, S3, S5: the save's own names refused before the reading, news also when a save fails, "isn't finished"; cases capitals and stops. Done
 - [ ] T019 Texts: S1, S4, S6, Limits and the reader's sentences for the checklists, in spec.md, docs/mgl/README.md, contracts. Done; the boxes stay open
 - [ ] T020 Windows: case heldFiles in tests/core_standalone/mg5271_pair_check.cpp (project, plan, between the two, after a stop, read-only). Written on the Mac, where it does nothing; the lead runs it on Windows
+
+## Phase 6: After the second reading (docs/lab/macos.md, 2026-12-28 14:32 EST)
+
+- [ ] T021 N1, N2, N5, N6: the note is deleted like a held file, one song is kept once and never written over another file, the words, in src/core/plan_project_pair.cpp; cases note_again, held_note (Windows), changedSince, damagedNotes. Done; held_note waits for Windows
+- [ ] T022 N4: the note's name in capitals; case capitals_note. Done
+- [ ] T023 F2 shown red: waitsWithReading takes only the lock that the old program has, too, and waits for the start of the fill, in tests/core_standalone/mg5271_killed_check.cpp; run on dbbe452e71. Done: red there, green now; [red-lock-dbbe452e71.txt](red-lock-dbbe452e71.txt)
+- [ ] T024 N3, N7, N8: docs/mgl/README.md, data-model.md, spec.md. Done
+- [ ] T025 For Windows compilers: `if constexpr` and the check of the holder in heldFiles. Done

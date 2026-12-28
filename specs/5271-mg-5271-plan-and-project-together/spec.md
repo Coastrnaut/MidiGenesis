@@ -72,8 +72,8 @@ The program is stopped (power cut, closed window, end of the process) after the 
 2. **Given** a stop after the plan was replaced, **When** `mgl patch` or `mgl fill` is run with the two files, **Then** the project is finished first, the command says so, and then does its own work on the finished pair.
 3. **Given** the same stop, **When** `mgl revision` or a dry run is run, **Then** it works with the finished state, says so, and changes no file.
 4. **Given** the same stop and a project that somebody changed afterwards, **When** any of these commands is run, **Then** that project isn't overwritten, the command says that the two files may not belong together any more, and one that writes keeps the project of the stopped save under a name of its own.
-6. **Given** the same stop and a file that can't be read just now, **When** any of these commands is run, **Then** it ends with the code for a file error and changes nothing.
 5. **Given** a stop before the plan was replaced, or after both were, **When** the next change is saved, **Then** nothing of the earlier save is left lying around but the program's own temporary file, as with every save today.
+6. **Given** the same stop and a file that can't be read just now, **When** any of these commands is run, **Then** it ends with the code for a file error and changes nothing.
 
 ---
 
@@ -137,6 +137,7 @@ A person changes a song and nothing fails. They notice nothing of this feature.
 ## Limits
 
 - Only the three commands above look for an unfinished save. A person who opens the project in the studio after a stop sees the old song, whole and readable. If they save it there, the next `mgl patch` or `mgl fill` keeps the project of the stopped save under a name of its own and says so (MG-5299 is for the studio).
+- `mgl revision` or a dry run during another program's save can meet the note just as it goes. It then ends with the code for a file error and says to try again.
 - `mgl compile` with `--project` and the other commands that write more than one file aren't changed here (MG-5298).
 - Two commands that change the same song one after the other, where the second one's result goes to other files or replaces the first one's: as before, nobody is asked.
 - A reading command takes no lock. In the moment between its look for an unfinished save and its reading, a save by another program can begin.

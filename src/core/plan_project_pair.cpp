@@ -135,14 +135,15 @@ Result<State> stateOf(const SavedNote& n, const fs::path& project) {
 
 // The song is whole only in the note then: a reading command says it, a writing one keeps that song under a name of its own.
 std::string changedText(const SavedNote& n, const fs::path& project) {
-    std::string text = "a save of " + quoted(project) + " and its plan was stopped before its end, and one of the two files was changed since; both are left as they are";
+    std::string text = "a save of " + quoted(project) + " and its plan may not have reached its end, and one of the two files was changed since; both are left as they are";
     if (n.planBefore != n.planNew) text += ". The plan and the project may not belong together any more";
     return text;
 }
 
 void dropNote(const fs::path& project) {
+    const fs::path note = unfinishedSaveFile(project);
     std::error_code ec;
-    fs::remove(unfinishedSaveFile(project), ec);  // one that stays is found "all done" by the next command
+    platform::tryWhileHeld({note}, [&] { return fs::remove(note, ec) || !ec; });  // one that stays is found "all done" by the next command
 }
 
 Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
@@ -151,14 +152,33 @@ Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
         p += ".stopped-save" + (i > 1 ? "-" + std::to_string(i) : std::string()) + ".mgproj";
         return project.parent_path() / p;
     };
-    int i = 1;
+    // Written under a name of its own first, and then given a name that nothing has: no file of the person is ever written over.
+    fs::path written = unfinishedSaveFile(project);
+    written += ".kept";
     std::error_code ec;
-    while (fs::exists(name(i), ec) && i < 1000) ++i;
-    if (const auto st = writeTextAtomic(pathToUtf8(name(i)), n.projectText, false); !inPlace(st))
+    int i = 1;
+    Status st = okStatus();
+    for (bool there = false;; ++i) {
+        if (fs::exists(name(i), ec)) {
+            if (fingerprint(name(i)) == n.projectNew) break;  // kept already, by a command that couldn't remove the note
+            continue;
+        }
+        if (!there) st = writeTextAtomic(pathToUtf8(written), n.projectText, false);
+        if (!inPlace(st)) break;
+        there = true;
+        st = platform::placeNewFile(written, name(i));
+        if (!st.ok() && st.error().code == "io.exists") continue;
+        if (!st.ok() && st.error().code == "io.no_exclusive_rename") st = writeTextAtomic(pathToUtf8(name(i)), n.projectText, false);  // such a disk: free a moment ago
+        break;
+    }
+    fs::remove(written, ec);
+    if (!inPlace(st))
         return Result<PairNews>::fail(st.error().code, changedText(n, project) + ". The project of that save can't be kept as " + quoted(name(i)) + ": " +
                                                            st.error().message + "; nothing was changed");
     dropNote(project);
-    return PairNews{"mgl.pair.kept", changedText(n, project) + ". The project of that save is kept as " + quoted(name(i))};
+    std::string text = changedText(n, project) + ". The project of that save is kept as " + quoted(name(i));
+    if (fingerprint(n.plan) == n.planNew) text += ". The plan as it is now and " + quoted(name(i)) + " belong together";
+    return PairNews{"mgl.pair.kept", text};
 }
 
 // The caller holds the lock.
@@ -180,7 +200,7 @@ Result<PairNews> finish(const SavedNote& n, const fs::path& project) {
 
 Status lockFailure(const PairLock& lock, const fs::path& project) {
     return Status::fail("pair.busy", (lock.createFailed() ? "the lock for saving " + quoted(project) + " can't be made"
-                                                          : "another program is saving " + quoted(project)) + "; nothing was written");
+                                                          : "another program is working on " + quoted(project)) + "; nothing was written");
 }
 
 }  // namespace
@@ -228,6 +248,8 @@ Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options)
         const auto done = finish(*earlier.value().note, f.project);
         if (!done.ok()) return Status(done.error());
         if (options.say && !done.value().message.empty()) options.say(done.value());
+    } else if (options.say && !earlier.value().news.message.empty()) {
+        options.say(earlier.value().news);
     }
     // What can be known before anything is written.
     for (const fs::path* p : {&f.project, &f.plan})
@@ -258,8 +280,8 @@ Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options)
 
     // "Song" and "song" are one file on many disks, which shows only when there is one.
     bool same = false;
-    for (const fs::path& other : {f.project, backupOf(f.project)}) same = same || (fs::equivalent(f.plan, other, ec) && !ec);
-    const auto project = same ? Status::fail("pair.same_file", "the plan and the project, or its backup, can't be one file")
+    for (const fs::path& other : {f.project, backupOf(f.project), note}) same = same || (fs::equivalent(f.plan, other, ec) && !ec);
+    const auto project = same ? Status::fail("pair.same_file", "the plan can't be the project, its backup or the note of this save")
                               : writeTextAtomic(pathToUtf8(f.project), f.projectText);
     if (!inPlace(project)) {
         bool back = false;

@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -18,6 +19,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/plan_project_pair.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/record_append.h"
 
 namespace fs = std::filesystem;
 namespace pl = mg::platform;
@@ -114,18 +116,23 @@ bool stopOnceThePlanIsNew(const Song& song, const fs::path& patch) {
 // `mgl fill` waits for a program that is saving the song, and reads it only then: never one file from before and one from after.
 void waitsWithReading(const Song& before, const Song& after, const std::string& revisionAfter, const fs::path& folder) {
     const Song song = copyTo(before, folder);
-    mg::PairLock lock;
-    check(lock.take(song.project, std::chrono::seconds(10)), "the lock of the project");
+    auto lock = std::make_unique<pl::NamedProcessLock>(mg::recordLockName(song.project));
+    check(lock->acquire(true), "the lock of the project");
     pl::BoundedResult r;
+    std::atomic<bool> runs{false};
+    pl::BoundedOptions options;
+    options.onStarted = [&](long long, const std::string&) { runs = true; };
     std::thread fill([&] {
         r = run({"mgl", "fill", mg::pathToUtf8(song.plan), mg::pathToUtf8(song.project), "--track", "BASS", "--before", "THEME", "--seed", "7", "--out-plan",
-                 mg::pathToUtf8(song.plan), "--out-project", mg::pathToUtf8(song.project)});
+                 mg::pathToUtf8(song.plan), "--out-project", mg::pathToUtf8(song.project)}, options);
+        runs = true;  // also when it never started
     });
-    std::this_thread::sleep_for(std::chrono::seconds(1));
+    while (!runs) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    std::this_thread::sleep_for(std::chrono::seconds(2));  // it has had the time to read the old pair
     fs::copy_file(after.plan, song.plan, fs::copy_options::overwrite_existing);
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
     fs::copy_file(after.project, song.project, fs::copy_options::overwrite_existing);
-    lock = {};
+    lock.reset();
     fill.join();
     check(r.exitCode == 0 && has(r.out, "\"beforeRevision\": \"" + revisionAfter + "\""), "the fill starts from the saved song: " + r.out + r.err);
 }

@@ -860,6 +860,9 @@ int cmdInspect(const Args& a) {
 }
 
 void printPairNews(const PairNews& news) {
+    static std::string last;  // reading and saving can both meet the same damaged note
+    if (news.message == last) return;
+    last = news.message;
     if (!news.message.empty()) std::cerr << "note: [" << news.code << "] " << news.message << "\n";
 }
 
