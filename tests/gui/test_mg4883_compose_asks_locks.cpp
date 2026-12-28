@@ -84,7 +84,7 @@ struct Studio {
     int consents = 0;
     std::function<void()> beforeTheRequest = [] {};                                  // on the job's thread, when the connection is made
     std::function<std::string(int)> answer = [](int) { return std::string(kPlan); };  // on the job's thread; counts from 1
-    std::unique_ptr<MainWindow> w = std::make_unique<MainWindow>(opts(d));
+    std::unique_ptr<MainWindow> w;
 
     struct Mock : ai::ModelProvider {
         Mock(Studio& at, ai::ProviderCapabilities c) : s(at), caps(c) {}
@@ -105,7 +105,10 @@ struct Studio {
         ai::ProviderCapabilities caps;
     };
 
-    explicit Studio(bool local) {
+    explicit Studio(bool local, bool folder = true) {
+        auto o = opts(d);
+        if (!folder) o.workspaceDir.clear();
+        w = std::make_unique<MainWindow>(o);
         w->providerFactory().setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
             auto caps = spec.kind == ai::ProviderKind::Claude ? ai::claudeCapabilities() : ai::localCompatibleCapabilities(false);
             caps.maxOutputTokens = spec.claude ? spec.claude->maxTokens : spec.local->maxTokens;
@@ -163,6 +166,7 @@ struct Studio {
     QString ends(int id) {
         if (id <= 0 || !w->jobs()->waitFor(id, 60000)) return QStringLiteral("no job");
         for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();  // the window's own answer to the end of the job
+        if (w->jobs()->state(id) == QLatin1String("failed")) qInfo("job failed: %s", qPrintable(w->jobs()->errorText(id)));
         return w->jobs()->state(id);
     }
     QString title() const { return QString::fromStdString(w->document()->comp().title); }
@@ -210,7 +214,7 @@ private slots:
         QVERIFY(s.lock(false));
         QCOMPARE(s.ends(s.press()), QString("done"));  // the way on that the text names
         QCOMPARE(s.sends.load(), 1);
-        QCOMPARE(s.title(), QString("Night Drive"));
+        QCOMPARE(s.title(), QString("synthwave at 100 bpm in E minor"));  // the wizard names the song after its prompt
     }
 
     // The person sets a lock while the job gets ready. Nothing leaves, and no offline song is made in its place.
@@ -303,11 +307,12 @@ private slots:
     void anotherSongsLockDoesNotStopIt_data() { bothWays(); }
     void anotherSongsLockDoesNotStopIt() {
         QFETCH(bool, local);
-        Studio s(local);
+        Studio s(local, false);  // a window that has a song folder keeps it, so this one works with a project file
+        QVERIFY(s.w->saveProjectAs(s.d.filePath("mine.mgproj")).ok());  // else the window asks about the unsaved song
         bool opened = false;
         s.beforeTheRequest = [&] {
             QMetaObject::invokeMethod(s.w.get(), [&] {
-                opened = s.w->openSongWorkspace(s.d.filePath("other.mgworkspace"), "Other").ok();
+                opened = s.w->newSongCommand().ok();
                 s.w->document()->setComposition(mine(), "seed");
                 opened = s.lock(true) && opened;
             }, Qt::BlockingQueuedConnection);
@@ -317,6 +322,7 @@ private slots:
         QVERIFY(opened);
         QCOMPARE(s.sends.load(), 1);
         QCOMPARE(s.w->keptSongJob(), std::optional<int>(id));
+        QCOMPARE(s.title(), QString("Mine"));
     }
 
     // The window goes away while the job is about to ask it: no request, and nobody waits for the other.
