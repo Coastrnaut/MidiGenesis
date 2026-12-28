@@ -968,6 +968,12 @@ void TestProviderStudio::mockModeIsLabelledAndOffline() {
     QVERIFY(ps->statusText().contains("mock", Qt::CaseInsensitive));
     QCOMPARE(ps->consentPrompts(), 0);
     QVERIFY(sameCounters(before, qt::transportCounters()));
+    // MG-4707 T007a: it sends nothing, so it also answers while saving the song fails.
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());
+    w.document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QCOMPARE(ps->checkStatus(), Outcome::Mock);
+    QVERIFY(sameCounters(before, qt::transportCounters()));
+    w.document()->saveTracker()->clearFailure();
     {
         MainWindow w2(opts(d, std::make_shared<MemoryStore>()));  // mock mode is restored, provider stays Offline
         QCOMPARE(w2.providerStudio()->mode(), Mode::Mock);
