@@ -4,6 +4,8 @@
 #include <QDockWidget>
 #include <QListWidget>
 #include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -174,9 +176,14 @@ private slots:
     // MG-5256: another reason keeps its own words; the advice to delete entries would be wrong there.
     void anotherReasonIsNamed() {
         Studio s;
-        s.svc().store().setReadOnly(true);
+        {
+            auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg5256"));
+            db.setDatabaseName(s.d.filePath(QStringLiteral("song.mgworkspace/") + QLatin1String(ws::kDatabaseFileName)));
+            QVERIFY(db.open());
+            QVERIFY(QSqlQuery(db).exec(QStringLiteral("CREATE TRIGGER mg5256 BEFORE INSERT ON prompt_history BEGIN SELECT RAISE(ABORT, 'no space left'); END")));
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg5256"));
         QVERIFY(!s.ask());
-        s.svc().store().setReadOnly(false);
         QCOMPARE(s.mock->calls(), 0);
         const QString said = s.flow->statusText();
         QVERIFY2(said.startsWith("Nothing was asked: ") && !said.contains("delete entries"), qPrintable(said));
