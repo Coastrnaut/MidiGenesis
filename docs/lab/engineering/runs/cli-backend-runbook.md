@@ -96,6 +96,37 @@ mg_evidence backend-check --cells CELLS.jsonl --analysis UNITS.json --out CHECK.
 `pooled` means one analysis unit mixes API and CLI cells; `arm_shared` means one arm name covers both backends. Both
 fail the analysis.
 
+## A damaged spend file of another share
+
+A paid run stops at its start with `budget.share_unreadable` and names a file, for example `r6-share-engineering.jsonl`. That file belongs to
+another share of the same key list. It can't be counted, so nobody knows how much of the common limit is left. Nothing was sent, and no share of
+this key list can start until the file is in order:
+
+1. Wait until no paid run is active.
+2. Copy the file, and the file with the same name and `.journal` behind it, to another folder. Never delete the whole file: its amounts would then
+   count as 0.
+3. When the text says "can't be read": see whether another program holds the file, or a folder stands in its place, and put that right.
+4. When the text says "holds a damaged line (line 3)": open the file in a text editor and delete that line only. The program couldn't read it, so it
+   didn't count.
+5. Let the next paid run be one of that share. At its start it compares the file with its journal. If the damaged line held an amount, the run stops
+   with `budget.records_disagree`, names the request and shows the command that books the higher amount in both files.
+6. Without a `.journal` file nothing can be compared. Then look up the request on the service's usage page before anything is started.
+
+## A damaged line about a missing amount
+
+A paid run stops at its start with `real.key_amount_missing` and names a damaged line of its own spend file. An early version noted there, in a line of its own, what an answer had cost above the amount reserved on its
+key. If this line was such a note, the key's limit counts too little. No key was read and nothing was sent:
+
+1. Copy the spend file, and the file with the same name and `.journal` behind it, to another folder.
+2. Open the spend file in a text editor and look at the named line. If you can see that it was about something else, delete that line only.
+3. Otherwise replace it by the line below. Take the name of the key that the run used, and as the amount `charged_usd` from the last line above it that has this field. That is a little too much, never too little:
+
+   ```text
+   {"event":"key_missing","id":"repaired-1","key":"k1","missing_usd":0.020612}
+   ```
+
+4. Start the run again. It books the amount on the key and says so.
+
 ## Closed lane O: do not start its scripts
 
 `docs/lab/engineering/runs/o-wrap.sh` and `o-run.sh` belong to lane O, which ended on 2026-12-12. They are kept byte for byte,
