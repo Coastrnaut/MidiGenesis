@@ -1825,9 +1825,21 @@ bool MainWindow::checkRecovery() {
     // The one written last is offered. B1 (third reading): a file beside the usual one is taken over only when this window gets its
     // mark; one that another start took first is left out (a running window's file is not named), and the next newest is tried.
     std::stable_sort(songs.begin(), songs.end(), [](const Look& a, const Look& b) { return a.written > b.written; });
+    // B3 (fourth reading): the song was read before the mark was got; another start may have taken the file, decided and closed in
+    // between. So once the mark is got, the file must still be there with the time it had when it was read, else it is left out.
+    const auto asRead = [](const Look& l) {
+        const QFileInfo now(l.path);
+        return now.isFile() && now.lastModified() == l.written;
+    };
+    const QString current = doc_->journalPath();
     std::optional<std::size_t> chosen;
-    for (std::size_t k = 0; k < songs.size() && !chosen; ++k)
-        if (songs[k].path == home || doc_->useJournal(songs[k].path)) chosen = k;
+    for (std::size_t k = 0; k < songs.size() && !chosen; ++k) {
+        if (songs[k].path == home) chosen = k;
+        else if (doc_->useJournal(songs[k].path)) {
+            if (asRead(songs[k])) chosen = k;
+            else (void)doc_->setJournalPath(current);
+        }
+    }
     if (chosen)
         for (std::size_t k = *chosen + 1; k < songs.size(); ++k) others << native(songs[k].path);
     if (!chosen) songs.clear();  // every song beside the usual file is in use: go on as without a song, at the usual path
