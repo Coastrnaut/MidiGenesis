@@ -386,6 +386,26 @@ void TestProviderSettings::migrationLosesNoKeyWhenTheStoreFails() {
         }
     }
     QCOMPARE(n, 4);
+    // Two keys stay for two reasons: the store refuses the first one, and can't be asked for the second. The refusal still counts.
+    class RefusingThenSilentStore : public MemoryStore {
+    public:
+        bool refused = false;
+        Result<bool> holds(const QString&) const override {
+            return refused ? Result<bool>::fail("cred.read_failed", "the store could not be asked (test)") : Result<bool>(false);
+        }
+        Result<bool> write(const QString&, const QString&) override {
+            refused = true;
+            return Result<bool>::fail("cred.write_failed", "refused (test)");
+        }
+    };
+    QTemporaryDir d;
+    QSettings s(d.filePath("two.ini"), QSettings::IniFormat);
+    s.setValue("claude/apiKey", kFakeKey);
+    s.setValue("llm/apiKey", earlier);
+    RefusingThenSilentStore store;
+    const auto rep = migrateProviderSettings(s, &store, "target");
+    QCOMPARE(rep.secretsKept, 2);
+    QVERIFY(store.refused && rep.storeRefused);
 }
 
 // MG-4962: the old key stays under one of the three names that an old file's model ids and address are taken over from, or under

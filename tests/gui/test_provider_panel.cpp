@@ -345,6 +345,22 @@ void TestProviderPanel::aKeyLeftInTheSettingsFileIsNamed() {
     QCOMPARE(store->items["MidiGenesis/test-mg172-memory"], QString(kFakeKey));
     QVERIFY(!fileBytes(ini).contains(kFakeKey));
     QVERIFY2(!text(w).contains("still in the settings file"), qPrintable(text(w)));
+    // A key in the field of the model id: the person enters a model there, so the key is gone and the notice with it.
+    {
+        QSettings s(d.filePath("model.ini"), QSettings::IniFormat);
+        qt::ProviderSettings p;
+        p.provider = qt::ProviderChoice::Claude;
+        qt::saveProviderSettings(s, p);
+        s.setValue("providers/claude/model", "sk-ant-api03-made-up-old-key-0000000000000");
+    }
+    auto locked = std::make_shared<UnreadableStore>();
+    auto o = opts(d, locked);
+    o.settingsFile = d.filePath("model.ini");
+    MainWindow other(o);
+    QVERIFY2(text(other).contains("still in the settings file"), qPrintable(text(other)));
+    QVERIFY(other.models()->setProviderModel("good-model"));
+    QVERIFY(!fileBytes(o.settingsFile).contains("sk-ant-api03-made-up-old-key"));
+    QVERIFY2(!text(other).contains("still in the settings file"), qPrintable(text(other)));
 }
 
 // MG-4962: the store works, but holds something that is no key. The old key stays, and the text fits: save a key here.
@@ -368,8 +384,9 @@ void TestProviderPanel::aKeyLeftBesideAnUnusableStoredValueIsNamed() {
         QVERIFY2(!said.contains("unlock") && !said.contains(kFakeKey) && !said.contains(unusable), qPrintable(said));
         w.models()->removeApiKey();  // the person removes the stored value: the store works, so nothing is to be unlocked
         QVERIFY(store->items.empty());
-        QVERIFY2(text(w).contains("still in the settings file") && text(w).contains("Start MidiGenesis again") && !text(w).contains("unlock") &&
-                     !text(w).contains("not overwritten") && !text(w).contains("could not take it"), qPrintable(text(w)));
+        QVERIFY2(text(w).contains("still in the settings file") &&
+                     text(w).contains("because the key store could not take it when MidiGenesis started. Start MidiGenesis again") && !text(w).contains("unlock") &&
+                     !text(w).contains("not overwritten") && !text(w).contains("Make the key store work"), qPrintable(text(w)));
         QVERIFY(w.models()->saveApiKey(saved));
         QVERIFY2(!text(w).contains("still in the settings file"), qPrintable(text(w)));
     }

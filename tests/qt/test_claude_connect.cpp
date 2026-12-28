@@ -218,7 +218,7 @@ private slots:
     void aRollbackThatFailsIsNamed();
     void aPermissionThatCannotBeSavedOrWithdrawnIsNamed();
     void aPermissionThatWasSavedButReportedAsFailedIsTakenBack();
-    void aPermissionForThisSessionOutlivesAFailedConnection();
+    void anEarlierPermissionOutlivesAFailedConnection();
     void anUnreadableStoreLosesNoKey();
     void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
@@ -504,33 +504,39 @@ void TestClaudeConnect::aPermissionThatWasSavedButReportedAsFailedIsTakenBack() 
         QVERIFY(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed);
         QCOMPARE(between, ConsentScope::Persistent);  // it was in the file
         QVERIFY(fx.store->items.empty());
-        QVERIFY2(text.contains("saving the permission to contact Claude failed"), qPrintable(text));
-        if (lost) {
-            QVERIFY2(text.contains("may have been saved") && text.contains("press Revoke all") && !text.contains("Nothing was changed"), qPrintable(text));
-            continue;
+        if (!lost) {
+            ConsentStore restarted(fx.consentFile);
+            QCOMPARE(restarted.grantFor(cr), ConsentScope::None);
+            QCOMPARE(restarted.grantFor(other), ConsentScope::Persistent);
         }
-        QVERIFY2(text.contains("Nothing was changed"), qPrintable(text));
-        ConsentStore restarted(fx.consentFile);
-        QCOMPARE(restarted.grantFor(cr), ConsentScope::None);
-        QCOMPARE(restarted.grantFor(other), ConsentScope::Persistent);
+        QVERIFY2(text.contains("saving the permission to contact Claude failed; try to connect again"), qPrintable(text));
+        QCOMPARE(text.contains("may have been saved") && text.contains("press Revoke all"), lost);
+        QCOMPARE(text.contains("Nothing was changed"), !lost);
     }
 }
 
-// The person had allowed Claude for this session. A connection that fails takes back its own permission, not that one.
-void TestClaudeConnect::aPermissionForThisSessionOutlivesAFailedConnection() {
+// The person had allowed Claude before, for this session or for good. A connection that fails takes back its own permission, not
+// that one, and no running AI job hears of a withdrawal. A real withdrawal is still heard.
+void TestClaudeConnect::anEarlierPermissionOutlivesAFailedConnection() {
     const auto newest = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
     const auto cr = consentForModel("claude-opus-z");
-    for (const bool withdrawn : {false, true}) {  // the person withdraws it while the program connects
-        Fixture fx;
-        fx.consent->grant(cr, ConsentScope::Session);
-        StepsPort port(*fx.commit);
-        port.profileFails = true;
-        if (withdrawn) port.afterConsent = [&] { (void)fx.consent->revokeAll(); };
-        fx.transport.script = {{200, newest}};
-        const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
-        QVERIFY(!r.connected);
-        QCOMPARE(fx.consent->grantFor(cr), withdrawn ? ConsentScope::None : ConsentScope::Session);
-        QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), ConsentScope::None);
+    for (const ConsentScope given : {ConsentScope::Session, ConsentScope::Persistent}) {
+        for (const bool withdrawn : {false, true}) {  // the person withdraws it while the program connects
+            Fixture fx;
+            fx.consent->grant(cr, given);
+            QStringList heard;
+            fx.consent->addRevocationListener([&heard](const QString& key) { heard << key; });
+            StepsPort port(*fx.commit);
+            port.profileFails = true;
+            if (withdrawn) port.afterConsent = [&] { (void)fx.consent->revokeAll(); };
+            fx.transport.script = {{200, newest}};
+            const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+            QVERIFY(!r.connected);
+            QCOMPARE(fx.consent->grantFor(cr), withdrawn ? ConsentScope::None : given);
+            QCOMPARE(ConsentStore(fx.consentFile).grantFor(cr), withdrawn || given == ConsentScope::Session ? ConsentScope::None : given);
+            QCOMPARE(heard.contains(consentKey(cr)), withdrawn);
+            if (!withdrawn) QVERIFY2(heard.isEmpty(), qPrintable(heard.join(' ')));
+        }
     }
 }
 
@@ -545,7 +551,7 @@ void TestClaudeConnect::anUnreadableStoreLosesNoKey() {
         const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
         QVERIFY(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed);
         const QString text = QString::fromStdString(r.error.message);
-        QVERIFY2(text.contains("Nothing was changed") && text.contains(silent ? "can't be read right now" : "remove the stored key first"), qPrintable(text));
+        QVERIFY2(text.contains("Nothing was changed") && text.contains(silent ? "an earlier key could be lost; try to connect again later (" : "remove the stored key first"), qPrintable(text));
         QCOMPARE(fx.store->items[kClaudeCredentialTarget], earlier);
         QCOMPARE(fx.store->writes + fx.store->removes, 0);
         QVERIFY(QSettings(fx.settingsFile, QSettings::IniFormat).allKeys().isEmpty());
