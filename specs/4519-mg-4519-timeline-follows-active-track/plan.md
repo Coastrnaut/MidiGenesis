@@ -63,7 +63,7 @@ tests/gui/test_mg4519_follow_active_track.cpp   new (glob: test_mg4519_follow_ac
 
 `test_mg4519_follow_active_track`, offscreen, `MainWindow` with tracks Lead (program 79), Bass (37), Drums (counted from 0: the spec's programs 80 and 38):
 - US1: Lead activated in the Tracks panel; Alt+Down in the layered roll → selection active = Bass, timeline marks Bass,
-  Tracks panel row = Bass, inspector Set instrument 33 → Bass program 32 (from 0), Lead 79; Rename and Lock act on Bass.
+  Tracks panel row = Bass, inspector Set instrument 33 (the stored number, from 0) → Bass program 33, Lead 79; Rename and Lock act on Bass.
   The same through the single-track roll.
 - US2: Shift+click Bass in the timeline with Lead selected → {Lead, Bass}, active Bass; Alt+Up to Lead → both kept;
   Alt+Down from Bass to Drums → {Drums}.
