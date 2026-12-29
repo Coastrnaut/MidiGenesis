@@ -412,11 +412,11 @@ private slots:
         runAndKill(song, 1);
         if (!QTest::currentTestFailed()) setApart(song, kDispatched, &sent);
         if (QTest::currentTestFailed()) return;
-        Broken list(song, sent);
-        QVERIFY(list.works());
         Studio s;
         s.open(song);
         if (QTest::currentTestFailed()) return;
+        Broken list(song, sent);
+        QVERIFY(list.works());
         auto p = aiRun();
         p.useProvider = false;
         QVERIFY2(s.svc->startFromPlanText(QString::fromUtf8(kPlan), p, nullptr), qPrintable(s.svc->statusText()));

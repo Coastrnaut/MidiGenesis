@@ -156,6 +156,25 @@ struct Page {
         settle();
         return !started && flow->canStartGeneration();
     }
+    // The approval alone, as after a program that ended right behind it; also for a plan that was made offline.
+    bool adoptOnly() {
+        orch::SongSessionPlanner planner(svc());
+        orch::SessionService sessions(svc().store());
+        const std::string id = flow->attempt().toStdString();
+        const auto view = planner.attempt(id);
+        if (!view.ok() || !view.value() || !view.value()->draft) return false;
+        orch::DurableSessionConfig cfg;
+        cfg.mode = ws::SessionMode::Guided;
+        cfg.branch = "main";
+        return adopt(planner, id, *view.value()->draft, cfg, sessions).ok();
+    }
+    template <class Planner>
+    static auto adopt(Planner& planner, const std::string& id, const orch::PlanDraft& draft, const orch::DurableSessionConfig& cfg, orch::SessionService& sessions) {
+        if constexpr (requires { planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user(), false); })
+            return planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user(), false);
+        else  // the code before MG-5313, for the run that shows which tests were red
+            return planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user());
+    }
     bool noteRun() { return orch::SongSessionPlanner(svc()).noteRunStarted(flow->attempt().toStdString()).ok(); }
     void ended() {
         QTRY_VERIFY_WITH_TIMEOUT(!w->composerSession()->service()->isRunning(), 120000);
@@ -382,9 +401,10 @@ private slots:
         const QStringList before = kept(p.song);
         const int asked = p.mock->calls();
         p.close();
-        Broken list(p.song, lost);
-        QVERIFY(list.works());
         p.open();
+        Broken list(p.song, lost);  // after the opening, because a song that is damaged then is opened read-only
+        QVERIFY(list.works());
+        QVERIFY(p.flow->begin());
         QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
         const bool approved = p.flow->approvePlan();
         p.ended();
@@ -683,7 +703,7 @@ private slots:
         }
         QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
         const bool start = what.startsWith("its button");
-        if (start) QVERIFY2(p.approveWithoutARun(), qPrintable(p.flow->statusText()));
+        if (start) QVERIFY(p.adoptOnly());
         QString lost;
         later(p.song, p.songId(), &lost);
         if (QTest::currentTestFailed()) return;
@@ -691,9 +711,10 @@ private slots:
         std::unique_ptr<Broken> list;
         if (start) {
             p.close();
-            list = std::make_unique<Broken>(p.song, lost);
             p.connected = true;
             p.open();
+            list = std::make_unique<Broken>(p.song, lost);
+            QVERIFY(p.flow->begin());
             QVERIFY2(p.flow->canStartGeneration(), qPrintable(p.flow->statusText()));
         } else {
             list = std::make_unique<Broken>(p.song, lost);
@@ -714,10 +735,8 @@ private slots:
         QString lost;
         later(p.song, p.songId(), &lost);
         if (QTest::currentTestFailed()) return;
-        p.close();
         Broken list(p.song, lost);
         QVERIFY(list.works());
-        p.open();
         StudioDocument* doc = p.w->document();
         QVERIFY(!doc->workspaceReadOnly());
         QVERIFY(!doc->comp().tracks.empty() && !doc->comp().tracks[0].notes.empty());
@@ -735,6 +754,9 @@ private slots:
         QCOMPARE(p.svc().snapshot("main").value().envelope.score.tracks[0].notes[0].pitch, pitch);
         const Status exported = p.w->exportBundleTo(p.dir.path(), QStringLiteral("bundle"));
         QVERIFY2(exported.ok(), exported.ok() ? "" : exported.error().message.c_str());
+        p.close();
+        p.open();
+        QCOMPARE(p.w->document()->comp().tracks[0].notes[0].pitch, pitch);
     }
 };
 
