@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 
 #include <QLabel>
+#include <QLineEdit>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -121,9 +122,10 @@ struct Batch {
     FactoryRunPage* page = nullptr;
 
     void start(bool onRunPage, bool fiveHour) {
-        view = std::make_unique<FactoryAskView>(askEnv(pathFromUtf8(dir.path().toStdString()), valve, fiveHour));
-        QVERIFY2(view->plan(threeSongs()), qPrintable(view->statusText()));
+        const fs::path root = pathFromUtf8(dir.path().toStdString());
+        view = std::make_unique<FactoryAskView>(askEnv(root, valve, fiveHour));
         if (!onRunPage) {
+            QVERIFY2(view->plan(threeSongs()), qPrintable(view->statusText()));
             QVERIFY2(view->approve(), qPrintable(view->statusText()));
             return;
         }
@@ -131,7 +133,12 @@ struct Batch {
         page = new FactoryRunPage(resolver(valve), panel.get());
         panel->setRunPage(page);
         page->setBatchUsage([fiveHour] { return reading(fiveHour); }, [fiveHour](std::int64_t) { return reading(fiveHour); });
-        panel->setRunDir(view->runDir());
+        panel->setRunDir(dir.filePath(QStringLiteral("run")));
+        std::ofstream(root / "cells.json", std::ios::binary)
+            << R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a funk song","seed":1},)"
+               R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},{"number":3,"title":"Three","brief":"a third funk song","seed":3}]})";
+        page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"))->setText(dir.filePath(QStringLiteral("arm.json")));
+        page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"))->setText(dir.filePath(QStringLiteral("cells.json")));
         QVERIFY2(page->plan(), qPrintable(text()));
         QVERIFY2(page->approve(), qPrintable(text()));
         QVERIFY2(page->start(), qPrintable(text()));
@@ -164,7 +171,7 @@ void TestFactoryFirstSongAlone::aloneAndSaid() {
     b.start(onRunPage, true);
     if (QTest::currentTestFailed()) return;
     QTRY_VERIFY2_WITH_TIMEOUT(b.text().contains(QString::fromUtf8(kWhy)), qPrintable(b.text()), 15000);
-    QCOMPARE(b.valve->started.load(), 1);
+    QTRY_COMPARE_WITH_TIMEOUT(b.valve->started.load(), 1, 15000);
     b.valve->letGo();
     QTRY_VERIFY_WITH_TIMEOUT(!b.running(), 60000);
     QTRY_VERIFY2_WITH_TIMEOUT(!b.text().contains(QStringLiteral("for now: this run can't tell yet")), qPrintable(b.text()), 15000);

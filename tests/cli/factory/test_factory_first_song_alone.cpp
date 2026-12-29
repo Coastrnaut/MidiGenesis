@@ -120,10 +120,12 @@ MG_TEST_MAIN_ARGS(factory_first_song_alone, int argc, char** argv) {
     };
     const auto attempt = [](const Folder& f, int cell, int n = 1) { return QStringLiteral("%1/cells/00%2/attempt-%3").arg(f.run).arg(cell).arg(n); };
     const auto sent = [&](const Folder& f, int cell, int n = 1) { return QFileInfo::exists(attempt(f, cell, n)); };
-    const auto time = [&](const Folder& f, int cell, const char* what) {
+    const auto when = [&](const Folder& f, int cell, const char* what) {
         return QJsonDocument::fromJson(read(attempt(f, cell) + "/record.json")).object().value(QLatin1String(what)).toInteger();
     };
-    const auto together = [&](const Folder& f, int a, int b) { return time(f, a, "started_at") < time(f, b, "ended_at") && time(f, b, "started_at") < time(f, a, "ended_at"); };
+    const auto together = [&](const Folder& f, int a, int b) { 
+        return when(f, a, "started_at") < when(f, b, "ended_at") && when(f, b, "started_at") < when(f, a, "ended_at");
+    };
     const auto only = [](int cell) {
         return QStringLiteral("Only one song is being made for now: this run can't tell yet how much of your five-hour usage one song takes. Cell %1 waits until that song has ended.")
             .arg(cell);
@@ -148,8 +150,9 @@ MG_TEST_MAIN_ARGS(factory_first_song_alone, int argc, char** argv) {
         p.start(ws, f.args);
         QElapsedTimer t;
         t.start();
-        while (t.elapsed() < 60000 && !read(f.run + "/events.log").contains("\tusage_wait_own\t") && !sent(f, 2)) QThread::msleep(20);
-        check(sent(f, 1) && !sent(f, 2) && p.state() == QProcess::Running, "killed: the first song is being made, alone, when the program is ended");
+        const auto waits = [&] { return QFileInfo::exists(attempt(f, 1) + "/record.json") && read(f.run + "/events.log").contains("\tusage_wait_own\t"); };
+        while (t.elapsed() < 60000 && !waits() && !sent(f, 2)) QThread::msleep(20);
+        check(waits() && !sent(f, 2) && p.state() == QProcess::Running, "killed: the first song is being made, alone, when the program is ended");
         p.kill();
         p.waitForFinished(10000);
         const Out o = run(ws, f.args, figures(89, 93, 400));

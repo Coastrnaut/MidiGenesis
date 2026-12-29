@@ -131,6 +131,9 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
 
     write(d + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
                            R"J("max_tokens":8192,"pause_limit":90,"cli_version":"0.0.0-fake (Claude Code)"})J");
+    // MG-5323: a planned use per song, so that two jobs make songs side by side from the start
+    write(d + "/arm-planned.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
+                                   R"J("max_tokens":8192,"pause_limit":90,"usage_points_per_song":0.1,"cli_version":"0.0.0-fake (Claude Code)"})J");
     write(d + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[)"
                             R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
                             R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"
@@ -149,18 +152,18 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
     const QString ok = "FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/ok.txt";
 
     // Plans and consents a run folder; returns the run arguments with --auto-usage.
-    auto prepared = [&](const QString& runDir, const QString& pool) {
-        Out plan = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", pool, "--run", runDir, "--auto-usage"});
+    auto prepared = [&](const QString& runDir, const QString& pool, const QString& arm = QStringLiteral("/arm.json")) {
+        Out plan = run(ws, {"factory", "plan", "--arm", d + arm, "--pool", pool, "--run", runDir, "--auto-usage"});
         check(plan.code == 0 && plan.out.contains("nothing was sent") && !QFile::exists(runDir + "/usage-log.jsonl"),
               "plan with --auto-usage sends and reads nothing");
         check(run(ws, {"factory", "consent", "--run", runDir, "--plan-sha256", planSha(plan.out)}).code == 0, "consent recorded");
-        return QStringList{"factory", "run", "--arm", d + "/arm.json", "--pool", pool, "--run", runDir, "--fake-claude", fake, "--auto-usage"};
+        return QStringList{"factory", "run", "--arm", d + arm, "--pool", pool, "--run", runDir, "--fake-claude", fake, "--auto-usage"};
     };
 
     // ---- AC-1: three cells, no typed reading, each gated and settled by the reader ----
     {
         const QString r = d + "/run1";
-        QStringList args = prepared(r, d + "/pool.json");
+        QStringList args = prepared(r, d + "/pool.json", "/arm-planned.json");
         args << "--jobs" << "2";
         Out o = run(ws, args, {ok});
         check(o.code == 0 && o.out.contains("run done") && !QFile::exists(r + "/usage.json"), "AC-1: all three cells sent, no typed reading");
@@ -179,7 +182,7 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(!read(r + "/usage-log.jsonl").contains("resets 3pm"), "the report text is never kept");
 
         // rerun one cell: gated and settled the same way
-        Out re = run(ws, {"factory", "rerun", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", r, "--cell", "2",
+        Out re = run(ws, {"factory", "rerun", "--arm", d + "/arm-planned.json", "--pool", d + "/pool.json", "--run", r, "--cell", "2",
                           "--fake-claude", fake, "--auto-usage"}, {ok});
         check(re.code == 0 && readerBudget(record(r, 2, 2)), "rerun --auto-usage: attempt 2 gated and settled by the reader");
     }
