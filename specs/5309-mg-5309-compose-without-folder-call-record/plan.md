@@ -64,6 +64,8 @@ specs/5309-mg-5309-compose-without-folder-call-record/
 
 ```text
 src/gui/compose_record.h, src/gui/compose_record.cpp   new: the store outside the songs (look, open, lock, unfinished requests, new count)
+src/gui/compose_record_words.h, src/gui/compose_record_words.cpp   new: every sentence about the record, in one place
+src/workspace_qt/sqlite_store.cpp                      a read of budgets, requests or events that stops early is an error, never fewer rows
 src/gui/mainwindow.cpp, src/gui/mainwindow.h           the port in enterInSongRecord; the check before consent; the notice at the start;
                                                        startNewSongCount and noteBudgetStop without a song folder
 include/midigenesis/workspace/provider_budget.h        SongSpan::songsWithoutFolder (words only)
@@ -72,6 +74,7 @@ src/gui/provider_studio.cpp, src/gui/provider_parameters_panel.cpp   the sentenc
 src/qt/provider_parameters.cpp                         limitScopeText: what the limits count, with the songs without a song folder
 docs/guides/ai-composer.md, docs/guides/privacy-security.md          the shared count; "Where copies are kept"
 tests/gui/test_mg5309_compose_record.cpp               new: the window cases
+tests/support/parameters_page.h                        new: the parameters page of a test window, shared with test_mg4650_song_limits
 tests/qt/CMakeLists.txt                                their CTest names (backlog.mg_5309.*)
 tests/core_standalone/budget_limits_check.cpp          the words
 tests/gui/test_mg4650_song_limits.cpp                  newCountButton, paramsNewCount: the sentence beside the button; newCountNoSong: its new text, and

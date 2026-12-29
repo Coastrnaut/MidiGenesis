@@ -8,7 +8,7 @@ One object per studio window. Its calls may come from the window's thread and fr
   that isn't
   on it is "not usable now". Damage that shows only when the rows are read or written (`ws.store.corrupt`) counts as damaged too, in every call below.
 - `ready()`: ok when a request could be entered now: first time or usable, and the folder can be written. Otherwise the refusal text.
-- `budget(limits span, countFrom)`: what `ProviderChainOptions::persistentBudget` needs. Its port
+- `port(record-only limits)`: the port for `ProviderChainOptions::persistentBudget`; the window adds the span and `countFrom`. The port
   1. looks at the record before every call and refuses each state but "first time" and "usable";
   2. at the first reservation takes the window's lock. If this is the first time, it takes the record lock (`ProjectLock` on `compose-calls`), looks
   again and begins
