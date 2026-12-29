@@ -44,8 +44,8 @@ const QString kDispatched = QStringLiteral("toolloop.turn_dispatched");
 
 QString database(const QString& song) { return QDir(song).filePath(QString::fromUtf8(ws::kDatabaseFileName)); }
 
-// The song file as another program sees it. The first column of the first row, if there is one.
-QVariant sql(const QString& song, const QString& statement, bool* worked = nullptr) {
+// The song file as another program sees it. The first column of the first row, if there is one. `rows`: how many could be read.
+QVariant sql(const QString& song, const QString& statement, bool* worked = nullptr, int* rows = nullptr) {
     QVariant first;
     bool ok = false;
     {
@@ -54,8 +54,13 @@ QVariant sql(const QString& song, const QString& statement, bool* worked = nullp
         db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=10000"));
         if (db.open()) {
             QSqlQuery q(db);
+            (void)q.exec(QStringLiteral("PRAGMA secure_delete = ON"));  // a row that moves leaves nothing on its old page
+            q.setForwardOnly(true);
             ok = q.exec(statement);
-            if (ok && q.next()) first = q.value(0);
+            int n = 0;
+            while (ok && (rows || n == 0) && q.next())
+                if (n++ == 0) first = q.value(0);
+            if (rows) *rows = n;
             if (!ok) qWarning() << statement << q.lastError().text();
         }
     }
@@ -101,7 +106,7 @@ public:
     ~Broken() {
         if (at_ >= 0) (void)write(kept_);
     }
-    bool works() const { return at_ >= 0; }
+    bool works() const { return at_ >= 0 && read_ > 0 && read_ < all_; }  // the list really breaks off after its first rows
     bool putBack() {
         const bool ok = at_ >= 0 && write(kept_);
         at_ = -1;
@@ -111,6 +116,9 @@ public:
 private:
     void damage(const QString& id) {
         if (sql(song_, QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)")) != QVariant(0)) return;  // from here on the pages are in the file itself
+        const QString list = QStringLiteral("SELECT id, payload FROM events WHERE subject = '%1' ORDER BY seq")
+                                 .arg(sql(song_, QStringLiteral("SELECT subject FROM events WHERE id = '%1'").arg(id)).toString());
+        sql(song_, list, nullptr, &all_);
         const int size = sql(song_, QStringLiteral("PRAGMA page_size")).toInt();
         QFile f(database(song_));
         if (size <= 0 || !f.open(QIODevice::ReadOnly)) return;
@@ -122,6 +130,7 @@ private:
             kept_ = page;
             at_ = at;
             if (!write(QByteArray(size, '\xff'))) at_ = -1;
+            sql(song_, list, nullptr, &read_);
             return;
         }
     }
@@ -136,6 +145,7 @@ private:
     }
     QString song_;
     qint64 at_ = -1;
+    int all_ = 0, read_ = 0;
     QByteArray kept_;
 };
 
