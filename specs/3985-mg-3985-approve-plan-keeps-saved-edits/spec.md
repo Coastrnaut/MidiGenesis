@@ -132,6 +132,12 @@ Before the person presses Approve, a line tells which plan it uses.
 
 - **FR-011**: The status after a stopped approval MUST be `Not approved: <text of FR-010> Nothing was started or sent.`
 - **FR-012**: The user guide MUST say which plan approval uses, and what happens with another plan.
+- **FR-013**: The approval MUST keep the roles that the person chose, and the genre and length that the lead composer is told when it was chosen. Start generation
+  MUST use them, also after a restart, and the page MUST show them beside it. They can't be changed there.
+- **FR-014**: When the approval doesn't name the roles (an earlier version, or the command line), the page MUST show the role boxes beside Start generation, MUST
+  say that the approval names none, and MUST ask with the names of the ticked roles before the start. Without a yes nothing is started or sent.
+- **FR-015**: `studio song create --resume` MUST make the song from the approved plan, never from its own values. `--accept-plan-value` with other values MUST be
+  refused. When the approval names roles, the command MUST say that it runs none.
 
 ### Key Entities
 

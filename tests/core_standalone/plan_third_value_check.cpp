@@ -106,7 +106,7 @@ MG_TEST_MAIN(plan_third_value_check) {
     SessionService sessions(song.store(), ids, r6pb::StepClock{});
     DurableSessionConfig cfg;
     cfg.branch = "main";
-    auto adopted = planner.adoptAndStart(out.value().attempt, reviewed, std::vector<std::string>{"tempo"}, cfg, sessions, TaskActor::user());
+    auto adopted = planner.adoptAndStart(out.value().attempt, reviewed, std::vector<std::string>{"tempo"}, cfg, sessions, TaskActor::user(), false);
     CHECK(adopted.ok());
     const auto view = planner.attempt(out.value().attempt).take();
     CHECK(view && view->adoptedPlan && view->planValueDecisions.size() == 3);

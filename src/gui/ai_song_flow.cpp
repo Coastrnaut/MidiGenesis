@@ -188,7 +188,7 @@ bool AiSongFlow::begin() {
     }
     const auto& s = snap.value();
     proposal_.reset();
-    attempt_.clear();
+    const QString before = std::exchange(attempt_, {});
     acceptPlanValue_.clear();  // MG-1280: a choice is not remembered across a reopen
     refused_ = s.latest && orch::planTextCanBeRepaired(*s.latest);
     if (s.latest && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
@@ -204,6 +204,7 @@ bool AiSongFlow::begin() {
         proposal_ = o;
         attempt_ = qs(o.attempt);
     }
+    if (attempt_ != before) chosenRoles_.reset();  // MG-3985: the roles were chosen for another plan
     composer::AiFlowStep step = s.step;
     if (step == composer::AiFlowStep::Generate && composer_ && composer_->hasSession() && !composer_->isRunning())
         step = composer::AiFlowStep::Approve;
@@ -240,6 +241,8 @@ bool AiSongFlow::begin() {
                 setStatus(tr("Step 4 of 5: %1").arg(ranAlreadyText()));
             else if (!unreadCode_.empty())
                 setStatus(tr("Step 4 of 5: the plan is approved.") + QLatin1Char(' ') + notOfferedText());
+            if (rolesUnknown())  // MG-3985 (owner wording, draft)
+                setStatus(status_ + QLatin1Char(' ') + tr("The approval does not say which roles were chosen: check them below first."));
             return true;
         case composer::AiFlowStep::Approve:
             setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));
@@ -926,8 +929,14 @@ bool AiSongFlow::approvePlan() {
         !had.ok() && had.error().code != "orch.llmplan.has_run" ? connectionFor(proposal_->provenance.source) : Connection{};
     if (!proposal_ || proposal_->attempt != attempt) return false;  // the song was changed while the question stood there
     const bool asksModel = connection.provider != nullptr;
-    auto adopted = conflicts.empty() ? planner_->adoptAndStart(attempt, draft, cfg, *sessions, orch::TaskActor::user(), asksModel)
-                                     : planner_->adoptAndStart(attempt, draft, accept, cfg, *sessions, orch::TaskActor::user(), asksModel);
+    // MG-3985: kept with the approval, so that Start generation uses the same roles later.
+    orch::ApprovedRun run{chosenRoles(), {}, {}};
+    if (leadBrief) {
+        run.leadGenre = leadBrief->genre;
+        run.leadSeconds = leadBrief->durationSeconds;
+    }
+    auto adopted = conflicts.empty() ? planner_->adoptAndStart(attempt, draft, cfg, *sessions, orch::TaskActor::user(), asksModel, run)
+                                     : planner_->adoptAndStart(attempt, draft, accept, cfg, *sessions, orch::TaskActor::user(), asksModel, run);
     if (!adopted.ok()) {
         // MG-4871 (judge): one text for each case (owner wording, drafts).
         const std::string& code = adopted.error().code;
@@ -957,7 +966,7 @@ bool AiSongFlow::approvePlan() {
                                            ? tr("%1 %2: your value from the Plan editor.").arg(qs(d.field), qs(d.value))
                                            : tr("%1 %2: the brief's value (kept).").arg(qs(d.field), qs(d.brief)));
     acceptPlanValue_.clear();
-    return startRun(adopted.value(), connection, qs(mgl.value()), roles.value(), leadBrief, decided);
+    return startRun(adopted.value(), connection, qs(mgl.value()), roles.value(), leadBrief, decided, false, {});
 }
 
 std::optional<orch::CompositionBrief> AiSongFlow::leadBriefFor(const std::vector<std::string>& roles) const {
@@ -977,7 +986,7 @@ AiSongFlow::Connection AiSongFlow::connectionFor(const std::string& planSource) 
 }
 
 bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& connection, const QString& mgl, const std::vector<std::string>& roles,
-                          std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst) {
+                          std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst, const QString& rolesNote) {
     ComposerSessionService::StartParams p;
     p.seed = 1;
     std::shared_ptr<ai::ModelProvider> roleProvider;
@@ -989,14 +998,19 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& c
     } else {
         generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
     }
-    if (askFirst && roleProvider) {  // MG-4871 (owner wording, draft)
-        const QString question =
-            tr("This plan's generation may already have run; the song does not say whether it has. Look first whether the Session tab or the song "
-               "already holds its changes.\n\nA new generation asks the AI again.") +
-            (ai::mayCharge(*roleProvider) ? QLatin1Char(' ') + tr("That can cost money.") : QString()) + QStringLiteral("\n\n") + tr("Start the generation all the same?");
-        if (!startAgainPrompter_ || !startAgainPrompter_(question)) {
+    const bool mayHaveRun = askFirst && roleProvider;
+    if (mayHaveRun || !rolesNote.isEmpty()) {  // MG-4871, MG-3985 (owner wording, draft)
+        QStringList question;
+        if (mayHaveRun)
+            question << tr("This plan's generation may already have run; the song does not say whether it has. Look first whether the Session tab or the song "
+                           "already holds its changes.\n\nA new generation asks the AI again.") +
+                            (ai::mayCharge(*roleProvider) ? QLatin1Char(' ') + tr("That can cost money.") : QString());
+        if (!rolesNote.isEmpty()) question << rolesNote;
+        question << (mayHaveRun ? tr("Start the generation all the same?") : tr("Start the generation with these roles?"));
+        if (!startAgainPrompter_ || !startAgainPrompter_(question.join(QStringLiteral("\n\n")))) {
             refreshAdoptedPlan(false);
-            setStatus(tr("Not started: this plan's generation may already have run. Nothing was sent."));
+            setStatus(mayHaveRun ? tr("Not started: this plan's generation may already have run. Nothing was sent.")
+                                 : tr("Not started: check the roles that work on the song, then choose Start generation. Nothing was sent."));
             return false;
         }
     }
@@ -1130,7 +1144,8 @@ bool AiSongFlow::startGeneration() {
         setStatus(tr("Not started: %1 Nothing was sent.").arg(ranAlreadyText()));
         return false;
     }
-    auto roles = orch::aiSongRolesFor(chosenRoles());
+    // MG-3985: the roles of the approval. An approval that doesn't name them: the person is asked, with the roles that are ticked now.
+    auto roles = orch::aiSongRolesFor(v.approvedRun ? v.approvedRun->roles : chosenRoles());
     if (!roles.ok()) {
         setStatus(tr("Not started: %1 (%2). Nothing was sent.").arg(qs(roles.error().message), qs(roles.error().code)));
         return false;
@@ -1152,7 +1167,20 @@ bool AiSongFlow::startGeneration() {
         if (!adopted.ok()) return refused();
     }
     startable_ = false;
-    if (!startRun(adopted.value(), connection, qs(mgl.value()), roles.value(), leadBriefFor(roles.value()), QString(), trace == composer::PlanRunTrace::Unclear)) {
+    std::optional<orch::CompositionBrief> leadBrief = leadBriefFor(roles.value());
+    QString rolesNote;
+    if (v.approvedRun) {
+        if (leadBrief) {
+            leadBrief->genre = v.approvedRun->leadGenre;
+            leadBrief->durationSeconds = v.approvedRun->leadSeconds;
+        }
+    } else {  // owner wording, draft
+        QStringList names;
+        for (const auto& c : orch::aiSongRoleChoices())
+            if (std::find(roles.value().begin(), roles.value().end(), c.role) != roles.value().end()) names << qs(c.title);
+        rolesNote = tr("The approval of this plan does not say which roles were chosen. These would work on the song: %1.").arg(names.join(QStringLiteral(", ")));
+    }
+    if (!startRun(adopted.value(), connection, qs(mgl.value()), roles.value(), leadBrief, QString(), trace == composer::PlanRunTrace::Unclear, rolesNote)) {
         refreshAdoptedPlan(false);
         return false;
     }
@@ -1160,6 +1188,7 @@ bool AiSongFlow::startGeneration() {
 }
 
 std::vector<std::string> AiSongFlow::chosenRoles() const {
+    if (approvedRoles_ && (step_ == composer::AiFlowStep::Generate || step_ == composer::AiFlowStep::Approve)) return *approvedRoles_;
     if (chosenRoles_) return *chosenRoles_;
     std::vector<std::string> v;
     for (const auto& c : orch::aiSongRoleChoices())
@@ -1168,6 +1197,7 @@ std::vector<std::string> AiSongFlow::chosenRoles() const {
 }
 
 void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
+    if (startable_ && approvedRoles_) return;  // MG-3985: approved with the plan
     auto v = chosenRoles();
     for (const auto& c : orch::aiSongRoleChoices())
         if (c.role == role && c.alwaysOn) return;  // the reviewer and the coordinator always run
@@ -1186,6 +1216,7 @@ QString AiSongFlow::notOfferedText() const {
 // MG-3775: the adopted plan's sections and their states, read from the stored records (nothing is sent).
 void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
     startable_ = ran_ = unclear_ = false;
+    approvedRoles_.reset();
     unreadCode_.clear();
     planSections_.clear();
     planSectionsNote_.clear();
@@ -1195,6 +1226,7 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
         auto snap = composer::flowSnapshot(*svc, branch());
         if (snap.ok() && snap.value().latest && snap.value().latest->adoptedPlan) {
             const orch::PlanAttemptView& v = *snap.value().latest;
+            if (v.approvedRun) approvedRoles_ = v.approvedRun->roles;  // MG-3985
             orch::PlanEditor editor(*svc);
             auto loaded = editor.load(*v.adoptedPlan);
             if (!loaded.ok()) {
@@ -1407,9 +1439,10 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     roles_->setAccessibleName(tr("Roles that generate the song"));
     auto* rolesLay = new QGridLayout(roles_);
     rolesLay->setContentsMargins(0, 0, 0, 0);
-    auto* rolesTitle = new QLabel(tr("Roles that work on the song (the reviewer and the coordinator always run):"), roles_);
-    rolesTitle->setWordWrap(true);
-    rolesLay->addWidget(rolesTitle, 0, 0, 1, 4);
+    rolesTitle_ = new QLabel(roles_);
+    rolesTitle_->setObjectName(QStringLiteral("aiSongRolesTitle"));
+    rolesTitle_->setWordWrap(true);
+    rolesLay->addWidget(rolesTitle_, 0, 0, 1, 4);
     int idx = 0;
     for (const auto& c : orch::aiSongRoleChoices()) {
         auto* box = new QCheckBox(qs(c.title), roles_);
@@ -1428,6 +1461,8 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     lay->addWidget(roles_);
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::planValueChoicesChanged, this, [this] { refreshRoles(); });
+    connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] { refreshRoles(); });  // MG-3985: Start generation is offered or not
+    connect(flow_, &AiSongFlow::statusChanged, this, [this] { refreshRoles(); });
     // MG-3775: the adopted plan's sections and where each stands (generate and approve only).
     sections_ = new QListWidget(this);
     sections_->setObjectName(QStringLiteral("aiSongPlanSections"));
@@ -1493,13 +1528,20 @@ void AiSongFlowPanel::refreshSections() {
 void AiSongFlowPanel::refreshRoles() {
     const auto chosen = flow_->chosenRoles();
     const auto choices = orch::aiSongRoleChoices();
+    // MG-3985: beside Start generation the page shows the roles of the approval, or asks for them when it names none.
+    const bool atStart = flow_->step() == composer::AiFlowStep::Generate && flow_->canStartGeneration();
+    rolesTitle_->setText(!atStart ? tr("Roles that work on the song (the reviewer and the coordinator always run):")
+                         : flow_->rolesUnknown()
+                             ? tr("The approval of this plan does not say which roles were chosen. Check them before you start (the reviewer and the coordinator always run):")
+                             : tr("Roles that you approved with this plan (the reviewer and the coordinator always run):"));
     for (std::size_t i = 0; i < roleBoxes_.size() && i < choices.size(); ++i) {
         const bool on = choices[i].alwaysOn || std::find(chosen.begin(), chosen.end(), choices[i].role) != chosen.end();
         const QSignalBlocker quiet(roleBoxes_[i]);
         roleBoxes_[i]->setChecked(on);
+        roleBoxes_[i]->setEnabled(!choices[i].alwaysOn && !(atStart && !flow_->rolesUnknown()));
         roleBoxes_[i]->setAccessibleName(roleBoxes_[i]->text() + (on ? tr(": on") : tr(": off")));
     }
-    roles_->setVisible(flow_->step() == composer::AiFlowStep::Review);
+    roles_->setVisible(flow_->step() == composer::AiFlowStep::Review || atStart);
 }
 
 void AiSongFlowPanel::refreshChoices() {

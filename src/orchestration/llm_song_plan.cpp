@@ -130,6 +130,29 @@ PlanRepairReport repairReport(const std::vector<PlanReason>& failed, std::string
     return r;
 }
 
+// MG-3985: the chosen roles of an approval.
+Json approvedRunJson(const ApprovedRun& run) {
+    Json p = Json::object(), roles = Json::array();
+    for (const auto& r : run.roles) roles.push(Json(r));
+    p["roles"] = std::move(roles);
+    if (run.leadGenre) p["lead_genre"] = Json(*run.leadGenre);
+    if (run.leadSeconds) p["lead_seconds"] = Json(*run.leadSeconds);
+    return p;
+}
+
+// Without a list of roles that can be read there is no choice, so the person is asked.
+std::optional<ApprovedRun> approvedRunFrom(const Json& p) {
+    if (!p["roles"].isArray() || p["roles"].asArray().empty()) return std::nullopt;
+    ApprovedRun run;
+    for (const auto& r : p["roles"].asArray()) {
+        if (!r.isString()) return std::nullopt;
+        run.roles.push_back(r.asString());
+    }
+    if (p["lead_genre"].isString()) run.leadGenre = p["lead_genre"].asString();
+    if (p["lead_seconds"].isNumber()) run.leadSeconds = p["lead_seconds"].asDouble();
+    return run;
+}
+
 std::vector<PlanDivergence> divergencesFromJson(const Json& a) {
     std::vector<PlanDivergence> out;
     if (!a.isArray()) return out;
@@ -1604,6 +1627,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::historyFrom(ws::StoreRe
         } else if (e.kind == kLlmPlanAdoptedEvent) {
             v.adoptedPlan = p["plan"].asString();
             v.runsNoted = p["runs_noted"].asBool();
+            v.approvedRun = approvedRunFrom(p["run"]);
             v.provenance.attempt = attempt;
             v.provenance.plan = p["plan"].asString();
             v.provenance.revisionHash = p["revisionHash"].asString();
@@ -1653,7 +1677,8 @@ std::string storedUnreadCode(const Error& e) {
 }
 
 Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
-                                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel) {
+                                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel,
+                                                       const std::optional<ApprovedRun>& run) {
     auto found = attempt(attemptId);
     if (!found.ok()) return found.error();
     const std::vector<PlanDivergence> divergences = found.value() ? found.value()->divergences : std::vector<PlanDivergence>{};
@@ -1662,13 +1687,14 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
     std::vector<PlanValueDecision> decisions = std::move(decided).take();
     const PlanDraft resolved = applyPlanValueDecisions(reviewed, divergences, decisions);
     pendingDecisions_ = decisions;
-    auto out = adoptAndStart(attemptId, resolved, std::move(config), sessions, actor, asksModel);
+    auto out = adoptAndStart(attemptId, resolved, std::move(config), sessions, actor, asksModel, run);
     pendingDecisions_.reset();
     return out;
 }
 
 Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, DurableSessionConfig config,
-                                                       SessionService& sessions, const TaskActor& actor, bool asksModel) {
+                                                       SessionService& sessions, const TaskActor& actor, bool asksModel,
+                                                       const std::optional<ApprovedRun>& run) {
     if (actor.kind != TaskActorKind::User) return fail("orch.llmplan.not_permitted", "only the person approves a proposed plan");
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was saved");
     Status whole = okStatus();
@@ -1732,6 +1758,7 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
         p["session"] = Json(sessionId.str());
         p["actor"] = Json("user");
         p["runs_noted"] = Json(true);  // MG-4871 (ruling 502): absent in approvals of earlier versions
+        if (run) p["run"] = approvedRunJson(*run);  // MG-3985
         if (auto st = w.appendEvent(ws::EventRecord{eid.value(), kLlmPlanAdoptedEvent, song_->info().id.str(), p.dump(), now()}); !st.ok())
             return st.error();
         if (mode == ws::SessionMode::Guided) {

@@ -888,6 +888,8 @@ R cmdSongCreate(Invocation& inv) {
             out["plan"]["decisions"] = orch::planValueDecisionsJson(view->planValueDecisions);
             inv.warnings.push_back("this plan was already approved with other values than this command gives; the song is made from the approved plan");
         }
+        if (view->approvedRun)  // MG-3985: the roles of the approval belong to the studio
+            inv.warnings.push_back("this plan was approved in the studio with a choice of roles; this command makes the song from the plan alone and runs no role");
     }
     if (!genText.ok()) {
         Json er = Json::object();

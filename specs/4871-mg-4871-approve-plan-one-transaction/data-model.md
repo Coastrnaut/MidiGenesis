@@ -8,7 +8,7 @@ attempt by `noteRunStarted`, and a second call writes nothing. Otherwise no new 
 | plan revision (plan.revision event + draft blob) | saveIn | edited draft as reviewed |
 | session row, brief blob, tasks, dependencies, session.created | createIn | tasks queued |
 | plan "start" decision (names the session) | recordStartIn | plan becomes Started |
-| llm_plan.adopted event (attempt, plan, session, hashes, divergences, decisions) | adoptAndStart | one new field `runs_noted: true` (ruling 502): every run of this plan is noted; absent in approvals of earlier versions |
+| llm_plan.adopted event (attempt, plan, session, hashes, divergences, decisions) | adoptAndStart | one new field `runs_noted: true` (ruling 502): every run of this plan is noted; absent in approvals of earlier versions. MG-3985 adds `run` (roles, lead_genre, lead_seconds) |
 | plan approval mode decision | decidePlanIn | guided sessions only |
 | Queued→Ready transitions of tasks without prerequisites | transitionIn | system actor |
 

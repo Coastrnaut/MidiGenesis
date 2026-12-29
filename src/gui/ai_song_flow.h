@@ -156,7 +156,8 @@ public:
     // ticks its choice. The AI's own draft holds the brief's values, so it ticks none.
     void takeEditorValues();
     // MG-1589: the roles the generation runs (one choice per role profile; default orch::aiSongRoleChoices()' defaultOn).
-    // Reset to the default at each new plan proposal. Approval refuses an invalid choice and starts nothing.
+    // Reset to the default at each new plan proposal. Approval refuses an invalid choice and starts nothing. MG-3985: after the approval
+    // they are the approved ones, which can't be changed any more.
     std::vector<std::string> chosenRoles() const;
     void setRoleChosen(const std::string& role, bool on);
     void resetRoleChoice() { chosenRoles_.reset(); }
@@ -185,6 +186,8 @@ public slots:
     // "Start generation" starts exactly one run from the stored plan. Nothing is approved again and the approval sends
     // nothing; the run's own requests follow the usual consent and limits.
     bool canStartGeneration() const { return startable_; }
+    // MG-3985: Start generation is offered, but the approval (of an earlier version) doesn't say which roles were chosen.
+    bool rolesUnknown() const { return startable_ && !approvedRoles_; }
     bool startGeneration();
     void cancel();
 
@@ -247,7 +250,7 @@ private:
     // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
     Connection connectionFor(const std::string& planSource);  // may ask for consent; empty for a plan that was made offline
     bool startRun(const orch::PlanAdoption& adopted, const Connection& connection, const QString& mgl, const std::vector<std::string>& roles,
-                  std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst = false);
+                  std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst, const QString& rolesNote);
 
     StudioDocument* doc_;
     ComposerSessionService* composer_;
@@ -290,6 +293,7 @@ private:
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;
     std::optional<std::vector<std::string>> chosenRoles_;  // MG-1589: unset = the default choice
+    std::optional<std::vector<std::string>> approvedRoles_;  // MG-3985: stored with the approval that is shown now
     std::vector<std::string> startedRoles_;
     std::vector<std::string> acceptPlanValue_;  // MG-1280: fields whose plan value the person chose
     std::vector<composer::PlanSectionState> planSections_;  // MG-3775
@@ -352,6 +356,7 @@ private:
     QListWidget* sections_ = nullptr;
     AiSongFlow* flow_;
     QWidget* roles_ = nullptr;  // MG-1589
+    QLabel* rolesTitle_ = nullptr;  // MG-3985: which choice the boxes show
     std::vector<QCheckBox*> roleBoxes_;
     QWidget* layersRow_ = nullptr;  // MG-3538: shown before the plan is asked for
     QSpinBox* layers_ = nullptr;

@@ -398,6 +398,14 @@ struct PlanRejectedTurn {
     std::string availability;  // present | not_in_copy | no_plan
 };
 
+// MG-3985: what the person chose for the generation when approving, so that Start generation uses it later, also after a restart.
+struct ApprovedRun {
+    std::vector<std::string> roles;         // the chosen roles as the page showed them (role profile ids)
+    std::optional<std::string> leadGenre;   // what the lead composer is told, when it was chosen
+    std::optional<double> leadSeconds;
+    bool operator==(const ApprovedRun&) const = default;
+};
+
 struct PlanAttemptView {
     std::string attempt;
     LlmPlanStatus status = LlmPlanStatus::Uncertain;
@@ -411,6 +419,7 @@ struct PlanAttemptView {
     std::optional<ws::SessionId> session;
     bool runsNoted = false;   // MG-4871 (ruling 502): approved by a version that notes every run; without it nobody can tell from a missing note
     bool runStarted = false;  // MG-4871: a generation of the approved plan has started (offline ones leave no other record)
+    std::optional<ApprovedRun> approvedRun;  // MG-3985: absent in approvals of earlier versions and of the command line: the person is asked
     ws::UtcTime at;  // newest event of the attempt
     // MG-624: the newest kept text of a refused attempt (the refused reply's MGL or the person's latest edit).
     std::string refusedMgl;
@@ -487,13 +496,15 @@ public:
     // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.* (after any of them nothing is stored).
     // MG-5313: `asksModel`: will the generation ask a model? Then ws.store.part_read when the song's entries can be read only in part, because
     // an earlier approval may stand in the rest.
+    // MG-3985: `run` is stored with the approval; without it the studio asks which roles work on the song before it starts them.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, DurableSessionConfig config, SessionService& sessions,
-                                       const TaskActor& actor, bool asksModel);
+                                       const TaskActor& actor, bool asksModel, const std::optional<ApprovedRun>& run = std::nullopt);
     // MG-674: adoption with the scriptable approval: the stored proposal's divergences are resolved against
     // `acceptPlanValue` (planValueDecisions), the resolved draft is adopted as above and the decisions are recorded in the
     // adoption event. Errors: orch.llmplan.accept_field, then as adoptAndStart. Nothing waits for a person.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
-                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel);
+                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel,
+                                       const std::optional<ApprovedRun>& run = std::nullopt);
     // MG-4871 FR-009: records that a generation of the approved plan has started, with a model or offline. A second call writes
     // nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, ws.service.read_only, ws.store.*.
     Status noteRunStarted(std::string_view attempt);
