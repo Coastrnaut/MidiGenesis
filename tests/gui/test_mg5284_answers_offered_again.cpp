@@ -1457,6 +1457,44 @@ private slots:
         QVERIFY(!other->readOnly);
         QCOMPARE(studio.p->calls(), 0);
     }
+
+    // Reader's finding 4 (FR-006, SC-004, ruling 517: no exception): Cancel of the result in the New song window puts a new song's
+    // answer aside like anywhere else: no question, row 6 with the file, `dropped`, `.used.txt`, and the next window doesn't offer it.
+    // "Put aside" is there too.
+    void newSongCancelDiscards() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        const auto replies = repliesOf(api, key);
+        const Installed studio(api);
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+            AiVerbPanel* panel = win.panel();
+            QVERIFY2(panel->answerBox()->hasAnswer() && panel->preview()->applyEnabled(), qPrintable(win.statusText()));
+            QPushButton* aside = putAsideButton(*panel);
+            QVERIFY(aside && !aside->isHidden() && aside->isEnabled());
+            int asked = 0;
+            panel->answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
+            panel->cancelResult();
+            QCOMPARE(asked, 0);
+            QVERIFY2(panel->statusText().contains(QString::fromLatin1(kPutAside)) &&
+                         panel->statusText().contains(QDir::toNativeSeparators(QString::fromStdWString((replies / "api-call-1.used.txt").wstring()))),
+                     qPrintable(panel->statusText()));
+            QVERIFY(!panel->statusText().contains(QStringLiteral("Result discarded")));
+            win.reject();
+            w.close();
+        }
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.used.txt"));
+        QCOMPARE(waysOfKey(api, key, "api-call-1"), std::vector<std::string>{"dropped"});
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QVERIFY2(!win.panel()->answerBox()->hasAnswer() && !win.statusText().contains(QString::fromLatin1(kNewSongBack)), qPrintable(win.statusText()));
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
 };
 
 MG_QTEST_MAIN(test_mg5284_answers_offered_again, TestMg5284AnswersOfferedAgain)
