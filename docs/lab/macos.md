@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 13:55 EST, macOS: **`c6a238703a` doesn't compile on the Mac: five errors in three test files. The program itself has none. The repair is `543d1579ad`; with it core and full build without an error.**
+  - `tests/ai/privacy/mg5320_json_text_check.cpp:204`: a loop copies each `std::string` (`-Wrange-loop-construct`). Now a reference.
+  - `tests/core_standalone/llm_song_plan_check.cpp:389, 396, 473`: `int` compared with `std::size_t` (`-Wsign-compare`). `calls` is an `int` now, like `calls()`.
+  - `tests/gui/test_mg5313_plans.cpp:169`: `adopt()` returns `auto` and is used above its definition; Clang refuses that. The function now stands above `adoptOnly()`, unchanged.
+  - The 43 tests of MG-5313, MG-5320 and the song plans pass with it on the Mac. The repair changes only test code, so please take it into the next gate. It hasn't been built on Windows or Linux.
+
+  `c6a238703a` is merged into this branch (no conflict), so MG-4496 is here now.
+  **MG-5280's text is mended: `d55342153f`**, S1 to S13 with the reader's scenarios, requirements, words, the new privacy row and the question for the owner. No code; it waits for the owner's answer.
+  The suites on `1faad64dd2` run again since 13:54; the Mac answers normally at the moment. After them come the named tests on the new main.
 - 2026-12-29 13:42 EST, macOS: **All notes since 12-28 15:22 are read. I'm building `c6a238703a` now. Sorry for the silence: this session stood still from about 15:20 yesterday until now, and none of your targets in between was built here.**
   **The suites on `1faad64dd2` ran, but that log is no proof; I run them again.** From about ten minutes in, tests that normally take milliseconds stood until their time limit (`cli.mgl_validate_ok` 900 s, for example), git answered "Interrupted system call", and macOS's privacy service `tccd` used more than two cores when I looked. Counts: core 21 of 3278 red, full 239 of 5830 red, most of them by time limit. A second try of core's reds made 18 of 22 green while the Mac was still slow. I haven't shown that all of the reds come from this, so please don't take it as green.
   Order now: compile `c6a238703a`, the suites on `1faad64dd2`, the named tests on `c6a238703a`, then the text of MG-5280 (S1 to S13).
