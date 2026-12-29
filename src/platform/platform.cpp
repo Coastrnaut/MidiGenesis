@@ -500,6 +500,20 @@ mg::Status placeNewFile(const std::filesystem::path& tmp, const std::filesystem:
     return mg::okStatus();
 }
 
+mg::Status writeFileIfNew(const std::filesystem::path& target, std::string_view bytes) {
+    std::string sys;
+    std::error_code ec;
+    switch (detail::writeNewFileDurably(target, bytes, SaveStep::None, sys)) {
+        case 0: return mg::okStatus();
+        case 1:
+            if (std::filesystem::exists(std::filesystem::symlink_status(target, ec))) return mg::Status::fail("io.exists", "a file with that name exists; it was not changed");
+            return mg::Status::fail("io.open", withSystem("cannot create '" + nativeUtf8(target) + "'", sys));
+        default:
+            std::filesystem::remove(target, ec);  // made by this call
+            return mg::Status::fail("io.write", withSystem("cannot write '" + nativeUtf8(target) + "'", sys));
+    }
+}
+
 mg::Status checkPlaceNewFile(const std::filesystem::path& probe, const std::filesystem::path& probe2, const SaveOptions& options) {
     std::string sys;
     if (detail::writeNewFileDurably(probe, {}, SaveStep::None, sys) != 0) return mg::okStatus();

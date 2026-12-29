@@ -206,6 +206,10 @@ mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::
 // not be flushed. Messages name no path; a system message, if any, follows ": ". failAt: Flush and FolderFlush apply.
 mg::Status placeNewFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options = {});
 
+// For a disk where placeNewFile says io.no_exclusive_rename: creates `target` itself, only when nothing has that name, in one system
+// step, and writes `bytes` into it. A program that ends in between leaves a part of it, so the caller must know a whole file. Codes:
+// io.exists (nothing was changed), io.open, io.write (the part is removed).
+mg::Status writeFileIfNew(const std::filesystem::path& target, std::string_view bytes);
 // MG-1282: io.no_exclusive_rename when placeNewFile could not work in the folder of `probe`, found with two empty files,
 // `probe` and `probe2`, which are removed again. Ok in every other case, also when the folder refuses the files.
 mg::Status checkPlaceNewFile(const std::filesystem::path& probe, const std::filesystem::path& probe2, const SaveOptions& options = {});

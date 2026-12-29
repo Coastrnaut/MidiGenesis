@@ -312,7 +312,7 @@ void heldFiles() {
             }
             if (h) h->release();
             else fs::permissions(p.project, writable, fs::perm_options::add);
-            check(!why.empty() && why.find("backup") == std::string::npos, "it fails at the project itself: " + why);
+            check(!why.empty() && why.find(".bak") == std::string::npos, "it fails at the project itself: " + why);
             check(read(p.project) == kOldSong && read(p.plan) == (how == "finish" ? kNewPlan : kOldPlan), p.now());
             check(read(backup) == older, "the backup holds '" + read(backup) + "', not '" + older + "'");
             check(mg::savePlanAndProject(p.change("third plan", "third song")).ok() && p.holds("third plan", "third song"), "the next save works: " + p.now());
