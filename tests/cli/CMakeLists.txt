@@ -528,7 +528,7 @@ add_test(NAME cli.chart_filled_row
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_filled_row" "-DROOT=${PROJECT_SOURCE_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_filled_row.cmake")
 set_tests_properties(cli.chart_filled_row PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_filled_row: OK" TIMEOUT 300)
-# MG-3747: chart exports write the chart's SOUND programs; --no-program-changes opts out (specs/3747-*).
+# MG-3747: a chart export writes the chart's SOUND programs with --sound-programs only (specs/3747-*).
 add_test(NAME cli.chart_sound_programs
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_sound_programs"
@@ -851,6 +851,9 @@ add_test(NAME cli.aliases_page_stale_planted COMMAND midigenesis aliases --check
 set_tests_properties(cli.aliases_page_stale_planted PROPERTIES PASS_REGULAR_EXPRESSION "error: \\[aliases\\.page_stale\\] .* line [0-9]+ of the alias block: page \"")
 add_test(NAME cli.aliases_page_markers_planted COMMAND midigenesis aliases --check-page "${CMAKE_CURRENT_SOURCE_DIR}/cli/aliases_page/no_markers.md")
 set_tests_properties(cli.aliases_page_markers_planted PROPERTIES PASS_REGULAR_EXPRESSION "error: \\[aliases\\.page_markers\\] .* has no begin marker line")
+add_test(NAME cli.aliases_page_exit COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
+         "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/aliases_page_exit" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/aliases_page_exit.cmake")
+set_tests_properties(cli.aliases_page_exit PROPERTIES PASS_REGULAR_EXPRESSION "cli.aliases_page_exit: OK" TIMEOUT 60)
 add_test(NAME cli.prompt_preset_lofi COMMAND midigenesis generate --prompt "lofi hip hop" --seed 1 --out "${MG_CLI_OUT}/prompt_lofi.mid")
 set_tests_properties(cli.prompt_preset_lofi PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop [(]matched \"lofi hip hop\"[)][^a-z]+wrote ")
 add_test(NAME cli.prompt_preset_fallback COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_sea.mid")

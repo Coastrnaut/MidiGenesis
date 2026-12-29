@@ -247,6 +247,23 @@ if(NOT out MATCHES "fit track=[^\n]+ key=A:mixolydian chords=A7,A7,A7,A7,D7,D7,D
 endif()
 check_rule("${DIR}/song-parent.mid" "9-1-4-7;9-1-4-7;9-1-4-7;9-1-4-7;2-6-9-0;2-6-9-0;2-6-9-0;2-6-9-0" "9;11;1;2;4;6;7" "generate fit-parent")
 
+# MG-3748 FR-002: generate takes the lane code too; the report names it, and an unknown code is refused below.
+run(0 generate --seed 4 --bars 8 --fit-parent "${FIXTURE}" --dialect funk --section 3 --lane CLAV --out "${DIR}/song-lane.mid"
+    --fit-report "${DIR}/song-lane.json")
+file(READ "${DIR}/song-lane.json" song_lane)
+string(JSON lane GET "${song_lane}" parent lane)
+if(NOT lane STREQUAL "CLAV")
+    message(FATAL_ERROR "generate --fit-parent --lane CLAV: the report names the lane '${lane}'")
+endif()
+file(READ "${DIR}/parent.json" preview_lane)
+foreach(b RANGE 7)  # the chords are read from the other lanes, as the preview of this lane read them
+    string(JSON a GET "${preview_lane}" plan ${b} pitch_classes)
+    string(JSON c GET "${song_lane}" plan ${b} pitch_classes)
+    if(NOT a STREQUAL c)
+        message(FATAL_ERROR "generate --lane CLAV, bar ${b}: ${c}, the preview has ${a}")
+    endif()
+endforeach()
+
 # 9. Refusals: exit 5, a named code, nothing written.
 set(bad_cases
     "preview|af_arch|--chords|i,iv|--out|@|cli.fit"
@@ -260,6 +277,7 @@ set(bad_cases
     "preview|af_arch|--fit-parent|${FIXTURE}|--dialect|funk|--section|99|--out|@|cli.fit"
     "preview|af_arch|--fit-parent|${FIXTURE}|--dialect|funk|--section|3|--lane|NOPE|--out|@|cli.fit"
     "preview|af_arch|--section|3|--out|@|cli.fit"
+    "generate|--bars|8|--fit-parent|${FIXTURE}|--dialect|funk|--section|3|--lane|NOPE|--out|@|cli.fit"
     "generate|--bars|8|--chords|i,Xq9|--out|@|fit.plan_chord")
 set(k 0)
 foreach(case IN LISTS bad_cases)
