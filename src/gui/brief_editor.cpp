@@ -1069,7 +1069,15 @@ void ProofEPanel::showResult() {
         lines << tr("Chart check of the written chart: %1 errors, %2 warnings.").arg(counts["error"].asInt()).arg(counts["warning"].asInt());
     if (!r.chart.empty())  // MG-4253: the filled drum rows of the chart that Apply keeps
         for (const auto& row : chart::filledRowWarnings(chart::readChart(r.chart, r.dialect))) lines << tr("Warning: %1").arg(q(row));
-    if (!r.repair.isNull()) lines << tr("Repair: %1.").arg(q(r.repair["outcome"].asString()));
+    if (!r.repair.isNull()) {
+        const auto unread = [&]() -> QString {
+            for (const auto& x : r.repair["refusals"].asArray())
+                if (x["code"].asString() == ws::kPartReadCode) return q(x["message"].asString());
+            return {};
+        }();
+        lines << (unread.isEmpty() ? tr("Repair: %1.").arg(q(r.repair["outcome"].asString()))  // MG-5313 (owner wording, draft)
+                                   : tr("Repair: refused, because %1. The repair request was not sent.").arg(unread));
+    }
     const QString charged = r.repairMayBeCharged && callNote_.isEmpty() ? q(ai::verbs::cancelledAfterSend()) : QString();  // MG-4784
     if (!charged.isEmpty()) lines << charged;
     if (!r.lockInTheWay.empty()) lines << tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay));  // MG-4740

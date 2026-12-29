@@ -153,6 +153,7 @@ public:
     ObservedTransaction(std::unique_ptr<StoreTransaction> in, std::function<void()> onCommit) : in_(std::move(in)), on_(std::move(onCommit)) {}
     mg::Result<std::optional<WorkspaceRecord>> workspace() override { return in_->workspace(); }
     mg::Result<std::vector<BranchRecord>> branches() override { return in_->branches(); }
+    mg::Status whole() override { return in_->whole(); }
     mg::Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return in_->revision(id); }
     mg::Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& b) override { return in_->latestCheckpoint(b); }
     mg::Result<std::uint64_t> maxSequence() override { return in_->maxSequence(); }

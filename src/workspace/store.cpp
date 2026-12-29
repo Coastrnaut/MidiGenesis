@@ -509,6 +509,7 @@ public:
     MG_MEMORY_READ_METHODS
     MG_MEMORY_PROVIDER_READ_METHODS
     MG_MEMORY_SESSION_READ_METHODS
+    Status whole() override { return okStatus(); }  // MG-5313
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
     // MG-347
     Result<SnapshotInventory> inventory() override {
@@ -588,6 +589,7 @@ public:
     MG_MEMORY_READ_METHODS
     MG_MEMORY_PROVIDER_READ_METHODS
     MG_MEMORY_SESSION_READ_METHODS
+    Status whole() override { return okStatus(); }  // MG-5313
     MemoryTransaction(MemoryWorkspaceStore& owner, std::unique_lock<std::timed_mutex> lock, const State& base)
         : owner_(owner), lock_(std::move(lock)), s_(base), blobs_(nullptr, &s_.blobs) {}
     const BlobStore& blobs() override { return blobs_; }

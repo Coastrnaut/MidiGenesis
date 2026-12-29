@@ -125,11 +125,14 @@ Status appendRunEvent(ws::WorkspaceService& service, const std::string& branchId
 
 // "run/attempt" of every open send of the branch, oldest first: a sent event without an outcome, or whose outcome is
 // uncertain or cancelled, and that the person has not closed.
-Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId, std::vector<std::string>* requestLeft = nullptr) {
+// MG-5313: `whole` gets whether the entries were read to their end; only the side that sends refuses then.
+Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId, std::vector<std::string>* requestLeft = nullptr,
+                                           Status* whole = nullptr) {
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
     auto evs = rd.value()->eventsFor(branchId);
     if (!evs.ok()) return evs.error();
+    if (whole) *whole = rd.value()->whole();
     std::vector<std::string> sent;
     std::set<std::string> done, left;
     for (const auto& e : evs.value()) {
@@ -170,10 +173,11 @@ std::size_t utf8Chars(std::string_view s) {
 
 }  // namespace
 
-Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch, std::vector<std::string>* requestLeft) {
+Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch, std::vector<std::string>* requestLeft,
+                                                 Status* whole) {
     auto head = service.snapshot(branch);
     if (!head.ok()) return head.error();
-    return openSends(service, head.value().branch.id.str(), requestLeft);
+    return openSends(service, head.value().branch.id.str(), requestLeft, whole);
 }
 
 Result<Json> closeOpenSend(ws::WorkspaceService& service, const std::string& branch, const std::string& run, const ws::Actor& person) {
@@ -291,11 +295,13 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
     if (!rebuilt.ok() || !detail::sameMusic(base, rebuilt.value().score))
         return refuse("chart.patch.source_stale", "the song holds edits its chart text does not carry; refresh the chart first (MG-3595)");
     {
-        auto open = openSends(service, branchId);
+        Status whole = okStatus();
+        auto open = openSends(service, branchId, nullptr, &whole);
         if (!open.ok()) return refuse(open.error().code, open.error().message);
         if (!open.value().empty())
             return refuse("chart.repair.open_send", "a request of run " + open.value().front() +
                                                         " may have been sent and has no outcome; nothing is sent until the person closes it");
+        if (!whole.ok()) return refuse(whole.error().code, whole.error().message);  // MG-5313
     }
     std::vector<chart::Diagnostic> startErrors = errorsOf(text, *dialect);
     errorsJ["start"] = Json(static_cast<int>(startErrors.size()));

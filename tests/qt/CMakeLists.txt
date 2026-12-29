@@ -2300,6 +2300,53 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4650_song_limits)
         set_tests_properties(test_mg4650_song_limits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+
+    # MG-5309: Compose with Claude for a song without a song folder keeps a record of its requests (tests/gui/test_mg5309_compose_record.cpp,
+    # offscreen, invented keys, MOCK adapter at a paid address). killedStudioNamesTheRequest is the user path with a killed child studio.
+    foreach(_slot "enteredBeforeTheSend" "repairIsItsOwnRow" "useNotEnteredNoRepair" "finishedIsNotNamed" "neverSentIsNotNamed" "noTextInTheRecord"
+                "killedStudioNamesTheRequest" "cutOffRequestCountsFully" "namedOnce" "namedAgainWhenNotClosed" "tenLinesThenANumber"
+                "startsSendNothing" "unattendedStartKeepsTheNotice" "usedLimitHoldsAfterRestart" "songFolderCountsAlone" "folderLaterCopiesNothing"
+                "scopeTextNamesTheSharedCount" "unwritableRecordSendsNothing" "busyRecordSendsNothing" "missingRecordSendsNothing"
+                "goneWhileOpenSendsNothing" "damagedRecordSendsNothing" "emptiedRecordSendsNothing" "newerRecordSendsNothing"
+                "startNamesTheUnusableRecord" "firstRequestEverGoes" "localModelGoesOn" "olderRecordGoesOn" "emptyFileWithoutTheSignIsTheFirstTime"
+                "unreadableForAMomentIsKept" "newCountReplacesADamagedRecord" "newCountRefusedChangesNothing" "newCountLeavesANewerRecord"
+                "newCountLeavesABusyRecord" "newCountFailuresAreSaid" "questionNamesTheCutOffRequest" "questionSaysWhatItCannotRead"
+                "runningStudioIsLeftAlone" "answerAfterAWindowClosed" "lastRequestGoesOnce" "twoStudiosReplaceOnce" "yesWaitsForAnotherReplacement" "newCountWithoutAFolder"
+                "newCountOfASongFolderOnly" "requestsReadInPartMakeNoRoom" "songOpensWithADamagedList" "activityNamesTheUnreadablePeriod")
+        string(TOLOWER ${_slot} _name)
+        add_test(NAME backlog.mg_5309.${_name} COMMAND mg_studio_tests test_mg5309_compose_record ${_slot})
+        set_tests_properties(backlog.mg_5309.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg5309_compose_record)
+        set_tests_properties(test_mg5309_compose_record PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1800)
+    endif()
+    # MG-5313: nothing that costs money is sent while the song's records can be read only in part (tests/gui/test_mg5313_*.cpp, offscreen,
+    # made-up songs, MOCK model). resumeSendsNothing is the user path with a killed studio.
+    foreach(_case "records_whole:resumeSendsNothing" "records_whole:readableAgainGoesOn" "records_whole:nothingIsTriedByItself"
+                "records_whole:newRunSendsNothing" "records_whole:runningRunSendsNothing" "records_whole:arrivedAnswerIsUsed"
+                "records_whole:freeModelSendsNothing" "records_whole:wholeRecordsAsBefore" "records_whole:offlineRunGoesOn"
+                "rules:pauseIsNotMissed" "rules:cancelIsNotMissed" "rules:limitIsNotMissed" "rules:permissionHoldsTheChange"
+                "rules:campaignSendsNothing" "rules:variantIsNotSentAgain" "rules:retryIsNotSentTwice" "rules:refusedRulesStay"
+                "rules:runControlsNameTheReason" "rules:aStopIsNeverRefused" "rules:viewsStayUsable"
+                "reader:readerSaysWhole" "reader:reasonHoldsNoText" "plans:planSendsNothing" "plans:retryPlanSendsNothing" "plans:approvedPlanIsNotApprovedAgain" "plans:startedPlanIsNotStartedAgain"
+                "plans:startButtonNamesTheReason" "plans:looksBeforeItAsks" "plans:ownConnectionIsNotAsked" "plans:sentenceSongSendsNothing"
+                "plans:repairLineNamesTheReason" "plans:aSendCanBeClosed" "plans:cliNamesTheReason" "plans:pausedRunStaysPaused" "plans:offlineWorkGoesOn" "plans:songStaysUsable")
+        string(REPLACE ":" ";" _case ${_case})
+        list(GET _case 0 _file)
+        list(GET _case 1 _slot)
+        string(TOLOWER ${_slot} _name)
+        add_test(NAME backlog.mg_5313.${_name} COMMAND mg_studio_tests test_mg5313_${_file} ${_slot})
+        set_tests_properties(backlog.mg_5313.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    foreach(_file records_whole rules plans reader)
+        target_link_libraries(test_mg5313_${_file} PRIVATE mg_workspace_qt Qt6::Sql)
+        if(TEST test_mg5313_${_file})
+            set_tests_properties(test_mg5313_${_file} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1800)
+        endif()
+    endforeach()
+    target_link_libraries(test_mg5313_plans PRIVATE mg_ws_cli mg_studio_cli)
     # MG-5287: the status bar settles when it is narrow (tests/gui/test_status_bar_settles.cpp, offscreen, no provider).
     add_test(NAME backlog.mg_5287.settles COMMAND mg_studio_tests test_status_bar_settles)
     set_tests_properties(backlog.mg_5287.settles PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

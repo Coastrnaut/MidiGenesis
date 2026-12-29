@@ -51,6 +51,7 @@ struct SqliteWorkspaceStore::Impl {
     StatementHook hook;
     mutable bool inWrite = false;
     mutable int statementIndex = 0;
+    mutable std::optional<Error> brokeOff;  // MG-5313: why the first list of this read or write ended before its last row
     bool closed = false;            // MG-2784: closeCompacted() closed the connection
     bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
     QString openKey;                // MG-4167: key in the open-songs list (empty: not counted)
@@ -148,6 +149,25 @@ Status runPlain(const Impl& impl, const QString& sql) {
     if (!q.exec(sql)) return mapError(q.lastError(), "statement failed");
     if (auto f = hookAfter(impl, sql.toStdString())) return *f;
     return okStatus();
+}
+
+// MG-5309: a step that fails after the first rows ends the loop of a read as the last row does. For budgets and requests its error is the
+// answer, never fewer rows: a count that misses some would make room under the person's limits. Events don't end with it: a song opens with
+// a damaged list of events (Undo reads it there), and no booked amount is known from events alone. step() below notes it for them.
+std::optional<Error> stoppedEarly(const QSqlQuery& q) {
+    if (!q.lastError().isValid()) return std::nullopt;
+    return mapError(q.lastError(), "read failed");
+}
+
+// MG-5313: the next row of a list. A step that fails looks like the end of the list, so the first one is noted for StoreReader::whole().
+bool step(const Impl& impl, QSqlQuery& q) {
+    if (q.next()) return true;
+    if (!impl.brokeOff) impl.brokeOff = stoppedEarly(q);
+    return false;
+}
+Status readWhole(const Impl& impl) {
+    if (!impl.brokeOff) return okStatus();
+    return Status::fail(kPartReadCode, "part of the song's records could not be read (" + impl.brokeOff->code + ": " + impl.brokeOff->message + ")");
 }
 
 QVariant text(const std::string& s) { return QVariant(QString::fromStdString(s)); }
@@ -285,7 +305,7 @@ Result<std::vector<BranchRecord>> readBranches(const Impl& impl) {
     auto q = runSql(impl, "SELECT id, name, kind, head_revision, forked_from, archived, created_at FROM branches ORDER BY created_at, rowid");
     if (!q.ok()) return q.error();
     std::vector<BranchRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto id = idOf<IdKind::Branch>(q.value().value(0));
         auto head = optIdOf<IdKind::Revision>(q.value().value(3));
         auto fork = optIdOf<IdKind::Revision>(q.value().value(4));
@@ -380,7 +400,7 @@ Result<std::vector<EventRecord>> readEvents(const Impl& impl, std::size_t limit)
                     {integer(static_cast<long long>(limit))});
     if (!q.ok()) return q.error();
     std::vector<EventRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto id = idOf<IdKind::Event>(q.value().value(0));
         auto t = timeOf(q.value().value(4));
         if (!id.ok()) return id.error();
@@ -513,7 +533,7 @@ Result<std::vector<AttemptRecord>> readAttempts(const Impl& impl, std::optional<
                             {integer(static_cast<long long>(limit))});
     if (!q.ok()) return q.error();
     std::vector<AttemptRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto a = attemptRow(q.value());
         if (!a.ok()) return a.error();
         out.push_back(std::move(a).take());
@@ -555,6 +575,7 @@ Result<std::vector<ProviderBudgetRecord>> budgetsOf(Result<QSqlQuery> q) {
         if (!b.ok()) return b.error();
         out.push_back(std::move(b.value()));
     }
+    if (auto e = stoppedEarly(q.value())) return *e;
     return out;
 }
 
@@ -636,6 +657,7 @@ Result<std::vector<ProviderAttemptRecord>> attemptsOf(Result<QSqlQuery> q) {
         if (!a.ok()) return a.error();
         out.push_back(std::move(a.value()));
     }
+    if (auto e = stoppedEarly(q.value())) return *e;
     return out;
 }
 
@@ -824,7 +846,7 @@ Result<std::vector<AttemptRecord>> readAttemptsForSession(const Impl& impl, cons
                     {text(session.str())});
     if (!q.ok()) return q.error();
     std::vector<AttemptRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto a = attemptRow(q.value());
         if (!a.ok()) return a.error();
         out.push_back(std::move(a).take());
@@ -999,7 +1021,7 @@ Result<std::vector<WorkspaceSessionRecord>> readSessions(const Impl& impl) {
     auto q = runSql(impl, "SELECT id, branch_id, mode, brief_hash, policy, status, created_at, updated_at FROM sessions ORDER BY rowid");
     if (!q.ok()) return q.error();
     std::vector<WorkspaceSessionRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto row = sessionFromRow(q.value());
         if (!row.ok()) return row.error();
         out.push_back(std::move(row.value()));
@@ -1055,7 +1077,7 @@ Result<std::vector<TaskRecord>> readTasks(const Impl& impl, const SessionId& ses
                     {text(session.str())});
     if (!q.ok()) return q.error();
     std::vector<TaskRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto row = taskFromRow(q.value());
         if (!row.ok()) return row.error();
         out.push_back(std::move(row.value()));
@@ -1082,7 +1104,7 @@ Result<std::vector<TaskDependencyRow>> readTaskDependencies(const Impl& impl, co
                     {text(session.str())});
     if (!q.ok()) return q.error();
     std::vector<TaskDependencyRow> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto a = idOf<IdKind::Task>(q.value().value(0));
         auto b = idOf<IdKind::Task>(q.value().value(1));
         if (!a.ok()) return a.error();
@@ -1097,7 +1119,7 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
                     {text(std::string(subject))});
     if (!q.ok()) return q.error();
     std::vector<EventRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto id = idOf<IdKind::Event>(q.value().value(0));
         auto t = timeOf(q.value().value(4));
         if (!id.ok()) return id.error();
@@ -1147,6 +1169,7 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::optional<TaskRecord>> task(const TaskId& id) override { return readTask(impl_, id); }                 \
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override { return readTaskDependencies(impl_, id); } \
     Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); } \
+    Status whole() override { return readWhole(impl_); } /* MG-5313 */                                                      \
     Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) override {               \
         return readViewPreference(impl_, scope, key);                                                                    \
     }                                                                                                                    \
@@ -2207,6 +2230,7 @@ Result<std::unique_ptr<StoreReader>> SqliteWorkspaceStore::read() {
         return pin.error();
     }
     impl_->inTransaction = true;
+    impl_->brokeOff.reset();
     return std::unique_ptr<StoreReader>(std::make_unique<SqlReader>(*impl_));
 }
 
@@ -2221,6 +2245,7 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     impl_->inTransaction = true;
     impl_->inWrite = true;
     impl_->statementIndex = 0;
+    impl_->brokeOff.reset();
     return std::unique_ptr<StoreTransaction>(std::make_unique<SqlTransaction>(*impl_));
 }
 

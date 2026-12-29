@@ -572,7 +572,10 @@ compare-and-commit path:
 
 **No competing authority.** Two construct rules keep it that way: `workspace-writes-service-only` (only the service and
 the storage implementations call the store's write operations) and `workspace-open-hosts-only` (only the storage
-adapter, the studio document and the workspace command line open workspace databases or project locks). Every edit
+adapter, the studio document and the workspace command line open workspace databases or project locks). One more file
+is on the second rule's list: `src/gui/compose_record.cpp` opens only the `compose-calls` record, the count of paid
+requests for songs without a song folder, and never a song. Its two functions that open the record or take a lock take no
+path, only the record's own folder, so ADR 0008's single authority over songs stands (MG-5309, ruling 520). Every edit
 path is listed in the [edit-path inventory](../../tools/repo_check/data/edit-paths.md) and checked against the tree by
 `mg_repo_check edit-paths` (CTest `governance.edit_paths`). Legacy paths that do not write workspace songs remain:
 the `midigenesis` command line with `.mgproj` files, the in-memory MCP sessions of the stdio tool server, and the older

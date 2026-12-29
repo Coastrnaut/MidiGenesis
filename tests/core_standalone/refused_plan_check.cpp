@@ -208,7 +208,7 @@ MG_TEST_MAIN(refused_plan_check) {
         auto view = planner.attempt(refused).take();
         DurableSessionConfig cfg;
         cfg.branch = "main";
-        auto adopted = planner.adoptAndStart(refused, *view->draft, cfg, sessions, TaskActor::user());
+        auto adopted = planner.adoptAndStart(refused, *view->draft, cfg, sessions, TaskActor::user(), true);
         RP_CHECK(adopted.ok());
         RP_CHECK(!adopted.value().provenance.edited && adopted.value().provenance.personRepaired);
         auto pv = planner.provenanceOf(adopted.value().start.record.id).take();

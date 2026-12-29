@@ -60,6 +60,9 @@ struct ResumeReport {
     std::optional<ws::CheckpointId> checkpoint;
 };
 
+// MG-5313: could the session, its entries, tasks and requests be read to their end? For whatever lets a run with a model go on.
+Status sessionReadWhole(ws::WorkspaceStore& store, const ws::SessionId& session);
+
 class PauseControl {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -83,12 +86,13 @@ public:
     // admit() plus: refused while the task has an unresolved request (orch.pause.unknown_request).
     Status admitTask(const ws::TaskId& task);
     Result<ResumePlan> resumePlan(const ws::SessionId& session);
-    // Errors: orch.pause.not_permitted, orch.pause.running (nothing to resume), orch.session.closed, orch.session.*.
-    Result<ResumeReport> resume(const ws::SessionId& session, const TaskActor& actor);
+    // Errors: orch.pause.not_permitted, orch.pause.running (nothing to resume), orch.session.closed, orch.session.*. MG-5313: and
+    // ws.store.part_read before anything is written, unless the run is known to use no model.
+    Result<ResumeReport> resume(const ws::SessionId& session, const TaskActor& actor, bool asksModel = true);
 
 private:
     ws::UtcTime now() const;
-    Result<bool> pending(const ws::SessionId& session);
+    Result<bool> pending(const ws::SessionId& session, Status* whole = nullptr);  // `whole`: StoreReader::whole of the reader that it used
     Status appendEvent(const ws::SessionId& session, const char* kind, const std::string& payload);
     ws::WorkspaceService* song_;
     SessionService* sessions_;

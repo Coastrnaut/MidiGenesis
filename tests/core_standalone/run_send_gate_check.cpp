@@ -140,12 +140,12 @@ std::string storedStatuses() {
     SG_CHECK(w.ok && w.status() == "ok");
     SG_CHECK(w.controls->start(w.sid, user).ok() && w.status() == "ok");
     SG_CHECK(w.controls->pause(w.sid, user).ok() && w.status() == "orch.pause.paused");
-    SG_CHECK(w.controls->resume(w.sid, user).ok() && w.status() == "ok");
+    SG_CHECK(w.controls->resume(w.sid, user, true).ok() && w.status() == "ok");
     // A pause that waits for a running task counts too.
     SG_CHECK(mgtest::moveTask(*w.sessions, w.sid, "form@song", TaskState::Ready, TaskActor::systemActor()).ok());
     SG_CHECK(mgtest::moveTask(*w.sessions, w.sid, "form@song", TaskState::Running, TaskActor::systemActor()).ok());
     SG_CHECK(w.controls->pause(w.sid, user).ok() && w.status() == "orch.pause.pending");
-    SG_CHECK(w.controls->resume(w.sid, user).ok() && w.status() == "ok");
+    SG_CHECK(w.controls->resume(w.sid, user, true).ok() && w.status() == "ok");
     SG_CHECK(w.controls->cancel(w.sid, user).ok() && w.status() == "orch.cancel.cancelled");
 
     World other;
@@ -300,7 +300,7 @@ std::string storedPlace() {
     Model model;
     const auto ask = [&](const std::string& role) { return sendRecorded(runner(sessionRoleTask(w.sid)), role, model, req, {}); };
 
-    SG_CHECK(!sessionRoleTask(w.sid)(w.store, "music_theorist"));  // the song's plan has no task for this role
+    SG_CHECK(!sessionRoleTask(w.sid)(w.store, "music_theorist").value());  // the song's plan has no task for this role
     auto r = ask("music_theorist");
     SG_CHECK(!r.ok && r.failure.code == kNoPlaceCode && ai::failedBeforeSending(r.failure) && model.calls == 0);
     DurableRoleLoopConfig shut;  // the song file can't be opened
@@ -338,7 +338,7 @@ std::string storedPlace() {
     SG_CHECK(!w.controls->pause(own.value(), TaskActor::user()).ok());
     SG_CHECK(w.controls->noteRun(own.value(), TaskActor::user()).ok() && w.controls->pause(own.value(), TaskActor::user()).ok());
     SG_CHECK(w.sessions->load(own.value()).value().record.status == SessionStatus::Paused);
-    SG_CHECK(w.controls->resume(own.value(), TaskActor::user()).ok());
+    SG_CHECK(w.controls->resume(own.value(), TaskActor::user(), true).ok());
     SG_CHECK(w.controls->cancel(own.value(), TaskActor::user()).ok());
     SG_CHECK(!w.controls->noteRun(own.value(), TaskActor::user()).value().started);
     SG_CHECK(!ensureRoleTasks(w.store, own.value(), {"form_specialist"}).ok());

@@ -29,6 +29,7 @@ public:
     std::string hidden;
     Result<std::optional<WorkspaceRecord>> workspace() override { return in->workspace(); }
     Result<std::vector<BranchRecord>> branches() override { return in->branches(); }
+    Status whole() override { return in->whole(); }
     Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override {
         if (id.str() == hidden) return std::optional<RevisionRecord>{};
         return in->revision(id);

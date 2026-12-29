@@ -507,6 +507,8 @@ const Question kQuestions[] = {
     {"gui/mainwindow.cpp", "The AI is still working", "keep", Kind::Risky, "closeStudioDuringASend", "keep"},
     {"gui/mainwindow.cpp", "A recording isn't decided yet", "back", Kind::Risky, "test_close_asks_about_a_take::goBackKeepsTheTake", "back"},
     {"gui/mainwindow.cpp", "The AI's answer isn't saved", "back", Kind::Risky, "test_unsaved_answer_kept::closingAsks", "back"},
+    {"gui/mainwindow.cpp", "Start a new count", "No", Kind::Risky, "newCountOfTheComposeRecord"},  // MG-5309
+    {"gui/mainwindow.cpp", "Compose with Claude", "message", Kind::Message, ""},  // MG-5309: requests that were cut off; OK only
     {"gui/panels.cpp", "Delete composition", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/preference_feedback_panel.cpp", "Reset choices", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/private_marks_panel.cpp", "windowTitle()", "no", Kind::Risky, "source only: sends nothing by itself", "no"},
@@ -703,6 +705,7 @@ private slots:
     void consentOfARole();
     void cancelRun();
     void closeStudioDuringASend();
+    void newCountOfTheComposeRecord();
     void answerDuringTheClosingQuestion();
     void heldRejectKey_data();
     void heldRejectKey();
@@ -1927,6 +1930,35 @@ void TestSafeQuestions::listMatchesSource() {
              qPrintable(QStringLiteral("Question boxes of the program and the rows of kQuestions differ.\nAdd to kQuestions (the preset must be the "
                                        "answer that sends, allows, deletes and stops nothing; name the test that opens the box):\n%1\nRemove from kQuestions:\n%2")
                             .arg(rowsOf(unknown), rowsOf(gone))));
+}
+
+// MG-5309: the cost record of the songs without a song folder is damaged. Only Yes puts it aside and begins a new one; nothing is sent.
+void TestSafeQuestions::newCountOfTheComposeRecord() {
+    for (const Answer a : kAnswers) {
+        QTemporaryDir d;
+        const QString record = d.filePath("compose-calls/calls.sqlite");
+        QVERIFY(QDir(d.path()).mkpath("compose-calls"));
+        QFile f(record);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("damaged") == 7);
+        f.close();
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.credentialStore = std::make_shared<MemoryStore>();
+        o.credentialTarget = "MidiGenesis/test-mg4864-memory";
+        MainWindow w(o);
+        Person person(a, QStringLiteral("cost record for songs without a song folder"));
+        const QString said = w.startNewSongCount();
+        ONE_QUESTION(person, a);
+        if (a == Answer::Yes) QVERIFY2(said.startsWith("A new count of all your songs without a song folder "), qPrintable(said));
+        else QCOMPARE(said, QStringLiteral("Nothing was changed."));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll() == QByteArray("damaged"), a != Answer::Yes);
+        QCOMPARE(QDir(d.filePath("compose-calls")).entryList({"calls.sqlite.damaged-*"}, QDir::Files).size(), a == Answer::Yes ? 1 : 0);
+    }
 }
 
 // The window before a Claude Code send: Enter in a field sends nothing; Cancel is preset.

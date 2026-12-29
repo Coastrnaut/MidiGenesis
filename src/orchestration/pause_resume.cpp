@@ -60,8 +60,20 @@ Status PauseControl::appendEvent(const ws::SessionId& session, const char* kind,
     return tx.value()->commit();
 }
 
+Status sessionReadWhole(ws::WorkspaceStore& store, const ws::SessionId& session) {
+    auto reader = store.read();
+    if (!reader.ok()) return reader.error();
+    const auto view = loadSessionFrom(*reader.value(), session);
+    const auto entries = reader.value()->eventsFor(session.str());
+    const auto attempts = reader.value()->attemptsForSession(session);
+    if (auto s = reader.value()->whole(); !s.ok()) return s;  // first: a session that doesn't fit together often follows from it
+    if (!view.ok()) return view.error();
+    if (!entries.ok()) return entries.error();
+    return attempts.ok() ? okStatus() : Status(attempts.error());
+}
+
 // A pause is pending when the newest of (requested, settled, resumed) is a request.
-Result<bool> PauseControl::pending(const ws::SessionId& session) {
+Result<bool> PauseControl::pending(const ws::SessionId& session, Status* whole) {
     auto reader = song_->store().read();
     if (!reader.ok()) return reader.error();
     auto evs = reader.value()->eventsFor(session.str());
@@ -71,6 +83,7 @@ Result<bool> PauseControl::pending(const ws::SessionId& session) {
         if (e.kind == kPauseRequestedEvent) p = true;
         if (e.kind == kPauseSettledEvent || e.kind == kResumedEvent) p = false;
     }
+    if (whole) *whole = reader.value()->whole();
     return p;
 }
 
@@ -185,10 +198,11 @@ Status PauseControl::admit(const ws::SessionId& session) {
     const ws::SessionStatus status = view.value().record.status;
     if (closedStatus(status)) return fail("orch.session.closed", "the session is closed");
     if (pausedStatus(status)) return fail("orch.pause.paused", "the session is " + std::string(ws::sessionStatusName(status)));
-    auto p = pending(session);
+    Status whole = okStatus();
+    auto p = pending(session, &whole);
     if (!p.ok()) return p.error();
     if (p.value()) return fail("orch.pause.pending", "a pause is pending; nothing new starts");
-    return okStatus();
+    return whole;  // MG-5313
 }
 
 Status PauseControl::checkTransition(const ws::TaskId& task, TaskState to) {
@@ -254,7 +268,8 @@ Status PauseControl::admitTask(const ws::TaskId& task) {
     for (const auto& a : attempts.value())
         if (a.task == task && (a.state == ws::DispatchState::Dispatched || a.state == ws::DispatchState::Uncertain))
             return fail("orch.pause.unknown_request", "a request of this task has an unknown outcome; the person decides first");
-    return okStatus();
+    (void)reader.value()->attempts(std::nullopt, 100000);  // MG-5313: the list from which the decisions above come
+    return reader.value()->whole();
 }
 
 Result<ResumePlan> PauseControl::resumePlan(const ws::SessionId& session) {
@@ -284,13 +299,15 @@ Result<ResumePlan> PauseControl::resumePlan(const ws::SessionId& session) {
     return plan;
 }
 
-Result<ResumeReport> PauseControl::resume(const ws::SessionId& session, const TaskActor& actor) {
+Result<ResumeReport> PauseControl::resume(const ws::SessionId& session, const TaskActor& actor, bool asksModel) {
     if (actor.kind != TaskActorKind::User) return fail("orch.pause.not_permitted", "only the person resumes a session");
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is read-only");
     auto view = sessions_->load(session);
     if (!view.ok()) return view.error();
     const ws::SessionStatus status = view.value().record.status;
     if (closedStatus(status)) return fail("orch.session.closed", "the session is closed");
+    if (asksModel)
+        if (auto s = sessionReadWhole(song_->store(), session); !s.ok()) return s.error();
     auto p = pending(session);
     if (!p.ok()) return p.error();
     if (!pausedStatus(status) && !p.value()) return fail("orch.pause.running", "the session is running; there is nothing to resume");

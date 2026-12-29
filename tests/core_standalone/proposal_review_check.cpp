@@ -189,7 +189,7 @@ int brief() {
     SessionService sessions(song.store(), ids, r6pb::StepClock{});
     DurableSessionConfig cfg;
     cfg.branch = "main";
-    auto adopted = planner.adoptAndStart(out.value().attempt, out.value().draft, std::vector<std::string>{"tempo"}, cfg, sessions, TaskActor::user());
+    auto adopted = planner.adoptAndStart(out.value().attempt, out.value().draft, std::vector<std::string>{"tempo"}, cfg, sessions, TaskActor::user(), true);
     CHECK(adopted.ok());
     auto view = planner.attempt(out.value().attempt).take();
     CHECK(view && view->planValueDecisions.size() == 2);

@@ -89,7 +89,7 @@ MG_TEST_MAIN(ai_song_flow_check) {
     orch::SessionService sessions(song.store(), ids, StepClock{});
     orch::DurableSessionConfig cfg;
     cfg.branch = "main";
-    auto adopted = planner.adoptAndStart(proposed.value().attempt, proposed.value().draft, cfg, sessions, orch::TaskActor::user());
+    auto adopted = planner.adoptAndStart(proposed.value().attempt, proposed.value().draft, cfg, sessions, orch::TaskActor::user(), true);
     AF_CHECK(adopted.ok());
     auto s5 = flowSnapshot(song, "main").take();
     AF_CHECK(s5.step == AiFlowStep::Generate && s5.latest->adoptedPlan);

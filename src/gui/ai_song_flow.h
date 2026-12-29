@@ -72,7 +72,10 @@ public:
     AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent = nullptr);
     ~AiSongFlow() override;
 
-    void setProviderSource(ProviderSource f) { provider_ = std::move(f); }
+    void setProviderSource(ProviderSource f) { provider_ = std::move(f); connected_ = {}; }
+    // MG-5313: is a model connected? Asked at each refresh, so it asks the person nothing and counts nothing. Without it: yes, when there is a
+    // provider source.
+    void setConnectedSource(std::function<bool()> f) { connected_ = std::move(f); }
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
     // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
     void setLayersControl(std::function<void(int)> write, std::function<QString(int)> limits) {
@@ -204,12 +207,16 @@ private:
     void refreshAdoptedPlan(bool showPlan);  // MG-3775
     std::optional<orch::CompositionBrief> leadBriefFor(const std::vector<std::string>& roles) const;
     // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
-    bool startRun(const orch::PlanAdoption& adopted, const QString& mgl, const std::vector<std::string>& roles,
+    Connection connectionFor(const std::string& planSource);  // may ask for consent; empty for a plan that was made offline
+    bool startRun(const orch::PlanAdoption& adopted, const Connection& connection, const QString& mgl, const std::vector<std::string>& roles,
                   std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst = false);
 
     StudioDocument* doc_;
     ComposerSessionService* composer_;
     ProviderSource provider_;
+    std::function<bool()> connected_;
+    QString notOfferedText() const;
+    std::string unreadCode_;  // MG-5313: why Start generation isn't offered although nobody can tell whether the plan's generation has run
     BriefSource brief_;
     QString settingsFile_;  // MG-4149
     std::function<void(int)> writeLayers_;

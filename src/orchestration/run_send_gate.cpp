@@ -31,7 +31,8 @@ Status storedRunStatus(ws::WorkspaceStore& store, const ws::SessionId& session) 
         case ws::SessionStatus::Paused: return Status::fail("orch.pause.paused", "the session is paused");
         case ws::SessionStatus::Active: break;
     }
-    return pausing ? Status::fail("orch.pause.pending", "a pause is pending") : okStatus();
+    if (pausing) return Status::fail("orch.pause.pending", "a pause is pending");
+    return reader.value()->whole();  // MG-5313: a cancel or a pause may stand in the part that wasn't read
 }
 
 bool runMayWait(const Error& e) {

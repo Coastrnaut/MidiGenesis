@@ -144,16 +144,19 @@ Result<AutonomyStart> AutonomousMode::start(const ws::SessionId& session, const 
     return st;
 }
 
-Result<AutonomyUsage> AutonomousMode::usage(const ws::SessionId& session) {
+Result<AutonomyUsage> AutonomousMode::usage(const ws::SessionId& session, Status* whole) {
     auto reader = song_->store().read();
     if (!reader.ok()) return reader.error();
     auto st = autoStateOf(*reader.value(), session);
     if (!st.ok()) return st.error();
     auto attempts = reader.value()->attemptsForSession(session);
     if (!attempts.ok()) return attempts.error();
+    if (whole) *whole = reader.value()->whole();
     reader.value().reset();  // one open read at a time: release it before the journal reads
-    auto budget = journal_->budgetUsage(session);
+    Status counted = okStatus();
+    auto budget = journal_->budgetUsage(session, &counted);
     if (!budget.ok()) return budget.error();
+    if (whole && whole->ok()) *whole = counted;
     AutonomyUsage u;
     u.requests = static_cast<std::int64_t>(attempts.value().size());
     u.countedMicros = budget.value().countedMicros;
@@ -170,19 +173,26 @@ Result<AutonomyUsage> AutonomousMode::admit(const ws::SessionId& session, std::i
     if (status != ws::SessionStatus::Active)
         return fail("orch.session.paused", "the session is " + std::string(ws::sessionStatusName(status)) + "; no request is admitted");
     AutoState st;
+    Status whole = okStatus();
     {
         auto reader = song_->store().read();
         if (!reader.ok()) return reader.error();
         auto s = autoStateOf(*reader.value(), session);
         if (!s.ok()) return s.error();
+        whole = reader.value()->whole();
         st = std::move(s).take();
     }
+    if (!whole.ok() && !st.start) return whole.error();
     if (!st.start) return fail("orch.auto.not_started", "the person has not started this autonomous session");
-    auto u = usage(session);
+    Status counted = okStatus();
+    auto u = usage(session, &counted);
     if (!u.ok()) return u.error();
     AutonomyUsage usage = u.value();
     if (usage.stopped != AutonomyStop::None)
         return fail("orch.auto.limit", "the " + std::string(autonomyStopName(usage.stopped)) + " limit was reached; start again with new limits");
+    // MG-5313: tighter limits or more requests may stand in the part that can't be read
+    if (!whole.ok()) return whole.error();
+    if (!counted.ok()) return counted.error();
     const AutonomyLimits& l = st.start->limits;
     AutonomyStop reason = AutonomyStop::None;
     if (pendingRequests < 0 || usage.requests + pendingRequests + 1 > l.maxRequests)
@@ -230,6 +240,8 @@ Status AutonomousMode::checkTransition(const ws::TaskId& task, TaskState to) {
     if (!reader.ok()) return reader.error();
     auto st = autoStateOf(*reader.value(), *session);
     if (!st.ok()) return st.error();
+    if (auto r = currentStop(st.value()); r == AutonomyStop::None)
+        if (auto s = reader.value()->whole(); !s.ok()) return s.error();  // MG-5313
     if (!st.value().start) return fail("orch.auto.not_started", "the person has not started this autonomous session");
     if (st.value().start->planDigest != planDigest(view.value().graph))
         return fail("orch.auto.not_started", "the plan changed since the start; start again");
@@ -248,15 +260,19 @@ Result<StagingResult> AutonomousMode::stage(const ws::SessionId& session, std::s
     auto view = autonomous(session);
     if (!view.ok()) return view.error();
     AutoState st;
+    bool whole = true;
     {
         auto reader = song_->store().read();
         if (!reader.ok()) return reader.error();
         auto s = autoStateOf(*reader.value(), session);
         if (!s.ok()) return s.error();
+        whole = reader.value()->whole().ok();
         st = std::move(s).take();
     }
+    // MG-5313: first, because the start itself may stand in the part that can't be read. The change has arrived; it is kept and waits.
+    if (!whole) return stageOnDraft(*song_, *sessions_, *ids_, now(), view.value(), candidateRecordHash, kRecordsUnreadCause, "auto");
     if (!st.start) return fail("orch.auto.not_started", "the person has not started this autonomous session");
-    const bool holdAll = st.start->policy == AcceptancePolicy::HoldAll;
+    const std::string_view holdAll = st.start->policy == AcceptancePolicy::HoldAll ? kHoldAllCause : std::string_view{};
     auto r = stageOnDraft(*song_, *sessions_, *ids_, now(), view.value(), candidateRecordHash, holdAll, "auto");
     if (!r.ok()) return r;
     if (r.value().outcome == StagingOutcome::Staged) {

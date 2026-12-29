@@ -242,7 +242,7 @@ Parity libraryFlow(const std::string& projectName, const std::string& briefFile)
     mg::orch::DurableSessionConfig cfg;
     cfg.branch = draft;
     cfg.brief = b->prompt;
-    if (!planner.adoptAndStart(out->attempt, reviewed, cfg, sessions, mg::orch::TaskActor::user()).ok()) return p;
+    if (!planner.adoptAndStart(out->attempt, reviewed, cfg, sessions, mg::orch::TaskActor::user(), false).ok()) return p;
     auto bridge = DocumentBridge::attach(svc.value(), draft);
     if (!bridge.ok()) return p;
     CompileRequest req;
@@ -337,7 +337,7 @@ void flowMode() {
                 cfg.mode = SessionMode::Guided;
                 for (const auto& b : branchNames(name))
                     if (b.rfind("song-", 0) == 0) cfg.branch = b;
-                auto adopted = planner.adoptAndStart(all->front().attempt, *all->front().draft, cfg, sessions, mg::orch::TaskActor::user());
+                auto adopted = planner.adoptAndStart(all->front().attempt, *all->front().draft, cfg, sessions, mg::orch::TaskActor::user(), false);
                 EXPECT(adopted.ok(), "MG-4871: approved outside the command's own record");
             }
             auto r = run(create(name, brief("01"), "generate", {"--resume"}));
@@ -347,7 +347,7 @@ void flowMode() {
             auto again = run(create(name, brief("01"), "generate", {"--resume"}));
             EXPECT(again.code == 0 && !again.result().contains("note") && sessions.list()->size() == 1, "MG-4871: a repeated call starts nothing: " + describe(again));
             // Outside reading S3: the song is made, so the studio must not offer to start this plan's generation.
-            const auto ran = planner.resumeApproved(all.ok() && !all->empty() ? all->front().attempt : std::string(), sessions);
+            const auto ran = planner.resumeApproved(all.ok() && !all->empty() ? all->front().attempt : std::string(), sessions, false);
             EXPECT(!ran.ok() && ran.error().code == "orch.llmplan.has_run", "MG-4871: a generation by the command counts as this plan's run");
         }
     }

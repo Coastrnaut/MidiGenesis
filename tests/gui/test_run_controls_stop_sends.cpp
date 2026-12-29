@@ -1281,14 +1281,14 @@ void TestRunControlsStopSends::switchedOffWorkHasAPlace() {
         s.paid = s.lessWork = true;
         const auto sid = s.newSession();
         QVERIFY(sid);
-        for (const auto& role : without) QVERIFY2(!orch::sessionRoleTask(*sid)(s.store().store(), role), role.c_str());
+        for (const auto& role : without) QVERIFY2(!orch::sessionRoleTask(*sid)(s.store().store(), role).value(), role.c_str());
         QVERIFY2(startMixedRun(s, std::make_shared<CountingMock>(), *sid), qPrintable(s.run()->statusText()));
         ENDS(s);
         whole = s.mock->requests.load();
         QVERIFY(whole > 4);
         QCOMPARE(s.recorded(*sid), whole);
         for (const auto& role : without) {
-            const auto task = orch::sessionRoleTask(*sid)(s.store().store(), role);
+            const auto task = orch::sessionRoleTask(*sid)(s.store().store(), role).value();
             QVERIFY2(task, role.c_str());
             auto r = std::move(s.store().store().read()).take();
             const auto events = r->eventsFor(task->str()).value();
@@ -1478,7 +1478,7 @@ void TestRunControlsStopSends::everyPaidAnswerHasAPlace() {
     const auto kept = *s.run()->runSession();
     const int first = s.mock->requests.load();
     QCOMPARE(s.recorded(kept), first);
-    QVERIFY(orch::sessionRoleTask(kept)(s.store().store(), "music_theorist").has_value());
+    QVERIFY(orch::sessionRoleTask(kept)(s.store().store(), "music_theorist").value().has_value());
     run();  // again: the same session keeps it, beside the first answers
     if (QTest::currentTestFailed()) return;
     QVERIFY(*s.run()->runSession() == kept);

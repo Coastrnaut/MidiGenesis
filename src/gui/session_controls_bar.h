@@ -81,7 +81,8 @@ signals:
 
 private:
     void showState(const mg::orch::SessionControlState& s);
-    bool finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done);
+    // `unread`: the ending of a refusal because the records can be read only in part (MG-5313).
+    bool finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done, const QString& unread = {});
     void setStatus(const QString& text);
     // MG-4749
     void runUpdated();
