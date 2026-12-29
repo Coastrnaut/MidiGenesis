@@ -1577,6 +1577,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (opt.onStopComing) opt.onStopComing(why);
     };
     std::string alsoShowed;  // MG-5006: what other songs showed after the run had stopped
+    std::string gateAlso;    // the part of it that belongs behind gateMessage
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     std::int64_t lastEnded = 0;  // MG-4573 (ruling 356): the end of this runner's last song that really ended (under m)
     int ownWaitGoing = 0;  // MG-4573 (ruling 327): the songs going when the gate chose to wait for one of them (under m)
@@ -2729,8 +2730,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (batchFault && halt == "stopped" && !faultOwn) {
                 const std::string also = "; cell " + std::to_string(cell->number) + " also showed: " + resp.failure.message;
                 alsoShowed += also;
-                if (haltMessage == gateMessage) gateMessage += also;  // MG-4810: the songs sent before are still put in
-                haltMessage += also;
+                if (haltMessage == gateMessage) gateAlso += also;  // said once the songs sent before have been put in (MG-4810)
+                else haltMessage += also;
             }
             const std::string keptHalt = halt, keptCode = haltCode, keptMessage = haltMessage;
             if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause") || unsavedOwn || faultOwn)) {
@@ -2885,7 +2886,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         for (int i = 0; i < n; ++i) threads.emplace_back(worker);
         for (auto& t : threads) t.join();
         // MG-4810: a song still going at the halt may yet turn out not to have left. Another song's own reason keeps its words.
-        if (!halt.empty() && haltMessage == gateMessage) haltMessage = withSongsSent(haltMessage, opt.songsSentBefore + res.songsSent);
+        if (!halt.empty() && haltMessage == gateMessage) haltMessage = withSongsSent(haltMessage, opt.songsSentBefore + res.songsSent) + gateAlso;
     };
 
     // MG-3910: waits until usage is under both limits. True: go on with the unsent cells. False: halt says why not. Only
