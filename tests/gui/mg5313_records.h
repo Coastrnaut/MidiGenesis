@@ -129,14 +129,16 @@ private:
             if (!putBack()) return;
         }
     }
-    // A change by another program makes an open song look at the file again.
+    // A change by another program makes an open song look at the file again. A row that gets the value it has isn't written, so the title
+    // changes and changes back.
     bool write(const QByteArray& page) {
         QFile f(database(song_));
         if (!f.open(QIODevice::ReadWrite) || !f.seek(at_) || f.write(page) != page.size()) return false;
         f.close();
-        bool ok = false;
-        sql(song_, QStringLiteral("UPDATE workspace SET title = title"), &ok);
-        return ok;
+        bool there = false, back = false;
+        sql(song_, QStringLiteral("UPDATE workspace SET title = title || 'x'"), &there);
+        sql(song_, QStringLiteral("UPDATE workspace SET title = substr(title, 1, length(title) - 1)"), &back);
+        return there && back;
     }
     QString song_;
     qint64 at_ = -1;
