@@ -30,8 +30,19 @@ std::string replaceLongRuns(std::string_view text, int* count);
 
 // The ten free-text passes (JSON credential fields, sk-ant-, third-party keys, Bearer, api-key forms, e-mail, file
 // URL, UNC, drive, home and absolute Unix paths), in that order; one count per replacement (passes 1-5: secrets,
-// 6: emails, 7-10: paths).
-std::string redactPatterns(std::string_view text, RedactionReport& report);
+// 6: emails, 7-10: paths). `ownTexts`: texts of the program that look like a network path; the UNC pass leaves each whole
+// occurrence alone (MG-5320 FR-004).
+std::string redactPatterns(std::string_view text, RedactionReport& report, const std::vector<std::string>* ownTexts = nullptr);
+
+// MG-5320: a text may be JSON, or JSON inside JSON, where a line break is written \n, a control character \u0001 and a quote mark \".
+// True when such an escape (\n \t \r \b \f or \u with four hex digits) ends directly before i: a word or a value can begin at i.
+bool escapeEndsAt(std::string_view s, std::size_t i);
+// Where the replacement of a value found at `from` begins: a value whose first letter can be read as the letter of an escape
+// (\nina), or which begins with '/', takes the backslashes directly before it along, so that no half of an escape stays. Never
+// before `low`.
+std::size_t replacementStart(std::string_view s, std::size_t from, std::size_t low);
+// The start of the server name `\\\\server` that ends directly before `end`, else `end`. Never before `low`.
+std::size_t serverNameStart(std::string_view s, std::size_t end, std::size_t low);
 
 // Key masking of the Claude connection flow (Connect: redactKey) and the credential store's error details
 // (Credential: redactSecrets). Each non-empty value and every registered session secret becomes the marker

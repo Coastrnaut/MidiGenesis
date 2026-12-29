@@ -314,6 +314,12 @@ void TestAiConnectionE2e::nothingContactedBeforeAcceptance() {
 }
 
 void TestAiConnectionE2e::claudeJourney() {
+    // MG-5320: a made-up user name in place of the computer's, put back at the end of the journey.
+    struct UserName {
+        QByteArray old = qgetenv("USERNAME");
+        UserName() { qputenv("USERNAME", "Greta"); }
+        ~UserName() { old.isNull() ? qunsetenv("USERNAME") : qputenv("USERNAME", old); }
+    } userName;
     QTemporaryDir d;
     auto store = std::make_shared<MemoryStore>();
     MockHttpServer noLocal;  // MOCK loopback port without any model server behind it (404 everywhere)
@@ -450,6 +456,14 @@ void TestAiConnectionE2e::claudeJourney() {
     QCOMPARE(rep.value().requests, std::int64_t(1));
     QVERIFY(rep.value().roleResults.empty());
 
+    // MG-5320 (SC-004): two lines of the person, the user name at the start of the second; it is nowhere in what was sent.
+    call.payload = R"({"schema":"test","text":"softer\nGreta likes it so"})";
+    (void)conn->contextReply(call);
+    QCOMPARE(adapter->calls(), before + 2);
+    const std::string sentText = adapter->requests().back().turns.back().text;
+    QVERIFY2(sentText.find("softer\\n[personal] likes it so") != std::string::npos, sentText.c_str());
+    QVERIFY2(!QString::fromStdString(sentText).contains("greta", Qt::CaseInsensitive), sentText.c_str());
+
     // MG-590 Retry and MG-591 Test key run the MG-587 key check (MOCK models list), never a resend.
     auto checked = conn->claudeChecker()();
     QVERIFY2(checked.ok, checked.failure.message.c_str());
@@ -458,7 +472,7 @@ void TestAiConnectionE2e::claudeJourney() {
     QVERIFY2(tested.ok, qPrintable(tested.message));
     QCOMPARE(tested.code, QString("key.valid"));
     QCOMPARE(models->calls.load(), 3);
-    QCOMPARE(adapter->calls(), before + 1);
+    QCOMPARE(adapter->calls(), before + 2);
     qInfo("claude journey (MOCK models list, MOCK adapter behind the real chain): connected newest mock Opus, plan through %s, approved, "
           "generated; network requests to Claude: 0",
           qt::entryPointName(qt::ProviderEntryPoint::StudioComposeClaude).c_str());
