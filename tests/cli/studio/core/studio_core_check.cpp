@@ -241,6 +241,7 @@ int modeExitCodes(const std::string& song, const fs::path& scratch) {
         CHECK_MSG(st::exitCodeFor(code) == row.exit, code);
         CHECK(st::inExitTable(row.exit));
     }
+    CHECK(st::exitCodeFor("studio.song.attempts_failed") == st::exitCodeFor("studio.song.plan"));  // MG-5330
     // Workspace codes keep the numbers midigenesis_ws always gave them (golden list).
     const std::map<std::string, int> golden = {
         {"ws.service.stale", 7}, {"ws.cli.in_use", 7}, {"ws.store.busy", 7},     {"ws.import.not_empty", 7}, {"ws.cli.usage", 2},
