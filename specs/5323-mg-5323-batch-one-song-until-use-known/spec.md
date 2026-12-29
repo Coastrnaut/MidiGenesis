@@ -163,8 +163,8 @@ TEST      test_factory_first_song_alone (new), gate tier, offscreen
 
 ### Functional Requirements
 
-- **FR-001**: While the use of one song isn't known (FR-002), a batch on a subscription MUST start a song only (exception: FR-005)
-  when no other song of the batch is being made. Otherwise the song waits until the songs under way have ended and their usage has been read; then every check
+- **FR-001**: While the use of one song isn't known (FR-002), a batch on a subscription MUST start a song only when no other song of the batch is
+  being made; FR-005 names the one exception. Otherwise the song waits until the songs under way have ended and their usage has been read; then every check
   before a send is made again, with a new reading. Every waiting job makes these checks again each time a song under way ends, because that song can make the use known. A song that is
   booked already never waits for another one: it isn't sent, its booking is taken back once, it stays to be sent, and the batch pauses with
   `factory.usage_headroom_five_hour`; the message says that the next start sends it. When its attempt folder can't be removed or the log can't be written, the attempt
@@ -204,7 +204,7 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
 |---|---|---|
 | FR-001, SC-001 | `cli.factory_first_song_alone`, gate: no `--jobs`, 89%, 4 points, then 93%: one attempt folder | today: up to 7 songs are sent |
 | FR-001 | `core.factory_first_song_alone`, gate: default jobs, a held first song: one send while it is held | today: 3 sends |
-| FR-001, a booked song | `core.factory_held` ("MG-5323 booked, use unknown"): song 2 is booked on a weekly-only reading and waits for the lock, then the five-hour figure comes: 0 sends for it, one refusal, the booking back once, paused with the reason; the next start sends it once; with "wait for the reset" the same batch does | today: song 2 is sent beside song 1; with the refusal alone: the next start doesn't send it |
+| FR-001, a booked song | `core.factory_held` ("MG-5323 booked, use unknown"): song 1 showed no five-hour figure, song 3 is booked beside song 2 and waits for the lock, then the figure comes: 0 sends for it, one refusal, the booking back once, paused with the reason; the next start sends it once; with "wait for the reset" the same batch does | today: song 3 is sent beside song 2; with the refusal alone: the next start doesn't send it |
 | FR-002 | `core.factory_first_song_alone`: the first song fails, is cut off, times out, takes no whole second, shows no rise: the second goes alone, the third still waits; a full song: side by side | today: side by side |
 | FR-002 | the same: planned use; a folder with a finished song: side by side at once | plant: the plan's number not asked |
 | FR-003 | `cli.factory_first_song_alone`: after the first song, 10%: the others overlap | plant: always one at a time |
