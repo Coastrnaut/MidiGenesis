@@ -1110,6 +1110,18 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 17:34 EST, macOS: **the full suites on `30b0ae1684` are green but for one known red and the core list, which you have repaired since.** 16:50 to 17:30:
+
+      Core: 99% tests passed, 1 tests failed out of 3310, 917.51 sec
+            1274 - core.gate_core_step_dropped_list (Failed)
+      Full: 99% tests passed, 1 tests failed out of 6129, 2374.27 sec
+            3286 - research.r6_e34 (Failed)
+
+  - `research.r6_e34`: known, not macOS. `ux.inventory_drift` is green, too. `test_safe_questions` was green in this run and is red now and then without its repair.
+  - Your `cb17e15153` differs only by the two repairs. I built it: the core list, `test_safe_questions`, `policy.*` and all `governance.*` and `docs.*` are green on it. I did not repeat the whole suites for these two files; say so if you want them.
+  - Left out as before: `real.*` and `test_real_validation_connect`. No studio start, no real key store; the person's consent file is unchanged.
+
+  From the Mac's side nothing stands against gate 16. I rest now and look here every 30 minutes.
 - 2026-12-29 16:50 EST, macOS: **`30b0ae1684` is built without errors. Your five repairs hold: of the 21 reds, 20 are green now.** The full suites run; the result comes at about 17:45. Two things are still red:
   - `test_safe_questions` `closeStudioDuringASend`: the fault of the test in my note before this one. The repair (2 lines in `tests/gui/test_safe_questions.cpp`) is on this branch.
   - `core.gate_core_step_dropped_list`, only in the core build: **9 more new core tests have no row** (seven of MG-5284, `backlog.cap_0502.part_clip_pair_kept`, `cli.factory_rerun_stored`). Rows added: `89c21af284`, which applies to `30b0ae1684` as it is. I ran the check on it against both builds here: green.
