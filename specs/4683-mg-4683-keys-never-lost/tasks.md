@@ -13,7 +13,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 [P] Add `CredentialStore::holds` for the Windows, Secret Service and Keychain stores in include/midigenesis/qt/credentials.h, src/qt/credentials.cpp, src/qt/credentials_secret_service.cpp and src/qt/credentials_keychain.cpp: true, false for "not found", a fault for anything else; test in tests/qt/key_custody_recovery_check.cpp
+- [x] T002 (`closeout/converge-4683.md` "Tasks and boxes", outside reader at 2294b190e9: `holds` in all three stores with its case `onlyNotFoundMeansNothingIsStored` in tests/qt/key_custody_recovery_check.cpp, re-read at 2294b190e9; backlog.cap_0014.ac01_keyring_unavailable_no_canary Passed in gate 14, MG-1807 run 20261228T230637Z) [P] Add `CredentialStore::holds` for the Windows, Secret Service and Keychain stores in include/midigenesis/qt/credentials.h, src/qt/credentials.cpp, src/qt/credentials_secret_service.cpp and src/qt/credentials_keychain.cpp: true, false for "not found", a fault for anything else; test in tests/qt/key_custody_recovery_check.cpp
 - [x] T003 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: `stored` answered in key_ring_vault.cpp and studio_host.cpp; backlog.mg_4683.store and .commands green in gate 14, MG-1807 run 20261228T230637Z) Answer `stored` in src/qt/key_ring_vault.cpp and in the three vaults of src/cli_ws/studio_host.cpp
 - [x] T004 [P] Map `keyring.store_unreadable` and `keyring.store_busy` to the input/output exit code in src/cli/studio/studio_core.cpp
 - [x] T005 [P] Let the vault double of tests/support/key_ring_writer.h refuse to answer, and report a fault although it stored or deleted
