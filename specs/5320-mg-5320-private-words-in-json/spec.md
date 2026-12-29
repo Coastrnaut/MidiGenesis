@@ -28,6 +28,18 @@ Second fault: a backslash inside a JSON text is written twice, so `"\"tab\\there
 
 Plain text (not JSON) is masked rightly in all these cases.
 
+## Clarifications
+
+### Session 2026-12-29
+
+Answered by the writer with the recommended default (reversible; the outside reader may object).
+
+- Q: Does the repair cover only personal words, or every private kind that goes out at the same place? → A: Every kind of the table. The cause is one and the same.
+- Q: Does the revise panel's box show the sent text as one line, or laid out for reading? → A: Exactly the characters that are sent. The box is named "Exact text a provider would receive".
+- Q: What happens to a request that was saved in the revise panel before this build? → A: It stays valid. Its stored fingerprint is taken before masking and doesn't change.
+- Q: When it isn't clear whether a backslash belongs to an escape or to a path, what wins? → A: Privacy. More is replaced, never less.
+- Q: Does the AI action window get a text preview in this feature? → A: No, it needs new words for the person; proposed to the lead as a new id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My name stays here, also at the start of a line (Priority: P1)
