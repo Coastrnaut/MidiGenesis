@@ -2168,6 +2168,7 @@ int cmdPartClip(const Args& a) {
               << " audio_frames=" << c.audio.frames() << "\n"
               << "midi: " << files.value().midi << "\n"
               << "wav: " << files.value().wav << "\n";
+    for (const auto& s : files.value().left) std::cout << "note: " << s << "\n";  // MG-3922: from an export that was cut off
     return 0;
 }
 
