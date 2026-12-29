@@ -372,7 +372,7 @@ std::vector<NamePattern> namePatterns(const std::vector<TrackAlias>& aliases, bo
     return out;
 }
 
-std::string replacePatterns(std::string_view in, const std::vector<NamePattern>& pats, int* count) {
+std::string replacePatterns(std::string_view in, const std::vector<NamePattern>& pats, bool restore, int* count) {
     if (pats.empty() || in.empty()) return std::string(in);
     const std::string lower = lowerAscii(in);
     std::string out;
@@ -389,10 +389,12 @@ std::string replacePatterns(std::string_view in, const std::vector<NamePattern>&
             break;
         }
         if (hit) {
-            // MG-5320: no half of an escape stays; a server name before it (\\server\nova) goes too, the path rule wouldn't know it any more.
-            std::size_t from = secretscan::replacementStart(in, i, last);
-            if (from < i) from = secretscan::serverNameStart(in, from, last);
-            out.resize(out.size() - (i - from));
+            // MG-5320: \nova can be read as the escape \n: it stays one, and what stands before it stays a word (\\server\nova).
+            const auto [from, escape] = secretscan::escapedStart(in, i, last);
+            if (escape && !restore) {
+                out.resize(out.size() - (i - from));
+                out += 'n';
+            }
             out += hit->to;
             i = last = i + hit->lowerFrom.size();
             if (count) ++*count;
@@ -412,7 +414,7 @@ Json replaceInJson(const Json& v, const std::vector<TrackAlias>& aliases, const 
                 if (count) ++*count;
                 return Json(restore ? a.name : a.alias);
             }
-        return Json(replacePatterns(s, pats, count));
+        return Json(replacePatterns(s, pats, restore, count));
     }
     if (v.isArray()) {
         Json out = Json::array();
@@ -474,7 +476,7 @@ std::vector<TrackAlias> effectiveTrackAliases(const std::vector<TrackAlias>& tra
 }
 
 std::string replaceTrackNames(std::string_view text, const std::vector<TrackAlias>& aliases, bool restore, int* count) {
-    return replacePatterns(text, namePatterns(aliases, restore), count);
+    return replacePatterns(text, namePatterns(aliases, restore), restore, count);
 }
 
 Json replaceTrackNamesInJson(const Json& value, const std::vector<TrackAlias>& aliases, bool restore, int* count) {

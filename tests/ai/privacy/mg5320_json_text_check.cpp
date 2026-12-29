@@ -23,7 +23,7 @@ void check(bool ok, const std::string& what) {
 }
 bool has(const std::string& s, const std::string& what) { return s.find(what) != std::string::npos; }
 
-const std::vector<TrackAlias> kTracks = {{"Velvet Lead", "lead 1"}, {"Nova", "pad 1"}};
+const std::vector<TrackAlias> kTracks = {{"Velvet Lead", "lead 1"}, {"Nova", "pad 1"}, {"trumpet solo", "brass 1"}};
 
 PrivacyPolicy policyFor(const std::string& person) {
     PrivacyPolicy p;
@@ -156,7 +156,13 @@ void rows() {
              {R"("DOMAIN\\nina")", R"("DOMAIN[personal]")", "Nina"},
              {R"("DOMAIN\\Greta")", R"("DOMAIN\\[personal]")", "Greta"},
              {R"("\nVelvet Lead")", R"("\nlead 1")", "Greta"},
-             {R"("x \\nova")", R"("x pad 1")", "Greta"},
+             {R"("x \\nova")", R"("x \\npad 1")", "Greta"},
+             {R"("Greta\\nova.mid")", R"("[personal]\\npad 1.mid")", "Greta"},
+             {R"("see Greta\\songs\\trumpet solo.mid")", R"("see [personal][path] 1.mid")", "Greta"},
+             {R"("\\\\quint\\songs\\nova.mid")", R"("[path] 1.mid")", "Greta"},
+             {R"("/quint/C:\\Users\\a")", R"("[path]")", "Greta"},
+             {R"("\nsk-qqqqqqqqqqqqqqqqqqqqqqqqqqqqfile:///home/quint/x")", R"("\n[secret][path]")", "Greta"},
+             {R"("\nsk-qqqqqqqqqqqqqqqqqqqqqqqqqqqq@quint.example.com")", R"("\n[email]")", "Greta"},
              {R"("\nmax_velocity")", R"("\nmax_velocity")", "Max"},
              {R"("\nmax_power")", R"("\n[personal]")", "max_power"},
              {R"("\nquint@example.com")", R"("\n[email]")", "Greta"},
@@ -192,19 +198,28 @@ void rows() {
         check(Json::parse(out).ok(), "the JSON can't be read: " + out);
         check(masked(out, r.person) == out, "a second masking changes it: " + out);
     }
-    // FR-005: a server's name stays masked when what follows it begins with the letter of an escape.
-    for (const std::string text : {"\\\\quint\\file:///x", "\\\\quint\\nova\\a", "\\\\quint\\n-listed-secret\\a"})
-        for (int depth = 0; depth < 3; ++depth) {
-            PrivacyPolicy p = policyFor("Greta");
-            p.secrets = {"n-listed-secret"};
+    // FR-005: what stands before a track name or a listed secret stays masked when that begins with the letter of an escape, and so does
+    // what is joined to a key or to a drive.
+    const std::string key = "s" + std::string("k-") + std::string(40, 'q');
+    for (const std::string text :
+         {std::string("\\\\quint\\file:///x"), std::string("\\\\quint\\nova\\a"), std::string("\\\\quint\\songs\\nova.mid"),
+          std::string("quint\\nova.mid"), std::string("see quint\\songs\\trumpet solo.mid"), std::string("\\\\quint\\n-listed-secret\\a"),
+          std::string("\\\\quint\\share\\n-listed-secret\\a"), std::string("quint\\n-listed-secret"), std::string("\\\\quint\\share\\/listed-slash/a"),
+          "\n" + key + "file:///home/quint/x", "\n" + key + "@quint.example.com", std::string("/quint/C:\\\\Users\\\\a")})
+        for (int depth = text.front() == '\n' ? 1 : 0; depth < 3; ++depth) {  // behind a real line break plain text is as it always was
+            PrivacyPolicy p = policyFor(text.front() == 'q' || text.front() == 's' ? "quint" : "Greta");  // the user's name, else a folder or server
+            p.secrets = {"n-listed-secret", "/listed-slash"};
             StructuredRequest r;
             r.model = "mock-model";
             r.songTracks = kTracks;
             r.turns = {{"user", wrapped(text, depth), {}, {}}};
             const std::string out = sanitizeRequest(r, p).turns.front().text;
             std::string inner;
-            check(!has(out, "quint") && unwrapped(out, depth, &inner), "a server's name before an escape letter: " + out);
+            check(!has(out, "quint") && !has(out, "listed") && unwrapped(out, depth, &inner), "a value beside another one goes out: " + out);
         }
+    // Only names that are taken out get the letter of an escape: a name put back into an answer keeps the backslash before it.
+    const std::string back = replaceTrackNames("songs\\brass 1.mid", kTracks, true);
+    check(back == "songs\\trumpet solo.mid", "a name put back into an answer: " + back);
     // JSON inside JSON, a name that begins with the letter of an escape: both levels can be read.
     for (const std::string text : {"x\nina y", "x \\nina y", "x\nnina y", "x nina\ny"}) {
         const std::string out = masked(wrapped(text, 2), "Nina");
