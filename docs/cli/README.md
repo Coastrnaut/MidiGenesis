@@ -828,8 +828,12 @@ song only, the batch goes on, and nothing is sent again by itself.
 This also counts when a line of the output cannot be read, or when the call ended early. When the line that names the login cannot
 be read, the login is unknown and the run stops (`cli.isolation_void`).
 
-Starting the run again goes on with the songs that were not sent; `factory rerun --cell N` sends the stopped one again and is
-paid again.
+Starting the run again goes on with the songs that were not sent; `factory rerun --cell N` sends the stopped one again, and you
+pay again.
+
+When the program ended between such an answer and the stop, the next start judges the stored output (`stream.jsonl`) by the same
+rules. It then stops once, before its first song, with the same message; an interleave asks all its runs before its first song.
+The stop belongs to one batch: a batch that runs in another program at the same time is not told.
 
 Only Claude Code's own error result counts; the same words in a song or an ordinary answer do not. The refused cell stays
 open: a later `factory run` sends the cells that were not sent, and only `factory rerun --cell N` sends the refused one again.
@@ -1100,7 +1104,8 @@ midigenesis_ws factory status --run DIR --attention [--stall-minutes 1..240] [--
 
 One runner works on a run folder at a time: `runner.lock` (process number, start time, host, heartbeat every 30 s) refuses
 a second runner (`factory.runner_busy`) until its holder is gone (process ended, or no heartbeat for 120 s); the takeover
-is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
+is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`), or `failed` when its
+stored output shows a wrong login or another fault that stops a batch (above); it is never
 resent, only `factory rerun --cell N` sends it again. Before a song's program starts, one line about the
 call goes into the run folder's `provider-calls.jsonl` (MG-1228, no text); when it can't be written, nothing is sent and the run stops
 (`factory.call_log_unwritable`). A valid reply gets a receipt (`reply-receipt.json`,

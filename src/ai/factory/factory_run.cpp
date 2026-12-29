@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <atomic>
 #include <ctime>
+#include <fstream>
 #include <limits>
 #include <map>
 #include <optional>
@@ -391,16 +392,46 @@ static std::string voidRuleWords(const std::string& rule) {
                                    : "";
 }
 
-// What the person can do after a stop of MG-5006.
+// What the person can do after a stop of MG-5006, in whole sentences.
 static std::string batchFaultAdvice(const std::string& code) {
-    if (code == "cli.isolation_void")
-        return "switch off in Claude Code what the message names (if it names no plugin, hook, server or tool, read stream.jsonl in that folder first)";
+    if (code == "cli.isolation_void") return "Switch off in Claude Code what is named above. If nothing is named, look in stream.jsonl in that folder.";
     if (code == "cli.api_key_source")
-        return "the answer may have been charged to the account of that API key, so look there; take the key out of Claude Code's settings and log in with "
-               "your subscription";
-    if (code == "cli.model_swap") return "check which models your login can use; another model is a new plan";
-    if (code == "cli.max_budget") return "this program sets no dollar budget, so look for one in Claude Code's settings";
-    return "read record.json in that folder";
+        return "This answer may have been charged to the account of the API key: check there. Remove the key from Claude Code's settings and log in with your "
+               "subscription.";
+    if (code == "cli.model_swap") return "Check which models your login can use. For another model, make a new plan.";
+    if (code == "cli.max_budget") return "This program sets no dollar budget: look for one in Claude Code's settings.";
+    return "Read record.json in that folder.";
+}
+
+static std::string asSentence(std::string s) {
+    while (!s.empty() && (s.back() == '.' || s.back() == ' ')) s.pop_back();
+    return s + ".";
+}
+
+// What one more song showed, to be put behind `before`.
+static std::string alsoShowedText(const std::string& before, int cell, const std::string& found) {
+    const std::string song = "ong " + std::to_string(cell) + " also showed: ";
+    return !before.empty() && before.back() == '.' ? " S" + song + asSentence(found) : "; s" + song + found;
+}
+
+std::string batchFaultRunCode(const std::string& code) { return batchFaultCode(code) ? "factory." + code.substr(4) : "factory.unknown_failure"; }
+
+std::string batchFaultMessage(const BatchFault& f) {
+    const std::string n = std::to_string(f.cell), song = "Song " + n + ": ", rerun = "`factory rerun --cell " + n + "`";
+    const std::string goOn = "start the run again: it sends the songs that are left. ";
+    if (!f.reached && !batchFaultCode(f.code)) {  // nothing was started: no answer, no payment
+        std::string found = asSentence(f.found);
+        found.pop_back();
+        return song + found + " (" + f.code + "). The batch stops, because the next song would meet the same. Nothing was sent for this song. Put right "
+                              "what the message says, then " + goOn + rerun + " sends this one.";
+    }
+    std::string files;
+    for (const auto& file : f.files) files += (files.empty() ? "" : ", ") + file;
+    return song + asSentence(f.found) +
+           (batchFaultCode(f.code) ? std::string(" The batch stops, because the next song would go the same way.") : " No rule knows this failure (" + f.code + "), so the batch stops.") +
+           (files.empty() ? " No text came; the attempt is in " + f.folder + ". " : " The text that came is in " + f.folder + " (" + files + "); it is not used as a song. ") +
+           batchFaultAdvice(f.code) + (f.keyToo && f.code == "cli.isolation_void" ? " It also used an API key. " + batchFaultAdvice("cli.api_key_source") : "") +
+           " Then " + goOn + rerun + " sends this one again, and you pay again.";
 }
 
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, bool reachedModel, bool stopNotReported) {
@@ -488,7 +519,111 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
     if (oneSongFailure(f.code)) return {"other", "failed", "", "read the record, then " + rerun};
     if (!reachedModel && !batchFaultCode(f.code)) return {"other", "failed", "stop", "nothing was sent for this song; put right what the message says, " + again};
-    return {"other", "failed", "stop", batchFaultAdvice(f.code) + ", " + again + (reachedModel ? " (a rerun is paid again)" : "")};
+    return {"other", "failed", "stop", batchFaultAdvice(f.code) + " Then start the run again: it sends the songs that are left. " + rerun + " sends this one again" +
+                                           (reachedModel ? ", and you pay again" : "")};
+}
+
+std::optional<BatchFault> storedStreamFault(const fs::path& runDir, int cell, int attempt) {
+    const fs::path dir = attemptDir(runDir, cell, attempt), file = dir / "stream.jsonl";
+    std::error_code ec;
+    if (!fs::exists(file, ec) && !ec) return std::nullopt;
+    BatchFault f;
+    f.cell = cell;
+    f.attempt = attempt;
+    f.folder = "cells/" + dir.parent_path().filename().generic_string() + "/" + dir.filename().generic_string();
+    std::string stream;
+    const auto size = fs::file_size(file, ec);
+    std::ifstream in(file, std::ios::binary);
+    if (!ec && in) {
+        stream.resize(static_cast<std::size_t>(std::min<std::uintmax_t>(size, kCliMaxStreamBytes)));
+        in.read(stream.data(), static_cast<std::streamsize>(stream.size()));
+        stream.resize(static_cast<std::size_t>(in.gcount()));
+    }
+    if (ec || !in.is_open() || in.bad()) {  // unknown is never taken for the subscription
+        f.code = "cli.isolation_void";
+        f.found = "Claude Code's output (stream.jsonl) can't be read, so nothing says which session and login it had";
+        StructuredResponse resp;
+        resp.failure = makeFailure(FailureKind::PolicyRefused, f.code, f.found);
+        f.nextAction = classify(resp, cell, false, true, false).nextAction;
+        return f;
+    }
+    const std::size_t lines = stream.rfind('\n') == std::string::npos ? 0 : stream.rfind('\n') + 1;
+    if (lines < stream.size() && !Json::parse(stream.substr(lines)).ok()) stream.resize(lines);  // the program ended while this line was written
+    if (stream.find_first_not_of(" \t\r\n") == std::string::npos) return std::nullopt;
+    const auto pin = loadJson(runDir / "run.json");
+    const std::string model = pin ? (*pin)["arm"]["model"].asString() : std::string();
+    CliExpectations expect;
+    (isCliModelAlias(model) ? expect.modelAlias : expect.model) = model;
+    CliStreamRecord seen = parseCliStream(stream, expect, false);
+    StructuredResponse& resp = seen.response;
+    if (resp.ok) return std::nullopt;
+    if (resp.failure.code == "cli.uncertain" && !seen.unknownErrorClass.empty())  // as the live answer
+        resp.failure = makeFailure(FailureKind::ServerError, "cli.unknown_error", resp.failure.message);
+    if (seen.safetyStop && !batchFaultCode(resp.failure.code)) return std::nullopt;
+    const Outcome oc = classify(resp, cell, false, true, false);
+    if (oc.cls != "other" || oc.runEffect != "stop") return std::nullopt;
+    f.code = resp.failure.code;
+    f.found = resp.failure.message;
+    f.keyToo = !seen.authSource.empty() && seen.authSource != "none";
+    f.nextAction = oc.nextAction;
+    const StreamFacts facts = streamFacts(stream);
+    for (std::size_t i = 0; i < facts.replies.size(); ++i)
+        if (!facts.replies[i].text.empty()) {
+            f.files.push_back("reply-" + std::to_string(i + 1) + ".txt");
+            f.texts.push_back(facts.replies[i].text);
+        }
+    return f;
+}
+
+// Has a run ended after this attempt? Its last message then named the fault. A runner that another one replaced told nobody.
+static bool runEndedAfter(const std::string& log, const BatchFault& f) {
+    std::size_t ended = log.rfind("\trunner_end\t");
+    while (ended != std::string::npos && log.substr(ended, log.find('\n', ended) - ended).find("factory.runner_superseded") != std::string::npos)
+        ended = ended == 0 ? std::string::npos : log.rfind("\trunner_end\t", ended - 1);
+    if (ended == std::string::npos) return false;
+    const std::size_t song = log.rfind("\t" + std::to_string(f.cell) + "\t" + std::to_string(f.attempt) + "\t");
+    return song == std::string::npos ? log.find("\tstop\t0\t0\tstopped\t" + batchFaultRunCode(f.code)) != std::string::npos : ended > song;
+}
+
+std::vector<BatchFault> untoldFaults(const fs::path& runDir) {
+    std::vector<BatchFault> out;
+    const auto cells = cellStates(runDir);
+    if (!cells.ok()) return out;
+    std::optional<std::string> log;
+    for (const auto& c : cells.value()) {
+        if (c.attempt == 0) continue;
+        const fs::path dir = attemptDir(runDir, c.number, c.attempt);
+        const auto rec = loadJson(dir / "record.json");
+        if (!rec || !rec->isObject()) continue;
+        std::optional<Json> outcome = rec;
+        if ((*rec)["state"].asString() == "sending") {
+            outcome = loadJson(dir / "recovery.json");
+            if (!outcome) {  // not recovered yet: no run can have told it
+                if (fs::exists(dir / kReplyReceiptFile) && replyReceiptMismatch(runDir, c.number, c.attempt, *rec).empty()) continue;
+                if (auto f = storedStreamFault(runDir, c.number, c.attempt)) out.push_back(std::move(*f));
+                continue;
+            }
+        }
+        const Json& o = *outcome;  // read only: [] on a changeable object would add keys
+        BatchFault f;
+        f.cell = c.number;
+        f.attempt = c.attempt;
+        f.code = o["code"].asString();
+        if (o["state"].asString() != "failed" || o["class"].asString() != "other" || f.code.empty() || oneSongFailure(f.code)) continue;
+        if (!log) {
+            auto text = platform::readLimited(runDir / "events.log", std::size_t{64} << 20);
+            log = text.ok() ? std::move(text).take() : std::string();
+        }
+        if (runEndedAfter(*log, f)) continue;
+        f.found = o["failure"]["message"].asString(f.code);
+        f.folder = "cells/" + dir.parent_path().filename().generic_string() + "/" + dir.filename().generic_string();
+        for (const auto& file : o["stopped_text"]["files"].asArray()) f.files.push_back(file.asString());
+        const std::string auth = o.contains("auth_source") ? o["auth_source"].asString() : o["send_identity"]["cell"]["stream"]["auth_source"].asString();
+        f.keyToo = !auth.empty() && auth != "none";
+        f.reached = !f.files.empty() || o["bench"]["reached_model"].asBool(true) || fs::exists(dir / "stream.jsonl");
+        out.push_back(std::move(f));
+    }
+    return out;
 }
 
 std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
@@ -1552,6 +1687,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     auto songs = toSend();  // once more: another runner may have started some of them before this one had the lock
     if (!songs.ok()) return R(songs.error());
     work = std::move(songs).take();
+    if (opt.faultsOnly) work.clear();
     for (const auto& [file, text] : missingTexts)  // MG-4833: the person approved these bytes; the song's folder names them again
         if (auto s = saveText(file, text); !s.ok()) return R(s.error());
     if (!work.empty() && !pin.value().contains("dialect"))  // MG-4210 FR-010: with the lock held, so of two runs only one can keep its dialect
@@ -1579,6 +1715,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
     std::string alsoShowed;  // MG-5006: what other songs showed after the run had stopped
     std::string gateAlso;    // the part of it that belongs behind gateMessage
+    // MG-5006: the program ended between such an answer and the stop. The run stops for it now, with the message of the live stop and before
+    // the first send. The runner_end line at the end says that it was told, so the next start goes on.
+    for (const BatchFault& f : untoldFaults(run)) {
+        if (halt.empty()) {
+            halt = "stopped"; haltCode = batchFaultRunCode(f.code);
+            haltMessage = batchFaultMessage(f);
+        } else {
+            haltMessage += alsoShowedText(haltMessage, f.cell, f.found);
+        }
+    }
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     std::int64_t lastEnded = 0;  // MG-4573 (ruling 356): the end of this runner's last song that really ended (under m)
     int ownWaitGoing = 0;  // MG-4573 (ruling 327): the songs going when the gate chose to wait for one of them (under m)
@@ -2367,7 +2513,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (oc.cls == "other" && oc.runEffect == "stop") {
                 std::lock_guard<std::mutex> lock(m);
                 if (halt.empty() || halt == "paused") {
-                    ownFaultCode = batchFaultCode(resp.failure.code) ? "factory." + resp.failure.code.substr(4) : "factory.unknown_failure";
+                    ownFaultCode = batchFaultRunCode(resp.failure.code);
                     halt = "stopped"; haltCode = ownFaultCode;
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message + "; the run stops";
                 }
@@ -2729,10 +2875,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const bool faultOwn = !ownFaultCode.empty() && halt == "stopped" && haltCode == ownFaultCode;
             // MG-5006: the run has stopped for another reason already; what this song showed is said too.
             if (batchFault && halt == "stopped" && !faultOwn) {
-                const std::string also = "; cell " + std::to_string(cell->number) + " also showed: " + resp.failure.message;
-                alsoShowed += also;
-                if (haltMessage == gateMessage) gateAlso += also;  // said once the songs sent before have been put in (MG-4810)
-                else haltMessage += also;
+                alsoShowed += alsoShowedText(".", cell->number, resp.failure.message);  // behind batchFaultMessage, which ends with a full stop
+                if (haltMessage == gateMessage)  // said once the songs sent before have been put in (MG-4810)
+                    gateAlso += alsoShowedText(gateAlso.empty() ? haltMessage : gateAlso, cell->number, resp.failure.message);
+                else haltMessage += alsoShowedText(haltMessage, cell->number, resp.failure.message);
             }
             const std::string keptHalt = halt, keptCode = haltCode, keptMessage = haltMessage;
             if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause") || unsavedOwn || faultOwn)) {
@@ -2754,7 +2900,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     halt = "paused"; haltCode = code;
                     haltMessage = at + "; the batch is paused and no further song was touched; start it again to go on with the songs that "
                                        "were not sent; this one is sent again only by factory rerun";
-                    if (keyToo) haltMessage += "; it also used an API key: " + batchFaultAdvice("cli.api_key_source");  // MG-5006 FR-006
+                    if (keyToo) haltMessage += ". It also used an API key. " + batchFaultAdvice("cli.api_key_source");  // MG-5006 FR-006
                 } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
                     halt = "paused"; haltCode = "factory.session_limit";
                     haltMessage = at + "; the run pauses" + stays;
@@ -2785,20 +2931,18 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = at + "; the run stops" + stays;
                 } else if (oc.cls == "other") {  // MG-5006: the next song would meet the same, or nobody knows whether it would
                     halt = "stopped";
-                    haltCode = batchFaultCode(code) ? "factory." + code.substr(4) : "factory.unknown_failure";
-                    const std::string folder = "cells/" + dir.parent_path().filename().generic_string() + "/" + dir.filename().generic_string();
-                    std::string keptFiles;
+                    haltCode = batchFaultRunCode(code);
+                    BatchFault f;
+                    f.cell = cell->number;
+                    f.attempt = attempt;
+                    f.code = code;
+                    f.found = resp.failure.message;
+                    f.folder = "cells/" + dir.parent_path().filename().generic_string() + "/" + dir.filename().generic_string();
                     if (rec.contains("stopped_text"))
-                        for (const auto& f : rec["stopped_text"]["files"].asArray()) keptFiles += (keptFiles.empty() ? "" : ", ") + f.asString();
-                    haltMessage = at + (haltCode == "factory.unknown_failure" ? "; no rule knows this failure (" + code + "), so the run stops" : "; the run stops, because the next song would run the same way") +
-                                  "; " + (keptFiles.empty() ? "no text came; the attempt is in " + folder : "the text that came is kept in " + folder + " (" + keptFiles + ") and is not used as a song") +
-                                  "; " + batchFaultAdvice(code) + (keyToo && code == "cli.isolation_void" ? "; it also used an API key: " + batchFaultAdvice("cli.api_key_source") : "") +
-                                  ", then start the run again: it goes on with the songs that were not sent; factory rerun --cell " +
-                                  std::to_string(cell->number) + " sends this one again and is paid again";
-                    if (!out.reachedModel.value_or(true) && !batchFaultCode(code))  // nothing was started: no answer, no payment
-                        haltMessage = at + " (" + code + "); the run stops, because the next song would meet the same; nothing was sent for this song; put right what the "
-                                      "message says, then start the run again: it goes on with the songs that were not tried; factory rerun --cell " +
-                                      std::to_string(cell->number) + " sends this one";
+                        for (const auto& file : rec["stopped_text"]["files"].asArray()) f.files.push_back(file.asString());
+                    f.keyToo = keyToo;
+                    f.reached = out.reachedModel.value_or(true);
+                    haltMessage = batchFaultMessage(f);
                     haltMessage += alsoShowed;  // another song ended between this one's early stop and this line
                 } else if (code == "cli.network") {  // MG-4369: paused like a rate limit; this cell is never sent again by itself
                     halt = "paused"; haltCode = "factory.network";

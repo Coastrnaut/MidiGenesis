@@ -408,6 +408,7 @@ struct RunOptions {
     std::string programSha256 = "unknown";
     // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
     std::optional<int> onlyCell;
+    bool faultsOnly = false;  // MG-5006: sends nothing; it only stops for untoldFaults (an interleave asks every run first)
     // MG-4047: no send before this time (seconds since the epoch): an interleave passes on the session limit that another
     // of its runs met. 0: none; the run folder's own records are always read (sessionLimitUntil).
     std::int64_t holdUntil = 0;
@@ -732,6 +733,26 @@ std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell)
 // when this is not the last attempt or no stored answer checks out: then a rerun would send and pay. Reads only.
 std::string storedAnswerHint(const std::filesystem::path& attemptDir);
 std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
+// MG-5006: a song's answer that stops the batch: a wrong or unproven login or session, another model, or a failure that no rule knows.
+struct BatchFault {
+    int cell = 0, attempt = 0;
+    std::string code;                // the failure's own code
+    std::string found;               // its words
+    std::string folder;              // cells/NNN/attempt-K
+    std::vector<std::string> files;  // the kept texts of the answer, in that folder
+    std::vector<std::string> texts;  // the same texts, only from storedStreamFault
+    bool keyToo = false;             // the answer names an API key
+    bool reached = true;             // false: nothing was started for this song
+    std::string nextAction;          // for the song's record
+};
+std::string batchFaultRunCode(const std::string& code);
+std::string batchFaultMessage(const BatchFault& f);
+// The program ended between the answer and the outcome: judges the stored stream.jsonl by the rules of the live answer, without a last
+// line that was cut off. nullopt: no fault, or no whole line came. Reads only.
+std::optional<BatchFault> storedStreamFault(const std::filesystem::path& runDir, int cell, int attempt);
+// The faults for which no run has stopped yet, because the program ended first (each song's last attempt, by number). The next run stops
+// for them before its first send. Reads only.
+std::vector<BatchFault> untoldFaults(const std::filesystem::path& runDir);
 // MG-3910: the `waiting` part of status.json while a live runner waits for a usage reset; null otherwise (not waiting, or
 // the runner is gone).
 Json resetWaiting(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});

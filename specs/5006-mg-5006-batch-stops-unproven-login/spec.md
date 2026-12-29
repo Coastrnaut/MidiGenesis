@@ -72,7 +72,8 @@ A failure comes back that the program has no rule for. It does not send the next
 - The run folder does not take a file: the stop for an unsaved reply (`factory.reply_unsaved`) keeps its own code; both stop the batch, and the message also says what the reply showed.
 - The run has stopped for another reason when a second song shows a fault of this feature: the first code stays, and the message says what the second song showed.
 - The network mode is changed to Offline or Local only while a song runs, and that song had used an API key: the batch pauses as before, and the message names the key too.
-- The program ends between the reply and the stop: the song's record or its missing end shows it as failed or uncertain; the next start sends the songs that were not sent. The fault is then found again at the first of them.
+- The program ends between the reply and the stop: the next start judges the stored output (`stream.jsonl`) by the same rules before it sends anything, also with several songs at a time, for a rerun and for an interleave (FR-013). A last line that was cut off is left out. When nothing whole came, or no fault shows, the song is uncertain as before.
+- Two batches in two programs do not tell each other: the stop belongs to the batch whose answer showed the fault.
 - The output is larger than 64 MiB: the part before that size is read for the login, the session and the model.
 - An interleave of several runs stops as a whole, as for every other stop.
 - A run that had only paused is stopped by such a reply: the stricter counts.
@@ -97,6 +98,8 @@ A failure comes back that the program has no rule for. It does not send the next
 - **FR-011** (this is MG-5076, which has no folder of its own): The same error during the run, output without a result, missing output, or output with a line that cannot be read (whatever the line says and where it stands), twice in a row MUST stop the batch with `factory.repeated_error`, as for the same error result.
 - **FR-012**: The stop MUST be in force before the usage is read after the song and before its record is finished, so that no other job starts a song meanwhile.
 
+- **FR-013**: When the program ended between such an answer and the stop, the next start of that run MUST judge the stored output by the rules of the live answer and MUST stop before its first send, with the code and the message of the live stop, naming the kept text. It MUST NOT rewrite the attempt's record. An interleave MUST ask all its runs before its first position. Each such fault stops one start: once a run has ended with that message, the next start sends the songs that are left.
+
 ### Key Entities
 
 - **Song failure**: the code a song ended with, and whether it concerns that song, the login or the whole batch.
@@ -110,6 +113,7 @@ A failure comes back that the program has no rule for. It does not send the next
 - **SC-002**: The text of that answer can be read from the attempt's folder afterwards, letter for letter.
 - **SC-003**: The message alone is enough to know the song, the reason and the next step, without opening a file.
 - **SC-005**: With three songs, two at a time, and a fault in the first reply, exactly two calls are started.
+- **SC-006**: With a stored output that shows an API key, an open session or another model and no outcome beside it, the next start sends no song, and the one after it sends every song that was not sent.
 - **SC-004**: Batches with failures of single songs send as many songs as before.
 
 ## Assumptions

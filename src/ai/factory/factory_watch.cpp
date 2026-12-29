@@ -362,6 +362,25 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                 rec["receipt_refused"] = Json(refused);
             }
         }
+        // MG-5006: the stored output shows a wrong or unproven login, another model or an unknown failure. The song failed as it would have
+        // live, its text is kept, and the run that is starting stops for it before its first send.
+        if (event == "uncertain")
+            if (const auto fault = storedStreamFault(runDir, c.number, c.attempt)) {
+                JsonArray files;
+                for (std::size_t i = 0; i < fault->files.size(); ++i) {
+                    std::error_code none;
+                    if (!fs::exists(dir / fault->files[i], none)) (void)platform::saveAtomic(dir / fault->files[i], fault->texts[i]);
+                    files.push_back(Json(fault->files[i]));
+                }
+                rec["state"] = Json("failed");
+                rec["class"] = Json("other");
+                rec["code"] = Json(fault->code);
+                rec["failure"] = Json(JsonObject{{"code", Json(fault->code)}, {"message", Json(fault->found)}});
+                rec["auth_source"] = Json(fault->keyToo ? "api_key" : "");  // that there was one, never its name
+                if (!files.empty()) rec["stopped_text"] = Json(JsonObject{{"files", Json(std::move(files))}});
+                rec["next_action"] = Json(fault->nextAction);
+                event = "recovered";
+            }
         if (saveJson(dir / "recovery.json", rec).ok()) {
             marked.push_back(c.number);
             appendEvent(runDir, now, event, c.number, c.attempt, rec["state"].asString(), rec["code"].asString());
