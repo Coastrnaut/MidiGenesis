@@ -67,8 +67,8 @@ Nothing here sends, and nothing here is called by a command line program or by t
 ## Ledger (mg_core)
 
 - `SongSpan::songsWithoutFolder` (default false) changes words only: "your songs without a song folder used U in the studio" for "this song used U in its
-  studio windows"; "to count these songs again from 0" for "to count this song again from 0"; "an earlier request of these songs" for "an earlier
-  request of this song". The sentence for a clock that is behind says "these songs" too (row 24). Codes, numbers and the decision are the same.
+  studio windows"; "to count these songs again from 0" for "to count this song again from 0"; "an earlier request of your songs without a song folder"
+  for "an earlier request of this song". The sentence for a clock that is behind says "these songs" too (row 24). Codes, numbers and the decision are the same.
 
 ## Refusals (nothing is sent)
 
