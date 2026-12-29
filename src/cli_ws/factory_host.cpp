@@ -105,11 +105,21 @@ mg::cli::HostRoutes factoryHostRoutes() {
             std::unique_ptr<CliStudioRoute> route;
         };
         auto holder = std::make_shared<HoldReader>();
-        holder->route = std::make_unique<CliStudioRoute>(QString(), QString());  // no settings path: nothing is ever written
+        // No settings path: of the route's own files nothing is written. MG-4858: its look takes over the usage record that an earlier
+        // version kept in the temporary folder.
+        holder->route = std::make_unique<CliStudioRoute>(QString(), QString());
         holder->route->setProgram(f.program);
         f.usageHold = [holder]() -> std::optional<Error> {
             std::lock_guard<std::mutex> lock(holder->m);
             return holder->route->storedUsageHold();
+        };
+        f.usageStart = [holder]() -> std::optional<Error> {
+            std::lock_guard<std::mutex> lock(holder->m);
+            return holder->route->recordStart();
+        };
+        f.usageLimits = [holder](const std::string& output) {
+            std::lock_guard<std::mutex> lock(holder->m);
+            holder->route->keepRefusedLimits(output);
         };
         // MG-3915, MG-4116: the version, the arm's effort and the flags are checked here, before consent and before any send,
         // by the one check the studio's factory pages use too.
@@ -143,6 +153,17 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
         r->route = std::make_unique<CliStudioRoute>(QString(), QString::fromStdString(mg::pathToUtf8(logDir)));
         r->route->setKeepRawUsageReport(true);  // MG-3773
         r->route->setUsageWaitNote([](const std::string& line) { std::cerr << "note: " + line + "\n" << std::flush; });  // MG-5236
+        std::optional<std::string> fake, given;
+        if (auto f = opt.find("--fake-claude"); f != opt.end()) fake = f->second;
+        if (auto g = opt.find("--claude"); g != opt.end()) given = g->second;
+        if (fake) {
+            // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these. Set now (nothing is
+            // started), so a planted reply never goes into the person's usage record (MG-4858).
+            r->route->setProgram(fakeProgram(*fake, std::string(),
+                                             {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE",
+                                              "FAKE_CLAUDE_USAGE_BUSY", "FAKE_CLAUDE_USAGE_DELAY_MS", "FAKE_CLAUDE_CHILD_PID", "FAKE_CLAUDE_COUNT",
+                                              "FAKE_CLAUDE_USAGE_WAIT_FILE"}));
+        }
         // MG-3929: a finished reply's rate-limit event is the after-send reading and goes to the shared file; the
         // route needs no program for it (nothing is started).
         if (fromReply)
@@ -152,19 +173,11 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 if (u) u->source = u->shared ? "shared-" + u->source : u->source;
                 return u;
             };
-        std::optional<std::string> fake, given;
-        if (auto f = opt.find("--fake-claude"); f != opt.end()) fake = f->second;
-        if (auto g = opt.find("--claude"); g != opt.end()) given = g->second;
         auto readOnce = [r, fake, given](std::optional<std::int64_t> notBefore) -> std::optional<UsageReading> {
             std::lock_guard<std::mutex> lock(r->m);
             if (!r->resolved) {  // at the first reading: plan and --dry-run start nothing
                 r->resolved = true;
-                if (fake) {
-                    // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
-                    r->route->setProgram(fakeProgram(*fake, std::string(),
-                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY", "FAKE_CLAUDE_USAGE_DELAY_MS",
-                                                      "FAKE_CLAUDE_CHILD_PID", "FAKE_CLAUDE_COUNT", "FAKE_CLAUDE_USAGE_WAIT_FILE"}));  // MG-5223
-                } else {
+                if (!fake) {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
                     r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
                 }

@@ -352,12 +352,54 @@ constexpr const char* kDeclinedNext = "write the brief differently in a new plan
 
 bool networkHolds(const std::string& code) { return code == "net.offline" || code == "net.local_only"; }
 // MG-4462: the codes of the login's stored usage hold (CliStudioRoute::storedUsageHold): extra usage stops, the rest pause.
-bool usageHoldCode(const std::string& code) { return code == "cli.usage.extra_usage" || code == kUsageStateUnreadableCode; }
+// MG-4858: a start that could not be recorded pauses too: nothing was started, and the next song would meet the same.
+bool usageHoldCode(const std::string& code) {
+    return code == "cli.usage.extra_usage" || code == kUsageStateUnreadableCode || code == kUsageStateMissingCode || code == kUsageStartUnwritableCode ||
+           code == "cli.usage.weekly_stop" || code == "cli.usage.five_hour_pause";  // MG-4858: a refused limit until its reset
+}
+
+// Extra usage and the weekly limit stop the run (exit 5); every other hold pauses it (exit 4).
+static bool usageHoldStops(const std::string& code) { return code == "cli.usage.extra_usage" || code == "cli.usage.weekly_stop"; }
+
+// MG-4858: a refused limit that the login's record still holds; it ends by itself, so --wait-for-reset waits for it.
+static bool refusedLimitCode(const std::string& code) { return code == "cli.usage.weekly_stop" || code == "cli.usage.five_hour_pause"; }
 
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
 static bool claudeCheckRefused(const std::string& code) {
     return code == "cli.flags_missing" || code == "cli.version_unreadable" || code == "cli.binary_unreadable" ||
            code == "factory.cli_version" || code == "factory.cli_effort_unavailable";
+}
+
+// MG-5006 (ruling 360): the reply shows that the login or the session was not the one the plan names.
+static bool sessionFault(const std::string& code) { return code == "cli.isolation_void" || code == "cli.api_key_source"; }
+
+// MG-5006: failures that say nothing about the next song. Every code that no rule names stops the batch.
+static bool oneSongFailure(const std::string& code) {
+    return code == "cli.error_result" || code == "cli.execution_error" || code == "cli.max_turns" || code == "cli.continued" ||
+           code == "cli.output_too_large" || code == "cli.prompt_too_long";
+}
+
+static bool batchFaultCode(const std::string& code) { return sessionFault(code) || code == "cli.model_swap" || code == "cli.max_budget"; }
+
+static std::string voidRuleWords(const std::string& rule) {
+    return rule == "tools"         ? ": the session offered a tool outside the cell's tool set"
+           : rule == "plugins"     ? ": the session loaded a plugin"
+           : rule == "mcp_servers" ? ": the session connected an MCP server that was not allowed"
+           : rule == "hook_event"  ? ": a hook ran during the session"
+           : rule == "no_init"     ? ": nothing says which session and login it had"
+                                   : "";
+}
+
+// What the person can do after a stop of MG-5006.
+static std::string batchFaultAdvice(const std::string& code) {
+    if (code == "cli.isolation_void")
+        return "switch off in Claude Code what the message names (if it names no plugin, hook, server or tool, read stream.jsonl in that folder first)";
+    if (code == "cli.api_key_source")
+        return "the answer may have been charged to the account of that API key, so look there; take the key out of Claude Code's settings and log in with "
+               "your subscription";
+    if (code == "cli.model_swap") return "check which models your login can use; another model is a new plan";
+    if (code == "cli.max_budget") return "this program sets no dollar budget, so look for one in Claude Code's settings";
+    return "read record.json in that folder";
 }
 
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, bool reachedModel, bool stopNotReported) {
@@ -423,7 +465,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
         return {"job_object", "refused", "pause", "nothing was sent: this computer could not put Claude Code into a job that can end it; " + again};
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
-        return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
+        return {"usage_hold", "refused", usageHoldStops(f.code) ? "stop" : "pause",
+                (usageHoldStops(f.code) || f.code == "cli.usage.five_hour_pause" ? "wait until the usage hold ends, " : "do what the message says, ") + again};
     // MG-1228: the run folder's AI call log could not be written, so nothing was started or sent. Every later song would meet
     // the same refusal, so the run stops with the songs that are left untouched.
     if (f.code == "identity.write_failed")
@@ -442,7 +485,9 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
-    return {"other", "failed", "", "read the record, then " + rerun};
+    if (oneSongFailure(f.code)) return {"other", "failed", "", "read the record, then " + rerun};
+    if (!reachedModel && !batchFaultCode(f.code)) return {"other", "failed", "stop", "nothing was sent for this song; put right what the message says, " + again};
+    return {"other", "failed", "stop", batchFaultAdvice(f.code) + ", " + again + (reachedModel ? " (a rerun is paid again)" : "")};
 }
 
 std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
@@ -1531,6 +1576,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         stopComing = true;
         if (opt.onStopComing) opt.onStopComing(why);
     };
+    std::string alsoShowed;  // MG-5006: what other songs showed after the run had stopped
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     std::int64_t lastEnded = 0;  // MG-4573 (ruling 356): the end of this runner's last song that really ended (under m)
     int ownWaitGoing = 0;  // MG-4573 (ruling 327): the songs going when the gate chose to wait for one of them (under m)
@@ -1563,6 +1609,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         askAgainAt = 0;
         halt = "paused"; haltCode = waitCause = reachedLimit(r, arm);
         haltMessage = haltCode == "cli.usage.weekly_full" ? "weekly usage is at 100%" : "five-hour usage is at or above the pause limit";
+    };
+    // MG-4858: the same for a refused limit in the login's record; the figures may be missing or below the limits.
+    auto reachRefusedLimit = [&](const Error& h, const std::optional<UsageReading>& r) {
+        limitReading = r && validateUsageReading(*r).ok() ? r : std::nullopt;
+        askAgainAt = r ? r->askAgainAt : 0;
+        halt = "paused"; haltCode = waitCause = h.code; haltMessage = h.message;
     };
     // MG-4573: a headroom refusal waits like a limit (with --wait-for-reset); its code stays the headroom code.
     auto reachHeadroom = [&](const UsageReading& r, const HeadroomRefusal& h) {
@@ -1873,6 +1925,25 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 halt = "paused"; haltCode = "factory.usage_unknown"; haltMessage = "the usage hold could not be checked; nothing was sent";
                 return kStop;
             }
+            // MG-4858: a refused limit marks no song, as a reached one. With --wait-for-reset it is waited for, and so is the
+            // reading that a lost record needs.
+            const bool asks = canWait && !(reading && reading->neverAskAgain);
+            if (hold && refusedLimitCode(hold->code)) {
+                const bool byFigures = u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause";
+                if (!byFigures) {
+                    if (asks) {
+                        reachRefusedLimit(*hold, reading);
+                    } else {
+                        halt = usageHoldStops(hold->code) ? "stopped" : "paused"; haltCode = hold->code; haltMessage = hold->message;
+                    }
+                    return kStop;
+                }
+                hold.reset();  // the figures say it too: below, as before
+            }
+            if (hold && asks && hold->code == kUsageStateMissingCode && u.code == "factory.usage_unknown") {
+                figuresMissing(reading);
+                return kStop;
+            }
             if (hold) {
                 gateHold = std::move(hold);
                 budget = Json(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
@@ -2156,6 +2227,31 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (booked.quiet) restFor(1000);
                 else waitRound(booked.waited, false, cell->number, attempt);
             }
+            // MG-4858: a refused limit that another program stored since the gate: nothing was started, so the attempt is taken back and
+            // the song stays to be sent. The log says so first (MG-4833: its start line counts as a start until then). When the log or the
+            // folder can't be changed, the song keeps a refused attempt (below).
+            if (!out.response.ok && !out.reachedModel.value_or(true) && refusedLimitCode(out.response.failure.code)) {
+                const Error limit{out.response.failure.code, out.response.failure.message};
+                std::lock_guard<std::mutex> lock(m);
+                std::error_code ec;
+                if (appendEvent(run, now(), "end", cell->number, attempt, "pending", limit.code) && (fs::remove_all(dir, ec), !ec) && !fs::exists(dir, ec) && !ec) {
+                    --going;
+                    if (opt.control) --opt.control->going;
+                    --res.sends;
+                    --res.songsSent;
+                    if (lastSend == started) lastSend = sendBefore;
+                    work.insert(work.begin() + static_cast<std::ptrdiff_t>(next), cell);
+                    (void)writeStatusTsv(run, true);
+                    if (halt.empty()) {
+                        if (canWait) {
+                            reachRefusedLimit(limit, std::nullopt);
+                        } else {
+                            halt = usageHoldStops(limit.code) ? "stopped" : "paused"; haltCode = limit.code; haltMessage = limit.message;
+                        }
+                    }
+                    continue;
+                }
+            }
             // It waited, or a held file ends the run, and it didn't start: it counts as no send.
             const bool heldBack = (booked.waited > 0 || booked.end) && !out.response.ok && !out.reachedModel.value_or(!failedBeforeSending(out.response.failure));
             {   // MG-5223: from here to the end of the loop body the song is being closed. No return, continue or break may come between:
@@ -2180,13 +2276,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // MG-4562: the stop of MG-3930 is set the moment a file is known to be unsaved, under the start lock, so no other
             // job starts a send meanwhile (the record and the after-send usage reading come later). Its own event goes first.
             bool ownUnsavedStop = false;
+            std::string ownFaultCode;  // MG-5006: the stop of this song's login, session or unknown failure, set before the after-send reading
             std::size_t unsavedTold = 0;
             const auto stopUnsavedNow = [&] {
                 if (unsaved.size() == unsavedTold) return;
                 std::lock_guard<std::mutex> lock(m);
                 for (; unsavedTold < unsaved.size(); ++unsavedTold)
                     appendEvent(run, now(), "reply_unsaved", cell->number, attempt, "stopped", unsaved[unsavedTold]["file"].asString());
-                if (halt.empty() || halt == "paused" || haltCode == "factory.model_limit") {
+                if (halt.empty() || halt == "paused" || haltCode == "factory.model_limit" || (!ownFaultCode.empty() && haltCode == ownFaultCode)) {
                     halt = "stopped"; haltCode = "factory.reply_unsaved";
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + unsaved.front()["file"].asString() +
                                   " could not be stored; its text is in the attempt's record.json; the run stops";
@@ -2195,6 +2292,21 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             };
             stopUnsavedNow();
             StructuredResponse& resp = out.response;
+            // MG-5006: a call that was ended early (time limit, continued reply) still tells which session it had. A pause by Offline stays.
+            const Json& identitySeen = out.identity;  // read only: never adds a key
+            const Json& streamSeen = identitySeen["cell"]["stream"];
+            const std::string authSeen = streamSeen["auth_source"].asString();
+            const bool keyToo = !authSeen.empty() && authSeen != "none";
+            if (const std::string seen = streamSeen["failure_code"].asString();
+                !resp.ok && (sessionFault(seen) || seen == "cli.model_swap") && resp.failure.code != seen && !networkHolds(resp.failure.code))
+                resp.failure = makeFailure(FailureKind::PolicyRefused, seen,
+                                           (seen == "cli.api_key_source" ? std::string("the CLI authenticated with an API key source, not the subscription")
+                                            : seen == "cli.model_swap"   ? std::string("the CLI served a model other than the approved one")
+                                                                         : "the cell is void (rule " + streamSeen["void_rule"].asString() + ")" + voidRuleWords(streamSeen["void_rule"].asString())) +
+                                               "; the call also ended with " + resp.failure.code + ": " + resp.failure.message);
+            // An error class that no rule knows is no fault of one song: a code of its own, so that the batch stops.
+            if (resp.failure.code == "cli.uncertain" && !streamSeen["unknown_error_class"].asString().empty())
+                resp.failure = makeFailure(FailureKind::ServerError, "cli.unknown_error", resp.failure.message);
             // FR-019: Claude Code gave up at the output limit. The text that came is part of a song at most.
             bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
             if (limitReached) {
@@ -2212,7 +2324,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // Research's ruling (2026-12-22) on an answer after Claude Code's own retry: held when the arm allows no
             // continuation, or when model text came before the stop (the second try may repeat or skip something); else it
             // is an answer with a mark (stops, retries, category) under the usual join checks, accepted by no person.
-            const bool safetyStopped = resp.failure.code == "cli.safety_stop" || (!resp.ok && facts.safetyStop && !facts.otherModel);
+            const bool safetyStopped = resp.failure.code == "cli.safety_stop" || (!resp.ok && facts.safetyStop && !facts.otherModel && !sessionFault(resp.failure.code) &&
+                                        streamSeen["failure_code"].asString() != "cli.model_swap");
             const bool afterRetry = !safetyStopped && resp.ok && facts.refusalRetries > 0;
             const bool safetyRetried = afterRetry && (!arm.allowContinuation || facts.textBeforeRetry);
             const bool retryLimit = limitReached && facts.refusalRetries > 0;  // FR-018: the second try met the output maximum
@@ -2248,6 +2361,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
                                    : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation, reachedModel, facts.stopReasonInferred);
             if (!oc.runEffect.empty()) tellStop(resp.failure.code);  // MG-4562: the halt follows below, under the lock
+            // MG-5006: no other job starts a song while this one's reading and record are still to come. The message is written below.
+            if (oc.cls == "other" && oc.runEffect == "stop") {
+                std::lock_guard<std::mutex> lock(m);
+                if (halt.empty() || halt == "paused") {
+                    ownFaultCode = batchFaultCode(resp.failure.code) ? "factory." + resp.failure.code.substr(4) : "factory.unknown_failure";
+                    halt = "stopped"; haltCode = ownFaultCode;
+                    haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message + "; the run stops";
+                }
+            }
             std::string state = oc.state, code;
             std::string text = resp.text;
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
@@ -2321,7 +2443,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 code = resp.failure.code.empty() ? (oc.cls == "malformed" ? std::string("factory.empty_reply") : oc.cls) : resp.failure.code;
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
                                                  {"message", Json(resp.failure.message)}});
-                if (!out.limit.isNull()) {  // MG-4047 FR-018: the text that came before a usage limit, kept and named incomplete
+                const bool batchFault = oc.cls == "other" && oc.runEffect == "stop";  // MG-5006: the paid answer is kept to read, never as a song
+                if (!out.limit.isNull() || batchFault) {  // MG-4047 FR-018: the text that came before a usage limit, kept and named incomplete
                     JsonArray files;
                     for (std::size_t i = 0; i < facts.replies.size(); ++i)
                         if (!facts.replies[i].text.empty()) {
@@ -2329,7 +2452,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                             if (signs.empty()) store(file, facts.replies[i].text);  // with signs it is stored above
                             files.push_back(Json(file));
                         }
-                    if (!files.empty()) rec["limit_text"] = Json(JsonObject{{"incomplete", Json(true)}, {"files", Json(files)}});
+                    if (!files.empty() && batchFault) rec["stopped_text"] = Json(JsonObject{{"files", Json(files)}});
+                    else if (!files.empty()) rec["limit_text"] = Json(JsonObject{{"incomplete", Json(true)}, {"files", Json(files)}});
                 }
             } else {
                 const std::vector<std::string> turns = keepReply();
@@ -2599,8 +2723,17 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // MG-4562 FR-005: this cell's own early unsaved stop gives way to its weekly, credit or login stop; every other branch
             // (the pauses, a model limit, the Claude check, another spend refusal) leaves factory.reply_unsaved in place (MG-3930).
             const bool unsavedOwn = ownUnsavedStop && halt == "stopped" && haltCode == "factory.reply_unsaved";
+            const bool batchFault = oc.cls == "other" && oc.runEffect == "stop";
+            const bool faultOwn = !ownFaultCode.empty() && halt == "stopped" && haltCode == ownFaultCode;
+            // MG-5006: the run has stopped for another reason already; what this song showed is said too.
+            if (batchFault && halt == "stopped" && !faultOwn) {
+                const std::string also = "; cell " + std::to_string(cell->number) + " also showed: " + resp.failure.message;
+                alsoShowed += also;
+                if (haltMessage == gateMessage) gateMessage += also;  // MG-4810: the songs sent before are still put in
+                haltMessage += also;
+            }
             const std::string keptHalt = halt, keptCode = haltCode, keptMessage = haltMessage;
-            if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause") || unsavedOwn)) {
+            if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause") || unsavedOwn || faultOwn)) {
                 const std::string at = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 const std::string stays = "; the cell stays open and is sent again only by factory rerun";
                 const bool loginLimit = code == "cli.usage_limit" || code == "cli.session_limit" || code == "cli.weekly_limit";
@@ -2610,13 +2743,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
                 } else if (mayWait && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
+                } else if (canWait && more && refusedLimitCode(code)) {  // MG-4858: at the last look; the wait is for the other songs
+                    if (halt.empty()) reachRefusedLimit(Error{code, resp.failure.message}, std::nullopt);
                 } else if (usageHoldCode(code)) {  // MG-4462: the stored usage hold, at either look; nothing was started
-                    halt = code == "cli.usage.extra_usage" ? "stopped" : "paused"; haltCode = code;
+                    halt = usageHoldStops(code) ? "stopped" : "paused"; haltCode = code;
                     haltMessage = at + stays;
                 } else if (networkHolds(code)) {  // MG-4227, MG-4279
                     halt = "paused"; haltCode = code;
                     haltMessage = at + "; the batch is paused and no further song was touched; start it again to go on with the songs that "
                                        "were not sent; this one is sent again only by factory rerun";
+                    if (keyToo) haltMessage += "; it also used an API key: " + batchFaultAdvice("cli.api_key_source");  // MG-5006 FR-006
                 } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
                     halt = "paused"; haltCode = "factory.session_limit";
                     haltMessage = at + "; the run pauses" + stays;
@@ -2645,6 +2781,23 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;
+                } else if (oc.cls == "other") {  // MG-5006: the next song would meet the same, or nobody knows whether it would
+                    halt = "stopped";
+                    haltCode = batchFaultCode(code) ? "factory." + code.substr(4) : "factory.unknown_failure";
+                    const std::string folder = "cells/" + dir.parent_path().filename().generic_string() + "/" + dir.filename().generic_string();
+                    std::string keptFiles;
+                    if (rec.contains("stopped_text"))
+                        for (const auto& f : rec["stopped_text"]["files"].asArray()) keptFiles += (keptFiles.empty() ? "" : ", ") + f.asString();
+                    haltMessage = at + (haltCode == "factory.unknown_failure" ? "; no rule knows this failure (" + code + "), so the run stops" : "; the run stops, because the next song would run the same way") +
+                                  "; " + (keptFiles.empty() ? "no text came; the attempt is in " + folder : "the text that came is kept in " + folder + " (" + keptFiles + ") and is not used as a song") +
+                                  "; " + batchFaultAdvice(code) + (keyToo && code == "cli.isolation_void" ? "; it also used an API key: " + batchFaultAdvice("cli.api_key_source") : "") +
+                                  ", then start the run again: it goes on with the songs that were not sent; factory rerun --cell " +
+                                  std::to_string(cell->number) + " sends this one again and is paid again";
+                    if (!out.reachedModel.value_or(true) && !batchFaultCode(code))  // nothing was started: no answer, no payment
+                        haltMessage = at + " (" + code + "); the run stops, because the next song would meet the same; nothing was sent for this song; put right what the "
+                                      "message says, then start the run again: it goes on with the songs that were not tried; factory rerun --cell " +
+                                      std::to_string(cell->number) + " sends this one";
+                    haltMessage += alsoShowed;  // another song ended between this one's early stop and this line
                 } else if (code == "cli.network") {  // MG-4369: paused like a rate limit; this cell is never sent again by itself
                     halt = "paused"; haltCode = "factory.network";
                     haltMessage = at + "; the run pauses; start it again to go on with the songs that were not sent" + stays +
@@ -2659,6 +2812,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else {
                     halt = "stopped"; haltCode = "factory.spend_refusal";
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
+                    if (code == "cli.usage_limit") {
+                        const std::string resets = out.limit["reset_text"].asString();
+                        haltMessage = "cell " + std::to_string(cell->number) + ": Claude Code refused this song for a usage limit; this program could not tell which one" +
+                                      (resets.empty() ? std::string() : "; Claude Code wrote: resets " + resets) + "; the run stops" + stays +
+                                      (more ? "; start the run again to go on with the songs that were not sent" : "");
+                    }
                 }
             }
             // MG-4562 FR-005 (README.md:1162-1163): only a weekly, credit or login stop keeps its own code over the early unsaved stop.
@@ -2672,7 +2831,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                               " could not be stored; its text is in the attempt's record.json; the run stops";
             }
             // MG-4047: the same unknown error twice in a row is no accident of one cell; a new wording never fails a whole plan.
-            const std::string errorKey = code == "cli.error_result" ? out.errorKey : std::string();
+            // MG-5006 FR-011: an error during execution and a call that wrote nothing count in the same way.
+            const bool keyed = code == "cli.error_result" || code == "cli.execution_error" || code == "cli.uncertain" || code == "cli.malformed";
+            const std::string errorKey = keyed ? out.errorKey : std::string();
             if (!errorKey.empty() && errorKey == res.errorKey && halt.empty()) {
                 halt = "stopped"; haltCode = "factory.repeated_error";
                 haltMessage = "cell " + std::to_string(cell->number) + " ended with the same unknown error as the cell before it; the run stops; "
@@ -2819,7 +2980,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  ? usageHeadroom(*last, usageEstimate(run, arm), arm, 0, work[next]->number)
                                                  : HeadroomRefusal{};  // MG-4573: under both limits, yet no room for one song
                 if (room.wholeLimit) return end("paused", room.code, room.message);  // ruling 327: no reset can make room
-                if (reachedLimit(*last, arm).empty() && room.code.empty()) {
+                std::optional<Error> kept;  // MG-4858: a refused limit that this reading did not end; the gate asks every hold again
+                try { kept = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) { kept.reset(); }
+                if (kept && !refusedLimitCode(kept->code)) kept.reset();
+                if (reachedLimit(*last, arm).empty() && room.code.empty() && !kept) {
                     if (heldBy("STOP") || heldBy("PAUSE") || (opt.control && (opt.control->stop || opt.control->pause)))
                         continue;  // set during the reading: ended above
                     auto onDisk = loadJson(run / "run.json");  // FR-007: the plan and the consent, again
@@ -2856,7 +3020,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     waitCause.clear();
                     return true;
                 }
-                if (!room.code.empty()) reachHeadroom(*last, room);
+                if (kept && reachedLimit(*last, arm).empty()) reachRefusedLimit(*kept, last);
+                else if (!room.code.empty()) reachHeadroom(*last, room);
                 else reachLimit(*last);
                 haltMessage = withSongsSent(haltMessage, opt.songsSentBefore + res.songsSent);
                 show();
