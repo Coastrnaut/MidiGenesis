@@ -276,8 +276,8 @@ MG_TEST_MAIN_ARGS(studio_song_accept_plan_value_check, int argc, char** argv) {
             cfg.mode = SessionMode::Guided;
             auto branches = svc->branches();
             if (branches.ok())
-                for (const auto& b : branches.value())
-                    if (b.name.rfind("song-", 0) == 0) cfg.branch = b.name;
+                for (const auto& branch : branches.value())
+                    if (branch.name.rfind("song-", 0) == 0) cfg.branch = branch.name;
             auto adopted = planner.adoptAndStart(all->front().attempt, mine, std::vector<std::string>{}, cfg, sessions, mg::orch::TaskActor::user(), false);
             EXPECT(adopted.ok(), "approved-edited: approved with the person's values");
         }
