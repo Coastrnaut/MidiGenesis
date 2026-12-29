@@ -238,8 +238,11 @@ bool SessionControlsBar::resumeRun() {
         return false;
     }
     if (runSession_) {  // the stored pause first: while it stands the run may send nothing
+        const bool asksModel = run_->asksModel();
         auto s = controls_.state(*runSession_);
-        if (s.ok() && s.value().control(mg::orch::SessionControl::Resume).available) s = controls_.resume(*runSession_, mg::orch::TaskActor::user());
+        if (s.ok() && s.value().control(mg::orch::SessionControl::Resume).available) s = controls_.resume(*runSession_, mg::orch::TaskActor::user(), asksModel);
+        else if (s.ok() && asksModel)  // MG-5313: the stored pause itself may stand in the part that can't be read
+            if (const auto whole = controls_.readWhole(*runSession_); !whole.ok()) s = whole.error();
         if (!s.ok()) {
             refresh();
             setStatus(tr("Not done: %1").arg(QString::fromStdString(s.error().message)));
@@ -380,7 +383,7 @@ bool SessionControlsBar::resume() {
             return false;
         }
     }
-    if (!finish(controls_.resume(*session_, mg::orch::TaskActor::user()), tr("Resumed from the saved records."))) return false;
+    if (!finish(controls_.resume(*session_, mg::orch::TaskActor::user(), !run_ || run_->savedRunAsksModel(QString::fromStdString(session_->str()))), tr("Resumed from the saved records."))) return false;
     if (run_ && run_->resumeInfo().available && run_->resumeInfo().session == QString::fromStdString(session_->str()))  // MG-4749
         setStatus(statusText() + QLatin1Char(' ') + tr("No AI request is sent yet: choose Resume interrupted run in the Session tab."));
     return true;

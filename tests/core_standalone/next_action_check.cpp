@@ -207,7 +207,7 @@ std::string convergence() {
     const TaskId form = mgtest::taskId(*u.sessions, u.sid, "form@song");
     NA_CHECK(u.sessions->markDispatchIntent(form, u.sessions->load(u.sid).value().task(form)->transitionCount()).ok());
     NA_CHECK(u.controls->reopen(u.sid).ok());
-    NA_CHECK(u.controls->resume(u.sid, TaskActor::user()).ok());
+    NA_CHECK(u.controls->resume(u.sid, TaskActor::user(), true).ok());
     auto un = u.next();
     NA_CHECK(un.ok() && un->kind == NextActionKind::DecideUncertain && un->task == "form@song" && honest(un.value()));
     return {};

@@ -81,7 +81,7 @@ std::string reasonsAndDefaultAutonomous() {
     SC_CHECK(check());
     SC_CHECK(w.controls->reopen(w.sid).ok());
     SC_CHECK(check());
-    SC_CHECK(w.controls->resume(w.sid, TaskActor::user()).ok());
+    SC_CHECK(w.controls->resume(w.sid, TaskActor::user(), true).ok());
     SC_CHECK(check());
     w.store.setReadOnly(true);
     SC_CHECK(check());
@@ -134,7 +134,7 @@ std::string guidedLifecycle() {
     SC_CHECK(paused.ok() && paused->phase == PausePhase::Pausing && paused->count(TaskState::Running) == 1);
     SC_CHECK(!w.controls->admitTask(mgtest::taskId(*w.sessions, w.sid, "harmony@song")).ok());
     SC_CHECK(paused->control(SessionControl::Resume).available);
-    auto resumed = w.controls->resume(w.sid, TaskActor::user());
+    auto resumed = w.controls->resume(w.sid, TaskActor::user(), true);
     SC_CHECK(resumed.ok() && resumed->started && resumed->phase == PausePhase::Running);
 
     // Cancel: closed; every control but save & close unavailable with a reason.

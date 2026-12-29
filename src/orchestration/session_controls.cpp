@@ -251,15 +251,19 @@ Result<SessionControlState> SessionControls::pause(const ws::SessionId& session,
     return state(session);
 }
 
-Result<SessionControlState> SessionControls::resume(const ws::SessionId& session, const TaskActor& actor) {
+Status SessionControls::readWhole(const ws::SessionId& session) const { return sessionReadWhole(song_->store(), session); }
+
+Result<SessionControlState> SessionControls::resume(const ws::SessionId& session, const TaskActor& actor, bool asksModel) {
     if (actor.kind != TaskActorKind::User) return fail("orch.controls.not_permitted", "only the person resumes the run");
     auto st = state(session);
     if (!st.ok()) return st.error();
     if (auto s = requireAvailable(st.value(), SessionControl::Resume); !s.ok()) return s.error();
+    if (asksModel)
+        if (auto s = readWhole(session); !s.ok()) return s.error();
     const auto& v = st.value();
     if (v.status == ws::SessionStatus::Paused || v.status == ws::SessionStatus::Interrupted || v.phase == PausePhase::Pausing) {
         PauseControl pc(*song_, *sessions_, *journal_, *ids_, clock_);
-        auto r = pc.resume(session, actor);
+        auto r = pc.resume(session, actor, asksModel);
         if (!r.ok()) return r.error();
     }
     Json j = Json::object();

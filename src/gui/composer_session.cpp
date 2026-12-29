@@ -980,11 +980,12 @@ Status ComposerSessionService::storeDecisions() {
     auto* svc = doc_->workspaceService();
     const auto sid = ws::SessionId::parse(resume_->session);
     if (!sid.ok()) return sid.error();
-    if (orch::storedRunStatus(svc->store(), sid.value()).ok()) return okStatus();
+    const Status stored = orch::storedRunStatus(svc->store(), sid.value());
+    if (stored.ok() || (!resume_->asksModel && stored.error().code == ws::kPartReadCode)) return okStatus();
     orch::SessionService sessions(svc->store());
     ws::RequestJournal journal(svc->store());
     orch::SessionControls controls(*svc, sessions, journal);
-    if (const auto lifted = controls.resume(sid.value(), orch::TaskActor::user()); !lifted.ok()) return lifted.error();
+    if (const auto lifted = controls.resume(sid.value(), orch::TaskActor::user(), resume_->asksModel); !lifted.ok()) return lifted.error();
     return okStatus();
 }
 

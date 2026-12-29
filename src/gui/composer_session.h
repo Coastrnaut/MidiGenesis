@@ -170,6 +170,9 @@ public:
         QString lockChange;                   // MG-4749: only locks changed since the start: which, and the way out
     };
     ResumeInfo resumeInfo() const;
+    // MG-5313: has the run that is going on a model now? And can the interrupted run of `session` ask one? Yes, unless its record says no.
+    bool asksModel() const { return provider_ != nullptr; }
+    bool savedRunAsksModel(const QString& session) const { return !resume_ || resume_->session != session.toStdString() || resume_->asksModel; }
     enum class LoopChoice { Retry, Abandon, Cancel };
     using LoopDecisionPrompter = std::function<LoopChoice(const LoopDecision&)>;
     // Asked for each lost-answer turn when the person resumes (Retry is taken as the acknowledgement that the lost
