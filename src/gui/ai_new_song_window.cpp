@@ -171,7 +171,8 @@ std::map<std::string, QString> AiNewSongWindow::resolveStoringMarks(const std::f
                 !unreadable.isEmpty()
                     ? tr("This answer may already be in a song that the studio can't read right now (%1), so it can't be applied. You can show, copy, "
                          "save or delete it. Nothing was changed. Close other programs that may be using the song, or connect its drive, and open "
-                         "this window again.").arg(QDir::toNativeSeparators(unreadable))
+                         "this window again. If the song was made by an older or newer MidiGenesis, open it once in the studio.")
+                          .arg(QDir::toNativeSeparators(unreadable))
                     : tr("This answer may already be in a song, but the studio can't read your songs folder right now (%1), so it can't be applied. "
                          "You can show, copy, save or delete it. Nothing was changed. Connect the drive, or choose the folder again, and open this "
                          "window again.").arg(QDir::toNativeSeparators(songsUnreadable));
@@ -231,13 +232,14 @@ void AiNewSongWindow::offerNewSongAnswers() {
         else if (offer.size() == 1)
             said.prepend(tr("An earlier answer from the Claude API for a new song you didn't save is back. It is in %1. Nothing was sent.").arg(dir));
         else
-            said.prepend((shown ? tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used. One is shown; all are in %2. Nothing was sent.")
-                                : tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used; all are in %2. Nothing was sent."))
+            // row 9 (reader's last look): answers of several new songs lie in several folders; %2 is the first one's
+            said.prepend((shown ? tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used. One is shown. The first is in %2. Nothing was sent.")
+                                : tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used. The first is in %2. Nothing was sent."))
                              .arg(static_cast<int>(offer.size()))
                              .arg(dir));
     }
     if (const auto unread = t->newSongAnswersUnread(); unread.count > 0)
-        said << tr("%1 earlier answers from the Claude API for new songs can't be offered, because their record of requests is missing or damaged. "
+        said << tr("%1 earlier answers from the Claude API can't be offered here, because their record of requests is missing or damaged. "
                    "They are in %2. Nothing was sent.").arg(static_cast<int>(unread.count)).arg(native(unread.folder));
     if (!said.isEmpty()) status_->setText(status_->text() + QLatin1Char(' ') + said.join(QLatin1Char(' ')));
 }

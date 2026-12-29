@@ -94,8 +94,13 @@ Neither consent words nor words before a Send. Two speak about privacy and wait 
 - Discard **(privacy, owner's yes)**: "The answer was put aside and won't be offered again. It stays as plain text in %1 until you
   delete it."
 - New song window **(privacy, owner's yes)**: one: "An earlier answer from the Claude API for a new song you didn't save is back. It
-  is in %2. Nothing was sent." More: "%1 earlier answers from the Claude API for new songs you didn't save weren't used. One is shown;
-  all are in %2. Nothing was sent."
+  is in %2. Nothing was sent." More: "%1 earlier answers from the Claude API for new songs you didn't save weren't used. One is shown.
+  The first is in %2. Nothing was sent." None shown: "%1 earlier answers from the Claude API for new songs you didn't save weren't
+  used. The first is in %2. Nothing was sent." (%2 the first answer's folder; reader's last look)
+- Main window, several: "%1 earlier answers from the Claude API weren't used. One is shown. The first is in %2. Nothing was sent."
+  (none shown: without "One is shown."; the best one is shown, FR-007)
+- A brought-back Create refused because the song changed after the opening: "The song changed after the preview, so nothing was
+  written. Open the song again to get this answer back." (reader's wording; never "prepare again", which would mean paying again)
 - Read-only: "This song is open read-only, so the answer can't be applied here."
 - Read-only, taken answer: "Another studio window may be using this answer. It is only shown here; nothing was changed."
 - A brought-back Question: "An earlier answer from the Claude API to your question (%1) is back. It is shown this once; copy or save
@@ -117,15 +122,18 @@ Neither consent words nor words before a Send. Two speak about privacy and wait 
   or start the studio again."
 - A song that can't be read (%1 its folder): "This answer may already be in a song that the studio can't read right now (%1), so it
   can't be applied. You can show, copy, save or delete it. Nothing was changed. Close other programs that may be using the song, or
-  connect its drive, and open this window again." (the reader's wording, core reading; the song id is never shown)
+  connect its drive, and open this window again. If the song was made by an older or newer MidiGenesis, open it once in the studio."
+  (the reader's wording, core reading and window reading; the song id is never shown)
 - The songs folder can't be read (%1 the folder): "This answer may already be in a song, but the studio can't read your songs folder
   right now (%1), so it can't be applied. You can show, copy, save or delete it. Nothing was changed. Connect the drive, or choose the
   folder again, and open this window again." (the reader's wording, core reading)
 - The `song-stored` mark can't be read: "The studio can't tell whether this answer is already in a song, so it can't be applied. You
   can show, copy, save or delete it. Nothing was changed." (builder's default, for the reader)
 - New song window, answers whose record is missing or damaged (%1 how many, %2 the folder): "%1 earlier answers from the Claude API
-  for new songs can't be offered, because their record of requests is missing or damaged. They are in %2. Nothing was sent."
-  (builder's default, for the reader; **privacy**: it says where text stays)
+  can't be offered here, because their record of requests is missing or damaged. They are in %2. Nothing was sent."
+  (the reader's wording, window reading; **privacy**: it says where text stays)
+- New song window, an answer file that can't be opened (MG-5231's words): "An answer of an earlier Claude API request can't be read
+  (%1: %2). Nothing was sent."
 - "Put aside", when the pointer rests on it: "Put this answer aside. It won't be offered again; its file stays until you delete it."
   **(privacy, owner's yes: it says the file stays)**
 

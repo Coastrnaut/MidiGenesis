@@ -2467,9 +2467,10 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
             said.prepend(tr("An earlier answer from the Claude API (%1) wasn't used; it is in %2. Nothing was sent.")
                              .arg(QString::fromStdString(readable->callId), QDir::toNativeSeparators(file)));
         else if (shown)
-            said.prepend(tr("%1 earlier answers from the Claude API weren't used. The newest is shown; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+            // MG-5284: the best one is shown (FR-007), and a stored new song's answers lie in their own folder; %2 is the first one's
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used. One is shown. The first is in %2. Nothing was sent.").arg(n).arg(folder));
         else
-            said.prepend(tr("%1 earlier answers from the Claude API weren't used; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used. The first is in %2. Nothing was sent.").arg(n).arg(folder));
     }
     addToStatus(said.join(QStringLiteral("  ")));
 }

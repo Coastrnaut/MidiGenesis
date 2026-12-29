@@ -1362,7 +1362,9 @@ bool AiVerbPanel::applyResult() {
     if (req.verb == v::Verb::Create) {
         if (headToken() != preparedToken_) {  // FR-011 (MG-3592): the open song changed after the preview
             record("refused", "candidate.stale");
-            notUsed(tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
+            // reader's last look: for a brought-back answer "prepare again" would mean paying again; it comes back at the next opening
+            notUsed(brought_ ? tr("The song changed after the preview, so nothing was written. Open the song again to get this answer back.")
+                             : tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
             announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             check_.reset();  // one outcome per call: the result cannot be applied any more
             request_.reset();
