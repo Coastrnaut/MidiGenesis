@@ -175,10 +175,10 @@ void TestStudioCheckpoint::journalIsLookedAtByTheTimerAndALargeOneIsTold() {
     auto held = readerStore.value()->read();
     QVERIFY(held.ok() && held.value()->maxSequence().ok());
     Composition c;
-    Track t;
-    t.id = c.allocateId();
-    t.notes.push_back({c.allocateId(), 0, 480, 60, 90});
-    c.tracks.push_back(t);
+    Track keys;
+    keys.id = c.allocateId();
+    keys.notes.push_back({c.allocateId(), 0, 480, 60, 90});
+    c.tracks.push_back(keys);
     doc->setComposition(c, "seed");
     QVERIFY(doc->flushAutosave());
     const qint64 large = ws::kDefaultWarnAtBytes + 4 * 1024 * 1024;
