@@ -693,6 +693,35 @@ private slots:
             QCOMPARE(q->calls(), 0);
         }
     }
+
+    // T019, T020 (N2, N5): Apply of a brought-back answer takes it, and the store fails (the song's store refuses writes now): the take
+    // is given back at once, so the file is unused again and offered at the next opening; nothing was marked used.
+    void storeFailsGivesBack() {
+        for (const v::Verb verb : {v::Verb::Create, v::Verb::SectionEdit}) {
+            QTemporaryDir d;
+            const QString api = d.filePath("claude-api");
+            Song s(verb != v::Verb::Create);
+            const Composition base = s.score();
+            const v::VerbRequest req = requestFor(s, verb, base);
+            const std::string reply = verb == v::Verb::Create ? fixture("replies/create_valid.txt") : sectionReply(req, base);
+            QCOMPARE(sendThenStop(s, api, req, reply), std::string("api-call-1"));
+            auto q = paid({});
+            auto panel = reopen(s, api, q);
+            QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+            const std::string token = s.token();
+            s.store.setReadOnly(true);
+            QVERIFY(!panel->applyResult());
+            s.store.setReadOnly(false);
+            const auto replies = recordDir(api, s) / "replies";
+            QVERIFY2(std::filesystem::exists(replies / "api-call-1.txt") && !anyTaken(replies) && !std::filesystem::exists(replies / "api-call-1.used.txt"),
+                     v::verbName(verb));
+            QCOMPARE(s.token(), token);
+            QVERIFY(waysOf(api, s, "api-call-1").empty());
+            auto again = reopen(s, api, q);
+            QVERIFY2(again->answerBox()->hasAnswer() && again->preview()->applyEnabled(), qPrintable(again->statusText()));
+            QCOMPARE(q->calls(), 0);
+        }
+    }
 };
 
 MG_QTEST_MAIN(test_mg5284_answers_offered_again, TestMg5284AnswersOfferedAgain)
