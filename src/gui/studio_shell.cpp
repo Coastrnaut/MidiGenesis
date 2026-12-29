@@ -1381,7 +1381,8 @@ void StudioShell::consolidateDocks() {
                 if (!w_->document()->workspaceService()) {
                     if (!newSong_) {
                         w_->showNewSongAnswersNotKept();  // MG-4803: before this window's own first call
-                        AiNewSongWindow::setRecentSongsSource([this] { return recentSongs(); });  // MG-5284 (N4)
+                        // MG-5284 (N4); T030: never asks a studio window that has closed since
+                        AiNewSongWindow::setRecentSongsSource([self = QPointer<StudioShell>(this)] { return self ? self->recentSongs() : QStringList(); });
                         newSong_ = new AiNewSongWindow(w_->document(), [this] { return newSongFolder(); }, w_);
                         // Forget the window at once when it finishes, so a Create right after Close opens a fresh one
                         // instead of reusing a window whose deletion is already queued.

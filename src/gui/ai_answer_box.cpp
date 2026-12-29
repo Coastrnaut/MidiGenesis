@@ -371,6 +371,7 @@ bool AiAnswerBox::takeForUse() {
     case ai::apiroute::TakeResult::Taken:
         use_ = Use::Taken;
         takenAt_ = at;
+        untaken_ = answer_->routeFile;
         answer_->routeFile = QString::fromStdWString((n->folder / "projects" / n->key / "replies" / (n->answer + "." + std::to_string(at) + ".taken.txt")).wstring());
         updateWhere();
         return true;
@@ -391,7 +392,9 @@ void AiAnswerBox::giveBackUse() {
     if (was == Use::Taken) {  // N2, M1: only the taken file of this take
         const auto n = routeNameOf(answer_->routeFile);
         if (!n || !ai::apiroute::giveBackTaken(n->folder, n->key, n->answer, takenAt_)) return;
-        answer_->routeFile = QString::fromStdWString((n->folder / "projects" / n->key / "replies" / (n->answer + ".txt")).wstring());
+        const QString before = std::exchange(untaken_, QString());
+        answer_->routeFile = !before.isEmpty() ? before  // the same name, so a claim or a comparison by name still matches
+                                               : QString::fromStdWString((n->folder / "projects" / n->key / "replies" / (n->answer + ".txt")).wstring());
         updateWhere();
         return;
     }
