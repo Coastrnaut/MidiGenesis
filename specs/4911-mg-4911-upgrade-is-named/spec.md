@@ -8,6 +8,12 @@
 
 **Input**: MG-4911, the lead's brief of 2026-12-25; research R291, findings F3 and F5 (first point). Follows MG-4909.
 
+**Replaced in part (2026-12-29)**: MG-5235 has joined since and has the line about an upgrade: `songUpgradeLine`, one line on the error
+stream with both versions and the full path of the copy, tested by `commandLineSaysIt` and `toolServerSaysIt` in
+`tests/gui/test_mg5235_ask_before_upgrade.cpp`. So user story 1, FR-001, FR-002, FR-003 and FR-006 are met by MG-5235, in MG-5235's
+words. This feature adds no second line. It adds the next step in the refusal of a reading command (user story 2) and the true list of
+an import (user story 3).
+
 ## Background (facts at c4f3744e99)
 
 - Every writing command upgrades a song of an older format when it opens it, after one safety copy in `migration-backups/` of the
@@ -44,8 +50,8 @@ from before exists.
    **Then** the error stream says from which format to which it was upgraded and names the folder of the safety copy.
 2. **Given** the same run with `--json`, **When** it ends, **Then** standard output is one JSON document without the note.
 3. **Given** the upgraded song, **When** the next command runs, **Then** the note does not appear again.
-4. **Given** the folder that the note names, **When** the person runs the restore command from the note, **Then** a new song is
-   made of the copy.
+4. **Given** the folder that the note names, **When** the person runs `midigenesis_ws restore` on it, **Then** a new song is made of
+   the copy.
 
 ---
 
@@ -90,7 +96,7 @@ from before exists.
 - **FR-001**: Every command line program that opens a song for writing MUST say on the error stream, once, that this open upgraded
   the song, from which format to which, and where the safety copy is.
 - **FR-002**: The note MUST NOT change standard output, the exit code or the upgrade itself.
-- **FR-003**: The note MUST name a command that makes a song from the copy, and that command MUST work on the named folder.
+- **FR-003**: The restore command MUST make a song from the folder that the line names.
 - **FR-004**: The refusal of a reading open of an older song MUST name both formats and what upgrades the song.
 - **FR-005**: The import MUST NOT list the tempo or the ticks per quarter note of a version-0 file as not imported when they were
   applied, and MUST name a value that is not a number together with the value used instead.
@@ -102,8 +108,6 @@ from before exists.
 
 ## New wording (defaults, for the owner's list)
 
-- "note: the song was upgraded from format N to M when it was opened; a safety copy from before is in DIR (midigenesis_ws restore
-  COPY --into NEWDIR makes a song of it)"
 - "the song has an older format (N; this program uses M) and needs a schema upgrade, which reading cannot make. Open it once in the
   studio, or run a command that writes to it, for example midigenesis_ws backup DIR; a safety copy is made first"
 - "the tempo is not a number; 120 BPM is used instead"; "the ticks per quarter note are not a number; 480 is used instead"
@@ -113,11 +117,11 @@ from before exists.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of the tested upgrades by a command name the format before and the folder of the copy; a second run names none.
-- **SC-002**: The restore command of the note makes a song from the named copy in the test.
+- **SC-002**: `midigenesis_ws restore` makes a song from the named copy in the test.
 - **SC-003**: 0 false and 1 of 1 true "not imported" lines for the tempo in the two planted version-0 files.
 - **SC-004**: Each planted fault (no note, tempo called lost, text tempo without a name) turns its named test red.
 
 ## Assumptions
 
-- The tool server prints the same sentence; no test starts it on an older song, so that line is checked by reading only.
+- The tool server prints the same line (MG-5235, `toolServerSaysIt`).
 - F1, F4 and the other points of F5 of R291 have or get their own ids and are out of scope.

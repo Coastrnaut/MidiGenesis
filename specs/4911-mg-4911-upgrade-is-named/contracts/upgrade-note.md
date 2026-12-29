@@ -1,9 +1,9 @@
 # Contract: the upgrade note
 
-Printed once, on the error stream, by the command whose open upgraded the song:
+MG-5235's line, printed once, on the error stream, by the command whose open upgraded the song:
 
 ```text
-note: the song was upgraded from format N to M when it was opened; a safety copy from before is in DIR (midigenesis_ws restore COPY --into NEWDIR makes a song of it)
+note: this song's file was upgraded from version N to version M; older versions of MidiGenesis can't open it any more. A copy from before the upgrade is in DIR
 ```
 
 The tool server puts `midigenesis_ws_mcp: ` before it. Standard output and the exit code are those of the command.

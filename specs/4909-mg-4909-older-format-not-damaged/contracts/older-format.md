@@ -5,8 +5,8 @@
 | older format, nothing damaged | `integrity  ok`, `can save   yes`, line `ws.health.older_format: older format (N; this program uses M); ... No damage found. Not checked yet: ...` | the same text, then `nothing was changed` | 0 |
 | older format, damaged | `problem:` lines, also for a check that damage stopped; `ws.health.corrupt`; only a restore is named | `problem:` lines, `the song file is damaged`, restore or import | 5 |
 | cannot be opened for the check, or older and its check cannot be finished: busy, unreadable or protected | `integrity  unknown`, `ws.health.integrity_unknown` | `the song could not be checked: REASON` | 5 |
-| the file is held by another program (MG-4859) | `error: ws.open.held` | `error: ws.open.held` | 7 |
-| the file is only online (MG-4859) | `error: ws.open.online_only` | `error: ws.open.online_only` | 3 |
+| the file is held by another program (when MG-4859 joins; until then as busy) | `error: ws.open.held` | `error: ws.open.held` | 7 |
+| the file is only online (when MG-4859 joins) | `error: ws.open.online_only` | `error: ws.open.online_only` | 3 |
 | newer format (`--json`: `{"ok": false, "error": {"code", "message"}}` in both) | `error: ws.schema.newer` | `error: ws.schema.newer` | 7 |
 | this format | unchanged | unchanged | unchanged |
 

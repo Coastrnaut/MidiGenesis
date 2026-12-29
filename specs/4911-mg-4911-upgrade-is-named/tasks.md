@@ -16,16 +16,16 @@ description: "Task list for MG-4911: the upgrade of a song and its safety copy a
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the one wording of the note in `include/midigenesis/workspace/migration_safety.h` and `src/workspace/migration_safety.cpp` (FR-001, FR-003)
+- [ ] T002 The one wording is MG-5235's `songUpgradeLine` in `src/workspace/migration_safety.cpp`; no second one is added (FR-001)
 
 ## Phase 3: User Story 1 - The upgrade and the copy are named (P1, MVP)
 
 **Goal**: one note on the error stream. **Independent test**: `ctest -R mg_4911`
 
-- [ ] T003 [US1] Test `upgradeIsNamed` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: the note with the format before and the copy's folder, `--json` still one document, no second note, the named restore command works, a studio command names it too. Plant p1 turns it red
-- [ ] T004 [US1] Print the note in the shared writing open in `src/cli_ws/ws_cli.cpp` (FR-001, FR-002)
+- [ ] T003 [US1] Test `upgradeIsNamed` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: MG-5235's line with the version before and the copy's folder, `--json` still one document, no second line, a restore from the named folder works, a studio command names it too. Plant p1 turns it red
+- [ ] T004 [US1] The shared writing open in `src/cli_ws/ws_cli.cpp` keeps MG-5235's line (FR-001, FR-002)
 - [ ] T005 [US1] Carry the note from `src/cli_ws/studio_host.cpp` through `src/cli/studio/studio_core.h` and print it in `src/cli/studio/studio_core.cpp`
-- [ ] T006 [P] [US1] Print the note in the tool server in `src/cli_ws/mcp_main.cpp`
+- [ ] T006 [P] [US1] The tool server in `src/cli_ws/mcp_main.cpp` keeps MG-5235's line
 
 ## Phase 4: User Story 2 - A command that only reads says what to do (P2)
 
@@ -42,7 +42,7 @@ description: "Task list for MG-4911: the upgrade of a song and its safety copy a
 
 ## Phase 6: Polish
 
-- [ ] T010 [P] Describe the note and the two ways to restore a copy in `docs/architecture/README.md` (FR-006)
+- [ ] T010 [P] `docs/architecture/README.md` describes the line and the ways to restore a copy as MG-5235 left them (FR-006)
 - [ ] T011 Build the targets of `quickstart.md` and run `mg_4909|mg_4911|legacy_import|older_song|workspace_migration|test_ws_cli` green
 - [ ] T012 Run the three plants of `quickstart.md` and record the red test of each (SC-004)
 

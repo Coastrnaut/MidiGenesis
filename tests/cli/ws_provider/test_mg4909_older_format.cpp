@@ -458,7 +458,7 @@ private slots:
                 const QStringList before = songOnly();
                 QCOMPARE(before.size(), 1);
                 const std::vector<std::vector<std::string>> writers{
-                    {"backup", u8(dir)}, {"compose", u8(dir)}, {"studio", "lock", "add", "--project", u8(dir), "--track", "1"}};
+                    {"backup", u8(dir)}, {"compose", u8(dir)}, {"studio", "lock", "add", "--project", u8(dir), "--kind", "track", "--track", "1"}};
                 for (const auto& args : writers) {
                     const Out r = runWs(args);
                     const std::string all = r.out + r.err;

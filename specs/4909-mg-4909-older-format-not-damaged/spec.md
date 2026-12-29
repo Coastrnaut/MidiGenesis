@@ -42,6 +42,8 @@ Autonomous run: each question is answered with a documented default (reversible)
   A: The words and codes of MG-4859: "Another program ... is using the song file" (`ws.open.held`, exit 7) and "This song file is only
   online" (`ws.open.online_only`, exit 3). "Could not be checked" (exit 5) stays for a song that a MidiGenesis session keeps busy, and for
   a file that can't be read for another reason.
+- MG-4859 has not joined yet (2026-12-29). Until it does, a file that another program holds is answered as busy: "could not be checked", exit 5,
+  never "damaged". Everything here that names MG-4859 or `ws.open.*` is accepted with MG-4859, not with this feature.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -141,7 +143,8 @@ A person checks a song that is really damaged, in the current or an older format
 - **FR-004**: For a song of an older format both MUST check the pages, the links between records, each stored object, the form of
   each date and data field that the format has, the song record and the recorded upgrade steps. Any finding is damage: named,
   exit 5. Damage that stops a check is a finding too, and what was found before it MUST still be named. The answer MUST name what was not checked, the history and the AI exchange log, and MUST NOT say "not damaged".
-- **FR-005**: `health` MUST refuse a song of a newer format as `validate` does (`ws.schema.newer`, exit 7).
+- **FR-005**: `health` MUST refuse a song of a newer format as `validate` does (`ws.schema.newer`, exit 7). Every command exits 7 for
+  such a song; before this feature the code had no entry of its own and gave exit 3.
 - **FR-006**: The guides `docs/cli/README.md` and `docs/architecture/README.md` MUST describe the older-format answer, its exit code
   0, the `olderFormat` field and the answer "could not be checked". Accepted when each of these four stands in the command line
   guide and the architecture guide's restore procedure says that an older format alone is not damage.
@@ -196,6 +199,6 @@ and that has no backup can't be exported yet (MG-5032).
 - The older songs of the test are built from the program's own upgrade steps and the rows of a new song, as R291 did; no file
   written by an old program is at hand.
 - Reading a song may leave the two journal helper files that any reader may make; they are no part of the song.
-- Naming the upgrade itself and its safety copy is MG-4911. Refusing altered upgrade steps before the upgrade is MG-4947, with its
+- Naming the upgrade itself and its safety copy is MG-5235. Refusing altered upgrade steps before the upgrade is MG-4947, with its
   requirements, tests and plants in `specs/4947-mg-4947-altered-steps-refused-first`. The song library's handling of older songs is
   MG-4946.
