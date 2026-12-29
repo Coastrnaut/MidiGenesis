@@ -64,8 +64,8 @@ inline const char* const kSong =
     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
 inline const char* const kAnswered = "toolloop.turn_answered";
 inline const char* const kFailed = "toolloop.turn_failed";
-inline const char* const kCritic = "independent_critic";        // its answer never brings a change
-inline const char* const kReviser = "revision_specialist";      // its answer brings two
+inline const char* const kChecker = "harmony_specialist";  // asks the model and never brings a change
+inline const char* const kMaker = "bass_specialist";       // asks the model and brings a change; runs after kChecker
 inline const std::string kReadable = R"({"commentary":"Checked the song. Marker-5292 été"})";
 inline const std::string kUnreadable = "This is no answer. Marker-5292  été\nSecond line.";
 inline const std::string kQuestion = "Which key do you want?";
@@ -182,7 +182,7 @@ struct Studio {
     QString song;
     std::unique_ptr<MainWindow> w;
     std::shared_ptr<Mock> mock, planMock;
-    std::vector<std::string> roles = {kCritic, kReviser};
+    std::vector<std::string> roles = {kChecker, kMaker};
     bool tools = false;
     bool endUntold = false;  // ended() stops when the run's thread has ended and the window hasn't heard of it yet
 

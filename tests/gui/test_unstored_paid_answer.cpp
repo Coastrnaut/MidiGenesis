@@ -83,11 +83,11 @@ void TestUnstoredPaidAnswer::sessionAnswerShown() {
     QTemporaryDir d;
     Studio s(d);
     s.tools = tools;
-    if (tools) s.roles = {"bass_specialist", kReviser};
+    if (tools) s.roles = {kMaker};
     QVERIFY2(s.lose(says(words)), qPrintable(s.run()->statusText()));
     SHOWS(s.session(), words);
     QVERIFY(!s.plan().shown());
-    const char* role = tools ? "bass_specialist" : kCritic;
+    const char* role = tools ? kMaker : kChecker;
     SAYS(s.run()->statusText(), w1(role));
     SAYS_NOT(s.run()->statusText(), QStringLiteral("That answer is lost"));
     SAYS(s.session().w->whereText(), QStringLiteral("This is the answer of %1.").arg(titleOf(role)));
@@ -99,9 +99,9 @@ void TestUnstoredPaidAnswer::sessionUsedAnswerNotShown() {
     Studio s(d);
     QVERIFY2(s.lose(says(kReadable), 2), qPrintable(s.run()->statusText()));
     int open = 0;
-    for (const auto& r : s.run()->proposalRows()) open += r.approvable && r.role == QLatin1String(kReviser) ? 1 : 0;
+    for (const auto& r : s.run()->proposalRows()) open += r.approvable && r.role == QLatin1String(kMaker) ? 1 : 0;
     QVERIFY(open > 0);
-    SAYS(s.run()->statusText(), w2(kReviser));
+    SAYS(s.run()->statusText(), w2(kMaker));
     QVERIFY(!s.session().shown());
 }
 
@@ -110,7 +110,7 @@ void TestUnstoredPaidAnswer::sessionUsedAnswerAllRefused() {
     Studio s(d);
     QVERIFY2(s.lose(says(kReadable), 2, kAnswered, [&] { QVERIFY(s.doc()->apply("lock", lockAll)); }), qPrintable(s.run()->statusText()));
     SHOWS(s.session(), kReadable);
-    SAYS(s.run()->statusText(), w1(kReviser));
+    SAYS(s.run()->statusText(), w1(kMaker));
 }
 
 void TestUnstoredPaidAnswer::sessionOtherModelAnswerShown() {
@@ -120,7 +120,7 @@ void TestUnstoredPaidAnswer::sessionOtherModelAnswerShown() {
     other.refusedText = kUnreadable;
     QVERIFY2(s.lose(other, 1, orch::kRefusedAnswerEvent), qPrintable(s.run()->statusText()));
     SHOWS(s.session(), kUnreadable);
-    SAYS(s.run()->statusText(), w1(kCritic));
+    SAYS(s.run()->statusText(), w1(kChecker));
 }
 
 void TestUnstoredPaidAnswer::sessionNoTextSaysSo() {
@@ -128,7 +128,7 @@ void TestUnstoredPaidAnswer::sessionNoTextSaysSo() {
     Studio s(d);
     QVERIFY2(s.lose(fails("http.400", 400, ai::FailureKind::InvalidRequest), 1, kFailed), qPrintable(s.run()->statusText()));
     SAYS(s.run()->statusText(), QStringLiteral("The outcome of a request for %1 could not be stored in the song, so nothing more was sent. "
-                                               "It may already have been charged.").arg(titleOf(kCritic)));
+                                               "It may already have been charged.").arg(titleOf(kChecker)));
     SAYS_NOT(s.run()->statusText(), kSessionTail.trimmed());
     QVERIFY(!s.session().shown());
 }
@@ -136,7 +136,7 @@ void TestUnstoredPaidAnswer::sessionNoTextSaysSo() {
 // The list of a resumed run carries an earlier change of the same role with the same id. The new answer isn't recorded, and all of
 // its own changes are refused.
 void TestUnstoredPaidAnswer::sessionResumedAnswerShown() {
-    const std::vector<std::string> roles = {"music_theorist", kCritic, kReviser};
+    const std::vector<std::string> roles = {"music_theorist", kChecker, kMaker};
     std::vector<orch::SessionProposal> whole;
     {
         QTemporaryDir d;
@@ -149,12 +149,12 @@ void TestUnstoredPaidAnswer::sessionResumedAnswerShown() {
         s.ended();
         QCOMPARE(s.mock->requests.load(), 3);
         for (const auto& p : s.run()->coordinator()->proposals())
-            if (p.role == kReviser) whole.push_back(p);
+            if (p.role == kMaker) whole.push_back(p);
         QVERIFY(!whole.empty());
     }
     QTemporaryDir d;
     {
-        Studio s(d);  // the studio is closed while the critic's answer is on its way
+        Studio s(d);  // the studio is closed while the first of the two answers is on its way
         s.roles = roles;
         const auto sid = s.newSession();
         QVERIFY(sid);
@@ -176,7 +176,7 @@ void TestUnstoredPaidAnswer::sessionResumedAnswerShown() {
         QVERIFY(rec.ok() && !rec.value().proposals.empty());
         auto copy = rec.value().proposals.front();
         copy.id = whole.front().id;
-        copy.role = kReviser;
+        copy.role = kMaker;
         copy.summary = whole.front().summary;
         rec.value().proposals.push_back(std::move(copy));
         QVERIFY(s.doc()->saveDraftOn(s.doc()->activeBranchId(), QString::fromUtf8(ws::kSessionDraftKey),
@@ -195,7 +195,7 @@ void TestUnstoredPaidAnswer::sessionResumedAnswerShown() {
     }
     QCOMPARE(s.mock->requests.load(), 1);
     SHOWS(s.session(), kReadable);
-    SAYS(s.run()->statusText(), w1(kReviser));
+    SAYS(s.run()->statusText(), w1(kMaker));
     SAYS_NOT(s.run()->statusText(), QStringLiteral("could not be recorded in the song"));
 }
 
@@ -204,10 +204,10 @@ void TestUnstoredPaidAnswer::sessionOfflineChangesDontCount() {
     Studio s(d);
     QVERIFY2(s.lose(says(kUnreadable), 2), qPrintable(s.run()->statusText()));
     int offline = 0;
-    for (const auto& p : s.run()->coordinator()->proposals()) offline += p.role == kReviser ? 1 : 0;
+    for (const auto& p : s.run()->coordinator()->proposals()) offline += p.role == kMaker ? 1 : 0;
     QVERIFY(offline > 0);  // the offline engine worked in its place
     SHOWS(s.session(), kUnreadable);
-    SAYS(s.run()->statusText(), w1(kReviser));
+    SAYS(s.run()->statusText(), w1(kMaker));
 }
 
 void TestUnstoredPaidAnswer::sessionDecidedOnce() {
@@ -490,7 +490,7 @@ void TestUnstoredPaidAnswer::freeModelQuestion() {
     QTemporaryDir d;
     Studio s(d);
     s.tools = true;  // a free model's requests are recorded with tools only
-    s.roles = {"bass_specialist", kReviser};
+    s.roles = {kMaker};
     QVERIFY2(s.lose(says(kReadable), 1, kAnswered, {}, false), qPrintable(s.run()->statusText()));
     SHOWS(s.session(), kReadable);
     Presser back(QStringLiteral("Go back"));
@@ -570,25 +570,20 @@ void TestUnstoredPaidAnswer::nextPlanAsks() {
     QVERIFY(!s.plan().shown());
 }
 
-// Another song is opened over the answer; its newest plan request was refused for its rate and can be asked again.
+// The repair of a plan stops at the rate limit after some words: they stand in the box (MG-5293), and the step can be asked again.
 void TestUnstoredPaidAnswer::retryAsks() {
     QTemporaryDir d;
-    {
-        Studio s(d, "limited.mgworkspace");
-        s.brief();
-        s.planMock = std::make_shared<Mock>(std::vector{fails("http.429", 429, ai::FailureKind::RateLimited)});
-        QVERIFY(s.flow()->askForPlan());
-        s.flow()->waitForIdle();
-        QCoreApplication::processEvents();
-        QVERIFY(s.flow()->retryAvailable());
-    }
     Studio s(d);
-    QVERIFY(s.losePlan({says(goodPlan())}, orch::kLlmPlanResultEvent, {}, true));
-    QVERIFY(s.doc()->attachWorkspace(s.d.filePath("limited.mgworkspace")).ok());
+    s.brief();
+    auto limited = fails("http.429", 429, ai::FailureKind::RateLimited);
+    limited.refusedText = kQuestion;
+    s.planMock = std::make_shared<Mock>(std::vector{says(kBadPlan), limited});
+    QVERIFY(s.flow()->askForPlan());
+    s.flow()->waitForIdle();
+    QTRY_VERIFY_WITH_TIMEOUT(!s.flow()->isBusy(), 60000);
     QCoreApplication::processEvents();
-    s.song = s.d.filePath("limited.mgworkspace");
     QVERIFY(s.flow()->retryAvailable());
-    SHOWS(s.plan(), goodPlan());
+    SHOWS(s.plan(), kQuestion);
     const int before = s.records();
     s.planMock = std::make_shared<Mock>(std::vector{says(goodPlan())}, 1);
     {
@@ -598,7 +593,7 @@ void TestUnstoredPaidAnswer::retryAsks() {
     }
     QCOMPARE(s.planMock->requests.load(), 0);
     QCOMPARE(s.records(), before);
-    SHOWS(s.plan(), goodPlan());
+    SHOWS(s.plan(), kQuestion);
     Presser discard(QStringLiteral("Discard the answer"));
     QVERIFY2(s.flow()->retryPlanStep(), qPrintable(s.flow()->statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(s.planMock->held.load(), 60000);

@@ -352,9 +352,9 @@ void TestCutAnswerKept::roleCutShown() {
     QTemporaryDir d;
     Studio s(d);
     QVERIFY2(runRoles(s, {says(kReadable), cut(kPart)}), qPrintable(s.run()->statusText()));
-    SAYS(s.run()->statusText(), unused(kReviser));
+    SAYS(s.run()->statusText(), unused(kMaker));
     SHOWS(s.session(), kPart);
-    SAYS(s.session().w->whereText(), QStringLiteral("This is the answer of %1.").arg(titleOf(kReviser)));
+    SAYS(s.session().w->whereText(), QStringLiteral("This is the answer of %1.").arg(titleOf(kMaker)));
     QVERIFY(!s.plan().shown());
     copyAndSave(s.session(), s.d.filePath("answer.txt"), kPart);
 }
@@ -363,10 +363,10 @@ void TestCutAnswerKept::roleTwoShown() {
     QTemporaryDir d;
     Studio s(d);
     QVERIFY2(runRoles(s, {broke(kPart), broke("Another part.")}), qPrintable(s.run()->statusText()));
-    const QString both = titleOf(kCritic) + QStringLiteral(", ") + titleOf(kReviser);
+    const QString both = titleOf(kChecker) + QStringLiteral(", ") + titleOf(kMaker);
     SAYS(s.run()->statusText(), QStringLiteral("The answers of %1 could not be used. You can read, copy or save them in the Session tab.").arg(both));
     SAYS(s.session().w->whereText(), QStringLiteral("These are the answers of %1.").arg(both));
-    SHOWS(s.session(), titleOf(kCritic).toStdString() + "\n" + kPart + "\n\n" + titleOf(kReviser).toStdString() + "\nAnother part.");
+    SHOWS(s.session(), titleOf(kChecker).toStdString() + "\n" + kPart + "\n\n" + titleOf(kMaker).toStdString() + "\nAnother part.");
 }
 
 void TestCutAnswerKept::roleUsedNoBox() {
@@ -381,7 +381,7 @@ void TestCutAnswerKept::roleUsedNoBox() {
 void TestCutAnswerKept::roleResumedBrokeOffShown() {
     QTemporaryDir d;
     {
-        Studio s(d);  // the studio is closed while the critic's answer is on its way
+        Studio s(d);  // the studio is closed while the first of the two answers is on its way
         const auto sid = s.newSession();
         QVERIFY(sid);
         s.run()->setDurableLoopSession(sid);
@@ -399,7 +399,7 @@ void TestCutAnswerKept::roleResumedBrokeOffShown() {
     s.ended();
     QCOMPARE(s.mock->requests.load(), 1);
     SHOWS(s.session(), kPart);
-    SAYS(s.run()->statusText(), unused(kReviser));
+    SAYS(s.run()->statusText(), unused(kMaker));
     QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
 }
 
@@ -423,7 +423,7 @@ void TestCutAnswerKept::roleUnrecordedOnce() {
     QVERIFY2(s.lose(broke(kPart), 1, kFailed), qPrintable(s.run()->statusText()));
     SHOWS(s.session(), kPart);
     SAYS_NOT(s.run()->statusText(), QStringLiteral("could not be used"));
-    SAYS(s.run()->statusText(), QStringLiteral("An answer of %1 could not be stored in the song").arg(titleOf(kCritic)));
+    SAYS(s.run()->statusText(), QStringLiteral("An answer of %1 could not be stored in the song").arg(titleOf(kChecker)));
 }
 
 void TestCutAnswerKept::roleNextSessionAsks() {
