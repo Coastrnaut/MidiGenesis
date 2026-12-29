@@ -176,9 +176,9 @@ MG_TEST_MAIN(expression_shaping_check) {
         StrategyInput oneBeat = in;
         oneBeat.ctx.timeMap.setMeter(2, 1, 4);
         for (const auto& id : kIds) {
-            RandomStream r1(1);
-            const auto short1 = ex::shapeExpression(id, {}, oneBeat, r1);
-            CHECK(!short1.ok() && short1.error().code == "expr.infeasible");
+            RandomStream seeded(1);
+            const auto refused = ex::shapeExpression(id, {}, oneBeat, seeded);
+            CHECK(!refused.ok() && refused.error().code == "expr.infeasible");
         }
     }
 
