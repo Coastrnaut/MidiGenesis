@@ -548,10 +548,11 @@ struct UsageEstimate {
     std::string from = "none";
     int songs = 0;
     int full = 0;  // MG-5323: those of `songs` whose answer came in full; a failed or cut-off song can have used a part only
+    int fullNoFigure = 0;  // MG-5323: songs that came in full and after which the login still showed no five-hour figure
 };
 UsageEstimate usageEstimate(const std::filesystem::path& runDir, const Arm& arm);
-// MG-5323: is the use of one whole song known (the plan names it, or a song that came in full showed it)? Until then a batch on a login
-// with a five-hour figure makes one song at a time.
+// MG-5323: is the use of one whole song known (the plan names it, or a song that came in full showed it)? Until then a batch makes one song
+// at a time, unless fullNoFigure and the reading say that the login has no five-hour figure (ruling 531).
 bool usageKnown(const UsageEstimate& e, const Arm& arm);
 // MG-4573: the headroom refusal before a send: when the five-hour figure plus the estimate for this song and every song still
 // going reaches the arm's pause limit. The weekly window has no headroom check (ruling 327: a song starts below 100%).

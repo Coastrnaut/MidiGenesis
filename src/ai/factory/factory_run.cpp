@@ -956,10 +956,14 @@ UsageEstimate usageEstimate(const fs::path& runDir, const Arm& arm) {
                 songs.push_back(std::move(sg));
             }
     for (const Song& sg : songs) {
-        if (!sg.mine || sg.end == kGoing || sg.end <= sg.start) continue;  // a song of length 0 gives no estimate
+        if (!sg.mine || sg.end == kGoing) continue;
         const Json& b = sg.rec["budget"];
         if (!b.isObject() || !b["settled"].isBool() || !b["settled"].asBool(false)) continue;
         const Json &before = b["usage_before"], &after = b["usage_after"];
+        // MG-5323: "held" alone is no whole song: a declined or cut-off one is held too
+        const bool whole = sg.rec["class"].asString() == "ok" || sg.rec["state"].asString() == "replied";
+        if (whole && after.isObject() && !after["five_hour_percent"].isNumber()) ++e.fullNoFigure;
+        if (sg.end <= sg.start) continue;  // a song of length 0 gives no estimate
         if (!before.isObject() || !after.isObject() || !before["read_at"].isInt() || !after["read_at"].isInt()) continue;
         // a figure is "before" only when read at or before the start and at most 300 s earlier, "after" only when read at or
         // after the end (a reading shared from before the end is not one)
@@ -976,8 +980,7 @@ UsageEstimate usageEstimate(const fs::path& runDir, const Arm& arm) {
         const double going = overlap / static_cast<double>(sg.end - sg.start);  // >= 1: its own overlap is its length
         e.fiveHour = std::max(e.fiveHour.value_or(0.0), rise / std::max(1.0, going));
         ++e.songs;
-        // MG-5323: "held" alone is no whole song: a declined or cut-off one is held too
-        if (sg.rec["class"].asString() == "ok" || sg.rec["state"].asString() == "replied") ++e.full;
+        if (whole) ++e.full;
     }
     if (e.songs > 0) e.from = "records";
     // Five-hour points. MG-5323 (ruling 531): while no song came in full, the records can hold parts of songs only, so the larger number counts.
@@ -2200,8 +2203,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             return kStop;
         }
         // MG-5323: nobody can tell yet what one song uses, so no song starts beside another one. A song that ends without a figure of a
-        // whole song changes nothing here: one waiting song starts alone, the others wait again.
-        if (u.reading.fiveHourReported && others > 0 && !usageKnown(est, arm)) {
+        // whole song changes nothing here: one waiting song starts alone, the others wait again. Ruling 531: also when the login shows no
+        // five-hour figure, which may come only with the first message. A whole song after which there still was none: the login has none.
+        if ((u.reading.fiveHourReported || est.fullNoFigure == 0) && others > 0 && !usageKnown(est, arm)) {
             const std::string unknown = "this run can't tell yet how much of your five-hour usage one song takes", number = std::to_string(cell);
             if (booked) {  // it never waits for another song (MG-5245)
                 const HeadroomRefusal beside{"paused", "factory.usage_headroom_five_hour",
@@ -2460,6 +2464,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     --res.sends;
                     --res.songsSent;
                     if (lastSend == started) lastSend = sendBefore;
+                    if (!canWait && !booked.back.empty() && haltCode == booked.back) haltMessage += "; the next start of the run sends it";
                     work.insert(work.begin() + static_cast<std::ptrdiff_t>(next), cell);
                     (void)writeStatusTsv(run, true);
                     if (halt.empty()) {

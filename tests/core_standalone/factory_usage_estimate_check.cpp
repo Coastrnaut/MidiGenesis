@@ -157,6 +157,18 @@ MG_TEST_MAIN(factory_usage_estimate_check) {
             check(e.fiveHour.value_or(0) == 4 && e.songs == 1 && e.full == (k.full ? 1 : 0) && usageKnown(e, a) == k.full,
                   std::string("a song ") + k.state + " (" + k.cls + ") gives its figure, and " + (k.full ? "makes" : "doesn't make") + " the use of one song known");
         }
+        // ruling 531: a song that came in full and showed no five-hour figure is counted by itself, also one of length 0
+        for (const bool whole : {true, false}) {
+            const fs::path run = root / (whole ? "no-figure-whole" : "no-figure-failed");
+            record(run, 1, a.label, true, 0, 0, 20, 21, 1000, 1000);
+            const fs::path p = run / "cells" / "001" / "attempt-1" / "record.json";
+            Json rec = Json::parse([&] { std::ifstream i(p, std::ios::binary); return std::string(std::istreambuf_iterator<char>(i), {}); }()).value();
+            rec["budget"]["usage_after"]["five_hour_percent"] = Json();
+            if (!whole) rec["state"] = Json("failed");
+            writeFile(p, rec.dump());
+            const UsageEstimate e = usageEstimate(run, a);
+            check(e.fullNoFigure == (whole ? 1 : 0) && e.full == 0 && !e.fiveHour && !usageKnown(e, a), whole ? "a whole song without a figure is counted" : "a failed one isn't");
+        }
         // B2: while no song came in full, a part of a song never takes the place of a larger planned use
         const Arm four = arm(root, Json(JsonObject{{"usage_points_per_song", Json(4)}}));
         struct Known { const char *state, *cls; double rise, use; const char* from; };

@@ -1,6 +1,6 @@
 // MG-5323: both factory windows say why only one song is being made while nobody can tell how much of the five-hour usage one song takes.
 // A stand-in route holds each song until the test lets it end; the usage figures are made up. No provider, no network, offscreen.
-// Red on the code before MG-5323: aloneAndSaid (all three songs start at once, and no reason is shown).
+// Red on the code before MG-5323: both (all three songs start at once, and no reason is shown).
 #include "mg_test_main.h"
 
 #include <QLabel>
