@@ -451,6 +451,7 @@ backlog.cap_0502.ac03_bank_select_before_program	same test, same sources, runs i
 backlog.cap_0502.ac04_atomic_export	same test, same sources, runs in test-release	yes
 backlog.cap_0502.ac05_plan_fields_round_trip_midi	same test, same sources, runs in test-release	yes
 backlog.cap_0502.ac06_replace_keeps_similar_folder	same test, same sources, runs in test-release	yes
+backlog.cap_0502.part_clip_pair_kept	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac01_mark_ai_involvement_exported_file	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac02_show_losse_midi_export	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac03_show_midi_carrie_no_timbre	same test, same sources, runs in test-release	yes
@@ -759,6 +760,13 @@ backlog.mg_4834.failed_output	same test, same sources, runs in test-release	yes
 backlog.mg_4969.other_model_notes_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4969.unknown_price	same test, same sources, runs in test-release	yes
 backlog.mg_5277.reserve_without_record	same test, same sources, runs in test-release	yes
+backlog.mg_5284.kept_line_open_list	same test, same sources, runs in test-release	yes
+backlog.mg_5284.new_song_answers	same test, same sources, runs in test-release	yes
+backlog.mg_5284.request_facts	same test, same sources, runs in test-release	yes
+backlog.mg_5284.taken_give_back	same test, same sources, runs in test-release	yes
+backlog.mg_5284.taken_name_known	same test, same sources, runs in test-release	yes
+backlog.mg_5284.taken_state	same test, same sources, runs in test-release	yes
+backlog.mg_5284.whole_after_cancel	same test, same sources, runs in test-release	yes
 backlog.mg_5306.running_mark	same test, same sources, runs in test-release	yes
 backlog.mg_5309.core_words	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
@@ -1266,6 +1274,7 @@ cli.factory_prompt	same test, same sources, runs in test-release	yes
 cli.factory_rebuild	same test, same sources, runs in test-release	yes
 cli.factory_record	same test, same sources, runs in test-release	yes
 cli.factory_reprove	same test, same sources, runs in test-release	yes
+cli.factory_rerun_stored	same test, same sources, runs in test-release	yes
 cli.factory_song_usage	same test, same sources, runs in test-release	yes
 cli.factory_status_live	same test, same sources, runs in test-release	yes
 cli.factory_twists	same test, same sources, runs in test-release	yes
