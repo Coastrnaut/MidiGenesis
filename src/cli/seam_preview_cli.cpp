@@ -4,12 +4,13 @@
 // Exit codes: 0 written, 2 usage or refused preview, 3 I/O, 4 the song cannot be read. Contract:
 // specs/3021-mg-3021-cap-arrangement-structure-seam-edit-preview-eng/contracts/seam-preview.md.
 #include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
 
 #include "midigenesis/arrange/seam_preview.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
@@ -38,10 +39,15 @@ Result<Composition> loadSong(const std::string& path) {
     return midi::smfToComposition(smf.value(), rep);
 }
 
+// MG-4760: true only when the whole file is on the disk; on a failure the error names the file and no part of it stays.
 bool writeBytes(const fs::path& p, const std::string& bytes) {
-    std::ofstream out(p, std::ios::binary);
-    out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-    return static_cast<bool>(out);
+    const Status st = platform::saveAtomic(p, bytes);
+    if (!st && st.error().code == "io.folder_flush") {  // the file is in place
+        std::cerr << "note: " << st.error().message << "\n";
+        return true;
+    }
+    if (!st) std::cerr << "error: cannot write " << pathToUtf8(p.filename()) << " into " << pathToUtf8(p.parent_path()) << "\n";
+    return st.ok();
 }
 
 // Writes the song as MIDI and, on standard error, what the file could not keep (MG-4193).
@@ -119,7 +125,6 @@ int runSeamPreviewCommand(int argc, char** argv) {
         std::string whole, cut;
         if (!writeMidi(dir / (name + ".mid"), t.song, whole) ||
             !writeMidi(dir / ("audition-" + name + ".mid"), arrange::auditionCopy(t.song, t.auditionStart, t.auditionEnd), cut)) {
-            std::cerr << "error: cannot write the " << name << " take into " << out << "\n";
             return 3;
         }
         takes[i]["file"] = name + ".mid";
@@ -129,10 +134,7 @@ int runSeamPreviewCommand(int argc, char** argv) {
     }
     report["takes"] = Json(takes);
     const std::string text = report.dump(1) + "\n";
-    if (!writeBytes(dir / "seam-preview.json", text)) {
-        std::cerr << "error: cannot write seam-preview.json into " << out << "\n";
-        return 3;
-    }
+    if (!writeBytes(dir / "seam-preview.json", text)) return 3;
     std::cout << text;
     return 0;
 }

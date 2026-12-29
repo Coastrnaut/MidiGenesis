@@ -469,18 +469,14 @@ int cmdProvenance(int argc, char** argv) {
         return 0;
     };
     auto writeOut = [](const std::string& path, const Json& j) -> int {
-        std::error_code ec;
-        if (std::filesystem::exists(pathFromUtf8(path), ec)) {
+        const Status st = platform::saveNew(pathFromUtf8(path), j.dump(1) + "\n");  // MG-4760: complete, and never over a file
+        if (st) return 0;
+        if (st.error().code == "io.exists") {
             std::cerr << "error: [factory.usage] --out " << path << " exists; records are never replaced\n";
             return 2;
         }
-        std::ofstream f(pathFromUtf8(path), std::ios::binary);
-        f << j.dump(1) << "\n";
-        if (!f) {
-            std::cerr << "error: [provenance.io] cannot write " << path << "\n";
-            return 3;
-        }
-        return 0;
+        std::cerr << "error: [provenance.io] cannot write " << path << "\n";
+        return 3;
     };
     if (verb == "check") {
         const auto p = parse(argc, argv, 4, {"chart", "midi", "parent-record"}, {}, {"json"});

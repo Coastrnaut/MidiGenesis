@@ -22,6 +22,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/theory/fixtures.h"
 
@@ -69,7 +70,7 @@ bool inside(const fs::path& target, const fs::path& dir) {
 
 // Writes `files` under DIR/<sub>/: DIR must exist; a non-empty DIR/<sub> needs --overwrite (same-named files are
 // replaced, others left alone); never inside the project directory; nothing is written in a dry run.
-Result<Json> writeFiles(const Invocation& inv, const std::string& outDir, const std::string& sub, const fx::FileMap& files) {
+Result<Json> writeFiles(Invocation& inv, const std::string& outDir, const std::string& sub, const fx::FileMap& files) {
     std::error_code ec;
     const fs::path out = pathFromUtf8(outDir);
     if (!inv.projectDir.empty() && inside(out, pathFromUtf8(inv.projectDir)))
@@ -84,9 +85,10 @@ Result<Json> writeFiles(const Invocation& inv, const std::string& outDir, const 
         for (const auto& [rel, bytes] : files) {
             const fs::path p = target / pathFromUtf8(rel);
             fs::create_directories(p.parent_path(), ec);
-            std::ofstream f(p, std::ios::binary | std::ios::trunc);
-            f.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-            if (!f) return Result<Json>::fail("studio.io.output", "a fixture file could not be written; files written so far are left in place");
+            const Status st = platform::saveAtomic(p, bytes);  // MG-4760: complete, or not there
+            if (!st && st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);
+            else if (!st)
+                return Result<Json>::fail("studio.io.output", "the fixture file " + rel + " could not be written; files written so far are left in place");
         }
         written = true;
     }
@@ -349,9 +351,10 @@ Result<Json> cmdWriteManifest(Invocation& inv) {
     if (!written.ok()) return written;
     if (!inv.dryRun) {
         const std::string& mb = files.value().at("manifest.json");
-        std::ofstream f(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", std::ios::binary | std::ios::trunc);
-        f.write(mb.data(), static_cast<std::streamsize>(mb.size()));
-        if (!f) return Result<Json>::fail("studio.io.output", "manifest.json could not be written; the dev files are left in place");
+        const Status st = platform::saveAtomic(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", mb);
+        if (!st && st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);
+        else if (!st)
+            return Result<Json>::fail("studio.io.output", "manifest.json could not be written; the dev files are left in place");
     }
     Json out = written.value();
     out["files"] = Json(static_cast<std::int64_t>(files.value().size()));
