@@ -45,7 +45,7 @@
 **Independent test**: the refusal cases of `backlog.mg_4756.update` and `backlog.mg_4756.commands`
 
 - [x] T013 [P] [US3] Add refusal cases to tests/cli/studio/keys/keys_race_check.cpp and tests/ai/multikey/key_ring_update_check.cpp: label taken, key removed, record not writable, take back failing, a deletion refused, a program that ends between record and credential, lock busy, record replaced but not confirmed for an add, a reservation and a cost (FR-007, by the save fault switch), and the bytes and texts of FR-010
-- [ ] T014 [US3] Implement the texts of the spec's "Owner texts" 1 to 7 in src/ai/keys/key_ring.cpp and src/cli/studio/studio_keys.cpp
+- [x] T014 (`closeout/converge-g14-second.md`, outside reader at b43139e048, B1: "yes. The amount is named only when it was really reserved. "is booked" is said only for a change that is in place but not confirmed", verdict yes; C4 and C5 unchanged, owner decision 480 "Yes, all of them"; B1 in its proposed version per decision 478) [US3] Implement the texts of the spec's "Owner texts" 1 to 7 in src/ai/keys/key_ring.cpp and src/cli/studio/studio_keys.cpp
 
 ## Phase 6: User Story 4 - The Keys panel shows what is there now (P2)
 
