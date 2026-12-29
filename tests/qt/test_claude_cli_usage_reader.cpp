@@ -1586,6 +1586,24 @@ private slots:
         QCOMPARE(r.starts().size(), 1);
     }
 
+    // MG-4573 (ruling 356): a reply of another song brings its event, which has only a weekly figure, while a full report is read. The
+    // report's five-hour figure is not lost: the reading has it, with the larger weekly figure.
+    void aReplysEventNeverHidesTheReportsFiveHourFigure() {
+        Rig r;
+        r.open("usage_ok.txt");  // 40% and 50%
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.t = 1797958266;  // 16:51:06Z; the event is dated 20 s later, as one that came during the report
+        QVERIFY(r.route->shareReplyReading("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"unifiedWindows\":{\"seven_day\":"
+                                           "{\"utilization\":0.75,\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:26Z\"}\n"));
+        const auto u = r.route->readUsageFull(r.t);
+        QVERIFY2(u.ok(), u.ok() ? "" : u.error().message.c_str());
+        QCOMPARE(r.starts().size(), 1);
+        QVERIFY2(u.value().fiveHourReported && u.value().fiveHourPercent == 40.0, "the five-hour figure of the report is lost");
+        QVERIFY(u.value().weeklyPercent == 75.0 && !u.value().shared && u.value().readAt == r.t);
+        const QJsonObject line = QJsonDocument::fromJson(r.logLines().last().toUtf8()).object();
+        QCOMPARE(line.value("five_hour_percent").toDouble(-1), 40.0);
+    }
+
     // MG-3929 amendment 001: studio sends through the planted stand-in with a named share folder. The rig's clock is
     // set by hand: the first read at kStudioT0, the first send at +10 s, the next look at +30 s. `event` goes into the
     // reply's stream after its first line ("" = no rate-limit event).
