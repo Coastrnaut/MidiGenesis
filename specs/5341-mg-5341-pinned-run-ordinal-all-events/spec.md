@@ -15,16 +15,16 @@ A *pinned run* is a `studio` command with both `--seed` and `--clock` on a song 
 same song. So that a second run does not use the ids of the first one again, the program counts the events that the song already stores
 at this clock time, and derives the ids from the seed and this count (MG-883).
 
-**The fault**: the count looks only at the newest 1,000,000 events of the song. A clock pinned to a past date puts its events among the
-oldest. In a song with a longer history they are not seen, the count is too small, and the run uses ids that the song already has. The
-song refuses them, the command ends with an error, and trying again gives the same error. Nothing stored is lost.
+**The fault**: the count looks only at the 1,000,000 events stored last. When more than that came after the first run, its events are
+not seen, the count is too small, and the repeated run uses ids that the song already has. The song refuses them, the command ends with
+an error, and trying again gives the same error. Nothing stored is lost.
 
 ## Clarifications
 
 ### Session 2026-12-29
 
-- Q: Is there a new limit in place of the old one? → A: No. All stored events are counted. Opening a song already reads them all, for
-  the song's label.
+- Q: Is there a new limit in place of the old one? → A: No. All stored events are counted, as the program already does to work out where
+  a song comes from (restored copy or original).
 - Q: Do the ids of songs with up to 1,000,000 events change? → A: No. The count is the same there.
 - Q: Other places in the program also stop at a number of events. Are they in scope? → A: No. They serve other features and choose no
   ids. They are named in research.md.
@@ -33,7 +33,7 @@ song refuses them, the command ends with an error, and trying again gives the sa
 
 ### User Story 1 - The second run works on a very long history (Priority: P1)
 
-A person repeats a command with the same seed and the same past clock on a song with a very long history.
+A person repeats a command with the same seed and clock on a song that has had more than a million events since the first time.
 
 **Why this priority**: this is the fault. The command cannot succeed today.
 
