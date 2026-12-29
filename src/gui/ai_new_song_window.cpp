@@ -44,6 +44,19 @@ std::function<QStringList()>& recentSongsSource() {
     return source;
 }
 QString native(const std::string& utf8) { return QDir::toNativeSeparators(QString::fromStdString(utf8)); }
+// MG-5284 (reader's M4): whether the drive or the network share that a path names isn't there (a drive that isn't connected)
+bool driveMissing(const QString& place) {
+    const QString abs = QDir::cleanPath(QDir(place).absolutePath());
+    QString root = QStringLiteral("/");
+    if (abs.startsWith(QStringLiteral("//"))) {
+        const QStringList parts = abs.mid(2).split(QLatin1Char('/'), Qt::SkipEmptyParts);
+        if (parts.size() < 2) return false;
+        root = QStringLiteral("//%1/%2").arg(parts[0], parts[1]);
+    } else if (abs.size() >= 2 && abs[1] == QLatin1Char(':')) {
+        root = abs.left(2) + QLatin1Char('/');
+    }
+    return !QFileInfo::exists(root);
+}
 }  // namespace
 
 void AiNewSongWindow::setRecentSongsSource(std::function<QStringList()> recent) { recentSongsSource() = std::move(recent); }
@@ -106,7 +119,7 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, std::function<QString()> s
 std::map<std::string, QString> AiNewSongWindow::resolveStoringMarks(const std::filesystem::path& folder, std::vector<ai::apiroute::UnusedAnswer>& answers) {
     namespace ar = ai::apiroute;
     std::map<std::string, QString> reasons;
-    QStringList places;
+    QStringList places, recent;
     QString songsUnreadable;
     bool looked = false;
     const auto songOf = [](const QString& place) { return QDir(place).filePath(QStringLiteral("workspace.sqlite")); };
@@ -124,12 +137,18 @@ std::map<std::string, QString> AiNewSongWindow::resolveStoringMarks(const std::f
                 else
                     for (const QString& name : QDir(songs).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) places << QDir(songs).filePath(name);
             }
-            if (recentSongsSource()) places << recentSongsSource()();
+            if (recentSongsSource()) recent = recentSongsSource()();
+            places << recent;
         }
         bool found = false, held = false;
         QString unreadable;
         for (const QString& place : places) {
-            if (!QFileInfo::exists(songOf(place))) continue;
+            if (!QFileInfo::exists(songOf(place))) {
+                // M4 (FR-009): a recent song on a drive that isn't there may be the one; one that is gone from a drive that is
+                // there, and a folder that holds no song, are not
+                if (unreadable.isEmpty() && recent.contains(place) && driveMissing(place)) unreadable = place;
+                continue;
+            }
             ws::SqliteOptions o;
             o.readOnly = true;  // never upgrades or changes the file, and takes no lock (reader's finding 3)
             o.busyTimeoutMs = 250;
