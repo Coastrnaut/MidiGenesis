@@ -118,7 +118,7 @@ private slots:
         QCOMPARE(back, (QStringList{"A", "B"}));
     }
 
-    // FR-001, FR-002, FR-011 and MG-5305.
+    // FR-001, FR-002, FR-003, FR-006 and MG-5305.
     void eachWindowWritesItsOwn() {
         QTemporaryDir d;
         const QString first = d.filePath("recovery.mgj"), second = d.filePath("recovery-2.mgj");
@@ -194,7 +194,7 @@ private slots:
         QVERIFY(!bytes(d.filePath("recovery-2.mgj")).isEmpty());
     }
 
-    // FR-015: the restored file can't be written. The window goes on in a new one, and the old one stays until the song is saved.
+    // FR-007: the restored file can't be written. The window goes on in a new one, and the old one stays until the song is saved.
     void aRestoredFileThatIsReadOnly() {
         for (const bool saved : {true, false}) {
             QTemporaryDir d;

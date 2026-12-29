@@ -22,7 +22,7 @@
 
 Amendment 001 of MG-4049 says that an empty song file "opens writable" as a new song, and tested it as
 `backlog.mg4049.ac05_empty_file_opens`. Ruling 298 replaces that rule: an empty song file is refused. The spec folder of MG-4049 stays as it
-is; its test of an empty file now expects the refusal. The rule of MG-4049 that a new, empty *folder* becomes a song stays for New Song only.
+is; its test of an empty file now expects the refusal and is called `backlog.mg4049.ac05_empty_file_refused`. The rule of MG-4049 that a new, empty *folder* becomes a song stays for New Song only.
 
 ## Clarifications
 

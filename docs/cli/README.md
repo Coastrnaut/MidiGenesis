@@ -4616,7 +4616,7 @@ For `midigenesis`, exit 5 also covers an unknown preset (run `midigenesis preset
 ## Error codes
 
 Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws.*`) keep the exit codes
-`midigenesis_ws` always gave them.
+`midigenesis_ws` always gave them, except `ws.schema.newer` (a song in a newer format): 7 since MG-4909, 3 before.
 
 | Error code | Exit |
 |---|---|
@@ -4988,7 +4988,8 @@ fails the registration check.
 ### Error codes
 
 Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws.*`) keep the exit codes
-`midigenesis_ws` always gave them (see [the workspace command line guide](#reference-song-workspace-command-line)).
+`midigenesis_ws` always gave them (see [the workspace command line guide](#reference-song-workspace-command-line)),
+except `ws.schema.newer` (a song in a newer format): 7 since MG-4909, 3 before.
 
 | Error code | Exit |
 |---|---|
@@ -5372,7 +5373,8 @@ named in `unclear`. Older songs open as before, nothing in them is rewritten.
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),
 4 malformed or oversized request (over 1 MiB), 5 validation problems, 6 export failure, 7 refused (in use, stale,
-locked, read-only, busy, no change, existing target, target inside the workspace, create on a non-empty directory).
+locked, read-only, busy, no change, existing target, target inside the workspace, create on a non-empty directory, a song
+in a newer format).
 
 Every command accepts only the options in its usage line. An unknown or misspelled option (`--brach`) and an option
 that needs a value but has none (`--title` at the end, or followed by another option) stop with exit 2 before anything

@@ -3117,7 +3117,7 @@ Status recheckForStudioWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& st
 }
 
 // MG-662: one exit-code table for midigenesis_ws and the studio family; the mapping lives in mg_studio_cli (the
-// workspace codes keep the numbers they always had).
+// workspace codes keep the numbers they always had, except ws.schema.newer: 7 since MG-4909, 3 before).
 int exitCodeFor(const std::string& code) { return studio::exitCodeFor(code); }
 
 std::function<void(ws::SqliteOptions&)>& readOnlyOpenHookForTest() {

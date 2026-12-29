@@ -1001,7 +1001,7 @@ Status StudioDocument::load(const QString& path) {
 
 Status StudioDocument::autosave() {
     if (ws_) return okStatus();  // attached: every gesture is already committed
-    if (journalPath_.isEmpty()) return Status::fail("doc.no_journal", "no journal path");
+    if (journalPath_.isEmpty()) return Status::fail("doc.no_journal", "this window has no recovery journal");
     auto st = RecoveryJournal(journalPath_.toStdString()).append(comp_);
     if (!st && journalRestored_ && st.error().code != "journal.too_large") st = autosaveBesideRestored(st);
     if (st) journalWritten_ = true;  // MG-345: from now on this window owns the journal it wrote

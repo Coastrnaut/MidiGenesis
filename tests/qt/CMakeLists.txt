@@ -2421,7 +2421,7 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_dmg "backlog.mg4049.ac01_damaged_older_version;damagedOlderVersion"
                  "backlog.mg4049.ac02_damaged_newest_read_only;damagedNewestReadOnly"
                  "backlog.mg4049.ac03_intact_song_saves;intactSongSaves"
-                 "backlog.mg4049.ac04_older_song_upgraded;olderSongUpgraded" "backlog.mg4049.ac05_empty_file_opens;emptyFileRefused"
+                 "backlog.mg4049.ac04_older_song_upgraded;olderSongUpgraded" "backlog.mg4049.ac05_empty_file_refused;emptyFileRefused"
                  "backlog.mg4049.ac06_old_and_damaged_refused;oldAndDamagedRefused"
                  "backlog.mg_4947.ac02_studio_refuses_altered_steps;oldWithAlteredStepsRefused"
                  "backlog.mg_4909.ac10_studio_busy_not_damaged;oldAndBusyNotDamaged"
