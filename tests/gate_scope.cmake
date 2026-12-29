@@ -83,7 +83,7 @@ set(MG_GATE_FULL_PREFIXES
 set(MG_GATE_FULL_TESTS
     oracle.theory_parity
     cli.r8_explicit_inputs cli.r6_studio_catalog_sufficiency cli.r6_compose_rounds_run cli.r7_plan_set
-    cli.r6_studio_analyze_seams_block cli.r7_theory_fixtures_generate ne6.reserve_last_2u
+    cli.r6_studio_analyze_seams_block cli.r7_theory_fixtures_generate
     core.archive_container_zip64_large test_workspace_archive_large backlog.mg_3023.sc003_timing)
 
 # --- gate after all: single fast tests under a full prefix (audit gaps, closeout/audit-gaps-1.md, 2026-12-29) ----------
@@ -97,10 +97,37 @@ set(MG_GATE_JOINED_TESTS
     evidence.status_guard_sealed evidence.status_guard_paid evidence.status_guard_single evidence.status_guard_malformed
     evidence.status_guard_list evidence.lakh_stats_no_per_song evidence.role_passk evidence.role_passk_refusals
     evidence.composite_resists_hack evidence.kit_base_check evidence.harmonise_families evidence.harmonise_one_family_refused
-    evidence.mg3585_record evidence.mg3585_record_planted evidence.mg3586_e43_fixture evidence.mg3586_e43_fixture_planted
+    evidence.mg3586_e43_fixture evidence.mg3586_e43_fixture_planted
     evidence.mg3587_validity_cards evidence.mg3587_validity_cards_planted evidence.groove_reference
     evidence.giga_select evidence.giga_hash evidence.giga_dedup evidence.giga_refusals evidence.giga_determinism
-    evidence.contract_options_tree evidence.cli_backend_fields
+    evidence.contract_options_planted evidence.cli_backend_fields
+    # second piece: the rest of the evidence tools' checks under 10 s that need no Python and read no closed input
+    evidence.r8_kit_def_valid evidence.r8_kit_def_invalid evidence.r8_kit_def_version evidence.r8_kit_def_migrate
+    evidence.r8_kit_def_map evidence.r8_kit_def_nodocs evidence.r8_kit_def_scaffold
+    evidence.r8_kit_ops_plan evidence.r8_kit_ops_modes evidence.r8_kit_ops_env evidence.r8_kit_ops_generate
+    evidence.r8_kit_ops_child evidence.r8_kit_ops_parity evidence.r8_kit_ops_cancel evidence.r8_kit_ops_overhead
+    evidence.r8_kit_ops_catalog
+    evidence.r8_kit_rec_recover evidence.r8_kit_rec_fidelity_s8 evidence.r8_kit_rec_fidelity_s9
+    evidence.r8_kit_ver_roundtrip evidence.r8_kit_ver_compare evidence.r8_kit_ver_paired evidence.r8_kit_ver_faults
+    evidence.r8_kit_ver_packet evidence.r8_kit_ver_boundary
+    evidence.r8_kit_prom_corpus evidence.r8_kit_prom_determinism evidence.r8_kit_prom_regress evidence.r8_kit_prom_record
+    evidence.r8_kit_prom_drift
+    evidence.r8_kit_recipe_promote evidence.r8_kit_recipe_refusals evidence.r8_kit_recipe_status evidence.r8_kit_recipe_pair
+    evidence.r8_kit_recipe_retire
+    evidence.r8_kit_ctl_n1n3 evidence.r8_kit_ctl_n2n4 evidence.r8_kit_ctl_p1p2 evidence.r8_kit_ctl_expect
+    evidence.r8_kit_ctl_boundary evidence.r8_kit_ctl_dev
+    evidence.r8_kit_scoped_dryrun evidence.r8_kit_scoped_pair evidence.r8_kit_scoped_nolock evidence.r8_kit_scoped_refusal
+    evidence.r8_kit_scoped_repair evidence.r8_kit_scoped_records evidence.r8_kit_scoped_safety
+    evidence.r8_audit_rules evidence.r8_audit_text evidence.r8_audit_motif evidence.r8_audit_report evidence.r8_audit_key
+    evidence.r8_audit_corpus
+    evidence.r7_preflight evidence.r7_preflight.part2 evidence.r7_preflight.part3 evidence.r7_preflight.part4
+    evidence.r7_preflight.part5 evidence.r7_result_check evidence.r7_freeze evidence.r7_equiv_compare
+    evidence.r8_call_provenance evidence.r8_inv_pair_fields evidence.r8_inv_pair_fields_mutant evidence.r8_invariant_map_selftest
+    evidence.e31_empty_arm evidence.lane_switch evidence.cli_backend_check evidence.campaign_rerun_prepare
+    evidence.campaign_seeds evidence.brief_grammar evidence.r8_drift_markers evidence.reproduce_labels
+    evidence.lakh_select evidence.lakh_refusals evidence.lakh_summary evidence.lakh_stats_rules evidence.lakh_stats_determinism
+    evidence.lakh_stats_refusals evidence.fidelity_compare evidence.fidelity_members evidence.fidelity_run
+    research.review_gate research.review_gate_negative
     # MG-3810, MG-3811: a sealed entry is refused before anything starts (3.5 to 9.5 s in the slots' runs of record)
     evidence.sealed_equiv_run_refused evidence.sealed_prereg_entry_refused evidence.sealed_prereg_script_refused
     evidence.run_all_named_sealed_refused)

@@ -144,11 +144,28 @@ check_eq("${SEEDS}" "1;1;2;2;1;1;2;2;1;1;2;2" "two cells for each brief and seed
 # CMake's string(JSON SET) writes indented JSON over several lines, so journal lines are edited as text.
 # a run killed at the pause point `at` (the run waits there and the timeout ends it); the pause file names the point
 function(killed_run dir at)
-    file(REMOVE "${dir}-pause.txt")
-    execute_process(COMMAND "${EXE}" kit run --plan "${WORK}/plan.json" --run-dir "${dir}" ${ARGN}
-                            --test-pause-file "${dir}-pause.txt" --test-pause-at ${at} --json
-                    TIMEOUT 20 RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
-    file(STRINGS "${dir}-pause.txt" pz REGEX "^PAUSED ")
+    # The point is reached in well under a second. A machine too busy for the short limit gets the long one on a clean
+    # folder; a resumed run starts from the folder as it is, so it has only the long one.
+    set(limits 2 20)
+    if(ARGN)
+        set(limits 20)
+    endif()
+    foreach(limit IN LISTS limits)
+        file(REMOVE "${dir}-pause.txt")
+        if(NOT ARGN)
+            file(REMOVE_RECURSE "${dir}")
+        endif()
+        execute_process(COMMAND "${EXE}" kit run --plan "${WORK}/plan.json" --run-dir "${dir}" ${ARGN}
+                                --test-pause-file "${dir}-pause.txt" --test-pause-at ${at} --json
+                        TIMEOUT ${limit} RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
+        set(pz "")
+        if(EXISTS "${dir}-pause.txt")
+            file(STRINGS "${dir}-pause.txt" pz REGEX "^PAUSED ")
+        endif()
+        if(pz)
+            break()
+        endif()
+    endforeach()
     set(PAUSED "${pz}" PARENT_SCOPE)
 endfunction()
 # the resumed folder of MODE resume: killed at cell 2's artifact write, resumed with the option

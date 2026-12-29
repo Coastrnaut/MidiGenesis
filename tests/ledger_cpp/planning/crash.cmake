@@ -6,8 +6,15 @@
 # its change (Windows only: elsewhere an open file can be replaced at once); a lock that cannot be created is reported at
 # once; a fixed time is announced; the dry runs of allocate and note refuse what --apply refuses; a test switch without the marker file is
 # refused. Every case runs on COPIES under SCRATCH; the repository files are never written.
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> -DSTANDIN=<mg_start_failure_standin>
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> -DSTANDIN=<mg_start_failure_standin> [-DCASES=saves|race]
+# CASES=saves runs only the failed save and the crash before the plan's replace, CASES=race only the late race and the lock that
+# cannot be created (ledger_cpp.crash_saves and ledger_cpp.crash_race, in the gate); without CASES every case runs.
 cmake_minimum_required(VERSION 3.28)
+if(NOT DEFINED CASES)
+    set(CASES "")
+elseif(NOT CASES MATCHES "^(saves|race)$")
+    message(FATAL_ERROR "crash.cmake: -DCASES must be saves or race, not '${CASES}'")
+endif()
 set(DRIVER crash.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 
@@ -34,12 +41,76 @@ macro(_hash var)
     set(${var} "${_h1}${_h2}")
 endmacro()
 
+file(READ "${L}" J0)
+
+# ---------------------------------------------------------------- the two parts that the gate runs on their own (CASES)
+# A run of mg_ledger on a copy of the ledger takes about 3 s, so each part holds two. Every case leaves both copies as it
+# found them, so the parts need nothing from each other or from the cases below.
+if(CASES STREQUAL "" OR CASES STREQUAL "saves")
+    # ---------------------------------------------------------------- a failed ledger save puts the plan back
+    _hash(_s0)
+    _lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=ledger-save -- allocate --apply --name "Failed save" --slug failed-save ${ONE})
+    _lg_check("failed ledger save exit 1" "rc EQUAL 1")
+    _lg_has("failed ledger save named" "planted failure")
+    _hash(_s1)
+    _lg_check("failed ledger save leaves ledger and plan as they were" "\"${_s1}\" STREQUAL \"${_s0}\"")
+    file(GLOB _tmp "${SCRATCH}/*.tmp")
+    _lg_check("failed ledger save leaves no temporary file" "\"${_tmp}\" STREQUAL \"\"")
+
+    # ---------------------------------------------------------------- a crash before the plan's replace
+    _lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=before-plan -- allocate --apply --name "Early crash" --slug early-crash ${ONE})
+    _lg_check("crash before the plan's replace exit 3" "rc EQUAL 3")
+    _hash(_s1)
+    _lg_check("crash before the plan's replace leaves ledger and plan whole" "\"${_s1}\" STREQUAL \"${_s0}\"")
+    # The crash comes after the new plan was written beside the old one (the check runs before every replace attempt), so
+    # the only trace is that one temporary file, holding the new entry; it is removed here so later cases start clean.
+    file(GLOB _tmp "${SCRATCH}/*.tmp")
+    list(LENGTH _tmp _ntmp)
+    _lg_check("crash before the plan's replace leaves only one temporary file" "_ntmp EQUAL 1")
+    if(_ntmp EQUAL 1)
+        file(READ "${_tmp}" _tt)
+        string(FIND "${_tt}" "Early crash" _tpos)
+        _lg_check("crash before the plan's replace: the temporary file is the new plan" "NOT _tpos EQUAL -1")
+    endif()
+    file(REMOVE ${_tmp})
+endif()
+if(CASES STREQUAL "" OR CASES STREQUAL "race")
+    # ---------------------------------------------------------------- a writer that ignores the lock, seen just before the replace
+    set(OTHER "${SCRATCH}/other.json")
+    string(JSON _o SET "${J0}" updated_utc "\"2026-12-09T00:00:00Z\"")
+    file(WRITE "${OTHER}" "${_o}")
+    file(SHA256 "${OTHER}" _ho)
+    file(SHA256 "${P}" _p0)
+    _lg_run("${L}" ${PE} "MG_LEDGER_TEST_RACE_FROM=${OTHER}" MG_LEDGER_TEST_FAULT=late-race -- allocate --apply
+        --name "Late race" --slug late-race ${ONE})
+    _lg_check("late race exit 1" "rc EQUAL 1")
+    _lg_has("late race message" "stale ledger: expected ")
+    file(SHA256 "${L}" _hl)
+    file(SHA256 "${P}" _p1)
+    _lg_check("late race keeps the other writer's ledger and the old plan" "\"${_hl}${_p1}\" STREQUAL \"${_ho}${_p0}\"")
+    file(WRITE "${L}" "${J0}")
+
+    # ---------------------------------------------------------------- a lock that cannot be created
+    _hash(_s0)
+    _lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=no-lock -- allocate --apply --name "No lock" --slug no-lock ${ONE})
+    _lg_check("no lock exit 1" "rc EQUAL 1")
+    _lg_has("no lock is said at once" "the system could not create the lock of ")
+    _lg_lacks("no lock blames no other run" "another run")
+    _hash(_s1)
+    _lg_check("no lock writes nothing" "\"${_s1}\" STREQUAL \"${_s0}\"")
+endif()
+if(NOT CASES STREQUAL "")
+    file(SHA256 "${_live_backlog}" _live_after)
+    _lg_check("repository plan untouched" "\"${_live_after}\" STREQUAL \"${_live_before}\"")
+    _lg_finish()
+    return()
+endif()
+
 _lg_run("${L}" ${PE} -- allocate)
 string(REGEX MATCH "next free id: MG-([0-9]+)" _m "${out}")
 set(N0 "${CMAKE_MATCH_1}")
 _lg_check("next free id known (premise)" "NOT \"${N0}\" STREQUAL \"\"")
 math(EXPR N1 "${N0} + 1")
-file(READ "${L}" J0)
 string(JSON _count0 GET "${J0}" backlog count)
 
 # ---------------------------------------------------------------- dry runs refuse what --apply refuses
@@ -66,48 +137,6 @@ foreach(_form "--from-tsv;${SCRATCH}/row.tsv" "--name;Dry entry;--slug;dry-entry
     _lg_check("allocate ${_what} dry run with a validator problem exit 1" "rc EQUAL 1")
     _lg_has("allocate ${_what} dry run names the validator problem" "REFUSED validator: ")
 endforeach()
-
-# ---------------------------------------------------------------- a failed ledger save puts the plan back
-_hash(_s0)
-_lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=ledger-save -- allocate --apply --name "Failed save" --slug failed-save ${ONE})
-_lg_check("failed ledger save exit 1" "rc EQUAL 1")
-_lg_has("failed ledger save named" "planted failure")
-_hash(_s1)
-_lg_check("failed ledger save leaves ledger and plan as they were" "\"${_s1}\" STREQUAL \"${_s0}\"")
-file(GLOB _tmp "${SCRATCH}/*.tmp")
-_lg_check("failed ledger save leaves no temporary file" "\"${_tmp}\" STREQUAL \"\"")
-
-# ---------------------------------------------------------------- a crash before the plan's replace
-_lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=before-plan -- allocate --apply --name "Early crash" --slug early-crash ${ONE})
-_lg_check("crash before the plan's replace exit 3" "rc EQUAL 3")
-_hash(_s1)
-_lg_check("crash before the plan's replace leaves ledger and plan whole" "\"${_s1}\" STREQUAL \"${_s0}\"")
-# The crash comes after the new plan was written beside the old one (the check runs before every replace attempt), so
-# the only trace is that one temporary file, holding the new entry; it is removed here so later cases start clean.
-file(GLOB _tmp "${SCRATCH}/*.tmp")
-list(LENGTH _tmp _ntmp)
-_lg_check("crash before the plan's replace leaves only one temporary file" "_ntmp EQUAL 1")
-if(_ntmp EQUAL 1)
-    file(READ "${_tmp}" _tt)
-    string(FIND "${_tt}" "Early crash" _tpos)
-    _lg_check("crash before the plan's replace: the temporary file is the new plan" "NOT _tpos EQUAL -1")
-endif()
-file(REMOVE ${_tmp})
-
-# ---------------------------------------------------------------- a writer that ignores the lock, seen just before the replace
-set(OTHER "${SCRATCH}/other.json")
-string(JSON _o SET "${J0}" updated_utc "\"2026-12-09T00:00:00Z\"")
-file(WRITE "${OTHER}" "${_o}")
-file(SHA256 "${OTHER}" _ho)
-file(SHA256 "${P}" _p0)
-_lg_run("${L}" ${PE} "MG_LEDGER_TEST_RACE_FROM=${OTHER}" MG_LEDGER_TEST_FAULT=late-race -- allocate --apply
-    --name "Late race" --slug late-race ${ONE})
-_lg_check("late race exit 1" "rc EQUAL 1")
-_lg_has("late race message" "stale ledger: expected ")
-file(SHA256 "${L}" _hl)
-file(SHA256 "${P}" _p1)
-_lg_check("late race keeps the other writer's ledger and the old plan" "\"${_hl}${_p1}\" STREQUAL \"${_ho}${_p0}\"")
-file(WRITE "${L}" "${J0}")
 
 # ---------------------------------------------------------------- a program that holds the file open, then changes it
 if(CMAKE_HOST_WIN32)
@@ -166,14 +195,7 @@ else()
     message(STATUS "held file cases: not run on this host (an open file can be replaced at once)")
 endif()
 
-# ---------------------------------------------------------------- a lock that cannot be created; a fixed time is announced
-_hash(_s0)
-_lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=no-lock -- allocate --apply --name "No lock" --slug no-lock ${ONE})
-_lg_check("no lock exit 1" "rc EQUAL 1")
-_lg_has("no lock is said at once" "the system could not create the lock of ")
-_lg_lacks("no lock blames no other run" "another run")
-_hash(_s1)
-_lg_check("no lock writes nothing" "\"${_s1}\" STREQUAL \"${_s0}\"")
+# ---------------------------------------------------------------- a fixed time is announced
 _lg_run("${L}" ${PE} -- allocate --name "Fixed time" --slug fixed-time ${ONE})
 _lg_has("a fixed time is announced" "mg_ledger: warning: MG_LEDGER_NOW is set")
 _lg_run("${L}" "MG_PLAN_PATH=${P}" -- allocate --name "Fixed time" --slug fixed-time ${ONE})
