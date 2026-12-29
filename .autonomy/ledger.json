@@ -249290,7 +249290,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T23:49:28+00:00",
+      "updated_utc": "2026-12-29T01:28:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249298,7 +249298,8 @@
       "notes": [
         "d451-008 MG-485 money, reserved 2026-12-24",
         "Owner decision 473 (2026-12-28 18:35 EST, typed by the owner in the lead session; question 2 of gate 12, \"Should Claude's built-in limits count per song, also after a restart?\", texts A39-A45, A48): \"Per song\". Not recorded passed because of the answer alone.",
-        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A39-A45, A48 (Decision 3, choice A). Not recorded passed because of the answer alone."
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A39-A45, A48 (Decision 3, choice A). Not recorded passed because of the answer alone.",
+        "Ledger 2026-12-29: its amendment specs/4650-mg-4650-studio-limits-reach-overspend/amendments/001.md (ruling 489, when MG-4707 joined) says where a read-only song still holds a free request; it doesn't edit spec.md, plan.md or tasks.md."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249755,7 +249756,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T23:51:39+00:00",
+      "updated_utc": "2026-12-29T01:28:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249771,7 +249772,8 @@
         "Ruling 478 (lead, 2026-12-28): the acceptance is narrowed to AC-2. The acceptance before was, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt] | AC-2: an uncertain send is offered Retry or Abandon and is never resent by itself | AC-3: a failed call-record write stops further sends and is named | AC-4: a dry run never takes a live lane's lock\". AC-1 went to MG-5231 with MG-4803, AC-3 to MG-5228, AC-4 to MG-5229; AC-2 for requests of the AI verbs through Claude Code went to MG-5272, and for role tasks to MG-5230.",
         "Where the other items of the scope are: MG-558, MG-559, MG-575 and MG-341: here for the AI verbs through the Claude API, MG-5230 for the request journal of role tasks; MG-339: MG-5231 with MG-4803, and MG-5230; MG-3588 and MG-4067: MG-5228; MG-2986: MG-5230; MG-1078: MG-5229; MG-1211, MG-3592, MG-682, MG-3662 and MG-4048: MG-5232; the count in the status bar (MG-2451): MG-4558; the \"dispatched\" mark before the consent gate and \"also with no writable song folder\": MG-5230.",
         "Predecessors to set by ruling 478 (mg_ledger has no command that changes predecessors, so they stand here as a note): MG-5240, MG-5231, MG-4803 (all change src/ai/api_verb_route.cpp; the order of the joins is 5240, 5231, 4803, 4666)",
-        "Ledger 2026-12-28: main and the gate 14 candidate b8af58b861 hold only its spec; no code calls the retry functions yet."
+        "Ledger 2026-12-28: main and the gate 14 candidate b8af58b861 hold only its spec; no code calls the retry functions yet.",
+        "Ledger 2026-12-29: predecessors as a note (mg_ledger has no command for them): MG-5231 and MG-4803 come first (order MG-5240, MG-5231, MG-4803, MG-4666; ruling 478), and MG-5313 comes before it too."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251393,13 +251395,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:39:51+00:00",
+      "updated_utc": "2026-12-29T01:28:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "MG-4717 audit rows 15-17, reserved 2026-12-25"
+        "MG-4717 audit rows 15-17, reserved 2026-12-25",
+        "Ledger 2026-12-29, from MG-4717's outside converge (closeout/converge-4717-g14.md, audit row 15 and T014): the repair and revise requests of New song with AI send the lane names of the model's own chart raw, not cleaned (chart_repair.cpp:93 and :216). MG-4719 owns these raw lane names as well as the private-mark check, and the names of 1 or 2 characters (row 17e)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254138,7 +254141,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:24+00:00",
+      "updated_utc": "2026-12-29T01:28:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -254151,7 +254154,8 @@
         "Lead 2026-12-26: 2d6d019ddf ready to build; 3bebf7da63 still to merge.",
         "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, together with MG-5231, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt]\". MG-4803's half is the line that says whether the answer was kept. It joins after MG-5231.",
         "Predecessor to add by ruling 478 (mg_ledger has no command that changes predecessors, so it stands here as a note): MG-5231",
-        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4803-mg-4803-verb-call-stored-after-kept to specs/4803-mg-4803-paid-answer-kept)"
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4803-mg-4803-verb-call-stored-after-kept to specs/4803-mg-4803-paid-answer-kept)",
+        "Ledger 2026-12-29: predecessors besides MG-4716 and MG-4776, as a note (mg_ledger has no command for them): MG-5240 and MG-5231 come first (order MG-5240, MG-5231, MG-4803, MG-4666)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -265784,7 +265788,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:24+00:00",
+      "updated_utc": "2026-12-29T01:28:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -265795,7 +265799,8 @@
         "Ruling 479 (lead, 2026-12-28): covers both routes. On the Claude API the panel names the failure; before the next send the closing line is written once more, and if that fails too, the send is refused and nothing goes out, with the reservation given back. A request whose end is known never appears as unknown after reopening when the closing line could be written later. It joins after MG-5231 and MG-4803. Read on main 6ce317f03b: a failed opening line already refuses the send there (route.api.record_unwritable); a failed closing line is ignored (src/ai/api_verb_route.cpp, \"a failed close stays open\").",
         "The acceptance before was, word for word: \"AC-1: after a planted failed call-record write the next send is refused and named, nothing sent; AC-2: a kill during a Claude Code request leaves a record of it that the reopened song shows; AC-3: planted faults for both turn their tests red\". All of it is in the new text (AC-1, AC-4, AC-5).",
         "Name to set by ruling 479 (mg_ledger has no command that changes the name, so it stands here as a note): A failed call record stops the next send on both routes, and a Claude Code request under way leaves a record",
-        "Predecessors to set by ruling 479 (mg_ledger has no command that changes predecessors, so they stand here as a note): MG-5231, MG-4803"
+        "Predecessors to set by ruling 479 (mg_ledger has no command that changes predecessors, so they stand here as a note): MG-5231, MG-4803",
+        "Ledger 2026-12-29: predecessors as a note (mg_ledger has no command for them): it joins after MG-5231 and MG-4803 (ruling 479)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267054,13 +267059,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "updated_utc": "2026-12-29T01:28:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 562), lost work"
+        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 562), lost work",
+        "Lead 2026-12-28: row 562 is not reachable (beginPreview has no product caller). The item is now: remove the unused preview way and its three test cases, or show 'Not saved yet' while it runs, once something uses it; a clean-up, later."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267241,13 +267247,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:08+00:00",
+      "updated_utc": "2026-12-29T01:28:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Ruling 478 follow-up (lead, 2026-12-28): reader's finding F2 in the split of MG-4666; nothing was sent, and too much is counted against the cost limit for good"
+        "Ruling 478 follow-up (lead, 2026-12-28): reader's finding F2 in the split of MG-4666; nothing was sent, and too much is counted against the cost limit for good",
+        "Ledger 2026-12-29: MG-5277 has no spec folder of its own: its work is specified and built in MG-4803's folder (specs/4803-mg-4803-paid-answer-kept, gate 14), so it is recorded only together with MG-4803's evidence. mg_ledger respec refuses a folder that doesn't start with its own number, so spec_path stays as it is."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268366,7 +268373,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-29T01:28:20+00:00",
+  "updated_utc": "2026-12-29T01:28:33+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
