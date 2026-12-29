@@ -263,9 +263,9 @@ void TestAccessibleAlerts::errorBannerIsAnnouncedWithoutFocus() {
     std::vector<Event> ev;
     Recording rec(ev);
     const auto bannerAlerts = [&ev] {
-        return std::count_if(ev.begin(), ev.end(), [](const Event& e) {
+        return int(std::count_if(ev.begin(), ev.end(), [](const Event& e) {
             return e.type == QAccessible::Alert && e.text == QStringLiteral("notificationBanner");
-        });
+        }));
     };
     QVERIFY(!w.document()->flushAutosave());
     auto* banner = w.findChild<QWidget*>(QStringLiteral("notificationBanner"));
