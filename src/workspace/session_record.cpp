@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <string_view>
+#include <vector>
 
 namespace mg::ws {
 
@@ -36,6 +38,61 @@ bool integer(const Json& o, const char* key, std::int64_t lo, std::int64_t hi, s
     return out >= lo && out <= hi;
 }
 
+Json proposalToJson(const SessionProposalRecord& p) {
+    Json o = Json::object();
+    o["id"] = Json(p.id);
+    o["role"] = Json(p.role);
+    o["summary"] = Json(p.summary);
+    o["status"] = Json(p.status);
+    o["base_token"] = Json(p.baseToken);
+    o["candidate_revision"] = p.candidateRevision ? Json(p.candidateRevision->str()) : Json();
+    o["candidate_hash"] = Json(p.candidateHash);
+    o["candidate_branch"] = Json(p.candidateBranch);
+    if (p.author) {  // MG-4704: only when known, so older readers and records are unchanged
+        Json a = Json::object();
+        // MG-4704 (judge): cut to the lengths the reader accepts (kind 64, provider and model 128 bytes, at a whole
+        // character), so a long model name never makes the saved session unreadable.
+        a["kind"] = Json(clipUtf8(p.author->kind, 64));
+        a["provider"] = Json(clipUtf8(p.author->provider, 128));
+        a["model"] = Json(clipUtf8(p.author->model, 128));
+        a["mock"] = Json(p.author->mock);
+        o["author"] = std::move(a);
+    }
+    if (p.offlineByLimit) o["offline_by_limit"] = Json(true);  // MG-4735
+    return o;
+}
+
+Result<SessionProposalRecord> proposalFromJson(const Json& p) {
+    using R = Result<SessionProposalRecord>;
+    SessionProposalRecord pr;
+    if (!p.isObject() || !text(p, "id", pr.id, 64) || !text(p, "role", pr.role, 64) || !text(p, "summary", pr.summary) ||
+        !text(p, "status", pr.status, 32) || !text(p, "base_token", pr.baseToken, 256) ||
+        !text(p, "candidate_hash", pr.candidateHash, 128) || !text(p, "candidate_branch", pr.candidateBranch, 256))
+        return R::fail("ws.session.field", "a proposal is malformed");
+    if (p.contains("candidate_revision") && !p["candidate_revision"].isNull()) {
+        if (!p["candidate_revision"].isString()) return R::fail("ws.session.field", "candidate_revision must be text");
+        auto id = RevisionId::parse(p["candidate_revision"].asString());
+        if (!id.ok()) return R::fail("ws.session.field", "candidate_revision is not a revision id");
+        pr.candidateRevision = id.value();
+    }
+    if (p.contains("author")) {  // MG-4704
+        const Json& a = p["author"];
+        SessionAuthor au;
+        if (!a.isObject() || !text(a, "kind", au.kind, 64) || !text(a, "provider", au.provider, 128) || !text(a, "model", au.model, 128) ||
+            (a.contains("mock") && !a["mock"].isBool()))
+            return R::fail("ws.session.field", "a proposal author is malformed");
+        if (au.kind != "offline_engine" && au.kind != "provider" && au.kind != "person")
+            return R::fail("ws.session.field", "a proposal author kind must be offline_engine, provider or person");
+        au.mock = a.contains("mock") && a["mock"].asBool();
+        pr.author = std::move(au);
+    }
+    if (p.contains("offline_by_limit")) {  // MG-4735
+        if (!p["offline_by_limit"].isBool()) return R::fail("ws.session.field", "offline_by_limit must be true or false");
+        pr.offlineByLimit = p["offline_by_limit"].asBool();
+    }
+    return pr;
+}
+
 }  // namespace
 
 Json sessionRecordToJson(const SessionRecord& r) {
@@ -59,31 +116,14 @@ Json sessionRecordToJson(const SessionRecord& r) {
         tasks.push_back(std::move(o));
     }
     j["tasks"] = Json(std::move(tasks));
-    JsonArray props;
-    for (const auto& p : r.proposals) {
-        Json o = Json::object();
-        o["id"] = Json(p.id);
-        o["role"] = Json(p.role);
-        o["summary"] = Json(p.summary);
-        o["status"] = Json(p.status);
-        o["base_token"] = Json(p.baseToken);
-        o["candidate_revision"] = p.candidateRevision ? Json(p.candidateRevision->str()) : Json();
-        o["candidate_hash"] = Json(p.candidateHash);
-        o["candidate_branch"] = Json(p.candidateBranch);
-        if (p.author) {  // MG-4704: only when known, so older readers and records are unchanged
-            Json a = Json::object();
-            // MG-4704 (judge): cut to the lengths the reader accepts (kind 64, provider and model 128 bytes, at a whole
-            // character), so a long model name never makes the saved session unreadable.
-            a["kind"] = Json(clipUtf8(p.author->kind, 64));
-            a["provider"] = Json(clipUtf8(p.author->provider, 128));
-            a["model"] = Json(clipUtf8(p.author->model, 128));
-            a["mock"] = Json(p.author->mock);
-            o["author"] = std::move(a);
-        }
-        if (p.offlineByLimit) o["offline_by_limit"] = Json(true);  // MG-4735
-        props.push_back(std::move(o));
-    }
-    j["proposals"] = Json(std::move(props));
+    std::vector<const SessionProposalRecord*> all;
+    for (const auto& p : r.proposals) all.push_back(&p);
+    if (all.size() > kMaxSessionProposals)
+        std::stable_partition(all.begin(), all.end(), [](const auto* p) { return p->status == "staged" || p->status == "restaged"; });
+    JsonArray first, more;
+    for (const auto* p : all) (first.size() < kMaxSessionProposals ? first : more).push_back(proposalToJson(*p));
+    j["proposals"] = Json(std::move(first));
+    if (!more.empty()) j["more_proposals"] = Json(std::move(more));
     if (!r.modelChanges.empty()) {  // MG-4558
         JsonArray lines;
         for (const auto& l : r.modelChanges) lines.push_back(Json(l));
@@ -128,38 +168,15 @@ Result<SessionRecord> sessionRecordFromJson(const Json& j) {
             r.tasks.push_back(std::move(st));
         }
     }
-    if (j.contains("proposals")) {
-        if (!j["proposals"].isArray()) return R::fail("ws.session.field", "proposals must be an array");
-        if (j["proposals"].asArray().size() > kMaxSessionProposals) return R::fail("ws.session.limit", "too many proposals");
-        for (const auto& p : j["proposals"].asArray()) {
-            SessionProposalRecord pr;
-            std::string rev;
-            if (!p.isObject() || !text(p, "id", pr.id, 64) || !text(p, "role", pr.role, 64) || !text(p, "summary", pr.summary) ||
-                !text(p, "status", pr.status, 32) || !text(p, "base_token", pr.baseToken, 256) ||
-                !text(p, "candidate_hash", pr.candidateHash, 128) || !text(p, "candidate_branch", pr.candidateBranch, 256))
-                return R::fail("ws.session.field", "a proposal is malformed");
-            if (p.contains("candidate_revision") && !p["candidate_revision"].isNull()) {
-                if (!p["candidate_revision"].isString()) return R::fail("ws.session.field", "candidate_revision must be text");
-                auto id = RevisionId::parse(p["candidate_revision"].asString());
-                if (!id.ok()) return R::fail("ws.session.field", "candidate_revision is not a revision id");
-                pr.candidateRevision = id.value();
-            }
-            if (p.contains("author")) {  // MG-4704
-                const Json& a = p["author"];
-                SessionAuthor au;
-                if (!a.isObject() || !text(a, "kind", au.kind, 64) || !text(a, "provider", au.provider, 128) ||
-                    !text(a, "model", au.model, 128) || (a.contains("mock") && !a["mock"].isBool()))
-                    return R::fail("ws.session.field", "a proposal author is malformed");
-                if (au.kind != "offline_engine" && au.kind != "provider" && au.kind != "person")
-                    return R::fail("ws.session.field", "a proposal author kind must be offline_engine, provider or person");
-                au.mock = a.contains("mock") && a["mock"].asBool();
-                pr.author = std::move(au);
-            }
-            if (p.contains("offline_by_limit")) {  // MG-4735
-                if (!p["offline_by_limit"].isBool()) return R::fail("ws.session.field", "offline_by_limit must be true or false");
-                pr.offlineByLimit = p["offline_by_limit"].asBool();
-            }
-            r.proposals.push_back(std::move(pr));
+    for (const char* list : {"proposals", "more_proposals"}) {
+        if (!j.contains(list)) continue;
+        if (!j[list].isArray()) return R::fail("ws.session.field", std::string(list) + " must be an array");
+        if (list == std::string_view("proposals") && j[list].asArray().size() > kMaxSessionProposals)
+            return R::fail("ws.session.limit", "too many proposals");
+        for (const auto& p : j[list].asArray()) {
+            auto pr = proposalFromJson(p);
+            if (!pr.ok()) return pr.error();
+            r.proposals.push_back(std::move(pr).take());
         }
     }
     if (j.contains("model_changes")) {  // MG-4558

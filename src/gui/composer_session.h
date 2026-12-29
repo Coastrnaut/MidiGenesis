@@ -452,7 +452,7 @@ private:
     int waitingUnstored() const;     // MG-4399: after a run: unsavedAnswers() for every session, offline ones included
     bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded; otherwise the next save writes it
     std::set<ws::RevisionId> recorded_;  // MG-4399: the versions that the song's record names. A later write that fails takes none away.
-    void noteRecord(const Status& written);  // MG-4399: the outcome of a write of this session's record, into the two above
+    void noteRecord(const Status& written, const ws::SessionRecord& rec);  // MG-4399: a write of this record, into the two above
     bool itsFolderOpen() const;      // MG-4399: the open song folder has the session's branch
     bool answerBroughtNothing() const;  // MG-4399: the answer that could not be stored has no change in the list
     bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop

@@ -1219,8 +1219,9 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     // and the lines are recorded with the session first. The start goes on (no question); nothing else changes when none.
     modelChanges_ = roleModelChanges();
     if (!modelChanges_.empty() && doc_) {
-        const auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(buildRecord()).dump()));
-        noteRecord(st);
+        const auto rec = buildRecord();
+        const auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));
+        noteRecord(st, rec);
         noteSaveOutcome(st);
     }
     if (cfg.provider) dropUnstoredAnswer();  // MG-5292: the person has let it go, or saved it
@@ -2102,7 +2103,6 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
     for (const auto& k : runKept_)
         if (std::none_of(r.proposals.begin(), r.proposals.end(), [&](const ws::SessionProposalRecord& x) { return x.id == k.id; }))
             r.proposals.push_back(k);
-    if (r.proposals.size() > ws::kMaxSessionProposals) r.proposals.resize(ws::kMaxSessionProposals);
     if (r.tasks.size() > ws::kMaxSessionTasks) r.tasks.resize(ws::kMaxSessionTasks);
     return r;
 }
@@ -2194,20 +2194,18 @@ Status ComposerSessionService::persist() {
     }
     const auto rec = buildRecord();
     auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));  // MG-343: stage checkpoint
-    noteRecord(st);
+    noteRecord(st, rec);
     noteSaveOutcome(st);
     return st.ok() ? rejections : st;
 }
 
 // ---------------------------------------------------------------- MG-4399: what could not be stored is tried again
 
-void ComposerSessionService::noteRecord(const Status& written) {
+void ComposerSessionService::noteRecord(const Status& written, const ws::SessionRecord& rec) {
     recordSaved_ = written.ok();
     if (!recordSaved_) return;
     recorded_.clear();
-    for (const auto& [id, p] : saved_)
-        if (p.candidateRevision) recorded_.insert(*p.candidateRevision);
-    for (const auto& p : runKept_)
+    for (const auto& p : rec.proposals)
         if (p.candidateRevision) recorded_.insert(*p.candidateRevision);
 }
 
@@ -2524,7 +2522,7 @@ Status ComposerSessionService::persistRunning() {
     (void)storeRejections();  // MG-2900: one that couldn't be stored before the run went on
     const auto rec = buildRecord();
     const auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));
-    noteRecord(st);
+    noteRecord(st, rec);
     return st;
 }
 
