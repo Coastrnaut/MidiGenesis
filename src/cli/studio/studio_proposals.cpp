@@ -81,9 +81,19 @@ ProposalRecord fromJson(const Json& j) {
     return r;
 }
 
-Result<ProposalRecord> findProposal(Invocation& inv) {
+// MG-2901: one damaged record doesn't take the list away; the answer says that the song could not be asked.
+Result<std::vector<ProposalRecord>> listedProposals(Invocation& inv, Status* checked = nullptr) {
+    Status asked = okStatus();
+    auto all = loadProposals(inv.service, &asked);
+    if (all.ok() && !asked.ok())
+        inv.warnings.push_back("it could not be checked whether a waiting proposal is already in the song or was rejected (" + asked.error().code + ")");
+    if (checked) *checked = asked;
+    return all;
+}
+
+Result<ProposalRecord> findProposal(Invocation& inv, Status* checked = nullptr) {
     const std::string id = argWord(inv.params, 0);
-    auto all = loadProposals(inv.service);
+    auto all = listedProposals(inv, checked);
     if (!all.ok()) return all.error();
     for (const auto& p : all.value())
         if (p.id == id) return p;
@@ -98,7 +108,7 @@ Status requireStaged(const ProposalRecord& p) {
 
 // ---------------- list / show ----------------
 R cmdProposalsList(Invocation& inv) {
-    auto all = loadProposals(inv.service);
+    auto all = listedProposals(inv);
     if (!all.ok()) return all.error();
     const std::string state = str(inv.params, "state");
     Json list = Json::array();
@@ -118,7 +128,7 @@ R cmdProposalsShow(Invocation& inv) {
 
 // ---------------- check (MG-3050) ----------------
 R cmdProposalsCheck(Invocation& inv) {
-    auto all = loadProposals(inv.service);
+    auto all = listedProposals(inv);
     if (!all.ok()) return all.error();
     auto head = inv.service.snapshot("main");
     if (!head.ok()) return head.error();
@@ -150,8 +160,10 @@ R cmdProposalsCheck(Invocation& inv) {
 
 // ---------------- accept ----------------
 R cmdProposalsAccept(Invocation& inv) {
-    auto found = findProposal(inv);
+    Status checked = okStatus();
+    auto found = findProposal(inv, &checked);
     if (!found.ok()) return found.error();
+    if (!checked.ok()) return checked.error();  // MG-2901: it may be in the song already; accepting is never a guess
     ProposalRecord p = std::move(found).take();
     if (auto s = requireStaged(p); !s.ok()) return s.error();
     const std::string base = str(inv.params, "base");
@@ -413,7 +425,7 @@ Status appendProposalEvent(Invocation& inv, const char* kind, ProposalRecord r) 
     return w.commit();
 }
 
-Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service) {
+Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service, Status* checked) {
     using RP = Result<std::vector<ProposalRecord>>;
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
@@ -461,11 +473,15 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
             out[f->second] = std::move(r);
         }
     }
+    const auto unchecked = [checked](const Error& e) {
+        if (checked && checked->ok()) *checked = e;
+    };
     // MG-2901: accepted, but stopped before the accepted record was stored: the version names the proposal.
     if (std::any_of(out.begin(), out.end(), [](const ProposalRecord& p) { return p.state == "staged"; })) {
         auto decided = ws::decidedDrafts(*rd.value());
-        if (!decided.ok()) return decided.error();
+        if (!decided.ok()) unchecked(decided.error());
         for (ProposalRecord& p : out) {
+            if (!decided.ok()) break;
             auto id = ws::RevisionId::parse(p.id);
             const auto taken = id.ok() ? decided->taken.find(id.value()) : decided->taken.end();
             if (p.state != "staged" || taken == decided->taken.end()) continue;
@@ -480,7 +496,11 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
     }
     // MG-2900: the shared reader has the last word on rejected or not, also for a rejection made in the composer session.
     auto steps = ws::rejectionSteps(*rd.value());
-    if (!steps.ok()) return steps.error();
+    if (!steps.ok()) {
+        unchecked(steps.error());
+        return RP(std::move(out));
+    }
+    if (auto s = rd.value()->whole(); !s.ok()) unchecked(s.error());  // MG-5313: a decision may stand in the part that wasn't read
     for (std::size_t i = 0; i < out.size(); ++i) {
         ProposalRecord& p = out[i];
         if (p.state == "accepted") continue;

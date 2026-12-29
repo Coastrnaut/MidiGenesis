@@ -51,7 +51,8 @@ struct CandidateDisposition {
 
 // The person rejects the selection (MG-507 selection: version id or MG-363 record hash plus expected content).
 // Errors: resolveSelection errors, cand.reject.already, cand.reject.text (rationale > 2000 bytes), ws.service.read_only,
-// ws.service.not_permitted, ws.store.*. Nothing else is written.
+// ws.service.not_permitted, ws.store.*. Nothing else is written. MG-2900: a rejection known only from the composer session's
+// saved state is not "already": it gets its record.
 Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const CandidateSelection& selection,
                                              std::string rationale, const ws::Actor& caller, ws::UtcTime at);
 // Withdraws the current rejection. Errors: cand.reject.not_rejected, ws.service.revision, cand.reject.text,

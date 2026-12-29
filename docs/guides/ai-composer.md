@@ -213,8 +213,8 @@ In a song session of a workspace project:
   A copy in a file is not the song, so closing still asks. When Windows ends its session, the studio only tries once and asks nothing.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched. A rejected change is kept: in **Candidate decisions**
-  you can restore it, wherever you rejected it. Restoring opens it for a decision again and changes neither the song nor its
-  notes; nothing is sent.
+  you can restore it, wherever you rejected it, once its version was stored. Restoring opens it for a decision again and
+  changes neither the song nor its notes; nothing is sent.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
 - **Save & close** pauses new work, records the open tasks and closes the studio.
 

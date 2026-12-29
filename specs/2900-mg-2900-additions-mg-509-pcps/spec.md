@@ -82,7 +82,8 @@ After Restore in the window, `studio proposals` lists the proposal as staged and
 - The record of a rejection or of a restoration is damaged. A damaged rejection counts as a rejection; a damaged restoration opens nothing, at promotion and in every list alike, and Restore can be pressed again.
 - The rejected music was removed by an explicit clean-up: Restore stays refused.
 - The composer session rejected something that has no stored version (its save failed earlier): the session behaves as today and there is nothing to list.
-- The composer session's rejection can't be stored: the person is told, and the next save that works stores it.
+- The composer session's rejection can't be stored: the person is told, and the next save that works stores it. Until then it counts as not saved: the status names it when another song or branch is open, and closing the studio asks. One rejection that can't be stored keeps no other one back.
+- The person restores the proposal before that later save: the restoration is the newer decision, and the late rejection is dropped.
 - A proposal is rejected in Candidate decisions while the composer session or the inbox still offers it: approving it there is refused, and the person reads why.
 - An older inbox decision or an older saved session state is damaged: it can't count, because nobody knows which proposal it meant. The proposal shows as open.
 - A proposal was rejected and restored, and then rejected again in an older program's composer session, which stored that only in its own state: it shows as open, because that state has no time of its own (FR-005). The person can reject it again.

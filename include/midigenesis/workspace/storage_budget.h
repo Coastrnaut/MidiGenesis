@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -136,6 +137,18 @@ struct RejectionStep {
 // and, for a version that no event names, the status "rejected" in the composer session's saved state of a branch. A damaged
 // rejection counts, a damaged restoration doesn't. Reads only. Errors: ws.store.*.
 Result<std::map<RevisionId, std::vector<RejectionStep>>> rejectionSteps(StoreReader& reader);
+// MG-2900: the versions that are rejected now, for a caller that asks again and again (the window at every save). The whole song is read
+// again only when it has a new event; each rejection, restoration and saved session state writes one.
+class RejectedVersions {
+public:
+    Result<std::set<RevisionId>> now(StoreReader& reader);  // errors: ws.store.*
+    std::size_t reads() const { return reads_; }            // how often the whole song was read
+
+private:
+    std::set<RevisionId> versions_;
+    std::string newest_;  // the song's newest event when versions_ was read; empty: read again
+    std::size_t reads_ = 0;
+};
 // MG-509: candidates whose newest reject-and-retain record is a rejection, newest rejection first. Errors: ws.store.*.
 Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& reader);
 // MG-2011: refuses the promotion of a candidate whose last step in rejectionSteps is a rejection: ws.promote.rejected

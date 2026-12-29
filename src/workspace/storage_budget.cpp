@@ -432,6 +432,23 @@ Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& rd) {
     return out;
 }
 
+Result<std::set<RevisionId>> RejectedVersions::now(StoreReader& rd) {
+    auto last = rd.events(1);
+    if (!last.ok()) return last.error();
+    const std::string newest = last->empty() ? std::string() : last->front().id.str();
+    if (newest_.empty() || newest != newest_) {
+        newest_.clear();
+        ++reads_;
+        auto steps = rejectionSteps(rd);
+        if (!steps.ok()) return steps.error();
+        versions_.clear();
+        for (const auto& [version, list] : steps.value())
+            if (list.back().rejected) versions_.insert(version);
+        if (rd.whole().ok()) newest_ = newest;  // MG-5313: a list that broke off is not kept
+    }
+    return versions_;
+}
+
 Status refuseRejectedCandidate(StoreReader& rd, const RevisionId& candidate) {
     auto steps = rejectionSteps(rd);
     if (!steps.ok()) return steps.error();

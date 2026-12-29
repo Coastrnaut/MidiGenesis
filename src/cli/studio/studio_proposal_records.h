@@ -53,7 +53,9 @@ Status appendProposalEvent(Invocation& inv, const char* kind, ProposalRecord r);
 
 // Every proposal of the song in staging order with its latest state. MG-4888: the window's rejection (candidate.rejected)
 // rejects a staged proposal too, and candidate.reinstated makes a rejected one staged again; accepted is final.
-Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service);
+// MG-2901: when the song can't say which proposals it holds or which were rejected (a damaged record), they are listed by their own
+// records, and `checked` gets the error.
+Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service, Status* checked = nullptr);
 
 // MG-1260: the proposals whose latest decision event (refused, accepted or rejected, after staging) is a refusal, with
 // the latest refusal code and the number of refusals. `record` is the staged record (budget session and attempts).
