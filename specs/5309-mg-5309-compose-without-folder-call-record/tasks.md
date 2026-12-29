@@ -81,7 +81,18 @@ shows it, named beside it.
 - [ ] T026 [P] docs/guides/privacy-security.md: `compose-calls` in both tables "Where copies are kept", with the damaged file and the safety copy of an update
 - [ ] T027 All owner words of C:/GIT/MidiGenesis-tmp/closeout/words-5309.md on one commit of their own; the file names every place; no test expects a word that the file doesn't hold
 - [ ] T028 Only after the owner's own yes: planted faults of the table in plan.md as patches outside the repository, each red in its own tree, with one log. Without it: list each red side that the test commits show, and each that is missing; say plainly that "red before the code" doesn't prove the second look, the record lock or the closed list
+  Red sides that whole old commits show (2026-12-28; no fault was planted):
+  - 351ebda2ab: `core_words` (`g15-redB`).
+  - f4445fcc73: 42 of the 43 window tests that stood there, `newCountNoSong`, `newCountButton` and `paramsNewCount` of MG-4650, and `test_safe_questions` (`g15-redC`). Green there: `localModelGoesOn`, which guards against going too far.
+  - e9fd26faa5: `damagedRecordSendsNothing`, row "a damaged later page of requests": the request left (`g15-redD`).
+  - c5c5c7e16b with the later test files of 5277f9393e: `requestsReadInPartMakeNoRoom`, but only at `usage()`; `reserve` and a new count refused there already. `activityNamesTheUnreadablePeriod` (`g15-redA`, again at 5277f9393e in `g15-redF`).
+  - 2e13723aad with the test files of 5277f9393e: `songOpensWithADamagedList`, row "events": the song didn't open (`g15-redE`).
+  Not shown by any red run: the second look, the record lock and the closed list; each window test was red only because there was no record at all.
 - [ ] T029 Targeted tests of quickstart.md and `ctest --preset agent-ninja-product`; name the log here
+  Runs of 2026-12-28 in w-4783, logs `slot4-next/g15-*-test.log`. At the merged head ba65ad1738 (`g15-green`): 114 of 116 passed; the two reds were in the tests:
+  `startNamesTheUnusableRecord` compared the whole status line although the program adds its sentence behind the text that is there, and
+  `folderLaterCopiesNothing` waited for the studio's own question about unsaved changes. Both tests were mended (55802f67c3), no code; then all 48 of MG-5309 passed (`g15-fix2`).
+  Still open: `ctest --preset agent-ninja-product`.
 - [ ] T030 Converge by an outside reader; then the generated lists in a separate last commit
 
 ## Dependencies

@@ -260,6 +260,7 @@ public:
         timer_.start(20);
     }
     QStringList texts, others;
+    QMessageBox::StandardButton other = QMessageBox::NoButton;  // the answer to the other boxes instead of closing them
     std::function<void()> before;  // runs once while the first box is open
 
 private:
@@ -273,7 +274,8 @@ private:
             const QString text = box ? box->text() : QString::fromLatin1(w->metaObject()->className());
             if (!box || !(text.contains("Compose with Claude") || text.contains("cost record"))) {
                 others << text;
-                w->close();
+                if (auto* b = box ? box->button(other) : nullptr) b->click();
+                else w->close();
                 return;
             }
             texts << text;
@@ -765,6 +767,8 @@ private slots:
     // The song gets a folder later: its own count begins at 0 there, and the shared record keeps what it has.
     void folderLaterCopiesNothing() {
         StudioWindow s;
+        Person person;
+        person.other = QMessageBox::Discard;  // "The song has unsaved changes."
         s.requests.answer = kPlan;
         s.open(noFolder());
         if (QTest::currentTestFailed()) return;
@@ -775,6 +779,7 @@ private slots:
         QCOMPARE(s.songRecord().size(), std::size_t(0));
         (void)press(*s.w);
         QCOMPARE(s.requests.count(), 2);
+        QCOMPARE(person.texts + person.others, QStringList{"The song has unsaved changes."});
         QCOMPARE(s.songRecord().size(), std::size_t(1));
         QCOMPARE(Record(s).rows().size(), std::size_t(1));
     }
@@ -976,7 +981,10 @@ private slots:
             letItStart();
             const QString said = s.w->statusBar()->currentMessage();
             if (words.isEmpty()) QVERIFY2(!said.contains("cost record"), qPrintable(said));
-            else QCOMPARE(said, words.arg(shown(r.file())));
+            else {  // behind what the window says there already, and only once
+                QVERIFY2(said.endsWith(words.arg(shown(r.file()))), qPrintable(said));
+                QCOMPARE(said.count(shown(r.file())), 1);
+            }
             s.w.reset();
         }
         QCOMPARE(person.texts, QStringList());
