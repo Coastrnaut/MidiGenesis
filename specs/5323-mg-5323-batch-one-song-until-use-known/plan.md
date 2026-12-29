@@ -59,7 +59,8 @@ specs/5323-mg-5323-batch-one-song-until-use-known/
 
 ```text
 include/midigenesis/ai/factory.h           UsageEstimate::full, usageKnown()
-src/ai/factory/factory_run.cpp             usageEstimate (counts full songs), readUsage (the two rules), gate (the end of the wait's line)
+src/ai/factory/factory_run.cpp             usageEstimate (counts full songs, the larger number), readUsage (the rules), gate (the end of the wait's line), worker (looks again after each ended song)
+src/cli/factory_batch_cli.cpp              the plan's line with the planned use
 docs/cli/README.md                         "Song factory: automatic usage readings"
 tests/core_standalone/factory_first_song_alone_check.cpp   new
 tests/cli/factory/test_factory_first_song_alone.cpp        new
@@ -73,10 +74,12 @@ for the lock). Command and studio call the same runner, so neither gets code of 
 ## The change, step by step
 
 1. `usageEstimate`: a song with the class `ok` or the state `replied` that gives a figure is counted in `full`. `usageKnown(est, arm)`: `arm.usagePointsPerSong` is set, or `full > 0`.
-2. `readUsage`, after the full reading: `fullRead` is true when `usageFull` gave a valid reading at or after the last song's end; without a `usageFull` source when the
+   While `full` is 0 the larger of the planned use and the records' figure is the estimate. A full song after which the login showed no five-hour figure is counted in `fullNoFigure`.
+2. `readUsage`: a shared reading at or before the last start of the runner before (`lastSendStart`) is too old, like one from before this run's last ended song. After the full reading: `fullRead` is true when `usageFull` gave a valid reading at or after the last song's end; without a `usageFull` source when the
    reading is the source's own (not shared, not from a reply) or typed in. Still no answer and (an estimate or no `fullRead`): `factory.usage_unknown`.
-3. `readUsage`, after the figure check and MG-4573's check: a pause of that check goes first. Else, with a five-hour figure, `!usageKnown` and songs under way:
-   a new song waits (`kWaitOwn`), a booked one is refused as in MG-4573 with the code `factory.usage_headroom_five_hour`.
+3. `readUsage`, after the figure check and MG-4573's check: a pause of that check goes first. Else, with a five-hour figure or `fullNoFigure` 0, `!usageKnown` and songs under way:
+   a new song waits (`kWaitOwn`), a booked one is refused as in MG-4573 with the code `factory.usage_headroom_five_hour`, and its booking is taken back as in MG-4858.
+   A waiting job looks again when the number of ended songs has changed. The number of songs going can't tell it: the job whose song ended takes the next one at once.
 4. The wait's line is said when the waiting song's number is new, by `print` and `onWaiting`; `gate` clears it (`onWaiting("")`) as soon as it answers "go" or "stop",
    a quiet time begins or MG-4573's own wait takes over.
 5. The guide's paragraph, the words for the owner.

@@ -23,7 +23,7 @@ independent reader's report (tick rule); the writer built and ran nothing.
 **Goal**: one song until the use is known. **Independent test**: `cli.factory_first_song_alone`.
 
 - [ ] T004 [P] [US1] Write `tests/cli/factory/test_factory_first_song_alone.cpp`: no `--jobs`, 89%, 4 points, then 93%: one attempt folder, exit 4 (red first); `--jobs 8` named: the same (red first); at 10% the songs after the first overlap; planned use 0.5: they overlap from the start; the program ended while the first song is made and started again: cell 1 isn't sent again by itself, cell 2 goes alone (red first)
-- [ ] T005 [P] [US1] Write `tests/core_standalone/factory_first_song_alone_check.cpp`, part 1: a held first song and the default number of jobs: one send while it is held (red first); the first song fails, times out, is uncertain, takes no whole second, shows no rise: the second goes alone and the third waits (red first); one full song with a figure: side by side; planned use, a folder with a finished song, a login without a five-hour figure: side by side at once; STOP during the wait: no second send; a five-hour figure that appears later while songs are under way (red first)
+- [ ] T005 [P] [US1] Write `tests/core_standalone/factory_first_song_alone_check.cpp`, part 1: a held first song and the default number of jobs: one send while it is held (red first); the first song fails, times out, is uncertain, takes no whole second, shows no rise: the second goes alone and the third waits (red first); one full song with a figure: side by side; planned use, a folder with a finished song: side by side at once; STOP during the wait: no second send; a five-hour figure that appears later while songs are under way (red first)
 - [ ] T006 [US1] Add the rule to `readUsage` in `src/ai/factory/factory_run.cpp`: wait for the own songs, or refuse a booked song
 - [ ] T007 [US1] Give the existing tests that need two songs at once on a guarded stand-in route a planned use per song (`tests/core_standalone/factory_run_check.cpp`, `factory_drills_check.cpp`, `factory_reset_wait_check.cpp`, `factory_model_alias_check.cpp`, `factory_held_check.cpp`, `tests/cli/factory/*.cpp`, `tests/gui/*.cpp`), without a change of what they check
 
@@ -38,11 +38,20 @@ independent reader's report (tick rule); the writer built and ran nothing.
 
 **Goal**: the reason in the command and the studio. **Independent test**: `test_factory_first_song_alone`.
 
-- [ ] T010 [P] [US3] Write `tests/gui/test_factory_first_song_alone.cpp` (offscreen): the Run page shows the line while the first song is made and its usual text after it (red first); a login without a five-hour figure: no line
+- [ ] T010 [P] [US3] Write `tests/gui/test_factory_first_song_alone.cpp` (offscreen): the Run page shows the line while the first song is made and its usual text after it (red first); a login without a five-hour figure: the line for the first song (T021)
 - [ ] T011 [US3] In the core and the command test: the line once per waiting cell, the words for one and for several songs, one `usage_wait_own` event (red first)
 - [ ] T012 [US3] Say the line by `print` and `onWaiting` once per waiting cell and clear it when the wait is over, in `src/ai/factory/factory_run.cpp`
 
-## Phase 6: Polish
+## Phase 6: After the first outside reading (closeout/reads-5323.md, ruling 531)
+
+- [ ] T018 [US1] Every waiting job looks again after each ended song: test "all-at-once" in `tests/core_standalone/factory_first_song_alone_check.cpp` (red first), then the count of ended songs in `src/ai/factory/factory_run.cpp`
+- [ ] T019 [US1] The larger of the planned use and the folder's figure while no full song has one: tests in `tests/core_standalone/factory_usage_estimate_check.cpp` and "failed-beside-planned" (red first), then `usageEstimate`
+- [ ] T020 [US2] No shared reading from before the last start after a restart: test "old-shared-figure" (red first), then `readUsage`
+- [ ] T021 [US1] The first song alone also without a five-hour figure: tests "no-five-hour-figure", "figure-comes-later" and `tests/gui/test_factory_first_song_alone.cpp` (red first), then `UsageEstimate::fullNoFigure` and `readUsage`
+- [ ] T022 [US3] `factory plan` and `factory ask` print the planned use per song, in `src/cli/factory_batch_cli.cpp`; test in `tests/cli/factory/test_factory_first_song_alone.cpp` (red first)
+- [ ] T023 [US1] A refused booked song gives its booking back and is sent by the next start: "MG-5323 booked, use unknown" in `tests/core_standalone/factory_held_check.cpp` (red first), then `factory_run.cpp`
+
+## Phase 7: Polish
 
 - [ ] T013 [P] Extend `docs.factory_usage_headroom_text` in `tests/docs/promise_texts/promise_texts.cmake` (red first)
 - [ ] T014 Change "Song factory: automatic usage readings" in `docs/cli/README.md` (FR-010) and the comments of `include/midigenesis/ai/factory.h`
@@ -54,7 +63,7 @@ independent reader's report (tick rule); the writer built and ran nothing.
 
 - T001 to T003 first; T003 blocks T006. US1 before US2 and US3 (one function, `readUsage`). T007 in the same step as T006, else existing tests go red.
 - T004, T005 and T010 touch different files and can be written side by side; T013 beside any of them.
-- T016 after T014; T017 after T016.
+- T018 to T023 after T012. T016 after T014 and T023; T017 after T016.
 
 ## Parallel Example
 

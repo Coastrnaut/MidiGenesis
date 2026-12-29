@@ -13,7 +13,8 @@ Read in the code at 534660689c; nothing was run.
 
 - **Decision**: the plan's `usage_points_per_song`, or a figure of a song whose record has the class `ok` (an answer in full, joined or not) or the state `replied`.
   The state `held` alone isn't enough: a declined song, one cut off at the output limit and a safety stop are held too.
-- **Rationale**: a failed or timed-out song can have used a part only. One such figure of 0.5 points would let eight songs go that need 4 each.
+- **Rationale**: a failed or timed-out song can have used a part only. One such figure of 0.5 points would let eight songs go that need 4 each. For the same reason such a figure
+  doesn't replace a larger planned use (ruling 531).
 - **Alternatives considered**: any figure (as MG-4573's estimate has it): the case above; no figure of failed songs at all for the headroom: it would take away a
   careful figure that MG-4573 already uses.
 

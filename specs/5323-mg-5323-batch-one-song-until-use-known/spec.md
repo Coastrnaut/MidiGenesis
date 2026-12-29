@@ -33,6 +33,11 @@ Autonomous run: each answer is the writer's careful default under ruling 527, no
   such songs the figure moves by one and gives the estimate.
 - Q: Does the figure of a failed or cut-off song count for anything? → A: Yes, as today: it is added to the login's figure before the next song (MG-4573). It
   only doesn't allow songs side by side.
+- Q: The login shows no five-hour figure at the start. Does the first song go alone too? → A: Yes (ruling 531): the figure may come only with the first message. When a
+  song has come in full and the full report still shows none, the login counts as one without it, and the batch goes on as before this feature.
+- Q: Which number counts while no song has come in full with a figure, the plan's or that of a failed song? → A: The larger one (ruling 531). A failed song can have
+  used a part of a song only, so its small figure must not make room for more songs than the plan's number does. A larger figure of a failed song still counts.
+- Q: Who looks again when a song has ended? → A: Every waiting job, after each ended song.
 - Q: What is a full reading? → A: The login's own usage report taken for this check, or the figures the person typed in. A reply's own event and a reading
   shared by another song or batch are none when they carry no five-hour figure.
 - Q: How long can the others wait for the first song? → A: No longer than that song's own time limit in the plan (MG-3668 ends it there) and the reading after it. No
@@ -58,7 +63,8 @@ started; after it the report says 93% and the batch pauses.
    one song is sent; **When** that song has ended and the report says 93%, **Then** no other song is sent and the batch pauses with the reason of MG-4573.
 2. **Given** the same at 10%, **When** the first song has ended with a rise of 4, **Then** up to 8 songs go side by side as the usage left allows (MG-4573).
 3. **Given** a planned use per song in the plan, **When** the batch starts, **Then** it goes on exactly as today, side by side from the first song on.
-4. **Given** the login's full report has no five-hour figure, **When** the batch starts, **Then** it goes on exactly as today.
+4. **Given** the login's full report has no five-hour figure, **When** the batch starts, **Then** the first song goes alone too; **When** a song has come in full and the
+   report still has no such figure, **Then** the batch goes on as today, side by side.
 5. **Given** the first song failed, was cut off or ran into its time limit, **When** it has ended, **Then** the next song goes alone too, and so on until one song
    that came in full has given a figure.
 6. **Given** a batch that is started again and whose folder already holds a song that came in full with its figure, **When** it starts, **Then** no song has to go
@@ -79,7 +85,7 @@ When the login's usage can't be read before a song, the batch pauses. It never g
 1. **Given** no estimate and only a reply's weekly figure, **When** the full usage report can't be had (it fails, gives nothing or breaks off with an error),
    **Then** nothing is sent and the batch pauses with the reason `factory.usage_unknown`.
 2. **Given** the same with "wait for the reset" chosen, **Then** the batch waits and asks again as for any missing reading today, and sends nothing meanwhile.
-3. **Given** a full report that comes, with the weekly figure only, **Then** scenario 4 of story 1 holds: this login has no five-hour figure.
+3. **Given** a full report that comes, with the weekly figure only, **Then** scenario 4 of story 1 holds.
 
 ---
 
@@ -93,7 +99,7 @@ When the login's usage can't be read before a song, the batch pauses. It never g
 
 1. **Given** the first song goes alone, **When** another song could start, **Then** the command says once, and the studio's song factory shows while it lasts:
    "Only one song is being made for now: this run can't tell yet how much of your five-hour usage one song takes. Cell 2 waits until that song has ended."
-2. **Given** several songs are being made already when the rule begins to hold (the login reported no five-hour figure before), **Then** it says "No further song
+2. **Given** several songs are being made already when the rule begins to hold (the login showed no five-hour figure before), **Then** it says "No further song
    starts for now: this run can't tell yet how much of your five-hour usage one song takes. Cell 5 waits until the 4 songs that are being made have ended."
 3. **Given** the wait is over, **Then** the studio shows its usual text again.
 4. **Given** the person stops or pauses the batch during the wait, **Then** the wait ends at once and no other song starts; the song that is being made ends
@@ -116,7 +122,7 @@ INPUT     a plan of 3 songs, a stand-in route that holds the first song, 89%
 SEES      the line of story 3 while the first song is made; "Running..." or the result line after it
 STORED    one attempt folder until the first song has ended
 KILL      covered by the command's path (same runner, same folder)
-NOT       a login without a five-hour figure: 3 songs at once, no such line
+ALSO      a login without a five-hour figure: the same line for the first song, then the other songs, no line
 TEST      test_factory_first_song_alone (new), gate tier, offscreen
 ```
 
@@ -151,19 +157,24 @@ TEST      test_factory_first_song_alone (new), gate tier, offscreen
 
 ### Functional Requirements
 
-- **FR-001**: While the use of one song isn't known (FR-002) and the reading before the send has a five-hour figure, a batch on a subscription MUST start a song only
+- **FR-001**: While the use of one song isn't known (FR-002), a batch on a subscription MUST start a song only (exception: FR-005)
   when no other song of the batch is being made. Otherwise the song waits until the songs under way have ended and their usage has been read; then every check
-  before a send is made again, with a new reading. These checks run again each time a song under way ends, because that song can make the use known. A song that is
+  before a send is made again, with a new reading. Every waiting job makes these checks again each time a song under way ends, because that song can make the use known. A song that is
   booked already never waits for another one: it isn't sent, its booking is taken back once, it stays to be sent, and the batch pauses with
-  `factory.usage_headroom_five_hour`.
+  `factory.usage_headroom_five_hour`; the message says that the next start sends it. When its attempt folder can't be removed or the log can't be written, the attempt
+  stays as refused with cost 0, and the message names Rerun instead.
 - **FR-002**: The use of one song is known when the plan names a planned use per song, or when at least one song of this run folder whose answer came in full (also
   one whose joined text is held for the person to look at) gave a figure by MG-4573's rules. Failed, refused, declined, cut-off and timed-out songs don't make
   it known, also when their record says "held".
-- **FR-003**: Once the use is known, MG-4573's check MUST decide alone, as today: how many songs go side by side, the wait for an own song, the pause.
+- **FR-003**: Once the use is known, MG-4573's check MUST decide alone: how many songs go side by side, the wait for an own song, the pause. While no song of the folder
+  has come in full with a figure, the larger of the planned use and the folder's figure MUST count. When a song ends, every job that waits for an own song MUST look again.
 - **FR-004**: When the reading before a send has no five-hour figure, or is older than the end of the batch's last song, and no full usage reading can be had, the
   batch MUST pause with `factory.usage_unknown` and send nothing, with or without an estimate. It MUST NOT go on with an unknown figure. With "wait for the
   reset" it waits and asks again as for any missing reading.
-- **FR-005**: When the full reading is there and has no five-hour figure, the batch MUST behave as today (MG-3770): only the weekly stop holds.
+- **FR-005**: When the full reading is there and has no five-hour figure, and there is no estimate (neither a planned use nor a figure of the folder), the batch MUST make
+  one song at a time as in FR-001 until a song of this run folder has come in full and the login showed no five-hour figure after it either. From then on the login
+  counts as one without that figure: songs go side by side and only the weekly stop holds (MG-3770), for as long as the full reading has no such figure. With an estimate
+  the batch pauses with `factory.usage_unknown`, as in MG-4573: a known use can't be compared with an unknown figure.
 - **FR-006**: The person MUST be told once per wait, with the words of story 3, in the command's output, and in the studio for as long as the wait lasts. Waiting
   jobs don't repeat the line. One `usage_wait_own` event per wait is written to the run's log.
 - **FR-007**: The rule MUST NOT be a setting: "songs at once" stays the most songs at once; there is no option that lets several first songs go. The way to go side by
@@ -172,7 +183,11 @@ TEST      test_factory_first_song_alone (new), gate tier, offscreen
   halt set by another song ends the wait at once.
 - **FR-009**: A batch whose use is known and whose readings have a five-hour figure MUST write the same records and events and send the same songs as before.
 - **FR-010**: The command page (docs/cli/README.md, "Song factory: automatic usage readings") MUST say that the first song goes alone, until when, how a
-  planned use per song changes that, that a batch without any full reading pauses, and what two batches on one login do.
+  planned use per song changes that, that a batch without any full reading pauses, and what several batches on one login do.
+- **FR-011**: `factory plan` and `factory ask` MUST print the planned use per song when the arm names one, because it switches the first song alone off, and MUST say below 1
+  that this is less than one whole percent and what follows when a song takes more.
+- **FR-012**: A batch that is started again MUST NOT take a shared reading from the second of the last song's start in this folder, or from before it: a new full reading is
+  read, and without one the batch pauses (FR-004).
 
 ### Tests and planted faults
 
@@ -187,11 +202,15 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
 | FR-002 | the same: planned use; a folder with a finished song: side by side at once | plant: the plan's number not asked |
 | FR-003 | `cli.factory_first_song_alone`: after the first song, 10%: the others overlap | plant: always one at a time |
 | FR-004 | `core.factory_first_song_alone`: no estimate; the full reading throws, is missing, is refused: 0 sends, `factory.usage_unknown` | today: sent, for the first two |
-| FR-005 | the same: a full reading with the weekly figure only: side by side | plant: paused |
+| FR-001, FR-003, SC-003 | the same ("all-at-once"): five jobs, four of them waiting: after the first song all five make a song, without and with a planned use | the first build of this feature: one song at a time to the end |
+| FR-003 | `core.factory_usage_estimate` (planned 4: a failed song of 1 gives 4, of 6 gives 6, a whole one of 3 gives 3); `core.factory_first_song_alone` ("failed-beside-planned": 80%, 4 points, one song fails early: three at once, not eight) | today: 0.3 points count, more than three at once |
+| FR-005 | `core.factory_first_song_alone` ("no-five-hour-figure"): a full reading with the weekly figure only: one song at a time until one has come in full, then side by side; the same when the first one fails; started again: side by side; `test_factory_first_song_alone` | today: side by side from the start |
 | FR-006 | both tests: the line once; `test_factory_first_song_alone`: shown while the first song is made, gone after it | today: no line |
 | FR-007 | `cli.factory_first_song_alone`: `--jobs 8` named: still one | plant: a named number switches the rule off |
 | FR-008 | `core.factory_first_song_alone`: STOP during the wait: no second send | plant: the wait doesn't look |
 | FR-009 | the tests of MG-4573 as they are | - |
+| FR-011 | `cli.factory_first_song_alone`: the plan names 0.5 with the note, 4 without it, and nothing without a planned use | today: no line |
+| FR-012 | `core.factory_first_song_alone` ("old-shared-figure"): started again with a shared figure from the second of the song's start: 0 sends without a new report; with one, it decides | today: sent on the old figure |
 | FR-010 | `docs.factory_usage_headroom_text` (its text part extended) | today: the page says a batch without an estimate goes on |
 
 ### Key Entities
@@ -207,7 +226,8 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
 - **SC-002**: In 3 of 3 cases without a usable full reading (it breaks off with an error, gives nothing, is refused), 0 songs are sent and the batch is paused.
 - **SC-003**: After the first full song at 10% with a rise of 4, a batch of 8 songs has more than one song under way.
 - **SC-004**: The person sees the reason for one song at a time in 2 of 2 places (command output, studio) while the first song is made, once per wait.
-- **SC-005**: With a planned use per song, or a login without a five-hour figure, the number of songs at once is the same as before.
+- **SC-005**: With a planned use per song the number of songs at once is the same as before, unless a failed song's smaller figure would have raised it. On a login without a
+  five-hour figure it is the same as before from the first song on that has come in full.
 
 ## Assumptions
 
