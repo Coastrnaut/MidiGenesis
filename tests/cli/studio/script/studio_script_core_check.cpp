@@ -428,6 +428,11 @@ void refChecks() {
     expectRef("missing", {info, R"({"command":"info","params":{"branch":{"$ref":"1.result.nothing"}}})"}, false);
     expectRef("malformed", {info, R"({"command":"info","params":{"branch":{"$ref":"one.revision"}}})"}, false);
     expectRef("index", {info, R"({"command":"info","params":{"branch":{"$ref":"1.result.branches.99.name"}}})"}, false);
+    // MG-3066 FR-002a: a script line takes the budget parameter max_seconds; the next line can read the record of it.
+    const std::string budget = R"({"command":"validity metamorphic","params":{"metrics":"melody.range_usage","cases":"5","max_seconds":"0"}})";
+    expectRef("budget", {budget, R"({"command":"validity metamorphic","params":{"metrics":"melody.range_usage","cases":"5","max_seconds":"0","relation":{"$ref":"1.result.skipped.0.relation"}}})"}, true);
+    expectRef("no budget", {R"({"command":"validity metamorphic","params":{"metrics":"melody.range_usage","cases":"1","relation":"transpose"}})",
+                            R"({"command":"info","params":{"branch":{"$ref":"1.result.time_budget.stopped"}}})"}, false);
     expectRef("failed", {kFailLine, R"({"command":"info","params":{"branch":{"$ref":"1.revision"}}})"}, false);
 }
 

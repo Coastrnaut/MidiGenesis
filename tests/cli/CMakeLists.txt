@@ -2061,6 +2061,13 @@ target_link_libraries(validity_budget_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(validity_budget_check)
 add_test(NAME backlog.mg3066.ac01_max_seconds_incomplete COMMAND mg_core_tests validity_budget_check)
 set_tests_properties(backlog.mg3066.ac01_max_seconds_incomplete PROPERTIES PASS_REGULAR_EXPRESSION "validity_budget_check: OK" TIMEOUT 600)
+# MG-3572 FR-012, MG-3574 FR-010 cli.studio_chart_paths: the sealed-folder refusals (exit 7, before any file is read) and the kept
+# --out file of studio chart parity, manifest and corpus. Qt-free, in process; made-up files in a work folder of its own.
+mg_test_program(mg_core_tests chart_paths_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/chart/chart_paths_check.cpp)
+target_link_libraries(chart_paths_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(chart_paths_check)
+add_test(NAME cli.studio_chart_paths COMMAND mg_core_tests chart_paths_check "${CMAKE_CURRENT_BINARY_DIR}/studio_chart_paths")
+set_tests_properties(cli.studio_chart_paths PROPERTIES PASS_REGULAR_EXPRESSION "chart_paths_check: OK" TIMEOUT 120)
 # MG-730 (R6-199) mcp.r6_metrics_catalog_validity: every metrics.catalog item carries the registry validity card
 # (Qt-free program over mg_mcp; runs in every preset).
 mg_test_program(mg_core_tests r6_metrics_catalog_validity_check ${PROJECT_SOURCE_DIR}/tests/r6/metric_cards/mcp_catalog_validity_check.cpp)

@@ -29,13 +29,13 @@ struct Run {
     Json result;
 };
 
-Run studio(std::vector<std::string> args) {
+Run studio(std::vector<std::string> args, const std::string& input = {}) {
     args.insert(args.begin(), "studio");
     args.push_back("--json");
     st::Host host;
     host.program = "validity_budget_check";
     std::ostringstream out, err;
-    std::istringstream in;
+    std::istringstream in(input);
     Run r;
     r.code = st::run(args, host, out, err, in, st::builtinRegistry());
     r.out = out.str() + err.str();
@@ -139,6 +139,30 @@ MG_TEST_MAIN(validity_budget_check) {
         // "-1" may be read as an option by the parser; any usage refusal (exit 2) is a refusal before anything runs
         CHECK_MSG(r.code == 2 && (bad == "-1" || r.out.find("studio.usage.max_seconds") != std::string::npos), bad + ": " + r.out);
     }
+
+    // (f) FR-002a: a request document takes the same budget as the parameter max_seconds, with the same result as the option
+    const auto request = [](const std::string& seconds) {
+        return R"({"command":"validity metamorphic","params":{"metrics":"harmony.scale_alignment,melody.range_usage","cases":"5","max_seconds":")" + seconds + "\"}}";
+    };
+    allowPairs(3);
+    auto f = studio({"--request", "-", "--seed", "11"}, request("5"));
+    st::setValidityElapsedForTest({});
+    CHECK_MSG(f.code == 0, f.out);
+    CHECK_MSG(f.result["skipped"].dump() == a.result["skipped"].dump() && f.result["runs"].dump() == a.result["runs"].dump(), f.out);
+    CHECK_MSG(f.result["time_budget"].dump() == a.result["time_budget"].dump() && f.result["outcome"].dump() == a.result["outcome"].dump(), f.out);
+    auto over = studio({"--request", "-", "--seed", "11"}, request("86401"));
+    CHECK_MSG(over.code == 2 && over.out.find("studio.usage.max_seconds") != std::string::npos, over.out);
+    // the pairs not run are listed in the order they would have run (the rest of the baseline)
+    std::vector<std::string> left, rest;
+    for (std::size_t i = 0; i < a.result["skipped"].size(); ++i) {
+        const Json& s = a.result["skipped"].asArray()[i];
+        if (s["reason"].asString() == "time_budget") left.push_back(s["metric"].asString() + " " + s["relation"].asString());
+    }
+    for (std::size_t i = 3; i < base.result["runs"].size(); ++i) {
+        const Json& s = base.result["runs"].asArray()[i];
+        rest.push_back(s["metric"].asString() + " " + s["relation"].asString());
+    }
+    CHECK_MSG(left == rest, a.out);
     std::printf("validity_budget_check: OK\n");
     return 0;
 }
