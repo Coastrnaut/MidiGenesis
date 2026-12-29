@@ -41,7 +41,7 @@ contracts/going-back-refusal.md, quickstart.md)
 ## Phase 6: Planted faults and polish
 
 - [ ] T013 Planted faults, one at a time, each restored: (a) `GoingBack` uses `delta.exempt()` again → T003/T007/T008 and T012 red (FR-001..003, FR-007); (b) `GoingBack` refuses any lock delta → T009 red (FR-004); (c) override mapped to `GoingBack` → T010 script case red (FR-005); (d) message without material → T006 red (FR-006); record outcomes in the commit message
-- [ ] T014 Targeted tests per cycle-time rule 2: `ctest -R "^core\.workspace_"`, the studio edit suites that use `--allow-lock-override` (tests/cli/studio/edit, tests/cli/studio/core), and `ctest --preset agent-ninja-product` because tests/ and CMake changed — Lead 2026-12-25: the agent skips `agent-ninja-product`; the joiner's check and the batch gate run the product guards. The box stays open until the gate log exists.
+- [x] T014 (`closeout/box-verdicts-g14.md`, outside reader at b8af58b861; all 59 `core.workspace_*` tests, the studio edit and lock suites and the product guards green in gate 14, MG-1807 run 20261228T230637Z, test-product.log sha256 a774eb993d, 5439 passed) Targeted tests per cycle-time rule 2: `ctest -R "^core\.workspace_"`, the studio edit suites that use `--allow-lock-override` (tests/cli/studio/edit, tests/cli/studio/core), and `ctest --preset agent-ninja-product` because tests/ and CMake changed — Lead 2026-12-25: the agent skips `agent-ninja-product`; the joiner's check and the batch gate run the product guards. The box stays open until the gate log exists.
 - [X] T015 Run quickstart.md and the part's user-path test: the studio offscreen, lock a note, restore an older version from history, read the refusal line the person sees
 
 ## Dependencies

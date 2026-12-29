@@ -105,7 +105,7 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
   nothing on opening, counts both requests once, refuses the next before sending, and sends again only after Start a new
   count; log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/
 - [x] T021 speckit-converge through the Skill tool; implement anything it appends
-- [ ] T022 Renew the generated lists in a separate last commit
+- [x] T022 (`closeout/box-verdicts-g14.md`, outside reader at b8af58b861: lists commit e0f9d1cc16 after every MG-4650 commit, no MG-4650 file changed after it; the list checks green in gate 14, MG-1807 run 20261228T230637Z) Renew the generated lists in a separate last commit
 
 ## Dependencies
 
@@ -196,7 +196,7 @@ targets touched so far.
 - [x] T030 Red first: window cases backlog.mg_4650.window_read_only_after_no_song_verbs (AI verbs session kept with no song, then a song opened read-only, then Ask, Prepare, Send: 0 requests, nothing held, the panel names why), window_read_only_held_connection (a song-flow connection kept while the window had no song folder, so its song could still be written, sends nothing once the held song is opened there read-only; the song flow and Compose too; then the refusal's way out walked as it names it: that window closed, this one closed too, the studio started again and the song opened, which sends and is counted; finding 15) and window_read_only_new_count_words; the words of finding 14 in core_read_only and window_read_only_nothing_paid; red log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red6-run.log
 - [x] T031 Finding 12: openSongKey() (src/gui/ai_connection.cpp) answers "read-only <id>" for a read-only song; every paid connection of the window asks before each request whether the song shown is read-only here (ProviderChainOptions::songReadOnlyNow, BudgetedProvider::setSongReadOnlyNow, src/gui/mainwindow.cpp); green log C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/green6-run.log
 - [x] T032 Finding 13: the AI verbs panel shows the reason the Claude API route keeps (VerbRoute::unavailable, src/gui/ai_verb_panel.cpp); green log as T031
-- [ ] T033 Finding 14: the read-only sentence true for every cause (A48), Start a new count in a read-only window says so, the guide's two sentences (A44); the words in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md and wording-gate-12.md; green log as T031
+- [x] T033 (`closeout/box-verdicts-g14.md`, outside reader at b8af58b861: the words equal A48 and A44 of wording-gate-12.md, owner decisions 473 and 476; backlog.mg_4650.window_read_only_new_count_words, core_read_only, window_read_only_nothing_paid, window_read_only_held_connection and window_read_only_after_no_song_verbs green in gate 14, MG-1807 run 20261228T230637Z) Finding 14: the read-only sentence true for every cause (A48), Start a new count in a read-only window says so, the guide's two sentences (A44); the words in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md and wording-gate-12.md; green log as T031
 - [x] T034 CHK004: spec.md says how an uncertain request counts (Edge Cases); read only
 
 Note for the reader (12-28, 09:25 EST), in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/: red6-run.log (6 run, 5 red: four on

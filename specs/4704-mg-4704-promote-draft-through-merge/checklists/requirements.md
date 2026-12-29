@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: SC-001 checkPartialPromotion, SC-002 checkSameAsMergeFromBranch, SC-003 test_mg4147_approval_draft reopen cases; core.collaborative_mode, test_mg4147_approval_draft and test_journey_followups green in gate 14, MG-1807 run 20261228T230637Z)
 - [x] No implementation details leak into specification
 
 ## Notes
