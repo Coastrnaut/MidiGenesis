@@ -19,7 +19,6 @@
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
-#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "new_song_folder.h"
 
@@ -98,33 +97,65 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, std::function<QString()> s
     resize(760, 640);
 }
 
-// MG-5284 (N4): a `being stored in <id>` mark: the song is looked for in the songs folder and among the recent songs. Found and
-// holding the answer: the mark is completed and the answer settled (used, `in_song`), so it isn't offered. Found without it, or
-// not found: the song wasn't stored with it, and the answer is offered. Only song folders are opened (a workspace file in them).
-void AiNewSongWindow::resolveStoringMarks(const std::filesystem::path& folder, std::vector<ai::apiroute::UnusedAnswer>& answers) {
+// MG-5284 (N4, reader's findings 2 and 3): a `being stored in <id>` mark: the song is looked for in the songs folder and among
+// the recent songs, each opened read-only, without its lock and without any upgrade (nothing of the person's songs is written).
+// Found and holding the answer: the mark is completed and the answer settled (used, `in_song`), so it isn't offered. Found
+// without it, or every place read and not found: the song wasn't stored with it, and the answer is offered. Not found while a
+// song or the songs folder can't be read: it may be there, so the mark stays, Apply is off (FR-009, rows 20a and 20b) and the
+// reason is returned under `<key>/<answer>`.
+std::map<std::string, QString> AiNewSongWindow::resolveStoringMarks(const std::filesystem::path& folder, std::vector<ai::apiroute::UnusedAnswer>& answers) {
     namespace ar = ai::apiroute;
+    std::map<std::string, QString> reasons;
     QStringList places;
-    for (const auto& a : answers) {
-        if (a.storingIn.empty()) continue;
-        if (places.isEmpty()) {
-            const QString songs = songsFolder_();
-            if (!songs.isEmpty())
-                for (const QString& name : QDir(songs).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) places << QDir(songs).filePath(name);
-            if (recentSongsSource()) places << recentSongsSource()();
-        }
-        break;
-    }
+    QString songsUnreadable;
+    bool looked = false;
+    const auto songOf = [](const QString& place) { return QDir(place).filePath(QStringLiteral("workspace.sqlite")); };
     std::vector<ar::UnusedAnswer> rest;
     for (auto& a : answers) {
-        bool held = false;
-        for (const QString& place : a.storingIn.empty() ? QStringList() : places) {
-            if (!QFileInfo::exists(QDir(place).filePath(QStringLiteral("workspace.sqlite")))) continue;
-            auto opened = ws::openWorkspaceDirectory(QDir(place).absolutePath().toStdString(), MIDIGENESIS_VERSION);
-            if (!opened.ok()) continue;
-            auto song = ws::WorkspaceService::open(*opened->store);
-            if (!song.ok() || song.value().info().id.str() != a.storingIn) continue;
+        if (a.storingIn.empty()) {
+            rest.push_back(std::move(a));
+            continue;
+        }
+        if (!looked) {
+            looked = true;
+            if (const QString songs = songsFolder_(); !songs.isEmpty()) {
+                const QFileInfo fi(songs);
+                if (!fi.isDir() || !fi.isReadable()) songsUnreadable = songs;
+                else
+                    for (const QString& name : QDir(songs).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) places << QDir(songs).filePath(name);
+            }
+            if (recentSongsSource()) places << recentSongsSource()();
+        }
+        bool found = false, held = false;
+        QString unreadable;
+        for (const QString& place : places) {
+            if (!QFileInfo::exists(songOf(place))) continue;
+            ws::SqliteOptions o;
+            o.readOnly = true;  // never upgrades or changes the file, and takes no lock (reader's finding 3)
+            o.busyTimeoutMs = 250;
+            auto store = ws::SqliteWorkspaceStore::open(songOf(place).toStdString(), o);
+            auto song = store.ok() ? ws::WorkspaceService::open(*store.value()) : Result<ws::WorkspaceService>(store.error());
+            if (!song.ok()) {
+                if (unreadable.isEmpty()) unreadable = place;
+                continue;
+            }
+            if (song.value().info().id.str() != a.storingIn) continue;
+            found = true;
             held = answerHeldInSong(song.value(), a, chart::Dialect::Industrial);
             break;
+        }
+        if (!found && (!unreadable.isEmpty() || !songsUnreadable.isEmpty())) {
+            reasons[a.key + "/" + a.answer] =
+                !unreadable.isEmpty()
+                    ? tr("This answer may already be in a song that the studio can't read right now (%1), so it can't be applied. You can show, copy, "
+                         "save or delete it. Nothing was changed. Close other programs that may be using the song, or connect its drive, and open "
+                         "this window again.").arg(QDir::toNativeSeparators(unreadable))
+                    : tr("This answer may already be in a song, but the studio can't read your songs folder right now (%1), so it can't be applied. "
+                         "You can show, copy, save or delete it. Nothing was changed. Connect the drive, or choose the folder again, and open this "
+                         "window again.").arg(QDir::toNativeSeparators(songsUnreadable));
+            a.markUnreadable = true;  // Apply off; the mark is left as it is
+            rest.push_back(std::move(a));
+            continue;
         }
         if (!held) {
             rest.push_back(std::move(a));
@@ -135,6 +166,7 @@ void AiNewSongWindow::resolveStoringMarks(const std::filesystem::path& folder, s
         if (marked) (void)ar::recordAnswer(folder, a.key, a.callId, ar::kInSong);
     }
     answers = std::move(rest);
+    return reasons;
 }
 
 void AiNewSongWindow::offerNewSongAnswers() {
@@ -144,7 +176,7 @@ void AiNewSongWindow::offerNewSongAnswers() {
     const std::filesystem::path folder = t->answersFolder();
     if (folder.empty()) return;
     auto answers = t->newSongAnswers();
-    resolveStoringMarks(folder, answers);
+    const auto reasons = resolveStoringMarks(folder, answers);
     QStringList said;
     std::vector<ar::UnusedAnswer> offer;
     for (auto& a : answers) {
@@ -164,7 +196,13 @@ void AiNewSongWindow::offerNewSongAnswers() {
     if (!offer.empty()) {
         const bool shown = panel_->offerAnswers(offer);
         const QString dir = QDir::toNativeSeparators(QFileInfo(QString::fromStdString(offer.front().file)).path());
-        if (offer.size() == 1)
+        QString reason;  // rows 20a, 20b: the shown answer may be in a song that can't be read
+        for (const auto& a : offer)
+            if (shown && QString::fromStdString(a.file) == panel_->answerBox()->routeFile())
+                if (const auto r = reasons.find(a.key + "/" + a.answer); r != reasons.end()) reason = r->second;
+        if (!reason.isEmpty())
+            said.prepend(reason);
+        else if (offer.size() == 1)
             said.prepend(tr("An earlier answer from the Claude API for a new song you didn't save is back. It is in %1. Nothing was sent.").arg(dir));
         else
             said.prepend((shown ? tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used. One is shown; all are in %2. Nothing was sent.")

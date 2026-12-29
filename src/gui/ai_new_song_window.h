@@ -12,6 +12,7 @@
 
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -87,7 +88,7 @@ private:
     // MG-5284 (FR-009, T024): when the window is made, the newest usable answer of a new song that was never stored, with the count
     // and the folder in the status line; incomplete marks resolved first (N4), taken files given back under FR-009's rule.
     void offerNewSongAnswers();
-    void resolveStoringMarks(const std::filesystem::path& folder, std::vector<ai::apiroute::UnusedAnswer>& answers);
+    std::map<std::string, QString> resolveStoringMarks(const std::filesystem::path& folder, std::vector<ai::apiroute::UnusedAnswer>& answers);
     bool mayCloseNow();
     void notStored(const QString& reason);
     void store(const QString& sentence, bool wholeChart);
