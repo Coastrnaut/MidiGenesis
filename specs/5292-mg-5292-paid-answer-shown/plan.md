@@ -118,8 +118,8 @@ tests/gui/test_unstored_paid_answer.cpp (new), test_run_controls_stop_sends.cpp,
      `setUnused()` and `setCopyNote` (whose answer it is) once per new `unstoredAnswer_`. Deleting it in the box empties the service's too.
    - Question: `setAnswerDropCheck(std::function<bool()>)` on the service. The panel's check does nothing when its box needs no question; else it
      asks the window to bring the Session tab to the front (a signal of the box, connected in `StudioShell`) and returns
-     `box_->mayDrop(Leave::Send)`. `start()` asks when `params_.useProvider` and not resuming, right after the check whether saving works;
-     `resumeRun()` asks beside the check of MG-5022. False: status W7 and no run. Without a panel nothing asks.
+     `box_->mayDrop(Leave::Send)`. `start()` asks when `params_.useProvider` and not resuming, `resumeRun()` when its run has a model: both
+     after the refusals that ask nothing and before the first record and any other question. False: status W7 and no run. Without a panel nothing asks.
    - From Compose with AI (Approve plan, Start generation) the adoption of the plan is stored before `start()`; it stays. That tab then shows its
      sentence of today with W7 in it, and Start generation is offered again (MG-4871).
    - `unstoredAnswer_` is emptied just before `runAsync()` of a start or a resume whose run really has a model (`cfg.provider`). An offline
