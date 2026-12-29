@@ -115,7 +115,7 @@ A person got a song folder from another version of the program and wants to make
 
 - **SC-001**: For a file with one missing engine the answer holds its name and no word about AI, in both cases of User Story 1.
 - **SC-002**: The answer for an AI and for a mock engine is the same text as before, letter for letter.
-- **SC-003**: Every settings file that gave `identical` before gives `identical` now.
+- **SC-003**: A settings file that gave `identical` before and whose engines this program has gives `identical` now.
 - **SC-004**: The checks of SC-001 and of User Story 3 are red on the commit that adds them and green at the tip.
 
 ## Assumptions
