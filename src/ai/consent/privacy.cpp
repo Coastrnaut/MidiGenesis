@@ -49,12 +49,18 @@ bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c 
 // has the term "Greta" replaced. The alias pass keeps wordChar.
 bool termChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
 
+// The start of the word that holds in[from]. An escape of JSON text (\n, \u0001) ends the word before it (MG-5320).
+std::size_t wordStart(const std::string& in, std::size_t from) {
+    while (from > 0 && wordChar(in[from - 1]) && !secretscan::escapeEndsAt(in, from)) --from;
+    return from;
+}
+
 // MG-4717 FR-012 (ruling 505): in[from, to) is, or lies in, one of the program's own names, which a personal word never changes:
 // the key of a JSON object ("max":), or a longer word of small letters and digits joined with '_' (max_velocity). Both begin with a
 // small letter, so "Song_for_Max" and "Max": are the person's words, and so is a user name such as max_power by itself.
 bool ownName(const std::string& in, std::size_t from, std::size_t to) {
     const std::size_t found = to - from;
-    while (from > 0 && wordChar(in[from - 1])) --from;
+    from = wordStart(in, from);
     while (to < in.size() && wordChar(in[to])) ++to;
     const std::string_view word(in.data() + from, to - from);
     if (!std::islower(static_cast<unsigned char>(word.front())) || !std::all_of(word.begin(), word.end(), wordChar)) return false;
@@ -133,10 +139,8 @@ bool carriesMgl(const std::string& lowerText) {
 // grammar takes one ("KEY D_DORIAN", "SCALE DORIAN"). A user name that is a word like MAX_LEAP by itself is the person's.
 bool mglWord(const std::string& in, std::size_t from, std::size_t to) {
     const std::size_t found = to - from;
-    while (from > 0 && wordChar(in[from - 1])) --from;
+    from = wordStart(in, from);
     while (to < in.size() && wordChar(in[to])) ++to;
-    // Inside a JSON text a line break is written \n, so a word at the start of a line follows the letter n.
-    if (from > 0 && in[from - 1] == '\\' && in[from] == 'n') ++from;
     const auto word = std::string_view(in).substr(from, to - from);
     if (mglWords().count(word) != 0) return word.size() > found;
     const bool key = mglScales(true).count(word) != 0;
@@ -148,9 +152,7 @@ bool mglWord(const std::string& in, std::size_t from, std::size_t to) {
     std::size_t end = from;
     while (end > 0 && in[end - 1] == ' ') --end;
     if (end == from) return false;
-    std::size_t start = end;
-    while (start > 0 && wordChar(in[start - 1])) --start;
-    if (start > 0 && in[start - 1] == '\\' && in[start] == 'n') ++start;
+    const std::size_t start = wordStart(in, end);
     const auto place = mglScalePlaces().find(std::string_view(in).substr(start, end - start));
     return place != mglScalePlaces().end() && place->second == key;
 }
@@ -166,11 +168,11 @@ std::string replaceTerm(const std::string& in, const std::string& term, Words ki
     std::string out;
     std::size_t pos = 0, last = 0;
     while ((pos = lowerIn.find(lowerTerm, pos)) != std::string::npos) {
-        const bool startOk = pos == 0 || !termChar(in[pos - 1]);
+        const bool startOk = pos == 0 || !termChar(in[pos - 1]) || secretscan::escapeEndsAt(in, pos);
         const bool endOk = pos + term.size() >= in.size() || !termChar(in[pos + term.size()]);
         const std::size_t end = pos + term.size();
         if (startOk && endOk && (kind == Words::Name || !(ownName(in, pos, end) || (mglText && mglWord(in, pos, end))))) {
-            out.append(in, last, pos - last);
+            out.append(in, last, secretscan::replacementStart(in, pos, last) - last);
             out += "[personal]";
             last = pos + term.size();
             ++*count;
@@ -228,6 +230,25 @@ void clearSessionSecrets() {
 }
 
 namespace {
+// MG-5320 FR-004: the patterns and examples of MGL's own terminals that look like a network path when they are written as JSON, with
+// their quote marks; a closed list, read from the grammar.
+const std::vector<std::string>& grammarPathLikes() {
+    static const std::vector<std::string> texts = [] {
+        std::vector<std::string> out;
+        const auto add = [&out](const std::string& text) {
+            RedactionReport found;
+            std::string json = Json(text).dump();
+            if (secretscan::redactPatterns(json, found) != json) out.push_back(std::move(json));
+        };
+        for (const auto& terminal : mgl::grammarTerminals()) {
+            add(terminal.pattern);
+            for (const auto& example : terminal.examples) add(example);
+        }
+        return out;
+    }();
+    return texts;
+}
+
 std::string redactWords(std::string_view text, const PrivacyPolicy& p, Words kind, RedactionReport* report) {
     // MG-1031: the boundary secret scanner (secret_scan.h) replaces the regular-expression passes. Listed values and
     // registered session secrets first, then the size limit (longer text is withheld as a whole), the long-run rule
@@ -244,7 +265,7 @@ std::string redactWords(std::string_view text, const PrivacyPolicy& p, Words kin
         r.withheld = true;  // MG-4314: a request that holds this text is refused, never sent with the remark in its place
     } else {
         s = secretscan::replaceLongRuns(s, &r.secrets);
-        s = secretscan::redactPatterns(s, r);
+        s = secretscan::redactPatterns(s, r, &grammarPathLikes());
     }
     // Personal terms (whole word, case-insensitive, length >= 3; in running text never in the program's own names).
     for (const auto& term : p.personalTerms) {
@@ -356,20 +377,21 @@ std::string replacePatterns(std::string_view in, const std::vector<NamePattern>&
     const std::string lower = lowerAscii(in);
     std::string out;
     out.reserve(in.size());
-    std::size_t i = 0;
+    std::size_t i = 0, last = 0;  // last: the end of the last replacement
     while (i < in.size()) {
         const NamePattern* hit = nullptr;
         for (const auto& p : pats) {
             if (lower.compare(i, p.lowerFrom.size(), p.lowerFrom) != 0) continue;
-            if (p.wordStart && i > 0 && wordChar(in[i - 1])) continue;
+            if (p.wordStart && i > 0 && wordChar(in[i - 1]) && !secretscan::escapeEndsAt(in, i)) continue;
             const std::size_t end = i + p.lowerFrom.size();
             if (p.wordEnd && end < in.size() && wordChar(in[end])) continue;
             hit = &p;
             break;
         }
         if (hit) {
+            out.resize(out.size() - (i - secretscan::replacementStart(in, i, last)));  // MG-5320: no half of an escape stays
             out += hit->to;
-            i += hit->lowerFrom.size();
+            i = last = i + hit->lowerFrom.size();
             if (count) ++*count;
         } else {
             out += in[i++];
