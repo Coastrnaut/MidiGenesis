@@ -12,10 +12,10 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T002 Add `StableId trackId` to `StudyWindow` in include/midigenesis/orchestration/full_song_workflow.h:57-65 and set it from `t->id` in `studyWindows`, src/orchestration/full_song_workflow.cpp:129-136
-- [ ] T003 Add `StableId trackId = 0` ("0 = unknown, gives the window's track") to `WindowPlace` in include/midigenesis/orchestration/result_ingestion.h:176-180 and declare `windowTrackWords(const Composition&, const WindowPlace&)` per contracts/window-place.md
-- [ ] T004 Pass the base song and `w.trackId` at every caller of `windowRequestText`: src/orchestration/full_song_workflow.cpp:762, 843; tests/tools/real_validation.cpp:4485-4487, 5183, 5238, 5239; and tests/qt/fs/fsd_same_call.cpp:515-533 (the MG-3817 privacy case), which builds its own window place with a nonzero id and no longer reuses `late->key` as the sent task (J4717 B1)
-- [ ] T005 Confirm the base snapshot's track ids equal the reference's ids on the full-song route (research.md R2); write the finding into research.md R2; if they differ, record it and keep the "the window's track" fallback (no name)
+- [x] T002 Add `StableId trackId` to `StudyWindow` in include/midigenesis/orchestration/full_song_workflow.h:57-65 and set it from `t->id` in `studyWindows`, src/orchestration/full_song_workflow.cpp:129-136
+- [x] T003 Add `StableId trackId = 0` ("0 = unknown, gives the window's track") to `WindowPlace` in include/midigenesis/orchestration/result_ingestion.h:176-180 and declare `windowTrackWords(const Composition&, const WindowPlace&)` per contracts/window-place.md
+- [x] T004 Pass the base song and `w.trackId` at every caller of `windowRequestText`: src/orchestration/full_song_workflow.cpp:762, 843; tests/tools/real_validation.cpp:4485-4487, 5183, 5238, 5239; and tests/qt/fs/fsd_same_call.cpp:515-533 (the MG-3817 privacy case), which builds its own window place with a nonzero id and no longer reuses `late->key` as the sent task (J4717 B1)
+- [x] T005 Confirm the base snapshot's track ids equal the reference's ids on the full-song route (research.md R2); write the finding into research.md R2; if they differ, record it and keep the "the window's track" fallback (no name)
 
 ## Phase 3: User Story 1 - The repair turn never names a track by its own name (P1) MVP
 
@@ -24,14 +24,14 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 ### Tests first
 
 - [ ] T006 [US1] Add planted-names cases to tests/qt/fs/fsd_same_call.cpp (spec US1, Clarifications J4717 revision). How names reach the route: the route composes its own reference (`full_song_workflow.cpp:627`; base a copy of it, `:80-84`, `:658`), so each case builds a planted base snapshot (nonzero track ids), the route's own window and requests (`windowRequestText`, `formatRepairIssueLines`, `checkWindowDraft` lines into `planFeedbackTurn`) for every attempt (first request, repair after an unparsable draft, repair after a draft with issues, plan-feedback turn), and sends each through `SongScopedProvider`, then (a) `PrivacyFilteredProvider` with names withheld, (b) with names shared, (c) no privacy layer, into a capturing provider. Plants (each must fail with the fix removed; plant patches in C:/GIT/MidiGenesis-tmp/spec-handover/): duplicate "Velvet" x2 on the second track, asserted in chains b and c (AS1); "Harbour" renamed "Quay" with the id kept (words "Quay", 0 x "Harbour") and with the id gone (`the window's track`, `track@...`, 0 x "Harbour" and "Quay") (AS2, AS2b); "Jo" (AS3); a duplicate name with a line break and a control character, chains b and c (AS4); unique "Song for Greta" with names withheld, and shared with the personal term "Greta" (AS6). Checks over every captured byte, raw and JSON-escaped, case-insensitive: whole words split at every character that is not a letter or digit (`_` splits, so `song_for_greta` and `greta` count); a substring search of the planted name in the `task`, `track` and window-place fields; the `task` field matches `^track[0-9]*@[0-9]+-[0-9]+$`. The real-route tests (`fullsong.repair_turn_location`, `fullsong.fsd_*`) cover the id match and SC-003 on the composed reference. AS3 and SC-001 cover the turn text and request fields only; the tool-use arm's tool results are outside them (research.md R5 rows 17c, 17e)
-- [ ] T007 [US1] Add a direct formatter case to tests/qt/fs/fsd_same_call.cpp next to the existing one at :528: `formatRepairIssueLines` with each plant gives exactly the words of contracts/window-place.md (`track at position N (counted from 0)`, `the window's track`, the sent name); and a unique plain name gives today's bytes (SC-003)
+- [x] T007 [US1] Add a direct formatter case to tests/qt/fs/fsd_same_call.cpp next to the existing one at :528: `formatRepairIssueLines` with each plant gives exactly the words of contracts/window-place.md (`track at position N (counted from 0)`, `the window's track`, the sent name); and a unique plain name gives today's bytes (SC-003)
 
 ### Implementation
 
-- [ ] T008 [US1] Implement `windowTrackWords` in src/orchestration/result_ingestion.cpp per contracts/window-place.md (never reads `window.track` for output)
-- [ ] T009 [US1] Replace the fallback in `formatRepairIssueLines`, src/orchestration/result_ingestion.cpp:332-334, with `windowTrackWords`; the unparsable-draft line at :335 uses the same place
-- [ ] T010 [US1] Change `windowRequestText`, src/orchestration/full_song_workflow.cpp:214-235: `track` = `windowTrackWords`; `task` = `track<i>@<from>-<to>` with `i` the position of the track with the window's id in the base snapshot, or `track@<from>-<to>` when no track has that id (or the id is 0), never built from a name (no `keyName` of any words; J4717 B1); the internal `w.key` (:143) is unchanged and never sent
-- [ ] T011 [US1] In the canonical set of `repairIssueTextSha256` (result_ingestion.cpp near :391) give the canonical song's track the nonzero id 1 and its window that id ("0 = unknown, gives the window's track"), add a duplicate-name window and a window whose id is not in the song, so the hash moves for those two cases only; update the expected constant in tests/qt/fs/fsd_same_call.cpp and spec-handover/mg-4717/repair-hash.txt; experiment records keep the old value (FR-008)
+- [x] T008 [US1] Implement `windowTrackWords` in src/orchestration/result_ingestion.cpp per contracts/window-place.md (never reads `window.track` for output)
+- [x] T009 [US1] Replace the fallback in `formatRepairIssueLines`, src/orchestration/result_ingestion.cpp:332-334, with `windowTrackWords`; the unparsable-draft line at :335 uses the same place
+- [x] T010 [US1] Change `windowRequestText`, src/orchestration/full_song_workflow.cpp:214-235: `track` = `windowTrackWords`; `task` = `track<i>@<from>-<to>` with `i` the position of the track with the window's id in the base snapshot, or `track@<from>-<to>` when no track has that id (or the id is 0), never built from a name (no `keyName` of any words; J4717 B1); the internal `w.key` (:143) is unchanged and never sent
+- [x] T011 [US1] In the canonical set of `repairIssueTextSha256` (result_ingestion.cpp near :391) give the canonical song's track the nonzero id 1 and its window that id ("0 = unknown, gives the window's track"), add a duplicate-name window and a window whose id is not in the song, so the hash moves for those two cases only; update the expected constant in tests/qt/fs/fsd_same_call.cpp and spec-handover/mg-4717/repair-hash.txt; experiment records keep the old value (FR-008)
 
 ## Phase 4: User Story 2 - A private-marked track's name is never sent (P1)
 
@@ -66,35 +66,35 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
   searches the sent and safe forms as substrings; (g) the preview bytes (`sanitizeRequest` as `src/qt/payload.cpp:59` calls it,
   with the song tracks) equal the sent bytes; (h) names shared, term "Greta", a unique track "Song_for_Greta": no `greta` by
   either check (FR-012); (a), (b), (f) fail before T021-T022 and (h) before T024
-- [ ] T021 [US4] In src/ai/consent/privacy.cpp `sanitizeRequest` (:374-404), with `shareTrackNames` on, build for each track of
+- [x] T021 [US4] In src/ai/consent/privacy.cpp `sanitizeRequest` (:374-404), with `shareTrackNames` on, build for each track of
   `req.songTracks` whose default sent name was cut (the numbered form of MG-3551, whose cleaned name is longer than 64 bytes less the ` #<id>` ending, so 59-64-byte names that are not plain too) the pair (default sent name, safe sent name): safe = `redactText` of the
   one-line name with the person's policy first, then today's cut (`text::cutBetweenLetters` to `kMaxNameBytes`, then to
   `kMaxSentTrackNameBytes` less the ending, keeping the default form's ` #id` ending, src/ai/consent/sent_names.cpp:26-30); keep
   a pair only where safe differs from default; a safe form equal to another track's sent or safe form gets the next ` #n`
   ending. src/ai/consent/sent_names.cpp and include/midigenesis/core/text.h are NOT changed (plan Design 7, reviewer 2026-12-25)
-- [ ] T022 [US4] In src/ai/consent/privacy.cpp, replace each default form by its safe form before the redaction pass (same
+- [x] T022 [US4] In src/ai/consent/privacy.cpp, replace each default form by its safe form before the redaction pass (same
   one-pass rule as `replaceTrackNames`, JSON-escaped forms included) and map the safe form back to the song's name in
   `PrivacyFilteredProvider::send` (:440-452) through the shared alias in `songTrackAliases` (:304-316); a route that sends sent
   names without `SongScopedProvider` gets no safe form and is listed by T013 as a proposed follow-up
 
-- [ ] T024 [US4] FR-012: in src/ai/consent/privacy.cpp give `replaceTerm` (:45-60, personal terms) its own boundary test,
+- [x] T024 [US4] FR-012: in src/ai/consent/privacy.cpp give `replaceTerm` (:45-60, personal terms) its own boundary test,
   a letter or digit only, so `_` ends a word; leave `wordChar` (:43) and the alias pass (:216, :243-245) unchanged
 - [ ] T023 [US4] Check every caller of the consent preview (src/qt/payload.cpp:59, 79, 94 and their callers): each builds the preview with the request's song tracks, so the preview shows the safe form (FR-011); fix a caller on this route that passes none, list any other in research.md R5 row 17d
 
 ## Phase 5c: After the outside reading for gate 14 (converge-4717-g14.md, 2026-12-28)
 
-- [ ] T025 [US5] Test first (F1, FR-008, SC-006): slot `windowNames` in tests/qt/fs/fsc_records.cpp, CTest `fullsong.fsc_window_names`: a mocked run with and without tool use; each accepted note names a request or tool answer of its own window, no request or receipt row under window 0, the checkpoint, the request log and the tool log name the windows by the plan's keys; an older checkpoint with one saved answer and one open request sends nothing
-- [ ] T026 [US5] `windowOfSentTask` in src/orchestration/full_song_workflow.cpp, used by tests/tools/real_validation.cpp (raw request log, checkpoint, tool log, mock), tests/core_standalone/full_song_mocks.h and tests/orchestration/song_outcome/song_outcome_mocks.h; the expected values of the tests that were red are not changed
+- [x] T025 [US5] Test first (F1, FR-008, SC-006): slot `windowNames` in tests/qt/fs/fsc_records.cpp, CTest `fullsong.fsc_window_names`: a mocked run with and without tool use; each accepted note names a request or tool answer of its own window, no request or receipt row under window 0, the checkpoint, the request log and the tool log name the windows by the plan's keys; an older checkpoint with one saved answer and one open request sends nothing
+- [x] T026 [US5] `windowOfSentTask` in src/orchestration/full_song_workflow.cpp, used by tests/tools/real_validation.cpp (raw request log, checkpoint, tool log, mock), tests/core_standalone/full_song_mocks.h and tests/orchestration/song_outcome/song_outcome_mocks.h; the expected values of the tests that were red are not changed
 - [ ] T027 [US4] Test first (F2, FR-012 with ruling 505, SC-007): tests/ai/privacy/mg4717_own_names_check.cpp, CTest `core.mg4717_own_names`: the tools and tool results of every role with the user names "Max", "Mark", "Grace" and "Lane"; the program's names in every place of a request; names and running text replaced; a secret in a tool description still removed
-- [ ] T028 [US4] src/ai/consent/privacy.cpp: `ownName` for running text, the strict form for names, tool descriptions without the personal words, a pair in `safeSharedNames` for an uncut shared name that looks like a program name (plan Design 9)
-- [ ] T029 [US2] `rawNamePrivate` in tests/qt/fs/fsd_same_call.cpp checks the code of the refusal, `private.part` (F5)
-- [ ] T030 [US5] Test first (N1 of the second reading, FR-008, SC-006), in the slot of T025: a checkpoint without `window_request_text_sha256`, and one with another value, each with one window not started, is refused (exit 2), sends nothing and keeps its bytes; with the same value the run goes on
-- [ ] T031 [US5] `windowRequestTextSha256` in src/orchestration/full_song_workflow.cpp and its line in `fullsongSettings` (tests/tools/real_validation.cpp), plan Design 11
+- [x] T028 [US4] src/ai/consent/privacy.cpp: `ownName` for running text, the strict form for names, tool descriptions without the personal words, a pair in `safeSharedNames` for an uncut shared name that looks like a program name (plan Design 9)
+- [x] T029 [US2] `rawNamePrivate` in tests/qt/fs/fsd_same_call.cpp checks the code of the refusal, `private.part` (F5)
+- [x] T030 [US5] Test first (N1 of the second reading, FR-008, SC-006), in the slot of T025: a checkpoint without `window_request_text_sha256`, and one with another value, each with one window not started, is refused (exit 2), sends nothing and keeps its bytes; with the same value the run goes on
+- [x] T031 [US5] `windowRequestTextSha256` in src/orchestration/full_song_workflow.cpp and its line in `fullsongSettings` (tests/tools/real_validation.cpp), plan Design 11
 - [ ] T032 [US4] Test first (N2, FR-012, SC-007), in tests/ai/privacy/mg4717_own_names_check.cpp: a shared track called "max", "Max" or "MAX", used as a JSON key in the instructions, a message and a tool answer, is replaced, `max_velocity` stays, and the answer leads back to "max"
-- [ ] T033 [US4] `safeSharedNames` in src/ai/consent/privacy.cpp asks what the text pass makes of the name as a JSON key; the preview counts the replacements (plan Design 9)
+- [x] T033 [US4] `safeSharedNames` in src/ai/consent/privacy.cpp asks what the text pass makes of the name as a JSON key; the preview counts the replacements (plan Design 9)
 - [ ] T034 [US4] Test first (red on f2100f8179, FR-012 case (c), SC-007), in tests/ai/privacy/mg4717_own_names_check.cpp: MGL's own words stay for the user names "Max", "Dorian" and "Change" where MGL or its grammar is sent; "Max" in a lyric, a title and a file name, and a shared track called "MAX_LEAP", are replaced; an answer damaged by the path rule (MG-5320) is compared as text
-- [ ] T035 [US4] `mglWords`, `mglScales`, `mglScalePlaces`, `carriesMgl` and `mglWord` in src/ai/consent/privacy.cpp; `safeSharedNames` asks about the name in a text with MGL (plan Design 9)
-- [ ] T036 [US5] `withOldTaskNames` in tests/qt/fs/fsa_route.cpp: the old request hash of `fullsong.fsa_resume_identity` holds with the old task names put back; no expected value changed (red on f2100f8179; plan Design 12)
+- [x] T035 [US4] `mglWords`, `mglScales`, `mglScalePlaces`, `carriesMgl` and `mglWord` in src/ai/consent/privacy.cpp; `safeSharedNames` asks about the name in a text with MGL (plan Design 9)
+- [x] T036 [US5] `withOldTaskNames` in tests/qt/fs/fsa_route.cpp: the old request hash of `fullsong.fsa_resume_identity` holds with the old task names put back; no expected value changed (red on f2100f8179; plan Design 12)
 
 ## Phase 6: Polish and cross-cutting
 
@@ -121,3 +121,8 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 ## Implementation strategy
 
 MVP = US1 (the leak on the live route). US2 adds the marked-song guard test; US3 closes the class; US4 closes the cut-fragment leak when names are shared.
+
+## Where the ticks of 2026-12-29 come from
+
+- T002-T005, T007-T011, T021, T022, T024-T026, T028-T031, T033, T035, T036: build and test of 2f787f2fe8, 114 of 114 passed (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/green2-build.log and green2-test.log). By test: `fullsong.raw_name_formatter`, `fullsong.raw_name_planted`, `fullsong.issue_text_hash`, `fullsong.repair_turn_location` (T002-T005, T007-T011); `core.mg4717_shared_name_cut` (T021, T022, T024); `fullsong.fsc_window_names` (T025, T026, T030, T031); `core.mg4717_own_names` (T028, T033, T035); `fullsong.raw_name_private_mark` (T029); `fullsong.fsa_resume_identity` (T036; red on f2100f8179 in green-test.log).
+- Still open: T001 (the lead's), T006 and T012 (they ask for planted faults, which need the owner's yes), T020, T027, T032, T034 (their red runs), T015, T019 (outside reader), T016 (research not told yet), T017, T018 (product guards, in the gate), T023 (no log shows it).
