@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/plan_project_pair.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/candidate_flow.h"
@@ -110,6 +111,22 @@ void projectFile(const fs::path& dir) {
         const auto read = loadProject(copy.value());
         check(read.ok() && read.value() == b, "the recovery copy is read");
     }
+    setProjectFileLimitForTest(0);
+}
+
+// A plan saved with its project (MG-5271): a project that couldn't be read back stops both.
+void planWithProject(const fs::path& dir) {
+    fs::create_directories(dir);
+    const std::string text = projectText(song('A', 40000));
+    PlanProjectFiles files{dir / "song.mgl", dir / "song.mgproj", "the first plan\n", text};
+    setProjectFileLimitForTest(text.size());
+    check(savePlanAndProject(files).ok(), "a plan with a project at the limit is saved");
+    const std::string before = bytesOf(files.project);
+    const int count = filesIn(dir);
+    files.planText = "the second plan\n";
+    files.projectText = projectText(song('B', 40000)) + "\n";
+    check(names(savePlanAndProject(files), "project.too_large", mebibytesText(text.size())), "one byte more is refused with the limit");
+    check(bytesOf(files.project) == before && bytesOf(files.plan) == "the first plan\n" && filesIn(dir) == count, "both files are as before");
     setProjectFileLimitForTest(0);
 }
 
@@ -249,6 +266,7 @@ MG_TEST_MAIN(project_limits_check) {
     densestTexts();
     sizesInWords();
     projectFile(dir / "project");
+    planWithProject(dir / "plan");
     keptEdit(dir / "kept");
     journal(dir / "journal");
     manyValues(dir / "many");
