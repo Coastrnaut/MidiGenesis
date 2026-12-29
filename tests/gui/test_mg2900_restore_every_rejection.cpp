@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
+#include <algorithm>
 #include <memory>
 
 #include "candidate_decisions_panel.h"
@@ -35,6 +36,11 @@ void restoreInPanel(StudioDocument& doc, const Version& v) {
     QVERIFY(panel.candidates()[static_cast<std::size_t>(row)].provider == provider);
 }
 
+// The version's rejection has a record of its own, not only the session's saved state.
+bool hasOwnRecord(StudioDocument& doc, const Version& v) {
+    const auto d = orch::candidateDisposition(*doc.workspaceService(), ws::RevisionId::parse(v.id).value());
+    return d.ok() && std::any_of(d->history.begin(), d->history.end(), [](const auto& e) { return e.kind == "rejected" && !e.event.str().empty(); });
+}
 }  // namespace
 
 class TestMg2900RestoreEveryRejection : public QObject {
@@ -46,6 +52,9 @@ private slots:
     void rejectedElsewhereIsRefusedInTheSession();
     void rejectedElsewhereWhileItWaits();
     void aFailingRejectionKeepsNoAnswerBack();
+    void oneFailingRejectionStopsNoOther();
+    void aLateRetryKeepsTheRestore();
+    void oneReadForEachSave();
     void storedOnItsOwnBranch();
 };
 
@@ -220,10 +229,77 @@ void TestMg2900RestoreEveryRejection::aFailingRejectionKeepsNoAnswerBack() {
     QVERIFY(svc.rejectRow(row));
     QCOMPARE(versionOf(doc, id).status, std::string("rejected"));
     QCOMPARE(promotion(doc, v), std::string("ws.promote.rejected"));
+    QCOMPARE(svc.unstoredRejections(), 1);
     QVERIFY(other.run("DROP TRIGGER mg2900"));
     QVERIFY(svc.persist().ok());
-    QCOMPARE(promotion(doc, v), std::string("ws.promote.rejected"));
+    QCOMPARE(svc.unstoredRejections(), 0);
+    QVERIFY(hasOwnRecord(doc, v));  // the session's state is replaced by the next session
     restoreInPanel(doc, v);
+}
+
+// The song takes the record of one rejection never, and the one after it is stored all the same.
+void TestMg2900RestoreEveryRejection::oneFailingRejectionStopsNoOther() {
+    QTemporaryDir dir;
+    const auto model = std::make_shared<Counting>();
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    run(svc, model);
+    if (QTest::currentTestFailed()) return;
+    std::vector<Version> versions;
+    const auto open = waiting(svc);
+    for (int row : {open[0], open[1]}) versions.push_back(versionOf(doc, svc.proposalRows()[static_cast<std::size_t>(row)].id.toStdString()));
+    SongFile other(dir.path());
+    QVERIFY(other.run(("CREATE TRIGGER mg2900 BEFORE INSERT ON events WHEN NEW.kind = 'candidate.rejected' AND NEW.subject = '" + versions[0].id +
+                       "' BEGIN SELECT RAISE(ABORT, 'full'); END").c_str()));
+    QVERIFY(svc.rejectRow(open[0]));
+    QVERIFY(svc.rejectRow(open[1]));
+    QVERIFY(!hasOwnRecord(doc, versions[0]));
+    QVERIFY(hasOwnRecord(doc, versions[1]));
+    QCOMPARE(svc.unstoredRejections(), 1);
+    QVERIFY(other.run("DROP TRIGGER mg2900"));
+    QVERIFY(svc.persist().ok());
+    QVERIFY(hasOwnRecord(doc, versions[0]));
+}
+
+// The person restored the change before the song took the record of its rejection: the restoration is the newer decision.
+void TestMg2900RestoreEveryRejection::aLateRetryKeepsTheRestore() {
+    QTemporaryDir dir;
+    const auto model = std::make_shared<Counting>();
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    run(svc, model);
+    if (QTest::currentTestFailed()) return;
+    const int row = waiting(svc).front();
+    const Version v = versionOf(doc, svc.proposalRows()[static_cast<std::size_t>(row)].id.toStdString());
+    SongFile other(dir.path());
+    QVERIFY(other.run("CREATE TRIGGER mg2900 BEFORE INSERT ON events WHEN NEW.kind = 'candidate.rejected' BEGIN SELECT RAISE(ABORT, 'full'); END"));
+    QVERIFY(svc.rejectRow(row));
+    restoreInPanel(doc, v);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(other.run("DROP TRIGGER mg2900"));
+    QVERIFY(svc.persist().ok());
+    QCOMPARE(svc.unstoredRejections(), 0);
+    QVERIFY(!hasOwnRecord(doc, v));
+    QCOMPARE(promotion(doc, v), std::string());
+}
+
+// The decisions of the whole song are read once for a save, however many changes wait, and not at all while nothing new is in the song.
+void TestMg2900RestoreEveryRejection::oneReadForEachSave() {
+    QTemporaryDir dir;
+    const auto model = std::make_shared<Counting>();
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    run(svc, model);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(waiting(svc).size() >= 2);
+    for (int save = 0; save < 3; ++save) {
+        const std::size_t before = svc.rejectionReads();
+        QVERIFY(svc.persist().ok());
+        QVERIFY2(svc.rejectionReads() <= before + 1, qPrintable(QString::number(svc.rejectionReads() - before)));
+    }
 }
 
 // MG-4749: a rejection that waits is stored with the next save, at the change of the branch or after it, and the session's state

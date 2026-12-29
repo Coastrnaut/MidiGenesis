@@ -214,6 +214,7 @@ private slots:
     void acceptedOnTheCommandLine();
     void promotedInTheWindow();
     void promotedInPart();
+    void oneDamagedRecordKeepsTheList();
 };
 
 void TestMg2901ApprovalKnownAfterStop::approval_data() {
@@ -460,6 +461,34 @@ void TestMg2901ApprovalKnownAfterStop::promotedInPart() {
         QVERIFY2(doc.acceptPromotion(*part, QStringLiteral("promote a part"), &why), qPrintable(why));
     }
     p.acceptedOnce(song);
+}
+
+// One commit record that can't be read: the proposals are still listed, with a word that the song could not be asked.
+void TestMg2901ApprovalKnownAfterStop::oneDamagedRecordKeepsTheList() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song");
+    Proposed p;
+    p.make(song);
+    if (QTest::currentTestFailed()) return;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(song).ok());
+        auto tx = doc.workspaceService()->store().write();
+        QVERIFY(tx.ok());
+        const auto id = ws::processIdGenerator().next<ws::IdKind::Event>();
+        QVERIFY(id.ok());
+        QVERIFY(tx.value()->appendEvent(ws::EventRecord{id.value(), "revision.committed", p.id, "{", ws::utcNow()}).ok());
+        QVERIFY(tx.value()->commit().ok());
+    }
+    QCOMPARE(p.listed()["state"].asString(), std::string("staged"));
+    for (const char* command : {"list", "check"}) {
+        const Out o = runWs({"studio", "proposals", command, "--project", p.dir, "--json"});
+        QVERIFY2(o.code == 0, (o.out + o.err).c_str());
+        const std::string warnings = o.json()["warnings"].dump();
+        QVERIFY2(warnings.find("could not be checked") != std::string::npos && warnings.find("ws.decided.damaged") != std::string::npos, warnings.c_str());
+    }
+    QVERIFY2(runWs({"studio", "proposals", "reject", p.id, "--project", p.dir, "--json"}).code == 0, "the proposal can't be decided");
+    QCOMPARE(p.listed()["state"].asString(), std::string("rejected"));
 }
 
 MG_QTEST_MAIN(test_mg2901_approval_known_after_stop, TestMg2901ApprovalKnownAfterStop)

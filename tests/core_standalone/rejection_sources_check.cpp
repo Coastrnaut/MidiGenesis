@@ -13,6 +13,7 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/session_record.h"
+#include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "session_mode_fixture.h"
 
@@ -238,6 +239,27 @@ int inboxInOneStep() {
     return 0;
 }
 
+// The window asks at every save: the song's records are read again only when there is a new one.
+int readOnce() {
+    Song s;
+    if (s.make() != 0) return 1;
+    ws::RejectedVersions kept;
+    const auto rejected = [&] {
+        const auto now = kept.now(*s.store.read().take());
+        return now.ok() && now->count(s.version) == 1;
+    };
+    for (int i = 0; i < 3; ++i) CHECK(!rejected());
+    CHECK(kept.reads() == 1);
+    CHECK(inDecisions(s));
+    for (int i = 0; i < 3; ++i) CHECK(rejected());
+    CHECK(kept.reads() == 2);
+    CHECK(reinstateCandidate(s.service, s.ids, s.version, "", ws::Actor::user(), ws::UtcTime{1700001000000}).ok());
+    CHECK(!rejected() && kept.reads() == 3);
+    CHECK(olderComposerSession(s));  // the session's saved state counts too: saving it writes a record
+    CHECK(!rejected() && kept.reads() == 4);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(rejection_sources_check) {
@@ -250,6 +272,7 @@ MG_TEST_MAIN(rejection_sources_check) {
     bad += takeBack("composer session, older", olderComposerSession);
     bad += damagedRestoration();
     bad += inboxInOneStep();
+    bad += readOnce();
     if (bad) return 1;
     std::printf("rejection_sources_check: OK\n");
     return 0;

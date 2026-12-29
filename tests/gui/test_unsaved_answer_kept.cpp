@@ -50,6 +50,7 @@
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "panels.h"
+#include "waiting_changes.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -248,6 +249,8 @@ private slots:
     void decidedPlanIsNotUnsaved();
     void startKeepsTheAnswer();
     void otherSongKeepsItsOwn();
+    void unstoredRejectionAsks();
+    void unstoredRejectionSaidAfterLeaving();
 };
 
 void TestUnsavedAnswerKept::savedWithTheSong() {
@@ -687,6 +690,75 @@ void TestUnsavedAnswerKept::startKeepsTheAnswer() {
     QVERIFY(branches.ok());
     for (const auto& b : branches.value()) drafts += b.name.rfind("session/", 0) == 0 ? 1 : 0;
     QVERIFY2(drafts >= open, "the unsaved answer was replaced without being stored");
+}
+
+// A finished run whose changes are saved and wait.
+void answerSaved(Studio& st) {
+    auto model = std::make_shared<StandIn>();
+    model->release = true;
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    waitIdle(st.session());
+    QVERIFY(st.session().persist().ok());
+    QVERIFY(waiting(st.session()) >= 1);
+}
+int firstWaiting(ComposerSessionService& s) {
+    const auto rows = s.proposalRows();
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        if (rows[i].approvable) return static_cast<int>(i);
+    return -1;
+}
+
+// MG-2900: the song was held by another program when the person rejected a change, so the rejection is only in this window.
+void TestUnsavedAnswerKept::unstoredRejectionAsks() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    int open = 0;
+    {
+        Studio st(song);
+        answerSaved(st);
+        if (QTest::currentTestFailed()) return;
+        open = waiting(st.session());
+        auto lock = std::make_unique<SongLock>(song);
+        QVERIFY(lock->held());
+        QVERIFY(st.session().rejectRow(firstWaiting(st.session())));
+        QCOMPARE(st.session().unstoredRejections(), 1);
+        Answers ask({QStringLiteral("Go back")});
+        QVERIFY(!st.window->close());
+        QCOMPARE(ask.texts.size(), 1);
+        QVERIFY2(ask.texts[0].contains(QStringLiteral("1 rejection of a change of the composer session could not be saved in the song.")), qPrintable(ask.texts[0]));
+        QCOMPARE(ask.defaults, QStringList{QStringLiteral("Go back")});
+        lock.reset();
+        QVERIFY(st.window->close());  // the song takes it now, so there is nothing to ask
+        QCOMPARE(ask.texts.size(), 1);
+        QCOMPARE(st.session().unstoredRejections(), 0);
+    }
+    QCOMPARE(listedOnReopening(song), open - 1);
+}
+
+// The next run stops because another branch is open: its last words name the rejection that isn't stored yet.
+void TestUnsavedAnswerKept::unstoredRejectionSaidAfterLeaving() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    answerSaved(st);
+    if (QTest::currentTestFailed()) return;
+    waiting_changes::SongFile other(song);
+    QVERIFY(other.run("CREATE TRIGGER mg2900 BEFORE INSERT ON events WHEN NEW.kind = 'candidate.rejected' BEGIN SELECT RAISE(ABORT, 'full'); END"));
+    QVERIFY(st.session().rejectRow(firstWaiting(st.session())));
+    QVERIFY(st.doc().workspaceService()->createBranch("Other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    auto model = std::make_shared<StandIn>();
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QTRY_VERIFY_WITH_TIMEOUT(model->sent.load() == 1, 120000);
+    QString why;
+    QVERIFY2(st.doc().switchBranch(QStringLiteral("Other"), nullptr, &why), qPrintable(why));
+    model->release = true;
+    waitIdle(st.session());
+    QCOMPARE(st.session().unstoredRejections(), 1);  // a new session doesn't drop it
+    QVERIFY2(st.shown().contains(QStringLiteral("A rejection isn't stored yet")), qPrintable(st.shown()));
+    QVERIFY(other.run("DROP TRIGGER mg2900"));
+    Answers none({});
+    QVERIFY(st.window->close());
+    QCOMPARE(st.session().unstoredRejections(), 0);
 }
 
 MG_QTEST_MAIN(test_unsaved_answer_kept, TestUnsavedAnswerKept)
