@@ -117,7 +117,7 @@ SEES      the line of story 3 while the first song is made; "Running..." or the 
 STORED    one attempt folder until the first song has ended
 KILL      covered by the command's path (same runner, same folder)
 NOT       a login without a five-hour figure: 3 songs at once, no such line
-TEST      gui.factory_first_song_alone (new), gate tier, offscreen
+TEST      test_factory_first_song_alone (new), gate tier, offscreen
 ```
 
 ### Edge Cases
@@ -186,7 +186,7 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
 | FR-003 | `cli.factory_first_song_alone`: after the first song, 10%: the others overlap | plant: always one at a time |
 | FR-004 | `core.factory_first_song_alone`: no estimate; the full reading throws, is missing, is refused: 0 sends, `factory.usage_unknown` | today: sent, for the first two |
 | FR-005 | the same: a full reading with the weekly figure only: side by side | plant: paused |
-| FR-006 | both tests: the line once; `gui.factory_first_song_alone`: shown while the first song is made, gone after it | today: no line |
+| FR-006 | both tests: the line once; `test_factory_first_song_alone`: shown while the first song is made, gone after it | today: no line |
 | FR-007 | `cli.factory_first_song_alone`: `--jobs 8` named: still one | plant: a named number switches the rule off |
 | FR-008 | `core.factory_first_song_alone`: STOP during the wait: no second send | plant: the wait doesn't look |
 | FR-009 | the tests of MG-4573 as they are | - |

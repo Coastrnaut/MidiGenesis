@@ -11,7 +11,7 @@ independent reader's report (tick rule); the writer built and ran nothing.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `core.factory_first_song_alone`, `cli.factory_first_song_alone` and `gui.factory_first_song_alone` beside MG-4573's and the song factory panel's tests in `tests/CMakeLists.txt`, `tests/cli/CMakeLists.txt` and `tests/qt/CMakeLists.txt`
+- [ ] T001 Register `core.factory_first_song_alone`, `cli.factory_first_song_alone` and `test_factory_first_song_alone` beside MG-4573's and the song factory panel's tests in `tests/CMakeLists.txt`, `tests/cli/CMakeLists.txt` and `tests/qt/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
@@ -36,7 +36,7 @@ independent reader's report (tick rule); the writer built and ran nothing.
 
 ## Phase 5: User Story 3 - The person reads why (P2)
 
-**Goal**: the reason in the command and the studio. **Independent test**: `gui.factory_first_song_alone`.
+**Goal**: the reason in the command and the studio. **Independent test**: `test_factory_first_song_alone`.
 
 - [ ] T010 [P] [US3] Write `tests/gui/test_factory_first_song_alone.cpp` (offscreen): the Run page shows the line while the first song is made and its usual text after it (red first); a login without a five-hour figure: no line
 - [ ] T011 [US3] In the core and the command test: the line once per waiting cell, the words for one and for several songs, one `usage_wait_own` event (red first)
