@@ -19,6 +19,21 @@ The project is lost: its locks, names, plan and everything else that MIDI doesn'
 Six more commands (`shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `song-from-source`) save a project when the name ends in `.mgproj` in small
 letters, and MIDI for every other name. `--out SONG.MGPROJ` or `--out song.mgl` puts MIDI over a project or a plan in the same way.
 
+## Clarifications
+
+### Session 2026-12-29
+
+Nobody was asked. Each answer is a default of the builder and can be changed.
+
+- Q: The order names six commands. Are the others that put MIDI over a project in the same way included? → A: Yes. `recipes compose` and the six commands that
+  choose between project and MIDI by the name have the same fault, and one check covers all of them.
+- Q: Is a name for a project, plan or chart refused when no such file exists yet? → A: Yes. The ledger's acceptance line asks for it, and a MIDI file with such a
+  name can't be opened as what its name says.
+- Q: How is a project recognised by its content? → A: By the mark at its beginning, which the program writes into every project. Nothing else of the file is judged,
+  so a damaged project is protected too.
+- Q: Is there a way to write over it all the same? → A: No. The person gives another name or removes the file. A switch would be part of the general rule (MG-5325).
+- Q: What happens when the name is both an input and a project? → A: The earlier message about the input comes first; both end with exit 2.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A project is never replaced by MIDI (Priority: P1)
