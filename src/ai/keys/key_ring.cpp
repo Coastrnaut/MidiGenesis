@@ -1136,9 +1136,9 @@ Status KeyRingSession::changeLocked(const KeyRingChange& change) {
 Status KeyRingSession::blockWhenUnsavedLocked(Status s, const std::string& what, const std::string& outcome) {
     if (!s.ok() && unsaved_.empty()) {
         if (s.error().code == "keyring.ledger_unconfirmed") {
-            unsaved_ = "the cost of an earlier request is booked, but the disk did not confirm it";
-            noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: the cost of a request is booked in the key ring, but the disk did not "
-                                                         "confirm it. Check the disk and start again to continue."});
+            unsaved_ = "the cost of an earlier request is booked, but the computer could not confirm that it is safely on the disk";
+            noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: the cost of a request is booked in the key ring, but the computer could "
+                                                         "not confirm that it is safely on the disk. Check the disk, then start again."});
         } else {
             const std::string reason = keyRingReason(s.error());
             unsaved_ = "the cost of an earlier request could not be recorded: " + reason;
@@ -1312,8 +1312,8 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
         if (code == "keyring.ledger_unconfirmed") {  // the reservation is in the ledger, and nothing will settle it
             text += "; nothing was sent";
             if (d.action != RolloverDecision::Action::Stop)
-                text += ". " + formatMicrosUsd(worst) + " stay reserved on \"" + ledger_.active + "\"";
-            unsaved_ = "an earlier change to the key ring is in place, but the disk did not confirm it";
+                text += ". " + formatMicrosUsd(worst) + " stay reserved on \"" + ledger_.active + "\", although nothing was sent.";
+            unsaved_ = "an earlier change to the key ring is in place, but the computer could not confirm that it is safely on the disk";
         } else if (code == "keyring.terms_missing" || code == "keyring.other_key") {
             // says itself that nothing was sent
         } else if (!file_.empty()) {
