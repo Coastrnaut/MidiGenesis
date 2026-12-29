@@ -267957,7 +267957,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5303-newer-withdrawal-wins",
-      "spec_path": "specs/5303-mg-5303-newer-withdrawal-wins",
+      "spec_path": "specs/5303-mg-5303-connect-yes-later-withdrawal",
       "scope": "Consent: a yes given before the model list is fetched is saved seconds later and overwrites a \"Revoke all\" made in another window in between",
       "acceptance": "A yes given before the model list is fetched never overwrites a \"Revoke all\" made in another window in between; the newer withdrawal wins",
       "state": "pending",
@@ -267970,7 +267970,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28; consent; acceptance sentence written at allocation, spec may sharpen it"
+        "reserved 2026-12-28; consent; acceptance sentence written at allocation, spec may sharpen it",
+        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5303-mg-5303-newer-withdrawal-wins to specs/5303-mg-5303-connect-yes-later-withdrawal)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268035,7 +268036,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5306-running-studio-mark-holds",
-      "spec_path": "specs/5306-mg-5306-running-studio-mark-holds",
+      "spec_path": "specs/5306-mg-5306-running-studio-mark",
       "scope": "Money, safe side today: on Windows a running studio soon looks ended (its mark's lock is held by a pool thread that ends after 30 s); other file names in running/ stop give-backs for good; run files pile up",
       "acceptance": "On Windows a running studio never looks ended while it runs, other file names in running/ never stop give-backs for good, and run files don't pile up",
       "state": "pending",
@@ -268048,7 +268049,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28; money, safe side today; source: join fixes F1 in the converge reading of MG-4803 for gate 14. Missing dependency edge: it is the predecessor of MG-5284, which has an earlier number, so the edge is not in MG-5284's predecessors yet; acceptance sentence written at allocation, spec may sharpen it"
+        "reserved 2026-12-28; money, safe side today; source: join fixes F1 in the converge reading of MG-4803 for gate 14. Missing dependency edge: it is the predecessor of MG-5284, which has an earlier number, so the edge is not in MG-5284's predecessors yet; acceptance sentence written at allocation, spec may sharpen it",
+        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5306-mg-5306-running-studio-mark-holds to specs/5306-mg-5306-running-studio-mark)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268219,7 +268221,7 @@
         "MG-5309"
       ],
       "slug": "mg-5313-partial-records-paid-turns",
-      "spec_path": "specs/5313-mg-5313-partial-records-paid-turns",
+      "spec_path": "specs/5313-mg-5313-events-read-whole",
       "scope": "A list of events read only in part (readEventsFor, src/workspace_qt/sqlite_store.cpp:1095) can make a sent paid turn look unsent (durable_tool_loop.cpp:186), miss a later, lower run limit or a withdrawn permission (run_policy.cpp:112), resend a batch step (batch_campaign.cpp:136) or miss an asked-for pause (run_send_gate.cpp:18). A strict read beside eventsFor says when a list is not whole, and what sends or goes on sending asks then. Ruling 518: a stop (Cancel, Pause, Save and close) is never refused, and a plan made offline or a run without a model isn't refused either. The paid 'studio' commands of midigenesis_ws check only the current version of each branch (recheckForStudioWrite), so the readers themselves must say it",
       "acceptance": "AC-1: a planted list that breaks off after a sent turn: Resume sends nothing and names the request as one that may have been billed [planted] | AC-2: a lower run limit or a withdrawn permission behind the break stops the run [planted] | AC-3: an asked-for pause behind the break holds [planted] | AC-4: a batch step behind the break is not sent again | AC-5: Cancel, Pause and Save and close are never refused, and an offline plan goes on (ruling 518)",
       "state": "pending",
@@ -268232,7 +268234,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "money; right after MG-5309 and before MG-4666; brief closeout/brief-5313.md (outside reading at 2294b190e9), reserved 2026-12-28; ruling 518"
+        "money; right after MG-5309 and before MG-4666; brief closeout/brief-5313.md (outside reading at 2294b190e9), reserved 2026-12-28; ruling 518",
+        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5313-mg-5313-partial-records-paid-turns to specs/5313-mg-5313-events-read-whole)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268454,7 +268457,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-29T14:19:20+00:00",
+  "updated_utc": "2026-12-29T14:19:42+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
