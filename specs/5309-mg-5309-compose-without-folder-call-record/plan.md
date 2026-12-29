@@ -113,7 +113,7 @@ protection itself; the evidence says so plainly.
 | FR-017 | read by a person with the wording list | none |
 | FR-018 | `olderRecordGoesOn` (after an update), `emptyFileWithoutTheSignIsTheFirstTime`, `unreadableForAMomentIsKept`, `damagedRecordSendsNothing` (rows: a damaged file, another program's database, no tables with the sign, no version) | every open that fails counts as damaged |
 | FR-019 | `questionNamesTheCutOffRequest`, `questionSaysWhatItCannotRead` (a missing and an unreadable record) | the question without the requests |
-| FR-020 | `requestsReadInPartMakeNoRoom`, `songOpensWithADamagedList` (requests, events), `activityNamesTheUnreadablePeriod`; `damagedRecordSendsNothing` (row: a damaged later page of requests) | none needed: the first and the third are red at the base commit. `songOpensWithADamagedList` is green there; its row "events" is red at 2e13723aad, where a list of events that is read in part was an error too |
+| FR-020 | `requestsReadInPartMakeNoRoom`, `songOpensWithADamagedList` (requests, events), `activityNamesTheUnreadablePeriod`; `damagedRecordSendsNothing` (row: a damaged later page of requests) | none: whole old commits show it, to be run with the build. Expected: the first and the third red at the base commit; `songOpensWithADamagedList` green there, its row "events" red at 2e13723aad, where a list of events that is read in part was an error too |
 
 ## Lists that are read only in part (FR-020)
 
