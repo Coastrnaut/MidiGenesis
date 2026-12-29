@@ -742,6 +742,15 @@ backlog.mg_4650.core_restart_tokens	same test, same sources, runs in test-releas
 backlog.mg_4650.core_two_windows_race	same test, same sources, runs in test-release	yes
 backlog.mg_4650.core_unknown_cost_refuses	same test, same sources, runs in test-release	yes
 backlog.mg_4650.core_unreadable_refuses	same test, same sources, runs in test-release	yes
+backlog.mg_4683.commands	same test, same sources, runs in test-release	yes
+backlog.mg_4683.race	same test, same sources, runs in test-release	yes
+backlog.mg_4683.remove	same test, same sources, runs in test-release	yes
+backlog.mg_4683.store	same test, same sources, runs in test-release	yes
+backlog.mg_4756.commands	same test, same sources, runs in test-release	yes
+backlog.mg_4756.processes	same test, same sources, runs in test-release	yes
+backlog.mg_4756.session	same test, same sources, runs in test-release	yes
+backlog.mg_4756.update	same test, same sources, runs in test-release	yes
+backlog.mg_4803.record	same test, same sources, runs in test-release	yes
 backlog.mg_4811.names_what_stays	same test, same sources, runs in test-release	yes
 backlog.mg_4811.place_tried_first	same test, same sources, runs in test-release	yes
 backlog.mg_4822.ac01_role_run_names_its_call_limit	same test, same sources, runs in test-release	yes
@@ -749,6 +758,9 @@ backlog.mg_4822.ac02_long_wait_refused	same test, same sources, runs in test-rel
 backlog.mg_4834.failed_output	same test, same sources, runs in test-release	yes
 backlog.mg_4969.other_model_notes_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4969.unknown_price	same test, same sources, runs in test-release	yes
+backlog.mg_5277.reserve_without_record	same test, same sources, runs in test-release	yes
+backlog.mg_5306.running_mark	same test, same sources, runs in test-release	yes
+backlog.mg_5309.core_words	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
@@ -1098,6 +1110,7 @@ build.sccache_optin	same test, same sources, runs in test-release	yes
 build.shared_cache	same test, same sources, runs in test-release	yes
 build.song_index	same test, same sources, runs in test-release	yes
 build.studio_own_profile	same test, same sources, runs in test-release	yes
+build.tests_off_real_store	same test, same sources, runs in test-release	yes
 build.tier_gate	same test, same sources, runs in test-release	yes
 build.tiers_labels	same test, same sources, runs in test-release	yes
 build.tiers_real	same test, same sources, runs in test-release	yes
