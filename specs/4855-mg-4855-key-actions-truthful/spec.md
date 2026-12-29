@@ -155,6 +155,8 @@ The person opens the AI settings or starts a request while the key store can't b
 - Undoing looks at the stored key right before it changes it. A key that another program stores between that look and the change can still be replaced or deleted;
   the computer's key stores offer no way to do both in one step.
 - When another window stored the same key as this attempt, nobody can tell the two apart: undoing takes it back.
+- When storing the new key is reported as failed and another program removes the earlier key at the same moment, nobody can tell this from a store that lost the
+  earlier key: undoing writes the earlier key back.
 - The key ring's commands are covered by MG-4683, and removing the single key by MG-4823.
 
 ## Assumptions
