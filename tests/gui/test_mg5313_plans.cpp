@@ -317,8 +317,8 @@ struct Command {
         f << j.dump();
         return path.toStdString();
     }
-    // `studio song create` up to the plan, for a brief of its own. `model`: the scripted one, or none. `goOn`: from the stored plan to the song.
-    int create(int tempo, bool model, bool goOn = false) {
+    // `studio song create` up to the plan, for a brief of its own. `model`: the scripted one, or none.
+    int create(int tempo, bool model) {
         Json brief = Json::object();
         brief["schema"] = "mg.composer.brief/1";
         brief["prompt"] = "A calm piece for piano and bass in A minor.";
@@ -334,10 +334,8 @@ struct Command {
         script["version"] = 1;
         script["name"] = "plan";
         script["replies"] = replies;
-        std::vector<std::string> args = {"song", "create", "--project", "p", "--brief", file("brief.json", brief), "--provider",
-                                         model ? "mock:" + file("plan.mock.json", script) : "offline", "--until", goOn ? "generate" : "plan", "--seed", "5"};
-        if (goOn) args.push_back("--resume");
-        return run(args);
+        return run({"song", "create", "--project", "p", "--brief", file("brief.json", brief), "--provider", model ? "mock:" + file("plan.mock.json", script) : "offline",
+                    "--until", "plan", "--seed", "5"});
     }
     QString booked() const { return kept(song).at(1) + "; " + kept(song).at(5); }  // plan requests and booked requests
 };
@@ -692,7 +690,11 @@ private slots:
             if (QTest::currentTestFailed()) return;
             Broken list(c.song, lost);
             QVERIFY(list.works());
-            QVERIFY2(c.create(84, false, true) == 0, c.said.dump().c_str());
+            // As before MG-5313: the new plan is stored behind the point where the list breaks off, so the command doesn't find it again.
+            QVERIFY(c.create(96, false) != 0);
+            QCOMPARE(QString::fromStdString(c.said["error"]["code"].asString()), QStringLiteral("studio.song.record"));
+            QVERIFY(list.putBack());
+            QVERIFY2(c.create(72, false) == 0, c.said.dump().c_str());
             return;
         }
         const bool offlinePlan = !what.startsWith("a model's");
@@ -723,6 +725,16 @@ private slots:
             p.connected = what.contains("is connected");
         }
         QVERIFY(list->works());
+        if (!start) {
+            // As before MG-5313: an approval reads back the plan that it has just stored at the end of the list, so it fails there and stores
+            // nothing. It isn't refused for the reason of this feature, and it works when the list can be read again.
+            const QStringList before = kept(p.song);
+            QVERIFY(!p.flow->approvePlan());
+            QVERIFY2(!p.flow->statusText().contains(kCode), qPrintable(p.flow->statusText()));
+            QVERIFY2(p.flow->statusText().contains(QStringLiteral("Nothing was stored or sent; the plan is kept")), qPrintable(p.flow->statusText()));
+            QCOMPARE(kept(p.song), before);
+            QVERIFY(list->putBack());
+        }
         QVERIFY2(start ? p.flow->startGeneration() : p.flow->approvePlan(), qPrintable(p.flow->statusText()));
         p.ended();
         QCOMPARE(p.mock->calls(), asked);
