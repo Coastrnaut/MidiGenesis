@@ -21,6 +21,7 @@
 
 #include "midigenesis/analysis/audibility.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -78,7 +79,8 @@ std::string shaOfBytes(const std::vector<std::uint8_t>& b) { return sha256Hex(b)
 
 // The folder identity used for the kit (fx_state_sha256) and for a title's mix (mix_sha256): sha256 of the lines
 // "<file name>\t<sha256 of the file>\n" for the listed files that exist, in name order. Absent files are left out.
-Result<std::string> folderSha(const fs::path& dir, std::initializer_list<const char*> names) {
+// `contents`, when given, gets the bytes of each of these files.
+Result<std::string> folderSha(const fs::path& dir, std::initializer_list<const char*> names, std::map<std::string, std::string>* contents = nullptr) {
     std::string lines;
     std::vector<std::string> sorted(names.begin(), names.end());
     std::sort(sorted.begin(), sorted.end());
@@ -90,6 +92,7 @@ Result<std::string> folderSha(const fs::path& dir, std::initializer_list<const c
         auto b = midi::readFileBytes(pathToUtf8(f));
         if (!b) return Error{"studio.io.audibility", "cannot read " + pathToUtf8(f)};
         lines += n + "\t" + sha256Hex(b.value()) + "\n";
+        if (contents) (*contents)[n].assign(b.value().begin(), b.value().end());
     }
     return sha256Hex(lines);
 }
@@ -113,6 +116,18 @@ Status writeNew(Invocation& inv, const fs::path& file, const std::string& text) 
     auto st = midi::writeFileAtomic(pathToUtf8(file), std::vector<std::uint8_t>(text.begin(), text.end()));
     if (st.ok() || st.error().code != "io.folder_flush") return st;
     inv.warnFolderNotFlushed(st.error().message);  // the file is in place
+    return okStatus();
+}
+
+// As writeNew, but never over a file: io.exists when there is one, also when another program made it in that instant.
+Status writeOnlyNew(Invocation& inv, const fs::path& file, const std::string& text) {
+    std::error_code ec;
+    fs::create_directories(file.parent_path(), ec);
+    platform::SaveOptions options;
+    options.keepUnconfirmed = true;
+    auto st = platform::saveNew(file, text, options);
+    if (st.ok() || st.error().code != "io.folder_flush") return st;
+    inv.warnFolderNotFlushed(st.error().message);
     return okStatus();
 }
 
@@ -237,9 +252,11 @@ R cmdPlan(Invocation& inv) {
         const auto old = midi::readFileBytes(pathToUtf8(file));
         if (!old || std::string(old.value().begin(), old.value().end()).rfind("permit\t", 0) != 0) inTheWay = pathToUtf8(file);
     }
-    if (!inTheWay.empty())
-        return R::fail("studio.output.exists", "a file that this command did not write has the name of a job file: " + inTheWay +
-                                                   "; nothing was written; move it away or choose another --root");
+    const auto foreign = [](const std::string& file, const std::string& state) {
+        return R::fail("studio.output.exists", "a file that this command did not write has the name of a job file: " + file + "; " + state +
+                                                   "; move it away or choose another --root");
+    };
+    if (!inTheWay.empty()) return foreign(inTheWay, "nothing was written");
 
     // Jobs: <root>/jobs/<cell id>/ with cell.json and the title's mix files; jobs.tsv for the REAPER script.
     std::ostringstream tsv;
@@ -249,23 +266,25 @@ R cmdPlan(Invocation& inv) {
         const fs::path dir = root.value() / "jobs" / c.id;
         if (!inv.dryRun) {
             if (auto s = writeNew(inv, dir / "cell.json", c.json.dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
-            // MG-4760: a job is planned only with the exact mix that the cell names.
+            // MG-4760: a job is planned only with the exact mix that the cell names. It is read and compared first, so that no copy of a
+            // mix that changed meanwhile is ever made: after a stop the next plan would take it for another program's file.
             const std::string title = c.json["title"].asString();
-            std::vector<fs::path> made;
-            for (const char* n : kMixFiles) {
-                const fs::path src = mix / pathFromUtf8(title) / n;
-                if (!fs::exists(src, ec) || fs::exists(dir / n, ec)) continue;  // MG-4917: one that is there has the same content
-                auto b = midi::readFileBytes(pathToUtf8(src));
-                if (!b || !writeNew(inv, dir / n, std::string(b.value().begin(), b.value().end())))
-                    return R::fail("studio.io.audibility", std::string("cannot copy the mix file ") + n + " of title " + title + " into the job folder");
-                made.push_back(dir / n);
+            std::map<std::string, std::string> files;
+            auto current = folderSha(mix / pathFromUtf8(title), kMixFiles, &files);
+            if (!current) return R(current.error());
+            if (current.value() != mixSha[title])
+                return R::fail("studio.io.audibility", "the mix of title " + title + " changed while the plan was made; run the plan again");
+            for (const auto& [name, content] : files) {
+                if (fs::exists(dir / name, ec)) continue;  // MG-4917: one that is there has the same content
+                const auto st = writeOnlyNew(inv, dir / name, content);
+                if (st.ok()) continue;
+                if (st.error().code == "io.exists") return foreign(pathToUtf8(dir / name), "no plan was written");
+                return R::fail("studio.io.audibility", "cannot copy the mix file " + name + " of title " + title + " into the job folder");
             }
             auto copied = folderSha(dir, kMixFiles);
             if (!copied) return R(copied.error());
-            if (copied.value() != mixSha[title]) {
-                for (const auto& file : made) fs::remove(file, ec);  // else the next plan would find another mix in the job folder and refuse it
-                return R::fail("studio.io.audibility", "the mix of title " + title + " changed while the plan was made; run the plan again");
-            }
+            if (copied.value() != mixSha[title])
+                return R::fail("studio.io.audibility", "the job folder of cell " + c.id + " changed while the plan was made; run the plan again");
         }
         const Json& cc = c.json["cc"];
         std::string curve;
@@ -300,7 +319,7 @@ R cmdPlan(Invocation& inv) {
                 const fs::path next = root.value() / (file.stem().string() + "-earlier-" + std::to_string(i) + file.extension().string());
                 if (!fs::exists(next, ec)) kept = next;
             }
-            if (!writeNew(inv, kept, earlier).ok())  // on the disk before the earlier file is replaced
+            if (!writeOnlyNew(inv, kept, earlier).ok())  // on the disk before the earlier file is replaced
                 return R::fail("studio.io.audibility", "the earlier plan file could not be kept, so it was not replaced: " + pathToUtf8(file));
             inv.warnings.push_back("studio.audibility.kept: the earlier " + std::string(name) + " was kept as " + pathToUtf8(kept.filename()));
         }

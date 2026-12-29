@@ -15,7 +15,8 @@
 
 ## How are files replaced?
 
-- **Decision**: every file is written whole beside its name and then gets it (`saveAtomic`), a new one too.
+- **Decision**: every file is written whole beside its name and then gets it: `saveAtomic` for one that was there, `saveNew` for a
+  new one, so that a file made meanwhile stays (`studio.output.exists`).
 - **Rationale**: MG-4760 FR-001 and FR-002: a file is reported only when it is on the disk, and no cut-off file has a wanted name. The largest set
   has 36,264 files and is made by a developer; it takes some minutes longer.
 - **Alternatives considered**: `writeFilesTogether` for the whole set: it prepares all files beside their targets and flushes each.

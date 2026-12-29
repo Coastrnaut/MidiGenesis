@@ -169,6 +169,7 @@ struct SaveOptions {
     std::function<void()> beforePublish = {};
     bool noHardLink = false;
     bool noExclusiveRename = false;
+    bool keepUnconfirmed = false;  // saveNew: a file whose folder the disk did not confirm stays, with io.folder_flush, as with saveAtomic
     bool clearStopped = true;  // false for a set of many files: the look for stopped saves reads the whole folder for each file
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
@@ -178,7 +179,8 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
 // is waited for as long as the real replacement would (MG-5245).
 mg::Status checkReplaceable(const std::filesystem::path& target);
 // MG-4757: saves a new file, as saveAtomic does, but never replaces one: io.exists when the name is taken, also when it was
-// taken while the bytes were written. On every failure, io.folder_flush included, nothing of this call is left. Other codes:
+// taken while the bytes were written. On every failure nothing of this call is left, also when only the folder is not
+// confirmed (io.write), unless keepUnconfirmed is set. Other codes:
 // io.open, io.write, io.rename. On a disk that cannot name a file exclusively the file is made under its own name
 // (writeFileIfNew): it still never replaces one, but a program that ends in that instant leaves a part of it.
 // Messages name the path. failAt: all steps but Backup; beforePublish and the two disk switches apply.

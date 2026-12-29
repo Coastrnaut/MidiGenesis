@@ -45,7 +45,7 @@ Checked again after the design: no change.
 - **FR-001 to FR-003** `writeBytes` in `seam_preview_cli.cpp`, `writePages` in `studio_metric_cards.cpp`, `writeText` in `factory_picks.cpp`, `writeFiles` and the manifest in `studio_theory_fixtures.cpp` call `saveAtomic`. Codes and exit
   codes stay. Where the message did not name the file, it does now.
 - **FR-004** `writeOut` in `factory_post_cli.cpp` calls `saveNew`; `io.exists` gives the refusal of today, exit 2.
-- **FR-005** `studio_audibility.cpp`: read the file, `writeNew`, then `folderSha` of the job folder against the cell's mix hash.
+- **FR-005** `studio_audibility.cpp`: read the mix and compare its hash, `saveNew` for each file, then `folderSha` of the job folder against the cell's mix hash.
 - **FR-006** the writers get the same text; the existing tests compare it.
 - **Injection** `platform::setSaveFaultForTest(step, file name)`, a process-wide test switch next to `setPlainFlushOnlyForTest`: `saveAtomic` and `saveNew` fail at that step for the file with that name. No product caller sets it, and
   no command or environment variable can.

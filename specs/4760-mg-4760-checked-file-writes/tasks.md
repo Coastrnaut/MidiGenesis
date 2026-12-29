@@ -28,7 +28,7 @@
 **Goal**: no job with a wrong mix. **Independent test**: the place of one file is blocked.
 
 - [ ] T009 [US2] Case in `tests/cli/audibility.cmake`: a blocked `gain.tsv` and a file that this mix does not have: exit 7, `studio.output.exists` (MG-4917), the file named, nothing written; a copy that fails: exit 3, `studio.io.audibility`, in `checked_writes_check.cpp` (FR-005)
-- [ ] T010 [US2] Check read, copy, removal and the folder's hash in `src/cli/studio/studio_audibility.cpp` (FR-005)
+- [ ] T010 [US2] Check read, the mix's hash before the first copy, each copy and the job folder's hash in `src/cli/studio/studio_audibility.cpp` (FR-005)
 
 ## Phase 5: User Story 3 - The developer's test values are complete (P3)
 

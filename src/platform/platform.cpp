@@ -605,6 +605,8 @@ mg::Status saveNew(const std::filesystem::path& target, std::string_view bytes, 
     const mg::Error e = placed.error();
     fs::remove(tmp, ec);
     if (e.code == "io.exists") return taken();
+    if (e.code == "io.folder_flush" && options.keepUnconfirmed)
+        return mg::Status::fail(e.code, withSystem("in place, but the folder could not be flushed", sys));
     if (e.code == "io.folder_flush") {  // it has its name, but the caller is told that it was not saved
         fs::remove(target, ec);
         return mg::Status::fail("io.write", "cannot flush the folder of '" + where + "'; the file was removed again");

@@ -104,7 +104,7 @@ A developer writes the theory test values. A failed write is an error, so that n
 
 ## Assumptions
 
-- After a failed `studio audibility plan` an earlier `plan.json` and `jobs.tsv` stay as they were, while the job folders may already hold new files. The next plan uses those with the right content; the copies of a mix that changed are taken away again.
+- After a failed `studio audibility plan` an earlier `plan.json` and `jobs.tsv` stay as they were, while the job folders may already hold new files. The next plan uses those with the right content; the mix is compared before the first copy, so no copy of a mix that changed is left.
 - The picks of an earlier run are moved to `earlier` before the new ones are written; when a later write fails, they stay there. The copied MIDI files of the picks are outside this feature.
 - FR-004 has the limit of MG-4757: on a disk that can neither rename exclusively nor make a second name for a file, the file is made under its own name, only when that name is free; a program that ends in that instant leaves a part of it.
 - A power cut is outside the promise beyond what the shared safe write already gives.

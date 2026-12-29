@@ -112,10 +112,15 @@ Result<Json> writeFiles(Invocation& inv, const std::string& outDir, const std::s
         fs::create_directories(target, ec);
         platform::SaveOptions whole;  // MG-4760: each file is complete, or not there
         whole.clearStopped = pending.size() < 5000;
+        whole.keepUnconfirmed = true;
         for (const auto& file : pending) {
             fs::create_directories(file.path.parent_path(), ec);
-            const Status st = platform::saveAtomic(file.path, *file.bytes, whole);
+            // A file that was not there at the look above never replaces one that another program made since.
+            const Status st = file.replaces ? platform::saveAtomic(file.path, *file.bytes, whole) : platform::saveNew(file.path, *file.bytes, whole);
             if (st.ok()) continue;
+            if (st.error().code == "io.exists")
+                return Result<Json>::fail("studio.output.exists", pathToUtf8(file.path.filename()) +
+                                                                     " under --out already exists and was not changed; files written so far are left in place");
             if (st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);  // the file is in place
             else return Result<Json>::fail("studio.io.output", pathToUtf8(file.path.filename()) + " could not be written; files written so far are left in place");
         }
