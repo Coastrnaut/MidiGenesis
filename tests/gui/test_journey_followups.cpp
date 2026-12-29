@@ -442,11 +442,11 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         QVERIFY(storeSong(w));
         auto& song = *w.document()->workspaceService();
-        QVERIFY(song.createBranch("draft-together", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        QVERIFY(song.createBranch("draft-auto", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
         orch::SessionService sessions(song.store());
-        QVERIFY(mgtest::createModeSession(sessions, ws::SessionMode::Collaborative, "draft-together").ok());
+        QVERIFY(mgtest::createModeSession(sessions, ws::SessionMode::Autonomous, "draft-auto").ok());  // no milestones to approve first
         {
-            auto draft = ws::DocumentBridge::attach(song, "draft-together").take();
+            auto draft = ws::DocumentBridge::attach(song, "draft-auto").take();
             Composition c = draft.score();
             c.tracks[0].notes[2].pitch = 50;
             c.tracks[0].notes[5].pitch = 52;

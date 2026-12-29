@@ -58,7 +58,7 @@ MG_TEST_MAIN(held_file_check) {
             check(held.held(), name + ": the test could not hold the file");
             const mg::Status saved = mg::platform::saveAtomic(file, "new");
             check(saved.ok(), name + ": the save goes through after the hold" + (saved.ok() ? "" : ": " + saved.error().message));
-            if (kHoldsBlock) check(Clock::now() >= held.until(), name + ": the hold really was in the way");
+            if constexpr (kHoldsBlock) check(Clock::now() >= held.until(), name + ": the hold really was in the way");
             held.wait();
             check(get(file) == (saved.ok() ? "new" : "old") && filesIn(root) == 1, name + ": one whole file, nothing left beside it");
         }
@@ -81,7 +81,7 @@ MG_TEST_MAIN(held_file_check) {
         const mg::Status s = mg::platform::saveAtomic(file, "new");
         check(s.ok(), "two holders in a row" + (s.ok() ? std::string() : ": " + s.error().message));
     }
-    if (kHoldsBlock) {  // longer than the limit
+    if constexpr (kHoldsBlock) {  // longer than the limit
         put(file, "old");
         HeldFile held(file, Shares::ReadWrite, 5000ms);
         const auto t = Clock::now();
@@ -95,7 +95,7 @@ MG_TEST_MAIN(held_file_check) {
         check(ms >= 2000 && ms <= 4500, "about 2.5 s were tried, not " + std::to_string(ms) + " ms");
         check(get(file) == "old" && filesIn(root) == 1, "the old file is whole and nothing is left beside it");
     }
-    if (kHoldsBlock) {  // a guard: the window's own thread
+    if constexpr (kHoldsBlock) {  // a guard: the window's own thread
         put(file, "old");
         HeldFile held(file, Shares::ReadWrite, 1500ms);
         long long ms = 0;
@@ -129,7 +129,7 @@ MG_TEST_MAIN(held_file_check) {
         if (hold == 700 || !kHoldsBlock) check(s.ok() && get(named / "copy.db") == "copy", name + ": it has its name");
         else check(!s.ok() && has(s.error().message, "another program has copy.db open") && fs::exists(made) && !fs::exists(named), name + ": refused by name");
     }
-    if (kHoldsBlock)  // a restore makes a folder inside its unfinished one
+    if constexpr (kHoldsBlock)  // a restore makes a folder inside its unfinished one
         for (const int hold : {500, 4000}) {
             const fs::path made = root / (".deep-" + std::to_string(hold)), named = root / ("deep-" + std::to_string(hold)), inner = fs::path("copies") / "one";
             fs::create_directories(made / inner);
@@ -157,7 +157,7 @@ MG_TEST_MAIN(held_file_check) {
         t = Clock::now();
         const auto missing = mg::platform::readLimited(root / "none.json", 100);
         check(!missing.ok() && missing.error().code == "io.not_found" && msSince(t) <= 500, "a missing file");
-        if (kHoldsBlock) {
+        if constexpr (kHoldsBlock) {
             put(file, "old");
             fs::permissions(file, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write, fs::perm_options::remove);
             t = Clock::now();

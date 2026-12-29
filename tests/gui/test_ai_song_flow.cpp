@@ -20,6 +20,7 @@
 #include <QDockWidget>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QSqlDatabase>
@@ -28,6 +29,7 @@
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QFutureWatcher>
+#include <QTimer>
 #include <QtTest>
 #include <memory>
 
@@ -243,17 +245,17 @@ private:
 };
 
 // MG-4871 T016: gives the plan, answers the roles' first tool turn, then holds the next request until it is released and
-// reports it as cancelled before it left (the studio was closed meanwhile).
+// reports it as cancelled before it left (the studio was closed meanwhile). It counts as a model that costs money, because only then
+// does every role have a task to record its turns on; nothing leaves this computer.
 class PlanThenOneTurn final : public ai::ModelProvider {
 public:
     std::string name() const override { return "scripted-flow-mock"; }
-    bool isMock() const override { return true; }
-    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    bool isMock() const override { return false; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         const int n = ++calls;
         ai::StructuredResponse r;
-        r.isMock = true;
         r.providerName = name();
         r.ok = true;
         if (n == 1) {
@@ -1656,7 +1658,7 @@ void TestAiSongFlow::refusedStartOfAPaidRunIsOffered() {
     QVERIFY2(p.flow->statusText().contains("could not store that this run starts"), qPrintable(p.flow->statusText()));
     QVERIFY2(p.flow->canStartGeneration(), qPrintable(p.flow->statusText()));
     p.doc().retrySave();
-    QVERIFY(p.doc().flushAutosave());
+    QVERIFY(p.doc().checkpointStage().ok());  // what the periodic checkpoint does after 10 s
     p.reopen();
     QVERIFY(p.doc().draft(QString::fromUtf8(composer::kRunRecordDraftKey)));  // precondition: the record is in the song
     QVERIFY2(p.flow->canStartGeneration() && p.flow->statusText().contains("has not started"), qPrintable(p.flow->statusText()));
@@ -1680,12 +1682,37 @@ void TestAiSongFlow::unclearRunIsAskedOnce() {
     QVERIFY(p.doc().flushAutosave());
     QCOMPARE(p.mock->calls(), asked);
     p.reopen();
+    // The composer session is still listed: the page is at its changes, claims nothing about the run and offers no start.
+    QVERIFY2(p.flow->step() == composer::AiFlowStep::Approve && !p.flow->statusText().contains("has not started"), qPrintable(p.flow->statusText()));
+    QCOMPARE(p.panel->primaryButton()->text(), QStringLiteral("Show the changes"));
+    QVERIFY(p.doc().saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QStringLiteral("not a session")).ok());
+    p.reopen();
     QStringList questions;
     bool yes = false;
+    const QString unclear = p.flow->statusText();
+    QVERIFY2(p.flow->canStartGeneration() && unclear.contains("does not say whether") && !unclear.contains("has not started"), qPrintable(unclear));
     p.w->composerSession()->service()->setReplacePrompter([](int) { return true; });
+    // The program's own box: Enter, Escape and its close button start nothing.
+    for (const int way : {0, 1, 2}) {
+        int boxes = 0;
+        QTimer look;
+        connect(&look, &QTimer::timeout, this, [&] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box || !box->isVisible() || boxes) return;
+            ++boxes;
+            if (box->text().contains("may already have run")) questions << box->text();
+            if (way == 2) box->close();
+            else QTest::keyClick(box->focusWidget() ? box->focusWidget() : box, way ? Qt::Key_Escape : Qt::Key_Return);
+        });
+        look.start(20);
+        QVERIFY(!p.flow->startGeneration());
+        QCOMPARE(boxes, 1);
+        QCOMPARE(questions.size(), way + 1);
+        QCOMPARE(p.mock->calls(), asked);
+    }
+    questions.clear();
     p.flow->setStartAgainPrompter([&](const QString& q) { return questions << q, yes; });
-    const QString said = p.flow->statusText();
-    QVERIFY2(p.flow->canStartGeneration() && said.contains("does not say whether") && !said.contains("has not started"), qPrintable(said));
+    QVERIFY(p.flow->canStartGeneration());
     QVERIFY(!p.flow->startGeneration());  // No
     settle();
     QCOMPARE(questions.size(), 1);

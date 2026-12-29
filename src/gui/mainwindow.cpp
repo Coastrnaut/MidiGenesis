@@ -258,7 +258,10 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
     auto w = std::make_unique<MainWindow>(o);
     w->show();
     // Offer to restore an interrupted session once the window is up; the smoke test must stay non-interactive.
-    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = w.get()] { (void)p->checkRecovery(); });  // MG-1632: it sets the status
+    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = QPointer<MainWindow>(w.get())] {
+            (void)p->checkRecovery();  // MG-1632: it sets the status
+            if (p) p->showNewSongAnswersNotKept();  // MG-4803: no song leads to them, and the New song window may never open again
+        });
     return w;
 }
 
@@ -2259,9 +2262,14 @@ std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
 }
 
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
-    // Reads only: no route is built, no settings or key are read, nothing is sent or written (constitution III).
+    // No route is built, no settings or key are read, nothing is sent (constitution III). Written is only MG-4803's "told" line,
+    // and (MG-5277, ruling 495) in a window that writes, one settlement line for an amount whose request was never sent.
     lastOpenApiCallsProject_ = projectId;
-    const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);
+    const auto folder = verbApiFolder(opt_.settingsFile);
+    const bool writes = doc_ && doc_->workspaceService() && !doc_->workspaceReadOnly();
+    auto givenBack = ai::apiroute::giveBackNeverSent(folder, projectId, writes);
+    auto read = ai::apiroute::openCallsOf(folder, projectId);
+    read.givenBack = std::move(givenBack);
     openApiCalls_ = ai::apiroute::unknownOutcomeCount(read);  // J4716b N3: booked and no-charge calls have a known outcome
     openCallsStatus_.clear();
     if (!opt_.workspaceRecoveryPrompt) {
@@ -2275,14 +2283,16 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
                                          ai::apiroute::missingRecordText(read.missingRecord, read.missingRecordCostUnreadable, read.missingRecordEmpty)})
             if (!lines.empty())  // MG-4776: also beside a count
                 add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
+        if (!read.answersNotKept.empty())  // MG-4803
+            add = (add + QLatin1Char(' ') + tr("%1 answer(s) of the Claude API for this song have no record that they were kept.").arg(read.answersNotKept.size())).trimmed();
+        if (!read.givenBack.empty())  // MG-5277
+            add = (add + QLatin1Char(' ') + tr("%1 amount(s) held for Claude API requests that were never sent no longer count against your cost limit.").arg(read.givenBack.size())).trimmed();
         openCallsStatus_ = add;
-        if (!add.isEmpty()) {
-            const QString now = statusBar()->currentMessage();
-            statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
-        }
+        addToStatus(add);
         return openApiCalls_;
     }
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    answersTold(read);
     return openApiCalls_;
 }
 
@@ -2297,8 +2307,6 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
     releaseKeptAnswerClaims();  // FR-017: a new opening
     unusedApiAnswers_ = ai::apiroute::unusedAnswers(verbApiFolder(opt_.settingsFile), projectId);
     if (unusedApiAnswers_.empty()) return;
-    const QString now = statusBar()->currentMessage();
-    const auto addToStatus = [&](const QString& add) { statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add); };
     if (projectId == ai::apiroute::kSharedSongKey) {  // FR-014: songs without a workspace share one record; never put into a song
         const auto n = static_cast<int>(unusedApiAnswers_.size());
         const QString folder = QDir::toNativeSeparators(QFileInfo(QString::fromStdString(unusedApiAnswers_.front().file)).path());
@@ -2331,6 +2339,30 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
             said.prepend(tr("%1 earlier answers from the Claude API weren't used; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
     }
     addToStatus(said.join(QStringLiteral("  ")));
+}
+
+void MainWindow::addToStatus(const QString& add) {
+    if (add.isEmpty()) return;
+    const QString now = statusBar()->currentMessage();
+    statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
+}
+
+// MG-4803: the person closed the notice that named these answers. A line that can't be written names them once more.
+void MainWindow::answersTold(const ai::apiroute::OpenCallsRead& read) {
+    for (std::size_t i = 0; i < read.answersNotKept.size() && i < ai::apiroute::kAnswersListed; ++i)
+        (void)ai::apiroute::recordAnswer(verbApiFolder(opt_.settingsFile), read.answersNotKept[i].project, read.answersNotKept[i].id, ai::apiroute::kTold);
+}
+
+void MainWindow::showNewSongAnswersNotKept() {
+    const auto read = ai::apiroute::newSongAnswersNotKept(verbApiFolder(opt_.settingsFile));
+    // Records that can't be read stay so: a line in the status bar each time, or in the box when an answer is named with them.
+    if (read.answersNotKept.empty() || !opt_.workspaceRecoveryPrompt) addToStatus(QString::fromStdString(ai::apiroute::unreadableNewSongRecordsText(read)));
+    // Join of gate 13: its requests without a closing line are named at every opening of any song (ruling 450), not here.
+    if (read.answersNotKept.empty()) return;
+    if (!opt_.workspaceRecoveryPrompt)
+        return addToStatus(tr("%1 answer(s) of the Claude API for a new song have no record that they were kept.").arg(read.answersNotKept.size()));
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    answersTold(read);
 }
 
 void MainWindow::offerKeptEdits() {
@@ -4294,6 +4326,11 @@ bool MainWindow::mayLosePlans() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    // MG-4803: an answer that the person let go is gone only when the window does close; a later question may keep it open.
+    const auto gone = qScopeGuard([this, e] {
+        if (!e->isAccepted()) return;
+        for (AiVerbPanel* panel : findChildren<AiVerbPanel*>()) panel->answersLetGo();
+    });
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())

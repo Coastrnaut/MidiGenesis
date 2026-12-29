@@ -2,12 +2,15 @@
 // session with two milestones stages every safe candidate on the draft, main's version token is identical after every
 // step until the person's merge, and the merge is the only new version of main.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <string>
 
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/merge_record.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "session_mode_fixture.h"
@@ -104,8 +107,24 @@ int checkSameAsMergeFromBranch() {
     CHECK(resolved.ok());
     auto person = ws::DocumentBridge::attach(merged.song).take();
     CHECK(ws::commitMerge(person, resolved.value(), "merge").ok());
-    const auto a = promoted.song.snapshot("main").take(), b = merged.song.snapshot("main").take();
-    CHECK(toJson(a.envelope.score).dump() == toJson(b.envelope.score).dump());
+    auto a = promoted.song.snapshot("main").take(), b = merged.song.snapshot("main").take();
+    // Both songs remember what this merge settled, by the numbers of their own versions; the music is compared without them.
+    CHECK(ws::mergeRecords(a.envelope.score).size() == 1 && ws::mergeRecords(b.envelope.score).size() == 1);
+    CHECK(ws::mergeRecords(a.envelope.score)[0].items == ws::mergeRecords(b.envelope.score)[0].items);
+    const auto na = ws::rememberedNumbers(a.envelope.score), nb = ws::rememberedNumbers(b.envelope.score);
+    CHECK(na.size() == nb.size() && std::equal(na.begin(), na.end(), nb.begin(), [](const auto& x, const auto& y) { return x.second == y.second; }));
+    for (auto* score : {&a.envelope.score, &b.envelope.score}) {
+        ws::setMergeRecords(*score, {});
+        ws::rememberNumbers(*score, {});
+    }
+    const std::string one = toJson(a.envelope.score).dump(), other = toJson(b.envelope.score).dump();
+    if (one != other) {
+        std::size_t at = 0;
+        while (at < one.size() && at < other.size() && one[at] == other[at]) ++at;
+        const std::size_t from = at > 80 ? at - 80 : 0;
+        std::fprintf(stderr, "promoted: %s\nmerged: %s\n", one.substr(from, 300).c_str(), other.substr(from, 300).c_str());
+    }
+    CHECK(one == other);
     CHECK(a.envelope.score.tracks[0].notes[5].pitch == 52 && a.envelope.score.tracks[0].notes[7].velocity == 70);
     CHECK(a.revision.parents.size() == b.revision.parents.size());
     return 0;

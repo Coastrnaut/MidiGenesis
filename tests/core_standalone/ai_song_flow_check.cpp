@@ -117,7 +117,10 @@ MG_TEST_MAIN(ai_song_flow_check) {
         AF_CHECK(planRunTrace(song, older) == PlanRunTrace::Unclear);
         // A change that a composer session stored after the approval names no plan: nobody can say whose it is.
         const auto head = song.snapshot("main").take();
-        AF_CHECK(ws::saveCandidate(song, head, "session/p1", head.envelope, "bassist", "composer session candidate p1 (bass)").ok());
+        const auto generated = orch::wb::loadPlan(mglText, 1);  // a candidate equal to the head is refused (ws.service.noop)
+        AF_CHECK(generated.ok());
+        const auto candidate = ws::envelopeFromScore(*generated.composition);
+        AF_CHECK(candidate.ok() && ws::saveCandidate(song, head, "session/p1", candidate.value(), "bassist", "composer session candidate p1 (bass)").ok());
         AF_CHECK(planRunTrace(song, *s5.latest) == PlanRunTrace::Unclear);
     }
 

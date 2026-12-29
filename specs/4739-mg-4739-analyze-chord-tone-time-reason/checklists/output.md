@@ -23,4 +23,4 @@
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK007 Can "the version before" in SC-002 be compared objectively? [Measurability, Spec §SC-002]
+- [x] CHK007 Can "the version before" in SC-002 be compared objectively? [Measurability, Spec §SC-002] (ticked by hand from the outside reader's `closeout/converge-small-g14.md`, read at df291d4928)

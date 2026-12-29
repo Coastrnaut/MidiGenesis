@@ -22,4 +22,9 @@ execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --runs 1 --counts-o
 if(NOT rc4 EQUAL 2)
     message(FATAL_ERROR "missing --out not refused as usage (exit ${rc4})")
 endif()
+execute_process(COMMAND "${EXE}" ${PROGRAM} --check-dialogs RESULT_VARIABLE rc5 OUTPUT_VARIABLE out5 ERROR_VARIABLE err5)  # MG-5296
+message("${out5}${err5}")
+if(NOT rc5 EQUAL 0)
+    message(FATAL_ERROR "the harness's rules for dialogs failed (exit ${rc5})")
+endif()
 message("task_success smoke: OK")

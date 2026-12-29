@@ -14,10 +14,10 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
@@ -37,3 +37,5 @@
   testable and unambiguous" (not met: "the status text" can be read as two texts), "All acceptance scenarios are defined" (not
   met: no scenario for no track in front nor for a third tab) and "Feature meets measurable outcomes" (SC-003 waits for the
   planted faults).
+- "Requirements are testable and unambiguous" and "All acceptance scenarios are defined" ticked by hand from the outside reader's
+  `closeout/converge-small-g14.md` (read at df291d4928).

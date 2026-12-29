@@ -36,6 +36,8 @@ public:
 
     // The run's thread. ok: go on; waits while the run is paused. An error: the run was stopped, nothing may start.
     Status admit() { return pass(false, true); }
+    // Before a role. MG-4707: a save that fails doesn't hold it, because it may send nothing; its first request or tool turn asks again.
+    Status admitRole() { return pass(false, true, false); }
     Status beginSend(bool wait = true) { return pass(true, wait); }  // admit() and one request under way, in one step
     void endSend();
 
@@ -51,7 +53,7 @@ public:
     std::optional<Error> refusal() const;  // the stored status that ended the run
 
 private:
-    Status pass(bool send, bool wait);
+    Status pass(bool send, bool wait, bool saveHolds = true);
     StatusReader stored_;
     std::function<void()> onChange_, onRefused_;
     mutable std::mutex m_;

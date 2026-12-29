@@ -66,7 +66,10 @@ struct RecordingCommit : ClaudeConnectCommitPort {
     Status storeKey(const std::string&) override { return step("key"); }
     Status recordConsent(const ListedClaudeModel& m) override { return step("consent:" + m.id); }
     Status applyProfile(const ListedClaudeModel& m) override { return step("profile:" + m.id); }
-    void rollback() override { calls.push_back("rollback"); }
+    mg::Status rollback() override {
+        calls.push_back("rollback");
+        return mg::okStatus();
+    }
 };
 
 const std::string kTwoOpusPage1 = page({model("claude-sonnet-x", "Claude Sonnet X", "2026-10-01T00:00:00Z", "sonnet"),

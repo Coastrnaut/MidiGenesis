@@ -253,6 +253,7 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
 
     QTcpSocket socket;
     socket.setProxy(QNetworkProxy::NoProxy);  // the admitted endpoint itself, never a proxy
+    out.withoutProxy = socket.proxy().type() == QNetworkProxy::NoProxy;
     QByteArray raw;
     PlainHttpResponse parsed;
     bool done = false, eof = false;
@@ -427,6 +428,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     if (plantedProxyOnly && !goesToPlantedProxy(nam.proxy().type() == QNetworkProxy::DefaultProxy ? QNetworkProxy::applicationProxy() : nam.proxy()) &&
         refuseLiveCall(out))
         return out;
+    out.withoutProxy = nam.proxy().type() == QNetworkProxy::NoProxy;
     QNetworkRequest nreq(out.decision.url);
     for (const auto& [name, value] : r.headers) nreq.setRawHeader(name, value);
     nreq.setTransferTimeout(r.timeoutMs);

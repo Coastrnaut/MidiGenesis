@@ -134,18 +134,25 @@ private:
 // The file that somebody has open: the path itself, or the first file in that folder. Empty: none (always on Linux and macOS).
 std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder);
 // Renames a finished folder; `to` must not exist. Waits for a held file in it, on the window's thread up to 1 s (ruling 463). io.rename:
-// "another program has <file name> open", else the system's reason. Messages name no folder.
+// "another program has <file name> open", else the system's reason. Messages name no folder. Never throws for a file name (MG-4970, below).
 mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to);
 
 // ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
-// One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<pid>-<counter>.tmp` in
+// One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<mark>.<pid>-<counter>.tmp`
+// (MG-4970: <mark> is computerMark(); without a mark, or when a name so long can't be created, `.<target name>.<pid>-<counter>.tmp`) in
 // the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
 // copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
 // replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
 // folder). On every failure but io.folder_flush the temporary file is removed and the old target is left as it was.
+// MG-4970: before it writes, it removes the temporary files of earlier saves of the same target that were stopped inside
+// their write on this computer: plain files named exactly `.<target name>.<this mark>.<digits>-<digits>.tmp` whose process
+// id is not this program's and is known gone (processKnownGone), once they are 7 days old: a save stopped right before the
+// replacing leaves the newest bytes only there. Links, unmarked names, another computer's mark (a network or
+// synced folder) and everything else are kept; without a mark nothing is removed; a removal that fails is ignored.
 // Codes: io.open (the temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (nothing
 // replaced), io.folder_flush (POSIX: the new file is in place, but the folder could not be flushed; MG-1282).
-// Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws.
+// Messages name the path, except io.folder_flush; a system message, if any, follows ": ". Never throws. MG-4970: a part of a name that
+// has no UTF-8 form (Windows: half a character pair) is shown as U+FFFD.
 // MG-5245: a target that another program has open is waited for (tryWhileHeld); after that the reason is "another program has it open".
 enum class SaveStep { None, Create, Write, Flush, Backup, Replace, FolderFlush };  // FolderFlush: replaced, then fails
 struct SaveOptions {
@@ -324,6 +331,15 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
 std::optional<std::string> processStartTime(long long pid);
 // This process's own id (MG-1151 journal.lock holder record).
 long long currentProcessId();
+// MG-4970: true only when the system reports that no process with this id runs (Windows: OpenProcess refuses the id as
+// invalid, or the process has an exit code; POSIX: kill(pid, 0) gives ESRCH). A process this program may not inspect, a
+// live one, an id <= 0 or one out of range is not gone.
+bool processKnownGone(long long pid);
+// MG-4970: this computer's mark in the saver's temporary names: 16 lowercase hex (FNV-1a 64), the same on every run. It is made of
+// the computer's name (Windows: full DNS name, POSIX: host name) and the id that the system gave its installation, so that
+// two computers of the same name have two marks; "" when one of the two cannot be read.
+std::string computerMark();
+std::string computerMark(std::string_view name, std::string_view installation);
 enum class StopOutcome { stopped, not_alive, pid_reused, failed };
 const char* stopOutcomeName(StopOutcome outcome);  // "stopped", "not_alive", "pid_reused", "failed"
 // Stops the process only when its live start time equals startTime (Windows: that one process, nothing else).

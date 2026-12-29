@@ -2977,6 +2977,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Start generation",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Start generation",
+      "modal": true,
+      "entries": [
+        "function:AiSongFlowPanel::AiSongFlowPanel"
+      ],
+      "files": [
+        "src/gui/ai_song_flow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Unsaved changes",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -7787,6 +7801,7 @@
       "dialog:QMessageBox:Send again",
       "dialog:QMessageBox:Settings file damaged",
       "dialog:QMessageBox:Start a new composer session",
+      "dialog:QMessageBox:Start generation",
       "dialog:QMessageBox:Unsaved changes",
       "dialog:ResumeChoiceDialog",
       "dialog:StorageDialog",
@@ -7798,6 +7813,6 @@
     "actions": 94,
     "docks": 16,
     "controls": 284,
-    "dialogs": 74
+    "dialogs": 75
   }
 }

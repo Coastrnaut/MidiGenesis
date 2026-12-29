@@ -5,12 +5,17 @@
 // (Host::keyRing; midigenesis_ws fills it, midigenesis_studio_core has none and refuses with studio.host.no_key_store).
 // A key is read from standard input or the clipboard only, never from the command line, and no output, warning or
 // error message carries key text: results show labels and amounts only. The combined cap is never changed here.
+// MG-4756: the ledger read by openRing is for early refusals and dry runs. What is saved is made by the shared update on
+// the ledger as it is on disk then, so nothing another program saved meanwhile is undone.
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <istream>
 #include <iterator>
+#include <optional>
 #include <string>
+#include <system_error>
 
 #include "studio_core.h"
 
@@ -55,6 +60,28 @@ struct Ring {
     ai::KeyRingLedger ledger;
 };
 
+// MG-4831: with a test's store only a record inside the test's own folder is opened, never the person's, also not by
+// `..`, a link or another spelling. Nothing is read from the refused file.
+Status testRecordOnly(const KeyRingAccess& a, const std::string& ledger) {
+    namespace fs = std::filesystem;
+    if (a.testNotice.empty()) return okStatus();
+    std::error_code ec;
+    const auto real = [&ec](const std::string& path) {
+        const fs::path absolute = ec ? fs::path() : fs::absolute(pathFromUtf8(path), ec);
+        return ec ? fs::path() : fs::weakly_canonical(absolute, ec);
+    };
+    fs::path folder = real(a.testFolder);
+    const fs::path file = real(ledger), person = a.personRecord.empty() ? fs::path() : real(a.personRecord);
+    if (!folder.empty() && !folder.has_filename()) folder = folder.parent_path();  // "folder/" is "folder"
+    const bool inside = !ec && !a.testFolder.empty() && file != folder &&
+                        std::mismatch(folder.begin(), folder.end(), file.begin(), file.end()).first == folder.end();
+    std::error_code gone;  // a file that isn't there is no second name of the person's record
+    if (inside && file != person && (person.empty() || !fs::equivalent(file, person, gone))) return okStatus();
+    return Status::fail("keyring.test_record_only",
+                        "this is a test key store: it works only with a key-ring record inside the test's own folder, so the record was not opened. "
+                        "To use your own keys, remove MIDIGENESIS_KEYRING_TEST_PREFIX from the environment");
+}
+
 // `readOnly`: keys list on a host without a key store reads an explicit --ledger file (every credential_present false).
 Result<Ring> openRing(Invocation& inv, bool readOnly = false) {
     Ring r;
@@ -69,9 +96,11 @@ Result<Ring> openRing(Invocation& inv, bool readOnly = false) {
         if (!a.ok()) return a.error();
         r.access = std::move(a).take();
         if (!r.access.vault) return Result<Ring>::fail("studio.host.no_key_store", "no secure key store is available on this computer");
+        if (!r.access.testNotice.empty()) inv.warnings.push_back(r.access.testNotice);
     }
     r.ledgerPath = inv.params["ledger"].isString() ? inv.params["ledger"].asString() : r.access.defaultLedger;
     if (r.ledgerPath.empty()) return Result<Ring>::fail("studio.host.no_key_store", "no key-ring ledger location is known; give --ledger FILE");
+    if (auto s = testRecordOnly(r.access, r.ledgerPath); !s.ok()) return s.error();
     auto l = ai::loadKeyRingLedger(r.ledgerPath);
     if (!l.ok()) return l.error();
     r.ledger = std::move(l).take();
@@ -83,15 +112,6 @@ ai::HasCredential hasOf(const Ring& r) {
     return [vault](const std::string& label) { return vault && vault->has(label); };
 }
 
-// The ring as it is now. The file stays held until `lock` goes; a dry run only looks and waits for nobody.
-Result<ai::KeyRingLedger> ledgerToChange(const Invocation& inv, const Ring& ring, std::shared_ptr<void>& lock) {
-    if (inv.dryRun) return ring.ledger;
-    auto held = ai::holdKeyRing(ring.ledgerPath);
-    if (!held.ok()) return held.error();
-    lock = std::move(held.value().lock);
-    return std::move(held.value().ledger);
-}
-
 void wipe(std::string& s) {
     std::fill(s.begin(), s.end(), 'x');
     s.clear();
@@ -101,6 +121,8 @@ void wipe(std::string& s) {
 R cmdKeysList(Invocation& inv) {
     auto ring = openRing(inv, true);
     if (!ring.ok()) return ring.error();
+    if (ring->access.vault)
+        for (auto& notice : ai::leftoverKeyNotices(ring->ledger, *ring->access.vault)) inv.warnings.push_back(std::move(notice));
     return ai::keyRingView(ring->ledger, hasOf(ring.value()));
 }
 
@@ -149,28 +171,16 @@ R cmdKeysAdd(Invocation& inv) {
     wipe(secret);
     if (!valid.ok()) return valid.error();
     std::string key = std::move(valid).take();
-    // The person may have taken a while to give the key: the rules again, now on the held file.
-    std::shared_ptr<void> lock;
-    auto now = ledgerToChange(inv, ring.value(), lock);
-    Status fits = now.ok() ? okStatus() : Status(now.error());
-    if (now.ok()) {
-        next = std::move(now).take();
-        fits = ai::addKey(next, label, cap, ownerOverride);
-    }
-    if (!fits.ok()) {
-        wipe(key);
-        return fits.error();
-    }
     if (!inv.dryRun) {
-        auto put = ring->access.vault->put(label, key);
+        auto saved = ai::addKeyToRing(ring->ledgerPath, *ring->access.vault, label, key, cap, ownerOverride);
         wipe(key);
-        if (!put.ok()) return put.error();
-        if (auto s = ai::saveKeyRingLedger(ring->ledgerPath, next); !s.ok()) {
-            (void)ring->access.vault->remove(label);  // rollback: no credential without a ledger entry
-            return s.error();
-        }
+        if (!saved.ok()) return saved.error();
+        if (saved->alreadyStored) inv.warnings.push_back(ai::alreadyStoredNotice(label));
+        next = std::move(saved->ledger);
     } else {
+        const auto free = ai::askStore(*ring->access.vault, label, key);
         wipe(key);
+        if (!free.ok()) return free.error();
         inv.warnings.push_back("dry run: the key was checked but neither stored nor added to the ring");
     }
     Json j = Json::object();
@@ -189,6 +199,7 @@ R cmdKeysRemove(Invocation& inv) {
     const ai::RingKey* k = ring->ledger.find(label);
     if (!k || k->removed) return R::fail("keyring.unknown_label", "no key with this label is in the ring");
     if (inv.dryRun) {
+        if (const std::string question = ai::removalQuestion(ring->ledger, label); !question.empty()) inv.warnings.push_back(question);
         inv.warnings.push_back("dry run: nothing was removed");
         Json j = Json::object();
         j["label"] = label;
@@ -196,11 +207,16 @@ R cmdKeysRemove(Invocation& inv) {
         j["active"] = ring->ledger.active;
         return j;
     }
-    const std::string path = ring->ledgerPath;
-    ai::KeyRingSession session(ring->ledger, [path](const ai::KeyRingLedger& l) { return ai::saveKeyRingLedger(path, l); });
-    session.followFile(path);
+    ai::KeyRingUpdateOptions options;
+    options.save.failAt = ring->access.failRemovalSave;
+    ai::KeyRingSession session(ring->ledger, ai::keyRingStore(ring->ledgerPath, options));
     session.setCredentialCheck(hasOf(ring.value()));
-    if (auto s = session.removeKey(label, *ring->access.vault); !s.ok()) return s.error();
+    std::string told;  // MG-4683: whether the stored key was deleted or kept
+    const auto s = session.removeKey(label, *ring->access.vault, &told, inv.params["confirm_delete"].asBool(false));
+    if (!s.ok() && s.error().code == "keyring.confirm_delete")  // MG-4683: said before anything is deleted
+        return R::fail(s.error().code, s.error().message + "; nothing was changed. To do it, add --confirm-delete");
+    if (!s.ok()) return s.error();
+    if (!told.empty()) inv.warnings.push_back(told);
     for (const auto& n : session.notices()) inv.warnings.push_back(n.text);
     Json j = Json::object();
     j["label"] = label;
@@ -227,17 +243,19 @@ R cmdKeysCaps(Invocation& inv) {
     const bool ownerOverride = inv.params["owner_override"].isBool() && inv.params["owner_override"].asBool();
     auto ring = openRing(inv);
     if (!ring.ok()) return ring.error();
-    std::shared_ptr<void> lock;
-    auto now = ledgerToChange(inv, ring.value(), lock);
-    if (!now.ok()) return now.error();
-    ai::KeyRingLedger next = std::move(now).take();
-    if (cap)
-        if (auto s = ai::setCap(next, label, *cap, ownerOverride); !s.ok()) return s.error();
-    if (clear)
-        if (auto s = ai::clearExhausted(next, label); !s.ok()) return s.error();
+    ai::KeyRingChange change;
+    change.apply = [&](ai::KeyRingLedger& l) -> Status {
+        if (cap)
+            if (auto s = ai::setCap(l, label, *cap, ownerOverride); !s.ok()) return s;
+        return clear ? ai::clearExhausted(l, label) : okStatus();
+    };
+    ai::KeyRingLedger next = ring->ledger;
     if (!inv.dryRun) {
-        if (auto s = ai::saveKeyRingLedger(ring->ledgerPath, next); !s.ok()) return s.error();
+        auto saved = ai::updateKeyRingLedger(ring->ledgerPath, change);
+        if (!saved.ok()) return saved.error();
+        next = std::move(saved).take();
     } else {
+        if (auto s = change.apply(next); !s.ok()) return s.error();
         inv.warnings.push_back("dry run: the ledger was not changed");
     }
     const ai::RingKey* k = next.find(label);
@@ -258,11 +276,7 @@ R cmdKeysTerms(Invocation& inv) {
         return R::fail("studio.usage.terms", "give --version TEXT (the terms version or date) and --source TEXT (where they were read)");
     auto ring = openRing(inv, true);
     if (!ring.ok()) return ring.error();
-    const std::string path = ring->ledgerPath;
-    ai::KeyRingSession session(ring->ledger, [path, dry = inv.dryRun](const ai::KeyRingLedger& l) {
-        return dry ? okStatus() : ai::saveKeyRingLedger(path, l);
-    });
-    if (!inv.dryRun) session.followFile(path);
+    ai::KeyRingSession session(ring->ledger, inv.dryRun ? ai::KeyRingStore{} : ai::keyRingStore(ring->ledgerPath));
     if (auto s = session.recordTerms(label, inv.params["version"].asString(), inv.params["source"].asString()); !s.ok()) return s.error();
     if (inv.dryRun) inv.warnings.push_back("dry run: the ledger was not changed");
     const ai::KeyRingLedger saved = session.snapshot();  // kept: find() points into it
@@ -365,83 +379,107 @@ R cmdKeysImport(Invocation& inv) {
         for (auto& l : lines) ai::wipeString(l.key);
         return ring.error();
     }
-    std::shared_ptr<void> lock;
-    auto now = ledgerToChange(inv, ring.value(), lock);
-    if (!now.ok()) {
-        for (auto& l : lines) ai::wipeString(l.key);
-        return now.error();
-    }
-    ai::KeyRingLedger next = std::move(now).take();
     Json imported = Json::array(), skipped = Json::array(), refused = Json::array();
-    std::vector<std::pair<std::string, std::string>> toStore;  // label, key
-    std::vector<std::string> seen;                             // keys of this file already taken
-    int n = 0;
-    auto nextLabel = [&]() {
-        std::string l;
-        do l = prefix + "-" + std::to_string(++n);
-        while (next.find(l));
-        return l;
-    };
-    for (auto& l : lines) {
-        if (!l.code.empty()) {
-            Json r = Json::object();
-            r["line"] = l.line;
-            r["code"] = l.code;
-            refused.push(r);
-            continue;
-        }
-        if (l.key.empty()) continue;
-        std::string dupOf;
-        for (const auto& k : next.keys)
-            if (!k.removed && ring->access.vault->holdsSecret(k.label, l.key)) dupOf = k.label;
-        for (std::size_t i = 0; dupOf.empty() && i < seen.size(); ++i)
-            if (seen[i] == l.key) dupOf = toStore[i].first;
-        if (!dupOf.empty()) {
-            Json r = Json::object();
-            r["line"] = l.line;
-            r["duplicate_of"] = dupOf;
-            skipped.push(r);
-            ai::wipeString(l.key);
-            continue;
-        }
-        const std::string label = nextLabel();
-        if (auto s = ai::addKey(next, label, cap, ownerOverride); !s.ok()) {
-            Json r = Json::object();
-            r["line"] = l.line;
-            r["code"] = s.error().code;
-            refused.push(r);
-            ai::wipeString(l.key);
-            continue;
-        }
-        Json r = Json::object();
-        r["line"] = l.line;
-        r["label"] = label;
-        r["cap_usd"] = usdJson(cap);
-        imported.push(r);
-        seen.push_back(l.key);
-        toStore.emplace_back(label, std::move(l.key));
-    }
-    auto wipeAll = [&]() {
-        for (auto& [label, key] : toStore) ai::wipeString(key);
-        for (auto& k : seen) ai::wipeString(k);
-    };
-    if (!inv.dryRun && !toStore.empty()) {
-        std::vector<std::string> stored;
-        for (auto& [label, key] : toStore) {
-            if (auto put = ring->access.vault->put(label, key); !put.ok()) {
-                for (const auto& s : stored) (void)ring->access.vault->remove(s);  // rollback: nothing half imported
-                wipeAll();
-                return put.error();
+    std::vector<ai::StoredCredential> toStore;
+    ai::KeyVault& vault = *ring->access.vault;
+    // Free labels, duplicates and the ring limit are judged on the ledger the import is saved to. MG-4683: a label is free
+    // when the store holds nothing under it either; a key that is stored already keeps its label.
+    ai::KeyRingChange change;
+    change.apply = [&](ai::KeyRingLedger& next) -> Status {
+        // The store is asked about at most 64 names: the one that holds this key, or else the first free one.
+        auto labelFor = [&](const std::string& key) -> Result<std::string> {
+            constexpr int kNamesAsked = 64;
+            std::optional<Result<std::string>> first;
+            std::string l;
+            for (int n = 1, asked = 0; asked < kNamesAsked; ++n) {
+                l = prefix + "-" + std::to_string(n);
+                if (next.findAnyCase(l)) continue;
+                ++asked;
+                if (vault.holdsSecret(l, key)) return l;
+                if (first) continue;
+                if (const auto there = ai::askStore(vault, l, key); there.ok()) first = l;
+                else if (there.error().code != "keyring.label_stored") first = Result<std::string>::fail(there.error().code, there.error().message + "; nothing was changed");
             }
-            stored.push_back(label);
+            if (first) return *first;
+            return Result<std::string>::fail("keyring.no_free_label",
+                                             "no label up to \"" + l + "\" is free: another key is stored under each of the " + std::to_string(kNamesAsked) +
+                                                 " labels that were tried, or one that could not be compared with yours. Give another --label-prefix; nothing was changed");
+        };
+        for (auto& l : lines) {
+            if (!l.code.empty()) {
+                Json r = Json::object();
+                r["line"] = l.line;
+                r["code"] = l.code;
+                refused.push(r);
+                continue;
+            }
+            if (l.key.empty()) continue;
+            std::string dupOf;
+            for (const auto& k : next.keys)
+                if (!k.removed && ring->access.vault->holdsSecret(k.label, l.key)) dupOf = k.label;
+            for (std::size_t i = 0; dupOf.empty() && i < toStore.size(); ++i)
+                if (toStore[i].secret == l.key) dupOf = toStore[i].label;
+            if (!dupOf.empty()) {
+                Json r = Json::object();
+                r["line"] = l.line;
+                r["duplicate_of"] = dupOf;
+                skipped.push(r);
+                ai::wipeString(l.key);
+                continue;
+            }
+            auto chosen = labelFor(l.key);
+            if (!chosen.ok()) return chosen.error();
+            const std::string label = std::move(chosen).take();
+            if (auto s = ai::addKey(next, label, cap, ownerOverride); !s.ok()) {
+                Json r = Json::object();
+                r["line"] = l.line;
+                r["code"] = s.error().code;
+                refused.push(r);
+                ai::wipeString(l.key);
+                continue;
+            }
+            next.find(label)->mark = ai::makeKeyMark(l.key);
+            Json r = Json::object();
+            r["line"] = l.line;
+            r["label"] = label;
+            r["cap_usd"] = usdJson(cap);
+            imported.push(r);
+            toStore.push_back({label, l.key});
+            ai::wipeString(l.key);
         }
-        if (auto s = ai::saveKeyRingLedger(ring->ledgerPath, next); !s.ok()) {
-            for (const auto& l : stored) (void)ring->access.vault->remove(l);  // no credential without a ledger entry
+        return okStatus();
+    };
+    std::vector<ai::StoredCredential> stored;
+    change.credential = [&]() -> Status {
+        for (const auto& [label, key] : toStore)
+            if (auto put = ai::storeNewCredential(vault, label, key, stored); !put.ok()) return put;
+        return okStatus();
+    };
+    change.takeBack = [&] { ai::takeBackCredentials(vault, stored); };  // nothing half imported
+    change.tell = [&](bool putBack) { return putBack ? ai::stillStoredText(vault, stored) : ai::stillListedText(vault, toStore, stored); };
+    auto wipeAll = [&]() {
+        for (auto& l : lines) ai::wipeString(l.key);
+        for (auto& [label, key] : toStore) ai::wipeString(key);
+        for (auto& s : stored) ai::wipeString(s.secret);
+    };
+    ai::KeyRingLedger next = ring->ledger;
+    const bool anyKey = std::any_of(lines.begin(), lines.end(), [](const ImportLine& l) { return !l.key.empty(); });
+    if (!inv.dryRun && anyKey) {
+        auto saved = ai::updateKeyRingLedger(ring->ledgerPath, change);
+        if (!saved.ok()) {
+            wipeAll();
+            if (saved.error().code == "keyring.ledger_unconfirmed") return R::fail(saved.error().code, saved.error().message + "; the imported keys are stored");
+            return saved.error();
+        }
+        next = std::move(saved).take();
+        for (const auto& [label, key] : toStore)
+            if (std::none_of(stored.begin(), stored.end(), [&label = label](const auto& s) { return s.label == label; })) inv.warnings.push_back(ai::alreadyStoredNotice(label));
+    } else {
+        if (auto s = change.apply(next); !s.ok()) {
             wipeAll();
             return s.error();
         }
-    } else if (inv.dryRun) {
-        inv.warnings.push_back("dry run: the keys were checked but neither stored nor added to the ring");
+        if (inv.dryRun) inv.warnings.push_back("dry run: the keys were checked but neither stored nor added to the ring");
     }
     wipeAll();
     for (const auto& r : refused.asArray())
@@ -509,7 +547,10 @@ void addKeysCommands(Registry& r) {
          R"J("cap_usd": {"type": "number", "description": "per-key cap in US dollars (default 200; more only with owner_override)"})J",
          R"J("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})J", kLedgerProp},
         R"J(["args", "key_from"])J");
-    static const std::string removeParams = obj({kLabelArgs, kLedgerProp}, R"J(["args"])J");
+    static const std::string removeParams = obj(
+        {kLabelArgs, R"J("confirm_delete": {"type": "boolean", "description": "remove an entry from an older version although its key is deleted for every ring on this computer"})J",
+         kLedgerProp},
+        R"J(["args"])J");
     static const std::string capsParams = obj(
         {kLabelArgs, R"J("cap_usd": {"type": "number", "description": "new per-key cap in US dollars"})J",
          R"J("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})J",

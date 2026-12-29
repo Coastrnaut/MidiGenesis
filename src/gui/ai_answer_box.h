@@ -56,18 +56,12 @@ public:
     QString privateText() const;  // whether it holds e-mail addresses, file paths or keys; shown above Save, and in the question
     QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
-    void setApplied(bool on) {
-        const bool was = std::exchange(applied_, on);
-        if (on) markUsed();
-        else if (was) giveBackUse();  // MG-5231 FR-017: what was applied isn't stored after all, so it is offered again
-    }
+    void setApplied(bool on);
     bool applied() const { return applied_; }
-    void setKeptInSong(bool on) {  // its edit is a kept candidate of the song
-        keptInSong_ = on;
-        if (on) markUsed();
-    }
+    void setKeptInSong(bool on);  // its edit is a kept candidate of the song
     // The song itself is only in memory (the new-song window): neither applied nor kept in it makes the answer safe.
     void setSongInMemory(bool on) { songInMemory_ = on; }
+    void songStored();  // MG-4803: the song in memory that this answer was applied to has its folder now
     // The draft line of the open song that holds the song of this answer ("" when none does); said in whereText.
     void setDraftLine(const QString& line);
     static QStringList checkNotes(const ai::UnusedAnswer& answer);  // MG-5293: refused by a safety check, or a server's raw reply
@@ -78,6 +72,8 @@ public:
     bool save();  // asks for a place and writes the bytes; false when nothing was written
     // Whether the answer may be dropped now; asks the person when it would be lost. Closing leaves a kept candidate in the song.
     bool mayDrop(Leave how);
+    // MG-4803: the answer that mayDrop let go is gone now. Until then it is still here, so the record doesn't call it dropped.
+    void letGo();
 
     void setQuestionRunner(QuestionRunner runner) { questionRunner_ = std::move(runner); }
     void setDropRunner(DropRunner runner) { dropRunner_ = std::move(runner); }
@@ -87,6 +83,8 @@ signals:
     void aboutToAsk();                 // MG-5292: the question whether the answer may be lost comes next; its tab comes to the front
     void said(const QString& status);  // what Copy and Delete did
     void saved(const QString& file);   // save() wrote it
+    // MG-4803: once per answer: it is safe now, or the person let it go. `way` is one of ai::apiroute's (in_song, file, ...).
+    void kept(const std::string& callId, const std::string& way);
 
 private:
     void updateWhere();
@@ -100,6 +98,8 @@ public:
     bool takeForUse();
     void giveBackUse();  // applying or keeping failed after takeForUse: the mark is taken back
 private:
+    void tellKept(const char* way);
+    bool toldKept_ = false, mayGo_ = false;  // mayGo_: the person agreed to lose it, or nobody needs to be asked
     void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 

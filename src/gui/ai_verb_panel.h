@@ -65,6 +65,7 @@ public:
     // Whether the window may close now. A paid answer that nothing holds is asked about. While a paid request runs the
     // person chooses: stop it (then false until readyToClose) or keep the window open (false).
     bool mayLoseReply();
+    void answersLetGo();  // MG-4803: the window does close now, so what mayLoseReply let go is gone
     using StopQuestionRunner = std::function<bool(const QString& question)>;  // true = stop the request; empty: a message box
     void setStopQuestionRunner(StopQuestionRunner runner) { stopQuestion_ = std::move(runner); }
     bool closesWhenStopped() const { return closeWhenStopped_; }
@@ -174,6 +175,8 @@ private:
     bool songStored_ = true;  // ruling 450
     std::string branch_;
     std::shared_ptr<VerbTransport> transport_;
+    std::shared_ptr<VerbTransport> sentBy_, answeredBy_;  // MG-4803: of the last send, and of the answer in the box
+    bool songInMemory_ = false;
     std::function<QString()> beforeWrite_;
     ai::verbs::VerbInput input_;
     ai::verbs::VerbScope selection_;

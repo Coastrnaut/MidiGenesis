@@ -41,7 +41,7 @@ bool runMayWait(const Error& e) {
 RunSendGate::RunSendGate(StatusReader stored, std::function<void()> onChange, std::function<void()> onRefused)
     : stored_(std::move(stored)), onChange_(std::move(onChange)), onRefused_(std::move(onRefused)) {}
 
-Status RunSendGate::pass(bool send, bool wait) {
+Status RunSendGate::pass(bool send, bool wait, bool saveHolds) {
     constexpr auto kLookAgain = std::chrono::milliseconds(500);  // a stored pause may be lifted without resume() here
     bool told = false;
     std::unique_lock lock(m_);
@@ -64,8 +64,8 @@ Status RunSendGate::pass(bool send, bool wait) {
                 tell(onRefused_);
                 return st;
             }
-            hold = !st.ok() || paused_;
             forSave_ = !st.ok() && st.error().code == kRunWaitsForSaveCode;
+            hold = paused_ || (!st.ok() && (saveHolds || !forSave_));
         }
         if (!hold) {
             if (send) ++inFlight_;

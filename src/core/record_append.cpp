@@ -22,7 +22,10 @@ bool waitForLock(platform::NamedProcessLock& lock, std::chrono::milliseconds lim
 std::string recordLockName(const std::filesystem::path& file) {
     std::error_code ec;
     const auto full = std::filesystem::weakly_canonical(std::filesystem::absolute(file, ec), ec);
-    std::string name = pathToUtf8(ec ? file : full);
+    // Another program may be replacing the file at this moment, and then it can't be asked: its folder and its name are the same one name.
+    std::error_code moved;
+    const auto parts = ec ? std::filesystem::weakly_canonical(std::filesystem::absolute(file, moved).parent_path(), moved) / file.filename() : full;
+    std::string name = pathToUtf8(ec && moved ? file : parts);
     for (char& c : name)
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     return "mg-record-" + sha256Hex(name).substr(0, 24);

@@ -1005,8 +1005,10 @@ R cmdSongCreate(Invocation& inv) {
             if (auto s = saveRec(rec["reached"].asString()); !s.ok()) return R(s.error());
         noteRun();
         auto committed = ws::compilePlan(bridge.value(), req);
-        if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
-        rec["revision"] = committed->revision.str();
+        // MG-4871: "nothing changed" says that a call before made this song and stopped before its record was saved.
+        const bool madeBefore = !committed.ok() && committed.error().code == "ws.bridge.noop";
+        if (!committed.ok() && !madeBefore) return mapped(committed.error(), "studio.song.plan");
+        rec["revision"] = madeBefore ? bridge->head().revision.id.str() : committed->revision.str();
         gen::addEngineSwaps(rec, swaps);  // MG-4278: kept with the flow, so later calls say the same
         if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());

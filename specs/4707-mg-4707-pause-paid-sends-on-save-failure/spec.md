@@ -201,7 +201,9 @@ playing music that cannot be approved, misleads the person.
   this run waits. It goes on by itself once a save succeeds (Edit > Retry save); Cancel ends the run with nothing more sent.", owner wording,
   draft). When a save fails because the folder can't be written (`ws.store.permission`), or the song is open read-only,
   the run ends with the reason: "The song folder can't be written any more, so the run has ended. Nothing more was
-  sent." No request that has left is sent again. Test for Cancel: `TestComposerSession::cancelWhileTheRunWaitsForASave`. Given a paused send outside a composer run and a later successful save, When no new action is taken,
+  sent." No request that has left is sent again. Test for Cancel: `TestComposerSession::cancelWhileTheRunWaitsForASave`. A lock set during the run whose save fails
+  counts as a failed save too: the run's next request waits. Work of the run that sends nothing doesn't wait: when no request is left, the run ends
+  and says that its changes are not saved (`TestRunControlsStopSends::lockThatCannotBeStored`). Given a paused send outside a composer run and a later successful save, When no new action is taken,
   Then the provider counts zero requests. Planted-fault test: a retry-on-recovery hook turns this case red; treating
   read-only as "wait" again keeps a read-only run waiting (red).
 
@@ -213,6 +215,10 @@ playing music that cannot be approved, misleads the person.
     Open...)." (owner wording, draft). Test that the three steps work: `TestJourneyFollowups::wayOutOfNoFolderWorks`.
   - Check status and a batch are held too (ruling 496, 2026-12-28): they follow ruling 369 without an exception. Tests:
     `TestProviderStudio::noFolderRealCheckSendsNothing`, `TestBatchControl::batchWithoutAFolderSendsNothing`.
+  - Only new requests are held (ruling 513). A batch that is already with the provider, also one that an earlier version sent, is reached from its
+    own song: after a restart the person opens that song and collects or stops the batch. The folder rule never holds Collect or Stop. Tests:
+    `TestBatchResume::batchSentBeforeIsReachedWithoutAFolder`, `TestMg4353Revoke::openBatchStaysReachable`; their rows without a folder are a
+    guard, no way that a person can take.
   - Compose with Claude is not held, because its plan has a stored place of its own (clarification of 2026-12-27).
   - The new-song window is not held either (ruling 488, 2026-12-28). It opens only while no song is open, and its answer is kept in the data
     folder beside the songs. Before anything is sent it asks two things: whether saving works, and whether that place can be written. Ruling 488
@@ -242,6 +248,9 @@ playing music that cannot be approved, misleads the person.
   a counting fake provider, When the person starts a composer session with a provider (or uses any FR-001/FR-002/FR-008
   door), Then the fake counts zero requests and the pause reason is shown. Planted-fault test: letting a read-only song go on as if saving worked turns the
   read-only case of `test_composer_session` red (one request seen).
+  A Resume of an interrupted run is refused in the same way, also while saving fails, before any question. The person reads that the answers
+  the run already has stay in the song and are not asked for again, and how to go on. Test: `TestMg4765ResumeModel::resumeWaitsForASong`. A damaged song (MG-4049) is read-only too; then the damage is named
+  first, with the backup and the recovery copy as ways on. Test: `TestMg4783CrashSaysSent::resumeInADamagedSong`.
   MG-4650 also refuses paid requests of a read-only song. Where both would speak, the person reads MG-4650's sentence (`budget.song_read_only`),
   because it names the way out. Ruling 489 (2026-12-28) lets three things go in a read-only song: Check status, the connection test, and a
   request that isn't paid. The composer session, Compose and the AI song flow still wait there, also with a model on this computer,

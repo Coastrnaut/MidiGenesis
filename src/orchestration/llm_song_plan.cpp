@@ -1596,6 +1596,11 @@ Result<std::optional<PlanProvenance>> SongSessionPlanner::provenanceOf(std::stri
     return std::optional<PlanProvenance>();
 }
 
+std::string storedUnreadCode(const Error& e) {
+    const auto from = e.message.rfind('('), to = e.message.rfind(')');
+    return from == std::string::npos || to == std::string::npos || to < from ? e.code : e.message.substr(from + 1, to - from - 1);
+}
+
 Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
                                                        DurableSessionConfig config, SessionService& sessions, const TaskActor& actor) {
     auto found = attempt(attemptId);

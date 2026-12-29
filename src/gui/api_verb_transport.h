@@ -8,6 +8,7 @@
 #include <QWidget>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -48,6 +49,7 @@ public:
     VerbSendResult send(const ai::verbs::VerbRequest& prepared) override;
     void cancel() override;
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
+    void answerKept(const std::string& callRecordId, const std::string& way) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
     std::vector<ai::apiroute::UnusedAnswer> keptAnswers(const std::string& projectId) const override;  // MG-5231
     void setSongTitle(const std::string& title) override;
@@ -66,6 +68,7 @@ private:
     ModelHeld modelHeld_;
     mutable std::mutex m_;
     std::string projectId_;
+    std::map<std::string, std::string> sentFor_;  // MG-4803: call record id -> the key of the song it was sent for
     std::string songTitle_;  // MG-4776
     bool songStored_ = true;  // ruling 450
 };

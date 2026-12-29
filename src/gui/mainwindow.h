@@ -59,6 +59,9 @@ class QTimer;
 class QProgressDialog;
 class QElapsedTimer;
 
+namespace mg::ai::apiroute {
+struct OpenCallsRead;
+}
 namespace mg::qt {
 struct SettingsDamage;
 }
@@ -193,11 +196,13 @@ public:
     // MG-4716: shows the open (uncertain) Claude API calls of the song with this project id in one box, after the song has
     // opened; reads only, sends and writes nothing. Returns the number of open calls; openApiCallCount() keeps the last one
     // for MG-4666's indicator.
+    // MG-4803: also names the answers of the song that were not kept, and marks them as told once the person closed the box.
     std::size_t showOpenApiCalls(const std::string& projectId);
     // MG-5231: after showOpenApiCalls: finds the song's stored answers that weren't used; reads only.
     void offerUnusedApiAnswers(const std::string& projectId);
     // The person deleted the records of this song's AI exchanges (Tools > Transcripts): its title and stored answers go too.
     void songAiExchangesDeleted(const std::string& projectId);
+    void showNewSongAnswersNotKept();  // MG-4803: the answers not kept of calls made while the song had no folder; at the studio's start and for the New song with AI window
     std::size_t openApiCallCount() const { return openApiCalls_; }
     // MG-5231: the stored answers of this song's earlier Claude API requests that weren't used, as the last opening found them
     // (newest first); the newest is put back into every AI verbs panel, and the status line names them. Reads only.
@@ -496,6 +501,8 @@ private:
     std::size_t openApiCalls_ = 0;  // MG-4716
     std::vector<ai::apiroute::UnusedAnswer> unusedApiAnswers_;  // MG-5231
     QString openCallsStatus_;       // T075: the open-calls text added to the status line in a window that asks no questions
+    void addToStatus(const QString& add);  // after the message already there
+    void answersTold(const ai::apiroute::OpenCallsRead& read);  // MG-4803
     std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;

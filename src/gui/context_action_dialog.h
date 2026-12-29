@@ -124,6 +124,7 @@ private:
     void openApprovals();
     void showAnswers();  // MG-4448: the box with the unstored answers, or none; Create and Preview again are off meanwhile
     QString waitingText(int n) const;
+    QString refusedText() const;
     void saveAnswerToFile();
     void answersGone();  // stored or discarded: the window can ask again
     FileChooser fileChooser_;

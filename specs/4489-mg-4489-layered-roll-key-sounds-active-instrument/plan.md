@@ -19,7 +19,7 @@ layered roll editor; the single-track strip keeps asking the single-track roll. 
 
 **Storage**: none (a key sound is never stored)
 
-**Testing**: QtTest in mg_qt_tests (tests/gui), offscreen (`QT_QPA_PLATFORM=offscreen`), through MainWindow and its studio shell
+**Testing**: QtTest in mg_studio_tests (tests/gui), offscreen (`QT_QPA_PLATFORM=offscreen`), through MainWindow and its studio shell
 
 **Target Platform**: Windows x64 of record; Linux and macOS build the same
 

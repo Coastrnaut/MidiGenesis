@@ -132,6 +132,22 @@ Outcome runSession(const QString& root, SecretStatus keyring, bool plant) {
 class TestKeyCustodyRecovery : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4683: before a ring key is stored the store is asked; only "not found" means that the label is free.
+    void onlyNotFoundMeansNothingIsStored() {
+        const auto ask = [](SecretStatus s) {
+            const auto backend = std::make_shared<FixedKeyring>(s);
+            const SecretServiceCredentialStore service(backend);
+            const KeychainCredentialStore keychain(backend);
+            // MG-4741: in a test run a store answers only for a name below MidiGenesis/test/; any other is "nothing stored".
+            const QString target = QStringLiteral("MidiGenesis/test/cap0014");
+            const auto a = service.holds(target), b = keychain.holds(target);
+            if (a.ok() != b.ok()) return -2;
+            return a.ok() ? (a.value() && b.value() ? 1 : 0) : -1;
+        };
+        QCOMPARE(ask(SecretStatus::Ok), 1);
+        QCOMPARE(ask(SecretStatus::NotFound), 0);
+        for (const auto s : {SecretStatus::Unavailable, SecretStatus::Locked, SecretStatus::Failed}) QCOMPARE(ask(s), -1);
+    }
     void initTestCase() { qInstallMessageHandler(captureMessages); }
     void cleanupTestCase() { qInstallMessageHandler(nullptr); }
 
@@ -141,7 +157,7 @@ private slots:
         const auto o = runSession(dir.path(), SecretStatus::Unavailable, false);
         QVERIFY(!o.result.connected);
         QCOMPARE(o.result.error.kind, ConnectErrorKind::StoreFailed);
-        QCOMPARE(o.keyringStores, 1);
+        QCOMPARE(o.keyringStores, 0);  // MG-4855: a keyring that can't say what it holds is not written to
         const auto offers = connectRecoveryOffers(o.result.error);
         QCOMPARE(offers.size(), std::size_t(2));
         QCOMPARE(recoveryOfferName(offers[0]), std::string("work_offline"));

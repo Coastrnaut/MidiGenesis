@@ -2,10 +2,13 @@
 // key is written.
 #include "midigenesis/qt/ai_account.h"
 
+#include <QDateTime>
 #include <QUrl>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/qt/auditstore.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/lmstudio_log.h"
 #include "midigenesis/qt/localserver.h"
@@ -18,6 +21,8 @@ QString keyStateText(KeyState s) {
         case KeyState::None: return QStringLiteral("No Claude key is stored. Claude stays off until you add one.");
         case KeyState::Stored: return keyStoreWords(QStringLiteral("A Claude key is stored in Windows Credential Manager. It is never shown."));
         case KeyState::Invalid: return QStringLiteral("The stored value is not a usable Claude key and is never sent. Replace or remove it.");
+        case KeyState::Unreadable:
+            return QStringLiteral("This computer's key store can't be read right now, so MidiGenesis can't tell whether a Claude key is stored. No stored key is used until the key store can be read. Unlock the key store if it is locked, and try again.");
     }
     return {};
 }
@@ -28,6 +33,7 @@ AiAccountService::AiAccountService(std::shared_ptr<CredentialStore> store, QStri
 KeyState AiAccountService::keyState() const {
     const auto v = readClaudeKey(*store_, target_);
     if (v.ok()) return KeyState::Stored;
+    if (v.error().code == kKeyStoreUnreadableCode) return KeyState::Unreadable;
     return v.error().code == "cred.none" ? KeyState::None : KeyState::Invalid;
 }
 
@@ -38,9 +44,50 @@ Result<bool> AiAccountService::replaceKey(const QString& key) {
 }
 
 KeyTestResult AiAccountService::testKey(const KeyTester& tester) const {
+    KeyTestResult r = checkStoredKey(tester);
+    recordKeyCheck(r);
+    return r;
+}
+
+std::vector<KeyCheckEntry> AiAccountService::keyCheckEntries() const {
+    std::lock_guard<std::mutex> lock(checksMutex_);
+    return checks_;
+}
+
+void AiAccountService::setKeyCheckAudit(std::shared_ptr<AuditStore> store, bool encrypt) {
+    std::lock_guard<std::mutex> lock(checksMutex_);
+    checkAudit_ = std::move(store);
+    encryptCheckAudit_ = encrypt;
+}
+
+// MG-1367 AC-3: the time, the provider kind, the code and the HTTP status; the key and the message are left out.
+void AiAccountService::recordKeyCheck(const KeyTestResult& result) const {
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    KeyCheckEntry entry{now.toString(Qt::ISODateWithMs), QStringLiteral("claude"), result.code, result.httpStatus, false};
+    std::lock_guard<std::mutex> lock(checksMutex_);
+    if (checkAudit_) {
+        mg::ai::SessionAudit audit;
+        audit.sessionId = "key-check-" + now.toString(QStringLiteral("yyyyMMdd'T'HHmmsszzz'Z'")).toStdString();
+        audit.createdUtc = entry.utc.toStdString();
+        mg::ai::AuditRecord record;
+        record.seq = 1;
+        record.provider = record.providerKind = entry.providerKind.toStdString();
+        if (!result.ok) record.failureCode = entry.code.toStdString();
+        record.failureStatus = entry.httpStatus;
+        audit.records.push_back(std::move(record));
+        const auto written = checkAudit_->save(audit, encryptCheckAudit_);
+        entry.saved = written.ok() && written.value();
+    }
+    if (checks_.size() == kMaxKeyCheckEntries) checks_.erase(checks_.begin());
+    checks_.push_back(std::move(entry));
+}
+
+KeyTestResult AiAccountService::checkStoredKey(const KeyTester& tester) const {
     const auto v = readClaudeKey(*store_, target_);
     if (!v.ok() && v.error().code == "cred.none")
         return {false, QStringLiteral("key.missing"), QStringLiteral("No Claude key is stored; add one first.")};
+    if (!v.ok() && v.error().code == kKeyStoreUnreadableCode)
+        return {false, QStringLiteral("key.unreadable"), keyStateText(KeyState::Unreadable)};
     if (!v.ok())
         return {false, QStringLiteral("key.invalid_format"),
                 QStringLiteral("The stored key is not usable (%1); nothing was sent. Replace or remove it.").arg(QString::fromStdString(v.error().message))};
@@ -59,23 +106,25 @@ Result<bool> AiAccountService::removeKey() {
     if (!r.ok() && r.error().code == mg::ai::kCredentialRefusedCode) return r;  // MG-4741: a refused read looked like "no key"
     if (store_->read(target_).has_value())
         return Result<bool>::fail("cred.remove_failed", keyStoreWords(QStringLiteral("the stored key is still present after the delete; remove it in Windows Credential Manager")).toStdString());
-    if (!r.ok() && had) return Result<bool>::fail("cred.remove_failed", r.error().message);
+    if (!r.ok()) return Result<bool>::fail("cred.remove_failed", r.error().message);  // MG-4823: also when a locked store cannot be read
     return had;
 }
 
-ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, bool* tokenDeleted) {
-    bool deleted = false;
+ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, TokenRemoval* token) {
+    TokenRemoval outcome = TokenRemoval::None;
     if (!s.localEndpoint.trimmed().isEmpty()) {
         const QString target = compatibleTokenTarget(s.localEndpoint.trimmed());
         const bool had = store_->read(target).has_value();
-        (void)store_->remove(target);
-        deleted = had && !store_->read(target).has_value();
+        const auto removed = store_->remove(target);
+        if (!removed.ok() || store_->read(target).has_value()) outcome = TokenRemoval::StillStored;
+        else if (had || removed.value()) outcome = TokenRemoval::Deleted;
     }
+    if (token) *token = outcome;
     if (s.provider == ProviderChoice::LocalCompatible) s.provider = ProviderChoice::Offline;
+    if (outcome == TokenRemoval::StillStored) return s;
     s.localEndpoint.clear();
     s.localModel.clear();
     s.local = LocalModelSettings{};
-    if (tokenDeleted) *tokenDeleted = deleted;
     return s;
 }
 

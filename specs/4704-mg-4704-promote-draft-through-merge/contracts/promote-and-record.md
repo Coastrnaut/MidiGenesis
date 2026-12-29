@@ -13,6 +13,7 @@
 | another finding or another draft version than the person was shown | held again (`ws.merge.semantic`), nothing stored |
 | main unmoved | one version equal to the draft, two parents, decision Promote (unchanged); musical findings hold it as for a moved main (`ws.merge.semantic`, T018) |
 | any case that stores | the version and the session's promotion record in one step (FR-009) |
+| main changed since the person's window read it | refused with `ws.service.stale` (as before this feature); nothing is stored |
 | main moved, nothing left out | one merged version, two parents, decision Promote (unchanged) |
 | main moved, parts left out | **one version, one parent (partial), decision Promote; the line names the left-out parts** (owner wording) |
 

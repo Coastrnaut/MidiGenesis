@@ -284,7 +284,7 @@ MG_TEST_MAIN(factory_held_check) {
         check(r.state == "done" && !fs::exists(d.lock()), "E1 the runner's lock is gone after the run" + told(r));
     }
 
-    if (kHoldsBlock) {  // L1: the record is held for too long; the next Start finds the paid song
+    if constexpr (kHoldsBlock) {  // L1: the record is held for too long; the next Start finds the paid song
         Drill d(root, "long-record", 3);
         d.during = [&](int n) {
             if (n == 1 && d.allSends() == 1) d.hold(d.record(1), Shares::ReadWrite, 5000ms);
@@ -391,7 +391,7 @@ MG_TEST_MAIN(factory_held_check) {
         check(!other.empty() && d.allSends() == 0 && r.code == "factory.runner_superseded", "M2 the booked song isn't started" + told(r));
         check(has(get(d.lock()), other), "M2 the other runner's lock stays");
     }
-    if (kHoldsBlock)  // M3: a booked song finds the lock unreadable; meanwhile the person or another song decides otherwise
+    if constexpr (kHoldsBlock)  // M3: a booked song finds the lock unreadable; meanwhile the person or another song decides otherwise
         for (const std::string what : {"nothing", "offline", "stop", "usage", "other-song"}) {
             Drill d(root, "last-look-" + what, 2);
             const int jobs = what == "other-song" ? 2 : 1;
@@ -480,7 +480,7 @@ MG_TEST_MAIN(factory_held_check) {
         check(d.sent(2) == 0 && r.sends == 1 && d.state(2) == "refused", "B2 the booked song doesn't start after that" + told(r));
         check(has(r.message, "Song 2 was not sent.") && has(r.message, "factory rerun --cell 2"), "B2 the text names the song" + told(r));
     }
-    if (kHoldsBlock) {  // N1: the log is held from the moment at which the run's files are checked: no song is left out silently
+    if constexpr (kHoldsBlock) {  // N1: the log is held from the moment at which the run's files are checked: no song is left out silently
         Drill d(root, "log-at-start", 3);
         d.more = [](RunOptions& o) { o.onlyCell = 1; };
         const RunResult first = d.go();
@@ -498,7 +498,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult again = d.go();
         check(again.state == "done" && d.eachOnce(), "N1 the next Start makes the other songs" + told(again));
     }
-    if (kHoldsBlock) {  // G1: nobody can read the log when the next songs are due
+    if constexpr (kHoldsBlock) {  // G1: nobody can read the log when the next songs are due
         Drill d(root, "log-unreadable", 3);
         d.during = [&](int n) {
             if (n == 1) std::this_thread::sleep_for(50ms), d.hold(d.run / "events.log", Shares::Nothing, 7000ms);
@@ -552,7 +552,7 @@ MG_TEST_MAIN(factory_held_check) {
         for (int n = 1; n <= 4; ++n) check(d.sent(n) + e.sent(n) == 1, "M4 song " + std::to_string(n) + " is sent once by both together" + told(second));
         check(has(statusAfterFirst, "running"), "M7 the status stays the second runner's: " + statusAfterFirst);
     }
-    if (kHoldsBlock) {  // M7: the removal at the end waits for a hold, and meanwhile the lock gets another owner
+    if constexpr (kHoldsBlock) {  // M7: the removal at the end waits for a hold, and meanwhile the lock gets another owner
         const fs::path run = root / "release";
         fs::create_directories(run);
         const std::string mine = takeAs(run, kT0);
@@ -592,7 +592,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go(2);
         check(r.code == "factory.lock_held" && d.sent(3) == 0, "M6 the clock set back: no song without a renewal, and an end" + told(r));
     }
-    if (kHoldsBlock) {  // W1: a longer wait is told once, and its end too
+    if constexpr (kHoldsBlock) {  // W1: a longer wait is told once, and its end too
         Drill d(root, "told", 2);
         d.during = [&](int n) {
             if (n != 1) return;
@@ -603,7 +603,7 @@ MG_TEST_MAIN(factory_held_check) {
         check(r.state == "done" && d.eachOnce() && d.saidOnce("No song starts until"), "W1 the wait is told once" + told(r));
         check(d.waiting.size() == 2 && has(d.waiting[0], d.lock().string()) && d.waiting[1].empty(), "W1 the window hears of the wait and of its end");
     }
-    if (kHoldsBlock) {  // C1: the approval can't be read
+    if constexpr (kHoldsBlock) {  // C1: the approval can't be read
         Drill d(root, "approval", 2);
         d.usagePercent = 10;
         d.during = [&](int n) {
@@ -617,7 +617,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult again = d.go();
         check(again.state == "done" && d.eachOnce(), "C1 the next Start goes on without a new approval" + told(again));
     }
-    if (kHoldsBlock) {  // C2: the approval is held when a booked song is about to start, and free again soon after
+    if constexpr (kHoldsBlock) {  // C2: the approval is held when a booked song is about to start, and free again soon after
         Drill d(root, "approval-booked", 2);
         d.usagePercent = 10;
         d.booked = [&](int n) {
@@ -628,7 +628,7 @@ MG_TEST_MAIN(factory_held_check) {
               "C2 a held approval ends the run with the true reason" + told(r));
         check(has(r.message, "Song 1 was not sent.") && has(r.message, "factory rerun --cell 1"), "C2 the text names the song" + told(r));
     }
-    if (kHoldsBlock) {  // M8: a hold while the run waits for the usage reset
+    if constexpr (kHoldsBlock) {  // M8: a hold while the run waits for the usage reset
         Drill d(root, "reset", 2);
         d.usagePercent = 95;
         std::atomic<int> readings{0};
@@ -709,7 +709,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go();
         check(r.state == "done" && d.eachOnce() && renewed == kT0 + 600, "T6 after standby the lock is renewed before the next song" + told(r));
     }
-    if (kHoldsBlock) {  // F1: the next try after a failed renewal comes after 5 s, not after the usual pause
+    if constexpr (kHoldsBlock) {  // F1: the next try after a failed renewal comes after 5 s, not after the usual pause
         Drill d(root, "next-try", 1);
         double after = -1;
         d.during = [&](int) {
@@ -727,7 +727,7 @@ MG_TEST_MAIN(factory_held_check) {
         const RunResult r = d.go(1, 10);
         check(r.state == "done" && after >= 0 && after < 6.5, "F1 the next try comes within 5 s: " + std::to_string(after) + " s after the hold" + told(r));
     }
-    if (kHoldsBlock) {  // T7: Stop is obeyed while a song waits for the lock
+    if constexpr (kHoldsBlock) {  // T7: Stop is obeyed while a song waits for the lock
         Drill d(root, "stop", 2);
         auto control = std::make_shared<RunControl>();
         std::thread person;

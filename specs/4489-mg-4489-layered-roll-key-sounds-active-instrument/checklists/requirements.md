@@ -17,7 +17,7 @@
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
@@ -36,3 +36,4 @@
 - 14 items ticked by hand from the outside reader's `closeout/boxes-gate12.md` (read at 6ce317f03b). Open: "All acceptance
   scenarios are defined" (not met: US3 AS3 has no When) and "Feature meets measurable outcomes" (SC-003 waits for the planted
   faults, SC-004 for the run without MG-4519).
+- "All acceptance scenarios are defined" ticked by hand from the outside reader's `closeout/converge-small-g14.md` (read at df291d4928).

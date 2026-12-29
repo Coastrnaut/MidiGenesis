@@ -677,7 +677,7 @@ private slots:
         }
         QCOMPARE(p->calls(), 0);  // SC-001: nothing sent at any opening
         QVERIFY(filesUnder(apiFolder) == before);  // SC-001: every record and journal byte-identical, no file created
-        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked,
+        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked (join of gate 13: its answer is in its file, MG-5231, so MG-4803 doesn't name it as not kept),
         // the killed call still held; a window that asks no questions shows only the count of calls with no known outcome, after
         // the message already in its status line, and no box.
         {
@@ -898,8 +898,11 @@ private slots:
         QVERIFY(w.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Paused")).ok());
         QTest::qWait(200);
         QCOMPARE(linesIn(d.filePath("sends.txt")), 1);
-        QCOMPARE(w.unusedApiAnswers().size(), std::size_t(1));
-        QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().text), QStringLiteral("CHART after the folder came back"));
+        QString files;
+        for (const auto& [name, bytes] : before) files += QStringLiteral(" | ") + name;
+        QVERIFY2(w.unusedApiAnswers().size() == 1,
+                 qPrintable(QString::fromStdString(w.verbApiProjectId()) + QStringLiteral(" | ") + w.statusBar()->currentMessage() + files));
+        QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().text), QString::fromStdString(fixture("replies/create_valid.txt")));
         QCOMPARE(QByteArray::fromStdString(toJson(w.document()->comp()).dump()), song);
         QVERIFY(filesUnder(apiFolder) == before);  // nothing older is written back
         w.close();
@@ -952,7 +955,7 @@ private slots:
         QVERIFY2(w.statusBar()->currentMessage().contains(why), qPrintable(w.statusBar()->currentMessage()));
         QCOMPARE(w.providerStudio()->checkStatus(), ProviderStudio::Outcome::Failed);
         QVERIFY2(w.providerStudio()->lastCheckText().contains(why), qPrintable(w.providerStudio()->lastCheckText()));
-        auto p = std::make_shared<CountedScript>(sends, ai::localCompatibleCapabilities(false), "CHART after the folder came back");
+        auto p = std::make_shared<CountedScript>(sends, ai::localCompatibleCapabilities(false), fixture("replies/create_valid.txt"));
         AiVerbPanel panel(*doc.workspaceService(), "main");
         panel.setTransport(std::make_shared<ApiRouteVerbTransport>(route(p, d.filePath("claude-api")), [&](const ar::Preview&, const QString&) { ++asked; return true; }));
         panel.setVerb(v::Verb::Create);

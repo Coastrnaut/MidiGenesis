@@ -33,6 +33,7 @@
 #include "ai_verb_transport.h"
 #include "claude_cli_test_util.h"
 #include "cli_route_settings_panel.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/factory.h"
@@ -45,6 +46,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/studioprefs.h"
+#include "midigenesis/workspace/batch_store.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/consent_withdrawals.h"
 #include "midigenesis/workspace/service.h"
@@ -409,7 +411,7 @@ struct OpenBatch {
     ConsentScope yes = ConsentScope::Session;
     int asked = 0;
 
-    OpenBatch() {
+    explicit OpenBatch(bool folder = true) {
         MainWindow::Options o;
         o.settingsFile = d.filePath("settings.ini");
         o.journalPath = d.filePath("recovery.mgj");
@@ -419,6 +421,7 @@ struct OpenBatch {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg4353-memory";
         w = std::make_unique<MainWindow>(o);
+        if (folder && !w->openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Song")).ok()) qFatal("no song folder");  // MG-4707, ruling 369
         studio = w->providerStudio();
         studio->setConsentPrompter([this](const qt::ConsentRequest&) {
             ++asked;
@@ -435,7 +438,7 @@ struct OpenBatch {
     static QByteArray reply() {
         return R"({"id":"m","type":"message","role":"assistant","model":"test-model","content":[{"type":"text","text":"OK"}],"stop_reason":"end_turn","usage":{"input_tokens":1000,"output_tokens":100}})";
     }
-    void send() {
+    void ready() {
         auto* m = w->models();
         m->setProvider(qt::ProviderChoice::Claude);
         QVERIFY(m->setProviderModel("test-model"));
@@ -443,6 +446,10 @@ struct OpenBatch {
         m->setNetworkMode(qt::NetworkMode::LocalOnly);
         QVERIFY(m->saveApiKey("test-key-not-real-0000-revoke"));
         QVERIFY(studio->setPrices("test-model", "3", "15", "USD"));
+    }
+    void send() {
+        ready();
+        auto* m = w->models();
         server.body = reply();
         QCOMPARE(studio->checkStatus(), ProviderStudio::Outcome::Done);
         m->setBatchOptIn(true);
@@ -452,6 +459,37 @@ struct OpenBatch {
         const QString sent = press("studioBatchSend");
         QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
         QVERIFY(button("studioBatchCollect")->isEnabled() && button("studioBatchStop")->isEnabled());
+        asked = 0;
+    }
+    // A batch that an earlier program sent, while the open song has no folder: a guard, no way of a person, who opens the batch's own song.
+    // MG-4707, rulings 369 and 513: the folder rule holds a new request, never Collect or Stop. Asked once here (it isn't finished yet), which gives the consent that is revoked.
+    void sentBefore() {
+        ready();
+        ai::BatchRecord r;
+        r.key = std::string(32, 'd');
+        r.created = "2026-12-21T10:00:00Z";
+        r.state = ai::BatchState::Submitted;
+        r.batchId = "msgbatch_W1";
+        r.destination = address().toStdString();
+        r.model = "test-model";
+        ai::BatchRequestRecord q;
+        q.name = "status-check";
+        q.fingerprint = std::string(64, 'a');
+        q.inputTokens = 200;
+        q.outputTokens = 8;
+        q.cost = q.uncached = {true, 0.00072, "USD", {}};
+        r.requests = {q};
+        const QString other = d.filePath("other.mgworkspace");
+        QVERIFY(ws::BatchStore(std::filesystem::path(other.toStdU16String()), true).add(r).ok());
+        studio->setSongFolder(other, false);
+        studio->setSongFolder({}, false);
+        QVERIFY(w->document()->workspaceFolder().isEmpty());
+        QCOMPARE(studio->checkStatus(), ProviderStudio::Outcome::Failed);
+        QCOMPARE(int(server.connections), 0);
+        server.body = R"({"id":"msgbatch_W1","type":"message_batch","processing_status":"in_progress","results_url":null})";
+        const QString said = press("studioBatchCollect");
+        QVERIFY2(said.contains("is still open"), qPrintable(said));
+        QCOMPARE(asked, 1);
         asked = 0;
     }
     void answersAreThere() {
@@ -954,14 +992,18 @@ void TestMg4353Revoke::countsGoOn() {
 void TestMg4353Revoke::openBatchStaysReachable_data() {
     QTest::addColumn<QString>("which");
     QTest::addColumn<QString>("button");
+    QTest::addColumn<bool>("folder");
     for (const char* which : {"studioRevokeAll", "studioRevoke"})
-        for (const char* button : {"studioBatchCollect", "studioBatchStop"}) QTest::addRow("%s, %s", which, button) << QString(which) << QString(button);
+        for (const char* button : {"studioBatchCollect", "studioBatchStop"})
+            for (const bool folder : {false, true})
+                QTest::addRow("%s, %s, %s", which, button, folder ? "in its song" : "the open song has no folder") << QString(which) << QString(button) << folder;
 }
 void TestMg4353Revoke::openBatchStaysReachable() {
     QFETCH(QString, which);
     QFETCH(QString, button);
-    OpenBatch b;
-    b.send();
+    QFETCH(bool, folder);
+    OpenBatch b(folder);
+    folder ? b.send() : b.sentBefore();
     if (QTest::currentTestFailed()) return;
     b.studio->findChild<QPushButton*>(which)->click();
     const QString said = b.studio->revokedText();

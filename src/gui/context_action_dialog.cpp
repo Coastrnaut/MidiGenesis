@@ -441,6 +441,11 @@ void ContextActionDialog::showUnfinished() {
     approvals_->setEnabled(true);
 }
 
+QString ContextActionDialog::refusedText() const {  // MG-4400: beside an answer that isn't in the song
+    const std::string text = unfinished_->refusedText();
+    return text.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(text);
+}
+
 QString ContextActionDialog::waitingText(int n) const {
     return n == 1 ? tr(" It is only in this window. Store the answer tries again; nothing is sent again.")
                   : tr(" They are only in this window. Store the answer tries again; nothing is sent again.");
@@ -531,9 +536,11 @@ bool ContextActionDialog::mayLoseAnswer() {
     if (box.clickedButton() != discard) return false;
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
-    (void)svc.discardUnstored(*unfinished_);  // an end that can't be written now is recovered when the song is opened again
+    QString said = tr("You discarded the answer. Nothing was sent again. The song has not changed.") + refusedText();
+    if (!svc.discardUnstored(*unfinished_).ok())  // it is recovered when the song is opened again
+        said += tr(" The end of the action isn't recorded yet: %1.").arg(QString::fromStdString(unfinished_->reason));
     answersGone();
-    status_->setText(tr("You discarded the answer. Nothing was sent again. The song has not changed."));
+    status_->setText(said);
     return true;
 }
 
@@ -685,7 +692,7 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
         const int n = static_cast<int>(unfinished_->unstored.size());
         const QString why = QString::fromStdString(unfinished_->unstoredReason);
         status_->setText((n == 1 ? tr("The AI's answer arrived but is not stored in the song: %1.").arg(why)
-                                 : tr("%1 answers of the AI arrived but are not stored in the song: %2.").arg(n).arg(why)) + waitingText(n));
+                                 : tr("%1 answers of the AI arrived but are not stored in the song: %2.").arg(n).arg(why)) + waitingText(n) + refusedText());
         return false;
     }
     if (!v.ok() && unfinished_) {  // MG-4400: stored, so never "Not created", and not to be asked and paid for again

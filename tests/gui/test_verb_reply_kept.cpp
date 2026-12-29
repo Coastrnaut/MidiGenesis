@@ -1344,11 +1344,32 @@ void TestVerbReplyKept::deleteTheReply() {
     QCOMPARE(apiPerson.asked, QStringList{"Delete the text of this reply and its file? The song and the record of the call stay."});
     QCOMPARE(apiPanel.keptReplyText().toStdString(), reply);
     QVERIFY(QFileInfo::exists(apiFile));
+    QCOMPARE(cli::readAll(apiRecord), apiCalls);  // answered No: nothing is written
     apiPerson.yes = true;
     removeApi->click();
     QVERIFY(!apiPanel.hasKeptReply() && removeApi->isHidden());
     QVERIFY(!inAnyFile(api.folder, reply));
-    QCOMPARE(cli::readAll(apiRecord), apiCalls);
+    // MG-4803 (contract answer-line-and-notice.md, "Delete the reply"): the record stays; one line is added that says the person let
+    // the answer go, with no text and no path (ruling 498: its amount stays booked).
+    {
+        const QByteArray after = cli::readAll(apiRecord);
+        QVERIFY2(after.startsWith(apiCalls), after.constData());
+        const QByteArray added = after.mid(apiCalls.size());
+        QVERIFY2(added.count('\n') == 1 && added.endsWith('\n'), added.constData());
+        const auto line = Json::parse(added.trimmed().toStdString());
+        QVERIFY2(line.ok() && line.value().isObject(), added.constData());
+        std::vector<std::string> keys;
+        for (const auto& [k, v] : line.value().asObject()) keys.push_back(k);
+        QCOMPARE(keys, (std::vector<std::string>{"at", "call", "event", "id", "schema", "way"}));
+        QCOMPARE(line.value()["event"].asString(), std::string("answer"));
+        QCOMPARE(line.value()["id"].asString(), std::string("api-call-1"));
+        QCOMPARE(line.value()["way"].asString(), std::string("dropped"));
+        QCOMPARE(line.value()["schema"].asString(), std::string("mg.studio_api_call/1"));
+        QCOMPARE(line.value()["call"].dump(), std::string("1"));
+        const std::string at = line.value()["at"].dump();
+        QVERIFY2(at != "0" && at.find_first_not_of("0123456789") == std::string::npos, at.c_str());
+        QVERIFY(!added.contains(QByteArray::fromStdString(reply)));
+    }
     QCOMPARE(dumpOf(*s.svc), before);
     // MG-4260: without a file (the write failed) the question says that the reply is lost.
     api.route->failNextAnswerWriteForTest();
@@ -2617,8 +2638,9 @@ void TestVerbReplyKept::savingFailsDuringTheApiConsent() {
     });
     ai::verbs::VerbRequest request;
     request.text = "a chart";
+    request.content = ai::SongContent::noSong();
     const VerbSendResult a = transport.send(request);
-    QCOMPARE(asked, 1);
+    QVERIFY2(asked == 1, a.failureText.c_str());
     QVERIFY(!a.ok);
     QCOMPARE(a.failureCode, std::string("persistence.paused"));
     QCOMPARE(api.provider->calls(), 0);

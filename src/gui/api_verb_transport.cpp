@@ -244,6 +244,10 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
         return out;
     }
     const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored, request.lastCheck);
+    if (!o.callRecordId.empty()) {  // MG-4803
+        std::lock_guard<std::mutex> l(m_);
+        sentFor_[o.callRecordId] = ai::apiroute::projectKey(project);
+    }
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.requestLeft = o.requestLeft;
@@ -265,6 +269,20 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
 }
 
 void ApiRouteVerbTransport::cancel() { route_->cancel(); }
+
+void ApiRouteVerbTransport::answerKept(const std::string& callRecordId, const std::string& way) {
+    std::string key;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        const auto sent = sentFor_.find(callRecordId);
+        if (sent == sentFor_.end()) return;
+        key = sent->second;
+    }
+    // A line that can't be written leaves the call to be named at the next opening: once too often, never silently lost.
+    if (!ai::apiroute::recordAnswer(route_->options().folder, key, callRecordId, way).ok()) return;
+    std::lock_guard<std::mutex> l(m_);
+    sentFor_.erase(callRecordId);  // one line per answer: the first way counts
+}
 
 void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     // Beside the call records (FR-014 of MG-3589): one line per verb outcome, names and codes only.

@@ -1036,7 +1036,6 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
-    if (params_.useProvider && !resuming_ && !mayDropAnswer()) return false;  // MG-5292; resumeRun() has asked already
     if (params_.useProvider && doc_)  // MG-4338: before the consent question
         if (const auto no = ai::privateRefusal(doc_->privateMarksSource()())) {
             setRefusal(q(no->message));
@@ -1067,6 +1066,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    // MG-5292: after the refusals that ask nothing, before anything is recorded; resumeRun() has asked already.
+    if (params_.useProvider && !resuming_ && !mayDropAnswer()) return false;
     if (params_.useProvider)
         if (const QString no = placeForAnswers(orch::sessionRoleOrder(cfg)); !no.isEmpty()) {  // MG-4749: before the consent question
             nextAccess_.reset();
@@ -1077,6 +1078,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     setStatus(tr("Starting offline."));
     openSendGate();
     cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
+    cfg.mayStartRole = [gate = sendGate_] { return gate->admitRole().ok(); };
     chooseProvider(cfg);
     // MG-4765: consent refused after all: the run is not finished offline in place of its model.
     if (resuming_ && params_.useProvider && !cfg.provider) {
@@ -2792,11 +2794,26 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                                "can be saved. Nothing was sent.")
                           : tr("Not resumed: %1 changes of the last AI answer are not saved in the song yet. Approve or reject them, or resume when "
                                "the song can be saved. Nothing was sent.").arg(unsavedAnswers()));
-    if (resume_ && resume_->params.useProvider && !mayDropAnswer()) return false;  // MG-5292
+    // MG-4707 FR-007, FR-009: before any question; start() would refuse it too, but not say what becomes of the answers (owner wording, draft).
+    // A damaged song is open read-only too; another window or folder doesn't help then, so the damage is named first (MG-4049).
+    if (const QStringList& damage = doc_->songDamage().problems; resume_->params.useProvider && !damage.isEmpty())
+        return refuse(tr("Not resumed: the song file is damaged (%1), so nothing is stored into it and a new answer could not be saved. You can restore "
+                         "a backup as a new workspace (File > Restore Backup as New Workspace) or save a recovery copy (Edit > Save Recovery Copy). "
+                         "Nothing was sent.").arg(damage.front()));
+    if (resume_->params.useProvider && !doc_->mayStartPaidWork())
+        return refuse(doc_->workspaceReadOnly()
+                          ? tr("Not resumed: this song is open read-only in this window, so a new answer could not be saved. The answers that this run "
+                               "already has stay in the song and are not asked for again. If another window or program has the song open, resume "
+                               "there, or close it there and open the song here again; otherwise open the song from a folder you can write to, then "
+                               "resume. Nothing was sent.")
+                          : tr("Not resumed: saving the song is failing, so a new answer could not be saved. The answers that this run already has "
+                               "stay in the song and are not asked for again. Retry the save (Edit > Retry save, or the save status), then resume. "
+                               "Nothing was sent."));
     if (!info.decisions.empty() && !loopPrompter_)
         return refuse(tr("Not resumed: the song holds no answer to %n turn(s) that were sent; decide each one first.", "", int(info.decisions.size())));
     if (resume_ && resume_->params.useProvider)  // MG-4338: before the person decides about the turns
         if (const auto no = ai::privateRefusal(doc_->privateMarksSource()())) return refuse(q(no->message));
+    if (resume_->params.useProvider && !mayDropAnswer()) return false;  // MG-5292: the first question, after the refusals that ask nothing
     overrideProvider_ = provider;
     overrideModel_ = model;
     const QString otherModel = modelRefusal();  // MG-4765: first, so every later question is about a known model

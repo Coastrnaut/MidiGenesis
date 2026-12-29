@@ -65,7 +65,7 @@ struct MemoryCommit : ClaudeConnectCommitPort {
     Status storeKey(const std::string&) override { return okStatus(); }
     Status recordConsent(const ListedClaudeModel&) override { return okStatus(); }
     Status applyProfile(const ListedClaudeModel&) override { return okStatus(); }
-    void rollback() override {}
+    mg::Status rollback() override { return mg::okStatus(); }
     std::vector<std::string> notices() const override { return extraNotices; }
     std::string pinnedModel() const override { return pin; }
 };

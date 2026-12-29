@@ -90,7 +90,8 @@ and then again. Exactly one run exists; the second press is refused because a ru
 7. **Given** a song that holds neither the mark nor such a record, and either its plan was approved by an earlier version, which did not note every
    run (ruling 502), or it holds changes that a composer session stored after the approval, **When** it is
    opened, **Then** the page says that the song does not say whether the generation has run. "Start generation" asks once more before a run with a
-   model, with No as the default; No starts and sends nothing. A run without a model is not asked about. Test:
+   model, with No as the default; No starts and sends nothing. A run without a model is not asked about. While the composer's session with
+   those changes is still listed, the page is at step 5 instead: it shows the changes, offers no start and claims nothing about the run. Test:
    `TestAiSongFlow::unclearRunIsAskedOnce`, `TestAiSongFlow::olderPlanWithoutATraceIsAskedAbout`.
 
 ### Edge Cases
@@ -118,7 +119,8 @@ and then again. Exactly one run exists; the second press is refused because a ru
   the window says so and says what follows, and the studio tries again when the person chooses File > Compose with AI. Test:
   `TestAiSongFlow::runThatCouldNotBeNotedIsTold`.
 - The command line stores the mark before it makes the song. So a stop in between never leaves a made song that "has not started". The same command
-  with --resume goes on after such a stop. Test: song_flow_check, a failure at each write of the command.
+  with --resume goes on after such a stop, also when the song was already made and only the flow's own record was missing: it takes that song.
+  Test: song_flow_check, a failure at each write of the command.
 - The command line made the song and can't store the mark: the command succeeds, its output says that the song is made and that only this note is
   missing, and the same command with --resume stores it. It makes nothing again and asks no provider. Test: song_flow_check, the same failures.
 - The command line made the song from the approved plan: the studio doesn't offer "Start generation" either.

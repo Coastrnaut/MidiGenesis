@@ -492,7 +492,8 @@ Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_
 
 bool Coordinator::cancelled(const std::string& role, SessionStage stage) {
     // MG-4749: not before the review, which sends nothing and lists what was answered.
-    if (role != kReviewerRole && !cancelRequested_.load() && config_.mayGoOn && !config_.mayGoOn()) cancelRequested_ = true;
+    const auto& mayStart = config_.mayStartRole ? config_.mayStartRole : config_.mayGoOn;
+    if (role != kReviewerRole && !cancelRequested_.load() && mayStart && !mayStart()) cancelRequested_ = true;
     if (!cancelRequested_.load()) return false;
     log_.add(role, sessionStageName(stage), "cancel", "cancelled by the user before " + role);
     return true;

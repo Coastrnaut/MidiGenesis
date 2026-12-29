@@ -10,7 +10,7 @@
 
 - [x] CHK001 Is "earlier change" defined so that changes without a stored draft are clearly outside? [Completeness, Spec §Key Entities, §Edge Cases]
 - [x] CHK002 Is every way in which a resumed run can end covered: finished, cancelled, failed, out of budget, program closed or ended? [Coverage, Spec §FR-002, §FR-003, §FR-005]
-- [ ] CHK003 Is it stated what happens to changes that were already rejected or approved before the resume? [Coverage, Spec §Clarifications, §Edge Cases]
+- [x] CHK003 (`closeout/box-verdicts-g14.md`, outside reader at b8af58b861: spec.md Clarifications line 30 and Edge Cases lines 114-120) Is it stated what happens to changes that were already rejected or approved before the resume? [Coverage, Spec §Clarifications, §Edge Cases]
 
 ## Requirement Clarity
 

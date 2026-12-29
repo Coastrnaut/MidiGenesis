@@ -434,6 +434,7 @@ private slots:
     void rejectThePlanAfterALock();
     void lockDuringARun_data();
     void lockDuringARun();
+    void lockThatCannotBeStored_data();
     void lockThatCannotBeStored();
     void endedByForceAfterALock();
     void childLocksThenWaits();
@@ -451,6 +452,8 @@ private slots:
     void offlineWorkDoesNotReplaceAnEarlierChange();
     void earlierChangesStayWhenStoringFails_data();
     void earlierChangesStayWhenStoringFails();
+    void approvedChangeStaysUntilGivenAgain_data();
+    void approvedChangeStaysUntilGivenAgain();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -1685,10 +1688,26 @@ void TestRunControlsStopSends::lockDuringARun() {
 }
 
 // While the song takes no lock, the changes of the run are not saved without it either, and the text says so. The next save stores both.
+// MG-4707: that failed save also holds the run's next request back, so a run that is not at its last request waits for the save.
+void TestRunControlsStopSends::lockThatCannotBeStored_data() {
+    QTest::addColumn<bool>("lastRequest");
+    QTest::newRow("in the first request") << false;
+    QTest::newRow("in the last request") << true;
+}
 void TestRunControlsStopSends::lockThatCannotBeStored() {
+    QFETCH(bool, lastRequest);
+    int last = 0;
+    {
+        QTemporaryDir d;  // the same run without a lock tells how many requests it sends
+        Studio s(d);
+        QVERIFY(startLockRun(s, 0));
+        ENDS(s);
+        last = s.mock->requests.load();
+        QVERIFY(last > 1);
+    }
     QTemporaryDir d;
     Studio s(d);
-    QVERIFY(startLockRun(s, 1));
+    QVERIFY(startLockRun(s, lastRequest ? last : 1));
     auto* doc = s.w->document();
     QVERIFY(doc->apply("lock", [](Composition& c) { return lockTrack(c, "BASS"); }));
     {
@@ -1696,7 +1715,28 @@ void TestRunControlsStopSends::lockThatCannotBeStored() {
         QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON revisions WHEN NEW.reason NOT LIKE 'composer session%' "
                                          "BEGIN SELECT RAISE(ABORT, 'full'); END")));
     }
+    QString why;
+    QVERIFY(!doc->flushAutosave(&why));  // tried now, so the case does not depend on when the autosave comes
     s.mock->released = true;
+    if (!lastRequest) {
+        QTRY_VERIFY_WITH_TIMEOUT(s.run()->statusText().startsWith(QStringLiteral("Waiting: saving the song is failing")), 30000);
+        QTest::qWait(1500);  // the gate looks again every 0.5 s
+        QVERIFY(s.run()->isRunning());
+        QCOMPARE(s.mock->requests.load(), 1);
+        {
+            OtherProgram other(s.song);
+            QVERIFY(other.run(QStringLiteral("DROP TRIGGER mg4749")));
+        }
+        QVERIFY2(doc->flushAutosave(&why), qPrintable(why));
+        ENDS(s);
+        QCOMPARE(s.mock->requests.load(), last);
+        QVERIFY2(s.run()->unsavedAnswers() == 0, qPrintable(s.run()->statusText()));
+        QVERIFY(!storedChanges(s).empty());
+        s.close();
+        s.open();
+        QVERIFY(isLocked(s.w->document()->comp(), "BASS"));
+        return;
+    }
     ENDS(s);
     const int waiting = s.run()->unsavedAnswers();
     QVERIFY(waiting > 0);
@@ -1706,7 +1746,6 @@ void TestRunControlsStopSends::lockThatCannotBeStored() {
         OtherProgram other(s.song);
         QVERIFY(other.run(QStringLiteral("DROP TRIGGER mg4749")));
     }
-    QString why;
     QVERIFY2(doc->flushAutosave(&why), qPrintable(why));
     QTRY_COMPARE(s.run()->unsavedAnswers(), 0);
     QCOMPARE(storedChanges(s).size(), static_cast<std::size_t>(waiting));
@@ -2424,6 +2463,105 @@ void TestRunControlsStopSends::earlierChangesStayWhenStoringFails() {
     for (const auto& id : {first, second})
         QVERIFY2(ids.contains(QString::fromStdString(id + "-earlier")), qPrintable(QString::fromStdString(id) + ": " + ids.join(QLatin1Char(' '))));
     QVERIFY(OtherProgram(s.song).run("DROP TRIGGER mg5022"));
+}
+
+void TestRunControlsStopSends::approvedChangeStaysUntilGivenAgain_data() {
+    QTest::addColumn<bool>("cancelled");
+    QTest::addColumn<bool>("atItsRole");  // the run waits when the change's role starts, else when the first role does
+    QTest::newRow("cancelled before its role") << true << false;
+    QTest::newRow("cancelled while its role starts") << true << true;
+    QTest::newRow("the resumed run finishes") << false << true;
+}
+
+// MG-5022: a change is approved before the resume, so Resume isn't offered. After Undo it is offered again. The change stays listed as
+// approved, in the song's record too, until the resumed run gives it again: then it is open like every change of a run. A role that has
+// started when Cancel is pressed still gives its change again when its answer is stored: nothing is sent for it.
+void TestRunControlsStopSends::approvedChangeStaysUntilGivenAgain() {
+    QFETCH(bool, cancelled);
+    QFETCH(bool, atItsRole);
+    WholeRun whole;
+    runWhole(&whole, R"({"commentary":"Checked the song."})");
+    if (QTest::currentTestFailed()) return;
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    interruptAt(d, whole.requests - 1, &sid);
+    if (QTest::currentTestFailed()) return;
+    std::atomic<bool> atRole{false}, goOn{false};
+    Studio s(d);
+    s.paid = true;
+    QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
+    const auto listed = s.run()->proposalRows();
+    int row = 0;  // the first change that the first role didn't make
+    while (row < int(listed.size()) && (listed[std::size_t(row)].role == listed.front().role || !listed[std::size_t(row)].approvable)) ++row;
+    QVERIFY(row < int(listed.size()));
+    const QString id = listed[std::size_t(row)].id;
+    const std::string role = listed[std::size_t(row)].role.toStdString();
+    const auto statusOf = [&] {  // empty unless there is one row for it
+        QStringList found;
+        for (const auto& r : s.run()->proposalRows())
+            if (r.id == id) found << r.status;
+        return found.size() == 1 ? found.front() : QString();
+    };
+    const auto statusInTheSong = [&] {
+        const auto text = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));
+        const auto rec = text ? ws::parseSessionRecord(text->toStdString()) : Result<ws::SessionRecord>::fail("none", "no record");
+        if (rec.ok())
+            for (const auto& p : rec.value().proposals)
+                if (p.id == id.toStdString()) return QString::fromStdString(p.status);
+        return QString();
+    };
+    const std::string song = toJson(s.w->document()->comp()).dump();
+    QVERIFY2(s.run()->approveRow(row), qPrintable(s.run()->statusText()));
+    const std::string approved = toJson(s.w->document()->comp()).dump();
+    QVERIFY(approved != song);
+    const auto info = s.run()->resumeInfo();
+    QVERIFY2(!info.available && info.reason.startsWith(QStringLiteral("the song changed since the run started; go back to that version with Undo or the history")),
+             qPrintable(info.reason));
+
+    s.w->document()->undo();
+    QCOMPARE(toJson(s.w->document()->comp()).dump(), song);
+    QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
+    QCOMPARE(statusOf(), QStringLiteral("applied"));
+
+    s.run()->setDurableLoopTaskResolver([&, role](ws::WorkspaceStore& store, std::string_view asked) {  // as in resumedRunKeepsEarlierChanges
+        if (!atRole && (asked == role) == atItsRole && QThread::currentThread() != qApp->thread()) {
+            atRole = true;
+            for (int i = 0; i < 12000 && !goOn; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        return orch::sessionRoleTask(*sid)(store, asked);
+    });
+    const auto release = qScopeGuard([&] { goOn = true; });
+    s.mock = std::make_shared<CountingMock>();
+    s.mock->paid = true;
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(atRole.load(), 60000);
+    QCOMPARE(statusInTheSong(), QStringLiteral("applied"));
+    if (cancelled) (void)pressCancel(s.controls());
+    goOn = true;
+    ENDS(s);
+    if (cancelled) QCOMPARE(s.mock->requests.load(), 0);
+    if (cancelled && atItsRole) {
+        QCOMPARE(statusOf(), QStringLiteral("staged"));
+        QCOMPARE(statusInTheSong(), QStringLiteral("staged"));
+        const auto rows = s.run()->proposalRows();
+        const auto again = std::find_if(rows.begin(), rows.end(), [&](const auto& r) { return r.id == id; });
+        QVERIFY2(s.run()->approveRow(int(again - rows.begin())), qPrintable(s.run()->statusText()));
+        QCOMPARE(toJson(s.w->document()->comp()).dump(), approved);  // in the song once
+        return;
+    }
+    if (cancelled) {
+        QCOMPARE(statusOf(), QStringLiteral("applied"));
+        QCOMPARE(statusInTheSong(), QStringLiteral("applied"));
+        QVERIFY(!waitingIn(s).contains(id));
+        return;
+    }
+    QVERIFY(s.run()->coordinator()->status() == orch::SessionStatus::Completed);
+    QString inAWholeRun;
+    for (const auto& p : whole.changes)
+        if (p.id == id.toStdString()) inAWholeRun = QString::fromStdString(orch::proposalStatusName(p.status));
+    QVERIFY(!inAWholeRun.isEmpty());
+    QCOMPARE(statusOf(), inAWholeRun);
+    QVERIFY(waitingIn(s).contains(id));
 }
 
 MG_QTEST_MAIN(test_run_controls_stop_sends, TestRunControlsStopSends)

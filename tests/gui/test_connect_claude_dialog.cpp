@@ -56,7 +56,10 @@ struct RecordingCommit : ClaudeConnectCommitPort {
         calls << "profile:" + QString::fromStdString(m.id);
         return okStatus();
     }
-    void rollback() override { calls << "rollback"; }
+    Status rollback() override {
+        calls << "rollback";
+        return okStatus();
+    }
 };
 ModelsPageResponse ok(QByteArray b) { return {ProviderFailure{}, b.toStdString()}; }
 
