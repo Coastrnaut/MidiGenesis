@@ -13,15 +13,15 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge the current main (2294b190e9, gate 14's tip and its ledger commits, which holds the base b8af58b861 of origin/integ/rolling; merge ba65ad1738) into the branch; read src/gui/mainwindow.cpp enterInSongRecord, composeWithProvider and startNewSongCount again and note moved lines in plan.md
-- [ ] T002 Create tests/gui/test_mg5309_compose_record.cpp with a window without a song folder, a stand-in for Claude behind the real chain, own temporary data folder and settings; the address of the connection is one on the internet that is never reached, as `paidAddress` in tests/gui/test_mg4650_song_limits.cpp, because the chain applies the limits only to such an address (src/qt/provider_factory.cpp:428); register it in tests/qt/CMakeLists.txt with RESOURCE_LOCK qt-offscreen and TIMEOUT 300
+- [x] T001 (by reading: merge ba65ad1738, the note in plan.md) Merge the current main (2294b190e9, gate 14's tip and its ledger commits, which holds the base b8af58b861 of origin/integ/rolling; merge ba65ad1738) into the branch; read src/gui/mainwindow.cpp enterInSongRecord, composeWithProvider and startNewSongCount again and note moved lines in plan.md
+- [x] T002 (reader; log final) Create tests/gui/test_mg5309_compose_record.cpp with a window without a song folder, a stand-in for Claude behind the real chain, own temporary data folder and settings; the address of the connection is one on the internet that is never reached, as `paidAddress` in tests/gui/test_mg4650_song_limits.cpp, because the chain applies the limits only to such an address (src/qt/provider_factory.cpp:428); register it in tests/qt/CMakeLists.txt with RESOURCE_LOCK qt-offscreen and TIMEOUT 300
 
 ## Phase 2: Foundation (blocks every story)
 
-- [ ] T003 [P] Core case "songs without a song folder" in tests/core_standalone/budget_limits_check.cpp: the refusal words for requests, tokens, cost and an unknown price say "your songs without a song folder"; codes and numbers equal those of a song
-- [ ] T004 Add `SongSpan::songsWithoutFolder` (default false, words only) in include/midigenesis/workspace/provider_budget.h and its words in src/workspace/provider_budget.cpp (admitSpan, admitSong)
-- [ ] T005 Create src/gui/compose_record.h and src/gui/compose_record.cpp with `look()` and `ready()` per the state table in data-model.md (sign read before the store; the closed list for damaged; an older schema is usable; no comparison of error words); add both to src/gui/CMakeLists.txt
-- [ ] T006 Add `port()` to src/gui/compose_record.cpp: a port of its own over the ledger of this record (contracts/compose-record.md), order lock, store, period, sign, row; the store is begun under the record lock (`ProjectLock` on compose-calls) after a second look; own lock `ProjectLock` in compose-calls/running/<12 hex>, tried for at most 5 seconds and owned by the window's `ComposeRecord` and every port together; a lock folder that can't be written is "not writable" and not "busy"; a store that is gone after the first row is an error; `lastRefusal()`, also after a failed entry of an answer
+- [x] T003 [P] (reader; red in log redB at 351ebda2ab, green in log final, core_words) Core case "songs without a song folder" in tests/core_standalone/budget_limits_check.cpp: the refusal words for requests, tokens, cost and an unknown price say "your songs without a song folder"; codes and numbers equal those of a song
+- [x] T004 (reader; log final core_words, log green mg_4650 core_*) Add `SongSpan::songsWithoutFolder` (default false, words only) in include/midigenesis/workspace/provider_budget.h and its words in src/workspace/provider_budget.cpp (admitSpan, admitSong)
+- [x] T005 (reader; log final) Create src/gui/compose_record.h and src/gui/compose_record.cpp with `look()` and `ready()` per the state table in data-model.md (sign read before the store; the closed list for damaged; an older schema is usable; no comparison of error words); add both to src/gui/CMakeLists.txt
+- [x] T006 (reader: behaviour in log final; its text corrected in dadadadc51) Add `port()` to src/gui/compose_record.cpp: a port of its own over the ledger of this record (contracts/compose-record.md), order lock, store, period, sign, row; the store is begun under the record lock (`ProjectLock` on compose-calls) after a second look; own lock `ProjectLock` in compose-calls/running/<12 hex>, tried for at most 5 seconds and owned by the window's `ComposeRecord` and every port together; a lock folder that can't be written is "not writable" and not "busy"; a store that is gone after the first row is an error; `lastRefusal()`, also after a failed entry of an answer
 
 ## Phase 3: User Story 1 - The person learns that a request may have been billed (P1)
 
@@ -29,11 +29,11 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
 
 **Independent test**: `killedStudioNamesTheRequest`.
 
-- [ ] T007 [US1] Tests in tests/gui/test_mg5309_compose_record.cpp: enteredBeforeTheSend, repairIsItsOwnRow, useNotEnteredNoRepair (row 25), finishedIsNotNamed, neverSentIsNotNamed, noTextInTheRecord (marker word in request and answer, every file under compose-calls and the sign)
-- [ ] T008 [US1] Tests in tests/gui/test_mg5309_compose_record.cpp: killedStudioNamesTheRequest (child process ended while the stand-in holds the answer), cutOffRequestCountsFully, namedOnce, namedAgainWhenNotClosed, tenLinesThenANumber, startsSendNothing, unattendedStartKeepsTheNotice (no box, no told mark, nothing written by the smoke test)
-- [ ] T009 [US1] Bind the port in `MainWindow::enterInSongRecord` (src/gui/mainwindow.cpp) for role `generate_compose`, the way Claude and a song that isn't attached; every other role and way unchanged
-- [ ] T010 [US1] Add `unfinished()` and `told()` to src/gui/compose_record.cpp: take the lock of a period with open rows (an error while taking it counts as not free), settle rows never marked as not sent, `recoverInterrupted(label)` for the rest, list uncertain rows with code `budget.interrupted` and no `compose.interrupted_told` event, remove the lock folder of an ended window after its rows were changed
-- [ ] T011 [US1] Show the notice at the start in `MainWindow::launch` (src/gui/mainwindow.cpp, src/gui/mainwindow.h) after showNewSongAnswersNotKept: one box, oldest first, at most 10 lines, then the number of the others; `told()` after it is closed
+- [x] T007 [US1] (reader; red in log redC, green in log final) Tests in tests/gui/test_mg5309_compose_record.cpp: enteredBeforeTheSend, repairIsItsOwnRow, useNotEnteredNoRepair (row 25), finishedIsNotNamed, neverSentIsNotNamed, noTextInTheRecord (marker word in request and answer, every file under compose-calls and the sign)
+- [x] T008 [US1] (reader; red in log redC, green in log final) Tests in tests/gui/test_mg5309_compose_record.cpp: killedStudioNamesTheRequest (child process ended while the stand-in holds the answer), cutOffRequestCountsFully, namedOnce, namedAgainWhenNotClosed, tenLinesThenANumber, startsSendNothing, unattendedStartKeepsTheNotice (no box, no told mark, nothing written by the smoke test)
+- [x] T009 [US1] (reader; log final) Bind the port in `MainWindow::enterInSongRecord` (src/gui/mainwindow.cpp) for role `generate_compose`, the way Claude and a song that isn't attached; every other role and way unchanged
+- [x] T010 [US1] (reader; log final) Add `unfinished()` and `told()` to src/gui/compose_record.cpp: take the lock of a period with open rows (an error while taking it counts as not free), settle rows never marked as not sent, `recoverInterrupted(label)` for the rest, list uncertain rows with code `budget.interrupted` and no `compose.interrupted_told` event, remove the lock folder of an ended window after its rows were changed
+- [x] T011 [US1] (reader; log final) Show the notice at the start in `MainWindow::launch` (src/gui/mainwindow.cpp, src/gui/mainwindow.h) after showNewSongAnswersNotKept: one box, oldest first, at most 10 lines, then the number of the others; `told()` after it is closed
 
 ## Phase 4: User Story 2 - The limits hold across restarts (P1)
 
@@ -41,9 +41,9 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
 
 **Independent test**: `usedLimitHoldsAfterRestart`.
 
-- [ ] T012 [US2] Tests in tests/gui/test_mg5309_compose_record.cpp: usedLimitHoldsAfterRestart (data rows requests, tokens, cost; the refusal names the limit, the use, the time and "your songs without a song folder"), songFolderCountsAlone, folderLaterCopiesNothing, scopeTextNamesTheSharedCount
-- [ ] T013 [US2] Give the port the span of `songSpanFor` with songsWithoutFolder and the `countFrom` of MG-4650 in src/gui/mainwindow.cpp
-- [ ] T014 [US2] Name the shared count in `limitScopeText` (src/qt/provider_parameters.cpp)
+- [x] T012 [US2] (reader; red in log redC, green in log final) Tests in tests/gui/test_mg5309_compose_record.cpp: usedLimitHoldsAfterRestart (data rows requests, tokens, cost; the refusal names the limit, the use, the time and "your songs without a song folder"), songFolderCountsAlone, folderLaterCopiesNothing, scopeTextNamesTheSharedCount
+- [x] T013 [US2] (reader; log final) Give the port the span of `songSpanFor` with songsWithoutFolder and the `countFrom` of MG-4650 in src/gui/mainwindow.cpp
+- [x] T014 [US2] (reader; log final) Name the shared count in `limitScopeText` (src/qt/provider_parameters.cpp)
 
 ## Phase 5: User Story 3 - Without a record nothing is sent, and there is a way on (P1)
 
@@ -51,13 +51,13 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
 
 **Independent test**: `newCountReplacesADamagedRecord`.
 
-- [ ] T015 [US3] Tests in tests/gui/test_mg5309_compose_record.cpp: unwritableRecordSendsNothing, busyRecordSendsNothing, missingRecordSendsNothing, goneWhileOpenSendsNothing, damagedRecordSendsNothing, emptiedRecordSendsNothing, newerRecordSendsNothing, startNamesTheUnusableRecord, firstRequestEverGoes, localModelGoesOn, olderRecordGoesOn, emptyFileWithoutTheSignIsTheFirstTime, unreadableForAMomentIsKept, newCountReplacesADamagedRecord, newCountRefusedChangesNothing, newCountLeavesANewerRecord, newCountLeavesABusyRecord, newCountFailuresAreSaid, questionNamesTheCutOffRequest, questionSaysWhatItCannotRead
-- [ ] T016 [US3] Ask `ready()` in `composeWithProvider` (src/gui/mainwindow.cpp) directly after the check of the kept plans' folder and before the consent question; show the refusal and end
-- [ ] T017 [US3] Say `lastRefusal()` in `noteBudgetStop` (src/gui/mainwindow.cpp) for this record
-- [ ] T018 [US3] Add `openRequests()` and `startNewCount(replace)` to src/gui/compose_record.cpp: under the record lock look again, then rename `calls.sqlite` and its two side files to `calls.sqlite.damaged-<UTC time>` and begin a new store with period, sign and restart event; a record that is usable by then only gets the restart event; never for a newer version or a record that can't be used now; the three files are renamed as one step (when one fails, the ones before it get their names back), so a failed renaming changes nothing; a failed new store is said
-- [ ] T019 [US3] Name an unusable record in the status bar at every start in `MainWindow::launch` (src/gui/mainwindow.cpp), each state with its own words (rows 13a to 13c)
-- [ ] T031 [US3] Tests in tests/gui/test_mg5309_compose_record.cpp: requestsReadInPartMakeNoRoom, songOpensWithADamagedList (requests, events), activityNamesTheUnreadablePeriod
-- [ ] T032 [US3] src/workspace_qt/sqlite_store.cpp: a read of budgets or requests that stops early is an error (FR-020), events stay as they were; src/orchestration/ai_activity.cpp names the period that can't be read
+- [x] T015 [US3] (reader; red in log redC, green in log final) Tests in tests/gui/test_mg5309_compose_record.cpp: unwritableRecordSendsNothing, busyRecordSendsNothing, missingRecordSendsNothing, goneWhileOpenSendsNothing, damagedRecordSendsNothing, emptiedRecordSendsNothing, newerRecordSendsNothing, startNamesTheUnusableRecord, firstRequestEverGoes, localModelGoesOn, olderRecordGoesOn, emptyFileWithoutTheSignIsTheFirstTime, unreadableForAMomentIsKept, newCountReplacesADamagedRecord, newCountRefusedChangesNothing, newCountLeavesANewerRecord, newCountLeavesABusyRecord, newCountFailuresAreSaid, questionNamesTheCutOffRequest, questionSaysWhatItCannotRead
+- [x] T016 [US3] (reader; log final) Ask `ready()` in `composeWithProvider` (src/gui/mainwindow.cpp) directly after the check of the kept plans' folder and before the consent question; show the refusal and end
+- [x] T017 [US3] (reader; log final) Say `lastRefusal()` in `noteBudgetStop` (src/gui/mainwindow.cpp) for this record
+- [x] T018 [US3] (reader; log final) Add `openRequests()` and `startNewCount(replace)` to src/gui/compose_record.cpp: under the record lock look again, then rename `calls.sqlite` and its two side files to `calls.sqlite.damaged-<UTC time>` and begin a new store with period, sign and restart event; a record that is usable by then only gets the restart event; never for a newer version or a record that can't be used now; the three files are renamed as one step (when one fails, the ones before it get their names back), so a failed renaming changes nothing; a failed new store is said
+- [x] T019 [US3] (reader; log final, after the test's repair 55802f67c3) Name an unusable record in the status bar at every start in `MainWindow::launch` (src/gui/mainwindow.cpp), each state with its own words (rows 13a to 13c)
+- [x] T031 [US3] (reader; red in logs redA, redE and redF, green in log final) Tests in tests/gui/test_mg5309_compose_record.cpp: requestsReadInPartMakeNoRoom, songOpensWithADamagedList (requests, events), activityNamesTheUnreadablePeriod
+- [x] T032 [US3] (reader; log final) src/workspace_qt/sqlite_store.cpp: a read of budgets or requests that stops early is an error (FR-020), events stay as they were; src/orchestration/ai_activity.cpp names the period that can't be read
 - [ ] T033 [US3] Tests asked for by the outside reader of the code: yesWaitsForAnotherReplacement (SC-008, two rows), the row "the list of periods" of requestsReadInPartMakeNoRoom (FR-020), and in newerRecordSendsNothing the song folder as the way on (SC-003)
 
 ## Phase 6: User Story 4 - Two studios at once don't disturb each other (P2)
@@ -66,8 +66,8 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
 
 **Independent test**: `runningStudioIsLeftAlone`.
 
-- [ ] T020 [US4] Tests in tests/gui/test_mg5309_compose_record.cpp: runningStudioIsLeftAlone (a child process holds a request while a window starts), answerAfterAWindowClosed, lastRequestGoesOnce (two windows, 20 tries), twoStudiosReplaceOnce (both see the damaged record; the first replaces it and sends; the second gets its Yes after that: the first one's request is still in the record, and one damaged file is there)
-- [ ] T021 [US4] Close the gaps that T020 shows in src/gui/compose_record.cpp; when it is green at once, record the log and that nothing was needed
+- [x] T020 [US4] (reader; red in log redC, green in log final) Tests in tests/gui/test_mg5309_compose_record.cpp: runningStudioIsLeftAlone (a child process holds a request while a window starts), answerAfterAWindowClosed, lastRequestGoesOnce (two windows, 20 tries), twoStudiosReplaceOnce (both see the damaged record; the first replaces it and sends; the second gets its Yes after that: the first one's request is still in the record, and one damaged file is there)
+- [x] T021 [US4] (reader; log final) Close the gaps that T020 shows in src/gui/compose_record.cpp; when it is green at once, record the log and that nothing was needed
 
 ## Phase 7: User Story 5 - Start a new count works without a song folder (P2)
 
@@ -75,15 +75,15 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
 
 **Independent test**: `newCountWithoutAFolder`.
 
-- [ ] T022 [US5] Tests: newCountWithoutAFolder (both pages' buttons), newCountOfASongFolderOnly in tests/gui/test_mg5309_compose_record.cpp; in tests/gui/test_mg4650_song_limits.cpp `newCountNoSong` gets the new text and the next request goes, and `newCountButton` and `paramsNewCount` get the new sentence beside the button; in tests/gui/test_safe_questions.cpp the new question gets its row and a slot that answers the real box with Enter, Escape, the close button, No and Yes, and the new notices get their rows
-- [ ] T023 [US5] Extend `MainWindow::startNewSongCount` (src/gui/mainwindow.cpp): without a song folder `startNewCount(false)`, one question with the default No when the record is missing or damaged, with the requests of `openRequests()`; which case starts this window's count again is in the contract; after No nothing changes
-- [ ] T024 [P] [US5] The sentence beside the button and its accessible name in src/gui/provider_studio.cpp and src/gui/provider_parameters_panel.cpp
+- [x] T022 [US5] (reader; red in log redC, green in log green) Tests: newCountWithoutAFolder (both pages' buttons), newCountOfASongFolderOnly in tests/gui/test_mg5309_compose_record.cpp; in tests/gui/test_mg4650_song_limits.cpp `newCountNoSong` gets the new text and the next request goes, and `newCountButton` and `paramsNewCount` get the new sentence beside the button; in tests/gui/test_safe_questions.cpp the new question gets its row and a slot that answers the real box with Enter, Escape, the close button, No and Yes, and the new notices get their rows
+- [x] T023 [US5] (reader; log final) Extend `MainWindow::startNewSongCount` (src/gui/mainwindow.cpp): without a song folder `startNewCount(false)`, one question with the default No when the record is missing or damaged, with the requests of `openRequests()`; which case starts this window's count again is in the contract; after No nothing changes
+- [x] T024 [P] [US5] (reader; red in log redC, green in log green) The sentence beside the button and its accessible name in src/gui/provider_studio.cpp and src/gui/provider_parameters_panel.cpp
 
 ## Phase 8: Polish
 
-- [ ] T025 [P] docs/guides/ai-composer.md: songs without a song folder share one count that goes on after a restart; a song folder has its own; the count starts at zero there; also the sentence about Start a new count (lines 528 to 531: "the open song", "other songs keep their count"), and what to do when the record stays unusable
-- [ ] T026 [P] docs/guides/privacy-security.md: `compose-calls` in both tables "Where copies are kept", with the damaged file and the safety copy of an update
-- [ ] T027 All owner words of C:/GIT/MidiGenesis-tmp/closeout/words-5309.md on one commit of their own; the file names every place; no test expects a word that the file doesn't hold
+- [x] T025 [P] (reader, by reading; no log can show it) docs/guides/ai-composer.md: songs without a song folder share one count that goes on after a restart; a song folder has its own; the count starts at zero there; also the sentence about Start a new count (lines 528 to 531: "the open song", "other songs keep their count"), and what to do when the record stays unusable
+- [x] T026 [P] (reader, by reading; no log can show it) docs/guides/privacy-security.md: `compose-calls` in both tables "Where copies are kept", with the damaged file and the safety copy of an update
+- [x] T027 (reader, by reading; the words still wait for the owner's yes) All owner words of C:/GIT/MidiGenesis-tmp/closeout/words-5309.md on one commit of their own; the file names every place; no test expects a word that the file doesn't hold
 - [ ] T028 Only after the owner's own yes: planted faults of the table in plan.md as patches outside the repository, each red in its own tree, with one log. Without it: list each red side that the test commits show, and each that is missing; say plainly that "red before the code" doesn't prove the second look, the record lock or the closed list
   Red sides that whole old commits show (2026-12-28; no fault was planted):
   - 351ebda2ab: `core_words` (`g15-redB`).
