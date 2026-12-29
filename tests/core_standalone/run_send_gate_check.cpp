@@ -300,7 +300,7 @@ std::string storedPlace() {
     Model model;
     const auto ask = [&](const std::string& role) { return sendRecorded(runner(sessionRoleTask(w.sid)), role, model, req, {}); };
 
-    SG_CHECK(!sessionRoleTask(w.sid)(w.store, "music_theorist"));  // the song's plan has no task for this role
+    SG_CHECK(!sessionRoleTask(w.sid)(w.store, "music_theorist").value());  // the song's plan has no task for this role
     auto r = ask("music_theorist");
     SG_CHECK(!r.ok && r.failure.code == kNoPlaceCode && ai::failedBeforeSending(r.failure) && model.calls == 0);
     DurableRoleLoopConfig shut;  // the song file can't be opened

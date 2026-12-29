@@ -197,7 +197,8 @@ public:
     bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
     // MG-4783: why no new run with a model starts here: the record of the earlier run can't be read, or (`sendsToo`: for a model that
     // charges) a record of a sent request. Empty: they can be read.
-    QString unreadableRecords(bool sendsToo = true);
+    // MG-5313: `partRead`, for a model that doesn't charge: such a record only when it can be read in part.
+    QString unreadableRecords(bool sendsToo = true, bool partRead = false);
     // The person's Resume action. `provider` and `model` as in startFromPlanText (null: the provider supplier with consent).
     bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
     // Test seam: which task a role's loops are recorded on (default: the durable session's task of the role).
@@ -356,7 +357,9 @@ private:
         std::mutex mutex;
         bool request = false;
         std::set<std::string> lostAnswers;  // roles
+        std::optional<Error> unread;        // MG-5313: why nobody can tell what was sent for a role
         bool any() { const std::scoped_lock l(mutex); return request || !lostAnswers.empty(); }
+        std::optional<Error> unreadNow() { const std::scoped_lock l(mutex); return unread; }
     };
     std::shared_ptr<NotRecorded> notRecorded_ = std::make_shared<NotRecorded>();
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song

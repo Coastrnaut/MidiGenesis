@@ -178,7 +178,7 @@ std::string closeAndReopen() {
     // Reopening twice is harmless and still sends nothing.
     SC_CHECK(controls2.reopen(w.sid).ok());
     SC_CHECK(requestCensus(w.store).value() == census);
-    auto res = controls2.resume(w.sid, TaskActor::user());
+    auto res = controls2.resume(w.sid, TaskActor::user(), true);
     SC_CHECK(res.ok() && res->started && res->status == SessionStatus::Active);
     // The uncertain task is left for the person's decision; it was not re-sent.
     SC_CHECK(sessions2.load(w.sid).value().task(form)->state == TaskState::Uncertain);
@@ -202,7 +202,7 @@ std::string crashReopen() {
     SC_CHECK(re.ok() && re->recovery.sessionInterrupted && re->recovery.moved[0].second == TaskState::Interrupted);
     SC_CHECK(re->state.status == SessionStatus::Interrupted && re->state.control(SessionControl::Resume).available);
     SC_CHECK(sessionStatusText(re->state).find("nothing runs until you resume") != std::string::npos);
-    auto res = controls2.resume(w.sid, TaskActor::user());
+    auto res = controls2.resume(w.sid, TaskActor::user(), true);
     SC_CHECK(res.ok() && res->count(TaskState::Queued) == mgtest::modePlan().tasks().size());  // interrupted task queued again
 
     // A started session with no running task reopened after a crash still needs the person's resume.
@@ -214,7 +214,7 @@ std::string crashReopen() {
     SC_CHECK(re2.ok() && re2->recovery.moved.empty() && re2->state.status == SessionStatus::Active);
     SC_CHECK(!re2->state.started && re2->state.control(SessionControl::Resume).available);
     SC_CHECK(!again.admitTask(mgtest::taskId(*w2.sessions, w2.sid, "form@song")).ok());
-    SC_CHECK(again.resume(w2.sid, TaskActor::user()).ok());
+    SC_CHECK(again.resume(w2.sid, TaskActor::user(), true).ok());
     SC_CHECK(again.admitTask(mgtest::taskId(*w2.sessions, w2.sid, "form@song")).ok());
 
     // Read-only project: state shown, controls refused.
