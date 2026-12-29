@@ -78,7 +78,7 @@ An approval from an older program names no draft. If such a version follows the 
 - The person made the next version by hand: the proposals wait as today, and approving one is refused as out of date.
 - The draft was approved on another branch: on this branch the proposal still waits.
 - A version took only some bars of the draft: it names the draft too, so the session shows the proposal as applied. The rest stays reachable in Candidate decisions.
-- The song can't be read while the state is worked out: the session opens as today and says that it couldn't check whether a waiting change is already in the song.
+- The song, or a part of its records (MG-5313), can't be read while the state is worked out: the session opens as today and says that it couldn't check whether a waiting change is already in the song.
 - The song is open read-only: the rows are right, nothing is written.
 - The person rejected a change and the program stopped before the session's record: the change is rejected, not waiting.
 - The record that a promoted proposal was accepted can't be stored (MG-4112): the list says accepted, and the window says that the record is missing.

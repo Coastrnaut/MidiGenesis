@@ -2495,7 +2495,9 @@ bool ComposerSessionService::restoreFromWorkspace() {
         auto rd = doc_->workspaceService()->store().read();
         auto decided = rd.ok() ? ws::decidedDrafts(*rd.value()) : Result<ws::DecidedDrafts>(rd.error());
         if (decided.ok()) ws::correctDecided(*restored_, decided.value(), bridge->head().branch.id);
-        else unchecked = tr(" It could not be checked whether a waiting change is already in the song (%1).").arg(q(decided.error().code));
+        // MG-5313: the approval may stand in a part of the records that can't be read.
+        const Status all = decided.ok() ? rd.value()->whole() : Status(decided.error());
+        if (!all.ok()) unchecked = tr(" It could not be checked whether a waiting change is already in the song (%1).").arg(q(all.error().code));
     }
     providerMode_ = QStringLiteral("offline");  // nothing is sent on reopen
     docBase_ = q(restored_->baseToken);

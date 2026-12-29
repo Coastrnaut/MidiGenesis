@@ -18,6 +18,8 @@
 
 #include "mainwindow.h"
 #include "midigenesis/core/json.h"
+#include "mg5313_records.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "waiting_changes.h"
 #include "ws_cli.h"
@@ -207,6 +209,8 @@ private slots:
     void rejection();
     void laterEditAndUndo();
     void unknownIsSaid();
+    void approvalInAnUnreadablePart();
+    void rejectionBehindAnUnreadablePart();
     void acceptedOnTheCommandLine();
     void promotedInTheWindow();
     void promotedInPart();
@@ -352,6 +356,51 @@ void TestMg2901ApprovalKnownAfterStop::unknownIsSaid() {
     QVERIFY(!row.approvable && row.status != QStringLiteral("applied"));
     bothRefused(s, dir.path(), id);
     QCOMPARE(promotion(*s.doc, v), std::string());  // Candidate decisions still offers it
+}
+
+// MG-5313: the list of the song's records breaks off before the approval, so the session doesn't pretend to know.
+void TestMg2901ApprovalKnownAfterStop::approvalInAnUnreadablePart() {
+    QTemporaryDir dir;
+    Session s;
+    s.make(dir.path(), Kind::Running);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(SongFile(dir.path()).run(rule(Stop::BetweenWrites)));
+    QVERIFY(s.svc->approveRow(waiting(*s.svc).front()));
+    waitIdle(*s.svc);
+    s.close();
+    QVERIFY(SongFile(dir.path()).run("DROP TRIGGER mg2901"));
+    QString lost;
+    mg5313::setApart(dir.path(), QStringLiteral("revision.committed"), &lost);
+    if (QTest::currentTestFailed()) return;
+    s.open(dir.path());
+    if (QTest::currentTestFailed()) return;
+    const mg5313::Broken list(dir.path(), lost);
+    QVERIFY(list.works());
+    QVERIFY(s.svc->restoreFromWorkspace());
+    const QString said = QStringLiteral("It could not be checked whether a waiting change is already in the song (%1).").arg(mg5313::kCode);
+    QVERIFY2(s.svc->statusText().contains(said), qPrintable(s.svc->statusText()));
+}
+
+// The version's own records are found by its id, so a rejection that the list no longer shows still refuses it.
+void TestMg2901ApprovalKnownAfterStop::rejectionBehindAnUnreadablePart() {
+    QTemporaryDir dir;
+    Session s;
+    s.make(dir.path(), Kind::Running);
+    if (QTest::currentTestFailed()) return;
+    const auto open = waiting(*s.svc);
+    std::vector<Version> versions;
+    for (int i : {open[0], open[1]}) versions.push_back(versionOf(*s.doc, s.svc->proposalRows()[static_cast<std::size_t>(i)].id.toStdString()));
+    for (const Version& v : versions)
+        QVERIFY(orch::rejectCandidate(*s.doc->workspaceService(), ws::processIdGenerator(), {v.id, v.hash}, "", ws::Actor::user(), ws::utcNow()).ok());
+    s.close();
+    QString lost;
+    mg5313::setApart(dir.path(), QStringLiteral("candidate.rejected"), &lost);
+    if (QTest::currentTestFailed()) return;
+    s.open(dir.path());
+    if (QTest::currentTestFailed()) return;
+    const mg5313::Broken list(dir.path(), lost);
+    QVERIFY(list.works());
+    QCOMPARE(promotion(*s.doc, versions[0]), std::string("ws.promote.rejected"));
 }
 
 void TestMg2901ApprovalKnownAfterStop::acceptedOnTheCommandLine() {
