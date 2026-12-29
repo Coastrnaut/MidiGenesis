@@ -11,7 +11,7 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 ## Phase 1: Setup
 
 - [ ] T001 An outside reader has read the spec, the plan and `checklists/`; their open points are settled. **No code before this**
-- [ ] T002 Merge MG-5309 (or the integration branch that holds it) into this branch; go through table 5 of `research.md` again with `eventsFor(` and `events(` in `src/` and add new readers
+- [ ] T002 Merge MG-5309 (or the integration branch that holds it) into this branch; go through table 5 of `research.md` again with `eventsFor(`, `events(`, `sessions(`, `tasks(`, `attemptsForSession(` and `branches(` in `src/` and add new readers
 - [ ] T003 New file `tests/gui/test_mg5313_records_whole.cpp` with the helpers only: a made-up song with 60 entries, a middle page of one list damaged and put back, a stand-in provider that counts; register it in `tests/qt/CMakeLists.txt` as `backlog.mg_5313.*`
 
 ---
@@ -32,11 +32,11 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 **Independent test**: a run that was cut off after its request left; the list is damaged; Resume; the stand-in counts 0.
 
-- [ ] T007 [US1] Tests in `tests/gui/test_mg5313_records_whole.cpp`: `resumeSendsNothing`, `runningRunSendsNothing` (rows: the run's status, the role's own records), `readableAgainGoesOn`, `nothingIsTriedByItself`, `wholeRecordsAsBefore`; each in which nothing had been started also compares the song file (FR-002, FR-005, FR-006, FR-007, FR-010)
+- [ ] T007 [US1] Tests in `tests/gui/test_mg5313_records_whole.cpp`: `resumeSendsNothing`, `runningRunSendsNothing` (rows: the run's status, the role's own records), `readableAgainGoesOn`, `nothingIsTriedByItself`, `wholeRecordsAsBefore`, `freeModelSendsNothing`; each in which nothing had been started also compares the song's requests, plan attempts, sessions and run entries (FR-002, FR-005, FR-006, FR-007, FR-010)
 - [ ] T008 [US1] Test `arrivedAnswerIsUsed` in the same file (FR-013)
 - [ ] T009 [US1] `readLog`, `openLoops` and `recordedLoops` ask in `src/workspace/durable_tool_loop.cpp`; after an answer the last look at the status can't take the answer away (FR-002, FR-013)
-- [ ] T010 [US1] `storedRunStatus` asks in `src/orchestration/run_send_gate.cpp` (FR-002, FR-003)
-- [ ] T011 [US1] A role whose records break off tells the run in `src/orchestration/durable_role_loops.cpp` and `include/midigenesis/orchestration/durable_role_loops.h`; the run ends there with the sentence that is there in `src/gui/composer_session.cpp` (FR-002, FR-005)
+- [ ] T010 [US1] `storedRunStatus` asks in `src/orchestration/run_send_gate.cpp`, after a cancel or pause that it found; in `src/gui/composer_session.cpp` the gate and Resume of a run without a model take that error as "go on" (FR-002, FR-003, FR-009)
+- [ ] T011 [US1] In `src/orchestration/durable_role_loops.cpp` and `include/midigenesis/orchestration/durable_role_loops.h`: `sessionRoleTask`, `ensureRoleTasks` and `answerSession` ask; "no place" and "can't be told" are two answers, and with the second nothing is sent for any model; a role whose records break off tells the run. In `src/gui/composer_session.cpp` the run ends there with the sentence that is there, and the start with a free model looks through the earlier records (FR-002, FR-005)
 
 ---
 
@@ -44,9 +44,9 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 **Goal**: nobody is locked out.
 
-**Independent test**: open, undo, edit, save and export the damaged song before and after.
+**Independent test**: open, undo, edit, save and export the damaged song, stop a run in it and generate offline, before and after.
 
-- [ ] T012 [P] [US4] Tests `songStaysUsable` (rows: open, undo, edit and save, export) and `offlineRunGoesOn` in `tests/gui/test_mg5313_records_whole.cpp` (FR-008, FR-009)
+- [ ] T012 [US4] Tests `songStaysUsable`, `offlineRunGoesOn` and `aStopIsNeverRefused` in `tests/gui/test_mg5313_records_whole.cpp`, with the rows of the plan's table (FR-008, FR-009, FR-014). They are green on the old code and must stay green with each later commit
 
 ---
 
@@ -56,9 +56,9 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 **Independent test**: the same song; start a run, ask for a plan, approve it, start it.
 
-- [ ] T013 [US2] Tests in `tests/gui/test_mg5313_records_whole.cpp`: `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `approvedPlanIsNotApprovedAgain`, `startedPlanIsNotStartedAgain`, `sentenceSongSendsNothing`, `cliNamesTheReason` (FR-002, FR-005)
-- [ ] T014 [US2] `begin`, `retryRateLimited`, `adoptAndStart` and `resumeApproved` ask in `src/orchestration/llm_song_plan.cpp`; `resumeApproved` compares the number of tasks of its two reads; `history()` stays as it is (FR-002, FR-008)
-- [ ] T015 [US2] `openSends` asks in `src/orchestration/chart_repair.cpp`; `openSongSends` in `src/orchestration/sentence_song.cpp` reads the versions through one reader and asks (FR-002)
+- [ ] T013 [US2] Tests in `tests/gui/test_mg5313_records_whole.cpp`: `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `approvedPlanIsNotApprovedAgain`, `startedPlanIsNotStartedAgain`, `sentenceSongSendsNothing`, `startButtonNamesTheReason`, `repairLineNamesTheReason`, `cliNamesTheReason` (FR-002, FR-005)
+- [ ] T014 [US2] In `src/orchestration/llm_song_plan.cpp`: `begin` and `retryRateLimited` ask; `adoptAndStart` and `resumeApproved` ask when their new argument says that the generation will ask a model; `resumeApproved` reads through one reader; `history()` stays as it is. The callers `src/gui/ai_song_flow.cpp` and `src/cli/studio/studio_song.cpp` give the argument; `planRunTrace` in `src/composer/ai_song_flow.cpp` answers "not clear" (FR-002, FR-008, FR-009)
+- [ ] T015 [US2] `repairChart` asks in `src/orchestration/chart_repair.cpp`; `startRun` and the check before each step in `src/orchestration/sentence_song.cpp`, which read the versions through one reader; the "Close" button and the closing don't (FR-002, FR-014)
 
 ---
 
@@ -68,17 +68,17 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 **Independent test**: one list per kind of entry, its last entry behind the damaged page.
 
-- [ ] T016 [US3] Tests in `tests/gui/test_mg5313_records_whole.cpp`: `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed`, `campaignSendsNothing`, `variantIsNotSentAgain` (FR-002, FR-003)
-- [ ] T017 [P] [US3] `PauseControl::pending` asks in `src/orchestration/pause_resume.cpp`, `SessionCanceller::record` in `src/orchestration/cancellation.cpp` (FR-003)
-- [ ] T018 [P] [US3] `storedVersions` and the session's first mode ask in `src/orchestration/run_policy.cpp`; `usage`, `admit` and `checkTransition` in `src/orchestration/autonomy/autonomous_mode.cpp` (FR-003)
-- [ ] T019 [P] [US3] `fold` asks in `src/orchestration/batch_campaign.cpp`, `load` and `list` in `src/orchestration/variants/variant_jobs.cpp` (FR-002)
+- [ ] T016 [US3] Tests in `tests/gui/test_mg5313_records_whole.cpp`: `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed`, `permissionHoldsTheChange`, `campaignSendsNothing`, `variantIsNotSentAgain`, `retryIsNotSentTwice` (FR-002, FR-003)
+- [ ] T017 [P] [US3] Only the side that goes on asks: `resume`, `admit`, `admitTask` and `checkTransition` in `src/orchestration/pause_resume.cpp`, `resume` in `src/orchestration/session_controls.cpp`, `admit` in `src/orchestration/cancellation.cpp`; pause, settle, cancel, save and close and the views stay as they are (FR-003, FR-014)
+- [ ] T018 [P] [US3] `apply` asks and `stage` holds the change in `src/orchestration/run_policy.cpp`; `admit` and `checkTransition` ask and `stage` holds the change in `src/orchestration/autonomy/autonomous_mode.cpp`; `usage`, `status`, `current` and `history` stay as they are. After T017, the start of an autonomous run in `src/orchestration/session_controls.cpp` asks (FR-003, FR-008)
+- [ ] T019 [P] [US3] Before something that asks a model: `run` asks in `src/orchestration/batch_campaign.cpp`, `next` in `src/orchestration/variants/variant_jobs.cpp`, `recordIntent` and a retry with a limit in `src/workspace/request_journal.cpp`, `successorOf` in `src/workspace/retry_policy.cpp` (FR-002, FR-003, FR-009)
 
 ---
 
 ## Phase 7: Words, evidence, end
 
-- [ ] T020 The new sentence in `src/gui/ai_song_flow.cpp` and the paragraph with the known limit in `docs/guides/ai-composer.md`, on a commit of their own; both in `closeout/words-5313.md` for the owner; read with the wording list (FR-005, FR-012)
-- [ ] T021 Build and run the tests of `quickstart.md` at the head, and once at the commit that holds all story tests and no code; note for each test whether it was red there (SC-001 to SC-006)
+- [ ] T020 The new sentences in `src/gui/ai_song_flow.cpp` (a plan; the reason in place of "Start generation") and `src/gui/brief_editor.cpp` (the "Repair" line), the endings in `src/orchestration/sentence_song.cpp` and `src/cli/studio/studio_song.cpp`, and the paragraph with the known limit in `docs/guides/ai-composer.md`, on a commit of their own; all in `closeout/words-5313.md` for the owner; read with the wording list (FR-005, FR-012)
+- [ ] T021 Build and run the tests of `quickstart.md` at the head, and once at the commit that holds all story tests and no code; note for each test whether it was red there (SC-001 to SC-007)
 - [ ] T022 An outside reader compares the code with table 5 of `research.md` (FR-004) and does the converge
 - [ ] T023 Generated lists on a last commit of their own
 
@@ -90,7 +90,7 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 - **Order of the commits**: the story tests (T003, T007, T008, T012, T013, T016) come first, all in one file that builds with the old code. One run there shows the red side of all of them. Then
   T004 to T006, then the code of each story. Phase 2 before the code of each story.
 - US1 and US2 share `recordedLoops` (T009), so US2 comes after US1. US3 and US4 need phase 2 only.
-- All tests are in one file, so the test tasks aren't parallel with each other. T017, T018 and T019 are.
+- All tests are in one file, so the test tasks aren't parallel with each other. T017, T018 and T019 are, except for the start of an autonomous run in T018, which shares a file with T017.
 
 ## Implementation strategy
 

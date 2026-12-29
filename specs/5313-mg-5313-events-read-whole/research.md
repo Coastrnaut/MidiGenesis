@@ -13,7 +13,7 @@ ask. An error at the first step is reported by `exec()` and is an error today. A
 [contract](contracts/records-whole.md)). The deciding places ask before they decide.
 
 **Rationale**: opening a song and Undo read the same list (`DocumentBridge::attach` → `commitRecord`, src/workspace/service.cpp:131) and must not
-refuse. One note covers the lists of sessions, tasks and requests too, which the same decisions read.
+refuse. One note covers the lists of sessions, tasks, versions and requests too, which the same decisions read.
 
 **Alternatives considered**:
 - An error from the list reader itself, as in MG-5309 for budgets and requests. Rejected: a song with a damaged list of events wouldn't open any more.
@@ -47,7 +47,7 @@ So, plainly: when an older copy of a song file is put back, a request that was s
 again without a question, if the run itself stands in the older copy, and the song's count of requests and cost starts lower. Nothing of ours
 notices it today, and this feature doesn't change it.
 
-**Out of scope, proposed as an item of its own**: a small note outside the song for each run (song, run, number of requests that left), written before
+**Out of scope, an item of its own (MG-5315)**: a small note outside the song for each run (song, run, number of requests that left), written before
 each request. At Resume a song with fewer requests than the note says "this song is an older copy; its last requests may have been charged".
 
 ## 4. Do the command line and MCP check a song before a paid run?
@@ -57,21 +57,32 @@ commands, checks the current version of each branch only** (`recheckForStudioWri
 at the opening. Nobody checks again during a run. The readers' own answer is therefore the only protection for the command line, and
 the only one after a song was opened. This feature adds no check of the whole file.
 
-## 5. Every reader of the event list, and whether it decides
+## 5. Every reader of the event list, and every other list from which a request is decided
 
-**Decides about a request, a Resume, a limit, a pause or a permission: gets the rule**
+A place asks when it **lets something go on**. The outside reading of 2026-12-28 found that several of the places below are shared with stops and views, and that some run
+for work without a model too. So the table says for each who asks and who doesn't.
 
-| Nr | Reader | What a missed entry does | Can a person reach it? |
-|---|---|---|---|
-| 1 | `readLog`, `openLoops`, `recordedLoops` (src/workspace/durable_tool_loop.cpp:186, 743, 773) | a sent turn looks unsent; the run's count is too low; a given-up turn looks open | yes: AI run, Resume, start of a new run |
-| 2 | `storedRunStatus` (src/orchestration/run_send_gate.cpp:18) | a cancel or an asked-for pause is missed | yes: before each request of a run |
-| 3 | `PauseControl::pending` (pause_resume.cpp:67), `SessionCanceller::record` (cancellation.cpp:149) | the same | yes: Resume lifts the pause (session controls) |
-| 4 | `SongSessionPlanner::begin`, `retryRateLimited`, `adoptAndStart`, `resumeApproved` (llm_song_plan.cpp:933, 958, 1549, 1664) | an unanswered plan request isn't named; another attempt looks like the newest; an approved plan is approved once more and gets a second session; a generation that has begun is begun again | yes: AI song window, `studio song` |
-| 5 | `storedVersions` and the session's first mode (run_policy.cpp:112, 381) | a later limit or permission is missed; a new version gets a number that is taken | yes: Run policy panel, approval inbox |
-| 6 | `fold` (batch_campaign.cpp:136) | a sent step looks unsent | no: nothing starts a campaign |
-| 7 | `VariantJobService::load`, `list` (variant_jobs.cpp:533, 545) | a variant that was sent looks as if it still had to run | no: the panel uses the offline engine only |
-| 8 | `openSends` (src/orchestration/chart_repair.cpp:128) and `openSongSends` (sentence_song.cpp:530) | a request with no known outcome isn't named, so a new run or the next step may be sent. Each step still needs the person's own confirmation | yes: a song from one sentence (brief window). `studio chart repair` uses captured replies only |
-| 9 | `AutonomousMode::usage`, `admit`, `checkTransition` (src/orchestration/autonomy/autonomous_mode.cpp:147, 165, 212) | a limit that was reached looks open, or the number of requests is too low | no: `studio auto` takes the offline and the made-up provider only, and nobody calls `admit` |
+**Lets a request, a start or a Resume go on: gets the rule**
+
+| Nr | Who asks | What a missed entry does | Who shares the reader and is not refused | Can a person reach it? |
+|---|---|---|---|---|
+| 1 | `readLog`, `openLoops`, `recordedLoops` (src/workspace/durable_tool_loop.cpp:186, 732, 762) | a sent turn looks unsent; the run's count is too low; a given-up turn looks open | nobody: only starts, Resume and a role's requests use them | yes: AI run, Resume, start of a new run |
+| 2 | `storedRunStatus` (src/orchestration/run_send_gate.cpp:12) | a cancel or an asked-for pause is missed | a run without a model: the window's gate asks it before each role as well (composer_session.cpp:1291), and so does Resume (:2589). For such a run this one error counts as "go on" | yes: before each request of a run |
+| 3 | The side that goes on: `SessionControls::resume` (session_controls.cpp:254), `PauseControl::resume`, `admit`, `admitTask`, `checkTransition` (pause_resume.cpp:287, 182, 233, 194), `SessionCanceller::admit` (cancellation.cpp:179) | the same | the stops: `requestPause`, `settle`, `cancel`, `saveAndClose`; the views: `state`, `resumePlan`, the run controls, the "Next step" card. A missed entry there only means a second pause or cancel entry | Resume: yes. The others have no caller in a window or command |
+| 4 | `begin`, `retryRateLimited`; `adoptAndStart` and `resumeApproved` when the generation will ask a model (llm_song_plan.cpp:933, 957, 1549, 1664) | an unanswered plan request isn't named; another attempt looks like the newest; an approved plan is approved once more and gets a second session; a generation that has begun is begun again | `history()`; the approval and start of a plan that was made offline or whose generation runs offline. `studio song` always generates offline, so there only `begin` asks | yes: AI song window, `studio song` |
+| 5 | `RunPolicyService::apply`, and the start of an autonomous run in `SessionControls::start` (run_policy.cpp:256, session_controls.cpp:188) | a new version gets a number that is taken, and the list can't be read any more; a run starts with old limits | `current` and `history` for the Run policy panel; the other starts, which send nothing and copy no limit | yes: Run policy panel, run controls |
+| 6 | `BatchCampaign::run`, before each step that asks a model (batch_campaign.cpp:629, 689) | a sent step looks unsent | steps without a model, `view`, `pending`, `resolve` (it stores the person's decision and sends nothing) and the count at the end | no: nothing starts a campaign |
+| 7 | `VariantJobService::next`, for variants that ask a model (variant_jobs.cpp:583) | a variant that was sent looks as if it still had to run | `load` and `list` for the panel, `finish` (an answer has arrived), `cancelRemaining`, offline variants | no: the panel uses the offline engine only |
+| 8 | `startRun` and the check before each step (sentence_song.cpp:190, 69), `repairChart` (chart_repair.cpp:293) | a request with no known outcome isn't named, so a new run or the next step may be sent. Each step still needs the person's own confirmation | the "Close" button and the closing itself (`openSongSends` in brief_editor.cpp:486, 1040; `closeOpenSend`) | yes: a song from one sentence (brief window). `studio chart repair` uses captured replies only |
+| 9 | `AutonomousMode::admit`, `checkTransition` (autonomous_mode.cpp:165, 212) | a limit that was reached looks open, or the number of requests is too low | `usage` (the offline loops read their time from it), `status`, `start` (it only writes new limits; `admit` looks again before each request) | no: `AutonomyLoop` calls `admit` before each of its requests (autonomy_loop.cpp:695), but `studio auto` and the album loop take "offline" and "mock" only (autonomous_album.cpp:145) |
+| 10 | `sessionRoleTask`, `ensureRoleTasks`, `answerSession` (durable_role_loops.cpp:41, 66, 76) | the role seems to have no place for its answers: a model that doesn't charge then sends without looking, and a second place is made for a role that has one | a role that really has no place, and a song without a folder: as today | yes: AI run and Resume |
+| 11 | `recordIntent` and a retry by `resolve`, when a limit is given (request_journal.cpp:522, 811); `successorOf` (retry_policy.cpp:132) | the count is too low; a request is retried twice | `budgetUsage` for the views; giving up a request, which counts nothing. `chainIn` (:146) goes from request to request by its id and reads no list | no: I found only callers with a made-up provider (lab_commands.cpp:936) |
+
+**A permission that can't be read: the change waits**
+
+| Reader | What happens |
+|---|---|
+| `AutonomousMode::stage` (autonomous_mode.cpp:247), `RunPolicyService::stage` through `effectiveFor` (run_policy.cpp:356, 399) | a missed "hold everything" lets a change be taken in without a question. The change has arrived and may be paid for, so it isn't refused: it is held for the person's approval, as with that permission |
 
 **Doesn't decide, or a missed entry is safe: stays as it is**
 
@@ -86,17 +97,22 @@ the only one after a song was opened. This feature adds no check of the whole fi
 | budget events (provider_budget.cpp:118, 201, 769) | a missed one makes the count higher or keeps the breaker shut (MG-5309, plan) |
 | `ProviderPauseLog` (provider_pause.cpp:28) | read by the offline fallback list and by the resume overview, which nobody calls; no sender asks it |
 | `PairwiseJudge::history` (pairwise_judge.cpp:868) | used only to give up an attempt; the judge has no live provider |
-| `SongSessionPlanner::history` | shown in the window; the four functions of row 4 make their own check. `studio song --resume` asks it for the earlier attempt first; when that attempt is missing it goes on to `begin`, which refuses |
+| `SongSessionPlanner::history` | shown in the window; the four functions of row 4 make their own check. The window's "Retry" button comes from it too. `studio song --resume` asks it for the earlier attempt first; when that attempt is missing it goes on to `begin`, which refuses |
 | `SongSessionPlanner::receive` (the one correction request after an unusable plan) | decides from what is in memory, reads no list |
 | session_controls, guided_mode, collaborative_mode, plan_editing, durable_critique, agent_findings, agent_handoff, autonomy_log, candidate_annotations, candidate_branch, candidate_browser, candidate_flow, candidate_rejection, candidate_store, conflict_resolution, preference_feedback, proposal_detail, refused_answer, result_summaries, reviewer_dashboard, stage_history, role_configuration (src/orchestration); cost_token_view, provider_audit, key_rollover_journal (src/workspace); studio_critique, studio_proposals (src/cli/studio); the window's proposals (src/gui/document.cpp); tool_registry (src/mcp) | no request leaves from what they read: the files have no send of their own (provider_audit writes a line about a send that others decided). An AI run asks rows 1 and 2 before each request |
+| `VariantJobService::taskOfJob` (variant_jobs.cpp:513) | a missing entry means "no variant job", which is refused today |
+| `rolesWithoutRecord`, `storedRequests` (durable_role_loops.cpp:51, 445) | the first names roles that would be paid for again; a role that can't be looked up is named too, as today. The second gives the earlier settings of a role; without them the role's own look refuses before it sends |
 | album opinions (album_bible_call.cpp) | their number is a part of the approval code; only made-up and replayed answers are possible there |
+| the list of versions in `planRunTrace` (src/composer/ai_song_flow.cpp:309) | it asks and answers "not clear" when the list breaks off, as for every other read error there. The window then asks the person before a generation with a model starts, and nothing is refused |
 | the request journal's list (`RequestJournal::pendingDecisions`) | not the event list. It is read at every opening (startup_recovery.cpp:139), so it must stay lenient. The two starters that decide from it (task_launch.cpp:17, resume_routing.cpp:95) have no caller; they read `openLoops` too, which gets the rule |
 
-**Known and not changed here**: the Roles panel's "tools off" for a role (`RoleConfigService::all`, src/gui/mainwindow.cpp:724). When its entries can't be read at all, the
-window takes "tools on" today. The run then asks within the limit that the person agreed to, but with tools. That is a gap of its own.
+**Known and not changed here, each with an id of its own**
 
-**Also known and not changed here**: the private marks of a song are collected over its list of versions (`presentPrivateMarks`, src/workspace/private_present.cpp:97). When that list breaks off, the marks of the missing
-versions don't count, and marked text could go out with a request. That is about privacy and not about money, and exports use it too; it needs an item of its own. With `whole()` it is one line.
+- **MG-5316, private marks.** The private marks of a song are collected over its list of versions (`presentPrivateMarks`, src/workspace/private_present.cpp:97). When that list breaks off, the marks of the missing
+  versions don't count, and marked text could go out with a request. This is the more serious gap, because sent text can't be taken back. It is built right behind this feature with its `whole()`. Exports use the same function,
+  so that item has to settle where the rule sits.
+- **MG-5317, "tools off" for a role** (`RoleConfigService::all`, src/gui/mainwindow.cpp:724). When its entries can't be read, the window takes "tools on" today: more requests within the agreed limit, and more song content through the tools.
+- **MG-5315, a note outside the song for each run** (section 3).
 
 ## Sources
 

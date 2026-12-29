@@ -36,7 +36,7 @@ reader ticks them.
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 Can each success criterion be measured with made-up songs and a stand-in provider? [Measurability, Spec §SC-001 to §SC-006]
+- [ ] CHK016 Can each success criterion be measured with made-up songs and a stand-in provider? [Measurability, Spec §SC-001 to §SC-007]
 - [ ] CHK017 Is it said which tests can't fail on the old code, and why? [Measurability, Spec §SC-006, plan]
 
 ## Privacy
@@ -48,4 +48,4 @@ reader ticks them.
 - [ ] CHK019 Is it said plainly that an older copy of the song isn't noticed, and what follows for the money? [Clarity, Spec §Known limits, research §3]
 - [ ] CHK020 Are the claims about SQLite and the system backed by a named document, and conclusions marked as such? [Assumption, research §2]
 - [ ] CHK021 Is the order after MG-5309 named, with what happens when both touch the same place? [Dependency, Spec §Assumptions, plan]
-- [ ] CHK022 Is it said which deciding places no person can reach today? [Assumption, research §5 rows 6, 7 and 9]
+- [ ] CHK022 Is it said which deciding places no person can reach today? [Assumption, research §5 rows 6, 7, 9 and 11]

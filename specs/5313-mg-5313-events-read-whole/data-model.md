@@ -6,6 +6,7 @@ Nothing new is stored. No table, no file and no setting changes.
 |---|---|---|---|
 | Broken-off note | in the memory of one open read or write of the song file | none, or the first failed step's error | begins empty with each `read()` and `write()`; ends with it |
 | Answer "read whole" | asked from the reader | yes, or the error `ws.store.part_read` with the first reason | computed when asked |
+| Note handed on | a field of the answer of a reader that views or stops use too (pause, limits used, rules of a run, variant job, campaign, open requests of a song from one sentence) | none, or that error | as long as the answer |
 
 Rules:
 
