@@ -183,8 +183,8 @@ the sentence, M2's `.taken.txt`).
 - A panel's claim on a stored answer ends when that panel lets the answer go: a new answer, Cancel, Put aside, the panel closing
   (also while its deletion is still queued) or being deleted; no longer at each opening. Test: `closedPanelNotYetDeletedLetsGo`.
 - Plan correction: the brief part's change is in src/gui/brief_editor.cpp, not ai_proof_e_panel.cpp.
-- Known limit (outside reader's point 9, FR-009): the New song window offers a new song's answers only while the Claude API is the
-  chosen AI and usable; with Claude Code, a local model or no usable API it says nothing about them. They wait in their folder and
+- Known limit (outside reader's point 9, FR-009, which now says the same): the New song window offers a new song's answers only while
+  the Claude API is the chosen AI and usable; with Claude Code, a local model or no usable API it says nothing about them. They wait in their folder and
   are offered the next time a New song window opens with the Claude API. Follow-up: name their count and folder in that case too
   (new words for the owner).
 - Known limit (outside reader's point 11, FR-002): whether a song holds a Create answer is looked for in the newest 1000 versions
@@ -359,9 +359,11 @@ named by nobody.
   answer. An answer that the check refuses is shown with the reason when no usable answer waits.
 - **FR-008**: A whole answer that arrived although Cancel was pressed MUST be stored and treated as whole. Built by MG-5231
   (e954205230); here only a guard test.
-- **FR-009**: When the New song with AI window is made, its panel MUST offer the newest unused stored answer of a new song (one whose
-  request's opening line says no stored song was there and whose key has no completed `song-stored` mark), and the status line MUST
-  say how many there are and in which folder. Every mark, rename and record line goes to the key the answer lies in. The stored
+- **FR-009**: When the New song with AI window is made while the Claude API is the chosen AI and can be used, its panel MUST offer
+  the newest unused stored answer of a new song (one whose request's opening line says no stored song was there and whose key has no
+  completed `song-stored` mark), and the status line MUST say how many there are and in which folder the first one lies; an answer
+  file that can't be opened is named with its folder and the reason. With another AI chosen, or no usable Claude API, the window
+  says nothing about them and they wait in their folder (the known limit of point 9 in the lead decisions). Every mark, rename and record line goes to the key the answer lies in. The stored
   song's id MUST be written into the `song-stored` mark of the key of the answer that went into the stored song, and of the
   window's own key: first as "being stored in <id>" before the song is stored, completed after it. The next start looks for the id
   in the songs folder and among the recent songs. Found with the answer's chart: the mark is completed. Found without it, or not
