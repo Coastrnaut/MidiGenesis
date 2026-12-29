@@ -321,8 +321,9 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     }
     const Composition& score = head.value().envelope.score;
     const QString title = firstWords(sentence, 6), songsFolder = songsFolder_();
-    // MG-5284 (FR-009): the two-step `song-stored` mark, for this window's own record and for that of a brought-back answer
-    const auto t = currentVerbTransport();
+    // MG-5284 (FR-009): the two-step `song-stored` mark, for this window's own record and for that of a brought-back answer, in the
+    // folder of the connection the panel sent through
+    const auto t = panel_->sendingTransport();
     const std::filesystem::path answers = t ? t->answersFolder() : std::filesystem::path();
     std::vector<std::string> keys{ai::apiroute::projectKey(svc_->info().id.str())};
     // reader's finding 6: only the key of a brought-back answer that was applied; the shown one may not be the one in the song

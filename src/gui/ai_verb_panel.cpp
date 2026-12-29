@@ -484,6 +484,11 @@ AiVerbPanel::KeptLook AiVerbPanel::lookAtKept(const ai::apiroute::UnusedAnswer& 
     if (!checked.value().canApply())
         return cantApply(checked.value().diagnostics.empty() ? std::string("it isn't a song the studio can read") : checked.value().diagnostics.front());
     k.check = std::move(checked).take();
+    // The coordinator's ruling (T016): the stand-in sentence is never shown; the note below says that the request wasn't checked.
+    auto& notChecked = k.check->notChecked;
+    notChecked.erase(std::remove_if(notChecked.begin(), notChecked.end(),
+                                    [](const std::string& c) { return c.find(kBroughtBackSentence) != std::string::npos; }),
+                     notChecked.end());
     k.rank = 0;
     // FR-003: kind, place and time, never the text now in the box; N7: what needs the sentence wasn't checked.
     QString place;

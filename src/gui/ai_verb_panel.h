@@ -69,6 +69,8 @@ protected:
 
 public:
     void setTransport(std::shared_ptr<VerbTransport> transport);
+    // The connection this panel sends through: its own when one was set, else the studio's.
+    std::shared_ptr<VerbTransport> sendingTransport() const { return transport_ ? transport_ : currentVerbTransport(); }
     // MG-3449: asks the person whether they may send imported material (the question text); true = Yes. Called on the
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
     using RightsRunner = std::function<bool(const QString& question)>;
