@@ -424,6 +424,11 @@ add_test(NAME cli.factory_deliver
             "-DHOLDER=$<TARGET_FILE:mg_core_tests>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_deliver.cmake")
 set_tests_properties(cli.factory_deliver PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_deliver: OK" TIMEOUT 300)
+# MG-3031: the attempt history as a command (specs/3031-*).
+add_test(NAME cli.factory_takes
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_takes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_takes.cmake")
+set_tests_properties(cli.factory_takes PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_takes: OK" TIMEOUT 120)
 # MG-3652: binding record check (specs/3652-*).
 add_test(NAME cli.factory_binding
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

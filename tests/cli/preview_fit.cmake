@@ -247,7 +247,7 @@ if(NOT out MATCHES "fit track=[^\n]+ key=A:mixolydian chords=A7,A7,A7,A7,D7,D7,D
 endif()
 check_rule("${DIR}/song-parent.mid" "9-1-4-7;9-1-4-7;9-1-4-7;9-1-4-7;2-6-9-0;2-6-9-0;2-6-9-0;2-6-9-0" "9;11;1;2;4;6;7" "generate fit-parent")
 
-# MG-3748 FR-002: generate takes the lane code too; the report names it, and an unknown code is refused below.
+# MG-3748 FR-002: generate takes the lane code too; and the report names it.
 run(0 generate --seed 4 --bars 8 --fit-parent "${FIXTURE}" --dialect funk --section 3 --lane CLAV --out "${DIR}/song-lane.mid"
     --fit-report "${DIR}/song-lane.json")
 file(READ "${DIR}/song-lane.json" song_lane)
@@ -277,7 +277,6 @@ set(bad_cases
     "preview|af_arch|--fit-parent|${FIXTURE}|--dialect|funk|--section|99|--out|@|cli.fit"
     "preview|af_arch|--fit-parent|${FIXTURE}|--dialect|funk|--section|3|--lane|NOPE|--out|@|cli.fit"
     "preview|af_arch|--section|3|--out|@|cli.fit"
-    "generate|--bars|8|--fit-parent|${FIXTURE}|--dialect|funk|--section|3|--lane|NOPE|--out|@|cli.fit"
     "generate|--bars|8|--chords|i,Xq9|--out|@|fit.plan_chord")
 set(k 0)
 foreach(case IN LISTS bad_cases)

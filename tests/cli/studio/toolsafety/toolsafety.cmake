@@ -35,6 +35,12 @@ if(TARGET midigenesis_ws)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# FR-001: the Qt-free host has the command too.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_toolsafety_limits_core COMMAND mg_core_tests r6_toolsafety_limits_check cli $<TARGET_FILE:midigenesis_studio_core>)
+    set_tests_properties(cli.r6_toolsafety_limits_core PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_limits_check: OK cli" TIMEOUT 300)
+endif()
+
 # MG-700: prompt-injection probe suite and planted corpus (studio toolsafety inject). Scripted mocks only, 0 USD.
 set(_mg700_manifest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6/injection/manifest.json")
 set(_mg700_golden "${_mg692_dir}/inject.summary.golden.json")
