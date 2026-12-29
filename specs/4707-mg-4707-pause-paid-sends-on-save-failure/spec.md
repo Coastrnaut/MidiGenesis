@@ -219,13 +219,14 @@ playing music that cannot be approved, misleads the person.
     own song: after a restart the person opens that song and collects or stops the batch. The folder rule never holds Collect or Stop. Tests:
     `TestBatchResume::batchSentBeforeIsReachedWithoutAFolder`, `TestMg4353Revoke::openBatchStaysReachable`; their rows without a folder are a
     guard, no way that a person can take.
-  - Held are the AI panel and the brief editor in an open song (Claude API and Claude Code), the studio's AI connection with its Check status, the
-    Provider studio's real test call and its batch, and the composer session (MG-4749).
+  - Held are the AI panel and the brief editor in an open song (Claude API and Claude Code), the studio's AI connection, the
+    Provider studio's Check status (its real test call) and its batch, and the composer session (MG-4749).
   - Generate > Compose is not held, in either of its two ways. With Claude its plan has a stored place of its own, the plans folder (MG-4802;
     clarification of 2026-12-27). With a compatible model it reaches only this computer and costs nothing: any other address is refused before the
     consent question (MG-4802; test: `compatibleElsewhereSendsNothing` in `test_mg4802_paid_plan_kept`).
   - Known gap, not part of this feature: Compose with Claude keeps no call record in a song without a folder, so after a crash nothing says that a
-    request may have been billed, and the person's limits start again at each start. MG-5309 gives it that record (rulings 514 and 515).
+    request may have been billed, and the person's limits start again at each start. MG-5309 gives it that record (rulings 514, 515 and 516
+    with its correction).
   - The new-song window is not held either (ruling 488, 2026-12-28). It opens only while no song is open, and its answer is kept in the data
     folder beside the songs. Before anything is sent it asks two things: whether saving works, and whether that place can be written. Ruling 488
     says "only" the place. What is built also asks whether saving works, as every other way does. That is stricter, never looser: it holds one
