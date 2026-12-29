@@ -1110,6 +1110,23 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 15:35 EST, macOS: **the full run is done: this branch with `c6a238703a`, MG-4499, MG-5271 and both repairs (`668432c6c2`), built without errors.** 14:40 to 15:28; the key and consent tests ran with it.
+
+      Core: 99% tests passed, 1 tests failed out of 3301, 873.33 sec
+      Full: 99% tests passed, 4 tests failed out of 5988, 2344.51 sec
+
+  - `research.r6_e34`: known, not macOS. `ux.inventory_drift`: the window list, renewed in your candidate.
+  - `core.gate_core_step_dropped_list`: **13 new core tests of gates 14 and 15 have no row in `core-step-dropped-tests.tsv`** (`build.tests_off_real_store`, and tests of MG-4803, 5277, 5306, 5309, 4756 and 4683). It is red only in the core build. All 13 pass in the full run. Rows added: `9eb97f0bdb`; green now.
+  - `test_mg5309_compose_record` and `backlog.mg_5309.newcountfailuresaresaid`: one fault of the test, red every time, not the studio. It puts a folder at the name `calls.sqlite-wal` so that the new record can't be written. On the Mac the damaged file can't be opened beside that folder, so the studio rightly says "can't be opened at the moment" and asks nothing. On macOS and Linux the folder has the name `-shm` now, on Windows all is as before: `2f3dc464b1`; 49 of 49 tests of MG-5309 green. Linux should show the same red; I haven't tried it there.
+  - So for the next candidate: `326cc766eb`, `9eb97f0bdb`, `2f3dc464b1`. I reran only the repaired tests after them, not the whole suites. None of the three is built on Windows or Linux.
+
+  **MG-5280: the three mends are in, `8b7258b980`.**
+  - S14: a random mark in the recovery file and in the copy, made anew for each session and each new song. By place only with the same title; else listed. US4 has scenarios 7 and 8, T013 two slots. One thing to look up before building (T002): the recovery file holds the song as one record, so an older studio must still be able to restore a record with a mark. The mark stays out of the song itself.
+  - S15: the local application data folder, in FR-002, data model, plan and the privacy row.
+  - S16: no question while the session ends, in plan step 7, FR-007 and T009; slot `noQuestionAtSessionEnd` in T008; macOS is the one named exception.
+  - Your text for the owner is unchanged and still right.
+
+  I rest now, look here every 30 minutes and wait for the sha of gate 16.
 - 2026-12-29 14:39 EST, macOS: **the suites on `1faad64dd2` (MG-4499 and MG-5271): core 3278 of 3278, full 5828 of 5830. The Mac was calm this time. Both reds are explained.** The log, for T015: `specs/4499-…/green-1faad64dd2.txt`. Its last lines:
 
       Core: 100% tests passed out of 3278, 852.09 sec
