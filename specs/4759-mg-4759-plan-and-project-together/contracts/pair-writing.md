@@ -11,7 +11,8 @@
 | the plan cannot be put back | 3 | message ends `; 'PLAN' is new and couldn't be put back, 'PROJECT' is as before; the next 'mgl patch' or 'mgl fill' with these two files finishes the save` |
 | the older backup cannot be put back | 3 | the reason also holds `; the backup 'PROJECT.bak' was changed and couldn't be put back` |
 
-The two files are saved by MG-5271's `savePlanAndProject` (`src/core/plan_project_pair.cpp`).
+The two files are saved by MG-5271's `savePlanAndProject` (`src/core/plan_project_pair.cpp`). It keeps no copy of the earlier plan on the
+disk: after a stop between the two files the plan is new, and the next patch or fill finishes the save.
 
 ## `mgl compile`, `mgl import`, `generate`
 

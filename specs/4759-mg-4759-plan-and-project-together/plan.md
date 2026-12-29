@@ -54,7 +54,7 @@ Changed on 2026-12-29: `mgl patch` and `mgl fill` use MG-5271's `savePair`; `wri
 | exit 2 | `error: --out-plan names the project: X; nothing was written` (also `the plan`, `the patch file`) |
 | in place, standard error | `note: --out-project replaced the project song.mgproj; its earlier content is in song.mgproj.bak` |
 | exit 3 | `error: cannot write 'song.mgproj': REASON; no file was changed` |
-| exit 3 | `error: cannot write 'song.mgproj': REASON; new: song.mgl; as before: song.mgproj; the earlier content of song.mgl is kept in PATH` |
+| exit 3 | `error: cannot write 'song.mgproj': REASON; new: song.mgl; as before: song.mgproj; the earlier content of song.mgl is kept in PATH` (compile, import, generate; patch and fill: contracts/pair-writing.md) |
 
 ## Project Structure
 

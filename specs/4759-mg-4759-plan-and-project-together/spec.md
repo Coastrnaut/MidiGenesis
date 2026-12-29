@@ -50,7 +50,7 @@ folder). Both files are then exactly as they were, and the message says so.
 2. **Given** the same with `mgl fill`, **When** it runs, **Then** the result is the same.
 3. **Given** `--out-plan` naming a new file, **When** the project cannot be written, **Then** the new plan file does not exist.
 4. **Given** the plan cannot be put back, **When** the command fails, **Then** the message says which file is new, which is as before
-   and where the earlier plan is kept.
+   and that the next `mgl patch` or `mgl fill` with these two files finishes the save.
 
 ---
 
@@ -85,8 +85,10 @@ no input.
 
 ### Edge Cases
 
-- The program is killed between the two replacements: each file is whole, old or new; the earlier plan is still beside it under a
-  working name. Making two replacements one step for a killed program is not possible with ordinary files and is not promised.
+- The program is killed between the two replacements: each file is whole; the plan is the new one and the project the old one. The new
+  project is in MG-5271's note beside the project, and the next `mgl patch` or `mgl fill` finishes the save. The earlier plan is not
+  kept anywhere. For the commands of FR-007 each file is whole, too, and the earlier content is still beside it under a working name.
+  Making two replacements one step for a killed program is not possible with ordinary files and is not promised.
 - The disk cannot confirm that a replaced file is stored: both files are in place; the message says so, as today.
 - A `--dry-run` writes nothing, as today.
 - A read-only project file that can still be replaced on the system behaves as today.
@@ -95,11 +97,14 @@ no input.
 
 ### Functional Requirements
 
-- **FR-001**: `mgl patch` and `mgl fill` MUST prepare the plan, the project and the project's backup in full beside their targets before
-  they replace any file.
+- **FR-001**: Before `mgl patch` and `mgl fill` replace any file, they MUST have written MG-5271's note beside the project: the new
+  project in full and the checksums of both files before and after. Each file MUST be written in full beside its target and then
+  replace it in one step. The commands of FR-007 MUST prepare all their files and backups in full beside the targets before they
+  replace any file.
 - **FR-002**: If a replacement fails, the files already replaced MUST be put back, and a file that did not exist before MUST be removed.
 - **FR-003**: The message after a failure MUST name the file that failed and say that no file was changed (patch and fill: "both files are as before"); or, if a file could not be put
-  back, name each file that is new and each that is as before, and where the earlier content is kept. The exit code stays 3.
+  back, name each file that is new and each that is as before, and, for the commands of FR-007, where the earlier content is kept. Patch
+  and fill say instead that the next one finishes the save; they keep no copy of the earlier plan. The exit code stays 3.
 - **FR-004**: Both commands MUST exit 2 before anything is written when the two outputs are one file, when `--out-plan` names the
   project or the patch file, or when `--out-project` names the plan or the patch file.
 - **FR-005**: `--out-plan` naming the plan and `--out-project` naming the project MUST stay allowed.
@@ -114,7 +119,8 @@ no input.
 ### Measurable Outcomes
 
 - **SC-001**: With the project's write failing, 100% of the files named in the command have their old bytes, for patch and for fill.
-- **SC-002**: With a failing putting back, the message names the state of every file, and the kept earlier copy has the old bytes.
+- **SC-002**: With a failing putting back, the message names the state of every file. For the commands of FR-007 the kept earlier copy
+  has the old bytes; for patch and fill the note stays, and the next one finishes the save.
 - **SC-003**: Every mixed-up pair of names of User Story 2 exits 2 with nothing written.
 - **SC-004**: The existing patch and fill tests pass unchanged, and no extra file is left after a successful run.
 - **SC-005**: With today's order put back (plan first, then project), the tests of User Story 1 fail; without the name check, those of
@@ -129,4 +135,6 @@ no input.
 - Not covered: `preview` (manifest, then MIDI, then fit report), `recipes compose` (MIDI, then manifest), `chart-import` (chart, then
   report) and `midi-export` for a chart (MIDI, then occurrence file). MG-4846 writes their files together.
 - `render --ab` needs no change: it already prepares both files first and puts the first back when the second fails.
+- Patch and fill over the plan they read lose its comments, and there is no backup of the plan. That is as before; a proposal for an id of
+  its own is in the closeout notes.
 - No network, provider or privacy behaviour is touched.
