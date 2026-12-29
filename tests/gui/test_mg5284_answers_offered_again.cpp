@@ -1313,8 +1313,8 @@ private slots:
         const std::string key = newSongAnswerLeft(d, api);
         QVERIFY(!key.empty());
         const auto replies = repliesOf(api, key);
-        const Installed studio(api);
         MainWindow w(studioOptions(d));
+        const Installed studio(api);  // M1: after the studio2 window, which installs its own route under the same name
         w.studioShell()->setNewSongFolder(songs.path());
         QVERIFY(createOnSimplePage(w, kOtherSentence) && w.studioShell()->newSongWindow());
         AiNewSongWindow* win = w.studioShell()->newSongWindow();
@@ -1359,8 +1359,8 @@ private slots:
             w.close();
         }
         QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.txt"));
-        const Installed studio(api);
         MainWindow w(studioOptions(d));
+        const Installed studio(api);  // M1: after the studio2 window, which installs its own route under the same name
         QVERIFY(w.openSongWorkspace(folder, QStringLiteral("song with an answer")).ok());
         QVERIFY(createOnSimplePage(w, kOtherSentence));
         AiVerbPanel* panel = w.findChild<AiVerbPanel*>();
