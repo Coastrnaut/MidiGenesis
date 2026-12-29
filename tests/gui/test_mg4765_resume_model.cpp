@@ -839,8 +839,8 @@ void TestMg4765ResumeModel::fewerCallsThanRolesIsSaid() {
     QVERIFY2(answer.asked.front().contains("2 role(s) that already answered would be asked again: ") &&
                  answer.asked.front().contains("This run may send only 1 more request(s), so it stops before all of them are asked."),
              answer.asked.front().toUtf8() + "\n" + song.told());
-    const QString said = service(s)->statusText();
-    QVERIFY2(said.startsWith("Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
+    const QString said = service(s)->statusText();  // MG-5293: before it, whose answer could not be used
+    QVERIFY2(said.contains(" Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
 }
 
 // Ruling 412: the first role's answer was lost and the run has sent all that it may. Retry isn't offered; nothing is sent.

@@ -1683,7 +1683,10 @@ void TestComposerSession::otherModelAnswerOnlyInItsSong() {
     QCOMPARE(list.value().answers.size(), std::size_t(0));
     std::string said = p.statusText().toStdString();
     for (const auto& o : p.coordinator()->roleOutcomes()) said += "\n" + orch::roleOutcomeToJson(o).dump();
-    QVERIFY2(said.find("Answers that arrived could not be stored in a song folder") != std::string::npos && said.find(ai::kPinMismatchCode) != std::string::npos, said.c_str());
+    // MG-5292: the answer is in the box, so it isn't called lost
+    QVERIFY2(said.find("An answer of Music theorist could not be stored in the song, so nothing more was sent. You can read, copy or save it in the Session tab.") !=
+                     std::string::npos &&
+                 said.find("Answers that arrived") == std::string::npos && said.find(ai::kPinMismatchCode) != std::string::npos, said.c_str());
 }
 
 // MG-4558 (backlog.mg_4558.ac02): the song folder holds a stored session draft per provider role: the first made by the mock
