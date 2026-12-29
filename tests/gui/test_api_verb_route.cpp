@@ -1470,8 +1470,8 @@ private slots:
         const QString own = box->routeFile();
         QVERIFY(QFile::exists(own) && own != answerB);
         w.offerUnusedApiAnswers(id);
-        AiVerbPanel third(svc, "main", &w);
-        QCOMPARE(third.answerBox()->routeFile(), answerB);
+        AiVerbPanel third(svc, "main", &w);  // MG-5284 FR-010: song B's answer is held by `second`, also against a panel made later
+        QVERIFY2(!third.answerBox()->hasAnswer() && third.answerBox()->routeFile().isEmpty(), qPrintable(third.answerBox()->routeFile()));
         QCOMPARE(second.answerBox()->routeFile(), answerB);
         QCOMPARE(box->routeFile(), own);
         // Another stored song: refused, and its answer stays where it is.

@@ -1478,6 +1478,22 @@ private slots:
         w.close();
     }
 
+    // T030's whole run: each studio window's Create hands its recent songs to the New song window (N4). Once those studio windows
+    // are closed, a later window that settles a `being stored in <id>` mark must not ask a closed studio for them; the mark is
+    // settled as without them (finding 2's row 20b here).
+    void storingMarkAfterStudioClosed() {
+        for (int i = 0; i < 2; ++i) {
+            QTemporaryDir d, songs;
+            MainWindow w(studioOptions(d));
+            const Installed studio(d.filePath("claude-api"));
+            w.studioShell()->setNewSongFolder(songs.path());
+            QVERIFY(createOnSimplePage(w, kOtherSentence) && w.studioShell()->newSongWindow());
+            QCOMPARE(studio.p->calls(), 0);
+            w.close();
+        }
+        storingMarkSongsFolderUnreadable();
+    }
+
     // Reader's finding 2 (FR-009, row 20a): a song in the songs folder can't be read (damaged) and no readable song has the id: the
     // answer may be in that song. The mark stays, Apply off, the window names that song's folder.
     void storingMarkDamagedSong() {
