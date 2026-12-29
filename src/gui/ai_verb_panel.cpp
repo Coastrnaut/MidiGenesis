@@ -251,7 +251,9 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(preview_, &AiVerbPreview::applyRequested, this, [this] { (void)applyResult(); });
     connect(preview_, &AiVerbPreview::cancelRequested, this, [this] { cancelResult(); });
     connect(verbBox_, &QComboBox::currentIndexChanged, this, [this] {
-        resetRun();
+        // MG-5284 (reader's M3): while an earlier answer that can be applied is offered, a change of kind leaves the offer, its
+        // Apply and its line as they are; Prepare lets it go as before
+        if (!brought_) resetRun();
         updateHeader();
     });
     refreshSong();
@@ -659,7 +661,7 @@ void AiVerbPanel::setSelection(const v::VerbScope& scope) {
     }
     filling_ = false;
     selection_ = scope;
-    resetRun();
+    if (!brought_) resetRun();  // MG-5284 (reader's M3): the same for a change of the selection
     updateHeader();
 }
 

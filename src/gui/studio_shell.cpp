@@ -1403,6 +1403,7 @@ void StudioShell::consolidateDocks() {
                 composer->setCurrentWidget(verbsHost);
                 if (verbs->busy()) return AiVerbPanel::busyText();  // MG-4260 FR-030: the running request stays as it is
                 if (verbs->holdsBroughtBack()) {  // MG-5284 (reader's finding 1): the offered answer stays; the sentence waits
+                    verbs->setVerb(ai::verbs::Verb::Create);  // reader's M2: never under "Ask"; the offer stays (M3)
                     verbs->setSentence(sentence);
                     return QString();
                 }

@@ -270,6 +270,7 @@ void AiNewSongWindow::prepareCreate(const QString& sentence) {
     // MG-5284 (reader's finding 1): an offered answer that can be applied is shown first (releaseResult would drop it); the
     // person's sentence waits in the box and nothing is prepared
     if (!panel_->busy() && panel_->holdsBroughtBack()) {
+        panel_->setVerb(ai::verbs::Verb::Create);  // reader's M2: never under "Ask"; the offer stays (M3)
         panel_->setSentence(sentence);
         show();
         raise();
