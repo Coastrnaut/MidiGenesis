@@ -109,6 +109,36 @@ private slots:
         QCOMPARE(panel.previewText().section("\n\n", -1), QString(plain).replace("Velvet Pad", "pad 1"));
     }
 
+    void boxShowsAHarmlessRequestUnchanged() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "harmless", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        auto parent = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 43).take();
+        RevisionRequestPanel panel(song);
+        QVERIFY(panel.setCandidate(QString::fromStdString(parent.recordHash)));
+        panel.setBars(1, 1);
+        panel.setTracks({"Bass"});
+        panel.setProvider("pp_00000000000000a1", "scripted-mock", true);
+        panel.setText("softer in bar 1");
+        RevisionRequestSpec spec;
+        spec.parent = parent.recordHash;
+        spec.text = "softer in bar 1";
+        spec.fromBar = spec.toBar = 1;
+        spec.tracks = {"Bass"};
+        spec.route = RevisionRoute::Provider;
+        spec.providerProfile = "pp_00000000000000a1";
+        spec.model = "scripted-mock";
+        spec.mock = true;
+        const auto payload = previewRevisionPayload(song, spec).take();
+        const QString box = panel.previewText();
+        QCOMPARE(box.section("\n\n", -1), QString::fromStdString(payload.bytes));
+        QVERIFY2(box.contains(QString("Size %1 bytes, fingerprint %2.").arg(payload.size).arg(QString::fromStdString(payload.hash))), qPrintable(box));
+    }
+
     void reviseByKeyboard() {
         ws::MemoryWorkspaceStore store;
         ws::IdGenerator ids;
