@@ -841,8 +841,8 @@ std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const KeyVau
 std::string removalQuestion(const KeyRingLedger& l, const std::string& label) {
     const RingKey* k = l.find(label);
     if (!k || k->removed || !k->mark.empty() || liveWithSameName(l, label)) return {};
-    return "the entry \"" + label + "\" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every "
-           "ring on this computer";
+    return "the entry \"" + label + "\" comes from an older version, so MidiGenesis can't tell whose key is stored under this label. Removing it deletes that key "
+           "from this computer, also for any other key ring that uses it";
 }
 
 Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,

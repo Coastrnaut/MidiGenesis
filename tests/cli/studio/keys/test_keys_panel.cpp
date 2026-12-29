@@ -419,7 +419,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     panel.refresh();
     t->selectRow(rowOf(t, "k3"));
     panel.removeSelected();
-    QVERIFY2(question.contains("for every ring on this computer") && question.contains("k3"), qPrintable(question));
+    QVERIFY2(question.contains("also for any other key ring that uses it") && question.contains("k3"), qPrintable(question));
     QVERIFY(vault->has("k3") && !now().find("k3")->removed && panel.statusText() == "Key k3 was not removed.");
     yes = true;
     t->selectRow(rowOf(t, "k3"));
@@ -442,7 +442,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     question.clear();
     bool unlocked = false;
     panel.setConfirm([&](const QString& q) {
-        if (!q.contains("from an older version")) return true;  // the question that every removal asks
+        if (!q.contains("comes from an older version")) return true;  // the question that every removal asks
         question = q;
         std::thread([&] { unlocked = ai::updateKeyRingLedger(record, capTo("k1", 21'000'000)).ok(); }).join();
         return false;
@@ -455,7 +455,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
         return mg::okStatus();
     };
     QVERIFY(mgtest::whileAnotherProgramChanges(record, twinGone, [&] { panel.removeSelected(); }));
-    QVERIFY2(question.contains("for every ring on this computer") && unlocked, qPrintable(question));
+    QVERIFY2(question.contains("also for any other key ring that uses it") && unlocked, qPrintable(question));
     QVERIFY(vault->has("k8a") && !now().find("k8a")->removed && panel.statusText() == "Key k8a was not removed.");
     // The disk does not confirm the record: the panel still says that the key is deleted, and does not say "not removed".
     label->setText("k8");

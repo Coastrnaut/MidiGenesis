@@ -347,10 +347,10 @@ void lostRecord(const fs::path& dir) {
         l.find("k1")->mark.clear();
         check(ai::saveKeyRingLedger(b.record, l).ok(), "the entry has no check value");
         const auto asked = b.run({"remove", "k1"});
-        check(asked.exit == 7 && asked.env["error"]["code"].asString() == "keyring.confirm_delete" && has(asked.text, "for every ring on this computer") &&
+        check(asked.exit == 7 && asked.env["error"]["code"].asString() == "keyring.confirm_delete" && has(asked.text, "also for any other key ring that uses it") &&
                   has(asked.text, "nothing was changed") && b.vault->text("k1") == key('1') && !b.now().find("k1")->removed, "asked first: " + asked.text);
         const auto dry = b.run({"remove", "k1", "--dry-run"});
-        check(dry.exit == 0 && has(dry.text, "for every ring on this computer") && b.vault->has("k1") && !b.now().find("k1")->removed, "dry run: " + dry.text);
+        check(dry.exit == 0 && has(dry.text, "also for any other key ring that uses it") && b.vault->has("k1") && !b.now().find("k1")->removed, "dry run: " + dry.text);
         const auto done = b.run({"remove", "k1", "--confirm-delete"});
         check(done.exit == 0 && !b.vault->has("k1") && b.now().find("k1")->removed, "confirmed: " + done.text);
         check(b.run({"remove", "k2"}).exit == 0, "an entry with a check value needs no flag");
