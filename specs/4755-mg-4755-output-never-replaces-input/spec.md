@@ -118,7 +118,8 @@ unchanged; the table names every command.
   a symbolic link, wherever the system can tell.
 - **FR-006**: Every command of the three programs that takes an output path MUST be listed with the inputs it compares and what is
   missing. In every command of `midigenesis` that replaces an existing file, an output that names an input or another output of the same
-  call MUST be refused before anything is written, by one shared comparison. Every gap left MUST be reported with its reason.
+  call MUST be refused before anything is written, by one shared comparison. Four commands stay allowed because the person asked for it: `lanes copy X --out X --replace`,
+  `mgl patch` and `mgl fill` with their own plan or project in place, and `mgl compile` with `--project` naming its base (FR-001). Every gap left MUST be reported with its reason.
 - **FR-010**: `export --dir --replace` MUST refuse with exit 2, naming the file and the folder, when the song it reads lies inside the bundle
   folder that would be removed. Other files of the person in that folder are MG-4876.
 - **FR-007**: An existing file that is not an input or another output of the command MUST be replaced as today. Successful output bytes
