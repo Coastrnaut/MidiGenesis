@@ -35,7 +35,7 @@ Answered by the lead's order or by the recommended choice; each choice can be ch
 After the outside reading of the same day (rulings of the lead):
 
 - Q: May this rule refuse a stop? → A: Never. Cancel, Pause and "Save and close" are stored as today. Only the side that goes on asks: a start, a Resume, a request.
-- Q: Does it hold for a plan that was made offline, or for a run without a model? → A: No, never (ruling 518). Not for its approval, its start, its steps or its Resume.
+- Q: Does it hold for a plan that was made offline, or for a run without a model? → A: No, never, as far as the program knows it; see the next question (ruling 518). Not for its approval, its start, its steps or its Resume.
 - Q: And when the program can't tell whether a saved run used a model? → A: Then it is treated as one with a model. That holds for a saved record that doesn't say it, too, and for a saved run without a record of its own.
 - Q: Does "a model that doesn't charge" include the place where a role looks for its own records? → A: Yes. A list that breaks off is an error there too, because such a model must not send blindly either.
 - Q: What if the entry with the permission can't be read when a change is about to be taken in? → A: Nothing is refused or lost. The change waits for the person, as with the permission "hold everything". The inbox names the unreadable records as the cause, not a permission of the person.

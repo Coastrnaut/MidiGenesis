@@ -39,7 +39,7 @@ Showing or hiding a button asks the person nothing, accepts no model and counts 
 | Run that is going on, before a request | "The saved session of this run could not be read (%1), so nothing more was sent." | no |
 | Role whose own records break off | the run ends at this role with the same sentence as above | no |
 | Resume in the run controls, a run that is paused in this window | "Not done: %2. The run stays paused. Nothing more was sent." | **yes** |
-| Resume in the run controls, a saved run | "Not done: %2. Nothing was sent." | **yes** |
+| Resume in the run controls, a saved run | "Not done: %2. Nothing more was sent." | **yes** |
 | Start of an autonomous run in the run controls | "Not done: %2. Nothing was sent." | **yes** |
 | A change of a run's rules (Run policy panel) | "Not applied: %2. The rules stay as they are. Make the change again when the records can be read; Cancel and Pause work." | **yes** |
 | The inbox, a change that waits because the permission can't be read | "Result … : held for review, because part of the song's records can't be read and your permission for this run isn't known: waits in the inbox." Without the number of a policy version, because that may be too old | **yes** |

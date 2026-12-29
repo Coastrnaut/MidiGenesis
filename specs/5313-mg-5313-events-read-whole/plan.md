@@ -138,7 +138,7 @@ docs/guides/ai-composer.md                        what to do after such a refusa
 - **A permission that can't be read**: both `stage` functions hold the change for approval. Refusing would throw away work that has arrived. `AutonomousMode::stage` looks at the note **before** its question whether the person has started the session,
   because the entry of the start may lie in the lost part. The hold gets its own cause, `records_unread`, and the inbox shows it without a policy version. `effectiveFor` gives its note beside its answer.
 - **Changing the rules**: `apply` asks before `setMode`, which is its first write. Otherwise a refused change would leave the new mode in the song.
-- **Clean-up in a campaign**: `BatchCampaign::run` first releases reservations that no entry names (batch_campaign.cpp:660). With a broken list a reservation whose entry is only unread looks the same. So this clean-up is left out when the list isn't whole. Nothing is released, and the
+- **Clean-up in a campaign**: `BatchCampaign::run` first releases reservations that no entry names (batch_campaign.cpp:660). With a broken list a reservation whose entry is only unread looks the same. So this clean-up is left out when the list isn't whole. The question goes to the read that gives the list of entries (`fold`), not to a second one. Nothing is released, and the
   next step that asks a model is refused.
 - **Pause in a broken list**: `requestPause` stores its entry at the end of the list. `settle` reads the list, which breaks off before that entry, so the session isn't marked as paused. That is so today, and it is safe: the program holds the run, and the entry counts as soon as the list can be read.
   So the test looks for the entry after the list was put back, not for the mark.
