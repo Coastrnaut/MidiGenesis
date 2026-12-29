@@ -120,6 +120,7 @@ struct Provenance {
     // MG-4765: the kind of provider that gave a used answer in an earlier part of the run ("" = now); `model` and `provider` then name
     // that one too. Not in the JSON record.
     std::string providerProfile;
+    ai::UnusedAnswer lastAnswer;  // MG-5293: the words of the last answer, also of one that was accepted. Not in the JSON record.
     // "offline algorithmic (no model)" | "mock provider '<name>' (protocol test, not a real model)" |
     // "model '<model>' via provider '<name>'"; "; late answer kept (<n> ms)" (MG-832) and "; fallback: <reason>" appended
     // when set.

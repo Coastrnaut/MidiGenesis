@@ -2,6 +2,7 @@
 #include "midigenesis/qt/factory_cli_route.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/fs.h"
@@ -51,7 +52,11 @@ public:
         cfg.run.onNoOutput = onNoOutput;
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
         if (f_.program.fake) cfg.run.testExtraArgs = f_.testExtraArgs;  // MG-4574 test seam: the fake program only
-        cfg.run.beforeStart = [offline = f_.offline, hold = f_.usageHold, planned = plannedArgvSha256, look = lastLook](const std::vector<std::string>& args, const std::string&) {
+        // MG-4698 test seam, the fake program only: the attempt folder is cells/NNN/attempt-K, NNN the cell number
+        if (f_.program.fake && f_.testJobFailCell > 0 &&
+            std::atoi(pathToUtf8(attemptDir.parent_path().filename()).c_str()) == f_.testJobFailCell)
+            cfg.run.testJobFail = f_.testJobFailMode;
+        cfg.run.beforeStart = [offline = f_.offline, hold = f_.usageHold, record = f_.usageStart, planned = plannedArgvSha256, look = lastLook](const std::vector<std::string>& args, const std::string&) {
             // MG-4227: Offline chosen after the check above; the last look before the program starts
             if (auto off = offlineRefusal(offline)) return makeFailure(FailureKind::PolicyRefused, off->code, off->message);
             // MG-4462: the login's stored usage hold, asked again after the program check, so a hold set meanwhile is seen
@@ -68,6 +73,18 @@ public:
             // MG-4562, MG-4852: another song could not be stored, STOP, PAUSE, the window's Stop, a withdrawn consent ... since the
             // runner booked this one. Last, because the checks above take a moment, so that no other check follows it.
             if (look)
+                if (const auto told = look()) return makeFailure(FailureKind::PolicyRefused, told->code, told->message);
+            // MG-4858: after every check, the hold once more and the record of this start, under one lock
+            if (record) {
+                std::optional<Error> no;
+                try { no = record(); } catch (...) { no = Error{kUsageStateUnreadableCode, "the start could not be recorded; nothing was started"}; }
+                if (no) return makeFailure(FailureKind::PolicyRefused, no->code, no->message);
+            }
+            // Writing that record can wait for its lock, so Offline and the run are asked once more; a stop now leaves only the note that the
+            // login was used.
+            if (record)
+                if (auto off = offlineRefusal(offline)) return makeFailure(FailureKind::PolicyRefused, off->code, off->message);
+            if (look && record)
                 if (const auto told = look()) return makeFailure(FailureKind::PolicyRefused, told->code, told->message);
             return ProviderFailure{};
         };
@@ -88,8 +105,12 @@ public:
         privacy.maxTurnChars = std::max<std::size_t>(privacy.maxTurnChars, std::size_t{1} << 20);  // never cut a planned request
         po.privacy = privacy;
         ProviderFactory factory;
+        // MG-1228 T016: each paid cell is recorded before its program starts, in the run folder's provider-calls.jsonl
+        // (<run>/cells/<cell>/attempt-<k> is the attempt folder); a record that cannot be written starts nothing.
+        factory.setCallIdentityLog(std::make_shared<CallIdentityLog>(attemptDir.parent_path().parent_path().parent_path() / "provider-calls.jsonl", kFactoryRunLogPlace));
         auto chain = factory.build(std::move(po));
         if (!chain) {
+            o.reachedModel = false;  // MG-5006: nothing was started, so no message may speak of paying again
             o.response.failure = makeFailure(FailureKind::PolicyRefused, chain.error().code, chain.error().message);
             return o;
         }
@@ -114,6 +135,7 @@ public:
                 o.streamUnsaved = cli->lastTranscriptUnsaved();
                 o.turns = fac::assistantTurnTexts(cli->lastOutput());
                 o.facts = fac::streamFacts(cli->lastOutput());
+                if (f_.usageLimits) try { f_.usageLimits(cli->lastOutput()); } catch (...) {}  // a paid reply is never lost to this
             }
         }
         const fac::CliCellFacts told = fac::cliCellFacts(cell);

@@ -22,7 +22,6 @@
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
-#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "new_song_folder.h"
 
 #ifndef MIDIGENESIS_VERSION
@@ -125,7 +124,6 @@ std::map<std::string, QString> AiNewSongWindow::resolveStoringMarks(const std::f
     QStringList places, recent;
     QString songsUnreadable;
     bool looked = false;
-    const auto songOf = [](const QString& place) { return QDir(place).filePath(QStringLiteral("workspace.sqlite")); };
     std::vector<ar::UnusedAnswer> rest;
     for (auto& a : answers) {
         if (a.storingIn.empty()) {
@@ -146,25 +144,20 @@ std::map<std::string, QString> AiNewSongWindow::resolveStoringMarks(const std::f
         bool found = false, held = false;
         QString unreadable;
         for (const QString& place : places) {
-            if (!QFileInfo::exists(songOf(place))) {
+            if (!StudioDocument::holdsSong(place)) {
                 // M4 (FR-009): a recent song on a drive that isn't there may be the one; one that is gone from a drive that is
                 // there, and a folder that holds no song, are not
                 if (unreadable.isEmpty() && recent.contains(place) && driveMissing(place)) unreadable = place;
                 continue;
             }
-            ws::SqliteOptions o;
-            o.readOnly = true;  // never upgrades or changes the file, and takes no lock (reader's finding 3)
-            o.busyTimeoutMs = 250;
-            auto store = ws::SqliteWorkspaceStore::open(songOf(place).toStdString(), o);
-            auto song = store.ok() ? ws::WorkspaceService::open(*store.value()) : Result<ws::WorkspaceService>(store.error());
-            if (!song.ok()) {
-                if (unreadable.isEmpty()) unreadable = place;
-                continue;
-            }
-            if (song.value().info().id.str() != a.storingIn) continue;
-            found = true;
-            held = answerHeldInSong(song.value(), a, chart::Dialect::Industrial);
-            break;
+            // read-only: never upgrades or changes the file, and takes no lock (reader's finding 3)
+            const Status looked_in = StudioDocument::lookIntoSong(place, [&](ws::WorkspaceService& song) {
+                if (song.info().id.str() != a.storingIn) return;
+                found = true;
+                held = answerHeldInSong(song, a, chart::Dialect::Industrial);
+            });
+            if (found) break;
+            if (!looked_in.ok() && unreadable.isEmpty()) unreadable = place;
         }
         if (!found && (!unreadable.isEmpty() || !songsUnreadable.isEmpty())) {
             reasons[a.key + "/" + a.answer] =
@@ -239,8 +232,10 @@ void AiNewSongWindow::offerNewSongAnswers() {
                              .arg(dir));
     }
     if (const auto unread = t->newSongAnswersUnread(); unread.count > 0)
-        said << tr("%1 earlier answers from the Claude API can't be offered here, because their record of requests is missing or damaged. "
-                   "They are in %2. Nothing was sent.").arg(static_cast<int>(unread.count)).arg(native(unread.folder));
+        said << (unread.count == 1 ? tr("An earlier answer from the Claude API can't be offered here, because its record of requests is missing or damaged. "
+                                        "It is in %1. Nothing was sent.").arg(native(unread.folder))
+                                   : tr("%1 earlier answers from the Claude API can't be offered here, because their record of requests is missing or damaged. "
+                                        "They are in %2. Nothing was sent.").arg(static_cast<int>(unread.count)).arg(native(unread.folder)));
     if (!said.isEmpty()) status_->setText(status_->text() + QLatin1Char(' ') + said.join(QLatin1Char(' ')));
 }
 

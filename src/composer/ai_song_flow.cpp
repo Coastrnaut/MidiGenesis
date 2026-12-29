@@ -85,6 +85,19 @@ std::string planReviewNote(const std::vector<mgl::SongFlag>& flags, const std::v
     return note;
 }
 
+namespace {
+// MG-624, MG-5293: what the song keeps of a refused plan or a failed plan request, "" when nothing.
+std::string keptTextNote(const orch::PlanAttemptView& v) {
+    if (v.refusedMglMissing) return " Its text is not in this copy (archives leave refused plans out).";
+    if (v.refusedMgl.empty()) return {};
+    if (v.keptPart == orch::kKeptBeginning)
+        return " Only the beginning of its text (64 KiB) is kept in this song: choose Show refused plan to read and repair it.";
+    if (v.keptPart == orch::kKeptEarlierPlan)
+        return " The plan that came first is kept in this song: choose Show refused plan to read and repair it locally.";
+    return " Its text is kept in this song: choose Show refused plan to read and repair it.";
+}
+}  // namespace
+
 Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch) {
     AiFlowSnapshot snap;
     auto brief = loadBriefDraft(song, branch);
@@ -109,13 +122,11 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
             snap.step = AiFlowStep::Plan;
             snap.note = "The last plan was refused: " + (v.reasons.empty() ? std::string("no reason stored") : v.reasons.front().code) + ".";
             // MG-624: the refused text is kept locally beside its reasons and can be repaired without sending anything.
-            if (!v.refusedMgl.empty()) snap.note += " Its text is kept in this song: choose Show refused plan to read and repair it.";
-            else if (v.refusedMglMissing) snap.note += " Its text is not in this copy (archives leave refused plans out).";
-            snap.note += " Ask again or continue offline.";
+            snap.note += keptTextNote(v) + " Ask again or continue offline.";
             break;
         case orch::LlmPlanStatus::ProviderFailed:
             snap.step = AiFlowStep::Plan;
-            snap.note = "The last plan request failed (" + v.failureKind + "). Ask again or continue offline.";
+            snap.note = "The last plan request failed (" + v.failureKind + ")." + keptTextNote(v) + " Ask again or continue offline.";
             break;
         case orch::LlmPlanStatus::Proposed:
         case orch::LlmPlanStatus::OfflineFallback:
@@ -226,6 +237,24 @@ std::string allowedSectionName(std::string_view wanted, const std::vector<std::s
     std::string name = base;
     for (int n = 2; used.count(lowered(name)); ++n) name = base + "_" + std::to_string(n);
     return name;
+}
+
+const std::vector<std::string>& planFieldsWithoutEffect() {
+    static const std::vector<std::string> v{"brief.prompt", "brief.genre", "brief.mood", "brief.targetSeconds",
+                                            "brief.instruments", "brief.constraints", "songKinds", "sectionKinds"};
+    return v;
+}
+
+std::vector<std::string> changedWithoutEffect(const orch::PlanDraft& from, const orch::PlanDraft& now) {
+    const auto value = [](const Json& draft, const std::string& key) {
+        const auto dot = key.find('.');
+        return (dot == std::string::npos ? draft[key] : draft[key.substr(0, dot)][key.substr(dot + 1)]).dump();
+    };
+    const Json a = orch::planDraftToJson(from), b = orch::planDraftToJson(now);
+    std::vector<std::string> out;
+    for (const auto& key : planFieldsWithoutEffect())
+        if (value(a, key) != value(b, key)) out.push_back(key);
+    return out;
 }
 
 Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed) {

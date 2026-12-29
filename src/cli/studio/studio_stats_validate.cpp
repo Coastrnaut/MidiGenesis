@@ -3,7 +3,6 @@
 // (include/midigenesis/analysis/experiment_stats.h). Writes only the files named by --out and --record-out.
 // Contract: specs/905-mg-905-studio-stats-validate-and-rebind/contracts/stats-validate.md. Qt-free.
 #include <filesystem>
-#include <fstream>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -12,6 +11,7 @@
 #include "studio_stats_shared.h"
 
 #include "midigenesis/analysis/experiment_stats.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::studio {
@@ -21,10 +21,7 @@ namespace {
 using namespace stats_shared;
 
 bool writeLf(const std::string& path, const std::string& text) {
-    std::ofstream out(path, std::ios::binary | std::ios::trunc);
-    if (!out) return false;
-    out << text;
-    return static_cast<bool>(out.flush());
+    return filesInPlace(writeTextAtomic(path, text, false));  // MG-4755: an older file stays whole until the new one is
 }
 
 Result<Json> cmdValidate(Invocation& inv) {
@@ -44,6 +41,12 @@ Result<Json> cmdValidate(Invocation& inv) {
     std::error_code ec;
     if (!std::filesystem::is_directory(referenceDir, ec))
         return Result<Json>::fail("studio.usage.data", "reference directory " + std::filesystem::path(referenceDir).filename().generic_string() + " cannot be read");
+    // MG-4755: an older file is replaced (the document is made to be made again), a file that this run reads is not.
+    const std::string out = p.contains("out") ? p["out"].asString() : "", recordOut = p.contains("record_out") ? p["record_out"].asString() : "";
+    if (!outputClash({{"--out", out}, {"--record-out", recordOut}}, {{"--record", simulate ? "" : recordPath}}).empty())
+        return usage("--out, --record-out and the --record file must be different files; nothing was written");
+    for (const auto& file : existingFiles({out, recordOut}))
+        if (insideFolder(file, referenceDir)) return usage("--out and --record-out must not replace a file of --reference-dir; nothing was written");
     try {
         Json record;
         if (simulate) {
@@ -58,13 +61,11 @@ Result<Json> cmdValidate(Invocation& inv) {
         const Json doc = xstats::validatedMethodsDocument(referenceDir, record);
         Json written = Json::array();
         if (simulate && p.contains("record_out")) {
-            const std::string out = p["record_out"].asString();
-            if (!writeLf(out, xstats::pyJsonDumps(record, 1) + "\n"))
-                return Result<Json>::fail("studio.usage.data", "cannot write the coverage record " + std::filesystem::path(out).filename().generic_string());
-            written.push(std::filesystem::path(out).filename().generic_string());
+            if (!writeLf(recordOut, xstats::pyJsonDumps(record, 1) + "\n"))
+                return Result<Json>::fail("studio.usage.data", "cannot write the coverage record " + std::filesystem::path(recordOut).filename().generic_string());
+            written.push(std::filesystem::path(recordOut).filename().generic_string());
         }
         if (p.contains("out")) {
-            const std::string out = p["out"].asString();
             if (!writeLf(out, xstats::pyJsonDumps(doc, 2) + "\n"))
                 return Result<Json>::fail("studio.usage.data", "cannot write the document " + std::filesystem::path(out).filename().generic_string());
             written.push(std::filesystem::path(out).filename().generic_string());

@@ -451,6 +451,7 @@ backlog.cap_0502.ac03_bank_select_before_program	same test, same sources, runs i
 backlog.cap_0502.ac04_atomic_export	same test, same sources, runs in test-release	yes
 backlog.cap_0502.ac05_plan_fields_round_trip_midi	same test, same sources, runs in test-release	yes
 backlog.cap_0502.ac06_replace_keeps_similar_folder	same test, same sources, runs in test-release	yes
+backlog.cap_0502.part_clip_pair_kept	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac01_mark_ai_involvement_exported_file	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac02_show_losse_midi_export	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac03_show_midi_carrie_no_timbre	same test, same sources, runs in test-release	yes
@@ -693,6 +694,10 @@ backlog.mg_4190.ac04_values_kept	same test, same sources, runs in test-release	y
 backlog.mg_4191.ac01_named	same test, same sources, runs in test-release	yes
 backlog.mg_4191.ac02_names_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4191.ac03_cadences_kept	same test, same sources, runs in test-release	yes
+backlog.mg_4256.branch_places	same test, same sources, runs in test-release	yes
+backlog.mg_4256.branch_places_order_planted	same test, same sources, runs in test-release	yes
+backlog.mg_4256.branch_places_planted	same test, same sources, runs in test-release	yes
+backlog.mg_4256.draft_in_one_step	same test, same sources, runs in test-release	yes
 backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-release	yes
 backlog.mg_4362.critique_spoke	same test, same sources, runs in test-release	yes
 backlog.mg_4362.replay_names_setting	same test, same sources, runs in test-release	yes
@@ -742,6 +747,15 @@ backlog.mg_4650.core_restart_tokens	same test, same sources, runs in test-releas
 backlog.mg_4650.core_two_windows_race	same test, same sources, runs in test-release	yes
 backlog.mg_4650.core_unknown_cost_refuses	same test, same sources, runs in test-release	yes
 backlog.mg_4650.core_unreadable_refuses	same test, same sources, runs in test-release	yes
+backlog.mg_4683.commands	same test, same sources, runs in test-release	yes
+backlog.mg_4683.race	same test, same sources, runs in test-release	yes
+backlog.mg_4683.remove	same test, same sources, runs in test-release	yes
+backlog.mg_4683.store	same test, same sources, runs in test-release	yes
+backlog.mg_4756.commands	same test, same sources, runs in test-release	yes
+backlog.mg_4756.processes	same test, same sources, runs in test-release	yes
+backlog.mg_4756.session	same test, same sources, runs in test-release	yes
+backlog.mg_4756.update	same test, same sources, runs in test-release	yes
+backlog.mg_4803.record	same test, same sources, runs in test-release	yes
 backlog.mg_4811.names_what_stays	same test, same sources, runs in test-release	yes
 backlog.mg_4811.place_tried_first	same test, same sources, runs in test-release	yes
 backlog.mg_4822.ac01_role_run_names_its_call_limit	same test, same sources, runs in test-release	yes
@@ -749,6 +763,16 @@ backlog.mg_4822.ac02_long_wait_refused	same test, same sources, runs in test-rel
 backlog.mg_4834.failed_output	same test, same sources, runs in test-release	yes
 backlog.mg_4969.other_model_notes_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4969.unknown_price	same test, same sources, runs in test-release	yes
+backlog.mg_5277.reserve_without_record	same test, same sources, runs in test-release	yes
+backlog.mg_5284.kept_line_open_list	same test, same sources, runs in test-release	yes
+backlog.mg_5284.new_song_answers	same test, same sources, runs in test-release	yes
+backlog.mg_5284.request_facts	same test, same sources, runs in test-release	yes
+backlog.mg_5284.taken_give_back	same test, same sources, runs in test-release	yes
+backlog.mg_5284.taken_name_known	same test, same sources, runs in test-release	yes
+backlog.mg_5284.taken_state	same test, same sources, runs in test-release	yes
+backlog.mg_5284.whole_after_cancel	same test, same sources, runs in test-release	yes
+backlog.mg_5306.running_mark	same test, same sources, runs in test-release	yes
+backlog.mg_5309.core_words	same test, same sources, runs in test-release	yes
 backlog.mg_5331.ac01_refused_plans	same test, same sources, runs in test-release	yes
 backlog.mg_5331.ac02_listed_once	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
@@ -1100,6 +1124,7 @@ build.sccache_optin	same test, same sources, runs in test-release	yes
 build.shared_cache	same test, same sources, runs in test-release	yes
 build.song_index	same test, same sources, runs in test-release	yes
 build.studio_own_profile	same test, same sources, runs in test-release	yes
+build.tests_off_real_store	same test, same sources, runs in test-release	yes
 build.tier_gate	same test, same sources, runs in test-release	yes
 build.tiers_labels	same test, same sources, runs in test-release	yes
 build.tiers_real	same test, same sources, runs in test-release	yes
@@ -1236,6 +1261,7 @@ cli.export_format0	same test, same sources, runs in test-release	yes
 cli.export_midi_rewritten	same test, same sources, runs in test-release	yes
 cli.export_midi_rewritten_song	same test, same sources, runs in test-release	yes
 cli.export_ports	same test, same sources, runs in test-release	yes
+cli.export_ports_keep	same test, same sources, runs in test-release	yes
 cli.export_roundtrip_report	same test, same sources, runs in test-release	yes
 cli.factory_ask	same test, same sources, runs in test-release	yes
 cli.factory_binding	same test, same sources, runs in test-release	yes
@@ -1255,6 +1281,7 @@ cli.factory_prompt	same test, same sources, runs in test-release	yes
 cli.factory_rebuild	same test, same sources, runs in test-release	yes
 cli.factory_record	same test, same sources, runs in test-release	yes
 cli.factory_reprove	same test, same sources, runs in test-release	yes
+cli.factory_rerun_stored	same test, same sources, runs in test-release	yes
 cli.factory_song_usage	same test, same sources, runs in test-release	yes
 cli.factory_status_live	same test, same sources, runs in test-release	yes
 cli.factory_twists	same test, same sources, runs in test-release	yes
@@ -1345,6 +1372,10 @@ cli.mg4284.preview_tempo_equals_file	same test, same sources, runs in test-relea
 cli.mg4575.lint_and_export_agree	same test, same sources, runs in test-release	yes
 cli.mg4576.range_before_render	same test, same sources, runs in test-release	yes
 cli.mg5239_busy_key_ring	same test, same sources, runs in test-release	yes
+cli.mg5271.plan	same test, same sources, runs in test-release	yes
+cli.mg5271.project	same test, same sources, runs in test-release	yes
+cli.mg5271.same	same test, same sources, runs in test-release	yes
+cli.mg5271.whole	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes
@@ -1411,6 +1442,7 @@ cli.mgl_lint_off_unchanged	same test, same sources, runs in test-release	yes
 cli.mgl_lint_p0_final	same test, same sources, runs in test-release	yes
 cli.mgl_lint_p0_round0	same test, same sources, runs in test-release	yes
 cli.mgl_lint_warnings_only	same test, same sources, runs in test-release	yes
+cli.mgl_pair_together	same test, same sources, runs in test-release	yes
 cli.mgl_patch_flow	same test, same sources, runs in test-release	yes
 cli.mgl_phrase_ends	same test, same sources, runs in test-release	yes
 cli.mgl_registers	same test, same sources, runs in test-release	yes
@@ -1477,6 +1509,7 @@ cli.operator_authored_replay.shard2	same test, same sources, runs in test-releas
 cli.operator_authored_replay.shard3	same test, same sources, runs in test-release	yes
 cli.operator_authored_replay.shard4	same test, same sources, runs in test-release	yes
 cli.option_needs_value	same test, same sources, runs in test-release	yes
+cli.output_never_input	same test, same sources, runs in test-release	yes
 cli.pad_bass_guard_routes	same test, same sources, runs in test-release	yes
 cli.part_clip	same test, same sources, runs in test-release	yes
 cli.pipeline_project	same test, same sources, runs in test-release	yes
@@ -1573,6 +1606,10 @@ cli.score_check	same test, same sources, runs in test-release	yes
 cli.screen_common_label	same test, same sources, runs in test-release	yes
 cli.screen_local_summary	same test, same sources, runs in test-release	yes
 cli.seam_table_section_ends	same test, same sources, runs in test-release	yes
+cli.second_file_first_back_chart-import	same test, same sources, runs in test-release	yes
+cli.second_file_first_back_midi-export	same test, same sources, runs in test-release	yes
+cli.second_file_first_back_preview	same test, same sources, runs in test-release	yes
+cli.second_file_first_back_recipes	same test, same sources, runs in test-release	yes
 cli.section_selectors	same test, same sources, runs in test-release	yes
 cli.shape_expression	same test, same sources, runs in test-release	yes
 cli.song_from_source	same test, same sources, runs in test-release	yes
@@ -1640,6 +1677,10 @@ composer.plan_length_default	same test, same sources, runs in test-release	yes
 composer.plan_length_planted	same test, same sources, runs in test-release	yes
 composer.plan_length_replay	same test, same sources, runs in test-release	yes
 composer.plan_length_stated	same test, same sources, runs in test-release	yes
+core.checked_writes	same test, same sources, runs in test-release	yes
+core.from_cell_undo	same test, same sources, runs in test-release	yes
+core.output_files	same test, same sources, runs in test-release	yes
+core.record_append	same test, same sources, runs in test-release	yes
 daw.calibration_evidence	same test, same sources, runs in test-release	yes
 daw.calibration_selftest	same test, same sources, runs in test-release	yes
 daw.edit_delta	same test, same sources, runs in test-release	yes

@@ -24,8 +24,8 @@ a second session, or it is refused as "already approved" and nothing starts the 
   if it can be (Resume), never started again.
 - Q: Why a mark of its own? → A (2026-12-28): a generation by the offline engines sends nothing and may leave no other trace. After a restart with
   an AI connected, "Start generation" would have been offered for a finished song, and it would have cost money.
-- Q: Which roles does "Start generation" use after a reopen? → A: the roles that are chosen now in the AI song page. The approved plan
-  is unchanged.
+- Q: Which roles does "Start generation" use after a reopen? → A: the roles of the approval (changed on 2026-12-29 by MG-3985
+  FR-013 and FR-014; before, the roles that were chosen at that moment). An approval that names none is asked about. The approved plan is unchanged.
 - Q: What does the command line do for an approved plan with no run? → A: Running the approval again starts the run from
   the stored plan once, instead of refusing. It never stores a second plan or session.
 - Q: What about older half-stored approvals, for example a session with no link? → A: They are out of scope. They keep

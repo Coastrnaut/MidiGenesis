@@ -4,7 +4,7 @@
 // leaves a pending take that is shown with a quantize preview (raw take and quantized copy, never applied by
 // itself); Keep commits the raw or quantized notes as exactly one StudioDocument::apply step (one undo step; one
 // workspace version in attached mode, where the workspace service checks locks and stale revisions again), and
-// Discard drops it. The take is only appended (midi::recording::applyTake): existing and locked material stays
+// Discard drops it. Another song ends the arm and a running recording (MG-4499). The take is only appended (midi::recording::applyTake): existing and locked material stays
 // byte-identical. Losing the input stops recording and keeps the captured notes pending for review.
 #include <QObject>
 #include <QString>
@@ -49,7 +49,7 @@ public:
     // Ends the take; returns false (and keeps nothing) when it captured no note.
     bool stop(QString* error = nullptr);
     QString armedTrackName() const;
-    int ppq() const { return doc_->comp().timeMap.ppq(); }
+    int ppq() const { return (hasPendingTake() ? takeFrom_.map : doc_->comp().timeMap).ppq(); }  // of the take that waits
     bool hasPendingTake() const { return !pending_.empty(); }
     const std::vector<Note>& pendingTake() const { return pending_; }
     QString takeTrackName() const { return takeFrom_.trackName; }  // MG-5279: the track the take was played for
@@ -69,19 +69,23 @@ public:
 signals:
     void stateChanged();
     void songChangedUnderTake();  // while a take waits
+    void armEnded(const QString& why);  // MG-4499: another song is shown
 
 private:
     bool fail(const QString& code, const QString& message, QString* error);
     void onMessage(const midi::live::ShortMessage& m);
     void onInputState();
+    void onOtherSong();
     StudioDocument* doc_;
     qt::MidiInputService* input_;
     std::function<Tick()> startTick_;
     StableId armed_ = 0;
+    int armedSong_ = 0;  // MG-4499: shownSong() when it was armed
     struct Origin {  // MG-5279: the track and the song a recording is played for, noted when it starts
         StableId track = 0;
         QString trackName, title, file;
-        int song = 0, mark = 0, ppq = 480;
+        int song = 0, mark = 0;
+        TimeMap map;  // MG-4499: places the notes, whatever song is shown when the recording ends
     };
     Origin placeOf(const Track& t) const;
     bool songOfTakeIsHere() const;

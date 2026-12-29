@@ -15,6 +15,7 @@
 #include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_parity.h"
@@ -411,6 +412,14 @@ int cmdParity(int argc, char** argv) {
         else if (a == "--prints") c.prints = v;
         else { std::cerr << "error: [factory.usage] unknown option " << a << "\n"; return usageFactory(); }
     }
+    std::vector<NamedFile> inputs{{"the --expected file", o.expected}};  // MG-4755
+    for (const auto& c : o.catalogues) {
+        inputs.push_back({"the --status file", c.status});
+        inputs.push_back({"the --overrides file", c.overrides});
+        inputs.push_back({"the --reason-map file", c.reasonMap});
+        inputs.push_back({"the --prints file", c.prints});
+    }
+    if (const auto clash = outputClash({{"--out", o.out}}, inputs); !clash.empty()) return usageError(clash);
     o.binarySha256 = runningProgramSha256();
     auto r = fp::parity(o);
     if (!r.ok()) {
@@ -469,18 +478,14 @@ int cmdProvenance(int argc, char** argv) {
         return 0;
     };
     auto writeOut = [](const std::string& path, const Json& j) -> int {
-        std::error_code ec;
-        if (std::filesystem::exists(pathFromUtf8(path), ec)) {
+        const Status st = platform::saveNew(pathFromUtf8(path), j.dump(1) + "\n");  // MG-4760: complete, and never over a file
+        if (st) return 0;
+        if (st.error().code == "io.exists") {
             std::cerr << "error: [factory.usage] --out " << path << " exists; records are never replaced\n";
             return 2;
         }
-        std::ofstream f(pathFromUtf8(path), std::ios::binary);
-        f << j.dump(1) << "\n";
-        if (!f) {
-            std::cerr << "error: [provenance.io] cannot write " << path << "\n";
-            return 3;
-        }
-        return 0;
+        std::cerr << "error: [provenance.io] cannot write " << path << "\n";
+        return 3;
     };
     if (verb == "check") {
         const auto p = parse(argc, argv, 4, {"chart", "midi", "parent-record"}, {}, {"json"});

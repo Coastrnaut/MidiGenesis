@@ -38,6 +38,16 @@ Result<bool> validateIsolationLimits(const IsolationLimits& l);
 // The first injection marker found (lowercase), case-insensitive; nullopt when none.
 std::optional<std::string> injectionMarker(std::string_view text);
 
+// MG-5293: whether a part of an answer (cut off, broken off, declined) or a text joined from parts may be kept in the song: at most
+// IsolationLimits::maxTextBytes, no invalid or hidden character, no injection marker. An incomplete last character isn't judged; the
+// caller cuts it off (withoutHalfCharacter). The checks that need a whole answer don't apply.
+bool partMayBeKept(std::string_view text);
+// The text without an incomplete UTF-8 character at its end.
+std::string_view withoutHalfCharacter(std::string_view text);
+// MG-5293: a safety check refused the reply. An answer that is no whole JSON because it was cut off (malformed_json) doesn't count.
+bool refusedByCheck(const StructuredResponse& reply);
+UnusedAnswer unusedAnswerOf(const StructuredResponse& reply);
+
 // nullopt when the response is clean or is a failure (nothing to isolate).
 std::optional<ProviderFailure> isolateResponse(const StructuredRequest& req, const StructuredResponse& resp, const IsolationLimits& limits = {});
 

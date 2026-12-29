@@ -418,7 +418,7 @@ int cmdRecord(const std::vector<std::string>& args) {
                 if (fin) named.emplace_back(f, sha256Hex(std::string(std::istreambuf_iterator<char>(fin), {})));
             }
             auto d = factory::resultFromAttempt(header, attempt, named, sha256Hex(bytes));
-            if (!d) return factoryFail(5, d.error().code, d.error().message);
+            if (!d) return factoryFail(5, d.error().code, d.error().message + ai::factory::storedAnswerHint(pathFromUtf8(o.values.at("attempt")).parent_path()));
             in.data = d.value();
             // MG-3912: a joined song is imported with a warning that names the line and who accepted the join
             if (auto text = mg::ai::factory::songText(mg::pathFromUtf8(o.values.at("attempt")).parent_path(), attempt); text.ok())
@@ -575,7 +575,9 @@ int cmdPick(const std::vector<std::string>& args) {
             return factoryUsage();
         }
     }
-    auto r = factory::pickPlayFirst(run, count);
+    std::string note;
+    auto r = factory::pickPlayFirst(run, count, &note);
+    if (!note.empty()) std::cerr << "note: " << note << "\n";
     if (!r) return factoryFail(r.error().code.rfind("io.", 0) == 0 ? 3 : 5, r.error().code, r.error().message);
     const Json& doc = r.value();
     for (const auto& p : doc["picks"].asArray()) {

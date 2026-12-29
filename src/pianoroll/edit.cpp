@@ -106,7 +106,7 @@ Status validateCreate(const Composition& song, const NoteEdit& e, const EditScop
         if (t->locked) return fail("pianoroll.track_locked", "track " + id(n.trackId) + " is locked");
         if (!scope.contains(n.trackId)) return fail("pianoroll.out_of_scope", "track " + id(n.trackId) + " is not in the edit scope");
         if (n.start < 0 || n.duration < 1 || n.start + n.duration > kMaxTick || n.pitch < kMinPitch || n.pitch > kMaxPitch ||
-            n.velocity < 1 || n.velocity > 127)
+            n.velocity < 1 || n.velocity > 127 || n.releaseVelocity < 0 || n.releaseVelocity > 127)
             return fail("pianoroll.create_out_of_range", "the new note leaves the valid tick, pitch, length or velocity range");
     }
     return okStatus();
@@ -318,6 +318,7 @@ void addCreations(Composition& song, const NoteEdit& e) {
         n.pitch = nn.pitch;
         n.velocity = nn.velocity;
         n.articulation = nn.articulation;
+        n.releaseVelocity = nn.releaseVelocity;
         for (auto& tr : song.tracks)
             if (tr.id == nn.trackId) {
                 tr.notes.push_back(n);

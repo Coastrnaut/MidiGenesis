@@ -451,6 +451,99 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
         QCOMPARE(route->programStarts(), 1);
     }
+    // MG-4858: the record of the holds was lost after a send. Send with typed figures reads the usage and sends nothing; the next
+    // press sends by the figures that were read.
+    void aLostUsageRecordIsReadAtTheRefusedPress() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true);
+        QVERIFY(route);
+        const QString share = tmp.filePath("claude-usage");
+        QVERIFY(QDir().mkpath(share));
+        route->setUsageShareFolder(share);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        {
+            CliSendPreviewDialog dlg(*route, p.value());
+            dlg.setSynchronous(true);
+            dlg.enterReading(10, 20);
+            QCOMPARE(dlg.pressSend(), QString("allow"));
+        }
+        const QStringList records = QDir(share).entryList({"midigenesis-claude-usage-state-v4-*.json"}, QDir::Files);
+        QCOMPARE(records.size(), 1);
+        QVERIFY(QFile::remove(QDir(share).filePath(records[0])));
+        QTest::qWait(1100);  // the next figures are newer than the send
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.setSynchronous(true);
+        dlg.enterReading(10, 20);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QVERIFY2(dlg.readingText().startsWith(kUsageOk), qPrintable(dlg.readingText()));
+        QCOMPARE(route->programStarts(), 1);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route->programStarts(), 2);
+    }
+    // MG-4858 (ruling 332): Claude Code refused a send for the weekly limit. Send with typed figures reads the usage and sends nothing;
+    // the report shows the limit below 100%, so the next press sends.
+    void aRefusedLimitIsReadAtThePress() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true);
+        QVERIFY(route);
+        const QString share = tmp.filePath("claude-usage");
+        QVERIFY(QDir().mkpath(share));
+        route->setUsageShareFolder(share);
+        mg::ai::SharedUsage s;
+        mg::ai::noteRefusedLimit(s, true, route->clockNow() - 60, route->clockNow() + 86400);
+        const std::string key = mg::ai::usageLoginKey(std::string());
+        {
+            QFile f(QDir(share).filePath(QString::fromStdString(mg::ai::usageStateFileName(key))));
+            const std::string text = mg::ai::sharedUsageText(s, key);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()));
+        }
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.setSynchronous(true);
+        dlg.enterReading(10, 20);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route->programStarts(), 1);
+    }
+    // MG-4858: figures read a moment ago don't stand in for a reading after the refusal, and each refusal that is shown leads to a new
+    // reading at the next press, as its text says.
+    void afterARefusedLimitEachPressReads() {
+        QTemporaryDir tmp;
+        const QString report = tmp.filePath("report.txt");
+        const auto weekly = [&report](int percent) {
+            QFile f(report);
+            return f.open(QIODevice::WriteOnly) && f.write(QStringLiteral("Current session: 10% used\nCurrent week (all models): %1% used\n").arg(percent).toUtf8()) > 0;
+        };
+        QVERIFY(weekly(20));
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_FIXTURE", report.toStdString()}});
+        QVERIFY(route);
+        const QString share = tmp.filePath("claude-usage");
+        QVERIFY(QDir().mkpath(share));
+        route->setUsageShareFolder(share);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.setSynchronous(true);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(startsIn(tmp).size(), 1);
+        route->keepRefusedLimits("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"seven_day\"}}\n");
+        QVERIFY(weekly(100));
+        QTest::qWait(1100);  // the next figures are newer than the refusal
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(startsIn(tmp).size(), 2);
+        QCOMPARE(dlg.pressSend(), QString("cli.usage.weekly_stop"));
+        QCOMPARE(startsIn(tmp).size(), 2);
+        QVERIFY(weekly(20));
+        QTest::qWait(1100);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(startsIn(tmp).size(), 3);
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route->programStarts(), 1);
+    }
     // MG-4439 US3: the person closes the window while a report that takes a minute is read.
     void closingTheWindowEndsTheReading() {
         QTemporaryDir tmp;

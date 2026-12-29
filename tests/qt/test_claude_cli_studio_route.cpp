@@ -19,6 +19,7 @@
 #include <thread>
 
 #include "claude_cli_test_util.h"
+#include "midigenesis/ai/call_identity.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/privacy.h"
@@ -601,6 +602,45 @@ private slots:
         QVERIFY(reopened.load().ok());
         QCOMPARE(reopened.state().personalCallsStarted, std::int64_t(1));
     }
+    // MG-1228 T016: the route builds its own provider factory, so it gives it the call identity log itself. A send leaves
+    // one record in <dataDir>/provider-calls.jsonl (model, max tokens, provider defaults, runtime unavailable with a reason;
+    // no prompt or reply text, no path), written before the program starts; a log that cannot be written starts nothing.
+    void sendLeavesOneCallIdentityRecord() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare("make the chorus brighter", "You edit songs.");
+        r.t += 5;
+        const auto out = r.route->send(p, UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(out.started && out.response.ok, out.response.failure.code.c_str());
+        const QString logFile = r.tmp.filePath("data/provider-calls.jsonl");
+        auto log = CallIdentityLog(std::filesystem::path(logFile.toStdU16String())).readAll();
+        QVERIFY2(log.ok(), log.ok() ? "" : log.error().message.c_str());
+        QCOMPARE(int(log->records.size()), 1);
+        QVERIFY(log->badLines.empty());
+        const CallIdentityRecord& rec = log->records.front();
+        QCOMPARE(rec.call, std::int64_t(1));
+        QCOMPARE(QString::fromStdString(rec.model), QString("claude-opus-5-5"));
+        QVERIFY(!rec.providerKind.empty());
+        QVERIFY(!rec.temperature.requested && !rec.topP.requested && !rec.topK.requested && !rec.seed.requested);
+        QVERIFY(rec.maxTokens.requested && rec.maxTokens.value > 0);
+        QVERIFY(!rec.weightsSha256.known && !rec.weightsSha256.reason.empty());
+        QVERIFY(!rec.runtimeName.known && !rec.runtimeName.reason.empty());
+        const QByteArray raw = readAll(logFile);
+        QVERIFY(!raw.contains("chorus brighter") && !raw.contains("You edit songs") && !raw.contains("Fake plan text"));
+        QVERIFY(!raw.contains(r.tmp.path().toUtf8()));
+        // A log that cannot be written (a folder in its place) refuses the send before the program starts.
+        Rig w;
+        w.open();
+        QVERIFY(w.route->recordConsent("proj-1").ok());
+        QVERIFY(QDir().mkpath(w.tmp.filePath("data/provider-calls.jsonl")));
+        const auto q = w.prepare();
+        w.t += 5;
+        const auto refused = w.route->send(q, UsageReading{40, 30, w.t - 2, "entered"});
+        QVERIFY(!refused.response.ok);
+        QCOMPARE(QString::fromStdString(refused.response.failure.code), QString("identity.write_failed"));
+        QCOMPARE(w.route->programStarts(), 0);  // the guard before the start never ran: nothing started or counted
+    }
     // MG-4619 FR-006, FR-013: the call record says how the reply ended (the raw stop reason, or "" and inferred when Claude Code
     // reported none) and a reply cut at the limit is recorded as cut off; the record holds no reply text. Planted faults P6, P13.
     void recordSaysHowTheReplyEnded() {
@@ -686,6 +726,33 @@ private slots:
         QVERIFY(block.open(QIODevice::WriteOnly));
         block.close();
         QVERIFY(keepNewCallFile(tmp.path(), 1, ".txt", "text").isEmpty());
+    }
+    // MG-5006: a single send names an API key, an open session or an unreadable login too when a stray line stands beside it.
+    void strayLineHidesNoApiKey() {
+        const QByteArray good = readAll(fixture("success.jsonl"));
+        const QByteArray stray = "a plugin prints {this\n";
+        QByteArray cutInit = good;
+        cutInit.remove(0, 5);
+        struct Case { QByteArray stream; const char* code; };
+        for (const Case& c : {Case{stray + readAll(fixture("api_key_source.jsonl")), "cli.api_key_source"}, Case{stray + readAll(fixture("void_hook.jsonl")), "cli.isolation_void"},
+                              Case{cutInit, "cli.isolation_void"}, Case{stray + good, "cli.malformed"}}) {
+            Rig r;
+            r.open();
+            QFile f(r.tmp.filePath("stream.jsonl"));
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(c.stream) == c.stream.size());
+            f.close();
+            CliProgram p = r.program();
+            for (auto& [name, value] : p.extraEnv)
+                if (name == "FAKE_CLAUDE_FIXTURE") value = r.tmp.filePath("stream.jsonl").toStdString();
+            r.route->setProgram(p);
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QVERIFY2(out.started, out.decision.code.c_str());
+            QVERIFY(!out.response.ok);
+            QCOMPARE(QString::fromStdString(out.response.failure.code), QString(c.code));
+            QCOMPARE(QString::fromStdString(out.callRecord["failure_code"].asString()), QString(c.code));
+            QCOMPARE(r.route->programStarts(), 1);
+        }
     }
     // MG-4369 T028: a broken connection is said in the studio's words: what had come back, that it may have been
     // processed, and that it is not sent again by itself; one start only, and the call record holds what came back.

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <set>
 #include <string_view>
 #include <system_error>
 #include <thread>
@@ -122,6 +123,14 @@ std::string joinedNames(const std::string& safe, const std::vector<std::string>&
     return names;
 }
 
+std::string joinedFiles(const std::vector<std::string>& files) {
+    constexpr std::size_t kNamed = 10;
+    std::string names;
+    for (std::size_t i = 0; i < std::min(files.size(), kNamed); ++i) names += (i ? ", '" : "'") + files[i] + "'";
+    if (files.size() > kNamed) names += " and " + std::to_string(files.size() - kNamed) + " more";
+    return names;
+}
+
 }  // namespace
 
 namespace detail {
@@ -154,6 +163,41 @@ ExistingBundle existingBundle(const fs::path& folder) {
 
 Error notABundleError(const BundleTarget& target) {
     return Error{"bundle.exists", "'" + target.safe + "' already exists and is not a MidiGenesis bundle; it was not changed and is never replaced, so choose another folder or name"};
+}
+
+std::vector<std::string> otherFiles(const fs::path& folder) {
+    std::set<std::string> ours = {"manifest.json", "tracks", "variations"};
+    const Json manifest = bundleManifest(folder);
+    if (manifest.isObject() && manifest["files"].isObject())
+        for (const auto& [name, hash] : manifest["files"].asObject()) {
+            ours.insert(name);
+            for (auto cut = name.rfind('/'); cut != std::string::npos && cut > 0; cut = name.rfind('/', cut - 1)) ours.insert(name.substr(0, cut));
+        }
+    std::vector<std::string> others;
+    std::vector<fs::path> open = {folder};
+    while (!open.empty()) {
+        const fs::path at = open.back();
+        open.pop_back();
+        std::error_code ec;
+        fs::directory_iterator it(at, ec);
+        for (; !ec && it != fs::directory_iterator(); it.increment(ec)) {
+            const fs::path& entry = it->path();
+            const std::string name = pathToGenericUtf8(entry.lexically_relative(folder));
+            const std::string last = pathToUtf8(entry.filename());
+            const bool isFolder = isRealFolder(entry);
+            if (isFolder && ours.contains(name)) open.push_back(entry);
+            else if (!ours.contains(name) && (isFolder || (last != ".DS_Store" && last != "Thumbs.db" && last != "desktop.ini")))
+                others.push_back(name);
+        }
+        if (ec) others.push_back(at == folder ? "." : pathToGenericUtf8(at.lexically_relative(folder)));  // not readable: what it holds is not known
+    }
+    std::sort(others.begin(), others.end());
+    return others;
+}
+
+Error otherFilesError(const BundleTarget& target, const std::vector<std::string>& files) {
+    return Error{"bundle.other_files", "'" + target.safe + "' also holds files that the export did not make: " + joinedFiles(files) +
+                                           "; nothing was changed. Move them out of that folder, or choose another folder or name"};
 }
 
 std::string swapLockName(const fs::path& parent) {
@@ -227,6 +271,12 @@ std::string keptCopiesNote(const BundleTarget& target, const std::string& except
 ExistingBundle existingBundle(const std::string& parentDir, const std::string& name) {
     const auto target = detail::bundleTarget(parentDir, name);
     return target ? detail::existingBundle(target.value().folder) : ExistingBundle::None;
+}
+
+std::string otherFilesInBundle(const std::string& parentDir, const std::string& name) {
+    const auto target = detail::bundleTarget(parentDir, name);
+    if (!target || detail::existingBundle(target.value().folder) != ExistingBundle::Bundle) return {};
+    return joinedFiles(detail::otherFiles(target.value().folder));
 }
 
 std::string keptBundleCopies(const std::string& parentDir, const std::string& name) {

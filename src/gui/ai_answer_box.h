@@ -3,7 +3,10 @@
 // answer is stored, saves it as a file when the person asks, and asks before a paid answer, or one that nobody could use, is
 // lost. An answer that was not used (MG-3939) is shown, and can be hidden, copied and deleted. The box never
 // stores anything by itself. Rules: specs/4260-mg-4260-ai-new-song-kept-with-remarks/data-model.md.
+// MG-5292: the Session tab and Compose with AI show an answer here that the song could not store.
+#include <QPointer>
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 
 #include <cstdint>
@@ -16,6 +19,10 @@
 class QLabel;
 class QPlainTextEdit;
 class QPushButton;
+
+namespace mg::ai {
+struct UnusedAnswer;
+}
 
 namespace mg::gui {
 
@@ -31,6 +38,7 @@ public:
         bool paid = false;    // from a real AI (a subscription's too), not from a stand-in
         QString routeFile;    // the file that holds all of it, written by the route ("" when there is none)
         bool storeFailed = false;  // MG-5231: the route tried to store it and couldn't
+        bool heldInSong = false;   // MG-5293: the song's record of the run holds all of it, but only this box can show it
     };
     enum class Choice { Save, Discard, GoBack };
     enum class Leave { Cancel, Send, Close };  // what would drop the answer
@@ -61,6 +69,7 @@ public:
     void songStored();  // MG-4803: the song in memory that this answer was applied to has its folder now
     // The draft line of the open song that holds the song of this answer ("" when none does); said in whereText.
     void setDraftLine(const QString& line);
+    static QStringList checkNotes(const ai::UnusedAnswer& answer);  // MG-5293: refused by a safety check, or a server's raw reply
     void setCopyNote(const QString& note);             // what the song's encrypted transcripts did with it
 
     void setSavedFile(const QString& path);            // where the person saved this answer earlier
@@ -76,6 +85,7 @@ public:
     void setSavePathRunner(SavePathRunner runner) { savePathRunner_ = std::move(runner); }
 
 signals:
+    void aboutToAsk();                 // MG-5292: the question whether the answer may be lost comes next; its tab comes to the front
     void said(const QString& status);  // what Copy and Delete did
     void saved(const QString& file);   // save() wrote it
     // MG-4803: once per answer: it is safe now, or the person let it go. `way` is one of ai::apiroute's (in_song, file, ...).
@@ -129,5 +139,25 @@ private:
     QPushButton *save_ = nullptr, *show_ = nullptr, *copy_ = nullptr, *delete_ = nullptr, *aside_ = nullptr;
     bool readOnly_ = false;
 };
+
+// MG-5292: a tab whose service `keeper` holds an answer that nothing could store. The box shows it, Delete drops it there too, and the
+// service asks the box before its next request to a model.
+template <class Keeper>
+void showUnstoredAnswer(AiAnswerBox* box, Keeper* keeper) {
+    const auto show = [box, keeper] {
+        box->clear();
+        if (const auto& answer = keeper->unstoredAnswer()) {
+            box->setAnswer(*answer);
+            box->setUnused();
+            box->setCopyNote(keeper->unstoredAnswerNote());
+        }
+    };
+    QObject::connect(keeper, &Keeper::unstoredAnswerChanged, box, show);
+    QObject::connect(box, &AiAnswerBox::said, keeper, [box, keeper] {
+        if (!box->hasAnswer()) keeper->dropUnstoredAnswer();
+    });
+    keeper->setAnswerDropCheck([box = QPointer<AiAnswerBox>(box)] { return !box || box->mayDrop(AiAnswerBox::Leave::Send); });
+    show();
+}
 
 }  // namespace mg::gui

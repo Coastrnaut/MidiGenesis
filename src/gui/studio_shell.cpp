@@ -25,6 +25,7 @@
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/shell/review_hub.h"
 #include "midigenesis/shell/settings_catalog.h"
 #include "command_palette.h"
@@ -1186,6 +1187,11 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
             auto route = studioCliRoute(win);
             return route ? route->storedUsageHold() : std::nullopt;
         };
+        f.usageStart = [win]() -> std::optional<Error> {  // MG-4858
+            auto route = studioCliRoute(win);
+            if (!route) return Error{ai::kUsageStateUnreadableCode, "the studio window was closed, so the usage hold could not be checked; nothing was started"};
+            return route->recordStart();
+        };
         return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: before consent and any send
     };
 }
@@ -1243,6 +1249,10 @@ void StudioShell::consolidateDocks() {
         aiFlow_ = flow;
         auto* flowPanel = new AiSongFlowPanel(flow, composer);
         addTab(flowPanel, "ai_song", tr("Compose with AI"));
+        // MG-5292: before the question about an answer that only the window holds, its tab comes to the front.
+        connect(flowPanel->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("ai_song"); });
+        if (w_->composerSession())
+            connect(w_->composerSession()->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("session"); });
         auto* brief = new BriefPanel(w_->document(), composer);
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
@@ -1251,10 +1261,18 @@ void StudioShell::consolidateDocks() {
         addTab(planCard, "plan_card", tr("Plan card"));
         // MG-466 follow-up: a new plan editor starts from the brief written in the Brief tab (MG-447 -> MG-452 field
         // mapping; the brief stays the saved source and the plan is not stored until the person saves it).
-        auto* planHost = host(tr("the plan editor"), [brief](ComposerServices& s, QWidget* p) -> QWidget* {
+        auto* planHost = host(tr("the plan editor"), [brief, flow](ComposerServices& s, QWidget* p) -> QWidget* {
             auto* editor = new PlanEditorPanel(s.song, &s.sessions, p);
             const composer::SongBrief b = brief->brief();
             if (!composer::briefIsEmpty(b)) editor->openDraft(composer::planDraftFromBrief(b), tr("the brief"));
+            // MG-3985: an editor that is made while an AI plan is in review shows that plan, and the page's line follows it.
+            connect(editor, &PlanEditorPanel::contentChanged, flow, &AiSongFlow::reviewChanged);
+            connect(editor, &PlanEditorPanel::valueEdited, flow, &AiSongFlow::planValueEdited);  // MG-3988
+            connect(editor, &PlanEditorPanel::planOpened, flow, &AiSongFlow::takeEditorValues);
+            if (flow->step() == composer::AiFlowStep::Review && flow->proposal()) {
+                editor->openAiPlan(flow->attempt(), flow->proposal()->draft);
+                QTimer::singleShot(0, flow, [flow] { flow->takeEditorValues(); });  // when the flow can reach this editor
+            }
             return editor;
         });
         addTab(planHost, "plan_editor", tr("Plan editor"));
@@ -1271,7 +1289,15 @@ void StudioShell::consolidateDocks() {
             if (b.ok()) openInPlanEditor(composer::planDraftFromBrief(b.value()), tr("the brief"));
         });
         connect(planCard, &PlanCardPanel::editPlanRequested, this,
-                [openInPlanEditor](const orch::PlanDraft& d) { openInPlanEditor(d, tr("the plan card")); });
+                [openInPlanEditor, planCard, planHost, composer, flow](const orch::PlanDraft& d) {
+                    // MG-3985: the card of the AI plan in review opens that plan itself, never one rebuilt from the card.
+                    if (!planCard->showsProposedPlan() || flow->step() != composer::AiFlowStep::Review || !flow->proposal())
+                        return openInPlanEditor(d, tr("the plan card"));
+                    if (auto* editor = qobject_cast<PlanEditorPanel*>(planHost->ensurePanel())) {
+                        editor->openAiDraft(flow->attempt(), flow->proposal()->draft);
+                        composer->setCurrentWidget(planHost);
+                    }
+                });
         // MG-448 follow-up: "Start planning now" in the New song wizard opens the plan editor on the new song's brief.
         planFromBrief_ = [openInPlanEditor](const QString& text) {
             auto b = composer::parseBrief(text.toStdString());
@@ -1300,20 +1326,21 @@ void StudioShell::consolidateDocks() {
             auto* s = provider->services();
             return s ? &s->sessions : nullptr;
         });
-        flow->setReviewSource([planHost, flow]() -> std::optional<orch::PlanDraft> {
+        flow->setReviewSource([planHost, flow]() -> std::optional<ReviewedPlan> {
             auto* editor = qobject_cast<PlanEditorPanel*>(planHost->panel());
-            if (!editor || !editor->currentPlanId().isEmpty()) return std::nullopt;  // an unrelated stored plan is open
-            if (!flow->proposal()) return std::nullopt;
-            return editor->draft();
+            if (!editor || !flow->proposal()) return std::nullopt;
+            return editor->reviewFor(flow->attempt());  // MG-3985
         });
         auto selectTab = [composer](const char* id) {
             for (int i = 0; i < composer->count(); ++i)
                 if (composer->widget(i)->property("mgTab").toString() == QLatin1String(id)) composer->setCurrentIndex(i);
         };
         connect(flow, &AiSongFlow::planReady, this,
-                [planCard, openInPlanEditor, selectTab](const orch::PlanDraft& d, const QString& mglText, const QString& source) {
+                [planCard, planHost, flow, selectTab](const orch::PlanDraft& d, const QString& mglText, const QString& source) {
                     (void)planCard->showProposedPlan(mglText, source);
-                    openInPlanEditor(d, tr("the AI plan"));
+                    // MG-3985: keeps what the editor holds of this AI plan, or shows the plan saved last for it.
+                    if (auto* editor = qobject_cast<PlanEditorPanel*>(planHost->ensurePanel())) editor->openAiPlan(flow->attempt(), d);
+                    flow->takeEditorValues();  // MG-3988; the line follows
                     selectTab("plan_card");
                 });
         // MG-3775: on (re)open at generate or approve, the plan card shows the approved plan instead of staying empty.
@@ -1614,13 +1641,15 @@ void StudioShell::consolidateDocks() {
                 return route ? route->storedUsageHold() : std::nullopt;
             });
         // MG-4850, MG-4852 FR-013: a batch of the batch window is made here with the same reading before every send as there.
-        runPage->setBatchUsage([win]() -> std::optional<ai::UsageReading> {
+        const auto readBatchUsage = [win](std::optional<std::int64_t> notBefore) -> std::optional<ai::UsageReading> {
             auto route = studioCliRoute(win);
             if (!route) return std::nullopt;
-            auto r = route->readUsage();
+            auto r = notBefore ? route->readUsageFull(*notBefore) : route->readUsage();
             if (!r.ok()) return std::nullopt;  // the runner holds the send
             return r.value();
-        });
+        };
+        runPage->setBatchUsage([readBatchUsage] { return readBatchUsage(std::nullopt); },
+                               [readBatchUsage](std::int64_t notBefore) { return readBatchUsage(notBefore); });
         factoryPanel->setRunPage(runPage);
         // MG-4850 (ruling 319): a run of the Run page stays in sight and in reach when its page is not shown.
         auto* runStrip = new FactoryBatchStrip(w_->statusBar(), QStringLiteral("RunPageBatchButton"));
@@ -2091,8 +2120,7 @@ QWidget* StudioShell::openNewSongWizard() {
 
 AiSongFlow* StudioShell::aiSongFlow() const { return aiFlow_.data(); }
 
-bool StudioShell::composeWithAi() {
-    if (!aiFlow_) return false;
+bool StudioShell::showComposerTab(const char* id) {
     auto* dock = w_->findChild<QDockWidget*>(QStringLiteral("dockComposer"));
     if (!dock) return false;
     panelRequestedFromPage(dock->objectName());  // MG-597: from the Panels tab, back on its page first
@@ -2100,7 +2128,12 @@ bool StudioShell::composeWithAi() {
     dock->raise();
     if (auto* tabs = dock->findChild<QTabWidget*>(QStringLiteral("composerTabs")))
         for (int i = 0; i < tabs->count(); ++i)
-            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String("ai_song")) tabs->setCurrentIndex(i);
+            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String(id)) tabs->setCurrentIndex(i);
+    return true;
+}
+
+bool StudioShell::composeWithAi() {
+    if (!aiFlow_ || !showComposerTab("ai_song")) return false;
     const bool ok = aiFlow_->begin();
     // The Brief step selects the Brief tab; every other step keeps the step tab in front.
     return ok;

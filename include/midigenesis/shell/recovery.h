@@ -19,6 +19,7 @@ struct RecoveryFacts {
     std::optional<std::string> name;   // a folder or file name; a path is reduced to its last component
     bool putBack = false;              // MG-1041: the folder `name` was renamed back before the person cancelled
     bool notABundle = false;           // MG-1041: what has the bundle's name is not a song bundle, so it is never replaced
+    std::string otherFiles;            // MG-4876: the person's files in the bundle `name`, as one text
 };
 
 struct RecoveryMessage {

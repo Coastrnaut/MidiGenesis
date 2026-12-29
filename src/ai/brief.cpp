@@ -7,6 +7,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/generators.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -448,13 +449,13 @@ Result<Brief> localBrief(std::string_view sentence) {
             break;
         }
     }
-    // Metre: "<a>/<b>".
-    for (const auto& t : toks) {
-        const auto slash = t.find('/');
-        if (slash == std::string::npos || !allDigits(t.substr(0, slash)) || !allDigits(t.substr(slash + 1)) || t.size() > 5) continue;
-        b.metreMap = {MetreRow{1, std::stoi(t.substr(0, slash)), std::stoi(t.substr(slash + 1))}};
+    // Metre (MG-4310): the one rule of every route. Words that give no metre stand as an open row until the person sets it.
+    const auto stated = statedMeterInPrompt(b.sentence, kNewestRequestReading);
+    if (stated.meter) {
+        b.metreMap = {MetreRow{1, stated.meter->first, stated.meter->second}};
         said.insert("metre_map");
-        break;
+    } else if (!stated.conflicts.empty() && !stated.refused) {
+        b.unresolved.push_back(Unresolved{"metre_map", stated.conflicts.front()});
     }
     // Key: "<tonic> <mode>"; tuning: "drop <note>".
     for (std::size_t i = 0; i + 1 < toks.size(); ++i) {
@@ -677,10 +678,17 @@ Comparison compareBrief(const Brief& b, std::string_view chartText, chart::Diale
     return c;
 }
 
+Status readyToWrite(const Brief& b) {
+    const auto rows = checkBrief(b);
+    if (rows.empty() && b.unresolved.empty()) return okStatus();
+    const auto& first = rows.empty() ? b.unresolved.front() : rows.front();
+    return Status::fail("brief.unresolved", "the brief has unresolved values (" + first.field + ": " + first.reason + "); resolve them before Write");
+}
+
 Result<OfflinePlan> offlineRequest(const Brief& b) {
     using R = Result<OfflinePlan>;
     if (b.profile.empty()) return R::fail("brief.unresolved", "the brief names no profile; pick one first");
-    if (!checkBrief(b).empty()) return R::fail("brief.unresolved", "the brief has unresolved values; resolve them first");
+    if (auto st = readyToWrite(b); !st.ok()) return st.error();
     auto prof = findProfile(b.profile);
     if (!prof.ok()) return prof.error();
     const Profile& p = prof.value();

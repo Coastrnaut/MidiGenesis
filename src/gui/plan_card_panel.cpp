@@ -80,6 +80,7 @@ bool PlanCardPanel::editPlan() {
 }
 
 void PlanCardPanel::showCard() {
+    proposed_ = false;  // MG-3985: set again by showProposedPlan
     if (edit_) edit_->setEnabled(card_.has_value());
     if (!card_) {
         text_->clear();
@@ -151,6 +152,7 @@ bool PlanCardPanel::showProposedPlan(const QString& mglText, const QString& sour
     }
     card_ = std::move(c).take();
     showCard();
+    proposed_ = true;
     source_->setText(tr("Proposed plan from %1, stored in the song and not applied yet. Review it here and in Plan editor.").arg(source));
     return true;
 }

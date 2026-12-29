@@ -172,6 +172,7 @@ struct PlanRecord {
     std::vector<PlanRevisionInfo> revisions;  // oldest first
     std::vector<PlanDecisionInfo> decisions;  // oldest first
     std::optional<std::string> sourcePlan, sourceHash;  // alternatives only
+    std::string aiPlan;  // MG-3985: id of the AI plan (planning attempt) it was made from; empty = none or not known
     std::optional<ws::SessionId> session;              // started only
     std::string damage;                                // damaged only
 };
@@ -196,7 +197,9 @@ public:
     // New plan when `plan` is empty (then `expectedHead` must be empty). Errors: orch.plan.not_permitted,
     // orch.plan.invalid_text, orch.plan.unknown, orch.plan.stale, orch.plan.started, orch.plan.damaged,
     // ws.service.read_only, ws.store.*.
-    Result<PlanRecord> save(std::string_view plan, const PlanDraft& draft, std::string_view expectedHead, const TaskActor& actor);
+    // MG-3985: `aiPlan` is stored with a new plan (its first revision) and ignored for a plan that exists.
+    Result<PlanRecord> save(std::string_view plan, const PlanDraft& draft, std::string_view expectedHead, const TaskActor& actor,
+                            std::string_view aiPlan = {});
     // Errors: orch.plan.not_permitted, orch.plan.rationale, orch.plan.unknown, orch.plan.stale, orch.plan.started,
     // orch.plan.rejected (already rejected), ws.service.read_only, ws.store.*.
     Result<PlanRecord> reject(std::string_view plan, std::string_view expectedHead, std::string rationale, const TaskActor& actor);

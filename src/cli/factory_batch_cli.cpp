@@ -51,6 +51,7 @@ const char* kUsage =
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
+    "            [--pay-again]   (MG-1373: also when the answer to this song is already stored; without it the rerun says so and stops)\n"
     "       (each song is sent once; a song that you rerun is sent again with the same text and is paid again, and the approval\n"
     "        of the plan covers it; --cap-cells counts the sends of this start only)\n"
     "       factory release --run DIR --author NAME\n"
@@ -267,7 +268,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
     if (opt.count("--gate-ref")) io.base.gateRef = opt["--gate-ref"];  // MG-3771
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
-    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply);  // MG-3769: one usage log in --out
+    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply, &io.base.usageFull);  // MG-3769: one usage log in --out
     (void)readResetWait("interleave", opt, io.base);  // MG-3910: checked by runFactoryCommand
     std::set<std::string> warned;
     bool toldStop = io.dryRun;  // MG-4848
@@ -329,9 +330,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                                                  "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--fake-extra-arg", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
-                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
+                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds",
+                                                 "--fake-job-fail", "--fake-job-fail-after-exit"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
-                                               "--auto-usage", "--wait-for-reset"};
+                                               "--auto-usage", "--wait-for-reset", "--pay-again"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
         return refuse(err, "cli.usage", repeatedOptionMessage(twice, "factory " + sub));
     std::map<std::string, std::string> opt;
@@ -347,6 +349,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                       "--auto-usage runs in midigenesis_ws factory (this program has the mock route only and reads no usage); nothing was sent");
     fac::RunOptions resetWait;  // MG-3910: refused here, before anything is read or written
     if (const std::string wrong = readResetWait(sub, opt, resetWait); !wrong.empty()) return refuse(err, "cli.usage", wrong + "; nothing was sent");
+    if (has("--pay-again") && sub != "rerun") return refuse(err, "cli.usage", "--pay-again belongs to factory rerun; nothing was sent");
     if (has("--gate-ref")) {  // MG-3771: the gate record of this build, recorded in every attempt's build block
         const std::string& g = opt["--gate-ref"];
         if (g.empty() || g.size() > 200 || g.find_first_of("\r\n") != std::string::npos)
@@ -427,11 +430,13 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     if (sub == "consent") {
         const Json boundaries = fac::pendingModelBoundaries(run);  // MG-3909: accepted by this consent
+        const std::string modelRecord = fac::modelRecordProblem(run);
         auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()), ws::resolveConsentStorePath());
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
         for (const auto& b : boundaries.asArray())
             out << "model boundary accepted: " << b["from"].asString() << " -> " << b["to"].asString() << " at cell "
                 << b["cell"].asInt() << "\n";
+        if (!modelRecord.empty()) out << modelRecord << "; it was made again from the records of the cells\n";
         const Json lost = fac::lostRecordsAccepted(run);  // MG-4833: accepted by this consent
         for (const auto& l : lost.asArray())
             out << "goes on without a record: " << l["why"].asString() << "; a cost that can't be read counts at the planned worst case\n";
@@ -660,8 +665,11 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto c = number(opt["--cell"]);
         if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");
         ro.rerunCell = static_cast<int>(*c);
+        ro.payAgain = has("--pay-again");
     }
-    if (has("--detach") && !ro.dryRun) {  // MG-3669: the runner continues on its own; this command returns at once
+    // MG-1373: a rerun that will only say that the answer is stored says it here, not in the log of a detached runner.
+    const bool onlySays = ro.rerunCell && !ro.payAgain && !fac::storedReply(run, *ro.rerunCell).empty();
+    if (has("--detach") && !ro.dryRun && !onlySays) {  // MG-3669: the runner continues on its own; this command returns at once
         if (!detach)
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
@@ -679,7 +687,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     ro.attended = !has("--unattended");
-    if (has("--auto-usage")) ro.usage = usageReader(opt, run, &ro.usageFromReply);  // MG-3769: before and after every send; the guard is unchanged
+    if (has("--auto-usage")) ro.usage = usageReader(opt, run, &ro.usageFromReply, &ro.usageFull);  // MG-3769: before and after every send; the guard is unchanged
     (void)readResetWait(sub, opt, ro);  // MG-3910: checked above
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
@@ -690,6 +698,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
     stopKey.reset();
+    if (!res.ok() && res.error().code == "factory.reply_stored")
+        return refuse(err, res.error().code, res.error().message + " To send the song again and pay again, add --pay-again.");
     if (!res.ok()) return refuseOrStopped(err, res.error(), sub == "rerun");
     const auto& r = res.value();
     if (ro.dryRun) {

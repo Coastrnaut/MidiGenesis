@@ -21,11 +21,22 @@
 namespace mg::orch {
 
 // Event kinds ws::kCandidateRejectedEvent / ws::kCandidateReinstatedEvent (storage_budget.h: MG-389 marks rejections).
-inline constexpr const char* kRejectionSchema = "mg.rejection/1";
+inline constexpr const char* kRejectionSchema = ws::kRejectionSchema;
+
+// MG-4888: the payload of a candidate.rejected / candidate.reinstated record, for every writer of one (the window and
+// `studio proposals reject`). `recordHash` is left out when empty. Pure.
+std::string rejectionPayload(const ws::RevisionId& candidate, const std::string& candidateHash, const std::string& recordHash,
+                             const ws::Actor& caller, const std::string& rationale);
+
+// MG-2900: adds the candidate.rejected record to an open transaction, so that a rejection made in another place (the approval
+// inbox) is stored together with that place's own record. Adds nothing when the version is already rejected. `actor` is an
+// actor label. Errors: ws.store.*.
+Status appendRejection(ws::StoreTransaction& t, ws::IdGenerator& ids, const ws::RevisionId& candidate, const std::string& candidateHash,
+                       const std::string& recordHash, const std::string& actor, const std::string& rationale, ws::UtcTime at);
 
 struct RejectionEntry {
     std::string kind;  // "rejected" | "reinstated"
-    ws::EventId event;
+    ws::EventId event;  // empty for a rejection that an older program saved only with its composer session
     std::string actor;
     std::string rationale;
     ws::UtcTime at;
@@ -40,14 +51,15 @@ struct CandidateDisposition {
 
 // The person rejects the selection (MG-507 selection: version id or MG-363 record hash plus expected content).
 // Errors: resolveSelection errors, cand.reject.already, cand.reject.text (rationale > 2000 bytes), ws.service.read_only,
-// ws.service.not_permitted, ws.store.*. Nothing else is written.
+// ws.service.not_permitted, ws.store.*. Nothing else is written. MG-2900: a rejection known only from the composer session's
+// saved state is not "already": it gets its record.
 Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const CandidateSelection& selection,
                                              std::string rationale, const ws::Actor& caller, ws::UtcTime at);
 // Withdraws the current rejection. Errors: cand.reject.not_rejected, ws.service.revision, cand.reject.text,
 // ws.service.read_only, ws.service.not_permitted, ws.store.*.
 Result<CandidateDisposition> reinstateCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::RevisionId& candidate,
                                                 std::string rationale, const ws::Actor& caller, ws::UtcTime at);
-// Reads only (works read-only). Errors: ws.store.*.
+// Reads only (works read-only). MG-2900: rejections of every place, read with ws::rejectionSteps. Errors: ws.store.*.
 Result<CandidateDisposition> candidateDisposition(ws::WorkspaceService& service, const ws::RevisionId& candidate);
 // Every candidate whose current disposition is rejected, newest rejection first.
 Result<std::vector<CandidateDisposition>> rejectedCandidates(ws::WorkspaceService& service);

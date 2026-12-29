@@ -396,7 +396,10 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
         return message + "; " + (stored.empty() ? std::string("nothing was stored") : stored);
     };
     ToolOutcome out;
+    PlanFileNews news;  // MG-4887: the person may have changed a plan file that is open
     try {
+        if (ctx.workspace) news = ctx.workspace->planFileNews(args, spec->name == "workspace.open_project");
+        if (news.refusal) return errorOutcome(news.refusal->code + ": " + news.refusal->message);
         out = spec->handler(args, ctx);
     } catch (const std::exception&) {
         return errorOutcome(lost("mcp.tool.internal_error: internal tool error"));
@@ -421,6 +424,11 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
                 out.structured["errors"].push(std::move(e));
             }
         return out;
+    }
+    if (!news.notice.empty() && out.structured.isObject() &&
+        (spec->outputSchema["additionalProperties"].asBool(true) || spec->outputSchema["properties"].contains("plan_notice"))) {
+        out.structured["plan_notice"] = Json(news.notice);
+        if (!out.text.empty()) out.text += "\n" + news.notice;
     }
     if (auto issues = validate(spec->outputSchema, out.structured); !issues.empty())
         return issuesOutcome(lost("mcp.tool.bad_output: tool output failed its output schema"), issues);

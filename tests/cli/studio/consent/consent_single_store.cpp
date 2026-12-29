@@ -38,6 +38,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "studio_core.h"
+#include "../../../support/short_path.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 #define CHECK_MSG(x, msg) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s [%s] (%s:%d)\n", #x, std::string(msg).c_str(), __FILE__, __LINE__); return 1; } } while (0)
@@ -643,6 +644,22 @@ int modePlace(const fs::path& fx, const fs::path& scratch) {
     auto ok = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
     CHECK_MSG(ok.code == 0, describe(ok));
     CHECK(!ok.result().isNull() && runStudio({"studio", "consent", "show", "--project", dir}, host).result()["place_file"].isNull());
+
+    // Short names: a song folder spelled D:/LONGNA~1/... (a person with a long user name gets such paths from the temp
+    // folder) is the same place as the folder in full, not a moved song that needs consent again.
+    {
+        const fs::path longSong = fs::weakly_canonical(d) / "Song with a long folder name";
+        fs::create_directories(longSong);
+        writeFile(longSong / ws::kSongDatabaseFileName, "x");
+        if (const auto shortForm = mgtest::shortFormOf(longSong)) {
+            const auto full = ws::songPlaceOf(mg::pathToUtf8(longSong)), brief = ws::songPlaceOf(mg::pathToUtf8(*shortForm));
+            CHECK(full.ok() && brief.ok() && full.value().known() && full.value().pathKey == brief.value().pathKey &&
+                  full.value().fileKey == brief.value().fileKey);
+            std::printf("place: a short-name spelling of the song folder is the same place\n");
+        } else {
+            std::printf("place: no short names on this disk, the short-name spelling is not checked\n");
+        }
+    }
 
     // The file cannot be identified.
     ws::setSongFileIdentityForTest([](const fs::path&, bool*) { return std::optional<std::string>{}; });

@@ -9,6 +9,7 @@
 // folder (never in the workspace database, so never in a portable archive) and never in the repository. Nothing here
 // falls back to the API, another provider or offline generation, retries or resends. Never reads Claude Code's stored
 // credentials or any variable value.
+#include <QDir>
 #include <QString>
 #include <QStringList>
 #include <atomic>
@@ -20,6 +21,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
@@ -251,7 +253,13 @@ public:
     // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
     // MG-4439: when a person sets `*stop`, the reading ends (a running program within about 250 ms) with cli.usage.read_stopped; it is
     // logged, and it is no failed reading of the login. One reading at a time per route; a second caller waits for the first.
-    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr);
+    // MG-4858: `pastLimit`: the person asked to read past a refused limit, so figures from before this call are not used while it holds.
+    // `fullNotBefore`: see readUsageFull().
+    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr,
+                                           bool pastLimit = false, std::optional<std::int64_t> fullNotBefore = std::nullopt);
+    // MG-4573 (ruling 356): readUsage() for one reading in which a shared reading without a five-hour figure, or one read
+    // before `notBefore` (seconds), counts as none, so a usage report is started (the factory's full reading).
+    Result<mg::ai::UsageReading> readUsageFull(std::int64_t notBefore);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
     void setUsageReadTimeoutMs(int ms) { usageTimeoutMs_ = ms; }  // test seam
     // MG-3773: the factory reader keeps the masked text of a report that cannot be read (exit 0) as
@@ -267,17 +275,27 @@ public:
     // midigenesis-claude-usage-shared-v3.json is taken over once by the login it names), beside the turn lock; readUsage() uses it while it is at most 300 s from
     // its source time, and holds every run from a new read for 60 s after a report without figures.
     // shareReplyReading() takes a finished reply's rate-limit event as the after-send reading and writes it to the
-    // shared file (no /usage read); nullopt when the reply has no usable event. The folder is the temporary folder
-    // unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
+    // shared file (no /usage read); nullopt when the reply has no usable event. The folder lies in the user's own
+    // data (MG-4858) unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
     // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
+    // MG-4858 (ruling 332): only the limits that refused this reply go into the login's record (a batch without the usage reader).
+    void keepRefusedLimits(const std::string& rawStream);
     // MG-3929 amendment 001: the login's stored hold, looked at before every studio send whatever the source of the
-    // figures (only the state file is read; no usage read starts): cli.usage.extra_usage for 24 h after extra usage was
-    // reported, or the unreadable-state refusal when the file cannot be read. nullopt: no hold.
+    // figures (no usage read starts): cli.usage.extra_usage for 24 h after extra usage was reported, or the unreadable-state
+    // refusal when the file cannot be read. MG-4858: a record of an earlier version in the temporary folder is taken over first;
+    // cli.usage.state_missing when the login's record was lost, until a reading succeeds. nullopt: no hold.
     std::optional<Error> storedUsageHold() const;
+    // MG-4858: the last look before a paid start, for every way to start Claude Code (the send window, the factory on the command line,
+    // the Run page, the Ask view): the stored hold once more, then, under the write lock, the used mark and the record. A refusal starts nothing.
+    std::optional<Error> recordStart() const;
+    // MG-4858: the folder of the usage holds: in the user's own data (`dataRoot`; "" when the system names none), and the temporary folder
+    // only while no live call is allowed.
+    static QString usageHoldsFolder(bool liveCallsAllowed, const QString& dataRoot);
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
     // MG-5236: called once per readUsage() that has waited 5 s for another usage reading of this computer, with one line that says so.
     void setUsageWaitNote(std::function<void(const std::string&)> f) { usageWaitNote_ = std::move(f); }
+    void setOldUsageFolder(const QString& dir) { oldShareDir_ = dir; }  // test seam (MG-4858), beside setUsageShareFolder only
     // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
     // default: this process. Names only; no value is read.
     void setNoProgramEnvironmentSource(std::function<mg::ai::EnvMap()> f) { noProgramEnv_ = std::move(f); }
@@ -324,8 +342,8 @@ private:
     mg::ai::SendFacts facts(const CliRouteState& state, const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
-    void logShareWriteFailure(const std::string& error, std::int64_t at);  // MG-3929
-    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason);  // MG-3929, MG-4108
+    void logShareWriteFailure(const std::string& error, std::int64_t at) const;  // MG-3929
+    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason) const;  // MG-3929, MG-4108
     void logRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d, const std::string& authMode,
                     const std::vector<std::string>& names) const;
 
@@ -344,7 +362,8 @@ private:
     std::function<std::int64_t()> clock_;
     int programStarts_ = 0;
     int usageTimeoutMs_ = static_cast<int>(mg::ai::kUsageReadTimeoutSeconds) * 1000;  // MG-3929
-    QString shareDir_;                   // MG-3929 (empty: the temporary folder)
+    QString shareDir_;                   // MG-3929 (empty: the user's own data, MG-4858)
+    QString oldShareDir_;                // MG-4858
     std::function<void(const std::string&)> usageWaitNote_;  // MG-5236
     int holdSeconds_ = static_cast<int>(mg::ai::kUsageFailureHoldSeconds);  // MG-3929
     // MG-3929: the login's failed-read number this route is charged up to (-1: not begun; set at its first look).
@@ -353,7 +372,26 @@ private:
     int laneId_ = nextLaneId();  // MG-3929: names this route in the share folder's start log
     std::string usageLoginKeyNow() const;
     QString usageStatePath() const;                     // MG-4198: <share folder>/midigenesis-claude-usage-state-v4-<hash>.json
-    std::optional<Error> prepareUsageState();           // MG-4198: takeover of the v3 file; refusal for an unreadable state
+    std::optional<Error> prepareUsageState() const;     // MG-4858: takeOverOldUsage, then prepareOwnState
+    std::optional<Error> prepareOwnState() const;       // MG-4198: takeover of the v3 file; refusal for an unreadable state
+    // ---- MG-4858: the record outlives the temporary folder, and a lost one is not "no hold" ----
+    QString oldUsageFolder() const;                     // where earlier versions kept it: the temporary folder ("": none)
+    // Takes that record and its notes over when they are new to this folder; of each field the stricter value counts.
+    // A refusal when it cannot be read or stored.
+    std::optional<Error> takeOverOldUsage() const;
+    std::optional<Error> takeOver(const QString& from, const std::string& fromKey) const;  // one place and one key of it
+    std::string loginFolderNamed() const;  // MG-4944: CLAUDE_CONFIG_DIR as the program would get it
+    bool makeShareFolder() const;
+    QString usedMark() const;                           // beside the share folder: this login had a record
+    bool noteUsed() const;                              // false: it could not be written
+    mg::Error unreadableState(const QString& file, const std::string& why) const;  // notes the login as used: removing the file is not "no hold"
+    bool loginUsedBefore() const;                       // any sign of earlier calls of this login; true when it can't be told
+    mg::ai::SharedUsage newRecord() const;              // readAnew when loginUsedBefore()
+    Error lostRecord() const;
+    std::optional<Error> holdInRecord() const;          // storedUsageHold without the takeover
+    // Limits of a reply are kept in this program first, so one that cannot be written holds its next send too. True: there are some.
+    bool rememberRefusedLimits(const std::string& rawStream) const;
+    void storeRefusedLimits();
     std::optional<Error> testFolderRefusal() const;
     bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773
@@ -379,6 +417,11 @@ private:
 // every other remote provider; nothing prepared and no program started; the message says which mode allows it. Empty when
 // `check` is unset or holds nothing back.
 std::optional<Error> offlineRefusal(const NetworkCheck& check);
+// MG-4944: the text that names a Claude Code login: the real path of its settings folder, one for every spelling; empty for the default
+// folder. `named` is CLAUDE_CONFIG_DIR (empty: not set).
+QString claudeLoginFolder(const QString& named, const QString& home = QDir::homePath());
+// The login keys that earlier versions made from the text itself, for the spellings that can be told from `named`; not the key of today.
+std::vector<std::string> usageEarlierLoginKeys(const QString& named, const QString& home = QDir::homePath());
 // MG-4104, MG-4279, MG-4379: what the stored network mode says about Claude Code. Offline and Local only hold it back, and so
 // does a mode that is lost or cannot be read. Only a window whose person never chose a mode keeps the old route (MG-4110).
 NetworkHold networkHoldFrom(QSettings& s);

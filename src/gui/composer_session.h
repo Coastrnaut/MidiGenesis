@@ -29,6 +29,7 @@
 #include <string>
 #include <vector>
 
+#include "ai_answer_box.h"
 #include "lock_in_the_way.h"
 #include "document.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -42,6 +43,7 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
+#include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::orch {
@@ -286,6 +288,15 @@ public:
     // MG-4399: the waiting changes of a session that used an AI connection and that a reopened song would not list (no stored
     // copy, or the session's list could not be written). While a run is under way: the changes that arrived and are not stored.
     int unsavedAnswers() const;
+    // MG-5292: the words of an answer that the song could not store. They are in memory only, until the person deletes them or the next
+    // session with a model begins. unstoredAnswerPlace(): the sentence of the status that points to them.
+    const std::optional<AiAnswerBox::Answer>& unstoredAnswer() const { return unstoredAnswer_; }
+    QString unstoredAnswerNote() const { return unstoredNote_; }  // whose answer it is
+    static QString unstoredAnswerPlace() { return tr(" You can read, copy or save it in the Session tab."); }
+    static QString unstoredAnswersPlace() { return tr(" You can read, copy or save them in the Session tab."); }  // MG-5293
+    void dropUnstoredAnswer();
+    // Asked before a session with a model starts or goes on while such an answer is here: false = the person keeps it, nothing is sent.
+    void setAnswerDropCheck(std::function<bool()> f) { answerDropCheck_ = std::move(f); }
     // MG-4399: a request to an AI that costs money (not a stand-in) is under way.
     bool paidRequestRuns() const;
     // MG-4749: the studio closes. A held run, or a real one between two requests, must end and store its answers first.
@@ -294,9 +305,13 @@ public:
     // MG-4399: tries once to store what waits and is not stored (an offline session's changes too); true when nothing is left.
     // Sends nothing. Called after every save of the song, by Retry save, at the close and before a new session.
     bool saveUnsavedAnswers();
+    // MG-2900: the rejections that the song has not taken yet; saveUnsavedAnswers() tries them too. They are only in this window.
+    int unstoredRejections() const { return static_cast<int>(unstoredRejections_.size()); }
+    std::size_t rejectionReads() const { return rejected_.reads(); }  // for tests: how often a save read the decisions of the whole song
 
 signals:
     void updated();  // after every run, approval, rejection, cancellation or restore
+    void unstoredAnswerChanged();  // MG-5292
     // MG-2430: once per approval of a change an AI role made (provider model or offline engines; never the person's own
     // proposals): applied after the version is stored, or refused; `text` is the screen reader announcement
     // (midigenesis/shell/ai_change_announcement.h), facts only.
@@ -346,6 +361,17 @@ private:
     std::optional<std::uint64_t> settledNote(const StudioDocument::ShownMark& mark) const;  // none: the window must be asked
     Status lockBeforeSend(const StudioDocument::ShownMark& mark);  // MG-4740
     Status keepOtherModelAnswer(const ai::StructuredResponse& answer, const QString& folder);  // MG-4969; `folder`: the run's song
+    std::optional<AiAnswerBox::Answer> unstoredAnswer_;  // MG-5292
+    QString unstoredNote_;
+    // MG-5293: the roles whose answers could not be used and are in the box; the outcomes of the run that were looked at, and those before
+    // which the person has let the answers go.
+    QStringList unusedRoles_;
+    std::size_t outcomesRead_ = 0, outcomesDone_ = 0;
+    bool lostAnswerInTab() const { return unstoredAnswer_ && unstoredAnswer_->storeFailed; }  // the one that the song could not store
+    std::function<bool()> answerDropCheck_;
+    bool mayDropAnswer();         // asks the person when an answer is here
+    // When a run has ended: is its answer in the list of changes, or does the person get its words? MG-5293: with those that no role could use.
+    void judgeUnstoredAnswer();
     void followShownSong();
     void followRecord();
     void tellOffer();
@@ -356,9 +382,19 @@ private:
     struct NotRecorded {  // what the song did not take from the run; written in the run's threads
         std::mutex mutex;
         bool request = false;
-        std::set<std::string> lostAnswers;  // roles
-        std::optional<Error> unread;        // MG-5313: why nobody can tell what was sent for a role
-        bool any() { const std::scoped_lock l(mutex); return request || !lostAnswers.empty(); }
+        struct Answer {
+            std::string role, text;
+            bool used = false;              // the run got it all the same
+            std::set<std::string> changes;  // the ids of the changes that the model made with it
+            bool judged = false, listed = false;  // listed: one of them is in the run's list
+        };
+        std::optional<Answer> answer;  // one at most: nothing is sent after it
+        std::optional<Error> unread;    // MG-5313: why nobody can tell what was sent for a role
+        bool any() { const std::scoped_lock l(mutex); return request || answer; }
+        void lost(Answer a) {
+            const std::scoped_lock l(mutex);
+            if (!answer || answer->text.empty()) answer = std::move(a);
+        }
         std::optional<Error> unreadNow() { const std::scoped_lock l(mutex); return unread; }
     };
     std::shared_ptr<NotRecorded> notRecorded_ = std::make_shared<NotRecorded>();
@@ -414,9 +450,21 @@ private:
     std::set<std::string> notKept_;  // MG-4399: the proposals of the answer that could not be stored in this run
     int arrivedUnsaved_ = 0;         // MG-4399: the changes that arrived in the run under way and are not stored
     int waitingUnstored() const;     // MG-4399: after a run: unsavedAnswers() for every session, offline ones included
-    bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded
+    bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded; otherwise the next save writes it
+    std::set<ws::RevisionId> recorded_;  // MG-4399: the versions that the song's record names. A later write that fails takes none away.
+    void noteRecord(const Status& written, const ws::SessionRecord& rec);  // MG-4399: a write of this record, into the two above
+    bool itsFolderOpen() const;      // MG-4399: the open song folder has the session's branch
+    bool answerBroughtNothing() const;  // MG-4399: the answer that could not be stored has no change in the list
     bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop
     std::vector<ws::SessionOfflineRole> runOffline_;  // MG-4735: offlineRoles() while the run goes on
+    struct UnstoredRejection {  // MG-2900
+        ws::RevisionId version;
+        std::string hash, branch;  // the content, and the session's branch
+        ws::UtcTime at;            // when the person rejected it
+    };
+    std::vector<UnstoredRejection> unstoredRejections_;
+    int rejectionsStored_ = 0;  // those that the song has taken; the others were dropped (restored since, or the version is gone)
+    ws::RejectedVersions rejected_;  // MG-2900: read once for each save
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     // MG-5022: the entries of runKept_ (by id) that come from before a resume and that the resumed run has not replaced yet.
@@ -426,6 +474,11 @@ private:
     void keepInRun(const ws::SessionProposalRecord& stored);  // into runKept_, in the place of the change it replaces
     int keptWaiting() const;                                  // the changes that only runKept_ lists, after such a resume
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
+    void noteRejection(const ws::RevisionId& version, const std::string& hash);  // MG-2900: into unstoredRejections_
+    Status storeRejections();                                                    // MG-2900: writes unstoredRejections_
+    Status storeRejectionsIn(ws::WorkspaceService& song);                        // MG-2900: the same through the given connection
+    void tryRejectionsSoon();  // MG-2900: one short try before a Start or Resume, which it neither refuses nor holds up
+    std::optional<std::set<ws::RevisionId>> rejectedVersions();                  // MG-2900: those rejected now; nothing when it can't be read
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
     std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
@@ -562,6 +615,8 @@ public:
     QPushButton* offeredPlanButton() const { return startOffered_; }
     bool startFromPlan();
     void cancel() { svc_->cancel(); }
+    AiAnswerBox* answerBox() const { return answer_; }  // MG-5292
+    bool mayLoseAnswer() { return answer_->mayDrop(AiAnswerBox::Leave::Close); }
     bool resumeRun() { return svc_->resumeRun(); }  // MG-611 follow-up
     bool approveRow(int row) { return svc_->approveRow(row); }
     bool rejectRow(int row) { return svc_->rejectRow(row); }
@@ -610,6 +665,7 @@ private:
     QPushButton* resume_ = nullptr;  // MG-611 follow-up: Resume interrupted run
     QTableWidget *proposals_, *findings_;
     QPlainTextEdit* log_;
+    AiAnswerBox* answer_ = nullptr;  // MG-5292
     QLabel *budget_, *plan_, *statusLabel_;
 
     void build();

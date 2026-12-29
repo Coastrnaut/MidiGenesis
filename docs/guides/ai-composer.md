@@ -212,13 +212,15 @@ In a song session of a workspace project:
   Closing the window or the studio tries once more to store it. If that fails, you are asked; **Discard the answer** loses it.
   A copy in a file is not the song, so closing still asks. When Windows ends its session, the studio only tries once and asks nothing.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
-  version, refused if the song changed meanwhile or a lock is touched.
+  version, refused if the song changed meanwhile or a lock is touched. A rejected change is kept: in **Candidate decisions**
+  you can restore it, wherever you rejected it, once its version was stored. Restoring opens it for a decision again and
+  changes neither the song nor its notes; nothing is sent.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
 - **Save & close** pauses new work, records the open tasks and closes the studio.
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. Some text is kept without them: in the song the words of your
-briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code and of the Claude API in the tab **AI verbs**. The
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of refused and unfinished plans, and in your application data folder every answer of Claude Code and of the Claude API in the tab **AI verbs**. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
@@ -240,6 +242,15 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
   still asks about an answer that is only in this window. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
   open song. A line above **Send** says so in every case and names the song.
+- If the song can't store an answer of a composer session or a plan of Compose with AI, that tab shows the answer, or
+  lists the changes made from it. The studio writes a shown answer to no file; only a transcript, if you switched
+  transcripts on, may hold a copy with private data removed. Otherwise it is only in the window until you save it. The
+  next request to a model in that tab and closing the studio ask first. If the program crashes or the power fails, the
+  answer is lost, also when you paid for it.
+- An answer of a role that couldn't be used is shown in the Session tab, with the role's name. The studio itself writes
+  it to no file; but the song's record of a run that can be resumed can hold it, and a transcript, if you switched
+  transcripts on, a copy with private data removed. The next session or resume with a model and closing the studio ask
+  before it goes.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
 - An answer that was not used can be hidden, copied, and deleted together with its file.
 - **An earlier answer comes back (Claude API).** When you open the song again, the AI panel offers an answer you didn't use,
@@ -249,8 +260,8 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 - **Put an answer aside.** **Cancel result**, or **Put aside** in the answer area, puts a stored answer aside without asking:
   it isn't offered again, and the panel says which file still holds it. A new **Send**, closing the window or closing the
   studio doesn't put it aside; it is offered again next time.
-- **A new song you didn't save.** The next **New song with AI** window offers its answer, says how many there are and names
-  their folder. Once you store the song, that song's AI panel offers its other unused answers instead.
+- **A new song you didn't save.** When the Claude API is the chosen AI, the next **New song with AI** window offers its answer, says how
+  many there are and names their folder. Once you store the song, that song's AI panel offers its other unused answers instead.
 - **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
   when it has stopped. Or keep the window open, and the request goes on.
 - **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
@@ -501,6 +512,8 @@ contain a cycle is refused. The progress map shows each task's real state; no pr
 
 This table is the plan of a song session. "Compose with AI steps" adopts the plan and then runs its own list of 13 roles, in
 which the harmony, percussion, counterpoint and expression specialists are not included (MG-3517). Its last message names them.
+The approval keeps the roles that you ticked. If the generation starts later with **Start generation**, also after a restart, it uses those roles. For
+a plan whose approval names no roles, the page shows the boxes and asks you first. The lead composer then takes genre and length from the Brief tab.
 
 ### Consent
 
@@ -609,7 +622,7 @@ This is the actual behaviour of a song session in a workspace project.
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. The words of your
-briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of refused and unfinished plans are kept in the song, and every answer of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
@@ -1366,7 +1379,7 @@ signatures and binary bytes are refused (`privacy.raw_media`) before anything is
 
 **Response isolation (MG-489).** Everything a model returns is untrusted data. A layer of every provider chain, just inside
 the two record layers (MG-4612), checks each response before any musical code sees it, and denies it with a typed,
-non-retryable failure. The records keep the denial (its code, usage, model and request id) but none of its words:
+non-retryable failure. The records of the song keep the denial (its code, usage, model and request id) but none of its words:
 
 | Code | When |
 |---|---|
@@ -1377,7 +1390,9 @@ non-retryable failure. The records keep the denial (its code, usage, model and r
 | `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
 | `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
 
-A denied response's content is not used, sent on or recorded. In the AI panel you still see it as plain text, because you paid for it. Its reported usage stays in the budget, because the call happened. The
+A denied response's content is not used or sent on. In the AI panel you still see it as plain text, because you paid for it. An answer
+of the Claude API is also kept as a file in the folder `claude-api`, like every paid answer of that route; a denied answer of Claude
+Code is in no file, so its words are gone when you close the panel. Its reported usage stays in the budget, because the call happened. The
 message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
 4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
 can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and
@@ -1413,7 +1428,7 @@ depend on your own agreement: check the source. A local server keeps data on thi
 own settings; for another approved server MidiGenesis cannot know its retention.
 
 **What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs
-and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans are kept in the song all the same, and the answers of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
+and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused and unfinished plans are kept in the song all the same, and the answers of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each
 session of the provider studio is stored as redacted JSON in your application data folder (`transcripts/`). Today only
@@ -1673,16 +1688,31 @@ The model answers with a full plan in MGL: KEY, TEMPO, sections (8 bars or more 
 harmony loops, a register for every track, engines and the hook as a THEME as long as its harmony loop. Harmony and
 hook are written together. The planner's prompt carries the songwriter guide and the engine avoid list. The studio
 checks the plan, stores it and only then shows it in the Plan card. A TEMPO or METER that differs from your brief
-does not replace it: the status names both values (stored with the proposal) and the brief's value stays unless you set
-the plan's value in the Plan editor before approving; the approval record says which you chose. An invalid plan is sent back once with the
+(or a key that differs from one you gave) does not replace it. The status names both values, and each has a box "Use the plan's
+...", which is off at first. Type the plan's value in the Plan editor and the box goes on; type the brief's and it goes off; a click
+on the box decides again. A value of your own that is neither of the two is always used, whatever the box says. The line above
+**Approve plan and generate** names each of these values and whose it is, and the approval record keeps it. An invalid plan is sent back once with the
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
 You can change the plan in the Plan editor before you approve it. An edit is used in full, or the approval stops with the reason
 and nothing is stored or generated.
 
+**Which plan Approve uses.** A line on the Compose with AI page says it before you press. It is what the Plan editor shows, saved
+or not, as long as it comes from the AI's plan that waits for your review. A plan that you save there stays linked to the AI's
+plan: when you open the song again and choose Compose with AI, the plan that you saved last for it is back in the editor.
+If the editor holds another plan (**New plan**, a plan from the brief, another plan of the list, or one saved by an older version), or
+if you rejected your saved plan, approval stops, says why, and nothing is started or sent. **File > Compose with AI** brings the
+AI's plan back with your saved edits; an unsaved plan in the editor is replaced. **Edit plan** in the Plan card opens the AI's own plan
+when your saved one can't be used.
+
+Not every field of the Plan editor changes this song. The name, the key, the tempo, the metre and the sections (name, bars, order)
+do. The prompt, genre, mood, target duration, instruments, constraints and the boxes of **Work to plan** don't: the AI has already
+written its plan. If you change one of them, a line on the Compose with AI page names it before you press Approve. To have such a
+change used, change the brief and ask for a new plan.
+
 The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`,
-`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays. Any other text,
+`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays; where your key and the plan's differ, the box decides. Any other text,
 such as `E and dark`, is refused.
 
 A **section** row remembers which section of the AI's plan it came from, also after you save and open the plan:

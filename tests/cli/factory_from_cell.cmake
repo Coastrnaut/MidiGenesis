@@ -131,6 +131,50 @@ expect("delivered: ${out}" dstate STREQUAL "delivered")
 run(0 factory record check "${S}")
 expect("check after deliver: ${out}" out MATCHES "state delivered")
 
+# ---- MG-1373 T024: a reply that a recovery adopted after a crash before the record rewrite (record.json still says
+# sending, with no class, send identity or end) is filed from the recovery note and the checked receipt, with no send;
+# without the note, the same folder is refused and nothing is written. ----
+string(JSON sending SET "${attempt}" state "\"sending\"")
+string(JSON sending REMOVE "${sending}" class)
+string(JSON sending REMOVE "${sending}" reply_sha256)
+string(JSON sending REMOVE "${sending}" model_served)
+string(JSON sending REMOVE "${sending}" send_identity)
+string(JSON sending REMOVE "${sending}" ended_at)
+string(JSON sending REMOVE "${sending}" ended_at_utc)
+string(JSON sending SET "${sending}" bench "{\"state\":\"sending\",\"reached_model\":false,\"settings\":{\"binary_sha256\":\"${bin_sha}\"}}")
+string(JSON sid GET "${attempt}" send_identity)
+string(JSON done_bench GET "${attempt}" bench)
+function(plant_recovered name with_note)
+    plant(${name} "${sending}")
+    set(A "${DIR}/${name}/run/cells/001/attempt-1")
+    file(WRITE "${A}/reply-receipt.json" "{\"schema\":\"mg.factory.reply_receipt/1\",\"cell\":1,\"attempt\":1,\"request_sha256\":\"${req_sha}\",
+\"reply_sha256\":\"${reply_sha}\",\"state\":\"replied\",\"route_actual\":\"cli\",\"mock\":false,\"model_served\":\"claude-test\",
+\"run_id\":\"run-20261220T010203Z-0123456789ab\",\"written_at\":1797735725,\"written_at_utc\":\"2026-12-20T03:02:05Z\",
+\"send_identity\":${sid},\"bench\":${done_bench}}")
+    if(with_note)
+        file(WRITE "${A}/recovery.json" "{\"schema\":\"mg.factory.recovery/1\",\"state\":\"replied\",\"class\":\"ok\",
+\"code\":\"factory.recovered_from_disk\",\"reply_sha256\":\"${reply_sha}\",\"spend\":\"unknown_at_bound\",\"recovered_at\":1797739200}")
+    endif()
+endfunction()
+plant_recovered(recovered ON)
+set(RR "${DIR}/recovered/run")
+file(READ "${RR}/cells/001/attempt-1/record.json" rec_before)
+run(0 factory record from-cell --run "${RR}" --cell 1 --song "${RR}/songs/001")
+expect("recovered: ${out} ${err}" out MATCHES "from-cell: cell 1 attempt 1 header [0-9a-f]+ fallbacks 0")
+run(0 factory record check "${RR}/songs/001")
+expect("recovered check: ${out}" out MATCHES "2 events, 0 problems, state replied")
+file(STRINGS "${RR}/songs/001/events.jsonl" rev)
+list(GET rev 1 re2)
+string(JSON rr2 GET "${re2}" data reply_sha256)
+string(JSON rt2 GET "${re2}" time utc)
+expect("recovered result: ${re2}" rr2 STREQUAL reply_sha AND rt2 STREQUAL "2026-12-20T03:02:05Z")
+file(READ "${RR}/cells/001/attempt-1/record.json" rec_after)
+expect("recovered: record.json left as written" rec_after STREQUAL rec_before)
+plant_recovered(unrecovered OFF)
+run(5 factory record from-cell --run "${DIR}/unrecovered/run" --cell 1 --song "${DIR}/unrecovered/run/songs/001")
+expect("unrecovered: ${err}" err MATCHES "factory.from_cell_refused" AND err MATCHES "state sending")
+expect("unrecovered wrote files" NOT EXISTS "${DIR}/unrecovered/run/songs")
+
 # ---- AC-2: refusals write nothing ----
 function(refuse name code att)
     plant(${name} "${att}")

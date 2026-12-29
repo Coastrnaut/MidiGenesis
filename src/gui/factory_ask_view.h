@@ -51,6 +51,8 @@ public:
         mg::ai::factory::RouteResolver resolve;
         // MG-3662: a fresh reading before every send on the subscription route (nullopt: the reader failed or is off).
         std::function<std::optional<mg::ai::UsageReading>()> usage;
+        // MG-4573 (ruling 356): the same, but no shared reading without a five-hour figure or read before `notBefore` (seconds).
+        std::function<std::optional<mg::ai::UsageReading>(std::int64_t notBefore)> usageFull;
         // MG-3929 FR-014 (lead, 2026-12-22): a finished reply's own rate-limit event, written to the login's shared
         // reading (extra usage there holds the batch before its next song); nullopt: the reply had none.
         std::function<std::optional<mg::ai::UsageReading>(const std::string& rawStream)> usageFromReply;

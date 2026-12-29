@@ -192,6 +192,7 @@ Result<Json> projectHeader(const std::string& s, std::size_t& bodyStart) {
 }  // namespace
 
 std::string projectText(const Composition& c) { return projectTextWith(c, {}); }
+std::string projectText(const Composition& c, const std::string& mglPlan) { return projectTextWith(c, mglPlan); }
 
 Status saveProject(const std::string& path, const Composition& c) { return writeTextAtomic(path, projectText(c)); }
 Status saveProject(const std::string& path, const Composition& c, const std::string& mglPlan) {
@@ -218,7 +219,10 @@ Json::Limits projectJsonLimits() {
 Result<Composition> loadProject(const std::string& path) {
     auto text = readText(path, kMaxProjectFileBytes);
     if (!text) return text.error();
-    const std::string& s = text.value();
+    return loadProjectText(text.value());
+}
+
+Result<Composition> loadProjectText(const std::string& s) {
     std::size_t bodyStart = 0;
     auto header = projectHeader(s, bodyStart);
     if (!header) return header.error();

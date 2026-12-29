@@ -336,12 +336,14 @@ fac::RunOptions FactoryRunPage::options() {
     if (clock_) ro.clock = clock_;
     ro.usageFromReply = usageFromReply_;  // MG-3929 amendment 001
     ro.usageHold = usageHold_;
-    if (batchUsage_ && batchWindowFolder(ro.runDir))
-        ro.usage = [read = batchUsage_, run = ro.runDir]() -> std::optional<ai::UsageReading> {
-            auto r = read();
+    if (batchUsage_ && batchWindowFolder(ro.runDir)) {
+        const auto kept = [run = ro.runDir](std::optional<ai::UsageReading> r) {
             if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported, r->weeklyReported);
             return r;
         };
+        ro.usage = [read = batchUsage_, kept] { return kept(read()); };
+        if (batchUsageFull_) ro.usageFull = [full = batchUsageFull_, kept](std::int64_t notBefore) { return kept(full(notBefore)); };  // MG-4573
+    }
     if (consentStore_) ro.consentStore = consentStore_();  // MG-4365
     // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
     ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
@@ -445,12 +447,17 @@ void FactoryRunPage::showReading() {
 
 bool FactoryRunPage::start() { return launch(std::nullopt); }
 
-std::unique_ptr<QMessageBox> FactoryRunPage::makeRerunQuestion(QWidget* parent, int cell) {
+std::unique_ptr<QMessageBox> FactoryRunPage::makeRerunQuestion(QWidget* parent, int cell, bool stored) {
     auto box = std::make_unique<QMessageBox>(QMessageBox::Question, tr("Rerun an uncertain cell?"),
                                              tr("Cell %1 started a send and has no outcome. The first try may already have been sent "
                                                 "and used allowance; check the account before you rerun. Rerun cell %1 now?")
                                                  .arg(cell),
                                              QMessageBox::Yes | QMessageBox::No, parent);
+    if (stored) {  // MG-1373: the answer came before the run was cut off
+        box->setWindowTitle(tr("Rerun a cell with a stored answer?"));
+        box->setText(tr("Cell %1 already has a stored answer. It came before the run was cut off, and it was checked and kept. "
+                        "A rerun sends the song again and uses allowance again. Rerun cell %1 now?").arg(cell));
+    }
     box->setDefaultButton(QMessageBox::No);
     return box;
 }
@@ -466,10 +473,16 @@ bool FactoryRunPage::rerunSelected() {
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the uncertain cell was not rerun; nothing was sent");
     }
-    return launch(cell);
+    // MG-1373: a held song whose paid answer was kept after a crash. An uncertain one is checked by the run itself, which then says so.
+    const bool stored = st == QLatin1String("held") && cells_->item(r, 4)->text() == QLatin1String("factory.recovered_from_disk");
+    if (stored) {
+        const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell, true)->exec() == QMessageBox::Yes;
+        if (!yes) return refuse("factory.rerun_cancelled", "the cell keeps its stored answer; nothing was sent");
+    }
+    return launch(cell, stored);
 }
 
-bool FactoryRunPage::launch(std::optional<int> rerunCell) {
+bool FactoryRunPage::launch(std::optional<int> rerunCell, bool payAgain) {
     if (running_) return refuse("factory.running", "a run is going already");
     auto in = readInputs();
     if (!in) return false;
@@ -478,6 +491,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     ro.planVersion = in->planVersion;  // MG-4574
     ro.dialect = in->dialect;
     ro.rerunCell = rerunCell;
+    ro.payAgain = payAgain;
     ro.attended = true;  // a person is at the studio (owner decision 207)
     QPointer<FactoryRunPage> self(this);
     ro.print = [self](const std::string&) {  // after each finished attempt's record: re-read the folder

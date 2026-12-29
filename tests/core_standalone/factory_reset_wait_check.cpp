@@ -74,9 +74,14 @@ struct Rig {
     std::mutex m;
     std::string planSha;
 
-    Rig(const fs::path& root, const std::string& name, int n) : run(root / name) {
+    Rig(const fs::path& root, const std::string& name, int n, double pointsPerSong = 0) : run(root / name) {
         writeFile(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"x"}})");
-        arm = parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}}), root).value();
+        Json planned(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}});
+        if (pointsPerSong > 0) {  // MG-4573
+            planned["pause_limit"] = Json(95);
+            planned["usage_points_per_song"] = Json(pointsPerSong);
+        }
+        arm = parseArm(planned, root).value();
         for (int i = 1; i <= n; ++i) cells.push_back(Cell{i, "Song " + std::to_string(i), "a funk song number " + std::to_string(i), 2700 + i});
         answer = [](int) {
             SendOutcome o;
@@ -276,8 +281,21 @@ void resets(const fs::path& root) {
         a.figures = [&](int) -> std::optional<UsageReading> { return a.reading(40); };
         b.answer = [](int) { return failed(FailureKind::SpendLimit, "http.400", "your credit balance is too low"); };
         b.figures = [&](int call) -> std::optional<UsageReading> { return b.reading(call == 1 ? 99 : 100); };
-        check(ended(a.wait(), "stopped", "factory.spend_refusal", 5) && a.sent.size() == 1, "a limit refusal the reading does not confirm stops the run");
+        const auto stopped = a.wait();
+        check(ended(stopped, "stopped", "factory.spend_refusal", 5) && a.sent.size() == 1, "a limit refusal the reading does not confirm stops the run");
+        check(stopped.ok() && stopped.value().message.find("did not say clearly which one") != std::string::npos &&
+                  stopped.value().message.find("Start the run again to send the songs that are left") != std::string::npos, "and the message says why and how to go on");
         check(ended(b.wait(), "stopped", "factory.spend_refusal", 5) && b.sent.size() == 1, "a credit refusal stops the run, limit or not");
+    }
+    {  // MG-5006: a wrong login or an unknown failure is nothing to wait for, not even when the limit is reached as well
+        for (const auto& [code, runCode] : std::vector<std::pair<std::string, std::string>>{{"cli.api_key_source", "factory.api_key_source"},
+                                            {"cli.isolation_void", "factory.isolation_void"}, {"cli.not_known_here", "factory.unknown_failure"}}) {
+            Rig r(root, "fault_" + code, 2);
+            r.answer = [&, c = code](int) { return failed(FailureKind::PolicyRefused, c, "planted reason"); };
+            r.figures = [&](int call) -> std::optional<UsageReading> { return r.reading(call == 1 ? 99 : call < 4 ? 100 : 1); };
+            check(ended(r.wait(), "stopped", runCode, 5) && r.sent == std::vector<int>{1} && countOf(r.events(), "\treset_wait\t") == 0,
+                  "MG-5006: " + code + " stops the batch without a wait");
+        }
     }
     {  // MG-3929: a rejected window counts as reached, whatever the figure says; it waits until neither is rejected
         Rig r(root, "rejected", 2);
@@ -493,10 +511,11 @@ void safeWaiting(const fs::path& root) {
         check(ended(r.wait([&](RunOptions& o) { o.quietDir = quiet; o.quietPollMs = 1; }), "done", "", 0) && r.readAt[1] > over,
               "no usage reading starts during a quiet window");
     }
-    {  // refused at the limit and no figures right after it: the run waits; the refused song is not sent again
-        Rig r(root, "unsettled", 4);
+    for (const std::string code : {"cli.usage_limit", "cli.weekly_limit"}) {
+        // refused at the limit and no figures right after it: the run waits; the refused song is not sent again
+        Rig r(root, "unsettled_" + code.substr(4), 4);
         r.answer = [&](int n) {
-            if (n == 1) return failed(FailureKind::SpendLimit, "cli.usage_limit", "limit");
+            if (n == 1) return failed(FailureKind::SpendLimit, code, "limit");
             SendOutcome o;
             o.response.ok = true;
             o.response.text = "x";
@@ -509,7 +528,22 @@ void safeWaiting(const fs::path& root) {
         const auto res = r.wait();
         check(res.ok() && r.sent == std::vector<int>({1, 2, 3, 4}) && countOf(r.events(), "\treset_resume\t") == 1 &&
                   r.record(1)["state"].asString() == "refused" && !r.record(1)["budget"]["settled"].asBool(true),
-              "a limit refusal without figures after it: the run waits and goes on with the other songs");
+              "a limit refusal without figures after it: the run waits and goes on with the other songs: " + code);
+    }
+    {  // MG-4858 (ruling 376): two jobs, no figures after either; song 2 is refused without a named window: one wait, and the run goes on
+        Rig r(root, "unsettled_unnamed_pair", 4);
+        r.answer = [good = r.answer](int cell) { return cell == 2 ? failed(FailureKind::SpendLimit, "cli.usage_limit", "limit") : good(cell); };
+        std::atomic<int> after{0};
+        r.figures = [&](int) -> std::optional<UsageReading> {
+            if (r.attempts() < 2) return r.reading(20);
+            return after++ < 2 ? std::optional<UsageReading>() : r.reading(1);
+        };
+        const auto res = r.wait([](RunOptions& o) { o.jobs = 2; });
+        auto numbers = r.sent;
+        std::sort(numbers.begin(), numbers.end());
+        check(res.ok() && res.value().state != "stopped" && countOf(r.events(), "\treset_wait\t") == 1 && numbers == std::vector<int>({1, 2, 3, 4}) &&
+                  r.record(2)["state"].asString() == "refused",
+              "an unnamed refusal beside a wait for figures: still one wait, every song sent once");
     }
     {  // the same with a refusal of the reader: the run ends
         Rig r(root, "unsettled_refused", 4);
@@ -675,7 +709,7 @@ void countedWhenAllEnded(const fs::path& root) {
         until([&] { return full.load(); });
         std::this_thread::sleep_for(std::chrono::milliseconds(500));  // the halt comes first
         if (cell != 1) return o;
-        SendOutcome no = failed(FailureKind::InvalidRequest, "test.not_sent", "refused before it left");
+        SendOutcome no = failed(FailureKind::InvalidRequest, "cli.prompt_too_long", "refused before it left");  // MG-5006: a code that no rule names would stop the run
         no.reachedModel = false;
         return no;
     };
@@ -689,6 +723,41 @@ void countedWhenAllEnded(const fs::path& root) {
               stored.find("7 were sent before") != std::string::npos,
           "the song that did not leave isn't counted: " + (res.ok() ? res.value().message : res.error().message) + "\n" + stored);
 }
+
+// ---- MG-4573 amendment 001, item 4: a song that waits for one of the run's own songs sees a STOP or PAUSE file at once, not when that
+// song has ended. The file is taken away again before song 1 ends, so only a look during the wait can have seen it.
+void ownWaitSeesTheFiles(const fs::path& root) {
+    for (const std::string mark : {"STOP", "PAUSE"}) {
+        Rig r(root, "own_wait_" + mark, 2, 4);
+        r.figures = [&](int) -> std::optional<UsageReading> { return r.reading(50, 88); };  // 88 + 4 fits under 95, 88 + 4 x 2 does not
+        std::atomic<bool> waits{false};
+        r.onPrint = [&](const std::string& line) {
+            if (line.find("waits for one of them to end") == std::string::npos) return;
+            if (!waits) writeFile(r.run / mark, "x");
+            waits = true;
+        };
+        const auto plain = r.answer;
+        r.answer = [&](int cell) {
+            if (cell == 1) {
+                for (int i = 0; i < 1500 && !waits; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                std::this_thread::sleep_for(std::chrono::milliseconds(3000));
+                std::error_code ec;
+                fs::remove(r.run / mark, ec);
+            }
+            return plain(cell);
+        };
+        const auto res = r.wait([](RunOptions& o) {
+            o.waitForReset = false;
+            o.jobs = 2;
+            o.quietPollMs = 5;
+        });
+        const std::string state = mark == "STOP" ? "stopped" : "paused", code = mark == "STOP" ? "factory.stop_file" : "factory.pause_file";
+        check(waits, mark + ": the second song waited for the first");
+        check(res.ok() && res.value().state == state && res.value().code == code && r.sent == std::vector<int>({1}),
+              mark + " file while a song waits for an own song: " + (res.ok() ? res.value().state + " " + res.value().code : res.error().message) + ", " +
+                  std::to_string(r.sent.size()) + " sent");
+    }
+}
 }  // namespace
 
 MG_TEST_MAIN(factory_reset_wait_check) {
@@ -699,6 +768,7 @@ MG_TEST_MAIN(factory_reset_wait_check) {
     approvals(root);
     endings(root);
     countedWhenAllEnded(root);
+    ownWaitSeesTheFiles(root);
     std::error_code ec;
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_reset_wait_check: OK\n");

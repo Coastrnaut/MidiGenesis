@@ -599,6 +599,7 @@ RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage) {
     if (o.fallback) o.fallbackReasonCode = p.fallbackCode.empty() ? std::string(kFallbackInvalidAnswer) : p.fallbackCode;
     o.fallbackReason = p.fallbackReason;
     if (o.fallback) o.limitText = p.limitText;
+    if (o.fallback) o.unusedAnswer = p.lastAnswer;
     o.toolsWithheld = p.toolsWithheld;  // MG-4554
     return o;
 }

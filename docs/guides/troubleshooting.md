@@ -88,7 +88,8 @@ made. **Generate > Kept AI plans...** lists it. **Make the song from this plan**
 
 **Compose puts its song only in the place of the song it was made for.** When you opened another song, switched the branch or
 changed the song meanwhile, or a lock is in the way, the open song stays as it is. **Generate > Use the composed song** puts the
-composed one in place. It is kept until you compose again or close the studio.
+composed one in place. It is kept until you compose again or close the studio. While a recording runs or waits for your decision, a
+composed song is kept in the same way and a second one isn't composed; the notice says where the first one is.
 
 ## "Another program has it open"
 
@@ -146,11 +147,14 @@ The library may list both songs, because they have the same identity; step 7 of 
 ## Provider call log
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\provider-calls.jsonl`, one line per AI request.
+- Three routes keep a file of the same name of their own: Claude Code in its data folder (`claude-cli`), a song batch in its run
+  folder, and the command-line critic (`studio critique`) in the settings folder, next to `consent-store.json`.
 - Each line holds the model, the sampling settings that were sent and what is known about the server that ran the
   model. It holds no prompt, answer, key or file path, and no server address: only the kind of provider is named.
 - The file can be moved, renamed or copied while the studio is closed. The studio starts a new file on the next request.
 - The line is written before the request is sent. If it cannot be written (full disk, read-only folder), the request
   is not sent and the message names `identity.write_failed`. Free some space or fix the folder and try again.
+  A song batch then stops (`factory.call_log_unwritable`); the songs it had not started stay unstarted.
 - A damaged line does no harm: the other lines stay readable and new ones are added after it.
 
 ## Layout and settings

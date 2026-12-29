@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <QProcess>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QScopeGuard>
 #include <QSqlDatabase>
@@ -447,6 +448,8 @@ private slots:
     void resumeWithoutItsModelChangesNothing();
     void leadComposerRunIsNotOffered();
     void changesOnlyInMemoryAreSavedFirst();
+    void unstoredRejectionRefusesNoResume_data();
+    void unstoredRejectionRefusesNoResume();
     void offlineWorkDoesNotReplaceAnEarlierChange_data();
     void offlineWorkDoesNotReplaceAnEarlierChange();
     void earlierChangesStayWhenStoringFails_data();
@@ -1836,9 +1839,10 @@ void TestRunControlsStopSends::answerNotRecorded() {
     ENDS(s);
     QCOMPARE(s.mock->requests.load(), holdAt);
     const bool answer = kind == "toolloop.turn_answered";
-    QCOMPARE(s.run()->statusText().count(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")), answer ? 1 : 0);
-    // the person learns what became of the paid answer, and nothing says that it is kept
-    QCOMPARE(s.run()->statusText().contains(QStringLiteral("That answer is lost. It may already have been charged. ")), answer);
+    // MG-5292: the person learns whose answer it is and where to read it, and nothing says that it is kept
+    static const QRegularExpression w1(QStringLiteral("An answer of [^.]+ could not be stored in the song, so nothing more was sent\\. You can read, copy or save it "
+                                                      "in the Session tab\\. It may already have been charged\\. "));
+    QCOMPARE(s.run()->statusText().count(w1), answer ? 1 : 0);
     if (answer) QVERIFY2(!s.run()->statusText().contains(QStringLiteral("answered turns are not sent again")), qPrintable(s.run()->statusText()));
     QCOMPARE(s.run()->statusText().count(QStringLiteral("The song could not record a step of the run, so nothing more was sent.")), answer ? 0 : 1);
 }
@@ -2032,6 +2036,7 @@ void interruptAt(const QTemporaryDir& d, int request, std::optional<ws::SessionI
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(s.controls()->statusText().contains(QStringLiteral("Paused: nothing more is sent")) || !s.run()->isRunning(), 30000);
     QVERIFY2(s.run()->isRunning(), "the run ended instead of waiting");
+    Presser letGo(QStringLiteral("Discard the answer"));  // MG-5293: closing asks about the answers that no role could use
     button(s.controls(), "sessionSaveClose")->click();
     QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
 }
@@ -2041,12 +2046,15 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges_data() {
     QTest::addColumn<bool>("openedAgain");
     QTest::addColumn<bool>("approveGivenAgain");  // approve a change that the resumed run gave again, not an earlier one
     QTest::addColumn<bool>("anotherWithItsId");   // the first earlier change is another role's, with the same id
-    QTest::newRow("Cancel run") << true << false << false << false;
-    QTest::newRow("Cancel run, a change given again is approved") << true << false << true << false;
-    QTest::newRow("Cancel run, another change has the same id") << true << false << false << true;
-    QTest::newRow("Cancel run, then the studio is opened again") << true << true << false << false;
-    QTest::newRow("the studio closes during the resumed run") << false << true << false << false;
-    QTest::newRow("the resumed run finishes") << false << false << false << false;
+    QTest::addColumn<bool>("many");               // the song's record lists 64 changes, so the resumed run makes one more
+    QTest::newRow("Cancel run") << true << false << false << false << false;
+    QTest::newRow("Cancel run, a change given again is approved") << true << false << true << false << false;
+    QTest::newRow("Cancel run, another change has the same id") << true << false << false << true << false;
+    QTest::newRow("Cancel run, more than 64 changes") << true << false << false << true << true;
+    QTest::newRow("Cancel run, then the studio is opened again") << true << true << false << false << false;
+    QTest::newRow("Cancel run, more than 64 changes, then the studio is opened again") << true << true << false << true << true;
+    QTest::newRow("the studio closes during the resumed run") << false << true << false << false << false;
+    QTest::newRow("the resumed run finishes") << false << false << false << false << false;
 }
 
 // MG-5022: a run stored the changes of several roles and was interrupted. The resumed run ends after its first role. The other
@@ -2056,6 +2064,7 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
     QFETCH(bool, openedAgain);
     QFETCH(bool, approveGivenAgain);
     QFETCH(bool, anotherWithItsId);
+    QFETCH(bool, many);
     int whole = 0;
     QStringList rowsOfAWholeRun;
     const auto rows = [](const Studio& s) {
@@ -2112,6 +2121,12 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
         auto rec = ws::parseSessionRecord(text->toStdString());
         QVERIFY(rec.ok());
         rec.value().proposals.front().role = "another_role";
+        while (many && rec.value().proposals.size() < 64) {
+            auto more = rec.value().proposals.back();
+            more.id = "more-" + std::to_string(rec.value().proposals.size());
+            more.role = "another_role";
+            rec.value().proposals.push_back(more);
+        }
         another = QString::fromStdString(rec.value().proposals.front().id);
         QVERIFY(s.w->document()->saveDraftOn(s.w->document()->activeBranchId(), QString::fromUtf8(ws::kSessionDraftKey),
                                              QString::fromStdString(ws::sessionRecordToJson(rec.value()).dump())).ok());
@@ -2144,6 +2159,7 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
         if (anotherWithItsId) {
             before << another + QStringLiteral("-earlier");
             before.sort();
+            if (many) QCOMPARE(before.size(), 65);
         }
         QCOMPARE(inTheSong(s), before);  // so a program that stops now loses none
         if (cancelled) {
@@ -2172,6 +2188,7 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
             QCOMPARE(waiting(s), before);
             QVERIFY2(s.run()->statusText().contains(QStringLiteral("%1 change(s) await your approval").arg(before.size())), qPrintable(s.run()->statusText()));
             QCOMPARE(inTheSong(s), before);
+            if (many) return;
             if (!approveGivenAgain) return rejectOneApproveOne(s);
             QVERIFY(s.run()->proposalRows().front().stage != QStringLiteral("stored"));
             QVERIFY2(s.run()->approveRow(0), qPrintable(s.run()->statusText()));
@@ -2181,7 +2198,7 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
     }
     Studio s(d);
     QCOMPARE(waiting(s), before);
-    rejectOneApproveOne(s);
+    if (!many) rejectOneApproveOne(s);
 }
 
 // MG-5022: the model of the interrupted run can't be used at Resume. Nothing starts offline in its place: the rows, the song's record and
@@ -2353,6 +2370,58 @@ void TestRunControlsStopSends::changesOnlyInMemoryAreSavedFirst() {
     QCOMPARE(again->requests.load(), whole.requests - sent);  // the saved answer was not paid for again
     const QStringList after = waitingIn(s);
     for (const QString& id : before) QVERIFY2(after.contains(id), qPrintable(id));
+}
+
+// MG-2900: a run that ended early has its changes in the song, and one rejection that the song did not take. That rejection is no
+// unsaved change: Resume goes on, and the rejection waits. While another program holds the song a paid run can't start at all; what is
+// said then doesn't speak of unsaved changes.
+void TestRunControlsStopSends::unstoredRejectionRefusesNoResume_data() {
+    QTest::addColumn<bool>("held");
+    QTest::newRow("the song refuses only the rejection") << false;
+    QTest::newRow("another program holds the song") << true;
+}
+void TestRunControlsStopSends::unstoredRejectionRefusesNoResume() {
+    QFETCH(bool, held);
+    WholeRun whole;
+    runWhole(&whole, R"({"commentary":"Checked the song."})");
+    if (QTest::currentTestFailed()) return;
+    QTemporaryDir d;
+    Studio s(d);
+    s.paid = true;
+    s.plan = kResumePlan;
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(whole.requests - 1), sid) && s.holding());
+    const QString full = QStringLiteral(" BEGIN SELECT RAISE(ABORT, 'full'); END");
+    QVERIFY(OtherProgram(s.song).run("CREATE TRIGGER mg2900a BEFORE INSERT ON branches WHEN NEW.name LIKE 'session/%'" + full));
+    s.mock->released = true;
+    ENDS(s);
+    QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
+    QVERIFY(OtherProgram(s.song).run("DROP TRIGGER mg2900a"));
+    QVERIFY2(s.run()->saveUnsavedAnswers(), qPrintable(s.run()->statusText()));
+    QVERIFY(OtherProgram(s.song).run("CREATE TRIGGER mg2900b BEFORE INSERT ON events WHEN NEW.kind = 'candidate.rejected'" + full));
+    const auto rows = s.run()->proposalRows();
+    const auto open = std::find_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; });
+    QVERIFY(open != rows.end());
+    QVERIFY(s.run()->rejectRow(static_cast<int>(open - rows.begin())));
+    QCOMPARE(s.run()->unstoredRejections(), 1);
+    QCOMPARE(s.run()->unsavedAnswers(), 0);
+    QVERIFY2(!waitingIn(s).isEmpty(), "nothing else waits, so nothing could be counted");
+    auto again = std::make_shared<CountingMock>();
+    again->paid = true;
+    if (held) {
+        OtherProgram other(s.song);
+        QVERIFY(other.run(QStringLiteral("BEGIN IMMEDIATE")));
+        QVERIFY(!s.run()->resumeRun(again));
+        QVERIFY2(!s.run()->statusText().contains(QStringLiteral("last AI answer")), qPrintable(s.run()->statusText()));
+        QVERIFY(other.run(QStringLiteral("ROLLBACK")));
+        QCOMPARE(again->requests.load(), 0);
+    } else {
+        QVERIFY2(s.run()->resumeRun(again), qPrintable(s.run()->statusText()));
+        ENDS(s);
+        QVERIFY(again->requests.load() > 0);
+    }
+    QCOMPARE(s.run()->unstoredRejections(), 1);
+    s.mock = again;
 }
 
 void TestRunControlsStopSends::offlineWorkDoesNotReplaceAnEarlierChange_data() {

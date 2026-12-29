@@ -1676,6 +1676,10 @@ if(TARGET mg_workspace_qt)
         add_test(NAME backlog.r8_372.${_ac} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/r8_372_${_ac}")
         set_tests_properties(backlog.r8_372.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
     endforeach()
+    # MG-5322: a version made with sound rules 3 is made again under rules 3.
+    add_test(NAME backlog.mg_5322.ac01_check_archive COMMAND mg_qt_tests archive_check_check sound_rules "${CMAKE_CURRENT_BINARY_DIR}/mg_5322")
+    set_tests_properties(backlog.mg_5322.ac01_check_archive PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK sound_rules" TIMEOUT 600
+        ENVIRONMENT "${_mg2645_env}")
     if(TARGET midigenesis_ws)
         add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
                  "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_BINARY_DIR}/ac372"  # short: SQLite refuses paths over 260 characters
@@ -2566,6 +2570,12 @@ add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${
 add_test(NAME core.util_midi_export_digest COMMAND mg_core_tests util_file_io_check midi_digest "${MG_UTIL_FILE_IO_WORK}/midi_digest")  # MG-1025 FR-013
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
                      core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths core.util_midi_export_digest PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+# MG-4754, MG-4755, MG-4759: output names compared with every spelling, and a set of files written together or not at all.
+mg_test_program(mg_core_tests output_files_check "${CMAKE_CURRENT_LIST_DIR}/util/output_files_check.cpp")
+target_link_libraries(output_files_check PRIVATE mg_core)
+mg_apply_flags(output_files_check)
+add_test(NAME core.output_files COMMAND mg_core_tests output_files_check "${CMAKE_CURRENT_BINARY_DIR}/output_files")
+set_tests_properties(core.output_files PROPERTIES PASS_REGULAR_EXPRESSION "output_files_check: OK")
 # MG-3838: the macOS full flush (with the planted fsync-only save rejected) and a write stopped by a file size limit;
 # Windows prints that each is skipped, Linux checks plain fsync only. The macOS proof needs a Mac run.
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")
@@ -3071,6 +3081,25 @@ set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "fa
 add_test(NAME core.factory_guide_continuity COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_guide_continuity" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_guide_continuity.cmake")
 set_tests_properties(core.factory_guide_continuity PROPERTIES PASS_REGULAR_EXPRESSION "factory_guide_continuity: OK" TIMEOUT 300)
+# MG-4757: one writer at a time in a song record and a decision log, also between two programs; a failed write leaves the
+# log as it was. MG-4758: the clean-up of `record from-cell` removes only its own files. MG-4760: five writers report a file
+# as written only when it is (an injected failure in the shared writer).
+mg_test_program(mg_core_tests record_append_check core_standalone/record_append_check.cpp)
+target_link_libraries(record_append_check PRIVATE mg_core)
+mg_apply_flags(record_append_check)
+add_test(NAME core.record_append COMMAND mg_core_tests record_append_check)
+set_tests_properties(core.record_append PROPERTIES PASS_REGULAR_EXPRESSION "record_append_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests from_cell_undo_check core_standalone/from_cell_undo_check.cpp)
+target_link_libraries(from_cell_undo_check PRIVATE mg_core)
+mg_apply_flags(from_cell_undo_check)
+add_test(NAME core.from_cell_undo COMMAND mg_core_tests from_cell_undo_check "${MG_FIXTURE_DIR}/chart/funk-002.mgchart")
+set_tests_properties(core.from_cell_undo PROPERTIES PASS_REGULAR_EXPRESSION "from_cell_undo_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests checked_writes_check core_standalone/checked_writes_check.cpp
+    "${PROJECT_SOURCE_DIR}/src/cli/seam_preview_cli.cpp" "${PROJECT_SOURCE_DIR}/src/cli/factory_post_cli.cpp")
+target_link_libraries(checked_writes_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(checked_writes_check)
+add_test(NAME core.checked_writes COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.checked_writes PROPERTIES PASS_REGULAR_EXPRESSION "checked_writes_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
 target_link_libraries(factory_record_check PRIVATE mg_core)
 mg_apply_flags(factory_record_check)
@@ -3461,6 +3490,9 @@ foreach(_mg_case ac01 ac02)
     add_test(NAME backlog.mg3482.${_mg_case} COMMAND mg_core_tests mg3482_part_clip_check ${_mg_case})
     set_tests_properties(backlog.mg3482.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3482_part_clip_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-3922: a failed second export of a clip keeps the earlier .mid and .wav, byte for byte.
+add_test(NAME backlog.cap_0502.part_clip_pair_kept COMMAND mg_core_tests mg3482_part_clip_check pair_kept)
+set_tests_properties(backlog.cap_0502.part_clip_pair_kept PROPERTIES PASS_REGULAR_EXPRESSION "mg3482_part_clip_check pair_kept: OK" TIMEOUT 300)
 # MG-4254: the adherence check reads a brief's prompt with its reading mark; a typed text with the newest reading.
 mg_test_program(mg_core_tests adherence_reading_check core_standalone/adherence_reading_check.cpp)
 target_link_libraries(adherence_reading_check PRIVATE mg_core mg_mcp)

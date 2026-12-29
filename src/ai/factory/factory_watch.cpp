@@ -299,6 +299,34 @@ std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, 
     return std::string();
 }
 
+fs::path storedReply(const fs::path& runDir, int cell) {
+    const int k = lastStartedAttempt(runDir, cell);
+    if (k == 0) return {};
+    const fs::path dir = attemptDir(runDir, cell, k);
+    const auto r = loadJson(dir / "record.json");
+    if (!r || (*r)["state"].asString() != "sending") return {};
+    if (const auto v = loadJson(dir / "recovery.json"); v || fs::exists(dir / "recovery.json")) {
+        if (!v || (*v)["code"].asString() != "factory.recovered_from_disk") return {};
+        const auto bytes = platform::readLimited(dir / "reply.txt", std::size_t{64} << 20);
+        if (!bytes.ok() || sha256Hex(bytes.value()) != (*v)["reply_sha256"].asString()) return {};
+    } else if (!replyReceiptMismatch(runDir, cell, k, *r).empty()) {
+        return {};
+    }
+    return dir / "reply.txt";
+}
+
+std::string storedAnswerHint(const fs::path& attemptDir) {
+    std::error_code ec;
+    const fs::path dir = fs::absolute(attemptDir, ec);
+    if (ec || fs::exists(dir / "recovery.json", ec)) return {};  // a kept answer is read as it is
+    const auto r = loadJson(dir / "record.json");
+    if (!r) return {};
+    const int cell = static_cast<int>((*r)["cell"].asInt());
+    const fs::path stored = cell > 0 ? storedReply(dir.parent_path().parent_path().parent_path(), cell) : fs::path();
+    if (stored.empty() || stored.parent_path().filename() != dir.filename()) return {};  // without one, that rerun sends and pays
+    return ". `factory rerun --cell " + std::to_string(cell) + "` first looks for a stored answer and sends nothing if there is one";
+}
+
 std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
     std::vector<int> marked;
     auto cells = cellStates(runDir);
@@ -334,6 +362,26 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                 rec["receipt_refused"] = Json(refused);
             }
         }
+        // MG-5006: the stored output shows a wrong or unproven login, another model or an unknown failure. The song failed as it would have
+        // live, its text is kept, and the run that is starting stops for it before its first send.
+        if (event == "uncertain")
+            if (const auto fault = storedStreamFault(runDir, c.number, c.attempt)) {
+                JsonArray files;
+                for (std::size_t i = 0; i < fault->files.size(); ++i) {
+                    std::error_code none;
+                    if (!fs::exists(dir / fault->files[i], none)) (void)platform::saveAtomic(dir / fault->files[i], fault->texts[i]);
+                    files.push_back(Json(fault->files[i]));
+                }
+                rec["state"] = Json("failed");
+                rec["class"] = Json("other");
+                rec["code"] = Json(fault->code);
+                rec["failure"] = Json(JsonObject{{"code", Json(fault->code)}, {"message", Json(fault->found)}});
+                rec["auth_source"] = Json(fault->keyToo ? "api_key" : "");  // that there was one, never its name
+                if (fault->unreadable) rec["output_unreadable"] = Json(true);
+                if (!files.empty()) rec["stopped_text"] = Json(JsonObject{{"files", Json(std::move(files))}});
+                rec["next_action"] = Json(fault->nextAction);
+                event = "recovered";
+            }
         if (saveJson(dir / "recovery.json", rec).ok()) {
             marked.push_back(c.number);
             appendEvent(runDir, now, event, c.number, c.attempt, rec["state"].asString(), rec["code"].asString());

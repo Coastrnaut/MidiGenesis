@@ -211,14 +211,14 @@ Notice planKeptNotice(bool atStart, PlanPlace place, bool makesSong) {
     return n;
 }
 
-Notice composedSongKeptNotice(int id, std::string name, std::string reason) {
+Notice composedSongKeptNotice(int id, std::string name, std::string reason, std::string place) {
     Notice n;
     n.key = "job:" + std::to_string(id);
     n.source = NoticeSource::Job;
     n.severity = Severity::Warning;
     n.title = name + ": the composed song is not in place";
     n.happened = std::move(reason);
-    n.safe = "The composed song is kept until you compose again or close the studio.";
+    n.safe = place.empty() ? "The composed song is kept until you compose again or close the studio." : std::move(place);
     n.actions = {{"useComposedSong", "Use the composed song"}};
     return n;
 }

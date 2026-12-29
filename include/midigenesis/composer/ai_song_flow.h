@@ -84,6 +84,11 @@ std::string allowedSectionName(std::string_view wanted, const std::vector<std::s
 // Errors: composer.flow.mgl (the proposed MGL no longer loads), composer.flow.key, composer.flow.section (equal, empty or
 // impossible names), composer.flow.plan (the edited plan does not validate; message lists the first reason codes).
 Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed);
+// MG-3987: the keys of planDraftToJson that generationPlanText doesn't read ("brief.mood", "songKinds"), in the order of the Plan
+// editor. A new field of the draft either acts there or belongs in this list. (layers and tuning come from the AI's plan.)
+const std::vector<std::string>& planFieldsWithoutEffect();
+// Those of them that differ between two drafts.
+std::vector<std::string> changedWithoutEffect(const orch::PlanDraft& from, const orch::PlanDraft& now);
 
 // MG-4043: the plan that the built-in planner makes from the brief, as the roles would generate from it. Only for looking ahead
 // before a plan is paid for; never stored or shown. "" when it cannot plan this brief.

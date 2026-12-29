@@ -355,11 +355,15 @@ public:
     // as "<name>-port<N>.mid" beside `path`; without it a song that needs more ports is refused (export.channels.needs_ports)
     // and nothing is written. `keepSourceRoutes` unset: on when a lane has a source route (an imported file). The report
     // lines (ports, every lane's route, shares, files) are kept in lastExportPlanReport() and shown in the status bar.
+    // MG-4754: when a file to be written other than `path` exists, one question lists them all; without a yes nothing is
+    // written and the status is export.cancelled. The files are replaced together or not at all.
     Status exportPlannedMidiTo(const QString& path, bool split, std::optional<bool> keepSourceRoutes = std::nullopt);
     const QStringList& lastExportPlanReport() const { return lastExportPlanReport_; }
     // Test seam: replaces the save dialog of File > Export MIDI file... and skips its choices (defaults: no split, source
     // routes on when the song has them); an empty answer is a cancelled choice.
     void setMidiFilePathProvider(std::function<QString()> f) { midiFilePathProvider_ = std::move(f); }
+    // MG-4754 test seam: answers the question about existing port files (their names) in place of the message box.
+    void setReplaceAnswer(std::function<bool(const QStringList&)> f) { replaceAnswer_ = std::move(f); }
     // MG-1077: export attempts made by this window (bundle, production MIDI incl. the Compose page, guided export);
     // each command counts once and a failure is never retried. The test hook makes the next export fail after writing
     // the named relative file (empty = off).
@@ -440,7 +444,7 @@ public:
     // MG-3935: the last composed song that the song folder refused or could not store. It is kept in memory until it is used,
     // another song is composed or the window closes. Using it composes nothing and sends nothing. Error: compose.none_kept.
     // MG-4843: also one that was made for another song, branch or version than the one open when it was ready.
-    Status useComposedSong();
+    Status useComposedSong(std::optional<int> job = {});  // which one, when more than one is kept (MG-4499); default: keptSongJob()
     // MG-4802: the answers of the paid Compose. showKeptPlans opens their window; composeFromKeptPlan makes the song and sends nothing.
     KeptPlansWindow* showKeptPlans();
     int composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& plan);
@@ -578,6 +582,8 @@ private:
     QStringList exportReportView_;                        // MG-1533: rows of the last bundle export report
     QStringList lastExportPlanReport_;                    // MG-3591
     std::function<QString()> midiFilePathProvider_;       // MG-3591
+    std::function<bool(const QStringList&)> replaceAnswer_;  // MG-4754
+    bool confirmReplace(const QString& folder, const QStringList& names);  // MG-4754: asks once; true replaces them
     std::string nextExportFail_;                          // MG-1077 test hook
     void showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack = false);  // MG-1077; putBack: MG-1041
     TransportStatusLabel* transportStatus_ = nullptr;   // MG-525
@@ -639,13 +645,22 @@ private:
         QString planFallback;            // MG-4051: that the AI plan failed and the song was made offline, or empty
         std::vector<KeptPlan> plans;     // MG-4802: the kept answers of its job
         ComposePlace madeFor;            // MG-4843
+        QString keptWhy;                 // MG-4499: the reason, for keptSongReason()
+        QString keptAt;                  // MG-4499: a sentence that says where it is, when a recording kept it out of the song
     };
     // ---- MG-4802 ----
     QString plansFolder() const { return keptPlansFolder(opt_.libraryPath); }
     std::vector<KeptPlan> allKeptPlans() const;                   // the files and what only the window holds, newest first
     void plansUsed(const std::vector<KeptPlan>& plans);           // their song is in place
     void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
-    bool mayLoseRecordedTake();                                   // MG-4461: closing asks about a take neither kept nor discarded
+    // MG-4461, MG-4499: closing and opening ask about a take neither kept nor discarded. Not ok (doc.open.cancelled): the person stays,
+    // and the message says why; it is in the status bar already.
+    enum class TakeAt { Closing, Opening };
+    Status askAboutRecordedTake(TakeAt at);
+    QString recordingText() const;                                // "a recording is running", "... waits for your decision", or empty
+    QString composeRefusal() const;                               // why no second song may be composed now, or empty
+    QString keepBeside(const ComposedSong& made);                 // stores it in its song folder; the sentence that says where it is
+    std::set<int> composing_;                                     // the Compose jobs under way
     void showTakeReview();
     bool mayLosePlans();                                          // closing: asks about each answer that has no file
     std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
@@ -655,6 +670,10 @@ private:
     void keepComposedSong(ComposedSong made, const QString& why);
     void showComposedSongAction();  // on only while a song is kept
     std::optional<ComposedSong> keptSong_;
+    // MG-4499: songs that ended while one was kept already and a recording ran or waited; each has its own notice.
+    std::vector<ComposedSong> alsoKept_;
+    void dropKeptSongs();  // a new song takes their place
+    bool takeKeptOnTheWay_ = false;  // the last askAboutRecordedTake() put notes into the song
     QString keptReason_;
     std::function<QString()> savePathProvider_;  // MG-539
     std::function<QString()> exportFolderProvider_;  // MG-1074

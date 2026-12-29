@@ -7,6 +7,7 @@
 // it (MG-4227: a complete answer is kept, and a stop by the network mode keeps its own words). Every refusal reaches the
 // provider 0 times.
 #include "mg_test_main.h"
+#include "../../support/short_path.h"
 
 #include <algorithm>
 #include <atomic>
@@ -2178,6 +2179,21 @@ void limitLockTimeoutCase() {
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) == limitLockName(fs::path("c:/songs/claude-api")));
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) == limitLockName(fs::path("C:/Songs/x/../Claude-API")));
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) != limitLockName(fs::path("C:/Other/Claude-API")));
+    // Short names: a person with a long user name gets D:/LONGNA~1/... from the temp folder, and the same song folder
+    // in full from elsewhere. Two studios with the two spellings take one cost limit lock, or both could spend up to the limit.
+    {
+        const fs::path longName = d / "Songs with a long folder name";
+        fs::create_directories(longName);
+        const fs::path full = fs::weakly_canonical(longName);
+        if (const auto shortForm = mgtest::shortFormOf(full)) {
+            EXPECT(limitLockName(*shortForm) == limitLockName(full));
+            EXPECT(limitLockName(*shortForm / "x" / "..") == limitLockName(full));
+        } else {
+            std::printf("no short names on this disk: the short-name spelling is not checked\n");
+        }
+        // A name that the computer's code page cannot write is still a lock name, not an error.
+        EXPECT(limitLockName(d / fs::path(u8"Lieder \u266A")).rfind("mg-claude-api-limit-", 0) == 0);
+    }
     std::atomic<int> stage{0};
     std::thread holder([&] {
         platform::NamedProcessLock other(limitLockName(d));
@@ -3112,7 +3128,7 @@ std::vector<std::string> strings(const Json& a) {
 std::int64_t nowMsHere() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
 }
-const UnusedAnswer* byCall(const std::vector<UnusedAnswer>& v, const std::string& callId) {
+const apiroute::UnusedAnswer* byCall(const std::vector<apiroute::UnusedAnswer>& v, const std::string& callId) {
     for (const auto& u : v)
         if (u.callId == callId) return &u;
     return nullptr;
@@ -3206,7 +3222,7 @@ void requestFactsCase() {
     EXPECT(record.find("replies") == std::string::npos && record.find(pathToUtf8(d)) == std::string::npos);  // no path
     // what unusedAnswers reads back
     const auto un = unusedAnswers(d, kProject);
-    if (const UnusedAnswer* u = byCall(un, s.callRecordId)) {
+    if (const apiroute::UnusedAnswer* u = byCall(un, s.callRecordId)) {
         EXPECT(u->factsKnown && u->facts.verb == "section_edit" && u->facts.branch == "b-2" && u->facts.baseRevision == "r-17");
         EXPECT(u->facts.occurrence == std::optional<std::int64_t>(2) && u->facts.lanes == (std::vector<std::string>{"bass", "drums"}));
         EXPECT(u->facts.ticks == std::make_optional(std::make_pair(std::int64_t{960}, std::int64_t{1919})));
@@ -3216,9 +3232,9 @@ void requestFactsCase() {
     } else {
         EXPECT(false);
     }
-    if (const UnusedAnswer* u = byCall(un, c.callRecordId)) EXPECT(u->factsKnown && u->facts.verb == "create" && u->facts.dialect == "mgchart-1");
+    if (const apiroute::UnusedAnswer* u = byCall(un, c.callRecordId)) EXPECT(u->factsKnown && u->facts.verb == "create" && u->facts.dialect == "mgchart-1");
     else EXPECT(false);
-    if (const UnusedAnswer* u = byCall(un, old.callRecordId)) EXPECT(!u->factsKnown && u->facts.verb.empty());
+    if (const apiroute::UnusedAnswer* u = byCall(un, old.callRecordId)) EXPECT(!u->factsKnown && u->facts.verb.empty());
     else EXPECT(false);
     {  // third reading, low point: a resend carries the facts of the first opening line of the call it resends
         const fs::path d2 = freshDir("mg5284_request_facts_resend");
@@ -3244,7 +3260,7 @@ void requestFactsCase() {
             EXPECT(false);
         }
         const auto un2 = unusedAnswers(d2, kProject);
-        const UnusedAnswer* u = byCall(un2, again.callRecordId);
+        const apiroute::UnusedAnswer* u = byCall(un2, again.callRecordId);
         EXPECT(u && u->factsKnown && u->facts.verb == "section_edit" && u->facts.baseRevision == "r-17");
         const std::string record2 = readAll(d2 / "projects" / projectKey(kProject) / "calls.jsonl");
         EXPECT(record2.find(typedName) == std::string::npos);  // still no text
@@ -3267,10 +3283,10 @@ void requestFactsCase() {
         const SendOutcome a3 = r3->send(kProject, text, mg::ai::SongContent::noSong(), true, {}, ask);
         EXPECT(c3.answerStored && s3.answerStored && g3.answerStored && a3.answerStored && p3->seen.size() == 4);
         const auto un3 = unusedAnswers(d3, kProject);
-        const UnusedAnswer* uc = byCall(un3, c3.callRecordId);
-        const UnusedAnswer* us = byCall(un3, s3.callRecordId);
-        const UnusedAnswer* ug = byCall(un3, g3.callRecordId);
-        const UnusedAnswer* ua = byCall(un3, a3.callRecordId);
+        const apiroute::UnusedAnswer* uc = byCall(un3, c3.callRecordId);
+        const apiroute::UnusedAnswer* us = byCall(un3, s3.callRecordId);
+        const apiroute::UnusedAnswer* ug = byCall(un3, g3.callRecordId);
+        const apiroute::UnusedAnswer* ua = byCall(un3, a3.callRecordId);
         EXPECT(uc && !uc->factsKnown && uc->facts.verb == "create");
         EXPECT(us && !us->factsKnown && us->facts.verb == "section_edit" && us->facts.occurrence == std::optional<std::int64_t>(2));
         EXPECT(ug && !ug->factsKnown && ug->facts.verb == "global_change");
@@ -3305,7 +3321,7 @@ void takenStateCase() {
     EXPECT(!settleTaken(d, key, "api-call-7", at) && !giveBackTaken(d, key, "api-call-7", at) && !giveBackFoundTaken(d, key, "api-call-7"));
     {
         const auto un = unusedAnswers(d, kProject);
-        const UnusedAnswer* u = byCall(un, "api-call-1");
+        const apiroute::UnusedAnswer* u = byCall(un, "api-call-1");
         EXPECT(u && u->taken && u->key == key && u->takenAt == at && u->answer == "api-call-1");
     }
     EXPECT(!giveBackTaken(d, key, "api-call-1", at - 1) && !settleTaken(d, key, "api-call-1", at - 1));  // M1: only the file it made
@@ -3313,7 +3329,7 @@ void takenStateCase() {
     EXPECT(fs::exists(replies / "api-call-1.txt") && takenFile(replies, "api-call-1").empty());
     {
         const auto un = unusedAnswers(d, kProject);
-        const UnusedAnswer* u = byCall(un, "api-call-1");
+        const apiroute::UnusedAnswer* u = byCall(un, "api-call-1");
         EXPECT(u && !u->taken);
     }
     failNextTakeRenameForTest();  // V4: the system refuses the rename of an unused file: not "another window has it"
@@ -3389,8 +3405,8 @@ void takenNameKnownCase() {
         { std::ofstream(replies / "api-call-3-2.x17.taken.txt", std::ios::binary) << "CHART private three"; }
         {
             const auto un = unusedAnswers(d, kProject);
-            const UnusedAnswer* two = byCall(un, "api-call-2");
-            const UnusedAnswer* three = byCall(un, "api-call-3");
+            const apiroute::UnusedAnswer* two = byCall(un, "api-call-2");
+            const apiroute::UnusedAnswer* three = byCall(un, "api-call-3");
             EXPECT(two && two->taken && two->takenAt == -1 && two->answer == "api-call-2");
             EXPECT(three && three->taken && three->takenAt == -1 && three->answer == "api-call-3-2");
         }
@@ -3445,8 +3461,8 @@ void takenNameKnownCase() {
         create.dialect = "mgchart-1";
         const SendOutcome two = r->send(kProject, kText, mg::ai::SongContent::noSong(), true, {}, create);
         EXPECT(two.answerStored && pathFromUtf8(two.answerFile) == replies / "api-call-2-2.txt");
-        const UnusedAnswer* oldOne = nullptr;
-        const UnusedAnswer* newOne = nullptr;
+        const apiroute::UnusedAnswer* oldOne = nullptr;
+        const apiroute::UnusedAnswer* newOne = nullptr;
         const auto un = unusedAnswers(d, kProject);
         for (const auto& u : un) {
             if (u.answer == "api-call-2") oldOne = &u;

@@ -221,7 +221,8 @@ struct ConstraintSet {
     std::optional<double> durationSeconds;
     std::optional<std::pair<int, int>> meter;
     std::string durationText, meterText;  // MG-2603: the prompt text that stated the length and the metre ("" when none)
-    // MG-3385: "explicit" when the metre was written as digits, "inherited" when a genre word gave it ("waltz"), else "".
+    // MG-3385: "explicit" when the metre was written as digits (MG-4310: or in words, "six-eight"), "inherited" when a genre
+    // word gave it ("waltz"), else "".
     std::string meterSource;
     // MG-3385: the first length written in number words ("two-minute", "ninety seconds"; one..twenty, thirty, forty, fifty,
     // sixty, ninety, then minute(s)/second(s), joined by a space or a hyphen). Taken only by readAsNewBrief.
@@ -251,9 +252,13 @@ struct ConstraintSet {
 //                  an instrument word also with a plural "s", plus the joined forms of joinedInstrumentWords().
 //   NoteValues (3) MG-3952: the metre of the text is statedMeterInPrompt (a note value such as "1/16 hats" is no metre;
 //                  a fraction outside 1 to 32 beats is named in a conflict).
-// New requests (typed text, the wizard, the simple window, the offline plan without a model) use kNewestRequestReading.
-enum class RequestReading { Earlier = 1, WholeWords = 2, NoteValues = 3 };
-inline constexpr RequestReading kNewestRequestReading = RequestReading::NoteValues;
+//   MetreWords (4) MG-4310, MG-5030: a metre in words is read ("three-quarter time", "in six eight", "common time"), words for
+//                  a metre that give none are named, "not a waltz" gives none, and a fraction with upper number 1 is a metre
+//                  only before "time", "metre", "meter" or "signature" ("1/16 synth line" is none).
+// New requests (typed text, the wizard, the simple window, the offline plan without a model) use kNewestRequestReading; a new
+// brief stores leastReadingLikeNewest.
+enum class RequestReading { Earlier = 1, WholeWords = 2, NoteValues = 3, MetreWords = 4 };
+inline constexpr RequestReading kNewestRequestReading = RequestReading::MetreWords;
 // MG-4134: the tempi as a request of `reading` reads them; reading 3 adds the spoken form ("one forty bpm" = 140) and
 // corrections ("120 bpm, no, 126" = 126, correctedFrom 120). Earlier readings equal the two-argument form.
 std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar, RequestReading reading);
@@ -267,8 +272,12 @@ struct StatedMeter {
     std::optional<std::pair<int, int>> meter;
     std::string text, source;
     std::vector<std::string> conflicts;
+    bool refused = false;  // MG-4310: the only line says that the person refused the waltz; nothing is left open
 };
-StatedMeter statedMeterInPrompt(const std::string& prompt);
+// MG-4310: reading MetreWords also reads the words of specs/4310-mg-4310-metre-in-words-is-read-or-warned/contracts/words.md. A
+// fraction wins over words, words over "waltz". Words that give no metre add one conflict line (metreNoteLine is true for it).
+StatedMeter statedMeterInPrompt(const std::string& prompt, RequestReading reading = RequestReading::NoteValues);
+bool metreNoteLine(const std::string& conflict);
 const std::vector<std::string>& noteValueWords();   // note, hat, hihat, hi-hat, bass line, bassline, arp, arpeggio, roll, triplet
 const std::vector<std::string>& describingWords();  // straight, swung, dotted, closed, open, steady, running, fast, soft, synth, bass
 // MG-3948 FR-002: joined instrument words read by WholeWords (each also with a plural "s") and their parts.
@@ -278,6 +287,8 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar 
                             RequestReading reading = RequestReading::Earlier);
 // MG-3948: a new request, read with kNewestRequestReading (Current key and tempo grammar).
 ConstraintSet compileNewPrompt(const std::string& prompt);
+// MG-4310: the lowest reading from NoteValues on that reads this text as the newest does; a new brief stores this number.
+RequestReading leastReadingLikeNewest(const std::string& prompt);
 // MG-3948: true when the two readings give a different request for this text (everything the planner uses).
 bool requestReadingsDiffer(const std::string& prompt, RequestReading a, RequestReading b);
 // MG-3948: the words that the earlier reading finds inside another word, each pair once, in text order:

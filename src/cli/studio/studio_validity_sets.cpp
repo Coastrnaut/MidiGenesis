@@ -81,6 +81,8 @@ Result<Json> cmdCritiqueSetWrite(Invocation& inv) {
     const std::pair<const char*, const std::string*> items[] = {
         {"statements.jsonl", &out->statements}, {"README.md", &out->readme}, {"manifest.json", &out->manifest}};
     // Every refusal before any write: an existing file without --overwrite refuses the whole command.
+    for (const auto& [name, bytes] : items)
+        if (auto kept = inv.keepInputs({joinPath(dir, name)}); !kept.ok()) return R(kept.error());  // MG-4917
     for (const auto& [name, bytes] : items) {
         if (std::filesystem::exists(std::filesystem::path(joinPath(dir, name)), ec) && !inv.params["overwrite"].asBool())
             return R::fail("studio.output.exists", std::string(name) + " already exists in the output folder; pass --overwrite to replace it");

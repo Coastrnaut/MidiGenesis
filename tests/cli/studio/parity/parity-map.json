@@ -748,7 +748,7 @@
           ]
         }
       ],
-      "reason": "the CLI records a studio.proposal.rejected event; the candidate panel records an orchestration candidate rejection; the two records differ"
+      "reason": "both store the same candidate rejection (MG-4888); the CLI also stores a studio.proposal.rejected event for its proposal list"
     },
     "critique run": {
       "kind": "cli_only",
@@ -3619,8 +3619,8 @@
           ]
         }
       ],
-      "reason": "the CLI records a studio.proposal.rejected event; the candidate panel records an orchestration candidate rejection; the two records differ",
-      "audit_reason": "the audit counts the user task (reject a candidate headless); the CLI and the candidate panel record different rejection events"
+      "reason": "both store the same candidate rejection (MG-4888); the CLI also stores a studio.proposal.rejected event for its proposal list",
+      "audit_reason": "the audit counts the user task (reject a candidate headless); the CLI also stores a rejection event for its proposal list"
     },
     "dialog:QMessageBox:Replace the brief?": {
       "kind": "exempt",

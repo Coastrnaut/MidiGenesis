@@ -140,6 +140,7 @@ private:
             return;
         }
         if (w == answered_) return;  // on macOS a box closes 100 ms after Escape, and another Escape begins that time again
+        if (asked && w == under_) return;  // the question has gone, but the program has not gone on yet: this window was there before it
         auto* box = qobject_cast<QMessageBox*>(w);
         auto* consent = qobject_cast<ConsentDialog*>(w);
         auto* resume = qobject_cast<ResumeChoiceDialog*>(w);
@@ -184,6 +185,7 @@ private:
     Answer answer_;
     QString words_;
     QPointer<QWidget> answered_;
+    QPointer<QWidget> under_ = QApplication::activeModalWidget();
     QTimer timer_;
 };
 #define ONE_QUESTION(person, answer)                                                                                                  \
@@ -471,7 +473,7 @@ const Question kQuestions[] = {
     {"gui/composer_session.cpp", "Resume interrupted run", "cancel", Kind::Risky, "test_mg4765_resume_model::anotherModelIsAsked", "cancel"},
     {"gui/composer_session.cpp", "Resume interrupted run", "cancel", Kind::Risky, "test_mg4765_resume_model::toolsSwitchedOffAsks", "cancel"},
     {"gui/composer_session.cpp", "Resume interrupted run", "cancel", Kind::Risky, "source only: asks about a run of an older version, whose answers are not all kept", "cancel"},
-    {"gui/composer_session.cpp", "Answer lost", "cancel", Kind::Risky, "answerLost", "cancel"},
+    {"gui/composer_session.cpp", "Answer not in the song", "cancel", Kind::Risky, "answerLost", "cancel"},
     {"gui/context_action_dialog.cpp", "The AI is still working", "keep", Kind::Risky, "test_mg4443_actions_reach_the_model::closingTheWindowAsks", "keep"},
     {"gui/context_action_dialog.cpp", "The AI's answer isn't saved", "back", Kind::Risky, "test_unstored_action_answer::closingTheWindowAsks", "back"},
     {"gui/context_action_dialog.cpp", "Imported song", "No", Kind::Risky, "importedSongInAnAiAction", "No"},

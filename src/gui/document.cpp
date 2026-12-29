@@ -37,6 +37,7 @@
 #include "midigenesis/workspace/journal_maintenance.h"
 #include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/shutdown.h"
+#include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -963,18 +964,18 @@ Status StudioDocument::save(const QString& path) {
 }
 
 Result<bool> StudioDocument::askForOtherSong() {
-    if (ws_ || !dirty_ || !otherSongQuestion_) return false;
+    if (!otherSongQuestion_) return false;
     if (auto st = otherSongQuestion_(); !st.ok()) return st.error();
-    return dirty_;  // Save has stored the changes; after Discard they are still there until the other song is shown
+    return !ws_ && dirty_;  // Save has stored the changes; after Discard they are still there until the other song is shown
 }
 
 Status StudioDocument::load(const QString& path) {
     auto c = loadProject(path.toStdString());
     if (!c) return c.error();  // invalid/corrupt project: document untouched
-    if (ws_)  // one new version by the person, after the edits that wait; history is never replaced
-        return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
     const auto givenUp = askForOtherSong();
     if (!givenUp.ok()) return givenUp.error();
+    if (ws_)  // one new version by the person, after the edits that wait; history is never replaced
+        return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
     // MG-4349: read again, because the answer Save may have written this very file. A file that can't be read any more leaves the
     // present song in the window.
     c = loadProject(path.toStdString());
@@ -1426,6 +1427,7 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     const auto givenUp = askForOtherSong();  // MG-4349: before the folder is touched, so Cancel leaves no trace in it
     if (!givenUp.ok()) return givenUp.error();
     // MG-4049 (reader K): one open at a time, whichever way it comes (the window's open, a New Song way): while an open
@@ -1453,6 +1455,22 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
     Error e = st.error();
     e.message = ws::withDamageContext(*store.value(), e.code, e.message);
     return e;
+}
+
+bool StudioDocument::holdsSong(const QString& dir) {
+    return QFileInfo::exists(QDir(dir).filePath(QString::fromLatin1(ws::kDatabaseFileName)));
+}
+
+Status StudioDocument::lookIntoSong(const QString& dir, const std::function<void(ws::WorkspaceService&)>& look) {
+    ws::SqliteOptions o;
+    o.readOnly = true;  // never upgrades or changes the file, and takes no lock
+    o.busyTimeoutMs = 250;
+    auto store = ws::SqliteWorkspaceStore::open(QDir(dir).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), o);
+    if (!store.ok()) return store.error();
+    auto song = ws::WorkspaceService::open(*store.value());
+    if (!song.ok()) return song.error();
+    look(song.value());
+    return okStatus();
 }
 
 Status StudioDocument::writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write) {
@@ -1613,9 +1631,10 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
                      ? Status::fail("doc.test.record_fails", "the accepted record was made to fail by the test seam")
                      : recordProposalAccepted(staged.candidate.str(), ws_->bridge->head().revision.id.str());
     if (!rec.ok()) {
-        // MG-4112 (reader K): the music is stored; the person is told the proposal is still listed as staged, and why.
+        // MG-4112 (reader K): the music is stored; the person is told that the record is missing, and why. MG-2901: the list says
+        // "accepted" all the same, as the new version names the proposal.
         qWarning("the candidate was accepted but its accepted proposal record could not be written: %s", rec.error().code.c_str());
-        promotionNote_ = tr("Its proposal could not be marked accepted (%1: %2), so it is still listed as staged.")
+        promotionNote_ = tr("The record that its proposal was accepted could not be stored (%1: %2); the proposal is listed as accepted all the same.")
                              .arg(qs(rec.error().code), qs(rec.error().message));
     }
     ok();
@@ -1625,13 +1644,12 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
 
 // MG-4112: a candidate that `studio proposals` staged and the window promotes gets the accepted record the command line
 // writes (src/cli/studio/studio_proposals.cpp, cmdProposalsAccept): the staged record's fields with state accepted, the
-// time and accepted_revision, as event studio.proposal.accepted on the candidate. Only the first decision counts, so a
-// proposal already accepted or rejected gets nothing; a candidate no proposal staged gets nothing.
+// time and accepted_revision, as event studio.proposal.accepted on the candidate. A proposal already accepted, or rejected and
+// not reinstated (MG-4888), gets nothing; a candidate no proposal staged gets nothing.
 Status StudioDocument::recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision) {
     static constexpr const char* kSchema = "mg.studio.proposal/1";  // the names of src/cli/studio/studio_proposal_records.h
     static constexpr const char* kStaged = "studio.proposal.staged";
     static constexpr const char* kAccepted = "studio.proposal.accepted";
-    static constexpr const char* kRejected = "studio.proposal.rejected";
     if (!ws_ || !ws_->service) return okStatus();
     Json record;
     {
@@ -1639,8 +1657,12 @@ Status StudioDocument::recordProposalAccepted(const std::string& candidate, cons
         if (!rd.ok()) return rd.error();
         auto evs = rd.value()->eventsFor(candidate);  // oldest first
         if (!evs.ok()) return evs.error();
+        // MG-4888, MG-2900: a version that is rejected now gets no accepted record.
+        if (auto id = ws::RevisionId::parse(candidate); id.ok())
+            if (auto open = ws::refuseRejectedCandidate(*rd.value(), id.value()); !open.ok())
+                return open.error().code == "ws.promote.rejected" ? okStatus() : open;
         for (const auto& e : evs.value()) {
-            if (e.kind != kStaged && e.kind != kAccepted && e.kind != kRejected) continue;
+            if (e.kind != kStaged && e.kind != kAccepted) continue;
             auto j = Json::parse(e.payload);
             if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kSchema || j.value()["id"].asString() != candidate) continue;
             if (e.kind != kStaged) return okStatus();  // already decided
@@ -2270,10 +2292,39 @@ void StudioDocument::removeStoredKeptEdits() {
 }
 
 namespace {
+QString freeBranchName(const std::vector<ws::BranchRecord>& branches, const QString& stem) {
+    QString name = stem;
+    const auto taken = [&] { return std::any_of(branches.begin(), branches.end(), [&](const ws::BranchRecord& b) { return qs(b.name) == name; }); };
+    for (int n = 2; taken(); ++n) name = QStringLiteral("%1 (%2)").arg(stem).arg(n);
+    return name;
+}
+
 bool madeOn(const ws::KeptEdit& edit, const ws::Snapshot& shown) {
     return edit.branch == shown.branch.id.str() && edit.baseRevision == shown.revision.id.str();
 }
 }  // namespace
+
+Result<QString> StudioDocument::storeBeside(const Composition& song, const QString& stem, const QString& label) {
+    if (!ws_) return Error{"doc.ws.no_workspace", "no song folder is open"};
+    if (ws_->bridge->readOnly()) return Error{"ws.lock.held", "the song folder is open for reading only"};
+    const ws::Snapshot& head = ws_->bridge->head();
+    auto envelope = ws::envelopeWithScore(head.envelope, song, "manual edit: " + label.toStdString());
+    if (!envelope.ok()) return envelope.error();
+    auto branches = ws_->service->branches();
+    if (!branches.ok()) return branches.error();
+    const QString name = freeBranchName(branches.value(), stem);
+    ws::ChangeRequest req;
+    req.baseToken = head.token.str();
+    req.kind = ws::gestureKind(head.envelope, song);
+    req.proposed = std::move(envelope).take();
+    req.reason = label.toStdString();
+    req.listeningAids = ws::ListeningAids::Allowed;
+    auto r = ws_->service->commitOnNewBranch(name.toStdString(), ws::BranchKind::Alternative, head.revision.id.str(), std::move(req), ws::Actor::user());
+    if (!r.ok()) return r.error();
+    const EditScope editing(editing_);
+    emit changed();  // the lists of branches
+    return name;
+}
 
 QList<StudioDocument::KeptEditOffer> StudioDocument::keptEdits() const {
     QList<KeptEditOffer> out;
@@ -2307,12 +2358,7 @@ bool StudioDocument::putBackKeptEdit(const QString& id, QString* message) {
         if (!envelope.ok()) return refused(envelope.error());
         auto branches = ws_->service->branches();
         if (!branches.ok()) return refused(branches.error());
-        const QString stem = tr("Unsaved edits %1").arg(QDateTime::fromMSecsSinceEpoch(edit.created.ms).toString(QStringLiteral("yyyy-MM-dd HH:mm")));
-        QString name = stem;
-        const auto taken = [&] {
-            return std::any_of(branches->begin(), branches->end(), [&](const ws::BranchRecord& b) { return qs(b.name) == name; });
-        };
-        for (int n = 2; taken(); ++n) name = QStringLiteral("%1 (%2)").arg(stem).arg(n);
+        const QString name = freeBranchName(branches.value(), tr("Unsaved edits %1").arg(QDateTime::fromMSecsSinceEpoch(edit.created.ms).toString(QStringLiteral("yyyy-MM-dd HH:mm"))));
         ws::ChangeRequest req;
         req.baseToken = base->token.str();
         req.kind = ws::gestureKind(base->envelope, edit.song);

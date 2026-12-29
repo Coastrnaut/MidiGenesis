@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/call_identity.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
@@ -215,6 +216,22 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
                "stand-in: sent unchanged, with the hash of the body the server got");
         EXPECT(hashes.ok() && hashes.value()["sent"].asBool() && !hashes.value()["redacted"].asBool() && hashes.value()["request_body"].asString() == sentSha,
                "hashes.json says the same");
+        // MG-1228 T016: the one send left one call identity record, written before it, in provider-calls.jsonl beside the
+        // consent store (the per-user folder; here the scratch store): local route, the model, max tokens, temperature and
+        // top_p as sent, runtime unavailable with a reason; no plan text and no path. The refused cases (1), (2), (9) left none.
+        const fs::path logFile = scratch / "provider-calls.jsonl";
+        auto log = mg::ai::CallIdentityLog(logFile).readAll();
+        EXPECT(log.ok() && log.value().records.size() == 1 && log.value().badLines.empty(), "stand-in: one call identity record");
+        if (log.ok() && log.value().records.size() == 1) {
+            const auto& rec = log.value().records.front();
+            EXPECT(rec.call == 1 && rec.model == kModel && rec.maxTokens.requested && rec.temperature.requested && rec.topP.requested &&
+                       !rec.topK.requested && !rec.seed.requested && !rec.weightsSha256.known && !rec.weightsSha256.reason.empty(),
+                   "the record holds the model, the sampler values sent and an unavailable weights hash with its reason");
+        }
+        const std::string raw = readFile(logFile);
+        EXPECT(raw.find("padding line") == std::string::npos && raw.find(std::string(mg::orch::kS5aSystem).substr(0, 40)) == std::string::npos &&
+                   raw.find("127.0.0.1") == std::string::npos && raw.find(mg::pathToUtf8(scratch)) == std::string::npos,
+               "the record holds no plan or system text, no address and no path");
     }
 
     // (4) A redirect is refused and never followed: still exactly one request in total for this run.

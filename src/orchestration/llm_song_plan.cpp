@@ -16,6 +16,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/grammar_decoding.h"
+#include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/counterexamples.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -127,6 +128,29 @@ PlanRepairReport repairReport(const std::vector<PlanReason>& failed, std::string
     for (const auto& f : failed) r.failedChecks.push_back({f.code, f.where, f.message});
     r.changes = compareStatements(before, after);
     return r;
+}
+
+// MG-3985: the chosen roles of an approval.
+Json approvedRunJson(const ApprovedRun& run) {
+    Json p = Json::object(), roles = Json::array();
+    for (const auto& r : run.roles) roles.push(Json(r));
+    p["roles"] = std::move(roles);
+    if (run.leadGenre) p["lead_genre"] = Json(*run.leadGenre);
+    if (run.leadSeconds) p["lead_seconds"] = Json(*run.leadSeconds);
+    return p;
+}
+
+// Without a list of roles that can be read there is no choice, so the person is asked.
+std::optional<ApprovedRun> approvedRunFrom(const Json& p) {
+    if (!p["roles"].isArray() || p["roles"].asArray().empty()) return std::nullopt;
+    ApprovedRun run;
+    for (const auto& r : p["roles"].asArray()) {
+        if (!r.isString()) return std::nullopt;
+        run.roles.push_back(r.asString());
+    }
+    if (p["lead_genre"].isString()) run.leadGenre = p["lead_genre"].asString();
+    if (p["lead_seconds"].isNumber()) run.leadSeconds = p["lead_seconds"].asDouble();
+    return run;
 }
 
 std::vector<PlanDivergence> divergencesFromJson(const Json& a) {
@@ -614,11 +638,26 @@ bool planValueFits(const PlanDraft& draft, const PlanDivergence& d) {
 }
 }  // namespace
 
+namespace {
+// The draft's value of a field that can differ, as text; empty for a key field without text and for any other field.
+std::string draftValue(const PlanDraft& draft, const std::string& field) {
+    if (field == kDivergenceTempo) return std::to_string(draft.brief.tempoBpm);
+    if (field == kDivergenceMeter) return meterText(draft.brief.meterNumerator, draft.brief.meterDenominator);
+    if (field == kDivergenceKey) return trimmed(draft.brief.key);
+    return {};
+}
+
+bool sameValue(const std::string& field, const std::string& a, const std::string& b) {
+    if (a == b) return true;
+    if (field != kDivergenceKey) return false;
+    const auto x = planKeyFromText(a), y = planKeyFromText(b);
+    return x.ok() && y.ok() && mgl::sameKey(x.value(), y.value());
+}
+}  // namespace
+
 bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
-    if (d.field == kDivergenceTempo) return std::to_string(draft.brief.tempoBpm) == d.plan;
-    if (d.field == kDivergenceMeter) return meterText(draft.brief.meterNumerator, draft.brief.meterDenominator) == d.plan;
-    if (d.field == kDivergenceKey) return draft.brief.key == d.plan;  // MG-1966
-    return false;
+    const std::string value = draftValue(draft, d.field);
+    return !value.empty() && sameValue(d.field, value, d.plan);
 }
 
 const std::vector<std::string>& acceptPlanValueFields() {
@@ -643,6 +682,15 @@ Result<std::vector<PlanValueDecision>> planValueDecisions(const std::vector<Plan
 PlanDraft applyPlanValueDecisions(const PlanDraft& draft, const std::vector<PlanDivergence>& divergences, std::vector<PlanValueDecision>& decisions) {
     PlanDraft out = draft;
     for (std::size_t i = 0; i < divergences.size() && i < decisions.size(); ++i) {
+        const PlanDivergence backToBrief{divergences[i].field, divergences[i].plan, divergences[i].brief};
+        const std::string own = draftValue(out, divergences[i].field);
+        if (!own.empty() && !usesPlanValue(out, divergences[i]) && !usesPlanValue(out, backToBrief)) {  // MG-3988
+            decisions[i].decision = kDecisionEditorValue;
+            decisions[i].source = kDecisionSourceEditor;
+            decisions[i].value = own;
+            continue;
+        }
+        if (!usesPlanValue(out, backToBrief)) out = adoptPlanValue(out, backToBrief);
         if (decisions[i].decision != kDecisionPlanAccepted) continue;
         PlanDraft next = adoptPlanValue(out, divergences[i]);
         if (!usesPlanValue(next, divergences[i])) {
@@ -664,6 +712,7 @@ Json planValueDecisionsJson(const std::vector<PlanValueDecision>& decisions) {
         o["plan"] = d.plan;
         o["decision"] = d.decision;
         o["source"] = d.source;
+        if (!d.value.empty()) o["value"] = d.value;  // MG-3988
         a.push(o);
     }
     return a;
@@ -675,7 +724,7 @@ std::vector<PlanValueDecision> planValueDecisionsFromJson(const Json& a) {
     for (const auto& d : a.asArray())
         if (d.isObject())
             out.push_back(PlanValueDecision{d["field"].asString(), d["brief"].asString(), d["plan"].asString(), d["decision"].asString(),
-                                            d["source"].asString()});
+                                            d["source"].asString(), d["value"].isString() ? d["value"].asString() : std::string()});
     return out;
 }
 
@@ -961,6 +1010,57 @@ bool planAttemptRateLimited(const PlanAttemptView& a) {
            (a.failureKind == ai::failureKindName(ai::FailureKind::RateLimited) || a.failureCode == ai::kRateLimitWaitCode);
 }
 
+bool planTextCanBeRepaired(const PlanAttemptView& a) {
+    return a.status == LlmPlanStatus::Refused || (a.status == LlmPlanStatus::ProviderFailed && !a.refusedMglHash.empty());
+}
+
+namespace {
+// MG-5293 (plan.md, Designs 3 and 5): chooses the text that the song keeps of an attempt that ends without a usable plan, and returns
+// the words that it doesn't cover. `first` are the words before this reply when they aren't in a repair's record; `last` are this
+// reply's words, with the cut-off part `cutText` that it continues.
+std::string keepUnusedWords(const PlanAsk& ask, const ai::StructuredResponse& reply, const std::string& cutText, const std::string& first,
+                            LlmPlanOutcome& out) {
+    const std::string last = cutText + ai::answerForThePerson(reply);
+    const bool otherModel = ai::answeredByOtherModel(reply);  // MG-4969 has chosen already
+    bool showFirst = !first.empty(), showLast = false;
+    const auto keep = [&out](std::string_view words, bool whole) {  // a part, or a text joined from parts, only when the checks pass
+        if (trimmed(words).empty()) return false;
+        if (!whole && !ai::partMayBeKept(words)) {
+            out.partRefused = true;
+            return false;
+        }
+        out.refusedMgl = clip(whole ? words : ai::withoutHalfCharacter(words), kMaxLlmPlanReplyBytes);
+        if (words.size() > kMaxLlmPlanReplyBytes) out.keptPart = kKeptBeginning;
+        return true;
+    };
+    if (!otherModel && !cutText.empty() && !out.refusedMgl.empty() && !ai::partMayBeKept(last)) {
+        out.refusedMgl.clear();  // joined from two parts, and only the whole shows what a check refuses
+        out.partRefused = true;
+        showLast = true;
+    } else if (!out.refusedMgl.empty()) {
+        if (otherModel && last.empty()) out.keptPart = kKeptEarlierPlan;
+        if (otherModel && last.size() > kMaxLlmPlanReplyBytes) out.keptPart = kKeptBeginning;
+        showLast = !out.keptPart.empty();
+    } else if (!ask.rejectedText.empty()) {
+        out.refusedMgl = ask.rejectedText;
+        out.keptPart = kKeptEarlierPlan;
+        showLast = true;
+    } else {
+        const bool never = reply.isolationDenied || reply.refusedRaw;
+        const bool whole = reply.ok && cutText.empty() && planStopCode(reply).empty();
+        if (keep(never ? cutText : last, whole)) {
+            showLast = never || out.keptPart == kKeptBeginning;
+        } else {
+            showLast = true;
+            if (keep(first, false)) showFirst = out.keptPart == kKeptBeginning;
+        }
+    }
+    std::string left = showFirst ? first : std::string();
+    if (showLast && !trimmed(last).empty()) left += (left.empty() ? "" : "\n\n") + last;
+    return left;
+}
+}  // namespace
+
 Result<PlanAsk> SongSessionPlanner::retryRateLimited(std::string_view failedAttempt, const PlanDraft& base, const PlanProviderLabel& who,
                                                      int maxTokens) {
     auto h = [&]() -> Result<std::vector<PlanAttemptView>> {
@@ -1004,6 +1104,11 @@ Result<PlanAsk> SongSessionPlanner::retryRateLimited(std::string_view failedAtte
 Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredResponse& reply) {
     if (ask.finished) return fail("orch.llmplan.state", "this plan attempt already has its result");
     ask.replyRefused = false;
+    const std::string before = ask.repairTurns > 0 && ask.rejectedMgl.empty() ? ask.unstoredText : std::string();  // MG-5293
+    if (const std::string words = ai::answerForThePerson(reply); !words.empty()) {  // MG-5292: before anything is stored
+        if (!ask.continuation && !ask.unstoredText.empty()) ask.unstoredText += "\n\n";
+        ask.unstoredText += words;
+    }
     if (reply.usage.reported) {
         ask.inputTokens += reply.usage.inputTokens;
         ask.outputTokens += reply.usage.outputTokens;
@@ -1124,6 +1229,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
             ask.repairTurns += 1;
+            if (check.sentMgl == ask.unstoredText) ask.unstoredText.clear();  // MG-5292: the repair's record holds all of it
             ask.rejectedMgl = check.sentMgl;  // MG-1982
             ask.rejectedText = check.mgl;     // MG-4740
             ask.rejectedReasons = check.reasons;
@@ -1143,8 +1249,11 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         }
     }
     ask.finished = true;
+    std::string left;  // MG-5293
+    if (keepUnusedText_ && out.status != LlmPlanStatus::Proposed) left = keepUnusedWords(ask, reply, cutText, before, out);
     auto stored = storeResult(ask.attempt, std::move(out));
     if (!stored.ok()) return stored.error();
+    ask.unstoredText = std::move(left);
     PlanStep step;
     step.status = stored.value().status;
     step.outcome = std::move(stored).take();
@@ -1170,8 +1279,9 @@ Result<LlmPlanOutcome> SongSessionPlanner::storeResult(const std::string& attemp
     p["provenance"] = out.provenance.toJson();
     if (hasPlan && !out.divergences.empty()) p["divergences"] = divergencesToJson(out.divergences);  // item 11b
     if (hasPlan) putPlanReports(p, out);  // MG-1982
-    const bool keepRefused = out.status == LlmPlanStatus::Refused && !out.refusedMgl.empty();
+    const bool keepRefused = !hasPlan && !out.refusedMgl.empty();  // MG-5293: a failed attempt has one only with setKeepUnusedText
     if (keepRefused) p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, out.refusedMgl));
+    if (keepRefused && !out.keptPart.empty()) p[kKeptPartField] = Json(out.keptPart);
     if (out.status == LlmPlanStatus::Refused && out.droppedReasons > 0) p["reasons_dropped"] = Json(out.droppedReasons);  // MG-1980
     if (out.status == LlmPlanStatus::ProviderFailed) {
         Json f = Json::object();
@@ -1329,7 +1439,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
     if (!found.ok()) return found.error();
     if (!found.value()) return fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
     const PlanAttemptView& view = *found.value();
-    if (view.status != LlmPlanStatus::Refused)
+    if (!planTextCanBeRepaired(view))
         return fail("orch.llmplan.not_refused", "only a refused plan can be repaired (this one is " + std::string(llmPlanStatusName(view.status)) + ")");
 
     // Checked locally with the same checks as a model reply; nothing is sent.
@@ -1354,7 +1464,9 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
         out.provenance.mglHash = ws::contentHash(ws::BlobKind::Brief, out.mgl);
         out.provenance.draftHash = ws::contentHash(ws::BlobKind::Brief, draftBytes);
     } else {
-        out.status = LlmPlanStatus::Refused;
+        out.status = view.status;  // MG-5293: a failed attempt stays failed until its text is valid
+        out.failureKind = view.failureKind;
+        out.failureCode = view.failureCode;
         out.reasons = std::move(check.reasons);
     }
     auto eid = ids_->next<ws::IdKind::Event>();
@@ -1421,6 +1533,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::historyFrom(ws::StoreRe
             auto t = r.blobs().get(h, ws::BlobKind::Draft);
             v.refusedMgl = t.ok() ? t.value() : std::string();
             v.refusedMglMissing = !t.ok();
+            v.keptPart = p[kKeptPartField].asString();
         };
         const auto readPlan = [&]() {
             if (!v.provenance.mglHash.empty()) {
@@ -1483,7 +1596,11 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::historyFrom(ws::StoreRe
                 t.turn = v.requests;
                 for (const auto& x : v.reasons) t.codes.push_back(x.code);
                 t.droppedCodes = static_cast<int>(p["reasons_dropped"].asInt());
-                t.textHash = p[kLocalOnlyDraftField].asString();
+                // MG-5293: a reply in which the check found no plan; the text kept for the person is then no rejected plan.
+                const bool noPlan = std::any_of(t.codes.begin(), t.codes.end(), [](const std::string& c) {
+                    return c == "plan.llm.no_mgl" || c == "plan.llm.too_large" || c == "plan.llm.empty";
+                });
+                if (!noPlan) t.textHash = p[kLocalOnlyDraftField].asString();
                 if (t.textHash.empty()) {
                     t.availability = "no_plan";
                 } else {
@@ -1493,8 +1610,9 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::historyFrom(ws::StoreRe
                 v.rejectedTurns.push_back(std::move(t));
             }
         } else if (e.kind == kLlmPlanRepairEvent) {
-            // MG-624: the person's local repair of a refused attempt.
-            if (v.status != LlmPlanStatus::Refused) continue;
+            // MG-624: the person's local repair of a refused attempt, or of a failed one with a kept text (MG-5293).
+            if (!planTextCanBeRepaired(v)) continue;
+            const LlmPlanStatus unrepaired = v.status;
             v.repairs += 1;
             readKept();
             v.reasons = reasonsFromJson(p["reasons"]);
@@ -1504,11 +1622,12 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::historyFrom(ws::StoreRe
                 v.divergences = divergencesFromJson(p["divergences"]);
                 readPlanReports(p, v);
                 readPlan();
-                if (!v.draft) v.status = LlmPlanStatus::Refused;  // the plan blobs are not in this copy
+                if (!v.draft) v.status = unrepaired;  // the plan blobs are not in this copy
             }
         } else if (e.kind == kLlmPlanAdoptedEvent) {
             v.adoptedPlan = p["plan"].asString();
             v.runsNoted = p["runs_noted"].asBool();
+            v.approvedRun = approvedRunFrom(p["run"]);
             v.provenance.attempt = attempt;
             v.provenance.plan = p["plan"].asString();
             v.provenance.revisionHash = p["revisionHash"].asString();
@@ -1558,7 +1677,8 @@ std::string storedUnreadCode(const Error& e) {
 }
 
 Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
-                                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel) {
+                                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel,
+                                                       const std::optional<ApprovedRun>& run) {
     auto found = attempt(attemptId);
     if (!found.ok()) return found.error();
     const std::vector<PlanDivergence> divergences = found.value() ? found.value()->divergences : std::vector<PlanDivergence>{};
@@ -1567,13 +1687,14 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
     std::vector<PlanValueDecision> decisions = std::move(decided).take();
     const PlanDraft resolved = applyPlanValueDecisions(reviewed, divergences, decisions);
     pendingDecisions_ = decisions;
-    auto out = adoptAndStart(attemptId, resolved, std::move(config), sessions, actor, asksModel);
+    auto out = adoptAndStart(attemptId, resolved, std::move(config), sessions, actor, asksModel, run);
     pendingDecisions_.reset();
     return out;
 }
 
 Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, DurableSessionConfig config,
-                                                       SessionService& sessions, const TaskActor& actor, bool asksModel) {
+                                                       SessionService& sessions, const TaskActor& actor, bool asksModel,
+                                                       const std::optional<ApprovedRun>& run) {
     if (actor.kind != TaskActorKind::User) return fail("orch.llmplan.not_permitted", "only the person approves a proposed plan");
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was saved");
     Status whole = okStatus();
@@ -1637,6 +1758,7 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
         p["session"] = Json(sessionId.str());
         p["actor"] = Json("user");
         p["runs_noted"] = Json(true);  // MG-4871 (ruling 502): absent in approvals of earlier versions
+        if (run) p["run"] = approvedRunJson(*run);  // MG-3985
         if (auto st = w.appendEvent(ws::EventRecord{eid.value(), kLlmPlanAdoptedEvent, song_->info().id.str(), p.dump(), now()}); !st.ok())
             return st.error();
         if (mode == ws::SessionMode::Guided) {

@@ -165,7 +165,8 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         return out;
     }
     out.ok = r.response.ok;
-    out.reply = r.response.text;
+    // MG-4612: no file holds the words of a denied answer, so the panel shows them, as for the Claude API; never used
+    out.reply = r.response.isolationDenied ? r.response.refusedText : r.response.text;
     out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
     out.replyFileComplete = !r.replyPath.isEmpty();
     out.stopReasonRaw = r.response.stopReasonRaw;  // MG-4619
