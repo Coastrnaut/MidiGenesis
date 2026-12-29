@@ -6,11 +6,13 @@
 //   2. planted drops: removing tempoEnd, every tension, or chordSnap from the stored request is caught (field missing and
 //      a different MIDI hash);
 //   3. old text: a request with none of the fields is stored exactly as the earlier code wrote it, reads back without
-//      them; partial tensions, chord snap 0 and a wrong-typed tempoEnd behave as the contract says.
+//      them; partial tensions, chord snap 0 and a wrong-typed tempoEnd behave as the contract says;
+//   4. MG-5329: a song that cannot be made again gets the true reason (specs/5329-*/contracts/reproduce-answers.md).
 #include "mg_test_main.h"
 
 #include <cstdio>
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -143,12 +145,74 @@ void stepOldText() {
     bad["tempoEnd"] = "fast";
     check(!exporter::requestFromJson(bad).tempoEnd, "a wrong-typed end tempo reads as unset");
 }
+
+// Settings as an export writes them, with these engine names on the tracks "Part 1", "Part 2" and so on. `atExport`: the
+// export already knew that these engines were missing.
+Json settingsWith(const std::vector<std::string>& engines, const std::vector<std::string>& atExport) {
+    const auto r = fullRequest();
+    const auto song = gen::composeSong(r);
+    if (!song) return Json::object();
+    Json m = exporter::reproducibilityManifest(song.value(), &r);
+    Json names = m["engines"], missing = Json::array();
+    for (std::size_t i = 0; i < engines.size(); ++i) names["Part " + std::to_string(i + 1)] = engines[i];
+    for (const auto& name : atExport) missing.push(name);
+    m["engines"] = names;
+    m["missingAssets"] = missing;
+    m["deterministic"] = atExport.empty();
+    return m;
+}
+
+void stepReasons() {
+    const std::string ai = "neural/LLM or mock engines are nondeterministic; exact reproduction is not expected";
+    const std::string end = " in this program's engine list, so the song cannot be made again exactly";
+    const auto expectReason = [](const Json& m, const std::string& reason, const std::string& what) {
+        const auto r = exporter::reproduce(m, m["midiSha256"].asString());
+        check(!r.identical && r.reason == reason, what + ": " + r.reason);
+    };
+    // A missing engine is named: as the export marks it, and when only this program lacks it.
+    expectReason(settingsWith({"planted_engine"}, {"planted_engine"}), "engine missing: 'planted_engine' is not" + end, "missing at the export");
+    expectReason(settingsWith({"planted_engine"}, {}), "engine missing: 'planted_engine' is not" + end, "missing only here");
+    expectReason(settingsWith({"planted_b", "planted_a", "planted_b"}, {"planted_b", "planted_a", "planted_b"}),
+                 "engines missing: 'planted_a', 'planted_b' are not" + end, "two missing engines on three tracks");
+    const std::vector<std::string> seven = {"p1", "p2", "p3", "p4", "p5", "p6", "p7"};
+    expectReason(settingsWith(seven, seven), "engines missing: 'p1', 'p2', 'p3', 'p4', 'p5' and 2 more are not" + end, "seven missing engines");
+    const std::string longName = "two\nlines" + std::string(200, 'x');
+    expectReason(settingsWith({longName}, {longName}), "engine missing: 'two lines" + std::string(71, 'x') + "' is not" + end, "a long name with a line break");
+    const std::string nameless = "a track names no engine, so the song cannot be made again exactly";
+    expectReason(settingsWith({""}, {""}), nameless, "a track without an engine name");
+    expectReason(settingsWith({"", "planted_engine"}, {"", "planted_engine"}), "engine missing: 'planted_engine' is not" + end, "no name beside a missing engine");
+    // Listed as missing at the export, but this program has it: the song is made again and compared.
+    const Json known = settingsWith({"bass_octave"}, {"bass_octave"});
+    const auto again = exporter::reproduce(known, known["midiSha256"].asString());
+    check(again.identical && again.missingAssets.empty(), "an engine that this program has: " + again.reason);
+    const Json imported = settingsWith({"import"}, {});
+    check(exporter::reproduce(imported, imported["midiSha256"].asString()).identical, "an imported track is no missing engine");
+    // AI and mock engines keep their sentence, whatever else is true.
+    for (const std::string name : {"llm:planted-model", "neural:planted", "mock", "planted-mock"}) {
+        Json m = settingsWith({name}, {});
+        expectReason(m, ai, name + ", not marked");
+        m["deterministic"] = false;
+        expectReason(m, ai, name);
+        expectReason(without(m, "request"), ai, name + " without a request");
+    }
+    expectReason(settingsWith({"llm:planted-model", "planted_engine"}, {"planted_engine"}), ai, "an AI engine and a missing engine");
+    // No request: that is the reason, whatever the engines are called.
+    Json noRequest = without(settingsWith({}, {}), "request");
+    noRequest["deterministic"] = false;
+    expectReason(noRequest, "no compose request recorded", "no request");
+    expectReason(without(settingsWith({"mgchart"}, {"mgchart"}), "request"), "no compose request recorded", "no request, engine not in the list");
+    // Marked "not deterministic" and none of these reasons: the sentence of before.
+    Json marked = settingsWith({}, {});
+    marked["deterministic"] = false;
+    expectReason(marked, ai, "the mark alone");
+}
 }  // namespace
 
 MG_TEST_MAIN(request_fields_check) {
     stepRoundTrip();
     stepPlanted();
     stepOldText();
+    stepReasons();
     if (failures) {
         std::printf("request_fields_check: %d failure(s)\n", failures);
         return 1;

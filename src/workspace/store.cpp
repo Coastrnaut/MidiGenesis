@@ -6,7 +6,9 @@
 #include "midigenesis/workspace/revision_provenance.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <functional>
+#include <limits>
 #include <map>
 #include <set>
 
@@ -1185,8 +1187,8 @@ bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string
 }
 
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock) {
-    constexpr std::size_t kAllEvents = 1000000;
-    auto events = reader.events(kAllEvents);
+    // MG-5341: all events, as songLabel (song_origin.cpp). An event left out would give a later run the ids of an earlier one.
+    auto events = reader.events(static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()));
     if (!events.ok()) return events.error();
     std::uint64_t n = 0;
     for (const auto& e : events.value())
