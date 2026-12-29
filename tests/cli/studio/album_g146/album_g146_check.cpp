@@ -481,6 +481,30 @@ int modeMotif(const fs::path& work) {
     const Json* cb = cellOf(br.env["result"]["map"], "t3");
     EXPECT(br.code == 0 && cb && (*cb)["whole_uses"].asInt(-1) == 0, "planted: the broken pattern is not a use");
 
+    // MG-5339: beside M a motif of two notes, which is not searched: its status and no pairs. M's own entry is the same as without it.
+    {
+        mg::album::Album a;
+        a.title = "G146 album";
+        a.bible.keys = {"C major", "F major"};
+        a.bible.palette = {{"lead", 0}};
+        a.bible.motifs = {{"M", std::string("MOTIF ") + kMotif + "; RHYTHM " + kMotifRhythm}, {"TINY", "MOTIF C5 E5; RHYTHM 1/4 1/4"}};
+        const fs::path two = work / "album_two.json";
+        std::ofstream(two, std::ios::binary) << mg::album::albumToJson(a).dump(1);
+        TestProject t;
+        t.dir = work / "project_two";
+        if (!makeAlbum(t, two, {{"t1", s.one}, {"t2", s.two}, {"t3", rh}})) return 1;
+        auto tr = t.run({"album", "motif-map", "--order-links"});
+        const Json& list = tr.env["result"]["order_links"]["motifs"];
+        EXPECT(tr.code == 0 && list.size() == 2, "both motifs are listed: " + tr.err);
+        if (list.size() == 2) {
+            const Json& tiny = list.asArray()[1];
+            EXPECT(tiny["status"].asString() == "not_searchable" && tiny["album"]["pairs"].size() == 0 && tiny["shuffled"]["pairs"].size() == 0 &&
+                       tiny["album"]["linked"].asInt(-1) == 0 && tiny["shuffled"]["linked"].asInt(-1) == 0,
+                   "a motif that was not searched has no pairs: " + tiny.dump());
+            EXPECT(list.asArray()[0].dump() == m0.dump(), "the searched motif's links are unchanged");
+        }
+    }
+
     // One track: no other order.
     TestProject o;
     o.dir = work / "project_one";
