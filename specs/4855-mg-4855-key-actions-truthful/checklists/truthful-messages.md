@@ -15,10 +15,10 @@
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the condition for "Nothing was changed" unambiguous? [Clarity, Spec §FR-003, US1]
+- [x] CHK005 Is the condition for "Nothing was changed" unambiguous? [Clarity, Spec §FR-003, US1]
 - [ ] CHK006 Does each new text tell the person what to do next? [Clarity, Contract]
 - [ ] CHK007 Is "can't be read" distinguished from "nothing is stored" in words that a person understands? [Clarity, Spec §FR-004, Contract]
-- [x] CHK008 Is it clear when a text says "may still be stored" and not "is stored"? [Clarity, Contract]
+- [ ] CHK008 Is it clear when a text says "may still be stored" and not "is stored"? [Clarity, Contract]
 
 ## Requirement Consistency
 
@@ -41,7 +41,7 @@
 
 ## Dependencies & Assumptions
 
-- [ ] CHK016 Is it stated which related key actions are left out, and where they are covered? [Scope, Spec §What this feature does not do]
+- [x] CHK016 Is it stated which related key actions are left out, and where they are covered? [Scope, Spec §What this feature does not do]
 
 ## Notes
 
@@ -53,3 +53,7 @@
 - CHK006, 007 and 010 ticked on 2026-12-28 from the same report, section "Fourth reading", part (1), read at 37d3c5c72a. For CHK016 the sentence about old settings got the reader's words "(repaired by MG-4962)" afterwards; the reader says that this is no box.
 - CHK001, 005, 006, 007, 010 and 016 are open again since 2026-12-29: FR-004, FR-007, story 1 scenarios 8 and 9, story 3 scenarios 5 to 7, the limits and three rows of the contract
   are new. They wait for an outside reader.
+- CHK005 and CHK016 ticked on 2026-12-29 from the outside reader's report MidiGenesis-tmp/closeout/converge-4855-others-key.md, part 2, read at c8ad471a74. The rows and the scenario that it names for CHK005 are
+  unchanged; the limit added since then is its own point K1, of which it says that it is no left-out key action.
+- That report calls CHK001, 006, 007 and 010 met too, but afterwards the contract's rows got the reader's words, one new row ("the key you just entered is still stored") and "Nothing was removed". They stay
+  open for one more look, and CHK008 is open again for the same reason: a text now says "is still stored".
