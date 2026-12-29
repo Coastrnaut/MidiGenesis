@@ -597,7 +597,7 @@ void TestClaudeConnect::anUnreadableStoreLosesNoKey() {
         const auto r = fx.connector().connect(kFakeKey.toStdString(), true, g_noCancel);
         QVERIFY(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed);
         const QString text = QString::fromStdString(r.error.message);
-        QVERIFY2(text.contains("Nothing was changed") && text.contains(silent ? "an earlier key could be lost; unlock the key store if it is locked, and try to connect again (" : "remove the stored key first"), qPrintable(text));
+        QVERIFY2(text.contains("Nothing was changed") && text.contains(silent ? "an earlier key could be lost; unlock the key store if it is locked, and try to connect again (" : "Remove the stored key first."), qPrintable(text));
         QCOMPARE(fx.store->items[kClaudeCredentialTarget], earlier);
         QCOMPARE(fx.store->writes + fx.store->removes, 0);
         QVERIFY(QSettings(fx.settingsFile, QSettings::IniFormat).allKeys().isEmpty());
