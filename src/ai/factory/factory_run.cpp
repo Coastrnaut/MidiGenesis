@@ -2142,7 +2142,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         }
         // MG-4573 (ruling 356): a reading without a five-hour figure (a reply's weekly event) or read before this run's last song ended never
         // answers the five-hour check: one full reading first; without one, pause, also with no estimate (MG-5323 FR-004: the unknown
-        // figure can be 99%). A login whose full report has only the weekly figure goes on as before (MG-3770 FR-003).
+        // figure can be 99%). A full report with only the weekly figure is an answer (MG-3770 FR-003): with a known use one song at a time goes (ruling 533, below).
         const UsageEstimate est = usageEstimate(run, arm);
         // MG-5323: a shared figure of the second in which the runner before started its last song, or older, doesn't hold that song's use.
         const auto tooOld = [&](const UsageReading& r) { return r.readAt < lastEnded || (r.shared && r.readAt <= sentBefore); };
@@ -2162,7 +2162,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 u = checkUsage(reading, arm, now(), before, seq);
                 fullHad = !tooOld(*full);
             }
-            if (noAnswer() && (est.fiveHour || !fullHad)) {
+            if (noAnswer() && (!fullHad || (est.fiveHour && tooOld(u.reading)))) {
                 u.halt = "paused"; u.code = "factory.usage_unknown";
                 u.message = "no five-hour usage figure could be read before cell " + std::to_string(cell) + "; this song was not sent";
             }
@@ -2205,8 +2205,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         // MG-5323: nobody can tell yet what one song uses, so no song starts beside another one. A song that ends without a figure of a
         // whole song changes nothing here: one waiting song starts alone, the others wait again. Ruling 531: also when the login shows no
         // five-hour figure, which may come only with the first message. A whole song after which there still was none: the login has none.
-        if ((u.reading.fiveHourReported || est.fullNoFigure == 0) && others > 0 && !usageKnown(est, arm)) {
-            const std::string unknown = "this run can't tell yet how much of your five-hour usage one song takes", number = std::to_string(cell);
+        // Ruling 533: with a known use and no figure to compare it with, one song at a time until a figure appears.
+        const bool noFigure = !u.reading.fiveHourReported && est.fiveHour.has_value();
+        const bool alone = noFigure || (!usageKnown(est, arm) && (u.reading.fiveHourReported || est.fullNoFigure == 0));
+        if (alone && others > 0) {
+            const std::string unknown = noFigure ? "your usage report shows no five-hour figure, so this run can't tell whether another song still fits"
+                                                 : "this run can't tell yet how much of your five-hour usage one song takes";
+            const std::string number = std::to_string(cell);
             if (booked) {  // it never waits for another song (MG-5245)
                 const HeadroomRefusal beside{"paused", "factory.usage_headroom_five_hour",
                                              unknown + ", and other songs are still being made; cell " + number + " was not started; this song was not sent"};

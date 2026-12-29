@@ -35,6 +35,8 @@ Autonomous run: each answer is the writer's careful default under ruling 527, no
   is the larger number. It never allows songs side by side and never lowers a planned use.
 - Q: The login shows no five-hour figure at the start. Does the first song go alone too? → A: Yes (ruling 531): the figure may come only with the first message. When a
   song has come in full and the full report still shows none, the login counts as one without it, and the batch goes on as before this feature.
+- Q: The plan or the folder tells the use of one song, but the full report shows no five-hour figure. Does the batch pause, as in MG-4573? → A: No longer (ruling 533). It could
+  pause without an end, because the figure may come only with a message. It makes one song at a time, each after a new full report, until a figure appears. A report that can't be read still pauses it.
 - Q: Which number counts while no song has come in full with a figure, the plan's or that of a failed song? → A: The larger one (ruling 531). A failed song can have
   used a part of a song only, so its small figure must not make room for more songs than the plan's number does. A larger figure of a failed song still counts.
 - Q: Who looks again when a song has ended? → A: Every waiting job, after each ended song.
@@ -180,7 +182,8 @@ TEST      test_factory_first_song_alone (new), gate tier, offscreen
 - **FR-005**: When the full reading is there and has no five-hour figure, and there is no estimate (neither a planned use nor a figure of the folder), the batch MUST make
   one song at a time as in FR-001 until a song of this run folder has come in full and the login showed no five-hour figure after it either. From then on the login
   counts as one without that figure: songs go side by side and only the weekly stop holds (MG-3770), for as long as the full reading has no such figure. With an estimate
-  the batch pauses with `factory.usage_unknown`, as in MG-4573: a known use can't be compared with an unknown figure.
+  the batch MUST make one song at a time, each after a new full reading, until a five-hour figure appears (ruling 533; MG-4573 paused here), because a known use can't be compared
+  with an unknown figure. It says so: "your usage report shows no five-hour figure, so this run can't tell whether another song still fits".
 - **FR-006**: The person MUST be told once per wait, with the words of story 3, in the command's output, and in the studio for as long as the wait lasts. Waiting
   jobs don't repeat the line. One `usage_wait_own` event per wait is written to the run's log.
 - **FR-007**: The rule MUST NOT be a setting: "songs at once" stays the most songs at once; there is no option that lets several first songs go. The way to go side by
@@ -218,6 +221,7 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
 | FR-009 | the tests of MG-4573 as they are; `core.factory_first_song_alone` ("side-planned") and `cli.factory_first_song_alone` (planned use) | green today; plant: the rule holds also when the use is known (one song at a time) |
 | FR-011 | `cli.factory_first_song_alone`: the plan names 0.5 with the note, 4 without it, and nothing without a planned use | today: no line |
 | FR-012 | `core.factory_first_song_alone` ("old-shared-figure"): started again with a shared figure from the second of the song's start: 0 sends without a new report; with one, it decides | today: sent on the old figure |
+| FR-005, ruling 533 | `core.factory_first_song_alone` ("known-use-no-figure", planned and from the folder): one song at a time, each after a new report, then side by side once a figure is there; ("known-use-old-typed-figures"): still paused | before: paused with `factory.usage_unknown`; the last one is green there too, plant: `tooOld` left out |
 | FR-010 | `docs.factory_usage_headroom_text` (its text part extended) | today: the page says a batch without an estimate goes on |
 
 ### Key Entities
@@ -233,7 +237,7 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
 - **SC-002**: In 3 of 3 cases without a usable full reading (it breaks off with an error, gives nothing, is refused), 0 songs are sent and the batch is paused.
 - **SC-003**: After the first full song at 10% with a rise of 4, a batch of 8 songs has more than one song under way.
 - **SC-004**: The person sees the reason for one song at a time in 2 of 2 places (command output, studio) while the first song is made, once per wait.
-- **SC-005**: With a planned use per song the number of songs at once is the same as before, unless a failed song's smaller figure would have raised it. On a login without a
+- **SC-005**: With a planned use per song and a five-hour figure the number of songs at once is the same as before, unless a failed song's smaller figure would have raised it. On a login without a
   five-hour figure it is the same as before from the first song on that has come in full.
 
 ## Assumptions
@@ -244,6 +248,7 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
 - A rule for all batches of one login is out of scope; the login-wide reading (MG-3929) doesn't tell who has a song under way.
 - A failed song's figure no longer takes the place of a larger planned use (ruling 531). This changes MG-4573, where any figure of the folder replaced it.
 - Whether Claude's usage report leaves the five-hour figure out before the first message of a window wasn't checked against a real report. The rule holds either way.
-- A batch with an estimate or a planned use pauses while the report has no five-hour figure (MG-4573). If the report leaves it out in a fresh window, such a batch waits until
-  some message has started the window. That isn't changed here.
+- On a login that never shows a five-hour figure, a batch with a planned use makes one song at a time to its end (ruling 533). Without a planned use it goes side by side after its first
+  whole song (ruling 531). The person can leave the number out of the plan.
+- Without a five-hour figure nobody can tell whether even one song fits. So one song can pass the limit then, never two or more at once.
 - A planned use that is too small (0.1) lets as many songs go as it says. The person approves it in the plan, where it is printed (FR-011).

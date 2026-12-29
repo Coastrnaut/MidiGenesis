@@ -15,6 +15,8 @@
   with Rerun, or with factory rerun --cell N.` instead, and only a rerun sends it.
 - `factory plan`, a dry run and `factory ask`, for an arm with `usage_points_per_song` P: `planned use of one song: P% of the five-hour window; songs go side by side from the start by this
   number`; below 1 also `note: that is less than 1%. If a song takes more, the songs made at once can pass the limit; they are then cut off, and paid for.`
+- With a known use and a full report without a five-hour figure, the same lines and the booked song's message have `your usage report shows no five-hour figure, so this run can't tell
+  whether another song still fits` in place of `this run can't tell yet how much of your five-hour usage one song takes`.
 - No full reading: `factory.usage_unknown`, state `paused`, exit code 4: `no five-hour usage figure could be read before cell N; this song was not sent` (the sentence of MG-4573).
 
 ## Studio

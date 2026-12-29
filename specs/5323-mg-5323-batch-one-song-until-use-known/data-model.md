@@ -19,7 +19,8 @@ No file format changes.
 | in the reading | no | 0 | MG-4573's check with the estimate there is, then it starts |
 | in the reading | no | 1 or more | waits until fewer are under way, then every check again; a booked one is refused and the run pauses |
 | in the reading | yes | any | MG-4573 as before |
-| none, full reading had | an estimate exists | any | the run pauses, `factory.usage_unknown` (MG-4573) |
+| none, full reading had | an estimate exists | 0 | it starts (ruling 533) |
+| none, full reading had | an estimate exists | 1 or more | waits as in the second row; a booked one is refused |
 | none, full reading had | no estimate, `fullNoFigure` 0 | 0 | it starts |
 | none, full reading had | no estimate, `fullNoFigure` 0 | 1 or more | waits as in the second row; a booked one is refused |
 | none, full reading had | no estimate, `fullNoFigure` above 0 | any | side by side (MG-3770) |
