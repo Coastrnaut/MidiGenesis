@@ -317,8 +317,8 @@ struct Command {
         f << j.dump();
         return path.toStdString();
     }
-    // `studio song create` up to the plan, for a brief of its own. `model`: the scripted one, or none.
-    int create(int tempo, bool model) {
+    // `studio song create` up to the plan, for a brief of its own. `model`: the scripted one, or none. `goOn`: from the stored plan to the song.
+    int create(int tempo, bool model, bool goOn = false) {
         Json brief = Json::object();
         brief["schema"] = "mg.composer.brief/1";
         brief["prompt"] = "A calm piece for piano and bass in A minor.";
@@ -334,8 +334,10 @@ struct Command {
         script["version"] = 1;
         script["name"] = "plan";
         script["replies"] = replies;
-        return run({"song", "create", "--project", "p", "--brief", file("brief.json", brief), "--provider", model ? "mock:" + file("plan.mock.json", script) : "offline",
-                    "--until", "plan", "--seed", "5"});
+        std::vector<std::string> args = {"song", "create", "--project", "p", "--brief", file("brief.json", brief), "--provider",
+                                         model ? "mock:" + file("plan.mock.json", script) : "offline", "--until", goOn ? "generate" : "plan", "--seed", "5"};
+        if (goOn) args.push_back("--resume");
+        return run(args);
     }
     QString booked() const { return kept(song).at(1) + "; " + kept(song).at(5); }  // plan requests and booked requests
 };
@@ -684,13 +686,13 @@ private slots:
         if (what.startsWith("studio")) {
             Command c;
             QVERIFY2(c.ok, c.said.dump().c_str());
-            QVERIFY2(c.create(84, true) == 0, c.said.dump().c_str());
+            QVERIFY2(c.create(84, false) == 0, c.said.dump().c_str());
             QString lost;
-            setApart(c.song, QString::fromUtf8(orch::kLlmPlanRequestEvent), &lost);
+            later(c.song, sql(c.song, QStringLiteral("SELECT subject FROM events WHERE kind LIKE 'plan.llm.%' LIMIT 1")).toString().toStdString(), &lost);
             if (QTest::currentTestFailed()) return;
             Broken list(c.song, lost);
             QVERIFY(list.works());
-            QVERIFY2(c.create(96, false) == 0, c.said.dump().c_str());
+            QVERIFY2(c.create(84, false, true) == 0, c.said.dump().c_str());
             return;
         }
         const bool offlinePlan = !what.startsWith("a model's");

@@ -102,7 +102,10 @@ struct Studio {
         });
         svc->restoreFromWorkspace();
     }
-    void ended() { QTRY_VERIFY_WITH_TIMEOUT(!svc->isRunning(), 120000); }
+    void ended() {
+        QTRY_VERIFY_WITH_TIMEOUT(!svc->isRunning(), 120000);
+        (void)QTest::qWaitFor([this] { return !svc->statusText().startsWith(QStringLiteral("Running (")); }, 10000);  // its last words come a moment later
+    }
     QString record() { return doc.draft(kResumeKey).value_or(QString()); }
 };
 
