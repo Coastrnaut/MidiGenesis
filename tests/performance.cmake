@@ -108,7 +108,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
         string(REPLACE "|" ";" _mg3081_plant "${_mg3081_plant}")
         list(GET _mg3081_plant 0 _mg3081_name)
         list(GET _mg3081_plant 1 _mg3081_words)
-        add_test(NAME gui.zoom_frame_budget_planted_${_mg3081_name} COMMAND mg_studio_tests zoom_frame_budget_check --planted ${_mg3081_name})
+        set(_mg3081_only "")
+        if(_mg3081_name STREQUAL "slow")  # the target is judged in optimised builds only
+            set(_mg3081_only CONFIGURATIONS Release RelWithDebInfo MinSizeRel)
+        endif()
+        add_test(NAME gui.zoom_frame_budget_planted_${_mg3081_name} ${_mg3081_only}
+                 COMMAND mg_studio_tests zoom_frame_budget_check --planted ${_mg3081_name})
         set_tests_properties(gui.zoom_frame_budget_planted_${_mg3081_name} PROPERTIES PASS_REGULAR_EXPRESSION "FAILED: ${_mg3081_words}" TIMEOUT 600
             RUN_SERIAL TRUE
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
