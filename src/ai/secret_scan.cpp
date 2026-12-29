@@ -457,10 +457,10 @@ std::string gluedKeys(std::string_view s, int* count) {
 }
 
 // Passes with a kept boundary character, `(^|[boundary])FORM`: at each position the text start (position 0 only)
-// is tried first, then a boundary byte followed by the form. The end of an escape is a boundary too (MG-5320). `formAt(k)` returns
-// the form's end or 0.
+// is tried first, then a boundary byte followed by the form. The end of an escape is a boundary too (MG-5320), unless `escapes` is
+// false. `formAt(k)` returns the form's end or 0.
 template <class Boundary, class Form>
-std::string boundaryPass(std::string_view s, Boundary boundary, Form formAt, std::string_view placeholder, int* count) {
+std::string boundaryPass(std::string_view s, Boundary boundary, Form formAt, std::string_view placeholder, int* count, bool escapes = true) {
     Out o(s);
     std::size_t p = 0;
     while (p < s.size()) {
@@ -472,7 +472,7 @@ std::string boundaryPass(std::string_view s, Boundary boundary, Form formAt, std
                 continue;
             }
         }
-        if (p + 1 < s.size() && (boundary(at(s, p)) || escapeEndsAt(s, p + 1))) {
+        if (p + 1 < s.size() && (boundary(at(s, p)) || (escapes && escapeEndsAt(s, p + 1)))) {
             if (const std::size_t e = formAt(p + 1)) {
                 o.replace(p + 1, e, placeholder);
                 ++*count;
@@ -676,7 +676,9 @@ std::string uncPaths(std::string_view s, int* count, const std::vector<std::stri
         while (nextOwn < own.size() && own[nextOwn].second <= p) ++nextOwn;
         const bool ownText = nextOwn < own.size() && own[nextOwn].first <= p;
         // C:\\Users in JSON text: the drive pass takes it, letter and all.
-        const bool drive = p >= 2 && at(s, p - 1) == ':' && alpha(at(s, p - 2)) && (p == 2 || driveBoundary(at(s, p - 3)) || escapeEndsAt(s, p - 2));
+        // Behind a '/' (/x/C:\\Users) the letter belongs to the path before it, which goes as a whole.
+        const bool drive = p >= 2 && at(s, p - 1) == ':' && alpha(at(s, p - 2)) &&
+                           (p == 2 || (driveBoundary(at(s, p - 3)) && at(s, p - 3) != '/') || escapeEndsAt(s, p - 2));
         std::size_t h = host;
         while (h < s.size() && uncHostClass(at(s, h))) ++h;
         if (ownText || drive || h == host || at(s, h) != '\\') {
@@ -728,22 +730,17 @@ bool escapeEndsAt(std::string_view s, std::size_t i) {
     return i >= 6 && s[i - 6] == '\\' && s[i - 5] == 'u' && fourHex(s, i - 4);
 }
 
-std::size_t replacementStart(std::string_view s, std::size_t from, std::size_t low) {
-    std::size_t start = from;
+EscapedStart escapedStart(std::string_view s, std::size_t from, std::size_t low) {
     // A listed value can begin among the hex digits of \u0001: the whole escape goes.
-    for (std::size_t k = 1; k <= 4 && start == from; ++k)
-        if (from >= low + k + 1 && s[from - k] == 'u' && s[from - k - 1] == '\\' && fourHex(s, from - k + 1)) start = from - k;
-    if (start == from && !(escapeLetter(at(s, from)) || at(s, from) == '/')) return from;
-    while (start > low && s[start - 1] == '\\') --start;
-    return start;
+    for (std::size_t k = 1; k <= 4; ++k)
+        if (from >= low + k + 1 && s[from - k] == 'u' && s[from - k - 1] == '\\' && fourHex(s, from - k + 1)) return {from - k, true};
+    return {from, from > low && s[from - 1] == '\\' && (escapeLetter(at(s, from)) || at(s, from) == '/')};
 }
 
-std::size_t serverNameStart(std::string_view s, std::size_t end, std::size_t low) {
-    std::size_t h = end;
-    while (h > low && uncHostClass(at(s, h - 1))) --h;
-    std::size_t start = h;
-    while (start > low && s[start - 1] == '\\') --start;
-    return h < end && h - start >= 2 ? start : end;
+std::size_t replacementStart(std::string_view s, std::size_t from, std::size_t low) {
+    auto [start, escape] = escapedStart(s, from, low);
+    while (escape && start > low && s[start - 1] == '\\') --start;
+    return start;
 }
 
 std::size_t invisibleAt(std::string_view s, std::size_t i) {
@@ -771,14 +768,10 @@ std::string replaceListed(std::string_view text, const std::vector<std::string>&
         if (p == std::string::npos) continue;
         Out o(s);
         while (p != std::string::npos) {
-            std::size_t from = replacementStart(s, p, o.last), to = p + value.size();
-            if (from < p) {  // MG-5320: in \\server\value\x the backslash goes with the value; the rest of the path goes too
-                const std::size_t server = serverNameStart(s, from, o.last);
-                if (server < from) from = server, to = pathTail(s, to);
-            }
-            o.replaceExactly(from, to, placeholder);
+            const auto [from, escape] = escapedStart(s, p, o.last);  // MG-5320: \\server\value\x stays a path
+            o.replaceExactly(from, p + value.size(), (escape ? "n" : "") + std::string(placeholder));
             if (count) ++*count;
-            p = s.find(value, to);
+            p = s.find(value, p + value.size());
         }
         s = o.finish();
     }
@@ -814,7 +807,8 @@ std::string redactPatterns(std::string_view text, RedactionReport& r, const std:
         t = skAnt(t, &r.secrets, ext);
         {
             const std::string_view v = t;
-            t = boundaryPass(v, keyBoundary, [v, ext](std::size_t k) { return thirdPartyKeyAt(v, k, ext); }, kSecret, &r.secrets);
+            // Directly behind an escape in the second stage only: by then an address or a path joined to the key is gone (MG-5320).
+            t = boundaryPass(v, keyBoundary, [v, ext](std::size_t k) { return thirdPartyKeyAt(v, k, ext); }, kSecret, &r.secrets, ext);
         }
         if (ext) t = gluedKeys(t, &r.secrets);  // MG-1031b: second stage only
         t = bearer(t, &r.secrets, ext);

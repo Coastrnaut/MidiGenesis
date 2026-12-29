@@ -41,8 +41,13 @@ bool escapeEndsAt(std::string_view s, std::size_t i);
 // (\nina), or which begins with '/', takes the backslashes directly before it along, so that no half of an escape stays. Never
 // before `low`.
 std::size_t replacementStart(std::string_view s, std::size_t from, std::size_t low);
-// The start of the server name `\\\\server` that ends directly before `end`, else `end`. Never before `low`.
-std::size_t serverNameStart(std::string_view s, std::size_t end, std::size_t low);
+// The same for a value that is taken out before the path passes run (a track name, a listed secret): the backslashes stay, the word
+// before them stays a word, and the letter of an escape, n, stands before the replacement when `escape` is true: \\server\\n[secret].
+struct EscapedStart {
+    std::size_t from;
+    bool escape;
+};
+EscapedStart escapedStart(std::string_view s, std::size_t from, std::size_t low);
 
 // Key masking of the Claude connection flow (Connect: redactKey) and the credential store's error details
 // (Credential: redactSecrets). Each non-empty value and every registered session secret becomes the marker
