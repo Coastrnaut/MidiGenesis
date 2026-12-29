@@ -138,4 +138,4 @@ leaves now (T011). The test gets a whole session; no code changed. Green at 9b9e
 
 **Known limit**: a song that is damaged already when it is opened is opened read-only, as before this feature.
 
-**Open**: the architecture rule for MG-5309's `compose_record.cpp`, T023 (generated lists, by the lead), the owner's yes to the words of T020.
+**Open**: T023 (generated lists, by the lead), the owner's yes to the words of T020.
