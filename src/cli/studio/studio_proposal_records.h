@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/workspace/storage_budget.h"
 #include "studio_core.h"
 
 namespace mg::studio {
@@ -16,7 +17,7 @@ namespace mg::studio {
 inline constexpr const char* kProposalSchema = "mg.studio.proposal/1";
 inline constexpr const char* kProposalStagedEvent = "studio.proposal.staged";
 inline constexpr const char* kProposalAcceptedEvent = "studio.proposal.accepted";
-inline constexpr const char* kProposalRejectedEvent = "studio.proposal.rejected";
+inline constexpr const char* kProposalRejectedEvent = ws::kStudioProposalRejectedEvent;
 // MG-1260: an accept refused as stale (ws.service.stale) or locked (ws.merge.locked); MG-2169: with --merge-stale any refusal
 // of the merge (also ws.merge.conflicts, ws.proposal.context_stale, ws.proposal.semantic). The proposal stays staged (the
 // state reader ignores this kind); budget show lists the spend of proposals whose latest decision is a refusal.
@@ -46,11 +47,15 @@ struct ProposalRecord {
 
 Json proposalJson(const ProposalRecord& r);
 
-// Appends one proposal event in its own transaction (ids and clock of the invocation). Error: the store's.
+// Appends one proposal event in its own transaction (ids and clock of the invocation). MG-4888: a rejection is stored
+// together with the window's rejection record (candidate.rejected, MG-509), both or neither. Error: the store's.
 Status appendProposalEvent(Invocation& inv, const char* kind, ProposalRecord r);
 
-// Every proposal of the song in staging order with its latest state.
-Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service);
+// Every proposal of the song in staging order with its latest state. MG-4888: the window's rejection (candidate.rejected)
+// rejects a staged proposal too, and candidate.reinstated makes a rejected one staged again; accepted is final.
+// MG-2901: when the song can't say which proposals it holds or which were rejected (a damaged record), they are listed by their own
+// records, and `checked` gets the error.
+Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service, Status* checked = nullptr);
 
 // MG-1260: the proposals whose latest decision event (refused, accepted or rejected, after staging) is a refusal, with
 // the latest refusal code and the number of refusals. `record` is the staged record (budget session and attempts).

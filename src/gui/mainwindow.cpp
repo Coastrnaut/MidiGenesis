@@ -4492,15 +4492,28 @@ bool MainWindow::askToStopRequests() {
 // other AI windows (MG-4260). During a run too: an answer that arrived and could not be stored.
 bool MainWindow::mayLoseSessionAnswer() {
     auto* session = session_ ? session_->service() : nullptr;
-    if (!session || (!session->isRunning() && session->unsavedAnswers() == 0)) return true;
-    if (session->saveUnsavedAnswers()) return true;
-    QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"),
-                    tr("%n change(s) of the composer session's last AI answer could not be saved in the song. If you close the studio now, "
-                       "they are lost.", nullptr, session->unsavedAnswers()), QMessageBox::NoButton, this);
+    if (!session || (!session->isRunning() && session->unsavedAnswers() == 0 && session->unstoredRejections() == 0)) return true;
+    const bool answersSaved = session->saveUnsavedAnswers() || session->unsavedAnswers() == 0;  // an offline session's changes are not asked about
+    const int rejections = session->unstoredRejections();  // MG-2900
+    if (answersSaved && rejections == 0) return true;
+    QStringList lost;
+    if (!answersSaved)
+        lost << tr("%n change(s) of the composer session's last AI answer could not be saved in the song. If you close the studio now, "
+                   "they are lost.", nullptr, session->unsavedAnswers());
+    if (rejections == 1)
+        lost << tr("1 rejection of a change of the composer session could not be saved in the song. If you close the studio now, the change may "
+                   "wait for your approval again.");
+    else if (rejections > 1)
+        lost << tr("%1 rejections of changes of the composer session could not be saved in the song. If you close the studio now, the changes may "
+                   "wait for your approval again.").arg(rejections);
+    QMessageBox box(QMessageBox::Warning, answersSaved ? tr("A rejection isn't saved") : tr("The AI's answer isn't saved"),
+                    lost.join(QStringLiteral("\n\n")), QMessageBox::NoButton, this);
     box.setObjectName("sessionAnswerDropBox");
-    box.setInformativeText(session->isRunning() ? tr("Go back lets the run finish; then you can approve them.")
-                                                : tr("Go back lets you approve them, or save the song and try again."));
-    auto* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
+    box.setInformativeText(answersSaved ? tr("Go back lets you save the song and try again.")
+                           : session->isRunning() ? tr("Go back lets the run finish; then you can approve them.")
+                                                  : tr("Go back lets you approve them, or save the song and try again."));
+    auto* discard = box.addButton(!answersSaved ? tr("Discard the answer")
+                                          : rejections == 1 ? tr("Close without saving it") : tr("Close without saving them"), QMessageBox::DestructiveRole);
     auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
     box.setDefaultButton(back);
     box.setEscapeButton(back);
@@ -4607,7 +4620,8 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         return;
     }
     if (!mayLoseSessionAnswer()) {
-        statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+        const bool rejection = session_->service()->unsavedAnswers() == 0;  // MG-2900: only that waits, also during a run
+        statusBar()->showMessage(rejection ? tr("Not closed: a rejection isn't saved in the song.") : tr("Not closed: an AI answer isn't saved in the song."));
         e->ignore();
         return;
     }

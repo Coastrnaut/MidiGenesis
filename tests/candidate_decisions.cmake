@@ -120,6 +120,29 @@ add_test(NAME backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o COMMAND
 set_tests_properties(backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o PROPERTIES PASS_REGULAR_EXPRESSION "rejected_promotion_check: OK" TIMEOUT 300)
 # end MG-2011
 
+# MG-4888: the rejection records of the window and of `studio proposals reject` (also an older program's alone) refuse a
+# promotion and show in the list of rejected versions; withdrawn, they do not. In memory, offline.
+mg_test_program(mg_core_tests rejected_proposal_records_check core_standalone/rejected_proposal_records_check.cpp)
+target_link_libraries(rejected_proposal_records_check PRIVATE mg_core)
+mg_apply_flags(rejected_proposal_records_check)
+add_test(NAME core.rejected_proposal_records COMMAND mg_core_tests rejected_proposal_records_check)
+set_tests_properties(core.rejected_proposal_records PROPERTIES PASS_REGULAR_EXPRESSION "rejected_proposal_records_check: OK" TIMEOUT 300)
+
+# MG-2900: a rejection from the inbox, Candidate decisions or the command line, also as older programs wrote it, and one from an
+# older composer session, is listed, refused at promotion, restored as the same proposal and then promoted. In memory, offline.
+mg_test_program(mg_core_tests rejection_sources_check core_standalone/rejection_sources_check.cpp)
+target_link_libraries(rejection_sources_check PRIVATE mg_core)
+mg_apply_flags(rejection_sources_check)
+add_test(NAME core.rejection_sources COMMAND mg_core_tests rejection_sources_check)
+set_tests_properties(core.rejection_sources PROPERTIES PASS_REGULAR_EXPRESSION "rejection_sources_check: OK" TIMEOUT 300)
+
+# MG-2901: which drafts the song's versions took, and the waiting rows of a saved session that follow from it. In memory, offline.
+mg_test_program(mg_core_tests decided_drafts_check core_standalone/decided_drafts_check.cpp)
+target_link_libraries(decided_drafts_check PRIVATE mg_core)
+mg_apply_flags(decided_drafts_check)
+add_test(NAME core.decided_drafts COMMAND mg_core_tests decided_drafts_check)
+set_tests_properties(core.decided_drafts PROPERTIES PASS_REGULAR_EXPRESSION "decided_drafts_check: OK" TIMEOUT 300)
+
 # MG-3359 (AC-1): the verse of one candidate and the chorus of another accepted together - one preview equal to an oracle,
 # one version and one approve decision naming both parts; overlap, wrong hash, stale head, too long a record and part counts
 # refused with nothing written; one part = the MG-508 preview; undo restores the exact previous version. In memory.

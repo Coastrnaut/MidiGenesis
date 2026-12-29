@@ -9,21 +9,35 @@
 namespace mg::orch {
 namespace {
 
-Result<CandidateDisposition> foldFor(ws::StoreReader& rd, const ws::RevisionId& candidate) {
-    auto evs = rd.eventsFor(candidate.str());  // oldest first
-    if (!evs.ok()) return evs.error();
+// What the shared reader (ws::rejectionSteps) says about one version.
+CandidateDisposition dispositionOf(const ws::RevisionId& candidate, const std::vector<ws::RejectionStep>& steps) {
     CandidateDisposition d;
     d.candidate = candidate;
-    for (const auto& e : evs.value()) {
-        const bool rej = e.kind == ws::kCandidateRejectedEvent, re = e.kind == ws::kCandidateReinstatedEvent;
-        if (!rej && !re) continue;
-        auto j = Json::parse(e.payload);
-        if (!j.ok() || !j->isObject() || j.value()["schema"].asString() != kRejectionSchema) continue;
-        if (d.candidateHash.empty()) d.candidateHash = j.value()["candidate_hash"].asString();
-        d.history.push_back(RejectionEntry{rej ? "rejected" : "reinstated", e.id, j.value()["actor"].asString(), j.value()["rationale"].asString(), e.createdAt});
-        d.rejected = rej;
+    for (const auto& s : steps) {
+        if (d.candidateHash.empty()) d.candidateHash = s.candidateHash;
+        d.history.push_back(RejectionEntry{s.rejected ? "rejected" : "reinstated", s.event, s.actor, s.reason, s.at});
+        d.rejected = s.rejected;
     }
     return d;
+}
+
+Result<CandidateDisposition> foldFor(ws::StoreReader& rd, const ws::RevisionId& candidate) {
+    auto all = ws::rejectionSteps(rd);
+    if (!all.ok()) return all.error();
+    const auto it = all->find(candidate);
+    return dispositionOf(candidate, it == all->end() ? std::vector<ws::RejectionStep>{} : it->second);
+}
+
+std::string payloadOf(const ws::RevisionId& candidate, const std::string& candidateHash, const std::string& recordHash, const std::string& actor,
+                      const std::string& rationale) {
+    Json p = Json::object();
+    p["schema"] = Json(kRejectionSchema);
+    p["candidate"] = Json(candidate.str());
+    p["candidate_hash"] = Json(candidateHash);
+    if (!recordHash.empty()) p["record"] = Json(recordHash);
+    p["actor"] = Json(actor);
+    p["rationale"] = Json(rationale);
+    return p.dump();
 }
 
 Status checkCaller(ws::WorkspaceService& service, const ws::Actor& caller, const std::string& rationale) {
@@ -46,17 +60,12 @@ Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerat
     // The current disposition is re-read inside the single write transaction.
     auto now = foldFor(*tx.value(), candidate);
     if (!now.ok()) return now.error();
-    if (reject && now->rejected) return Result<CandidateDisposition>::fail("cand.reject.already", "this candidate is already rejected");
+    // MG-2900: known only from the composer session's saved state, it gets its record: the next session replaces that state.
+    if (reject && now->rejected && !now->history.back().event.str().empty()) return Result<CandidateDisposition>::fail("cand.reject.already", "this candidate is already rejected");
     if (!reject && !now->rejected) return Result<CandidateDisposition>::fail("cand.reject.not_rejected", "this candidate is not rejected");
-    Json p = Json::object();
-    p["schema"] = Json(kRejectionSchema);
-    p["candidate"] = Json(candidate.str());
-    p["candidate_hash"] = Json(hash);
-    if (!recordHash.empty()) p["record"] = Json(recordHash);
-    p["actor"] = Json(caller.label());
-    p["rationale"] = Json(rationale);
+    const std::string p = rejectionPayload(candidate, hash, recordHash, caller, rationale);
     const char* kind = reject ? ws::kCandidateRejectedEvent : ws::kCandidateReinstatedEvent;
-    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, candidate.str(), p.dump(), at}); !s.ok()) return s.error();
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, candidate.str(), p, at}); !s.ok()) return s.error();
     if (auto s = tx.value()->commit(); !s.ok()) return s.error();
     tx.value().reset();  // end the write transaction before reading (file stores allow one open transaction per handle)
     auto rd = service.store().read();
@@ -65,6 +74,22 @@ Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerat
 }
 
 }  // namespace
+
+std::string rejectionPayload(const ws::RevisionId& candidate, const std::string& candidateHash, const std::string& recordHash,
+                             const ws::Actor& caller, const std::string& rationale) {
+    return payloadOf(candidate, candidateHash, recordHash, caller.label(), rationale);
+}
+
+Status appendRejection(ws::StoreTransaction& t, ws::IdGenerator& ids, const ws::RevisionId& candidate, const std::string& candidateHash,
+                       const std::string& recordHash, const std::string& actor, const std::string& rationale, ws::UtcTime at) {
+    auto now = foldFor(t, candidate);
+    if (!now.ok()) return now.error();
+    if (now->rejected) return okStatus();
+    auto eid = ids.next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    return t.appendEvent(ws::EventRecord{eid.value(), ws::kCandidateRejectedEvent, candidate.str(),
+                                         payloadOf(candidate, candidateHash, recordHash, actor, rationale), at});
+}
 
 Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const CandidateSelection& selection,
                                              std::string rationale, const ws::Actor& caller, ws::UtcTime at) {
@@ -104,14 +129,8 @@ Status rejectCandidatesAtomically(ws::WorkspaceService& service, ws::IdGenerator
         auto now = foldFor(*tx.value(), t.candidate);
         if (!now.ok()) return now.error();
         if (now->rejected) return Status::fail("cand.reject.already", "candidate " + t.candidate.str() + " is already rejected");
-        Json p = Json::object();
-        p["schema"] = Json(kRejectionSchema);
-        p["candidate"] = Json(t.candidate.str());
-        p["candidate_hash"] = Json(t.candidateHash);
-        if (!t.recordHash.empty()) p["record"] = Json(t.recordHash);
-        p["actor"] = Json(caller.label());
-        p["rationale"] = Json(rationale);
-        if (auto s = tx.value()->appendEvent(ws::EventRecord{eids[i], ws::kCandidateRejectedEvent, t.candidate.str(), p.dump(), at}); !s.ok())
+        const std::string p = rejectionPayload(t.candidate, t.candidateHash, t.recordHash, caller, rationale);
+        if (auto s = tx.value()->appendEvent(ws::EventRecord{eids[i], ws::kCandidateRejectedEvent, t.candidate.str(), p, at}); !s.ok())
             return s;
     }
     return tx.value()->commit();
@@ -134,14 +153,11 @@ Result<CandidateDisposition> candidateDisposition(ws::WorkspaceService& service,
 Result<std::vector<CandidateDisposition>> rejectedCandidates(ws::WorkspaceService& service) {
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
-    auto ids = ws::currentlyRejectedCandidates(*rd.value());
-    if (!ids.ok()) return ids.error();
+    auto all = ws::rejectionSteps(*rd.value());
+    if (!all.ok()) return all.error();
     std::vector<CandidateDisposition> out;
-    for (const auto& id : ids.value()) {
-        auto d = foldFor(*rd.value(), id);
-        if (!d.ok()) return d.error();
-        out.push_back(std::move(d).take());
-    }
+    for (const auto& [id, steps] : all.value())
+        if (steps.back().rejected) out.push_back(dispositionOf(id, steps));
     std::sort(out.begin(), out.end(), [](const CandidateDisposition& a, const CandidateDisposition& b) {
         return a.history.back().at.ms > b.history.back().at.ms;
     });
