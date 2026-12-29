@@ -3,6 +3,7 @@
 AC-1 parts per candidate and one scorer start; AC-2 byte identity with suggest, studio chart analyze and single
 acceptance; AC-3 guard-first refusal by RG7; AC-4 timing of 50 candidates (printed)."""
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -96,6 +97,19 @@ with tempfile.TemporaryDirectory() as tmp:
     up = v["candidates"][2]
     assert up["guards"]["RG7"]["verdict"] == "fail" and up["refused_by"] == "RG7", up["guards"]
     assert v["analyze_starts"] == len(cands), v["analyze_starts"]   # O once (shared), then each distinct candidate MIDI
+
+    # MG-4755: older files are replaced by whole new ones, never emptied first: a second name of each keeps the older bytes.
+    (tmp/"made").mkdir()
+    olds = {tmp/"old_report": tmp/"r.json", tmp/"old_midi": tmp/"made/tempo.mid"}
+    for old, name in olds.items():
+        old.write_bytes(b"older")
+        os.link(old, name)
+    made = dict(batch, candidates=[dict(id="tempo", source=cands["tempo"]["source"])])
+    (tmp/"made.json").write_text(json.dumps(made), encoding="utf-8")
+    subprocess.check_call([cli, "suggest", "--score-batch", tmp/"made.json", "--midi-dir", tmp/"made", "--out", tmp/"r.json"],
+                          stdout=subprocess.DEVNULL)
+    assert all(old.read_bytes() == b"older" for old in olds), "an older file was emptied and written into"
+    assert (tmp/"made/tempo.mid").read_bytes()[:4] == b"MThd" and json.loads((tmp/"r.json").read_bytes())["counts"]["scored"] == 1
 
     # AC-2: byte identity with the single commands.
     subprocess.check_call([cli, "suggest", "--score-batch", tmp/"b.json", "--out", tmp/"r.json", "--json"],

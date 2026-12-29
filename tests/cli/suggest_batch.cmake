@@ -46,6 +46,18 @@ run(0 suggest --batch "${DIR}/lists/titles.csv" --require-above 0.90 --out "${DI
 file(SHA256 "${DIR}/one.json" first)
 file(SHA256 "${DIR}/two.json" second)
 expect("${first}" "${second}" "rerun bytes")
+# MG-4755: an older report is replaced by a whole new one, never emptied first: a second name of it keeps the older bytes.
+file(WRITE "${DIR}/older.json" "an older report")
+file(CREATE_LINK "${DIR}/older.json" "${DIR}/again.json" RESULT _linked)
+if(_linked STREQUAL "0")
+    run(0 suggest --batch "${DIR}/lists/titles.csv" --require-above 0.90 --out "${DIR}/again.json")
+    file(SHA256 "${DIR}/again.json" _again)
+    expect("${_again}" "${first}" "the report over an older one")
+    file(READ "${DIR}/older.json" _older)
+    expect("${_older}" "an older report" "the older report under its second name")
+else()
+    message(STATUS "hard link case skipped: ${_linked}")
+endif()
 file(READ "${DIR}/one.json" batch)
 
 # Rows are in id order.
