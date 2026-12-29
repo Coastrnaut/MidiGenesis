@@ -875,7 +875,10 @@ bool ProofEPanel::confirmSend() {
             setStatus(tr("AI brief received and checked against the profile. Edit any field, then Write."));
             ok = true;
         } else {
-            const QString what = replies_.empty() ? tr("The AI brief did not arrive (%1): %2. It is not resent.") : tr("The AI brief was not used (%1): %2. It is not resent.");
+            // A30: the words of a cancelled send already say that it is never sent again
+            const bool saidAlready = b.error().code == "proof_e.send_cancelled";
+            const QString what = (replies_.empty() ? tr("The AI brief did not arrive (%1): %2.") : tr("The AI brief was not used (%1): %2.")) +
+                                 (saidAlready ? QString() : QLatin1Char(' ') + tr("It is not resent."));
             const QString stopped = stoppedWords(b.error());
             noteUnusedReplies(stopped.isEmpty() ? what.arg(q(b.error().code), q(b.error().message)) : stopped);
         }

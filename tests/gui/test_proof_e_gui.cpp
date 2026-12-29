@@ -763,6 +763,8 @@ private slots:
                 else QVERIFY(panel.prepareAiBrief());
                 QVERIFY(!panel.confirmSend());
                 QVERIFY2(panel.statusText().contains(cancelled ? "proof_e.send_cancelled" : "proof_e.send_failed"), qPrintable(panel.statusText()));
+                // A30: a cancelled brief says once that it is never sent again
+                if (cancelled && !write) QVERIFY2(!panel.statusText().contains("It is not resent"), qPrintable(panel.statusText()));
                 QVERIFY2(panel.statusText().endsWith(' ' + savedIn(t->file(1))), qPrintable(panel.statusText()));
                 QVERIFY(!panel.replyFolderButton()->isHidden());
                 QCOMPARE(t->calls, 1);
