@@ -1381,7 +1381,7 @@ std::optional<std::int64_t> earliestRunningStart(const fs::path& folder, std::ve
             continue;
         }
         if (probe.createFailed()) return std::nullopt;
-        earliest = std::min(earliest, std::stoll(start));
+        earliest = std::min<std::int64_t>(earliest, std::stoll(start));
     }
     if (ec) return std::nullopt;
     return earliest;
