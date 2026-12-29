@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-1373 amendment 002: the user's path of a paid song whose runner ended after the reply was stored. A mock run of two songs; then
 # song 1's record is set back to what the runner leaves when it ends before the last write (state sending). factory rerun names the
-# stored reply and sends nothing, also the second time; factory status says replied; --pay-again sends it once more. The mock route
+# stored reply and sends nothing, also the second time; before that, factory post names this way on; factory status says replied; --pay-again sends it once more. The mock route
 # only; no program is started, nothing is sent.
 file(REMOVE_RECURSE "${DIR}")
 file(MAKE_DIRECTORY "${DIR}")
@@ -28,9 +28,22 @@ foreach(key class code reply_sha256 ended_at ended_at_utc)
 endforeach()
 file(WRITE "${first}/record.json" "${record}")
 
+run(5 factory post "${first}/reply.txt" --dialect funk --song "${DIR}/song")
+if(NOT err MATCHES "the attempt did not end" OR NOT err MATCHES "factory rerun --cell 1. first looks for a stored answer and sends nothing if there is one")
+    message(FATAL_ERROR "factory post of a song that did not end: ${err}")
+endif()
+file(REMOVE_RECURSE "${DIR}/lost")
+file(COPY "${DIR}/run" DESTINATION "${DIR}/lost")
+file(APPEND "${DIR}/lost/run/cells/001/attempt-1/reply.txt" "x")  # not the stored answer any more: a rerun would pay, so nothing is promised
+run(5 factory post "${DIR}/lost/run/cells/001/attempt-1/reply.txt" --dialect funk --song "${DIR}/song")
+if(NOT err MATCHES "the attempt did not end" OR err MATCHES "factory rerun")
+    message(FATAL_ERROR "factory post of a song without a stored answer: ${err}")
+endif()
+
 foreach(turn first second)
     run(2 factory rerun ${files} --cell 1)
-    if(NOT err MATCHES "factory.reply_stored" OR NOT err MATCHES "reply.txt" OR NOT err MATCHES "othing was sent" OR NOT err MATCHES "--pay-again")
+    if(NOT err MATCHES "factory.reply_stored" OR NOT err MATCHES "reply.txt" OR NOT err MATCHES "othing was sent" OR
+       NOT err MATCHES "To send the song again and pay again, add --pay-again" OR err MATCHES "run ended before")
         message(FATAL_ERROR "the ${turn} rerun: ${err}")
     endif()
     if(EXISTS "${DIR}/run/cells/001/attempt-2")

@@ -333,7 +333,8 @@ void part1b(const fs::path& root, const Arm& arm) {
     for (const char* turn : {"the first rerun after the crash", "the same command once more"}) {
         auto r = f.go(arm, 2, rerun);
         check(!r.ok() && r.error().code == "factory.reply_stored" && r.error().message.find("reply.txt") != std::string::npos &&
-                  r.error().message.find("othing was sent") != std::string::npos && f.planted.sends == 1 && !fs::exists(f.attempt(1, 2)),
+                  r.error().message.find("othing was sent") != std::string::npos && r.error().message.find("rerun") == std::string::npos &&
+                  r.error().message.find("run ended") == std::string::npos && f.planted.sends == 1 && !fs::exists(f.attempt(1, 2)),
               std::string("rerun: ") + turn + " names the stored reply and sends nothing: " + (r.ok() ? r.value().state : r.error().code + " " + r.error().message));
         check(cellStates(f.run).value()[0].state == "replied", std::string("rerun: ") + turn + " leaves the song replied");
     }

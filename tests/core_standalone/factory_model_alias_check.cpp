@@ -524,7 +524,8 @@ MG_TEST_MAIN(factory_model_alias_check) {
         if (kind == "wrong") writeFile(file, "[]");
         if (kind == "folder") writeFile(file / "in-the-way", "x");
         auto stopped = r.go(arm, pool(3));
-        check(stops(stopped, kModelRecordUnreadableCode) && names(stopped.value().message, kModelResolvedFile) && r.planted.sends == 2,
+        check(stops(stopped, kModelRecordUnreadableCode) && names(stopped.value().message, kModelResolvedFile) && r.planted.sends == 2 &&
+                  names(stopped.value().message, "a damaged file is kept under another name. If a folder has this name, move it away first"),
               kind + ": the run stops, names the file and sends nothing");
         auto rerun = r.go(arm, pool(3), false, 1);
         check(stops(rerun, kModelRecordUnreadableCode) && r.planted.sends == 2, kind + ": a rerun sends nothing either");
@@ -541,6 +542,36 @@ MG_TEST_MAIN(factory_model_alias_check) {
         if (kind == "cut") check(readFile(r.run / (std::string(kModelResolvedFile) + ".unreadable-1")) == "{\"schema\":\"mg.fac", "the damaged file is kept");
         auto on = r.go(arm, pool(3));
         check(on.ok() && on.value().state == "done" && r.planted.sends == 3 && r.planted.sendsPerCell[3] == 1, kind + ": then song 3 is sent, once");
+    }
+
+    // --- outside reading W2: the consent is stored, and then the damaged file can't be kept or made again. The words say what stands.
+    for (const std::string& kind : std::vector<std::string>{"decision", "folder"}) {
+        Runner r;
+        const Arm arm = cliArm(root, "opus");
+        const std::string sha = waitForPerson(r, root / ("half_" + kind), arm);
+        const fs::path file = r.run / kModelResolvedFile;
+        fs::remove(file);
+        if (kind == "decision") {
+            writeFile(file, "[]");
+            writeFile(guard::decisionsFile(file) / "in-the-way", "x");
+        } else {
+            writeFile(file / "in-the-way", "x");
+        }
+        const Status half = writeConsent(r.run, sha, r.clock, kTestProgramSha256);
+        const std::string said = half.ok() ? std::string() : half.error().message;
+#ifndef _WIN32
+        if (kind == "folder" && half.ok()) continue;  // here a folder can be kept under another name as well
+#endif
+        check(!half.ok() && names(said, "your approval is stored") && names(said, kModelResolvedFile) && names(said, "approve again") &&
+                  !names(said, "nothing was changed"),
+              kind + ": the consent says that the approval is stored and what is missing: " + said);
+        check(readJson(r.run / "consent.json")["model_boundaries_accepted"].size() == 1, kind + ": the approval is stored");
+        check(stops(r.go(arm, pool(3)), kModelRecordUnreadableCode) && r.planted.sends == 2, kind + ": nothing is sent while the record can't be read");
+        fs::remove_all(kind == "decision" ? guard::decisionsFile(file) : file);
+        r.clock += 5;
+        check(writeConsent(r.run, sha, r.clock, kTestProgramSha256).ok() && modelRecordProblem(r.run).empty(), kind + ": the next approval makes the record");
+        auto on = r.go(arm, pool(3));
+        check(on.ok() && on.value().state == "done" && r.planted.sends == 3, kind + ": then song 3 is sent, once");
     }
 
     // --- X-5: the record can't be written while songs are made: the run stops after the song under way
