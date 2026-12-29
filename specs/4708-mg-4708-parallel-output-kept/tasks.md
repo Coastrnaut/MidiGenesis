@@ -16,7 +16,7 @@ contracts/batch-report.md, quickstart.md)
 
 ## Phase 5: Planted faults and polish
 
-- [ ] T014 Targeted tests per cycle-time rule 2: the four tests above, `ctest -R "^core\.(parallel|full_song|concurrent|provider_budget|batch_campaign)"`, and `ctest --preset agent-ninja-product` because tests/ changed — Lead 2026-12-25: the agent skips `agent-ninja-product`; the joiner's check and the batch gate run the product guards. The box stays open until the gate log exists.
+- [x] T014 (`closeout/box-verdicts-g14.md`, outside reader at b8af58b861; the four tests and every `^core\.(parallel|full_song|concurrent|provider_budget|batch_campaign)` test green in gate 14, MG-1807 run 20261228T230637Z, test-product.log sha256 a774eb993d, 5439 passed) Targeted tests per cycle-time rule 2: the four tests above, `ctest -R "^core\.(parallel|full_song|concurrent|provider_budget|batch_campaign)"`, and `ctest --preset agent-ninja-product` because tests/ changed — Lead 2026-12-25: the agent skips `agent-ninja-product`; the joiner's check and the batch gate run the product guards. The box stays open until the gate log exists.
 
 ## Dependencies
 
