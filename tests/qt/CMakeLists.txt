@@ -1100,7 +1100,7 @@ if(MIDIGENESIS_BUILD_QT)
                              closedPanelNotYetDeletedLetsGo stoodInSentenceNeverShownOrSent
                              shellCreateKeepsNewSongOffer shellCreateKeepsSongOffer
                              storingMarkSongsFolderUnreadable storingMarkDamagedSong storingMarkLeavesSongsAlone
-                             newSongCancelDiscards)
+                             newSongCancelDiscards newSongOlderMarkStoredAgain)
         add_test(NAME backlog.mg_5284.window_${_mg5284} COMMAND mg_studio_tests test_mg5284_answers_offered_again ${_mg5284})
         set_tests_properties(backlog.mg_5284.window_${_mg5284} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

@@ -1495,6 +1495,28 @@ private slots:
         win.reject();
         w.close();
     }
+
+    // Reader's finding 5: an earlier store stopped after "being stored in <id>" and that song isn't there (every place read). The
+    // answer is offered; applied and stored now, the mark names the new song, though the window holds this answer taken meanwhile.
+    void newSongOlderMarkStoredAgain() {
+        QTemporaryDir d, songs;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        QVERIFY(ar::markSongStoring(pathOf(api), key, kGhostSong).ok());
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = songs.path()] { return folder; }, &w);
+        QVERIFY2(win.panel()->answerBox()->hasAnswer() && win.panel()->preview()->applyEnabled(), qPrintable(win.statusText()));
+        QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+        QVERIFY2(w.document()->workspaceService(), qPrintable(win.statusText()));
+        const std::string songId = w.document()->workspaceService()->info().id.str();
+        QCOMPARE(readFile(pathOf(api) / "projects" / key / "song-stored"), std::string("stored in ") + songId + "\n");
+        QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.used.txt") && !anyTaken(repliesOf(api, key)));
+        QCOMPARE(waysOfKey(api, key, "api-call-1"), std::vector<std::string>{"in_song"});
+        QCOMPARE(studio.p->calls(), 0);
+        w.close();
+    }
 };
 
 MG_QTEST_MAIN(test_mg5284_answers_offered_again, TestMg5284AnswersOfferedAgain)
