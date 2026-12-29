@@ -193,6 +193,7 @@ void ConnectClaudeDialog::startConnect() {
     auto models = models_;
     auto commit = commit_;
     auto cancel = cancel_;
+    commit_->noteYes();  // MG-5303: a withdrawal from now on wins over this press
     const std::string pin = commit_->pinnedModel();  // read on this (window) thread; empty = newest Opus
     // Pressing Connect with the statement shown is the consent (consentAccepted = true).
     watcher_.setFuture(QtConcurrent::run([models, commit, cancel, key, pin]() {
@@ -226,6 +227,7 @@ void ConnectClaudeDialog::onChecked() {
 
 void ConnectClaudeDialog::acceptOffered() {
     if (busy_ || pending_.error.kind != mg::ai::ConnectErrorKind::NoOpus) return;
+    commit_->noteYes();  // MG-5303: this press is a yes of its own
     mg::ai::ClaudeConnector c(*models_, *commit_);
     const auto r = c.commit(key_->text().toStdString(), pending_, true);
     pending_ = {};

@@ -446,6 +446,18 @@ int noWithdrawalIsLost(const std::string& self, const fs::path& work) {
         EXPECT(p.file.recordProvider(kProvider, kDest, kModel, "studio", at("2026-01-02T00:00:00.000Z")).ok() && providerCounts(p.file), "a new yes counts");
         EXPECT(!p.verbs.sends(), "a new yes for one way is no yes for another");
         EXPECT(p.verbs.route->grantConsent(kSong).ok() && p.verbs.sends(), "each way has its own new yes");
+        // MG-5303: the yes was given, and before it is written the person withdraws; that can't be stored either. The withdrawal is
+        // the later word, so writing the yes doesn't end it. Planted fault: 5303-yes-without-its-order.
+        bool notStored = false, renewed = false;
+        const auto written = p.file.update([&](ConsentSnapshot& s) {
+            notStored = !p.file.withdrawals().withdraw(Withdrawal::of(kProvider, kDest, kModel, "studio")).ok();
+            for (auto& g : s.grants)
+                if (g.kind == "provider") g.after = kAfterAtStoring, renewed = true;
+            return okStatus();
+        });
+        EXPECT(written.ok() && notStored && renewed && entriesOf(p.store).empty(), "the yes is written after a withdrawal that holds in this program only");
+        EXPECT(!providerCounts(p.file), "a yes from before that withdrawal does not count");
+        EXPECT(p.file.recordProvider(kProvider, kDest, kModel, "studio", at("2026-01-03T00:00:00.000Z")).ok() && providerCounts(p.file), "the next yes counts");
         p.file.withdrawals().setTestSwitches({});
     }
     return g_failures;

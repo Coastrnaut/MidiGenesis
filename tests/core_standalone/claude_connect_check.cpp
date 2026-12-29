@@ -5,6 +5,7 @@
 #include "mg_test_main.h"
 #include <cstdio>
 #include <deque>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -43,8 +44,10 @@ struct MockModels : ClaudeModelsPort {  // scripted MOCK transport
     std::deque<ModelsPageResponse> script;
     std::vector<std::string> afterIds;
     std::vector<std::string> keysSeen;
+    std::function<void()> onFetch;
     ModelsPageResponse fetchPage(const std::string& key, const std::string& afterId, const std::atomic<bool>&) override {
         afterIds.push_back(afterId);
+        if (onFetch) onFetch();
         keysSeen.push_back(key);
         if (script.empty()) return {makeFailure(FailureKind::Network, "mock.empty", "no scripted reply"), {}};
         auto r = script.front();
@@ -58,9 +61,14 @@ ModelsPageResponse okBody(std::string body) { return {ProviderFailure{}, std::mo
 struct RecordingCommit : ClaudeConnectCommitPort {
     std::vector<std::string> calls;
     std::string failAt;
+    std::string failCode = "store.failed", failText = "simulated write failure";
+    int yeses = 0;  // MG-5303
+    Status look = okStatus();
+    void noteYes() override { ++yeses; }
+    Status yesStands(const ListedClaudeModel&) override { return look; }
     Status step(const std::string& name) {
         calls.push_back(name);
-        if (name == failAt) return Status::fail("store.failed", "simulated write failure");
+        if (name == failAt) return Status::fail(failCode, failText);
         return okStatus();
     }
     Status storeKey(const std::string&) override { return step("key"); }
@@ -256,6 +264,43 @@ MG_TEST_MAIN(claude_connect_check) {
         auto r = conn.connect(kFakeKey, true, noCancel);
         check(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed, "store failed");
         check(!c.calls.empty() && c.calls.back() == "rollback", "rollback after failed step");
+    }
+    // MG-5303: the yes is noted before the first page is asked, and only with the person's consent. A withdrawal found before the
+    // key is stored stops everything; one found with the permission is rolled back. Every other fault keeps its words.
+    {
+        const auto run = [&](RecordingCommit& c, int& yesesAtFirstPage) {
+            MockModels m;
+            m.script = {okBody(kTwoOpusPage1), okBody(kTwoOpusPage2)};
+            yesesAtFirstPage = -1;
+            m.onFetch = [&] {
+                if (yesesAtFirstPage < 0) yesesAtFirstPage = c.yeses;
+            };
+            ClaudeConnector conn(m, c);
+            return conn.connect(kFakeKey, true, noCancel);
+        };
+        const std::string said = "Connecting was cancelled. Nothing was stored. (the consent was withdrawn)";
+        int first = 0;
+        RecordingCommit good;
+        check(run(good, first).connected && first == 1 && good.yeses == 1, "the yes is noted once, before the first page");
+        RecordingCommit never;
+        MockModels none;
+        ClaudeConnector conn(none, never);
+        check(conn.connect(kFakeKey, false, noCancel).error.kind == ConnectErrorKind::ConsentMissing && never.yeses == 0, "without consent there is no yes");
+        RecordingCommit early;
+        early.look = Status::fail("connect.consent_withdrawn", "the consent was withdrawn");
+        auto r = run(early, first);
+        check(!r.connected && r.error.kind == ConnectErrorKind::Cancelled && r.statusText == said && early.calls.empty(), ("withdrawn before the key: " + r.statusText).c_str());
+        RecordingCommit late;
+        late.failAt = "consent:claude-opus-new";
+        late.failCode = "connect.consent_withdrawn";
+        late.failText = "the consent was withdrawn";
+        r = run(late, first);
+        check(!r.connected && r.error.kind == ConnectErrorKind::Cancelled && r.statusText == said && late.calls.back() == "rollback", ("withdrawn at the permission: " + r.statusText).c_str());
+        RecordingCommit doubt;
+        doubt.look = Status::fail("ws.consent.withdrawals_unreadable", "simulated");
+        r = run(doubt, first);
+        check(!r.connected && r.error.kind == ConnectErrorKind::StoreFailed && doubt.calls.empty() && r.statusText.find("(ws.consent.withdrawals_unreadable: simulated)") != std::string::npos,
+              ("in doubt: " + r.statusText).c_str());
     }
     // A commit of a failed outcome does nothing.
     {
