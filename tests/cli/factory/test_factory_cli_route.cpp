@@ -1401,7 +1401,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             o.runDir = std::filesystem::path(runNoLog.toStdWString());
             const auto stopped = fac::runFactory(arm.value(), threeSongs.value(), "pool-sha",
                                                  [&](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
-                                                     return std::move(noLogRoute);  // asked once per run
+                                                     // no login here, so neither an approval nor a usage reading is asked for, as above
+                                                     return std::unique_ptr<fac::Route>(new LateRoute(*noLogRoute, [] {}));
                                                  }, o);
             const QJsonObject first = record(runNoLog, 1, 1);
             const std::string noLogShown = QJsonDocument(first).toJson().left(1500).toStdString();

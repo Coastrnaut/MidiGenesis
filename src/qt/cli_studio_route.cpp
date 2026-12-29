@@ -2704,12 +2704,10 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 settleUnstored(sharePath, unstoredSeen, e.empty() ? ai::SharedUsage::Refused{} : m.refused);
                 // A newer reading written by another lane during this read (a rejection, say) and extra usage recorded
                 // meanwhile bind this lane too: it sends only on what the file now says.
-                const bool ownRejected = r.value().weeklyRejected || r.value().fiveHourRejected;
-                if (m.reading && (m.reading->readAt > r.value().readAt ||
-                                  (!ownRejected && (m.reading->weeklyRejected || m.reading->fiveHourRejected)))) {
-                    UsageReading newer = *m.reading;
-                    newer.shared = true;
-                    r = newer;
+                // MG-4573: but a newer event without a five-hour figure never hides the one of this lane's report.
+                if (m.reading) {
+                    const UsageReading bound = ai::ownReportBeside(r.value(), *m.reading);
+                    r = bound;
                 }
                 if (m.extraUsageAt > 0) {
                     UsageReading u = r.value();

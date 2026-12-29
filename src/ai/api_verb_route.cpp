@@ -467,7 +467,12 @@ std::string projectKey(const std::string& projectId) { return sha256Hex(projectI
 
 std::string limitLockName(const fs::path& folder) {
     std::error_code ec;
-    std::string name = fs::absolute(folder, ec).lexically_normal().generic_string();
+    fs::path full = fs::absolute(folder, ec).lexically_normal();
+    // Short names (C:/Users/RUNNER~1) written in full and links followed, as far as the folder exists: two studios that name one
+    // song folder differently still share one cost limit lock (short-paths audit).
+    std::error_code real;
+    if (const fs::path onDisk = fs::weakly_canonical(full, real); !real && !onDisk.empty()) full = onDisk.lexically_normal();
+    std::string name = pathToGenericUtf8(full);  // UTF-8: a name the code page cannot write is no error
     for (char& c : name)  // RECHECK c 12: one lock for two spellings of one folder, as recordLockName
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     return "mg-claude-api-limit-" + sha256Hex(name).substr(0, 16);
