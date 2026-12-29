@@ -1357,7 +1357,7 @@ signatures and binary bytes are refused (`privacy.raw_media`) before anything is
 
 **Response isolation (MG-489).** Everything a model returns is untrusted data. A layer of every provider chain, just inside
 the two record layers (MG-4612), checks each response before any musical code sees it, and denies it with a typed,
-non-retryable failure. The records keep the denial (its code, usage, model and request id) but none of its words:
+non-retryable failure. The records of the song keep the denial (its code, usage, model and request id) but none of its words:
 
 | Code | When |
 |---|---|
@@ -1368,7 +1368,9 @@ non-retryable failure. The records keep the denial (its code, usage, model and r
 | `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
 | `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
 
-A denied response's content is not used, sent on or recorded. In the AI panel you still see it as plain text, because you paid for it. Its reported usage stays in the budget, because the call happened. The
+A denied response's content is not used or sent on. In the AI panel you still see it as plain text, because you paid for it. An answer
+of the Claude API is also kept as a file in the folder `claude-api`, like every paid answer of that route; a denied answer of Claude
+Code is in no file, so its words are gone when you close the panel. Its reported usage stays in the budget, because the call happened. The
 message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
 4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
 can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and

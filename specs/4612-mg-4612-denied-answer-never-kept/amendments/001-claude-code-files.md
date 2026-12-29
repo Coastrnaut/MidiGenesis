@@ -20,10 +20,16 @@ wrote the raw stream (`replies/call-N.stream.jsonl`, MG-4067), so every word of 
 
 The SHA-256 is in the call record of the data folder only. FR-003 is unchanged: the audit row of the song still has no hash of a denied answer.
 
+## The Claude API route is different (ruling 523)
+
+FR-012 holds for the Claude Code route only. The Claude API route stores every paid answer before anything else is done with it (MG-5231),
+also one that a check denied: its words are in `claude-api/projects/<song>/replies/api-call-N.txt`. Both rules stay. The song's records hold
+no word of a denied answer on either route (FR-001 to FR-003). docs/guides/ai-composer.md names both.
+
 ## FR-008 was not met
 
 FR-008 says that a request refused before it is sent keeps no transcript, in the chain or in the song. The code kept one with the request in
-it, and the test allowed it; T006 was ticked all the same. The repair (bdb177088d, d8ecf7b93a) had not been joined either.
+it, and the test allowed it; T006 was ticked all the same and is open again until the two tests of A004 have run green. The repair (bdb177088d, d8ecf7b93a) had not been joined either.
 
 ## Open
 
@@ -39,4 +45,5 @@ it, and the test allowed it; T006 was ticked all the same. The repair (bdb177088
   `test_mg4207_session_record` refusedBeforeSendKeepsNoSongTranscript (FR-008)
 - [ ] A005 The studio's own song hook keeps no word of a denied answer: `test_mg4207_session_record` deniedAnswerKeepsNoSongText, five codes
   (closes T004 when it has run)
+- [ ] A007 docs/guides/ai-composer.md names both routes (ruling 523)
 - [ ] A006 docs/guides/privacy-security.md names what is kept of a denied answer (FR-012)
