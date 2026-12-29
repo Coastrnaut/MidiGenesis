@@ -55,6 +55,7 @@ private slots:
     void oneFailingRejectionStopsNoOther();
     void aLateRetryKeepsTheRestore();
     void oneReadForEachSave();
+    void startStoresItFirst();
     void storedOnItsOwnBranch();
 };
 
@@ -258,8 +259,9 @@ void TestMg2900RestoreEveryRejection::oneFailingRejectionStopsNoOther() {
     QVERIFY(hasOwnRecord(doc, versions[1]));
     QCOMPARE(svc.unstoredRejections(), 1);
     QVERIFY(other.run("DROP TRIGGER mg2900"));
-    QVERIFY(svc.persist().ok());
+    QVERIFY(svc.saveUnsavedAnswers());
     QVERIFY(hasOwnRecord(doc, versions[0]));
+    QVERIFY2(svc.statusText().contains(QStringLiteral("The rejection that could not be saved before is saved in the song now.")), qPrintable(svc.statusText()));
 }
 
 // The person restored the change before the song took the record of its rejection: the restoration is the newer decision.
@@ -279,10 +281,34 @@ void TestMg2900RestoreEveryRejection::aLateRetryKeepsTheRestore() {
     restoreInPanel(doc, v);
     if (QTest::currentTestFailed()) return;
     QVERIFY(other.run("DROP TRIGGER mg2900"));
-    QVERIFY(svc.persist().ok());
+    QVERIFY(svc.saveUnsavedAnswers());
     QCOMPARE(svc.unstoredRejections(), 0);
+    QVERIFY2(!svc.statusText().contains(QStringLiteral("saved in the song now")) && svc.statusText().contains(QStringLiteral("no longer applies")),
+             qPrintable(svc.statusText()));
     QVERIFY(!hasOwnRecord(doc, v));
     QCOMPARE(promotion(doc, v), std::string());
+}
+
+// The next session begins with one more try, before it replaces the state that names the rejection.
+void TestMg2900RestoreEveryRejection::startStoresItFirst() {
+    QTemporaryDir dir;
+    const auto model = std::make_shared<Counting>();
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    run(svc, model);
+    if (QTest::currentTestFailed()) return;
+    const int row = waiting(svc).front();
+    const Version v = versionOf(doc, svc.proposalRows()[static_cast<std::size_t>(row)].id.toStdString());
+    SongFile other(dir.path());
+    QVERIFY(other.run("CREATE TRIGGER mg2900 BEFORE INSERT ON events WHEN NEW.kind = 'candidate.rejected' BEGIN SELECT RAISE(ABORT, 'full'); END"));
+    QVERIFY(svc.rejectRow(row));
+    QCOMPARE(svc.unstoredRejections(), 1);
+    QVERIFY(other.run("DROP TRIGGER mg2900"));
+    QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), {}), qPrintable(svc.statusText()));  // offline
+    QCOMPARE(svc.unstoredRejections(), 0);
+    waitIdle(svc);
+    QVERIFY(hasOwnRecord(doc, v));
 }
 
 // The decisions of the whole song are read once for a save, however many changes wait, and not at all while nothing new is in the song.

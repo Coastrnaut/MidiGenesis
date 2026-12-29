@@ -489,8 +489,9 @@ void TestMg2901ApprovalKnownAfterStop::oneDamagedRecordKeepsTheList() {
     }
     const Out accept = runWs({"studio", "proposals", "accept", p.id, "--base", p.head, "--project", p.dir, "--json"});
     QVERIFY2(accept.code != 0 && (accept.out + accept.err).find("ws.decided.damaged") != std::string::npos, (accept.out + accept.err).c_str());
-    QVERIFY2(runWs({"studio", "proposals", "reject", p.id, "--project", p.dir, "--json"}).code == 0, "the proposal can't be decided");
-    QCOMPARE(p.listed()["state"].asString(), std::string("rejected"));
+    const Out reject = runWs({"studio", "proposals", "reject", p.id, "--project", p.dir, "--json"});
+    QVERIFY2(reject.code != 0 && (reject.out + reject.err).find("ws.decided.damaged") != std::string::npos, (reject.out + reject.err).c_str());
+    QCOMPARE(p.listed()["state"].asString(), std::string("staged"));
 }
 
 MG_QTEST_MAIN(test_mg2901_approval_known_after_stop, TestMg2901ApprovalKnownAfterStop)

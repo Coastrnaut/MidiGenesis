@@ -249,6 +249,7 @@ private slots:
     void decidedPlanIsNotUnsaved();
     void startKeepsTheAnswer();
     void otherSongKeepsItsOwn();
+    void unstoredRejectionAsks_data();
     void unstoredRejectionAsks();
     void unstoredRejectionSaidAfterLeaving();
 };
@@ -693,10 +694,12 @@ void TestUnsavedAnswerKept::startKeepsTheAnswer() {
 }
 
 // A finished run whose changes are saved and wait.
-void answerSaved(Studio& st) {
+void answerSaved(Studio& st, bool offline = false) {
     auto model = std::make_shared<StandIn>();
     model->release = true;
-    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    auto params = toolsOff();
+    params.useProvider = !offline;
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), params, model), qPrintable(st.shown()));
     waitIdle(st.session());
     QVERIFY(st.session().persist().ok());
     QVERIFY(waiting(st.session()) >= 1);
@@ -709,13 +712,19 @@ int firstWaiting(ComposerSessionService& s) {
 }
 
 // MG-2900: the song was held by another program when the person rejected a change, so the rejection is only in this window.
+void TestUnsavedAnswerKept::unstoredRejectionAsks_data() {
+    QTest::addColumn<bool>("offline");
+    QTest::newRow("a model's changes") << false;
+    QTest::newRow("offline changes") << true;
+}
 void TestUnsavedAnswerKept::unstoredRejectionAsks() {
+    QFETCH(bool, offline);
     QTemporaryDir dir;
     const QString song = dir.filePath("song.mgworkspace");
     int open = 0;
     {
         Studio st(song);
-        answerSaved(st);
+        answerSaved(st, offline);
         if (QTest::currentTestFailed()) return;
         open = waiting(st.session());
         auto lock = std::make_unique<SongLock>(song);
@@ -727,6 +736,7 @@ void TestUnsavedAnswerKept::unstoredRejectionAsks() {
         QCOMPARE(ask.texts.size(), 1);
         QVERIFY2(ask.texts[0].contains(QStringLiteral("1 rejection of a change of the composer session could not be saved in the song.")), qPrintable(ask.texts[0]));
         QCOMPARE(ask.defaults, QStringList{QStringLiteral("Go back")});
+        if (offline) QVERIFY2(!ask.texts[0].contains(QStringLiteral("last AI answer")), qPrintable(ask.texts[0]));
         lock.reset();
         QVERIFY(st.window->close());  // the song takes it now, so there is nothing to ask
         QCOMPARE(ask.texts.size(), 1);
@@ -749,6 +759,13 @@ void TestUnsavedAnswerKept::unstoredRejectionSaidAfterLeaving() {
     auto model = std::make_shared<StandIn>();
     QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
     QTRY_VERIFY_WITH_TIMEOUT(model->sent.load() == 1, 120000);
+    {  // closing during the run, while only the rejection waits
+        Answers ask({QStringLiteral("Go back")});
+        QVERIFY(!st.window->close());
+        QCOMPARE(ask.texts.size(), 1);
+        QVERIFY2(ask.texts[0].contains(QStringLiteral("1 rejection of a change")) && !ask.texts[0].contains(QStringLiteral("AI answer")), qPrintable(ask.texts[0]));
+        QCOMPARE(st.window->statusText(), QStringLiteral("Not closed: a rejection isn't saved in the song."));
+    }
     QString why;
     QVERIFY2(st.doc().switchBranch(QStringLiteral("Other"), nullptr, &why), qPrintable(why));
     model->release = true;

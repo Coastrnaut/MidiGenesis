@@ -459,6 +459,7 @@ private:
         ws::UtcTime at;            // when the person rejected it
     };
     std::vector<UnstoredRejection> unstoredRejections_;
+    int rejectionsStored_ = 0;  // those that the song has taken; the others were dropped (restored since, or the version is gone)
     ws::RejectedVersions rejected_;  // MG-2900: read once for each save
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_

@@ -106,6 +106,16 @@ Status requireStaged(const ProposalRecord& p) {
                         "proposal " + p.id + " is already " + p.state + "; a decided proposal is never decided again (nothing was changed)"});
 }
 
+// For accept and reject. MG-2901: when the song can't say whether it holds the proposal already, nothing is decided on a guess.
+Result<ProposalRecord> findToDecide(Invocation& inv) {
+    Status checked = okStatus();
+    auto found = findProposal(inv, &checked);
+    if (!found.ok()) return found.error();
+    if (auto s = requireStaged(found.value()); !s.ok()) return s.error();
+    if (!checked.ok()) return checked.error();
+    return found;
+}
+
 // ---------------- list / show ----------------
 R cmdProposalsList(Invocation& inv) {
     auto all = listedProposals(inv);
@@ -160,12 +170,9 @@ R cmdProposalsCheck(Invocation& inv) {
 
 // ---------------- accept ----------------
 R cmdProposalsAccept(Invocation& inv) {
-    Status checked = okStatus();
-    auto found = findProposal(inv, &checked);
+    auto found = findToDecide(inv);
     if (!found.ok()) return found.error();
-    if (!checked.ok()) return checked.error();  // MG-2901: it may be in the song already; accepting is never a guess
     ProposalRecord p = std::move(found).take();
-    if (auto s = requireStaged(p); !s.ok()) return s.error();
     const std::string base = str(inv.params, "base");
     if (base.empty())
         return R::fail("studio.usage.base", "give --base REVISION, the head of main you reviewed; nothing was changed");
@@ -307,10 +314,9 @@ R cmdProposalsAccept(Invocation& inv) {
 
 // ---------------- reject ----------------
 R cmdProposalsReject(Invocation& inv) {
-    auto found = findProposal(inv);
+    auto found = findToDecide(inv);
     if (!found.ok()) return found.error();
     ProposalRecord p = std::move(found).take();
-    if (auto s = requireStaged(p); !s.ok()) return s.error();
     p.reason = str(inv.params, "reason");
     if (!inv.dryRun)
         if (auto s = appendProposalEvent(inv, kProposalRejectedEvent, p); !s.ok()) return s.error();

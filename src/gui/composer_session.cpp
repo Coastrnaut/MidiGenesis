@@ -437,8 +437,9 @@ void ComposerSessionService::tellLeftSong() {
                    ? tr(" Answers that arrived are stored with the song and branch they were made for: go back there to use them.")
                    : tr(" Answers that arrived could not be stored in a song folder: they are lost when the studio closes.");
     if (!unstoredRejections_.empty())  // MG-2900
-        kept += unstoredRejections_.size() == 1 ? tr(" A rejection isn't stored yet: go back to the song and save it.")
-                                                : tr(" %1 rejections aren't stored yet: go back to the song and save it.").arg(unstoredRejections_.size());
+        kept += unstoredRejections_.size() == 1
+                    ? tr(" A rejection isn't stored yet: the next save of the song it was made in stores it.")
+                    : tr(" %1 rejections aren't stored yet: the next save of the song they were made in stores them.").arg(unstoredRejections_.size());
     setStatus(tr("Another song or branch is open now, so the run was stopped. ") + status_ + kept);
 }
 
@@ -1007,6 +1008,7 @@ Status ComposerSessionService::storeDecisions() {
 }
 
 bool ComposerSessionService::mayReplaceSession() {
+    if (unstoredRejections() > 0 && unsavedAnswers() == 0) (void)saveUnsavedAnswers();  // MG-2900: one try before the next session; it refuses nothing
     // MG-4399: a paid answer that a song folder could keep but does not yet. Without a folder nothing of a session is ever kept.
     if (const auto* svc = doc_->workspaceService();
         svc && !svc->readOnly() && !docBranch_.isEmpty() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
@@ -1695,7 +1697,10 @@ Status ComposerSessionService::storeRejections() {
             if (now.ok() && std::any_of(now->history.begin(), now->history.end(), [&](const auto& e) { return e.kind == "reinstated" && e.at.ms > r.at.ms; }))
                 return okStatus();  // restored since then: the newer decision counts
             const auto done = orch::rejectCandidate(*song, ws::processIdGenerator(), {r.version.str(), r.hash}, "", ws::Actor::user(), ws::utcNow());
-            if (done.ok() || done.error().code == "cand.reject.already") return okStatus();
+            if (done.ok() || done.error().code == "cand.reject.already") {
+                ++rejectionsStored_;
+                return okStatus();
+            }
             if (told.ok()) told = done.error();
             return done.error();
         }();
@@ -2206,7 +2211,7 @@ bool ComposerSessionService::saveUnsavedAnswers() {
         if (!unstoredRejections_.empty()) (void)storeRejections();   // MG-2900
         return arrivedUnsaved_ == 0;
     }
-    const int before = waitingUnstored(), rejections = unstoredRejections();
+    const int before = waitingUnstored(), rejections = unstoredRejections(), storedBefore = rejectionsStored_;
     if (before == 0 && rejections == 0) return true;
     if (savingAnswers_ || !persistsHere()) return before == 0;
     const QString said = status_;
@@ -2217,11 +2222,13 @@ bool ComposerSessionService::saveUnsavedAnswers() {
     const int left = waitingUnstored();
     if (left == before) {
         // Otherwise it still says what is not saved; a further failed try adds nothing.
-        const bool stored = rejections > 0 && unstoredRejections_.empty();
-        setStatus(!stored ? said
-                  : rejections == 1 ? tr("The rejection that could not be saved before is saved in the song now.")
-                                    : tr("The rejections that could not be saved before are saved in the song now."));
-        if (stored) emit updated();
+        const bool settled = rejections > 0 && unstoredRejections_.empty();
+        const int stored = rejectionsStored_ - storedBefore;
+        setStatus(!settled      ? said
+                  : stored == 1 ? tr("The rejection that could not be saved before is saved in the song now.")
+                  : stored > 1  ? tr("The rejections that could not be saved before are saved in the song now.")
+                                : tr("The rejection that could not be saved before no longer applies: the change was restored since then, or its version is gone."));
+        if (settled) emit updated();
         return left == 0;
     }
     if (left > 0)
@@ -2922,6 +2929,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     offer_.reset();
     if (!info.lockChange.isEmpty()) return refuse(info.lockChange + QLatin1Char(' ') + tr("Nothing was sent."));
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
+    if (unstoredRejections() > 0 && unsavedAnswers() == 0) (void)saveUnsavedAnswers();  // MG-2900: one try before the run goes on
     // MG-5022: a paid answer that is only in memory would be gone with the old run, and paid for once more.
     if (unsavedAnswers() > 0 && !saveUnsavedAnswers())
         return refuse(unsavedAnswers() == 1

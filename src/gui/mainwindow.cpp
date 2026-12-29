@@ -4493,7 +4493,7 @@ bool MainWindow::askToStopRequests() {
 bool MainWindow::mayLoseSessionAnswer() {
     auto* session = session_ ? session_->service() : nullptr;
     if (!session || (!session->isRunning() && session->unsavedAnswers() == 0 && session->unstoredRejections() == 0)) return true;
-    const bool answersSaved = session->saveUnsavedAnswers();
+    const bool answersSaved = session->saveUnsavedAnswers() || session->unsavedAnswers() == 0;  // an offline session's changes are not asked about
     const int rejections = session->unstoredRejections();  // MG-2900
     if (answersSaved && rejections == 0) return true;
     QStringList lost;
@@ -4619,7 +4619,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         return;
     }
     if (!mayLoseSessionAnswer()) {
-        const bool rejection = !session_->service()->isRunning() && session_->service()->unsavedAnswers() == 0;  // MG-2900
+        const bool rejection = session_->service()->unsavedAnswers() == 0;  // MG-2900: only that waits, also during a run
         statusBar()->showMessage(rejection ? tr("Not closed: a rejection isn't saved in the song.") : tr("Not closed: an AI answer isn't saved in the song."));
         e->ignore();
         return;
