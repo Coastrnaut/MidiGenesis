@@ -12,6 +12,8 @@
 //   folders are refused and the visible message names both.
 // - notABundle (MG-1041): a folder with the person's own files is refused without a question and stays as it is; the
 //   question about an empty folder does not call it a bundle.
+// - otherFilesInBundle (MG-4876): a bundle that also holds a file of the person is refused without a question, the visible
+//   message names the file; without it the question comes and does not say that own files are removed.
 // - The same code reads the same on every route that raises it (production.no_parent: compose, file, assistant).
 // - Writes midigenesis.recovery_report/1 to MG_RECOVERY_REPORT when set (last test function) and re-reads it.
 #include "mg_test_main.h"
@@ -138,6 +140,7 @@ private slots:
     void exportFaults();
     void interruptedExport();
     void notABundle();
+    void otherFilesInBundle();
     void report();
 };
 
@@ -435,6 +438,46 @@ void TestRecoveryMessages::notABundle() {
     QVERIFY2(question.startsWith(QStringLiteral("An empty folder named")), qPrintable(question));
     QCOMPARE(w.statusBar()->currentMessage(), catalogueText("bundle.cancelled", named(safe)));
     QVERIFY(QDir(folder + "/" + safe).isEmpty());
+}
+
+void TestRecoveryMessages::otherFilesInBundle() {
+    QTemporaryDir d, ws, root;
+    MainWindow w(opts(d.path(), ws.path()));
+    QVERIFY(showActive(w));
+    const QString safe = QString::fromStdString(exporter::safeFileName(w.document()->comp().title));
+    const QString folder = root.filePath(QStringLiteral("own"));
+    w.setExportFolderProvider([&] { return folder; });
+    auto* action = w.findChild<QAction*>(QStringLiteral("actionExportBundle"));
+    QVERIFY(action);
+    QVERIFY(plantBundle(folder + "/" + safe));
+    QFile mine(folder + "/" + safe + "/vocal.wav");
+    QVERIFY(mine.open(QIODevice::WriteOnly) && mine.write("my recordings") > 0);
+    mine.close();
+    const QStringList before = listing(folder);
+    bool asked = false;
+    QTimer watch;  // a question would block the export: close it and remember
+    connect(&watch, &QTimer::timeout, &w, [&] {
+        if (auto* box = QApplication::activeModalWidget()) { asked = true; QTest::keyClick(box, Qt::Key_Escape); }
+    });
+    watch.start(50);
+    action->trigger();
+    settle();
+    watch.stop();
+    QVERIFY(!asked);
+    const QString message = w.statusBar()->currentMessage();
+    QVERIFY2(message.contains(QStringLiteral("'vocal.wav'")) && message.contains(QStringLiteral("nothing was changed")), qPrintable(message));
+    QCOMPARE(listing(folder), before);
+
+    QVERIFY(QFile::remove(folder + "/" + safe + "/vocal.wav"));
+    QString question;
+    QTimer::singleShot(0, &w, [&] {
+        QTRY_VERIFY(QApplication::activeModalWidget() != nullptr);
+        if (auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) question = box->text();
+        QTest::keyClick(QApplication::activeModalWidget(), Qt::Key_Escape);
+    });
+    action->trigger();
+    settle();
+    QVERIFY2(question.startsWith(QStringLiteral("A bundle named")) && !question.contains(QStringLiteral("yourself")), qPrintable(question));
 }
 
 void TestRecoveryMessages::report() {

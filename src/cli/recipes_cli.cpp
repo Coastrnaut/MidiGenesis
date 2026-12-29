@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/core/exit_codes.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/export/package.h"
@@ -205,6 +206,9 @@ int cmdCompose(const cli::ParsedOptions& p) {
     }
     if (p.values.count("title")) o.title = p.values.at("title");
     if (p.values.count("manifest") && !p.values.count("out")) return recipesFail(exitcode::kUsage, "--manifest needs --out");
+    const auto given = [&p](const char* name) { return p.values.count(name) ? p.values.at(name) : std::string(); };
+    if (const auto clash = outputClash({{"--out", given("out")}, {"--manifest", given("manifest")}}, {{"the --file recipe", given("file")}}); !clash.empty())
+        return recipesFail(exitcode::kUsage, clash);  // MG-4755
     auto res = gen::composeRecipe(*l.recipe, o);
     if (!res) {
         const bool refused = res.error().code == "recipe.tempo_range" || res.error().code == "recipe.invalid";
@@ -227,20 +231,12 @@ int cmdCompose(const cli::ParsedOptions& p) {
     for (const auto& f : manifest["fallbacks"].asArray()) std::cout << "fallback: " << f.asString() << "\n";
     for (const auto& repair : res.value().report.padBassRepairs) std::cout << gen::padBassRepairText(repair) << "\n";
     if (p.values.count("out")) {
-        if (auto st = midi::writeFileAtomic(p.values.at("out"), bytes); !st) return recipesFail(exitcode::kIo, st.error().message);
+        std::vector<FileToWrite> files{{p.values.at("out"), std::string(bytes.begin(), bytes.end())}};  // MG-4846: written together or not at all
+        if (p.values.count("manifest")) files.push_back({p.values.at("manifest"), manifest.dump(2) + "\n"});
+        if (const auto st = writeFilesTogether(files); !st) return recipesFail(exitcode::kIo, withFileNames(st.error(), files));
         std::cout << "wrote " << p.values.at("out") << "\n";
-        const auto report = [&] {  // MG-4193: after the lines about the files, also when the manifest cannot be written
-            exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(p.values.at("out")).filename()), midiReport);
-        };
-        if (p.values.count("manifest")) {
-            const std::string text = manifest.dump(2) + "\n";
-            if (auto st = midi::writeFileAtomic(p.values.at("manifest"), std::vector<std::uint8_t>(text.begin(), text.end())); !st) {
-                report();
-                return recipesFail(exitcode::kIo, st.error().message);
-            }
-            std::cout << "manifest " << p.values.at("manifest") << "\n";
-        }
-        report();
+        if (p.values.count("manifest")) std::cout << "manifest " << p.values.at("manifest") << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(p.values.at("out")).filename()), midiReport);  // MG-4193: after the lines about the files
     }
     return exitcode::kOk;
 }

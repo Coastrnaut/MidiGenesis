@@ -342,6 +342,9 @@ Result<Json> cmdWriteManifest(Invocation& inv) {
         return Result<Json>::fail("studio.internal", files.error().message + "; nothing was written");
     }
     // the dev files go under DIR/dev/, the manifest next to them as DIR/manifest.json
+    std::error_code ec;
+    if (fs::exists(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", ec) && !inv.params["overwrite"].asBool())  // MG-4755
+        return Result<Json>::fail("studio.output.exists", "manifest.json under --out already exists and was not changed; pass --overwrite");
     fx::FileMap dev;
     for (const auto& [p, b] : files.value())
         if (p.rfind("dev/", 0) == 0) dev[p.substr(4)] = b;

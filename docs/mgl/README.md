@@ -124,7 +124,10 @@ for byte.
 ### Commands
 
 The file options of these commands (`--out`, `--project`, `--source-map`, `--out-plan`, `--out-project`) replace an existing
-file without asking.
+file without asking. A command refuses an output that is a file it reads, and two outputs that are one file (exit 2, nothing
+written; MG-4755). Three commands may edit in place: `patch` and `fill` over the plan and the project they read, and
+`compile` over its base song (`--project` naming the `--base` file). A note then names the backup of the project (`.bak`).
+`compile`, `import`, `patch` and `fill` write their files together: if one cannot be written, all stay as they were (MG-4759).
 
 `mgl patch` and `mgl fill` save the plan and the project together. If one of them can't be saved, both files are as before, unless the
 message says which one is new. If the program is stopped between the two (a power cut, a closed window), a file with the rest of the
