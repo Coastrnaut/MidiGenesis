@@ -142,8 +142,10 @@ unchanged; the table names every command.
 - **SC-003**: Every case of research's table (R278) in which an output names an input or another output is a row of a test table and is
   refused, or is allowed by FR-001 or MG-4759 and named as such. The command table covers 100% of the commands that take an output path, and every difference from research's own table of
   runs is explained.
-- **SC-004**: The existing tests of the changed commands pass unchanged. Only refusal texts changed: `song-from-source` and `kick-lock` say
+- **SC-004**: The existing tests of the changed commands pass unchanged. Only refusal texts changed: every one now reads "--out is the input file"
+  (before "names the input file"), `song-from-source` and `kick-lock` say
   "the input file" (before "the source file"), `suggest` names the file.
+- **SC-006**: An older report or candidate file of `suggest` and `studio stats validate` keeps its content until the new one is complete.
 - **SC-005**: With today's behaviour put back, the tests of User Stories 1, 2 and 3 each fail.
 
 ## Assumptions

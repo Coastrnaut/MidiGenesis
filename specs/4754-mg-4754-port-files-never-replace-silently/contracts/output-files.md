@@ -2,8 +2,8 @@
 
 `outputClash(outputs, inputs)` returns an empty text, or the reason to refuse:
 
-- an output is an input: `<output> names <input>: <path>; nothing was written`
-- two outputs are one file: `<output 1> and <output 2> name the same file: <path>; nothing was written`
+- an output is an input: `<output> is <input>: <path>; nothing was written`
+- two outputs are one file: `<output 1> and <output 2> are the same file: <path>; nothing was written`
 
 Files with an empty path are skipped. An output marked as keeping a backup, when it exists, also counts with the name of its backup:
 `the backup of <output>`. It writes nothing.

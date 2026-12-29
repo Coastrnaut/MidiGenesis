@@ -51,8 +51,8 @@ the same helper.
 
 | Where | Text |
 |---|---|
-| command line, exit 2 | `error: the file for port 1 names the input file: song-port1.mid; nothing was written` |
-| command line, exit 2 | `error: the file for port 1 names the --routing file: song-port1.mid; nothing was written` |
+| command line, exit 2 | `error: the file for port 1 is the input file: song-port1.mid; nothing was written` |
+| command line, exit 2 | `error: the file for port 1 is the --routing file: song-port1.mid; nothing was written` |
 | command line, standard error | `replaced: song-port2.mid (it existed before this export)` |
 | both, after a failed write | `...; no file was changed` |
 | both, when putting back fails | `...; new: A; as before: B; the earlier content of A is kept in C` |

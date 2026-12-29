@@ -114,7 +114,8 @@ no input.
   working file may be left. The one addition is the note of FR-008 on standard error.
 - **FR-007**: `mgl compile` (MIDI, project, source map), `mgl import` (plan, project) and `generate` (MIDI, project, fit report) MUST write
   their files in the same way as FR-001..FR-003.
-- **FR-008**: When `mgl patch` or `mgl fill` replaces the project it read, it MUST say so on standard error and name the backup.
+- **FR-008**: When `mgl patch` or `mgl fill` replaces the project it read, it MUST say so on standard error and name the backup. When it
+  replaces the plan it read, it MUST say that no copy of the earlier plan is kept.
 
 ## Success Criteria *(mandatory)*
 

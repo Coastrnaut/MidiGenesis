@@ -2910,6 +2910,10 @@ backup. `generate`, `preview`, `recipes compose`, `chart-import`, `midi-export` 
 and `mgl fill` write their files together or not at all: if one cannot be written, the older ones stay (MG-4846). `export --dir`, `midi-export` for a project and `midigenesis_ws export` are
 different: they refuse an existing target. `part-clip` refuses it, too, until you add `--overwrite`.
 
+The exit code for "the output is a file that this command reads" is 2, but 5 for `mgl registers` and `suggest`. The exit code for "the
+output is there already" is 5 for `part-clip` and `midigenesis factory`, 3 for `lanes` and `occurrences`, 6 for a bundle, and 7 for the
+`studio` commands.
+
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
 `lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr,
 and so is a part that the score lists and has no music for (`score-check --json` lists it under `not_read` as `part_missing`).

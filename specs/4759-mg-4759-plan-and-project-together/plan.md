@@ -50,9 +50,11 @@ Changed on 2026-12-29: `mgl patch` and `mgl fill` use MG-5271's `savePair`; `wri
 
 | Where | Text |
 |---|---|
-| exit 2 | `error: --out-plan and --out-project name the same file: X; nothing was written` |
-| exit 2 | `error: --out-plan names the project: X; nothing was written` (also `the plan`, `the patch file`) |
+| exit 2 | `error: --out-plan and --out-project are the same file: X; nothing was written` |
+| exit 2 | `error: --out-plan is the project: X; nothing was written` (also `the plan`, `the patch file`) |
 | in place, standard error | `note: --out-project replaced the project song.mgproj; its earlier content is in song.mgproj.bak` |
+| in place, standard error | `note: --out-plan replaced the plan song.mgl; no copy of its earlier content is kept` |
+| exit 3, not confirmed by the disk | `error: 'song.mid' was written, but the disk didn't confirm that it is stored: REASON; all files are new (song.mid)` (compile, import, generate) |
 | exit 3 | `error: cannot write 'song.mgproj': REASON; no file was changed` |
 | exit 3 | `error: cannot write 'song.mgproj': REASON; new: song.mgl; as before: song.mgproj; the earlier content of song.mgl is kept in PATH` (compile, import, generate; patch and fill: contracts/pair-writing.md) |
 

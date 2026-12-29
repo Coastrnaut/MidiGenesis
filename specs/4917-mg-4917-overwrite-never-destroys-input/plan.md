@@ -52,9 +52,9 @@ Checked again after the design: no change.
 
 | Where | Text |
 |---|---|
-| any studio command, exit 2 | `the output names the song: song.mid; choose another name` |
-| the same, an option | `the output names --list: list.txt; choose another name` |
-| the same, a file of a list or a script | `the output names a file that this command reads: song.mid; choose another name` |
+| any studio command, exit 2 | `the output is the song: song.mid; choose another name` |
+| the same, an option | `the output is the --list file: list.txt; choose another name` |
+| the same, a file of a list or a script | `the output is a file that this command reads: song.mid; choose another name` |
 | `song create`, exit 2 | the same with `; nothing was saved or sent` |
 | `critique` (paid run), exit 2 | the same with `; nothing was sent` |
 | `listen unblind`, exit 7 | `results.csv in the key folder holds other results and was not changed; nothing was written; pass --overwrite to replace the earlier results` |

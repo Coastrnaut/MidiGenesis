@@ -54,7 +54,7 @@ Checked again after the design: no change.
 | `export`, exit 6 | `error: [bundle.other_files] 'Song' also holds files that the export did not make: 'vocal.wav'; nothing was changed. Move them out of that folder, or choose another folder or name` |
 | `studio export --format package` | `the bundle 'song' also holds files that the export did not make: 'vocal.wav'; nothing was changed. Move them out of that folder, or choose another folder` |
 | studio, status line | `The folder Song also holds files that the export did not make: 'vocal.wav'; nothing was changed. Move them out of that folder, or choose another folder.` |
-| studio, question | `A bundle named Song already exists in FOLDER. Replace it? Its files are removed only after the new bundle is complete.` |
+| studio, question | `A bundle named Song already exists in FOLDER. Replace it? Its files, also ones you changed, are removed only after the new bundle is complete.` |
 
 ## Project Structure
 
