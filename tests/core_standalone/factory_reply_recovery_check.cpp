@@ -16,6 +16,8 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/factory_post.h"
+#include "midigenesis/orchestration/factory_record.h"
 
 namespace {
 
@@ -32,6 +34,8 @@ namespace fs = std::filesystem;
 using namespace mg;
 using namespace mg::ai;
 using namespace mg::ai::factory;
+namespace fp = mg::orch::factory;
+namespace frec = mg::factory;
 
 void writeFile(const fs::path& p, const std::string& s) {
     fs::create_directories(p.parent_path());
@@ -133,6 +137,54 @@ struct Folder {
     }
 };
 
+// A song folder header: version 1 for the post-step, version 2 for the import of the attempt (as the song commands read them).
+Json songHeader(bool v2) {
+    const std::string a(64, 'a'), b(64, 'b');
+    Json h = Json::object();
+    h["schema"] = v2 ? frec::kSongSchemaV2 : frec::kSongSchema;
+    h["run_id"] = "run-recovered";
+    h["cell"] = 1;
+    h["purpose"] = "dev";
+    h["mock"] = true;
+    h["build"] = JsonObject{{"version", "0.0.0-test"}, {"commit", "0000000"}};
+    if (v2) {
+        h["build"]["gated"] = false;
+        h["build"]["binary_sha256"] = b;
+        h["protocol_sha256"] = a;
+    }
+    h["brief"] = JsonObject{{"sha256", a}, {"seed", "7"}};
+    h["prompt"] = JsonObject{{"schema", "mg.factory.prompt/1"}, {"sha256", a}};
+    h["arm"] = JsonObject{{"label", "mock dev"}, {"route", "api"}, {"model", "m"}, {"effort", "default"}, {"tools", "none"}};
+    h["api"] = JsonObject{{"model_id", "m"}, {"key_label", "none"}};
+    h["consent"] = "consent-dev";
+    return h;
+}
+
+// T020 (MG-1373): the song commands on the attempt, with no route at all: the post-step builds a song folder from its
+// reply.txt (factory_post) and the import takes it as an ok result (resultFromAttempt, as factory record --attempt reads
+// it). "" when both take it; else the first refusal with its code.
+std::string useAttempt(const fs::path& root, const std::string& name, const fs::path& attempt) {
+    const fs::path post = root / (name + "-post"), imp = root / (name + "-import");
+    fs::create_directories(post);
+    fs::create_directories(imp);
+    if (!frec::writeHeader(post.string(), songHeader(false)).ok() || !frec::writeHeader(imp.string(), songHeader(true)).ok()) return "the song headers";
+    fp::PostOptions o;
+    o.reply = (attempt / "reply.txt").string();
+    o.songDir = post.string();
+    auto posted = fp::postReply(o);
+    if (!posted.ok()) return "post: " + posted.error().code + " " + posted.error().message;
+    const std::string bytes = readFile(attempt / "record.json");
+    const Json a = withAcceptedJoin(attempt, readJson(attempt / "record.json"));
+    auto text = songText(attempt, a);
+    if (!text.ok()) return "song text: " + text.error().code + " " + text.error().message;
+    writeFile(imp / "reply.txt", text.value().text);
+    auto d = frec::resultFromAttempt(readJson(imp / frec::kRecordFile), a, {{"reply.txt", sha256Hex(text.value().text)}}, sha256Hex(bytes));
+    if (!d.ok()) return "import: " + d.error().code + " " + d.error().message;
+    if (d.value()["outcome"].asString() != "ok" || d.value()["reply_sha256"].asString() != sha256Hex(text.value().text))
+        return "import: not an ok result of the song text " + d.value().dump();
+    return "";
+}
+
 // Part 1 (US1): the saved reply is recovered, checked and not resent; the spend stays at its bound.
 void part1(const fs::path& root, const Arm& arm) {
     Folder f(root / "c1");
@@ -166,26 +218,150 @@ void part1(const fs::path& root, const Arm& arm) {
     (void)f.go(arm, 2);
     check(countOf(readFile(f.run / "events.log"), "\trecovered\t1\t1\t") == 1 && f.planted.sends == 2, "C1: a third opening changes nothing");
 
-    // A reply whose turns were joined: the joined text's hash is in the receipt and checked.
+    // T019/T020: the recovered song is built and imported as it is, with no rerun and no send.
+    const Json seen = withAcceptedJoin(a, readJson(a / "record.json"));
+    check(seen["state"].asString() == "replied" && seen["class"].asString() == "ok" && seen["reply_sha256"].asString() == sha256Hex(reply) &&
+              seen["bench"]["state"].asString() == "done" && unfinishedAnswer(seen).empty(),
+          "C1: the song commands read the recovered attempt as a finished answer " + seen.dump());
+    const std::string used = useAttempt(root, "c1", a);
+    check(used.empty(), "C1: the recovered song is built and imported without factory rerun: " + used);
+    check(f.planted.sends == 2 && f.planted.sendsByCell[1] == 1 && readFile(a / "record.json") == record,
+          "C1: building and importing sent nothing and left the record as written");
+    // T022: a reply changed after the recovery reads incomplete, and the song commands refuse it.
+    writeFile(a / "reply.txt", reply + "changed\n");
+    const auto changed = cellStates(f.run).value()[0];
+    check(changed.state == "incomplete" && changed.code == "factory.reply_differs", "C1: a changed recovered reply reads incomplete (" + changed.state + ")");
+    check(!songText(a, readJson(a / "record.json")).ok(), "C1: the changed recovered reply is not a song text");
+    writeFile(a / "reply.txt", reply);
+
+    // T021 (US1 scenario 3): one planted route whose turns join, one whose turns cannot be joined; both asserted, no branch.
     Folder j(root / "joined");
     j.planted.answer = [](int n) {
-        SendOutcome o = ok("SONG \"" + std::to_string(n) + "\"\nA1 B1\nEND OF SONG\n");
-        o.turns = {"SONG \"" + std::to_string(n) + "\"\nA1 B1\n", "A1 B1\nEND OF SONG\n"};
+        SendOutcome o = ok("SONG \"" + std::to_string(n) + "\"\nA1 B1\nC1 D1\nEND OF SONG\n");
+        o.turns = {"SONG \"" + std::to_string(n) + "\"\nA1 B1\n", "C1 D1\nEND OF SONG\n"};
         return o;
     };
     j.crashAfterReply(arm);
     const Json jr = readJson(j.attempt(1) / kReplyReceiptFile);
-    if (jr.contains("joined_sha256")) {
-        check(jr["joined_sha256"].asString() == sha256Hex(readFile(j.attempt(1) / "joined.txt")), "joined: the receipt names the joined text");
-        (void)j.go(arm, 2);
-        check(cellStates(j.run).value()[0].code == "factory.recovered_from_disk", "joined: a checked joined reply is recovered");
-    } else {
-        // The planted turns were not joined (held): recovered as held for a person, as without the crash.
-        check(jr["state"].asString() == "held" || jr["state"].asString() == "replied", "joined: the receipt names held or replied " + jr.dump());
-        (void)j.go(arm, 2);
-        const auto s = cellStates(j.run).value()[0];
-        check(s.code == "factory.recovered_from_disk" && s.state == jr["state"].asString(), "joined: recovered in the receipt's state " + s.state);
+    check(jr["joined_sha256"].isString() && jr["joined_sha256"].asString() == sha256Hex(readFile(j.attempt(1) / "joined.txt")),
+          "joined: the receipt names the joined text " + jr.dump());
+    (void)j.go(arm, 2);
+    const auto js = cellStates(j.run).value()[0];
+    check(js.code == "factory.recovered_from_disk" && js.state == jr["state"].asString() && j.planted.sendsByCell[1] == 1,
+          "joined: a checked joined reply is recovered in the receipt's state, not resent (" + js.state + ")");
+    const Json ja = withAcceptedJoin(j.attempt(1), readJson(j.attempt(1) / "record.json"));
+    auto jt = songText(j.attempt(1), ja);
+    check(fs::exists(j.attempt(1) / kJoinedPartFile) && jr["joined_part_sha256"].asString() == sha256Hex(readFile(j.attempt(1) / kJoinedPartFile)) &&
+              readFile(j.attempt(1) / kReplyReceiptFile).find("A1 B1") == std::string::npos,
+          "joined: the joined part is beside the receipt, named by its sha256; the receipt holds no reply text");
+    check(jt.ok() && jt.value().file == "joined.txt" && ja["joined"]["seams"].size() > 0, "joined: the song commands read the joined text with its seams");
+    const std::string usedJoined = useAttempt(root, "joined", j.attempt(1));
+    check(js.state == "replied" && usedJoined.empty() && j.planted.sends == 2,
+          "joined: the recovered joined song (" + js.state + ") is built and imported with no send: " + usedJoined);
+
+    // A receipt that names a joined text but whose joined part is gone (the file deleted, or a receipt written before
+    // amendment 001 without joined_part_sha256): recovered from disk, but never built from its last part.
+    for (const bool oldReceipt : {false, true}) {
+        Folder g(root / (oldReceipt ? "joined-old-receipt" : "joined-part-gone"));
+        g.planted.answer = j.planted.answer;
+        g.crashAfterReply(arm);
+        fs::remove(g.attempt(1) / kJoinedPartFile);
+        if (oldReceipt) {
+            Json rc = readJson(g.attempt(1) / kReplyReceiptFile);
+            JsonObject kept;
+            for (const auto& [k, v] : rc.asObject())
+                if (k != "joined_part_sha256" && k != "send_identity" && k != "bench") kept.emplace(k, v);
+            writeFile(g.attempt(1) / kReplyReceiptFile, Json(kept).dump());
+        }
+        const std::string name = oldReceipt ? "joined, old receipt" : "joined, part gone";
+        check(readJson(g.attempt(1) / kReplyReceiptFile)["joined_sha256"].isString(), name + ": the receipt names the joined text");
+        (void)g.go(arm, 2);
+        const auto gs = cellStates(g.run).value()[0];
+        auto gt = songText(g.attempt(1), withAcceptedJoin(g.attempt(1), readJson(g.attempt(1) / "record.json")));
+        check(gs.code == "factory.recovered_from_disk" && g.planted.sendsByCell[1] == 1 && !gt.ok() && gt.error().code == "factory.joined_unresolved" &&
+                  gt.error().message.find("not on disk") != std::string::npos,
+              name + ": recovered, not resent, and read by hand as an unresolved join (" + (gt.ok() ? std::string("built") : gt.error().message) + ")");
+        check(useAttempt(root, oldReceipt ? "joined-old" : "joined-gone", g.attempt(1)).rfind("post: factory.joined_unresolved", 0) == 0 && g.planted.sends == 2,
+              name + ": the post-step refuses it and sends nothing");
     }
+
+    Folder u(root / "unjoined");
+    u.planted.answer = [](int n) {
+        SendOutcome o = ok("SONG \"" + std::to_string(n) + "\"\nA1 B1\nEND OF SONG\n");
+        o.turns = {"SONG \"" + std::to_string(n) + "\"\nA1 ", "B1\nEND OF SONG\n"};
+        return o;
+    };
+    u.crashAfterReply(arm);
+    const Json ur = readJson(u.attempt(1) / kReplyReceiptFile);
+    (void)u.go(arm, 2);
+    const auto us = cellStates(u.run).value()[0];
+    check(!ur.contains("joined_sha256") && ur["state"].asString() == "held" && us.state == "held" && us.code == "factory.recovered_from_disk" &&
+              u.planted.sendsByCell[1] == 1,
+          "unjoined: turns that cannot be joined are recovered held for a person, never resent (" + us.state + " " + us.code + ") " + ur.dump());
+    const Json ua = withAcceptedJoin(u.attempt(1), readJson(u.attempt(1) / "record.json"));
+    auto ut = songText(u.attempt(1), ua);
+    check(!ut.ok() && ut.error().code == "factory.joined_unresolved" && !unfinishedAnswer(ua).empty(),
+          "unjoined: the song commands refuse it as unjoined, never build its last part (" + (ut.ok() ? std::string("built") : ut.error().code) + ")");
+    check(useAttempt(root, "unjoined", u.attempt(1)).rfind("post: factory.joined_unresolved", 0) == 0 && u.planted.sends == 2,
+          "unjoined: the post-step refuses it with factory.joined_unresolved and sends nothing");
+    // T023 (US1/AC3): held for a person, as without the crash: the person accepts the join and the song is filed, no send.
+    // The planted route writes no stream; the turns are put in stream.jsonl as the Claude Code route writes them.
+    {
+        const std::vector<std::string> turns = {"SONG \"1\"\nA1 ", "B1\nEND OF SONG\n"};
+        const auto line = [](const char* id, const std::string& text) {
+            return std::string(R"({"type":"assistant","message":{"id":")") + id + R"(","content":[)" +
+                   Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump() + R"(],"stop_reason":null,"usage":{"output_tokens":8}}})" "\n";
+        };
+        writeFile(u.attempt(1) / "stream.jsonl", line("a", turns[0]) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" +
+                                                     line("b", turns[1]) + R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n");
+    }
+    auto offer = offerJoin(u.run, 1);
+    const auto accepted = offer.ok() ? acceptJoin(u.run, 1, offer.value().sha256, "Person", 1) : Status::fail("none", offer.error().message);
+    check(accepted.ok(), "unjoined: a person can accept the recovered held join: " + (accepted.ok() ? std::string() : accepted.error().message));
+    const std::string usedAccepted = useAttempt(root, "unjoined-accepted", u.attempt(1));
+    check(usedAccepted.empty() && u.planted.sends == 2, "unjoined: once accepted it is built and imported with no send: " + usedAccepted);
+}
+
+// Part 1b (amendment 002): a rerun of a song whose paid reply is stored says so first and sends nothing; only a person's second yes
+// (RunOptions::payAgain) sends the song again.
+void part1b(const fs::path& root, const Arm& arm) {
+    RunOptions rerun;
+    rerun.jobs = 1;
+    rerun.rerunCell = 1;
+    Folder f(root / "rerun");
+    f.crashAfterReply(arm);
+    for (const char* turn : {"the first rerun after the crash", "the same command once more"}) {
+        auto r = f.go(arm, 2, rerun);
+        check(!r.ok() && r.error().code == "factory.reply_stored" && r.error().message.find("reply.txt") != std::string::npos &&
+                  r.error().message.find("othing was sent") != std::string::npos && f.planted.sends == 1 && !fs::exists(f.attempt(1, 2)),
+              std::string("rerun: ") + turn + " names the stored reply and sends nothing: " + (r.ok() ? r.value().state : r.error().code + " " + r.error().message));
+        check(cellStates(f.run).value()[0].state == "replied", std::string("rerun: ") + turn + " leaves the song replied");
+    }
+    const std::string used = useAttempt(root, "rerun", f.attempt(1));
+    check(used.empty(), "rerun: the stored reply is built and imported after the refusal: " + used);
+    rerun.payAgain = true;
+    check(f.go(arm, 2, rerun).ok() && f.planted.sends == 2 && f.planted.sendsByCell[1] == 2 && fs::exists(f.attempt(1, 2) / "record.json"),
+          "rerun: with the person's yes the song is sent once more");
+    rerun.payAgain = false;
+
+    // Recovered by an earlier start: the rerun names it too.
+    Folder g(root / "rerun-later");
+    g.crashAfterReply(arm);
+    (void)g.go(arm, 2);
+    auto later = g.go(arm, 2, rerun);
+    check(!later.ok() && later.error().code == "factory.reply_stored" && g.planted.sends == 2, "rerun: a reply that an earlier start kept is named too");
+
+    // No usable stored reply: the rerun goes on as before.
+    Folder s(root / "rerun-changed");
+    s.crashAfterReply(arm);
+    writeFile(s.attempt(1) / "reply.txt", "SONG \"stale\"\nEND OF SONG\n");
+    check(s.go(arm, 2, rerun).ok() && s.planted.sendsByCell[1] == 2, "rerun: a changed reply file doesn't stop it");
+    Folder n(root / "rerun-no-receipt");
+    n.crashAfterReply(arm, true);
+    check(n.go(arm, 2, rerun).ok() && n.planted.sendsByCell[1] == 2, "rerun: without a receipt it goes on as before");
+    // A song that ended in the ordinary way is rerun as before.
+    Folder o(root / "rerun-ordinary");
+    check(o.go(arm, 2).ok() && o.go(arm, 2, rerun).ok() && o.planted.sendsByCell[1] == 2, "rerun: an ordinary finished song needs no second yes");
 }
 
 // Part 2 (US2): a crash before any reply stays uncertain at its bound; an old folder takes today's route; a lost receipt.
@@ -252,6 +428,8 @@ void part3(const fs::path& root, const Arm& arm) {
                   note["receipt_refused"].asString() == s.reason && note["spend"].asString() == "unknown_at_bound",
               std::string(s.name) + ": refused with " + s.reason + ", not adopted, not resent " + note.dump());
         check(cellStates(f.run).value()[0].state == "uncertain", std::string(s.name) + ": status reads uncertain");
+        check(!unfinishedAnswer(withAcceptedJoin(f.attempt(1), readJson(f.attempt(1) / "record.json"))).empty(),
+              std::string(s.name) + ": the song commands still refuse a reply that the recovery did not adopt");
     }
     Folder good(root / "unedited");
     good.crashAfterReply(arm);
@@ -268,6 +446,7 @@ MG_TEST_MAIN(factory_reply_recovery_check) {
     fs::create_directories(root);
     const Arm arm = mockArm(root);
     part1(root, arm);
+    part1b(root, arm);
     part2(root, arm);
     part3(root, arm);
     fs::remove_all(root, ec);

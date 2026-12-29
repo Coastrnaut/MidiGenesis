@@ -576,6 +576,12 @@ add_test(NAME cli.factory_cells
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_cells"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_cells.cmake")
 set_tests_properties(cli.factory_cells PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_cells: OK" TIMEOUT 300)
+# MG-1373 amendment 002: a rerun names a stored reply first (specs/1373-*).
+add_test(NAME cli.factory_rerun_stored
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_rerun_stored"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_rerun_stored.cmake")
+set_tests_properties(cli.factory_rerun_stored PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_rerun_stored: OK" TIMEOUT 300)
 # MG-1333: the end check of a finished factory block (specs/1333-*).
 add_test(NAME cli.factory_endcheck
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
