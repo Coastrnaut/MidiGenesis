@@ -168,7 +168,7 @@ void TestMg4823KeyRemovalSaysTrue::claudeCodeStaysOn() {
     QVERIFY(deps.cliRoute->choose(true).ok());
     AiSettingsPage page(deps);
     const QString api = QStringLiteral("The Claude API stays off until you add a key. Claude Code (subscription) ");
-    const QString asks = api + "stays available, and asks before the first call.", on = api + "stays switched on.";
+    const QString asks = api + "stays available, and asks before the first call.", on = api + "can still be used.";
     QCOMPARE(press(&page, "aiKeyRemove"), QString("The key was deleted from memory (test). " + asks));
     QVERIFY(deps.cliRoute->recordConsent("song-1").ok());
     QCOMPARE(press(&page, "aiKeyRemove"), QString("No key was stored; nothing to remove. " + on));
