@@ -267509,11 +267509,11 @@
       "spec_path": "specs/5287-mg-5287-status-bar-settles",
       "scope": "A status bar too narrow for its long texts lays itself out without end (25,492 layouts in 2 s, one core busy); proposal: do nothing when width and texts are as at the last fit. First show it on Windows",
       "acceptance": "A status bar too narrow for its long texts settles: when its width and texts are as at the last fit nothing is laid out again, and no core stays busy",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "2294b190e9f7b887d86f626e0aee67e7b1509ce9",
       "started_utc": null,
-      "updated_utc": "2026-12-29T01:28:03+00:00",
+      "updated_utc": "2026-12-29T01:29:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -267553,7 +267553,8 @@
       "divergence": null,
       "notes": [
         "reserved 2026-12-28 (Mac); ruling 509 withdrew gate 13; the repair is now part of gate 14 (candidate b8af58b861, joined from 8f4a52e0a8) and is recorded only from that gate, under the usual conditions; acceptance sentence written at allocation, spec may sharpen it",
-        "spec_path set to the folder gate 14 holds; the allocation named specs/5287-mg-5287-status-bar-fit-settles, a folder that was never made (spec_path changed from specs/5287-mg-5287-status-bar-fit-settles to specs/5287-mg-5287-status-bar-settles)"
+        "spec_path set to the folder gate 14 holds; the allocation named specs/5287-mg-5287-status-bar-fit-settles, a folder that was never made (spec_path changed from specs/5287-mg-5287-status-bar-fit-settles to specs/5287-mg-5287-status-bar-settles)",
+        "Ledger 2026-12-29: pass from gate 14 (MG-1807 run 20261229T003722Z at 2294b190e9, the commit now on main): outside converge, requirements.md read by an outside reader, no open box on main, test_status_bar_settles and backlog.mg_5287.settles Passed in the run"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268373,7 +268374,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-29T01:28:33+00:00",
+  "updated_utc": "2026-12-29T01:29:16+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
