@@ -92,9 +92,9 @@ std::string aliasLine(const fac::Arm& a) {
 // MG-5323: the planned use per song switches the first song alone off, so the person sees it before the approval ("" when the arm has none).
 std::string plannedUseLine(const fac::Arm& a) {
     if (!a.usagePointsPerSong) return "";
-    const double use = *a.usagePointsPerSong;
-    return "planned use of one song: " + Json(use).dump() + "% of the five-hour window; songs go side by side from the start by this number\n" +
-           (use < 1 ? "note: that is less than 1%. If a song takes more, the songs made at once can pass the limit; they are then cut off, and paid for.\n" : "");
+    const mg::Json& arm = a.json;  // the number as it is written in the plan
+    return "planned use of one song: " + arm["usage_points_per_song"].dump() + "% of the five-hour window; songs go side by side from the start by this number\n" +
+           (*a.usagePointsPerSong < 1 ? "note: that is less than 1%. If a song takes more, the songs made at once can pass the limit; they are then cut off, and paid for.\n" : "");
 }
 
 std::optional<long long> number(const std::string& s) {
