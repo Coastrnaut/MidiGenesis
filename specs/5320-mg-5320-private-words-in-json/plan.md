@@ -42,7 +42,7 @@ Checked again after the design: no change.
 1. **Helpers** in `secret_scan.h` (used by both files):
    - `escapeEndsAt(text, i)`: the bytes before `i` are a backslash and one of n, t, r, b, f, or a backslash, u and four hex digits.
    - `beforeEscapedQuote(text, from, end)`: when a quote mark stands at `end` with an odd number of backslashes before it, the place before that run of backslashes, not before `from`; else `end`. Odd, because an even number is written backslashes and a quote mark that closes the JSON text.
-2. **Starts** (FR-001, FR-002): `boundaryPass` takes a form also where `escapeEndsAt` holds, and copies the bytes before it. So `C:\`, `/home`, `/data`, `~/` and the keys start there. `replaceTerm` and `replacePatterns` (names of tracks) take a word that begins there.
+2. **Starts** (FR-001, FR-002): `boundaryPass` takes a form also where `escapeEndsAt` holds, and copies the bytes before it. So `C:\`, `/home`, `/data`, `~/` and the keys start there. `replaceTerm` and `replacePatterns` (names of tracks) take a word that begins there. When the word they find itself begins with n, t, r, b, f or u after an odd number of backslashes, they take the last backslash with it.
 3. **Own names and MGL** (`ownName`, `mglWord`): walking back to the start of a word stops at such a place. This replaces the special case for the letter n in `mglWord`.
 4. **E-mail**: the local part begins after the escape (`emails`).
 5. **Ends** (FR-003): `pathTail`, the unquoted `api_key=` value and the long-run rule end at `beforeEscapedQuote`.

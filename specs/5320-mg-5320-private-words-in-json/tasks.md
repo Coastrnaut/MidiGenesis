@@ -20,7 +20,7 @@
 
 **Goal**: FR-001, FR-002, FR-003, FR-011. **Independent test**: `core.mg5320_json_text`, and the recorded bytes of the AI action window.
 
-- [ ] T005 [US1] Test first: tests/ai/privacy/mg5320_json_text_check.cpp, registered in tests/core/CMakeLists.txt as `core.mg5320_json_text`: the 20 kinds in the 15 surroundings of the measurement, in JSON and in JSON inside JSON (nothing goes out, both levels can be read, what stands beside the value is there, apart from the named edge case); the rows of contracts/masking.md; masking twice gives the same (FR-009); a text without a finding keeps its bytes (FR-006); a real Windows path at the start, after `\n` and before `\"`
+- [ ] T005 [US1] Test first: tests/ai/privacy/mg5320_json_text_check.cpp, registered in tests/core/CMakeLists.txt as `core.mg5320_json_text`: the 20 kinds in the 15 surroundings of the measurement, in JSON and in JSON inside JSON (nothing goes out, both levels can be read, what stands beside the value is there, apart from the named edge case); the rows of contracts/masking.md; masking twice gives the same (FR-009); a text without a finding keeps its bytes (FR-006); a real Windows path at the start, after `\n` and before `\"`; a user name and a track name that begin with the letter of an escape
 - [ ] T006 [US1] Test first: a case in tests/gui/test_context_ai_actions.cpp: two lines with the user name at the start of the second, sent through the AI connection to a recording stand-in; the name is nowhere in the bytes (SC-004)
 - [ ] T007 [US1] Starts in src/ai/secret_scan.cpp: `boundaryPass` and `emails` (plan, Design 2 and 4)
 - [ ] T008 [US1] Starts in src/ai/consent/privacy.cpp: `replaceTerm`, `replacePatterns`, `ownName`, `mglWord` (plan, Design 2 and 3)

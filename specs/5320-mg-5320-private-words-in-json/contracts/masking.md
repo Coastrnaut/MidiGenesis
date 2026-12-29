@@ -6,6 +6,7 @@
 |---|---|
 | `"soft\nGreta sings"` | `"soft\n[personal] sings"` |
 | `"\u0001Greta\t"` | `"\u0001[personal]\t"` |
+| `"see \nina"`, user name "Nina" | `"see [personal]"` |
 | `"\nVelvet Lead"` | `"\nlead 1"` (with the song's tracks) |
 | `"\nmax_velocity"`, user name "Max" | unchanged, a name of the program |
 | `"\nquint@example.com"` | `"\n[email]"` |
