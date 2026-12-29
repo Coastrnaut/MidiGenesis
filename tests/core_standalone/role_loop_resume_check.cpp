@@ -569,7 +569,9 @@ MG_TEST_MAIN(role_loop_resume_check) {
         {  // the role used the answer, or the last answer isn't why the loop ended
             Fixture f;
             check(f.setup(), "fixture (5293 none)");
-            ai::ScriptedModelProvider used("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+            auto script = turns(1, 3);
+            script.push_back(endTurn(R"({"commentary":"The chords hold."})"));
+            ai::ScriptedModelProvider used("qwen-mock", ai::localCompatibleCapabilities(false), std::move(script));
             const RoleOutcome good = roleRun(f, "y5293", used, true, false);
             check(!good.fallback && good.unusedAnswer.text.empty(), "5293: a used answer gives none");
             auto more = turn(1);

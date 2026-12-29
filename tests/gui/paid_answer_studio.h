@@ -66,6 +66,9 @@ inline const char* const kAnswered = "toolloop.turn_answered";
 inline const char* const kFailed = "toolloop.turn_failed";
 inline const char* const kChecker = "harmony_specialist";  // asks the model and never brings a change
 inline const char* const kMaker = "bass_specialist";       // asks the model and brings a change; runs after kChecker
+inline const char* const kLead = "lead_composer";          // the only role whose change the model itself makes without tools (brief runs)
+inline const std::string kLeadPlan =
+    R"({"form":[{"type":"verse","weight":1},{"type":"chorus","weight":1}],"energy_shape":"arch","narrative":["Marker-5292 opens.","It rises."]})";
 inline const std::string kReadable = R"({"commentary":"Checked the song. Marker-5292 été"})";
 inline const std::string kUnreadable = "This is no answer. Marker-5292  été\nSecond line.";
 inline const std::string kQuestion = "Which key do you want?";
@@ -184,6 +187,9 @@ struct Studio {
     std::shared_ptr<Mock> mock, planMock;
     std::vector<std::string> roles = {kChecker, kMaker};
     bool tools = false;
+    bool fromBrief = false;  // the lead composer plans a song of 30 seconds from the brief; no other role
+    QTemporaryDir consent;
+    qt::ConsentStore allowed{consent.filePath("consent.ini")};
     bool endUntold = false;  // ended() stops when the run's thread has ended and the window hasn't heard of it yet
 
     explicit Studio(const QTemporaryDir& dir, const char* folder = "song.mgworkspace") : d(dir.path()), song(d.filePath(QString::fromLatin1(folder))) {
@@ -231,6 +237,13 @@ struct Studio {
         p.useTools = tools;
         p.providerCalls = 32;
         p.roles = roles;
+        if (fromBrief) {
+            p.roles = {kLead};
+            p.durationSeconds = 30;
+            run()->setConsent(&allowed, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+            run()->setProviderSupplier([m = mock]() -> ComposerSessionService::ProviderAccess { return {m, {}, {}}; });
+            return run()->startFromBrief(p);
+        }
         return run()->startFromPlanText(QString::fromUtf8(kSong), p, mock);
     }
     void ended() {

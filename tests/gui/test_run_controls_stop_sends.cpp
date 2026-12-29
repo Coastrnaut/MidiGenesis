@@ -2034,6 +2034,7 @@ void interruptAt(const QTemporaryDir& d, int request, std::optional<ws::SessionI
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(s.controls()->statusText().contains(QStringLiteral("Paused: nothing more is sent")) || !s.run()->isRunning(), 30000);
     QVERIFY2(s.run()->isRunning(), "the run ended instead of waiting");
+    Presser letGo(QStringLiteral("Discard the answer"));  // MG-5293: closing asks about the answers that no role could use
     button(s.controls(), "sessionSaveClose")->click();
     QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
 }

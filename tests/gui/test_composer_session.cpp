@@ -30,6 +30,7 @@
 #include <utility>
 #include <vector>
 
+#include "ai_answer_box.h"
 #include "composer_session.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/audit.h"
@@ -1125,6 +1126,8 @@ struct AskingSession {
         panel.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         panel.providerCheck()->setChecked(true);
         panel.callsBox()->setValue(panel.callsBox()->maximum());
+        // MG-5293: before the next start the person lets go of answers that no role could use
+        panel.findChild<AiAnswerBox*>()->setQuestionRunner([](const QString&) { return true; });
     }
 };
 bool lockFirstTrack(StudioDocument& doc, bool locked) {

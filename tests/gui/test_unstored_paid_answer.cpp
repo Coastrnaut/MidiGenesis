@@ -97,20 +97,23 @@ void TestUnstoredPaidAnswer::sessionAnswerShown() {
 void TestUnstoredPaidAnswer::sessionUsedAnswerNotShown() {
     QTemporaryDir d;
     Studio s(d);
-    QVERIFY2(s.lose(says(kReadable), 2), qPrintable(s.run()->statusText()));
+    s.fromBrief = true;
+    QVERIFY2(s.lose(says(kLeadPlan)), qPrintable(s.run()->statusText()));
     int open = 0;
-    for (const auto& r : s.run()->proposalRows()) open += r.approvable && r.role == QLatin1String(kMaker) ? 1 : 0;
-    QVERIFY(open > 0);
-    SAYS(s.run()->statusText(), w2(kMaker));
+    for (const auto& r : s.run()->proposalRows()) open += r.approvable && r.role == QLatin1String(kLead) ? 1 : 0;
+    QCOMPARE(open, 1);
+    SAYS(s.run()->statusText(), w2(kLead));
     QVERIFY(!s.session().shown());
 }
 
 void TestUnstoredPaidAnswer::sessionUsedAnswerAllRefused() {
     QTemporaryDir d;
     Studio s(d);
-    QVERIFY2(s.lose(says(kReadable), 2, kAnswered, [&] { QVERIFY(s.doc()->apply("lock", lockAll)); }), qPrintable(s.run()->statusText()));
-    SHOWS(s.session(), kReadable);
-    SAYS(s.run()->statusText(), w1(kMaker));
+    s.fromBrief = true;
+    QVERIFY2(s.lose(says(kLeadPlan), 1, kAnswered, [&] { QVERIFY(s.doc()->apply("lock", lockAll)); }), qPrintable(s.run()->statusText()));
+    for (const auto& r : s.run()->proposalRows()) QVERIFY(!r.approvable);
+    SHOWS(s.session(), kLeadPlan);
+    SAYS(s.run()->statusText(), w1(kLead));
 }
 
 void TestUnstoredPaidAnswer::sessionOtherModelAnswerShown() {
@@ -214,7 +217,8 @@ void TestUnstoredPaidAnswer::sessionDecidedOnce() {
     {  // used and listed: rejecting its changes brings no box
         QTemporaryDir d;
         Studio s(d);
-        QVERIFY2(s.lose(says(kReadable), 2), qPrintable(s.run()->statusText()));
+        s.fromBrief = true;
+        QVERIFY2(s.lose(says(kLeadPlan)), qPrintable(s.run()->statusText()));
         for (int guard = 0; guard < 8; ++guard) {
             const auto rows = s.run()->proposalRows();
             const auto at = std::find_if(rows.begin(), rows.end(), [](const auto& r) { return r.approvable; });
@@ -265,7 +269,8 @@ void TestUnstoredPaidAnswer::sessionDeletedStaysDeleted() {
         s.ended();
         QVERIFY(other.allow());
     }
-    SHOWS(s.session(), kUnreadable);
+    // Two roles ask at the same time; with MG-5293 the box also has the other's answer, which nobody could read either.
+    QVERIFY2(s.session().shown() && s.session().text().find(kUnreadable) != std::string::npos, s.session().text().c_str());
     SAYS(s.run()->statusText(), kSessionTail);
     SAYS(s.flow()->statusText(), kSessionTail);
     Presser discard(QStringLiteral("Discard the answer"));
