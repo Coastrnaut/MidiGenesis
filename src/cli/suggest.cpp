@@ -18,7 +18,6 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
-#include <fstream>
 #include <iostream>
 #include <set>
 #include <stdexcept>
@@ -1169,11 +1168,7 @@ int suggestBatch(const Options& o) {
         {"counts",counts},{"units","Scores and ceilings 0..1 as in suggest; gap_points in weighted points (x100)."},
         {"assumptions","Same attack ticks, meter, pitched population, pinned lead and known terms including leap recovery. Optimistic chart bound only. Velocity cannot establish audibility."},
         {"rows",rows}};
-    {
-        std::ofstream file(out,std::ios::binary|std::ios::trunc);
-        file<<doc.dump()<<'\n';
-        check(static_cast<bool>(file.flush()),"Cannot write --out");
-    }
+    check(filesInPlace(writeTextAtomic(pathToUtf8(out),doc.dump()+"\n",false)),"Cannot write --out");  // MG-4755
     if (o.contains("json")) std::cout<<Json(JsonObject{{"schema","mg.suggest.batch/1"},{"counts",counts}}).dump()<<'\n';
     else std::cout<<"Wrote "<<total<<" rows: "<<conditional<<" conditional, "<<total-conditional<<" unknown, "
                   <<strict<<" with a strict span at most 126\n";
@@ -1263,9 +1258,7 @@ Json scoreBatchRow(ScorePair p,const ScoreBatch& b,chart::Dialect d,const std::s
             check(p.sourceSha.empty() || sha256Hex(text)==p.sourceSha,"Stale source SHA-256");
             const auto built=verifyPair(text,nullptr,d,credit);
             const auto path=pathFromUtf8(midiDir)/pathFromUtf8(p.id+".mid");
-            std::ofstream file(path,std::ios::binary|std::ios::trunc);
-            file.write(reinterpret_cast<const char*>(built.midi.data()),static_cast<std::streamsize>(built.midi.size()));
-            check(static_cast<bool>(file.flush()),"Cannot write the candidate MIDI");
+            check(filesInPlace(midi::writeFileAtomic(pathToUtf8(path),built.midi)),"Cannot write the candidate MIDI");
             const auto u8=path.u8string();
             p.midi.assign(reinterpret_cast<const char*>(u8.data()),u8.size());
             row["midi_path"]=p.midi;
@@ -1345,11 +1338,7 @@ int suggestScoreBatch(const std::string& positional,const Options& o) {
         {"reader",reviewReader(chart::ChartDocument{})},{"original",original},{"candidates",rows},{"counts",counts},
         {"e1_note","E1 is reported only here; MG-3640 owns any rule on it."},
         {"elapsed_seconds",std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count()}};
-    {
-        std::ofstream file(out,std::ios::binary|std::ios::trunc);
-        file<<doc.dump()<<'\n';
-        check(static_cast<bool>(file.flush()),"Cannot write --out");
-    }
+    check(filesInPlace(writeTextAtomic(pathToUtf8(out),doc.dump()+"\n",false)),"Cannot write --out");  // MG-4755
     if (o.contains("json")) std::cout<<Json(JsonObject{{"schema","mg.suggest.score_batch/1"},{"counts",counts}}).dump()<<'\n';
     else std::cout<<"Scored "<<scored<<" of "<<total<<" candidates against the original\n";
     return 0;

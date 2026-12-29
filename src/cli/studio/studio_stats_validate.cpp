@@ -3,7 +3,6 @@
 // (include/midigenesis/analysis/experiment_stats.h). Writes only the files named by --out and --record-out.
 // Contract: specs/905-mg-905-studio-stats-validate-and-rebind/contracts/stats-validate.md. Qt-free.
 #include <filesystem>
-#include <fstream>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -22,10 +21,7 @@ namespace {
 using namespace stats_shared;
 
 bool writeLf(const std::string& path, const std::string& text) {
-    std::ofstream out(path, std::ios::binary | std::ios::trunc);
-    if (!out) return false;
-    out << text;
-    return static_cast<bool>(out.flush());
+    return filesInPlace(writeTextAtomic(path, text, false));  // MG-4755: an older file stays whole until the new one is
 }
 
 Result<Json> cmdValidate(Invocation& inv) {
