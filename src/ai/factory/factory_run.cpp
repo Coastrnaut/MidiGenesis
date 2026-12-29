@@ -979,10 +979,10 @@ UsageEstimate usageEstimate(const fs::path& runDir, const Arm& arm) {
         // MG-5323: "held" alone is no whole song: a declined or cut-off one is held too
         if (sg.rec["class"].asString() == "ok" || sg.rec["state"].asString() == "replied") ++e.full;
     }
-    if (e.songs > 0) {
-        e.from = "records";
-    } else if (arm.usagePointsPerSong) {
-        e.fiveHour = *arm.usagePointsPerSong;  // five-hour points
+    if (e.songs > 0) e.from = "records";
+    // Five-hour points. MG-5323 (ruling 531): while no song came in full, the records can hold parts of songs only, so the larger number counts.
+    if (arm.usagePointsPerSong && e.full == 0 && *arm.usagePointsPerSong > e.fiveHour.value_or(0.0)) {
+        e.fiveHour = *arm.usagePointsPerSong;
         e.from = "arm";
     }
     return e;

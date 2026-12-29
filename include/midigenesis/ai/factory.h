@@ -80,8 +80,8 @@ struct Arm {
     std::string effort;           // "" or low | medium | high | xhigh | max
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
-    // MG-4573: `"usage_points_per_song"` (0.1..100), the planned usage points one song takes, used before any song of the
-    // run folder has a settled before and after reading; absent: no planned estimate. Pinned in the label and plan hash.
+    // MG-4573: `"usage_points_per_song"` (0.1..100), the planned usage points one song takes, used until a song of the
+    // run folder that came in full has given a figure (until then a larger figure of the folder counts, MG-5323); absent: no planned estimate. Pinned in the label and plan hash.
     std::optional<double> usagePointsPerSong;
     std::string cliVersion;       // cli: `claude --version` text, recorded per cell
     // MG-3912 (owner decision 364): `"allow_continuation": true`; a song may use extra replies past the output limit. Only
@@ -537,7 +537,7 @@ Json lostRecordsAccepted(const std::filesystem::path& runDir);
 Result<std::string> releasedBy(const std::filesystem::path& runDir);
 // MG-4573: the five-hour usage points one song of this arm takes: the largest settled share of one song in this run folder
 // (its reading after it minus its reading before it, above 0, divided by the songs going; unsettled songs and other arms left
-// out), else the arm's usage_points_per_song, else none. Not an upper limit: one song may use more. from: "records", "arm" or
+// out). While none of these songs came in full, the arm's usage_points_per_song when that is larger (MG-5323). Else none. Not an upper limit: one song may use more. from: "records", "arm" or
 // "none"; songs: the songs that gave a figure.
 // 2026-12-25 (ruling 327): five-hour points only. Each song's rise is divided by the average number of this folder's songs going
 // while it ran; a song counts only with a before reading at or before its start (at most kUsageBeforeMaxAgeSeconds older), an
