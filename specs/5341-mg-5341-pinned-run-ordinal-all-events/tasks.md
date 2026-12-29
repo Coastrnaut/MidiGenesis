@@ -29,7 +29,7 @@ description: "Task list for MG-5341: a repeated pinned run gets new ids however 
 
 ## Phase 4: Polish
 
-- [ ] T005 Build and run the tests of quickstart.md: red on the test commit, green at the tip (SC-004). Whoever builds the branch does this
+- [ ] T005 Build and run the tests of quickstart.md: red on the test commit (`b4e46ca178` plus the missing `};` in `tests/core_standalone/pass_through_reader.h`; alone it does not compile), green at the tip (SC-004). Whoever builds the branch does this
 
 ## Dependencies
 

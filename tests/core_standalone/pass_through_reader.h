@@ -55,5 +55,6 @@ public:
     Result<std::vector<TaskRecord>> tasks(const SessionId& session) override { return in->tasks(session); }
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& session) override { return in->taskDependencies(session); }
     Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return in->eventsFor(subject); }
+};
 
 }  // namespace mg::ws
