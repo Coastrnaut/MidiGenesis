@@ -56,6 +56,16 @@ private slots:
                 for (auto& n : p.value()) { QVERIFY(n.pitch >= s.low && n.pitch <= s.high); QVERIFY(n.end() <= ctx.barTick(4)); }
             }
         }
+        // MG-031 FR-003: rests come by chance, but the first and the last position of the phrase always sound.
+        for (std::uint64_t seed = 1; seed <= 50; ++seed) {
+            RandomStream rng(seed);
+            PhraseSpec s; s.bars = 2; s.notesPerBeat = 2; s.restProbability = 0.9;
+            const auto p = generatePhrase(s, ctx, rng);
+            QVERIFY(p.ok() && p.value().size() >= 2);
+            QCOMPARE(p.value().front().start, Tick(0));
+            QCOMPARE(p.value().back().start, ctx.barTick(2) - ctx.beatTicks(0) / 2);
+            QVERIFY(p.value().size() < 16);  // 16 eighths: with nine rests in ten some are missing
+        }
         RandomStream rng(3);
         PhraseSpec arch; arch.contour = Contour::Arch; arch.bars = 4; arch.restProbability = 0.0; arch.climaxPosition = 0.5;
         auto a = generatePhrase(arch, ctx, rng).value();

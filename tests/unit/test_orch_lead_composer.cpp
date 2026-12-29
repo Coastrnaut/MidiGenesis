@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/theory/theory.h"
 
 using namespace mg;
 namespace mgl = mg::mgl;
@@ -692,6 +693,21 @@ void TestOrchLeadComposer::harmonyTemplatesByRole() {
         QVERIFY2(h.cadences.empty(), h.name.c_str());
         for (const auto& bar : h.bars)
             for (const auto& c : bar.chords) QVERIFY2(!romans.count(c), c.c_str());
+    }
+    // FR-002: each bar holds the name of the chord that the section's numeral means in D minor (dorian has the minor third).
+    for (const auto& s : modal.sections) {
+        const auto numerals = oracleTemplate(s.narrativeRole, true, s.bars >= 8).romans;
+        const auto h = std::find_if(modal.plan.harmonies.begin(), modal.plan.harmonies.end(), [&](const auto& x) { return x.name == s.harmony; });
+        QVERIFY2(h != modal.plan.harmonies.end() && h->bars.size() == numerals.size(), s.harmony.c_str());
+        for (std::size_t b = 0; b < numerals.size(); ++b) {
+            QCOMPARE(h->bars[b].chords.size(), std::size_t{1});
+            const std::string& name = h->bars[b].chords.front();
+            const auto named = theory::parseChordSymbol(name);
+            const auto meant = theory::romanToChord(numerals[b], KeySignature{2, "minor"});
+            QVERIFY2(named.ok() && meant.ok(), name.c_str());
+            QCOMPARE(named.value().root, meant.value().root);
+            QVERIFY2(named.value().pitchClasses() == meant.value().pitchClasses(), name.c_str());
+        }
     }
 }
 

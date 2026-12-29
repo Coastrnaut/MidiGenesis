@@ -138,6 +138,21 @@ int checkRefused() {
         // workbench_bridge.cpp) refuses it before any branch is made, as it did before MG-4109 (found on the q-try drop).
         CHECK(saved.error().code == "ws.envelope.locks");
         CHECK(counts(*f.svc, f.store) == before);
+        // The same mark with a lock list that matches it reaches the one-step write itself: refused there, and nothing is left.
+        Composition marked = head.envelope.score;
+        if (section) marked.sections[1].locked = true;
+        else marked.tracks[1].locked = true;
+        auto consistent = envelopeWithScore(head.envelope, marked, "lock mark");
+        CHECK(consistent.ok());
+        ChangeRequest req;
+        req.branch = "assistant/c-one-step";
+        req.baseToken = head.token.str();
+        req.proposed = consistent.value();
+        req.kind = ChangeKind::AgentPatch;
+        req.reason = "lock mark";
+        const auto step = f.svc->commitOnNewBranch(req.branch, BranchKind::Draft, head.revision.id.str(), req, Actor::agent("assistant"));
+        CHECK(!step.ok() && step.error().code == "ws.service.not_permitted");
+        CHECK(counts(*f.svc, f.store) == before);
         // PF-1: the old order leaves the branch and its event.
         const auto old = oldOrder(*f.svc, head, lockMarked(head, section), "assistant/c-old");
         CHECK(!old.ok());

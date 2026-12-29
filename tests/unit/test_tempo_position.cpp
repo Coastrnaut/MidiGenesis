@@ -138,6 +138,16 @@ private slots:
         QVERIFY(first < buf.value().frames());
         QVERIFY2(double(first) >= std::floor(exactSample) - 1.0, qPrintable(QString("first %1 exact %2").arg(first).arg(exactSample)));
         QVERIFY2(double(first) <= exactSample + 50.0, qPrintable(QString("first %1 exact %2").arg(first).arg(exactSample)));
+        // FR-007 on the buffer itself: the sound's own rise takes the same number of samples wherever the note stands, so the
+        // same note at the start of the song shows it, and without it the onset is within one sample of the exact time.
+        Composition atStart = c;
+        atStart.tracks[0].notes[0].start = 0;
+        const auto early = audio::render(atStart, o);
+        QVERIFY(early.ok());
+        std::size_t rise = early.value().frames();
+        for (std::size_t i = 0; i < early.value().frames(); ++i)
+            if (early.value().samples[i * 2] != 0.0f || early.value().samples[i * 2 + 1] != 0.0f) { rise = i; break; }
+        QVERIFY2(std::abs(double(first) - double(rise) - exactSample) <= 1.0, qPrintable(QString("first %1 rise %2 exact %3").arg(first).arg(rise).arg(exactSample)));
         // the scheduled start sample is within one sample of the exact time
         const double scheduled = std::llround(c.timeMap.tickToSeconds(1441) * o.sampleRate);
         QVERIFY(std::abs(scheduled - exactSample) <= 1.0);

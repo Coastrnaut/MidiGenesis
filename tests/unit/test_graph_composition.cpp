@@ -434,6 +434,8 @@ void TestGraphComposition::typedErrors() {
     for (const auto& id : kIds) {
         QCOMPARE(err(id, mkInput(catalogFixtureContext(), 60, 91, 1)), std::string("graph.infeasible"));
         QCOMPARE(err(id, mkInput(catalogFixtureContext(), 60, 71)), std::string("graph.infeasible"));
+        // 12 semitones, but a five-note scale has only six pitches there (C D E G A C)
+        QCOMPARE(err(id, mkInput(makeContext(0, "major_pentatonic", 4, 4, {}), 60, 72)), std::string("graph.infeasible"));
         QCOMPARE(err(id, mkInput(catalogFixtureContext(), 60, 91, 1025)), std::string("graph.budget"));  // 8200 steps
         QCOMPARE(err(id, mkInput(catalogFixtureContext(), 60, 72, 2)), std::string("ok"));
     }

@@ -6,4 +6,5 @@ target_link_libraries(r6_metric_validity_check PRIVATE mg_core)
 mg_apply_flags(r6_metric_validity_check)
 add_test(NAME core.r6_metric_validity COMMAND mg_core_tests r6_metric_validity_check)
 set_tests_properties(core.r6_metric_validity PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_validity_check: OK")
-# governance.r6_metric_validity_table: mg_repo_check metric-validity-table, tests/repo_check/batches/r6-280.cmake (MG-862).
+# The committed table is compared by `mg_repo_check metric-validity-table check` (MG-862), by hand: its test
+# governance.r6_metric_validity_table is not registered since cf1b87619f.

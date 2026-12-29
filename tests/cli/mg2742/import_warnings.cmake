@@ -118,6 +118,16 @@ elseif(CASE STREQUAL "ac03")
             message(FATAL_ERROR "ws import ${name}.mid: exit ${rc}, expected ${times} x '${want}', got ${n} (${all} in all)\n${out}${err}")
         endif()
     endforeach()
+    # MG-1602 FR-009: --estimate reaches the reading of the file. The report then says what became of the chords (a number, or why
+    # none); without the option it says nothing about them.
+    foreach(estimate "" --estimate)
+        execute_process(COMMAND "${WS}" import "${WORK}/defaults_all.mid" --into "${WORK}/ws_chords${estimate}" ${estimate}
+                        RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
+        string(REGEX MATCH "(chords estimated from the notes: [1-9]|no chords estimated: [^\n])" said "${out}")
+        if(NOT rc EQUAL 0 OR (estimate STREQUAL "" AND said) OR (NOT estimate STREQUAL "" AND NOT said))
+            message(FATAL_ERROR "ws import ${estimate}: exit ${rc}, chord line '${said}'\n${out}${err}")
+        endif()
+    endforeach()
 else()
     message(FATAL_ERROR "import_warnings: unknown CASE '${CASE}'")
 endif()
