@@ -204,7 +204,7 @@ The limit is used up. The person chooses Start a new count beside the limits, in
   names the file and the ways on. The studio MUST also say this at its start. On a computer without earlier entries the record is made
   without a question. (US3-2, US3-3, US3-6, US3-7)
 - **FR-010**: Start a new count MUST work without a song folder: it starts the count of all songs without a song folder and of this window
-  again, and its text says so. Where the record is missing or can't be read, it MUST first ask, naming that earlier requests are no longer
+  again, and its text says so. This window's count holds for a model on this computer too, so that limit also has a way on. Where the record is missing or can't be read, it MUST first ask, naming that earlier requests are no longer
   counted; after a yes it begins a new record and keeps a damaged file under another name. Only the person can do this. (US3-4, US3-5, US5)
 - **FR-011**: The record MUST hold no text of a request or an answer, no key, no account name and no path. It holds the model, the way, the
   highest possible and the real tokens and cost, the state, a code for a failure, and the times. The studio never deletes a row. (US1-6)

@@ -34,7 +34,7 @@ small store
 
 **Constraints**: no provider call in tests; no schema change; no resend; no build before the lead names a tree
 
-**Scale/Scope**: 1 new source file with its header, 4 changed source files, 1 new test file, 2 changed test files, 2 guide pages
+**Scale/Scope**: 1 new source file with its header, 6 changed source files, 1 new test file, 2 changed test files, 2 guide pages
 
 ## Constitution Check
 
@@ -68,12 +68,13 @@ src/gui/mainwindow.cpp, src/gui/mainwindow.h           the port in enterInSongRe
                                                        startNewSongCount and noteBudgetStop without a song folder
 include/midigenesis/workspace/provider_budget.h        SongSpan::songsWithoutFolder (words only)
 src/workspace/provider_budget.cpp                      the refusal words for it
-src/gui/provider_studio.cpp, src/gui/provider_parameters_panel.cpp   the sentence beside Start a new count
+src/gui/provider_studio.cpp, src/gui/provider_parameters_panel.cpp   the sentence beside Start a new count, its accessible name
+src/qt/provider_parameters.cpp                         limitScopeText: what the limits count, with the songs without a song folder
 docs/guides/ai-composer.md, docs/guides/privacy-security.md          the shared count; "Where copies are kept"
 tests/gui/test_mg5309_compose_record.cpp               new: the window cases
 tests/qt/CMakeLists.txt                                their CTest names (backlog.mg_5309.*)
 tests/core_standalone/budget_limits_check.cpp          the words
-tests/gui/test_mg4650_song_limits.cpp                  newCountNoSong expects the new sentence
+tests/gui/test_mg4650_song_limits.cpp                  newCountNoSong: the new sentence, and the next request goes
 ```
 
 **Structure Decision**: the ledger rule stays in mg_core and isn't copied. Everything about the place (files, lock, notice) is a studio matter and
@@ -96,7 +97,7 @@ The window tests are slots of `test_mg5309_compose_record`; the plants are patch
 | FR-009 | `missingRecordSendsNothing`, `damagedRecordSendsNothing`, `emptiedRecordSendsNothing`, `newerRecordSendsNothing`, `startNamesTheUnusableRecord`, `firstRequestEverGoes` | a missing store is made anew; the sign is written before the store |
 | FR-010 | `newCountWithoutAFolder`, `newCountReplacesADamagedRecord`, `newCountRefusedChangesNothing`, `newCountOfASongFolderOnly` | the old refusal; no question; both counts start again |
 | FR-011 | `noTextInTheRecord` (marker word; every file in the folder) | the request's role carries the marker |
-| FR-012 | `folderLaterCopiesNothing` | the rows are copied at the attach |
+| FR-012 | `folderLaterCopiesNothing`, `scopeTextNamesTheSharedCount` | the rows are copied at the attach; the old text |
 | FR-013 | `startsSendNothing` (part of the cases above: the stand-in counts 0) | the start sends the cut-off request |
 | FR-014 | `localModelGoesOn` | the check is made for every way |
 | FR-015 | core `budget_limits_check` case "songs without a song folder" and `usedLimitHoldsAfterRestart` | the old words |
