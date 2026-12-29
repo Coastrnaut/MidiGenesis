@@ -383,6 +383,13 @@ MG_TEST_MAIN(factory_endcheck_check) {
         writeFile(e / "events.log", log);
         const Json un = endCheck(e);
         check(onlyFails(un, "attempts") && hasFailure(un, "attempts", "attempts.event_unmatched", 2), "a start without its end: " + un.dump());
+        // MG-4858: a start that was taken back, because nothing was started, is no open attempt; the same start once more needs its end
+        const std::string back = "2027-01-15T08:00:00Z\tstart\t1\t2\tsending\t\n2027-01-15T08:00:01Z\tend\t1\t2\tpending\tcli.usage.weekly_stop\n";
+        const fs::path t = copyOf(clean);
+        writeFile(t / "events.log", readFile(t / "events.log") + back);
+        check(endCheck(t)["pass"].asBool(false), "a start that was taken back passes: " + endCheck(t).dump());
+        writeFile(t / "events.log", readFile(t / "events.log") + back.substr(0, back.find('\n') + 1));
+        check(hasFailure(endCheck(t), "attempts", "attempts.event_unmatched", 1), "started again after it: the open start is found");
         const fs::path f = copyOf(clean);
         fs::copy(attemptFolder(f, 2, 1), attemptFolder(f, 2, 2), fs::copy_options::recursive);
         editJson(recordOf(f, 2, 1), [](JsonObject& r) { r["state"] = Json("sending"); });

@@ -394,7 +394,8 @@ struct RunOptions {
     // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after", "model" or "model-resolved.json").
     std::function<void(const std::string& why)> onStopComing;
     // MG-5223, for tests only: called with ("reply", cell) right after a send has returned, and with ("waits", 0) when a job begins
-    // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
+    // to wait for the song of another job that is being closed. MG-5006: ("status", 0) comes when status.json holds the end of the run and
+    // events.log not yet. closingLineMs: after this wait one line is printed.
     std::function<void(const char* step, int cell)> onStep;
     int closingLineMs = 60000;
     bool failStartEvent = false;    // test seam: the `start` event append fails (MG-4707 FR-005)
@@ -408,6 +409,7 @@ struct RunOptions {
     std::string programSha256 = "unknown";
     // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
     std::optional<int> onlyCell;
+    bool faultsOnly = false;  // MG-5006: sends nothing; it only stops for untoldFaults (an interleave asks every run first)
     // MG-4047: no send before this time (seconds since the epoch): an interleave passes on the session limit that another
     // of its runs met. 0: none; the run folder's own records are always read (sessionLimitUntil).
     std::int64_t holdUntil = 0;
@@ -732,6 +734,29 @@ std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell)
 // when this is not the last attempt or no stored answer checks out: then a rerun would send and pay. Reads only.
 std::string storedAnswerHint(const std::filesystem::path& attemptDir);
 std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
+// MG-5006: a song's answer that stops the batch: a wrong or unproven login or session, another model, or a failure that no rule knows.
+struct BatchFault {
+    int cell = 0, attempt = 0;
+    std::string code;                // the failure's own code
+    std::string found;               // its words
+    std::string folder;              // cells/NNN/attempt-K
+    std::vector<std::string> files;  // the kept texts of the answer, in that folder
+    std::vector<std::string> texts;  // the same texts, only from storedStreamFault
+    bool keyToo = false;             // the answer names an API key
+    bool reached = true;             // false: nothing was started for this song
+    bool unreadable = false;         // the stored output is there and can't be read
+    bool earlier = false;            // the answer came in an earlier start; the run that starts now stops for it
+    std::string untoldFile;          // the file (from the run folder) that can't be used, so that this stop comes at every start; "": none
+    std::string nextAction;          // for the song's record
+};
+std::string batchFaultRunCode(const std::string& code);
+std::string batchFaultMessage(const BatchFault& f);
+// The program ended between the answer and the outcome: judges the stored stream.jsonl by the rules of the live answer, without a last
+// line that was cut off. nullopt: no fault, or no whole line came. Reads only.
+std::optional<BatchFault> storedStreamFault(const std::filesystem::path& runDir, int cell, int attempt);
+// The faults for which no run has stopped yet, because the program ended first (each song's last attempt, by number). The next run stops
+// for them before its first send. Reads only.
+std::vector<BatchFault> untoldFaults(const std::filesystem::path& runDir);
 // MG-3910: the `waiting` part of status.json while a live runner waits for a usage reset; null otherwise (not waiting, or
 // the runner is gone).
 Json resetWaiting(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});

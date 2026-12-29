@@ -330,7 +330,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                                                  "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--fake-extra-arg", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
-                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
+                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds",
+                                                 "--fake-job-fail", "--fake-job-fail-after-exit"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
                                                "--auto-usage", "--wait-for-reset", "--pay-again"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats

@@ -73,7 +73,8 @@ With `--project DIR`, an output folder inside DIR is refused by `range variants`
 - A file with the same content is left alone, also when it is an input.
 - A link or another spelling of an input counts as the input.
 - A file that is replaced is either the earlier one or the new one, never half of it, also when the command is stopped.
-- A set of 36,264 new files takes no noticeably longer than today.
+- A set of 36,264 new files takes longer than before, because each file is now confirmed by the disk (MG-4760). The look for files of stopped saves is
+  left out for a set of 5,000 files or more, because it reads the whole folder for each file.
 - When a write fails in the middle, the message says that the files written so far are left, as today.
 
 ## Requirements *(mandatory)*

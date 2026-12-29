@@ -24,7 +24,7 @@ rule, and writes nothing in a dry run.
 
 **Project Type**: command line
 
-**Performance Goals**: new files are written as today, without a flush for each, because a set has up to 36,264 files
+**Performance Goals**: each file is flushed (MG-4760); a set of 5,000 files or more leaves out the look for stopped saves
 
 **Constraints**: contents, names, hashes and exit codes of successful runs stay; no new wording
 

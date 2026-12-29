@@ -22,6 +22,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/theory/fixtures.h"
 
@@ -109,20 +110,14 @@ Result<Json> writeFiles(Invocation& inv, const std::string& outDir, const std::s
     bool written = false;
     if (!inv.dryRun) {
         fs::create_directories(target, ec);
+        platform::SaveOptions whole;  // MG-4760: each file is complete, or not there
+        whole.clearStopped = pending.size() < 5000;
         for (const auto& file : pending) {
-            bool ok = false;
-            if (file.replaces) {
-                auto st = writeTextAtomic(pathToUtf8(file.path), *file.bytes, false);
-                if (!st.ok() && st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);  // the file is in place
-                ok = st.ok() || st.error().code == "io.folder_flush";
-            } else {  // a new file replaces nothing; a set has up to 36,264, too many to flush each
-                fs::create_directories(file.path.parent_path(), ec);
-                std::ofstream f(file.path, std::ios::binary | std::ios::trunc);
-                f.write(file.bytes->data(), static_cast<std::streamsize>(file.bytes->size()));
-                f.close();
-                ok = static_cast<bool>(f);
-            }
-            if (!ok) return Result<Json>::fail("studio.io.output", pathToUtf8(file.path.filename()) + " could not be written; files written so far are left in place");
+            fs::create_directories(file.path.parent_path(), ec);
+            const Status st = platform::saveAtomic(file.path, *file.bytes, whole);
+            if (st.ok()) continue;
+            if (st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);  // the file is in place
+            else return Result<Json>::fail("studio.io.output", pathToUtf8(file.path.filename()) + " could not be written; files written so far are left in place");
         }
         written = true;
     }

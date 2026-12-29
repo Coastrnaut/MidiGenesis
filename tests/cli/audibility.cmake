@@ -12,10 +12,12 @@
 cmake_minimum_required(VERSION 3.25)
 
 set(_failures 0)
-macro(fail msg)
+# Functions, not macros: a macro would unpack the backslashes of a Windows path in a message once more, and the JSON would break.
+function(fail msg)
     message(STATUS "FAIL: ${msg}")
     math(EXPR _failures "${_failures} + 1")
-endmacro()
+    set(_failures "${_failures}" PARENT_SCOPE)
+endfunction()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/kit" "${WORK}/mix/006" "${WORK}/root")
 
@@ -27,12 +29,13 @@ function(run out_var want_rc)
     endif()
     set(${out_var} "${_out}" PARENT_SCOPE)
 endfunction()
-macro(expect json want what)
+function(expect json want what)
     string(JSON _v ERROR_VARIABLE _e GET "${json}" ${ARGN})
     if(NOT _v STREQUAL "${want}")
         fail("${what}: got '${_v}', want '${want}' ${_e}")
     endif()
-endmacro()
+    set(_failures "${_failures}" PARENT_SCOPE)
+endfunction()
 # sha256 of "<name>\t<sha256>\n" lines of the files that exist, in name order (the kit and mix identity).
 function(folder_sha out dir)
     set(_lines "")
@@ -150,6 +153,21 @@ run(out 0 ${PLAN_ROOT})
 if(NOT EXISTS "${WORK}/root/jobs-earlier-3.tsv" OR EXISTS "${WORK}/root/plan-earlier-3.json")
     fail("a new permit and an edit of jobs.tsv: exactly jobs.tsv must be kept: ${out}")
 endif()
+
+# MG-4760, MG-4917: something else under the name of a mix file (here a folder with a file in it), also of one that this mix does not
+# have, stops the plan before anything is written.
+foreach(_file gain.tsv lowcut.tsv)
+    set(_root "${WORK}/blocked-${_file}")
+    file(WRITE "${_root}/jobs/${CELL}/${_file}/in-the-way.txt" "x")
+    run(out 7 "${CMAKE_COMMAND}" -E env MG_AUDIBILITY_PERMIT=${PERMIT} "${CORE}" ${PLAN} --root "${_root}")
+    expect("${out}" "studio.output.exists" "${_file} is blocked" error code)
+    if(NOT out MATCHES "has the name of a job file: [^;]*${_file}; nothing was written" OR NOT EXISTS "${_root}/jobs/${CELL}/${_file}/in-the-way.txt")
+        fail("${_file} is blocked: the message does not name it, or it was changed: ${out}")
+    endif()
+    if(EXISTS "${_root}/jobs.tsv" OR EXISTS "${_root}/jobs/${CELL}/cell.json")
+        fail("${_file} is blocked: something was written")
+    endif()
+endforeach()
 
 # 3. Simulated REAPER render (what tools/daw/audibility_probe.lua writes): attack at 1.0 s, render to 1.0 + 1.9875 + 0.3.
 run(_ 0 "${TESTS}" audibility_check write-wav "${WORK}/root/jobs/${CELL}/probe.wav" -48.7 0.1448 1.9875 3.2875)

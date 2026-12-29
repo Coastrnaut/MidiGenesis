@@ -71,6 +71,7 @@ protected:
 private:
     void refreshReading();
     bool usageDue() const;             // no shown reading that still counts, and Claude Code can be asked
+    bool limitHeld() const;            // MG-4858: a refused limit holds this login's sends
     QString readUsage(bool pressed);   // `pressed`: the person pressed Send, so a failure is a refusal of that press
     void usageCame(const Result<mg::ai::UsageReading>& r, bool pressed);
     void endReading();                 // stops a running reading and waits for its end; its result is not used
@@ -85,6 +86,7 @@ private:
     std::optional<mg::ai::UsageReading> reading_;
     QString usageFailure_;  // why the last reading gave no figures ("code: reason"; "" = it did, or none was tried)
     bool autoRead_ = true;
+    bool limitRead_ = false;  // MG-4858: the figures shown were read past a refused limit, and no refusal was shown since
     std::shared_ptr<std::optional<qt::CliSendOutcome>> outcome_ = std::make_shared<std::optional<qt::CliSendOutcome>>();
     bool synchronous_ = false;
     bool stopAsked_ = false;         // Stop was pressed: a stop before Claude Code has started is lost, so it is repeated

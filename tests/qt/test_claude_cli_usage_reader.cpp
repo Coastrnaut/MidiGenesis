@@ -10,11 +10,15 @@
 #include <QJsonObject>
 #include <QElapsedTimer>
 #include <QLockFile>
+#include <QCryptographicHash>
+#include <QScopeGuard>
 #include <QSet>
+#include <QStandardPaths>
 #include <QProcess>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <set>
@@ -250,12 +254,12 @@ class TestClaudeCliUsageReader : public QObject {
         return r;
     }
     static QString stateFileOf(const QString& configDir) {
-        return QString::fromStdString(usageStateFileName(usageLoginKey(QDir::toNativeSeparators(configDir).toStdString())));
+        return QString::fromStdString(usageStateFileName(usageLoginKey(claudeLoginFolder(configDir).toStdString())));
     }
     static std::optional<SharedUsage> stateOf(QTemporaryDir& share, const QString& configDir, std::int64_t at) {
         QFile f(share.filePath(stateFileOf(configDir)));
         if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
-        return parseSharedUsage(f.readAll().toStdString(), usageLoginKey(QDir::toNativeSeparators(configDir).toStdString()), at, 60);
+        return parseSharedUsage(f.readAll().toStdString(), usageLoginKey(claudeLoginFolder(configDir).toStdString()), at, 60);
     }
     static QByteArray bytesOf(const QString& path) {
         QFile f(path);
@@ -1387,7 +1391,7 @@ private slots:
         for (const auto& line : QString::fromUtf8(log.readAll()).split('\n', Qt::SkipEmptyParts))
             logins.insert(QJsonDocument::fromJson(line.toUtf8()).object().value("login").toString());
         const auto k16 = [](const QString& dir) {
-            return QString::fromStdString(usageLoginKey(QDir::toNativeSeparators(dir).toStdString()).substr(0, 16));
+            return QString::fromStdString(usageLoginKey(claudeLoginFolder(dir).toStdString()).substr(0, 16));
         };
         QVERIFY2(logins.contains(k16(a)) && logins.contains(k16(b)) && !logins.contains(QString()), startLog(share).constData());
     }
@@ -1465,7 +1469,7 @@ private slots:
             auto r = l->route->readUsage();
             QVERIFY2(!r.ok() && r.error().code == kUsageStateUnreadableCode, c.name);
             const QString m = QString::fromStdString(r.error().message);
-            QVERIFY2(m.contains(QFileInfo(path).fileName()) && m.contains("repair or remove") && m.contains("nothing is sent"), qPrintable(m));
+            QVERIFY2(m.contains(QFileInfo(path).fileName()) && m.contains("It may hold a stop") && m.contains("extra usage") && m.contains("remove the file") && m.contains("Nothing is sent"), qPrintable(m));
             QCOMPARE(countLines(share.filePath("starts.txt")), 0);
             auto cleared = l->route->clearSuspectedStop();
             QVERIFY2(!cleared.ok() && cleared.error().code == kUsageStateUnreadableCode, c.name);
@@ -2044,6 +2048,892 @@ private slots:
         auto next = r.route->readUsage();
         QVERIFY2(next.ok(), next.ok() ? "" : next.error().message.c_str());
         QCOMPARE(r.starts().size(), 2);
+    }
+
+    // ---- MG-4858: the holds outlive the temporary folder ----
+private:  // helpers, not test slots (moc)
+    static UsageReading typedAt(const Rig& r) { return UsageReading{10, 20, r.t, "entered"}; }
+    static QString codeOf(const Rig& r) {
+        const auto h = r.route->storedUsageHold();
+        return h ? QString::fromStdString(h->code) : QString();
+    }
+    // A route with a share folder and an old place of its own inside `root`; the stand-in counts its starts.
+    static void openWithOld(Rig& r, const QTemporaryDir& root, const char* fixtureName = "usage_ok.txt") {
+        QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")) && QDir().mkpath(root.filePath("temp")));
+        r.open(fixtureName);
+        r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+        r.route->setOldUsageFolder(root.filePath("temp"));
+    }
+    static void nameLogin(Rig& r, const QString& configDir) {  // MG-4944: CLAUDE_CONFIG_DIR, written as given
+        auto p = r.program("usage_ok.txt");
+        p.extraEnv["CLAUDE_CONFIG_DIR"] = configDir.toStdString();
+        r.route->setProgram(p);
+    }
+    static QString ownIn(const QTemporaryDir& root) { return root.filePath("data/claude-usage/") + kOwnState; }
+    static QString oldIn(const QTemporaryDir& root) { return root.filePath("temp/") + kOwnState; }
+    static std::optional<SharedUsage> recordIn(const QString& path, std::int64_t at) {
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
+        return parseSharedUsage(f.readAll().toStdString(), usageLoginKey(std::string()), at, 60);
+    }
+    static bool cleanTemp(const QTemporaryDir& root) {
+        return QDir(root.filePath("temp")).removeRecursively() && QDir().mkpath(root.filePath("temp"));
+    }
+
+private slots:
+    // SC-001, SC-002: the real program's folder. Nothing is started: only the stored holds are looked at. The user's data folder is
+    // Qt's test folder here, and the login is this test's own.
+    void holdsLiveInTheUsersOwnFolder() {
+        QVERIFY(QStandardPaths::isTestModeEnabled());
+        const QStringList names = {"MG_NO_LIVE_CALLS", "TEMP", "TMP", "TMPDIR"};
+        std::vector<std::optional<QByteArray>> before;
+        for (const QString& n : names)
+            before.push_back(qEnvironmentVariableIsSet(n.toLatin1()) ? std::optional<QByteArray>(qgetenv(n.toLatin1())) : std::nullopt);
+        const auto restore = qScopeGuard([&] {
+            for (qsizetype i = 0; i < names.size(); ++i) {
+                if (before[static_cast<std::size_t>(i)]) qputenv(names[i].toLatin1(), *before[static_cast<std::size_t>(i)]);
+                else qunsetenv(names[i].toLatin1());
+            }
+        });
+        QTemporaryDir root;
+        const std::string login = root.filePath("login").toStdString();
+        const std::string key = usageLoginKey(claudeLoginFolder(QString::fromStdString(login)).toStdString());
+        const QString file = QString::fromStdString(usageStateFileName(key));
+        const auto useTemp = [&](const char* name) {
+            const QString dir = root.filePath(name);
+            QDir().mkpath(dir);
+            for (const char* n : {"TEMP", "TMP", "TMPDIR"}) qputenv(n, QDir::toNativeSeparators(dir).toLocal8Bit());
+            return dir;
+        };
+        const std::int64_t t = 1'800'000'000;
+        const auto route = [&] {
+            auto r = std::make_unique<CliStudioRoute>(root.filePath("cli-route.json"), QString());
+            CliProgram p;
+            p.program = root.filePath("no-such-program");
+            p.environmentSource = [login] {
+                auto m = cleanEnvironment();
+                m["CLAUDE_CONFIG_DIR"] = login;
+                return m;
+            };
+            r->setProgram(p);
+            r->setClock([t] { return t; });
+            return r;
+        };
+        qunsetenv("MG_NO_LIVE_CALLS");
+        const QString first = useTemp("temp-one");
+        QVERIFY(QDir(QDir::tempPath()) == QDir(first));
+        auto one = route();
+        const QString folder = one->usageShareFolder();
+        const auto tidy = qScopeGuard([&] {
+            for (const QString& f : QDir(folder).entryList({file + "*"}, QDir::Files)) QFile::remove(QDir(folder).filePath(f));
+            QFile::remove(folder + "-used-" + QString::fromStdString(key.substr(0, 16)));
+        });
+        QVERIFY2(!QDir::cleanPath(folder).startsWith(QDir::cleanPath(first)), qPrintable(folder));
+        QVERIFY2(folder.startsWith(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)), qPrintable(folder));
+        QVERIFY(!one->storedUsageHold());  // a first start: nothing holds
+        // Every kind of hold, as an earlier version left it.
+        SharedUsage held;
+        held.extraUsageAt = t - 3600;
+        held.modelReplyStop = SharedUsage::Stop{t - 7200, 3};
+        held.failedReads = 5;
+        {
+            QFile f(QDir(first).filePath(file));
+            const std::string text = sharedUsageText(held, key);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()));
+        }
+        const auto told = one->storedUsageHold();
+        QVERIFY(told && told->code == "cli.usage.extra_usage");
+        // The temporary folder is emptied, and the next program has another one.
+        QVERIFY(QDir(first).removeRecursively());
+        useTemp("temp-two");
+        auto two = route();
+        const auto again = two->storedUsageHold();
+        QVERIFY(again);
+        QCOMPARE(QString::fromStdString(again->code + again->message), QString::fromStdString(told->code + told->message));
+        QCOMPARE(QDir::cleanPath(two->usageShareFolder()), QDir::cleanPath(folder));
+        QFile f(QDir(folder).filePath(file));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const auto s = parseSharedUsage(f.readAll().toStdString(), key, t, 60);
+        f.close();
+        QVERIFY(s && s->modelReplyStop && s->modelReplyStop->at == t - 7200 && usageFailuresInRow(*s) == 5);
+        // While no live call is allowed the person's record is not touched.
+        qputenv("MG_NO_LIVE_CALLS", "1");
+        QVERIFY(QDir::cleanPath(two->usageShareFolder()) != QDir::cleanPath(folder));
+    }
+
+    // FR-001: the folder's one rule, with a planted data root.
+    void theHoldsFolderIsTheUsersData() {
+        QTemporaryDir root;
+        const QString folder = CliStudioRoute::usageHoldsFolder(true, root.path());
+        QCOMPARE(QDir::cleanPath(folder), QDir::cleanPath(root.filePath("MidiGenesis/MidiGenesis Studio/claude-usage")));
+        QCOMPARE(CliStudioRoute::usageHoldsFolder(true, QString()), QString());  // no data folder: no place is guessed
+        QCOMPARE(QDir::cleanPath(CliStudioRoute::usageHoldsFolder(false, root.path())), QDir::cleanPath(QDir::tempPath()));
+    }
+
+    // FR-011 (MG-4693): a help text that another program planted in the temporary folder confirms nothing.
+    void aPlantedHelpInTheTemporaryFolderIsNotUsed() {
+        Rig r;
+        CliProgram p = r.program("usage_ok.txt");
+        const std::string help = runFake({"--help"}, QProcessEnvironment::systemEnvironment(), {}).out.toStdString();
+        QVERIFY(checkCliHelp(help, false).missingRequired.empty());  // a full listing
+        p.fake = false;  // the real program's store
+        p.extraEnv["FAKE_CLAUDE_HELP"] = "fail";
+        const QString dir = QDir(QDir::tempPath()).filePath("midigenesis-claude-help");
+        QVERIFY(QDir().mkpath(dir));
+        const QByteArray version = QCryptographicHash::hash(QByteArray::fromStdString(p.cliVersion), QCryptographicHash::Sha256).toHex();
+        QFile f(QDir(dir).filePath(QString::fromStdString(cliBinarySha256(p.program)) + "-" + QString::fromLatin1(version) + ".txt"));
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(help.data(), static_cast<qint64>(help.size())) == static_cast<qint64>(help.size()));
+        f.close();
+        const auto tidy = qScopeGuard([&f] { f.remove(); });
+        QVERIFY(!CliStudioRoute::probeHelp(p));
+        QVERIFY(!p.support.helpRead);
+    }
+
+    // US2: a hold in the earlier version's place counts at the first look, and still when that place is emptied. Its files are left
+    // as they are.
+    void oldHoldsAreTakenOver() {
+        enum class Kind { Record, NoteOfExtraUsage, UnreadableNote, PreviousFile };
+        for (const Kind kind : {Kind::Record, Kind::NoteOfExtraUsage, Kind::UnreadableNote, Kind::PreviousFile}) {
+            QTemporaryDir root;
+            Rig r;
+            openWithOld(r, root);
+            QCOMPARE(codeOf(r), QString());
+            QString file = oldIn(root);
+            SharedUsage held;
+            held.extraUsageAt = r.t - 3600;
+            if (kind == Kind::Record) {
+                plant(file, held);
+            } else if (kind == Kind::PreviousFile) {
+                file = root.filePath("temp/") + kUsageSharedFileNameV3;
+                plant(file, held);
+            } else {
+                file += ".extra-usage";
+                QFile f(file);
+                QVERIFY(f.open(QIODevice::WriteOnly) && f.write(kind == Kind::UnreadableNote ? QByteArray("?") : QByteArray::number(r.t - 3600) + " 7") > 0);
+            }
+            const QByteArray left = readAll(file);
+            QCOMPARE(codeOf(r), QString("cli.usage.extra_usage"));
+            QCOMPARE(readAll(file), left);
+            QVERIFY(cleanTemp(root));
+            Rig next;  // the next start
+            openWithOld(next, root);
+            QCOMPARE(codeOf(next), QString("cli.usage.extra_usage"));
+            const auto sent = next.route->send(next.prepare(), typedAt(next));
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.extra_usage"));
+            QCOMPARE(next.starts().size(), 0);
+        }
+    }
+
+    // FR-003: both places have a record; the stricter counts, whichever place it is in. A later hold of an earlier version that
+    // still runs counts too.
+    void theStricterHoldCounts() {
+        for (const bool strictIsOld : {true, false}) {
+            QTemporaryDir root;
+            Rig r;
+            openWithOld(r, root);
+            SharedUsage strict, loose;
+            strict.extraUsageAt = r.t - 60;
+            strict.modelReplyStop = SharedUsage::Stop{r.t - 60, 1};
+            strict.failedReads = 4;
+            loose.extraUsageAt = r.t - 80000;
+            plant(oldIn(root), strictIsOld ? strict : loose);
+            plant(ownIn(root), strictIsOld ? loose : strict);
+            QCOMPARE(codeOf(r), QString("cli.usage.extra_usage"));
+            const auto s = recordIn(ownIn(root), r.t);
+            QVERIFY(s && s->extraUsageAt == r.t - 60 && s->modelReplyStop && usageFailuresInRow(*s) == 4);
+        }
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        plant(oldIn(root), SharedUsage{});
+        QCOMPARE(codeOf(r), QString());
+        SharedUsage later;
+        later.extraUsageAt = r.t - 5;
+        plant(oldIn(root), later);
+        QCOMPARE(codeOf(r), QString("cli.usage.extra_usage"));
+    }
+
+    // FR-003 (ruling 332): a limit that refused a send counts until its reset, whichever place it is in, against figures typed in and
+    // against figures from before; a reading that the program makes after it ends it earlier.
+    void aRefusedLimitHoldsUntilItsReset() {
+        for (const bool limitIsOld : {true, false}) {
+            QTemporaryDir root;
+            Rig r;
+            openWithOld(r, root);
+            SharedUsage limit, newer;
+            UsageReading u;
+            u.source = kUsageReaderSource;
+            u.weeklyPercent = 10;
+            u.readAt = r.t - 5;
+            newer.reading = u;
+            u.readAt = r.t - 3600;
+            u.weeklyRejected = true;
+            u.resetsAt = r.t + 7200;
+            limit.reading = u;
+            plant(oldIn(root), limitIsOld ? limit : newer);
+            plant(ownIn(root), limitIsOld ? newer : limit);
+            const auto sent = r.route->send(r.prepare(), typedAt(r));
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
+            QVERIFY2(QString::fromStdString(sent.decision.message).contains("It is reset at"), sent.decision.message.c_str());
+            QCOMPARE(r.starts().size(), 0);
+            const auto stored = recordIn(ownIn(root), r.t);
+            QVERIFY(stored.has_value());
+            QCOMPARE(stored->refused.weekly.from, limitIsOld ? r.t : r.t - 3599);  // a reading from before the takeover ends nothing
+            QCOMPARE(stored->refused.weekly.until, r.t + 7200);
+            QVERIFY(cleanTemp(root));
+            QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+            Rig next;
+            openWithOld(next, root);
+            next.t = r.t + 7200;
+            QCOMPARE(codeOf(next), QString());
+            r.t += 10;
+            const auto read = r.route->readUsage();
+            QVERIFY2(read.ok(), read.ok() ? "" : read.error().message.c_str());
+            QCOMPARE(startsWith(r, false), 1);
+            QCOMPARE(codeOf(r), QString());
+        }
+    }
+
+    // MG-4944 FR-001, FR-002: which spellings are one login.
+    void oneLoginForEverySpelling() {
+        QTemporaryDir root;
+        const QString name = QStringLiteral("Log in \u00e9"), home = root.filePath("home"), a = root.filePath(name);
+        QVERIFY(QDir().mkpath(home + "/.claude") && QDir().mkpath(a) && QDir().mkpath(root.filePath("other")));
+        const QString login = claudeLoginFolder(a, home);
+        QVERIFY(!login.isEmpty());
+        QStringList same = {a + "/", root.filePath("./" + name), root.filePath("other/../" + name), QDir::toNativeSeparators(a), QDir::toNativeSeparators(a + "/")};
+#ifdef _WIN32
+        same << a.toUpper() << a.toLower();
+#else
+        QVERIFY(QFile::link(a, root.filePath("link")));
+        same << root.filePath("link");
+#endif
+#if !defined(_WIN32) && !defined(__APPLE__)
+        QVERIFY(claudeLoginFolder(root.filePath("OTHER"), home) != claudeLoginFolder(root.filePath("other"), home));
+#endif
+        for (const QString& s : same) QCOMPARE(claudeLoginFolder(s, home), login);
+        QVERIFY(claudeLoginFolder(root.filePath("other"), home) != login);
+        QCOMPARE(claudeLoginFolder(root.filePath("not there/"), home), claudeLoginFolder(root.filePath("not there"), home));
+        QCOMPARE(claudeLoginFolder(QString(), home), QString());
+#ifdef __APPLE__
+        QVERIFY(!claudeLoginFolder(home + "/.claude", home).isEmpty());
+#else
+        QCOMPARE(claudeLoginFolder(home + "/.claude/", home), QString());
+#endif
+        // The keys of earlier versions: the text as it was given, and never the key of today or of another folder.
+        for (const QString& s : {a, a + "/", QDir::toNativeSeparators(a), QDir::toNativeSeparators(a + "/")}) {
+            const auto keys = usageEarlierLoginKeys(s, home);
+            QVERIFY(std::find(keys.begin(), keys.end(), usageLoginKey(a.toStdString())) != keys.end() || usageLoginKey(a.toStdString()) == usageLoginKey(login.toStdString()));
+            QVERIFY(std::find(keys.begin(), keys.end(), usageLoginKey(login.toStdString())) == keys.end());
+            QVERIFY(std::find(keys.begin(), keys.end(), usageLoginKey(root.filePath("other").toStdString())) == keys.end());
+        }
+    }
+
+    // MG-4944 US1: a hold noted under one spelling holds under the others, and a stop cleared under one is cleared under all.
+    void aHoldCountsUnderEverySpelling() {
+        QTemporaryDir root;
+        const QString a = root.filePath("login");
+        QVERIFY(QDir().mkpath(a) && QDir().mkpath(root.filePath("other")));
+        Rig first;
+        openWithOld(first, root);
+        first.t = 1797958269 + 10;  // 2026-12-22T16:51:09Z and 10 s
+        nameLogin(first, QDir::toNativeSeparators(a));
+        QVERIFY(first.route->shareReplyReading(
+            "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\",\"isUsingOverage\":true,"
+            "\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.30,\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:09Z\"}\n"));
+        QCOMPARE(codeOf(first), QString("cli.usage.extra_usage"));
+        for (const QString& spelling : {a, a + "/", root.filePath("other/../login"), QDir::toNativeSeparators(a + "/")}) {
+            Rig next;
+            openWithOld(next, root);
+            next.t = first.t + 60;
+            nameLogin(next, spelling);
+            const auto sent = next.route->send(next.prepare(), typedAt(next));
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.extra_usage"));
+            QCOMPARE(next.starts().size(), 0);
+        }
+        Rig other;
+        openWithOld(other, root);
+        nameLogin(other, root.filePath("other"));
+        QCOMPARE(codeOf(other), QString());
+        // One record for the login, none for the other folder.
+        QCOMPARE(QDir(root.filePath("data/claude-usage")).entryList({"midigenesis-claude-usage-state-v4-*.json"}, QDir::Files).size(), 1);
+    }
+
+    // MG-4944 US2: records that an earlier version stored under a spelling, in either place; the strictest counts, a cleared stop
+    // stays cleared, an unreadable one is named.
+    void holdsUnderAnEarlierSpellingAreTakenOver() {
+        for (const bool ownFolder : {true, false}) {
+            QTemporaryDir root;
+            const QString a = root.filePath("login"), place = root.filePath(ownFolder ? "data/claude-usage/" : "temp/");
+            QVERIFY(QDir().mkpath(a) && QDir().mkpath(place));
+            const auto plantAs = [&](const QString& spelling, const SharedUsage& s) {
+                const std::string key = usageLoginKey(spelling.toStdString()), text = sharedUsageText(s, key);
+                const QString path = place + QString::fromStdString(usageStateFileName(key));
+                QFile f(path);
+                return f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()) ? path : QString();
+            };
+            Rig r;
+            openWithOld(r, root);
+            nameLogin(r, a + "/");
+            SharedUsage stop, limit;
+            stop.modelReplyStop = SharedUsage::Stop{r.t - 600, 3};
+            noteRefusedLimit(limit, true, r.t - 60, r.t + 7200);
+            const QString one = plantAs(a + "/", stop), two = plantAs(a, limit);
+            QVERIFY(!one.isEmpty() && !two.isEmpty());
+            // Where `a` is already the login's own text (Linux), its file in the own folder is today's record and changes.
+            const bool today = ownFolder && usageLoginKey(a.toStdString()) == usageLoginKey(claudeLoginFolder(a).toStdString());
+            const auto old = [&] { return readAll(one) + (today ? QByteArray() : readAll(two)); };
+            const QByteArray left = old();
+            QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+            const auto read = r.route->readUsage();
+            QVERIFY(!read.ok());
+            QCOMPARE(QString::fromStdString(read.error().code), QString::fromLatin1(kUsageModelReplySuspectedCode));
+            QCOMPARE(r.starts().size(), 0);
+            const auto cleared = r.route->clearSuspectedStop();
+            QVERIFY(cleared.ok() && cleared.value());
+            QCOMPARE(old(), left);
+            r.t += 60;
+            Rig next;
+            openWithOld(next, root);
+            next.t = r.t;
+            nameLogin(next, a);
+            QCOMPARE(codeOf(next), QString("cli.usage.weekly_stop"));
+            QVERIFY(next.route->readUsage().ok());  // the stop does not come back
+            QCOMPARE(codeOf(next), QString());
+            // One that cannot be read.
+            QFile bad(two);
+            QVERIFY(bad.open(QIODevice::WriteOnly) && bad.write("{") == 1);
+            bad.close();
+            const auto h = next.route->storedUsageHold();
+            QVERIFY(h && h->code == kUsageStateUnreadableCode);
+            QVERIFY2(QString::fromStdString(h->message).contains(QFileInfo(two).fileName()), h->message.c_str());
+        }
+    }
+
+    // MG-4944 FR-004: only the used mark of an earlier spelling is left: the usage is read before the next send.
+    void aUsedMarkOfAnEarlierSpellingCounts() {
+        QTemporaryDir root;
+        const QString a = root.filePath("login");
+        QVERIFY(QDir().mkpath(a));
+        Rig r;
+        openWithOld(r, root);
+        nameLogin(r, a);
+        QCOMPARE(codeOf(r), QString());
+        QFile mark(root.filePath("data/claude-usage-used-") + QString::fromStdString(usageLoginKey((a + "/").toStdString()).substr(0, 16)));
+        QVERIFY(mark.open(QIODevice::WriteOnly) && mark.write("x") == 1);
+        mark.close();
+        QCOMPARE(codeOf(r), QString::fromLatin1(kUsageStateMissingCode));
+    }
+
+    // FR-003: a reply refused for both limits. Each keeps its own reset time; the usage report ends them, typed figures do not.
+    void bothLimitsKeepTheirOwnReset() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        r.t = 1797958266 + 10;  // 2026-12-22T16:51:06Z and 10 s
+        const auto event = [](const char* type, const char* reset) {
+            return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"") + type + "\",\"resetsAt\":" +
+                   reset + ",\"unifiedWindows\":{\"seven_day\":{\"utilization\":1.0,\"resetsAt\":1798146000,\"status\":\"rejected\"}}},"
+                           "\"written_at\":\"2026-12-22T16:51:06Z\"}\n";
+        };
+        const auto shared = r.route->shareReplyReading(event("seven_day", "1798146000") + event("five_hour", "1797960000"));
+        QVERIFY(shared && shared->weeklyRejected && shared->fiveHourRejected);
+        QCOMPARE(shared->resetsAt, std::int64_t(1798146000));
+        const auto s = recordIn(ownIn(root), r.t);
+        QVERIFY(s.has_value());
+        QCOMPARE(s->refused.weekly.until, std::int64_t(1798146000));
+        QCOMPARE(s->refused.fiveHour.until, std::int64_t(1797960000));
+        r.t = 1797960001;  // the five-hour limit is over
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
+        QVERIFY(r.route->readUsage().ok());
+        QCOMPARE(codeOf(r), QString());
+    }
+
+    // Ruling 332: a send that Claude Code refuses for a limit, without a figure, holds the next one, also with typed figures.
+    void aRefusalWithoutAFigureHolds() {
+        const std::string when = ",\"written_at\":\"2026-12-22T16:51:20Z\"";
+        const std::string odd = ",\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.2,\"status\":\"odd\"}}";
+        struct Case {
+            const char* type;
+            std::string windows, written;
+        };
+        for (const Case& c : {Case{"seven_day", "", when}, Case{"seven_day", odd, when}, Case{"seven_day", "", ""}, Case{"five_hour", "", when}}) {
+            Rig r;
+            studioSendRig(r, std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"") + c.type +
+                                 "\",\"resetsAt\":1797970000" + c.windows + "}" + c.written + "}\n");
+            const auto u = r.route->readUsage();
+            QVERIFY2(u.ok(), u.ok() ? "" : u.error().message.c_str());
+            r.t = kStudioT0 + 10;
+            QVERIFY(r.route->send(r.prepare(), u.value()).started);
+            r.t = kStudioT0 + 30;
+            const QString code = QLatin1String(c.type) == QLatin1String("seven_day") ? QStringLiteral("cli.usage.weekly_stop") : QStringLiteral("cli.usage.five_hour_pause");
+            const auto next = r.route->send(r.prepare(), typedAt(r));
+            QVERIFY(!next.started);
+            QCOMPARE(QString::fromStdString(next.decision.code), code);
+            QCOMPARE(startsWith(r, false), 1);
+            const auto s = recordIn(r.tmp.filePath(kOwnState), r.t);
+            QVERIFY(s.has_value());
+            QCOMPARE((s->refused.weekly.from > 0 ? s->refused.weekly : s->refused.fiveHour).until, std::int64_t(1797970000));
+            r.t = 1797970000;
+            QCOMPARE(codeOf(r), QString());
+        }
+    }
+    // The same when only Claude Code's words name the limit.
+    void aRefusalInWordsHolds() {
+        for (const bool weekly : {true, false}) {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            QVERIFY(!r.route->shareReplyReading(bytesOf(fixture(weekly ? "limit_weekly.jsonl" : "limit_session.jsonl")).toStdString()));
+            const QString code = weekly ? QStringLiteral("cli.usage.weekly_stop") : QStringLiteral("cli.usage.five_hour_pause");
+            QCOMPARE(QString::fromStdString(r.route->send(r.prepare(), typedAt(r)).decision.code), code);
+            QVERIFY(recordIn(r.tmp.filePath(kOwnState), r.t).has_value());
+            QCOMPARE(r.starts().size(), 0);
+            r.t += 10;
+            QVERIFY(r.route->readUsage().ok());
+            QCOMPARE(codeOf(r), QString());
+        }
+    }
+    // A refusal that cannot be written holds this program's next send, whichever route it takes, and is stored with the next write.
+    void anUnstoredRefusalHoldsInThisProgram() {
+        Rig r, other;
+        r.open("usage_ok.txt");
+        r.route->setUsageShareFolder(r.tmp.path());
+        QVERIFY(r.route->readUsage().ok());
+        const QString path = r.tmp.filePath(kOwnState);
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ReadUser));
+        const auto writable = qScopeGuard([&path] { QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser); });
+        if (QFileInfo(path).isWritable()) QSKIP("this account can write a read-only file, so the case cannot be planted");
+        r.t += 10;
+        const std::string refusal = "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"seven_day\",\"resetsAt\":" +
+                                    std::to_string(r.t + 7200) + "}}\n";
+        (void)r.route->shareReplyReading(refusal);
+        QCOMPARE(recordIn(path, r.t)->refused.weekly.from, std::int64_t(0));  // not in the record
+        other.open("usage_ok.txt");
+        other.route->setUsageShareFolder(r.tmp.path());
+        other.t = r.t;
+        for (Rig* one : {&r, &other}) {
+            const auto sent = one->route->send(one->prepare(), typedAt(*one));
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
+        }
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser));
+        other.route->keepRefusedLimits(refusal);
+        QCOMPARE(recordIn(path, r.t)->refused.weekly.until, r.t + 7200);
+        r.t += 10;
+        QVERIFY(r.route->readUsage().ok());  // the program's own reading ends it, in the record and in the program
+        QCOMPARE(codeOf(r), QString());
+        QCOMPARE(codeOf(other), QString());
+    }
+    // Ruling 356: a later reply ends a limit only for the window whose figure it carries, measured after the refusal, below 100%.
+    void aLaterReplyEndsOnlyItsOwnWindow() {
+        const auto refused = [](const char* type) {
+            return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"") + type +
+                   "\",\"resetsAt\":1797970000},\"written_at\":\"2026-12-22T16:51:08Z\"}\n";
+        };
+        const auto weekly = [](const char* figure, const char* second) {
+            return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\",\"unifiedWindows\":{\"seven_day\":{") +
+                   figure + "\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:" + second + "Z\"}\n";
+        };
+        for (const bool week : {true, false}) {
+            QTemporaryDir root;
+            Rig r;
+            openWithOld(r, root);
+            r.t = kStudioT0 + 30;
+            const QString code = week ? QStringLiteral("cli.usage.weekly_stop") : QStringLiteral("cli.usage.five_hour_pause");
+            (void)r.route->shareReplyReading(refused(week ? "seven_day" : "five_hour"));
+            QCOMPARE(codeOf(r), code);
+            for (const std::string& reply : {weekly("\"utilization\":0.20,", "07"), weekly("", "20"), weekly("\"utilization\":1.0,", "20")}) {
+                (void)r.route->shareReplyReading(reply);  // measured before; no figure; 100%
+                QCOMPARE(codeOf(r), code);
+            }
+            (void)r.route->shareReplyReading(weekly("\"utilization\":0.20,", "21"));
+            QCOMPARE(codeOf(r), week ? QString() : code);
+        }
+    }
+    // Time alone ends nothing when the reset time is unknown, and neither does a failed reading; one that worked does.
+    void afterTheWindowOnlyAReadingThatWorkedEndsTheLimit() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        (void)r.route->shareReplyReading("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"five_hour\"}}\n");
+        const QString held = QStringLiteral("cli.usage.five_hour_pause");
+        QCOMPARE(codeOf(r), held);
+        r.t += 3600;
+        r.route->setProgram(r.program("usage_week_only.txt"));
+        QVERIFY(r.route->readUsage().ok());  // names no five-hour figure, and the window has not passed
+        QCOMPARE(codeOf(r), held);
+        r.t += 5 * 3600;
+        QCOMPARE(codeOf(r), held);
+        r.route->setProgram(r.program("usage_empty.txt"));
+        QVERIFY(!r.route->readUsage().ok());
+        QVERIFY(recordIn(ownIn(root), r.t)->refused.fiveHour.from > 0);
+        QCOMPARE(codeOf(r), held);
+        r.t += 7200;  // past the wait after a failed reading
+        r.route->setProgram(r.program("usage_week_only.txt"));
+        const auto worked = r.route->readUsage();
+        QVERIFY2(worked.ok(), worked.ok() ? "" : worked.error().message.c_str());
+        QCOMPARE(codeOf(r), QString());
+    }
+    // A refusal that comes in after a newer reading showed the window below 100% holds nothing.
+    void aLateRefusalHoldsNothing() {
+        for (const char* type : {"seven_day", "five_hour"}) {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            r.t = kStudioT0 + 100;
+            QVERIFY(r.route->readUsage().ok());
+            const auto shared = r.route->shareReplyReading(std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"") +
+                                                           type + "\",\"resetsAt\":1797970000},\"written_at\":\"2026-12-22T16:51:20Z\"}\n");
+            QVERIFY(!shared || (!shared->weeklyRejected && !shared->fiveHourRejected));
+            QCOMPARE(codeOf(r), QString());
+            const auto s = recordIn(r.tmp.filePath(kOwnState), r.t);
+            QVERIFY(s && s->reading && !s->reading->weeklyRejected && !s->reading->fiveHourRejected);
+            const auto d = r.route->check(r.prepare(), typedAt(r));
+            QVERIFY2(d.allow, d.code.c_str());
+        }
+    }
+
+    // FR-003: a refused limit of an earlier version that names no reset time does not run out unseen.
+    void aRefusedLimitWithoutAResetNeedsAReading() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        SharedUsage limit;
+        UsageReading u;
+        u.source = kUsageStreamSource;
+        u.weeklyPercent = 100;
+        u.fiveHourReported = false;
+        u.weeklyRejected = true;
+        u.readAt = r.t - 3600;
+        limit.reading = u;
+        plant(oldIn(root), limit);
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
+        r.t += 30 * 86400;
+        QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+        QVERIFY(r.route->readUsage().ok());
+        QCOMPARE(codeOf(r), QString());
+    }
+
+    // FR-002: the note of what was copied cannot be written (a folder stands at its name). Each look would copy the old record again, so
+    // a limit without a reset time would never end: the program says it, and once the note can be written one reading ends the limit.
+    void aTakeoverThatCannotBeNotedIsSaid() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        SharedUsage limit;
+        UsageReading u;
+        u.source = kUsageStreamSource;
+        u.weeklyPercent = 100;
+        u.fiveHourReported = false;
+        u.weeklyRejected = true;
+        u.readAt = r.t - 3600;
+        limit.reading = u;
+        plant(oldIn(root), limit);
+        QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+        const QDir share(root.filePath("data/claude-usage"));
+        const QStringList notes = share.entryList({"*.taken-*"}, QDir::Files);
+        QCOMPARE(notes.size(), 1);
+        const auto first = recordIn(ownIn(root), r.t);
+        QVERIFY(first && first->refused.weekly.from > 0);
+        QVERIFY(QFile::remove(share.filePath(notes[0])) && share.mkdir(notes[0]));
+        for (int look = 0; look < 2; ++look) {
+            r.t += 600;
+            const auto hold = r.route->storedUsageHold();
+            QVERIFY(hold.has_value());
+            QCOMPARE(QString::fromStdString(hold->code), QString::fromLatin1(kUsageStateUnreadableCode));
+            QVERIFY2(QString::fromStdString(hold->message).contains(notes[0]), hold->message.c_str());
+        }
+        QVERIFY(!r.route->send(r.prepare(), typedAt(r)).started);
+        QCOMPARE(r.starts().size(), 0);
+        QVERIFY(share.rmdir(notes[0]));
+        QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+        // Copied once more, the limit counts from the first copy, not from each new look.
+        const auto again = recordIn(ownIn(root), r.t);
+        QVERIFY(again.has_value());
+        QCOMPARE(again->refused.weekly.from, first->refused.weekly.from);
+        QCOMPARE(share.entryList({"*.taken-*"}, QDir::Files), notes);
+        r.t += 60;
+        QVERIFY(r.route->readUsage().ok());
+        QCOMPARE(codeOf(r), QString());
+        r.t += 60;
+        QCOMPARE(codeOf(r), QString());
+    }
+
+    // US2 scenario 3: a stop that a person cleared does not come back from the old record, nor from one that changed otherwise.
+    void aClearedStopStaysCleared() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        SharedUsage old;
+        old.modelReplyStop = SharedUsage::Stop{r.t - 100, 2};
+        plant(oldIn(root), old);
+        auto u = r.route->readUsage();
+        QVERIFY(!u.ok() && u.error().code == kUsageModelReplySuspectedCode);
+        QCOMPARE(r.starts().size(), 0);
+        const auto cleared = r.route->clearSuspectedStop();
+        QVERIFY(cleared.ok() && cleared.value());
+        QCOMPARE(codeOf(r), QString());
+        QVERIFY(!recordIn(ownIn(root), r.t)->modelReplyStop);
+        old.failedReads = 2;  // the earlier version wrote again; its stop is the same one
+        plant(oldIn(root), old);
+        QCOMPARE(codeOf(r), QString());
+        const auto s = recordIn(ownIn(root), r.t);
+        QVERIFY(s && !s->modelReplyStop && usageFailuresInRow(*s) == 2);
+        old.modelReplyStop = SharedUsage::Stop{r.t - 10, 2};  // a new stop counts
+        plant(oldIn(root), old);
+        QCOMPARE(codeOf(r), QString());  // it holds readings, not sends with typed figures
+        QVERIFY(recordIn(ownIn(root), r.t)->modelReplyStop.has_value());
+    }
+
+    // FR-005: an old record that cannot be read is not "no hold"; the file is named and left as it is.
+    void anUnreadableOldRecordHolds() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        QFile f(oldIn(root));
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{ half a rec") > 0);
+        f.close();
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString::fromLatin1(kUsageStateUnreadableCode));
+        QVERIFY2(QString::fromStdString(sent.decision.message).contains(oldIn(root)), sent.decision.message.c_str());
+        auto u = r.route->readUsage();
+        QVERIFY(!u.ok() && u.error().code == kUsageStateUnreadableCode);
+        QCOMPARE(r.starts().size(), 0);
+        QCOMPARE(readAll(oldIn(root)), QByteArray("{ half a rec"));
+        // What was in it is unknown for good once the temporary folder is emptied: a second program with typed figures is held.
+        QVERIFY(cleanTemp(root));
+        Rig batch;
+        openWithOld(batch, root);
+        QCOMPARE(codeOf(batch), QString::fromLatin1(kUsageStateMissingCode));
+    }
+
+    // FR-012: what changes between the look at Send and the start still counts: a hold that another program writes, and a record that goes.
+    void aHoldAtTheLastMomentCounts() {
+        enum class Change { Hold, OldHold, RecordGone };
+        for (const Change change : {Change::Hold, Change::OldHold, Change::RecordGone}) {
+            QTemporaryDir root;
+            Rig r;
+            studioSendRig(r, "");
+            QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")) && QDir().mkpath(root.filePath("temp")));
+            r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+            r.route->setOldUsageFolder(root.filePath("temp"));
+            QVERIFY(r.route->send(r.prepare(), typedAt(r)).started);
+            QVERIFY(QFileInfo::exists(ownIn(root)));
+            const auto startsBefore = r.starts().size();
+            r.t += 60;
+            const auto preview = r.prepare();
+            int looks = 0;
+            r.route->setOfflineCheck([&] {  // asked at Send, before the first look at the hold, and again right before the start
+                if (++looks == 2) {
+                    SharedUsage held;
+                    held.extraUsageAt = r.t - 5;
+                    if (change == Change::RecordGone) QFile::remove(ownIn(root));
+                    else plant(change == Change::Hold ? ownIn(root) : oldIn(root), held);
+                }
+                return NetworkHold{};
+            });
+            const auto sent = r.route->send(preview, typedAt(r));
+            QVERIFY2(looks >= 2, "the last look asks nothing");
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), change != Change::RecordGone ? QString("cli.usage.extra_usage") : QString::fromLatin1(kUsageStateMissingCode));
+            QCOMPARE(r.starts().size(), startsBefore);
+        }
+    }
+
+    // FR-012: the record of a start comes after every other last look. A send that one of them held back leaves neither the used mark
+    // nor a record, so the login still counts as unused.
+    void aSendStoppedByTheLastLookLeavesNoTrace() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")));
+        r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+        const auto unused = [&] {
+            return r.starts().isEmpty() && !QFileInfo::exists(ownIn(root)) &&
+                   QDir(root.filePath("data")).entryList({"claude-usage-used-*"}, QDir::Files).isEmpty();
+        };
+        const auto preview = r.prepare();
+        int looks = 0;
+        r.route->setOfflineCheck([&] { return NetworkHold(++looks >= 2); });  // Offline chosen after Send was pressed
+        QVERIFY(!r.route->send(preview, typedAt(r)).started);
+        QVERIFY(looks >= 2 && unused());
+        r.route->setOfflineCheck({});
+        // MG-4805's own last look (the song, Cancel). Its member is not on every branch this test is built on.
+        const auto withLastCheck = [&](auto p) {
+            if constexpr (requires { p.lastCheck; }) {
+                p.lastCheck = [] { return Status(Error{"test.held_back", "held back by the last look"}); };
+                const auto sent = r.route->send(p, typedAt(r));
+                return !sent.started && sent.decision.code == "test.held_back" && unused();
+            } else {
+                qWarning("MG-4805 is not in this build: its last look was not tested");
+                return true;
+            }
+        };
+        QVERIFY(withLastCheck(r.prepare()));
+        QVERIFY(r.route->send(r.prepare(), typedAt(r)).started && !unused());
+    }
+
+    // FR-012: while another program holds the record's lock nothing starts.
+    void withoutTheLockNothingStarts() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")));
+        r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+        QLockFile other(root.filePath("data/claude-usage/midigenesis-claude-usage-shared.lock"));
+        QVERIFY(other.tryLock(1000));
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString::fromLatin1(kUsageStartUnwritableCode));
+        QCOMPARE(r.starts().size(), 0);
+        QVERIFY(!QFileInfo::exists(ownIn(root)));
+        other.unlock();
+        QVERIFY(r.route->send(r.prepare(), typedAt(r)).started);  // still a first start
+    }
+
+    // FR-012: the used mark can't be written (a folder has its name): nothing starts, and no record is left that would look complete.
+    void withoutTheUsedMarkNothingStarts() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        const QString folder = root.filePath("data/claude-usage");
+        const QString mark = folder + "-used-" + QString::fromStdString(usageLoginKey(std::string()).substr(0, 16));
+        QVERIFY(QDir().mkpath(folder) && QDir().mkpath(mark));
+        r.route->setUsageShareFolder(folder);
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString::fromLatin1(kUsageStartUnwritableCode));
+        QVERIFY2(QString::fromStdString(sent.decision.message).contains(QFileInfo(mark).fileName()), sent.decision.message.c_str());
+        QCOMPARE(r.starts().size(), 0);
+        QVERIFY(!QFileInfo::exists(ownIn(root)));
+    }
+
+    // FR-002: versions before MG-4198 kept one record for the folder. Each kind of hold that stands only there is taken over; the
+    // record of another login is not.
+    void holdsOnlyInTheOldestRecordCount() {
+        enum class Hold { ExtraUsage, Stop, Failures };
+        for (const Hold hold : {Hold::ExtraUsage, Hold::Stop, Hold::Failures}) {
+            QTemporaryDir root;
+            Rig r;
+            openWithOld(r, root);
+            const QString v3 = root.filePath("temp/") + kUsageSharedFileNameV3;
+            SharedUsage s;
+            if (hold == Hold::ExtraUsage) s.extraUsageAt = r.t - 3600;
+            if (hold == Hold::Stop) s.modelReplyStop = SharedUsage::Stop{r.t - 7200, 3};
+            if (hold == Hold::Failures) s.failedReads = 5;
+            {
+                QFile f(v3);
+                const std::string text = sharedUsageText(s, usageLoginKey("another login"));
+                QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()));
+            }
+            QCOMPARE(codeOf(r), QString());
+            QVERIFY(!QFileInfo::exists(ownIn(root)));
+            plant(v3, s);
+            QCOMPARE(codeOf(r), hold == Hold::ExtraUsage ? QString("cli.usage.extra_usage") : QString());
+            QVERIFY(cleanTemp(root));
+            const auto own = recordIn(ownIn(root), r.t);
+            QVERIFY(own.has_value());
+            QCOMPARE(own->extraUsageAt, s.extraUsageAt);
+            QCOMPARE(own->modelReplyStop.has_value(), hold == Hold::Stop);
+            QCOMPARE(usageFailuresInRow(*own), hold == Hold::Failures ? 5 : 0);
+            if (hold == Hold::Stop) {
+                auto u = r.route->readUsage();
+                QVERIFY(!u.ok() && u.error().code == kUsageModelReplySuspectedCode);
+            }
+            QCOMPARE(r.starts().size(), 0);
+        }
+    }
+
+    // US3 scenario 4: a login that never sent anything sends with typed figures; from then on it has a record.
+    void aFirstStartWorks() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")));
+        r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+        for (int n = 1; n <= 2; ++n) {
+            const auto sent = r.route->send(r.prepare(), typedAt(r));
+            QVERIFY2(sent.started, sent.decision.message.c_str());
+            QVERIFY(recordIn(ownIn(root), r.t).has_value());
+            r.t += 60;
+        }
+        QCOMPARE(startsWith(r, true), 0);
+    }
+
+    // FR-008: a record that cannot be made (the folder's name is a file) lets nothing start, and the message names it.
+    void aFirstRecordThatCannotBeMadeStartsNothing() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        const QString folder = root.filePath("claude-usage");
+        QFile f(folder);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("x") == 1);
+        f.close();
+        r.route->setUsageShareFolder(folder);
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString::fromLatin1(kUsageStartUnwritableCode));
+        QVERIFY2(QString::fromStdString(sent.decision.message).contains(folder), sent.decision.message.c_str());
+        QCOMPARE(r.starts().size(), 0);
+    }
+
+    // US3 (ruling 294): the record is lost after a send. Typed figures send nothing until a reading succeeded; a failed reading and a
+    // new start change nothing. `folderToo`: the whole folder is gone.
+    void aLostRecordNeedsAReading() {
+        for (const bool folderToo : {false, true}) {
+            QTemporaryDir root;
+            const QString folder = root.filePath("data/claude-usage");
+            QVERIFY(QDir().mkpath(folder));
+            Rig r;
+            studioSendRig(r, "");
+            r.route->setUsageShareFolder(folder);
+            r.route->setUsageFailureHoldSeconds(-1);
+            QVERIFY(r.route->send(r.prepare(), typedAt(r)).started);
+            QVERIFY(folderToo ? QDir(folder).removeRecursively() && QDir().mkpath(folder) : QFile::remove(ownIn(root)));
+            r.t += 60;
+            const auto refused = [&](Rig& x) {
+                const auto sent = x.route->send(x.prepare(), typedAt(x));
+                return !sent.started && sent.decision.code == kUsageStateMissingCode;
+            };
+            QVERIFY(refused(r));
+            const auto d = r.route->check(r.prepare(), typedAt(r));
+            QCOMPARE(QString::fromStdString(d.code), QString::fromLatin1(kUsageStateMissingCode));
+            QVERIFY2(QString::fromStdString(d.message).contains(ownIn(root)), d.message.c_str());
+            // A second program that never sent anything itself (the command line) sees the same.
+            Rig other;
+            other.open("usage_ok.txt");
+            other.t = r.t;
+            other.route->setUsageShareFolder(folder);
+            QCOMPARE(codeOf(other), QString::fromLatin1(kUsageStateMissingCode));
+            // A reading that fails makes a new record, and that ends nothing.
+            CliProgram p = *r.route->program();
+            const std::string good = p.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"];
+            p.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_malformed.txt").toStdString();
+            r.route->setProgram(p);
+            QVERIFY(!r.route->readUsage().ok());
+            QVERIFY(QFileInfo::exists(ownIn(root)));
+            QVERIFY(refused(r));
+            QCOMPARE(codeOf(other), QString::fromLatin1(kUsageStateMissingCode));
+            QCOMPARE(startsWith(r, false), 1);
+            // A reading that succeeds ends it, for both.
+            p.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = good;
+            r.route->setProgram(p);
+            r.t += 60;
+            const auto u = r.route->readUsage();
+            QVERIFY2(u.ok(), u.ok() ? "" : u.error().message.c_str());
+            QCOMPARE(codeOf(other), QString());
+            const auto sent = r.route->send(r.prepare(), u.value());
+            QVERIFY2(sent.started, sent.decision.message.c_str());
+        }
     }
 
     // MG-4227: Offline comes while the reading waits for another run's reading: it starts nothing.

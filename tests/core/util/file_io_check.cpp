@@ -449,6 +449,15 @@ void placeCase(const fs::path& dir) {
     expect(!fs::exists(dir / ".p1") && !fs::exists(dir / ".p2"), "the check leaves nothing");
     expect(pf::checkPlaceNewFile(dir / "no-such-folder" / ".p1", dir / "no-such-folder" / ".p2").ok(), "a folder that refuses files is not judged");
 
+    // MG-4757, MG-4755: a new file on such a disk is made under its own name, never by a rename that could replace one made meanwhile.
+    fs::remove(tmp, ec);
+    expect(pf::saveNew(target, "new contents\n", neither).ok() && readFile(target) == "new contents\n" && leftovers(target).empty(), "saveNew, neither step");
+    fs::remove(target, ec);
+    neither.beforePublish = [&] { writeFile(target, kOld); };
+    const auto meanwhile = pf::saveNew(target, "new contents\n", neither);
+    expect(!meanwhile.ok() && meanwhile.error().code == "io.exists" && mg::sha256Hex(readFile(target)) == kOldSha && leftovers(target).empty(),
+           "saveNew, neither step: a file made meanwhile stays");
+
     // Only these errors of a folder flush mean "not supported"; a real failure or a missing right never does.
     for (const int e : {EINVAL, ENOTSUP, EOPNOTSUPP, ENOSYS}) expect(pf::folderFlushUnsupported(e), "unsupported errno " + std::to_string(e));
     for (const int e : {0, EACCES, EPERM, EIO, ENOSPC, EBADF, EROFS}) expect(!pf::folderFlushUnsupported(e), "other errno " + std::to_string(e));

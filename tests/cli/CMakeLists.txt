@@ -3281,6 +3281,23 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
         set_tests_properties(${_mg4574_name} PROPERTIES PASS_REGULAR_EXPRESSION "factory_plan_argv: OK ${_mg4574}" TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4698 part 1 cli.factory_job_object_<mode>: a factory call whose job object cannot be made is ended before the
+    # request and refused (cli.job_object, not started, the run pauses); a program that ended by itself keeps its result.
+    # The job object exists on Windows only. The fake claude only; never the real claude or the network.
+    if(WIN32)
+        mg_test_program(mg_qt_tests factory_job_object cli/factory/test_factory_job_object.cpp)
+        target_link_libraries(factory_job_object PRIVATE Qt6::Core)
+        target_compile_definitions(factory_job_object PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+            MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+        mg_apply_flags(factory_job_object)
+        add_dependencies(factory_job_object midigenesis_ws)
+        foreach(_mg4698 refused ended_itself unchanged)
+            add_test(NAME cli.factory_job_object_${_mg4698} COMMAND mg_qt_tests factory_job_object ${_mg4698})
+            set_tests_properties(cli.factory_job_object_${_mg4698} PROPERTIES PASS_REGULAR_EXPRESSION "factory_job_object: OK ${_mg4698}"
+                TIMEOUT 600
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        endforeach()
+    endif()
     # MG-4369 cli.factory_cli_retries: Claude Code's own repeats are counted in the record by error and status, the program
     # gets CLAUDE_CODE_MAX_RETRIES=0 (a value of the person's own is not passed and is named), a network fault is its own
     # class and says what had come back. Made-up streams and the fake claude only; never the real claude or the network.

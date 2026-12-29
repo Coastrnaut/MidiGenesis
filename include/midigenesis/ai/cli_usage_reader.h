@@ -89,6 +89,9 @@ std::string usageStateFileName(const std::string& loginKey);
 // MG-4198: the login's state file (or, before a takeover, the v3 file) exists but cannot be read as this login's record;
 // no usage read starts and the file is left for a person to check.
 inline constexpr const char* kUsageStateUnreadableCode = "cli.usage.state_unreadable";
+// MG-4858 (ruling 294): the login's record is missing, or was made anew, although earlier calls were made: a hold in it may be
+// lost, so nothing is sent until a reading succeeded.
+inline constexpr const char* kUsageStateMissingCode = "cli.usage.state_missing";
 inline constexpr const char* kUsageSharedFileNameV2 = "midigenesis-claude-usage-shared.json";  // the /2 drop's; never touched
 inline constexpr const char* kUsageStreamSource = "claude stream rate_limit_event";
 inline constexpr std::int64_t kUsageShareMaxAgeSeconds = 300;   // from the source time, also after a send
@@ -118,6 +121,18 @@ struct SharedUsage {
         std::int64_t at = 0, lane = 0;
     };
     std::optional<Stop> modelReplyStop;  // the first suspected model reply; no expiry, cleared only by a person
+    // MG-4858 (ruling 332): a limit that Claude Code refused a send for. It ends at its own reset time, or when a reading made by
+    // the program from `from` on shows its window below 100%. Typed figures never end it.
+    struct Limit {
+        std::int64_t from = 0;   // the first second whose readings count: after the refusal and the takeover (0: no limit)
+        std::int64_t until = 0;  // the reset time (0: not known, so only a reading ends it)
+        bool holds(std::int64_t now) const { return from > 0 && (until == 0 || until > now); }
+    };
+    struct Refused {
+        Limit weekly, fiveHour;
+    };
+    Refused refused;
+    bool readAnew = false;  // MG-4858: the record before this one was lost; no send before a successful reading
     // MG-4108 (research check of 9cf024f13f): in memory only, never written. The fields whose time lay more than 60 s
     // ahead of the reader's clock and were set to that clock (a stop is never dropped for being "in the future"; only a
     // permission, an allowed reading, may be). The route writes such a file back once, so a clamped time runs out.
@@ -136,6 +151,9 @@ std::int64_t usageFailuresInRow(const SharedUsage& s);
 // One failed read at `at`: the count rises by one, the hold starts and, from the eighth in a row, the next read is due
 // 30 minutes later.
 void recordFailedUsageRead(SharedUsage& s, std::int64_t at, const std::string& reason);
+// MG-4858: one record from two of the same login; of each field the stricter value counts (specs/4858-.../data-model.md). `old` is
+// the record in the temporary folder: of its figures only a refused limit is taken, never an allowed one.
+SharedUsage stricterUsage(SharedUsage own, const SharedUsage& old);
 // What a lane does next, in this order: Use a valid reading (or extra usage); Stopped by the folder stop; Charge a
 // failure this run has not yet counted (MG-3929); Wait while a start record is open (at most the read limit + 30 s
 // old); CountDead an older open record (it becomes one failure); FolderLimit while 8 or more failures in a row and the
@@ -147,6 +165,12 @@ std::string usageTimeText(std::int64_t t);
 // The pause texts: the reason, the failures in a row, when the next read is due (or that a person must clear the
 // stop) and what a person can do (contracts/folder-limit.md).
 std::string usageFolderLimitText(const SharedUsage& s, std::int64_t now);
+// Notes that Claude Code refused a send at `at` for one window (its reset time; 0: not known).
+void noteRefusedLimit(SharedUsage& s, bool weekly, std::int64_t at, std::int64_t resetsAt);
+// The refusal while a refused limit holds: cli.usage.weekly_stop or cli.usage.five_hour_pause, with the time. nullopt: none.
+std::optional<Error> refusedLimit(const SharedUsage& s, std::int64_t now);
+// What follows "a person can wait": typed figures help, except after the record was lost (MG-4858).
+std::string usageOrTypeIt(const SharedUsage& s);
 std::string usageFolderStopText(const SharedUsage& s);
 std::string usageFailuresText(const SharedUsage& s);
 // sha256 hex of "claude-config:" + the settings folder given to Claude Code (CLAUDE_CONFIG_DIR), or of
@@ -160,7 +184,8 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
                                             std::int64_t holdSeconds = kUsageFailureHoldSeconds);
 std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey);
 // The newest figure by source time counts, also when it is lower (a manual reset keeps the same reset time); an older
-// one never replaces a newer one; at the same time the higher counts. The failure part of `old` is kept.
+// one never replaces a newer one; at the same time the higher counts. The failure part of `old` is kept. A refused limit in it is
+// noted in `refused`, and one that it shows to be over is ended there (MG-4858).
 SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const UsageReading& incoming, const std::string& status);
 // A reply stream's "rate_limit_event" lines (Agent SDK reference SDKRateLimitEvent / RateLimitInfo: status "allowed",
 // "allowed_warning" or "rejected"; rateLimitType "five_hour", "seven_day", "seven_day_opus", "seven_day_sonnet" or
@@ -188,7 +213,17 @@ struct StreamUsage {
     bool rejected = false;
     std::string rejectedType;
     std::int64_t rejectedResetsAt = 0;
+    // MG-4858 (ruling 332): the last refusal of the weekly window, also without a figure or with an unknown status elsewhere; its
+    // written_at and reset time (0: not given).
+    bool weeklyRejected = false;
+    std::int64_t weeklyRejectedAt = 0, weeklyResetsAt = 0;
 };
 std::optional<StreamUsage> readingFromStream(std::string_view rawStream);
+// MG-4858: the limits for which Claude Code refused this reply, with a figure or without; `now` for an event without a time.
+SharedUsage::Refused refusedInReply(const StreamUsage& reply, std::int64_t now);
+// Adds limits to a record. One that a newer reading in the record shows to be over is not added.
+void addRefusedLimits(SharedUsage& s, const SharedUsage::Refused& more);
+// Drops allowed figures from before a limit that holds: they send nothing; the usage is read anew.
+void dropFiguresBeforeLimits(SharedUsage& s, std::int64_t now);
 
 }  // namespace mg::ai
