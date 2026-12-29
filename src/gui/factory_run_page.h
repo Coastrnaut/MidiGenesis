@@ -71,7 +71,12 @@ public:
 
     // MG-4850: the usage is read before every send of a batch that the batch window planned, as that window does. Other run folders
     // keep the figures that the person types in.
-    void setBatchUsage(std::function<std::optional<ai::UsageReading>()> read) { batchUsage_ = std::move(read); }
+    // `full` (MG-4573): the same reading, but none that was shared without a five-hour figure or read before its argument (seconds).
+    void setBatchUsage(std::function<std::optional<ai::UsageReading>()> read,
+                       std::function<std::optional<ai::UsageReading>(std::int64_t notBefore)> full = {}) {
+        batchUsage_ = std::move(read);
+        batchUsageFull_ = std::move(full);
+    }
     // MG-4365: asked for the window's shared consent file at each approval and start; unset or empty: the person's own, as on
     // the command line.
     void setConsentPlace(std::function<std::filesystem::path()> consentStoreFile) { consentStore_ = std::move(consentStoreFile); }
@@ -144,6 +149,7 @@ private:
     std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> usageFromReply_;
     std::function<std::optional<Error>()> usageHold_;
     std::function<std::optional<ai::UsageReading>()> batchUsage_;
+    std::function<std::optional<ai::UsageReading>(std::int64_t notBefore)> batchUsageFull_;
     std::optional<std::pair<QString, QString>> ownFiles_;  // MG-4850: the person's two file names, while a batch's files are there
     std::function<std::filesystem::path()> consentStore_;
     QString lastCode_;

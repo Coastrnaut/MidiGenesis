@@ -2,6 +2,8 @@
 // that were started and holds each one until the test lets it end. Synthetic songs in a scratch folder; no provider, no network.
 #include "mg_test_main.h"
 
+#include <QJsonObject>
+#include <QJsonDocument>
 #include <QDir>
 #include <QFile>
 #include <QLabel>
@@ -718,8 +720,10 @@ void TestMg4852StopIsCertain::rerunReadsTheUsage() {
     QVERIFY(v.waitIdle(60000));
     QCOMPARE(v.runState(), QStringLiteral("stopped"));
     // As a song that Stop held at the last look: an attempt that sent nothing.
-    put(folder(v) / "cells" / "013" / "attempt-1" / "record.json",
-        R"({"schema":"mg.factory.attempt/1","cell":13,"attempt":1,"state":"refused","failure":{"code":"factory.run_stopping"}})");
+    for (const int cell : {13, 14})
+        put(folder(v) / "cells" / ("0" + std::to_string(cell)) / "attempt-1" / "record.json",
+            R"({"schema":"mg.factory.attempt/1","cell":)" + std::to_string(cell) +
+                R"(,"attempt":1,"state":"refused","failure":{"code":"factory.run_stopping"}})");
 
     FactoryPanel panel(nullptr, d.filePath("settings.ini"));
     auto* page = new FactoryRunPage(resolver(valve, true), &panel);
@@ -753,6 +757,31 @@ void TestMg4852StopIsCertain::rerunReadsTheUsage() {
     QVERIFY2(page->cells()->item(row, 3)->text() == "replied", qPrintable(page->runStateText()));
     QCOMPARE(readings->load(), 3);  // the refused try, then one before the song and one after it (MG-3675 FR-004)
     QCOMPARE(valve->started.load(), 13);
+    // MG-4573 (ruling 356): the page's reading has only the weekly figure, so the whole report is asked for and is the one that is kept.
+    auto whole = std::make_shared<std::atomic<int>>(0);
+    page->setBatchUsage(
+        []() -> std::optional<ai::UsageReading> {
+            auto r = freshReading();
+            r->fiveHourPercent = 0;
+            r->fiveHourReported = false;
+            return r;
+        },
+        [whole](std::int64_t) -> std::optional<ai::UsageReading> {
+            ++*whole;
+            auto r = freshReading();
+            r->fiveHourPercent = 7;
+            return r;
+        });
+    QCOMPARE(page->cells()->item(row + 1, 0)->text().toInt(), 14);
+    page->cells()->selectRow(row + 1);
+    QVERIFY(page->rerunSelected());
+    QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
+    QVERIFY2(page->cells()->item(row + 1, 3)->text() == "replied", qPrintable(page->runStateText()));
+    QVERIFY(whole->load() >= 1);
+    QFile kept(v.runDir() + "/usage.json");
+    QVERIFY(kept.open(QIODevice::ReadOnly));
+    QCOMPARE(QJsonDocument::fromJson(kept.readAll()).object().value("five_hour_percent").toDouble(), 7.0);
+    QCOMPARE(valve->started.load(), 14);
     panel.setRunDir(d.filePath("another-folder"));
     QCOMPARE(arm->text(), QStringLiteral("my-own-arm.json"));
 }

@@ -368,13 +368,12 @@ void FactoryAskView::runStep() {
     ro.attended = true;
     ro.consentStore = env_.consentStore;  // MG-4365: a withdrawal, here or in another program, ends the batch before its next song
     ro.clock = env_.clock;
-    if (env_.usage) {  // MG-3662: a fresh reading before every send, kept as the run's usage.json
-        ro.usage = [usage = env_.usage, run = run_]() -> std::optional<mg::ai::UsageReading> {
-            auto r = usage();
-            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported, r->weeklyReported);  // MG-3770
-            return r;
-        };
-    }
+    const auto kept = [run = run_](std::optional<mg::ai::UsageReading> r) {
+        if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported, r->weeklyReported);  // MG-3770
+        return r;
+    };
+    if (env_.usage) ro.usage = [usage = env_.usage, kept] { return kept(usage()); };  // MG-3662: before every send, kept as the run's usage.json
+    if (env_.usageFull) ro.usageFull = [full = env_.usageFull, kept](std::int64_t notBefore) { return kept(full(notBefore)); };  // MG-4573
     ro.usageFromReply = env_.usageFromReply;  // MG-3929 FR-014: as the command line's --auto-usage does
     // FR-006: each song's outcome is listed as it arrives (the runner prints one line per finished attempt, after its
     // record; the refresh runs on the GUI thread).
@@ -616,6 +615,11 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
     env.usage = [route]() -> std::optional<mg::ai::UsageReading> {
         auto r = route->readUsage();
         if (!r.ok()) return std::nullopt;  // no fresh reading: the runner's guard holds the send
+        return r.value();
+    };
+    env.usageFull = [route](std::int64_t notBefore) -> std::optional<mg::ai::UsageReading> {  // MG-4573
+        auto r = route->readUsageFull(notBefore);
+        if (!r.ok()) return std::nullopt;
         return r.value();
     };
     env.usageFromReply = [route](const std::string& rawStream) -> std::optional<mg::ai::UsageReading> {

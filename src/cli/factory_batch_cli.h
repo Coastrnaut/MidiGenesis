@@ -26,8 +26,11 @@ using Detacher = std::function<Result<long long>(const std::vector<std::string>&
 using UsageSource = std::function<std::optional<ai::UsageReading>()>;
 // MG-3929: `fromReply`, when not null, receives the reader's after-send source from a reply's rate-limit event.
 using ReplyUsageSource = std::function<std::optional<ai::UsageReading>(const std::string& rawStream)>;
+// MG-4573 (ruling 356): `full`, when not null, receives the full reading (no shared reading without a five-hour figure or
+// read before its argument, in seconds).
+using FullUsageSource = std::function<std::optional<ai::UsageReading>(std::int64_t notBefore)>;
 using UsageReaderMaker = std::function<UsageSource(const std::map<std::string, std::string>& options, const std::filesystem::path& logDir,
-                                                   ReplyUsageSource* fromReply)>;
+                                                   ReplyUsageSource* fromReply, FullUsageSource* full)>;
 
 // MG-3679: the running program's file, hashed into the run envelope's builds (unset or unreadable: "unknown").
 void setFactoryProgram(const std::filesystem::path& program);

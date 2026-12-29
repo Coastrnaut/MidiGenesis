@@ -336,12 +336,14 @@ fac::RunOptions FactoryRunPage::options() {
     if (clock_) ro.clock = clock_;
     ro.usageFromReply = usageFromReply_;  // MG-3929 amendment 001
     ro.usageHold = usageHold_;
-    if (batchUsage_ && batchWindowFolder(ro.runDir))
-        ro.usage = [read = batchUsage_, run = ro.runDir]() -> std::optional<ai::UsageReading> {
-            auto r = read();
+    if (batchUsage_ && batchWindowFolder(ro.runDir)) {
+        const auto kept = [run = ro.runDir](std::optional<ai::UsageReading> r) {
             if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported, r->weeklyReported);
             return r;
         };
+        ro.usage = [read = batchUsage_, kept] { return kept(read()); };
+        if (batchUsageFull_) ro.usageFull = [full = batchUsageFull_, kept](std::int64_t notBefore) { return kept(full(notBefore)); };  // MG-4573
+    }
     if (consentStore_) ro.consentStore = consentStore_();  // MG-4365
     // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
     ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));

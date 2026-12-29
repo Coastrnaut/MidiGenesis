@@ -910,15 +910,27 @@ environment the sends get, input closed, stopped after 90 s) and reads its two l
 figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
 unchanged except the stop moved to 100% (MG-3907): weekly at 100% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
 pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
-A song starts only when the usage left can finish it (MG-4573): before each send the runner adds one song's estimated use, for
-this song and for each song still going, to the figure, and when that reaches the limit (five-hour: the arm's pause limit;
-weekly: 100%) it starts nothing. The estimate is the largest use of one song so far in this run folder and arm (a song's
-reading after it minus its reading before it; songs without a settled reading after them are left out), or, before any such
-song, the arm's optional `usage_points_per_song` (0.1..100, part of the plan the person approves); with neither, only the
-figure is checked as above. The refusal is `factory.usage_headroom_five_hour` (paused, exit code 4) or
-`factory.usage_headroom_weekly` (stopped, exit code 5); with `--wait-for-reset` the run waits for the reset as for a limit.
-The line, `factory status` and one `usage_headroom` event in `events.log` say, for example, "five-hour usage 93% + about 4
-points for one song (the largest use of one song so far) would pass the limit 95%; cell 3 was not started; nothing was sent".
+A song starts only when the usage left can finish it (MG-4573): before each send the runner adds one song's estimated
+five-hour use, for this song and for each song still going, to the five-hour figure, and when that reaches the arm's pause
+limit it starts nothing. The estimate is the largest use of one song so far in this run folder and arm: a song's reading
+after it minus its reading before it, divided by the average number of this run's songs going while it ran (eight songs going
+together that each saw the figure rise by 4 used 0.5 each). It is not an upper limit: when songs differ, one song may use
+more. A song counts only when its reading before was taken at or before its start and at most 300 seconds earlier, and its
+reading after at or after its end; songs without a settled reading after them are left out, and a song whose runner was
+killed counts as going until a later runner marked it. Before any such song the estimate is the arm's optional
+`usage_points_per_song` (five-hour points, 0.1..100, part of the plan the person approves); with neither, only the figure is
+checked as above. A reading without a five-hour figure, such as a reply's own weekly event, or one taken before the run's
+last song ended, never answers this check: the runner takes its own full usage report first, and one after each such reply;
+when there is an estimate and no such report can be had, the run pauses (`factory.usage_unknown`). Without an estimate there
+is nothing to check, so a login whose report has only the weekly figure can go on. The weekly figure has no such check: a song starts while
+weekly usage is below 100%, and the run stops at 100% as above. When the next song would fit with no other song going, but
+not beside the songs still going, the run waits for one of its own songs to end and checks again; the output says so once,
+and each waiting worker writes one `usage_wait_own` event per wait; it is not paused. The refusal is
+`factory.usage_headroom_five_hour` (paused, exit code 4); with `--wait-for-reset` the run waits for the reset as for a limit,
+except when one song's estimate alone reaches the limit, which pauses at once because a reset does not help. The line,
+`factory status` and one `usage_headroom` event in `events.log` say, for example, "five-hour usage 93% + about 4 points for
+one song (the largest share of one song so far; other programs on this login may be in it) would reach or pass the limit 95%;
+cell 3 was not started; this song was not sent".
 No option starts a refused song; a higher limit needs a new plan and a new consent.
 A reply's own rate-limit event (MG-3929; statuses as in the Agent SDK reference, SDKRateLimitEvent): `allowed` and
 `allowed_warning` go by the percentage; `rejected` for the weekly window stops the run (`cli.usage.weekly_stop`), for the
