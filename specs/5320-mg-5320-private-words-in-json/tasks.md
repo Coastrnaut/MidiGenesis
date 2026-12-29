@@ -9,7 +9,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 The lead allocates MG-5320 in the ledger and binds it to this folder
-- [ ] T002 An outside reader reads spec.md, plan.md and both checklists and writes a report; what it finds is mended in specs/5320-mg-5320-private-words-in-json/
+- [x] T002 An outside reader reads spec.md, plan.md and both checklists and writes a report; what it finds is mended in specs/5320-mg-5320-private-words-in-json/
 
 ## Phase 2: Foundational
 
