@@ -389,7 +389,10 @@ std::string replacePatterns(std::string_view in, const std::vector<NamePattern>&
             break;
         }
         if (hit) {
-            out.resize(out.size() - (i - secretscan::replacementStart(in, i, last)));  // MG-5320: no half of an escape stays
+            // MG-5320: no half of an escape stays; a server name before it (\\server\nova) goes too, the path rule wouldn't know it any more.
+            std::size_t from = secretscan::replacementStart(in, i, last);
+            if (from < i) from = secretscan::serverNameStart(in, from, last);
+            out.resize(out.size() - (i - from));
             out += hit->to;
             i = last = i + hit->lowerFrom.size();
             if (count) ++*count;

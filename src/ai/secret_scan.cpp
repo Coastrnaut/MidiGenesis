@@ -527,8 +527,10 @@ std::size_t apiKeyFormAt(std::string_view s, std::size_t a, bool ext) {
     std::size_t j = skipBlanks(s, b + 3, ext);
     const std::size_t sep = keySeparatorAt(s, j, ext);
     if (!sep) return 0;
-    j = skipBlanks(s, j + sep, ext);
-    if (j >= s.size()) return 0;
+    const std::size_t blanks = skipSpaces(s, j + sep, ext);
+    j = skipBlanks(s, blanks, ext);
+    const std::size_t none = j > blanks ? j : 0;  // nothing after an escaped blank: the escape is the value, as before MG-5320
+    if (j >= s.size()) return none;
     const std::size_t open = skipBackslashes(s, j);
     if ((open - j) % 2 == 1 && at(s, open) == '"')  // MG-5320 FR-011: the same inside JSON text, api_key=\"...\"
         return quotedEnd(s, open + 1, open - j).after;
@@ -540,7 +542,7 @@ std::size_t apiKeyFormAt(std::string_view s, std::size_t a, bool ext) {
     std::size_t e = j;
     while (e < s.size() && !asciiSpace(at(s, e)) && at(s, e) != ',' && at(s, e) != ';' && at(s, e) != '"' && at(s, e) != '\'') ++e;
     e = beforeEscapedQuote(s, j, e);
-    return e > j ? e : 0;
+    return e > j ? e : none;
 }
 
 std::string apiKeyForms(std::string_view s, int* count, bool ext) {
@@ -736,6 +738,14 @@ std::size_t replacementStart(std::string_view s, std::size_t from, std::size_t l
     return start;
 }
 
+std::size_t serverNameStart(std::string_view s, std::size_t end, std::size_t low) {
+    std::size_t h = end;
+    while (h > low && uncHostClass(at(s, h - 1))) --h;
+    std::size_t start = h;
+    while (start > low && s[start - 1] == '\\') --start;
+    return h < end && h - start >= 2 ? start : end;
+}
+
 std::size_t invisibleAt(std::string_view s, std::size_t i) {
     std::uint32_t cp = 0;
     const std::size_t n = utf8At(s, i, &cp);
@@ -761,9 +771,14 @@ std::string replaceListed(std::string_view text, const std::vector<std::string>&
         if (p == std::string::npos) continue;
         Out o(s);
         while (p != std::string::npos) {
-            o.replace(p, p + value.size(), placeholder);
+            std::size_t from = replacementStart(s, p, o.last), to = p + value.size();
+            if (from < p) {  // MG-5320: in \\server\value\x the backslash goes with the value; the rest of the path goes too
+                const std::size_t server = serverNameStart(s, from, o.last);
+                if (server < from) from = server, to = pathTail(s, to);
+            }
+            o.replaceExactly(from, to, placeholder);
             if (count) ++*count;
-            p = s.find(value, p + value.size());
+            p = s.find(value, to);
         }
         s = o.finish();
     }
@@ -807,8 +822,8 @@ std::string redactPatterns(std::string_view text, RedactionReport& r, const std:
     };
     std::string t = secretPasses(std::string(text), false);
     t = emails(t, &r.emails);
+    t = uncPaths(t, &r.paths, ownTexts);  // before the file addresses: \\server\file://x is one path (MG-5320)
     t = fileUrls(t, &r.paths);
-    t = uncPaths(t, &r.paths, ownTexts);
     {
         const std::string_view v = t;
         t = boundaryPass(
