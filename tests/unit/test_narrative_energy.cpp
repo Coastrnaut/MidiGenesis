@@ -266,6 +266,22 @@ void TestNarrativeEnergy::targetCurvesMatchDeclaredShapes() {
                     for (std::size_t i = 1; i < peaks.size(); ++i) QVERIFY(peaks[i] > peaks[i - 1]);
                 }
             }
+    // Other spans than 24 bars: at least two peaks from 6 bars on, each later one higher. The target is read at the middle of
+    // each bar; with three peaks over 7, 8 or 10 bars a later one is not higher (computed by hand), so these are left out.
+    for (int bars = 6; bars <= 64; ++bars) {
+        for (std::uint64_t seed = 1; seed <= 10; ++seed) {
+            RandomStream r(seed);
+            const auto curve = ne::targetCurve("ne_multiple_climaxes", bars, r);
+            QVERIFY(curve.ok());
+            std::vector<double> e, peaks;
+            for (const auto& x : curve.value()) e.push_back(x.energy());
+            for (std::size_t b = 1; b + 1 < e.size(); ++b)
+                if (e[b] > e[b - 1] + 1e-9 && e[b] >= e[b + 1] - 1e-9) peaks.push_back(e[b]);
+            QVERIFY2(peaks.size() >= 2, qPrintable(QString("%1 bars, seed %2").arg(bars).arg(seed)));
+            if (bars == 7 || bars == 8 || bars == 10) continue;
+            for (std::size_t i = 1; i < peaks.size(); ++i) QVERIFY2(peaks[i] > peaks[i - 1], qPrintable(QString("%1 bars, seed %2").arg(bars).arg(seed)));
+        }
+    }
     RandomStream rng(1);
     auto u = ne::targetCurve("ne_unknown", 8, rng);
     QVERIFY(!u.ok() && u.error().code == "energy.unknown_strategy");

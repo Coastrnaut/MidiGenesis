@@ -389,6 +389,13 @@ void TestTransitionGeneration::typedErrors() {
     RandomStream rng(1);
     auto u = tr::transitionStrategy("tr_unknown", validInputs().front().in, rng);
     QVERIFY(!u.ok() && u.error().code == "transition.unknown_strategy");
+    // FR-010: chords whose tones all lie outside C major share no tone with any triad of the key: no pivot exists.
+    auto outside = mkInput(makeContext(0, "major", 4, 4, {"I"}), 60, 91);
+    RandomStream r1(1), r2(1);
+    QVERIFY(tr::transitionStrategy("tr_pivot_bridge", outside, r1).ok());
+    for (auto& c : outside.ctx.chords) c.pitchClasses = {1, 3, 6};
+    const auto none = tr::transitionStrategy("tr_pivot_bridge", outside, r2);
+    QVERIFY(!none.ok() && none.error().code == "transition.infeasible" && none.error().message.find("pivot") != std::string::npos);
 }
 
 void TestTransitionGeneration::contextChordsAreOnlyRead() {

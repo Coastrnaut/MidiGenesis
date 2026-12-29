@@ -134,6 +134,17 @@ bool stringDivisi(const StrategyInput& in, const std::vector<Note>& v) {
         if (perBar.count(b) && perBar[b] != p.size()) return false;
         perBar[b] = p.size();
         for (std::size_t i = 1; i < p.size(); ++i) if (p[i - 1] - p[i] < 3 || p[i - 1] - p[i] > 12) return false;
+        // FR-003: a lower part (part i + 1 of k) is the highest chord tone of its window, else the highest scale pitch there.
+        for (std::size_t i = 1; i < p.size(); ++i) {
+            const int lo = std::max(e.low + 6 * static_cast<int>(p.size() - i - 1), p[i - 1] - 12);
+            int scalePitch = -1, tone = -1;
+            for (int q = lo; q <= p[i - 1] - 3; ++q) {
+                if (!inScale(in, q)) continue;
+                scalePitch = q;
+                if (chordTone(in, t, q)) tone = q;
+            }
+            if (p[i] != (tone >= 0 ? tone : scalePitch)) return false;
+        }
         if (p[0] < e.low + 12) return false;
         if (prevTop >= 0 && std::abs(rankOf(sp, p[0]) - rankOf(sp, prevTop)) > 1) return false;
         prevTop = p[0];
