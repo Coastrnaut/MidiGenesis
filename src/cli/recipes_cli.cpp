@@ -167,6 +167,9 @@ int cmdValidate(const cli::ParsedOptions& p) {
 }
 
 int cmdCompose(const cli::ParsedOptions& p) {
+    const auto given = [&p](const char* name) { return p.values.count(name) ? p.values.at(name) : std::string(); };
+    if (const auto clash = outputClash({{"--out", given("out")}, {"--manifest", given("manifest")}}, {{"the --file recipe", given("file")}}); !clash.empty())
+        return recipesFail(exitcode::kUsage, clash);  // MG-4755: before anything is read
     Loaded l;
     if (int rc = load(p, l)) return rc;
     printMigration(l.migration, std::cout);
@@ -206,9 +209,6 @@ int cmdCompose(const cli::ParsedOptions& p) {
     }
     if (p.values.count("title")) o.title = p.values.at("title");
     if (p.values.count("manifest") && !p.values.count("out")) return recipesFail(exitcode::kUsage, "--manifest needs --out");
-    const auto given = [&p](const char* name) { return p.values.count(name) ? p.values.at(name) : std::string(); };
-    if (const auto clash = outputClash({{"--out", given("out")}, {"--manifest", given("manifest")}}, {{"the --file recipe", given("file")}}); !clash.empty())
-        return recipesFail(exitcode::kUsage, clash);  // MG-4755
     auto res = gen::composeRecipe(*l.recipe, o);
     if (!res) {
         const bool refused = res.error().code == "recipe.tempo_range" || res.error().code == "recipe.invalid";

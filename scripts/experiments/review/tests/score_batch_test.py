@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory() as tmp:
         p = subprocess.run([cli, "suggest", "--score-batch", tmp/"s.json", "--out", tmp/"x.json"], capture_output=True)
         assert p.returncode == 5 and not (tmp/"x.json").exists(), p
     p = subprocess.run([cli, "suggest", "--score-batch", tmp/"b.json", "--out", tmp/"b.json"], capture_output=True)
-    assert p.returncode == 5 and b"overwrite" in p.stderr
+    assert p.returncode == 5 and b"--out names a file it reads" in p.stderr
     p = subprocess.run([cli, "suggest", "--score-batch", tmp/"b.json", "--out", tmp/"x.json", "--lead", "CLAV"],
                        capture_output=True)
     assert p.returncode == 5 and b"not accepted with --score-batch" in p.stderr

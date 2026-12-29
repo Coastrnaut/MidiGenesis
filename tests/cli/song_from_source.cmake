@@ -78,7 +78,7 @@ endforeach()
 
 file(SHA256 "${WORK}/source.mgproj" _source_before)
 file(SHA256 "${WORK}/plan.json" _plan_before)
-foreach(_case "source=source.mgproj" "source=./source.mgproj" "plan=plan.json" "plan=./plan.json")
+foreach(_case "input=source.mgproj" "input=./source.mgproj" "--plan=plan.json" "--plan=./plan.json")
     string(REPLACE "=" ";" _parts "${_case}")
     list(GET _parts 0 _what)
     list(GET _parts 1 _out)

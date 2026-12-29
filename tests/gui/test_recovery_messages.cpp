@@ -291,11 +291,12 @@ void TestRecoveryMessages::exportFaults() {
             }
             if (fault == QStringLiteral("existing_destination")) {
                 QVERIFY(QDir().mkpath(QDir(parent).filePath(safe)));
-                QFile old(QDir(parent).filePath(safe + "/" + safe + ".mid"));
-                QVERIFY(old.open(QIODevice::WriteOnly));
-                old.write("old export");
-                old.close();
-                if (bundle) QVERIFY(plantBundle(QDir(parent).filePath(safe)));  // MG-1041: only a bundle leads to the question
+                if (bundle) {  // MG-1041, MG-4876: only a bundle without other files leads to the question
+                    QVERIFY(plantBundle(QDir(parent).filePath(safe)));
+                } else {
+                    QFile old(QDir(parent).filePath(safe + "/" + safe + ".mid"));
+                    QVERIFY(old.open(QIODevice::WriteOnly) && old.write("old export") > 0);
+                }
                 c.code = bundle || route == QStringLiteral("assistant") ? "bundle.cancelled" : "production.exists";
             }
             if (fault == QStringLiteral("write_failure")) {

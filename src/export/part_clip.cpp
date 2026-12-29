@@ -133,13 +133,13 @@ Result<PartClip> makePartClip(const Composition& song, const PartClipRequest& re
     return out;
 }
 
-// MG-3922: both files are complete under working names before an earlier clip is touched; a failure at any step leaves the
-// earlier pair as it was (or, in a folder without one, no file).
 PartClipFiles partClipFiles(const PartClip& clip, const std::string& folder) {
     const std::string base = pathToUtf8(pathFromUtf8(folder) / pathFromUtf8(safeFileName(clip.name)));
     return {base + ".mid", base + ".wav", {}};
 }
 
+// MG-3922: both files are complete under working names before an earlier clip is touched; a failure at any step leaves the
+// earlier pair as it was (or, in a folder without one, no file).
 Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder, bool overwrite, const PartClipFaults& faults) {
     using W = Result<PartClipFiles>;
     PartClipFiles files = partClipFiles(clip, folder);

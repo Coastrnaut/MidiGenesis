@@ -1466,6 +1466,12 @@ int cmdExportPlanned(const Args& a) {
     }
     const auto planned = exporter::exportMidiPlanned(song, a.get("out"), po);
     if (!planned) return fail(5, "[" + planned.error().code + "] " + planned.error().message);
+    // MG-4754: with more than one port the written names are not the one typed, so each is compared, before any other refusal.
+    const auto& files = planned.value().files;
+    std::vector<NamedFile> outputs;
+    for (const auto& f : files) outputs.push_back({files.size() > 1 ? "the file for port " + std::to_string(f.port + 1) : "--out", f.name});
+    if (const auto clash = outputClash(outputs, {{"the input file", a.positional[0]}, {"the --routing file", a.get("routing")}}); !clash.empty())
+        return fail(2, clash);
     if (a.has("routing")) {
         const auto moves = exporter::routingMoves(song, planned.value().plan);
         if (!moves.empty()) {
@@ -1474,19 +1480,13 @@ int cmdExportPlanned(const Args& a) {
             return fail(5, "[export.routing.moved] the routing file puts lanes on one channel that cannot share it: " + all);
         }
     }
-    // MG-4754: with more than one port the written names are not the one typed, so each is compared before the first write.
-    const auto& files = planned.value().files;
-    std::vector<NamedFile> outputs;
     std::vector<std::string> names;
     std::vector<FileToWrite> toWrite;
     if (routingToWrite) toWrite.push_back({routingToWrite->first, routingToWrite->second});
     for (const auto& f : files) {
-        outputs.push_back({files.size() > 1 ? "the file for port " + std::to_string(f.port + 1) : "--out", f.name});
         names.push_back(f.name);
         toWrite.push_back({f.name, std::string(f.bytes.begin(), f.bytes.end())});
     }
-    if (const auto clash = outputClash(outputs, {{"the input file", a.positional[0]}, {"the --routing file", a.get("routing")}}); !clash.empty())
-        return fail(2, clash);
     // An older file with an output's name is replaced, as one --out file always was; a name the person did not type is told.
     const auto replaced = files.size() > 1 ? existingFiles(names) : std::vector<std::string>();
     const auto st = writeFilesTogether(toWrite);

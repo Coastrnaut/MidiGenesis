@@ -33,7 +33,7 @@ bool startsWith(const std::string& s, const char* p) { return s.rfind(p, 0) == 0
 
 MG_TEST_MAIN(shell_recovery_check) {
     const auto& codes = knownRecoveryCodes();
-    CHECK(codes.size() == 48);  // MG-3461: 18 network refusals added; MG-1358: net.relay_endpoint; MG-2334: net.unchecked_destination
+    CHECK(codes.size() == 49);  // MG-3461: 18 network refusals added; MG-1358: net.relay_endpoint; MG-2334: net.unchecked_destination; MG-4876: bundle.other_files
     std::set<std::string> unique;
     int brief = 0, exportCodes = 0, wizard = 0, net = 0;
     for (auto c : codes) {
