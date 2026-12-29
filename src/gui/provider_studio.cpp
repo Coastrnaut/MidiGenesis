@@ -272,6 +272,7 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
     auto* scope = named(new QLabel(qt::limitScopeText(settingsFile_), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
+    capLabelName(scope, tr("What the limits count"));  // MG-2787: a long text keeps a short spoken name
     scope->setWordWrap(true);
     costForm->addRow(scope);
     // MG-4650 (FR-016, rulings 480 and 481): a person content with the limits goes on without inventing another number; the
@@ -286,6 +287,7 @@ void ProviderStudio::build() {
         newCountSays->setText(newSongCount_ ? newSongCount_()
                                             : tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed."));
         scope->setText(qt::limitScopeText(settingsFile_));
+        capLabelName(scope, tr("What the limits count"));
     });
     limitsRefused_ = named(new QLabel(costBox), "studioLimitsRefused", tr("Typed limits that were not taken"));  // MG-4692
     limitsRefused_->setWordWrap(true);
