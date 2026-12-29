@@ -397,11 +397,20 @@ AiVerbPanel::KeptLook AiVerbPanel::lookAtKept(const ai::apiroute::UnusedAnswer& 
                       "applied. You can show, copy, save or delete it. Nothing was sent.").arg(callId);
         return k;
     }
+    if (a.markUnreadable) {  // core reading section 2: never read as "no mark"
+        k.rank = 2;
+        k.status = tr("The studio can't tell whether this answer is already in a song, so it can't be applied. You can show, copy, save or delete it. "
+                      "Nothing was changed.");
+        return k;
+    }
     const auto verb = v::verbFromName(a.facts.verb);
-    if (!verb || *verb == v::Verb::Ask || a.newSong) return k;  // a question, the brief part's answer, a new song's: only shown (N3)
+    // a question, the brief part's answer, a new song's Section edit or Global change: only shown (N3)
+    if (!verb || *verb == v::Verb::Ask || (a.newSong && *verb != v::Verb::Create)) return k;
     auto head = song_->snapshot(branch_);
     if (!head.ok()) return cantApply("the song could not be read");
-    if (a.facts.branch != head.value().branch.id.str()) {
+    // N3: a new song's Create was made on the branch of a song that was only in memory; its branch isn't compared
+    const bool newSongsCreate = *verb == v::Verb::Create && a.key != ai::apiroute::projectKey(song_->info().id.str());
+    if (!newSongsCreate && a.facts.branch != head.value().branch.id.str()) {
         k.rank = 2;
         std::string name;
         if (auto all = song_->branches(); all.ok())
@@ -488,7 +497,7 @@ bool answerHeldInSong(ws::WorkspaceService& song, const ai::apiroute::UnusedAnsw
                 for (const auto& c : flow.value().discarded())
                     if (names(c)) return true;
             }
-    if (!a.factsKnown || a.facts.verb != "create" || a.facts.branch.empty()) return false;
+    if (!a.factsKnown || a.facts.verb != "create") return false;
     v::VerbInput in;
     in.verb = v::Verb::Create;
     in.sentence = kBroughtBackSentence;
@@ -497,7 +506,9 @@ bool answerHeldInSong(ws::WorkspaceService& song, const ai::apiroute::UnusedAnsw
     if (!built.ok() || !built.value().request) return false;
     auto checked = v::checkVerbReply(*built.value().request, nullptr, a.text, chart::dialectFromName(a.facts.dialect).value_or(createDialect));
     if (!checked.ok() || checked.value().resultChart.empty()) return false;
-    auto history = song.history(a.facts.branch, 1000);  // the newest 1000 versions of the recorded branch
+    // N3: a new song's Create (another record key) is looked for on the main branch of the song that it became
+    const std::string branch = a.key == ai::apiroute::projectKey(song.info().id.str()) ? a.facts.branch : std::string("main");
+    auto history = song.history(branch, 1000);  // the newest 1000 versions of that branch
     if (!history.ok()) return false;
     for (const auto& h : history.value()) {
         auto at = song.snapshotAt(h.record.id.str());
@@ -582,7 +593,10 @@ void AiVerbPanel::offerKeptAnswer() {
     keptOffered_ = true;
     // MG-5284 (FR-007): after the check, the first that can be applied (newest first); then whole ones whose facts are unknown; then
     // the ones that can't be applied, with the reason; then the rest. Only the first is put into the panel.
-    const auto all = resolveKeptAnswers(*song_, t->keptAnswers(song_->info().id.str()), createDialect_);  // T021: before the offer
+    (void)offerAnswers(resolveKeptAnswers(*song_, t->keptAnswers(song_->info().id.str()), createDialect_));  // T021: resolved first
+}
+
+bool AiVerbPanel::offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& all) {
     const ai::apiroute::UnusedAnswer* best = nullptr;
     int bestRank = 4;
     for (const auto& a : all) {
@@ -591,7 +605,7 @@ void AiVerbPanel::offerKeptAnswer() {
         if (rank < bestRank) best = &a, bestRank = rank;
         if (rank == 0) break;
     }
-    if (best) (void)showKeptAnswer(*best);
+    return best && showKeptAnswer(*best);
 }
 
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {

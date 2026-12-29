@@ -137,6 +137,11 @@ public:
     void offerKeptAnswer();
     // The same for an answer the window found; false when it can't be read or another panel shows it already (FR-017).
     bool showKeptAnswer(const ai::apiroute::UnusedAnswer& answer);
+    // MG-5284 (FR-007): of these answers, after the check, the first that can be applied goes into the panel (then one whose facts
+    // are unknown, then one that can't be applied, with the reason). False when none was put in. The New song window's offer.
+    bool offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& answers);
+    // MG-5284: the record key of the brought-back answer in this run, empty for a fresh answer (the New song window's mark)
+    std::string broughtBackKey() const { return answerKey_; }
     static QString usedElsewhereText();  // MG-5231 FR-017
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.

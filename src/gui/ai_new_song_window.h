@@ -10,9 +10,16 @@
 #include <QDialog>
 #include <QString>
 
+#include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
+#include <string>
+#include <vector>
 
+#include <QStringList>
+
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/workspace/service.h"
@@ -49,9 +56,15 @@ public:
     };
     // MG-4146: `model` names the AI that wrote the chart: the first version is then the person's approval naming that
     // model (shown and exported as AI work); without it the chart is stored as the person's file import.
+    // MG-5284 (FR-009): `storing` is called with the new song's id once its folder is made and before the song is written (the
+    // first step of the `song-stored` mark).
+    using Storing = std::function<void(const std::string& songId)>;
     static Result<StoredSong> storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
                                              const std::string& chartText, chart::Dialect dialect, const std::string& writer,
-                                             const std::optional<ws::ProviderRef>& model = std::nullopt);
+                                             const std::optional<ws::ProviderRef>& model = std::nullopt, const Storing& storing = {});
+    // MG-5284 (N4): where a New song window also looks for the song that an incomplete `song-stored` mark names: the studio's
+    // recent songs (locations). Set once by the studio; without it only the songs folder is looked at.
+    static void setRecentSongsSource(std::function<QStringList()> recent);
 
 signals:
     void songStored(const QString& folder);  // the new song is attached and holds the chart
@@ -70,7 +83,11 @@ private:
     // MG-4349 for both kinds of song: `write` fills the new folder's song and the folder is closed, then the document is
     // attached (StoredSong::notOpened when that fails). chart: `write` imports a chart (for the message when it fails).
     static Result<StoredSong> storeSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
-                                        const std::function<Status(ws::WorkspaceService&)>& write, bool chart);
+                                        const std::function<Status(ws::WorkspaceService&)>& write, bool chart, const Storing& storing = {});
+    // MG-5284 (FR-009, T024): when the window is made, the newest usable answer of a new song that was never stored, with the count
+    // and the folder in the status line; incomplete marks resolved first (N4), taken files given back under FR-009's rule.
+    void offerNewSongAnswers();
+    void resolveStoringMarks(const std::filesystem::path& folder, std::vector<ai::apiroute::UnusedAnswer>& answers);
     bool mayCloseNow();
     void notStored(const QString& reason);
     void store(const QString& sentence, bool wholeChart);

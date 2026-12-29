@@ -52,6 +52,9 @@ public:
     void answerKept(const std::string& callRecordId, const std::string& way) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
     std::vector<ai::apiroute::UnusedAnswer> keptAnswers(const std::string& projectId) const override;  // MG-5231
+    std::vector<ai::apiroute::UnusedAnswer> newSongAnswers() const override;  // MG-5284
+    ai::apiroute::UnreadAnswers newSongAnswersUnread() const override;
+    std::filesystem::path answersFolder() const override;
     void setSongTitle(const std::string& title) override;
     void setSongStored(bool stored) override;  // ruling 450
 

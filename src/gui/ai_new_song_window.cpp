@@ -11,6 +11,7 @@
 
 #include "ai_answer_box.h"
 #include "ai_verb_panel.h"
+#include "ai_verb_transport.h"
 #include "brief_editor.h"
 #include "document.h"
 #include "midigenesis/composer/quickstart.h"
@@ -18,7 +19,13 @@
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "new_song_folder.h"
+
+#ifndef MIDIGENESIS_VERSION
+#define MIDIGENESIS_VERSION "0.0.0"
+#endif
 
 namespace mg::gui {
 
@@ -33,7 +40,14 @@ bool occupied(const QString& dir) {
     QFileInfo fi(dir);
     return fi.exists() && (!fi.isDir() || !QDir(dir).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System).isEmpty());
 }
+std::function<QStringList()>& recentSongsSource() {
+    static std::function<QStringList()> source;
+    return source;
+}
+QString native(const std::string& utf8) { return QDir::toNativeSeparators(QString::fromStdString(utf8)); }
 }  // namespace
+
+void AiNewSongWindow::setRecentSongsSource(std::function<QStringList()> recent) { recentSongsSource() = std::move(recent); }
 
 AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, std::function<QString()> songsFolder, QWidget* parent)
     : QDialog(parent), doc_(doc), songsFolder_(std::move(songsFolder)) {
@@ -80,7 +94,88 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, std::function<QString()> s
     lay->addWidget(close);
     connect(panel_, &AiVerbPanel::resultApplied, this, [this](const QString& sentence, bool wholeChart) { store(sentence, wholeChart); });
     showFolder();
+    offerNewSongAnswers();  // MG-5284 (FR-009)
     resize(760, 640);
+}
+
+// MG-5284 (N4): a `being stored in <id>` mark: the song is looked for in the songs folder and among the recent songs. Found and
+// holding the answer: the mark is completed and the answer settled (used, `in_song`), so it isn't offered. Found without it, or
+// not found: the song wasn't stored with it, and the answer is offered. Only song folders are opened (a workspace file in them).
+void AiNewSongWindow::resolveStoringMarks(const std::filesystem::path& folder, std::vector<ai::apiroute::UnusedAnswer>& answers) {
+    namespace ar = ai::apiroute;
+    QStringList places;
+    for (const auto& a : answers) {
+        if (a.storingIn.empty()) continue;
+        if (places.isEmpty()) {
+            const QString songs = songsFolder_();
+            if (!songs.isEmpty())
+                for (const QString& name : QDir(songs).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) places << QDir(songs).filePath(name);
+            if (recentSongsSource()) places << recentSongsSource()();
+        }
+        break;
+    }
+    std::vector<ar::UnusedAnswer> rest;
+    for (auto& a : answers) {
+        bool held = false;
+        for (const QString& place : a.storingIn.empty() ? QStringList() : places) {
+            if (!QFileInfo::exists(QDir(place).filePath(QStringLiteral("workspace.sqlite")))) continue;
+            auto opened = ws::openWorkspaceDirectory(QDir(place).absolutePath().toStdString(), MIDIGENESIS_VERSION);
+            if (!opened.ok()) continue;
+            auto song = ws::WorkspaceService::open(*opened->store);
+            if (!song.ok() || song.value().info().id.str() != a.storingIn) continue;
+            held = answerHeldInSong(song.value(), a, chart::Dialect::Industrial);
+            break;
+        }
+        if (!held) {
+            rest.push_back(std::move(a));
+            continue;
+        }
+        (void)ar::markSongStored(folder, a.key, a.storingIn);
+        const bool marked = a.taken ? ar::settleTaken(folder, a.key, a.answer, a.takenAt) : ar::markAnswerUsed(a.file);
+        if (marked) (void)ar::recordAnswer(folder, a.key, a.callId, ar::kInSong);
+    }
+    answers = std::move(rest);
+}
+
+void AiNewSongWindow::offerNewSongAnswers() {
+    namespace ar = ai::apiroute;
+    const auto t = currentVerbTransport();
+    if (!t) return;
+    const std::filesystem::path folder = t->answersFolder();
+    if (folder.empty()) return;
+    auto answers = t->newSongAnswers();
+    resolveStoringMarks(folder, answers);
+    QStringList said;
+    std::vector<ar::UnusedAnswer> offer;
+    for (auto& a : answers) {
+        if (!a.problem.empty()) continue;
+        if (a.taken) {  // ruling 508, V1: only when every studio that ran at its take time has ended, this one included
+            if (!ar::giveBackFoundTaken(folder, a.key, a.answer)) {
+                said << tr("Another New song window or another studio may be using an earlier answer for a new song (%1). It is left alone for now. "
+                           "Close all studio windows and start again to get it back.").arg(QString::fromStdString(a.callId));
+                continue;
+            }
+            a.file = QString::fromStdWString((folder / "projects" / a.key / "replies" / (a.answer + ".txt")).generic_wstring()).toUtf8().toStdString();
+            a.taken = false;
+            a.takenAt = -1;
+        }
+        offer.push_back(std::move(a));
+    }
+    if (!offer.empty()) {
+        const bool shown = panel_->offerAnswers(offer);
+        const QString dir = QDir::toNativeSeparators(QFileInfo(QString::fromStdString(offer.front().file)).path());
+        if (offer.size() == 1)
+            said.prepend(tr("An earlier answer from the Claude API for a new song you didn't save is back. It is in %1. Nothing was sent.").arg(native(offer.front().file)));
+        else
+            said.prepend((shown ? tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used. One is shown; all are in %2. Nothing was sent.")
+                                : tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used; all are in %2. Nothing was sent."))
+                             .arg(static_cast<int>(offer.size()))
+                             .arg(dir));
+    }
+    if (const auto unread = t->newSongAnswersUnread(); unread.count > 0)
+        said << tr("%1 earlier answers from the Claude API for new songs can't be offered, because their record of requests is missing or damaged. "
+                   "They are in %2. Nothing was sent.").arg(static_cast<int>(unread.count)).arg(native(unread.folder));
+    if (!said.isEmpty()) status_->setText(status_->text() + QLatin1Char(' ') + said.join(QLatin1Char(' ')));
 }
 
 AiNewSongWindow::~AiNewSongWindow() = default;
@@ -159,6 +254,17 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     }
     const Composition& score = head.value().envelope.score;
     const QString title = firstWords(sentence, 6), songsFolder = songsFolder_();
+    // MG-5284 (FR-009): the two-step `song-stored` mark, for this window's own record and for that of a brought-back answer
+    const auto t = currentVerbTransport();
+    const std::filesystem::path answers = t ? t->answersFolder() : std::filesystem::path();
+    std::vector<std::string> keys{ai::apiroute::projectKey(svc_->info().id.str())};
+    if (const std::string k = panel_->broughtBackKey(); !k.empty() && k != keys.front()) keys.push_back(k);
+    std::string storedId;
+    const Storing storing = [&](const std::string& id) {
+        storedId = id;
+        if (!answers.empty())
+            for (const auto& k : keys) (void)ai::apiroute::markSongStoring(answers, k, id);
+    };
     const auto stored = [&]() -> Result<StoredSong> {
         if (wholeChart) {
             auto source = cp::chartSourceOf(score);
@@ -170,7 +276,7 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
             std::optional<ws::ProviderRef> model;
             if (auto meta = svc_->revisionMetadata(head.value().revision.id.str()); meta.ok()) model = meta->provider;
             if (!model) model = ws::ProviderRef{"ai_verb.create", ws::modelLabel({})};
-            return storeChartSong(doc_, songsFolder, title, source.value(), *dialect, writer, model);
+            return storeChartSong(doc_, songsFolder, title, source.value(), *dialect, writer, model, storing);
         }
         // MG-4260: an edit of a song that has no folder yet, or the offline song: the song as it stands here. It commits as
         // the person's manual edit (whether it should name a model is MG-4146's question).
@@ -188,8 +294,10 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
             req.scope = "song";
             auto c = made.commit(req, ws::Actor::user());
             return c.ok() ? okStatus() : Status(c.error());
-        }, false);
+        }, false, storing);
     }();
+    if (stored.ok() && !answers.empty() && !storedId.empty())
+        for (const auto& k : keys) (void)ai::apiroute::markSongStored(answers, k, storedId);
     if (!stored.ok()) {
         unsaved_ = Unsaved{sentence, wholeChart, panel_->answerBox()->applied()};
         notStored(QString::fromStdString(stored.error().message));
@@ -219,17 +327,19 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
 
 Result<AiNewSongWindow::StoredSong> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
                                                                     const std::string& chartText, chart::Dialect dialect,
-                                                                    const std::string& writer, const std::optional<ws::ProviderRef>& model) {
+                                                                    const std::string& writer, const std::optional<ws::ProviderRef>& model,
+                                                                    const Storing& storing) {
     return storeSong(doc, songsFolder, title, [&](ws::WorkspaceService& service) -> Status {
         ws::Actor person = ws::Actor::user();
         person.fileImport = !model;  // MG-4146: an AI's chart is the person's approval naming the model, not a file import
         auto imported = cp::importChart(service, "main", chartText, dialect, writer, person, {}, model);
         return imported.ok() ? okStatus() : Status(imported.error());
-    }, true);
+    }, true, storing);
 }
 
 Result<AiNewSongWindow::StoredSong> AiNewSongWindow::storeSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
-                                                               const std::function<Status(ws::WorkspaceService&)>& write, bool chart) {
+                                                               const std::function<Status(ws::WorkspaceService&)>& write, bool chart,
+                                                               const Storing& storing) {
     using R = Result<StoredSong>;
     auto made = newFolder(doc, songsFolder, title);
     if (!made.ok()) return made.error();
@@ -239,6 +349,7 @@ Result<AiNewSongWindow::StoredSong> AiNewSongWindow::storeSong(StudioDocument* d
     bool importing = false;
     const auto written = StudioDocument::writeSongFolder(dir, name, [&](ws::WorkspaceService& service) -> Status {
         importing = true;
+        if (storing) storing(service.info().id.str());  // MG-5284: "being stored in <id>" before the song is written
         return write(service);
     });
     if (!written.ok()) {

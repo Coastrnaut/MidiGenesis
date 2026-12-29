@@ -40,8 +40,19 @@ bool ApiRouteVerbTransport::keptInSongRecord() const {
 std::vector<ai::apiroute::UnusedAnswer> ApiRouteVerbTransport::keptAnswers(const std::string& projectId) const {
     // FR-014: songs without a workspace share one key; their answers are never put back into a song.
     if (!route_ || projectId.empty() || projectId == ai::apiroute::kSharedSongKey) return {};
-    return ai::apiroute::unusedAnswers(route_->options().folder, projectId);
+    auto out = ai::apiroute::unusedAnswers(route_->options().folder, projectId);
+    // MG-5284 (FR-009): and those of the new song this song was, found through its completed `song-stored` mark
+    for (auto& a : ai::apiroute::storedSongAnswers(route_->options().folder, projectId)) out.push_back(std::move(a));
+    return out;
 }
+
+std::vector<ai::apiroute::UnusedAnswer> ApiRouteVerbTransport::newSongAnswers() const {
+    return route_ ? ai::apiroute::newSongAnswers(route_->options().folder) : std::vector<ai::apiroute::UnusedAnswer>{};
+}
+ai::apiroute::UnreadAnswers ApiRouteVerbTransport::newSongAnswersUnread() const {
+    return route_ ? ai::apiroute::newSongAnswersUnread(route_->options().folder) : ai::apiroute::UnreadAnswers{};
+}
+std::filesystem::path ApiRouteVerbTransport::answersFolder() const { return route_ ? route_->options().folder : std::filesystem::path(); }
 
 void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
     (void)projectDir;  // the route keeps its records in its own data folder, per project
