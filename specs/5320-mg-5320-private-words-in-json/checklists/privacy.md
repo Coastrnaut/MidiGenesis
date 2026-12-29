@@ -15,19 +15,19 @@
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is it clear when two backslashes and a word are a network path and when not? [Clarity, Spec FR-004]
+- [ ] CHK005 Is it clear which texts with two backslashes and a word stay, and that every other one is replaced as a network path? [Clarity, Spec FR-004]
 - [ ] CHK006 Is it clear which of two readings wins when `\n` can be a line break or a folder? [Clarity, Spec Clarifications, Edge Cases]
 - [ ] CHK007 Is "the preview shows what is sent" given as characters, size and fingerprint? [Clarity, Spec FR-008]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do FR-003 and the edge case of a path before an escape agree about what may be lost? [Consistency]
-- [ ] CHK009 Does FR-005 name every case in which less is masked than today, and does SC-006 use the same list? [Consistency]
+- [ ] CHK008 Do FR-003 and the edge cases agree about what may be lost or changed beside a value? [Consistency]
+- [ ] CHK009 Do FR-005 and SC-006 both say that nothing of the person is masked less than today, without an exception? [Consistency]
 - [ ] CHK010 Does FR-008 fit the fingerprint that guards a saved request? [Consistency, Spec Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can SC-001 to SC-006 be measured with stand-ins only, without a live call? [Measurability]
+- [ ] CHK011 Can SC-001 to SC-009 be measured with stand-ins only, without a live call? [Measurability]
 - [ ] CHK012 Does each of the requirements FR-001 to FR-011 have a scenario or a criterion? [Traceability]
 
 ## Edge Case Coverage

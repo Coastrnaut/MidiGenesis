@@ -6,7 +6,7 @@
 
 ## Summary
 
-The masking step reads a text as it is written. It learns two things about JSON: a control character's escape is a boundary and not a letter, and a `\"` is a quote mark whose backslash belongs to it. Both live in two small helpers beside the rules. No route changes. The revise panel's box runs its text through the same step before it shows it.
+The masking step reads a text as it is written. It learns two things about JSON: a control character's escape is a boundary and not a letter, and a `\"` is a quote mark whose backslash belongs to it. In doubt it masks more (ruling 521). Both live in small helpers beside the rules. No route changes. The revise panel's box runs its text through the same step before it shows it.
 
 ## Technical Context
 
@@ -24,7 +24,7 @@ The masking step reads a text as it is written. It learns two things about JSON:
 
 **Performance Goals**: as today, one pass per rule. Each helper looks back over one run of backslashes at most; `core.redaction_long_input` holds the time limit, with a new input of 400,000 bytes of backslashes.
 
-**Constraints**: no regular expressions, no recursion, never less masked than today (FR-005), same bytes where nothing is found (FR-006)
+**Constraints**: no regular expressions, no recursion, nothing masked less than today (FR-005, ruling 521), same bytes where nothing is found (FR-006)
 
 **Scale/Scope**: `src/ai/secret_scan.cpp`, `src/ai/consent/privacy.cpp`, `src/gui/revision_request_panel.cpp`, tests
 
@@ -41,16 +41,19 @@ Checked again after the design: no change.
 
 1. **Helpers** in `secret_scan.h` (used by both files):
    - `escapeEndsAt(text, i)`: the bytes before `i` are a backslash and one of n, t, r, b, f, or a backslash, u and four hex digits.
+   - `backslashesBefore(text, i)`: the place where the run of backslashes directly before `i` begins, else `i`.
    - `beforeEscapedQuote(text, from, end)`: when a quote mark stands at `end` with an odd number of backslashes before it, the place before that run of backslashes, not before `from`; else `end`. Odd, because an even number is written backslashes and a quote mark that closes the JSON text.
-2. **Starts** (FR-001, FR-002): `boundaryPass` takes a form also where `escapeEndsAt` holds, and copies the bytes before it. So `C:\`, `/home`, `/data`, `~/` and the keys start there. `replaceTerm` and `replacePatterns` (names of tracks) take a word that begins there. When the word they find itself begins with n, t, r, b, f or u after an odd number of backslashes, they take the last backslash with it.
+2. **Starts** (FR-001, FR-002): `boundaryPass` takes a form also where `escapeEndsAt` holds, and copies the bytes before it. So `C:\`, `/home`, `/data`, `~/` and the keys start there. `replaceTerm` and `replacePatterns` (names of tracks) take a word that begins there. `homeBoundary` also takes a backslash and every control character. One rule for all of them: when the value found begins with a small n, t, r, b, f, u or with `/` and backslashes stand directly before it, the replacement begins at `backslashesBefore`: the whole run, whether odd or even, so JSON inside JSON can be read too.
 3. **Own names and MGL** (`ownName`, `mglWord`): walking back to the start of a word stops at such a place. This replaces the special case for the letter n in `mglWord`.
-4. **E-mail**: the local part begins after the escape (`emails`).
+4. **E-mail** (`emails`): the local part is found as today, with the letter of the escape. When backslashes stand directly before it and it begins with a small n, t, r, b, f or u, `n[email]` is written in place of the address, else `[email]`. The backslashes stay.
 5. **Ends** (FR-003): `pathTail`, the unquoted `api_key=` value and the long-run rule end at `beforeEscapedQuote`.
-6. **Network paths** (FR-004): `uncPaths` replaces the whole run of backslashes, not only the last two. When only backslashes stand between the word and a quote mark, there is no share: directly after a letter or digit nothing is replaced, else `\\word` is.
+6. **Network paths** (FR-004): `uncPaths` replaces the whole run of backslashes, not only the last two. When only backslashes stand between the word and a quote mark, there is no share: `\\word` is replaced and the backslashes before the quote mark stay. Nothing is left alone because of its look. The grammar's own texts: `redactPatterns` takes a closed list of texts from its caller; `privacy.cpp` builds it once from `mgl::grammarTerminals()`: each pattern and each example, written with the JSON writer (so with its quote marks), kept only if the network path rule finds something in it (today two, both of the terminal "String"). A place inside a whole occurrence of one of them is skipped. `secret_scan.cpp` knows nothing of MGL.
 7. **Quoted values** (FR-011): a pass `escapedCredentials` after `jsonCredentials` in the second stage takes the same names with `\"` in place of `"`. All four quote marks must have the same number of backslashes. A value without its closing mark goes to the end of the JSON text around it. `apiKeyFormAt` takes a quoted value in the same way.
-8. **The box** (FR-008): `RevisionRequestPanel::previewText` puts `payload.bytes` with the tracks of the parent song into a request, calls `sanitizeRequest` with `qt::defaultPrivacyPolicy()` (what the provider factory uses too) and shows the text, its size and its SHA-256. `previewRevisionPayload`, the saved fingerprint and the check before a send stay as they are.
+   Blanks inside a form (FR-002): in the second stage `skipSpaces` of `bearer`, `apiKeyFormAt`, `jsonCredentials` and `escapedCredentials` also passes one or more backslashes with n, t or r, or with u and 0009, 000a or 000d.
+8. **Answers sent back** (FR-007): no change in `PrivacyFilteredProvider::send`; Design 2 masks the name that it put back.
+9. **The box** (FR-008): `RevisionRequestPanel::previewText` puts `payload.bytes` with the tracks of the parent song into a request, calls `sanitizeRequest` with `qt::defaultPrivacyPolicy()` (what the provider factory uses too) and shows the text, its size and its SHA-256. `previewRevisionPayload`, the saved fingerprint and the check before a send stay as they are.
 
-What changes for the outside: `redactText` can return other bytes than today only for a text that has a backslash.
+What changes for the outside: `redactText` can return other bytes than today only for a text that has a backslash, or a control character directly before a path.
 
 ## Project Structure
 
@@ -68,9 +71,9 @@ specs/5320-mg-5320-private-words-in-json/
 ```text
 include/midigenesis/ai/secret_scan.h      two helpers
 src/ai/secret_scan.cpp                    Design 2, 4, 5, 6, 7
-src/ai/consent/privacy.cpp                Design 2, 3
-src/gui/revision_request_panel.cpp        Design 8
-tests/ai/privacy/mg5320_json_text_check.cpp          new: core.mg5320_json_text
+src/ai/consent/privacy.cpp                Design 2, 3, the list of 6
+src/gui/revision_request_panel.cpp        Design 9
+tests/ai/privacy/mg5320_json_text_check.cpp          new: core.mg5320_json_text (with the answer sent back)
 tests/ai/privacy/mg4717_own_names_check.cpp          the grammar answer as JSON again
 tests/core_standalone/redaction_parity_check.cpp     texts with escapes; the damage list in the .tsv
 tests/core_standalone/redaction_long_input_check.cpp backslashes
