@@ -15,7 +15,11 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#ifdef _WIN32
+#include <share.h>
+#endif
 #include <algorithm>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -1533,6 +1537,41 @@ private slots:
         QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.used.txt"));
         QCOMPARE(p->calls(), 0);
         w.close();
+    }
+
+    // Reader's last look, section 4: a new song's answer file that can't be opened is named with the words the song's opening uses
+    // for it (MG-5231), not skipped without a word. It stays, and nothing is sent.
+    void newSongUnreadableAnswerNamed() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        const std::filesystem::path file = repliesOf(api, key) / "api-call-1.txt";
+#ifdef _WIN32
+        std::FILE* held = _wfsopen(file.c_str(), L"rb", _SH_DENYRW);  // another program holds it
+        QVERIFY(held);
+#else
+        std::filesystem::permissions(file, std::filesystem::perms::none);
+        if (std::ifstream(file).good()) QSKIP("this user reads every file");
+#endif
+        {
+            const Installed studio(api);
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+            QVERIFY2(!win.panel()->answerBox()->hasAnswer(), qPrintable(win.statusText()));
+            const QString named = QStringLiteral("An answer of an earlier Claude API request can't be read (%1: it can't be opened). Nothing was sent.")
+                                      .arg(QDir::toNativeSeparators(QString::fromStdWString(file.wstring())));
+            QVERIFY2(win.statusText().contains(named), qPrintable(win.statusText()));
+            QCOMPARE(studio.p->calls(), 0);
+            win.reject();
+            w.close();
+        }
+#ifdef _WIN32
+        std::fclose(held);
+#else
+        std::filesystem::permissions(file, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
+#endif
+        QVERIFY(std::filesystem::exists(file));
     }
 
     // Reader's finding 5: an earlier store stopped after "being stored in <id>" and that song isn't there (every place read). The
