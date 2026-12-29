@@ -106,9 +106,9 @@ A folder that isn't synced avoids these holds.
 ## An older version of MidiGenesis doesn't open my song any more
 
 The song was upgraded by a newer version. The studio asks **Upgrade this song?** before it does that; a command that writes to the song or
-makes a backup or an archive of it upgrades without a question and says so in one line. An upgraded song can't be changed back, but a
-copy of the song file from before the upgrade is in the song's folder, in `migration-backups`. Its name begins with both version
-numbers, for example `pre-v11-to-v12-`. MidiGenesis never deletes it.
+makes a backup or an archive of it upgrades without a question and says so in one line. An upgraded song can't be changed back.
+Before the upgrade, a copy of the song file is kept in the song's folder, in `migration-backups`, in a folder of its own. That folder's
+name begins with both version numbers, for example `pre-v11-to-v12-`, and it holds two files. MidiGenesis never deletes it.
 
 To go on in the older version, make a new song from that copy **with the older version**. The new folder must lie outside the song's
 folder. Leave the copy's folder as it is, with both of its files.
