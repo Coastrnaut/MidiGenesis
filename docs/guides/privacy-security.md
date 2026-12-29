@@ -168,7 +168,7 @@ the text without saying so.
 
 | Where | What is kept | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. Of an answer that a check denied only the record line is kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
@@ -230,10 +230,14 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 - **Your briefs.** When you ask for a song plan from the brief, or use the quick start, the words of the brief are kept in
   the song's prompt history. The **History** tab of the Composer lists them. **Delete words** erases the text of one
   entry; the song does not change.
-- **Refused plans.** When an AI's song plan is refused, its text is kept in the song so that you can repair it with
-  **Show refused plan**.
+- **Refused and unfinished plans.** When the AI's answer to a plan request can't be used, because it was refused, cut
+  off or holds no plan, its text is kept in the song so that you can read and repair it with **Show refused plan**. At
+  most the first 64 KiB are kept. An answer that a safety check refused, or a server's reply that can't be read, isn't
+  kept. After a repair that brought no usable plan, the plan that came first is the one that is kept.
 - **Your words for AI Regenerate, AI Vary and AI Revise** are kept in the song with the record of the action.
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
+- **Answers of a session that can be resumed.** The song's record of the run holds the answers that arrived, except one
+  that broke off or that a safety check refused, so that Resume doesn't ask for them again.
 - **Claude Code.** Every answer is kept as a file in your application data folder. Parts of an answer, such as the chart, can also be
   in the song; see the next section.
 - **The Claude API in the tab AI verbs.** Every answer is kept as a file in your application data folder; see
@@ -648,7 +652,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 
 | Where | What | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The files `recovery.mgj`, `recovery-<number>.mgj` and `recovery.unreadable-<date and time>.mgj` in your application data folder | Songs without a song folder, as plain text, for the time after a crash. The one that the window uses goes when you save the song or close the studio normally. One that you keep for later, that can't be opened, or that was moved aside because it couldn't be read stays | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. Of an answer that a check denied only the record line is kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
