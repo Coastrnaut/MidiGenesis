@@ -27,6 +27,7 @@
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 #include <set>
 
@@ -148,6 +149,8 @@ private slots:
     void elidedHeaderTextStaysWhole();
     void capture();
     void sectionPanelReachable();
+    void foldStateBelongsToItsLevel();
+    void nothingFoldsBehindThePanelsTab();
 };
 
 void TestResponsiveLayout::scaleIsApplied() {
@@ -557,6 +560,56 @@ void TestResponsiveLayout::sectionPanelReachable() {
     QCOMPARE(toJson(w.document()->comp()).dump(), toJson(expected->result).dump());
     w.document()->undo();
     QCOMPARE(toJson(w.document()->comp()).dump(), toJson(before).dump());
+}
+
+// MG-402 FR-005: a fold is kept per level too: what was folded at Professional is not folded at Simple, and is there again
+// when the person comes back.
+void TestResponsiveLayout::foldStateBelongsToItsLevel() {
+    QTemporaryDir d;
+    MainWindow w(opts(d.path()));
+    w.resize(1920, 1200);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioShell* sh = w.studioShell();
+    QVERIFY(sh->setLevel(Level::Professional));
+    QVERIFY(sh->switchTo(Workspace::Arrange));
+    settle();
+    QVERIFY(!openIn(w, PanelArea::Bottom).empty());
+    QVERIFY(trigger(w, "actionFoldBottom"));
+    QVERIFY(sh->folded(PanelArea::Bottom));
+    QVERIFY(sh->setLevel(Level::Simple));
+    settle();
+    QVERIFY(!sh->folded(PanelArea::Bottom));
+    QVERIFY(sh->setLevel(Level::Professional));
+    settle();
+    QCOMPARE(sh->foldState().at(PanelArea::Bottom).mode, shell::FoldMode::User);
+}
+
+// MG-597 FR-007: while the Panels tab is shown the window's size folds and unfolds nothing; back on the Studio pages it does.
+void TestResponsiveLayout::nothingFoldsBehindThePanelsTab() {
+    QTemporaryDir d;
+    MainWindow w(opts(d.path()));
+    w.resize(1920, 1200);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioShell* sh = w.studioShell();
+    QVERIFY(sh->setLevel(Level::Professional));
+    QVERIFY(sh->switchTo(Workspace::Arrange));
+    settle();
+    QVERIFY(trigger(w, "actionFoldLeft"));  // as in automaticFoldOnSmallWindow: only the right area can give room
+    w.resize(900, 560);
+    QTRY_COMPARE(sh->foldState().at(PanelArea::Right).mode, shell::FoldMode::Automatic);
+    QVERIFY(sh->showTopTab(shell::TopTab::Panels));
+    w.resize(1900, 1150);  // room for every area again
+    settle();
+    // The window's own check comes 60 ms after a resize; this timer is started later and is due later, so it fires after it.
+    bool checkIsOver = false;
+    QTimer::singleShot(200, &w, [&checkIsOver] { checkIsOver = true; });
+    QTRY_VERIFY(checkIsOver);
+    QCOMPARE(sh->foldState().at(PanelArea::Right).mode, shell::FoldMode::Automatic);
+    QVERIFY2(openIn(w, PanelArea::Right).empty(), "a Studio dock came back beside the Panels tab");
+    QVERIFY(sh->showTopTab(shell::TopTab::Studio));
+    QTRY_COMPARE(sh->foldState().at(PanelArea::Right).mode, shell::FoldMode::None);
 }
 
 MG_QTEST_MAIN(test_responsive_layout, TestResponsiveLayout)

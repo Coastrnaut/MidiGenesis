@@ -375,6 +375,7 @@ private slots:
         QVERIFY2(midi >= 2 && keys >= 1, qPrintable(QString("midi %1, key names %2").arg(midi).arg(keys)));
         const QString said = w.statusBar()->currentMessage();
         QVERIFY2(said.contains(QString("(MIDI losses %1, MusicXML losses %2, key name changes %3)").arg(midi).arg(score).arg(keys)), qPrintable(said));
+        QVERIFY2(said.contains(QString("; %1 export difference(s) listed in export_report.json").arg(midi + score + keys)), qPrintable(said));  // MG-648 FR-008
     }
 };
 
