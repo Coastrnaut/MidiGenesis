@@ -140,6 +140,8 @@ target_link_libraries(catalog_metadata_tool PRIVATE mg_core)
 mg_apply_flags(catalog_metadata_tool)
 add_test(NAME catalog.f04_census COMMAND mg_core_tests catalog_metadata_tool census-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.f04_census PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "ids reconciled one-to-one, 0 duplicates")
+add_test(NAME catalog.f07_overlap_table COMMAND mg_core_tests catalog_metadata_tool overlap-check "${PROJECT_SOURCE_DIR}")  # MG-3614
+set_tests_properties(catalog.f07_overlap_table PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "overlap: 292 rows, 0 problems")
 add_test(NAME catalog.f10_metadata COMMAND mg_core_tests catalog_metadata_tool metadata-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.f10_metadata PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "0 problems, snapshot fresh and compatible")
 add_test(NAME catalog.f10_metadata_negative COMMAND mg_core_tests catalog_metadata_tool metadata-selftest)
