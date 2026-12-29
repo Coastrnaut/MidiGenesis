@@ -14,7 +14,7 @@ No task: existing files only.
 
 **Goal**: a large file is read and cut down. **Independent test**: test_project.
 
-- [ ] T001 [US1] Test largeJournalGivesItsNewestSong in tests/unit/test_project.cpp: 257 MiB, the newest song, then the next save cuts the file [planted: no reading from the end] (FR-001, SC-001)
+- [x] T001 (red on the older code 8938277905, `io.too_large`: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4496/red-8938277905-test.log; passed: green2-cases.log line 109 there, and `test_project` in gate 15, run MG-1807 20261229T104250Z at c6a238703a) [US1] Test largeJournalGivesItsNewestSong in tests/unit/test_project.cpp: 257 MiB, the newest song, then the next save cuts the file [planted: no reading from the end] (FR-001, SC-001)
 - [ ] T002 [US1] Test trimmedJournalKeepsTwoSongs in tests/unit/test_project.cpp: two songs stay, no file left beside it, a torn end gives the earlier song, a file held open by another program (on Windows also: the file was added to, not cut), a file without a whole song [planted: only
   the new song stays; a file without a whole song is replaced; cut by truncating in place] (FR-002, FR-003, FR-004, SC-002)
 - [x] T003 [US1] Reading from the end and the project limits in src/core/project.cpp (FR-001, FR-008)
