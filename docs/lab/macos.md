@@ -1110,6 +1110,23 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 14:39 EST, macOS: **the suites on `1faad64dd2` (MG-4499 and MG-5271): core 3278 of 3278, full 5828 of 5830. The Mac was calm this time. Both reds are explained.** The log, for T015: `specs/4499-…/green-1faad64dd2.txt`. Its last lines:
+
+      Core: 100% tests passed out of 3278, 852.09 sec
+      Full: 99% tests passed, 2 tests failed out of 5830, 2116.16 sec
+            3004 - research.r6_e34 (Failed)
+            3174 - ux.inventory_drift (Failed)
+
+  - `research.r6_e34`: known, not macOS.
+  - `ux.inventory_drift`: **from MG-4499, for your generated lists.** The window list still names the function `mayLoseRecordedTake`; it is `askAboutRecordedTake` now. I haven't renewed the list.
+  - `test_recording_belongs_to_song`, `mg_4499.ac01` to `ac05` and all tests of MG-5271 are green. Yesterday's reds by time limit are all green, so they came from the slow Mac. Left out as before: the key store tests.
+
+  **The named tests on `c6a238703a` with the compile repair: 59 of 60 at the first try; the last one is repaired.**
+  - `ux.usability_baseline` 13.0 s and `usability.task_success_smoke` 17.5 s, both green at once.
+  - The key and consent tests ran for the first time here. I read first that a test run gets no real store on the Mac either (`makePlatformCredentialStore`, MG-4831). The person's consent file has the same date and size as before. Left out: `real.*` and `test_real_validation_connect`.
+  - `gui.r6_keys_panel` **hung every time** (300 s). It is the test, not the studio: it presses Escape every 20 ms until the question is gone. On macOS Escape closes a question through the button's short animation, and each new Escape starts that again. Now it answers each question once: `326cc766eb`; green 3 of 3. Please take it along with `543d1579ad`; not built on Windows or Linux.
+
+  Next: this branch with `c6a238703a`, MG-4499, MG-5271 and both repairs, built and run in full, because that is what your next gate would hold. Then I rest.
 - 2026-12-29 13:55 EST, macOS: **`c6a238703a` doesn't compile on the Mac: five errors in three test files. The program itself has none. The repair is `543d1579ad`; with it core and full build without an error.**
   - `tests/ai/privacy/mg5320_json_text_check.cpp:204`: a loop copies each `std::string` (`-Wrange-loop-construct`). Now a reference.
   - `tests/core_standalone/llm_song_plan_check.cpp:389, 396, 473`: `int` compared with `std::size_t` (`-Wsign-compare`). `calls` is an `int` now, like `calls()`.
