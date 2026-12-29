@@ -59,7 +59,8 @@ The command refuses the change, or the disk does. The person's plan, project and
 
 1. **Given** a plan, a project and older copies of both, **When** the change is refused or the save fails at the plan or at the project, **Then** all four files are as before.
 2. **Given** a plan without an older copy, **When** the save fails, **Then** there is no copy afterwards.
-3. **Given** a save that was stopped between the plan and the project, **When** the next command finishes it, **Then** `song.mgl.bak` still holds the plan from before that save.
+3. **Given** a save that was stopped between the plan and the project, **When** the next command finishes it, **Then** `song.mgl.bak` still holds the plan from before that save, until
+   that command saves its own change.
 
 ---
 
@@ -81,6 +82,7 @@ A person takes the copy as the new start (`mgl patch song.mgl.bak ...`) and writ
 
 - `song.mgl.bak` is a folder, is read-only or can't be read: the command refuses before it changes anything (exit 3), because it couldn't put the copy back.
 - The second change in place replaces the copy: it then holds the result of the first one, no longer the hand-written plan. The project's copy works the same way.
+  The command that finishes a stopped save is such a second change, too, when it then saves its own.
 - A stop after the copy is made and before the plan is replaced leaves the present plan as its own copy; the older copy is gone. The project's copy has the same limit.
 - The change leaves the plan's text as it was (a plan in the standard form, and a change that only the project shows): no new copy, the older one stays.
 - The plan is written as JSON (`--out-plan song.json`): its copy is `song.json.bak`.
