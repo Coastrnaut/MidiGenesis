@@ -300,7 +300,8 @@ QString usedNameOf(const RouteName& n) {
 }  // namespace
 
 bool AiAnswerBox::canPutAside() const {
-    if (!answer_ || readOnly_ || songInMemory_ || applied_ || keptInSong_ || use_ == Use::Used || answer_->routeFile.isEmpty()) return false;
+    // ruling 517: the New song window too (a song in memory); FR-006 and SC-004 make no exception
+    if (!answer_ || readOnly_ || applied_ || keptInSong_ || use_ == Use::Used || answer_->routeFile.isEmpty()) return false;
     if (answer_->routeFile.endsWith(QStringLiteral(".used.txt")) || !routeNameOf(answer_->routeFile)) return false;
     return QFileInfo::exists(answer_->routeFile);
 }

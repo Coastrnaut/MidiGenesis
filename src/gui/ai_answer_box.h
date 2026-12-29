@@ -96,8 +96,8 @@ public:
     bool takeForUse();
     QString takeRefusal() const { return takeRefusal_; }  // "" after a refusal because another window has it
     void giveBackUse();  // applying or keeping failed after takeForUse: the file is given back at once (N2)
-    // MG-5284 (FR-006, S7): a stored answer of the Claude API that may be put aside here (not yet in the song, a song with a folder,
-    // not read-only). putAside marks it used without a question, writes `dropped`, says where its file stays and clears the box;
+    // MG-5284 (FR-006, S7, ruling 517): a stored answer of the Claude API that may be put aside here (not yet in the song, not
+    // read-only; the New song window too). putAside marks it used without a question, writes `dropped`, says where its file stays and clears the box;
     // false when it isn't one or the file can't be marked (then nothing changes and Cancel works as before).
     bool canPutAside() const;
     bool putAside();
