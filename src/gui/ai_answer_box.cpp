@@ -4,6 +4,7 @@
 
 #include <QClipboard>
 #include <QDir>
+#include <QFileInfo>
 #include <QFile>
 #include <QFileDialog>
 #include <QGuiApplication>
@@ -62,8 +63,12 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
     delete_ = new QPushButton(tr("Delete the &reply..."), this);
     delete_->setObjectName("aiVerbReplyDelete");
     delete_->setAccessibleName(tr("Delete the reply that was not used, and its file"));
+    aside_ = new QPushButton(tr("Put &aside"), this);  // MG-5284 (FR-006, S7)
+    aside_->setObjectName("aiAnswerPutAside");
+    aside_->setAccessibleName(tr("Put this answer aside"));
+    aside_->setToolTip(tr("Put this answer aside. It won't be offered again; its file stays until you delete it."));
     auto* row = new QHBoxLayout();
-    for (auto* b : {show_, copy_, delete_}) row->addWidget(b);
+    for (auto* b : {show_, copy_, aside_, delete_}) row->addWidget(b);
     root->addLayout(row);
     text_ = new QPlainTextEdit(this);
     text_->setObjectName("aiVerbReplyText");
@@ -93,12 +98,16 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
         emit said(tr("The full reply was copied."));
     });
     connect(delete_, &QPushButton::clicked, this, [this] { remove(); });
+    connect(aside_, &QPushButton::clicked, this, [this] { emit putAsideAsked(); });
     clear();
 }
 
+
 void AiAnswerBox::setAnswer(Answer answer) {
     clear();
-    tookUse_ = false;
+    use_ = Use::None;
+    takenAt_ = -1;
+    takeRefusal_.clear();
     answer_ = std::move(answer);
     text_->setPlainText(QString::fromUtf8(answer_->text.data(), static_cast<qsizetype>(answer_->text.size())));
     private_->setText(personalData(answer_->text));
@@ -157,24 +166,30 @@ void AiAnswerBox::letGo() {
 
 void AiAnswerBox::setApplied(bool on) {
     const bool was = std::exchange(applied_, on);
-    if (on) markUsed();
+    if (on && !songInMemory_) markUsed();  // MG-5284 (N5): a song in memory holds it only once it is stored (songStored)
     else if (was) giveBackUse();  // MG-5231 FR-017: what was applied isn't stored after all, so it is offered again
     if (on && !songInMemory_) tellKept(ai::apiroute::kInSong);
+    updateControls();
 }
 
 void AiAnswerBox::setKeptInSong(bool on) {
     keptInSong_ = on;
     if (on) markUsed();
     if (on && !songInMemory_) tellKept(ai::apiroute::kInSong);
+    updateControls();
 }
 
 void AiAnswerBox::songStored() {
-    if (applied_) tellKept(ai::apiroute::kInSong);
+    if (!applied_) return;
+    markUsed();
+    tellKept(ai::apiroute::kInSong);
 }
 
 
 void AiAnswerBox::updateControls() {
-    for (auto* b : {show_, copy_, delete_}) b->setVisible(unused());
+    for (auto* b : {show_, copy_}) b->setVisible(unused());
+    delete_->setVisible(unused() && !readOnly_);  // MG-5284 (reader's point 14, N10): a read-only window removes no file
+    if (aside_) aside_->setVisible(canPutAside());
     show_->setText(text_->isHidden() ? tr("Sho&w the reply") : tr("&Hide the reply"));
 }
 
@@ -261,31 +276,129 @@ bool AiAnswerBox::onDisk() const {
     return answer_ && (holdsAll(savedFile_) || holdsAll(answer_->routeFile));
 }
 
+std::filesystem::path answerRouteFolder(const QString& file) {
+    return std::filesystem::path(file.toStdWString()).parent_path().parent_path().parent_path().parent_path();
+}
+
+namespace {
+// MG-5284: the record key and the answer's own name of a stored answer file, from `<folder>/projects/<key>/replies/<answer>.<...>`.
+struct RouteName {
+    std::filesystem::path folder;
+    std::string key, answer;
+};
+std::optional<RouteName> routeNameOf(const QString& file) {
+    const std::filesystem::path p(file.toStdWString());
+    if (p.parent_path().filename() != L"replies") return std::nullopt;
+    const QString name = QString::fromStdWString(p.filename().wstring());
+    const QString answer = name.left(name.indexOf(QLatin1Char('.')));
+    if (!answer.startsWith(QStringLiteral("api-call-"))) return std::nullopt;
+    return RouteName{answerRouteFolder(file), QString::fromStdWString(p.parent_path().parent_path().filename().wstring()).toStdString(),
+                     answer.toStdString()};
+}
+QString usedNameOf(const RouteName& n) {
+    return QString::fromStdWString((n.folder / "projects" / n.key / "replies" / (n.answer + ".used.txt")).wstring());
+}
+}  // namespace
+
+bool AiAnswerBox::canPutAside() const {
+    // ruling 517: the New song window too (a song in memory); FR-006 and SC-004 make no exception
+    if (!answer_ || readOnly_ || applied_ || keptInSong_ || use_ == Use::Used || answer_->routeFile.isEmpty()) return false;
+    if (answer_->routeFile.endsWith(QStringLiteral(".used.txt")) || !routeNameOf(answer_->routeFile)) return false;
+    return QFileInfo::exists(answer_->routeFile);
+}
+
+bool AiAnswerBox::putAside() {
+    if (!canPutAside()) return false;
+    markUsed();
+    if (use_ != Use::Used) return false;  // the rename failed: nothing changes, and it is offered again
+    const QString where = QDir::toNativeSeparators(answer_->routeFile);
+    tellKept(ai::apiroute::kDropped);
+    mayGo_ = false;
+    clear();
+    emit said(tr("The answer was put aside and won't be offered again. It stays as plain text in %1 until you delete it.").arg(where));
+    return true;
+}
+
+std::string AiAnswerBox::takenAnswer() const {
+    if (!answer_ || use_ != Use::Taken) return {};
+    const auto n = routeNameOf(answer_->routeFile);
+    return n ? n->answer : std::string();
+}
+
+void AiAnswerBox::dropQuietly() {
+    mayGo_ = false;
+    toldKept_ = true;
+    clear();
+}
+
+void AiAnswerBox::setReadOnly(bool on) {
+    readOnly_ = on;
+    updateControls();
+}
+
+void AiAnswerBox::markTold() {
+    if (!answer_) return;
+    markUsed();
+    tellKept(ai::apiroute::kTold);
+}
+
 void AiAnswerBox::markUsed() {
-    if (!answer_ || answer_->routeFile.isEmpty()) return;
+    if (!answer_ || answer_->routeFile.isEmpty() || use_ == Use::Used) return;
+    if (use_ == Use::Taken) {  // MG-5284 (N5): taken -> used, now that the song holds it; a failure leaves it taken for the next opening
+        const auto n = routeNameOf(answer_->routeFile);
+        if (!n || !ai::apiroute::settleTaken(n->folder, n->key, n->answer, takenAt_)) return;
+        use_ = Use::Used;
+        // in the form the name had before the take, so a give-back after the store failed names the same file (T030)
+        answer_->routeFile = untaken_.endsWith(QStringLiteral(".txt")) ? untaken_.left(untaken_.size() - 4) + QStringLiteral(".used.txt") : usedNameOf(*n);
+        updateWhere();
+        updateControls();
+        return;
+    }
     const std::string file = answer_->routeFile.toUtf8().toStdString();
     if (!ai::apiroute::markAnswerUsed(file)) return;  // not an answer of that route, or the rename failed: offered again
-    tookUse_ = true;
+    use_ = Use::Used;
     answer_->routeFile = QString::fromStdString(ai::apiroute::usedAnswerFile(file));
     updateWhere();
+    updateControls();
 }
 
 bool AiAnswerBox::takeForUse() {
-    if (!answer_ || answer_->routeFile.isEmpty() || answer_->routeFile.endsWith(QStringLiteral(".used.txt"))) return true;
-    const std::string file = answer_->routeFile.toUtf8().toStdString();
-    if (ai::apiroute::markAnswerUsed(file)) {
-        tookUse_ = true;
-        answer_->routeFile = QString::fromStdString(ai::apiroute::usedAnswerFile(file));
+    takeRefusal_.clear();
+    if (!answer_ || answer_->routeFile.isEmpty() || use_ != Use::None) return true;
+    const auto n = routeNameOf(answer_->routeFile);
+    if (!n || answer_->routeFile.endsWith(QStringLiteral(".used.txt"))) return true;  // not a stored answer of that route
+    std::int64_t at = -1;
+    switch (ai::apiroute::takeAnswer(n->folder, n->key, n->answer, &at)) {
+    case ai::apiroute::TakeResult::Taken:
+        use_ = Use::Taken;
+        takenAt_ = at;
+        untaken_ = answer_->routeFile;
+        answer_->routeFile = QString::fromStdWString((n->folder / "projects" / n->key / "replies" / (n->answer + "." + std::to_string(at) + ".taken.txt")).wstring());
         updateWhere();
         return true;
+    case ai::apiroute::TakeResult::NotUnused:  // FR-017: another window has it (taken or used)
+        return false;
+    case ai::apiroute::TakeResult::NotMarked:
+    case ai::apiroute::TakeResult::NotRenamed:
+        break;
     }
-    // Another window used it when the file is gone and its used name is there; any other failure changes nothing (FR-006).
-    return QFile::exists(answer_->routeFile) || !QFile::exists(QString::fromStdString(ai::apiroute::usedAnswerFile(file)));
+    if (!songInMemory_) return true;  // a song with a folder: its lock guards it, so the candidate or version is stored all the same
+    takeRefusal_ = tr("This answer can't be used right now. Nothing was changed. Try again, or start the studio again.");
+    return false;
 }
 
 void AiAnswerBox::giveBackUse() {
-    if (!answer_ || !tookUse_) return;
-    tookUse_ = false;
+    if (!answer_ || use_ == Use::None) return;
+    const Use was = std::exchange(use_, Use::None);
+    if (was == Use::Taken) {  // N2, M1: only the taken file of this take
+        const auto n = routeNameOf(answer_->routeFile);
+        if (!n || !ai::apiroute::giveBackTaken(n->folder, n->key, n->answer, takenAt_)) return;
+        const QString before = std::exchange(untaken_, QString());
+        answer_->routeFile = !before.isEmpty() ? before  // the same name, so a claim or a comparison by name still matches
+                                               : QString::fromStdWString((n->folder / "projects" / n->key / "replies" / (n->answer + ".txt")).wstring());
+        updateWhere();
+        return;
+    }
     const std::string used = answer_->routeFile.toUtf8().toStdString();
     if (!ai::apiroute::unmarkAnswerUsed(used)) return;
     answer_->routeFile = answer_->routeFile.left(answer_->routeFile.size() - 9) + QStringLiteral(".txt");
@@ -293,7 +406,7 @@ void AiAnswerBox::giveBackUse() {
 }
 
 void AiAnswerBox::remove() {
-    if (!answer_) return;
+    if (!answer_ || readOnly_) return;
     const QString file = answer_->routeFile;
     if (file.isEmpty() || !QFile::exists(file)) {
         if (!mayDrop(Leave::Send)) return;

@@ -1381,6 +1381,8 @@ void StudioShell::consolidateDocks() {
                 if (!w_->document()->workspaceService()) {
                     if (!newSong_) {
                         w_->showNewSongAnswersNotKept();  // MG-4803: before this window's own first call
+                        // MG-5284 (N4); T030: never asks a studio window that has closed since
+                        AiNewSongWindow::setRecentSongsSource([self = QPointer<StudioShell>(this)] { return self ? self->recentSongs() : QStringList(); });
                         newSong_ = new AiNewSongWindow(w_->document(), [this] { return newSongFolder(); }, w_);
                         // Forget the window at once when it finishes, so a Create right after Close opens a fresh one
                         // instead of reusing a window whose deletion is already queued.
@@ -1401,6 +1403,11 @@ void StudioShell::consolidateDocks() {
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
                 if (verbs->busy()) return AiVerbPanel::busyText();  // MG-4260 FR-030: the running request stays as it is
+                if (verbs->holdsBroughtBack()) {  // MG-5284 (reader's finding 1): the offered answer stays; the sentence waits
+                    verbs->setVerb(ai::verbs::Verb::Create);  // reader's M2: never under "Ask"; the offer stays (M3)
+                    verbs->setSentence(sentence);
+                    return QString();
+                }
                 verbs->setVerb(ai::verbs::Verb::Create);
                 verbs->setSentence(sentence);
                 (void)verbs->prepare();

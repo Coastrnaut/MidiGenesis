@@ -2430,8 +2430,10 @@ void MainWindow::songAiExchangesDeleted(const std::string& projectId) {
 
 void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
     // MG-5231 FR-007: reads only; after MG-4716's notice and status text, never in their place. Nothing is sent or written.
-    releaseKeptAnswerClaims();  // FR-017: a new opening
+    // MG-5284 (T027): claims are no longer cleared at each opening; each panel releases its own when it lets the answer go
     unusedApiAnswers_ = ai::apiroute::unusedAnswers(verbApiFolder(opt_.settingsFile), projectId);
+    if (projectId != ai::apiroute::kSharedSongKey)  // MG-5284 (FR-009): the answers of the new song this song was, through its mark
+        for (auto& a : ai::apiroute::storedSongAnswers(verbApiFolder(opt_.settingsFile), projectId)) unusedApiAnswers_.push_back(std::move(a));
     if (unusedApiAnswers_.empty()) return;
     if (projectId == ai::apiroute::kSharedSongKey) {  // FR-014: songs without a workspace share one record; never put into a song
         const auto n = static_cast<int>(unusedApiAnswers_.size());
@@ -2442,6 +2444,11 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
                         .arg(folder));
         return;
     }
+    // MG-5284 (T021): before anything is offered, an answer the song holds is marked used and left out, and a taken one that it
+    // doesn't hold is given back (FR-009's rule); a read-only window renames nothing.
+    if (ws::WorkspaceService* song = document()->workspaceService(); song && song->info().id.str() == projectId)
+        unusedApiAnswers_ = resolveKeptAnswers(*song, std::move(unusedApiAnswers_), chart::Dialect::Industrial);
+    if (unusedApiAnswers_.empty()) return;
     QStringList said;
     const auto readable = std::find_if(unusedApiAnswers_.begin(), unusedApiAnswers_.end(), [](const auto& a) { return a.problem.empty(); });
     for (const auto& a : unusedApiAnswers_)
@@ -2454,15 +2461,16 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
         // FR-017: the first panel of this song without an answer takes it; never a panel of another song (New song with AI).
         bool shown = false;
         for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
-            if (!shown && panel->songId() == projectId && !panel->answerBox()->hasAnswer()) shown = panel->showKeptAnswer(*readable);
+            if (!shown && panel->songId() == projectId && !panel->answerBox()->hasAnswer()) shown = panel->offerAnswers(unusedApiAnswers_);  // FR-007 order
         const QString folder = QDir::toNativeSeparators(QFileInfo(file).path());
         if (n == 1)
             said.prepend(tr("An earlier answer from the Claude API (%1) wasn't used; it is in %2. Nothing was sent.")
                              .arg(QString::fromStdString(readable->callId), QDir::toNativeSeparators(file)));
         else if (shown)
-            said.prepend(tr("%1 earlier answers from the Claude API weren't used. The newest is shown; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+            // MG-5284: the best one is shown (FR-007), and a stored new song's answers lie in their own folder; %2 is the first one's
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used. One is shown. The first is in %2. Nothing was sent.").arg(n).arg(folder));
         else
-            said.prepend(tr("%1 earlier answers from the Claude API weren't used; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
+            said.prepend(tr("%1 earlier answers from the Claude API weren't used. The first is in %2. Nothing was sent.").arg(n).arg(folder));
     }
     addToStatus(said.join(QStringLiteral("  ")));
 }

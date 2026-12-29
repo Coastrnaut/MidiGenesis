@@ -374,6 +374,8 @@ This tab has its own consent and its own cost limit.
   Each song has its own spending record (`claude-api/projects/<song>/budget-journal.jsonl`); the older shared record
   `claude-api/budget-journal.jsonl` is kept and only read. The cost limit counts all of them together, so it is the same limit
   for every song. When one of them can't be read, nothing is sent.
+  The record of requests also holds which action asked, the branch, the version, the bars, the lanes, what was allowed to
+  change and the chart's format. It holds no text.
 - **Requests whose record wasn't closed.** When you open a song, the studio lists the requests of this song that were sent
   but whose record was never closed, for example because the studio stopped during the send. It names the time, the model,
   the key label and the amount set aside, and says for each group what is known: started, with nothing that shows how they

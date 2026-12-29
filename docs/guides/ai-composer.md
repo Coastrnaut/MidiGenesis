@@ -242,6 +242,15 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   open song. A line above **Send** says so in every case and names the song.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
 - An answer that was not used can be hidden, copied, and deleted together with its file.
+- **An earlier answer comes back (Claude API).** When you open the song again, the AI panel offers an answer you didn't use,
+  one that still fits first. The studio checks it against the song first. If it still fits, you can review it and press **Apply**,
+  as if it had just come. If the song changed, the panel says so and you can only show, copy, save or delete it. An answer that is
+  already in the song isn't offered. Nothing is sent again. An answer to a question is shown this once.
+- **Put an answer aside.** **Cancel result**, or **Put aside** in the answer area, puts a stored answer aside without asking:
+  it isn't offered again, and the panel says which file still holds it. A new **Send**, closing the window or closing the
+  studio doesn't put it aside; it is offered again next time.
+- **A new song you didn't save.** The next **New song with AI** window offers its answer, says how many there are and names
+  their folder. Once you store the song, that song's AI panel offers its other unused answers instead.
 - **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
   when it has stopped. Or keep the window open, and the request goes on.
 - **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at

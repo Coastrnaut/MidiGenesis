@@ -14,6 +14,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -44,6 +45,18 @@ class ProofEPanel;
 // MG-5231 FR-017: a stored answer is shown in one AI verbs panel per opening; the window releases the claims at each opening.
 bool claimKeptAnswer(const QString& file);
 void releaseKeptAnswerClaims();
+// MG-5284 (T027, F6): a panel's claim ends when that panel lets the answer go (a new answer, Cancel, Put aside, the panel closing),
+// not at each opening, so a panel made later never offers an answer another panel still holds.
+void releaseKeptAnswerClaim(const QString& file);
+// MG-5284 (FR-002, plan item 3): whether the song holds a stored answer already: a candidate of any of its branches, a discarded one
+// too, names its request (call and request sha256 equal), or, for a Create, a version on the recorded branch holds its chart byte
+// for byte. Reads only.
+bool answerHeldInSong(ws::WorkspaceService& song, const ai::apiroute::UnusedAnswer& answer, chart::Dialect createDialect);
+// MG-5284 (FR-002, FR-005, T021): at an opening, before the offer. A held answer is marked used (a taken one settled) and gets its
+// `in_song` line, and is left out; a taken one that isn't held is given back under FR-009's rule (giveBackFoundTaken). A read-only
+// window renames and writes nothing: held ones are only left out. Returns the rest, in the same order.
+std::vector<ai::apiroute::UnusedAnswer> resolveKeptAnswers(ws::WorkspaceService& song, std::vector<ai::apiroute::UnusedAnswer> answers,
+                                                           chart::Dialect createDialect);
 
 class AiVerbPanel : public QWidget {
     Q_OBJECT
@@ -51,7 +64,13 @@ public:
     AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent = nullptr);
     ~AiVerbPanel() override;
 
+protected:
+    void closeEvent(QCloseEvent* event) override;  // MG-5284 (T027): a closed panel lets its claim go, even before it is deleted
+
+public:
     void setTransport(std::shared_ptr<VerbTransport> transport);
+    // The connection this panel sends through: its own when one was set, else the studio's.
+    std::shared_ptr<VerbTransport> sendingTransport() const { return transport_ ? transport_ : currentVerbTransport(); }
     // MG-3449: asks the person whether they may send imported material (the question text); true = Yes. Called on the
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
     using RightsRunner = std::function<bool(const QString& question)>;
@@ -127,6 +146,16 @@ public:
     void offerKeptAnswer();
     // The same for an answer the window found; false when it can't be read or another panel shows it already (FR-017).
     bool showKeptAnswer(const ai::apiroute::UnusedAnswer& answer);
+    // MG-5284 (FR-007): of these answers, after the check, the first that can be applied goes into the panel (then one whose facts
+    // are unknown, then one that can't be applied, with the reason). False when none was put in. The New song window's offer.
+    bool offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& answers);
+    // MG-5284: the record key of the brought-back answer in this run, empty for a fresh answer (the New song window's mark)
+    std::string broughtBackKey() const { return answerKey_; }
+    // The route folder of that answer's own file (reader's last look, point 3: not the connection of now, which may have changed).
+    std::filesystem::path broughtBackFolder() const { return keptFolder_; }
+    // MG-5284 (reader's finding 1): an earlier answer that can be applied is shown; a Create of the simple page then only fills in
+    // the sentence and prepares nothing, so the offer and its Apply stay
+    bool holdsBroughtBack() const { return brought_.has_value(); }
     static QString usedElsewhereText();  // MG-5231 FR-017
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
@@ -170,6 +199,20 @@ private:
     // inPreview: the reason also takes the place of the preview.
     void notUsed(const QString& reason, bool inPreview = true);
     void sayEncryptedCopy(std::int64_t exchange);  // MG-4260: whether the song's transcripts hold this call (written by the chain, MG-4207)
+    // MG-5284 (FR-003, FR-007, T016): what a brought-back answer is at this opening, from its recorded facts and the song at its base
+    // revision, with no sentence and no question; reads only (nothing kept, taken, written or sent). rank: 0 can be applied, 1 facts
+    // unknown, 2 can't be applied (the check, the branch, a changed song; `status` says why), 3 only shown (MG-5231's words).
+    struct KeptLook {
+        int rank = 3;
+        QString status;
+        std::optional<ai::verbs::VerbRequest> request;
+        std::optional<Composition> base;
+        std::optional<ai::verbs::VerbCheck> check;
+        QString note;  // kind, place and time, and what wasn't checked (N7)
+    };
+    KeptLook lookAtKept(const ai::apiroute::UnusedAnswer& answer) const;
+    bool keepBroughtBack();  // T016: Apply of a brought-back edit keeps its candidate first, named by the opening line (N7)
+    std::string broughtBackLabel() const;  // "Answer <call> brought back"
 
     ws::WorkspaceService* song_;
     bool songStored_ = true;  // ruling 450
@@ -189,6 +232,12 @@ private:
     bool notKept_ = false;  // MG-4133: the shown reply could not be kept; its one outcome ("refused") is already recorded
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
+    std::string answerKey_;  // MG-5284 (M5): the record of the brought-back answer in the box; empty for a fresh send
+    bool keptLinesOff_ = false;  // reader's finding 8a: a brought-back file that doesn't match its answer line gets no kept line
+    std::optional<ai::apiroute::UnusedAnswer> brought_;  // MG-5284: the brought-back answer that Apply would use, else none
+    std::filesystem::path keptFolder_;  // MG-5284: the route's folder of the brought-back answer in the box (its kept lines go there)
+    QString claimed_;                   // MG-5284 (T027): the stored answer this panel claimed; released when it lets it go
+    void releaseClaim();
     QString repeatsNote_;  // MG-4369: Claude Code repeated the request in spite of the 0 (plain words), else empty
     std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
     std::string modelAsked_;

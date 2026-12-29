@@ -126,6 +126,9 @@ public:
     // Re-reads the saved candidates (another window may have applied one). MG-4186: a kept record that cannot be read or
     // restored is set aside in damaged() and the reading goes on; only a failure of the store as a whole fails it.
     Status reload();
+    // MG-5284 (FR-002): the discarded candidates of the branch whose records can still be read, in keep order. Their records stay
+    // stored; a stored answer that one of them names is in the song already. Not usable (apply and discard refuse them).
+    const std::vector<FlowCandidate>& discarded() const { return discarded_; }
     // MG-4186: the damaged kept records of the last reading, in number order.
     const std::vector<DamagedCandidate>& damaged() const { return damaged_; }
     // MG-4186: the kept record's number (see DamagedCandidate), 0 when the id was not kept on this branch.
@@ -155,6 +158,7 @@ private:
     edit::CandidateStore store_;
     std::vector<FlowCandidate> entries_;  // in keep order, mirrors store_ (approval state follows it)
     std::vector<FlowCandidate> legacy_;
+    std::vector<FlowCandidate> discarded_;  // MG-5284
     std::vector<DamagedCandidate> damaged_;    // MG-4186
     std::map<std::string, int> keptNumbers_;   // MG-4186: id -> number
     std::map<std::string, CandidateEdit> edits_;  // MG-4428: id -> edit, discarded candidates included

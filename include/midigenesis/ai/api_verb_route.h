@@ -18,6 +18,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/budget.h"
@@ -125,15 +126,86 @@ struct SendOutcome {
     bool answerStored = false;
 };
 
+// MG-5284 (FR-004): what a request asked for, recorded on its opening line; codes and numbers only, never a word the person wrote.
+struct RequestFacts {
+    std::string verb;         // create | ask | section_edit | global_change | brief; empty: not recorded (nothing is written)
+    std::string branch;       // the branch id the request was made on
+    std::string baseRevision; // an edit's base revision id
+    std::optional<std::int64_t> occurrence;  // a Section edit's section occurrence
+    std::vector<std::string> lanes;          // a Section edit's fixed lane codes (never a track name the person typed)
+    std::optional<std::pair<std::int64_t, std::int64_t>> ticks;  // a Section edit's first and last tick
+    std::vector<std::string> fields;         // a Global change's permitted field names
+    std::string dialect;      // Create's chart dialect
+};
+
 // MG-5231: an answer of an earlier call that is stored and not yet used (applied or kept as a candidate).
 struct UnusedAnswer {
     std::string file;     // UTF-8 path
     std::string callId;   // api-call-<n>
     std::string text;     // empty when it can't be read
     std::string problem;  // empty, or why the file can't be read
-    std::string state;    // whole | cut_off | refused from its answer line; empty when the line is missing (can't be told)
+    std::string state;    // whole | cut_off | refused from its answer line; empty when the line is missing (can't be told) or,
+                          // MG-5284 V2, when the text's sha256 isn't the one on that line
     bool applicable = true;  // state whole only; can't-be-told, cut_off and refused texts are never used without the person
+    std::string key;          // MG-5284: the record (project key) it lies in; every mark, rename and record line goes there
+    std::string answer;       // MG-5284 (V2): its own name, `api-call-<n>[-k]`; every take, settle and give-back names it
+    RequestFacts facts;       // MG-5284: read from its request's opening line, only when its text's sha256 equals the answer line's (V2)
+    bool factsKnown = false;  // MG-5284: the opening line carries every fact its verb needs (FR-004); an older one carries none
+    bool newSong = false;     // MG-5284: an answer of a new song that was never stored (newSongAnswers)
+    std::string storingIn;    // MG-5284: the song id of its key's incomplete `song-stored` mark; empty when there is none
+    bool markUnreadable = false;  // MG-5284: its key's `song-stored` mark is there but can't be read: shown, Apply off, the reason
+    // MG-5284 (FR-003, N7): from its request's opening line, under the same sha256 rule as the facts; empty or 0 when not recorded.
+    std::string model;          // the model the request named
+    std::string requestSha256;  // the sha256 of the request as it was sent
+    std::int64_t askedAtMs = 0; // when the request was made (ms since 1970, UTC)
+    bool taken = false;       // MG-5284: taken for use and not yet used (`<call id>.<ms>.taken.txt`)
+    std::int64_t takenAt = -1;  // MG-5284: the take time from the name, ms since 1970; -1 when it can't be read
 };
+// MG-5284 (FR-001, FR-009, N1, V4): what takeAnswer did. NotUnused: the file isn't unused (another window has it). NotMarked: the
+// studio couldn't mark itself as running, so nothing was taken. NotRenamed: the file is unused but the rename was refused.
+enum class TakeResult { Taken, NotUnused, NotMarked, NotRenamed };
+// MG-5284 (V2): every function below names one answer by its key and its own name `api-call-<n>[-k]` (`answer`), never by the call
+// alone: a call number can come again after a lost record.
+// unused -> taken, after the studio marked itself as running; one rename to `<answer>.<ms>.taken.txt`, the take time the later of
+// now and this studio's mark (N9), and later than any earlier take of this answer by this process. `takenAt` gets that time (M1).
+TakeResult takeAnswer(const std::filesystem::path& folder, const std::string& key, const std::string& answer, std::int64_t* takenAt = nullptr);
+// MG-5284 (M1): taken -> used, once the song holds the answer. Only the taken file of exactly that take time (the one this window
+// made, or `takenAt` from the list for a file found taken; -1: a taken name without a readable time).
+bool settleTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt);
+// MG-5284 (N2, M1): the taker's own give-back, at once (Apply failed, or the window closed without storing): taken -> unused. Only
+// the taken file of exactly that take time, so a late give-back never undoes a later take of the same answer.
+bool giveBackTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt);
+// MG-5284 (FR-009, ruling 508, V1): a file found taken: taken -> unused. Looks at the file (its take time), then at the running
+// studios, this one included, then renames exactly that file. A new song's answer, or one whose record can't be read, only when every
+// studio running at its take time has ended; otherwise, or when the take time can't be read, it stays taken.
+bool giveBackFoundTaken(const std::filesystem::path& folder, const std::string& key, const std::string& answer);
+// MG-5284 (V4, a test seam): the next rename in takeAnswer is refused as the system would refuse it.
+void failNextTakeRenameForTest();
+// MG-5284 (N9, a test seam): takeAnswer reads this clock (ms since 1970) instead of the system clock; 0 gives the system clock back.
+void setTakeClockForTest(std::int64_t ms);
+// MG-5284 (T030, test seams for a real stop in a child test program): afterTake is called once takeAnswer has renamed a file to
+// taken; beforeMark first in markAnswerUsed, settleTaken and markSongStored, the marks that follow a stored song. Null (the
+// default): nothing. The product never sets them.
+void setAfterTakeForTest(void (*hook)());
+void setBeforeMarkForTest(void (*hook)());
+// MG-5284 (FR-009): unused and taken answers of new songs that were never stored, newest first. Reads only.
+std::vector<UnusedAnswer> newSongAnswers(const std::filesystem::path& folder);
+// MG-5284 (FR-009, core reading section 2): the answers that newSongAnswers leaves out because their key's call record is missing,
+// can't be read, or has a damaged or newer line (it may be another song's): never offered, but named with their count and folder.
+// Songs without a workspace and keys whose completed `song-stored` mark names a stored song are not counted. Reads only.
+struct UnreadAnswers {
+    std::size_t count = 0;
+    std::string folder;  // UTF-8 path of the folder with the songs' records, for the status line
+};
+UnreadAnswers newSongAnswersUnread(const std::filesystem::path& folder);
+// MG-5284 (FR-009, T013): the unused and taken answers of every key whose completed `song-stored` mark names `songId`, newest
+// first: how a stored song finds the answers of the new song it was. Reads only.
+std::vector<UnusedAnswer> storedSongAnswers(const std::filesystem::path& folder, const std::string& songId);
+// MG-5284 (FR-009): the two steps of `projects/<key>/song-stored`: "being stored in <id>", then complete; only the id, no path.
+// A mark that names another song is not replaced while the key has a taken answer; `ownTaken` names the answer (for example
+// "api-call-3") that the caller holds taken itself for this store, which then doesn't count (outside reader's finding 5).
+Status markSongStoring(const std::filesystem::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken = {});
+Status markSongStored(const std::filesystem::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken = {});
 // The key under which songs without a workspace keep their Claude API records; their answers are never put back (FR-014).
 inline constexpr const char* kSharedSongKey = "studio-song";
 // The song's stored answers that aren't used: whole ones first, then those that can't be told, then refused or cut-off texts;
@@ -225,8 +297,9 @@ struct OpenCallsRead {
 };
 // MG-5277 (ruling 495): marks this process as a studio that could still send through this route in `folder` (once per process
 // and folder, kept until the process ends): a file in <folder>/running named by its start, and a named lock held while the
-// process lives. Every send calls it before its reservation. A failure only leaves the process unmarked.
-void markStudioRunning(const std::filesystem::path& folder);
+// process lives. Every send calls it before its reservation. A failure only leaves the process unmarked. MG-5284 (N1): true when
+// this process is marked there (now or before), false when it couldn't be.
+bool markStudioRunning(const std::filesystem::path& folder);
 // MG-5306 (F1) test seam: the next start of the thread that holds the marks' locks fails as if the system had refused it.
 void failNextMarkThreadStartForTest();
 // MG-5277 (ruling 495): the one write at a song's opening, in the song's budget journal only: a reservation of this route whose
@@ -313,8 +386,9 @@ public:
     // Ruling 450: songStored false for a song that has no stored folder (the new-song window): its open line carries
     // `no_stored_song`, so that every opening of any song lists it while it stays open.
     // MG-4740: `lastCheck` is asked before the reservation and again by each layer that waits; its refusal sends and costs nothing.
+    // MG-5284 (FR-004): `facts` go on the opening line (codes and numbers only); empty facts write nothing, as before.
     SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored = true,
-                     std::function<Status()> lastCheck = {});
+                     std::function<Status()> lastCheck = {}, const RequestFacts& facts = {});
     // MG-1364: the person's resend of an uncertain call. Every open line carries a `resend_key` (32 lower-case hex) written
     // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
     // that key and only once per key: route.api.resend_not_uncertain (no such open call, or it closed),
@@ -356,7 +430,7 @@ private:
         std::string key;
     };
     SendOutcome sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
-                         bool songStored, std::function<Status()> lastCheck);
+                         bool songStored, std::function<Status()> lastCheck, const RequestFacts* facts);
 
     std::shared_ptr<ModelProvider> provider_;
     Options o_;
