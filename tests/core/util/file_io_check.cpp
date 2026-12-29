@@ -135,6 +135,37 @@ void faultsCase(const fs::path& dir) {
     st = pf::saveAtomic(target, "again", {});
     expect(st.ok() && readFile(target) == "again" && readFile(bak) == kOld, "no backup unless asked");
 
+    // MG-4759: the older backup is replaced by a whole copy, never written into: a second name of it keeps the older bytes, and a
+    // link of the backup's name is replaced, not followed.
+    std::error_code le;
+    for (const bool symbolic : {false, true}) {
+        const fs::path other = dir / "second name of the backup";
+        fs::remove(bak, le);
+        fs::remove(other, le);
+        writeFile(target, kOld);
+        writeFile(other, "an older backup");
+        if (symbolic) fs::create_symlink(other, bak, le);
+        else fs::create_hard_link(other, bak, le);
+        const std::string kind = symbolic ? "symbolic link" : "hard link";
+        if (le) {
+            std::cout << "backup, " << kind << ": not shown, links can't be made here\n";
+            continue;
+        }
+        st = pf::saveAtomic(target, "newer contents\n", {true});
+        expect(st.ok() && readFile(bak) == kOld && !fs::is_symlink(bak), "the backup is a whole copy: " + kind);
+        expect(readFile(other) == "an older backup", "the older backup was not written into: " + kind);
+        expect(leftovers(target).empty() && leftovers(bak).empty(), "no temporary file of the backup: " + kind);
+        fs::remove(other, le);
+    }
+    // A backup that can't be replaced: nothing is changed and nothing is left.
+    fs::remove_all(bak, le);
+    fs::create_directories(bak / "inner", le);
+    writeFile(target, kOld);
+    st = pf::saveAtomic(target, "newer contents\n", {true});
+    expect(!st.ok() && st.error().code == "io.backup" && readFile(target) == kOld && fs::is_directory(bak / "inner"), "a folder with the backup's name");
+    expect(leftovers(target).empty() && leftovers(bak).empty(), "a folder with the backup's name: nothing is left");
+    fs::remove_all(bak, le);
+
     // MG-1282: only the folder flush fails: its own code, the new file is in place.
     pf::SaveOptions folderFlush;
     folderFlush.failAt = pf::SaveStep::FolderFlush;
