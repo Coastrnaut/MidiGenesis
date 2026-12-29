@@ -48,7 +48,7 @@ add_test(NAME build.repro_manifest
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repro_manifest_test.cmake")
 set_tests_properties(build.repro_manifest PROPERTIES PASS_REGULAR_EXPRESSION "repro_manifest_test: OK" TIMEOUT 300)
 # MG-3064: the two-clean-builds comparison stays the manual windows-ci job repro-release (never on push, a schedule or in
-# CTest), the job keeps two folders without cache, and /Brepro stays on (cmake/repro_policy.cmake, 12 planted copies;
+# CTest), the job keeps two folders without cache, and /Brepro stays on (cmake/repro_policy.cmake, 16 planted copies;
 # specs/3064-mg-3064-additions-mg-1012-eng/contracts/repro-policy.md). Reads text only.
 add_test(NAME build.repro_dispatch_policy
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_repro_dispatch_policy"
