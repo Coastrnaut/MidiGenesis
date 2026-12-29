@@ -93,7 +93,7 @@ private slots:
             QVERIFY(keeper.got.find("[personal] likes it") != std::string::npos);
 
             const QString box = panel.previewText();
-            const QString sent = box.section("\n\n", 1);  // the scope line above it is for the person and names the tracks
+            const QString sent = box.section("\n\n", -1);  // the scope lines above it are for the person and name the tracks
             QVERIFY2(!sent.contains("Greta") && !sent.contains("Velvet Pad"), qPrintable(box));
             QCOMPARE(sent, QString::fromStdString(keeper.got));
             QVERIFY2(box.contains(QString("Size %1 bytes, fingerprint %2.").arg(keeper.got.size()).arg(QString::fromStdString(sha256Hex(keeper.got)))), qPrintable(box));
@@ -106,7 +106,7 @@ private slots:
         spec.includeAnnotation = false;
         const auto plain = QString::fromStdString(previewRevisionPayload(song, spec).take().bytes);
         QVERIFY(plain.contains("Velvet Pad") && !plain.contains("Greta"));
-        QCOMPARE(panel.previewText().section("\n\n", 1), QString(plain).replace("Velvet Pad", "pad 1"));
+        QCOMPARE(panel.previewText().section("\n\n", -1), QString(plain).replace("Velvet Pad", "pad 1"));
     }
 
     void reviseByKeyboard() {
