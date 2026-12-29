@@ -212,6 +212,8 @@ bool AiSongFlow::begin() {
                              "nothing is sent until then."));
             else if (ran_ && !(composer_ && composer_->resumeInfo().available))
                 setStatus(tr("Step 4 of 5: %1").arg(ranAlreadyText()));
+            else if (!unreadCode_.empty())
+                setStatus(tr("Step 4 of 5: the plan is approved.") + QLatin1Char(' ') + notOfferedText());
             return true;
         case composer::AiFlowStep::Approve:
             setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));
@@ -350,7 +352,9 @@ bool AiSongFlow::askForPlan() {
         }
         auto ask = planner_->begin(*base_, briefHash_, who, c.maxTokens);
         if (!ask.ok()) {
-            setStatus(tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));
+            setStatus(ask.error().code == ws::kPartReadCode  // MG-5313 (owner wording, draft)
+                          ? tr("Nothing was sent: part of the song's records can't be read (%1).").arg(qs(ask.error().code))
+                          : tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));
             return false;
         }
         fallbackReason_.clear();
@@ -1032,6 +1036,12 @@ void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
     chosenRoles_ = std::move(v);
 }
 
+// MG-5313 (owner wording, draft): in the place of Start generation.
+QString AiSongFlow::notOfferedText() const {
+    return tr("Start generation isn't offered: part of the song's records can't be read (%1), so nobody can tell whether this plan's generation has already run. "
+              "Nothing was sent. Choose File > Compose with AI to look again.").arg(qs(unreadCode_));
+}
+
 // MG-3775: the adopted plan's sections and their states, read from the stored records (nothing is sent).
 void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
     startable_ = ran_ = unclear_ = false;
@@ -1072,9 +1082,12 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
                         ran_ = !unused.ok() && unused.error().code == "orch.llmplan.has_run";
                     }
                     // MG-4871 (judge): a run of this session that was interrupted is resumed, never started again.
-                    if (startable_ && composer_) {
+                    if ((startable_ || !unreadCode_.empty()) && composer_) {
                         const auto r = composer_->resumeInfo();
-                        if (r.available && r.session == qs(v.session->str())) startable_ = false;
+                        if (r.available && r.session == qs(v.session->str())) {
+                            startable_ = false;
+                            unreadCode_.clear();
+                        }
                     }
                     if (startable_) {  // N1: a song of an earlier version has no mark of its own
                         const auto trace = runTrace(v);
@@ -1098,7 +1111,7 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
                         emit adoptedPlanReady(qs(text.value()), tr("the approved plan"));
                     else planTextNote_ = tr("The approved plan can't be shown: %1").arg(qs(text.error().message));  // MG-3986: said, not dropped
                 }
-                if (planSectionsNote_.isEmpty()) planSectionsNote_ = planTextNote_;
+                if (planSectionsNote_.isEmpty()) planSectionsNote_ = unreadCode_.empty() ? planTextNote_ : notOfferedText();
             }
         }
     }

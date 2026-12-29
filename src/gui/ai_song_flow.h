@@ -215,6 +215,7 @@ private:
     ComposerSessionService* composer_;
     ProviderSource provider_;
     std::function<bool()> connected_;
+    QString notOfferedText() const;
     std::string unreadCode_;  // MG-5313: why Start generation isn't offered although nobody can tell whether the plan's generation has run
     BriefSource brief_;
     QString settingsFile_;  // MG-4149

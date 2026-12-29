@@ -488,6 +488,9 @@ Result<ReplacementPreview> ApprovalInboxActions::previewReplacement(const InboxI
 
 std::string InboxStaging::text() const {
     std::string t = staging.outcome == StagingOutcome::Held ? "held for review" : "staged on the session draft";
+    if (staging.cause == kRecordsUnreadCause)  // MG-5313 (owner wording, draft)
+        return t + ", because part of the song's records can't be read and your permission for this run isn't known: " +
+               (waiting ? "waits in the inbox" : "not waiting in the inbox");
     t += " under run policy version " + std::to_string(policyVersion);
     if (!mode.empty()) t += " (" + mode + ")";
     if (staging.outcome == StagingOutcome::Held && !staging.cause.empty()) t += ", cause " + staging.cause;

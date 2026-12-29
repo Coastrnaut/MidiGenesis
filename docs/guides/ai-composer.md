@@ -403,6 +403,18 @@ count towards its call limit for the run. If none is left, the studio says so an
 A run that can cost money does not start while the records of an earlier AI run in the song can't be read. The message names the file. You
 can still start offline.
 
+If part of a song's records can't be read, MidiGenesis starts or resumes no AI run and asks for no plan in this song, because it can't tell
+which requests were already sent and may have been billed. You can still cancel or pause a run, edit, undo, save and export, and generate
+offline. What you can do: try again after a moment; close other programs that use the song's folder, such as a cloud program; if it stays,
+restore a backup as a new workspace (**File > Restore Backup as New Workspace**).
+
+If MidiGenesis says that a cancelled run could not be saved as cancelled, look at it again after a restart: when the song's records can be
+read again, **Resume** may be offered for that run. Nothing is sent by itself. Cancel the run once more if you don't want it.
+
+MidiGenesis can't notice when another program puts an older copy of a song file back. The song then doesn't know the requests that were
+sent after that copy, and **Resume** could send them again. If a cloud program keeps your songs in step, close the song before the program
+restores or replaces files.
+
 ### Routing roles to providers
 
 Each of the 20 composer roles can run offline or use a provider profile (a saved choice of provider, server and model,
