@@ -36,7 +36,7 @@ each story.
 ## Phase 5: Polish
 
 - [ ] T014 Plant: apply T001's plant; T004 red; restore; green. Logs in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4871/.
-- [ ] T015 Targeted tests after the final merge: core.llm_song_plan, core.ai_song_flow, core.plan_divergence, core.proposal_review, core.refused_plan, the AI song window tests and the CLI song tests. The lead skips `agent-ninja-product`; the box stays open until the gate log exists.
+- [x] T015 (`closeout/box-verdicts-g14.md`, outside reader at b8af58b861; green in gate 14, MG-1807 run 20261228T230637Z, test-product.log sha256 a774eb993d: core.llm_song_plan, core.ai_song_flow, core.llm_song_plan_divergence, core.refused_plan, core.proposal_review as backlog.cap_0208.ac01, ac03, ac04, ac05 (no ac02 is registered), the AI song window and CLI song tests) Targeted tests after the final merge: core.llm_song_plan, core.ai_song_flow, core.plan_divergence, core.proposal_review, core.refused_plan, the AI song window tests and the CLI song tests. The lead skips `agent-ninja-product`; the box stays open until the gate log exists.
 
 ## Dependencies
 
