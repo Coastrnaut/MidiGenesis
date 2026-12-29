@@ -185,6 +185,7 @@ struct LoopLog {
 Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view loopId) {
     auto evs = rd.eventsFor(task.str());
     if (!evs.ok()) return evs.error();
+    if (auto s = rd.whole(); !s.ok()) return s.error();  // MG-5313: a turn that was sent may stand in the part that wasn't read
     LoopLog log;
     auto corrupt = [](const std::string& why) { return fail<LoopLog>("ws.toolloop.integrity", "tool-loop record: " + why); };
     int place = 0;
@@ -712,8 +713,10 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     }
     auto info = loopStatus(store, task, loopId);
     if (!info.ok()) {
-        if (!run.replyNotRecorded) return info.error();
-        run.status = LoopStatus::DecisionNeeded;  // MG-4708: the answer that couldn't be recorded goes back to the run, not only an error
+        // MG-4708: the answer that couldn't be recorded goes back to the run, not only an error. MG-5313: so does one that arrived while
+        // the records can be read only in part.
+        if (!run.replyNotRecorded && info.error().code != kPartReadCode) return info.error();
+        run.status = LoopStatus::DecisionNeeded;
         return R(std::move(run));
     }
     run.status = info.value().status;
@@ -756,6 +759,7 @@ Result<std::vector<LoopInfo>> openLoops(WorkspaceStore& store) {
             }
         }
     }
+    if (auto s = rd.value()->whole(); !s.ok()) return s.error();  // MG-5313
     return R(std::move(out));
 }
 
@@ -788,6 +792,7 @@ Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_v
             }
         }
     }
+    if (auto s = rd.value()->whole(); !s.ok()) return s.error();  // MG-5313
     return R(std::move(out));
 }
 

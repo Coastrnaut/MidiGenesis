@@ -81,7 +81,11 @@ public:
     explicit ConsentStore(QString settingsFile = {});  // empty: per-user default settings
     ConsentScope grantFor(const ConsentRequest& r) const;
     bool savedGrantCounts(const ConsentRequest& r) const;  // MG-4855: also below a grant for this session, which grantFor names first
-    void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: the shared store
+    // Session: memory only; Persistent: the shared store. `yes` (MG-5303): when the person said it, if that was earlier; a
+    // withdrawal since then stays the later word, and the grant does not count.
+    void grant(const ConsentRequest& r, ConsentScope scope, const std::optional<mg::ws::YesMoment>& yes = std::nullopt);
+    mg::Result<mg::ws::YesMoment> yesNow() const { return shared_->withdrawals().yesNow(); }  // error: the record can't be read
+    mg::ws::ConsentStanding standingSince(const ConsentRequest& r, const mg::ws::YesMoment& yes) const;  // whether that yes still counts
     // Stores the withdrawal, tells the listeners at once, then removes the persistent grants (that can wait for a program that
     // has the shared store in use).
     WithdrawalResult revoke(const ConsentRequest& r);

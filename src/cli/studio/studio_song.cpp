@@ -639,7 +639,8 @@ R cmdSongCreate(Invocation& inv) {
             const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
             orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
             auto ask = planner.begin(base, briefHash, who, orch::planTokensForLayers(base.brief.layers));  // the request is recorded before the send
-            if (!ask.ok()) return R(ask.error());
+            if (!ask.ok())
+                return ask.error().code == ws::kPartReadCode ? fail(ask.error().code, ask.error().message + "; nothing was sent") : R(ask.error());  // MG-5313
             orch::PlanAsk a = std::move(ask).take();
             rec["attempt"] = a.attempt;
             if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
@@ -969,15 +970,15 @@ R cmdSongCreate(Invocation& inv) {
             cfg.brief = in.brief.prompt.empty() ? std::string("studio song create ") + in.file : in.brief.prompt;
             cfg.seed = generateSeed;
             // MG-1279: with conflicts the adoption records the decisions (field, brief, plan, decision, source).
-            auto adopted = view->divergences.empty() ? planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user())
-                                                     : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user());
+            auto adopted = view->divergences.empty() ? planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user(), false)  // it generates offline
+                                                     : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user(), false);
             if (!adopted.ok()) return mapped(adopted.error(), "studio.song.plan");
             rec["session"] = adopted->start.session.record.id.str();
         } else if (!rec["session"].isString()) {
             // MG-4871: approved in one transaction, but this flow's own record never named its session (it stopped before
             // saving it). The approved session is taken up again, writing nothing new; a plan whose run has begun is not.
             orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
-            auto again = planner.resumeApproved(view->attempt, sessions);
+            auto again = planner.resumeApproved(view->attempt, sessions, false);
             if (!again.ok()) {
                 if (again.error().code != "orch.llmplan.has_run") return mapped(again.error(), "studio.song.plan");
                 return fail("studio.song.plan", "[" + again.error().code + "] " + again.error().message +

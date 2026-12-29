@@ -1296,6 +1296,10 @@ void StudioShell::consolidateDocks() {
             if (StudioAiConnection* c = findStudioAiConnection(w)) return c->songConnection();
             return AiSongFlow::Connection{nullptr, QObject::tr("no AI connection is set up"), {}};
         });
+        flow->setConnectedSource([w = w_] {  // MG-5313: reads the settings and builds the connection; asks nothing and counts nothing
+            StudioAiConnection* c = findStudioAiConnection(w);
+            return c && c->peek(qt::ProviderEntryPoint::StudioComposeClaude).provider != nullptr;
+        });
         flow->setSessionsSource([provider]() -> orch::SessionService* {
             auto* s = provider->services();
             return s ? &s->sessions : nullptr;

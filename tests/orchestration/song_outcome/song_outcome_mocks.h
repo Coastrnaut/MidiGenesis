@@ -49,6 +49,7 @@ struct Song {
     Composition reference;
     std::vector<StudyWindow> windows;
     explicit Song(int keyboards = 1) : request(shortSong(keyboards)), reference(gen::composeSong(request).take()), windows(studyWindows(reference)) {}
+    const StudyWindow* asked(const std::string& task) const { return windowOfSentTask(reference, windows, task); }  // MG-4717: the sent task
     const StudyWindow* find(const std::string& key) const {
         for (const auto& w : windows)
             if (w.key == key) return &w;
@@ -109,7 +110,7 @@ public:
     }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         const auto asked = Json::parse(req.turns.front().text);
-        const StudyWindow* w = asked.ok() ? song_.find(asked.value()["task"].asString()) : nullptr;
+        const StudyWindow* w = asked.ok() ? song_.asked(asked.value()["task"].asString()) : nullptr;
         if (!w) return failure(ai::FailureKind::InvalidRequest, "mock.unknown_task");
         const int attempt = asked.value().contains("repair") ? static_cast<int>(asked.value()["repair"].asInt()) : 0;
         {

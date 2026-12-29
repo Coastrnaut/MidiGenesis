@@ -202,6 +202,18 @@ std::vector<Case> handCases() {
         {"placeholders", "[secret] [email] [path] [long token] \"[secret]\"", {}, {}},
         {"crlf", "a@b.com\r\n" + antKey + "\r\n", {"a@b.com", antKey}, {}},
         {"nul", std::string("x\0", 2) + antKey + std::string("\0y", 2), {antKey}, {}},
+        // MG-5320: escapes of JSON text at the edges of a private value.
+        {"esc-home", "x\\n/ho" "me/quint/a", {"quint"}, {}},
+        {"esc-home-slash", "x\\/ho" "me/quint/a", {"quint"}, {}},
+        {"esc-sk", "x\\n" + kSk + kFake20, {kFake20}, {}},
+        {"esc-drive", "x\\nC:\\\\Users\\\\quint", {"quint"}, {}},
+        {"esc-path-quote", "see \\\"C:\\\\quint\\\\a\\\" end", {"quint"}, {}},
+        {"esc-email", "x\\nquint@example.com", {"quint"}, {}},
+        {"esc-bearer", "Bearer\\nabcDEF123xyz", {"abcDEF123xyz"}, {}},
+        {"esc-password", "{\\\"password\\\": \\\"pwFAKE9\\\"}", {"pwFAKE9"}, {}},
+        {"esc-api-quoted", std::string("api") + "_key=\\\"qFAKE77\\\"", {"qFAKE77"}, {}},
+        {"esc-unc-quote", "\\\\nas01\\\" end", {"nas01"}, {}},
+        {"esc-nothing", "one\\ntwo\\t\\\"three\\\" C/G", {}, {}},
         {"empty", "", {}, {}},
         {"listed", "my MyFakeSecret here", {"MyFakeSecret"}, {"MyFakeSecret"}},
         {"listed-overlap", "x " + antKey + " y", {antKey}, {"FAKEfake"}},
@@ -277,6 +289,14 @@ bool hasGluedKey(const std::string& t) {
             return true;
         if ((prev == '-' || prev == '_') && r.substr(0, 3) == "sk-" && runOf(p + 3, key) >= 20) return true;
     }
+    return false;
+}
+
+// MG-5320: true when the text holds a place where a backslash changes the result: before the letter of an escape, '/', '~' or a quote
+// mark, or doubled after a drive's colon.
+bool hasEscapePlace(const std::string& t) {
+    for (std::size_t p = 0; p + 1 < t.size(); ++p)
+        if (t[p] == '\\' && std::string_view("ntrbfu/~\"\\").find(t[p + 1]) != std::string_view::npos) return true;
     return false;
 }
 
@@ -467,6 +487,7 @@ MG_TEST_MAIN_ARGS(redaction_parity_check, int argc, char** argv) {
         }
         if (longestRun(text) > mg::ai::secretscan::kMaxRun) tags.insert("long_run");
         if (hasGluedKey(text)) tags.insert("glued_key");  // MG-1031b
+        if (hasEscapePlace(text)) tags.insert("json_escape");  // MG-5320
         ++generated;
         ++cases;
         const std::string id = "gen-" + std::to_string(n);

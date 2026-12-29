@@ -704,6 +704,13 @@ struct ShareConfig {
 };
 ShareConfig g_share;
 // MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
+// MG-4717: a window's request names its track by position ("track0@1-4"). The run's records, tool log and checkpoint name the
+// window by the plan's key, one form for all, so an answer always leads back to its window. Set at the start of a fullsong run.
+std::map<std::string, std::string> g_planKeys;  // sent task -> the plan's window key
+std::string planKeyOf(const std::string& task) {
+    const auto it = g_planKeys.find(task);
+    return it == g_planKeys.end() ? task : it->second;
+}
 std::optional<ai::BudgetProfile> g_profile;
 bool g_paidClient = false;  // MG-4742: true only in the program mg_real_run (runPaidClient)
 std::string g_shareRefusal;  // MG-1079b: the budget.* code of the last resolveShare refusal (the wire probe reports it)
@@ -1544,7 +1551,7 @@ public:
         }
         if (!req.turns.empty())
             if (auto pj = Json::parse(req.turns.front().text); pj.ok() && pj.value().isObject() && pj.value()["task"].isString())
-                o["window"] = pj.value()["task"].asString();
+                o["window"] = planKeyOf(pj.value()["task"].asString());
         o["wall_ms"] = static_cast<std::int64_t>(ms);
         o["charged_usd"] = booking.usd;
         if (booking.priceUnknown) o["price_unknown"] = true;  // MG-5239: response_model names the model, or none
@@ -3096,7 +3103,7 @@ private:
     static std::string cellKeyOf(const ai::StructuredRequest& req) {
         if (req.turns.empty()) return "request";
         auto j = Json::parse(req.turns.front().text);
-        if (j.ok() && j.value().isObject() && j.value()["task"].isString()) return j.value()["task"].asString();
+        if (j.ok() && j.value().isObject() && j.value()["task"].isString()) return planKeyOf(j.value()["task"].asString());
         return "request";
     }
     void writeMockFixture(const ai::StructuredRequest& req) {
@@ -4204,7 +4211,7 @@ public:
         ai::StructuredRequest req = in;
         req.model = model_;
         auto j = Json::parse(req.turns.front().text);
-        const std::string key = j.ok() ? j.value()["task"].asString() : std::string();
+        const std::string key = j.ok() ? planKeyOf(j.value()["task"].asString()) : std::string();
         for (const auto& w : windows_)
             if (w.key == key) req.system = systemFor(w) + systemSuffix_;
         return p_->send(req);
@@ -4580,7 +4587,7 @@ private:
 std::string windowKeyOf(const ai::StructuredRequest& req) {
     if (req.turns.empty()) return "unknown";
     auto j = Json::parse(req.turns.front().text);
-    return j.ok() ? j.value()["task"].asString() : std::string("unknown");
+    return j.ok() ? planKeyOf(j.value()["task"].asString()) : std::string("unknown");
 }
 
 // MG-1134: what the fullsong workflow's windows sent and received (requests and tool calls), for the record blocks.
@@ -4939,9 +4946,9 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
         const auto ctx = genWindowContext(base, edit::canonicalEventHash(*base), w);
         for (const char* stage : {"critique", "draft", "repair"}) {  // sorted; the same tools at every stage (plan.md note)
             const std::string st = stage;
-            const std::string text = st == "draft"    ? orch::windowRequestText(w, 0)
-                                     : st == "repair" ? orch::windowRequestText(w, 1, {"ingest.json"})
-                                                      : orch::windowRequestText(w, 1, {"critique.finding"});
+            const std::string text = st == "draft"    ? orch::windowRequestText(*base, w, 0)
+                                     : st == "repair" ? orch::windowRequestText(*base, w, 1, {"ingest.json"})
+                                                      : orch::windowRequestText(*base, w, 1, {"critique.finding"});
             const auto tools = genArmTools(ctx, w, scope, gs.deniedFamilies);
             std::set<std::string> names;
             std::vector<const ai::ClientTool*> offer;
@@ -5824,7 +5831,7 @@ ai::StructuredRequest fullsongFirstRequest(const Composition& reference, const C
     req.model = model;
     req.maxTokens = o.maxTokens;
     req.system = (study ? studyWindowSystemText(reference, *study, w) : windowSystemText(reference, w)) + systemSuffix;
-    req.turns = {{"user", orch::windowRequestText(w), {}, {}}};
+    req.turns = {{"user", orch::windowRequestText(skeleton, w), {}, {}}};
     if (o.variant == orch::WorkflowVariant::ToolUse) {
         const auto score = std::make_shared<const Composition>(skeleton);
         const orch::IngestScope scope = orch::windowScope(reference, w);
@@ -5879,8 +5886,8 @@ std::string longestRepairTurn(const Composition& reference, const orch::StudyWin
     }
     Json draft = Json::object();
     draft["patch"] = orch::notePatchToJson(patch);
-    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar});
-    return orch::windowRequestText(w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
+    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
+    return orch::windowRequestText(reference, w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
 }
 
 std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const FullsongOptions& fo, const std::optional<GenSettings>& gen) {
@@ -5917,7 +5924,9 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
             {"brief_id", fo.study ? Json(fo.briefId) : Json()},
             {"brief_sha256", fo.study ? Json(fo.briefSha256.toStdString()) : Json()},
             {"seed", fo.study ? Json(std::to_string(fo.seed)) : Json()},
-            {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
+            {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))},
+            // MG-4717: one run never holds requests of two texts; a checkpoint from before this setting is refused too
+            {"window_request_text_sha256", Json(orch::windowRequestTextSha256())}};
     // MG-3518: a comparison run adds its flag at the end (a run without it keeps the settings it had).
     if (fo.comparison) v.push_back({"comparison", Json("yes")});
     if (fo.acceptOnCheck) v.push_back({"accept_on_check", Json("yes")});  // MG-1342: likewise
@@ -6521,6 +6530,11 @@ int cmdFullSong(const Args& a) {
     if (!refR.ok()) return 4;
     const Composition reference = refR.value();
     const auto windows = orch::studyWindows(reference);
+    g_planKeys.clear();
+    for (const auto& w : windows) {
+        const std::string task = orch::windowSentTask(reference, w);
+        if (orch::windowOfSentTask(reference, windows, task) == &w) g_planKeys[task] = w.key;
+    }
     if (!fullsongCheckKeys(fo, windows)) return 2;
     const QString selection = fo.windows;
 
@@ -7093,7 +7107,7 @@ private:
         }
         if (s_->reference && task.isObject())
             for (const auto& w : orch::studyWindows(*s_->reference))
-                if (w.key == task["task"].asString()) {
+                if (w.key == planKeyOf(task["task"].asString())) {
                     orch::NotePatch patch = orch::windowPatch(*s_->reference, w);
                     // MG-1144: the fsd_* scripts answer the first draft of a window (first attempt, first request) with planted
                     // issues and later drafts validly; fsd_all_invalid plants them in every draft. fsd_invalid_then_valid
@@ -7694,6 +7708,7 @@ int cmdConnect(const Args& a) {
             c["pinned_model"] = pin;  // empty = the newest-Opus default
             std::atomic<bool> cancel{false};
             const auto t0 = std::chrono::steady_clock::now();
+            commit.noteYes();  // MG-5303, as the window does
             const auto v = connector.validate(key, true, cancel);
             ai::ConnectResult res;
             if (v.ok) res = connector.commit(key, v);
@@ -8267,7 +8282,7 @@ int cmdAiSong(const Args& a) {
     orch::DurableSessionConfig dcfg;
     dcfg.mode = ws::SessionMode::Guided;
     dcfg.branch = "main";
-    auto adopted = planner.adoptAndStart(plan.attempt, plan.draft, dcfg, sessions, orch::TaskActor::user());
+    auto adopted = planner.adoptAndStart(plan.attempt, plan.draft, dcfg, sessions, orch::TaskActor::user(), true);
     if (!adopted.ok()) {
         out["error"] = "adopt: " + adopted.error().code;
         return done(3);

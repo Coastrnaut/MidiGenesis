@@ -205,7 +205,8 @@ QString limitScopeText(const QString& settingsFile) {
                          : since.startsWith(QLatin1Char('(')) ? since
                                                                 : QStringLiteral("since ") + since;
     return QStringLiteral("The limits count what all pages of this window used since this window opened or since its newest new count, and, for a model paid per request, what the open song "
-                          "used in all its studio windows %1, or since its newest new count if that is later. Changing a limit never starts a new "
+                          "used in all its studio windows %1, or since its newest new count if that is later. Songs without a song folder share one count; "
+                          "each song folder has its own, which starts at 0 when you make the folder. Changing a limit never starts a new "
                           "count; raising one gives room. A composer "
                           "run that is going keeps the limits it started with. Claude Code is not counted here; it has its own usage limits.")
         .arg(song);

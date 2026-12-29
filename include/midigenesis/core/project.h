@@ -88,9 +88,16 @@ private:
 
 // Append-only journal of full snapshots. Each record is length-prefixed and hashed; a torn tail
 // record (simulated crash) is ignored on recovery and the last complete snapshot is returned.
+// MG-4496: append() writes nothing when the song equals the last record. Above kRecoveryTrimBytes it replaces the file, in one
+// step, by the newest whole record and the new one. A file above kMaxProjectFileBytes is read from its end. Error
+// journal.too_large: the song alone could not be read back, by its bytes or by the element limit of a project file (ruling 510, R2).
+inline constexpr std::uint64_t kRecoveryTrimBytes = 64u * 1024u * 1024u;
 class RecoveryJournal {
 public:
-    explicit RecoveryJournal(std::string path) : path_(std::move(path)) {}
+    // `readLimits`: what reading takes back (maxBytes of the file's end, then the song's JSON by these limits); append() refuses a song
+    // that they couldn't give back (FR-007). The product uses projectJsonLimits(); tests make them small.
+    explicit RecoveryJournal(std::string path, Json::Limits readLimits = projectJsonLimits())
+        : path_(std::move(path)), limits_(readLimits) {}
     Status append(const Composition& c);
     Result<Composition> recoverLatest() const;
     Status clear();
@@ -98,6 +105,7 @@ public:
 
 private:
     std::string path_;
+    Json::Limits limits_;
 };
 
 }  // namespace mg

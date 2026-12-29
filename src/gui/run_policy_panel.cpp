@@ -282,7 +282,10 @@ bool RunPolicyPanel::apply() {
     if (!session_ || readOnly_) return false;
     auto r = policy_.apply(*session_, editedPolicy(), mg::orch::TaskActor::user());
     if (!r.ok()) {
-        setStatus(tr("Not applied: %1").arg(QString::fromStdString(r.error().message)));
+        const QString why = tr("Not applied: %1").arg(QString::fromStdString(r.error().message));
+        setStatus(r.error().code == mg::ws::kPartReadCode  // MG-5313 (owner wording, draft)
+                      ? why + tr(". The rules stay as they are. Make the change again when the records can be read; Cancel and Pause work.")
+                      : why);
         refresh();
         return false;
     }

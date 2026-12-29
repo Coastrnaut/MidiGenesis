@@ -163,6 +163,8 @@ public:
     virtual ModelsPageResponse fetchPage(const std::string& key, const std::string& afterId, const std::atomic<bool>& cancel) = 0;
     virtual bool isMock() const = 0;  // a scripted/mock transport is never a real connection
 };
+// MG-5303: the code of a commit step that found a withdrawal since the person's yes. The connector then reports Cancelled.
+inline constexpr const char* kConnectConsentWithdrawn = "connect.consent_withdrawn";
 // Persists a successful connect. Called on the owning (window) thread in the order storeKey, recordConsent,
 // applyProfile; rollback() undoes every step since the last storeKey (previous key, consent and settings restored).
 class ClaudeConnectCommitPort {
@@ -181,6 +183,12 @@ public:
     // MG-2576 (T012): the provider's model list of this connect, handed over before storeKey so that applyProfile keeps it
     // with the saved settings (the reopen check reads it). Default: not kept (the old route).
     virtual void keepModelList(const std::vector<ListedClaudeModel>& models) { (void)models; }
+    // MG-5303: the person says yes now (Connect, or "Use <model>"). Called on the owning thread before validate(); connect()
+    // does it itself. A withdrawal after it wins.
+    virtual void noteYes() {}
+    // Whether that yes still holds for `model`; asked before storeKey. kConnectConsentWithdrawn: it was withdrawn; any other
+    // fault: it can't be known.
+    virtual Status yesStands(const ListedClaudeModel& model) { return (void)model, okStatus(); }
 };
 
 struct ValidationOutcome {

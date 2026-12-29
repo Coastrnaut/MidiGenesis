@@ -103,6 +103,8 @@ ProviderSettings withModel(ProviderSettings p, const mg::ai::ListedClaudeModel& 
     return p;
 }
 
+constexpr const char* kPermissionNotSaved = "saving the permission to contact Claude failed; try to connect again";
+
 }  // namespace
 
 StudioConnectCommitPort::StudioConnectCommitPort(std::shared_ptr<CredentialStore> store, std::shared_ptr<ConsentStore> consent, QString settingsFile,
@@ -113,6 +115,25 @@ StudioConnectCommitPort::~StudioConnectCommitPort() = default;
 
 std::unique_ptr<QSettings> StudioConnectCommitPort::open() const {
     return qt::openUserSettings(settingsFile_);
+}
+
+ConsentRequest StudioConnectCommitPort::requestFor(const mg::ai::ListedClaudeModel& model) const {
+    auto s = open();
+    return consentRequestFor(withModel(loadProviderSettings(*s), model));
+}
+
+void StudioConnectCommitPort::noteYes() {
+    if (consent_) yes_ = consent_->yesNow();
+}
+
+Status StudioConnectCommitPort::yesStands(const mg::ai::ListedClaudeModel& model) {
+    if (!consent_ || !yes_) return okStatus();
+    const ConsentRequest req = requestFor(model);
+    if (consent_->savedGrantCounts(req)) return okStatus();  // the newest word is a yes
+    const auto standing = yes_->ok() ? consent_->standingSince(req, yes_->value()) : mg::ws::ConsentStanding::InDoubt;
+    if (standing == mg::ws::ConsentStanding::Counts) return okStatus();
+    if (standing == mg::ws::ConsentStanding::TakenBack) return Status::fail(mg::ai::kConnectConsentWithdrawn, "the consent was withdrawn");
+    return Status::fail(mg::ws::kWithdrawalsUnreadable, kPermissionNotSaved);
 }
 
 Status StudioConnectCommitPort::storeKey(const std::string& key) {
@@ -149,17 +170,16 @@ Status StudioConnectCommitPort::recordConsent(const mg::ai::ListedClaudeModel& m
     if (!consent_) return Status::fail("connect.consent_store_missing", "no consent store is available");
     auto idCheck = validateModelId(QString::fromStdString(model.id));
     if (!idCheck.ok()) return Status::fail(idCheck.error().code, idCheck.error().message);
-    ProviderSettings p;
-    {
-        auto s = open();
-        p = withModel(loadProviderSettings(*s), model);
-    }
-    const ConsentRequest req = consentRequestFor(p);
+    const ConsentRequest req = requestFor(model);
     if (!consent_->savedGrantCounts(req)) {  // a new grant would replace a saved one, and rollback could not bring it back
+        if (yes_ && !yes_->ok()) return yesStands(model);  // MG-5303: the moment of the press isn't known: no new permission from it
         grantedConsent_ = req;  // MG-4855: also a grant whose saving is reported as failed can be stored; rollback takes it back
-        consent_->grant(req, ConsentScope::Persistent);
-        if (const QString e = consent_->lastError(); !e.isEmpty())
-            return Status::fail(e.toStdString(), "saving the permission to contact Claude failed; try to connect again");
+        consent_->grant(req, ConsentScope::Persistent, yes_ ? std::optional(yes_->value()) : std::nullopt);
+        if (const QString e = consent_->lastError(); !e.isEmpty()) return Status::fail(e.toStdString(), kPermissionNotSaved);
+        if (yes_ && !consent_->savedGrantCounts(req)) {  // MG-5303: a withdrawal came since the look before the key
+            const Status why = yesStands(model);
+            return why.ok() ? Status::fail("ws.consent.store_io", kPermissionNotSaved) : why;
+        }
     }
     return okStatus();
 }

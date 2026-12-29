@@ -271,6 +271,29 @@ mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem
     return mg::Status::fail("io.rename", held.empty() ? ec.message() : "another program has " + held + " open");
 }
 
+mg::Status renameFileNoReplace(const std::filesystem::path& from, const std::filesystem::path& to) {
+    std::string sys;
+    int rc = 3;
+    (void)tryWhileHeld({from}, [&] {
+        sys.clear();
+        rc = detail::renameExclusive(from, to, sys);
+        if (rc == 2) {  // no such step here: look first, then rename (a name taken in between is replaced, as before MG-4496)
+            std::error_code ec;
+            if (std::filesystem::exists(to, ec)) {
+                rc = 1;
+            } else {
+                std::filesystem::rename(from, to, ec);
+                rc = ec ? 3 : 0;
+                if (ec) sys = ec.message();
+            }
+        }
+        return rc != 3;
+    });
+    if (rc == 0) return mg::okStatus();
+    if (rc == 1) return mg::Status::fail("io.exists", "the name is taken");
+    return mg::Status::fail("io.rename", heldFile(from).empty() ? sys : std::string(kHeldText));
+}
+
 DurableFlushCounts durableFlushCounts() {
     DurableFlushCounts c;
     c.fullAsked = detail::flushCounts[0].load();

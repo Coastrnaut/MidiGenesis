@@ -209,7 +209,7 @@ public:
     // until a receipt, failure or recovery records it.
     Status dispatch(const AttemptId& attempt, const std::function<Status(DispatchPermit)>& send);
     // The session's journal view. Attempts linked to a provider ledger attempt count that row's charge (never a copy).
-    Result<JournalBudgetUsage> budgetUsage(const SessionId& session);
+    Result<JournalBudgetUsage> budgetUsage(const SessionId& session, Status* whole = nullptr);  // MG-5313: `whole`: was everything read to its end?
     // The single accounted total for a request session whose provider calls are charged to the MG-485 session budget
     // `budgetLabel`: every ledger attempt of that budget counted once by the ledger's own charge rule, plus the journal
     // attempts of `session` that hold their own reservation (no provider link). Errors: ws.budget.no_session, ws.store.*.

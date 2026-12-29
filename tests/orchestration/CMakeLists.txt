@@ -177,6 +177,9 @@ foreach(_ss restart_requests restart_tokens restart_cost renewal_start no_renewa
     add_test(NAME backlog.mg_4650.core_${_ss} COMMAND mg_core_tests budget_limits_check song_span ${_ss})
     set_tests_properties(backlog.mg_4650.core_${_ss} PROPERTIES PASS_REGULAR_EXPRESSION "budget_limits_check: OK" TIMEOUT 300)
 endforeach()
+# MG-5309: the refusals of the count that all songs without a song folder share.
+add_test(NAME backlog.mg_5309.core_words COMMAND mg_core_tests budget_limits_check song_span songs_without_folder)
+set_tests_properties(backlog.mg_5309.core_words PROPERTIES PASS_REGULAR_EXPRESSION "budget_limits_check: OK" TIMEOUT 300)
 add_test(NAME core.budget_share_open COMMAND mg_core_tests budget_limits_check share_open)
 # MG-1363 (CAP-0077) ac02: a 429 under the no-resend arm policy with the hold option: kept, waited out, never resent or rolled.
 # MG-4822: a wait that is too long is refused at once and not forgotten (the same case of the same program).

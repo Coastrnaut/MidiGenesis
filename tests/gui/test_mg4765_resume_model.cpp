@@ -152,7 +152,7 @@ struct Song {
         ws::WorkspaceService* song = s.w->document()->workspaceService();
         const auto session = orch::answerSession(song->store(), "main", {"music_theorist"});  // as the studio makes it for paid answers
         QVERIFY2(session.ok(), session.ok() ? "" : session.error().message.c_str());
-        task = orch::sessionRoleTask(session.value())(song->store(), "music_theorist");
+        task = orch::sessionRoleTask(session.value())(song->store(), "music_theorist").value();
         QVERIFY(task.has_value());
         oneTask();
         service(s)->setDurableLoopSession(session.value());

@@ -944,6 +944,12 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     ask.request.content = content;
     if (auto no = ai::privateWords(ask.request)) return *no;  // before the request is recorded
     ask.digest = llmPlanRequestDigest(ask.request);
+    {  // MG-5313: an earlier request without an answer may stand in the part that can't be read
+        auto rd = song_->store().read();
+        if (!rd.ok()) return rd.error();
+        if (auto had = historyFrom(*rd.value()); !had.ok()) return had.error();
+        if (auto s = rd.value()->whole(); !s.ok()) return s.error();
+    }
     auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who, false, planRequestMarksDefaults(ask.options), &ask.request);
     if (!id.ok()) return id.error();
     ask.attempt = id.value();
@@ -1009,7 +1015,13 @@ std::string keepUnusedWords(const PlanAsk& ask, const ai::StructuredResponse& re
 
 Result<PlanAsk> SongSessionPlanner::retryRateLimited(std::string_view failedAttempt, const PlanDraft& base, const PlanProviderLabel& who,
                                                      int maxTokens) {
-    auto h = history();
+    auto h = [&]() -> Result<std::vector<PlanAttemptView>> {
+        auto rd = song_->store().read();
+        if (!rd.ok()) return rd.error();
+        auto had = historyFrom(*rd.value());
+        if (auto s = rd.value()->whole(); had.ok() && !s.ok()) return s.error();  // MG-5313: a later attempt may stand there
+        return had;
+    }();
     if (!h.ok()) return h.error();
     if (h.value().empty() || h.value().back().attempt != failedAttempt)
         return fail("orch.llmplan.not_rate_limited", "only the newest plan attempt can be retried; nothing was sent");
@@ -1438,10 +1450,16 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
 Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
     auto rd = song_->store().read();
     if (!rd.ok()) return rd.error();
-    auto& r = *rd.value();
-    auto evs = r.eventsFor(song_->info().id.str());
-    if (!evs.ok()) return evs.error();
+    return historyFrom(*rd.value());
+}
+
+Result<std::vector<PlanAttemptView>> SongSessionPlanner::historyFrom(ws::StoreReader& r) {
+    auto song = r.workspace();
+    if (!song.ok()) return song.error();
     std::vector<PlanAttemptView> out;
+    if (!song.value()) return out;
+    auto evs = r.eventsFor(song.value()->id.str());
+    if (!evs.ok()) return evs.error();
     std::map<std::string, std::size_t> index;
     for (const auto& e : evs.value()) {
         if (e.kind.rfind(kLlmPlanPrefix, 0) != 0) continue;
@@ -1580,12 +1598,20 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
     return out;
 }
 
-Result<std::optional<PlanAttemptView>> SongSessionPlanner::attempt(std::string_view id) {
-    auto h = history();
+namespace {
+Result<std::optional<PlanAttemptView>> attemptFrom(ws::StoreReader& reader, std::string_view id) {
+    auto h = SongSessionPlanner::historyFrom(reader);
     if (!h.ok()) return h.error();
     for (auto& v : h.value())
         if (v.attempt == id) return std::optional<PlanAttemptView>(std::move(v));
     return std::optional<PlanAttemptView>();
+}
+}  // namespace
+
+Result<std::optional<PlanAttemptView>> SongSessionPlanner::attempt(std::string_view id) {
+    auto rd = song_->store().read();
+    if (!rd.ok()) return rd.error();
+    return attemptFrom(*rd.value(), id);
 }
 
 Result<std::optional<PlanProvenance>> SongSessionPlanner::provenanceOf(std::string_view plan) {
@@ -1602,7 +1628,7 @@ std::string storedUnreadCode(const Error& e) {
 }
 
 Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
-                                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor) {
+                                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel) {
     auto found = attempt(attemptId);
     if (!found.ok()) return found.error();
     const std::vector<PlanDivergence> divergences = found.value() ? found.value()->divergences : std::vector<PlanDivergence>{};
@@ -1611,17 +1637,26 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
     std::vector<PlanValueDecision> decisions = std::move(decided).take();
     const PlanDraft resolved = applyPlanValueDecisions(reviewed, divergences, decisions);
     pendingDecisions_ = decisions;
-    auto out = adoptAndStart(attemptId, resolved, std::move(config), sessions, actor);
+    auto out = adoptAndStart(attemptId, resolved, std::move(config), sessions, actor, asksModel);
     pendingDecisions_.reset();
     return out;
 }
 
 Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptId, const PlanDraft& reviewed, DurableSessionConfig config,
-                                                       SessionService& sessions, const TaskActor& actor) {
+                                                       SessionService& sessions, const TaskActor& actor, bool asksModel) {
     if (actor.kind != TaskActorKind::User) return fail("orch.llmplan.not_permitted", "only the person approves a proposed plan");
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was saved");
-    auto found = attempt(attemptId);
+    Status whole = okStatus();
+    auto found = [&]() -> Result<std::optional<PlanAttemptView>> {
+        auto rd = song_->store().read();
+        if (!rd.ok()) return rd.error();
+        auto one = attemptFrom(*rd.value(), attemptId);
+        if (asksModel) whole = rd.value()->whole();
+        return one;
+    }();
     if (!found.ok()) return found.error();
+    // MG-5313: an approval that was found counts first; without one it may stand in the part that wasn't read.
+    if (!whole.ok() && !(found.value() && found.value()->adoptedPlan)) return whole.error();
     if (!found.value()) return fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
     PlanAttemptView view = std::move(*found.value());
     if ((view.status != LlmPlanStatus::Proposed && view.status != LlmPlanStatus::OfflineFallback) || !view.draft)
@@ -1687,6 +1722,8 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
                 readied.push_back(t.record.id);
             }
         }
+        if (asksModel)
+            if (auto st = w.whole(); !st.ok()) return st.error();  // MG-5313: nothing of it is stored then
         if (auto st = w.commit(); !st.ok()) return st.error();
     }
     // MG-4871 (judge): the approval is stored now; a failure to read it back says so (orch.llmplan.stored_unread), so the
@@ -1731,15 +1768,23 @@ Status SongSessionPlanner::noteRunStarted(std::string_view attemptId) {
     return tx.value()->commit();
 }
 
-Result<PlanAdoption> SongSessionPlanner::resumeApproved(std::string_view attemptId, SessionService& sessions) {
-    auto found = attempt(attemptId);
+Result<PlanAdoption> SongSessionPlanner::resumeApproved(std::string_view attemptId, SessionService&, bool asksModel) {
+    // MG-5313: one reader, so that one question covers all of it. What it found of a run counts first.
+    auto reader = song_->store().read();
+    if (!reader.ok()) return reader.error();
+    auto& rd = *reader.value();
+    const auto partRead = [&](Error otherwise) {
+        const Status whole = asksModel ? rd.whole() : okStatus();
+        return whole.ok() ? otherwise : whole.error();
+    };
+    auto found = attemptFrom(rd, attemptId);
     if (!found.ok()) return found.error();
-    if (!found.value()) return fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
+    if (!found.value()) return partRead(fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace"));
     const PlanAttemptView& view = *found.value();
-    if (!view.adoptedPlan || !view.session) return fail("orch.llmplan.not_adopted", "this plan is not approved yet; approve it first");
+    if (!view.adoptedPlan || !view.session) return partRead(fail("orch.llmplan.not_adopted", "this plan is not approved yet; approve it first"));
     if (view.runStarted) return fail("orch.llmplan.has_run", "the approved plan's generation has already run");  // offline ones too
-    auto session = sessions.load(*view.session);
-    if (!session.ok()) return session.error();
+    auto session = loadSessionFrom(rd, *view.session);
+    if (!session.ok()) return partRead(session.error());
     const SessionView& sv = session.value();
     if (sv.record.status != ws::SessionStatus::Active)
         return fail("orch.llmplan.has_run", "the approved plan's session is " + std::string(ws::sessionStatusName(sv.record.status)));
@@ -1748,22 +1793,21 @@ Result<PlanAdoption> SongSessionPlanner::resumeApproved(std::string_view attempt
         if (t.state == TaskState::Ready) ready.push_back(t.record.id);
         else if (t.state != TaskState::Queued) return fail("orch.llmplan.has_run", "the approved plan's generation has already started");
     }
-    {
-        auto rd = song_->store().read();
-        if (!rd.ok()) return rd.error();
-        auto attempts = rd.value()->attemptsForSession(*view.session);
-        if (!attempts.ok()) return attempts.error();
-        if (!attempts.value().empty()) return fail("orch.llmplan.has_run", "the approved plan's generation has already sent requests");
-        // MG-4871 (judge 2026-12-26): a run's role tool loops record their turns on the session's tasks before any proposal
-        // is saved; a recorded turn (sent, maybe paid) means the run has begun, and it is resumed, never started again.
-        for (const auto& t : sv.tasks) {
-            auto evs = rd.value()->eventsFor(t.record.id.str());
-            if (!evs.ok()) return evs.error();
-            for (const auto& e : evs.value())
-                if (e.kind.rfind("toolloop.", 0) == 0)
-                    return fail("orch.llmplan.has_run", "the approved plan's generation has already sent requests");
-        }
+    auto attempts = rd.attemptsForSession(*view.session);
+    if (!attempts.ok()) return attempts.error();
+    if (!attempts.value().empty()) return fail("orch.llmplan.has_run", "the approved plan's generation has already sent requests");
+    // MG-4871 (judge 2026-12-26): a run's role tool loops record their turns on the session's tasks before any proposal
+    // is saved; a recorded turn (sent, maybe paid) means the run has begun, and it is resumed, never started again.
+    for (const auto& t : sv.tasks) {
+        auto evs = rd.eventsFor(t.record.id.str());
+        if (!evs.ok()) return evs.error();
+        for (const auto& e : evs.value())
+            if (e.kind.rfind("toolloop.", 0) == 0)
+                return fail("orch.llmplan.has_run", "the approved plan's generation has already sent requests");
     }
+    if (asksModel)
+        if (auto s = rd.whole(); !s.ok()) return s.error();
+    reader.value().reset();  // the editor opens its own
     PlanEditor editor(*song_, *ids_, clock_);
     auto loaded = editor.load(*view.adoptedPlan);
     if (!loaded.ok()) return loaded.error();

@@ -173,6 +173,8 @@ struct Start {
     QString lostLine;               // MG-4379: a stored line that is gone when the window opens
     std::optional<QDateTime> startedAt;  // the window's start time; empty = now
     QString song = QStringLiteral("song");  // MG-4650: the song folder (<song>.mgworkspace) under the same install
+    QString install;                // MG-5309: the folder of the settings and the library, shared with another process; empty = its own
+    enum class Launch { No, Person, SmokeTest } launch = Launch::No;  // MG-5309: MainWindow::launch, as the program starts
 };
 
 struct StudioWindow {
@@ -183,10 +185,12 @@ struct StudioWindow {
     std::shared_ptr<AccountStore> keys = std::make_shared<AccountStore>();
     std::unique_ptr<mg::gui::MainWindow> w;
 
-    QString ini() const { return d.filePath("settings.ini"); }
-    QString keyFile() const { return d.filePath("my-accounts.txt"); }
+    QString install;
+    QString at(const QString& name) const { return install.isEmpty() ? d.filePath(name) : QDir(install).filePath(name); }
+    QString ini() const { return at("settings.ini"); }
+    QString keyFile() const { return at("my-accounts.txt"); }
     QString songName = QStringLiteral("song");
-    QString database() const { return d.filePath(songName + ".mgworkspace") + "/" + QString::fromLatin1(mg::ws::kDatabaseFileName); }
+    QString database() const { return at(songName + ".mgworkspace") + "/" + QString::fromLatin1(mg::ws::kDatabaseFileName); }
     mg::qt::ProviderSettings stored() const {
         QSettings s(ini(), QSettings::IniFormat);
         return mg::qt::loadProviderSettings(s);
@@ -206,6 +210,7 @@ struct StudioWindow {
         s.sync();
     }
     void open(const Start& how) {
+        install = how.install;
         if (how.file == KeyFile::TwoAccounts) {
             QFile f(keyFile());
             QVERIFY(f.open(QIODevice::WriteOnly));
@@ -241,17 +246,19 @@ struct StudioWindow {
         if (how.storedKey) keys->items[QString::fromLatin1(mg::qt::kClaudeCredentialTarget)] = keyOf(kStored);
         mg::gui::MainWindow::Options o;
         o.settingsFile = ini();
-        o.journalPath = d.filePath("recovery.mgj");
-        o.libraryPath = d.filePath("library.sqlite");
-        o.extensionDir = d.filePath("extensions");
+        o.journalPath = at("recovery.mgj");
+        o.libraryPath = at("library.sqlite");
+        o.extensionDir = at("extensions");
         o.autosaveMs = 0;
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
         songName = how.song;
-        if (how.workspace) o.workspaceDir = d.filePath(songName + ".mgworkspace");
+        if (how.workspace) o.workspaceDir = at(songName + ".mgworkspace");
         o.credentialStore = keys;
         o.startedAt = how.startedAt;
-        w = std::make_unique<mg::gui::MainWindow>(o);
+        // What launch() shows comes from its timer, so after the adapter below is in place.
+        w = how.launch == Start::Launch::No ? std::make_unique<mg::gui::MainWindow>(o)
+                                            : mg::gui::MainWindow::launch(o, how.launch == Start::Launch::SmokeTest);
         w->providerFactory().setAdapterBuilder([this](const mg::qt::AdapterSpec& s) -> std::unique_ptr<mg::ai::ModelProvider> {
             return std::make_unique<MockRequests::Adapter>(requests, s);
         });

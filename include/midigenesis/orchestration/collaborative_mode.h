@@ -62,7 +62,8 @@ enum class StagingOutcome { Staged, Held };
 struct StagingResult {
     StagingOutcome outcome = StagingOutcome::Held;
     std::optional<ws::RevisionId> revision;  // staged only
-    std::string cause;                       // held only: base_moved | commit_refused:<code> | policy_hold_all
+    std::string cause;                       // held only: base_moved | commit_refused:<code> | policy_hold_all | records_unread (MG-5313: the
+                                             // person's permission can't be read)
 };
 
 struct CollaborativeStatus {
@@ -80,10 +81,12 @@ struct CollaborativeStatus {
 Result<std::vector<StagingRecord>> sessionStagings(ws::StoreReader& reader, const ws::SessionId& session);
 // Stages a stored candidate of a running task of `view` on the session's draft when its base is the draft head
 // (agent_patch by agent:<role>, then the MG-357 complete move and a collab.staged event); otherwise holds it (MG-357
-// submit_for_review with reason "held for review: <cause>"). `holdAll` holds without trying. Errors: orch.<area>.candidate,
+// submit_for_review with reason "held for review: <cause>"). A `holdCause` holds without trying, with that cause. Errors: orch.<area>.candidate,
 // orch.session.paused|closed, cand.*, ws.store.*.
 Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, ws::UtcTime at,
-                                 const SessionView& view, std::string_view candidateRecordHash, bool holdAll, std::string_view area);
+                                 const SessionView& view, std::string_view candidateRecordHash, std::string_view holdCause, std::string_view area);
+inline constexpr std::string_view kHoldAllCause = "policy_hold_all";
+inline constexpr std::string_view kRecordsUnreadCause = "records_unread";
 // MG-4704 FR-011: the person's yes to musical findings. It counts only for exactly these findings in exactly this version of the draft.
 struct AcceptedFindings {
     std::vector<std::string> keys;

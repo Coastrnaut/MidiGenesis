@@ -38,7 +38,8 @@ inline constexpr int kMaxRoleLoopGenerations = 4;
 // Opens a store connection for the calling thread (SQLite stores are thread-bound). Null or failure: in memory.
 using LoopStoreOpener = std::function<Result<std::shared_ptr<ws::WorkspaceStore>>()>;
 // The task a role's loops are recorded on, nullopt when the role has none (the loop then runs in memory).
-using LoopTaskResolver = std::function<std::optional<ws::TaskId>(ws::WorkspaceStore& store, std::string_view role)>;
+// MG-5313: no task = the role has no place; an error = nobody can tell, and then nothing is sent for the role, whatever the model costs.
+using LoopTaskResolver = std::function<Result<std::optional<ws::TaskId>>(ws::WorkspaceStore& store, std::string_view role)>;
 
 // The task of `role` in durable session `session` (current assignment role or record role).
 LoopTaskResolver sessionRoleTask(ws::SessionId session);
@@ -79,6 +80,8 @@ struct DurableRoleLoopConfig {
     // MG-4749: a record couldn't be stored, so the run should send nothing more. An answer that isn't `used` is replaced by the
     // offline engine's work.
     std::function<void(const UnrecordedAnswer&)> onNotRecorded;
+    // MG-5313: the role's place or its earlier requests can't be told (`why`), so nothing was sent for it. The run ends there.
+    std::function<void(const Error& why)> onUnread;
     std::string runId;  // stable for one composer run, kept with the run so the person can resume it
     // Tools whose handlers run again on replay (default: the propose tool, whose staging lives in the run's memory).
     std::function<bool(std::string_view providerToolName)> recompute;

@@ -67,10 +67,12 @@ Status refuseLocked(ws::WorkspaceService& service, const std::vector<std::string
 }
 
 Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* step) {
-    auto open = openRunSends(service, run);
+    Status whole = okStatus();
+    auto open = cp::openRepairSends(service, run.branch, nullptr, &whole);
     if (!open.ok()) return open.error();
     if (!open.value().empty())
         return Status::fail("proof_e.open_send", "send " + open.value().front() + " has no known outcome; close it before sending again (nothing is resent)");
+    if (!whole.ok()) return run.sends > 0 ? Error{whole.error().code, whole.error().message + ". Nothing more was sent"} : notSent(whole.error());  // MG-5313
     for (const auto& s : run.steps.asArray())
         if (s["step"].asString() == step) return Status::fail("proof_e.step_done", std::string("this run already sent its ") + step + "; start a new run");
     if (run.sends >= kMaxSends) return Status::fail("proof_e.send_limit", "this run has used its " + std::to_string(kMaxSends) + " sends");
@@ -188,10 +190,12 @@ void endRun(ws::WorkspaceService& service, const Run& run) {
 Status lockBeforeSend(ws::WorkspaceService& service, const Run& run) { return lockIn(service, {"main", run.branch}); }
 
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person) {
-    if (auto open = openSongSends(service); !open.ok()) return open.error();
+    Status whole = okStatus();
+    if (auto open = openSongSends(service, &whole); !open.ok()) return open.error();
     else if (!open.value().empty())
         return Result<Run>::fail("proof_e.open_send", "send " + open.value().front().key + " on " + open.value().front().branch +
                                                           " has no known outcome; close it before a new run (nothing is resent)");
+    if (!whole.ok()) return notSent(whole.error());  // MG-5313: such a send may stand in the part that can't be read
     // MG-4740: a draft made now would keep the lock, also after the person has unlocked the song.
     if (auto st = refuseLocked(service, {"main"}); !st.ok()) return st.error();
     Run run;
@@ -527,14 +531,22 @@ void cancelRun(Run& run) {
 
 namespace mg::orch::sentence {
 
-Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service) {
-    auto branches = service.branches();
+Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service, Status* whole) {
+    auto branches = [&]() -> Result<std::vector<ws::BranchRecord>> {
+        auto rd = service.store().read();
+        if (!rd.ok()) return rd.error();
+        auto all = rd.value()->branches();
+        if (whole) *whole = rd.value()->whole();
+        return all;
+    }();
     if (!branches.ok()) return branches.error();
     std::vector<OpenSend> out;
     for (const auto& b : branches.value()) {
         if (b.name.rfind("brief/", 0) != 0) continue;
         std::vector<std::string> left;
-        auto open = cp::openRepairSends(service, b.name, &left);
+        Status read = okStatus();
+        auto open = cp::openRepairSends(service, b.name, &left, &read);
+        if (whole && whole->ok()) *whole = read;
         if (!open.ok()) return open.error();
         for (const auto& k : open.value()) out.push_back(OpenSend{b.name, k.substr(0, k.rfind('/')), k, std::count(left.begin(), left.end(), k) > 0});
     }

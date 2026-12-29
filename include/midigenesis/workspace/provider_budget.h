@@ -53,6 +53,7 @@ struct SongSpan {
     std::optional<UtcTime> countFrom;
     std::string countFromError;  // non-empty: the moment could not be read (the cause); refused, never "now"
     bool countFromUnwritable = false;  // A40: the first check could not keep its moment (the way out is the folder, not the file)
+    bool songsWithoutFolder = false;   // MG-5309: one count for all songs without a song folder; changes the words of a refusal only
 };
 inline constexpr const char* kSongExceededCode = "ws.budget.song_exceeded";
 inline constexpr const char* kSongCostUnknownCode = "ws.budget.song_cost_unknown";

@@ -171,6 +171,9 @@ public:
         QString lockChange;                   // MG-4749: only locks changed since the start: which, and the way out
     };
     ResumeInfo resumeInfo() const;
+    // MG-5313: has the run that is going on a model now? And can the interrupted run of `session` ask one? Yes, unless its record says no.
+    bool asksModel() const { return provider_ != nullptr; }
+    bool savedRunAsksModel(const QString& session) const { return !resume_ || resume_->session != session.toStdString() || resume_->asksModel; }
     enum class LoopChoice { Retry, Abandon, Cancel };
     using LoopDecisionPrompter = std::function<LoopChoice(const LoopDecision&)>;
     // Asked for each lost-answer turn when the person resumes (Retry is taken as the acknowledgement that the lost
@@ -195,7 +198,8 @@ public:
     bool hasLoopDecisionPrompter() const { return static_cast<bool>(loopPrompter_); }
     // MG-4783: why no new run with a model starts here: the record of the earlier run can't be read, or (`sendsToo`: for a model that
     // charges) a record of a sent request. Empty: they can be read.
-    QString unreadableRecords(bool sendsToo = true);
+    // MG-5313: `partRead`, for a model that doesn't charge: such a record only when it can be read in part.
+    QString unreadableRecords(bool sendsToo = true, bool partRead = false);
     // The person's Resume action. `provider` and `model` as in startFromPlanText (null: the provider supplier with consent).
     bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
     // Test seam: which task a role's loops are recorded on (default: the durable session's task of the role).
@@ -381,11 +385,13 @@ private:
             bool judged = false, listed = false;  // listed: one of them is in the run's list
         };
         std::optional<Answer> answer;  // one at most: nothing is sent after it
+        std::optional<Error> unread;    // MG-5313: why nobody can tell what was sent for a role
         bool any() { const std::scoped_lock l(mutex); return request || answer; }
         void lost(Answer a) {
             const std::scoped_lock l(mutex);
             if (!answer || answer->text.empty()) answer = std::move(a);
         }
+        std::optional<Error> unreadNow() { const std::scoped_lock l(mutex); return unread; }
     };
     std::shared_ptr<NotRecorded> notRecorded_ = std::make_shared<NotRecorded>();
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
@@ -497,6 +503,7 @@ private:
         };
         Model model;
         std::vector<Model> earlierModels;
+        bool asksModel = true;             // MG-5313: false only when the record says that the run uses no model
         bool neverRan = false;             // MG-4871: the start was refused after this record was made; no run of the plan
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
