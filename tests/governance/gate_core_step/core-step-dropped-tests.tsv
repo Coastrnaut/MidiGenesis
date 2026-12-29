@@ -1234,6 +1234,7 @@ cli.export_format0	same test, same sources, runs in test-release	yes
 cli.export_midi_rewritten	same test, same sources, runs in test-release	yes
 cli.export_midi_rewritten_song	same test, same sources, runs in test-release	yes
 cli.export_ports	same test, same sources, runs in test-release	yes
+cli.export_ports_keep	same test, same sources, runs in test-release	yes
 cli.export_roundtrip_report	same test, same sources, runs in test-release	yes
 cli.factory_ask	same test, same sources, runs in test-release	yes
 cli.factory_binding	same test, same sources, runs in test-release	yes
@@ -1413,6 +1414,7 @@ cli.mgl_lint_off_unchanged	same test, same sources, runs in test-release	yes
 cli.mgl_lint_p0_final	same test, same sources, runs in test-release	yes
 cli.mgl_lint_p0_round0	same test, same sources, runs in test-release	yes
 cli.mgl_lint_warnings_only	same test, same sources, runs in test-release	yes
+cli.mgl_pair_together	same test, same sources, runs in test-release	yes
 cli.mgl_patch_flow	same test, same sources, runs in test-release	yes
 cli.mgl_phrase_ends	same test, same sources, runs in test-release	yes
 cli.mgl_registers	same test, same sources, runs in test-release	yes
@@ -1479,6 +1481,7 @@ cli.operator_authored_replay.shard2	same test, same sources, runs in test-releas
 cli.operator_authored_replay.shard3	same test, same sources, runs in test-release	yes
 cli.operator_authored_replay.shard4	same test, same sources, runs in test-release	yes
 cli.option_needs_value	same test, same sources, runs in test-release	yes
+cli.output_never_input	same test, same sources, runs in test-release	yes
 cli.pad_bass_guard_routes	same test, same sources, runs in test-release	yes
 cli.part_clip	same test, same sources, runs in test-release	yes
 cli.pipeline_project	same test, same sources, runs in test-release	yes
@@ -1575,6 +1578,10 @@ cli.score_check	same test, same sources, runs in test-release	yes
 cli.screen_common_label	same test, same sources, runs in test-release	yes
 cli.screen_local_summary	same test, same sources, runs in test-release	yes
 cli.seam_table_section_ends	same test, same sources, runs in test-release	yes
+cli.second_file_first_back_chart-import	same test, same sources, runs in test-release	yes
+cli.second_file_first_back_midi-export	same test, same sources, runs in test-release	yes
+cli.second_file_first_back_preview	same test, same sources, runs in test-release	yes
+cli.second_file_first_back_recipes	same test, same sources, runs in test-release	yes
 cli.section_selectors	same test, same sources, runs in test-release	yes
 cli.shape_expression	same test, same sources, runs in test-release	yes
 cli.song_from_source	same test, same sources, runs in test-release	yes
@@ -1642,6 +1649,7 @@ composer.plan_length_default	same test, same sources, runs in test-release	yes
 composer.plan_length_planted	same test, same sources, runs in test-release	yes
 composer.plan_length_replay	same test, same sources, runs in test-release	yes
 composer.plan_length_stated	same test, same sources, runs in test-release	yes
+core.output_files	same test, same sources, runs in test-release	yes
 daw.calibration_evidence	same test, same sources, runs in test-release	yes
 daw.calibration_selftest	same test, same sources, runs in test-release	yes
 daw.edit_delta	same test, same sources, runs in test-release	yes
