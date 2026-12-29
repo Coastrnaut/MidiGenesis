@@ -1363,7 +1363,9 @@ bool AiVerbPanel::applyResult() {
         if (headToken() != preparedToken_) {  // FR-011 (MG-3592): the open song changed after the preview
             record("refused", "candidate.stale");
             // reader's last look: for a brought-back answer "prepare again" would mean paying again; it comes back at the next opening
-            notUsed(brought_ ? tr("The song changed after the preview, so nothing was written. Open the song again to get this answer back.")
+            // the New song window has no song to open again, so there the words name the window (reader, after the three conditions)
+            notUsed(brought_ ? (songInMemory_ ? tr("The song changed after the preview, so nothing was written. Open this window again to get this answer back.")
+                                              : tr("The song changed after the preview, so nothing was written. Open the song again to get this answer back."))
                              : tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
             announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             check_.reset();  // one outcome per call: the result cannot be applied any more

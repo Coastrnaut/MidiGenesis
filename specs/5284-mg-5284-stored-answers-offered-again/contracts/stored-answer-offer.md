@@ -100,7 +100,8 @@ Neither consent words nor words before a Send. Two speak about privacy and wait 
 - Main window, several: "%1 earlier answers from the Claude API weren't used. One is shown. The first is in %2. Nothing was sent."
   (none shown: without "One is shown."; the best one is shown, FR-007)
 - A brought-back Create refused because the song changed after the opening: "The song changed after the preview, so nothing was
-  written. Open the song again to get this answer back." (reader's wording; never "prepare again", which would mean paying again)
+  written. Open the song again to get this answer back." (reader's wording; never "prepare again", which would mean paying again); in
+  the New song window, which has no song to open: "... Open this window again to get this answer back."
 - Read-only: "This song is open read-only, so the answer can't be applied here."
 - Read-only, taken answer: "Another studio window may be using this answer. It is only shown here; nothing was changed."
 - A brought-back Question: "An earlier answer from the Claude API to your question (%1) is back. It is shown this once; copy or save
