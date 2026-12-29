@@ -122,6 +122,12 @@ std::vector<ReplayTrack> smfTrackHashes(const std::vector<std::uint8_t>& smf) {
     return out;
 }
 
+int soundRulesOfSong(const std::map<std::string, std::string>& md) {
+    const auto mark = md.find(kSoundRulesMetadata);
+    if (mark == md.end()) return 1;
+    return mark->second == "3" ? 3 : 2;
+}
+
 StoredCompile storedCompile(const std::map<std::string, std::string>& md) {
     StoredCompile s;
     if (auto it = md.find("mgl.seed"); it != md.end() && !it->second.empty() && it->second.size() <= 20) {
@@ -140,7 +146,7 @@ StoredCompile storedCompile(const std::map<std::string, std::string>& md) {
     if (auto it = md.find("mgl.drum_feel"); it != md.end())
         for (int percent = 1; percent <= 100; ++percent)
             if (it->second == std::to_string(percent)) s.drumFeelPercent = percent;
-    s.soundRules = md.count(kSoundRulesMetadata) ? 2 : 1;
+    s.soundRules = soundRulesOfSong(md);
     return s;
 }
 

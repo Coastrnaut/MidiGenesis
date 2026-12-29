@@ -3,8 +3,9 @@
 // A NoteClipboard is an in-memory snapshot of selected notes (never persisted, never the system clipboard). A paste is
 // one EditKind::Create edit through the normal edit path (EditSink -> StudioDocument::apply, one undo step; one
 // workspace version in workspace mode); the song allocates new stable IDs when the edit is applied. Notes keep their
-// relative timing, pitch, length, velocity and articulation; the group keeps its offset within the bar. Target tracks
-// come from an explicit TrackMapping: unmapped or unavailable targets refuse the whole paste (never re-targeted).
+// relative timing, pitch, length, velocity, release velocity (MG-5324) and articulation; the group keeps its offset within
+// the bar. Target tracks come from an explicit TrackMapping: unmapped or unavailable targets refuse the whole paste (never
+// re-targeted).
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -25,6 +26,7 @@ struct ClipNote {
     int pitch = 60;
     int velocity = 100;
     Articulation articulation = Articulation::Normal;
+    int releaseVelocity = 0;  // MG-5324: as in Note; 0 = none
     bool operator==(const ClipNote&) const = default;
 };
 
