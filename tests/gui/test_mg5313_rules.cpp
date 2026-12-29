@@ -235,10 +235,10 @@ private slots:
         QVERIFY(s.running("form@song"));
         const auto change = mgtest::produceCandidate(*s.song, *s.sessions, s.sid, "form@song", "draft-1");
         QVERIFY(change.ok());
-        setApart(s.path, QString::fromUtf8(byPolicy ? kRunPolicyEvent : kAutoStartEvent), &lost);
+        setApart(s.path, QString::fromUtf8(byPolicy ? kRunPolicyEvent : kAutoStartEvent), &lost, 200);
         if (QTest::currentTestFailed()) return;
         const auto head = s.song->snapshot("draft-1").value().revision.id;
-        Broken list(s.path, lost);
+        Broken list(s.path, lost, Broken::Page::Index);  // the task's own entries, which came later, stay readable
         QVERIFY(list.works());
         if (byPolicy) {
             ApprovalInboxActions inbox(*s.song, *s.sessions, s.ids, [&s] { return s.clock(); });

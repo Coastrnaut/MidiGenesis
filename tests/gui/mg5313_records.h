@@ -125,7 +125,7 @@ private:
             const QStringList left = firstColumn(song_, list);
             partly_ = !left.isEmpty() && left.size() < all && !left.contains(lost);
             none_ = left.isEmpty();
-            if (partly_ || none_) return;
+            if (partly_ || (none_ && kind == char(Page::Rows))) return;  // an index page at the list's beginning isn't the one that is meant
             if (!putBack()) return;
         }
     }
