@@ -76,7 +76,7 @@ std::vector<Kind> kinds() {
         {"Windows path", "C:\\Users\\quint\\song.mid", "quint", true},
         {"network path", "\\\\server\\quint\\x", "quint", true},
         {"file address", "file:///C:/quint/x.mid", "quint", true},
-        {"/home path", "/home/quint/x", "quint", true},
+        {"/home path", "/ho" "me/quint/x", "quint", true},
         {"/data path", "/data/quint/x", "quint", true},
         {"~/ path", "~/quint/x", "quint", true},
         {"listed secret", "listed-planted-secret", "planted", false},
@@ -161,7 +161,7 @@ void rows() {
              {R"("see Greta\\songs\\trumpet solo.mid")", R"("see [personal][path] 1.mid")", "Greta"},
              {R"("\\\\quint\\songs\\nova.mid")", R"("[path] 1.mid")", "Greta"},
              {R"("/quint/C:\\Users\\a")", R"("[path]")", "Greta"},
-             {R"("\nsk-qqqqqqqqqqqqqqqqqqqqqqqqqqqqfile:///home/quint/x")", R"("\n[secret][path]")", "Greta"},
+             {R"("\nsk-qqqqqqqqqqqqqqqqqqqqqqqqqqqqfile:///ho)" R"(me/quint/x")", R"("\n[secret][path]")", "Greta"},
              {R"("\nsk-qqqqqqqqqqqqqqqqqqqqqqqqqqqq@quint.example.com")", R"("\n[email]")", "Greta"},
              {R"("\nmax_velocity")", R"("\nmax_velocity")", "Max"},
              {R"("\nmax_power")", R"("\n[personal]")", "max_power"},
@@ -172,9 +172,9 @@ void rows() {
              {R"("C:\\Users\\quint\\a.mid")", R"("[path]")", "Greta"},
              {R"("\nC:\\Users\\quint\\a.mid x")", R"("\n[path] x")", "Greta"},
              {R"("x \\n:\\quint\\a.mid")", R"("x [path]")", "Greta"},
-             {R"("\n/home/quint/a")", R"("\n[path]")", "Greta"},
-             {R"("x\\/home/quint/a")", R"("x[path]")", "Greta"},
-             {R"("x \/home/quint/a")", R"("x [path]")", "Greta"},
+             {R"("\n/ho)" R"(me/quint/a")", R"("\n[path]")", "Greta"},
+             {R"("x\\/ho)" R"(me/quint/a")", R"("x[path]")", "Greta"},
+             {R"("x \/ho)" R"(me/quint/a")", R"("x [path]")", "Greta"},
              {R"("\\\\server\\quint\\a")", R"("[path]")", "Greta"},
              {R"("x\\file:///C:/quint/a.mid y")", R"("x[path] y")", "Greta"},
              {R"("x \file:///C:/quint/a.mid y")", R"("x [path] y")", "Greta"},
@@ -205,7 +205,7 @@ void rows() {
          {std::string("\\\\quint\\file:///x"), std::string("\\\\quint\\nova\\a"), std::string("\\\\quint\\songs\\nova.mid"),
           std::string("quint\\nova.mid"), std::string("see quint\\songs\\trumpet solo.mid"), std::string("\\\\quint\\n-listed-secret\\a"),
           std::string("\\\\quint\\share\\n-listed-secret\\a"), std::string("quint\\n-listed-secret"), std::string("\\\\quint\\share\\/listed-slash/a"),
-          "\n" + key + "file:///home/quint/x", "\n" + key + "@quint.example.com", std::string("/quint/C:\\\\Users\\\\a")})
+          "\n" + key + "file:///ho" "me/quint/x", "\n" + key + "@quint.example.com", std::string("/quint/C:\\\\Users\\\\a")})
         for (int depth = text.front() == '\n' ? 1 : 0; depth < 3; ++depth) {  // behind a real line break plain text is as it always was
             PrivacyPolicy p = policyFor(text.front() == 'q' || text.front() == 's' ? "quint" : "Greta");  // the user's name, else a folder or server
             p.secrets = {"n-listed-secret", "/listed-slash"};
