@@ -41,7 +41,7 @@ program that copies the folder while the song is open.
 | Batch records (`<song folder>/batches`) | each batch that was sent | Partly: they aren't in the song file, but in the same folder, which the same program may put back as a whole |
 | Record of withdrawn consents (application data folder) | consents only | A withdrawn consent stays withdrawn. It says nothing about requests |
 | Key ledger of the key ring (command line) | totals per key | No: it doesn't name a song or a turn |
-| **Runs of roles, their tool loops, plans, pauses, limits, budgets of a song folder** | **only in the song file** | **No** |
+| **Runs of roles, their tool loops, plans, songs from one sentence, pauses, limits, budgets of a song folder** | **only in the song file** | **No** |
 
 So, plainly: when an older copy of a song file is put back, a request that was sent after that copy is forgotten by the song. Resume then sends it
 again without a question, if the run itself stands in the older copy, and the song's count of requests and cost starts lower. Nothing of ours
@@ -70,24 +70,32 @@ the only one after a song was opened. This feature adds no check of the whole fi
 | 5 | `storedVersions` and the session's first mode (run_policy.cpp:112, 381) | a later limit or permission is missed; a new version gets a number that is taken | yes: Run policy panel, approval inbox |
 | 6 | `fold` (batch_campaign.cpp:136) | a sent step looks unsent | no: nothing starts a campaign |
 | 7 | `VariantJobService::load`, `list` (variant_jobs.cpp:533, 545) | a variant that was sent looks as if it still had to run | no: the panel uses the offline engine only |
+| 8 | `openSends` (src/orchestration/chart_repair.cpp:128) and `openSongSends` (sentence_song.cpp:530) | a request with no known outcome isn't named, so a new run or the next step may be sent. Each step still needs the person's own confirmation | yes: a song from one sentence (brief window). `studio chart repair` uses captured replies only |
 
 **Doesn't decide, or a missed entry is safe: stays as it is**
 
 | Reader | Why |
 |---|---|
-| `commitRecord` and the other readers of src/workspace/service.cpp, revision_graph, history_manifest, storage_budget, take_history, song_origin, album_store, private_present, promotion_view | opening, Undo, history, storage, views (FR-008) |
+| `commitRecord` and the other readers of src/workspace/service.cpp, backup, revision_graph, history_manifest, storage_budget, take_history, song_origin, album_store, promotion_view | opening, Undo, history, storage, views (FR-008) |
 | `retry_policy.cpp:387`, `provenUnsent` (run_trace.cpp:61) | missing means refused, and missing means sent |
+| Revision requests (revision_request.cpp:64), contextual actions, inline corrections, region instructions, dependency labels | they read newest first, so a list that breaks off loses the oldest entries. A request is older than its sending; so the request itself is gone before the note of its sending, and "no such request" is refused |
+| handover to another provider (provider_handoff.cpp), its approvals | a missed approval means: not allowed |
+| removed private marks (private_present.cpp) | a missed removal keeps the mark, so less goes out |
 | task histories (session_service.cpp:199), assignments (task_assignment.cpp:205) | compared with the task's row; a difference is an error today |
 | budget events (provider_budget.cpp:118, 201, 769) | a missed one makes the count higher or keeps the breaker shut (MG-5309, plan) |
 | `ProviderPauseLog` (provider_pause.cpp:28) | read by the offline fallback list and by the resume overview, which nobody calls; no sender asks it |
 | `PairwiseJudge::history` (pairwise_judge.cpp:868) | used only to give up an attempt; the judge has no live provider |
 | `SongSessionPlanner::history` | shown in the window; the four functions of row 4 make their own check. `studio song --resume` asks it for the earlier attempt first; when that attempt is missing it goes on to `begin`, which refuses |
 | `SongSessionPlanner::receive` (the one correction request after an unusable plan) | decides from what is in memory, reads no list |
-| session controls, guided, collaborative and autonomous mode, plan editing, critique, candidates, summaries, dashboards, preferences, audit builds, album opinions, key rollover | no request leaves from what they read; an AI run asks rows 1 and 2 before each request |
+| session controls, guided, collaborative and autonomous mode, plan editing, critique, candidates, summaries, dashboards, stage history, preferences, refused answers, the window's proposals, the tools' list of kept candidates, audit builds, key rollover | no request leaves from what they read; an AI run asks rows 1 and 2 before each request |
+| album opinions (album_bible_call.cpp) | their number is a part of the approval code; only made-up and replayed answers are possible there |
 | the request journal's list (`RequestJournal::pendingDecisions`) | not the event list. It is read at every opening (startup_recovery.cpp:139), so it must stay lenient. The two starters that decide from it (task_launch.cpp:17, resume_routing.cpp:95) have no caller; they read `openLoops` too, which gets the rule |
 
 **Known and not changed here**: the Roles panel's "tools off" for a role (`RoleConfigService::all`, src/gui/mainwindow.cpp:724). When its entries can't be read at all, the
 window takes "tools on" today. The run then asks within the limit that the person agreed to, but with tools. That is a gap of its own.
+
+**Also known and not changed here**: the private marks of a song are collected over its list of versions (`presentPrivateMarks`, src/workspace/private_present.cpp:97). When that list breaks off, the marks of the missing
+versions don't count, and marked text could go out with a request. That is about privacy and not about money, and exports use it too; it needs an item of its own. With `whole()` it is one line.
 
 ## Sources
 

@@ -6,7 +6,7 @@
 
 ## Summary
 
-The store's reader notes when a list breaks off after its first rows. The seven deciding places of [research.md](research.md), section 5, ask it before they
+The store's reader notes when a list breaks off after its first rows. The eight deciding places of [research.md](research.md), section 5, ask it before they
 decide, and give its error back. Everything else reads as before. The windows have sentences for unreadable records already; one is new.
 
 ## Technical Context
@@ -27,7 +27,7 @@ decide, and give its error back. Everything else reads as before. The windows ha
 
 **Constraints**: no live provider; opening a song stays as lenient as today; no code before an outside reader has read the spec
 
-**Scale/Scope**: 2 store files, 7 deciding files, 1 file for the roles' requests, 2 window files, 2 test doubles, 1 new test file, 1 guide page
+**Scale/Scope**: 2 store files, 9 deciding files, 1 file for the roles' requests, 2 window files, 2 test doubles, 2 new test files, 1 guide page
 
 ## Constitution Check
 
@@ -67,11 +67,14 @@ src/orchestration/llm_song_plan.cpp               begin, retryRateLimited, adopt
 src/orchestration/run_policy.cpp                  storedVersions and the first mode ask
 src/orchestration/batch_campaign.cpp              fold asks
 src/orchestration/variants/variant_jobs.cpp       load and list ask
+src/orchestration/chart_repair.cpp                openSends asks
+src/orchestration/sentence_song.cpp               openSongSends reads the versions through one reader and asks
 src/orchestration/durable_role_loops.cpp, .h      a role whose records break off tells the run
 src/gui/composer_session.cpp                      the run ends at that role, with the sentence that is there
 src/gui/ai_song_flow.cpp                          the new sentence
 tests/core_standalone/damage_context_check.cpp, workspace_durability_check.cpp    their own readers pass the question on
-tests/gui/test_mg5313_records_whole.cpp           new
+tests/gui/test_mg5313_records_whole.cpp           new: the stories; needs nothing new from the product, so it builds with the old code
+tests/gui/test_mg5313_reader.cpp                  new: the reader's answer
 tests/qt/CMakeLists.txt                           CTest names backlog.mg_5313.*
 docs/guides/ai-composer.md                        what to do after such a refusal; the limit about older copies
 ```
@@ -99,11 +102,11 @@ open, because the studio opens a damaged song read-only. "Red" says what is expe
 | Requirement | Test | Red on the old code? |
 |---|---|---|
 | FR-001 | `readerSaysWhole` (rows: each list of data-model.md; whole and broken off; the next read begins empty) | can't be built there: the function is new. Said so in the evidence |
-| FR-002 | `resumeSendsNothing`, `runningRunSendsNothing` (rows: the run's status, the role's own records), `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `approvedPlanIsNotApprovedAgain`, `startedPlanIsNotStartedAgain`, `campaignSendsNothing`, `variantIsNotSentAgain` | yes |
+| FR-002 | `resumeSendsNothing`, `runningRunSendsNothing` (rows: the run's status, the role's own records), `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `approvedPlanIsNotApprovedAgain`, `startedPlanIsNotStartedAgain`, `sentenceSongSendsNothing`, `campaignSendsNothing`, `variantIsNotSentAgain` | yes |
 | FR-003 | `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed` | yes |
 | FR-004 | read by an outside reader: table 5 of research.md against `eventsFor(` and `events(` in src | none |
 | FR-005 | the words in each window test above; `cliNamesTheReason` | yes |
-| FR-006 | `readableAgainGoesOn` (the page is put back: Resume asks about the open request and doesn't repeat an answered one); the file is compared byte for byte in each test | the second half is green there |
+| FR-006 | `readableAgainGoesOn` (the page is put back: Resume asks about the open request and doesn't repeat an answered one); the file is compared byte for byte in each test in which nothing had been started | the second half is green there |
 | FR-007 | `nothingIsTriedByItself` (the count stays 0 after 3 s with the window open) | green there or red with the first request |
 | FR-008 | `songStaysUsable` (rows: open, undo, edit and save, export) | green: it guards against going too far |
 | FR-009 | `offlineRunGoesOn` | green |

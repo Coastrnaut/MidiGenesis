@@ -12,7 +12,7 @@
 ## Who must ask
 
 A function that decides whether a request may leave, whether a run may be resumed, or which limit, pause or permission holds. It asks **after its last read and
-before it decides**, on the same reader, and returns the error as its own. The list is table 5 of [research.md](../research.md), rows 1 to 7.
+before it decides**, on the same reader, and returns the error as its own. The list is table 5 of [research.md](../research.md), rows 1 to 8.
 
 ## Who must not ask
 
@@ -27,6 +27,7 @@ Opening a song, Undo, saving, export, history, storage and views.
 | Run that is going on, before a request | "The saved session of this run could not be read (%1), so nothing more was sent." | no |
 | Role whose own records break off | the run ends at this role with the same sentence as above | no |
 | Plan, AI song window | "Nothing was sent: part of the song's records can't be read (%1)." | **yes** |
-| `studio song` | the error's code and message; exit code 3, as for every store error that the table does not name | message new |
+| Song from one sentence, brief window | "AI brief refused (%1): " or "Write refused (%1): ", then the message with ". Nothing was sent" as the window's other refusals have it | message new |
+| `studio song` | the error's code and message, with "; nothing was sent" as the planner's other refusals have it; exit code 3, as for every store error that the table does not name | message new |
 
 %1 is the code `ws.store.part_read`.

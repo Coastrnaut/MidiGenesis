@@ -65,6 +65,7 @@ The person starts a new AI run, or asks for a plan, in a song whose list of earl
 2. **Given** a list that breaks off, **When** the person asks for a plan or tries a plan request again, **Then** nothing is recorded or sent, and the reason is shown.
 3. **Given** an approved plan whose generation has already sent a request, and that entry can't be read, **When** its generation is started, **Then** it isn't started.
 4. **Given** a list that breaks off, **When** the person starts an offline generation, **Then** it runs as before.
+5. **Given** a song made from one sentence whose earlier request has no known outcome, and that entry can't be read, **When** the person starts again or sends the next step, **Then** nothing is sent, and the reason is shown.
 
 ---
 
@@ -109,7 +110,7 @@ The person lowered a limit, asked for a pause or took back a permission, and tha
 ### Functional Requirements
 
 - **FR-001**: The program MUST be able to tell whether everything that it read for one decision was read to its end. A list that broke off counts as "not whole", with the reason. (US1-1)
-- **FR-002**: When the records read for the decision aren't whole, no request of a run, a role, a plan or a campaign MUST be sent, and no Resume MUST be offered or carried out. (US1-1, US1-2, US2-1, US2-2, US2-3, US3-3)
+- **FR-002**: When the records read for the decision aren't whole, no request of a run, a role, a plan, a campaign or a song made from one sentence MUST be sent, and no Resume MUST be offered or carried out. (US1-1, US1-2, US2-1, US2-2, US2-3, US2-5, US3-3)
 - **FR-003**: The same MUST hold when the records of a pause, a cancel, a limit or a permission of the run aren't whole. (US3-1, US3-2)
 - **FR-004**: FR-002 and FR-003 MUST hold for each place in the plan's list of deciding places. The list names every reader of the event list and says for each why it decides or doesn't. (US1 to US3)
 - **FR-005**: The refusal MUST say that part of the song's records couldn't be read and that nothing more was sent. Where the program has a sentence for unreadable records today, that sentence stays. (US1-1, US1-2, US2-1, US2-2)
@@ -119,8 +120,8 @@ The person lowered a limit, asked for a pause or took back a permission, and tha
 - **FR-009**: Offline generation MUST stay possible in a song whose records aren't whole. (US2-4)
 - **FR-010**: With records that are whole, the requests, their number, the questions and the stored records MUST be the same as before. (US1-4)
 - **FR-011**: Messages and logs of a refusal MUST hold no song text, prompt, answer, key or account. (US1-1)
-- **FR-013**: An answer that has arrived MUST NOT be thrown away because a list breaks off after it. (US1-2)
 - **FR-012**: The guide MUST say what a person can do after such a refusal: try again; close other programs that use the song's folder; restore a backup as a new song. It MUST name the known limit about older copies. Checked by reading, with the wording list.
+- **FR-013**: An answer that has arrived MUST NOT be thrown away because a list breaks off after it. (US1-2)
 
 ### Key Entities
 
@@ -136,7 +137,7 @@ The person lowered a limit, asked for a pause or took back a permission, and tha
 - **SC-002**: In the same cases with whole records, the stand-in provider gets the same number of requests as before this feature.
 - **SC-003**: 100% of the made-up songs that open today open after this feature, with the same version shown.
 - **SC-004**: Each refusal names the reason in the window or in the command's answer, in 100% of the cases of User Stories 1 to 3 that a person can reach.
-- **SC-005**: After a refusal the song file is unchanged, byte for byte.
+- **SC-005**: After a refusal before anything was started (Resume, a new run, a plan, a song from one sentence) the song file is unchanged, byte for byte. A run that was going on stores that it ended, as today, and nothing about the failed read.
 - **SC-006**: The evidence names for each deciding place the run on the old code in which its test failed. Where a test is green on the old code, the evidence says so.
 
 ## Assumptions
