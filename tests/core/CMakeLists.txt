@@ -2653,6 +2653,11 @@ set_tests_properties(backlog.mg_4803.record PROPERTIES PASS_REGULAR_EXPRESSION "
 add_test(NAME backlog.mg_5277.reserve_without_record COMMAND mg_core_tests api_verb_route_check reserve_without_record)
 set_tests_properties(backlog.mg_5277.reserve_without_record PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(reserve_without_record\\)" TIMEOUT 300
                      ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+# MG-5306: a running studio stays marked as running for as long as it runs (its mark held by a thread that lives as long as the
+# program), stray files in running/ don't stop a give-back, and a studio that marks itself removes ended studios' run files.
+add_test(NAME backlog.mg_5306.running_mark COMMAND mg_core_tests api_verb_route_check running_mark)
+set_tests_properties(backlog.mg_5306.running_mark PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(running_mark\\)" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
 # MG-3449: the send rights rule (material of a request, the check before any send, the record line, a failed write
 # refused). Qt-free, no provider; its own work folder in the build tree.
 mg_test_program(mg_core_tests send_rights_check ai/send_rights_check.cpp)

@@ -18,6 +18,7 @@
 #include <chrono>
 #include <functional>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -2802,6 +2803,28 @@ int reserveHoldChild(const fs::path& folder, const std::string& projectId) {  //
     if (!r || !r->grantConsent(projectId).ok()) return 3;
     return r->send(projectId, kText, mg::ai::SongContent::noSong()).ok ? 0 : 5;
 }
+// MG-5306: a studio whose send (and so its mark) ran on a thread that has ended since, as a pool thread does after 30 s idle.
+int studioMarkedOnThreadChild(const fs::path& folder) {
+    std::thread send([&] { markStudioRunning(folder); });
+    send.join();
+    std::ofstream(folder / "running.flag") << "1";
+    waitForStop(folder);
+    return 0;
+}
+// MG-5306 (F1): the holding thread couldn't start at the first mark: that studio stays unmarked, and the next mark tries again.
+int markRetryChild(const fs::path& folder) {
+    const auto runFiles = [&] {
+        std::size_t n = 0;
+        std::error_code ec;
+        for (fs::directory_iterator it(folder / "running", ec), end; !ec && it != end; it.increment(ec)) ++n;
+        return n;
+    };
+    failNextMarkThreadStartForTest();
+    markStudioRunning(folder);
+    if (runFiles() != 0) return 5;
+    markStudioRunning(folder);
+    return runFiles() == 1 ? 0 : 6;
+}
 int studioRunningChild(const fs::path& folder) {  // a studio that could still send, running until told
     markStudioRunning(folder);
     std::ofstream(folder / "running.flag") << "1";
@@ -2974,6 +2997,104 @@ void answerStoppedBeforeSettleCase() {
     EXPECT(read.calls.size() == 1 && read.answersNotKept.empty());  // told once; the amount stays listed
 }
 
+// MG-5306: another studio's running mark, held on its own thread (on Windows a named lock is the thread's own) until the object
+// goes away, also when a check fails first. The name is the route's: limitLockName(folder) and the token.
+class HeldRunMark {
+public:
+    HeldRunMark(const fs::path& folder, const std::string& token) {
+        std::promise<bool> taken;
+        std::future<bool> got = taken.get_future();
+        std::future<void> released = release_.get_future();
+        const std::string name = "mg-claude-api-run-" + sha256Hex(limitLockName(folder) + "|" + token).substr(0, 16);
+        thread_ = std::thread([name, &taken, released = std::move(released)]() mutable {
+            platform::NamedProcessLock lock(name);
+            taken.set_value(lock.acquire(false));
+            released.wait();
+        });
+        held_ = got.get();
+    }
+    ~HeldRunMark() {
+        release_.set_value();
+        thread_.join();
+    }
+    HeldRunMark(const HeldRunMark&) = delete;
+    HeldRunMark& operator=(const HeldRunMark&) = delete;
+    bool held() const { return held_; }
+
+private:
+    std::promise<void> release_;
+    std::thread thread_;
+    bool held_ = false;
+};
+
+// MG-5306: a running studio stays marked as running for as long as it runs; stray files in running/ don't stop a give-back and
+// stay; a studio that marks itself removes the run files of studios that have ended.
+void runningMarkCase() {
+    std::printf("case running_mark\n");
+    EXPECT(!g_self.empty());
+    if (g_self.empty()) return;
+    const std::string key = projectKey(kProject);
+    const auto held = [&](const fs::path& d) {
+        const auto details = journalRequestDetails(readAll(d / "projects" / key / "budget-journal.jsonl"));
+        std::size_t n = 0;
+        if (details.ok())
+            for (const auto& r : details.value().requests) n += r.state == JournalRequestState::Dispatched ? 1 : 0;
+        return n;
+    };
+    const auto names = [](const fs::path& dir) {
+        std::set<std::string> out;
+        std::error_code ec;
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) out.insert(pathToUtf8(it->path().filename()));
+        return out;
+    };
+    const auto wait = std::chrono::milliseconds(300);
+    {  // US1 (FR-001, SC-001): the studio marked itself on a thread that has ended, and still runs; a reservation made after its start
+        // stays booked while it runs, and is given back once after it ended. On Windows the old mark went with its thread.
+        const fs::path d = freshDir("running_mark_thread");
+        platform::BoundedResult running;
+        std::thread t([&] { running = runChild({"studio_marked_on_thread", pathToUtf8(d)}); });
+        EXPECT(waitForFile(d / "running.flag"));
+        const auto c = runChild({"reserve_stop", pathToUtf8(d), kProject});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9 && held(d) == 1);
+        const auto before = names(d / "running");
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).empty() && held(d) == 1);
+        EXPECT(names(d / "running") == before);  // nothing written
+        std::ofstream(stopFlag(d)) << "1";
+        t.join();
+        EXPECT(running.kind == platform::RunKind::Exited && running.exitCode == 0);
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).size() == 1 && held(d) == 0);
+    }
+    {  // US2 (FR-002, SC-002): stray names beside an ended studio's run file don't stop the give-back and are never removed
+        const fs::path d = freshDir("running_mark_stray");
+        const auto c = runChild({"reserve_stop", pathToUtf8(d), kProject});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 9 && held(d) == 1);
+        { std::ofstream(d / "running" / "notes.txt", std::ios::binary) << "a note"; }
+        std::ofstream(d / "running" / "x.run").flush();
+        EXPECT(giveBackNeverSent(d, kProject, true, wait).size() == 1 && held(d) == 0);
+        const auto left = names(d / "running");
+        EXPECT(left == (std::set<std::string>{"notes.txt", "x.run"}));  // the ended studio's file went beside the settlement
+        EXPECT(readAll(d / "running" / "notes.txt") == "a note");
+    }
+    {  // US3 (FR-004, SC-004): a studio that marks itself removes an ended studio's run file and leaves a running one's and a stray file
+        const fs::path d = freshDir("running_mark_tidy");
+        fs::create_directories(d / "running");
+        const std::string ended = "1-0123456789abcdef01234567.run", live = "2-fedcba9876543210fedcba98.run";
+        std::ofstream(d / "running" / ended).flush();
+        std::ofstream(d / "running" / live).flush();
+        { std::ofstream(d / "running" / "notes.txt", std::ios::binary) << "a note"; }
+        const HeldRunMark other(d, "fedcba9876543210fedcba98");
+        EXPECT(other.held());
+        markStudioRunning(d);  // this process, in a folder of its own
+        const auto left = names(d / "running");
+        EXPECT(left.count(ended) == 0 && left.count(live) == 1 && left.count("notes.txt") == 1 && left.size() == 3);  // and its own
+    }
+    {  // F1 (edge case): a holding thread that couldn't start is tried again at the next mark; in a child, whose first mark it is
+        const fs::path d = freshDir("running_mark_retry");
+        const auto c = runChild({"mark_retry", pathToUtf8(d)});
+        EXPECT(c.kind == platform::RunKind::Exited && c.exitCode == 0);
+    }
+}
+
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
     if (argc > 0 && argv[0]) g_self = argv[0];  // MG-5277: the runner starts its own children
@@ -3009,6 +3130,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         damagedRecordCase();
         reserveWithoutRecordCase();
         answerStoppedBeforeSettleCase();
+        runningMarkCase();
     } else if (which == "answer_stored_first") {
         answerStoredFirstCase();
         resendAfterAnswerFileCase();
@@ -3028,6 +3150,12 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         return answerUnstoredStopChild(fs::path(argv[2]), argv[3]);
     } else if (which == "studio_running" && argc > 2) {
         return studioRunningChild(fs::path(argv[2]));
+    } else if (which == "mark_retry" && argc > 2) {  // MG-5306 F1
+        return markRetryChild(fs::path(argv[2]));
+    } else if (which == "studio_marked_on_thread" && argc > 2) {  // MG-5306
+        return studioMarkedOnThreadChild(fs::path(argv[2]));
+    } else if (which == "running_mark") {
+        runningMarkCase();
     } else if (which == "answers") {
         answersCase();
         answersWithoutClosingLineCase();
