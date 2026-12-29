@@ -1945,6 +1945,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         bool quiet = false;
         bool tooLate = false;     // after the wait the run had ended already
         std::optional<Stop> end;  // the wait was too long, the lock is lost, or another program holds the approval
+        std::string back;         // MG-5323: the refusal's code; the booking is taken back and the song stays to be sent
     };
     auto quietNow = [&] { return !opt.quietDir.empty() && (fileSet(opt.quietDir / "QUIET") || fileSet(opt.quietDir / "gate.lock")); };  // FR-007
     const Error toldBefore{kRunStoppingCode, "the run was told to stop before this song started; nothing was sent"};
@@ -2087,7 +2088,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
     // under m, on a subscription route: FR-009: re-read before every send. `others`: songs under way beside this one; `before`, `seq`:
     // the latest start and the number of starts without this song.
-    auto readUsage = [&](int cell, int others, std::optional<std::int64_t> before, std::int64_t seq, bool booked = false) -> int {
+    auto readUsage = [&](int cell, int others, std::optional<std::int64_t> before, std::int64_t seq, Booked* booked = nullptr) -> int {
         std::optional<UsageReading> reading;
         if (opt.usage) {
             try { reading = opt.usage(); } catch (...) { reading.reset(); }
@@ -2179,7 +2180,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         }
         if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message + noEstimate; return kStop; }
         // MG-4573: start no song that the usage left cannot finish (this song and every song still going at one estimate each)
-        const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, others, cell, !booked);
+        const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, others, cell, booked == nullptr);
         if (h.waitOwn) {  // ruling 327: it fits alone; one of this run's own songs ends first, then the usage is read again
             aloneWaitIsOver();
             appendEvent(run, now(), "usage_wait_own", cell, 0, "waiting", note + " going=" + std::to_string(others));
@@ -2200,6 +2201,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (booked) {  // it never waits for another song (MG-5245)
                 const HeadroomRefusal beside{"paused", "factory.usage_headroom_five_hour",
                                              unknown + ", and other songs are still being made; cell " + number + " was not started; this song was not sent"};
+                booked->back = beside.code;
                 appendEvent(run, now(), "usage_headroom", cell, 0, "paused", note + " going=" + std::to_string(others));
                 if (canWait) reachHeadroom(u.reading, beside);
                 else { halt = beside.state; haltCode = beside.code; haltMessage = beside.message; }
@@ -2251,7 +2253,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             return toldBefore;
         }
         const bool stop = capReached(0) || (rt.usesSubscriptionGuard() && readUsage(cell, going - 1, lastSend == started ? sendBefore : lastSend,
-                                                                                    sendsBefore + res.sends - 1, true) != kGo);
+                                                                                    sendsBefore + res.sends - 1, &b) != kGo);
         hold = std::exchange(gateHold, std::nullopt);
         if (!stop && rt.usesSubscriptionGuard()) rec["budget"] = budget;
         return stop ? std::optional<Error>(toldBefore) : std::nullopt;
@@ -2442,8 +2444,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // MG-4858: a refused limit that another program stored since the gate: nothing was started, so the attempt is taken back and
             // the song stays to be sent. The log says so first (MG-4833: its start line counts as a start until then). When the log or the
             // folder can't be changed, the song keeps a refused attempt (below).
-            if (!out.response.ok && !out.reachedModel.value_or(true) && refusedLimitCode(out.response.failure.code)) {
-                const Error limit{out.response.failure.code, out.response.failure.message};
+            // MG-5323: the same for a booked song that would go beside others while nobody can tell what a song uses; the halt is set already.
+            if (!out.response.ok && !out.reachedModel.value_or(true) && (refusedLimitCode(out.response.failure.code) || !booked.back.empty())) {
+                const Error limit{booked.back.empty() ? out.response.failure.code : booked.back, out.response.failure.message};
                 std::lock_guard<std::mutex> lock(m);
                 std::error_code ec;
                 if (appendEvent(run, now(), "end", cell->number, attempt, "pending", limit.code) && (fs::remove_all(dir, ec), !ec) && !fs::exists(dir, ec) && !ec) {
@@ -3074,7 +3077,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (lastSend == started) lastSend = sendBefore;
                 bool gateWords = haltMessage == gateMessage;
                 if (booked.end && halt.empty()) gateWords = stops(booked.end);
-                if (booked.tooLate || (booked.end && haltCode == booked.end->code)) {
+                if (booked.tooLate || !booked.back.empty() || (booked.end && haltCode == booked.end->code)) {
                     if (haltMessage.empty() || haltMessage.back() != '.') haltMessage += '.';
                     haltMessage += " Song " + std::to_string(cell->number) + " was not sent. Make it with Rerun, or with factory rerun --cell " +
                                    std::to_string(cell->number) + ".";
