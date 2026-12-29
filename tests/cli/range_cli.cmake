@@ -131,6 +131,17 @@ if(NOT _now STREQUAL _source)
     fail("range variants replaced a source of its list")
 endif()
 
+# MG-5064: a dry run says the same, reports 0 written and makes no file and no folder; it is refused where the run is.
+file(MAKE_DIRECTORY "${WORK}/dry")
+set(_dry range variants --list "${WORK}/sources.txt" --seeds 1 --ops C0,C1 --out "${WORK}/dry")
+studio(0 "\"rows\": *2.*\"written\": *0[^0-9]" ${_dry} --dry-run)
+file(GLOB_RECURSE _made LIST_DIRECTORIES true "${WORK}/dry/*")
+if(_made)
+    fail("range variants --dry-run wrote: ${_made}")
+endif()
+studio(0 "\"written\": *2[^0-9]" ${_dry})
+studio(7 "studio.output.exists" ${_dry} --dry-run)
+
 if(_failures)
     message(FATAL_ERROR "range_cli: ${_failures} failure(s)")
 endif()

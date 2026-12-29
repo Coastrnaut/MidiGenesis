@@ -67,26 +67,62 @@ bool inside(const fs::path& target, const fs::path& dir) {
     return true;
 }
 
-// Writes `files` under DIR/<sub>/: DIR must exist; a non-empty DIR/<sub> needs --overwrite (same-named files are
-// replaced, others left alone); never inside the project directory; nothing is written in a dry run.
-Result<Json> writeFiles(const Invocation& inv, const std::string& outDir, const std::string& sub, const fx::FileMap& files) {
+// Writes `files` under DIR/<sub>/ and then `beside` under DIR: DIR must exist; a non-empty DIR/<sub> or an existing file of
+// `beside` needs --overwrite (same-named files are replaced, others left alone); never inside the project directory; nothing
+// is written in a dry run. MG-5064: a file with the same content is left alone, a file that the command reads is never
+// replaced, and every refusal comes before the first write.
+Result<Json> writeFiles(Invocation& inv, const std::string& outDir, const std::string& sub, const fx::FileMap& files, const fx::FileMap& beside = {}) {
     std::error_code ec;
     const fs::path out = pathFromUtf8(outDir);
     if (!inv.projectDir.empty() && inside(out, pathFromUtf8(inv.projectDir)))
         return Result<Json>::fail("studio.output.inside_project", "fixtures are never written inside the project directory; choose a folder outside it");
     if (!fs::is_directory(out, ec)) return Result<Json>::fail("studio.io.output", "the --out folder does not exist; create it first");
     const fs::path target = out / sub;
-    if (fs::is_directory(target, ec) && !fs::is_empty(target, ec) && !inv.params["overwrite"].asBool())
-        return Result<Json>::fail("studio.output.exists", "the " + sub + " folder under --out already holds files and was not changed; pass --overwrite");
+    struct Pending {
+        fs::path path;
+        const std::string* bytes;
+        bool replaces;
+    };
+    std::vector<Pending> pending;
+    std::vector<std::string> replaced;
+    const auto plan = [&](const fs::path& dir, const fx::FileMap& set) {
+        for (const auto& [rel, bytes] : set) {
+            const fs::path p = dir / pathFromUtf8(rel);
+            const bool there = fs::exists(p, ec);
+            if (there) {
+                if (auto now = readBytes(pathToUtf8(p), "studio.io.output", "existing"); now.ok() && now.value() == bytes) continue;
+                replaced.push_back(pathToUtf8(p));
+            }
+            pending.push_back({p, &bytes, there});
+        }
+    };
+    plan(target, files);
+    plan(out, beside);
+    if (auto kept = inv.keepInputs(replaced); !kept.ok()) return Result<Json>(kept.error());
+    if (!inv.params["overwrite"].asBool()) {
+        for (const auto& [rel, bytes] : beside)
+            if (fs::exists(out / pathFromUtf8(rel), ec))  // MG-4755
+                return Result<Json>::fail("studio.output.exists", rel + " under --out already exists and was not changed; pass --overwrite");
+        if (fs::is_directory(target, ec) && !fs::is_empty(target, ec))
+            return Result<Json>::fail("studio.output.exists", "the " + sub + " folder under --out already holds files and was not changed; pass --overwrite");
+    }
     bool written = false;
     if (!inv.dryRun) {
         fs::create_directories(target, ec);
-        for (const auto& [rel, bytes] : files) {
-            const fs::path p = target / pathFromUtf8(rel);
-            fs::create_directories(p.parent_path(), ec);
-            std::ofstream f(p, std::ios::binary | std::ios::trunc);
-            f.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-            if (!f) return Result<Json>::fail("studio.io.output", "a fixture file could not be written; files written so far are left in place");
+        for (const auto& file : pending) {
+            bool ok = false;
+            if (file.replaces) {
+                auto st = writeTextAtomic(pathToUtf8(file.path), *file.bytes, false);
+                if (!st.ok() && st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);  // the file is in place
+                ok = st.ok() || st.error().code == "io.folder_flush";
+            } else {  // a new file replaces nothing; a set has up to 36,264, too many to flush each
+                fs::create_directories(file.path.parent_path(), ec);
+                std::ofstream f(file.path, std::ios::binary | std::ios::trunc);
+                f.write(file.bytes->data(), static_cast<std::streamsize>(file.bytes->size()));
+                f.close();
+                ok = static_cast<bool>(f);
+            }
+            if (!ok) return Result<Json>::fail("studio.io.output", pathToUtf8(file.path.filename()) + " could not be written; files written so far are left in place");
         }
         written = true;
     }
@@ -97,8 +133,8 @@ Result<Json> writeFiles(const Invocation& inv, const std::string& outDir, const 
 }
 
 // MG-925: reads the version 2 inputs under --root (repository-relative paths; the error names the path, never the
-// absolute location).
-Result<fx::V2Inputs> readV2Inputs(const std::string& root) {
+// absolute location). Each file is added to `reads`.
+Result<fx::V2Inputs> readV2Inputs(const std::string& root, std::vector<std::string>& reads) {
     fx::V2Inputs in;
     std::error_code ec;
     const fs::path base = pathFromUtf8(root);
@@ -110,6 +146,7 @@ Result<fx::V2Inputs> readV2Inputs(const std::string& root) {
         auto b = readBytes(pathToUtf8(e.path()), "studio.io.inputs", "version 1 fixture");
         if (!b.ok()) return Result<fx::V2Inputs>(b.error());
         in.v1Dev[pathToUtf8(e.path().filename())] = b.value();
+        reads.push_back(pathToUtf8(e.path()));
     }
     const std::pair<const char*, std::string*> shas[] = {{fx::kV2DefinitionsPath, &in.definitionsV2Sha256},
                                                          {fx::kV2Amendment1Path, &in.amendment1Sha256},
@@ -120,6 +157,7 @@ Result<fx::V2Inputs> readV2Inputs(const std::string& root) {
         std::ostringstream ss;
         ss << f.rdbuf();
         *out = sha256Hex(ss.str());
+        reads.push_back(pathToUtf8(base / pathFromUtf8(rel)));
     }
     return in;
 }
@@ -129,7 +167,7 @@ Result<Json> cmdGenerateV2(Invocation& inv) {
         return Result<Json>::fail("studio.usage.params", "version 2 has only the development set; use --split dev");
     if (inv.params["definitions"].isString())
         return Result<Json>::fail("studio.usage.params", "--definitions is version 1 only; version 2 reads its definitions under --root");
-    auto in = readV2Inputs(inv.params["root"].isString() ? inv.params["root"].asString() : std::string("."));
+    auto in = readV2Inputs(inv.params["root"].isString() ? inv.params["root"].asString() : std::string("."), inv.alsoReads);
     if (!in.ok()) return Result<Json>(in.error());
     auto gen = fx::generateV2(in.value());
     if (!gen.ok()) return Result<Json>::fail("studio.io.inputs", gen.error().message + "; nothing was written");
@@ -341,21 +379,13 @@ Result<Json> cmdWriteManifest(Invocation& inv) {
             return Result<Json>::fail("studio.validation.fixtures", files.error().message + "; nothing was written");
         return Result<Json>::fail("studio.internal", files.error().message + "; nothing was written");
     }
-    // the dev files go under DIR/dev/, the manifest next to them as DIR/manifest.json
-    std::error_code ec;
-    if (fs::exists(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", ec) && !inv.params["overwrite"].asBool())  // MG-4755
-        return Result<Json>::fail("studio.output.exists", "manifest.json under --out already exists and was not changed; pass --overwrite");
+    // the dev files go under DIR/dev/, the manifest next to them as DIR/manifest.json, which may be the one read above
+    inv.alsoReads.push_back(pathToUtf8(pathFromUtf8(rootOf(inv)) / pathFromUtf8(fx::kV1FixturesDir) / "manifest.json"));
     fx::FileMap dev;
     for (const auto& [p, b] : files.value())
         if (p.rfind("dev/", 0) == 0) dev[p.substr(4)] = b;
-    auto written = writeFiles(inv, inv.params["out"].asString(), "dev", dev);
+    auto written = writeFiles(inv, inv.params["out"].asString(), "dev", dev, {{"manifest.json", files.value().at("manifest.json")}});
     if (!written.ok()) return written;
-    if (!inv.dryRun) {
-        const std::string& mb = files.value().at("manifest.json");
-        std::ofstream f(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", std::ios::binary | std::ios::trunc);
-        f.write(mb.data(), static_cast<std::streamsize>(mb.size()));
-        if (!f) return Result<Json>::fail("studio.io.output", "manifest.json could not be written; the dev files are left in place");
-    }
     Json out = written.value();
     out["files"] = Json(static_cast<std::int64_t>(files.value().size()));
     Json j = Json::object();
