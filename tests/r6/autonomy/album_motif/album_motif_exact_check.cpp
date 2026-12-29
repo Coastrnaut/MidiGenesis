@@ -125,6 +125,10 @@ MG_TEST_MAIN(album_motif_exact_check) {
     std::printf("expected count %.12f, sum of rates %.12f, band upper %zu\n", m.coverage.expectedCount, sum, m.coverage.bandUpperCount);
     CHECK(std::fabs(m.coverage.expectedCount - sum) <= 1e-12);
     CHECK(m.coverage.bandUpperCount == poissonBinomialUpper(rates, r->options.band));
+    // FR-005 without the product's function: with one song the count is 0 or 1, so the smallest c with P(X <= c) >= 0.95 is 0
+    // when the song's chance rate is at most 0.05, else 1.
+    CHECK(r->options.band == 0.95);
+    CHECK(m.coverage.bandUpperCount == (rates[0] <= 0.05 + 1e-12 ? 0u : 1u));
     const Json j = albumMotifMapJson(r.value());
     const Json& cov = j["motifs"].asArray()[0]["coverage"];
     CHECK(std::fabs(cov["expected_count"].asDouble() - sum) <= 1e-12);

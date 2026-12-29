@@ -86,6 +86,24 @@ private slots:
         QCOMPARE(old.result()["plan_saved_by"]["revision"].asString(), importRev);
         QCOMPARE(old.result()["plan_saved_by"].dump(), s1.dump());
 
+        // Two later versions that keep the plan (a licence declaration changes neither plan nor notes): the head's plan was
+        // carried forward, and the search goes back over both to the version that saved it.
+        for (const char* name : {"Made-up study 1", "Made-up study 2"}) {
+            const auto listed = mg::Json::parse(ws({"reference", dir, "--json"}).out);
+            QVERIFY(listed.ok());
+            auto kept = ws({"reference", dir, "--add", "--base", listed.value()["token"].asString(), "--reference", name, "--licence", "CC-BY-4.0",
+                            "--declared-by", "Test Person", "--url", "https://example.org/licence", "--date", "2026-01-02", "--json"});
+            QVERIFY2(kept.code == 0, kept.out.c_str());
+        }
+        auto later = ws({"studio", "reproduce", "--project", dir, "--json"});
+        QVERIFY2(later.code == 0, later.out.c_str());
+        const mg::Json s3 = later.result()["plan_saved_by"];
+        QVERIFY(later.result()["revision"].asString() != applyRev);
+        QCOMPARE(s3["revision"].asString(), applyRev);
+        QCOMPARE(s3["sequence"].asInt(), s2["sequence"].asInt());
+        QCOMPARE(s3["carried_forward"].asBool(), true);
+        QCOMPARE(s3["complete"].asBool(), true);
+
         // A plan file: no saving decision.
         auto file = ws({"studio", "reproduce", "--mgl", song("main-02"), "--seed", kSeed, "--json"});
         QVERIFY2(file.code == 0, file.out.c_str());
