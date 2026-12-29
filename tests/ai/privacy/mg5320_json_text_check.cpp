@@ -177,11 +177,13 @@ void rows() {
              {R"("\\nas01\\")", R"("[path]\\")", "Greta"},
              {R"("Bearer\nqqqqqqqqqqqqqqqq")", R"("[secret]")", "Greta"},
              {R"("Bearer\u000Aqqqqqqqqqqqqqqqq")", R"("[secret]")", "Greta"},
+             {R"("Bearer\fqqqqqqqqqqqqqqqq")", R"("[secret]")", "Greta"},
              {R"("x \bearer qqqqqqqqqqqqqqqq y")", R"("x [secret] y")", "Greta"},
              {R"("x\\bearer qqqqqqqqqqqqqqqq y")", R"("x[secret] y")", "Greta"},
              {R"("{\"password\": \"quiet-quint\"}")", R"("{\"password\": \"[secret]\"}")", "Greta"},
              {R"("{\"password\": \"quiet-quint")", R"("{\"password\": \"[secret]\"")", "Greta"},
              {R"("{\"password\": \"quiet\\\"quint\\\\\", \"b\": 1}")", R"("{\"password\": \"[secret]\", \"b\": 1}")", "Greta"},
+             {R"("x\\\"password\": \"quiet-quint\"")", R"("x\\\"password\": \"[secret]\"")", "Greta"},
              {R"("{\"title\": \"quiet-quint\"}")", R"("{\"title\": \"quiet-quint\"}")", "Greta"},
          }) {
         const std::string out = masked(r.text, r.person);
