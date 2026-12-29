@@ -27,6 +27,10 @@ struct FactoryCliRouteFacts {
     NetworkCheck offline;
     // MG-4574 test seam: arguments added to the command line of a send through the fake program only (never the product route).
     std::vector<std::string> testExtraArgs;
+    // MG-4698 test seam: the job step of the send for this cell number (0 none) fails, in mode testJobFailMode (1 while the
+    // program runs, 2 after it ended by itself). The fake program only (never the product route).
+    int testJobFailCell = 0;
+    int testJobFailMode = 0;
     // MG-4462: the login's stored usage hold (CliStudioRoute::storedUsageHold), asked by the runner before each song and again right
     // before the program starts, after the program check (MG-4116) and the Offline look. Unset: no hold (tests of other rules).
     std::function<std::optional<mg::Error>()> usageHold;

@@ -244,7 +244,8 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     QElapsedTimer total;
     total.start();
     p.start();
-    tree.started();
+    if (cfg.testJobFail == 2 && p.waitForStarted(30000)) (void)p.waitForFinished(5000);  // MG-4698 test seam: it ends by itself first
+    const bool joined = tree.started(cfg.testJobFail != 0);
     if (!p.waitForStarted(30000)) {
         r.end = CliRunEnd::StartFailed;
         r.failure = makeFailure(FailureKind::Unsupported, "cli.start_failed", "the CLI program could not be started");
@@ -265,6 +266,18 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         r.elapsedMs = total.elapsed();
         r.stdoutSha256 = sha256Hex(QByteArray());
         return r;
+    }
+    if (!joined && p.state() != QProcess::NotRunning && !p.waitForFinished(0)) {
+        // MG-4698: nothing could end the program and what it starts later, so it must not get the request. A program that has
+        // already ended by itself is no job fault: its own result is read below (a look without waiting).
+        p.kill();  // own child only
+        const bool gone = p.waitForFinished(5000);
+        r.started = false;  // nothing was written to it: the model was not reached
+        r.elapsedMs = total.elapsed();
+        return refused(std::move(r), FailureKind::Unsupported, "cli.job_object",
+                       std::string("the program could not be put into a job that can end it, so it was ended before the request was "
+                                   "written; nothing was sent") +
+                           (gone ? "" : " (the program could not be ended)"));
     }
     p.write(stdinText.data(), static_cast<qint64>(stdinText.size()));
     p.closeWriteChannel();

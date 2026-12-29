@@ -41,23 +41,27 @@ public:
     ChildTree(const ChildTree&) = delete;
     ChildTree& operator=(const ChildTree&) = delete;
 
-    void started() {
-        if (!on_ || p_.processId() <= 0) return;
+    // False only on Windows, when the program runs outside the job, so end() can't end what it starts (MG-4698). testFail: a
+    // test's failed job step.
+    bool started([[maybe_unused]] bool testFail = false) {
+        if (!on_ || p_.processId() <= 0) return true;
 #ifdef _WIN32
         // Processes that the child starts later join the job, too; one that it starts before this wouldn't.
         job_ = CreateJobObjectW(nullptr, nullptr);
         HANDLE proc = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, static_cast<DWORD>(p_.processId()));
         JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
         limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-        if (job_ && (!proc || !SetInformationJobObject(job_, JobObjectExtendedLimitInformation, &limits, sizeof limits) ||
+        if (job_ && (testFail || !proc || !SetInformationJobObject(job_, JobObjectExtendedLimitInformation, &limits, sizeof limits) ||
                      !AssignProcessToJobObject(job_, proc))) {
             CloseHandle(job_);
             job_ = nullptr;
         }
         if (proc) CloseHandle(proc);
+        return job_ != nullptr;
 #else
         pid_ = p_.processId();
         (void)platform::StopKey::holdGroup(pid_);
+        return true;
 #endif
     }
     void end() {  // the child and everything it started

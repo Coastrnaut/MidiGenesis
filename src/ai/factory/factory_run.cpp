@@ -417,6 +417,10 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
     // MG-4562: the run was told to stop between the booking of this song and its start; the reason to stop is the run's, not this song's.
     if (f.code == kRunStoppingCode) return {"run_stopping", "refused", "", "nothing was sent; read why the run stopped, " + again};
+    // MG-4698: the program was ended before the request; the run pauses and the cells not sent wait. The next song would
+    // meet the same computer, so nothing more is tried until the person starts the run again.
+    if (f.code == "cli.job_object")
+        return {"job_object", "refused", "pause", "nothing was sent: this computer could not put Claude Code into a job that can end it; " + again};
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
         return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
@@ -2635,6 +2639,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (code == "identity.write_failed") {  // MG-1228: nothing started; every later song would be refused the same way
                     halt = "stopped"; haltCode = "factory.call_log_unwritable";
                     haltMessage = at + "; the run stops" + stays;  // the message itself says that nothing was sent
+                } else if (code == "cli.job_object") {  // MG-4698: ended before the request; the others wait
+                    halt = "paused"; haltCode = "factory.job_object";
+                    haltMessage = at + "; the run pauses; start it again to go on with the songs that were not sent" + stays;
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;
