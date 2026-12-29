@@ -275,6 +275,7 @@ void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
     connect(&answer, &QTimer::timeout, &panel, [&] {
         auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
         if (!box || !box->isVisible()) return;
+        answer.stop();  // once for each question: on macOS Escape animates the button (100 ms), and each new Escape starts that again
         ++asked;
         question = box->text();
         keepIsDefault = box->defaultButton() && box->defaultButton()->text() == "Keep the key";
@@ -285,8 +286,8 @@ void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
         else if (way == Close) box->close();
         else QTest::keyClick(box, way == Esc ? Qt::Key_Escape : Qt::Key_Enter);
     });
-    answer.start(20);
     const auto pressDelete = [&] {
+        answer.start(20);
         panel.activateWindow();  // the question took the focus
         QVERIFY(QTest::qWaitForWindowActive(&panel));
         panel.table()->selectRow(rowOf(panel.table(), "k1"));
