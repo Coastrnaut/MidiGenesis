@@ -385,8 +385,10 @@ bool plantOlderSong(const QString& song) {  // the committed cross-version archi
     return QDir().mkpath(song) && QFile::copy(QString::fromStdString(a->backupDirectory) + "/backup.sqlite", songFileOf(song)) &&
            QFile::setPermissions(songFileOf(song), QFile::ReadOwner | QFile::WriteOwner);
 }
-QString row20a(const QString& folder) {
-    return QStringLiteral("This answer may already be in a song that the studio can't read right now (%1), so it can't be applied.")
+QString row20a(const QString& folder) {  // with the reader's advice for an older or newer song (words-5284.md, for the owner's yes)
+    return QStringLiteral("This answer may already be in a song that the studio can't read right now (%1), so it can't be applied. You can show, copy, "
+                          "save or delete it. Nothing was changed. Close other programs that may be using the song, or connect its drive, and open "
+                          "this window again. If the song was made by an older or newer MidiGenesis, open it once in the studio.")
         .arg(QDir::toNativeSeparators(folder));
 }
 QString row20b(const QString& folder) {
@@ -462,6 +464,27 @@ private slots:
         QVERIFY(!s.score().tracks.empty());
         QVERIFY(!panel->outcomes().empty() && panel->outcomes().back().kind == "applied");
         QCOMPARE(first->calls() + q->calls(), 1);
+    }
+
+    // "Prepare again" (reader's last look, section 5): a brought-back Create whose song changed after the opening is refused with
+    // words that don't send the person to pay again; the answer stays, unused, and the next opening offers it again.
+    void createBroughtBackStaleNoPrepareAgain() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s(false);
+        QCOMPARE(sendThenStop(s, api, requestFor(s, v::Verb::Create, Composition{}), fixture("replies/create_valid.txt")), std::string("api-call-1"));
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY(personEdits(s));
+        QVERIFY(!panel->applyResult());
+        QVERIFY2(panel->statusText().contains(QStringLiteral("The song changed after the preview, so nothing was written. Open the song again to get this answer back.")) &&
+                     !panel->statusText().contains(QStringLiteral("prepare again")),
+                 qPrintable(panel->statusText()));
+        const auto replies = recordDir(api, s) / "replies";
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !anyTaken(replies));
+        QVERIFY(reopen(s, api, q)->answerBox()->hasAnswer());
+        QCOMPARE(q->calls(), 0);
     }
 
     // A brought-back Section edit is applied to the same occurrence, lanes and ticks, under the same locks, as the same answer that
@@ -869,6 +892,46 @@ private slots:
                      win.statusText().contains(QDir::toNativeSeparators(QString::fromStdWString(replies.wstring()))),
                  qPrintable(win.statusText()));
         QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !anyTaken(replies));
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // Row 9 (reader's last look, section 5): answers of two new songs lie in two folders, so the window names the first one's folder
+    // and never says that all are in it.
+    void newSongSeveralFirstFolderNamed() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        const std::string first = newSongAnswerLeft(d, api), second = newSongAnswerLeft(d, api);
+        QVERIFY(!first.empty() && !second.empty() && first != second);
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QVERIFY2(win.panel()->answerBox()->hasAnswer(), qPrintable(win.statusText()));
+        QVERIFY2(win.statusText().contains(QStringLiteral("2 earlier answers from the Claude API for new songs you didn't save weren't used. One is shown. "
+                                                          "The first is in ")) &&
+                     !win.statusText().contains(QStringLiteral("all are in")),
+                 qPrintable(win.statusText()));
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // Row 22 (reader's text): a new song's answers whose record of requests is missing are counted, in words that don't say they are
+    // all of new songs.
+    void newSongRecordMissingCounted() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        QVERIFY(std::filesystem::remove(pathOf(api) / "projects" / key / "calls.jsonl"));
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QVERIFY(!win.panel()->answerBox()->hasAnswer());
+        QVERIFY2(win.statusText().contains(QStringLiteral("1 earlier answers from the Claude API can't be offered here, because their record of requests is "
+                                                          "missing or damaged. They are in ")),
+                 qPrintable(win.statusText()));
         QCOMPARE(studio.p->calls(), 0);
         win.reject();
         w.close();

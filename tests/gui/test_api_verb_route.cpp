@@ -1275,7 +1275,8 @@ private slots:
                 w.statusBar()->clearMessage();
                 w.offerUnusedApiAnswers(id);
                 const QString said = w.statusBar()->currentMessage();
-                QVERIFY2(said.contains(count) && said.contains(QStringLiteral("The newest is shown")) && said.contains(folder), qPrintable(said));
+                // MG-5284: the best one is shown, and other songs' answers may lie in other folders (words-5284.md, for the owner's yes)
+                QVERIFY2(said.contains(count) && said.contains(QStringLiteral("One is shown. The first is in ")) && said.contains(folder), qPrintable(said));
             }
             QCOMPARE(panel.answerBox()->shownText(), QStringLiteral("newest answer"));
             QCOMPARE(panel.answerBox()->routeFile(), newest);
