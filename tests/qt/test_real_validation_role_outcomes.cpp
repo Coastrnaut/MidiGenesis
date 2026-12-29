@@ -48,6 +48,8 @@ private slots:
     void emptyCutIsTruncation();
     void contextStopIsNotTruncation();
     void offlineByDesignRule();
+    void refusedAndEmptyAnswersAreAnnounced_data();
+    void refusedAndEmptyAnswersAreAnnounced();
 
 private:
     QTemporaryDir dir_;
@@ -209,6 +211,39 @@ void TestRealValidationRoleOutcomes::offlineByDesignRule() {
     QVERIFY(!mgrv::allRolesModelWritten({lead, outcome("music_theorist", "offline", 1, true)}));       // truncated/refused/empty fallback
     QVERIFY(!mgrv::allRolesModelWritten({outcome("lead_composer", "mock", 1, false), reviser}));        // mocks never count
     QCOMPARE(mgrv::offlineByDesignRoles(), std::vector<std::string>{"revision_specialist"});
+}
+
+// MG-3475 SC-002: a refused and an empty answer (the truncated ones are above) each make the flag false, with the role and the
+// reason. One role more falls back than in the clean run, and it is named with this reason.
+void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced_data() {
+    QTest::addColumn<QString>("script");
+    QTest::addColumn<QString>("code");
+    QTest::newRow("refused") << "role_refused" << "refusal";
+    QTest::newRow("empty") << "role_empty" << "invalid_answer";
+}
+void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced() {
+    QFETCH(QString, script);
+    QFETCH(QString, code);
+    QCOMPARE(run(claude(script, script)), 0);
+    const Json r = result(script);
+    const auto withCode = [&](const Json& of) {
+        std::vector<std::string> roles;
+        for (const auto& o : of["generation"]["role_outcomes"].asArray())
+            if (o["fallback"].asBool() && o["fallback_reason_code"].asString() == code.toStdString()) roles.push_back(o["role"].asString());
+        return roles;
+    };
+    const std::vector<std::string> roles = withCode(r);
+    QCOMPARE(roles.size(), withCode(clean_).size() + 1);
+    QCOMPARE(r["generation"]["roles_fallback"].asInt(), clean_["generation"]["roles_fallback"].asInt() + 1);
+    QCOMPARE(r["generation"]["roles_truncated"].asInt(), std::int64_t(0));
+    checkAnnounced(r);
+    const std::string summary = r["generation"]["role_summary"]["text"].asString();
+    for (const auto& role : roles) {
+        QVERIFY2(summary.find(orch::shortRoleName(role) + ": " + code.toStdString() + ", fallback used") != std::string::npos, summary.c_str());
+        int named = 0;
+        for (const auto& w : r["warnings"].asArray()) named += w.asString().rfind("offline fallback (announced): role " + role + ": ", 0) == 0 ? 1 : 0;
+        QVERIFY2(named >= 1, role.c_str());
+    }
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_role_outcomes, TestRealValidationRoleOutcomes)

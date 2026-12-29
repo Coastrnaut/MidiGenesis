@@ -6,11 +6,13 @@
 #include <QAction>
 #include <QCheckBox>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -19,6 +21,7 @@
 #include "mainwindow.h"
 
 #include "midigenesis/export/export_assistant.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 
 using namespace mg;
@@ -52,6 +55,20 @@ Composition song() {
     }
     return c;
 }
+// The song with two overlapping notes of one key in its first part.
+Composition overlapping() {
+    Composition c = song();
+    c.tracks[0].notes[1].pitch = c.tracks[0].notes[0].pitch;
+    c.tracks[0].notes[0].duration = 700;
+    return c;
+}
+// The program's own oscillators, with the name of a SoundFont: nothing of a SoundFont is loaded.
+class NamedSoundFont : public exporter::OscillatorBackend {
+public:
+    std::optional<exporter::SoundFontUse> soundFont() const override {
+        return exporter::SoundFontUse{"made-up.sf2", std::string(64, 'a'), "made-up licence", "2.01"};
+    }
+};
 QByteArray read(const QString& p) {
     QFile f(p);
     return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("<missing>");
@@ -277,6 +294,87 @@ private slots:
         QVERIFY(defects.isEmpty());
         QCOMPARE(dlg->findChild<QPushButton*>("exportRun")->text().remove('&'), QString("Export"));
         dlg->close();
+    }
+
+    void statusShowsTheExportReport() {  // MG-1517 FR-003
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        auto* dlg = w.exportAssistant();
+        dlg->setConfirmReplace([](const std::vector<std::string>&) { return true; });
+        const auto status = [dlg] { return dlg->findChild<QLabel*>("exportStatus")->text(); };
+        // A song that the file can hold as it is: no report.
+        w.document()->setComposition(song(), "test");
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        QVERIFY(dlg->run().ok());
+        QVERIFY2(status().startsWith("Exported ") && !status().contains("export_report:") && !status().contains("midi_rewritten:"), qPrintable(status()));
+        // Two notes of one key that overlap: the first is made shorter in the file, and the person is told.
+        w.document()->setComposition(overlapping(), "test");
+        dlg->prepare();
+        const auto r = dlg->run();
+        QVERIFY(r.ok());
+        QStringList lines;
+        for (const auto& line : exporter::midiExportReportText(r.value().songFile, r.value().midiReport)) lines << QString::fromStdString(line);
+        QCOMPARE(int(lines.size()), 3);
+        QCOMPARE(lines.front(), QString("export_report: Guided.mid items=1"));
+        QVERIFY(lines[1].startsWith("midi_rewritten: "));
+        QCOMPARE(lines[2], QString("export_drop: same_pitch_overlap=1"));
+        QVERIFY2(status().startsWith("Exported ") && status().endsWith(QLatin1Char('\n') + lines.join(QLatin1Char('\n'))), qPrintable(status()));
+    }
+
+    void soundFontRecordsAreInTheList() {  // MG-3701 FR-006
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        w.document()->setComposition(song(), "test");
+        const NamedSoundFont backend;
+        ExportAssistantDialog dlg(w.document(), [&backend] { return &backend; }, [&d] { return d.filePath("assistant.ini"); });
+        dlg.setConfirmReplace([](const std::vector<std::string>&) { return true; });
+        dlg.setFolder(out.path());
+        dlg.prepare();
+        const auto listed = [&dlg] {
+            QStringList files;
+            const auto* list = dlg.findChild<QListWidget*>("exportPlan");
+            for (int i = 0; i < list->count(); ++i) files << list->item(i)->text();
+            files.sort();
+            return files;
+        };
+        QVERIFY(listed().filter(".soundfont.json").isEmpty());  // no sound is written yet, so no record either
+        dlg.findChild<QCheckBox*>("exportAudioPreviews")->setChecked(true);
+        QCOMPARE(int(listed().filter(".wav.soundfont.json").size()), 4);  // one beside the song's preview and each part's
+        const QStringList shown = listed();
+        const auto r = dlg.run();
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());  // not refused as changed
+        QVERIFY2(r.value().audioError.empty(), r.value().audioError.c_str());
+        QStringList written;
+        const QDir folder(out.filePath("Guided"));
+        for (QDirIterator it(folder.path(), QDir::Files, QDirIterator::Subdirectories); it.hasNext();) written << folder.relativeFilePath(it.next());
+        written.sort();
+        QCOMPARE(written, shown);
+    }
+
+    void bundleMessageNamesTheThreeCounts() {  // MG-1530 FR-008
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Composition c = overlapping();
+        c.tracks[1].notes[1].pitch = c.tracks[1].notes[0].pitch;  // a second overlap, on another part
+        c.tracks[1].notes[0].duration = 700;
+        c.key = KeySignature{2, "dorian"};  // a key that a MIDI file can't name
+        w.document()->setComposition(c, "test");
+        exporter::BundleOptions bo;
+        bo.renderAudio = false;
+        QVERIFY2(w.exportBundleTo(d.path(), "counted", bo).ok(), qPrintable(w.statusBar()->currentMessage()));
+        // Counted by hand from the file the message speaks of.
+        const auto report = Json::parse(read(d.filePath("counted/export_report.json")).toStdString());
+        QVERIFY(report.ok());
+        int midi = 0, score = 0, keys = 0;
+        for (const auto& item : report.value()["items"].asArray()) {
+            if (item["kind"].asString() == "key_change") ++keys;
+            else if (item["target"].asString() == "score.musicxml") ++score;
+            else ++midi;
+        }
+        QVERIFY2(midi >= 2 && keys >= 1, qPrintable(QString("midi %1, key names %2").arg(midi).arg(keys)));
+        const QString said = w.statusBar()->currentMessage();
+        QVERIFY2(said.contains(QString("(MIDI losses %1, MusicXML losses %2, key name changes %3)").arg(midi).arg(score).arg(keys)), qPrintable(said));
     }
 };
 

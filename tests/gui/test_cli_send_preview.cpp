@@ -28,6 +28,7 @@
 #include "cli_send_preview.h"
 #include "cli_verb_transport.h"
 #include "connection_status_indicator.h"
+#include "midigenesis/ai/send_rights.h"
 #include "window_thread.h"
 
 using namespace mg;
@@ -811,6 +812,42 @@ private slots:
         plain.store = std::make_shared<MemoryStore>();
         AiSettingsPage without(plain);
         QVERIFY(!without.cliPanel());
+    }
+    // MG-3449 FR-006, SC-001: a request with imported notes and no Yes of its own is refused before the send window opens:
+    // nothing is started and no Yes is recorded. The Yes for this very text opens the window.
+    void importedNotesNeedTheirOwnYes() {
+        QTemporaryDir tmp;
+        std::shared_ptr<CliStudioRoute> route = openCounted(tmp, true);
+        QVERIFY(route);
+        int windows = 0;
+        CliRouteVerbTransport transport(route, tmp.filePath("data"), [&windows](CliSendPreviewDialog&) {
+            ++windows;
+            return std::optional<CliSendOutcome>();  // closed before Send
+        });
+        transport.setProject("proj-1", tmp.filePath("project"));
+        const QString records = QDir(tmp.filePath("project")).filePath(QString::fromLatin1(mg::ai::sendrights::kFileName));
+        const qsizetype before = startsIn(tmp).size();
+        mg::ai::verbs::VerbRequest request = askRequest();
+        request.textSha256 = "made-up hash of this text";
+        request.material = {"smf-import", "made-up hash of the song"};
+        VerbSendResult r = transport.send(request);
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failureCode, std::string("send.rights_unconfirmed"));
+        request.rights.emplace();
+        request.rights->requestTextSha256 = "made-up hash of another text";
+        request.rights->at = 1;
+        r = transport.send(request);
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failureCode, std::string("send.rights_unconfirmed"));
+        QCOMPARE(windows, 0);
+        QCOMPARE(startsIn(tmp).size(), before);
+        QVERIFY(!QFile::exists(records));
+        request.rights->requestTextSha256 = request.textSha256;
+        r = transport.send(request);
+        QVERIFY2(r.cancelled, r.failureText.c_str());
+        QCOMPARE(windows, 1);
+        QCOMPARE(linesOf(records).size(), 1);
+        QCOMPARE(route->programStarts(), 0);
     }
 };
 
