@@ -26,6 +26,8 @@
 #include "stalled_stream.h"
 #include "studio_core.h"
 #include "studio_request_read.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 #define CHECK_MSG(x, msg) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s [%s] (%s:%d)\n", #x, std::string(msg).c_str(), __FILE__, __LINE__); return 1; } } while (0)
@@ -418,7 +420,42 @@ int modeDryRun(const std::string& song, const fs::path& scratch) {
     return 0;
 }
 
+// MG-4917: which options count as read. `range gate --append FILE --out FILE` adds to FILE and stays allowed.
+int keepInputsRule(const fs::path& scratch) {
+    const auto at = [&](const char* name) { return (scratch / name).string(); };
+    for (const char* name : {"keep_a.json", "keep_b.json", "keep_c.json", "keep_d.json", "keep_e,f.json"}) std::ofstream(scratch / name) << "{}";
+    mg::ws::MemoryWorkspaceStore store;
+    auto svc = mg::ws::WorkspaceService::create(store, "keep");
+    CHECK(svc.ok());
+    const auto code = [&](const std::vector<std::pair<std::string, std::string>>& options, const std::string& output) {
+        Json params = Json::object();
+        for (const auto& [k, v] : options) params[k] = v;
+        st::Invocation inv(svc.value(), params);
+        const auto kept = inv.keepInputs({output});
+        return kept.ok() ? std::string() : kept.error().code;
+    };
+    const std::string a = at("keep_a.json"), b = at("keep_b.json"), refused = "studio.usage.output_is_input";
+    CHECK(code({{"append", a}, {"out", a}}, a).empty());
+    CHECK(code({{"profile_file", b}, {"out", a}}, a).empty());
+    CHECK(code({{"profile_file", a}, {"out", a}}, a) == refused);
+    CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", b}}, b) == refused);
+    CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", a}}, a) == refused);
+    CHECK(code({{"scored", "funk=" + a}, {"out", a}}, a) == refused);
+    const std::string c = at("keep_c.json"), d = at("keep_d.json");
+    for (const auto& file : {a, b, c, d}) {  // every file of a longer list, with and without a name
+        CHECK(code({{"set", "funk200=" + a + "," + b + "," + c + "," + d}, {"out", file}}, file) == refused);
+        CHECK(code({{"files", a + "," + b + "," + c + "," + d}, {"out", file}}, file) == refused);
+    }
+    CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", c}}, c).empty());
+    const std::string odd = at("keep_e,f.json");  // a name that holds a comma
+    CHECK(code({{"set", "funk200=" + a + "," + odd}, {"out", odd}}, odd) == refused);
+    CHECK(code({{"coverage", a}, {"out", a}}, a) == refused);  // range gate reads --coverage; metrics batch says that it writes it
+    CHECK(code({{"out", at("keep_new.json")}}, at("keep_new.json")).empty());
+    return 0;
+}
+
 int modeCoreHost(const std::string& song, const fs::path& scratch) {
+    if (keepInputsRule(scratch) != 0) return 1;
     const st::Host host = memoryHost();  // no project opener: the Qt-free host
     auto p = runStudio({"studio", "info", "--project", (scratch / "proj").string(), "--json"}, host);
     CHECK(p.code == 7 && p.env["error"]["code"].asString() == "studio.host.no_persistent_store");

@@ -212,7 +212,17 @@ int syntheticUserKind(std::string_view line) {
 bool cliSyntheticUserLine(std::string_view line) { return syntheticUserKind(line) == 1; }
 bool cliRefusalRetryLine(std::string_view line) { return syntheticUserKind(line) == 2; }
 
-CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock) {
+CliLimit cliLimitOfReply(std::string_view stream) {
+    const CliStreamRecord first = parseCliStream(stream, CliExpectations{}, false);
+    if (!first.isError && first.resultSubtype.rfind("error", 0) != 0) return {};
+    CliExpectations offered;
+    offered.allowedTools = first.initTools;
+    offered.allowedMcpServers = first.mcpServers;
+    return parseCliStream(stream, offered, false).limit;
+}
+
+// Judges the lines that can be read. malformedLine: the first line that is no JSON object, or 0.
+static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpectations& expect, bool mock, int& malformedLine) {
     CliStreamRecord rec;
     rec.mock = mock;
     StructuredResponse& resp = rec.response;
@@ -225,11 +235,7 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
         resp.failure = makeFailure(kind, std::move(code), std::move(message));
         return rec;
     };
-    if (stream.size() > kCliMaxStreamBytes)
-        return fail(FailureKind::MalformedResponse, "cli.malformed", "the CLI output is larger than 64 MiB");
-
     // Pass 1: read every line; collect facts. Only the first malformed line number is kept (never its text).
-    int malformedLine = 0;
     bool assistantBeforeInit = false;
     std::string modelSwapSeen;
     std::string lastAssistantText;
@@ -383,16 +389,17 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     if (!usageSet && assistantSum.reported) resp.usage = assistantSum;
 
     // Precedence (FR-013).
-    if (malformedLine > 0)
-        return fail(FailureKind::MalformedResponse, "cli.malformed",
-                    "the CLI output line " + std::to_string(malformedLine) + " is not a JSON object");
     auto voidCell = [&](const char* rule, const std::string& what) {
         rec.voidRule = rule;
         return fail(FailureKind::PolicyRefused, "cli.isolation_void", std::string("the cell is void (rule ") + rule + "): " + what);
     };
     if (!rec.sawInit || assistantBeforeInit) {
-        if (rec.lines == 0) return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI wrote nothing; the outcome is unknown");
-        return voidCell("no_init", "no init event before the first assistant message");
+        if (rec.lines == 0) {
+            rec.errorKey = cliErrorKey("the cli wrote nothing");  // MG-5006 FR-011
+            return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI wrote nothing; the outcome is unknown");
+        }
+        return voidCell("no_init", malformedLine > 0 ? "the line that names the session and its login could not be read"
+                                                     : "no init event before the first assistant message");
     }
     for (const auto& t : rec.initTools)
         if (!contains(expect.allowedTools, t)) return voidCell("tools", "the session offered a tool outside the cell's tool set");
@@ -415,8 +422,10 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                 return fail(FailureKind::PolicyRefused, "cli.model_swap", "the CLI served more than one model in one cell");
     }
 
-    if (!rec.sawResult)
+    if (!rec.sawResult) {
+        rec.errorKey = cliErrorKey("the cli output ended without a result event");  // MG-5006 FR-011
         return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI output ended without a result event; the outcome is unknown");
+    }
 
     const std::string resultText = result["result"].asString();
     if (rec.resultSubtype == "error_max_turns")
@@ -448,8 +457,13 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
             resp.failure.retryable = false;
             return rec;
         }
-        if (rec.resultSubtype == "error_during_execution")
+        if (rec.resultSubtype == "error_during_execution") {
+            std::string said = "execution_error " + words;  // MG-5006 FR-011: the same error twice in a row stops a batch
+            if (result["errors"].isArray())
+                for (const auto& e : result["errors"].asArray()) said += " " + e.asString();
+            rec.errorKey = cliErrorKey(said);
             return fail(FailureKind::ServerError, "cli.execution_error", "the CLI reported an error during execution");
+        }
         if (cliServerThrottle(words)) {
             fail(FailureKind::RateLimited, "cli.rate_limited", "the server is limiting requests for now; the login's own limit was not reached");
             resp.failure.retryable = false;  // nothing is sent again by itself
@@ -474,6 +488,7 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
         // MG-4369 (research ruling 262): an error class we do not know, without an HTTP status, is neither a network fault
         // nor a server error by a guess: the outcome is unknown, and nothing marks it for a repeat.
         if (!rec.otherErrorClass.empty() && !errorStatusSeen) {
+            rec.unknownErrorClass = rec.otherErrorClass;
             fail(FailureKind::MalformedResponse, "cli.uncertain",
                  "the CLI ended with an error of a kind not known here ('" + rec.otherErrorClass + "'); the outcome is unknown");
             resp.failure.retryable = false;
@@ -500,6 +515,34 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
         resp.failure.retryable = false;
         resp.usage = kept;
     }
+    return rec;
+}
+
+CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock) {
+    int malformedLine = 0;
+    const bool tooLarge = stream.size() > kCliMaxStreamBytes;
+    CliStreamRecord rec = judgeReadableLines(tooLarge ? stream.substr(0, stream.rfind('\n', kCliMaxStreamBytes - 1) + 1) : stream, expect, mock, malformedLine);
+    if (malformedLine == 0 && !tooLarge) return rec;
+    const std::string where = tooLarge ? std::string("is larger than 64 MiB") : "line " + std::to_string(malformedLine) + " is not a JSON object";
+    StructuredResponse& resp = rec.response;
+    // MG-5006: a stray line never hides an API key, an open session, another model, a limit or an ended login that the other
+    // lines show. Over every milder ending the unreadable line wins, as before.
+    const std::string code = resp.failure.code;
+    const bool milder = resp.ok || (code == "cli.uncertain" && rec.unknownErrorClass.empty()) || code == "cli.error_result" ||
+                        code == "cli.execution_error" || code == "cli.max_turns" || code == "cli.empty_reply";
+    if (!milder) {
+        resp.failure.message += "; also, the CLI output " + where;
+        return rec;
+    }
+    resp.ok = false;
+    resp.text.clear();
+    resp.toolCalls.clear();
+    resp.stopReasonRaw.clear();
+    resp.stopReason = StructuredResponse{}.stopReason;
+    rec.stopReasonInferred = false;
+    // MG-5006: the same key whatever the line's number, so that the second such song in a row stops a batch.
+    rec.errorKey = cliErrorKey(tooLarge ? "the cli output is too large" : "the cli output has a line that is not a json object");
+    resp.failure = makeFailure(FailureKind::MalformedResponse, "cli.malformed", "the CLI output " + where);
     return rec;
 }
 
@@ -560,6 +603,7 @@ Json cliSafetyStopJson(const CliStreamRecord& rec) {
 Json streamRecordJson(const CliStreamRecord& rec) {
     Json j = streamFactsJson(rec);
     if (!rec.errorKey.empty()) j["error_key"] = Json(rec.errorKey);
+    if (!rec.unknownErrorClass.empty()) j["unknown_error_class"] = Json(rec.unknownErrorClass);  // MG-5006
     if (!rec.limit.kind.empty()) j["limit"] = cliLimitJson(rec.limit);  // MG-4047: only then, other records keep their bytes
     if (rec.refusalRetries > 0) j["refusal_retries"] = Json(static_cast<std::int64_t>(rec.refusalRetries));  // MG-4119
     if (rec.safetyStop || rec.refusalRetries > 0) j["safety_stop"] = cliSafetyStopJson(rec);
@@ -617,6 +661,7 @@ bool cliMarkNoResultBreak(CliStreamRecord& rec, int exitCode, bool endedByItself
     if (!endedByItself || exitCode == 0 || !rec.sawInit || rec.sawResult || rec.response.ok) return false;
     if (rec.response.failure.code != "cli.uncertain") return false;  // only the "ended without a result" outcome
     if (!rec.otherErrorClass.empty()) return false;  // research ruling 262: an error class not known here stays uncertain
+    rec.errorKey.clear();
     rec.network = CliNetworkFault{rec.modelTextSeen ? "text" : rec.modelUsageSeen ? "usage" : "nothing", "no_result"};
     rec.response.failure = makeFailure(FailureKind::Network, "cli.network", cliNetworkWords(*rec.network));
     rec.response.failure.retryable = false;

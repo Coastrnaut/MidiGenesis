@@ -232,10 +232,29 @@ std::string takeAs(const fs::path& run, std::int64_t now) {
 
 }  // namespace
 
+// MG-4858 with MG-4833: a start line counts as a sent song, except after a whole line which says that nothing was started.
+void takenBackStart(const fs::path& root) {
+    const fs::path run = root / "taken_back";
+    fs::create_directories(run / "cells");
+    const std::string start = "2027-01-15T08:00:00Z\tstart\t3\t1\tsending\t\n", back = "2027-01-15T08:00:01Z\tend\t3\t1\tpending\tcli.usage.weekly_stop\n";
+    const auto last = [&](const std::string& log) {
+        std::ofstream(run / "events.log", std::ios::binary | std::ios::trunc) << log;
+        const AttemptsSeen seen = attemptsSeen(run, 3);
+        return seen.sure ? seen.last : -1;
+    };
+    check(last(start) == 1, "MG-4858: a start line alone counts as a sent song");
+    check(last(start + back) == 0, "MG-4858: taken back, the song was not sent");
+    check(last(start + back + start) == 1, "MG-4858: started again, it counts again");
+    check(last(start + back.substr(0, back.find("ding\t"))) == 1, "MG-4858: a line cut off inside the word takes nothing back");
+    check(last(start + "2027-01-15T08:00:01Z\tend\t3\t1\trefused\tcli.usage.weekly_stop\n") == 1, "MG-4858: every other end keeps the start");
+    check(last(start + "2027-01-15T08:00:01Z\tend\t4\t1\tpending\tcli.usage.five_hour_pause\n") == 1, "MG-4858: the line of another song takes nothing back");
+}
+
 MG_TEST_MAIN(factory_held_check) {
     const fs::path root = fs::temp_directory_path() / ("mg_factory_held_" + std::to_string(platform::currentProcessId()));
     fs::remove_all(root);
     fs::create_directories(root);
+    takenBackStart(root);
 
     for (const auto howLong : {500ms, 2000ms}) {
         const std::string ms = std::to_string(howLong.count());

@@ -6,6 +6,8 @@
 #  - check-definitions --root <repo> --self-test: exit 0, outcome pass;
 #  - a root without the inputs: 3 studio.io.inputs (all three commands); write-manifest without --out: 2 studio.usage.params;
 #  - MG-1022: --definitions FILE is required by all three (2 studio.usage.input_missing without it);
+#  - MG-5064: write-manifest never replaces the manifest that it reads (2 studio.usage.output_is_input, no file changed);
+#    into its own folder with nothing to change it is 0;
 #  - no result carries the scratch folder or repository path.
 # write-manifest's byte identity is proved in core.r7_theory_fixtures_check (it regenerates the test split).
 # Inputs: -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DREPO=<source root> -DWORK=<scratch dir>
@@ -90,6 +92,28 @@ expect_error("check-definitions missing inputs" check-definitions 3 studio.io.in
 expect_error("write-manifest missing inputs" write-manifest 3 studio.io.inputs --root "${WORK}/empty" --definitions "${DEFS}"
              --out "${WORK}/empty")
 expect_error("write-manifest without --out" write-manifest 2 studio.usage.params --root "${REPO}" --definitions "${DEFS}")
+# MG-5064: the manifest under --root says the same with one line end more, so it would be replaced; a dev file is changed
+# too, which would be written before it
+set(_own "${WORK}/own/tests/r6/theory/fixtures")
+file(COPY "${REPO}/tests/r6/theory/fixtures" DESTINATION "${WORK}/own/tests/r6/theory")
+run("${WS}" write-manifest _om _rcm --root "${WORK}/own" --definitions "${DEFS}" --out "${_own}" --overwrite)
+file(SHA256 "${_own}/manifest.json" _same)
+file(SHA256 "${REPO}/tests/r6/theory/fixtures/manifest.json" _committed)
+if(NOT _rcm EQUAL 0 OR NOT _same STREQUAL _committed)
+    fail("write-manifest in place with nothing to change: exit ${_rcm} ${_om}")
+endif()
+file(APPEND "${_own}/manifest.json" "\n")
+file(APPEND "${_own}/dev/${_mid}" "x")
+file(SHA256 "${_own}/manifest.json" _manifest)
+file(SHA256 "${_own}/dev/${_mid}" _changed)
+expect_error("write-manifest over the manifest it reads" write-manifest 2 studio.usage.output_is_input --root "${WORK}/own"
+             --definitions "${DEFS}" --out "${_own}" --overwrite)
+file(SHA256 "${_own}/manifest.json" _manifest_now)
+file(SHA256 "${_own}/dev/${_mid}" _changed_now)
+if(NOT _manifest STREQUAL _manifest_now OR NOT _changed STREQUAL _changed_now)
+    fail("the refused write-manifest changed a file")
+endif()
+
 foreach(_a check check-definitions)
     expect_error("${_a} without --definitions" ${_a} 2 studio.usage.input_missing --root "${REPO}")
 endforeach()

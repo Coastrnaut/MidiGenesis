@@ -195,6 +195,7 @@ R cmdPlant(Invocation& inv) {
         else if (f == ws::LegacyFormat::Midi) fmt = "midi";
         else return R::fail("studio.usage.out_format", "--out must end in .mgproj (lossless, the input of lab detect) or .mid");
     }
+    if (auto kept = inv.keepInputs({out, str(inv, "labels_out")}); !kept.ok()) return kept.error();  // MG-4917: both, before the first
     std::vector<gen::EngineSwap> swaps;
     auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()), "song", &swaps);
     if (!song) return song.error();

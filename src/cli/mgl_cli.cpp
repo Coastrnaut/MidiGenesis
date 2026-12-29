@@ -23,6 +23,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/plan_project_pair.h"
 #include "midigenesis/core/plan_size.h"
@@ -357,6 +358,36 @@ int writeText(const std::string& path, const std::string& text) {
     return 0;
 }
 
+// MG-4755: refuses, before anything is read or written, an output that is a file the command reads or its other output.
+int refuseClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs) {
+    const auto clash = outputClash(outputs, inputs);
+    if (clash.empty()) return 0;
+    std::cerr << "error: " << clash << "\n";
+    return code(CliExit::Usage);
+}
+
+// The .bak an existing project leaves when it is replaced; without a path when there will be none.
+NamedFile backupOf(const NamedFile& project) {
+    std::error_code ec;
+    if (project.path.empty() || !std::filesystem::exists(pathFromUtf8(project.path), ec)) return {};
+    return {"the backup of " + project.what, project.path + ".bak"};
+}
+
+// MG-4755, MG-4759: a project that is read and replaced is said, with the place of its earlier content.
+void sayReplacedInput(const std::string& what, const std::string& input, const std::string& inputWhat, const std::string& output) {
+    if (input.empty() || output.empty() || !isSameFile(pathFromUtf8(input), pathFromUtf8(output))) return;
+    std::cerr << "note: " << what << " replaced " << inputWhat << " " << output << "; its earlier content is in " << output << ".bak\n";
+}
+
+// Writes the files of one command together or not at all; the message names the file that failed and the state of all.
+int writeTogether(const std::vector<FileToWrite>& files, const std::function<void()>& whenInPlace = {}) {
+    const auto st = writeFilesTogether(files);
+    if (whenInPlace && filesInPlace(st)) whenInPlace();  // also when the disk did not confirm the last step
+    if (st) return 0;
+    std::cerr << "error: " << st.error().message << "\n";
+    return code(CliExit::Io);
+}
+
 // Canonical plan text, or canonical JSON when `json`; formatting failures are generation errors (6).
 std::optional<std::string> planText(const mgl::Document& d, bool json, const std::string& label, int& exitCode) {
     if (json && d.privateText) {  // MG-4340
@@ -602,7 +633,7 @@ int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
     if (a.has("out") && isSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
-        std::cerr << "error: --out names the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
+        std::cerr << "error: --out is the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
         return code(CliExit::Usage);
     }
     int ec = 0;
@@ -659,6 +690,12 @@ std::optional<int> soundRulesOf(const std::string& text) {
 int cmdCompile(const Args& a) {
     if (a.positional.size() != 1) return usage("compile takes exactly one PLAN");
     if (!a.has("out")) return usage("compile needs --out FILE.mid");
+    {   // MG-4755: --project may name the --base project (editing in place; its .bak keeps the earlier one), nothing else may
+        const NamedFile out{"--out", a.get("out")}, project{"--project", a.get("project"), true}, map{"--source-map", a.get("source-map")};
+        const NamedFile plan{"the plan", a.positional[0]}, base{"the --base file", a.get("base")};
+        if (int rc = refuseClash({out, project, map}, {plan})) return rc;
+        if (int rc = refuseClash({out, map, backupOf(project)}, {base})) return rc;
+    }
     mgl::CompileOptions o;
     if (a.has("seed")) {
         auto s = parseSeed(a.get("seed"));
@@ -737,23 +774,16 @@ int cmdCompile(const Args& a) {
         }
     }
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
-    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
-    if (!st) {
-        std::cerr << "error: cannot write '" << a.get("out") << "': " << st.error().message << "\n";
-        return code(CliExit::Io);
-    }
-    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
+    const auto smf = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport));
+    std::vector<FileToWrite> files{{a.get("out"), std::string(smf.begin(), smf.end())}};
     if (a.has("project")) {
         // MG-1398: the project keeps the plan it comes from, so `mgl decompile` can return it.
         const auto plan = mgl::formatText(*doc);
-        auto ps = saveProject(a.get("project"), c, plan.ok() ? *plan.text : std::string());
-        if (!ps) {
-            std::cerr << "error: cannot write '" << a.get("project") << "': " << ps.error().message << "\n";
-            return code(CliExit::Io);
-        }
+        files.push_back({a.get("project"), projectText(c, plan.ok() ? *plan.text : std::string()), true});
     }
-    if (a.has("source-map"))
-        if (int w = writeText(a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n")) return w;
+    if (a.has("source-map")) files.push_back({a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n"});
+    if (int w = writeTogether(files, [&a] { sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project")); })) return w;  // MG-4759
+    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
     // MG-4292: a locked muted part of --base is kept as it is and written with sound (no --exclude-muted here).
@@ -900,6 +930,12 @@ int savePair(const Args& a, PairLock& lock, const std::string& plan, const Compo
     options.lock = &lock;
     options.say = printPairNews;
     const auto saved = savePlanAndProject({pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project")), plan, projectText(song)}, options);
+    // MG-4759: a person who edits in place is told where the earlier project is, also when the disk did not confirm the save.
+    if (saved.ok() || saved.error().message.ends_with("both files are new")) {
+        sayReplacedInput("--out-project", a.positional[1], "the project", a.get("out-project"));
+        if (isSameFile(pathFromUtf8(a.positional[0]), pathFromUtf8(a.get("out-plan"))))
+            std::cerr << "note: --out-plan replaced the plan " << a.get("out-plan") << "; no copy of its earlier content is kept\n";
+    }
     if (saved.ok()) return 0;
     if (saved.error().code == "pair.same_file") return usage(saved.error().message);
     std::cerr << "error: " << saved.error().message << "\n";
@@ -915,15 +951,27 @@ int cmdRevision(const Args& a) {
     return 0;
 }
 
+// MG-4759: `patch` and `fill` may write over the plan and the project they read, because people edit in place; every other
+// pairing of an output with a file of the command is refused. `patchFile` is empty for `fill`.
+int refusePairNames(const Args& a, const std::string& patchFile) {
+    const NamedFile outPlan{"--out-plan", a.get("out-plan")}, outProject{"--out-project", a.get("out-project"), true};
+    if (int rc = refuseClash({outPlan, outProject}, {{"the patch file", patchFile}})) return rc;
+    if (int rc = refuseClash({outPlan}, {{"the project", a.positional[1]}})) return rc;
+    if (int rc = refuseClash({outProject}, {{"the plan", a.positional[0]}})) return rc;
+    if (int rc = refuseClash({backupOf(outProject)}, {{"the project", a.positional[1]}})) return rc;
+    if (!a.has("out-plan")) return 0;
+    const auto names = checkPairNames(pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project")));  // MG-5271: also its own files
+    return names.ok() ? 0 : usage(names.error().message);
+}
+
 int cmdPatch(const Args& a) {
     if (a.positional.size() != 3) return usage("patch takes PLAN, PROJECT and PATCH");
     const bool dry = a.has("dry-run");
     const bool outs = a.has("out-plan") && a.has("out-project");
     if (dry == outs || (dry && (a.has("out-plan") || a.has("out-project"))))
         return usage("patch needs either --dry-run or both --out-plan and --out-project");
+    if (int rc = refusePairNames(a, a.positional[2])) return rc;
     int ec = 0;
-    if (outs)
-        if (const auto names = checkPairNames(pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project"))); !names.ok()) return usage(names.error().message);
     PairLock lock;
     auto p = loadProjectPair(a.positional[0], a.positional[1], dry ? nullptr : &lock, ec);
     if (!p) return ec;
@@ -1084,7 +1132,7 @@ int cmdTransitions(const Args& a) {
         const fs::path out = pathFromUtf8(a.get("out"));
         for (const auto& f : files)
             if (isSameFile(out, f)) {
-                std::cerr << "error: --out names the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
+                std::cerr << "error: --out is the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
                 return code(CliExit::Usage);
             }
     }
@@ -1220,6 +1268,7 @@ int cmdFill(const Args& a) {
     const bool outs = a.has("out-plan") && a.has("out-project");
     if (dry == outs || (dry && (a.has("out-plan") || a.has("out-project"))))
         return usage("fill needs either --dry-run or both --out-plan and --out-project");
+    if (int rc = refusePairNames(a, {})) return rc;
     mgl::FillRequest req;
     req.track = a.get("track");
     req.beforeSection = a.get("before");
@@ -1233,8 +1282,6 @@ int cmdFill(const Args& a) {
     }
     if (a.has("strategy")) req.strategy = a.get("strategy");
     int ec = 0;
-    if (outs)
-        if (const auto names = checkPairNames(pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project"))); !names.ok()) return usage(names.error().message);
     PairLock lock;
     auto p = loadProjectPair(a.positional[0], a.positional[1], dry ? nullptr : &lock, ec);
     if (!p) return ec;
@@ -1300,6 +1347,7 @@ int cmdScaffold(const Args& a) {
 int cmdDecompile(const Args& a) {
     if (a.positional.size() != 1) return usage("decompile takes exactly one FILE.mid or FILE.mgproj");
     const std::string& in = a.positional[0];
+    if (int rc = refuseClash({{"--out", a.get("out")}}, {{"the song", in}})) return rc;  // MG-4755
     int ec = 0;
     mgl::DecompileResult r;
     mgl::DecompileOptions options;  // MG-3764: one track per lane unless --overlap-lanes
@@ -1338,6 +1386,7 @@ int cmdImport(const Args& a) {
     const std::string& in = a.positional[0];
     const std::string format = a.has("format") ? a.get("format") : endsWith(in, ".abc") ? "abc" : endsWith(in, ".json") ? "json" : "";
     if (format != "abc" && format != "json") return usage("import needs a .abc or .json file, or --format abc|json");
+    if (int rc = refuseClash({{"--out", a.get("out")}, {"--project", a.get("project"), true}}, {{"the file it reads", in}})) return rc;  // MG-4755
     // MG-4064: a file above the import limit is refused from its size, before its text is read (same code and message
     // as the import's own size check). A missing or unreadable file is left to readInput.
     {
@@ -1359,14 +1408,11 @@ int cmdImport(const Args& a) {
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
     auto plan = planText(*r.plan, endsWith(a.get("out"), ".json"), in, ec);
     if (!plan) return ec;
-    if (a.has("project")) {
-        if (auto st = saveProject(a.get("project"), *r.song, mgl::formatText(*r.plan).text.value_or(std::string())); !st) {
-            std::cerr << "error: cannot write '" << a.get("project") << "': " << st.error().message << "\n";
-            return code(CliExit::Io);
-        }
-    }
-    if (a.has("out")) return writeText(a.get("out"), *plan);
-    std::cout << *plan;
+    std::vector<FileToWrite> files;  // MG-4759: written together or not at all
+    if (a.has("project")) files.push_back({a.get("project"), projectText(*r.song, mgl::formatText(*r.plan).text.value_or(std::string())), true});
+    if (a.has("out")) files.push_back({a.get("out"), *plan});
+    if (int w = writeTogether(files)) return w;
+    if (!a.has("out")) std::cout << *plan;
     return 0;
 }
 
@@ -1458,14 +1504,9 @@ int cmdRegisters(const Args& a) {
         if (o.seeds.empty() || o.seeds.size() > mgl::kMaxRegisterSeeds) return usage("--seeds must be 1 to 3 comma-separated decimal integers");
     }
     const std::string& plan = a.positional[0];
-    if (a.has("out")) {
-        std::error_code e1, e2;
-        const auto in = std::filesystem::weakly_canonical(pathFromUtf8(plan), e1);
-        const auto out = std::filesystem::weakly_canonical(pathFromUtf8(a.get("out")), e2);
-        if (!e1 && !e2 && in == out) {
-            std::cerr << "error registers.same_path: --out must name a new file; the planner never overwrites the plan '" << plan << "'\n";
-            return code(CliExit::Validation);
-        }
+    if (a.has("out") && isSameFile(pathFromUtf8(plan), pathFromUtf8(a.get("out")))) {  // MG-4755: links count too
+        std::cerr << "error registers.same_path: --out must name a new file; the planner never overwrites the plan '" << plan << "'\n";
+        return code(CliExit::Validation);
     }
     int ec = 0;
     auto doc = loadPlan(plan, ec);

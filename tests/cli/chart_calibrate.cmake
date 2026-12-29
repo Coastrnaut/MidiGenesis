@@ -92,6 +92,18 @@ endforeach()
 if(NOT _r MATCHES "report.json is a folder")
     fail("the refusal does not name the place: ${_r}")
 endif()
+# MG-4917: a chart of the list that has the name of an output is never replaced, --overwrite or not, and nothing is written.
+file(MAKE_DIRECTORY "${WORK}/e")
+file(COPY_FILE "${CHART}" "${WORK}/e/report.json")
+file(WRITE "${WORK}/inside.tsv" "901\te/report.json\n902\tsong.mgchart\n903\tsong.mgchart\n904\tsong.mgchart\n905\tsong.mgchart\n")
+foreach(_more "" --overwrite)
+    calibrate(_x 2 "${WORK}/inside.tsv" --out-dir "${WORK}/e" --split-seed 3683 --exclude 905 ${_more})
+endforeach()
+file(SHA256 "${WORK}/e/report.json" _after)
+file(SHA256 "${CHART}" _before)
+if(NOT _before STREQUAL _after OR EXISTS "${WORK}/e/split.tsv")
+    fail("calibrate replaced a chart of its list or wrote beside it")
+endif()
 
 execute_process(COMMAND "${CLI}" suggest "${WORK}/song.mgchart" --dialect industrial --weights industrial-v2 --lead LEAD
     --reference-midi "${WORK}/none.mid" --json OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)

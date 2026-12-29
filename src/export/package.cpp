@@ -1594,6 +1594,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // Amendment 002 (FR-015): only a bundle or an empty folder may be replaced; a folder with other content is never touched.
     const ExistingBundle before = detail::existingBundle(finalDir);
     if (before == ExistingBundle::Other) return failed(detail::notABundleError(target.value()));
+    // MG-4876: the whole old folder is removed later, so it may hold nothing but the bundle. Said also without the replace
+    // choice, because that choice is no way out.
+    if (before == ExistingBundle::Bundle)
+        if (const auto others = detail::otherFiles(finalDir); !others.empty()) return failed(detail::otherFilesError(target.value(), others));
     if (before != ExistingBundle::None && !opt.replace)
         return failed(Error{"bundle.exists", (before == ExistingBundle::Bundle ? "a bundle named '" : "an empty folder named '") + safe + "' already exists (pass replace to replace it)"});
     const std::string token = helperToken();
@@ -1828,6 +1832,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         cleanup();
         return failed(Error{"bundle.exists", "'" + safe + "' appeared during export (never replaced)"});
     }
+    if (now == ExistingBundle::Bundle)
+        if (const auto others = detail::otherFiles(finalDir); !others.empty()) { cleanup(); return failed(detail::otherFilesError(target.value(), others)); }
     fs::path old = parent / pathFromUtf8(safe + ".previous-" + token);
     swapStep("before_moves");
     if (oldNow) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return failed(Error{"bundle.swap", "cannot move existing bundle aside; it was not changed"}); } }
@@ -1850,7 +1856,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         std::error_code removeError, e4;
         // FR-016: the folder may have been exchanged after the check above, so the moved one is checked before it is deleted.
         const ExistingBundle moved = detail::existingBundle(old);
-        const bool asChecked = moved == ExistingBundle::EmptyFolder || (moved == ExistingBundle::Bundle && now == ExistingBundle::Bundle);
+        const bool asChecked = moved == ExistingBundle::EmptyFolder || (moved == ExistingBundle::Bundle && now == ExistingBundle::Bundle && detail::otherFiles(old).empty());
         if (moved == ExistingBundle::EmptyFolder) fs::remove(old, removeError);  // fails when a file was put into it meanwhile
         else if (asChecked) fs::remove_all(old, removeError);
         if (!asChecked && moved != ExistingBundle::None) {

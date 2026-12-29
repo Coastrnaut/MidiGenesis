@@ -102,6 +102,8 @@
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/outbound_summary.h"
 #include "midigenesis/ai/structured.h"
+#include "midigenesis/core/output_files.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/song_open.h"
@@ -2338,7 +2340,8 @@ void MainWindow::installRecoveryQuestion() {
         box.exec();
         if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
         if (box.clickedButton() == exportBtn) {
-            const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+            const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"),
+                                                           nullptr, QFileDialog::DontConfirmOverwrite);  // MG-4755: the export takes a new name only, so no question about replacing
             if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
             return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
         }
@@ -3225,7 +3228,8 @@ Status MainWindow::saveProjectAs(const QString& path) {
 void MainWindow::showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack) {
     mg::shell::RecoveryFacts facts;
     if (e.code == "production.no_parent" || e.code == "bundle.no_parent") facts.name = parentDir.toStdString();
-    if (e.code == "production.exists" || e.code == "bundle.exists" || e.code == "bundle.cancelled") facts.name = exporter::safeFileName(name.toStdString());
+    if (e.code == "production.exists" || e.code == "bundle.exists" || e.code == "bundle.cancelled" || e.code == "bundle.other_files") facts.name = exporter::safeFileName(name.toStdString());
+    if (e.code == "bundle.other_files") facts.otherFiles = exporter::otherFilesInBundle(parentDir.toStdString(), name.toStdString());
     // MG-1041: the folders the person has to choose between are in the message itself.
     if (e.code == "bundle.interrupted") facts.name = exporter::keptBundleCopies(parentDir.toStdString(), name.toStdString());
     facts.putBack = putBack;
@@ -3260,11 +3264,13 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     if (!opt.replace) {
         const QString safe = QString::fromStdString(exporter::safeFileName(name.toStdString()));
         const auto there = exporter::existingBundle(parentDir.toStdString(), name.toStdString());
-        if (there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder) {
+        // MG-4876: no question about a bundle with other files in it; exportBundle refuses it and names them.
+        const bool others = !exporter::otherFilesInBundle(parentDir.toStdString(), name.toStdString()).empty();
+        if (!others && (there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder)) {
             QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
                             (putBack ? tr("A copy left by an earlier export was put back.") + QLatin1Char(' ') : QString()) +
                             (there == exporter::ExistingBundle::Bundle
-                                 ? tr("A bundle named %1 already exists in %2. Replace it? Everything in that folder is removed, including files you put there yourself, but only after the new bundle is complete.")
+                                 ? tr("A bundle named %1 already exists in %2. Replace it? Its files, also ones you changed, are removed only after the new bundle is complete.")
                                  : tr("An empty folder named %1 already exists in %2. Replace it with the new bundle?"))
                                 .arg(safe, QDir::toNativeSeparators(parentDir)),
                             QMessageBox::NoButton, this);
@@ -3648,6 +3654,19 @@ Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QStrin
     return okStatus();
 }
 
+// MG-4754: one question that names every file; No is the default, and closing the window is No.
+bool MainWindow::confirmReplace(const QString& folder, const QStringList& names) {
+    if (replaceAnswer_) return replaceAnswer_(names);
+    QMessageBox box(QMessageBox::Question, tr("Replace files"),
+                    tr("These files already exist in %1 and would be replaced:").arg(QDir::toNativeSeparators(folder)) + QLatin1String("\n\n") +
+                        names.join(QLatin1Char('\n')) + QLatin1String("\n\n") + tr("Replace them?"),
+                    QMessageBox::Yes | QMessageBox::No, this);
+    box.setObjectName(QStringLiteral("replaceFilesQuestion"));
+    box.setTextFormat(Qt::PlainText);
+    box.setDefaultButton(QMessageBox::No);
+    return box.exec() == QMessageBox::Yes;
+}
+
 Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::optional<bool> keepSourceRoutes) {
     ++exportAttempts_;  // MG-1077: one attempt per command
     lastExportPlanReport_.clear();
@@ -3659,9 +3678,28 @@ Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::opt
         showExportFailure(planned.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName());
         return planned.error();
     }
+    // MG-4754: the save dialog asked about the chosen name only; every other file that would be replaced is asked about here.
+    std::vector<std::string> others;
+    std::vector<FileToWrite> toWrite;
     for (const auto& f : planned.value().files) {
-        const Status st = midi::writeFileAtomic(f.name, f.bytes);
-        if (!st) { showExportFailure(st.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName()); return st; }
+        if (!isSameFile(pathFromUtf8(f.name), pathFromUtf8(path.toStdString()))) others.push_back(f.name);
+        toWrite.push_back({f.name, std::string(f.bytes.begin(), f.bytes.end())});
+    }
+    QStringList older;
+    for (const auto& name : existingFiles(others)) older << QFileInfo(QString::fromStdString(name)).fileName();
+    if (!older.isEmpty() && !confirmReplace(QFileInfo(path).absolutePath(), older)) {
+        statusBar()->showMessage(tr("Export cancelled; nothing was written."));
+        return Status::fail("export.cancelled", "export cancelled; nothing was written");
+    }
+    if (const Status st = writeFilesTogether(toWrite); !st) {
+        // The message says itself which file failed and what every file holds now; the general texts say "nothing was changed".
+        const QString text = (st.error().code == "io.folder_flush" ? tr("The files are written, but: %1") : tr("The export did not finish: %1"))
+                                 .arg(QString::fromStdString(st.error().message));
+        statusBar()->showMessage(text);
+        statusBar()->setToolTip(text);
+        statusBar()->setAccessibleDescription(text);
+        qInfo().noquote() << "Export:" << text;
+        return st;
     }
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) lastExportPlanReport_ << QString::fromStdString(line);
     const auto& plan = planned.value().plan;

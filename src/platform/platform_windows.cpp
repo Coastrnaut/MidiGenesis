@@ -515,7 +515,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
     return 0;
 }
 
-int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys) {
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys, AppendReport& report) {
     DWORD err = 0;
     const auto lastError = [&sys, &err]() {
         err = GetLastError();
@@ -533,6 +533,7 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
         lastError();
         return 1;
     }
+    report.created = GetLastError() != ERROR_ALREADY_EXISTS;  // OPEN_ALWAYS says so when the file was there
     if (failAt == AppendFault::DiskFull || failAt == AppendFault::Write) {
         CloseHandle(h);
         return failAt == AppendFault::DiskFull ? 4 : 2;
@@ -548,6 +549,7 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
             return full() ? 4 : 2;
         }
         done += written;
+        report.written = done;
     }
     if (failAt == AppendFault::ShortWrite) {
         FlushFileBuffers(h);

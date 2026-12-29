@@ -142,6 +142,11 @@ void readEvent(const std::string& line, StartLog& out) {
         out.unreadable = true;
         return;
     }
+    if (kind == "end" && cell > 0 && attempt > 0 && ended(4) && f[4] == "pending") {  // MG-4858: nothing was started, and the attempt was taken back
+        out.named.erase({cell, attempt});
+        out.starts.erase({cell, attempt});
+        return;
+    }
     if (ended(1) && word && cell > 0 && attempt > 0) {
         out.named.emplace(cell, attempt);
         if (kind == "start") out.starts.emplace(cell, attempt);

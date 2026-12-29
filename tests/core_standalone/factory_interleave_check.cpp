@@ -346,6 +346,40 @@ MG_TEST_MAIN(factory_interleave_check) {
         auto throttled = f.go(26, "throttle");
         check(throttled.ok() && throttled.value().code == "factory.rate_limited" && throttled.value().exitCode == 4 && f.log.sends.size() == 1,
               "a throttle pauses the interleave (exit 4), not a spend stop: " + (throttled.ok() ? throttled.value().code : std::string()));
+        // MG-5006: a wrong login, another model or an unknown failure in one position stops every run of the interleave.
+        for (const auto& [code, runCode] : std::vector<std::pair<std::string, std::string>>{{"cli.api_key_source", "factory.api_key_source"},
+                                            {"cli.model_swap", "factory.model_swap"}, {"cli.not_known_here", "factory.unknown_failure"}}) {
+            f.log.sends.clear();
+            f.log.answer = [&, c = code](const std::string&) {
+                SendOutcome o;
+                o.response.failure = makeFailure(FailureKind::PolicyRefused, c, "planted reason");
+                return std::optional<SendOutcome>(o);
+            };
+            auto fault = f.go(28, "fault-" + code);
+            check(fault.ok() && fault.value().code == runCode && fault.value().state == "stopped" && fault.value().exitCode == 5 && f.log.sends.size() == 1,
+                  "MG-5006: " + code + " stops the whole interleave: " + joined(f.log.sends) + (fault.ok() ? fault.value().code : fault.error().code));
+        }
+        // MG-5006: the program ended between such an answer and the stop. The fault is in the run of a later position: it is told before the
+        // first position is sent.
+        {
+            f.log.answer = nullptr;
+            f.log.sends.clear();
+            (void)f.go(28, "fault-kept", true);
+            const auto keys = orderKeys(root / "fault-kept" / "il" / "order.json");
+            const std::string second = !keys.empty() && keys.front().rfind("A:", 0) == 0 ? "B" : "A";
+            const fs::path attempt = root / "fault-kept" / ("run" + second) / "cells" / "003" / "attempt-1";
+            writeFile(attempt / "record.json", Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(std::int64_t{1799999900})},
+                                                               {"request_sha256", readJson(attempt.parent_path().parent_path().parent_path() / "run.json")["cells"].asArray()[2]["request_sha256"]}}).dump());
+            writeFile(attempt / "stream.jsonl", R"({"type":"system","subtype":"init","session_id":"s","model":"m","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"ANTHROPIC_API_KEY"})" "\n");
+            auto stopped = f.go(28, "fault-kept");
+            check(stopped.ok() && stopped.value().code == "factory.api_key_source" && stopped.value().exitCode == 5 && f.log.sends.empty() &&
+                      stopped.value().message.find("run " + second + ": Song 3: ") == 0,
+                  "MG-5006: a stored fault of another run stops the interleave before its first send: " + joined(f.log.sends) +
+                      (stopped.ok() ? stopped.value().code + " " + stopped.value().message : stopped.error().code + " " + stopped.error().message));
+            auto after = f.go(28, "fault-kept");
+            check(after.ok() && f.log.sends.size() == 5 && after.value().state == "incomplete", "MG-5006: started again, the five other songs are sent: " + joined(f.log.sends) +
+                      (after.ok() ? after.value().code + " " + after.value().message : after.error().code + " " + after.error().message));
+        }
         // MG-4119: a safety stop in one position stops nothing; every other position is sent.
         f.log.sends.clear();
         const std::string stopStream =

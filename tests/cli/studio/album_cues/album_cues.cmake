@@ -194,6 +194,14 @@ run("${WS}" _r 7 studio album cue-sheet --project "${P}" --out "${P}/inside" --j
 expect("${_r}" "studio.output.inside_project" "cue sheet inside the project" error code)
 run("${WS}" _r 7 studio album transition --project "${P}" --from 1 --out "${P}/inside" --json)
 expect("${_r}" "studio.output.inside_project" "transition inside the project" error code)
+# MG-5064: the variants of `studio range variants` too
+file(WRITE "${WORK}/range.txt" "missing.mid\n")
+run("${WS}" _r 7 studio range variants --project "${P}" --list "${WORK}/range.txt" --seeds 1 --ops C0 --out "${P}/inside" --json)
+expect("${_r}" "studio.output.inside_project" "range variants inside the project" error code)
+file(GLOB _inside "${P}/inside/*")
+if(_inside)
+    fail("a refused output was written inside the project: ${_inside}")
+endif()
 
 # Both commands only read: the album revision is the same.
 file(MAKE_DIRECTORY "${WORK}/cues4")

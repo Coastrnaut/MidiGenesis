@@ -495,7 +495,7 @@ MG_TEST_MAIN(factory_drills_check) {
         d.consent(arm, 3);
         d.planted.answer = [](int n) {
             if (n == 1) return failed(FailureKind::MalformedResponse, "cli.malformed", "no result event");
-            if (n == 2) return failed(FailureKind::PolicyRefused, "cli.refused", "the request was refused");
+            if (n == 2) return failed(FailureKind::Refusal, "cli.refused", "the request was refused");
             return failed(FailureKind::SpendLimit, "cli.usage_limit", "the subscription usage limit was reached");
         };
         RunOptions o;

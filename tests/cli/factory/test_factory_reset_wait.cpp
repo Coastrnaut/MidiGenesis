@@ -265,6 +265,25 @@ MG_TEST_MAIN_ARGS(factory_reset_wait, int argc, char** argv) {
         for (int i = 0; i < 100 && QFile::exists(path) && !QFile::remove(path); ++i) QThread::msleep(50);  // the rejection is over
         check(finish(p, out) == 0 && out.contains("run done") && b.sends() == 1, "unknown weekly: the run goes on after a reading with figures");
     }
+    {  // MG-4858 (ruling 332): a limit refused under an earlier version, no reset time known, figures at the start missing the window: the
+       // run waits, marks no song, and goes on once a reading made after the takeover shows the limit below 100%
+        Batch b(root, "refusedlimit", 2);
+        write(b.report, "Current week (all models): 2%\n");
+        b.plan();
+        mg::ai::SharedUsage s;
+        mg::ai::noteRefusedLimit(s, false, QDateTime::currentSecsSinceEpoch() - 3600, 0);
+        b.plantShared(s);
+        QProcess p;
+        b.start(p, b.waitArgs());
+        const QJsonObject st = Batch::firstWait(b.run, 1);
+        check(st.value("code").toString() == "cli.usage.five_hour_pause" && st.value("message").toString().contains("not known"),
+              "refused limit: the run waits and says why: " + QJsonDocument(st).toJson(QJsonDocument::Compact).toStdString());
+        check(b.sends() == 0 && !QDir(b.run + "/cells/001/attempt-1").exists(), "refused limit: nothing is sent and no song is marked");
+        const QString path = b.share + "/" + QString::fromStdString(mg::ai::usageStateFileName(mg::ai::usageLoginKey(std::string())));
+        mg::ai::noteRefusedLimit(s, false, QDateTime::currentSecsSinceEpoch() - 3600, QDateTime::currentSecsSinceEpoch() - 1);
+        write(path, QByteArray::fromStdString(mg::ai::sharedUsageText(s, mg::ai::usageLoginKey(std::string()))));  // its reset has come
+        check(finish(p, out) == 0 && out.contains("run done") && b.sends() == 2, "refused limit: both songs are sent after it: " + out.toStdString());
+    }
     {  // the longest wait
         Batch b(root, "expired", 1);
         b.plan();

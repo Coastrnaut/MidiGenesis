@@ -47,12 +47,17 @@ struct PartClipFaults {
     bool wavReplace = false;   // the sound file cannot take its name after the clip took its own
     bool midiPutBack = false;  // ... and the earlier clip cannot be put back
     bool midiLook = false;     // it cannot be seen whether an earlier clip is there
+    bool simpleDisk = false;   // the disk can't name a file in one step without the risk of replacing another one
+    std::function<void()> beforeClip;  // called when both files are complete and before the clip takes its name
     std::function<void()> between;  // called after the clip took its name and before the sound file does; a throw is a program that ends there
 };
 // Writes "<safe name>.mid" (the clip, sequence name = clip name) and "<safe name>.wav" (16-bit PCM) into `folder`, which
-// must exist. An earlier pair is replaced only when both new files are complete; on a failure it stays, byte for byte. When
+// must exist. A file with one of the two names is replaced only with `overwrite`, the person's yes; without it each file takes a free name only, in one step. An earlier pair is replaced only when both new files are complete; on a failure it stays, byte for byte. When
 // even putting the earlier clip back fails, the message names the file that holds it. A program that ends between the two names leaves a mixed
-// pair and the earlier clip beside it (NAME.mid.old-part); the next export of this clip names it. Errors: export.part_clip.write.
-Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder, const PartClipFaults& faults = {});
+// pair and the earlier clip beside it (NAME.mid.old-part); the next export of this clip names it. Errors:
+// export.part_clip.exists (without `overwrite`; nothing was changed), export.part_clip.write.
+Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder, bool overwrite, const PartClipFaults& faults = {});
+// The two paths that writePartClip writes, so that the caller can compare them with the files it reads.
+PartClipFiles partClipFiles(const PartClip& clip, const std::string& folder);
 
 }  // namespace mg::exporter

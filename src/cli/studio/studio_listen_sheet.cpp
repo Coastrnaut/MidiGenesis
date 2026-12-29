@@ -8,6 +8,8 @@
 
 #include "studio_listen.h"
 
+#include "midigenesis/core/output_files.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::studio {
@@ -344,8 +346,24 @@ R cmdUnblind(Invocation& inv) {
     counts["limitation"] = limitationText;
 
     const std::string countsText = counts.dump(1) + "\n";
-    if (auto w = writeBytes(fs::path(keyDir) / "results.csv", results); !w) return w.error();
-    if (auto w = writeBytes(fs::path(keyDir) / "counts.json", countsText); !w) return w.error();
+    // MG-4917: earlier results with other content need --overwrite; what this run read is never replaced; both files or none.
+    const std::vector<FileToWrite> files = {{pathToUtf8(pathFromUtf8(keyDir) / "results.csv"), results},
+                                            {pathToUtf8(pathFromUtf8(keyDir) / "counts.json"), countsText}};
+    std::vector<FileToWrite> changed;
+    for (const auto& f : files) {
+        std::error_code ec;
+        const bool exists = fs::exists(pathFromUtf8(f.path), ec);
+        const auto now = exists ? readBytes(f.path, 64u * 1024u * 1024u) : Result<std::string>(std::string());
+        if (exists && now && now.value() == f.bytes) continue;
+        inv.alsoReads.insert(inv.alsoReads.end(), {h["limitation_text_file"].asString(), h["report_table_file"].asString()});
+        if (auto kept = inv.keepInputs({f.path}); !kept.ok()) return kept.error();
+        if (exists && !p["overwrite"].asBool())
+            return R::fail("studio.output.exists", pathToUtf8(pathFromUtf8(f.path).filename()) +
+                                                       " in the key folder holds other results and was not changed; nothing was written; pass --overwrite to replace the earlier results");
+        changed.push_back(f);
+    }
+    if (!changed.empty())
+        if (auto w = writeFilesTogether(changed); !filesInPlace(w)) return R::fail("listen.io", withFileNames(w.error(), changed));
     Json out = Json::object();
     out["schema"] = "mg.listen.unblind/1";
     out["label"] = kCountsLabel;
