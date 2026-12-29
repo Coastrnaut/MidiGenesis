@@ -1229,7 +1229,8 @@ foreach(_t rates:ac01 labels:ac02 voices:ac03 reorder:ac04)
 endforeach()
 # MG-681 (R6-036): seeded-fault set: regenerates the 24 x 5 fault set (classes frozen in tests/r6/faults/README.md),
 # compares answer-key.json and manifest.json byte for byte, verifies every label, round-trips every fault song as a
-# Standard MIDI File and runs the tampering cases (Qt-free; Release suite; governance.* is excluded from core presets).
+# Standard MIDI File and runs the tampering cases (Qt-free). Built, but no test runs it since cf1b87619f; by hand:
+# mg_core_tests r6_fault_set_check tests/fixtures tests/r6/faults.
 mg_test_program(mg_core_tests r6_fault_set_check core_standalone/r6_fault_set_check.cpp)
 target_link_libraries(r6_fault_set_check PRIVATE mg_core)
 mg_apply_flags(r6_fault_set_check)
