@@ -36,9 +36,9 @@ After the outside reading of the same day (rulings of the lead):
 
 - Q: May this rule refuse a stop? → A: Never. Cancel, Pause and "Save and close" are stored as today. Only the side that goes on asks: a start, a Resume, a request.
 - Q: Does it hold for a plan that was made offline, or for a run without a model? → A: No, never (ruling 518). Not for its approval, its start, its steps or its Resume.
-- Q: And when the program can't tell whether a saved run used a model? → A: Then it is treated as one with a model.
+- Q: And when the program can't tell whether a saved run used a model? → A: Then it is treated as one with a model. That holds for a saved record that doesn't say it, too, and for a saved run without a record of its own.
 - Q: Does "a model that doesn't charge" include the place where a role looks for its own records? → A: Yes. A list that breaks off is an error there too, because such a model must not send blindly either.
-- Q: What if the entry with the permission can't be read when a change is about to be taken in? → A: Nothing is refused or lost. The change waits for the person, as with the permission "hold everything".
+- Q: What if the entry with the permission can't be read when a change is about to be taken in? → A: Nothing is refused or lost. The change waits for the person, as with the permission "hold everything". The inbox names the unreadable records as the cause, not a permission of the person.
 - Q: What may be stored before a refusal? → A: What the person wrote or decided just before: the brief, and the answer about an open request. The refusal means: no request and no new run.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -116,8 +116,9 @@ The person lowered a limit, asked for a pause or took back a permission, and tha
 - The reading fails once and works at the next try: the first try sends nothing; the next one goes on. Nothing about the failure is stored.
 - The damaged part lies in the entries of another run or song part that isn't read for the decision: no effect.
 - The list is whole, but the list of sessions, of a run's roles, of versions or of requests breaks off: the same rule, because the decision reads them too.
-- A stop when the damaged part lies in the entries of a role and not of the run: the run can't be loaded at all then, today as well. The stop holds in the program, but it can't be stored, and the window says so, as today. This feature neither causes nor repairs that.
-- A person changes a run's rules while its list breaks off: that is refused with the reason, because the new rules would get a number that is taken, and the list couldn't be read any more. Cancel and Pause work.
+- A stop when the damaged part lies in the entries of a role and not of the run: the run can't be loaded at all then, today as well. The stop holds in the program, but it can't be stored, and the window says so, as today. **After a restart** the song doesn't know about the stop: the run counts as interrupted. As long as the records can't be read, Resume isn't offered. When they can be read again, Resume is offered, although the person had cancelled the run. Nothing is sent by itself; the person can cancel once more. This feature neither causes nor repairs that (MG-5318); the guide says it.
+- A person changes a run's rules while its list breaks off: that is refused with the reason, because the new rules would get a number that is taken, and the list couldn't be read any more. The refusal comes before anything of the change is stored. When the list can be read again, the old rules hold, and the person has to make the change again. Cancel and Pause work.
+- A run without a model was paused and the studio closed; then the list breaks off. The song keeps no record that this run used no model, so its Resume is refused with the reason. A new offline start works.
 - Another program holds the song file for longer than the waiting time: an error today already; nothing is sent.
 - A request is already on its way when a read breaks off: it isn't stopped; its answer is stored if the song can take it, and the run uses it, as today.
 
@@ -127,16 +128,16 @@ The person lowered a limit, asked for a pause or took back a permission, and tha
 
 - **FR-001**: The program MUST be able to tell whether everything that it read for one decision was read to its end. A list that broke off counts as "not whole", with the reason. (US1-1)
 - **FR-002**: When the records read for the decision aren't whole, no request to a model MUST be sent for a run, a role, a plan, a campaign, a variant, a retry or a song made from one sentence, and no Resume of a run with a model MUST be offered or carried out. It holds for a model that doesn't charge too. (US1-1, US1-2, US1-5, US2-1, US2-2, US2-3, US2-5, US2-6, US3-3)
-- **FR-003**: The same MUST hold when the records of a pause, a cancel or a limit of the run aren't whole. When the record of a permission isn't whole, a change that arrives MUST wait for the person's approval. (US3-1, US3-2, US3-4)
+- **FR-003**: The same MUST hold when the records of a pause, a cancel or a limit of the run aren't whole. When the record of a permission isn't whole, a change that arrives MUST wait for the person's approval, and the inbox MUST name the unreadable records as the cause. (US3-1, US3-2, US3-4)
 - **FR-004**: FR-002 and FR-003 MUST hold for each place in the plan's list of deciding places. The list names every reader of the event list, and every other list (sessions, roles, versions, requests) from which a decision about a request is made, and says for each why it asks or doesn't. (US1 to US3)
-- **FR-005**: The refusal MUST say that part of the song's records couldn't be read, and once, not twice, that nothing was sent; after an earlier request of the same work, that nothing more was sent. Where the program has a sentence for unreadable records today, that sentence stays. When a button isn't offered for this reason, the reason MUST stand in its place. (US1-1, US1-2, US2-1, US2-2, US2-3, US2-6)
+- **FR-005**: The refusal MUST say that part of the song's records couldn't be read, and once, not twice, that nothing was sent; after an earlier request of the same work, that nothing more was sent. A refused change of a run's rules says that the rules stay as they are instead. Where the program has a sentence for unreadable records today, that sentence stays. When a button isn't offered for this reason, the reason MUST stand in its place. Looking whether a model is connected, only to show or hide that button, MUST NOT open a question, accept a model or count a request. (US1-1, US1-2, US2-1, US2-2, US2-3, US2-6)
 - **FR-006**: The refusal MUST NOT change, repair or delete anything in the song, and it MUST NOT be stored. What the person wrote or decided just before stays stored. The run is kept; when the records can be read again, everything goes on as without the failure. (US1-3)
 - **FR-007**: Nothing MUST be tried or sent again by itself after such a refusal. (US1-2)
 - **FR-008**: Opening a song, Undo, editing, saving, export, history and views, the run controls among them, MUST NOT become stricter. (US4-1, US4-2, US4-4)
 - **FR-009**: This rule MUST NOT refuse the approval or start of a plan that was made offline, nor the start, steps or Resume of a run that is known to use no model. (US2-4)
 - **FR-010**: With records that are whole, the requests, their number, the questions and the stored records MUST be the same as before. (US1-4)
 - **FR-011**: Messages and logs of a refusal MUST hold no song text, prompt, answer, key or account. (US1-1)
-- **FR-012**: The guide MUST say what a person can do after such a refusal: try again; close other programs that use the song's folder; restore a backup as a new song. It MUST name the known limit about older copies. Checked by reading, with the wording list.
+- **FR-012**: The guide MUST say what a person can do after such a refusal: try again; close other programs that use the song's folder; restore a backup as a new song. It MUST name the known limit about older copies, and say that a cancel that couldn't be saved has to be made again after a restart. Checked by reading, with the wording list.
 - **FR-013**: An answer that has arrived MUST NOT be thrown away because a list breaks off after it. (US1-2, US2-6)
 - **FR-014**: This rule MUST NOT refuse a stop: Cancel, Pause and "Save and close", and closing a request without an answer in a song made from one sentence. (US4-3)
 
@@ -170,5 +171,6 @@ The person lowered a limit, asked for a pause or took back a permission, and tha
 - **An older copy of the song file.** When another program puts an older copy back, or loses the newest changes that lie in the file beside the song, the song is whole and looks healthy. Its list doesn't hold the later requests, and this feature doesn't notice it. The research part says what is kept outside the song today and what isn't. A record of runs outside the song is a feature of its own (MG-5315).
 - **A program that writes into the song file while it is open.** It can damage the file in ways that no reading for one decision finds.
 - **A check of the whole file during a run**, or before each paid command of the command line, isn't added.
+- **A stop that can't be stored.** What happens after a restart stands under Edge Cases. Keeping such a stop is a feature of its own (MG-5318).
 - Private marks of versions that can't be read (MG-5316) and the setting "tools off" of a role that can't be read (MG-5317) are features of their own; the research part says why.
 - Repairing damaged records isn't part of this feature.

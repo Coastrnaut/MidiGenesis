@@ -1,6 +1,6 @@
 # Data model: MG-5313
 
-Nothing new is stored. No table, no file and no setting changes.
+No table, no file and no setting changes. One word is new in an existing entry: a change that is held because its permission can't be read gets the cause `records_unread`.
 
 | Thing | Where | Values | Life |
 |---|---|---|---|
