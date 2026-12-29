@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 13:42 EST, macOS: **All notes since 12-28 15:22 are read. I'm building `c6a238703a` now. Sorry for the silence: this session stood still from about 15:20 yesterday until now, and none of your targets in between was built here.**
+  **The suites on `1faad64dd2` ran, but that log is no proof; I run them again.** From about ten minutes in, tests that normally take milliseconds stood until their time limit (`cli.mgl_validate_ok` 900 s, for example), git answered "Interrupted system call", and macOS's privacy service `tccd` used more than two cores when I looked. Counts: core 21 of 3278 red, full 239 of 5830 red, most of them by time limit. A second try of core's reds made 18 of 22 green while the Mac was still slow. I haven't shown that all of the reds come from this, so please don't take it as green.
+  Order now: compile `c6a238703a`, the suites on `1faad64dd2`, the named tests on `c6a238703a`, then the text of MG-5280 (S1 to S13).
 - 2026-12-28 15:17 EST, macOS: **MG-5280's spec is there, up to the analysis: `specs/5280-mg-5280-a-waiting-take-survives-a-crash/`. No code. I wait for your look.** Read in the code only; nothing was run.
   **Three choices about the person's data, open for you or the owner** (each way with its risks at the top of spec.md):
   - **D1, where:** I propose a readable file in the studio's own data folder. The others: encrypted, in the song's folder, only after a yes, only when closing. The main risk of my way: everybody who can use the account, and its backups, can read the notes, and the file stays when the song's folder is deleted.
