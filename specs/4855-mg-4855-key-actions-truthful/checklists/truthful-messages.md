@@ -8,22 +8,22 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 Is it specified for each thing that connecting changes (key, permission, settings) what the message says when it can't be put back? [Completeness, Spec §FR-003, Contract]
+- [ ] CHK001 Is it specified for each thing that connecting changes (key, permission, settings) what the message says when it can't be put back? [Completeness, Spec §FR-003, Contract]
 - [x] CHK002 Are requirements defined for a store that can't be read before anything is stored, and for a stored value that can't be read? [Completeness, Spec §FR-001]
 - [x] CHK003 Are all places named where the key's state is shown? [Completeness, Spec §FR-005]
 - [x] CHK004 Is a permission that can't be saved covered apart from one that can't be withdrawn? [Completeness, Spec §FR-002, US1]
 
 ## Requirement Clarity
 
-- [x] CHK005 Is the condition for "Nothing was changed" unambiguous? [Clarity, Spec §FR-003, US1]
-- [x] CHK006 Does each new text tell the person what to do next? [Clarity, Contract]
-- [x] CHK007 Is "can't be read" distinguished from "nothing is stored" in words that a person understands? [Clarity, Spec §FR-004, Contract]
+- [ ] CHK005 Is the condition for "Nothing was changed" unambiguous? [Clarity, Spec §FR-003, US1]
+- [ ] CHK006 Does each new text tell the person what to do next? [Clarity, Contract]
+- [ ] CHK007 Is "can't be read" distinguished from "nothing is stored" in words that a person understands? [Clarity, Spec §FR-004, Contract]
 - [x] CHK008 Is it clear when a text says "may still be stored" and not "is stored"? [Clarity, Contract]
 
 ## Requirement Consistency
 
 - [x] CHK009 Do FR-001 and the lead's ruling (never delete a key because the store couldn't be read) agree in every row of the data model? [Consistency, Spec §FR-001, Data model]
-- [x] CHK010 Do the texts agree with those of MG-4683 and MG-4823 for the same situations? [Consistency, Spec §What this feature does not do]
+- [ ] CHK010 Do the texts agree with those of MG-4683 and MG-4823 for the same situations? [Consistency, Spec §What this feature does not do]
 
 ## Acceptance Criteria Quality
 
@@ -41,7 +41,7 @@
 
 ## Dependencies & Assumptions
 
-- [x] CHK016 Is it stated which related key actions are left out, and where they are covered? [Scope, Spec §What this feature does not do]
+- [ ] CHK016 Is it stated which related key actions are left out, and where they are covered? [Scope, Spec §What this feature does not do]
 
 ## Notes
 
@@ -51,3 +51,5 @@
   those texts changed afterwards, and CHK007 is open again for the same reason. These three wait for another reading.
 - The same report's section "Third reading", read at 2064f53f22, calls CHK006, 007 and 010 met. They stay open for one more look, because three texts changed since then: they now give the same next step as MG-4683, as that reading suggested.
 - CHK006, 007 and 010 ticked on 2026-12-28 from the same report, section "Fourth reading", part (1), read at 37d3c5c72a. For CHK016 the sentence about old settings got the reader's words "(repaired by MG-4962)" afterwards; the reader says that this is no box.
+- CHK001, 005, 006, 007, 010 and 016 are open again since 2026-12-29: FR-004, FR-007, story 1 scenarios 8 and 9, story 3 scenarios 5 to 7, the limits and three rows of the contract
+  are new. They wait for an outside reader.

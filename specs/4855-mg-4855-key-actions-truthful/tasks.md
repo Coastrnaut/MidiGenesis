@@ -24,6 +24,7 @@ A box is ticked only when the thing is built and its test has passed.
 - [x] T006 [US1] Test the write back, the delete, the permission (both ways), the settings and the good case in `tests/qt/test_claude_connect.cpp`
 - [x] T016 [US1] Undo a key also when storing it was reported as failed, and judge by what the store holds afterwards, in `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` (FR-003, story 1 scenarios 6 and 7) (test_claude_connect passed again after the last code change: mg-4962-g13/key-test.log and key-cases.log at 3ecb35dab8)
 - [x] T017 [US1] Withdraw a permission also when saving it was reported as failed, only this one, and put back a permission for this session, in `src/qt/consent.cpp`, `src/workspace/consent_store.cpp` and `src/qt/claude_connect_service.cpp`; test it in `tests/qt/test_claude_connect.cpp` and `tests/qt/test_consent.cpp` (FR-003, edge cases) (both passed again after the last code change: mg-4962-g13/key-test.log and key-cases.log at 3ecb35dab8)
+- [ ] T018 [US1] Undo the key only while the store holds this attempt's, in `src/qt/claude_connect_service.cpp` and `include/midigenesis/qt/claude_connect_service.h`; test another window's key, a removal, the earlier key put back by another program and a store that can't be read in `tests/qt/test_claude_connect.cpp` (FR-007, story 1 scenarios 8 and 9)
 
 ## Phase 4: User Story 2 - A key store that can't be read loses no key (P1)
 
@@ -41,6 +42,7 @@ A box is ticked only when the thing is built and its test has passed.
 - [x] T011 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861, met by test; the four places of claude_key_routes_check.cpp as backlog.mg_4060.us1_settings_page, us1_models_panel, us1_connect_dialog, us1_keys_panel, us2_stored_value_named, and test_ai_account green in gate 14, MG-1807 run 20261228T230637Z) [US3] Show it in `src/gui/ai_settings_page.cpp`, `src/gui/panels.h`, `src/gui/panels.cpp` and `src/gui/ai_connection.cpp` (FR-004, FR-005)
 - [x] T012 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: test_ai_account.cpp line 115; test_ai_account green in gate 14, MG-1807 run 20261228T230637Z) [P] [US3] Test the state and the key test in `tests/qt/test_ai_account.cpp`
 - [x] T013 [P] [US3] Test the four places in `tests/gui/claude_key_routes_check.cpp`
+- [ ] T019 [US3] Say what a removal did when the value can't be read, the store can't be asked or the delete is done but reported as failed, in `src/qt/ai_account.cpp` and `src/qt/credentials.cpp`; test it in `tests/qt/test_ai_account.cpp` (FR-004, story 3 scenarios 5 to 7)
 
 ## Phase 6: Polish
 
