@@ -66,7 +66,7 @@ private slots:
         const QStringList names = {"previewTrack", "previewProgram", "previewMode", "previewPlay", "previewStop",
                                    "previewApplyProgram", "fluidLibraryPath", "fluidLibraryBrowse", "soundFontPath",
                                    "soundFontBrowse", "soundFontLicense", "soundFontApprover", "soundFontApprove",
-                                   "backendApply", "backendStatus"};
+                                   "backendApply", "backendStatus", "soundDeviceCheck", "soundDeviceReport"};  // the last two: MG-5336
         for (const auto& n : names) {
             auto* wdg = p->findChild<QWidget*>(n);
             QVERIFY2(wdg, qPrintable(n));
@@ -108,6 +108,32 @@ private slots:
         }
         p->stop();
         QVERIFY(!w.player()->isPlaying());
+    }
+
+    // MG-5336: the check of the sound device is offered, never starts by itself, and says why it wasn't done.
+    void soundDeviceCheckSaysWhyItWasNotDone() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));  // plays without an audio device
+        auto* p = w.instrumentPreview();
+        auto* check = p->findChild<QAbstractButton*>("soundDeviceCheck");
+        auto* report = p->findChild<QLabel*>("soundDeviceReport");
+        QVERIFY(check && report);
+        QVERIFY(report->text().isEmpty());
+        QVERIFY(check->focusPolicy() & Qt::TabFocus);
+        w.document()->setComposition(piece(), "test");
+        const std::string before = toJson(w.document()->comp()).dump();
+        const bool undo = w.document()->canUndo();
+        check->click();
+        QCOMPARE(report->text(), QString("Sound device check: not done, because this window plays without an audio device."));
+        QVERIFY(check->isEnabled());
+        QVERIFY(p->preview());
+        QVERIFY(w.transport()->isPlaying());
+        check->click();
+        QCOMPARE(report->text(), QString("Sound device check: not done, because something is playing. Stop it, then check again."));
+        QVERIFY(w.transport()->isPlaying());  // left alone
+        p->stop();
+        QCOMPARE(toJson(w.document()->comp()).dump(), before);
+        QCOMPARE(w.document()->canUndo(), undo);
     }
 
     void applyProgramIsOneUndoStepAndRespectsLocks() {
