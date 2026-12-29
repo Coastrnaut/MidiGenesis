@@ -138,7 +138,7 @@ MG_TEST_MAIN_ARGS(factory_songs_sent_before, int argc, char** argv) {
         // slow:400: the song takes over a second, so its start and end differ (a song of length 0 gives no estimate)
         const Out o = start(r, {}, readings(report(30, 20), report(70, 24)) << "FAKE_CLAUDE_MODE=slow:400");
         check(o.code == 4 && sent(r, 1) && !sent(r, 2) && o.out.contains("factory.usage_headroom_five_hour") &&
-                  o.out.contains("cell 2 was not started; " + before) && !o.out.contains("nothing was sent"),
+                  o.out.contains("cell 2 was not started; this song was not sent (sends 1)") && !o.out.contains("nothing was sent"),  // MG-4573's words
               "no room after song 1: exit " + std::to_string(o.code) + "\n" + o.out.toStdString());
     }
     {  // the wait for the reset runs out after song 1
