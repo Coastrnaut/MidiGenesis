@@ -269,6 +269,34 @@ void semantic() {
         for (const auto& f : kept->asArray()) EXPECT(!f["text"].asString().empty(), "accepted report keeps the sentences");
 }
 
+// MG-3564 FR-008: the approval of a clash applies to a merge whose conflict was answered, and never answers the conflict itself.
+void answeredSemantic() {
+    const std::string p = newProject("sem-answered");
+    MemoryWorkspaceStore& s = *g_stores[p];
+    EXPECT(edit(s, "main", nudge("BASS", 0, 71)), "main edited by hand before branching");
+    EXPECT(branchFrom(s, "idea", "main") && edit(s, "idea", addFifths) && edit(s, "idea", nudge("BASS", 0, 90)) && edit(s, "main", nudge("BASS", 0, 60)),
+           "plant parallel fifths on idea and one note changed on both sides");
+    const std::string before = stateOf(s);
+    const auto merge = [&](std::vector<std::string> extra) {
+        std::vector<std::string> args = {"branch", "merge", "--branch", "main", "--from", "idea", "--base-revision", headOf(s)};
+        args.insert(args.end(), extra.begin(), extra.end());
+        return studio(args, p);
+    };
+    auto open = merge({"--accept-semantic"});
+    EXPECT(open.code == 7 && code(open) == "ws.merge.conflicts" && stateOf(s) == before, "the approval does not answer the conflict" + why(open));
+    auto clash = merge({"--answers", "*=take_incoming"});
+    EXPECT(clash.code == 7 && code(clash) == "ws.merge.semantic" && stateOf(s) == before, "the answered merge still asks for the approval" + why(clash));
+    auto both = merge({"--answers", "*=take_incoming", "--accept-semantic"});
+    EXPECT(both.code == 0 && both.env["result"]["applied"].asBool() && both.env["result"]["answered"].size() == 1, "answers and approval write the merge" + why(both));
+    auto svc = WorkspaceService::open(s);
+    auto head = svc.ok() ? svc->snapshot("main") : mg::Result<Snapshot>(svc.error());
+    EXPECT(head.ok(), "main can be read");
+    if (!head.ok()) return;
+    mg::Composition song = head->envelope.score;
+    const mg::Track* bass = trackNamed(song, "BASS");
+    EXPECT(trackNamed(song, "FIFTH") && bass && bass->notes[0].velocity == 90, "main holds the part and the answered note");
+}
+
 // ---------------- hashes ----------------
 struct Facts {
     std::string envelopeHash, scoreHash, operation, decision;
@@ -494,7 +522,10 @@ MG_TEST_MAIN_ARGS(r6_studio_branch_stock_check, int argc, char** argv) {
         std::printf("FAIL cannot import %s\n", g_song.c_str());
         return 1;
     }
-    if (mode == "semantic") semantic();
+    if (mode == "semantic") {
+        semantic();
+        answeredSemantic();
+    }
     else if (mode == "hashes") hashes();
     else if (mode == "stale") stale();
     else if (mode == "replay") replay();
