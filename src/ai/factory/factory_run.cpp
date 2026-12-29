@@ -1472,6 +1472,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         return fs::exists(p, ec) || static_cast<bool>(ec);
     };
     const RunControl* asked = opt.control.get();
+    const auto personHolds = [&] {  // the short look of the waits; the gate then says which it was
+        return (asked && (asked->stop || asked->pause)) || fileSet(run / "STOP") || fileSet(run / "PAUSE");
+    };
     // The stops that come from outside the run. They need no lock, so look() and lastLook() ask the same two functions.
     struct Stop { std::string state, code, message, event, detail; };  // event "": none is written
     const std::string lockName = pathToUtf8((run / "runner.lock").make_preferred()), logName = pathToUtf8((run / "events.log").make_preferred());
@@ -1932,7 +1935,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             if (!waitQuiet) waited = waitedLog = 0;
             if (waitOwn) {  // MG-4573 (ruling 327): outside the start lock, until one of this run's songs has ended, the run halts or a person stops it
-                while (!(opt.control && (opt.control->stop || opt.control->pause))) {
+                while (!personHolds()) {
                     std::this_thread::sleep_for(std::chrono::milliseconds(std::clamp(opt.quietPollMs, 1, 200)));
                     std::lock_guard<std::mutex> lock(m);
                     if (going < ownSeen || !halt.empty()) break;
@@ -1942,7 +1945,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (waitQuiet) {  // FR-007: outside the start lock; STOP and PAUSE still end the wait at the next look
                 // MG-4848: in short steps, so a Stop or a Pause is seen at once
                 for (int left = std::max(1, opt.quietPollMs); left > 0; left -= 200) {
-                    if (opt.control && (opt.control->stop || opt.control->pause)) break;
+                    if (personHolds()) break;
                     std::this_thread::sleep_for(std::chrono::milliseconds(std::min(left, 200)));
                 }
                 continue;

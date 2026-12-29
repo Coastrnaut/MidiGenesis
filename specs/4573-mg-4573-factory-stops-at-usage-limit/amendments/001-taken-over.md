@@ -13,8 +13,16 @@ stopped a batch with `factory.usage_headroom_weekly` below 100% of the week. Tak
 2. **A song that is booked already (MG-5245).** Its usage is read once more after a wait for the runner's lock. It can't wait for another song
    any more, so when it no longer fits beside the songs still going, that is the refusal of FR-003 (paused, or waiting with `--wait-for-reset`).
 3. **The studio's two factory pages** (Ask view, Run page) get the full reading as well. On the old branch only the command line had it.
-4. Stop and Pause end the wait for an own song at once (MG-4848, MG-4852).
+4. Stop and Pause end the wait for an own song at once, asked in the window, with Ctrl+C (MG-4848, MG-4852) or as a STOP or PAUSE file in the
+   run folder. The wait for a quiet computer sees the files at once as well.
 5. The reader gets the time as an argument instead of a member of the shared route, because the send window and a batch can ask one route at once.
+
+## Limits
+
+- A Stop doesn't cut short a usage report that Claude Code is making: `readUsageFull` takes no stop flag, as the batch's plain reading takes
+  none. Ctrl+C on the command line does, twice. The Stop holds as soon as the report has come; nothing is sent before.
+- The estimate is the largest share of one song, and other programs on the same login may be in it. When it alone reaches the pause limit,
+  the folder pauses for good (ruling 327). **Question for research:** is one song enough evidence for that?
 
 ## Tasks
 
@@ -22,4 +30,6 @@ stopped a batch with `factory.usage_headroom_weekly` below 100% of the week. Tak
   src/qt/cli_studio_route.cpp
 - [ ] A002 Tests: `core.factory_usage_estimate` (a booked song that no longer fits); `core.factory_run` and `test_factory_ask`
   weeklyOnlyReadingNotReported stay as they are (item 1)
-- [ ] A003 A test of the studio pages' full reading (item 3)
+- [ ] A003 Tests of the studio pages' full reading (item 3): `test_factory_ask` fullReadingAnswersTheCheck, `test_mg4852_stop_is_certain`
+  rerunReadsTheUsage
+- [ ] A004 The waits see the STOP and PAUSE files (item 4): `core.factory_reset_wait`, ownWaitSeesTheFiles
