@@ -2,7 +2,8 @@
 // song at a time, with the default number of songs at once. A stand-in route and stand-in readings: no program is started, nothing is sent.
 // Each song says through a signal that the other side did its part; a limit of 30 s only ends a broken run, and then the case is red.
 // Red on the code before MG-5323: every case that names "alone" or "no full reading" (a second song starts beside the first; a song is sent
-// without a figure). The cases "side by side" are green there too and guard the way back.
+// without a figure). The cases "side by side" are green there too and guard the way back. "all-at-once" is red while a waiting job looks at
+// the number of songs going: the job whose song has ended takes the next song at once, and the number is the same again.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
@@ -145,8 +146,9 @@ struct Rig {
         const int before = sends;
         until([&] { return said(line) || sends > before; });
     }
-    void untilTwoAtOnce() {
-        until([this] { return peak >= 2; });
+    void untilTwoAtOnce() { untilAtOnce(2); }
+    void untilAtOnce(int n) {
+        until([this, n] { return peak >= n; });
     }
     fs::path attempt(int cell, int n = 1) const {
         return run / "cells" / (cell < 10 ? "00" + std::to_string(cell) : "0" + std::to_string(cell)) / ("attempt-" + std::to_string(n));
@@ -242,6 +244,31 @@ void firstAlone(const fs::path& root) {
     check(whileFirst == only(2) && r.cleared && r.shown.empty(), "first-alone: the studio shows it while the first song is made, and no longer: '" + whileFirst + "', then '" + r.shown + "'");
     const std::string ev = r.events();
     check(countOf(ev, "\tusage_wait_own\t2\t0\twaiting\t") == 1 && ev.find("estimate_five_hour=none from=none going=1") != std::string::npos, "first-alone: one event for the wait\n" + ev);
+}
+
+// FR-001, FR-003, SC-003: after a song has ended every waiting job looks again, not only the one whose song it was. Each case has more jobs
+// waiting than one, and the first song ends only when all of them have looked (one reading for each look).
+void allWaitingJobsLookAgain(const fs::path& root) {
+    for (const bool planned : {false, true}) {  // true: MG-4573's own wait: 10% + 40 points for each of two songs fit under 95, a third one doesn't
+        Rig r(root, planned ? "all-at-once-planned" : "all-at-once", 6, planned ? std::optional<double>(40) : std::nullopt);
+        r.o.jobs = 5;
+        r.approve();
+        std::atomic<int> besideFirst{0};
+        r.answer = [&](int n) {
+            if (n == 1) {
+                r.until([&] { return r.reads >= 5; });
+                std::this_thread::sleep_for(std::chrono::milliseconds(300));  // the last of them is in its wait
+                besideFirst = r.peak.load();
+                r.level = 12;  // a song came in full and took about 2 points, or 1 beside another one: there is room for all
+            } else {
+                r.untilAtOnce(5);
+            }
+            return good();
+        };
+        const auto res = r.start();
+        check(besideFirst == (planned ? 2 : 1), r.name + ": beside the first song: " + std::to_string(besideFirst.load()) + r.got(res));
+        check(!r.late && res.ok() && res.value().state == "done" && r.sends == 6 && r.peak == 5, r.name + ": then all five jobs make a song, each song once" + r.got(res));
+    }
 }
 
 // US1 scenario 5: a first song that ends without telling what a whole song uses makes no room for the others.
@@ -384,6 +411,7 @@ MG_TEST_MAIN(factory_first_song_alone_check) {
     const fs::path root = fs::temp_directory_path() / ("mg_first_song_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::create_directories(root);
     firstAlone(root);
+    allWaitingJobsLookAgain(root);
     firstTellsNothing(root);
     sideBySide(root);
     figureComesLater(root);
