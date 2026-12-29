@@ -103,6 +103,9 @@ set_tests_properties(catalog.lab_shortlist_classes PROPERTIES TIMEOUT 300
 add_test(NAME catalog.lab_shortlist_classes_planted COMMAND mg_core_tests lab_tool shortlist-classes --threshold 1.01)
 set_tests_properties(catalog.lab_shortlist_classes_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "inversion pair kept: no \\(FAIL\\).*shortlist classes: FAIL \\(inversion pair not kept\\)")
+add_test(NAME catalog.lab_shortlist_exits COMMAND ${CMAKE_COMMAND} "-DTESTS_EXE=$<TARGET_FILE:mg_core_tests>"
+    -P "${PROJECT_SOURCE_DIR}/tests/catalog/lab_shortlist_exits.cmake")
+set_tests_properties(catalog.lab_shortlist_exits PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lab_shortlist_exits: OK")
 # MG-1261, MG-1262, MG-1265, MG-1272: lab report fields checked on replayed committed cycles, each with a planted defect
 # that the check must refuse (flag-free report, always-true seed measurement, raw-free report, bass-only and
 # warn-on-every-run scope rules).
