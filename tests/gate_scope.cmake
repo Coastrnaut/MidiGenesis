@@ -150,7 +150,9 @@ set(MG_GATE_GOVERNANCE
     r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r8_research_map_readers r8_research_map_readers_selftest r6_style_band_sources r8_style_band_pinned
     r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_planted_slow r6_drift_unmarked r6_tables_render r6_tables_deterministic
     r8_manuscript_markers r8_manuscript_markers_selftest
-    r6_citations_recount r8_citations_rule_parity)
+    r6_citations_recount r8_citations_rule_parity
+    # MG-681 and MG-888, away from cf1b87619f, back since 2026-12-29: planted inputs only
+    r6_fault_set_manifest r6_operator_transcript_dirty)
 set(MG_GATE_DOCS
     ai_verbs_consent artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
     mg_4554_budget_text mg_4558_ai_guide_text
