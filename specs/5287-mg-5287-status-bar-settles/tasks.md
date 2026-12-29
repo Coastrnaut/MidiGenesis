@@ -55,9 +55,9 @@ each show or change, and checks every control's texts against the rule in contra
 ## Phase 4: Polish & Cross-Cutting Concerns
 
 - [X] T009 Area tests (cycle-time rule 2b, touched `tests/gui` and `src/gui`): first the tests of the bar's controls (`test_ai_activity_view`, `test_ai_connection_wiring`, `test_connection_status_indicator`, `test_storage_status`, `test_studio_storage`, and the factory batch tests), then every test registered from `tests/gui` (the `mg_studio_tests` programs and their ledger names), offscreen, `--timeout 900`, selected by name, outside the E list; log `area-run.log`
-- [ ] T010 `ctest --preset agent-ninja-product` is the gate's (CMake changed by T003); left to the integration build and the gate, named in the report
+- [x] T010 (gate 14, MG-1807 run 20261228T230637Z, test-product.log sha256 a774eb993d at b8af58b861: 100% tests passed out of 5439, known-flaky empty; `closeout/box-verdicts-g14.md`, third batch, MET) `ctest --preset agent-ninja-product` is the gate's (CMake changed by T003); left to the integration build and the gate, named in the report
 - [X] T011 Re-read the places listed in plan.md "Same pattern elsewhere" at the branch tip and correct the table if a line moved or a place was added (FR-005); none of them is changed
-- [ ] T012 Renew the generated lists in a separate last commit, if any list names test programs or ledger test names
+- [x] T012 (`closeout/box-verdicts-g14.md`, third batch, outside reader: MET, test names in tests/test-audit.tsv at e0f9d1cc16, AUDIT-06360 and AUDIT-06361, after both code commits; governance.test_audit_selftest and governance.generated_staleness_labels Passed in gate 14, MG-1807 run 20261228T230637Z) Renew the generated lists in a separate last commit, if any list names test programs or ledger test names
 
 ## Dependencies & Execution Order
 
@@ -76,6 +76,6 @@ each show or change, and checks every control's texts against the rule in contra
 
 ## Phase 5: Convergence
 
-- [ ] T013 Correct SC-001's window wording: the studio window is made as narrow as it can be (asked for 420 px; at the Windows test font its least width is 870 px), its real width is printed and checked, and its bar shows short texts; a reader sees the change per SC-001 (partial)
-- [ ] T014 Name the test's stricter checks in plan.md and quickstart.md: the test bar's bound of 1 layout a second, the studio window's count over every widget with its bound of 10 and the busiest receiver printed per FR-001 / plan: test design (unrequested)
-- [ ] T015 Correct quickstart.md step 1 to build the runner `mg_studio_tests` (the `test_status_bar_settles` target is an object library) per plan: quickstart (partial)
+- [x] T013 (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET, spec.md SC-001 names the narrowest window, its printed and checked width and the short texts; commit 627c9ad767) Correct SC-001's window wording: the studio window is made as narrow as it can be (asked for 420 px; at the Windows test font its least width is 870 px), its real width is printed and checked, and its bar shows short texts; a reader sees the change per SC-001 (partial)
+- [x] T014 (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET, plan.md 17-19 and quickstart.md 11-12) Name the test's stricter checks in plan.md and quickstart.md: the test bar's bound of 1 layout a second, the studio window's count over every widget with its bound of 10 and the busiest receiver printed per FR-001 / plan: test design (unrequested)
+- [x] T015 (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET, quickstart.md 5-7 builds --target mg_studio_tests and names the object library) Correct quickstart.md step 1 to build the runner `mg_studio_tests` (the `test_status_bar_settles` target is an object library) per plan: quickstart (partial)
