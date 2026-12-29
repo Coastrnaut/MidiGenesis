@@ -79,6 +79,39 @@ int checkRoundTripAndRefusals() {
     return 0;
 }
 
+// A record holds every change of a long session. The first 64, waiting ones first, are where older programs read them; the rest is under a
+// name that they skip.
+int checkManyProposals() {
+    SessionRecord r = sample();
+    const SessionProposalRecord waiting = r.proposals[0], decided = r.proposals[1];
+    r.proposals.clear();
+    for (int i = 0; i < 105; ++i) {
+        r.proposals.push_back(i < 5 ? decided : waiting);
+        r.proposals.back().id = "s" + std::to_string(i);
+    }
+    const mg::Json j = sessionRecordToJson(r);
+    CHECK(j["proposals"].asArray().size() == kMaxSessionProposals);
+    for (const auto& p : j["proposals"].asArray()) CHECK(p["status"].asString() == "staged");
+    const std::string text = j.dump();
+    auto back = parseSessionRecord(text);
+    CHECK(back.ok());
+    CHECK(back->proposals.size() == 105);
+    CHECK(back->proposals[0].id == "s5" && back->proposals[99].id == "s104" && back->proposals[100].id == "s0");
+    CHECK(back->proposals[99].candidateRevision == waiting.candidateRevision && back->proposals[104].status == "rejected");
+    CHECK(sessionRecordToJson(back.value()).dump() == text);
+
+    mg::Json tooLong = j;  // the first list keeps its limit
+    mg::JsonArray all = j["proposals"].asArray();
+    all.push_back(all.front());
+    tooLong["proposals"] = mg::Json(std::move(all));
+    CHECK(CODE(sessionRecordFromJson(tooLong), "ws.session.limit"));
+    mg::Json noList = j;
+    noList["more_proposals"] = mg::Json(std::string("x"));
+    CHECK(CODE(sessionRecordFromJson(noList), "ws.session.field"));
+    CHECK(!sessionRecordToJson(sample()).contains("more_proposals"));
+    return 0;
+}
+
 int checkInterrupted() {
     SessionRecord r = sample();
     r.status = "running";
@@ -127,6 +160,7 @@ int checkPendingResult() {
 MG_TEST_MAIN(workspace_session_record_core_check) {
     int fails = 0;
     fails += checkRoundTripAndRefusals();
+    fails += checkManyProposals();
     fails += checkInterrupted();
     fails += checkPendingResult();
     if (fails) {
