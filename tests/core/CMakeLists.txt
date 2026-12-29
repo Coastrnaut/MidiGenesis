@@ -1989,6 +1989,12 @@ mg_apply_flags(mg4717_own_names_check)
 add_test(NAME core.mg4717_own_names COMMAND mg_core_tests mg4717_own_names_check)
 set_tests_properties(core.mg4717_own_names PROPERTIES PASS_REGULAR_EXPRESSION "mg4717_own_names_check: OK" TIMEOUT 300)
 set_tests_properties(core.mg4717_shared_name_cut PROPERTIES PASS_REGULAR_EXPRESSION "mg4717_shared_name_cut_check: OK" TIMEOUT 120)
+# MG-5320: private values inside JSON text, at the edges of an escape.
+mg_test_program(mg_core_tests mg5320_json_text_check ai/privacy/mg5320_json_text_check.cpp)
+target_link_libraries(mg5320_json_text_check PRIVATE mg_core)
+mg_apply_flags(mg5320_json_text_check)
+add_test(NAME core.mg5320_json_text COMMAND mg_core_tests mg5320_json_text_check)
+set_tests_properties(core.mg5320_json_text PROPERTIES PASS_REGULAR_EXPRESSION "mg5320_json_text_check: OK" TIMEOUT 120)
 add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
 set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")
 

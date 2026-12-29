@@ -106,6 +106,24 @@ MG_TEST_MAIN(redaction_long_input_check) {
         CHECK(out == kWithheld);
         CHECK(r.secrets == 1 && r.total() == 1);
     }
+    progress(8);
+    // 8. MG-5320: 400,000 backslashes, alone, before a quote mark, after a private form and as escaped quote marks; no quadratic scan.
+    {
+        const std::string slashes(400000, '\\');
+        std::string quotes, breaks, runs;  // runs stay below the long-run limit
+        while (quotes.size() < 400000) quotes += "\\\"";
+        while (breaks.size() < 400000) breaks += "\\n";
+        while (runs.size() < 400000) runs += "Bearer" + std::string(200, '\\') + "n ";
+        const auto t0 = std::chrono::steady_clock::now();
+        for (const std::string& text : {slashes, slashes + "\"", "Bearer" + slashes + "n", "x\\\\host" + slashes + "\"", quotes, breaks, runs,
+                                        "\\\"password\\\"" + breaks + ": " + quotes, "/home/quint/" + quotes})
+            CHECK(!has(redactText(text, PrivacyPolicy{}), "quint"));
+        const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        std::fprintf(stderr, "redaction_long_input_check: case 8 (backslashes) took %.3f s\n", s);
+#ifdef NDEBUG
+        CHECK(s < 4.0);
+#endif
+    }
     const double total = std::chrono::duration<double>(std::chrono::steady_clock::now() - kStart).count();
     std::fprintf(stderr, "redaction_long_input_check: total %.3f s\n", total);
 #ifdef NDEBUG

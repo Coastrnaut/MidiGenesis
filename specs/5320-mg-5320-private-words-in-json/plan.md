@@ -78,7 +78,7 @@ tests/ai/privacy/mg4717_own_names_check.cpp          the grammar answer as JSON 
 tests/core_standalone/redaction_parity_check.cpp     texts with escapes; the damage list in the .tsv
 tests/core_standalone/redaction_long_input_check.cpp backslashes
 tests/gui/test_revision_request_panel.cpp            the box
-tests/gui/test_context_ai_actions.cpp                two lines through the AI action window
+tests/gui/test_ai_connection_e2e.cpp                 two lines through the AI action window
 ```
 
 **Structure Decision**: the existing files; one new test file.

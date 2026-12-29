@@ -92,7 +92,7 @@ StructuredRequest sentOf(const StructuredRequest& r, const std::string& person, 
 // The tools of every role and what they answer about the song.
 void rolesOwnNames(ws::WorkspaceService& song) {
     const auto registry = mcp::inAppRegistry();
-    std::size_t objects = 0, touched = 0, damaged = 0;
+    std::size_t objects = 0, touched = 0, damaged = 0, grammars = 0;
     for (const auto& set : orch::roleToolSets()) {
         mcp::RoleToolRun run;
         auto tools = mcp::buildRoleClientTools(registry, set.role, song, run);
@@ -110,11 +110,16 @@ void rolesOwnNames(ws::WorkspaceService& song) {
             told.toolResults.push_back({id, answer.size() < 100000 ? answer : std::string("a long answer, left out here"), false});
         }
         r.turns = {{"user", "Look at the song.", {}, {}}, asked, told};
-        // The same request without a personal word. The path rule takes a doubled backslash inside JSON text for a path, so the answer
-        // of mgl_grammar isn't JSON any more, whoever the user is: that fault is MG-5320's, and the words are compared as text here.
         const auto plain = sentOf(r, "");
         check(plain.turns.size() == 3, set.role + ": the request without a personal word keeps its form");
         if (plain.turns.size() != 3) continue;
+        // MG-5320 FR-004, SC-003: the grammar's own patterns and examples hold doubled backslashes; they are no network path, so the
+        // answer of mgl_grammar arrives byte for byte.
+        for (std::size_t i = 0; i < r.tools.size(); ++i) {
+            if (r.tools[i].name != "mgl_grammar") continue;
+            ++grammars;
+            check(plain.turns[2].toolResults[i].content == told.toolResults[i].content, set.role + ": the grammar arrives unchanged");
+        }
         for (const std::string person : {"Max", "Mark", "Grace", "Lane"}) {
             const auto sent = sentOf(r, person);
             const std::string at = set.role + ", user name " + person + ": ";
@@ -144,8 +149,10 @@ void rolesOwnNames(ws::WorkspaceService& song) {
             }
         }
     }
-    std::printf("mg4717_own_names: %zu JSON answers compared, %zu field names begin with a user name; %zu answers damaged by the path rule (MG-5320) compared as text\n",
-                objects, touched, damaged);
+    std::printf("mg4717_own_names: %zu JSON answers compared, %zu field names begin with a user name; %zu grammars compared, %zu answers damaged by the path rule\n",
+                objects, touched, grammars, damaged);
+    check(grammars > 0, "a role may ask for the grammar");
+    check(damaged == 0, "no answer is damaged (MG-5320)");
     check(objects > 0, "some tools answered with JSON");
 }
 }  // namespace
@@ -190,6 +197,19 @@ MG_TEST_MAIN(mg4717_own_names_check) {
         const std::string answer = sent.turns[2].toolResults.front().content;
         check(answer == R"({"max_velocity":90,"inner":"{\"max_step\":2,\"max\":1}","tracks":[{"name":"Song_for_[personal]","max":1}]})", "a tool answer: " + answer);
         check(sent.tools.front().description == tool.description && sent.tools.front().name == tool.name, "a tool's description: " + sent.tools.front().description);
+    }
+    // MG-5320 FR-004: only the grammar's own texts, whole, are left alone; the person's text of the same look, a part of the grammar's
+    // pattern and a real network path are replaced.
+    {
+        const PrivacyPolicy policy;
+        const std::string whole = R"({"examples":["\"tab\\there\""]})";
+        check(redactText(whole, policy) == whole, "the grammar's example: " + redactText(whole, policy));
+        const std::string words = redactText(R"({"words":"tab\\there\""})", policy);
+        check(words == R"({"words":"tab[path]\""})", "the person's words: " + words);
+        const std::string part = redactText(R"({"pattern":"([^\"\\\\\\r\\n]"})", policy);
+        check(has(part, "[path]"), "a part of the pattern: " + part);
+        const std::string file = redactText(R"({"file":"\\\\server\\share\\song.mid"})", policy);
+        check(file == R"({"file":"[path]"})", "a network path in JSON: " + file);
     }
     // A private value in a tool's description is still taken out; only personal words stay.
     {
