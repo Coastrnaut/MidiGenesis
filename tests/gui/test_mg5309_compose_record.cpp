@@ -939,6 +939,15 @@ private slots:
         QCOMPARE(press(*s.w), newer(r));
         QCOMPARE(s.requests.count(), 0);
         QVERIFY(bytesOf(r.file()) == before);
+        // The way on that the text names: a song folder, whose own record holds the request (SC-003).
+        Person person;
+        person.other = QMessageBox::Discard;  // "The song has unsaved changes."
+        const auto attached = s.w->document()->attachWorkspace(s.at("song.mgworkspace"), "Night Drive");
+        QVERIFY2(attached.ok(), attached.ok() ? "" : attached.error().message.c_str());
+        (void)press(*s.w);
+        QCOMPARE(s.requests.count(), 1);
+        QCOMPARE(s.songRecord().size(), std::size_t(1));
+        QVERIFY(bytesOf(r.file()) == before);
     }
 
     void startNamesTheUnusableRecord_data() {
@@ -1388,6 +1397,61 @@ private slots:
 
     // ---- US5: Start a new count works without a song folder ----
 
+    // The Yes is there, but another studio is replacing the record: this one waits, and then changes nothing. When a good record lies there
+    // by the time it gets its turn, that one stays, and only its count starts again (SC-008).
+    void yesWaitsForAnotherReplacement_data() {
+        QTest::addColumn<bool>("putBack");
+        QTest::newRow("the other one doesn't end") << false;
+        QTest::newRow("the other one leaves a good record") << true;
+    }
+    void yesWaitsForAnotherReplacement() {
+        QFETCH(bool, putBack);
+        StudioWindow s;
+        const Record r(s);
+        s.requests.answer = kPlan;
+        s.open(noFolder());
+        if (QTest::currentTestFailed()) return;
+        (void)press(*s.w);
+        QCOMPARE(r.rows().size(), std::size_t(1));
+        sql(r.file(), {"PRAGMA wal_checkpoint(TRUNCATE)"});
+        const QByteArray good = bytesOf(r.file());
+        for (const char* side : {"", "-wal", "-shm"}) QFile::remove(r.file() + side);
+        put(r.file(), "damaged");
+        if (QTest::currentTestFailed()) return;
+        std::unique_ptr<ws::ProjectLock> other;
+        std::unique_ptr<QThread> ends;
+        Person person(QMessageBox::Yes);
+        person.before = [&] {
+            auto taken = ws::ProjectLock::tryAcquire(r.folder().toStdString(), "test");
+            QVERIFY(taken.ok() && taken->lock);
+            other = std::move(taken->lock);
+            if (!putBack) return;
+            ends.reset(QThread::create([&] {  // while the window waits for its turn
+                QThread::msleep(1500);
+                QFile f(r.file());
+                if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) f.write(good);
+                f.close();
+                other.reset();
+            }));
+            ends->start();
+        };
+        const QString said = newCount(*s.w);
+        if (ends) QVERIFY(ends->wait(30000));
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(person.texts.size(), 1);
+        QCOMPARE(r.putAside(), QStringList());
+        if (putBack) {
+            QVERIFY2(newCountStarted(said), qPrintable(said));
+            QCOMPARE(r.rows().size(), std::size_t(1));  // the request of the good record
+            QCOMPARE(usedInWindow(*s.w), 0);
+        } else {
+            QCOMPARE(said, newCountRefused(r));
+            QCOMPARE(bytesOf(r.file()), QByteArray("damaged"));
+            QCOMPARE(usedInWindow(*s.w), 1);
+        }
+        QCOMPARE(s.requests.count(), 1);
+    }
+
     void newCountWithoutAFolder_data() {
         QTest::addColumn<bool>("parameters");
         QTest::newRow("Provider studio") << false;
@@ -1464,13 +1528,21 @@ private slots:
     }
 
     // A song folder: 60 requests are in the list and only the first ones can be read. The limit is 50, so a count of those would make room.
+    void requestsReadInPartMakeNoRoom_data() {
+        QTest::addColumn<bool>("periods");
+        QTest::newRow("the list of requests") << false;
+        QTest::newRow("the list of periods") << true;
+    }
     void requestsReadInPartMakeNoRoom() {
+        QFETCH(bool, periods);
         QTemporaryDir d;
         const QString file = d.filePath("song.sqlite");
         {
             auto made = songStore(file);
             QVERIFY(made && ws::WorkspaceService::create(*made, "Song").ok());
-            enterRequests(*made, kOldPeriod, 60, true);
+            enterRequests(*made, kOldPeriod, periods ? 1 : 60, true);
+            for (int i = 1; periods && i < 60; ++i)  // one request in each period
+                enterRequests(*made, QStringLiteral("studio 2026-12-27 10:00:00.000Z %1").arg(i, 12, 16, QLatin1Char('0')).toStdString(), 1, true);
             if (QTest::currentTestFailed()) return;
         }
         ws::ReservationRequest next = oneRequest(kOldPeriod, "model-next");
@@ -1483,7 +1555,7 @@ private slots:
             QVERIFY(!no.ok());
             QCOMPARE(no.error().code, std::string(ws::kSongExceededCode));
         }
-        damagePage(file, QStringLiteral("provider_attempts"), true);
+        damagePage(file, periods ? QStringLiteral("provider_budgets") : QStringLiteral("provider_attempts"), true);
         if (QTest::currentTestFailed()) return;
         auto bad = songStore(file);
         QVERIFY(bad);
@@ -1494,7 +1566,7 @@ private slots:
         const auto count = ledger.startNewSongCount(kOldPeriod, ws::Actor::user());
         QVERIFY2(!count.ok(), "a new count was started from a list that was read only in part");
         QCOMPARE(count.error().code, std::string("ws.store.corrupt"));
-        QVERIFY(!ledger.usage(kOldPeriod).ok());
+        if (!periods) QVERIFY(!ledger.usage(kOldPeriod).ok());
         auto rd = bad->read();
         QVERIFY(rd.ok());
         const auto events = rd.value()->events(1000);
