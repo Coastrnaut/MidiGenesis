@@ -1757,7 +1757,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     }
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     std::int64_t lastEnded = 0;  // MG-4573 (ruling 356): the end of this runner's last song that really ended (under m)
-    int ownWaitGoing = 0;  // MG-4573 (ruling 327): the songs going when the gate chose to wait for one of them (under m)
+    // MG-4573 (ruling 327), MG-5323: a job that waits for one of this run's songs looks again after each end. The number of songs going can't
+    // tell it: the job whose song has ended takes the next song at once, and the number is the same again.
+    int endings = 0;  // the songs of this runner that have ended (under m)
+    int ownWaitSaid = 0;  // MG-4573: the cell whose wait for an own song was printed last (under m)
     int aloneWaitSaid = 0;  // MG-5323: the cell whose wait for the first song was said, 0: none (under m)
     const auto aloneWaitIsOver = [&] {  // under m
         if (std::exchange(aloneWaitSaid, 0) != 0 && opt.onWaiting) opt.onWaiting("");
@@ -2014,7 +2017,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (std::exchange(waitLineSaid, false) && opt.onWaiting) opt.onWaiting("");
     };
 
-    enum Gate { kStop = 0, kGo = 1, kWait = 2, kClosing = 3, kLock = 4, kLog = 5, kWaitOwn = 6 };  // kWaitOwn: MG-4573, until `going` is below ownWaitGoing
+    enum Gate { kStop = 0, kGo = 1, kWait = 2, kClosing = 3, kLock = 4, kLog = 5, kWaitOwn = 6 };  // kWaitOwn: MG-4573, until one of this run's songs has ended
     const auto stops = [&](const std::optional<Stop>& found) {  // under m: the run ends for this reason
         if (!found) return false;
         halt = found->state; haltCode = found->code; haltMessage = found->message;
@@ -2184,8 +2187,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (h.waitOwn) {  // ruling 327: it fits alone; one of this run's own songs ends first, then the usage is read again
             aloneWaitIsOver();
             appendEvent(run, now(), "usage_wait_own", cell, 0, "waiting", note + " going=" + std::to_string(others));
-            if (opt.print) opt.print(h.message);  // said once per wait
-            ownWaitGoing = going;
+            if (std::exchange(ownWaitSaid, cell) != cell && opt.print) opt.print(h.message);  // once for each waiting song, not by every job
             return kWaitOwn;
         }
         if (!h.code.empty()) {
@@ -2216,7 +2218,6 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (opt.print) opt.print(line);
                 if (opt.onWaiting) opt.onWaiting(line);
             }
-            ownWaitGoing = going;
             return kWaitOwn;
         }
         Json figuresBefore = readingJson(u.reading);
@@ -2307,7 +2308,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 waitFile = g == kLock || g == kLog;
                 waitLog = g == kLog;
                 waitOwn = g == kWaitOwn;
-                ownSeen = ownWaitGoing;
+                ownSeen = endings;
                 if (g == kGo) {
                 cell = work[next++];
                 heldBefore = std::exchange(gateHold, std::nullopt);
@@ -2386,7 +2387,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 while (!personHolds()) {
                     std::this_thread::sleep_for(std::chrono::milliseconds(std::clamp(opt.quietPollMs, 1, 200)));
                     std::lock_guard<std::mutex> lock(m);
-                    if (going < ownSeen || !halt.empty()) break;
+                    if (endings != ownSeen || !halt.empty()) break;
                 }
                 continue;
             }
@@ -2451,6 +2452,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 std::error_code ec;
                 if (appendEvent(run, now(), "end", cell->number, attempt, "pending", limit.code) && (fs::remove_all(dir, ec), !ec) && !fs::exists(dir, ec) && !ec) {
                     --going;
+                    ++endings;
                     if (opt.control) --opt.control->going;
                     --res.sends;
                     --res.songsSent;
@@ -2920,6 +2922,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!saved.ok() || !settled) tellStop(saved.ok() ? "usage_after" : "record.json");  // MG-4562: the halt follows below
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
+            ++endings;
             if (!heldBack) lastEnded = std::max(lastEnded, ended);  // ruling 356: a reading from before this no longer answers the check
             if (!resp.ok && !out.reachedModel.value_or(!failedBeforeSending(resp.failure))) --res.songsSent;  // MG-4810
             if (opt.control) --opt.control->going;  // MG-4852
