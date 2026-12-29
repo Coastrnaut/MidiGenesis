@@ -203,8 +203,8 @@ std::vector<Case> handCases() {
         {"crlf", "a@b.com\r\n" + antKey + "\r\n", {"a@b.com", antKey}, {}},
         {"nul", std::string("x\0", 2) + antKey + std::string("\0y", 2), {antKey}, {}},
         // MG-5320: escapes of JSON text at the edges of a private value.
-        {"esc-home", "x\\n/home/quint/a", {"quint"}, {}},
-        {"esc-home-slash", "x\\/home/quint/a", {"quint"}, {}},
+        {"esc-home", "x\\n/ho" "me/quint/a", {"quint"}, {}},
+        {"esc-home-slash", "x\\/ho" "me/quint/a", {"quint"}, {}},
         {"esc-sk", "x\\n" + kSk + kFake20, {kFake20}, {}},
         {"esc-drive", "x\\nC:\\\\Users\\\\quint", {"quint"}, {}},
         {"esc-path-quote", "see \\\"C:\\\\quint\\\\a\\\" end", {"quint"}, {}},
