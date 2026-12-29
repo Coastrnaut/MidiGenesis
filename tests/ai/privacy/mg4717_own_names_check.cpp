@@ -56,6 +56,20 @@ void keysOf(const Json& v, std::multiset<std::string>& out) {
             keysOf(x, out);
         }
 }
+// The program's words in a text that isn't JSON: every word with a '_' in it, and every JSON key.
+std::multiset<std::string> ownWordsOf(const std::string& text) {
+    std::multiset<std::string> out;
+    const auto part = [&](std::size_t i) { return i < text.size() && (std::isalnum(static_cast<unsigned char>(text[i])) || text[i] == '_'); };
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        std::size_t end = i;
+        while (part(end)) ++end;
+        if (end == i) continue;
+        const std::string word = text.substr(i, end - i);
+        if (word.find('_') != std::string::npos || text.compare(end, 2, "\":") == 0) out.insert(word);
+        i = end;
+    }
+    return out;
+}
 bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
 // The request after the privacy layer; `tracks`: the song's tracks, with their names shared.
@@ -78,7 +92,7 @@ StructuredRequest sentOf(const StructuredRequest& r, const std::string& person, 
 // The tools of every role and what they answer about the song.
 void rolesOwnNames(ws::WorkspaceService& song) {
     const auto registry = mcp::inAppRegistry();
-    std::size_t objects = 0, touched = 0;
+    std::size_t objects = 0, touched = 0, damaged = 0;
     for (const auto& set : orch::roleToolSets()) {
         mcp::RoleToolRun run;
         auto tools = mcp::buildRoleClientTools(registry, set.role, song, run);
@@ -96,6 +110,11 @@ void rolesOwnNames(ws::WorkspaceService& song) {
             told.toolResults.push_back({id, answer.size() < 100000 ? answer : std::string("a long answer, left out here"), false});
         }
         r.turns = {{"user", "Look at the song.", {}, {}}, asked, told};
+        // The same request without a personal word. The path rule takes a doubled backslash inside JSON text for a path, so the answer
+        // of mgl_grammar isn't JSON any more, whoever the user is: that fault is MG-5320's, and the words are compared as text here.
+        const auto plain = sentOf(r, "");
+        check(plain.turns.size() == 3, set.role + ": the request without a personal word keeps its form");
+        if (plain.turns.size() != 3) continue;
         for (const std::string person : {"Max", "Mark", "Grace", "Lane"}) {
             const auto sent = sentOf(r, person);
             const std::string at = set.role + ", user name " + person + ": ";
@@ -107,8 +126,13 @@ void rolesOwnNames(ws::WorkspaceService& song) {
                 const auto& was = r.tools[i];
                 check(sent.tools[i].name == was.name && sent.tools[i].inputSchema.dump() == was.inputSchema.dump() && sent.tools[i].description == was.description,
                       at + "the tool " + was.name + " is described as before: " + sent.tools[i].description);
-                const auto before = Json::parse(told.toolResults[i].content), after = Json::parse(sent.turns[2].toolResults[i].content);
-                if (!before.ok()) continue;
+                const std::string plainAnswer = plain.turns[2].toolResults[i].content, sentAnswer = sent.turns[2].toolResults[i].content;
+                const auto before = Json::parse(plainAnswer), after = Json::parse(sentAnswer);
+                if (!before.ok()) {
+                    damaged += Json::parse(told.toolResults[i].content).ok() ? 1 : 0;
+                    check(ownWordsOf(plainAnswer) == ownWordsOf(sentAnswer), at + "the answer of " + was.name + " has the same words of the program");
+                    continue;
+                }
                 check(after.ok(), at + "the answer of " + was.name + " is still JSON");
                 if (!after.ok()) continue;
                 std::multiset<std::string> want, have;
@@ -120,7 +144,8 @@ void rolesOwnNames(ws::WorkspaceService& song) {
             }
         }
     }
-    std::printf("mg4717_own_names: %zu JSON answers compared, %zu field names begin with a user name\n", objects, touched);
+    std::printf("mg4717_own_names: %zu JSON answers compared, %zu field names begin with a user name; %zu answers damaged by the path rule (MG-5320) compared as text\n",
+                objects, touched, damaged);
     check(objects > 0, "some tools answered with JSON");
 }
 }  // namespace
@@ -183,6 +208,59 @@ MG_TEST_MAIN(mg4717_own_names_check) {
         PrivacyPolicy policy;
         policy.personalTerms = {"max"};
         check(has(redactText(words, policy), "[personal]"), "replaced: " + words);
+    }
+    // MGL's own words stay where MGL or its grammar is sent, also for a user called like a part of one; the person's words do not.
+    {
+        StructuredRequest r;
+        r.model = "mock-model";
+        r.system = "Write MGL. MAX_LEAP 12 is the largest step of the top line.";
+        Json turn = Json::object();
+        turn["mgl"] = "MGL 1\nTITLE \"Song for Max\"\nTRACK Lead { ROLE lead; MAX_LEAP 12; KEY_CHANGE KEEP }\n";
+        turn["title"] = "Max";
+        turn["lyric"] = "Max, SONG_FOR_MAX and Max_LEAP, MY_MAX_LEAP";
+        turn["file"] = "MAX_demo.mid";
+        ToolResult result{"c1", R"({"code":"mgl.compile.max_leap","hint":"allow a larger MAX_LEAP","name":"Max"})", false};
+        r.turns = {{"user", turn.dump(), {}, {}}, {"assistant", "", {ToolCall{"c1", "mgl_validate", Json::object()}}, {}}, {"user", "", {}, {result}}};
+        const auto sent = sentOf(r, "Max");
+        check(sent.system == r.system, "MGL's word in the instructions: " + sent.system);
+        const auto said = Json::parse(sent.turns.front().text);
+        check(said.ok(), "the message is still JSON");
+        if (said.ok()) {
+            const Json& s = said.value();
+            check(s["mgl"].asString() == "MGL 1\nTITLE \"Song for [personal]\"\nTRACK Lead { ROLE lead; MAX_LEAP 12; KEY_CHANGE KEEP }\n",
+                  "MGL's word in a plan, the name in its title: " + s["mgl"].asString());
+            check(s["title"].asString() == "[personal]", "a title: " + s["title"].asString());
+            check(s["lyric"].asString() == "[personal], SONG_FOR_[personal] and [personal]_LEAP, MY_[personal]_LEAP", "a lyric: " + s["lyric"].asString());
+            check(s["file"].asString() == "[personal]_demo.mid", "a file name: " + s["file"].asString());
+        }
+        check(sent.turns[2].toolResults.front().content == R"({"code":"mgl.compile.max_leap","hint":"allow a larger MAX_LEAP","name":"[personal]"})",
+              "MGL's word in a tool answer: " + sent.turns[2].toolResults.front().content);
+    }
+    {
+        PrivacyPolicy policy;
+        policy.personalTerms = {"Dorian"};
+        check(redactText("MGL 1\nKEY F#_DORIAN\nMODULATE D_DORIAN; Bb_DORIAN; by Dorian, X#_DORIAN", policy) ==
+                  "MGL 1\nKEY F#_DORIAN\nMODULATE D_DORIAN; Bb_DORIAN; by [personal], X#_[personal]", "the names of MGL's keys stay");
+        policy.personalTerms = {"Max"};
+        check(redactText("The song MAX_LEAP", policy) == "The song [personal]_LEAP", "a text without MGL is the person's");
+        check(nameForProvider("MAX_LEAP", policy) == "[personal]_LEAP", "a name is the person's, also when it is written like a word of MGL");
+        policy.personalTerms = {"Change"};
+        const std::string lines = Json("MGL 1\nTRACK Lead {\nKEY_CHANGE KEEP; ROLE lead }\n").dump();
+        check(redactText(lines, policy) == lines, "MGL's word at the start of a line, inside JSON: " + redactText(lines, policy));
+        policy.personalTerms = {"max_leap"};
+        check(redactText("MGL 1, by MAX_LEAP", policy) == "MGL 1, by [personal]", "a user name that is a word of MGL by itself");
+    }
+    // A shared track called like a word of MGL is a name too.
+    {
+        Composition c;
+        c.tracks.resize(1);
+        c.tracks[0].name = "MAX_LEAP";
+        c.tracks[0].id = 1;
+        StructuredRequest r;
+        r.model = "mock-model";
+        r.turns = {{"user", "MGL 1, track MAX_LEAP", {}, {}}};
+        const auto sent = sentOf(r, "Max", songTrackAliases(c));
+        check(sent.turns.front().text == "MGL 1, track [personal]_LEAP", "a track called like a word of MGL: " + sent.turns.front().text);
     }
     // A user name that is itself joined with '_' is the person's word, although it looks like a name of the program.
     {

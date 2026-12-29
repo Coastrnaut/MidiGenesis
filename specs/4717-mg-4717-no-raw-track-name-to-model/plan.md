@@ -107,6 +107,7 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
 tests/qt/fs/fsc_records.cpp                            # FR-008: each accepted note leads to the request of its window
 tests/ai/privacy/mg4717_shared_name_cut_check.cpp      # FR-011
 tests/ai/privacy/mg4717_own_names_check.cpp            # FR-012, ruling 505
+tests/qt/fs/fsa_route.cpp                              # FR-008: old request hash with the old task names put back
 tests/tools/real_validation.cpp                        # FR-008: the plan's key in every record of a run
 tests/core_standalone/full_song_mocks.h                # FR-008: the mock finds the window by the sent task
 tests/orchestration/song_outcome/song_outcome_mocks.h  # the same
@@ -177,6 +178,13 @@ tests/orchestration/song_outcome/song_outcome_mocks.h  # the same
    removed. The rule looks only at the text, so the preview, the audit copy and the sent bytes stay equal. Rejected: a list of
    all field names (it would have to be kept complete by hand) and passing the names along with each request (tool results of
    other routes would not have them). Test: `core.mg4717_own_names`, on the real tools of every role.
+   MGL's own words (case (c) of FR-012; found red in the first run on f2100f8179: `MAX_LEAP` became `[personal]_LEAP` in the answer
+   of `mgl_grammar`): `mglWord` leaves a match alone when the whole word around it is in `mglWords`, which reads the words with a `_`
+   from `mgl::grammarProductions` and the scale names from `theory::builtinScales`, and only in a text that names MGL
+   (`carriesMgl`). `safeSharedNames` asks about the name in such a text. A word of MGL without a `_` that equals the personal word
+   (user name "Harmony") is replaced, as before this feature. The same run showed that the path rule damages an answer that holds a
+   doubled backslash (the answer of `mgl_grammar`), with or without a personal word: that is MG-5320, and the test compares the
+   words of such an answer as text.
 10. FR-008 (F1 of the same report): one form of a window's name in every record, the plan's key. `windowOfSentTask` (beside
    `windowSentTask` in `full_song_workflow.cpp`) finds the window a sent task belongs to. The paid-run tool asks it once per run,
    before anything is sent, and uses the plan's key in the raw request log, the checkpoint, the tool log and the mock; the
@@ -187,6 +195,9 @@ tests/orchestration/song_outcome/song_outcome_mocks.h  # the same
    first and the repair request for a small fixed song, so a change of the text changes it without anybody having to remember a
    number. `fullsongSettings` writes it into every checkpoint's settings line, which is compared before the authorization, the
    budget and any file of the run. Test: `fullsong.fsc_window_names`, an old checkpoint with one window not started.
+12. FR-008: `fullsong.fsa_resume_identity` compares the request bytes of a default run with a hash captured before this feature. The
+   expected value stays; the test puts the plan's key back in the place of the sent task first, so it still shows that nothing
+   else in the requests changed.
 
 ## Complexity Tracking
 

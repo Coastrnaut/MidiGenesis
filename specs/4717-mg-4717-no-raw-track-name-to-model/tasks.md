@@ -92,6 +92,9 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 - [ ] T031 [US5] `windowRequestTextSha256` in src/orchestration/full_song_workflow.cpp and its line in `fullsongSettings` (tests/tools/real_validation.cpp), plan Design 11
 - [ ] T032 [US4] Test first (N2, FR-012, SC-007), in tests/ai/privacy/mg4717_own_names_check.cpp: a shared track called "max", "Max" or "MAX", used as a JSON key in the instructions, a message and a tool answer, is replaced, `max_velocity` stays, and the answer leads back to "max"
 - [ ] T033 [US4] `safeSharedNames` in src/ai/consent/privacy.cpp asks what the text pass makes of the name as a JSON key; the preview counts the replacements (plan Design 9)
+- [ ] T034 [US4] Test first (red on f2100f8179, FR-012 case (c), SC-007), in tests/ai/privacy/mg4717_own_names_check.cpp: MGL's own words stay for the user names "Max", "Dorian" and "Change" where MGL or its grammar is sent; "Max" in a lyric, a title and a file name, and a shared track called "MAX_LEAP", are replaced; an answer damaged by the path rule (MG-5320) is compared as text
+- [ ] T035 [US4] `mglWords`, `carriesMgl` and `mglWord` in src/ai/consent/privacy.cpp; `safeSharedNames` asks about the name in a text with MGL (plan Design 9)
+- [ ] T036 [US5] `withOldTaskNames` in tests/qt/fs/fsa_route.cpp: the old request hash of `fullsong.fsa_resume_identity` holds with the old task names put back; no expected value changed (red on f2100f8179; plan Design 12)
 
 ## Phase 6: Polish and cross-cutting
 
@@ -107,7 +110,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 - US4 (T020-T024) is independent of US1-US3 (different files: privacy.cpp and tests/core only) and may run beside them; T020 → T021 → T022 → T023, T024
 - US3 (T013-T014) is independent of code and may run any time after Phase 2
 - T015-T019 last
-- T025 → T026; T027 → T028; T029 stands alone; T030 → T031; T032 → T033; T018 and T019 after all of them
+- T025 → T026; T027 → T028; T029 stands alone; T030 → T031; T032 → T033; T034 → T035; T036 stands alone; T018 and T019 after all of them
 - J4717 revision (2026-12-25): implement does not resume until research's re-check of the reopened checklist items (T015)
 
 ## Parallel examples

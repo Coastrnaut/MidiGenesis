@@ -10,12 +10,14 @@
 #include <map>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <sstream>
 
 #include "midigenesis/ai/context_scope.h"
 #include "midigenesis/ai/redaction_surfaces.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/core/text.h"
+#include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::ai {
@@ -64,19 +66,64 @@ bool ownName(const std::string& in, std::size_t from, std::size_t to) {
     return next != std::string::npos && in[next] == ':';
 }
 
-enum class Words { Text, Name };  // running text keeps the program's own names; the name of a track, section or song has none
+// MGL's own words that hold a '_', a closed list: those of the grammar (MAX_LEAP, KEY_CHANGE) and the names of its scales, alone
+// (HARMONIC_MINOR) or after a tonic (D_DORIAN; of F#_DORIAN the part after the '#').
+const std::set<std::string, std::less<>>& mglWords() {
+    static const std::set<std::string, std::less<>> words = [] {
+        std::set<std::string, std::less<>> out;
+        for (const auto& production : mgl::grammarProductions())
+            for (const auto& term : mgl::grammarRhsTerms(production.rhs))
+                if (term.quote != 0 && term.text.find('_') != std::string::npos) out.insert(term.text);
+        for (const auto& scale : theory::builtinScales()) {
+            std::string name = scale.name;
+            std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+            if (name.find('_') != std::string::npos) out.insert(name);
+            out.insert("_" + name);
+            for (char tonic = 'A'; tonic <= 'G'; ++tonic) {
+                out.insert(std::string(1, tonic) + "_" + name);
+                out.insert(std::string(1, tonic) + "b_" + name);
+            }
+        }
+        return out;
+    }();
+    return words;
+}
+
+// A text that carries MGL or its grammar says so: "MGL 1", "mgl_grammar", "mgl.compile.max_leap".
+bool carriesMgl(const std::string& lowerText) {
+    for (std::size_t p = lowerText.find("mgl"); p != std::string::npos; p = lowerText.find("mgl", p + 3))
+        if ((p == 0 || !termChar(lowerText[p - 1])) && (p + 3 >= lowerText.size() || !termChar(lowerText[p + 3]))) return true;
+    return false;
+}
+
+// MG-4717 FR-012: in[from, to) is a part of one of MGL's own words, written exactly like it. A user name that is such a word by
+// itself is the person's.
+bool mglWord(const std::string& in, std::size_t from, std::size_t to) {
+    const std::size_t found = to - from;
+    while (from > 0 && wordChar(in[from - 1])) --from;
+    while (to < in.size() && wordChar(in[to])) ++to;
+    // Inside a JSON text a line break is written \n, so a word at the start of a line follows the letter n.
+    if (from > 0 && in[from - 1] == '\\' && in[from] == 'n') ++from;
+    if (to - from == found || mglWords().count(std::string_view(in).substr(from, to - from)) == 0) return false;
+    if (in[from] != '_') return true;
+    return from >= 2 && in[from - 1] == '#' && in[from - 2] >= 'A' && in[from - 2] <= 'G' && (from == 2 || !wordChar(in[from - 3]));
+}
+
+enum class Words { Text, Name };  // running text keeps the program's own names and MGL's words; the name of a track, section or song has none
 
 std::string replaceTerm(const std::string& in, const std::string& term, Words kind, int* count) {
     if (term.size() < 3) return in;
     std::string lowerIn(in), lowerTerm(term);
     std::transform(lowerIn.begin(), lowerIn.end(), lowerIn.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     std::transform(lowerTerm.begin(), lowerTerm.end(), lowerTerm.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    const bool mglText = kind == Words::Text && carriesMgl(lowerIn);
     std::string out;
     std::size_t pos = 0, last = 0;
     while ((pos = lowerIn.find(lowerTerm, pos)) != std::string::npos) {
         const bool startOk = pos == 0 || !termChar(in[pos - 1]);
         const bool endOk = pos + term.size() >= in.size() || !termChar(in[pos + term.size()]);
-        if (startOk && endOk && (kind == Words::Name || !ownName(in, pos, pos + term.size()))) {
+        const std::size_t end = pos + term.size();
+        if (startOk && endOk && (kind == Words::Name || !(ownName(in, pos, end) || (mglText && mglWord(in, pos, end))))) {
             out.append(in, last, pos - last);
             out += "[personal]";
             last = pos + term.size();
@@ -428,7 +475,7 @@ std::optional<std::string> cutEnding(const std::string& sent, const std::string&
 // person's policy applied to the whole name, then today's cut, keeping the default form's ending. A pair {default, safe} is
 // kept only where the two differ; a safe form equal to another name of the song or another safe form (any case) gets the
 // next " #<n>" ending. FR-012: a name that isn't cut but holds a personal word gets one too, wherever the text pass would leave
-// the word because the name looks like one of the program's own: "song_for_max", or "max" as a JSON key. `tracks` is
+// the word because the name looks like one of the program's own: "song_for_max", "MAX_LEAP", or "max" as a JSON key. `tracks` is
 // StructuredRequest::songTracks: per track an optional {sent name, alias} before {name, alias}.
 std::vector<TrackAlias> safeSharedNames(const std::vector<TrackAlias>& tracks, const PrivacyPolicy& p) {
     std::vector<TrackAlias> out;
@@ -441,8 +488,9 @@ std::vector<TrackAlias> safeSharedNames(const std::vector<TrackAlias>& tracks, c
         auto ending = two ? cutEnding(sent, nameForProvider(own, PrivacyPolicy{})) : std::nullopt;
         std::string redacted = nameForProvider(ending ? own : sent, p);
         if (!ending) {
-            // The text pass gives the same, also where the name is a JSON key (a context may use it as one).
-            if (redactText(Json(sent).dump() + ":", p) == Json(redacted).dump() + ":") continue;
+            // The text pass gives the same, also where the name is a JSON key (a context may use it as one) in a text with MGL.
+            const std::string before = "MGL ", after = ":";
+            if (redactText(before + Json(sent).dump() + after, p) == before + Json(redacted).dump() + after) continue;
             ending = std::string();
         }
         if (redacted.empty()) redacted = "track";

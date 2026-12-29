@@ -26,7 +26,8 @@ Expected:
 | two cut shared names whose safe forms collide | the second gets the next ` #n` ending, never the default form (FR-011) |
 | `repairIssueTextSha256` | new value, equal to the test's constant |
 | a mocked run with and without tool use (`fullsong.fsc_window_names`) | each accepted note names a request or tool answer of its own window; no row under window 0; one form of a window's name in all files; a checkpoint without the version of the request text, or with another one, is refused (exit 2) and sends nothing, with one window not started |
-| user names "Max", "Mark", "Grace", "Lane" (`core.mg4717_own_names`) | tool names, descriptions and field names of every role unchanged; "Song_for_Max" and the shared tracks "song_for_max" and "max" (as a JSON key) replaced; the answer leads back |
+| user names "Max", "Mark", "Grace", "Lane" (`core.mg4717_own_names`) | tool names, descriptions and field names of every role unchanged; "Song_for_Max" and the shared tracks "song_for_max" and "max" (as a JSON key) replaced; the answer leads back; `MAX_LEAP` unchanged where MGL or its grammar is sent, "Max" in a lyric, a title and a file name replaced |
+| a default run with the old task names put back (`fullsong.fsa_resume_identity`) | the request hash captured before this feature |
 | marked song (`fullsong.raw_name_private_mark`) | the refusal has the code `private.part` |
 
 Keep the logs in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/` (names in plan.md, Testing): append `2>&1 | tee <log>` to

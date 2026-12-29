@@ -288,6 +288,8 @@ checkpoint, the request log, the tool log and the note origins with the windows 
 - Names shared, a listed personal term joined with `_` ("Song_for_Greta", term "Greta"): the term is replaced (FR-012).
 - The personal word is also a program word (user name "Max", field `max_velocity`): the field name stays, the name is replaced
   (FR-012, ruling 505).
+- The personal word is also a part of a word of MGL (user name "Max", MGL's `MAX_LEAP`; user name "Dorian", MGL's `D_DORIAN`): in a
+  text that carries MGL or its grammar the word of MGL stays; "Max" in a lyric, a title or a file name is replaced (FR-012).
 - Names shared and a track called exactly like the user ("max"), used as a JSON key: the key is replaced (FR-012).
 - A run stopped by an older version, with a window that was not started: refused, nothing is sent (FR-008).
 - Two windows with the same track position and bars can't be told apart by the sent task: no window is chosen (FR-008).
@@ -385,9 +387,13 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   "Max" the field `max_velocity` would become a field that does not exist). In running text and tool results a personal word is
   left as it is only when the whole word around it begins with a small letter and is (a) the key of a JSON object (`"max":`,
   also in JSON inside a JSON text), or (b) made of small letters, digits and `_` only, with at least one `_`, not ending in
-  `_`, and longer than the personal word itself (`max_velocity`; a user name `max_power` is replaced). Shared track names are names, never program words: a shared
+  `_`, and longer than the personal word itself (`max_velocity`; a user name `max_power` is replaced), or (c) one of MGL's own words
+  with a `_`, longer than the personal word and written exactly like it, in a text that carries MGL or its grammar (the word `MGL`
+  stands in it, as in `MGL 1`, `mgl_grammar` or `mgl.compile.max_leap`). These words are a closed list taken from the grammar
+  (`MAX_LEAP`, `DRUM_MAP`, `KEY_CHANGE`, `RETROGRADE_INVERSION`) and from the scale names a key takes (`D_DORIAN`,
+  `HARMONIC_MINOR`). Shared track names are names, never program words: a shared
   track name that holds a personal word always gets a safe form, also where the text pass alone would leave the word because the
-  name looks like (a) (a track called "max", used as a JSON key) or (b) ("song_for_max"), and an answer that uses the safe form of
+  name looks like (a) (a track called "max", used as a JSON key), (b) ("song_for_max") or (c) (a track called "MAX_LEAP"), and an answer that uses the safe form of
   such a name leads back to its track. Listed secrets, paths and e-mail addresses are
   still removed everywhere, tool descriptions included. Known limit: a person's own joined word all in small letters
   ("song_for_max") in free text, a title or a section label can't be told from a program word and stays. The other way round, in a
@@ -424,7 +430,8 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   text, or with another one, gives 0 requests, with one of its windows not started.
 - **SC-007**: With the user names "Max", "Mark", "Grace" and "Lane", 0 tool names, tool descriptions and field names of any
   role's tools and tool results change; with "Max", 0 of the planted names ("Song_for_Max" in text and tool results, the shared
-  tracks "song_for_max" and "max", the second as a JSON key) keep the word (FR-012).
+  tracks "song_for_max" and "max", the second as a JSON key; "Max" in a lyric, a title and a file name) keep the word, and MGL's `MAX_LEAP` is unchanged in the
+  instructions, in a plan, in a tool answer and in the answer of `mgl_grammar` (FR-012).
 
 ## Assumptions
 
