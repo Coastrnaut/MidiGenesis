@@ -299,6 +299,22 @@ std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, 
     return std::string();
 }
 
+fs::path storedReply(const fs::path& runDir, int cell) {
+    const int k = lastStartedAttempt(runDir, cell);
+    if (k == 0) return {};
+    const fs::path dir = attemptDir(runDir, cell, k);
+    const auto r = loadJson(dir / "record.json");
+    if (!r || (*r)["state"].asString() != "sending") return {};
+    if (const auto v = loadJson(dir / "recovery.json"); v || fs::exists(dir / "recovery.json")) {
+        if (!v || (*v)["code"].asString() != "factory.recovered_from_disk") return {};
+        const auto bytes = platform::readLimited(dir / "reply.txt", std::size_t{64} << 20);
+        if (!bytes.ok() || sha256Hex(bytes.value()) != (*v)["reply_sha256"].asString()) return {};
+    } else if (!replyReceiptMismatch(runDir, cell, k, *r).empty()) {
+        return {};
+    }
+    return dir / "reply.txt";
+}
+
 std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
     std::vector<int> marked;
     auto cells = cellStates(runDir);

@@ -49,6 +49,11 @@ inline constexpr const char* kRecoverySchema = "mg.factory.recovery/1";  // MG-3
 // a runner that ends between the two leaves a reply that can be checked and kept when the folder is opened again.
 inline constexpr const char* kReplyReceiptSchema = "mg.factory.reply_receipt/1";
 inline constexpr const char* kReplyReceiptFile = "reply-receipt.json";
+// MG-1373 amendment 001: the attempt's `joined` part as the record would hold it (seams, checks, notes), saved before the
+// receipt, which names its sha256 (joined_part_sha256). A recovered joined reply is read with it (withAcceptedJoin).
+inline constexpr const char* kJoinedPartFile = "joined-part.json";
+// The parts of the record that the receipt also carries (hashes, flags, versions, counts; never a text or a credential).
+inline constexpr const char* kReceiptParts[] = {"send_identity", "bench", "continuation", "turns", "safety_stop"};
 inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
@@ -197,6 +202,7 @@ std::string joinedChartProblem(const Join& j, std::string_view dialect);
 // MG-3912: a person's acceptance of a join that the runner may not make by itself. `acceptance.json` beside the attempt names the
 // person and the sha256 of joined.txt; the attempt's record.json never changes. withAcceptedJoin gives the record as later steps
 // read it: `joined` resolved, with `accepted_by`. Errors of acceptJoin: factory.accept_join.
+// MG-1373 amendment 001: a record that still says sending, but whose reply a recovery has checked and kept, is given as a finished one.
 struct JoinOffer {
     std::string text, sha256;
     std::vector<Seam> seams;  // each note shows its line with the seam marked
@@ -345,6 +351,7 @@ struct RunOptions {
     int songsSentBefore = 0;              // MG-4810: by the caller since its start (factory interleave), named when the run halts
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
+    bool payAgain = false;                // MG-1373: the person has said yes to a rerun although this song's reply is stored (storedReply)
     int pilot = 0;                        // plan: the first N cells are the pilot
     std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
     int planVersion = 1;                  // plan: the pool's plan_version (MG-4574: 2 hashes the command lines); a planned folder keeps its own
@@ -702,6 +709,9 @@ std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_
 // MG-1373: empty when the attempt's saved reply may be adopted; else the first failed check: receipt_unreadable | run_id |
 // cell | attempt | request_hash | reply_hash | joined_hash | route. Reads only.
 std::string replyReceiptMismatch(const std::filesystem::path& runDir, int cell, int attempt, const Json& record);
+// MG-1373 amendment 002: the reply file of the last attempt when its record never ended but the reply is stored and checks out (kept by
+// a recovery, or ready to be kept at the next start); empty otherwise. Such a song is rerun only with RunOptions::payAgain. Reads only.
+std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell);
 std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
 // MG-3910: the `waiting` part of status.json while a live runner waits for a usage reset; null otherwise (not waiting, or
 // the runner is gone).

@@ -569,9 +569,11 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     // runner's attempt record (mg.factory.attempt/1) sits beside the reply; its `joined` object or turns > 1 marks it.
     bool joinedReply = o.joinedReply.value_or(false);  // MG-3680: a re-proof gives the archived fact (no runner record)
     if (!o.joinedReply) {
-        if (auto rec = readFile(pathToUtf8(pathFromUtf8(o.reply).parent_path() / "record.json")); rec.ok()) {
+        const fs::path beside = pathFromUtf8(o.reply).parent_path();
+        if (auto rec = readFile(pathToUtf8(beside / "record.json")); rec.ok()) {
             const auto j = Json::parse(rec.value());
-            joinedReply = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" && ai::factory::severalReplies(j.value());
+            joinedReply = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" &&
+                          ai::factory::severalReplies(ai::factory::withAcceptedJoin(beside, j.value()));  // MG-1373: also of a record that never ended
         }
     }
     record["first_pass"] = o.kind == "first" && !joinedReply;
@@ -860,7 +862,7 @@ Result<PostResult> postReply(const PostOptions& o) {
         if (!unfinished.empty() && cls == "safety_retried")
             return Error{"factory.safety_retry_unaccepted", "this answer came from Claude Code's own second try after Claude's safety check "
                                                             "stopped the first; accept it with factory accept-retry first; nothing was written"};
-        if (ofAttempt && j.value()["joined"].isObject()) {
+        if (ofAttempt && a["joined"].isObject()) {  // MG-1373: also a joined reply that a recovery kept
             auto whole = ai::factory::songText(beside, j.value());
             if (!whole.ok()) return whole.error();
             reply = whole.value().text;

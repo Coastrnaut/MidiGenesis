@@ -942,10 +942,12 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.repeats = (*r)["repeats"];
                 s.repeatsNote = cliRepeatsSentence(cliRepeatLinesFromJson(s.repeats));
             }
-            if (r && (*r)["joined"]["seams"].isArray())  // MG-4182: its own group
-                for (const auto& seam : (*r)["joined"]["seams"].asArray()) s.insideLine = s.insideLine || seam["kind"].asString() == "inside_line";
-            if (r) s.barRuleVersion = (*r)["joined"]["bar_rule_version"].asInt();  // as the record says, never today's number
-            if (r && (*r)["joined"]["resolved"].asBool(false) && (*r)["joined"]["seams"].size() > 0)  // MG-4250 FR-014
+            // MG-1373: of a record that never ended, the joined part is beside its receipt
+            const Json joined = !r ? Json() : s.state == "sending" ? withAcceptedJoin(attemptDir(runDir, s.number, s.attempt), *r)["joined"] : (*r)["joined"];
+            if (joined["seams"].isArray())  // MG-4182: its own group
+                for (const auto& seam : joined["seams"].asArray()) s.insideLine = s.insideLine || seam["kind"].asString() == "inside_line";
+            s.barRuleVersion = joined["bar_rule_version"].asInt();  // as the record says, never today's number
+            if (r && joined["resolved"].asBool(false) && joined["seams"].size() > 0)  // MG-4250 FR-014
                 s.joinNotAccepted = withAcceptedJoin(attemptDir(runDir, s.number, s.attempt), *r)["joined"]["accepted_by"].asString().empty();
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
             std::error_code gone;
@@ -965,19 +967,22 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             }
             if (s.state == "sending") s.state = "uncertain";
             // MG-3675 FR-005: a recovery is a separate file; it is the attempt's outcome when the record never ended.
+            // MG-1373 amendment 001: the reply that it kept is checked against its sha256 (the record never got one).
+            std::string replySha = r ? (*r)["reply_sha256"].asString() : std::string();
             if (auto v = loadJson(attemptDir(runDir, s.number, s.attempt) / "recovery.json"); v && r && (*r)["state"].asString() == "sending") {
                 s.state = (*v)["state"].asString("uncertain");
                 s.cls = (*v)["class"].asString("uncertain");
                 s.code = (*v)["code"].asString();
                 s.nextAction = (*v)["next_action"].asString();
+                if (s.code == "factory.recovered_from_disk") replySha = (*v)["reply_sha256"].asString();
             }
             // MG-3386: a reply on record whose file is gone or changed is incomplete (after the rules above; reads only).
-            if (checkReplies && r && (s.state == "replied" || s.state == "held") && (*r)["reply_sha256"].isString() && !replyFileUnsaved(*r)) {
+            if (checkReplies && r && (s.state == "replied" || s.state == "held") && !replySha.empty() && !replyFileUnsaved(*r)) {
                 const fs::path reply = attemptDir(runDir, s.number, s.attempt) / "reply.txt";
                 std::error_code none;
                 const bool present = fs::exists(reply, none);
                 const auto bytes = present ? platform::readLimited(reply, std::size_t{64} << 20) : Result<std::string>::fail("absent", "");
-                const bool same = bytes.ok() && sha256Hex(bytes.value()) == (*r)["reply_sha256"].asString();
+                const bool same = bytes.ok() && sha256Hex(bytes.value()) == replySha;
                 if (!same) {
                     const std::string rerun = "; factory rerun --cell " + std::to_string(s.number) + " makes a new attempt";
                     s.state = "incomplete";
@@ -1250,6 +1255,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     "old pid " + std::to_string(taken.value()["old_pid"].asInt()) + " old epoch " +
                         std::to_string(taken.value()["old_epoch"].asInt()) + " new epoch " + epoch);
     (void)recoverSending(run, now());
+    // MG-1373 amendment 002: the paid reply of this song is here, so the person hears that before anything is sent and paid again. After
+    // the recovery above: the song commands can use the reply at once.
+    if (opt.rerunCell && !opt.payAgain)
+        if (fs::path stored = storedReply(run, *opt.rerunCell); !stored.empty()) {
+            (void)writeStatusTsv(run);
+            return R::fail("factory.reply_stored", "cell " + std::to_string(*opt.rerunCell) + ": the answer to this song is already stored in " +
+                                                       pathToUtf8(stored.make_preferred()) +
+                                                       ". The run ended before the song's record was finished; the answer was checked and kept. Nothing was sent. "
+                                                       "A rerun sends the song again and is paid again");
+        }
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}, {"attended", Json(opt.attended)}}));
     (void)writeStatusTsv(run, true);
     std::mutex beatMutex;
@@ -2294,6 +2309,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (!runId.empty()) receipt["run_id"] = Json(runId);
                 if (kept["joined"]["resolved"].asBool(false) && kept["joined"]["sha256"].isString())
                     receipt["joined_sha256"] = kept["joined"]["sha256"];
+                // MG-1373 amendment 001: what the song commands need when this record is never rewritten. The joined part holds lines of
+                // the reply, so it has its own file, which the receipt names by its sha256.
+                if (kept["joined"].isObject()) {
+                    const std::string part = kept["joined"].dump(1) + "\n";
+                    if (saveText(dir / kJoinedPartFile, part).ok()) receipt["joined_part_sha256"] = Json(sha256Hex(part));
+                }
+                for (const char* key : kReceiptParts)
+                    if (!kept[key].isNull()) receipt[key] = kept[key];
                 receiptSaved = !opt.failReceiptWrite && saveJson(dir / kReplyReceiptFile, receipt).ok();
                 if (!receiptSaved) appendEvent(run, now(), "receipt_unsaved", cell->number, attempt, "sending", "factory.io");
             }
@@ -2675,10 +2698,12 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
         JsonArray out;
         if (s.state == "replied") {
             state = "delivered";
-            if (auto r = loadJson(attemptDir(run, s.number, s.attempt) / "record.json")) {
-                continued = (*r)["continued"].asBool(false);
-                const std::string joined = (*r)["joined"]["sha256"].asString();
-                out.push_back(Json(joined.empty() ? (*r)["reply_sha256"].asString() : joined));
+            const fs::path dir = attemptDir(run, s.number, s.attempt);
+            if (auto raw = loadJson(dir / "record.json")) {
+                const Json r = withAcceptedJoin(dir, *raw);  // MG-1373: also of a record that never ended
+                continued = r["continued"].asBool(false);
+                const std::string joined = r["joined"]["sha256"].asString();
+                out.push_back(Json(joined.empty() ? r["reply_sha256"].asString() : joined));
             }
         } else if (s.state == "refused" || s.state == "failed") {
             state = s.state;

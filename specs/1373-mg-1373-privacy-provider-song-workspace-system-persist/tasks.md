@@ -70,6 +70,17 @@ Rule 2c also applies (tests/privacy_provider.cmake changes): `ctest --preset age
 - [x] T017 If the gate's core filter drops the new test, add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv, kept sorted (gate 4c review 2026-12-25: the gate's steps are configure, build-release and test-product (decision 96); backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r ran and passed in that product run, so no core-filter row is needed)
 - [x] T018 Build (`agent-ninja-release`, through the build token, `-j 5`), run the targeted regex and `ctest --preset agent-ninja-product`, and report per story (gate 4c review 2026-12-25: gate 4c build-release passed; backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r, core.factory_drills, core.factory_run and core.factory_watch passed in its product run; per-story table in converge.md)
 
+## Phase 7: Convergence (amendments 001 and 002; written 2026-12-29, open until a build and an outside reader)
+
+- [ ] T019 The song commands read a recovered attempt from its note, receipt and joined-part.json (amendment 001, parts 1-3)
+- [ ] T020 Test: the recovered song is built and imported with no send
+- [ ] T021 Test: one joined and one unjoinable planted route, no branch on the receipt; a receipt without its joined part is never built
+- [ ] T022 A recovered reply that was changed or is missing reads incomplete (amendment 001, part 4)
+- [ ] T023 factory accept-join takes a recovered held join, with no send
+- [ ] T024 factory record from-cell files a recovered attempt of a non-mock planted route (cli.factory_from_cell)
+- [ ] T025 factory.reply_stored and --pay-again (amendment 002, parts 1-3; cli.factory_rerun_stored)
+- [ ] T026 The Run page's question for a held song with a kept answer (amendment 002, part 4)
+
 ## Dependencies & Execution Order
 
 - T001-T002 first; T003-T005 block every story. US1 (T006-T009) before US3's tests (T013 builds on a C1 folder).
