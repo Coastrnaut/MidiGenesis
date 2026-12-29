@@ -260,8 +260,6 @@ int modeExport(const std::string& song, const fs::path& work) {
         auto r = runStudio({"studio", "export", "--input", song, "--format", "mid", "--out", out4.generic_string(), "--json"}, core);
         EXPECT(r.code == 0 && readFile(out4 / "song.mid") == wantMid, "Qt-free host: --input export equals the imported revision's bytes");
     }
-    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
-    std::printf("r6_studio_album_export_check: OK export\n");
     // MG-1529 FR-004: a score that cannot be read back (more than 100000 quarter notes; a bar of 64/1 is 256) is named in the notes.
     {
         fs::create_directories(work / "usual");
@@ -298,6 +296,8 @@ int modeExport(const std::string& song, const fs::path& work) {
             EXPECT(r.code == 0 && r.out.find("could not be read back") != std::string::npos, "the export says that the notation was not checked: " + r.out);
         }
     }
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("r6_studio_album_export_check: OK export\n");
     return 0;
 }
 
@@ -900,12 +900,16 @@ int modeRenderRevision(const std::string& songFile, const fs::path& work) {
             if (e.path().extension() == ".mid") {
                 ++midis;
                 const auto file = mg::midi::readSmf(std::vector<std::uint8_t>(bytes.begin(), bytes.end()));
-                int marks = 0;
+                int marks = 0, onFirst = 0;
                 if (file.ok())
                     for (const auto& track : file->tracks)
                         for (const auto& m : track.events)
-                            marks += m.isMeta() && m.metaType == 0x01 && m.tick == 0 && std::string(m.data.begin(), m.data.end()) == text;
-                EXPECT(marks == 1, format + ": one mark in " + name + ", found " + std::to_string(marks));
+                            if (m.isMeta() && m.metaType == 0x01 && m.tick == 0 && std::string(m.data.begin(), m.data.end()) == text) {
+                                ++marks;
+                                onFirst += &track == &file->tracks.front();
+                            }
+                EXPECT(marks == 1 && onFirst == 1, format + ": one mark in " + name + ", on its first track (FR-004); found " + std::to_string(marks) +
+                                                       ", on the first track " + std::to_string(onFirst));
             } else if (e.path().extension() == ".musicxml") {
                 ++scores;
                 EXPECT(bytes.find("<miscellaneous-field name=\"midigenesis-ai-provenance\">" + text + "</miscellaneous-field>") != std::string::npos,

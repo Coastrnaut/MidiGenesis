@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -23,6 +24,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -189,6 +191,13 @@ MG_TEST_MAIN_ARGS(studio_song_best_of_n_check, int argc, char** argv) {
     g_work = argv[1];
     fs::remove_all(g_work);
     fs::create_directories(g_work);
+    // The mock consent below never lands in the person's own file, also when this check is started without ctest.
+    const std::string consentFile = mg::pathToUtf8(g_work / "consent-store.json");
+#ifdef _WIN32
+    _putenv_s(kConsentStoreEnv, consentFile.c_str());
+#else
+    setenv(kConsentStoreEnv, consentFile.c_str(), 1);
+#endif
     plantedRule();
 
     // US1: four attempts on an offline plan.
