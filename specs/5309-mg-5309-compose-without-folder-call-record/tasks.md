@@ -53,6 +53,8 @@ shows it, named beside it.
 - [ ] T017 [US3] Say `lastRefusal()` in `noteBudgetStop` (src/gui/mainwindow.cpp) for this record
 - [ ] T018 [US3] Add `openRequests()` and `startNewCount(replace)` to src/gui/compose_record.cpp: under the record lock look again, then rename `calls.sqlite` and its two side files to `calls.sqlite.damaged-<UTC time>` and begin a new store with period, sign and restart event; a record that is usable by then only gets the restart event; never for a newer version or a record that can't be used now; the three files are renamed as one step (when one fails, the ones before it get their names back), so a failed renaming changes nothing; a failed new store is said
 - [ ] T019 [US3] Name an unusable record in the status bar at every start in `MainWindow::launch` (src/gui/mainwindow.cpp), each state with its own words (rows 13a to 13c)
+- [ ] T031 [US3] Tests in tests/gui/test_mg5309_compose_record.cpp: requestsReadInPartMakeNoRoom, songOpensWithADamagedList (requests, events), activityNamesTheUnreadablePeriod
+- [ ] T032 [US3] src/workspace_qt/sqlite_store.cpp: a read of budgets or requests that stops early is an error (FR-020), events stay as they were; src/orchestration/ai_activity.cpp names the period that can't be read
 
 ## Phase 6: User Story 4 - Two studios at once don't disturb each other (P2)
 

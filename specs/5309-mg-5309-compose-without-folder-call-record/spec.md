@@ -268,6 +268,9 @@ The limit is used up. The person chooses Start a new count beside the limits, in
   before: model, date and time, and that it may have been billed; one line each, the oldest first, at most 10 lines, then the number of the others, as in FR-006.
   If the record is missing, or not all of it can be read, the question MUST say that it can't
   be shown whether an earlier request may have been billed. (US3-12)
+- **FR-020**: When the list of budgets or of requests can be read only in part, reading it MUST be an error, never a shorter list. This holds for
+  song folders too: with such a list no request is entered or sent and no new count starts. Whether a song opens MUST NOT depend on these lists or
+  on the list of events. (US3-3)
 
 ### Key Entities
 
@@ -292,6 +295,7 @@ The limit is used up. The person chooses Start a new count beside the limits, in
   the owner's own yes, a planted fault from the plan's list. Where neither exists, the evidence says that it is missing. A test that is red only because nothing exists yet
   doesn't show that the second look, the record lock or the closed list protects anything; the evidence says this for each of the three until the owner allows the faults.
 - **SC-008**: With a damaged record and two studios that both get a Yes, 0 entered requests are lost.
+- **SC-009**: With 60 entered requests, a limit of 50 and a damaged page in the middle of the list, 0 further requests are entered.
 
 ## Assumptions
 

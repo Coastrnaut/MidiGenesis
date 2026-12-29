@@ -65,7 +65,8 @@ specs/5309-mg-5309-compose-without-folder-call-record/
 ```text
 src/gui/compose_record.h, src/gui/compose_record.cpp   new: the store outside the songs (look, open, lock, unfinished requests, new count)
 src/gui/compose_record_words.h, src/gui/compose_record_words.cpp   new: every sentence about the record, in one place
-src/workspace_qt/sqlite_store.cpp                      a read of budgets, requests or events that stops early is an error, never fewer rows
+src/workspace_qt/sqlite_store.cpp                      a read of budgets or requests that stops early is an error, never fewer rows (FR-020)
+src/orchestration/ai_activity.cpp                      a period that can't be read for the count after a cancel is named, with the sentence that is there
 src/gui/mainwindow.cpp, src/gui/mainwindow.h           the port in enterInSongRecord; the check before consent; the notice at the start;
                                                        startNewSongCount and noteBudgetStop without a song folder
 include/midigenesis/workspace/provider_budget.h        SongSpan::songsWithoutFolder (words only)
@@ -112,6 +113,29 @@ protection itself; the evidence says so plainly.
 | FR-017 | read by a person with the wording list | none |
 | FR-018 | `olderRecordGoesOn` (after an update), `emptyFileWithoutTheSignIsTheFirstTime`, `unreadableForAMomentIsKept`, `damagedRecordSendsNothing` (rows: a damaged file, another program's database, no tables with the sign, no version) | every open that fails counts as damaged |
 | FR-019 | `questionNamesTheCutOffRequest`, `questionSaysWhatItCannotRead` (a missing and an unreadable record) | the question without the requests |
+| FR-020 | `requestsReadInPartMakeNoRoom`, `songOpensWithADamagedList` (requests, events), `activityNamesTheUnreadablePeriod`; `damagedRecordSendsNothing` (row: a damaged later page of requests) | none needed: the first and the third are red at the base commit. `songOpensWithADamagedList` is green there; its row "events" is red at 2e13723aad, where a list of events that is read in part was an error too |
+
+## Lists that are read only in part (FR-020)
+
+SQLite reports a damaged page or a disk error at the row where it meets it. The store took that for the end of the list. It is an error now for the
+lists of budgets and requests (`budgetsOf`, `attemptsOf`). Who reads them, and what happens with the error:
+
+| Reader | With the error |
+|---|---|
+| reserving a request, the plan check, the song's limits (`admissionContext`, `songTotal`) | refused, nothing is sent |
+| `startNewSongCount`, `renewSession` | refused, nothing is stored; before, a new count could keep a number of requests that is too small |
+| `usage`, `attempts`, `uncertaintyView`, `verifyUncertain`, the CLI's budget list, the role budget in MCP, the provider handoff | answer with the error |
+| batch campaign (`fold`), the request journal's sum | the campaign or the sum answers with the error; nothing is sent |
+| marking cut-off requests when a song opens (document.cpp, `recoverInterrupted`) | skipped as before for other errors: they stay open and count with their highest cost; the song opens |
+| cost panel | says that it can't read the budget and shows no numbers |
+| activity list | names the period |
+| the count of requests with no known outcome beside the connection (`AiConnectionWiring::refreshUncertainCount`) | leaves the period out without saying so. **Known limit**: there is no sentence for it, and before it showed a part without saying so |
+
+**Events stay as they were.** Opening a song reads the newest version's events for Undo, so an error there would keep a song closed that opens
+today. For this feature no fact about money lives only in events. The booked highest cost, the state of a request and every limit, also one that was made
+smaller, are columns of the budgets and requests; their events are copies. What does live only in events makes the count higher or a request
+be named again when it is missed: a new count, a renewal, a reset of the breaker, the told mark. Facts about paid requests that live only in events
+elsewhere (tool loops, run limits, campaigns, a pending pause) are MG-5313.
 
 User-path test of the part: `killedStudioNamesTheRequest` (send, end the process, restart, read the notice, compose again under the used limit).
 
