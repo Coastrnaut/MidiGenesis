@@ -48,4 +48,4 @@ reader ticks them.
 - [ ] CHK019 Is it said plainly that an older copy of the song isn't noticed, and what follows for the money? [Clarity, Spec §Known limits, research §3]
 - [ ] CHK020 Are the claims about SQLite and the system backed by a named document, and conclusions marked as such? [Assumption, research §2]
 - [ ] CHK021 Is the order after MG-5309 named, with what happens when both touch the same place? [Dependency, Spec §Assumptions, plan]
-- [ ] CHK022 Is it said which deciding places no person can reach today? [Assumption, research §5 rows 6 and 7]
+- [ ] CHK022 Is it said which deciding places no person can reach today? [Assumption, research §5 rows 6, 7 and 9]

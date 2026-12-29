@@ -6,7 +6,7 @@
 
 ## Summary
 
-The store's reader notes when a list breaks off after its first rows. The eight deciding places of [research.md](research.md), section 5, ask it before they
+The store's reader notes when a list breaks off after its first rows. The nine deciding places of [research.md](research.md), section 5, ask it before they
 decide, and give its error back. Everything else reads as before. The windows have sentences for unreadable records already; one is new.
 
 ## Technical Context
@@ -27,7 +27,7 @@ decide, and give its error back. Everything else reads as before. The windows ha
 
 **Constraints**: no live provider; opening a song stays as lenient as today; no code before an outside reader has read the spec
 
-**Scale/Scope**: 2 store files, 9 deciding files, 1 file for the roles' requests, 2 window files, 2 test doubles, 2 new test files, 1 guide page
+**Scale/Scope**: 2 store files, 10 deciding files, 1 file for the roles' requests, 2 window files, 2 test doubles, 2 new test files, 1 guide page
 
 ## Constitution Check
 
@@ -68,6 +68,7 @@ src/orchestration/run_policy.cpp                  storedVersions and the first m
 src/orchestration/batch_campaign.cpp              fold asks
 src/orchestration/variants/variant_jobs.cpp       load and list ask
 src/orchestration/chart_repair.cpp                openSends asks
+src/orchestration/autonomy/autonomous_mode.cpp    usage, admit and checkTransition ask
 src/orchestration/sentence_song.cpp               openSongSends reads the versions through one reader and asks
 src/orchestration/durable_role_loops.cpp, .h      a role whose records break off tells the run
 src/gui/composer_session.cpp                      the run ends at that role, with the sentence that is there
@@ -103,7 +104,7 @@ open, because the studio opens a damaged song read-only. "Red" says what is expe
 |---|---|---|
 | FR-001 | `readerSaysWhole` (rows: each list of data-model.md; whole and broken off; the next read begins empty) | can't be built there: the function is new. Said so in the evidence |
 | FR-002 | `resumeSendsNothing`, `runningRunSendsNothing` (rows: the run's status, the role's own records), `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `approvedPlanIsNotApprovedAgain`, `startedPlanIsNotStartedAgain`, `sentenceSongSendsNothing`, `campaignSendsNothing`, `variantIsNotSentAgain` | yes |
-| FR-003 | `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed` | yes |
+| FR-003 | `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed` (rows: run policy, autonomous mode) | yes |
 | FR-004 | read by an outside reader: table 5 of research.md against `eventsFor(` and `events(` in src | none |
 | FR-005 | the words in each window test above; `cliNamesTheReason` | yes |
 | FR-006 | `readableAgainGoesOn` (the page is put back: Resume asks about the open request and doesn't repeat an answered one); the file is compared byte for byte in each test in which nothing had been started | the second half is green there |

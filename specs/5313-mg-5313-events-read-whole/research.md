@@ -71,6 +71,7 @@ the only one after a song was opened. This feature adds no check of the whole fi
 | 6 | `fold` (batch_campaign.cpp:136) | a sent step looks unsent | no: nothing starts a campaign |
 | 7 | `VariantJobService::load`, `list` (variant_jobs.cpp:533, 545) | a variant that was sent looks as if it still had to run | no: the panel uses the offline engine only |
 | 8 | `openSends` (src/orchestration/chart_repair.cpp:128) and `openSongSends` (sentence_song.cpp:530) | a request with no known outcome isn't named, so a new run or the next step may be sent. Each step still needs the person's own confirmation | yes: a song from one sentence (brief window). `studio chart repair` uses captured replies only |
+| 9 | `AutonomousMode::usage`, `admit`, `checkTransition` (src/orchestration/autonomy/autonomous_mode.cpp:147, 165, 212) | a limit that was reached looks open, or the number of requests is too low | no: `studio auto` takes the offline and the made-up provider only, and nobody calls `admit` |
 
 **Doesn't decide, or a missed entry is safe: stays as it is**
 
@@ -78,7 +79,7 @@ the only one after a song was opened. This feature adds no check of the whole fi
 |---|---|
 | `commitRecord` and the other readers of src/workspace/service.cpp, backup, revision_graph, history_manifest, storage_budget, take_history, song_origin, album_store, promotion_view | opening, Undo, history, storage, views (FR-008) |
 | `retry_policy.cpp:387`, `provenUnsent` (run_trace.cpp:61) | missing means refused, and missing means sent |
-| Revision requests (revision_request.cpp:64), contextual actions, inline corrections, region instructions, dependency labels | they read newest first, so a list that breaks off loses the oldest entries. A request is older than its sending; so the request itself is gone before the note of its sending, and "no such request" is refused |
+| Revision requests (revision_request.cpp:64), contextual_actions, inline_correction, region_instructions, dependency_invalidation | they read newest first, so a list that breaks off loses the oldest entries. A request is older than its sending; so the request itself is gone before the note of its sending, and "no such request" is refused |
 | handover to another provider (provider_handoff.cpp), its approvals | a missed approval means: not allowed |
 | removed private marks (private_present.cpp) | a missed removal keeps the mark, so less goes out |
 | task histories (session_service.cpp:199), assignments (task_assignment.cpp:205) | compared with the task's row; a difference is an error today |
@@ -87,7 +88,7 @@ the only one after a song was opened. This feature adds no check of the whole fi
 | `PairwiseJudge::history` (pairwise_judge.cpp:868) | used only to give up an attempt; the judge has no live provider |
 | `SongSessionPlanner::history` | shown in the window; the four functions of row 4 make their own check. `studio song --resume` asks it for the earlier attempt first; when that attempt is missing it goes on to `begin`, which refuses |
 | `SongSessionPlanner::receive` (the one correction request after an unusable plan) | decides from what is in memory, reads no list |
-| session controls, guided, collaborative and autonomous mode, plan editing, critique, candidates, summaries, dashboards, stage history, preferences, refused answers, the window's proposals, the tools' list of kept candidates, audit builds, key rollover | no request leaves from what they read; an AI run asks rows 1 and 2 before each request |
+| session_controls, guided_mode, collaborative_mode, plan_editing, durable_critique, agent_findings, agent_handoff, autonomy_log, candidate_annotations, candidate_branch, candidate_browser, candidate_flow, candidate_rejection, candidate_store, conflict_resolution, preference_feedback, proposal_detail, refused_answer, result_summaries, reviewer_dashboard, stage_history, role_configuration (src/orchestration); cost_token_view, provider_audit, key_rollover_journal (src/workspace); studio_critique, studio_proposals (src/cli/studio); the window's proposals (src/gui/document.cpp); tool_registry (src/mcp) | no request leaves from what they read: the files have no send of their own (provider_audit writes a line about a send that others decided). An AI run asks rows 1 and 2 before each request |
 | album opinions (album_bible_call.cpp) | their number is a part of the approval code; only made-up and replayed answers are possible there |
 | the request journal's list (`RequestJournal::pendingDecisions`) | not the event list. It is read at every opening (startup_recovery.cpp:139), so it must stay lenient. The two starters that decide from it (task_launch.cpp:17, resume_routing.cpp:95) have no caller; they read `openLoops` too, which gets the rule |
 

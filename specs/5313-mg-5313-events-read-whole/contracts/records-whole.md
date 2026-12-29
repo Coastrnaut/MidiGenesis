@@ -12,7 +12,7 @@
 ## Who must ask
 
 A function that decides whether a request may leave, whether a run may be resumed, or which limit, pause or permission holds. It asks **after its last read and
-before it decides**, on the same reader, and returns the error as its own. The list is table 5 of [research.md](../research.md), rows 1 to 8.
+before it decides**, on the same reader, and returns the error as its own. The list is table 5 of [research.md](../research.md), rows 1 to 9.
 
 ## Who must not ask
 

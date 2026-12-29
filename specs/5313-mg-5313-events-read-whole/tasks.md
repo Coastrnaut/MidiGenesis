@@ -70,7 +70,7 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 - [ ] T016 [US3] Tests in `tests/gui/test_mg5313_records_whole.cpp`: `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed`, `campaignSendsNothing`, `variantIsNotSentAgain` (FR-002, FR-003)
 - [ ] T017 [P] [US3] `PauseControl::pending` asks in `src/orchestration/pause_resume.cpp`, `SessionCanceller::record` in `src/orchestration/cancellation.cpp` (FR-003)
-- [ ] T018 [P] [US3] `storedVersions` and the session's first mode ask in `src/orchestration/run_policy.cpp` (FR-003)
+- [ ] T018 [P] [US3] `storedVersions` and the session's first mode ask in `src/orchestration/run_policy.cpp`; `usage`, `admit` and `checkTransition` in `src/orchestration/autonomy/autonomous_mode.cpp` (FR-003)
 - [ ] T019 [P] [US3] `fold` asks in `src/orchestration/batch_campaign.cpp`, `load` and `list` in `src/orchestration/variants/variant_jobs.cpp` (FR-002)
 
 ---
