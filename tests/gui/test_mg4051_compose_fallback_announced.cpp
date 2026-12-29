@@ -4,16 +4,19 @@
 // say the song was made offline and that nothing was sent again; the MOCK counts the requests. Keys are fake; nothing
 // is contacted. Protocol evidence only, never a real model run.
 #include "mg_test_main.h"
+#include <QScopeGuard>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <atomic>
 #include <map>
 
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/shell/notifications.h"
@@ -153,6 +156,60 @@ bool has(const std::string& s, const char* part) { return s.find(part) != std::s
 class TestMg4051ComposeFallbackAnnounced : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4707 FR-001, FR-007: with the open song's save failing, Compose with Claude asks no consent and sends nothing, and
+    // the status says why; once saving works nothing is sent by itself; the next Compose sends.
+    void composePausedWhileSavingFails() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        if (!w.document()->attached()) QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());
+        std::atomic<int> sends{0};
+        installFailing(w, ai::makeFailure(ai::FailureKind::Timeout, "mock.timeout", "no reply in time (mock)"), sends);
+        readyForClaude(w.models());
+        int prompts = 0;
+        w.setConsentPrompter([&prompts](const qt::ConsentRequest&) { ++prompts; return qt::ConsentScope::Session; });
+        QVERIFY(w.document()->saveTracker());
+        w.document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        QCOMPARE(w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3), -1);
+        QCOMPARE(sends.load(), 0);
+        QCOMPARE(prompts, 0);
+        const QString status = w.statusBar()->currentMessage();
+        QVERIFY2(status.contains("saving the song is failing"), qPrintable(status));
+        w.document()->saveTracker()->clearFailure();
+        QTest::qWait(50);
+        QCOMPARE(sends.load(), 0);  // FR-007: nothing resent by itself
+        const int id = w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
+        QVERIFY(id > 0);
+        QVERIFY(w.jobs()->waitFor(id, 60000));
+        QCOMPARE(sends.load(), 1);
+    }
+    // MG-4707 (research: the repair of Generate > Compose had no new save check): saving starts failing after the first
+    // answer. The repair request is held right before its send (the request's last check, saving first, then the locks),
+    // nothing more is sent, no offline song is made in its place, and the window says why in the pause's own words.
+    void composeRepairHeldWhileSavingFails() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        std::atomic<int> sends{0};
+        installNotAPlan(w, sends);
+        readyForClaude(w.models());
+        w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        static int owner = 0;  // the test's own check: saving "fails" once the first answer has arrived
+        qt::setPaidWorkCheck([&sends]() -> std::optional<std::string> {
+            if (sends.load() == 0) return std::nullopt;
+            return std::string("saving the song is failing (planted), so paid requests wait until a save succeeds.");
+        }, &owner);
+        const auto restore = qScopeGuard([] { qt::clearPaidWorkCheck(&owner); });
+        const int id = w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
+        QVERIFY(id > 0);
+        QVERIFY(w.jobs()->waitFor(id, 60000));
+        QTest::qWait(100);
+        QCOMPARE(sends.load(), 1);  // the repair was not sent
+        QVERIFY(!composeShown(w));  // and no song was made in its place
+        QCOMPARE(planFallbackNotices(w).size(), std::size_t(0));
+        const QString status = w.statusBar()->currentMessage();
+        QVERIFY2(status.contains("it was not asked again") && status.contains("saving the song is failing (planted)") &&
+                     status.contains("No song was made in its place"),
+                 qPrintable(status));
+    }
     void claudeFailureAnnounced() {
         QTemporaryDir d;
         MainWindow w(opts(d));

@@ -115,12 +115,19 @@ struct ProviderMigrationReport {
     bool unsupported = false;  // a newer version than this build understands: nothing was written
     int secretsErased = 0;
     int secretsMoved = 0;
+    int secretsKept = 0;  // MG-4962: a usable key that stays in the file, because the store could not be read, holds an unusable value or did not take it
+    QStringList keptNames;  // MG-4962: the settings in which those keys stand
+    bool storeRefused = false;  // MG-4962: the store said "nothing stored" and then did not take a key
     QStringList actions;  // key names and verbs only, never values
 };
 // Idempotent. Maps legacy llm/endpoint, llm/model, claude/model; erases every key-like value from llm/*, claude/*
 // and providers/* (key name containing key/token/secret/password, or a value redactSecrets() recognises); a valid
-// one is first written to `store` under `target` when the store has no key there yet.
+// one is first written to `store` under `target` when the store has no key there yet. MG-4962: when the store can't say, holds a
+// value that it can't read out or that isn't a usable key, or refuses the write, a valid key stays in the file until a later start, and nothing is overwritten.
+// It stays under its name: an old model id or address setting that holds a key is not mapped, and loadProviderSettings reads no key as one.
 ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* store, const QString& target);
+// MG-4962: false once the person has entered something else into every setting that held a kept key.
+bool keptKeyInFile(const QSettings& s, const ProviderMigrationReport& rep);
 
 // MG-2576: the saved Claude connection the reopen check and the next AI step read (model, pin, kept list).
 mg::ai::SavedConnection savedConnectionOf(const ProviderSettings& p);

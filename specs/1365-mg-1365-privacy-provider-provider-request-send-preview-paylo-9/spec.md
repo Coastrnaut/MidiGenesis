@@ -8,7 +8,7 @@
 ## What already exists on main
 
 - Redirects are never followed and redirect targets are judged by the allowlist (MG-139, MG-1358, MG-3303).
-- Requests to this computer never go through a proxy (MG-1196). Approved remote hosts still use this computer's proxy settings. That is the bypass AC-1 names: a proxy variable can route an approved request through a host that is not on the allowlist.
+- Requests to this computer never go through a proxy (MG-1196). Approved remote hosts still use this computer's proxy settings. AC-1 calls this a bypass, because a proxy variable can route an approved request through a host that is not on the allowlist; the lead's ruling of 2026-12-24 keeps it (FR-001).
 - The proof E sentence is read locally first (MG-3602 `localBrief`) and its personal details are flagged (MG-3450). The interpreter request still sends the whole sentence, and no log line records how much stayed local.
 - The tool loop has an output budget that caps each request's limit and withholds tools when too little is left, so a tool call is never cut off (MG-1954). No studio role task turns it on.
 
@@ -18,6 +18,8 @@
 
 - Q: Does the interpreter request still carry the whole sentence? → A: yes; the model needs it, and changing the request text would change stored runs. The local reading runs first and the log line records its share; the request text is unchanged.
 - Q: Where does a role task's output budget come from? → A: a new role-task option (output budget in tokens, minimum for a tool call default 128), off by default, so requests stay byte-identical unless it is set.
+- Q (2026-12-25, outside converge): How are the request limits of FR-004 measured? → A: By the budget session's own record. It
+  books the output limit of every request before it is sent, so the test reads each request's limit there.
 - Q: Where is the proxy option stored? → A: Superseded 2026-12-24 (lead ruling for research R161): no proxy option is built; the
   passed rule of FR-001 stands and any per-provider proxy option waits for the owner.
 
@@ -103,6 +105,7 @@ A studio role task runs with a token budget. Each request's limit is set from wh
 ## Assumptions
 
 - "Kept local" means the brief fields the local reading found as explicit values (the reading records fields, not character spans). The log holds counts only, never words (MG-3450 rule).
-- The proxy change reverses MG-1196's "approved remote hosts keep this computer's proxy settings". **Needs owner ruling**: the conservative default (no proxy) is taken now, under the security rule, with the opt-in as the escape hatch.
+- MG-1196's rule stands: approved remote hosts keep this computer's proxy settings. A way to skip the proxy for them is not
+  built; it is parked for the owner (FR-001).
 - The request preview display belongs to G019 (agent-spec-3). This feature only writes the log line.
-- About 3 hours. No metric rows. No GUI part: the per-provider option's settings control is a split for the studio window slot (src/gui).
+- About 3 hours. No metric rows. No GUI part.

@@ -16,6 +16,17 @@ Exit codes: 0 ok; 1 a check failed (findings printed); 2 usage or unreadable roo
 `<id> route=<route> default=<default_action> focus=<initial_focus> order=<keyboard_order joined by '>'> review=<state>` then
 `pending: <n> of <total>`.
 
+## Added fields (2026-12-25)
+- `controls`: one decline and one or more `allow` controls in a window entry; every allow control is checked.
+- `later_focus`: optional list of `{when, control}`, the focus the window sets by itself later; never an allow control.
+- `other_texts`: `{text_constant, text_version, shown_for}`; the five network consent dialog entries record
+  `local_consent_text` and `lan_consent_text`, compared with the compiled numbers.
+- `consent.entry.stale` is also given for a control or a command that is not in the code.
+
+## Window test
+`test_mg1320_consent_windows` opens each window without a screen and uses real key presses: first focus, Tab order and wording
+as recorded; Space, Enter or Escape as the first key press gives no consent.
+
 ## Codes
 `consent.entry.register`, `consent.entry.preselected`, `consent.entry.order`, `consent.entry.prominence`,
 `consent.entry.wording`, `consent.entry.unregistered`, `consent.entry.stale`, `consent.entry.review`,

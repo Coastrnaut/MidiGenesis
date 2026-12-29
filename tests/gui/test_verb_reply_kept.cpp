@@ -58,6 +58,7 @@
 #include "midi_recorder.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/midi_devices.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -595,6 +596,9 @@ private slots:
     void cliEmptyReplyNotDeclined();  // MG-4619
     void askNoStopReasonMarked();     // MG-4619
     void cutOffWriteNotResent();      // MG-4619
+    void pausedWhileSavingFails();
+    void savingFailsDuringTheApiConsent();  // MG-4707 FR-002    // MG-4707 FR-002, FR-004, FR-007
+    void newSongWithoutAPlaceForTheAnswer();  // ruling 488
     void askAndDeclinedAreUsedOnceShown();  // MG-5231, ruling 487
     void askAfterCancelIsUsedOnceShown();   // MG-5231, ruling 487
     // MG-4260 (reader AA fault 3)
@@ -1104,6 +1108,33 @@ void TestVerbReplyKept::answersAreWhereTheQuestionSays() {
     QCOMPARE(cli::readAll(file).toStdString(), s.reply);
 }
 
+// Ruling 488: Create on the start page with no song open, by way of Claude Code, and the place for the answer can't be written: no
+// question, no preview, no start; the sentence names that place. Once it can be written, the same person sends once.
+void TestVerbReplyKept::newSongWithoutAPlaceForTheAnswer() {
+    StudioWindow s;
+    QVERIFY(s.open(false));
+    s.allow = true;
+    AiVerbPanel* panel = s.create();
+    QVERIFY(panel);
+    const QString projects = s.data() + "/projects";
+    QVERIFY(!QFileInfo::exists(projects) || QDir(projects).removeRecursively());
+    {
+        QFile f(projects);  // a file where the folder should be
+        QVERIFY(QDir().mkpath(s.data()) && f.open(QIODevice::WriteOnly));
+    }
+    const int before = s.starts();
+    (void)s.send(*panel);
+    const QString said = panel->statusText();
+    QVERIFY2(said.contains("cli.answer_folder_unwritable") && said.contains(shown(projects)) && !said.contains("Save the song"), qPrintable(said));
+    QCOMPARE(s.starts(), before);
+    QVERIFY(s.asked.isEmpty());
+    QVERIFY(QFile::remove(projects));
+    QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+    QVERIFY(s.send(*panel));
+    QVERIFY(s.starts() > before);
+    QCOMPARE(s.answers().size(), 1);
+}
+
 void TestVerbReplyKept::appliedSongHoldsTheChartText_data() { answersAreWhereTheQuestionSays_data(); }
 
 // MG-4398: before Apply the song's folder has nothing of the answer. After it the song in that folder, read again from the disk, holds
@@ -1313,11 +1344,32 @@ void TestVerbReplyKept::deleteTheReply() {
     QCOMPARE(apiPerson.asked, QStringList{"Delete the text of this reply and its file? The song and the record of the call stay."});
     QCOMPARE(apiPanel.keptReplyText().toStdString(), reply);
     QVERIFY(QFileInfo::exists(apiFile));
+    QCOMPARE(cli::readAll(apiRecord), apiCalls);  // answered No: nothing is written
     apiPerson.yes = true;
     removeApi->click();
     QVERIFY(!apiPanel.hasKeptReply() && removeApi->isHidden());
     QVERIFY(!inAnyFile(api.folder, reply));
-    QCOMPARE(cli::readAll(apiRecord), apiCalls);
+    // MG-4803 (contract answer-line-and-notice.md, "Delete the reply"): the record stays; one line is added that says the person let
+    // the answer go, with no text and no path (ruling 498: its amount stays booked).
+    {
+        const QByteArray after = cli::readAll(apiRecord);
+        QVERIFY2(after.startsWith(apiCalls), after.constData());
+        const QByteArray added = after.mid(apiCalls.size());
+        QVERIFY2(added.count('\n') == 1 && added.endsWith('\n'), added.constData());
+        const auto line = Json::parse(added.trimmed().toStdString());
+        QVERIFY2(line.ok() && line.value().isObject(), added.constData());
+        std::vector<std::string> keys;
+        for (const auto& [k, v] : line.value().asObject()) keys.push_back(k);
+        QCOMPARE(keys, (std::vector<std::string>{"at", "call", "event", "id", "schema", "way"}));
+        QCOMPARE(line.value()["event"].asString(), std::string("answer"));
+        QCOMPARE(line.value()["id"].asString(), std::string("api-call-1"));
+        QCOMPARE(line.value()["way"].asString(), std::string("dropped"));
+        QCOMPARE(line.value()["schema"].asString(), std::string("mg.studio_api_call/1"));
+        QCOMPARE(line.value()["call"].dump(), std::string("1"));
+        const std::string at = line.value()["at"].dump();
+        QVERIFY2(at != "0" && at.find_first_not_of("0123456789") == std::string::npos, at.c_str());
+        QVERIFY(!added.contains(QByteArray::fromStdString(reply)));
+    }
     QCOMPARE(dumpOf(*s.svc), before);
     // MG-4260: without a file (the write failed) the question says that the reply is lost.
     api.route->failNextAnswerWriteForTest();
@@ -2527,6 +2579,78 @@ void TestVerbReplyKept::cutOffWriteNotResent() {
     QCOMPARE(dumpOf(*s.svc), before);
 }
 
+
+
+// MG-4707: while the open song cannot be saved, the API and Claude Code transports refuse persistence.paused and nothing
+// is sent; once saving works again nothing is sent until the person asks again (FR-007).
+void TestVerbReplyKept::pausedWhileSavingFails() {
+    QTemporaryDir tmp;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(tmp.filePath("song")).ok());
+    QVERIFY(importSong(*doc.workspaceService()));
+    auto& svc = *doc.workspaceService();
+    qt::setPaidWorkCheck([&doc]() -> std::optional<std::string> {
+        if (auto why = doc.paidWorkPause()) return why->toStdString();
+        return std::nullopt;
+    }, &doc);
+    auto clear = qScopeGuard([&doc] { qt::clearPaidWorkCheck(&doc); });
+    QVERIFY(doc.saveTracker());
+    doc.saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!doc.mayStartPaidWork());
+    Api api(tmp.filePath("data"), {answer("an answer that is never asked for")});
+    const ai::verbs::VerbRequest request;
+    const VerbSendResult a = api.transport->send(request);
+    QVERIFY(!a.ok);
+    QCOMPARE(a.failureCode, std::string("persistence.paused"));
+    QVERIFY(QString::fromStdString(a.failureText).startsWith("Not sent: saving the song is failing"));
+    QCOMPARE(api.provider->calls(), 0);
+    Cli code(tmp, svc, "never sent");
+    QVERIFY(code.ok);
+    const VerbSendResult c = code.transport->send(request);
+    QVERIFY(!c.ok);
+    QCOMPARE(c.failureCode, std::string("persistence.paused"));
+    QVERIFY(!QFileInfo::exists(tmp.filePath("data") + "/projects"));  // no call record, no reply: Claude Code never started
+    // Saving works again: nothing is sent by itself (FR-007).
+    doc.saveTracker()->clearFailure();
+    QVERIFY(doc.mayStartPaidWork());
+    QTest::qWait(50);
+    QCOMPARE(api.provider->calls(), 0);
+}
+
+// MG-4707 FR-002: saving starts to fail while the consent window of the Claude API is open. The question is answered with yes, and nothing is
+// sent; after a save succeeds nothing is sent by itself, and the next send goes once.
+void TestVerbReplyKept::savingFailsDuringTheApiConsent() {
+    QTemporaryDir tmp;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(tmp.filePath("song")).ok());
+    qt::setPaidWorkCheck([&doc]() -> std::optional<std::string> {
+        if (auto why = doc.paidWorkPause()) return why->toStdString();
+        return std::nullopt;
+    }, &doc);
+    auto clear = qScopeGuard([&doc] { qt::clearPaidWorkCheck(&doc); });
+    Api api(tmp.filePath("data"), {answer("an answer")});
+    int asked = 0;
+    bool fails = true;
+    ApiRouteVerbTransport transport(api.route, [&](const ar::Preview&, const QString&) {
+        ++asked;
+        if (fails) doc.saveTracker()->failed(Error{"ws.store.io", "planted: fails while the window is open"});
+        return true;
+    });
+    ai::verbs::VerbRequest request;
+    request.text = "a chart";
+    request.content = ai::SongContent::noSong();
+    const VerbSendResult a = transport.send(request);
+    QVERIFY2(asked == 1, a.failureText.c_str());
+    QVERIFY(!a.ok);
+    QCOMPARE(a.failureCode, std::string("persistence.paused"));
+    QCOMPARE(api.provider->calls(), 0);
+    fails = false;
+    doc.saveTracker()->clearFailure();
+    QTest::qWait(50);
+    QCOMPARE(api.provider->calls(), 0);
+    const VerbSendResult next = transport.send(request);
+    QVERIFY2(api.provider->calls() == 1, next.failureText.c_str());
+}
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)
 #include "test_verb_reply_kept.moc"

@@ -281,6 +281,7 @@ struct UnfinishedAction {
     std::string branch;
     std::uint64_t seed = 0;
     std::optional<ws::Snapshot> base;
+    std::string refusedText() const;      // where its refused answers are kept, for the window that still holds another answer; "" for none
 };
 
 class ContextActionService {

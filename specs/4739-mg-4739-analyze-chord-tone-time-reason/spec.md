@@ -47,7 +47,9 @@ chord-tone share of 0, which reads as "no note fits the harmony". There is no ha
 ### Measurable Outcomes
 
 - **SC-001**: On a song without chords, 0 tracks show a number for the two shares and all of them show the reason.
-- **SC-002**: On a song with chords, 0 bytes differ from the output of the version before.
+- **SC-002**: On a song with chords, 0 bytes differ from the output of the version before this feature. That output is stored: `analyze --all` of the song
+  tempo_key_changes.mgproj, in tests/fixtures/r6_registry_report/legacy_analyze_all_tempo_key_changes.json as of commit cc3d982323
+  (2026-12-21). Line ends are made equal before the two are compared.
 
 ## Assumptions
 

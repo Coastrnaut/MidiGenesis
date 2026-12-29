@@ -48,11 +48,9 @@ public:
         }
         // The window request is the first user turn.
         auto request = Json::parse(req.turns.front().text);
-        const std::string key = request.ok() ? request.value()["task"].asString() : std::string();
+        const std::string task = request.ok() ? request.value()["task"].asString() : std::string();
         const bool repair = request.ok() && request.value().contains("repair");
-        const StudyWindow* w = nullptr;
-        for (const auto& x : windows_)
-            if (x.key == key) w = &x;
+        const StudyWindow* w = windowOfSentTask(reference_, windows_, task);  // MG-4717
         if (!w) {
             r.text = "{}";
             r.stopReason = ai::StopReason::EndTurn;

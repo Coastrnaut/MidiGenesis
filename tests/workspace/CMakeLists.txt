@@ -80,6 +80,12 @@ target_link_libraries(workspace_lock_override_actor_check PRIVATE mg_core)
 mg_apply_flags(workspace_lock_override_actor_check)
 add_test(NAME core.workspace_lock_override_actor COMMAND mg_core_tests workspace_lock_override_actor_check)
 set_tests_properties(core.workspace_lock_override_actor PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_override_actor_check: OK")
+# MG-4688: going back by the person never changes material locked at the head (Qt-free).
+mg_test_program(mg_core_tests workspace_lock_going_back_check core_standalone/workspace_lock_going_back_check.cpp)
+target_link_libraries(workspace_lock_going_back_check PRIVATE mg_core)
+mg_apply_flags(workspace_lock_going_back_check)
+add_test(NAME core.workspace_lock_going_back COMMAND mg_core_tests workspace_lock_going_back_check)
+set_tests_properties(core.workspace_lock_going_back PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_going_back_check: OK")
 # MG-1236: Qt-free check that a compiled version records the model label and audit id of the exchange that wrote its plan.
 mg_test_program(mg_core_tests workspace_plan_origin_check core_standalone/workspace_plan_origin_check.cpp)
 target_link_libraries(workspace_plan_origin_check PRIVATE mg_core)

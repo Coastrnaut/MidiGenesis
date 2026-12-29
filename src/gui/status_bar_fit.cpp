@@ -1,4 +1,5 @@
-// MG-536 follow-up: compact status-bar texts at large text sizes (see the header).
+// MG-536 follow-up: compact status-bar texts at large text sizes (see the header). MG-5287: a fit whose inputs are as
+// when the last fit ended changes nothing, so the bar settles.
 #include "status_bar_fit.h"
 
 #include <QAbstractButton>
@@ -20,6 +21,12 @@ constexpr const char* kBarCompact = "mgStatusBarCompact";
 constexpr const char* kSpoken = "mgStatusSpokenText";
 constexpr const char* kRank = "mgStatusCompactRank";
 constexpr const char* kShownCompact = "mgStatusShownCompact";
+
+QString shownText(const QWidget* w) {
+    if (auto* l = qobject_cast<const QLabel*>(w)) return l->text();
+    if (auto* b = qobject_cast<const QAbstractButton*>(w)) return b->text();
+    return {};
+}
 
 void showText(QWidget* w, bool compact) {
     w->setProperty(kShownCompact, compact);
@@ -48,6 +55,9 @@ public:
     }
     void fit() {
         if (!bar_) return;
+        // MG-5287: the fit's own text changes ask the bar for a layout, and a layout asks for a fit. That fit sees what
+        // the last one left and stops here; any change from outside makes the key differ.
+        if (key() == last_) return;
         QList<QWidget*> controls;
         for (QWidget* w : bar_->findChildren<QWidget*>())
             if (w->property(kFull).isValid()) controls << w;
@@ -73,6 +83,7 @@ public:
             compact = true;
         }
         bar_->setProperty(kBarCompact, compact);
+        last_ = key();
     }
 
 protected:
@@ -94,7 +105,28 @@ protected:
     }
 
 private:
+    // Everything the fit's result depends on (specs/5287-mg-5287-status-bar-settles/data-model.md): the room; each counted
+    // widget's visibility and sizes; each control's texts, rank, font and what it shows.
+    QString key() const {
+        QString k = QString::number(bar_->contentsRect().width());
+        for (QObject* o : bar_->children()) {
+            auto* w = qobject_cast<QWidget*>(o);
+            if (!w || qobject_cast<QSizeGrip*>(w) || w->isWindow()) continue;
+            const bool counted = w->isVisibleTo(bar_);
+            k += QStringLiteral("|w%1:%2").arg(quintptr(w), 0, 16).arg(int(counted));
+            if (counted) k += QStringLiteral(":%1:%2").arg(w->sizeHint().width()).arg(w->minimumSizeHint().width());
+        }
+        for (QWidget* w : bar_->findChildren<QWidget*>()) {
+            if (!w->property(kFull).isValid()) continue;
+            k += QStringLiteral("|c%1:%2:%3").arg(quintptr(w), 0, 16).arg(w->property(kRank).toInt()).arg(int(w->property(kShownCompact).toBool()));
+            for (const QString& s : {w->property(kFull).toString(), w->property(kCompact).toString(), shownText(w)}) k += QChar(0x1f) + s;
+            k += QChar(0x1f) + w->font().key();  // the hidden text's width changes with the font too
+        }
+        return k;
+    }
+
     QPointer<QStatusBar> bar_;
+    QString last_;  // the key when the last fit ended; empty until the first fit
     bool pending_ = false;
 };
 

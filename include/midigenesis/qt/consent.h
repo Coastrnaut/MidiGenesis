@@ -80,13 +80,20 @@ class ConsentStore {
 public:
     explicit ConsentStore(QString settingsFile = {});  // empty: per-user default settings
     ConsentScope grantFor(const ConsentRequest& r) const;
-    void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: the shared store
+    bool savedGrantCounts(const ConsentRequest& r) const;  // MG-4855: also below a grant for this session, which grantFor names first
+    // Session: memory only; Persistent: the shared store. `yes` (MG-5303): when the person said it, if that was earlier; a
+    // withdrawal since then stays the later word, and the grant does not count.
+    void grant(const ConsentRequest& r, ConsentScope scope, const std::optional<mg::ws::YesMoment>& yes = std::nullopt);
+    mg::Result<mg::ws::YesMoment> yesNow() const { return shared_->withdrawals().yesNow(); }  // error: the record can't be read
+    mg::ws::ConsentStanding standingSince(const ConsentRequest& r, const mg::ws::YesMoment& yes) const;  // whether that yes still counts
     // Stores the withdrawal, tells the listeners at once, then removes the persistent grants (that can wait for a program that
     // has the shared store in use).
     WithdrawalResult revoke(const ConsentRequest& r);
     WithdrawalResult revokeAll();
-    // The undo of a grant that this program has just stored (connecting failed half-way): no withdrawal by the person, so
-    // no entry in the record. It takes only this grant away, and notifies the listeners as revoke does.
+    // The undo of this window's last grant() for `r` (connecting failed half-way): no withdrawal by the person, so no entry in the
+    // record. It takes only this grant away, also when its saving was reported as failed, puts the grant for this session
+    // back that it replaced, and notifies the listeners as revoke does, unless that earlier grant counts again.
+    // lastError(): this grant may still be stored.
     void undoGrant(const ConsentRequest& r);
     // A check of its own for a job that outlives this object: true while the consent that counts now was not taken back.
     ConsentCheck standaloneCheck(const ConsentRequest& r) const;
@@ -132,6 +139,13 @@ private:
     };
     mutable std::mutex sessionMutex_;  // the checks run in the threads of the jobs
     std::map<QString, SessionGrant> session_;
+    struct LastGrant {  // MG-4855: what undoGrant takes back
+        std::optional<SessionGrant> replaced;
+        std::string recordedAt;    // of a persistent grant
+        bool mayBeStored = false;  // false also when its saving failed and the store was seen without it
+    };
+    std::map<QString, LastGrant> lastGrants_;
+    mg::Result<bool> isStored(const ConsentRequest& r, const std::string& recordedAt) const;  // this grant is in the shared store
     struct Listener {
         std::function<void(const QString&)> revoked;
         std::function<void()> over;

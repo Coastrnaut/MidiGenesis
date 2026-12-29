@@ -211,6 +211,18 @@ public:
     Result<PlanStart> start(std::string_view plan, std::string_view expectedHead, DurableSessionConfig config, SessionService& sessions,
                             const TaskActor& actor);
 
+    // MG-4871: the writes of save (a new plan) and of start's decision, inside a transaction the caller owns and commits,
+    // so a person's approval of a proposed plan stores the plan, its session and its start together or not at all.
+    struct SavedIn {
+        std::string plan;      // the new plan's id
+        std::string headHash;  // the hash of its first revision
+    };
+    // Errors: orch.plan.not_permitted, ws.service.read_only, orch.plan.invalid_text, orch.plan.history_unreadable, ws.store.*.
+    Result<SavedIn> saveIn(ws::StoreTransaction& tx, const PlanDraft& draft, const TaskActor& actor);
+    // Records the plan's start decision naming `session`. Errors: orch.plan.unknown, orch.plan.stale, orch.plan.started,
+    // orch.plan.rejected, orch.plan.damaged, ws.store.*.
+    Status recordStartIn(ws::StoreTransaction& tx, std::string_view plan, std::string_view expectedHead, const ws::SessionId& session);
+
 private:
     ws::UtcTime now() const;
     ws::WorkspaceService* song_;

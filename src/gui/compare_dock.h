@@ -48,6 +48,8 @@ class WorkspacePanelHost;
 class CompareDock : public QWidget {
     Q_OBJECT
 public:
+    // MG-4707: the provider of this dock's composer services (its journal takes the song's save tracker).
+    ComposerServicesProvider* servicesProvider() const { return provider_; }
     using WorkspaceSource = std::function<ws::WorkspaceService*()>;
     CompareDock(WorkspaceSource workspace, qt::TransportService* transport, qt::MidiOutputService* midi, QWidget* parent = nullptr);
 

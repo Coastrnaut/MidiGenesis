@@ -10,7 +10,9 @@
 #include <QString>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <vector>
 
 #include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/core/result.h"
@@ -23,12 +25,29 @@ struct KeyTestResult {
     bool ok = false;
     QString code;     // e.g. key.valid, key.invalid, key.unreachable, key.missing, key.no_tester
     QString message;  // redacted, one sentence
+    int httpStatus = 0;  // the provider's HTTP status when it is known; 0 = unknown, or nothing was sent (MG-1367)
 };
 // MG-587 seam: checks a key against the provider (e.g. the models list). Must not store or log the key.
 using KeyTester = std::function<KeyTestResult(const QString& key)>;
 
-enum class KeyState { None, Stored, Invalid };  // Invalid: something is stored but fails the shape check
+// MG-1367 AC-3: what is kept of one key check. Never the key, and never the message.
+struct KeyCheckEntry {
+    QString utc;           // ISO 8601, milliseconds
+    QString providerKind;  // "claude"
+    QString code;          // the KeyTestResult code
+    int httpStatus = 0;
+    bool saved = false;    // true: also written by the audit store given to setKeyCheckAudit
+};
+inline constexpr std::size_t kMaxKeyCheckEntries = 100;  // the newest are kept
+
+class AuditStore;
+
+enum class KeyState { None, Stored, Invalid, Unreadable };  // Invalid: something is stored but fails the shape check
+// Unreadable (MG-4855): the store could not say whether a key is stored.
 QString keyStateText(KeyState s);  // never the key
+
+// MG-4824: StillStored also when the store could not say whether a token is left (a locked store, a failed delete).
+enum class TokenRemoval { None, Deleted, StillStored };
 
 class AiAccountService {
 public:
@@ -40,14 +59,22 @@ public:
     // The key is registered as a session secret so every later redaction removes it. Errors: cred.*.
     Result<bool> replaceKey(const QString& key);
     // Reads the stored key and hands it to `tester`; key.missing without a key, key.no_tester without a tester.
+    // Every call leaves one KeyCheckEntry, also when nothing was sent (MG-1367).
     KeyTestResult testKey(const KeyTester& tester) const;
+    // The key checks of this service, oldest first; kept in memory. Safe to call from another thread than testKey.
+    std::vector<KeyCheckEntry> keyCheckEntries() const;
+    // Also saves each later entry as a session audit of its own ("key-check-<time>") in `store`. With retention 0 the
+    // store writes nothing and the entry says saved = false. Without a store (the default) nothing is written.
+    void setKeyCheckAudit(std::shared_ptr<AuditStore> store, bool encrypt);
     // Deletes the credential entry and reads it back. Ok(true): deleted; Ok(false): nothing was stored.
     // Error cred.remove_failed: the entry is still readable after the delete.
     Result<bool> removeKey();
 
     // Local connection: removes the local provider choice (provider -> offline when it was local), the endpoint, model and
     // context, and deletes the endpoint's optional token (compatibleTokenTarget). Returns the new settings.
-    ProviderSettings removeLocalConnection(ProviderSettings s, bool* tokenDeleted = nullptr);
+    // MG-4824: with StillStored only the provider choice is removed. The address stays, because the token is found by it, so
+    // that a second removal can delete it.
+    ProviderSettings removeLocalConnection(ProviderSettings s, TokenRemoval* token = nullptr);
     // Endpoint must be loopback (validateLoopbackUrl) and the model id valid; context 0 or > output limit.
     // Errors: local.endpoint, model.*, local.context, local.timeout.
     Result<ProviderSettings> updateLocalConnection(ProviderSettings s, const QString& endpoint, const QString& model, int contextTokens) const;
@@ -55,8 +82,15 @@ public:
     const QString& target() const { return target_; }
 
 private:
+    KeyTestResult checkStoredKey(const KeyTester& tester) const;
+    void recordKeyCheck(const KeyTestResult& result) const;
+
     std::shared_ptr<CredentialStore> store_;
     QString target_;
+    mutable std::mutex checksMutex_;  // guards the three below: the window tests a key on a worker thread
+    mutable std::vector<KeyCheckEntry> checks_;
+    std::shared_ptr<AuditStore> checkAudit_;
+    bool encryptCheckAudit_ = true;
 };
 
 // The summary input for the provider selected in `s` under `policy` (destination host:port only, never a key).

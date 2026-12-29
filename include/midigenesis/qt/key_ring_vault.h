@@ -23,7 +23,9 @@ public:
     mg::Status put(const std::string& label, const std::string& secret) override;
     mg::Result<bool> remove(const std::string& label) override;
     bool has(const std::string& label) const override;
+    mg::Result<bool> stored(const std::string& label) const override;  // MG-4683
     bool holdsSecret(const std::string& label, const std::string& secret) const override;  // chore C34
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override;  // MG-4683
     // The stored key of a label (validated shape) or nothing. Registered as a session secret for redaction.
     std::optional<QString> read(const std::string& label) const;
     QString targetFor(const std::string& label) const { return prefix_ + QString::fromStdString(label); }
@@ -33,7 +35,8 @@ private:
     QString prefix_;
 };
 
-// Credential source for the Claude adapter under a key ring: reads the session's active label on every send.
+// Credential source for the Claude adapter under a key ring: reads the session's active label on every send. A key that is not
+// the one the entry was made for (MG-4882) is never handed out.
 CredentialSource makeKeyRingCredentialSource(std::shared_ptr<CredentialKeyVault> vault, std::shared_ptr<mg::ai::KeyRingSession> session);
 
 // MG-1329: the key of a connect. With a key-ring label in the settings the source reads that label from the vault on every

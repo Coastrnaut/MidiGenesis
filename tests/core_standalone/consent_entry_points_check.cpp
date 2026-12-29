@@ -131,10 +131,52 @@ void checkReview(const Json& e, const std::string& id, Findings& out) {
     if (who == e["author_role"].asString()) out.push_back({"consent.entry.review_not_independent", id, "reviewed by its author's role"});
 }
 
-void checkEntry(const Json& e, const fs::path& root, Findings& out) {
+// The compiled number of a consent text; null for a name that is not one of the three.
+const int* compiledTextVersion(const std::string& name) {
+    static const std::map<std::string, int> kVersions{{"consent_text", mg::ws::kConsentTextVersion},
+                                                      {"local_consent_text", mg::ws::kLocalConsentTextVersion},
+                                                      {"lan_consent_text", mg::ws::kLanConsentTextVersion}};
+    const auto it = kVersions.find(name);
+    return it == kVersions.end() ? nullptr : &it->second;
+}
+
+void checkTextVersion(const Json& t, const std::string& id, Findings& out) {
+    const std::string name = t["text_constant"].asString();
+    const int* want = compiledTextVersion(name);
+    if (!want) out.push_back({"consent.entry.register", id, "unknown text_constant " + name});
+    else if (!t["text_version"].isInt() || t["text_version"].asInt() != *want)
+        out.push_back({"consent.entry.wording", id, "text_version differs from the compiled " + name + " version " + std::to_string(*want)});
+}
+
+// What the register names must be in the code: the object name of every control, and the command with its options.
+void checkAgainstCode(const Json& e, const std::string& id, bool window, const fs::path& root, const std::vector<std::string>& defs, Findings& out) {
+    std::string code;
+    for (const auto& s : strings(e["sources"])) code += readFile(root / s);
+    if (window) {
+        if (id == "gui.claude_code_consent" || id == "gui.api_route_consent") return;  // message boxes: their buttons have no object names
+        for (const auto& s : defs) code += readFile(root / s);
+        for (const auto& c : e["controls"].asArray())
+            if (code.find('"' + c["id"].asString() + '"') == std::string::npos)
+                out.push_back({"consent.entry.stale", id, "no control named " + c["id"].asString() + " in the code"});
+        return;
+    }
+    for (const auto& line : strings(e["keyboard_flow"])) {
+        std::istringstream words(line.substr(0, line.find(" --")));
+        std::string program, command, w;
+        words >> program;
+        while (words >> w) command += (command.empty() ? "" : " ") + w;
+        if (code.find('"' + command + '"') == std::string::npos)
+            out.push_back({"consent.entry.stale", id, "no command " + program + " " + command + " in the code"});
+    }
+    const std::string flag = e["explicit_flag"].asString();
+    if (flag.size() > 2 && code.find(flag) == std::string::npos) out.push_back({"consent.entry.stale", id, "no option " + flag + " in the code"});
+}
+
+void checkEntry(const Json& e, const fs::path& root, const std::vector<std::string>& defs, Findings& out) {
     static const std::set<std::string> kFields{"id", "route", "sources", "keyboard_flow", "pointer_flow", "default_action", "enter", "escape",
                                                "close", "no_input", "scope_default", "controls", "keyboard_order", "initial_focus",
-                                               "prominence", "explicit_flag", "wording", "text_constant", "text_version", "author_role", "review"};
+                                               "later_focus", "prominence", "explicit_flag", "wording", "text_constant", "text_version", "other_texts",
+                                               "author_role", "review"};
     const std::string id = e["id"].asString();
     if (!closedObject(e, kFields, id.empty() ? "entry" : id, out)) return;
     const bool window = e["route"].asString() == "window";
@@ -154,33 +196,64 @@ void checkEntry(const Json& e, const fs::path& root, Findings& out) {
     }
     if (!window && e["explicit_flag"].asString().empty()) preselected = true;
     if (preselected) out.push_back({"consent.entry.preselected", id, "a default, key, close or missing input would grant consent"});
-    // Order and prominence: the allow control is never focused first nor ranked above decline.
-    std::string allow, decline;
-    int allows = 0, declines = 0;
+    // Order and prominence: no allow control is focused first, or later by the window itself, nor ranked above decline.
+    std::vector<std::string> allows;
+    std::string decline;
+    int declines = 0;
+    std::set<std::string> ids;
     if (e["controls"].isArray())
         for (const auto& c : e["controls"].asArray()) {
             if (!closedObject(c, {"id", "role"}, id, out)) continue;
-            if (c["role"].asString() == "allow") allow = c["id"].asString(), ++allows;
-            if (c["role"].asString() == "decline") decline = c["id"].asString(), ++declines;
+            const std::string cid = c["id"].asString(), role = c["role"].asString();
+            if (cid.empty() || !ids.insert(cid).second) out.push_back({"consent.entry.register", id, "a control without an id, or listed twice"});
+            if (role == "allow") allows.push_back(cid);
+            else if (role == "decline") decline = cid, ++declines;
+            else if (role != "scope" && role != "other") out.push_back({"consent.entry.register", id, "unknown role of control " + cid});
         }
-    if (window && (allows != 1 || declines != 1)) out.push_back({"consent.entry.register", id, "a window entry needs one decline and one allow control"});
-    if (!allow.empty() && e["initial_focus"].asString() == allow) out.push_back({"consent.entry.order", id, "the allow control has the first focus"});
-    if (!allow.empty() && !decline.empty() && rank(e["prominence"][allow].asString()) > rank(e["prominence"][decline].asString()))
-        out.push_back({"consent.entry.prominence", id, "allow is shown above decline"});
+    if (window && (allows.empty() || declines != 1))
+        out.push_back({"consent.entry.register", id, "a window entry needs one decline and at least one allow control"});
+    std::vector<std::string> focused{e["initial_focus"].asString()};
+    if (e["later_focus"].isArray())
+        for (const auto& f : e["later_focus"].asArray())
+            if (closedObject(f, {"when", "control"}, id, out)) focused.push_back(f["control"].asString());
+    if (window) {
+        for (const auto& c : focused)
+            if (!ids.count(c)) out.push_back({"consent.entry.register", id, "the focused control " + c + " is not in controls"});
+        for (const auto& c : strings(e["keyboard_order"]))
+            if (!ids.count(c)) out.push_back({"consent.entry.register", id, "keyboard_order names " + c + ", which is not in controls"});
+    }
+    for (const auto& allow : allows) {
+        for (std::size_t i = 0; i < focused.size(); ++i)
+            if (focused[i] == allow)
+                out.push_back({"consent.entry.order", id, "the allow control " + allow + (i ? " gets the focus without a key press" : " has the first focus")});
+        const int shown = rank(e["prominence"][allow].asString());
+        if (shown == 0) out.push_back({"consent.entry.register", id, "no prominence for " + allow});
+        if (!decline.empty() && shown > rank(e["prominence"][decline].asString()))
+            out.push_back({"consent.entry.prominence", id, "allow is shown above decline"});
+    }
+    checkAgainstCode(e, id, window, root, defs, out);
     // Wording and its version.
     const std::string w = e["wording"].asString(), tc = e["text_constant"].asString();
     bool control = false;
     for (unsigned char ch : w) control = control || ch < 0x20;
     if (w.empty() || w.size() > 2000 || control) out.push_back({"consent.entry.wording", id, "wording missing, too long or with control characters"});
-    if (tc == "consent_text" || tc == "local_consent_text") {
-        const int want = tc == "consent_text" ? mg::ws::kConsentTextVersion : mg::ws::kLocalConsentTextVersion;
-        if (!e["text_version"].isInt() || e["text_version"].asInt() != want)
-            out.push_back({"consent.entry.wording", id, "text_version differs from the compiled " + tc + " version " + std::to_string(want)});
+    if (compiledTextVersion(tc)) {
+        checkTextVersion(e, id, out);
     } else if (tc != "wording_hash" && tc != "plan_sha256" && tc != "none") {
         out.push_back({"consent.entry.register", id, "unknown text_constant"});
     } else if (window && tc == "none") {
         out.push_back({"consent.entry.wording", id, "a window entry names its text"});
     }
+    // The network consent dialog shows one of three texts, by where the server is; each is recorded with its number.
+    std::set<std::string> others;
+    if (e["other_texts"].isArray())
+        for (const auto& t : e["other_texts"].asArray()) {
+            if (!closedObject(t, {"text_constant", "text_version", "shown_for"}, id, out)) continue;
+            others.insert(t["text_constant"].asString());
+            checkTextVersion(t, id, out);
+        }
+    if (id.rfind("gui.consent_dialog.", 0) == 0 && others != std::set<std::string>{"lan_consent_text", "local_consent_text"})
+        out.push_back({"consent.entry.wording", id, "the dialog also shows the local and the local-network text; record both"});
     // Every source still holds a consent marker.
     for (const auto& s : strings(e["sources"]))
         if (!fileHasMarker(readFile(root / s))) out.push_back({"consent.entry.stale", id, s + " holds no consent marker"});
@@ -202,12 +275,22 @@ Findings check(const Json& reg, const fs::path& root, const std::set<std::string
         const std::string id = e["id"].asString();
         if (!ids.insert(id).second) out.push_back({"consent.entry.register", id, "duplicate id"});
         for (const auto& s : strings(e["sources"])) covered.insert(s);
-        checkEntry(e, root, out);
+        checkEntry(e, root, strings(reg["definitions"]), out);
     }
     for (const auto& h : hits)
         if (!covered.count(h)) out.push_back({"consent.entry.unregistered", h, "a consent marker in a file no entry names"});
     std::sort(out.begin(), out.end());
     return out;
+}
+
+struct Parsed {
+    Json value;
+    Findings findings;  // empty when the text is JSON
+};
+Parsed parseRegister(const std::string& text) {
+    auto j = Json::parse(text);
+    if (!j.ok()) return {{}, {{"consent.entry.register", "register", j.error().message}}};
+    return {j.value(), {}};
 }
 
 void print(const Findings& f) {
@@ -255,12 +338,12 @@ MG_TEST_MAIN_ARGS(consent_entry_points_check, int argc, char** argv) {
         std::fprintf(stderr, "consent_entry_points_check: unreadable root %s\n", root.generic_string().c_str());
         return 2;
     }
-    auto parsed = Json::parse(text);
-    if (!parsed.ok()) {
-        std::printf("consent.entry.register register: %s\n", parsed.error().message.c_str());
+    const Parsed parsed = parseRegister(text);
+    if (!parsed.findings.empty()) {
+        print(parsed.findings);
         return 1;
     }
-    const Json reg = parsed.value();
+    const Json reg = parsed.value;
     if (mode == "list") {
         listing(reg);
         return 0;
@@ -287,6 +370,36 @@ MG_TEST_MAIN_ARGS(consent_entry_points_check, int argc, char** argv) {
         };
         plant("default allow", [](Json& r) { (*entryOf(r, "gui.consent_dialog.main_window"))["default_action"] = Json("allow"); },
               "consent.entry.preselected", "gui.consent_dialog.main_window");
+        for (const char* key : {"enter", "escape", "close", "no_input"})
+            plant((std::string(key) + " allows").c_str(), [key](Json& r) { (*entryOf(r, "gui.connect_claude"))[key] = Json("allow"); },
+                  "consent.entry.preselected", "gui.connect_claude");
+        plant("pointer only", [](Json& r) { (*entryOf(r, "gui.connect_claude"))["keyboard_flow"] = Json(JsonArray{}); }, "consent.entry.register",
+              "gui.connect_claude");
+        plant("wording too long", [](Json& r) { (*entryOf(r, "gui.connect_claude"))["wording"] = Json(std::string(2001, 'x')); },
+              "consent.entry.wording", "gui.connect_claude");
+        plant("focus moved to Use <model>", [](Json& r) {
+            (*entryOf(r, "gui.connect_claude"))["later_focus"].mutArray()[0]["control"] = Json("connectClaudeUseOffered");
+        }, "consent.entry.order", "gui.connect_claude");
+        plant("second allow control focused first", [](Json& r) {
+            (*entryOf(r, "gui.connect_claude"))["initial_focus"] = Json("connectClaudeUseOffered");
+        }, "consent.entry.order", "gui.connect_claude");
+        plant("local text not recorded", [](Json& r) {
+            auto& t = (*entryOf(r, "gui.consent_dialog.studio_shell"))["other_texts"].mutArray();
+            t.erase(t.begin());
+        }, "consent.entry.wording", "gui.consent_dialog.studio_shell");
+        plant("LAN text number 2", [](Json& r) {
+            (*entryOf(r, "gui.consent_dialog.studio_shell"))["other_texts"].mutArray()[1]["text_version"] = Json(2);
+        }, "consent.entry.wording", "gui.consent_dialog.studio_shell");
+        plant("control that is not in the code", [](Json& r) {
+            Json c = Json::object();
+            c["id"] = Json("connectClaudeGone");
+            c["role"] = Json("other");
+            (*entryOf(r, "gui.connect_claude"))["controls"].mutArray().push_back(c);
+        }, "consent.entry.stale", "gui.connect_claude");
+        plant("command that is not in the code", [](Json& r) {
+            (*entryOf(r, "factory.batch_consent"))["keyboard_flow"] = Json(JsonArray{Json("factory approve --plan-sha256 <hash>")});
+        }, "consent.entry.stale", "factory.batch_consent");
+        ok = expectOnly("unparsable file", parseRegister(text.substr(0, text.size() / 2)).findings, "consent.entry.register", "register") && ok;
         plant("allow focused first", [](Json& r) { (*entryOf(r, "gui.claude_code_consent"))["initial_focus"] = Json("allow"); },
               "consent.entry.order", "gui.claude_code_consent");
         plant("allow primary", [](Json& r) {
@@ -301,7 +414,7 @@ MG_TEST_MAIN_ARGS(consent_entry_points_check, int argc, char** argv) {
         plant("entry without a marker", [](Json& r) {
             Json e = *entryOf(r, "cli.studio_consent_record");
             e["id"] = Json("cli.mcp_permission");
-            e["sources"] = Json(JsonArray{Json("src/cli_ws/mcp_main.cpp")});
+            e["sources"].mutArray().push_back(Json("src/cli_ws/mcp_main.cpp"));
             r["entries"].mutArray().push_back(e);
         }, "consent.entry.stale", "cli.mcp_permission");
         plant("removed entry", [](Json& r) {

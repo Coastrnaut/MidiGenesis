@@ -36,6 +36,10 @@ std::vector<TimingMatch> findTimingTerms(const StructuredRequest& request) {
         for (const auto& r : turn.toolResults)
             for (auto& m : findTimingTerms(r.content, "tool result " + std::to_string(++result))) out.push_back(std::move(m));
     }
+    for (const auto& tool : request.tools) {
+        for (auto& m : findTimingTerms(tool.description, "tool " + tool.name)) out.push_back(std::move(m));
+        for (auto& m : findTimingTerms(tool.inputSchema.dump(), "tool " + tool.name)) out.push_back(std::move(m));
+    }
     return out;
 }
 

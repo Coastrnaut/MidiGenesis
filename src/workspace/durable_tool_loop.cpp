@@ -185,6 +185,7 @@ struct LoopLog {
 Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view loopId) {
     auto evs = rd.eventsFor(task.str());
     if (!evs.ok()) return evs.error();
+    if (auto s = rd.whole(); !s.ok()) return s.error();  // MG-5313: a turn that was sent may stand in the part that wasn't read
     LoopLog log;
     auto corrupt = [](const std::string& why) { return fail<LoopLog>("ws.toolloop.integrity", "tool-loop record: " + why); };
     int place = 0;
@@ -328,6 +329,23 @@ public:
         return okStatus();
     }
 
+    // MG-4708: whether the store already holds turn `iteration`'s answered record for its last send: its answer hash,
+    // "" when it surely does not, or an error when the store could not be read (then nothing is written again, so a turn
+    // never gets two answered records).
+    Result<std::string> answeredOnRecord(int iteration) {
+        auto rd = store_.read();
+        if (!rd.ok()) return rd.error();
+        auto log = readLog(*rd.value(), task_, loop_);
+        if (!log.ok()) return log.error();
+        const auto it = log.value().turns.find(iteration);
+        const auto mine = log_.turns.find(iteration);
+        if (it == log.value().turns.end() || mine == log_.turns.end() || it->second.sends.size() != mine->second.sends.size())
+            return std::string();
+        const SendRecord& last = it->second.sends.back();
+        if (last.outcome != SendOutcome::Answered || last.answerHash.empty()) return std::string();
+        return last.answerHash;
+    }
+
     std::optional<ai::ProviderFailure> recordFailure(const Status& s) {
         const bool seam = s.error().code == "toolloop.interrupted";
         return ai::makeFailure(ai::FailureKind::PolicyRefused, seam ? "toolloop.interrupted" : "toolloop.record",
@@ -431,7 +449,22 @@ public:
             }
             if (t.sends.size() > 1) p["new_answer"] = true;  // nondeterminism: may differ from a lost earlier answer
             std::string hash;
-            s = record(kAnswered, p, answerBytes(r), &hash);
+            const std::string bytes = answerBytes(r);
+            s = record(kAnswered, p, bytes, &hash);
+            // MG-4708: the answer is paid for. When its record fails, read whether the first write is there after all (so the
+            // turn never has two answered records), and write it once more if not. Nothing is resent either way. The test
+            // seam (a crash at this point) is not retried.
+            if (!s.ok() && s.error().code != "toolloop.interrupted") {
+                auto there = answeredOnRecord(iteration);
+                if (!there.ok()) {
+                    // the read failed: the first write may be stored, so nothing is written again (judge, research)
+                } else if (!there.value().empty()) {
+                    s = okStatus();
+                    hash = there.value();
+                } else {
+                    s = record(kAnswered, p, bytes, &hash);
+                }
+            }
             rec.outcome = SendOutcome::Answered;
             rec.answerHash = hash;
         } else {
@@ -679,7 +712,13 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
         }
     }
     auto info = loopStatus(store, task, loopId);
-    if (!info.ok()) return info.error();
+    if (!info.ok()) {
+        // MG-4708: the answer that couldn't be recorded goes back to the run, not only an error. MG-5313: so does one that arrived while
+        // the records can be read only in part.
+        if (!run.replyNotRecorded && info.error().code != kPartReadCode) return info.error();
+        run.status = LoopStatus::DecisionNeeded;
+        return R(std::move(run));
+    }
     run.status = info.value().status;
     return R(std::move(run));
 }
@@ -720,6 +759,7 @@ Result<std::vector<LoopInfo>> openLoops(WorkspaceStore& store) {
             }
         }
     }
+    if (auto s = rd.value()->whole(); !s.ok()) return s.error();  // MG-5313
     return R(std::move(out));
 }
 
@@ -752,6 +792,7 @@ Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_v
             }
         }
     }
+    if (auto s = rd.value()->whole(); !s.ok()) return s.error();  // MG-5313
     return R(std::move(out));
 }
 

@@ -686,7 +686,8 @@ void ComposerWorkbench::refreshButtons() {
     rejectBtn_->setEnabled(sel);
     reviseBtn_->setEnabled(sel);
     removeOpBtn_->setEnabled(sel);
-    const bool candidate = preview_ && preview_->ok && preview_->candidate;
+    // MG-4707 FR-006: with a song folder attached, only a preview saved as a candidate may be approved or auditioned.
+    const bool candidate = preview_ && preview_->ok && preview_->candidate && (!doc_->attached() || (wsPreview_ && wsPreview_->saved));
     auditionCandBtn_->setEnabled(candidate);
     approveBtn_->setEnabled(sel && candidate && wb::approvedComposition(doc_->comp(), proposals_[static_cast<std::size_t>(selected_)], preview_).ok());
 }

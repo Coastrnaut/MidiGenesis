@@ -225,6 +225,7 @@ public:
     bool saveApiKey(const QString& key);             // MG-169 store only; never settings, logs or labels
     void removeApiKey();
     bool hasApiKey() const;
+    QString keyStoreProblem() const;  // MG-4855: the key store can't be read, so no one is asked to enter a key; else empty
     QString storedKeyProblem() const;  // MG-4060: why a stored value is not a usable Claude key; empty when none is stored or it is usable
     bool addLocalProfile(const QString& host, int port, const QString& label);  // MG-170 private-network approval
     void removeLocalProfile(int index);

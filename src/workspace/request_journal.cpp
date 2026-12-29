@@ -525,6 +525,8 @@ Result<Intent> RequestJournal::recordIntent(const IntentInput& in) {
     if (in.budgetLimitMicros && counted > *in.budgetLimitMicros)
         return R::fail("ws.journal.budget", "the reservation of " + std::to_string(in.reserveMicros) + " would raise the session's usage to " +
                                                 std::to_string(counted) + " above its limit of " + std::to_string(*in.budgetLimitMicros));
+    if (in.budgetLimitMicros)
+        if (auto s = w.whole(); !s.ok()) return s.error();  // MG-5313: what can't be read counts against the limit too
     const UtcTime t = now();
     AttemptRecord a{attemptId.value(), in.task, DispatchState::Intent, in.reserveMicros, {}, std::nullopt, t, t};
     JournalEntry e{a.id, in.billable, in.requestDigest, in.retryOf, std::nullopt, ResponseState::None, std::nullopt, std::nullopt, t, t,
@@ -620,10 +622,12 @@ Status RequestJournal::dispatch(const AttemptId& attempt, const std::function<St
     return send(std::move(permit).take());    // the sender owns the only permit
 }
 
-Result<JournalBudgetUsage> RequestJournal::budgetUsage(const SessionId& session) {
+Result<JournalBudgetUsage> RequestJournal::budgetUsage(const SessionId& session, Status* whole) {
     auto rd = store_->read();
     if (!rd.ok()) return rd.error();
-    return usageOf(*rd.value(), session);
+    auto usage = usageOf(*rd.value(), session);
+    if (whole) *whole = rd.value()->whole();
+    return usage;
 }
 
 Result<std::int64_t> RequestJournal::accountedMicros(const SessionId& session, std::string_view budgetLabel) {
@@ -812,6 +816,8 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
         if (!usage.ok()) return usage.error();
         if (options.budgetLimitMicros && usage->countedMicros + reserve > *options.budgetLimitMicros)
             return R::fail("ws.journal.budget", "the retry's reservation would exceed the session's budget limit");
+        if (options.budgetLimitMicros)
+            if (auto s = w.whole(); !s.ok()) return s.error();  // MG-5313
         AttemptRecord na{newAttempt.value(), a.value()->task, DispatchState::Intent, reserve, {}, std::nullopt, t, t};
         JournalEntry ne{na.id, c->entry->billable, digest, attempt, std::nullopt, ResponseState::None, std::nullopt, std::nullopt, t, t};
         if (auto s = w.insertAttempt(na); !s.ok()) return s.error();

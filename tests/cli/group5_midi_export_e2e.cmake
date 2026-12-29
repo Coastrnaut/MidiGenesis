@@ -10,7 +10,7 @@
 #      write, --tail 0.5); a second run with a 1800 s tail is KILLED as soon as it has started (tests/cli/kill_at_write.cmake,
 #      AT 0). The kill comes after the older clip is stored and before the run's own write. A late kill can land inside
 #      that write and leave the saver's hidden temporary file, which the two-file check below would name; such an attempt
-#      removes only that process's temporary files and is tried again. The helper waits until the program has really
+#      leaves that file where it is and the next one has a folder of its own. The helper waits until the program has really
 #      ended: with a time limit on Windows, the file could appear after CMake had reported the kill (2026-12-28: 5 of
 #      324 kills under load, once in gate 11). A run that still ends on its own is followed by the older write again and
 #      tried once more, up to 5 times. The kill is
@@ -106,29 +106,31 @@ set(clip "${CMAKE_MATCH_1}")
 file(SHA256 "${DIR}/clips/${clip}.mid" older_mid)
 file(SHA256 "${DIR}/clips/${clip}.wav" older_wav)
 set(ended "")
+set(clips "${DIR}/clips")
 foreach(attempt 1 2 3 4 5)
-    kill_at_write(killed WATCH "${DIR}/clips" AT 0 WORK "${DIR}/kill-${attempt}"
-                  COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips")
+    kill_at_write(killed WATCH "${clips}" AT 0 WORK "${DIR}/kill-${attempt}"
+                  COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${clips}")
     if(killed MATCHES "^killed")
         # Under load the kill at the start can come late and land in the run's own write, leaving the saver's hidden
-        # .<clip>.<ext>.<process id>-<n>.tmp (macOS, 48 copies at once, 2026-12-25: 27 of 192). That attempt was not
-        # at the start: remove only that process's own temporary files and try again. Clearing them in the product
-        # is MG-4970.
+        # .<clip>.<ext>.<computer mark>.<process id>-<n>.tmp (macOS, 48 copies at once, 2026-12-25: 27 of 192). That
+        # attempt was not at the start. The file stays, as in a person's folder: the program removes it after 7 days
+        # (MG-4970). The next attempt has a folder of its own.
         file(STRINGS "${DIR}/kill-${attempt}/pid" kpid LIMIT_COUNT 1)
-        file(GLOB own LIST_DIRECTORIES false "${DIR}/clips/.${clip}.*.${kpid}-*.tmp")
+        file(GLOB own LIST_DIRECTORIES false "${clips}/.${clip}.*.${kpid}-*.tmp")
         if(NOT own)
             break()
         endif()
-        message(STATUS "step 6: attempt ${attempt} was killed inside its own write; removing ${own} and trying again")
-        file(REMOVE ${own})
+        message(STATUS "step 6: attempt ${attempt} was killed inside its own write and left ${own}; trying again in a new folder")
+        set(clips "${DIR}/clips-after-${attempt}")
+        file(MAKE_DIRECTORY "${clips}")
         set(killed "killed late (attempt ${attempt})")
     else()
         list(APPEND ended "${killed}, exit ${killed_EXIT}")
     endif()
     # Ended on its own or was killed in its own write: store the older clip again (same bytes), then try once more.
-    run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${DIR}/clips")
-    file(SHA256 "${DIR}/clips/${clip}.mid" again_mid)
-    file(SHA256 "${DIR}/clips/${clip}.wav" again_wav)
+    run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${clips}")
+    file(SHA256 "${clips}/${clip}.mid" again_mid)
+    file(SHA256 "${clips}/${clip}.wav" again_wav)
     if(NOT again_mid STREQUAL older_mid OR NOT again_wav STREQUAL older_wav)
         message(FATAL_ERROR "step 6: the older write, repeated after a run that ended by itself, gave other bytes")
     endif()
@@ -136,25 +138,25 @@ endforeach()
 if(NOT killed MATCHES "^killed at")
     message(FATAL_ERROR "step 6: no attempt was killed at its start (${ended}; last: ${killed}); nothing was killed before its write")
 endif()
-hash_after_kill("${DIR}/clips/${clip}.mid" after_mid)
-hash_after_kill("${DIR}/clips/${clip}.wav" after_wav)
+hash_after_kill("${clips}/${clip}.mid" after_mid)
+hash_after_kill("${clips}/${clip}.wav" after_wav)
 if(after_mid STREQUAL older_mid AND after_wav STREQUAL older_wav)
     set(kill_state "older clip kept whole")
 else()
     set(kill_state "killed during its own write")
 endif()
-run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1.5 --dir "${DIR}/clips")
+run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1.5 --dir "${clips}")
 if(NOT LAST_OUT MATCHES "part_clip name=\"${clip}\"")
     message(FATAL_ERROR "step 6: the restart does not name the clip:\n${LAST_ALL}")
 endif()
 foreach(ext mid wav)
-    file(SHA256 "${DIR}/clips/${clip}.${ext}" got)
+    file(SHA256 "${clips}/${clip}.${ext}" got)
     file(SHA256 "${DIR}/reference/${clip}.${ext}" want)
     if(NOT got STREQUAL want)
         message(FATAL_ERROR "step 6: after the kill and restart ${clip}.${ext} differs from the clean reference")
     endif()
 endforeach()
-file(GLOB left "${DIR}/clips/*")
+file(GLOB left "${clips}/*")
 list(LENGTH left n_left)
 if(NOT n_left EQUAL 2)
     message(FATAL_ERROR "step 6: the clip folder holds ${n_left} files after the restart: ${left}")

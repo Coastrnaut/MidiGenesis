@@ -66,7 +66,7 @@ inline std::string readFile(const fs::path& p) {
     return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 }
 
-// Temporary files of `target` left in its folder by the shared atomic writer (".<name>.<pid>-<n>.tmp").
+// Temporary files of `target` left in its folder by the shared atomic writer (".<name>.<mark>.<pid>-<n>.tmp", MG-4970; the prefix match covers both forms).
 inline std::vector<fs::path> leftovers(const fs::path& target) {
     std::vector<fs::path> out;
     const std::string prefix = "." + mg::pathToUtf8(target.filename()) + ".";

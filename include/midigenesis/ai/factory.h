@@ -384,6 +384,7 @@ struct RunOptions {
     // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
     std::function<void(const char* step, int cell)> onStep;
     int closingLineMs = 60000;
+    bool failStartEvent = false;    // test seam: the `start` event append fails (MG-4707 FR-005)
     // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
     std::string protocolSha256;
     std::string pinLockSha256;

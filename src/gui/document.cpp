@@ -16,6 +16,8 @@
 #include <mutex>
 #include <thread>
 
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/provenance_rights.h"
@@ -171,6 +173,7 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
 // not applied any more.
 StudioDocument::~StudioDocument() {
     if (ws_ && ws_->writer) ws_->writer->stop();
+    saveNote_->follow(nullptr, false);
 }
 
 const Composition& StudioDocument::comp() const { return ws_ ? ws_->autosave->shown() : comp_; }
@@ -466,6 +469,36 @@ ws::SaveBadge StudioDocument::saveBadge() const {
 ws::SaveView StudioDocument::saveView() const { return ws_ ? ws_->tracker.view() : ws::SaveView{}; }
 
 bool StudioDocument::criticalPersistenceAvailable() const { return !ws_ || ws_->tracker.criticalPersistenceAvailable(); }
+
+void StudioDocument::SaveNote::follow(const ws::SaveTracker* tracker, bool readOnly) {
+    std::lock_guard lock(mutex_);
+    tracker_ = tracker;
+    readOnly_ = readOnly;
+}
+
+StudioDocument::SaveNote::Now StudioDocument::SaveNote::now() const {
+    std::lock_guard lock(mutex_);
+    Now n;
+    if (!tracker_) return n;
+    n.hasFolder = true;
+    n.readOnly = readOnly_;
+    n.failing = !tracker_->criticalPersistenceAvailable();
+    const auto why = n.failing ? tracker_->view().error : std::nullopt;
+    n.noPermission = why && (why->code == "ws.store.permission" || why->code == "ws.store.read_only");
+    return n;
+}
+
+std::optional<QString> StudioDocument::paidWorkPauseText(const SaveNote::Now& now) {
+    // Owner wording (MG-4707, draft).
+    if (now.readOnly)
+        return tr("Not sent: this song is open read-only in this window, so the answer could not be saved. If another window or program has the song "
+                  "open, go on there; otherwise open the song from a folder you can write to, then try again.");
+    if (now.failing)
+        return tr("Not sent: saving the song is failing. Retry the save (Edit > Retry save, or the save status), then try again.");
+    return std::nullopt;
+}
+
+ws::SaveTracker* StudioDocument::saveTracker() { return ws_ ? &ws_->tracker : nullptr; }
 
 void StudioDocument::beginPreview(const Composition& preview) {
     if (!ws_) return;
@@ -974,6 +1007,148 @@ Status StudioDocument::autosave() {
 
 bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty() && QFileInfo::exists(journalPath_) && RecoveryJournal(journalPath_.toStdString()).recoverLatest().ok(); }
 
+// ---- MG-4496: the recovery files at the start --------------------------------------------------------------------------
+namespace {
+QString journalKey(const QString& path) { return QDir::cleanPath(QFileInfo(path).absoluteFilePath()).toLower(); }
+std::mutex& claimsMutex() {
+    static std::mutex m;
+    return m;
+}
+std::multiset<QString>& claimsHere() {  // the journal paths that windows of this process use
+    static std::multiset<QString> s;
+    return s;
+}
+std::string journalLockName(const QString& key) { return "mg-journal-" + sha256Hex(key.toStdString()).substr(0, 16); }
+// The stem without a trailing "-N" (N 2..99): "recovery-3" gives "recovery".
+QString journalStem(const QFileInfo& file) {
+    const QString base = file.baseName();
+    const int dash = base.lastIndexOf('-');
+    bool number = false;
+    const int n = dash > 0 ? base.mid(dash + 1).toInt(&number) : 0;
+    return number && n >= 2 && n <= 99 ? base.left(dash) : base;
+}
+}  // namespace
+
+struct StudioDocument::JournalClaim {
+    QString key;
+    platform::NamedProcessLock lock;
+    bool got = false;  // B1: no other window of this process had it, and the lock is held or couldn't be created
+    explicit JournalClaim(QString k) : key(std::move(k)), lock(journalLockName(key)) {
+        bool here = false;
+        {
+            const std::lock_guard<std::mutex> hold(claimsMutex());
+            here = claimsHere().count(key) > 0;
+            claimsHere().insert(key);
+        }
+        got = !here && (lock.acquire(false) || lock.createFailed());
+    }
+    ~JournalClaim() {
+        const std::lock_guard<std::mutex> hold(claimsMutex());
+        if (const auto it = claimsHere().find(key); it != claimsHere().end()) claimsHere().erase(it);
+    }
+};
+
+namespace {
+std::function<void(const QString&)>& beforeMarkForTest() {
+    static std::function<void(const QString&)> hook;
+    return hook;
+}
+}  // namespace
+
+void StudioDocument::setBeforeMarkForTest(std::function<void(const QString&)> hook) { beforeMarkForTest() = std::move(hook); }
+
+bool StudioDocument::setJournalPath(const QString& p) {
+    journalPath_ = p;
+    journalClaim_.reset();
+    if (p.isEmpty()) return true;
+    if (beforeMarkForTest()) beforeMarkForTest()(p);
+    journalClaim_ = std::make_shared<JournalClaim>(journalKey(p));
+    return journalClaim_->got;
+}
+
+std::string StudioDocument::journalLockNameFor(const QString& path) { return journalLockName(journalKey(path)); }
+
+bool StudioDocument::useJournal(const QString& path) {
+    const QString before = journalPath_;
+    if (setJournalPath(path)) return true;
+    (void)setJournalPath(before);
+    return false;
+}
+
+StudioDocument::RecoveryLook StudioDocument::lookAtRecovery(const QString& path) {
+    RecoveryLook look;
+    look.path = path;
+    const QFileInfo file(path);
+    if (path.isEmpty() || !file.isFile() || file.size() == 0) return look;
+    look.written = file.lastModified();
+    auto song = RecoveryJournal(path.toStdString()).recoverLatest();
+    if (song.ok()) {
+        look.kind = RecoveryLook::Kind::Song;
+        look.song = std::move(song).take();
+        return look;
+    }
+    const Error& e = song.error();
+    if (e.code.rfind("io.", 0) == 0) {
+        if (!QFileInfo::exists(path)) return look;  // gone in between (N1): nothing to say
+        look.kind = RecoveryLook::Kind::CantOpenNow;
+        const bool held = !platform::heldFile(mg::pathFromUtf8(path.toStdString())).empty();
+        look.reason = held ? QString::fromUtf8(platform::kHeldText.data(), int(platform::kHeldText.size())) : QString::fromStdString(e.message);
+        return look;
+    }
+    const bool newer = e.code == "schema.unknown_version" && e.message.find("newer") != std::string::npos;  // N3 (not a negative one)
+    look.kind = newer ? RecoveryLook::Kind::Newer : RecoveryLook::Kind::Damaged;
+    look.reason = QString::fromStdString(e.message);
+    return look;
+}
+
+QStringList StudioDocument::besideJournals() const {
+    QStringList found;
+    if (ws_ || journalPath_.isEmpty()) return found;
+    const QFileInfo home(journalPath_);
+    const QString suffix = home.completeSuffix().isEmpty() ? QString() : "." + home.completeSuffix();
+    const QString stem = journalStem(home);
+    const QString own = journalKey(journalPath_);
+    for (int n = 2; n <= 99; ++n) {
+        const QString candidate = home.dir().filePath(stem + "-" + QString::number(n) + suffix);
+        if (!QFileInfo::exists(candidate)) continue;
+        const QString key = journalKey(candidate);
+        if (key == own) continue;
+        {
+            const std::lock_guard<std::mutex> hold(claimsMutex());
+            if (claimsHere().count(key) > 0) continue;  // a window of this process writes it
+        }
+        platform::NamedProcessLock probe(journalLockName(key));
+        if (!probe.acquire(false) && !probe.createFailed()) continue;  // a running window of another process writes it
+        found << candidate;
+    }
+    return found;
+}
+
+QString StudioDocument::setAsideUnreadableJournal(const QString& path, bool* gone) {
+    if (gone) *gone = false;
+    if (path.isEmpty()) return {};
+    const QFileInfo file(path);
+    const QString suffix = file.completeSuffix().isEmpty() ? QString() : "." + file.completeSuffix();
+    const QString stamp = QDateTime::currentDateTimeUtc().toString("yyyyMMdd'T'HHmmss'Z'");
+    const auto from = mg::pathFromUtf8(path.toStdString());
+    for (int n = 1; n <= 99; ++n) {
+        const QString target =
+            file.dir().filePath(journalStem(file) + ".unreadable-" + stamp + (n > 1 ? "-" + QString::number(n) : QString()) + suffix);
+        const Status st = platform::renameFileNoReplace(from, mg::pathFromUtf8(target.toStdString()));  // N2: never over a file
+        if (st.ok()) return target;
+        if (st.error().code == "io.exists") continue;
+        break;
+    }
+    if (gone) *gone = !QFileInfo::exists(path);
+    return {};
+}
+
+Status StudioDocument::recoverFrom(const Composition& song) {
+    if (auto st = loadSong(song, "recovered from journal"); !st.ok()) return st;
+    journalWritten_ = true;  // MG-345: the recovered journal is now this window's
+    return okStatus();
+}
+
 Status StudioDocument::recover() {
     auto c = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     if (!c) return c.error();
@@ -992,15 +1167,25 @@ bool StudioDocument::keepJournalForLater() {
     if (journalPath_.isEmpty()) return false;
     const QFileInfo kept(journalPath_);
     const QString suffix = kept.completeSuffix().isEmpty() ? QString() : "." + kept.completeSuffix();
+    const QString stem = journalStem(kept);  // MG-4496: beside "recovery-3.mgj" too the names are "recovery-N.mgj"
     for (int n = 2; n <= 99; ++n) {
-        const QString candidate = kept.dir().filePath(kept.baseName() + "-" + QString::number(n) + suffix);
-        if (!QFileInfo::exists(candidate)) {
-            journalPath_ = candidate;
+        const QString candidate = kept.dir().filePath(stem + "-" + QString::number(n) + suffix);
+        if (QFileInfo::exists(candidate)) continue;
+        bool claimed = false;
+        {
+            const std::lock_guard<std::mutex> hold(claimsMutex());
+            claimed = claimsHere().count(journalKey(candidate)) > 0;
+        }
+        if (!claimed) {
+            platform::NamedProcessLock probe(journalLockName(journalKey(candidate)));
+            claimed = !probe.acquire(false) && !probe.createFailed();  // another studio chose it and hasn't written yet
+        }
+        if (!claimed && setJournalPath(candidate)) {  // B1: a name another start took first makes it the next number
             journalWritten_ = false;
             return true;
         }
     }
-    journalPath_.clear();  // no free name: no autosave rather than writing into the kept journal
+    setJournalPath(QString());  // no free name: no autosave rather than writing into the kept journal
     journalWritten_ = false;
     return false;
 }
@@ -1725,6 +1910,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
             // Cancellable only here, before the recovery marks are written as one committed step.
             if (!proceed(ws::OpenPhase::Recovery)) return cancelled;
             ws::RequestJournal journal(*link->store);
+            journal.setSaveTracker(&link->tracker);  // MG-4707 FR-003
             auto rec = ws::recoverSession(*link->service, journal, link->bridge->branch(), &link->bridge->head());
             if (!rec.ok()) return rec.error();
             scan_ = std::make_shared<const ws::RecoveryScan>(std::move(rec).take());
@@ -1774,7 +1960,9 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         if (sched.ok()) link->backups.emplace(std::move(sched).take());
     }
     const ShowsSong shows(*this);
+    saveNote_->follow(nullptr, false);  // MG-4707: before the earlier song's tracker goes
     ws_ = std::move(link);
+    saveNote_->follow(&ws_->tracker, ws_->bridge->readOnly());
     removeStoredKeptEdits();
     if (observer) (void)observer(ws::OpenPhase::Done);
     checkpointTimer_->start();

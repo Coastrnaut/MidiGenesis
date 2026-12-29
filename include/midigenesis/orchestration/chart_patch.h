@@ -146,7 +146,8 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
 // end (ended); a run refuses chart.repair.open_send while a sent event has no outcome. openRepairSends lists the open
 // ones as "run/attempt"; closeOpenSend (the person only) records uncertain_closed and the end for `run`, never sends.
 Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch,
-                                                 std::vector<std::string>* requestLeft = nullptr);  // MG-4784: those that are known to have left
+                                                 std::vector<std::string>* requestLeft = nullptr,  // MG-4784: those that are known to have left
+                                                 Status* whole = nullptr);  // MG-5313: was everything read to its end? The side that sends asks
 Result<Json> closeOpenSend(ws::WorkspaceService& service, const std::string& branch, const std::string& run, const ws::Actor& person);
 // The request text of revision attempt 1: the instruction, the named blocks and the lane table, no errors.
 std::string revisionRequestText(std::string_view text, chart::Dialect dialect, const Composition& score, const Revision& revision);

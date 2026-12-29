@@ -3,6 +3,7 @@
 // single-track roll's own key strip keeps its own track. No active track gives piano. A key never edits the song.
 #include "mg_test_main.h"
 #include <QAction>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <functional>
@@ -64,10 +65,62 @@ struct Studio {
     }
     StudioShell* shell() const { return w->studioShell(); }
     StableId track(int i) const { return w->document()->comp().tracks[std::size_t(i)].id; }
-    // The single-track roll on `single`, the layered roll on `layered`, each set only through its own roll.
+    // The single-track roll on `single`, the layered roll on `layered`, each only through its own roll: the person goes to the layered
+    // roll's track with Alt+Down there. No key leads to no track, so that is set.
     bool place(StableId single, StableId layered) {
         w->pianoRoll()->setTrack(single);
-        return shell()->rollEditor()->setActiveTrack(layered).ok() && w->pianoRoll()->track() == single;
+        const auto active = [this] { return shell()->rollEditor()->layers().active(); };
+        if (layered == StableId{0}) (void)shell()->rollEditor()->setActiveTrack(layered);
+        for (int i = 0; i < 3 && active() != layered; ++i) QTest::keyClick(shell()->layeredRoll(), Qt::Key_Down, Qt::AltModifier);
+        return active() == layered && w->pianoRoll()->track() == single;
+    }
+    // The person presses this key of the strip beside the single-track roll, whose tab is in front.
+    std::string pressStripKey(int pitch) {
+        if (!shell()->setLevel(shell::Level::Professional) || !shell()->switchTo(shell::Workspace::Edit)) return "the Edit page does not open";
+        for (int i = 0; i < shell()->editViews()->count(); ++i)
+            if (shell()->editViews()->widget(i)->isAncestorOf(w->pianoRoll())) shell()->editViews()->setCurrentIndex(i);
+        QCoreApplication::processEvents();
+        KeyAuditionStrip* strip = w->pianoKeyboard();
+        if (!strip->isVisible()) return "the strip is not shown";
+        const QPoint at(10, strip->yOfPitch(pitch) + w->pianoRoll()->noteHeight() / 2);
+        QTest::mousePress(strip, Qt::LeftButton, {}, at);
+        const bool sounds = w->keyAuditioner()->active() && w->keyAuditioner()->pitch() == pitch;
+        const std::string key = w->transport()->snapshot().contentKey;
+        QTest::mouseRelease(strip, Qt::LeftButton, {}, at);
+        return sounds ? key : "the key does not sound";
+    }
+    // The person presses the bar of this note in the velocity lane, and leaves it with Escape.
+    std::string pressVelocityBar(StableId track, int note) {
+        (void)showNote(track, note);
+        VelocityLaneWidget* lane = shell()->velocityLane();
+        lane->show();
+        if (lane->roll() != shell()->layeredRoll()) return "the lane belongs to another roll";
+        std::optional<roll::VelocityBar> bar;
+        for (const auto& b : lane->bars())
+            if (b.noteId == noteOf(track, note).id) bar = b;
+        if (!bar) return "no bar among " + std::to_string(lane->bars().size()) + ", the roll is " + std::to_string(shell()->layeredRoll()->viewport().width) + " wide";
+        if (!bar->editable) return "the bar is not editable, active track " + std::to_string(shell()->rollEditor()->layers().active());
+        const QPoint at(int(bar->x), lane->height() / 2);
+        QTest::mousePress(lane, Qt::LeftButton, {}, at);
+        const std::string key = w->transport()->snapshot().contentKey;
+        const bool sounds = w->keyAuditioner()->active();
+        QTest::keyClick(lane, Qt::Key_Escape);  // the drag ends without an edit
+        QTest::mouseRelease(lane, Qt::LeftButton, {}, at);
+        return sounds ? key : "the bar does not sound";
+    }
+    // The person drags this note up by one key with the drag sound on (MG-1560), and leaves it with Escape.
+    std::string dragNote(StableId track, int note) {
+        LayeredRollWidget* roll = shell()->layeredRoll();
+        roll->setHearMoves(true);
+        const QPoint at = showNote(track, note), up = at - QPoint(0, 12);
+        QTest::mousePress(roll, Qt::LeftButton, {}, at);
+        QMouseEvent move(QEvent::MouseMove, QPointF(up), roll->mapToGlobal(QPointF(up)), Qt::NoButton, Qt::LeftButton, {});
+        QCoreApplication::sendEvent(roll, &move);
+        const std::string key = w->transport()->snapshot().contentKey;
+        const bool sounds = w->keyAuditioner()->active();
+        QTest::keyClick(roll, Qt::Key_Escape);
+        QTest::mouseRelease(roll, Qt::LeftButton, {}, up);
+        return sounds ? key : "the drag does not sound";
     }
     // The person presses this key of the layered roll's keyboard; what sounds while it is down.
     std::string pressLayeredKey(int pitch) {
@@ -121,38 +174,15 @@ private slots:
     void velocityLaneUsesLayeredTrack() {
         Studio s;
         QVERIFY(s.place(s.track(0), s.track(1)));
-        (void)s.showNote(s.track(1), 1);
-        VelocityLaneWidget* lane = s.shell()->velocityLane();
-        lane->show();
-        QVERIFY(lane->roll() == s.shell()->layeredRoll());
-        std::optional<roll::VelocityBar> bar;
-        for (const auto& b : lane->bars())
-            if (b.noteId == s.noteOf(s.track(1), 1).id) bar = b;
-        QVERIFY2(bar, qPrintable(QString("%1 bars, the roll is %2 wide").arg(lane->bars().size()).arg(s.shell()->layeredRoll()->viewport().width)));
-        QVERIFY2(bar->editable, qPrintable(QString("context %1, active track %2 of %3").arg(bar->context).arg(s.shell()->rollEditor()->layers().active()).arg(s.track(1))));
-        const QPoint at(int(bar->x), lane->height() / 2);
-        QTest::mousePress(lane, Qt::LeftButton, {}, at);
-        const std::string key = s.w->transport()->snapshot().contentKey;
-        const bool sounds = s.w->keyAuditioner()->active();
-        QTest::keyClick(lane, Qt::Key_Escape);  // the drag ends without an edit
-        QTest::mouseRelease(lane, Qt::LeftButton, {}, at);
-        QVERIFY2(sounds && has(key, "program:48/channel:1/") && has(key, "pitch:61/"), key.c_str());
+        const std::string key = s.pressVelocityBar(s.track(1), 1);
+        QVERIFY2(has(key, "program:48/channel:1/") && has(key, "pitch:61/"), key.c_str());
         QVERIFY(!s.w->keyAuditioner()->active());
     }
     void dragSoundUsesLayeredTrack() {
         Studio s;
         QVERIFY(s.place(s.track(0), s.track(1)));
-        LayeredRollWidget* roll = s.shell()->layeredRoll();
-        roll->setHearMoves(true);  // MG-1560
-        const QPoint at = s.showNote(s.track(1), 1), up = at - QPoint(0, 12);
-        QTest::mousePress(roll, Qt::LeftButton, {}, at);
-        QMouseEvent move(QEvent::MouseMove, QPointF(up), roll->mapToGlobal(QPointF(up)), Qt::NoButton, Qt::LeftButton, {});
-        QCoreApplication::sendEvent(roll, &move);
-        const std::string key = s.w->transport()->snapshot().contentKey;
-        const bool sounds = s.w->keyAuditioner()->active();
-        QTest::keyClick(roll, Qt::Key_Escape);
-        QTest::mouseRelease(roll, Qt::LeftButton, {}, up);
-        QVERIFY2(sounds && has(key, "program:48/channel:1/") && has(key, "pitch:62/"), key.c_str());
+        const std::string key = s.dragNote(s.track(1), 1);
+        QVERIFY2(has(key, "program:48/channel:1/") && has(key, "pitch:62/"), key.c_str());
         QVERIFY(!s.w->keyAuditioner()->active());
     }
     void drumTrackGivesDrums() {
@@ -164,10 +194,9 @@ private slots:
     void singleStripKeepsItsTrack() {
         Studio s;
         QVERIFY(s.place(s.track(0), s.track(1)));
-        QVERIFY(s.w->keyAuditioner()->press(64));  // the single-track strip's path: no track named
-        const std::string key = s.w->transport()->snapshot().contentKey;
-        s.w->keyAuditioner()->release();
-        QVERIFY2(has(key, "program:0/channel:0/"), key.c_str());
+        const std::string key = s.pressStripKey(64);
+        QVERIFY2(has(key, "program:0/channel:0/pitch:64/"), key.c_str());
+        QVERIFY(s.shell()->rollEditor()->layers().active() == s.track(1));
     }
     void noActiveTrackIsPiano() {
         Studio s;
@@ -183,16 +212,20 @@ private slots:
         const std::string key = s.pressLayeredKey(64);
         QVERIFY2(has(key, "program:48/channel:1/"), key.c_str());
     }
-    // The roll makes another track active when its own is removed; the key follows it, never the removed one.
+    // The roll makes another track active when its own is removed; the key follows it, never the removed one. That track isn't a piano
+    // here, so its sound can't be taken for the one of no track.
     void removedTrackIsNotHeard() {
         Studio s;
         QVERIFY(s.place(s.track(0), s.track(1)));
-        QVERIFY(s.edit([](Composition& c) { c.tracks.erase(c.tracks.begin() + 1); }));
+        QVERIFY(s.edit([](Composition& c) {
+            c.tracks[0].program = 24;
+            c.tracks.erase(c.tracks.begin() + 1);
+        }));
         const StableId now = s.shell()->rollEditor()->layers().active();
         const std::string key = s.pressLayeredKey(64);
         qInfo("active after the removal: %llu, first track %llu; %s", static_cast<unsigned long long>(now), static_cast<unsigned long long>(s.track(0)), key.c_str());
         QCOMPARE(now, s.track(0));
-        QVERIFY2(has(key, "program:0/channel:0/"), key.c_str());
+        QVERIFY2(has(key, "program:24/channel:0/"), key.c_str());
     }
     void otherTrackRetriggers() {
         Studio s;
@@ -208,13 +241,20 @@ private slots:
     void keyChangesNothing() {
         Studio s;
         QVERIFY(s.place(s.track(0), s.track(1)));
-        const std::string before = toJson(s.w->document()->comp()).dump();
-        const bool canUndo = s.w->document()->canUndo(), dirty = s.w->document()->dirty();
-        (void)s.pressLayeredKey(60);
-        (void)s.pressLayeredKey(61);
-        QCOMPARE(toJson(s.w->document()->comp()).dump(), before);
-        QCOMPARE(s.w->document()->canUndo(), canUndo);
-        QCOMPARE(s.w->document()->dirty(), dirty);
+        StudioDocument* doc = s.w->document();
+        const std::string notes = toJson(doc->comp()).dump();
+        const QString version = doc->revisionToken();
+        const bool canUndo = doc->canUndo(), dirty = doc->dirty();
+        const std::function<std::string()> sounds[] = {[&] { return s.pressLayeredKey(60); }, [&] { return s.pressVelocityBar(s.track(1), 1); },
+                                                       [&] { return s.dragNote(s.track(1), 1); }, [&] { return s.pressStripKey(61); }};
+        for (const auto& sound : sounds) {
+            const std::string key = sound();
+            QVERIFY2(has(key, "key:program:"), key.c_str());
+            QCOMPARE(toJson(doc->comp()).dump(), notes);
+            QCOMPARE(doc->revisionToken(), version);
+            QCOMPARE(doc->canUndo(), canUndo);
+            QCOMPARE(doc->dirty(), dirty);
+        }
     }
 };
 

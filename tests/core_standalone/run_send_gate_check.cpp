@@ -140,12 +140,12 @@ std::string storedStatuses() {
     SG_CHECK(w.ok && w.status() == "ok");
     SG_CHECK(w.controls->start(w.sid, user).ok() && w.status() == "ok");
     SG_CHECK(w.controls->pause(w.sid, user).ok() && w.status() == "orch.pause.paused");
-    SG_CHECK(w.controls->resume(w.sid, user).ok() && w.status() == "ok");
+    SG_CHECK(w.controls->resume(w.sid, user, true).ok() && w.status() == "ok");
     // A pause that waits for a running task counts too.
     SG_CHECK(mgtest::moveTask(*w.sessions, w.sid, "form@song", TaskState::Ready, TaskActor::systemActor()).ok());
     SG_CHECK(mgtest::moveTask(*w.sessions, w.sid, "form@song", TaskState::Running, TaskActor::systemActor()).ok());
     SG_CHECK(w.controls->pause(w.sid, user).ok() && w.status() == "orch.pause.pending");
-    SG_CHECK(w.controls->resume(w.sid, user).ok() && w.status() == "ok");
+    SG_CHECK(w.controls->resume(w.sid, user, true).ok() && w.status() == "ok");
     SG_CHECK(w.controls->cancel(w.sid, user).ok() && w.status() == "orch.cancel.cancelled");
 
     World other;
@@ -300,7 +300,7 @@ std::string storedPlace() {
     Model model;
     const auto ask = [&](const std::string& role) { return sendRecorded(runner(sessionRoleTask(w.sid)), role, model, req, {}); };
 
-    SG_CHECK(!sessionRoleTask(w.sid)(w.store, "music_theorist"));  // the song's plan has no task for this role
+    SG_CHECK(!sessionRoleTask(w.sid)(w.store, "music_theorist").value());  // the song's plan has no task for this role
     auto r = ask("music_theorist");
     SG_CHECK(!r.ok && r.failure.code == kNoPlaceCode && ai::failedBeforeSending(r.failure) && model.calls == 0);
     DurableRoleLoopConfig shut;  // the song file can't be opened
@@ -338,7 +338,7 @@ std::string storedPlace() {
     SG_CHECK(!w.controls->pause(own.value(), TaskActor::user()).ok());
     SG_CHECK(w.controls->noteRun(own.value(), TaskActor::user()).ok() && w.controls->pause(own.value(), TaskActor::user()).ok());
     SG_CHECK(w.sessions->load(own.value()).value().record.status == SessionStatus::Paused);
-    SG_CHECK(w.controls->resume(own.value(), TaskActor::user()).ok());
+    SG_CHECK(w.controls->resume(own.value(), TaskActor::user(), true).ok());
     SG_CHECK(w.controls->cancel(own.value(), TaskActor::user()).ok());
     SG_CHECK(!w.controls->noteRun(own.value(), TaskActor::user()).value().started);
     SG_CHECK(!ensureRoleTasks(w.store, own.value(), {"form_specialist"}).ok());
@@ -351,7 +351,45 @@ std::string lockText() {
     SG_CHECK(ws::lockNames(c).empty());
     c.tracks[0].locked = true;
     SG_CHECK(ws::lockNamesText(ws::lockNames(c)) == c.tracks[0].name);
+    c.tracks[0].locked = false;
+    c.chords.assign(2, ChordEvent{});
+    c.chords[1].locked = true;
+    SG_CHECK(ws::lockNamesText(ws::lockNames(c)) == "chord 2");  // MG-4688: a locked chord is named too
     SG_CHECK(ws::lockNamesText({"track:LEAD", "section:B", "chord:0", "note:7", "note:9", "region:x"}) == "chord 1, section B, LEAD, 2 notes, 1 region");
+    return {};
+}
+
+// MG-4707 FR-002: while saving the song fails the run's gate answers kRunWaitsForSaveCode; the request waits there (nothing
+// under way, the run not ended) and goes on only once a save succeeds.
+std::string waitsWhileSavingFails() {
+    std::atomic<bool> failing{true};
+    std::atomic<int> refusals{0};
+    RunSendGate g([&] { return failing ? Status::fail(kRunWaitsForSaveCode, "saving the song is failing") : okStatus(); }, {},
+                  [&] { ++refusals; });
+    std::atomic<int> answer{-1};
+    std::thread run([&] { answer = g.beginSend().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool waited = answer == -1 && g.waitsForSave() && !g.inFlight() && !g.stopped() && refusals == 0;
+    // A role that may send nothing starts all the same; a tool turn waits. A paused or stopped run starts no role.
+    RunSendGate roles([&] { return failing ? Status::fail(kRunWaitsForSaveCode, "saving the song is failing") : okStatus(); });
+    const bool roleStarts = roles.admitRole().ok() && !roles.waitsForSave();
+    std::atomic<int> turn{-1}, paused{-1};
+    std::thread tools([&] { turn = roles.admit().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool turnWaits = turn == -1 && roles.waitsForSave();
+    roles.pause();
+    std::thread next([&] { paused = roles.admitRole().ok() ? 1 : 0; });
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    const bool pauseHolds = paused == -1;
+    roles.stop();
+    tools.join();
+    next.join();
+    failing = false;  // a save succeeded
+    run.join();
+    SG_CHECK(waited);
+    SG_CHECK(roleStarts && turnWaits && pauseHolds && turn == 0 && paused == 0);
+    SG_CHECK(answer == 1 && g.inFlight() && !g.waitsForSave());
+    g.endSend();
     return {};
 }
 
@@ -360,7 +398,8 @@ std::string lockText() {
 MG_TEST_MAIN(run_send_gate_check) {
     const std::pair<const char*, std::string (*)()> steps[] = {
         {"gate", gateGoesWaitsStops}, {"stored status", storedStatuses}, {"late sends", lateSends}, {"tool turns", toolTurns},
-        {"last check", lastCheck}, {"stored place", storedPlace}, {"lock text", lockText}};
+        {"last check", lastCheck}, {"stored place", storedPlace}, {"lock text", lockText},
+        {"save failing", waitsWhileSavingFails}};
     for (const auto& [name, step] : steps)
         if (const std::string why = step(); !why.empty()) {
             std::printf("run_send_gate_check: %s: %s\n", name, why.c_str());

@@ -3,7 +3,9 @@
 // Every pass reads the previous pass's output and writes a new string; no recursion, no regex, no I/O.
 #include "midigenesis/ai/secret_scan.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <utility>
 
 #include "midigenesis/ai/privacy.h"
 
@@ -104,18 +106,97 @@ bool bearerClass(unsigned char c) {                                             
     return alnum(c) || c == '.' || c == '_' || c == '~' || c == '+' || c == '/' || c == '=' || c == '-';
 }
 bool pathEnd(unsigned char c) { return asciiSpace(c) || c == '"' || c == '\'' || c == '<' || c == '>' || c == '|'; }
-std::size_t pathTail(std::string_view s, std::size_t i) {
-    while (i < s.size() && !pathEnd(at(s, i))) ++i;
+
+// ---- MG-5320: escapes of JSON text ------------------------------------------------------------------------------
+
+int hexValue(unsigned char c) {
+    if (digit(c)) return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+bool fourHex(std::string_view s, std::size_t i) {
+    return i + 4 <= s.size() && std::all_of(s.begin() + static_cast<std::ptrdiff_t>(i), s.begin() + static_cast<std::ptrdiff_t>(i + 4),
+                                            [](char c) { return hexValue(static_cast<unsigned char>(c)) >= 0; });
+}
+bool escapeLetter(unsigned char c) { return c == 'n' || c == 't' || c == 'r' || c == 'b' || c == 'f' || c == 'u'; }
+
+// The first byte at or after i that is no backslash.
+std::size_t skipBackslashes(std::string_view s, std::size_t i) {
+    while (i < s.size() && s[i] == '\\') ++i;
     return i;
 }
 
-// Builds the output of one pass: the text between replacements is copied, each replacement written once.
+// A value that began at `from` and was read up to `end`. When a quote mark written \" stands there, the value ends before its
+// backslashes: one for a quote mark in JSON, three in JSON inside JSON, seven one level deeper; those before them are the value's.
+std::size_t beforeEscapedQuote(std::string_view s, std::size_t from, std::size_t end) {
+    if (at(s, end) != '"') return end;
+    std::size_t start = end;
+    while (start > from && s[start - 1] == '\\') --start;
+    const std::size_t run = end - start;
+    if (run % 2 == 0) return end;
+    std::size_t kept = 1;
+    while (kept < 127 && (run + 1) % (2 * (kept + 1)) == 0) kept = 2 * kept + 1;
+    return end - kept;
+}
+
+// The length of a line break, tab, carriage return or form feed written as an escape at i, with one or more backslashes; 0 when none.
+std::size_t escapedSpaceAt(std::string_view s, std::size_t i) {
+    const std::size_t e = skipBackslashes(s, i);
+    if (e == i) return 0;
+    const unsigned char c = at(s, e);
+    if (c == 'n' || c == 't' || c == 'r' || c == 'f') return e + 1 - i;
+    if (c != 'u' || !fourHex(s, e + 1) || s.substr(e + 1, 3) != "000") return 0;
+    const int v = hexValue(at(s, e + 4));
+    return v >= 9 && v <= 13 ? e + 5 - i : 0;
+}
+// The blanks inside a form (`api_key =`, `"password" :`), escaped ones included.
+std::size_t skipBlanks(std::string_view s, std::size_t i, bool unicode) {
+    for (;;) {
+        const std::size_t j = skipSpaces(s, i, unicode);
+        const std::size_t n = escapedSpaceAt(s, j);
+        if (n == 0) return j;
+        i = j + n;
+    }
+}
+
+// The end of a value inside quote marks that have `depth` backslashes each. `after` is the end of the closing quote mark; it equals
+// `value` when the text around it ends first.
+struct QuotedEnd {
+    std::size_t value, after;
+};
+QuotedEnd quotedEnd(std::string_view s, std::size_t i, std::size_t depth) {
+    std::size_t run = 0;
+    for (std::size_t k = i; k < s.size(); ++k) {
+        if (s[k] == '\\') {
+            ++run;
+            continue;
+        }
+        if (s[k] == '"') {
+            if ((run + 1) % (depth + 1) != 0) return {k - run, k - run};      // a quote mark of the text around it
+            if ((run + 1) / (depth + 1) % 2 == 1) return {k - depth, k + 1};  // else a quote mark inside the value
+        }
+        run = 0;
+    }
+    return {s.size(), s.size()};
+}
+
+// The end of a path read from i; `from` is where the path's part begins that a quote mark's backslashes may belong to.
+std::size_t pathTail(std::string_view s, std::size_t i, std::size_t from) {
+    while (i < s.size() && !pathEnd(at(s, i))) ++i;
+    return beforeEscapedQuote(s, from, i);
+}
+std::size_t pathTail(std::string_view s, std::size_t i) { return pathTail(s, i, i); }
+
+// Builds the output of one pass: the text between replacements is copied, each replacement written once. A replacement never leaves
+// half of an escape before it (MG-5320); replaceExactly is for the one pass that writes the escape itself.
 struct Out {
     std::string_view in;
     std::string out;
     std::size_t last = 0;
     explicit Out(std::string_view s) : in(s) { out.reserve(s.size()); }
-    void replace(std::size_t from, std::size_t to, std::string_view with) {
+    void replace(std::size_t from, std::size_t to, std::string_view with) { replaceExactly(replacementStart(in, from, last), to, with); }
+    void replaceExactly(std::size_t from, std::size_t to, std::string_view with) {
         out.append(in.substr(last, from - last));
         out.append(with);
         last = to;
@@ -127,13 +208,6 @@ struct Out {
 };
 
 // ---- pass 1: JSON credential fields ----------------------------------------------------------------------------
-
-int hexValue(unsigned char c) {
-    if (digit(c)) return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
 
 // The JSON string body from i (after the opening quote) decoded to lower-case ASCII; false when it is not a short
 // ASCII name. *close is the index of the closing quote.
@@ -205,9 +279,9 @@ std::string jsonCredentials(std::string_view s, int* count, bool ext) {
     while (p != std::string_view::npos) {
         std::size_t close = 0;
         if (decodeName(s, p + 1, &name, &close, ext) && credentialName(name)) {
-            std::size_t j = skipSpaces(s, close + 1, false);
+            std::size_t j = skipBlanks(s, close + 1, false);
             if (at(s, j) == ':' && j < s.size()) {
-                const std::size_t v = skipSpaces(s, j + 1, false);
+                const std::size_t v = skipBlanks(s, j + 1, false);
                 if (v < s.size() && at(s, v) == '"' && (ext || !icaseAt(s, v, "\"[secret]\""))) {
                     std::size_t k = v + 1, end = s.size();
                     bool closed = false, broken = false;
@@ -238,6 +312,45 @@ std::string jsonCredentials(std::string_view s, int* count, bool ext) {
             }
         }
         p = s.find('"', p + 1);
+    }
+    return o.finish();
+}
+
+// MG-5320 FR-011: a credential field of JSON inside a JSON text, `\"password\": \"...\"`, at every depth: the quote mark after
+// the name and both of the value have the same number of backslashes; the one before the name can have more (a backslash of the text).
+// The name may be escaped (\\u0070assword).
+std::string escapedCredentials(std::string_view s, int* count) {
+    constexpr std::size_t kMaxEncoded = 128, kMaxDecoded = 24;
+    Out o(s);
+    std::string name;
+    for (std::size_t p = s.find('"'); p != std::string_view::npos; p = s.find('"', p + 1)) {
+        if (p < o.last) continue;
+        name.clear();
+        std::size_t k = p + 1, after = 0, depth = 0;
+        while (after == 0 && k < s.size() && k - p <= kMaxEncoded && name.size() <= kMaxDecoded) {
+            const std::size_t e = skipBackslashes(s, k);
+            const unsigned char c = at(s, e);
+            if (e > k && c == '"') {
+                depth = e - k;
+                after = e + 1;
+            } else if (e > k && c == 'u' && fourHex(s, e + 1) && s.substr(e + 1, 2) == "00") {
+                name.push_back(lowerAscii(static_cast<char>(hexValue(at(s, e + 3)) * 16 + hexValue(at(s, e + 4)))));
+                k = e + 5;
+            } else if (e == k && c != '"' && c < 0x80) {
+                name.push_back(lowerAscii(static_cast<char>(c)));
+                ++k;
+            } else break;
+        }
+        if (after == 0 || !credentialName(name)) continue;
+        const std::size_t colon = skipBlanks(s, after, false);
+        if (at(s, colon) != ':') continue;
+        const std::size_t v = skipBlanks(s, colon + 1, false), open = skipBackslashes(s, v);
+        if (open - v != depth || at(s, open) != '"') continue;
+        const QuotedEnd end = quotedEnd(s, open + 1, depth);
+        if (end.after > end.value && s.substr(open + 1, end.value - open - 1) == kSecret) continue;
+        const std::string mark = std::string(depth, '\\') + '"';
+        o.replace(v, end.after, mark + kSecret + mark);
+        ++*count;
     }
     return o.finish();
 }
@@ -344,9 +457,10 @@ std::string gluedKeys(std::string_view s, int* count) {
 }
 
 // Passes with a kept boundary character, `(^|[boundary])FORM`: at each position the text start (position 0 only)
-// is tried first, then a boundary byte followed by the form. `formAt(k)` returns the form's end or 0.
+// is tried first, then a boundary byte followed by the form. The end of an escape is a boundary too (MG-5320), unless `escapes` is
+// false. `formAt(k)` returns the form's end or 0.
 template <class Boundary, class Form>
-std::string boundaryPass(std::string_view s, Boundary boundary, Form formAt, std::string_view placeholder, int* count) {
+std::string boundaryPass(std::string_view s, Boundary boundary, Form formAt, std::string_view placeholder, int* count, bool escapes = true) {
     Out o(s);
     std::size_t p = 0;
     while (p < s.size()) {
@@ -358,7 +472,7 @@ std::string boundaryPass(std::string_view s, Boundary boundary, Form formAt, std
                 continue;
             }
         }
-        if (boundary(at(s, p)) && p + 1 < s.size()) {
+        if (p + 1 < s.size() && (boundary(at(s, p)) || (escapes && escapeEndsAt(s, p + 1)))) {
             if (const std::size_t e = formAt(p + 1)) {
                 o.replace(p + 1, e, placeholder);
                 ++*count;
@@ -371,13 +485,14 @@ std::string boundaryPass(std::string_view s, Boundary boundary, Form formAt, std
     return o.finish();
 }
 
+// The second stage takes an escape for a blank as one (MG-5320 FR-002); in the first it would cut a network path that follows.
 std::string bearer(std::string_view s, int* count, bool ext) {
     Out o(s);
     std::size_t p = 0;
     while (p < s.size()) {
         const unsigned char c = at(s, p);
         if ((c == 'b' || c == 'B') && icaseAt(s, p, "bearer")) {
-            const std::size_t j = skipSpaces(s, p + 6, ext);
+            const std::size_t j = ext ? skipBlanks(s, p + 6, true) : skipSpaces(s, p + 6, false);
             if (j > p + 6) {
                 std::size_t n = 0;
                 const std::size_t e = scanToken(s, j, bearerClass, &n, ext);
@@ -409,11 +524,16 @@ std::size_t apiKeyFormAt(std::string_view s, std::size_t a, bool ext) {
     std::size_t b = a + 3;
     if (at(s, b) == '_' || at(s, b) == '-') ++b;
     if (!icaseAt(s, b, "key")) return 0;
-    std::size_t j = skipSpaces(s, b + 3, ext);
+    std::size_t j = skipBlanks(s, b + 3, ext);
     const std::size_t sep = keySeparatorAt(s, j, ext);
     if (!sep) return 0;
-    j = skipSpaces(s, j + sep, ext);
-    if (j >= s.size()) return 0;
+    const std::size_t blanks = skipSpaces(s, j + sep, ext);
+    j = skipBlanks(s, blanks, ext);
+    const std::size_t none = j > blanks ? j : 0;  // nothing after an escaped blank: the escape is the value, as before MG-5320
+    if (j >= s.size()) return none;
+    const std::size_t open = skipBackslashes(s, j);
+    if ((open - j) % 2 == 1 && at(s, open) == '"')  // MG-5320 FR-011: the same inside JSON text, api_key=\"...\"
+        return quotedEnd(s, open + 1, open - j).after;
     const unsigned char q = at(s, j);
     if (ext && (q == '"' || q == '\'')) {  // MG-1031 FR-003: a quoted value, to its closing quote or the end of the text
         const std::size_t close = s.find(static_cast<char>(q), j + 1);
@@ -421,7 +541,8 @@ std::size_t apiKeyFormAt(std::string_view s, std::size_t a, bool ext) {
     }
     std::size_t e = j;
     while (e < s.size() && !asciiSpace(at(s, e)) && at(s, e) != ',' && at(s, e) != ';' && at(s, e) != '"' && at(s, e) != '\'') ++e;
-    return e > j ? e : 0;
+    e = beforeEscapedQuote(s, j, e);
+    return e > j ? e : none;
 }
 
 std::string apiKeyForms(std::string_view s, int* count, bool ext) {
@@ -491,7 +612,9 @@ std::string emails(std::string_view s, int* count) {
         if (c == '@') {
             if (i > runStart) {
                 if (const std::size_t e = emailDomainAt(s, i + 1)) {
-                    o.replace(runStart, e, "[email]");
+                    // MG-5320: in "\nquint@..." the n is the escape's or the address's: both are gone, and a line break stands there.
+                    const bool escape = runStart > 0 && s[runStart - 1] == '\\' && escapeLetter(at(s, runStart));
+                    o.replaceExactly(runStart, e, escape ? "n[email]" : "[email]");
                     ++*count;
                     i = runStart = e;
                     continue;
@@ -531,28 +654,51 @@ std::string fileUrls(std::string_view s, int* count) {
 
 bool uncHostClass(unsigned char c) { return alnum(c) || c == '.' || c == '_' || c == '$' || c == '-'; }
 
-std::string uncPaths(std::string_view s, int* count) {
+bool driveBoundary(unsigned char c) { return !(alnum(c) || c == '_'); }
+
+// Two or more backslashes, a server name and a backslash; the backslashes go as a whole (four in JSON text). When only backslashes
+// stand between the server's name and a quote mark there is no share, and they stay with the quote mark (MG-5320).
+std::string uncPaths(std::string_view s, int* count, const std::vector<std::string>* ownTexts) {
+    std::vector<std::pair<std::size_t, std::size_t>> own;
+    if (ownTexts)
+        for (const auto& text : *ownTexts)
+            for (std::size_t a = s.find(text); a != std::string_view::npos; a = s.find(text, a + text.size())) own.emplace_back(a, a + text.size());
+    std::sort(own.begin(), own.end());
+    std::size_t nextOwn = 0;
     Out o(s);
     std::size_t p = 0;
-    while (p + 1 < s.size()) {
-        if (at(s, p) == '\\' && at(s, p + 1) == '\\') {
-            std::size_t h = p + 2;
-            while (h < s.size() && uncHostClass(at(s, h))) ++h;
-            if (h > p + 2 && h < s.size() && at(s, h) == '\\') {
-                const std::size_t e = pathTail(s, h + 1);
-                o.replace(p, e, "[path]");
-                ++*count;
-                p = e;
-                continue;
-            }
+    while (p < s.size()) {
+        const std::size_t host = skipBackslashes(s, p);
+        if (host < p + 2) {
+            ++p;
+            continue;
         }
-        ++p;
+        while (nextOwn < own.size() && own[nextOwn].second <= p) ++nextOwn;
+        const bool ownText = nextOwn < own.size() && own[nextOwn].first <= p;
+        // C:\\Users in JSON text: the drive pass takes it, letter and all.
+        // Behind a '/' (/x/C:\\Users) the letter belongs to the path before it, which goes as a whole.
+        const bool drive = p >= 2 && at(s, p - 1) == ':' && alpha(at(s, p - 2)) &&
+                           (p == 2 || (driveBoundary(at(s, p - 3)) && at(s, p - 3) != '/') || escapeEndsAt(s, p - 2));
+        std::size_t h = host;
+        while (h < s.size() && uncHostClass(at(s, h))) ++h;
+        if (ownText || drive || h == host || at(s, h) != '\\') {
+            p = host;
+            continue;
+        }
+        const std::size_t t = skipBackslashes(s, h);
+        std::size_t e = h;
+        if (at(s, t) != '"') e = pathTail(s, h + 1, h);
+        else if ((t - h) % 2 == 1) e = beforeEscapedQuote(s, h, t);
+        o.replace(p, e, "[path]");
+        ++*count;
+        p = e;
     }
     return o.finish();
 }
 
+// A backslash and every control character are boundaries too (MG-5320 FR-002).
 bool homeBoundary(unsigned char c) {
-    return asciiSpace(c) || c == '(' || c == '[' || c == '{' || c == '"' || c == '\'' || c == '=' || c == ',' || c == ':' || c == ';';
+    return c <= ' ' || c == 0x7F || c == '\\' || c == '(' || c == '[' || c == '{' || c == '"' || c == '\'' || c == '=' || c == ',' || c == ':' || c == ';';
 }
 bool segmentClass(unsigned char c) { return alnum(c) || c == '.' || c == '_' || c == '-'; }
 
@@ -577,6 +723,25 @@ std::size_t absoluteUnixAt(std::string_view s, std::size_t k) {
 }
 
 }  // namespace
+
+bool escapeEndsAt(std::string_view s, std::size_t i) {
+    if (i > s.size()) return false;
+    if (i >= 2 && s[i - 2] == '\\' && s[i - 1] != 'u' && escapeLetter(at(s, i - 1))) return true;
+    return i >= 6 && s[i - 6] == '\\' && s[i - 5] == 'u' && fourHex(s, i - 4);
+}
+
+EscapedStart escapedStart(std::string_view s, std::size_t from, std::size_t low) {
+    // A listed value can begin among the hex digits of \u0001: the whole escape goes.
+    for (std::size_t k = 1; k <= 4; ++k)
+        if (from >= low + k + 1 && s[from - k] == 'u' && s[from - k - 1] == '\\' && fourHex(s, from - k + 1)) return {from - k, true};
+    return {from, from > low && s[from - 1] == '\\' && (escapeLetter(at(s, from)) || at(s, from) == '/')};
+}
+
+std::size_t replacementStart(std::string_view s, std::size_t from, std::size_t low) {
+    auto [start, escape] = escapedStart(s, from, low);
+    while (escape && start > low && s[start - 1] == '\\') --start;
+    return start;
+}
 
 std::size_t invisibleAt(std::string_view s, std::size_t i) {
     std::uint32_t cp = 0;
@@ -603,7 +768,8 @@ std::string replaceListed(std::string_view text, const std::vector<std::string>&
         if (p == std::string::npos) continue;
         Out o(s);
         while (p != std::string::npos) {
-            o.replace(p, p + value.size(), placeholder);
+            const auto [from, escape] = escapedStart(s, p, o.last);  // MG-5320: \\server\value\x stays a path
+            o.replaceExactly(from, p + value.size(), (escape ? "n" : "") + std::string(placeholder));
             if (count) ++*count;
             p = s.find(value, p + value.size());
         }
@@ -621,7 +787,7 @@ std::string replaceLongRuns(std::string_view text, int* count) {
     for (std::size_t i = 0; i <= text.size(); ++i) {
         if (i < text.size() && !separator(at(text, i))) continue;
         if (i - runStart > kMaxRun) {
-            o.replace(runStart, i, "[long token]");
+            o.replace(runStart, beforeEscapedQuote(text, runStart, i), "[long token]");
             if (count) ++*count;
         }
         runStart = i + 1;
@@ -629,19 +795,20 @@ std::string replaceLongRuns(std::string_view text, int* count) {
     return o.finish();
 }
 
-std::string redactPatterns(std::string_view text, RedactionReport& r) {
+std::string redactPatterns(std::string_view text, RedactionReport& r, const std::vector<std::string>* ownTexts) {
     // Stage 1: the retired passes, in their order, with their exact grammar (outputs equal the old ones). Stage 2: the
     // MG-1031 forms over the result (escaped and unterminated JSON, quoted api-key values, invisible characters,
     // invalid UTF-8, Unicode spaces, full-width separators). Stage 2 sees only what stage 1 left, so an added form can
     // never swallow the start of a form the retired passes caught (found by core.redaction_parity, research R10).
     auto keyBoundary = [](unsigned char c) { return !keyClass(c); };
-    auto driveBoundary = [](unsigned char c) { return !(alnum(c) || c == '_'); };
     auto secretPasses = [&](std::string t, bool ext) {
         t = jsonCredentials(t, &r.secrets, ext);
+        if (!ext) t = escapedCredentials(t, &r.secrets);  // MG-5320: before the path passes, which could take the blanks inside a field
         t = skAnt(t, &r.secrets, ext);
         {
             const std::string_view v = t;
-            t = boundaryPass(v, keyBoundary, [v, ext](std::size_t k) { return thirdPartyKeyAt(v, k, ext); }, kSecret, &r.secrets);
+            // Directly behind an escape in the second stage only: by then an address or a path joined to the key is gone (MG-5320).
+            t = boundaryPass(v, keyBoundary, [v, ext](std::size_t k) { return thirdPartyKeyAt(v, k, ext); }, kSecret, &r.secrets, ext);
         }
         if (ext) t = gluedKeys(t, &r.secrets);  // MG-1031b: second stage only
         t = bearer(t, &r.secrets, ext);
@@ -649,8 +816,8 @@ std::string redactPatterns(std::string_view text, RedactionReport& r) {
     };
     std::string t = secretPasses(std::string(text), false);
     t = emails(t, &r.emails);
+    t = uncPaths(t, &r.paths, ownTexts);  // before the file addresses: \\server\file://x is one path (MG-5320)
     t = fileUrls(t, &r.paths);
-    t = uncPaths(t, &r.paths);
     {
         const std::string_view v = t;
         t = boundaryPass(
@@ -658,7 +825,7 @@ std::string redactPatterns(std::string_view text, RedactionReport& r) {
             [v](std::size_t k) -> std::size_t {
                 if (k + 2 >= v.size()) return 0;
                 if (!alpha(at(v, k)) || at(v, k + 1) != ':' || (at(v, k + 2) != '\\' && at(v, k + 2) != '/')) return 0;
-                return pathTail(v, k + 3);
+                return pathTail(v, k + 3, k + 2);
             },
             "[path]", &r.paths);
     }

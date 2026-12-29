@@ -1,11 +1,12 @@
-// MG-591 key and account management service. The removal test uses the REAL Windows Credential Manager with a unique
-// fake target (MidiGenesis/test/mg591-<uuid>) and a fake key, and proves the entry is gone afterwards; other slots use
-// an in-memory store. No network: key testing goes through an injected tester.
+// MG-591 key and account management service. The removal test uses the Windows store over a stand-in for
+// the Windows calls (MG-4831) with a fake key, and proves the entry is gone afterwards; other slots use an in-memory
+// store. No network: key testing goes through an injected tester.
 #include "mg_test_main.h"
 #include <QUuid>
 #include <QtTest>
 #include <map>
 
+#include "../support/mg4741_counting_stores.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/ai_account.h"
 #include "midigenesis/qt/credentials.h"
@@ -23,7 +24,13 @@ class MemoryStore : public CredentialStore {
 public:
     std::map<QString, QString> items;
     bool failRemove = false;
+    bool unreadable = false;  // MG-4855
+    Result<bool> holds(const QString& t) const override {
+        if (unreadable) return Result<bool>::fail("cred.read_failed", "denied");
+        return items.count(t) > 0;
+    }
     std::optional<QString> read(const QString& t) const override {
+        if (unreadable) return std::nullopt;
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
@@ -39,43 +46,29 @@ public:
 class TestAiAccount : public QObject {
     Q_OBJECT
 private slots:
-    void cleanupTestCase();
     void removalDeletesTheCredentialManagerEntry();
     void replaceValidatesAndNeverEchoes();
     void testKeyUsesTesterAndRedacts();
     void removeKeyReportsLeftovers();
     void localConnectionUpdateAndRemove();
     void privacyInputFollowsSettings();
-
-private:
-    QStringList targets_;
 };
 
-void TestAiAccount::cleanupTestCase() {
-    WindowsCredentialStore store;
-    for (const auto& t : targets_) (void)store.remove(t);
-    for (const auto& t : targets_) QVERIFY(!store.read(t).has_value());
-}
-
 void TestAiAccount::removalDeletesTheCredentialManagerEntry() {
-#if !defined(_WIN32)
-    QSKIP("Windows Credential Manager only: off Windows no test writes to a real Keychain or Secret Service; the other "
-          "slots cover the service with an in-memory store");
-#endif
-    auto store = std::make_shared<WindowsCredentialStore>();
+    const auto api = std::make_shared<mgtest::CountingWindowsApi>();
+    auto store = std::make_shared<WindowsCredentialStore>(api);
     const QString target = fakeTarget();
-    targets_ << target;
     AiAccountService svc(store, target);
     QCOMPARE(svc.keyState(), KeyState::None);
     const QString key = fakeKey();
     QVERIFY(svc.replaceKey(key).ok());
-    QCOMPARE(store->read(target).value_or(QString()), key);  // really in the Credential Manager
+    QCOMPARE(store->read(target).value_or(QString()), key);  // really in the store
     QCOMPARE(svc.keyState(), KeyState::Stored);
     auto removed = svc.removeKey();
     QVERIFY(removed.ok());
     QVERIFY(removed.value());
-    QVERIFY(!store->read(target).has_value());   // the entry is gone (CredReadW finds nothing)
-    QVERIFY(!WindowsCredentialStore().read(target).has_value());  // a fresh store instance agrees
+    QVERIFY(!store->read(target).has_value());   // the entry is gone from the store
+    QVERIFY(api->items.empty());
     QCOMPARE(svc.keyState(), KeyState::None);
     auto again = svc.removeKey();
     QVERIFY(again.ok());
@@ -119,6 +112,18 @@ void TestAiAccount::testKeyUsesTesterAndRedacts() {
     QCOMPARE(res.code, QString("key.invalid"));
     QVERIFY(!res.message.contains(key));
     QVERIFY(svc.testKey([](const QString&) { return KeyTestResult{true, "key.valid", "accepted"}; }).ok);
+    // MG-4855 (Z-10): a store that can't be read is not "no key", and no one is asked to add one.
+    store->unreadable = true;
+    QCOMPARE(svc.keyState(), KeyState::Unreadable);
+    bool asked = false;
+    const auto unread = svc.testKey([&asked](const QString&) {
+        asked = true;
+        return KeyTestResult{true, "key.valid", "ok"};
+    });
+    QVERIFY(!unread.ok && !asked);
+    QCOMPARE(unread.code, QString("key.unreadable"));
+    QVERIFY2(unread.message.contains("Unlock the key store if it is locked, and try again."), qPrintable(unread.message));
+    QVERIFY(unread.message.contains("can't be read right now") && !unread.message.contains("add"));
 }
 
 void TestAiAccount::removeKeyReportsLeftovers() {
@@ -149,9 +154,16 @@ void TestAiAccount::localConnectionUpdateAndRemove() {
     const QString tokenTarget = compatibleTokenTarget(s.localEndpoint);
     store->items[tokenTarget] = "lmstudio-token-fake-000000";
     store->items["t"] = fakeKey();
-    bool deleted = false;
-    s = svc.removeLocalConnection(s, &deleted);
-    QVERIFY(deleted);
+    // MG-4824: a token that cannot be deleted is reported, and the address by which it is found stays.
+    TokenRemoval token = TokenRemoval::None;
+    store->failRemove = true;
+    s = svc.removeLocalConnection(s, &token);
+    QVERIFY(token == TokenRemoval::StillStored);
+    QCOMPARE(s.localEndpoint, QString("http://127.0.0.1:1234/v1"));
+    QCOMPARE(s.provider, ProviderChoice::Offline);
+    store->failRemove = false;
+    s = svc.removeLocalConnection(s, &token);
+    QVERIFY(token == TokenRemoval::Deleted);
     QVERIFY(!store->items.count(tokenTarget));
     QVERIFY(store->items.count("t"));  // the Claude key is untouched
     QCOMPARE(s.provider, ProviderChoice::Offline);
@@ -160,7 +172,8 @@ void TestAiAccount::localConnectionUpdateAndRemove() {
     // A Claude choice stays Claude when the local connection is removed.
     ProviderSettings c;
     c.provider = ProviderChoice::Claude;
-    QCOMPARE(svc.removeLocalConnection(c).provider, ProviderChoice::Claude);
+    QCOMPARE(svc.removeLocalConnection(c, &token).provider, ProviderChoice::Claude);
+    QVERIFY(token == TokenRemoval::None);
 }
 
 void TestAiAccount::privacyInputFollowsSettings() {

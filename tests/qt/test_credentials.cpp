@@ -1,5 +1,5 @@
-// MG-169 secure API credentials. Uses a uniquely named Windows Credential Manager target per test run and
-// deletes it afterwards; the secrets are fake values generated here (never real keys, never stored in fixtures).
+// MG-169 secure API credentials. The Windows store runs over a stand-in for the Windows calls, in memory (MG-4831); the real
+// calls are checked by real.windows_credential_store. The secrets are fake values generated here (never real keys, never stored in fixtures).
 // No network call is made: the Claude adapter is pointed at a 127.0.0.1 mock server.
 // Chore C47a: off Windows the store cases run against the portable Secret Service store policy over an in-memory
 // keyring of this test (no real keyring is touched), and the malformed value is planted through that keyring.
@@ -11,18 +11,11 @@
 #include <QUuid>
 #include <QtTest>
 
+#include "../support/mg4741_counting_stores.h"
 #include "../support/mock_http_server.h"
 #include "midigenesis/qt/credentials.h"
 
 #include <memory>
-
-#if defined(_WIN32)
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#include <wincred.h>
-#endif
 
 using namespace mg;
 using namespace mg::ai;
@@ -34,7 +27,13 @@ namespace {
 QString fakeKey() { return "sk-ant-test-" + QUuid::createUuid().toString(QUuid::Id128) + "-notreal"; }
 QString uniqueTarget() { return "MidiGenesis/test/" + QUuid::createUuid().toString(QUuid::Id128); }
 
-#if !defined(_WIN32)
+#if defined(_WIN32)
+// The stand-in for the Windows calls, shared by the whole run, so a fresh store object reads what an earlier one wrote.
+std::shared_ptr<mgtest::CountingWindowsApi> sharedApi() {
+    static const auto api = std::make_shared<mgtest::CountingWindowsApi>();
+    return api;
+}
+#else
 // In-memory keyring shared by the whole run, so a fresh store object reads what an earlier one wrote.
 class MemoryKeyring final : public SecretServiceBackend {
 public:
@@ -65,10 +64,10 @@ std::shared_ptr<SecretServiceBackend> sharedKeyring() {
 }
 #endif
 
-// The store under test: the Windows Credential Manager on Windows (as before); elsewhere see the file comment.
+// The store under test: the Windows store on Windows; elsewhere see the file comment.
 std::shared_ptr<CredentialStore> platformStore() {
 #if defined(_WIN32)
-    return std::make_shared<WindowsCredentialStore>();
+    return std::make_shared<WindowsCredentialStore>(sharedApi());
 #else
     return std::make_shared<SecretServiceCredentialStore>(sharedKeyring());
 #endif
@@ -279,21 +278,14 @@ void TestCredentials::secretNeverPersistedInPlaintext() {
 }
 
 void TestCredentials::malformedStoredValueIsIgnored() {
-    // A value edited outside MidiGenesis (here written directly through the Win32 API) that is not a well-formed
+    // A value edited outside MidiGenesis (here put past the store's validation) that is not a well-formed
     // key is treated as missing and never sent.
     const QString target = uniqueTarget();
     targets_ << target;
-    QByteArray blob = "not a valid key";
 #if defined(_WIN32)
-    CREDENTIALW c{};
-    c.Type = CRED_TYPE_GENERIC;
-    c.TargetName = const_cast<LPWSTR>(reinterpret_cast<LPCWSTR>(target.utf16()));
-    c.CredentialBlobSize = static_cast<DWORD>(blob.size());
-    c.CredentialBlob = reinterpret_cast<LPBYTE>(blob.data());
-    c.Persist = CRED_PERSIST_LOCAL_MACHINE;
-    QVERIFY(CredWriteW(&c, 0));
+    sharedApi()->items[target] = "not a valid key";
 #else
-    QVERIFY(sharedKeyring()->store(target, blob).status == SecretStatus::Ok);  // written past the store's validation
+    QVERIFY(sharedKeyring()->store(target, "not a valid key").status == SecretStatus::Ok);
 #endif
     auto store = platformStore();
     QVERIFY(store->read(target).has_value());  // something is stored ...

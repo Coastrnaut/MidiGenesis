@@ -462,6 +462,24 @@ namespace detail {
 
 unsigned long currentProcessId() { return static_cast<unsigned long>(GetCurrentProcessId()); }
 
+// MG-4970: the computer's full DNS name, "" when it cannot be read.
+std::string computerName() {
+    wchar_t buf[512];
+    DWORD n = 512;
+    if (!GetComputerNameExW(ComputerNamePhysicalDnsFullyQualified, buf, &n) || n == 0) return {};
+    return narrow(std::wstring_view(buf, n));
+}
+
+// MG-4970: the id that Windows gave this installation, "" when it cannot be read.
+std::string installationId() {
+    wchar_t buf[128];
+    DWORD bytes = sizeof buf;
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Cryptography", L"MachineGuid", RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr,
+                     buf, &bytes) != ERROR_SUCCESS)
+        return {};
+    return narrow(std::wstring_view(buf));
+}
+
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
     const auto lastError = [&sys]() { sys = std::system_category().message(static_cast<int>(GetLastError())); };
     if (failAt == SaveStep::Create) return 1;
@@ -984,6 +1002,16 @@ std::optional<std::string> processStartTime(long long pid) {
         out = std::to_string(fileTime(created));
     CloseHandle(h);
     return out;
+}
+
+bool processKnownGone(long long pid) {
+    if (pid <= 0 || pid > static_cast<long long>(MAXDWORD)) return false;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+    if (!h) return GetLastError() == ERROR_INVALID_PARAMETER;
+    DWORD code = 0;
+    const bool gone = GetExitCodeProcess(h, &code) && code != STILL_ACTIVE;
+    CloseHandle(h);
+    return gone;
 }
 
 StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {

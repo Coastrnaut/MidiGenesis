@@ -1,6 +1,7 @@
 #include "session_controls_bar.h"
 
 #include "composer_session.h"
+#include "midigenesis/orchestration/collaborative_mode.h"  // kPromotedUnrecordedCode
 
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -190,10 +191,11 @@ void SessionControlsBar::setStatus(const QString& text) {
     status_->setAccessibleDescription(text);
 }
 
-bool SessionControlsBar::finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done) {
+bool SessionControlsBar::finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done, const QString& unread) {
     if (!r.ok()) {
         refresh();  // first: it writes the state's own sentence
-        setStatus(tr("Not done: %1").arg(QString::fromStdString(r.error().message)));
+        const QString why = tr("Not done: %1").arg(QString::fromStdString(r.error().message));
+        setStatus(r.error().code == mg::ws::kPartReadCode && !unread.isEmpty() ? why + QStringLiteral(". ") + unread : why);
         return false;
     }
     showState(r.value());
@@ -237,11 +239,15 @@ bool SessionControlsBar::resumeRun() {
         return false;
     }
     if (runSession_) {  // the stored pause first: while it stands the run may send nothing
+        const bool asksModel = run_->asksModel();
         auto s = controls_.state(*runSession_);
-        if (s.ok() && s.value().control(mg::orch::SessionControl::Resume).available) s = controls_.resume(*runSession_, mg::orch::TaskActor::user());
+        if (s.ok() && s.value().control(mg::orch::SessionControl::Resume).available) s = controls_.resume(*runSession_, mg::orch::TaskActor::user(), asksModel);
+        else if (s.ok() && asksModel)  // MG-5313: the stored pause itself may stand in the part that can't be read
+            if (const auto whole = controls_.readWhole(*runSession_); !whole.ok()) s = whole.error();
         if (!s.ok()) {
             refresh();
-            setStatus(tr("Not done: %1").arg(QString::fromStdString(s.error().message)));
+            const QString why = tr("Not done: %1").arg(QString::fromStdString(s.error().message));
+            setStatus(s.error().code == mg::ws::kPartReadCode ? why + tr(". The run stays paused. Nothing more was sent.") : why);  // MG-5313 (owner wording, draft)
             return false;
         }
     }
@@ -313,7 +319,11 @@ bool SessionControlsBar::promote() {
     auto r = promoter_(*session_);
     if (!r.ok()) {
         refresh();
-        setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
+        // Research sweep AC-1 (owner wording, draft): "unchanged" only when nothing was committed.
+        if (r.error().code == mg::orch::kPromotedUnrecordedCode)
+            setStatus(tr("Promoted, but not recorded: %1.").arg(QString::fromStdString(r.error().message)));
+        else
+            setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
         return false;
     }
     refresh();
@@ -321,12 +331,25 @@ bool SessionControlsBar::promote() {
     return true;
 }
 
+// Owner wording, draft (MG-4704 FR-011).
+bool SessionControlsBar::askFindings(const QStringList& findings) {
+    constexpr qsizetype kShown = 12;  // the box must fit on the screen
+    QStringList shown = findings.mid(0, kShown);
+    if (findings.size() > kShown) shown << tr("and %1 more").arg(findings.size() - kShown);
+    const QString q = tr("With this draft, main gets %1 place(s) that may sound wrong and that it does not have now:\n\n%2\n\n"
+                         "If you say yes, they go into main as they are. Nothing checks how they sound, and a later promotion does not name "
+                         "them again. Your yes is for these places in this version of the draft only.\n\nPromote the draft anyway?")
+                          .arg(findings.size())
+                          .arg(shown.join(QLatin1Char('\n')));
+    return promoteConfirm_ && promoteConfirm_(q);
+}
+
 bool SessionControlsBar::start() {
     if (leftSong()) return false;
     if (runGoing()) return false;
     if (!session_) return false;
     stoppedRun_.clear();
-    return finish(controls_.start(*session_, mg::orch::TaskActor::user()), tr("Run started."));
+    return finish(controls_.start(*session_, mg::orch::TaskActor::user()), tr("Run started."), tr("Nothing was sent."));
 }
 
 bool SessionControlsBar::pause() {
@@ -362,7 +385,7 @@ bool SessionControlsBar::resume() {
             return false;
         }
     }
-    if (!finish(controls_.resume(*session_, mg::orch::TaskActor::user()), tr("Resumed from the saved records."))) return false;
+    if (!finish(controls_.resume(*session_, mg::orch::TaskActor::user(), !run_ || run_->savedRunAsksModel(QString::fromStdString(session_->str()))), tr("Resumed from the saved records."), tr("Nothing more was sent."))) return false;
     if (run_ && run_->resumeInfo().available && run_->resumeInfo().session == QString::fromStdString(session_->str()))  // MG-4749
         setStatus(statusText() + QLatin1Char(' ') + tr("No AI request is sent yet: choose Resume interrupted run in the Session tab."));
     return true;

@@ -120,9 +120,17 @@ std::optional<DecisionChoice> planChoiceFor(const std::vector<ModeDecision>& dec
 // produced, and d.id names it) and one mode.decision event, in one store transaction. Fills id, event and time.
 Result<ModeDecision> recordModeDecision(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision d,
                                         ws::UtcTime at, bool withDecisionRecord = true);
+// Research sweep AC-1: the same writes inside a transaction that is already open (a version's ws::TransactionHook), so the
+// session's record is stored with the version or not at all. Fills id (when `withDecisionRecord`), event and time.
+Status writeModeDecisionIn(ws::StoreTransaction& tx, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision& d, ws::UtcTime at,
+                           bool withDecisionRecord);
 // The person's plan decision on `view` (closed sessions refused); base revision = the target branch head.
 Result<ModeDecision> decidePlanFor(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
                                    DecisionChoice choice, const TaskActor& actor, std::string rationale);
+// MG-4871: the same plan decision written into a transaction the caller owns; base revision = the branch head as `tx`
+// sees it. Errors: orch.session.closed, orch.session.corrupt, ws.store.*.
+Result<ModeDecision> decidePlanIn(ws::StoreTransaction& tx, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
+                                  DecisionChoice choice, const TaskActor& actor, std::string rationale);
 // The person's decision on a stored candidate of a task of `view` waiting approval; `person` must be attached to the
 // session's branch; the plan must be approved. Approve = the person's compare-and-commit (idempotent after a stop),
 // MG-357 approve, decision; reject / revise = MG-357 move, decision. Errors use orch.<area>.*.

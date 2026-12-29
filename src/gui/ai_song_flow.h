@@ -59,6 +59,11 @@ public:
         int maxTokens = 0;  // output limit of the plan request; 0 = the planner's default (4096)
         bool constrainToGrammar = false;  // MG-1254: the saved option; refused when the provider takes no grammar
     };
+    // MG-4871: asked before a generation with a model when the song doesn't say whether this plan's generation has already run. Without a
+    // prompter such a generation isn't started.
+    using StartAgainPrompter = std::function<bool(const QString& question)>;
+    void setStartAgainPrompter(StartAgainPrompter f) { startAgainPrompter_ = std::move(f); }
+    bool hasStartAgainPrompter() const { return static_cast<bool>(startAgainPrompter_); }
     using ProviderSource = std::function<Connection()>;
     using BriefSource = std::function<composer::SongBrief()>;
     using SessionsSource = std::function<orch::SessionService*()>;
@@ -67,7 +72,10 @@ public:
     AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent = nullptr);
     ~AiSongFlow() override;
 
-    void setProviderSource(ProviderSource f) { provider_ = std::move(f); }
+    void setProviderSource(ProviderSource f) { provider_ = std::move(f); connected_ = {}; }
+    // MG-5313: is a model connected? Asked at each refresh, so it asks the person nothing and counts nothing. Without it: yes, when there is a
+    // provider source.
+    void setConnectedSource(std::function<bool()> f) { connected_ = std::move(f); }
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
     // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
     void setLayersControl(std::function<void(int)> write, std::function<QString(int)> limits) {
@@ -147,6 +155,11 @@ public slots:
     bool retryPlanStep();
     // The person's approval of the reviewed plan; starts the generation through the roles.
     bool approvePlan();
+    // MG-4871: an approved plan whose generation never started (an older record, or the program ended before the run):
+    // "Start generation" starts exactly one run from the stored plan. Nothing is approved again and the approval sends
+    // nothing; the run's own requests follow the usual consent and limits.
+    bool canStartGeneration() const { return startable_; }
+    bool startGeneration();
     void cancel();
 
 signals:
@@ -192,10 +205,18 @@ private:
     std::string branch() const;
     orch::PlanDraft repairBase() const;
     void refreshAdoptedPlan(bool showPlan);  // MG-3775
+    std::optional<orch::CompositionBrief> leadBriefFor(const std::vector<std::string>& roles) const;
+    // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
+    Connection connectionFor(const std::string& planSource);  // may ask for consent; empty for a plan that was made offline
+    bool startRun(const orch::PlanAdoption& adopted, const Connection& connection, const QString& mgl, const std::vector<std::string>& roles,
+                  std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst = false);
 
     StudioDocument* doc_;
     ComposerSessionService* composer_;
     ProviderSource provider_;
+    std::function<bool()> connected_;
+    QString notOfferedText() const;
+    std::string unreadCode_;  // MG-5313: why Start generation isn't offered although nobody can tell whether the plan's generation has run
     BriefSource brief_;
     QString settingsFile_;  // MG-4149
     std::function<void(int)> writeLayers_;
@@ -203,6 +224,14 @@ private:
     SessionsSource sessions_;
     DraftSource review_;
     composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
+    bool startable_ = false;  // MG-4871: an approved plan without a run
+    bool ran_ = false;        // MG-4871: the approved plan's generation has run (or left requests)
+    bool unclear_ = false;    // MG-4871: nobody can say whether it has run
+    StartAgainPrompter startAgainPrompter_;
+    std::string runToNote_;   // MG-4871: the attempt whose started run isn't stored yet
+    QString noteRun();        // why it could not be stored; empty: nothing to store, or stored
+    composer::PlanRunTrace runTrace(const orch::PlanAttemptView& approved) const;
+    QString ranAlreadyText() const;
     QString status_;
     QString fallbackReason_;
     bool fallbackShown_ = false;

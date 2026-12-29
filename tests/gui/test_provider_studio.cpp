@@ -29,6 +29,7 @@
 #include <memory>
 
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "provider_studio.h"
 #include "midigenesis/ai/keyfile.h"
@@ -155,6 +156,9 @@ private slots:
     void mockModeIsLabelledAndOffline();
     void noSentenceDeniesOtherSenders();  // MG-4342
     void controlsHaveAccessibleNames();
+    void realCheckWaitsWhileSavingFails();  // MG-4707 FR-008
+    void savingFailsDuringConsentSendsNothing();  // MG-4707 T027 (asked again after the last question)
+    void noFolderRealCheckSendsNothing();         // MG-4707 T032 (ruling 369)
 };
 
 void TestProviderStudio::offlineIsTheDefaultAndStartupIsSilent() {
@@ -305,6 +309,7 @@ void TestProviderStudio::allowedCheckSendsOneRequestAndReusesTheGrant() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -327,6 +332,7 @@ void TestProviderStudio::revokeAsksAgain() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -417,6 +423,7 @@ void TestProviderStudio::usageLimitNeverSwitchesAccounts() {
     srv.extraHeaders = "retry-after: 30\r\n";
     srv.body = R"({"type":"error","error":{"type":"rate_limit_error","message":"rate limited"}})";
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     auto* ps = w.providerStudio();
     QVERIFY(ps->loadKeyFile(keyFile));
@@ -474,6 +481,7 @@ void TestProviderStudio::transcriptsOffByDefaultAndRedactedWhenEnabled() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -500,6 +508,7 @@ void TestProviderStudio::unwritableTranscriptLocationIsReportedNotFatal() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -579,6 +588,7 @@ void TestProviderStudio::expiredTranscriptsGoAtStartAfterWriteAndOnFolderChange(
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));  // the studio starts: the planted fault had no caller here
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     auto* ps = w.providerStudio();
     QCOMPARE(ps->transcriptDirectory(), dir);
     qt::TranscriptStore reader(dir, 7, qt::defaultPrivacyPolicy());
@@ -926,6 +936,7 @@ void TestProviderStudio::budgetFailsClosedWithoutApproval() {
     MockHttpServer srv;
     srv.body = claudeReply();
     MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
     readyForClaude(w.models(), srv);
     QVERIFY(w.models()->saveApiKey(kCmKey));
     auto* ps = w.providerStudio();
@@ -957,6 +968,12 @@ void TestProviderStudio::mockModeIsLabelledAndOffline() {
     QVERIFY(ps->statusText().contains("mock", Qt::CaseInsensitive));
     QCOMPARE(ps->consentPrompts(), 0);
     QVERIFY(sameCounters(before, qt::transportCounters()));
+    // MG-4707 T007a: it sends nothing, so it also answers while saving the song fails.
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());
+    w.document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QCOMPARE(ps->checkStatus(), Outcome::Mock);
+    QVERIFY(sameCounters(before, qt::transportCounters()));
+    w.document()->saveTracker()->clearFailure();
     {
         MainWindow w2(opts(d, std::make_shared<MemoryStore>()));  // mock mode is restored, provider stays Offline
         QCOMPARE(w2.providerStudio()->mode(), Mode::Mock);
@@ -985,6 +1002,69 @@ void TestProviderStudio::controlsHaveAccessibleNames() {
                              "studioShareTracks", "studioDeleteTranscripts", "studioStatus", "studioConsent", "studioRevoked", "studioCredentials", "studioCost",
                              "studioLastCheck"})
         QVERIFY2(ps->findChild<QWidget*>(name), name);
+}
+
+
+// MG-4707 FR-008: with the open song's save failing, the real test call asks no consent and sends nothing, and says why;
+// once saving works the next check sends one request (nothing was queued meanwhile).
+void TestProviderStudio::realCheckWaitsWhileSavingFails() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    QVERIFY(w.document()->saveTracker());
+    w.document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QCOMPARE(ps->checkStatus(), Outcome::Failed);
+    QCOMPARE(srv.requests.size(), 0);
+    QCOMPARE(ps->consentPrompts(), 0);
+    QVERIFY2(ps->lastCheckText().contains("saving the song is failing"), qPrintable(ps->lastCheckText()));
+    w.document()->saveTracker()->clearFailure();
+    QTest::qWait(50);
+    QCOMPARE(srv.requests.size(), 0);  // nothing resent by itself
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    QCOMPARE(srv.requests.size(), 1);
+}
+
+// MG-4707 T027: saving starts to fail while the consent window is open; the check asked again after the last question
+// refuses, and nothing is sent.
+void TestProviderStudio::savingFailsDuringConsentSendsNothing() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    auto* doc = w.document();
+    ps->setConsentPrompter([doc](const qt::ConsentRequest&) {
+        doc->saveTracker()->failed(Error{"ws.store.io", "planted: fails while the window is open"});
+        return qt::ConsentScope::Session;
+    });
+    QCOMPARE(ps->checkStatus(), Outcome::Failed);
+    QCOMPARE(ps->consentPrompts(), 1);
+    QCOMPARE(srv.requests.size(), 0);
+    QVERIFY2(ps->lastCheckText().contains("saving the song is failing"), qPrintable(ps->lastCheckText()));
+}
+
+// MG-4707 ruling 369: a song with no folder sends no real Claude test call; the reason is shown.
+void TestProviderStudio::noFolderRealCheckSendsNothing() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));  // no folder attached
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    QCOMPARE(ps->checkStatus(), Outcome::Failed);
+    QCOMPARE(srv.requests.size(), 0);
+    QVERIFY2(ps->lastCheckText().contains("has no folder"), qPrintable(ps->lastCheckText()));
 }
 
 MG_QTEST_MAIN(test_provider_studio, TestProviderStudio)

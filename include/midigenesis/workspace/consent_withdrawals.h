@@ -72,6 +72,12 @@ enum class ConsentStanding {
     InDoubt     // it can't be known: entries are gone, missing or damaged; it does not count, and the person is asked
 };
 
+// MG-5303: the moment of a person's yes, for one that is stored later (connecting asks for the model list in between).
+struct YesMoment {
+    std::int64_t highest = 0;  // the last entry there was
+    std::uint64_t order = 0;   // the same for withdrawals that could not be stored: this program's own count
+};
+
 // The record as it was found at one moment.
 class WithdrawalsView {
 public:
@@ -79,6 +85,9 @@ public:
     // `after`: the note of the consent (0 = none: given before every withdrawal). `highestNote`: the highest note of all
     // consents in the same file; above highest() means that entries are gone, and then none of that file counts.
     ConsentStanding standing(const ConsentSubject& s, std::int64_t after, std::int64_t highestNote = 0) const;
+    YesMoment moment() const { return {highest(), order_}; }
+    // Whether a yes of that moment would still count: TakenBack when a withdrawal that covers `s` came later, stored or not.
+    ConsentStanding since(const ConsentSubject& s, const YesMoment& yes) const;
 
 private:
     friend class ConsentWithdrawals;
@@ -89,6 +98,8 @@ private:
     std::map<std::int64_t, std::optional<Withdrawal>> entries_;  // nullopt: an entry that does not read
     std::vector<NotStored> notStored_;
     std::map<std::string, std::uint64_t> yes_;  // way -> when this program last got a yes for it
+    std::uint64_t order_ = 0;
+    ConsentStanding entriesAfter(const ConsentSubject& s, std::int64_t after, bool doubt) const;
 };
 
 class ConsentWithdrawals {
@@ -102,6 +113,7 @@ public:
 
     // Lists the folder now. No folder: no withdrawal. Error: ws.consent.withdrawals_unreadable.
     Result<WithdrawalsView> read() const;
+    Result<YesMoment> yesNow() const;  // read(), for a yes that is given now
 
     // Stores a withdrawal as the next entry; no lock is used and none is waited for. `highestNote`: the highest note of the
     // consents in the shared file, so that a number of a lost entry is not used again. Returns the entry's number once it is
@@ -120,8 +132,8 @@ public:
     Result<std::int64_t> noteForNewConsent(std::int64_t highestNote = 0, std::optional<std::int64_t> atYes = std::nullopt);
 
     // A new yes was given and stored (or remembered) in this program: a withdrawal that could not be stored no longer
-    // holds for this one way.
-    void rememberYes(const ConsentSubject& s);
+    // holds for this one way. `order`: that of an earlier moment of the yes; a withdrawal since then goes on holding.
+    void rememberYes(const ConsentSubject& s, std::optional<std::uint64_t> order = std::nullopt);
 
     // Test switches: placeNewFile's switches for the naming step, and a folder that can't be listed. No product caller.
     struct TestSwitches {

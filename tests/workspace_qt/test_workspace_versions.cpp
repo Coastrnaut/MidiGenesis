@@ -2,6 +2,7 @@
 // service: the storage-level head-advance guard and duplicate refusals, rollback of a dropped transaction, and the
 // revision graph check after reopening the database.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -242,8 +243,8 @@ private slots:
         withStore([&](WorkspaceService& s, DocumentBridge& b) {
             hashes.push_back(s.snapshot("main")->revision.envelopeHash);
             for (int i = 0; i < 3; ++i) {
-                auto score = scoreWith(i);
-                score.tracks[0].notes[0].locked = i == 2;  // the last edit also locks a note
+                auto score = scoreWith(std::min(i, 1));
+                score.tracks[0].notes[0].locked = i == 2;  // the last edit only locks a note: Undo may take a lock back, not change what is locked (MG-4688)
                 QVERIFY(b.edit(score, "edit").ok());
                 hashes.push_back(b.head().revision.envelopeHash);
             }

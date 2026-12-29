@@ -121,6 +121,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         if (opts.journal) {
             if (auto f = opts.journal->afterResponse(iteration, r)) {
                 out.failure = *f;
+                if (r.ok) out.unrecordedAnswer = r;  // MG-4708: the paid answer is kept in memory, never sent again
                 return Call::Failed;
             }
         }
@@ -167,7 +168,10 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         const bool held = opts.journal && opts.journal->holdsAnswer(iteration);  // MG-4765: paid already
         const bool withheldBefore = out.toolsWithheld;
         if (!budgeted(iteration, req, budgetReq, toolsOffered) && !held) return exhausted();
-        if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) return out;
+        if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) {
+            if (out.unrecordedAnswer) addUsage(*out.unrecordedAnswer);  // MG-4708: its tokens are counted
+            return out;
+        }
         if (!r.ok) {
             out.failure = r.failure;
             return out;

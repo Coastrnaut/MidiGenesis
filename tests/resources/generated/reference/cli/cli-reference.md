@@ -1242,7 +1242,7 @@ the studio's AI song flow headless (brief, plan, review, generate, approve) on t
 
 - Side effect: write
 - Needs: consent, budget, base revision none
-- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `engine_swap_count`, `engine_swaps`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `names_checked`, `outcome`, `output`, `pad_bass_repairs`, `plan`, `plan_output`, `plan_prompt`, `prerequisites`, `provider`, `received`, `received_earlier`, `refused_plan`, `replies`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`, `unused_words`
+- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `engine_swap_count`, `engine_swaps`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `names_checked`, `outcome`, `output`, `pad_bass_repairs`, `plan`, `plan_output`, `plan_prompt`, `plan_run_note`, `prerequisites`, `provider`, `received`, `received_earlier`, `refused_plan`, `replies`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`, `unused_words`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 9 budget, 10 provider_failure
 
 ### studio song status

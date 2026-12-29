@@ -134,7 +134,7 @@ struct ConnectError {
     std::string code;     // connect.<name>
     std::string message;  // user-facing, redacted
     int httpStatus = 0;
-    std::string reason;   // MG-1300: keyShapeIssueName for a KeyFormat error; empty otherwise
+    std::string reason;   // MG-1300: keyShapeIssueName for a KeyFormat error; MG-4855: "not_put_back" for a StoreFailed one; else empty
 };
 // The fixed user-facing sentence of a kind (what happened and what to do).
 std::string connectErrorMessage(ConnectErrorKind k);
@@ -163,6 +163,8 @@ public:
     virtual ModelsPageResponse fetchPage(const std::string& key, const std::string& afterId, const std::atomic<bool>& cancel) = 0;
     virtual bool isMock() const = 0;  // a scripted/mock transport is never a real connection
 };
+// MG-5303: the code of a commit step that found a withdrawal since the person's yes. The connector then reports Cancelled.
+inline constexpr const char* kConnectConsentWithdrawn = "connect.consent_withdrawn";
 // Persists a successful connect. Called on the owning (window) thread in the order storeKey, recordConsent,
 // applyProfile; rollback() undoes every step since the last storeKey (previous key, consent and settings restored).
 class ClaudeConnectCommitPort {
@@ -171,7 +173,8 @@ public:
     virtual Status storeKey(const std::string& key) = 0;
     virtual Status recordConsent(const ListedClaudeModel& model) = 0;
     virtual Status applyProfile(const ListedClaudeModel& model) = 0;
-    virtual void rollback() = 0;
+    // MG-4855: a fault names, for the person, what could not be put back; the connector then never says "Nothing was changed".
+    virtual Status rollback() = 0;
     // MG-588: notices from the last successful applyProfile (e.g. saved parameter overrides reset for the new model).
     virtual std::vector<std::string> notices() const { return {}; }
     // Fix 2026-12-03: the model id the person pinned in the settings (empty = the newest-Opus default). Read on the
@@ -180,6 +183,12 @@ public:
     // MG-2576 (T012): the provider's model list of this connect, handed over before storeKey so that applyProfile keeps it
     // with the saved settings (the reopen check reads it). Default: not kept (the old route).
     virtual void keepModelList(const std::vector<ListedClaudeModel>& models) { (void)models; }
+    // MG-5303: the person says yes now (Connect, or "Use <model>"). Called on the owning thread before validate(); connect()
+    // does it itself. A withdrawal after it wins.
+    virtual void noteYes() {}
+    // Whether that yes still holds for `model`; asked before storeKey. kConnectConsentWithdrawn: it was withdrawn; any other
+    // fault: it can't be known.
+    virtual Status yesStands(const ListedClaudeModel& model) { return (void)model, okStatus(); }
 };
 
 struct ValidationOutcome {

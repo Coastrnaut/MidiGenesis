@@ -54,7 +54,12 @@ MG_TEST_MAIN_ARGS(r6_auto_never_promotes_check, int argc, char** argv) {
         CHECK(!hasPromotion(w));
         // the person's promote still works
         auto mainPerson = ws::DocumentBridge::attach(*w.song).take();
-        CHECK(w.autonomy->promote(w.session, mainPerson, TaskActor::user(), "the person accepts the draft").ok());
+        // MG-4704 FR-011: the loop's draft has places that may sound wrong, so it is held until the person accepts them.
+        PromotionSummary held;
+        auto first = w.autonomy->promote(w.session, mainPerson, TaskActor::user(), "the person accepts the draft", &held);
+        CHECK(!first.ok() && first.error().code == "ws.merge.semantic" && w.mainToken() == main0);
+        const auto shown = held.held;
+        CHECK(w.autonomy->promote(w.session, mainPerson, TaskActor::user(), "the person accepts the draft", &held, shown).ok());
         CHECK(w.mainToken() != main0 && hasPromotion(w));
         std::printf("planted loop-side promotion: refused (%s), logged as record %d, main unchanged until the person promoted\n",
                     refused.error().code.c_str(), recs.back().seq);

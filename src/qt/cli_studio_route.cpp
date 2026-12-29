@@ -43,6 +43,7 @@
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/offline_watch.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/consent_store.h"
@@ -151,6 +152,17 @@ QString keepNewCallFile(const QString& folder, std::int64_t callNumber, const QS
         f.remove();  // this call's own incomplete file
         return {};
     }
+}
+
+std::optional<Error> cliAnswerHold(const QString& projectDir, bool answerKeptBesideSongs) {
+    if (const auto paused = answerKeptBesideSongs ? paidWorkPause() : paidRequestPause()) return Error{kPersistencePausedCode, *paused};
+    if (!answerKeptBesideSongs) return std::nullopt;
+    const QString folder = CliStudioRoute::providerFolder(projectDir);
+    const QString probe = projectDir.isEmpty() ? QString() : keepNewCallFile(folder, 0, QStringLiteral(".probe"), "probe");
+    if (!probe.isEmpty() && QFile::remove(probe)) return std::nullopt;
+    // Owner wording (ruling 488, draft).
+    return Error{"cli.answer_folder_unwritable", "Not sent: Claude Code's answer could not be kept on this computer (" +
+                                                     QDir::toNativeSeparators(QDir(folder).filePath(QStringLiteral("replies"))).toStdString() + " cannot be written)."};
 }
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
@@ -1001,6 +1013,22 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         out.decision.message = e->message + " Nothing was started.";
         return out;
     }
+    // MG-4707 FR-004: nothing paid starts while the song cannot be saved or the last call record was not written.
+    if (recordFailed_.load() && appendSharedLine(pendingRecordFile_, pendingRecord_)) {  // the record is written now: go on
+        recordFailed_ = false;
+        pendingRecordFile_.clear();
+        pendingRecord_.clear();
+    }
+    if (const auto held = cliAnswerHold(p.projectDir, p.answerKeptBesideSongs); held || recordFailed_.load()) {
+        out.decision.code = held ? held->code : std::string(kPersistencePausedCode);
+        // Owner wording (MG-4707, draft).
+        out.decision.message = held ? held->message
+                                    : "Not sent: the last Claude Code call record could not be saved in " +
+                                          QDir::toNativeSeparators(QFileInfo(pendingRecordFile_).absolutePath()).toStdString() +
+                                          ". Every new try saves it first, so Claude Code goes on as soon as that folder can be written to again; no "
+                                          "restart is needed.";
+        return out;
+    }
     const CliRouteSettings settings = stored.state.settings;
     if (!stored.state.chosen || !program_) {
         out.decision.code = stored.state.chosen ? "cli.not_connected" : "route.not_chosen";
@@ -1097,6 +1125,13 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
             GuardDecision d;
             d.code = off->code;
             d.message = off->message;
+            out.decision = d;
+            return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
+        }
+        if (const auto held = cliAnswerHold(p.projectDir, p.answerKeptBesideSongs)) {  // MG-4707 FR-004 (research recheck): the last look asks about saving too
+            GuardDecision d;
+            d.code = held->code;
+            d.message = held->message;
             out.decision = d;
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
         }
@@ -1258,6 +1293,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     // MG-4774 FR-013: the send has run, so a record that can't be written is told, and the reply is kept.
     if (!p.projectDir.isEmpty())
         out.callRecordLost = !appendSharedLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
+    if (out.callRecordLost) {  // MG-4707 FR-004: it is kept here and holds the next send of this window until it is written
+        pendingRecordFile_ = QDir(folder).filePath(QStringLiteral("calls.jsonl"));
+        pendingRecord_ = out.callRecord.dump();
+        recordFailed_ = true;
+    }
     // MG-3929 amendment 001 (FR-014a): every studio reply that started, finished or stopped, gives its rate-limit events
     // to the login's shared reading; extra usage there holds the next send. Only after the reply and its record are
     // saved, so waiting for the share lock never delays or endangers a paid answer.

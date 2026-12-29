@@ -45,6 +45,8 @@ public:
         promoteConfirm_ = std::move(c);
     }
     void setPromoter(Promoter p);
+    // MG-4704 FR-011: the promoter asks this when musical findings hold the draft; No is the default answer.
+    bool askFindings(const QStringList& findings);
     // MG-3940: with an items source, Resume first shows the resume choice (one thumbnail per resumable task, sized for
     // the available screen, a legend of the marks drawn). The screen source and the chooser are test seams (defaults:
     // the screen the bar is on, read once when the choice opens; exec() == Accepted).
@@ -79,7 +81,8 @@ signals:
 
 private:
     void showState(const mg::orch::SessionControlState& s);
-    bool finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done);
+    // `unread`: the ending of a refusal because the records can be read only in part (MG-5313).
+    bool finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done, const QString& unread = {});
     void setStatus(const QString& text);
     // MG-4749
     void runUpdated();

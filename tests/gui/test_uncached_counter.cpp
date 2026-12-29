@@ -11,6 +11,7 @@
 
 #include "../core_standalone/batch_send_cases.h"
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
@@ -60,6 +61,7 @@ struct Bench {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg1330-memory";
         window = std::make_unique<MainWindow>(o);
+        QVERIFY(window->document()->attachWorkspace(dir.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
     }

@@ -20,16 +20,14 @@
 #include <QPushButton>
 #include <QSpinBox>
 
+#include "../support/parameters_page.h"
 #include "../support/studio_accounts.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "provider_studio.h"
 #include "ai_connection.h"
 #include "ai_song_flow.h"
-#include "ai_connection_wiring.h"
-#include "midigenesis/qt/local_detect.h"
 #include "provider_parameters_panel.h"
-#include "settings_window.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "ai_verb_panel.h"
@@ -77,34 +75,6 @@ QString send(StudioWindow& s) {
 void restart(StudioWindow& s, const Start& how) {
     s.w.reset();
     s.open(how);
-}
-// No local model on this computer: the AI settings page looks for one when it opens; nothing is reached.
-qt::LocalDetectResult noLocalModel(const qt::LocalDetectOptions& o, const std::atomic<bool>&) {
-    qt::LocalDetectResult r;
-    r.trigger = o.trigger;
-    r.state = qt::DetectState::NoServer;
-    return r;
-}
-// A connected Claude model (MG-588): without one the parameters page is greyed out and says "Connect a model first". Its own
-// request limit is set high, so that the Provider studio's limit is the one that counts.
-void connectedModel(StudioWindow& s) {
-    ai::ModelMetadata m = ai::metadataFromLocalModel(kStudioModel, 200000);
-    m.kind = ai::ProviderKind::Claude;
-    m.displayName = "Test Model";
-    qt::ProviderParameterStore store(s.ini());
-    QVERIFY(store.deriveAndApply(m).ok());
-    ai::ParameterOverrides o;
-    o.maxRequestsPerSession = 100;
-    const auto applied = store.applyOverrides(ai::ProviderKind::Claude, o);
-    QVERIFY2(applied.ok(), applied.ok() ? "" : applied.error().message.c_str());
-}
-// Settings > AI > Provider parameters of the window, as the person opens it (the window's own settings window and page factory).
-ProviderParametersPanel* parametersPage(StudioWindow& s) {
-    auto* wiring = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring");
-    if (!wiring) return nullptr;
-    wiring->setDetectRunner(noLocalModel);
-    if (!wiring->openAiSettings()) return nullptr;
-    return qobject_cast<ProviderParametersPanel*>(settingsWindowFor(s.w.get())->page(QStringLiteral("providerParameters")));
 }
 std::optional<ws::BudgetId> budgetOf(StudioWindow& s, const std::string& period) {
     auto store = ws::SqliteWorkspaceStore::open(s.database().toStdString(), ws::SqliteOptions{});
@@ -350,7 +320,8 @@ void TestMg4650SongLimits::newCountButton() {
     QCOMPARE(button->text(), QStringLiteral("Start a new count"));
     auto* says = page->findChild<QLabel*>("studioNewCountSays");
     QVERIFY(says);
-    QCOMPARE(says->text(), QStringLiteral("The counts for this song and this window start again at 0; what was spent stays spent."));
+    QCOMPARE(says->text(), QStringLiteral("The counts for this song and this window start again at 0; what was spent stays spent. "
+                                          "For a song without a song folder this is the count of all such songs."));
     QTest::qWait(5);  // the new count starts after the last row
     button->click();
     QVERIFY2(says->text().startsWith("A new count of this song and this window started at ") && says->text().endsWith(" UTC."), qPrintable(says->text()));
@@ -740,7 +711,8 @@ void TestMg4650SongLimits::paramsNewCount() {
     QVERIFY(button && says);
     QVERIFY(!button->isHidden() && !says->isHidden());
     QCOMPARE(button->text(), QStringLiteral("Start a new count"));
-    QCOMPARE(says->text(), QStringLiteral("The counts for this song and this window start again at 0; what was spent stays spent."));
+    QCOMPARE(says->text(), QStringLiteral("The counts for this song and this window start again at 0; what was spent stays spent. "
+                                          "For a song without a song folder this is the count of all such songs."));
     QVERIFY(send(s).startsWith("budget.persistent_refused: "));  // opening the page started nothing
     QTest::qWait(5);  // the new count starts after the last row
     button->click();
@@ -754,8 +726,8 @@ void TestMg4650SongLimits::paramsNewCount() {
     QCOMPARE(s.requests.count(), 4);
 }
 
-// FR-016, edge case (converge T027): a window with no song that has a stored record: the press on either page changes nothing
-// (the window's own count still refuses) and the page says so.
+// FR-016, edge case (converge T027), with MG-5309: a window whose song has no song folder. The press on either page starts the count of all
+// such songs and of this window again, says so, and the next request goes.
 void TestMg4650SongLimits::newCountNoSong() {
     StudioWindow s;
     Start how = paid(1);
@@ -768,24 +740,27 @@ void TestMg4650SongLimits::newCountNoSong() {
     s.runSession();  // refused by the window's own count of 1
     if (QTest::currentTestFailed()) return;
     QCOMPARE(s.requests.count(), 1);
-    const QString nothing = QStringLiteral("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
+    const QString begins = QStringLiteral("A new count of all your songs without a song folder and of this window started at ");
     auto* studio = s.w->providerStudio();
     QVERIFY(studio);
     auto* studioButton = studio->findChild<QPushButton*>("studioNewCount");
     auto* studioSays = studio->findChild<QLabel*>("studioNewCountSays");
     QVERIFY(studioButton && studioSays);
     studioButton->click();
-    QCOMPARE(studioSays->text(), nothing);
+    QVERIFY2(studioSays->text().startsWith(begins) && studioSays->text().endsWith(" UTC."), qPrintable(studioSays->text()));
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 2);
     auto* page = parametersPage(s);
     QVERIFY(page);
     auto* button = page->findChild<QPushButton*>("paramsNewCount");
     auto* says = page->findChild<QLabel*>("paramsNewCountSays");
     QVERIFY(button && says);
     button->click();
-    QCOMPARE(says->text(), nothing);
-    s.runSession();  // nothing changed: the window's own count still refuses
+    QVERIFY2(says->text().startsWith(begins) && says->text().endsWith(" UTC."), qPrintable(says->text()));
+    s.runSession();
     if (QTest::currentTestFailed()) return;
-    QCOMPARE(s.requests.count(), 1);
+    QCOMPARE(s.requests.count(), 3);
 }
 
 // Cycle-time rule 2(d), the part's user path with a kill: a separate studio process sends 2 requests under a limit of 2 and is

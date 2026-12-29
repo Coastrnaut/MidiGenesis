@@ -17,12 +17,14 @@
 namespace mg::orch {
 
 inline constexpr const char* kRunStoppedCode = "orch.run.stopped";
+// MG-4707: the run waits in the gate (sends nothing) while saving the open song fails; it goes on once a save succeeds.
+inline constexpr const char* kRunWaitsForSaveCode = "orch.pause.save_failing";
 
 // What the stored records of `session` say about new work. ok: go on. orch.pause.pending, orch.pause.paused: wait for the
 // person. orch.cancel.cancelled, orch.session.closed, orch.session.interrupted, orch.session.not_found and the store's own
 // errors: nothing may start.
 Status storedRunStatus(ws::WorkspaceStore& store, const ws::SessionId& session);
-bool runMayWait(const Error& e);  // the two pause codes
+bool runMayWait(const Error& e);  // a pause, or a save that fails (MG-4707)
 
 class RunSendGate {
 public:
@@ -34,6 +36,8 @@ public:
 
     // The run's thread. ok: go on; waits while the run is paused. An error: the run was stopped, nothing may start.
     Status admit() { return pass(false, true); }
+    // Before a role. MG-4707: a save that fails doesn't hold it, because it may send nothing; its first request or tool turn asks again.
+    Status admitRole() { return pass(false, true, false); }
     Status beginSend(bool wait = true) { return pass(true, wait); }  // admit() and one request under way, in one step
     void endSend();
 
@@ -42,18 +46,19 @@ public:
     void resume();
     void stop();  // final
 
-    bool paused() const;  // by the person here, or the run waits because the stored session is paused
+    bool paused() const;  // by the person here, or the run waits because the stored session is paused, or for a save
+    bool waitsForSave() const;  // MG-4707: only for a save of the song (kRunWaitsForSaveCode); it goes on by itself
     bool stopped() const;
     bool inFlight() const;
     std::optional<Error> refusal() const;  // the stored status that ended the run
 
 private:
-    Status pass(bool send, bool wait);
+    Status pass(bool send, bool wait, bool saveHolds = true);
     StatusReader stored_;
     std::function<void()> onChange_, onRefused_;
     mutable std::mutex m_;
     std::condition_variable wake_;
-    bool paused_ = false, waiting_ = false, stopped_ = false;
+    bool paused_ = false, waiting_ = false, forSave_ = false, stopped_ = false;
     int inFlight_ = 0;
     std::optional<Error> refusal_;
 };

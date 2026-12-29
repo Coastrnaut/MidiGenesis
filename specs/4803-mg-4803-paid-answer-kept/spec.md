@@ -196,7 +196,8 @@ but the amount counts against the cost limit for good, and no entry names it (MG
   amounts that may have been sent); with answers and none of these, also beside a damaged or newer line or an unreadable folder,
   it names the answers. The notice MUST NOT say as a fact that an
   answer is lost: it says that no record shows it was kept, and where to look first. The count of calls with an unknown outcome
-  MUST NOT include them.
+  MUST NOT include them, with one exception: a call that was answered but couldn't be stored and stopped before its settlement
+  stays held and is counted as unknown.
 - **FR-006**: After the person closed that notice, the studio MUST write a line `told` for each such call, and it is not named
   again. A window that asks no questions shows a status line with the number and writes nothing. Reading the record writes
   nothing. Open calls keep MG-4716's rule: they are named at every opening and nothing is written about them. Ruling 498: a

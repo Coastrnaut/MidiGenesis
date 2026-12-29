@@ -32,6 +32,12 @@ mg::Result<bool> CredentialKeyVault::remove(const std::string& label) {
 
 bool CredentialKeyVault::has(const std::string& label) const { return read(label).has_value(); }
 
+mg::Result<bool> CredentialKeyVault::stored(const std::string& label) const {
+    if (auto s = mg::ai::validateKeyLabel(label); !s.ok()) return s.error();
+    if (!store_) return mg::Result<bool>::fail("cred.unsupported", "no secure credential store is available");
+    return store_->holds(targetFor(label));
+}
+
 bool CredentialKeyVault::holdsSecret(const std::string& label, const std::string& secret) const {
     auto k = read(label);
     if (!k) return false;
@@ -41,6 +47,16 @@ bool CredentialKeyVault::holdsSecret(const std::string& label, const std::string
     unsigned char diff = 0;
     for (std::size_t i = 0; same && i < stored.size(); ++i) diff |= static_cast<unsigned char>(stored[i] ^ secret[i]);
     same = same && diff == 0;
+    mg::ai::wipeString(stored);
+    return same;
+}
+
+std::optional<bool> CredentialKeyVault::holdsMarked(const std::string& label, const std::string& mark) const {
+    auto k = read(label);
+    if (!k) return std::nullopt;
+    std::string stored = k->toStdString();
+    k->fill(QChar(u'x'));
+    const bool same = mg::ai::keyHasMark(stored, mark);
     mg::ai::wipeString(stored);
     return same;
 }
@@ -55,9 +71,18 @@ std::optional<QString> CredentialKeyVault::read(const std::string& label) const 
 CredentialSource makeKeyRingCredentialSource(std::shared_ptr<CredentialKeyVault> vault, std::shared_ptr<mg::ai::KeyRingSession> session) {
     return [vault, session]() -> std::optional<QString> {
         if (!vault || !session) return std::nullopt;
-        const std::string label = session->activeLabel();
-        if (label.empty()) return std::nullopt;
-        return vault->read(label);
+        const mg::ai::KeyRingLedger ledger = session->snapshot();
+        const mg::ai::RingKey* entry = ledger.find(ledger.active);
+        if (!entry) return std::nullopt;
+        auto key = vault->read(entry->label);
+        if (!key || entry->mark.empty()) return key;
+        // MG-4882: the very key that would be sent is compared, not only the one the preflight saw.
+        std::string text = key->toStdString();
+        const bool own = mg::ai::keyHasMark(text, entry->mark);
+        mg::ai::wipeString(text);
+        if (own) return key;
+        key->fill(QChar(u'x'));
+        return std::nullopt;
     };
 }
 

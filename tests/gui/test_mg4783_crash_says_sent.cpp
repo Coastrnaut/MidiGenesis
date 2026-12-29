@@ -169,6 +169,7 @@ private slots:
     void claudeAnswersAreCharged();
     void runRecordUnreadable();
     void resumeWithoutConnection();
+    void resumeInADamagedSong();
     void freeRunOfTheSessionTab();
     void briefBeforeTheFirstRequest();
     void damagedRecordKept();
@@ -637,6 +638,46 @@ void TestMg4783CrashSaysSent::resumeWithoutConnection() {
     reopen(song, &said);
     if (QTest::currentTestFailed()) return;
     QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save. ") + counts(2, 0) + kKept);
+}
+
+// MG-4707 FR-009 (outside reading W2): an older version of the song is damaged, so the song opens read-only; the run's own records are whole.
+// Resume sends nothing and names the damage and what helps, not another window or folder.
+void TestMg4783CrashSaysSent::resumeInADamagedSong() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(song).ok());
+        QVERIFY(doc.apply(QStringLiteral("a second version"), [](Composition& c) {
+            c.title = "Second";
+            return okStatus();
+        }));
+        QVERIFY(doc.flushAutosave());
+    }
+    runAndKill(song, Kill{2, false, false, true});
+    if (QTest::currentTestFailed()) return;
+    int changed = 0;
+    QVERIFY(sql(song, QStringLiteral("UPDATE blobs SET data = zeroblob(length(data)) WHERE hash = (SELECT score_hash FROM revisions ORDER BY sequence LIMIT 1)"), &changed));
+    QCOMPARE(changed, 1);
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(song).ok());
+    QVERIFY(doc.workspaceReadOnly() && !doc.songDamage().problems.isEmpty());
+    ComposerSessionService svc(&doc);
+    svc.setReplacePrompter([](int) { return true; });
+    svc.restoreFromWorkspace();
+    QVERIFY2(svc.resumeInfo().available, qPrintable(svc.resumeInfo().reason));
+    const auto record = doc.draft(kResumeKey);
+    auto model = std::make_shared<PaidMock>(-1);
+    const bool resumed = svc.resumeRun(model);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QVERIFY(!resumed);
+    QCOMPARE(model->requests.load(), 0);
+    const QString said = svc.statusText();
+    QVERIFY2(said.startsWith(QStringLiteral("Not resumed: the song file is damaged (")), qPrintable(said));
+    QVERIFY2(said.contains(QStringLiteral("File > Restore Backup as New Workspace")) && said.contains(QStringLiteral("Edit > Save Recovery Copy")) &&
+                 said.endsWith(QStringLiteral("Nothing was sent.")) && !said.contains(QStringLiteral("another window")),
+             qPrintable(said));
+    QVERIFY(doc.draft(kResumeKey) == record);
 }
 
 // A model that does not charge, started in the Session tab: the run has no saved session, but it is named after a crash.

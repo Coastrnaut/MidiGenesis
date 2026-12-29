@@ -662,7 +662,24 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     const bool ownStep = caller.kind == ActorKind::User && !caller.nonInteractive &&
                          (req.kind == ChangeKind::ManualEdit || req.kind == ChangeKind::LockChange || isRestoreKind(req.kind));
     const ListeningAids aids = ownStep ? req.listeningAids : ListeningAids::Strict;
-    if (auto st = checkLockRule(base->score, req.proposed.score, locks, step, aids); !st.ok()) return st.error();
+    // MG-4688: only a command line going back with the override keeps the MG-1226 exemption for formerly locked material.
+    const LockStep checked = step == LockStep::GoingBack && lockOverrideUsed ? LockStep::GoingBackOverride : step;
+    if (auto st = checkLockRule(base->score, req.proposed.score, locks, checked, aids); !st.ok()) {
+        // MG-4688 (research recheck): "unlock it first" helps a restore only. An unlock is a new step, so Undo would only take
+        // the unlock back and Redo would lose its list; for those the way on is Restore version (owner wording, draft).
+        Error e = st.error();
+        static const std::string generic = "; unlock it first, then go back; nothing was stored";
+        if (checked == LockStep::GoingBack && e.code == "ws.service.locked")
+            if (const auto at = e.message.rfind(generic); at != std::string::npos && at + generic.size() == e.message.size()) {
+                const char* tail = req.kind == ChangeKind::Undo   ? "; this step cannot be undone while it is locked; to go further back, unlock it and "
+                                                                    "restore the version you want (Edit > Restore version...); nothing was stored"
+                                   : req.kind == ChangeKind::Redo ? "; this step cannot be redone while it is locked; unlock it and restore the "
+                                                                    "version you want (Edit > Restore version...); nothing was stored"
+                                                                  : "; unlock it first, then restore again; nothing was stored";
+                e.message = e.message.substr(0, at) + tail;
+            }
+        return e;
+    }
     // MG-655 (R6-029): declared commit scope, checked with the shared scope check (also used by the selective merge).
     if (req.declaredScope) {
         if (auto st = validateDeclaredScope(*req.declaredScope, base->score, req.proposed.score); !st.ok()) return st.error();
@@ -684,6 +701,11 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (req.decision && req.decision->kind == DecisionKind::Promote)
             if (auto st = refuseRejectedCandidate(rd, p); !st.ok()) return st.error();
         parents.push_back(*r.value());
+    }
+    if (req.promotedFrom) {  // MG-4704 (FR-008)
+        if (!req.decision || req.decision->kind != DecisionKind::Promote)
+            return R::fail("ws.service.merge", "promotedFrom needs a promote decision");
+        if (auto st = refuseRejectedCandidate(rd, *req.promotedFrom); !st.ok()) return st.error();
     }
     if (req.restoreTarget) {
         auto t = rd.revision(*req.restoreTarget);

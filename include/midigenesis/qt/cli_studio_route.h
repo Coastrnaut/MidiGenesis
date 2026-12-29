@@ -94,6 +94,9 @@ struct CliSendPreview {
     std::string model, cliVersion;
     mg::ai::CallsLeft callsLeft;
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    // Ruling 488: a send for a new song that has no folder yet (the new-song window). Its answer is kept in `projectDir`, so it asks
+    // whether saving works and whether that place can be written; any other send wants a song with a folder (ruling 369).
+    bool answerKeptBesideSongs = false;
     std::function<Status()> lastCheck;  // MG-4805: the sender's last look, asked directly before the call is counted and started
     std::string proofRecordProblem;    // MG-4775: why the proof sends left are not known (the record can't be read)
     bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
@@ -234,6 +237,10 @@ public:
     // (consent.revoked). False: none was running.
     bool stopForWithdrawal();
     bool sending() const { return sending_.load(); }
+    // MG-4707 FR-004: true after a call record could not be written to calls.jsonl, until a later write of it succeeds
+    // (tried again at the next send); send refuses with persistence.paused meanwhile (and while the studio's paid-work
+    // check says the song cannot be saved).
+    bool callRecordFailed() const { return recordFailed_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
     // Runs Claude Code's own usage report (exactly `-p /usage`, MG-3908; the route's child environment,
@@ -356,6 +363,9 @@ private:
     std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};
+    std::atomic<bool> recordFailed_{false};  // MG-4707 FR-004
+    QString pendingRecordFile_;               // MG-4707: the call record not written yet, tried again before the next send
+    std::string pendingRecord_;
     std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send
     std::atomic<bool> stoppedByWithdrawal_{false};                   // MG-4353
     std::mutex m_;
@@ -376,6 +386,8 @@ NetworkHold networkHoldFrom(QSettings& s);
 // Claude Code had started, so the call may be charged (one text for the factory's calls and the single sends).
 mg::ai::ProviderFailure offlineStopped(bool started, NetworkHold by);
 
+// MG-4707, ruling 488: why a Claude Code send must wait now (nothing is sent), or nothing. Any thread.
+std::optional<Error> cliAnswerHold(const QString& projectDir, bool answerKeptBesideSongs);
 // MG-4373: saves what call `callNumber` brought as a new file replies/call-N<ending> below `folder` and returns its path, "" when
 // it could not be saved. A file that is there is never replaced or renamed: the number comes from the user's settings and the
 // files lie in the song's folder below the data folder, so a number can come again (lost settings, two studio programs). The name is then call-N-2,

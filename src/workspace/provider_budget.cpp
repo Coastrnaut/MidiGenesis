@@ -270,9 +270,11 @@ Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRe
     else if (total.from == SongTotal::From::Restart) since = "since you started a new count on " + when(*total.start);
     else if (total.from == SongTotal::From::Renewal) since = "since the renewal of " + when(*total.start);
     // FR-015 (ruling 481): the way out, in the words of the control; changing a limit starts nothing, raising one gives room.
-    const auto setIn = [](const std::string& place) {
-        return place.empty() ? std::string(". Raise the limit, or choose Start a new count beside it to count this song again from 0")
-                             : ". The limit is set in " + place + "; raise it there, or choose Start a new count beside it to count this song again from 0";
+    // MG-5309: the songs without a song folder share one count; only the words differ.
+    const std::string again = sp.songsWithoutFolder ? "to count these songs again from 0" : "to count this song again from 0";
+    const auto setIn = [&](const std::string& place) {
+        return place.empty() ? ". Raise the limit, or choose Start a new count beside it " + again
+                             : ". The limit is set in " + place + "; raise it there, or choose Start a new count beside it " + again;
     };
     const auto refuse = [&](const char* dim, const char* code, std::string message) {
         if (dimension) *dimension = dim;
@@ -280,8 +282,8 @@ Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRe
         return Status::fail(code, std::move(message));
     };
     const auto over = [&](const std::string& name, const std::string& limit, const std::string& used, const std::string& add, const std::string& place) {
-        return "it could go past your " + name + " limit of " + limit + " (this song used " + used + " in its studio windows " + since +
-               ", this request up to " + add + "); nothing was sent" + setIn(place);
+        return "it could go past your " + name + " limit of " + limit + (sp.songsWithoutFolder ? " (your songs without a song folder used " : " (this song used ") + used +
+               (sp.songsWithoutFolder ? " in the studio " : " in its studio windows ") + since + ", this request up to " + add + "); nothing was sent" + setIn(place);
     };
     const BudgetUsage& u = total.used;
     if (sp.maxRequests > 0 && u.requests + 1 > sp.maxRequests)
@@ -301,8 +303,8 @@ Status admitSpan(const SongSpan& sp, const SongTotal& total, const ReservationRe
                               (sp.costPlace == studio ? "Enter a price, or remove the limit, in " + studio : "Enter a price in " + studio + ", or " + removeIt));
         if (u.unknownCostAttempts > 0)
             return refuse("cost", kSongCostUnknownCode,
-                          limit + " cannot be checked: an earlier request of this song has no known price; nothing was sent. R" + removeIt.substr(1) +
-                              ", or choose Start a new count beside it to count this song again from 0");
+                          limit + " cannot be checked: an earlier request of " + (sp.songsWithoutFolder ? "your songs without a song folder" : "this song") +
+                              " has no known price; nothing was sent. R" + removeIt.substr(1) + ", or choose Start a new count beside it " + again);
         if (u.knownCostMicros + *r.costMicros > sp.maxCostMicros)
             return refuse("cost", kSongExceededCode,
                           over("cost", money(sp.maxCostMicros) + " " + sp.currency, money(u.knownCostMicros) + " " + sp.currency,
@@ -331,7 +333,8 @@ Status admitSong(StoreReader& t, const ReservationRequest& r, UtcTime now, std::
     const std::optional<UtcTime> mustBePast = total.value().placed ? std::nullopt : total.value().start;
     if (limited && mustBePast && now < *mustBePast)
         return refuse("your limits cannot be checked: this computer's clock is behind the start of their count (" + readableUtc(*mustBePast) +
-                      "); nothing was sent. Set the clock right, or choose Start a new count beside your limits to count this song again from 0");
+                      "); nothing was sent. Set the clock right, or choose Start a new count beside your limits to count " +
+                      (sp.songsWithoutFolder ? "these songs" : "this song") + " again from 0");
     return admitSpan(*r.span, total.value(), r, dimension, budget);
 }
 

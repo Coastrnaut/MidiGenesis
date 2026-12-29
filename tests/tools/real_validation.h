@@ -18,6 +18,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/qt/credentials.h"
 
 namespace mg::qt {
 class CredentialStore;
@@ -47,6 +48,8 @@ struct TransportSpyCounts {
 };
 TransportSpyCounts transportSpy();
 namespace testing {
+// MG-4831: the key store of practice runs (--mock yes), in memory and shared by all of them in this program.
+std::shared_ptr<mg::qt::CredentialStore> practiceCredentialStore();
 // Plants a defect for the dry-run test: the fullsong dry run sends one request to a scripted mock adapter.
 void plantDryRunSend(bool on);
 // MG-4538: every key this tool reads comes from `store` instead of the Windows credential store (nullptr = the real one again).

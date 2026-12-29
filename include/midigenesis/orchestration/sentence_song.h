@@ -129,7 +129,7 @@ struct OpenSend {
     std::string key;     // "<run>/<attempt>"
     bool requestLeft = false;  // MG-4784: it is recorded that the request had gone out when it was cancelled
 };
-Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service);
+Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service, Status* whole = nullptr);  // MG-5313: `whole`: was everything read to its end?
 // The person's close of an open send (chartpatch::closeOpenSend: uncertain_closed, never resent). Errors:
 // candidate.person_only, chart.repair.not_open.
 Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, const ws::Actor& person);

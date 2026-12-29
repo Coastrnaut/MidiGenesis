@@ -16,7 +16,8 @@ and that key sound asks only the single-track roll which track is active (src/gu
 studio_shell.cpp:562-573 shares it). Alt+Up/Down in the layered roll and a click on a timeline lane change only the layered
 roll's track. So after either, a key in the layered roll sounds with the instrument of another track.
 
-Worked example (research): track 1 piano (program 1, channel 1), track 2 strings (program 49, channel 2), track 3 drums.
+Worked example (research): track 1 piano (program 0, channel 0), track 2 strings (program 48, channel 1), track 3 drums (channel 9).
+Program and channel numbers in this spec are counted from 0, as the sound's key names them.
 Track 2 is made active in the layered roll and D2 is pressed: the person must hear strings; today they hear the piano. With
 track 3 active, D2 must be the snare. A build that makes the one shared question ask the layered roll instead breaks the
 other keyboard: a key beside the single-track roll that shows the piano then sounds as strings.
@@ -41,7 +42,7 @@ instrument and channel of the track that is active in the layered roll at that m
 fault the id names.
 
 **Independent Test**: in the main window with the shell's own layered roll and keyboard, a song of at least two tracks
-(track 1 program 1 channel 1, track 2 program 49 channel 2); track 2 is made active in the layered roll only, never through
+(track 1 program 0 channel 0, track 2 program 48 channel 1); track 2 is made active in the layered roll only, never through
 the single-track roll; a key is pressed; the sound that the transport holds names program 48 and channel 1 (both counted
 from 0).
 
@@ -52,7 +53,7 @@ from 0).
    (track 2). [planted: the single-track roll's track is asked]
 2. **Given** the same, **When** the person drags a note in the layered roll with its sound switched on, or sets a
    velocity in the velocity lane, **Then** the sound uses track 2's program and channel.
-3. **Given** track 3 on the drum channel (10, counted from 1) is active in the layered roll, **When** a key is pressed,
+3. **Given** track 3 on the drum channel (9) is active in the layered roll, **When** a key is pressed,
    **Then** the sound is the drum of that key number on the drum channel.
 
 ---
@@ -86,7 +87,7 @@ single-track strip gives program 0 and channel 0 (track 1).
    (program 0, channel 0) and never with the single-track roll's track.
 2. **Given** a key sounding for track 1, **When** the same pitch with the same velocity is pressed for track 2, **Then** a
    new sound starts with track 2's instrument (today it is kept as it is).
-3. **Given** any key sound, **Then** no note changes and no undo step is added.
+3. **Given** a song, **When** a key sounds in any of the ways above, **Then** no note changes and no undo step is added.
 
 ### Edge Cases
 
@@ -94,7 +95,9 @@ single-track strip gives program 0 and channel 0 (track 1).
 - With the drag sound switched off (MG-1560) nothing sounds while dragging, as today.
 - The transport status line and the other commands that read the single-track roll's track are left to MG-4986.
 - A locked or muted active track still sounds its instrument: a key sound is not an edit and not the song's playback.
-- A track removed while it is active: the key sounds as piano, as with no active track.
+- A track removed while it is active: the roll makes its first track active that is shown and can be edited there, and the key sounds with
+  that track, never with the removed one. When there is none, no track is active and the key sounds as piano. (Corrected 2026-12-28; before,
+  this line named the piano for every case.)
 - The second editor window (aux window) has its own roll; it keeps its own keyboard and track and is not changed here.
 - MG-4519 (timeline and inspector follow the active track) changes the same place in studio_shell.cpp; MG-4489 is built
   first and its test passes with MG-4519's change taken out.
@@ -108,7 +111,7 @@ single-track strip gives program 0 and channel 0 (track 1).
   the press.
 - **FR-002**: A key on the single-track roll's strip MUST use the single-track roll's own active track, whatever track the
   layered roll has.
-- **FR-003**: With no active track in the roll that is asked, the key MUST sound as piano on channel 1 (program 0, channel 0)
+- **FR-003**: With no active track in the roll that is asked, the key MUST sound as piano (program 0, channel 0)
   and MUST NOT use the other roll's track.
 - **FR-004**: A track on the drum channel MUST give the drum sound of the key's number.
 - **FR-005**: A press of the same pitch and velocity for another track than the one sounding MUST start a new sound with

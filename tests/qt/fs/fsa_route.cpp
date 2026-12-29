@@ -5,6 +5,7 @@
 //   fullsong.fsa_song_cap         songCap          US3 song cap, credit gate and start refusals
 //   fullsong.fsa_strict_options   strictOptions    US4 strict option values
 //   fullsong.fsa_resume_identity  resumeIdentity   US5 no resend of an uncertain request; defaults-identity golden
+//   fullsong.fsa_other_program    otherProgram     MG-4756: another program changes the key ring during the run
 // MG1127_WRITE_GOLDEN=1 (resumeIdentity) rewrites tests/fixtures/mg1127/defaults-identity.json; it was captured once on
 // the build before this feature (fixture README).
 #include "mg_test_main.h"
@@ -19,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "../../support/key_ring_writer.h"
 #include "../../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/provider.h"
@@ -115,6 +117,7 @@ private slots:
     void strictOptions();
     void resumeIdentity();
     void comparison();
+    void otherProgram();
 };
 
 // US1: the five window scripts on two windows, both variants; no transport, the adapter sends what the script implies.
@@ -325,6 +328,19 @@ void TestFsaRoute::strictOptions() {
     for (const auto& g : good) QCOMPARE(run(QStringList{"--provider", "local", "--dry-run", "yes", "--out", fresh("good")} + g), 0);
 }
 
+// MG-4717 FR-008: since that feature a request names its window by the track's position ("track0@1-4") and no longer by the plan's
+// key. Every other byte is as it was when the golden was captured: with the old name put back the hash must still be the old one.
+std::string withOldTaskNames(std::string request) {
+    const auto reference = orch::offlineReference();
+    if (!reference.ok()) return {};
+    const Composition skeleton = orch::studySkeleton(reference.value());
+    for (const auto& w : orch::studyWindows(reference.value())) {
+        const std::string now = "\"task\":" + Json(orch::windowSentTask(skeleton, w)).dump(), old = "\"task\":" + Json(w.key).dump();
+        for (std::size_t p = request.find(now); p != std::string::npos; p = request.find(now, p + old.size())) request.replace(p, now.size(), old);
+    }
+    return request;
+}
+
 // US5: (b) defaults identity against the golden captured before this feature; (a) no resend of an uncertain request.
 void TestFsaRoute::resumeIdentity() {
     const bool write = qgetenv("MG1127_WRITE_GOLDEN") == "1";
@@ -340,7 +356,7 @@ void TestFsaRoute::resumeIdentity() {
             const auto reqs = mgrv::testing::recordedRequests();
             mgrv::testing::recordRequests(false);
             std::string joined;
-            for (const auto& r : reqs) joined += r + "\n";
+            for (const auto& r : reqs) joined += withOldTaskNames(r) + "\n";
             digest[k] = sha(QByteArray::fromStdString(joined));
             finalHash[k] = QString::fromStdString(readJson(out + "/result.json")["report"]["final"]["hash"].asString());
             QVERIFY(!reqs.empty());
@@ -465,6 +481,25 @@ void TestFsaRoute::comparison() {
         for (const auto& w : r["window_outcomes"].asArray()) marked += w["stopped_at_tool_limit"].asInt();
         QCOMPARE(marked, std::int64_t(1));
     }
+}
+
+// MG-4756: a person lowers the cap of the key that a run is spending on. The cap stays lowered and every cost of the run
+// is in the record.
+void TestFsaRoute::otherProgram() {
+    const QString ledger = ring(), out = fresh("other");
+    ai::KeyRingChange lower;
+    lower.apply = [](ai::KeyRingLedger& l) { return ai::setCap(l, "k1", 50'000'000); };
+    int code = -1;
+    QVERIFY(mgtest::whileAnotherProgramChanges(ledger.toStdString(), lower, [&] {
+        code = run(ringMock(ledger, out, "window_repair", oneKey()) + QStringList{"--repairs", "1", "--song-cap-usd", "5"});
+    }, std::chrono::milliseconds(3000)));
+    QCOMPARE(code, 0);
+    QVERIFY(noTransport());
+    const auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(l.ok());
+    QCOMPARE(l.value().find("k1")->capMicros, std::int64_t(50'000'000));
+    QVERIFY(l.value().find("k1")->spentMicros > 0);
+    QCOMPARE(l.value().find("k1")->reservedMicros, std::int64_t(0));
 }
 
 MG_QTEST_GUILESS_MAIN(fsa_route, TestFsaRoute)

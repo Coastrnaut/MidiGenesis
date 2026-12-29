@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFile>
 #include <QListWidget>
+#include <QStatusBar>
 #include <QTabWidget>
 #include <QTimer>
 #include <QtTest>
@@ -86,6 +87,7 @@ struct Rig {
     }
     StudioShell* shell() const { return w->studioShell(); }
     StableId id(int i) const { return song().tracks[std::size_t(i)].id; }
+    QString says() const { return w->statusBar()->currentMessage(); }
     QTabWidget* tabs() const { return shell()->editViews(); }
     int tabIndex(const QString& name) const {
         for (int i = 0; i < tabs()->count(); ++i)
@@ -122,12 +124,16 @@ struct Rig {
         (void)w->removeHookMark();
         return m ? m->track : 0;
     }
-    StableId extension() {
+    bool enableExtension() {
         if (!w->extensionHost().enabled("sample_extension")) {
             auto* dlg = w->extensionsDialog();
             for (int i = 0; i < 2; ++i)
                 if (dlg->idAt(i) == "sample_extension") (void)dlg->enableRow(i);
         }
+        return w->extensionHost().enabled("sample_extension");
+    }
+    StableId extension() {
+        (void)enableExtension();
         w->discardSelectionProposal();
         if (!w->generateFromExtension("sample_extension").ok() || !w->hasSelectionProposal()) return 0;
         const StableId t = w->selectionProposalTrack();
@@ -179,6 +185,9 @@ private slots:
         QCOMPARE(r.extension(), bass);
         QCOMPARE(r.privatePreset(), bass);
         QCOMPARE(r.mergeTrack(), bass);
+        QVERIFY(r.choose("actionRecordArm"));
+        QCOMPARE(r.says(), QStringLiteral("Armed for recording: Bass"));
+        r.w->midiRecorder()->disarm();
     }
     void singleTabUsesSingleTrack() {
         Rig r;
@@ -200,13 +209,16 @@ private slots:
         QCOMPARE(r.w->activeTrackInFront(), r.id(1));  // the layered roll at start
         r.showTab(QStringLiteral("Single-track roll"));
         QCOMPARE(r.w->activeTrackInFront(), r.id(0));
-        for (int i = 0; i < r.tabs()->count(); ++i)
-            if (r.tabs()->tabText(i) != QStringLiteral("Layered roll") && r.tabs()->tabText(i) != QStringLiteral("Single-track roll")) {
-                r.tabs()->setCurrentIndex(i);
-                QCOMPARE(r.w->activeTrackInFront(), r.id(0));  // the roll tab shown last
-            }
+        const QString other = QStringLiteral("Another view");  // the studio has only the two roll tabs today
+        r.tabs()->addTab(new QWidget, other);
+        r.showTab(other);
+        QCOMPARE(r.w->activeTrackInFront(), r.id(0));  // the roll tab shown last
+        QCOMPARE(r.armed(), r.id(0));
         r.showTab(QStringLiteral("Layered roll"));
         QCOMPARE(r.w->activeTrackInFront(), r.id(1));
+        r.showTab(other);
+        QCOMPARE(r.w->activeTrackInFront(), r.id(1));
+        QCOMPARE(r.armed(), r.id(1));
     }
     void noTrackInFront() {
         Composition empty;
@@ -216,6 +228,34 @@ private slots:
         QCOMPARE(s.w->activeTrackInFront(), StableId{0});
         QVERIFY(!s.w->markSelectionAsHook().ok());
         QVERIFY(!s.w->regenerateSelection(1).ok());
+    }
+    // The song has tracks and bars are selected, but the layered roll in front has no active track. The single-track roll is on Bass, and
+    // no command takes it. The dialog of Private parts starts at the top of its list, with nothing ticked.
+    void noActiveTrackInFront() {
+        Rig r;
+        QVERIFY(r.attach());
+        QVERIFY(r.place());
+        QVERIFY(r.enableExtension());
+        r.w->pianoRoll()->setTrack(r.id(1));
+        r.showTab(QStringLiteral("Layered roll"));
+        QVERIFY(r.shell()->rollEditor()->setActiveTrack(StableId{0}).ok());
+        QCOMPARE(r.w->activeTrackInFront(), StableId{0});
+        const std::string before = toJson(r.song()).dump();
+        QVERIFY(r.choose("actionRecordArm"));
+        QVERIFY(!r.w->midiRecorder()->armed());
+        QCOMPARE(r.says(), QStringLiteral("There is no track to arm."));
+        QVERIFY(r.choose("actionRegenerate"));
+        QCOMPARE(r.says(), QStringLiteral("select a track first"));
+        QVERIFY(r.choose("actionMarkHook"));
+        QCOMPARE(r.says(), QStringLiteral("The hook mark is unchanged: select a track first"));
+        const Status ext = r.w->generateFromExtension("sample_extension");
+        QVERIFY(!ext.ok());
+        QCOMPARE(QString::fromStdString(ext.error().message), QStringLiteral("select a track first"));
+        QVERIFY(!r.w->hasSelectionProposal());
+        QCOMPARE(r.privatePreset(), r.id(0));
+        QCOMPARE(r.mergeTrack(), StableId{0});
+        QCOMPARE(r.w->activeTrackInFront(), StableId{0});  // still none, so all six were asked without one
+        QCOMPARE(toJson(r.song()).dump(), before);
     }
     void armKeepsTrackAfterSwitch() {
         Rig r;
@@ -235,11 +275,9 @@ private slots:
         (void)s.w->studioShell()->rollEditor()->setActiveTrack(c.tracks[1].id);
         s.w->pianoRoll()->setTrack(c.tracks[0].id);
         QCOMPARE(s.w->activeTrackInFront(), c.tracks[1].id);
-        QString err;
-        const bool armedLocked = s.w->midiRecorder()->arm(s.w->activeTrackInFront(), &err);
-        if (armedLocked) s.w->midiRecorder()->disarm();
-        QVERIFY2(!armedLocked, "a locked track is never armed");
-        QVERIFY(!err.isEmpty());
+        QVERIFY(s.choose("actionRecordArm"));
+        QVERIFY2(!s.w->midiRecorder()->armed(), "a locked track is never armed");
+        QCOMPARE(s.w->statusBar()->currentMessage(), QStringLiteral("The track is locked: unlock it to record into it."));
     }
 };
 

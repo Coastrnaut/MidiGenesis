@@ -13,6 +13,7 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
+#include "accessible_naming.h"
 #include "midigenesis/qt/provider_parameters.h"
 
 namespace mg::gui {
@@ -119,16 +120,17 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
     lay->addLayout(grid);
     auto* scope = new QLabel(qt::limitScopeText(store_->settingsFile()), this);  // MG-4735, MG-4650
     scope->setObjectName("paramsLimitScope");
-    scope->setAccessibleName(tr("What the limits count"));
+    capLabelName(scope, tr("What the limits count"));  // MG-2787: a long text keeps a short spoken name
     scope->setWordWrap(true);
     lay->addWidget(scope);
     // MG-4650 (FR-016, rulings 480 and 481): a person content with the limits goes on without inventing another number; the
     // sentence of what it does stands beside it before it is pressed. It acts on the song open in this page's window only.
     newCount_ = new QPushButton(tr("Start a new count"), this);
     newCount_->setObjectName("paramsNewCount");
-    newCount_->setAccessibleName(tr("Start a new count for the open song"));
+    newCount_->setAccessibleName(tr("Start a new count for the open song, or for all songs without a song folder"));
     newCount_->setAutoDefault(false);
-    newCountSays_ = new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent."), this);
+    newCountSays_ = new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent. For a song without a song folder this "
+                                  "is the count of all such songs."), this);
     newCountSays_->setObjectName("paramsNewCountSays");
     newCountSays_->setAccessibleName(tr("What Start a new count does"));
     newCountSays_->setWordWrap(true);
@@ -142,6 +144,7 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
         if (!newSongCount_) return;
         newCountSays_->setText(newSongCount_());
         scope->setText(qt::limitScopeText(store_->settingsFile()));
+        capLabelName(scope, tr("What the limits count"));
     });
     message_ = new QLabel(this);
     message_->setObjectName("paramsMessage");
