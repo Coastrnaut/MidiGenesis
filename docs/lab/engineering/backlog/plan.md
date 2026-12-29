@@ -16715,3 +16715,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5318 — A stop for a role with damaged entries is stored or not lost after a restart
 
 **Dependency:** none. **Spec slug:** mg-5318-role-stop-lost-after-restart. **Scope:** When a role's own entries in a song are damaged, a stop holds in the program but can't be stored, and the window says so; after a restart the stop is lost. **Acceptance:** AC-1: planted damaged role entries, a stop and a restart: the role sends nothing until the person decides [planted] | AC-2: before the restart the window says that the stop isn't stored and what happens after a restart.
+
+#### MG-5319 — A person with only a local model and no song folder can start a new count when Claude's record is busy or unusable
+
+**Dependency:** MG-5309. **Spec slug:** mg-5319-local-only-new-count. **Scope:** Ruling 519: with only a local model and no song folder, Start a new count for this window restarts this window's own count when Claude's call record is busy or can't be used; Claude's count stays untouched. **Acceptance:** AC-1: with Claude's record busy or unusable and only a local model, Start a new count for this window is offered and restarts only this window's count | AC-2: Claude's count and record are unchanged afterwards.
+
+#### MG-5320 — Private words stay out of what is sent, also inside JSON
+
+**Dependency:** none. **Spec slug:** mg-5320-private-words-in-json. **Scope:** An escape for a control character inside JSON text (\n, \t, \r, \b, \f, \u with four hex digits) ends the word before it, also for the start of a path or a key, so personal words, names of tracks that aren't shared and keys are masked inside JSON; a replacement never takes a part of an escape, so the JSON stays readable; the preview shows what is sent (privacy.cpp; ruling 521: nothing is masked less than today). **Acceptance:** AC-1: a personal word directly after an escape is masked in a sent JSON text [planted] | AC-2: every JSON text that could be read before masking can be read after it, at every depth | AC-3: the preview shows the masked text that is sent | AC-4: nothing that was masked before is shown now (ruling 521).
+
+#### MG-5321 — The AI action window shows the text of a request before it is sent
+
+**Dependency:** none. **Spec slug:** mg-5321-ai-action-shows-request-text. **Scope:** The AI action window shows only the size and the fingerprint of a request before it is sent; the person should see the text itself (after masking) before any send. **Acceptance:** AC-1: before a send the window shows the text of the request as it will be sent, after masking | AC-2: nothing is sent before the person has seen it | AC-3: the new words go to the owner.

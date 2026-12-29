@@ -268372,9 +268372,89 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5319",
+      "name": "A person with only a local model and no song folder can start a new count when Claude's record is busy or unusable",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5309"
+      ],
+      "slug": "mg-5319-local-only-new-count",
+      "spec_path": "specs/5319-mg-5319-local-only-new-count",
+      "scope": "Ruling 519: with only a local model and no song folder, Start a new count for this window restarts this window's own count when Claude's call record is busy or can't be used; Claude's count stays untouched",
+      "acceptance": "AC-1: with Claude's record busy or unusable and only a local model, Start a new count for this window is offered and restarts only this window's count | AC-2: Claude's count and record are unchanged afterwards",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T14:18:57+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 519 (2026-12-28, reversible), after MG-5309; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5320",
+      "name": "Private words stay out of what is sent, also inside JSON",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5320-private-words-in-json",
+      "spec_path": "specs/5320-mg-5320-private-words-in-json",
+      "scope": "An escape for a control character inside JSON text (\\n, \\t, \\r, \\b, \\f, \\u with four hex digits) ends the word before it, also for the start of a path or a key, so personal words, names of tracks that aren't shared and keys are masked inside JSON; a replacement never takes a part of an escape, so the JSON stays readable; the preview shows what is sent (privacy.cpp; ruling 521: nothing is masked less than today)",
+      "acceptance": "AC-1: a personal word directly after an escape is masked in a sent JSON text [planted] | AC-2: every JSON text that could be read before masking can be read after it, at every depth | AC-3: the preview shows the masked text that is sent | AC-4: nothing that was masked before is shown now (ruling 521)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T14:18:57+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "privacy; reserved and bound to specs/5320-mg-5320-private-words-in-json 2026-12-29; rulings 521 and 522"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5321",
+      "name": "The AI action window shows the text of a request before it is sent",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5321-ai-action-shows-request-text",
+      "spec_path": "specs/5321-mg-5321-ai-action-shows-request-text",
+      "scope": "The AI action window shows only the size and the fingerprint of a request before it is sent; the person should see the text itself (after masking) before any send",
+      "acceptance": "AC-1: before a send the window shows the text of the request as it will be sent, after masking | AC-2: nothing is sent before the person has seen it | AC-3: the new words go to the owner",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T14:18:57+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "privacy; new words for the owner; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-29T01:29:16+00:00",
+  "updated_utc": "2026-12-29T14:19:20+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -268650,7 +268730,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4032,
+    "count": 4035,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
