@@ -146,7 +146,7 @@ void dropNote(const fs::path& project) {
     platform::tryWhileHeld({note}, [&] { return fs::remove(note, ec) || !ec; });  // one that stays is found "all done" by the next command
 }
 
-Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
+Result<PairNews> keepSong(const SavedNote& n, const fs::path& project, const platform::SaveOptions& naming) {
     const auto name = [&](int i) {
         fs::path p = project.stem();
         p += ".stopped-save" + (i > 1 ? "-" + std::to_string(i) : std::string()) + ".mgproj";
@@ -166,7 +166,7 @@ Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
         if (!there) st = writeTextAtomic(pathToUtf8(written), n.projectText, false);
         if (!inPlace(st)) break;
         there = true;
-        st = platform::placeNewFile(written, name(i));
+        st = platform::placeNewFile(written, name(i), naming);
         if (!st.ok() && st.error().code == "io.exists") continue;
         if (!st.ok() && st.error().code == "io.no_exclusive_rename") st = writeTextAtomic(pathToUtf8(name(i)), n.projectText, false);  // such a disk: free a moment ago
         break;
@@ -182,10 +182,10 @@ Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
 }
 
 // The caller holds the lock.
-Result<PairNews> finish(const SavedNote& n, const fs::path& project) {
+Result<PairNews> finish(const SavedNote& n, const fs::path& project, const platform::SaveOptions& naming) {
     const auto state = stateOf(n, project);
     if (!state.ok()) return Result<PairNews>(state.error());
-    if (state.value() == State::Changed) return keepSong(n, project);
+    if (state.value() == State::Changed) return keepSong(n, project, naming);
     if (state.value() == State::NothingLeft) {
         dropNote(project);
         return PairNews{};
@@ -245,7 +245,7 @@ Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options)
     const auto earlier = readNote(f.project);
     if (!earlier.ok()) return Status(earlier.error());
     if (earlier.value().note) {
-        const auto done = finish(*earlier.value().note, f.project);
+        const auto done = finish(*earlier.value().note, f.project, options.keep);
         if (!done.ok()) return Status(done.error());
         if (options.say && !done.value().message.empty()) options.say(done.value());
     } else if (options.say && !earlier.value().news.message.empty()) {
@@ -312,7 +312,7 @@ Result<PairNews> finishUnfinishedSave(const fs::path& plan, const fs::path& proj
     if (!found.ok()) return Result<PairNews>(found.error());
     if (!found.value().note) return found.value().news;
     if (!sameFile(found.value().note->plan, plan)) return PairNews{};
-    return finish(*found.value().note, project);
+    return finish(*found.value().note, project, options.keep);
 }
 
 Result<UnfinishedSave> unfinishedSave(const fs::path& plan, const fs::path& project) {

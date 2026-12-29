@@ -181,6 +181,19 @@ void changedSince() {
         }
         check(p.holds(kNewPlan, "by hand"), p.now());
     }
+    for (const bool taken : {false, true}) {  // a disk that can't refuse a taken name by itself; `taken`: another program takes it in that moment
+        const Pair p = fresh(taken ? "kept_name_taken" : "kept_simple_disk");
+        stopAfter("plan", p);
+        write(p.project, "by hand");
+        const fs::path kept = p.project.parent_path() / "song.stopped-save.mgproj", second = p.project.parent_path() / "song.stopped-save-2.mgproj";
+        mg::PairOptions o;
+        o.keep.noExclusiveRename = o.keep.noHardLink = true;
+        o.keep.beforePublish = [&] { if (taken && !fs::exists(kept)) write(kept, "of another program"); };
+        const auto r = mg::finishUnfinishedSave(p.plan, p.project, o);
+        check(r.ok() && r.value().code == "mgl.pair.kept", r.ok() ? r.value().code : r.error().message);
+        check(!taken || read(kept) == "of another program", "the other program's file is not written over: '" + read(kept) + "'");
+        check(read(taken ? second : kept) == kNewSong && keptFiles(p) == (taken ? 2 : 1), "the project of that save is kept beside it");
+    }
     {   // stopped before anything had changed, then a change by hand: that is no split pair
         const Pair p = fresh("changed_after_note");
         stopAfter("note", p);
@@ -274,6 +287,36 @@ void heldFiles() {
         finishCode(p);
         check(keptFiles(p) == 1 && !p.noteLeft() && p.holds(kNewPlan, "by hand"), "one kept file: " + std::to_string(keptFiles(p)));
     }
+    // MG-4759: a project that can't be replaced once the plan is new costs no earlier backup, and makes no new one.
+    for (const std::string how : {"held", "read_only", "finish"})
+        for (const std::string older : {"an older backup", "(none)"}) {
+            const Pair p = fresh("backup_stays_" + how + (older == "(none)" ? "_none" : ""));
+            const auto writable = fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write;
+            fs::path backup = p.project;
+            backup += ".bak";
+            if (older != "(none)") write(backup, older);
+            std::shared_ptr<HeldFile> h;
+            const auto block = [&] {
+                if (how == "read_only") fs::permissions(p.project, writable, fs::perm_options::remove);
+                else h = std::make_shared<HeldFile>(p.project, Shares::Read, std::chrono::minutes(2));
+            };
+            std::string why;
+            if (how == "finish") {
+                stopAfter("plan", p);
+                block();
+                if (const auto r = mg::finishUnfinishedSave(p.plan, p.project); !r.ok()) why = r.error().message;
+            } else {
+                mg::PairOptions o;
+                o.reached = [&](PairStep s) { if (s == PairStep::Plan) block(); };
+                if (const auto r = mg::savePlanAndProject(p.change(), o); !r.ok()) why = r.error().message;
+            }
+            if (h) h->release();
+            else fs::permissions(p.project, writable, fs::perm_options::add);
+            check(!why.empty() && why.find("backup") == std::string::npos, "it fails at the project itself: " + why);
+            check(read(p.project) == kOldSong && read(p.plan) == (how == "finish" ? kNewPlan : kOldPlan), p.now());
+            check(read(backup) == older, "the backup holds '" + read(backup) + "', not '" + older + "'");
+            check(mg::savePlanAndProject(p.change("third plan", "third song")).ok() && p.holds("third plan", "third song"), "the next save works: " + p.now());
+        }
     {   // the read-only attribute
         const Pair p = fresh("read_only");
         const auto write = fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write;
