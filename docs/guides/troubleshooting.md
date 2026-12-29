@@ -65,6 +65,8 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
+- Each studio window writes a journal of its own. A second window uses `recovery-2.mgj`, the next one `recovery-3.mgj`, and so
+  on up to 99. No window offers, writes or deletes the journal of a window that is still open.
 - While the document has unsaved changes, the studio saves a snapshot every 60 s, unless the song is the same as in the last
   one. Each record carries a SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
 - Above 64 MiB the journal is cut down to the last two snapshots.
@@ -277,6 +279,8 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
+- Each studio window writes a journal of its own. A second window uses `recovery-2.mgj`, the next one `recovery-3.mgj`, and so
+  on up to 99. No window offers, writes or deletes the journal of a window that is still open.
 - While the document has unsaved changes, the studio saves a snapshot every 60 s, unless the song is the same as in the last
   one. Each record carries a SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
 - Above 64 MiB the journal is cut down to the last two snapshots.
