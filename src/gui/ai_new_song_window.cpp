@@ -9,6 +9,9 @@
 #include <QScrollArea>
 #include <QVBoxLayout>
 
+#include <utility>
+#include <vector>
+
 #include "ai_answer_box.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_transport.h"
@@ -324,16 +327,19 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     // MG-5284 (FR-009): the two-step `song-stored` mark, for this window's own record and for that of a brought-back answer, in the
     // folder of the connection the panel sent through
     const auto t = panel_->sendingTransport();
-    const std::filesystem::path answers = t ? t->answersFolder() : std::filesystem::path();
-    std::vector<std::string> keys{ai::apiroute::projectKey(svc_->info().id.str())};
-    // reader's finding 6: only the key of a brought-back answer that was applied; the shown one may not be the one in the song
-    if (const std::string k = panel_->broughtBackKey(); !k.empty() && k != keys.front() && panel_->answerBox()->applied()) keys.push_back(k);
+    std::vector<std::pair<std::filesystem::path, std::string>> marks;  // folder and record key
+    if (const std::filesystem::path own = t ? t->answersFolder() : std::filesystem::path(); !own.empty())
+        marks.emplace_back(own, ai::apiroute::projectKey(svc_->info().id.str()));
+    // reader's finding 6: only the key of a brought-back answer that was applied; the shown one may not be the one in the song.
+    // Reader's last look, point 3: in the folder of the answer's own file, also when the AI was changed meanwhile.
+    if (const std::string k = panel_->broughtBackKey(); !k.empty() && k != ai::apiroute::projectKey(svc_->info().id.str()) &&
+                                                        panel_->answerBox()->applied() && !panel_->broughtBackFolder().empty())
+        marks.emplace_back(panel_->broughtBackFolder(), k);
     std::string storedId;
     const std::string ownTaken = panel_->answerBox()->applied() ? panel_->answerBox()->takenAnswer() : std::string();
     const Storing storing = [&](const std::string& id) {
         storedId = id;
-        if (!answers.empty())
-            for (const auto& k : keys) (void)ai::apiroute::markSongStoring(answers, k, id, ownTaken);  // finding 5: its own take
+        for (const auto& [folder, k] : marks) (void)ai::apiroute::markSongStoring(folder, k, id, ownTaken);  // finding 5: its own take
     };
     const auto stored = [&]() -> Result<StoredSong> {
         if (wholeChart) {
@@ -366,8 +372,8 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
             return c.ok() ? okStatus() : Status(c.error());
         }, false, storing);
     }();
-    if (stored.ok() && !answers.empty() && !storedId.empty())
-        for (const auto& k : keys) (void)ai::apiroute::markSongStored(answers, k, storedId, ownTaken);
+    if (stored.ok() && !storedId.empty())
+        for (const auto& [folder, k] : marks) (void)ai::apiroute::markSongStored(folder, k, storedId, ownTaken);
     if (!stored.ok()) {
         unsaved_ = Unsaved{sentence, wholeChart, panel_->answerBox()->applied()};
         notStored(QString::fromStdString(stored.error().message));

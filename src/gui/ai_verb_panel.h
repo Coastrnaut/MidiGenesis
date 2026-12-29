@@ -151,6 +151,8 @@ public:
     bool offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& answers);
     // MG-5284: the record key of the brought-back answer in this run, empty for a fresh answer (the New song window's mark)
     std::string broughtBackKey() const { return answerKey_; }
+    // The route folder of that answer's own file (reader's last look, point 3: not the connection of now, which may have changed).
+    std::filesystem::path broughtBackFolder() const { return keptFolder_; }
     // MG-5284 (reader's finding 1): an earlier answer that can be applied is shown; a Create of the simple page then only fills in
     // the sentence and prepares nothing, so the offer and its Apply stay
     bool holdsBroughtBack() const { return brought_.has_value(); }
