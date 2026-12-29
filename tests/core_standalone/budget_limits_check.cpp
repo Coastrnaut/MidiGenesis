@@ -1269,6 +1269,67 @@ void renewalClockBehindCase() {
     expect(attemptsIn(store, kNow) == 0, "nothing reserved");
 }
 
+// MG-5309 (FR-015): the count of all songs without a song folder. The refusals name those songs; codes, numbers and the decision are
+// those of a song.
+void songsWithoutFolderCase() {
+    Clock c;
+    ws::MemoryWorkspaceStore store;
+    expect(setUp(store), "store");
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), c.fn());
+    earlierWindow(l, c, kOld1, "claude", 1);
+    expect(l.openSession(kNow, {}).ok(), "the new window's period");
+    // The refusal of a request without a price and of one with a price, once in the words of a song and once in those of the other songs.
+    const auto pair = [&](ws::SongSpan sp, std::optional<std::int64_t> cost, const std::string& what, const std::string& code) {
+        auto song = l.reserve(request(kNow, "claude", sp, cost));
+        sp.songsWithoutFolder = true;
+        auto others = l.reserve(request(kNow, "claude", sp, cost));
+        expect(!song.ok() && !others.ok(), what + ": both are refused");
+        if (song.ok() || others.ok()) return std::string();
+        expect(song.error().code == code && others.error().code == code, what + ": the same code: " + others.error().code);
+        expect(others.error().message.find("this song") == std::string::npos, what + ": no single song is named: " + others.error().message);
+        return others.error().message;
+    };
+    const std::string params = "AI settings (Provider parameters)", studio = "the Provider studio (Cost and budget)";
+    const std::string again = "raise it there, or choose Start a new count beside it to count these songs again from 0";
+    const auto says = [](const std::string& got, const std::string& want, const std::string& what) { expect(got == want, what + ": " + got); };
+    ws::SongSpan requests = span();
+    requests.maxRequests = 1;
+    says(pair(requests, kCost, "requests", ws::kSongExceededCode),
+         "it could go past your request limit of 1 (your songs without a song folder used 1 in the studio so far, this request up to 1); nothing was sent. "
+         "The limit is set in " + params + "; " + again, "requests");
+    ws::SongSpan tokens = span();
+    tokens.maxTotalTokens = 1500;
+    says(pair(tokens, kCost, "tokens", ws::kSongExceededCode),
+         "it could go past your token limit of 1,500 (your songs without a song folder used 1,500 in the studio so far, this request up to 1,500); nothing was "
+         "sent. The limit is set in " + params + "; " + again, "tokens");
+    ws::SongSpan cost = span();
+    cost.maxCostMicros = kCost;
+    says(pair(cost, kCost, "cost", ws::kSongExceededCode),
+         "it could go past your cost limit of 0.1 USD (your songs without a song folder used 0.1 USD in the studio so far, this request up to 0.1 USD); nothing was "
+         "sent. The limit is set in " + studio + "; " + again, "cost");
+    says(pair(cost, std::nullopt, "no price", ws::kSongCostUnknownCode),
+         "your cost limit of 0.1 USD cannot be checked: this model has no price; nothing was sent. Enter a price, or remove the limit, in " + studio, "no price");
+    // An earlier request without a price.
+    auto a = l.reserve(request(kNow, "claude", std::nullopt, std::nullopt));
+    expect(a.ok() && l.markDispatched(a->id).ok(), "an earlier request with no price");
+    if (a.ok()) expect(l.settle(a->id, ws::Settlement{ws::SettleOutcome::Completed, true, kIn, kOut, std::nullopt, ""}).ok(), "settled, cost unknown");
+    says(pair(cost, kCost, "an earlier unknown price", ws::kSongCostUnknownCode),
+         "your cost limit of 0.1 USD cannot be checked: an earlier request of your songs without a song folder has no known price; nothing was sent. Remove the "
+         "limit in " + studio + ", or choose Start a new count beside it to count these songs again from 0", "an earlier unknown price");
+    // A clock behind the start of the count.
+    ws::SongSpan behind = span();
+    behind.maxRequests = 50;
+    behind.countFrom = ws::UtcTime{c.ms + 3600'000};
+    const std::string clock = pair(behind, kCost, "the clock", ws::kSongCountUnknownCode);
+    expect(clock.find("; nothing was sent. Set the clock right, or choose Start a new count beside your limits to count these songs again from 0") !=
+               std::string::npos, "the clock: " + clock);
+    expect(attemptsIn(store, kNow) == 1, "no refusal reserved anything");
+    ws::SongSpan room = span();
+    room.maxRequests = 3;
+    room.songsWithoutFolder = true;
+    expect(l.reserve(request(kNow, "claude", room)).ok(), "a request that fits goes");
+}
+
 }  // namespace song_span
 
 int songSpanCase(const std::string& c) {
@@ -1296,6 +1357,7 @@ int songSpanCase(const std::string& c) {
     else if (c == "clock_behind_refused") countUnknownCase(true);
     else if (c == "clock_ahead_then_right") clockAheadThenRightCase();
     else if (c == "renewal_clock_behind") renewalClockBehindCase();
+    else if (c == "songs_without_folder") songsWithoutFolderCase();  // MG-5309
     else return 2;
     return 0;
 }

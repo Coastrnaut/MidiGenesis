@@ -527,7 +527,9 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   latest, so closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new
   count; raising one gives room. Start a new count counts the open song and this window (finished test batches included) from 0
   again; what was spent stays spent, a request still on its way counts until its answer is there, a test batch until you get
-  its results, and other songs keep their count.
+  its results, and the other counts stay. If the open song has no song folder, it counts all songs without one from 0 again.
+  If the studio keeps saying that the cost record for songs without a song folder can't be opened, also after a restart of the
+  computer, move that file to another place; then Start a new count works.
   If this computer's clock was wrong, set it right; if the studio still refuses, Start a new count counts the song from 0 again.
   When this window has the song read-only (another studio window or another program, such as the MCP server, has it open,
   you chose Open read-only, or its file is damaged), it doesn't send the song to a model that charges per request: if another
@@ -556,7 +558,8 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the studio or opening a new window does not make room under your
   limits: a paid request counts what the song used in all its studio windows since the studio first checked this limit, the
-  last renewal or the last Start a new count, whichever is latest. Requests to Claude and to a local model are counted apart. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
+  last renewal or the last Start a new count, whichever is latest. Requests to Claude and to a local model are counted apart. Songs without a song folder share one count,
+  which goes on after a restart. A song folder that you make later starts its own count at 0. The test batches of the Provider studio keep their own count. Only an
   explicit renewal opens a new period, and the old period stays listed; the studio itself has no renewal action, so in the
   studio the way to count again from 0 is Start a new count. A copy of the song folder carries what the song had used and then
   counts on its own, so each copy has the remaining room again; restoring an older backup of the song brings back its older
