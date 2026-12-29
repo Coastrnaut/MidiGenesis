@@ -5,6 +5,7 @@
 //   3. a plan file with the recording of 1 is reproduced under rules 1 and says so; with the recording of 2 it is not
 //      mentioned; with another recording it is not_reproduced.
 //   4. MG-3833 FR-008: a song made under sound rules 3 (mark "3") is stored and replays exactly, by the rules of its mark.
+//   5. MG-1474 FR-007: a song made with one theme stream for the song (mark mgl.theme_stream) replays exactly.
 // In-process (mg_ws_cli), offline: no provider.
 #include "mg_test_main.h"
 #include <QDir>
@@ -32,6 +33,10 @@ constexpr const char* kTensePlan =
     "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 4 BARS { ENERGY 0.6; TENSION 0.9 }\nHARMONY main { C | F | G | C }\n"
     "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER G1..G3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C6 }\n";
 
+constexpr const char* kThemePlan =
+    "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION V1 4 BARS { TYPE VERSE }\nSECTION C1 4 BARS { TYPE CHORUS }\nSECTION V2 4 BARS { TYPE VERSE }\n"
+    "HARMONY main { C | Am | F | G }\nTRACK LEAD { ENGINE motif_repetition; ROLE LEAD; REGISTER C4..C6 }\n";
+
 struct Out {
     int code = -1;
     std::string out;   // stdout: the JSON answer
@@ -52,10 +57,11 @@ Out ws(std::vector<std::string> args) {
     return r;
 }
 
-mg::Composition song(int rules, const char* plan = kPlan) {
+mg::Composition song(int rules, const char* plan = kPlan, bool songTheme = false) {
     auto loaded = mg::mgl::loadPlanSource(plan);
     mg::mgl::CompileOptions o;
     o.soundRules = rules;
+    o.songTheme = songTheme;
     auto c = mg::mgl::compile(*loaded.document, o);
     return *c.composition;
 }
@@ -119,6 +125,15 @@ private slots:
         QCOMPARE(r.result()["outcome"].asString(), std::string("reproduced"));
         QCOMPARE(r.result()["smf_sha256"].asString(), smfHash(three));
         QVERIFY(r.result()["sound_rules"].isNull());  // that entry names rules 1 only
+    }
+    void songOfOneTheme() {
+        const auto with = song(2, kThemePlan, true), without = song(2, kThemePlan);
+        QCOMPARE(with.metadata.at("mgl.theme_stream"), std::string("song"));
+        QVERIFY(smfHash(with) != smfHash(without));  // a replay that forgets the setting would be another song
+        const auto r = storeAndReplay(with, "theme", kThemePlan);
+        QVERIFY2(r.code == 0, r.both.c_str());
+        QCOMPARE(r.result()["outcome"].asString(), std::string("reproduced"));
+        QCOMPARE(r.result()["smf_sha256"].asString(), smfHash(with));
     }
     void planFile() {
         const std::string file = path("song.mgl");
