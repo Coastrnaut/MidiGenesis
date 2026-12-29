@@ -8,7 +8,7 @@ A box is ticked only when the thing is built and its test has passed.
 
 ## Phase 1: Setup
 
-- [ ] T001 Work on a base with MG-4683 and MG-4831 in the branch `feat/mg-4855-key-actions-truthful`
+- [x] T001 (met in substance, by history, `closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: the work was done with MG-4683 and MG-4831 on feat/mg-4962-g13, merge 2f04504404, join b18e9a1e14, not on a branch of the name below) Work on a base with MG-4683 and MG-4831 in the branch `feat/mg-4855-key-actions-truthful`
 
 ## Phase 2: Foundational
 
@@ -30,22 +30,22 @@ A box is ticked only when the thing is built and its test has passed.
 **Goal**: 0 writes and 0 deletes. **Independent test**: `test_claude_connect`.
 
 - [x] T007 [US2] Ask the store before anything is stored in `src/qt/claude_connect_service.cpp` (FR-001)
-- [ ] T008 [US2] Test both refusals in `tests/qt/test_claude_connect.cpp`, and that a locked keyring sees no write in `tests/qt/key_custody_recovery_check.cpp`
+- [x] T008 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: test_claude_connect.cpp lines 428 and 589, key_custody_recovery_check.cpp line 160; test_claude_connect and backlog.cap_0014.ac01_keyring_unavailable_no_canary green in gate 14, MG-1807 run 20261228T230637Z) [US2] Test both refusals in `tests/qt/test_claude_connect.cpp`, and that a locked keyring sees no write in `tests/qt/key_custody_recovery_check.cpp`
 
 ## Phase 5: User Story 3 - "No key" is said only when there is none (P2)
 
 **Goal**: four places say that the store can't be read. **Independent test**: `test_ai_account` and `backlog.mg_4060.us2_stored_value_named`.
 
 - [ ] T009 [US3] Separate "can't be read" from "nothing stored" in `readClaudeKey`, `include/midigenesis/qt/credentials.h` and `src/qt/credentials.cpp`; name the reason in `src/qt/credentials_secret_service.cpp` and `src/qt/credentials_keychain.cpp` (FR-004)
-- [ ] T010 [US3] Add the state and the key test's answer in `include/midigenesis/qt/ai_account.h` and `src/qt/ai_account.cpp` (FR-005)
-- [ ] T011 [US3] Show it in `src/gui/ai_settings_page.cpp`, `src/gui/panels.h`, `src/gui/panels.cpp` and `src/gui/ai_connection.cpp` (FR-004, FR-005)
-- [ ] T012 [P] [US3] Test the state and the key test in `tests/qt/test_ai_account.cpp`
+- [x] T010 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: KeyState::Unreadable and key.unreadable in ai_account.h/.cpp; test_ai_account green in gate 14, MG-1807 run 20261228T230637Z) [US3] Add the state and the key test's answer in `include/midigenesis/qt/ai_account.h` and `src/qt/ai_account.cpp` (FR-005)
+- [x] T011 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861, met by test; the four places of claude_key_routes_check.cpp as backlog.mg_4060.us1_settings_page, us1_models_panel, us1_connect_dialog, us1_keys_panel, us2_stored_value_named, and test_ai_account green in gate 14, MG-1807 run 20261228T230637Z) [US3] Show it in `src/gui/ai_settings_page.cpp`, `src/gui/panels.h`, `src/gui/panels.cpp` and `src/gui/ai_connection.cpp` (FR-004, FR-005)
+- [x] T012 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: test_ai_account.cpp line 115; test_ai_account green in gate 14, MG-1807 run 20261228T230637Z) [P] [US3] Test the state and the key test in `tests/qt/test_ai_account.cpp`
 - [x] T013 [P] [US3] Test the four places in `tests/gui/claude_key_routes_check.cpp`
 
 ## Phase 6: Polish
 
 - [ ] T014 Plant each repaired fault (patches outside the repository) and see the named test turn red (SC-005)
-- [ ] T015 Renew the generated lists in a separate last commit, when a list names the tests or codes
+- [x] T015 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: join b18e9a1e14 before lists commit e0f9d1cc16; list checks green in gate 14, MG-1807 run 20261228T230637Z) Renew the generated lists in a separate last commit, when a list names the tests or codes
 
 ## Dependencies
 
