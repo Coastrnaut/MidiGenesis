@@ -5,6 +5,7 @@
 #include <QSettings>
 #include <QUrl>
 
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/provider_profiles.h"
@@ -139,7 +140,8 @@ Status StudioConnectCommitPort::yesStands(const mg::ai::ListedClaudeModel& model
 Status StudioConnectCommitPort::storeKey(const std::string& key) {
     // A new attempt: forget the previous attempt's snapshot and take a fresh one.
     snapshotTaken_ = true;
-    keyWritten_ = false;
+    keyWritten_ = keyTaken_ = false;
+    keyMark_.clear();
     settingsWritten_ = false;
     grantedConsent_.reset();
     previousSettings_.clear();
@@ -160,9 +162,11 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
             if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
         previousRecord_ = storedRecord(*s);
     }
+    if (const auto usable = validateClaudeApiKey(QString::fromStdString(key)); usable.ok()) keyMark_ = mg::ai::makeKeyMark(usable.value().toStdString());
     keyWritten_ = true;  // MG-4855: before the write, because a store can take the key and still report a failure
     auto w = writeClaudeKey(*store_, target_, QString::fromStdString(key));
     if (!w.ok()) return Status::fail(w.error().code, w.error().message);
+    keyTaken_ = true;
     return okStatus();
 }
 
@@ -259,9 +263,18 @@ Status StudioConnectCommitPort::rollback() {
     }
     settingsWritten_ = false;
     if (keyWritten_ && store_) {
-        // What the store holds afterwards counts, not what it answered to the write or the delete.
-        if (previousKey_) {
-            (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
+        // What the store holds counts, not what it answered. The entry is changed only while it holds this attempt's key: another
+        // window or program can have stored or removed one meanwhile (between this look and the change there is still a moment).
+        const auto found = store_->read(target_);
+        const auto held = found ? Result<bool>(true) : store_->holds(target_);
+        const bool nothingThere = !found && (held.ok() ? !held.value() : held.error().code == "cred.unsupported");
+        const bool ours = found && mg::ai::keyHasMark(found->toStdString(), keyMark_);
+        if (found && !ours && found != previousKey_) {
+            say("another window or program stored a different Claude key meanwhile, and that key was left in place; to use another one, enter it in the AI settings");
+        } else if (nothingThere && previousKey_ && keyTaken_) {
+            say("another window or program removed the stored Claude key meanwhile, so your earlier key was not put back; enter the key you want to use again");
+        } else if (previousKey_ && found != previousKey_) {
+            if (ours || nothingThere) (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
             if (const auto now = store_->read(target_); now != previousKey_) {
                 const auto there = store_->holds(target_);
                 if (now) say("your earlier Claude key could not be put back, and another key is stored instead; enter the key you want to use again");
@@ -270,14 +283,15 @@ Status StudioConnectCommitPort::rollback() {
                 else
                     say("it is not known which Claude key is stored now, because the key store can't be read; enter the key you want to use again");
             }
-        } else {
-            (void)store_->remove(target_);
+        } else if (!previousKey_ && !nothingThere) {
+            if (ours) (void)store_->remove(target_);
             const auto there = store_->holds(target_);
             if (there.ok() ? there.value() : there.error().code != "cred.unsupported")
                 say("the key you just entered could not be deleted and may still be stored; remove the stored key in the AI settings");
         }
     }
-    keyWritten_ = false;
+    keyWritten_ = keyTaken_ = false;
+    keyMark_.clear();
     previousKey_.reset();
     snapshotTaken_ = false;
     return left.empty() ? okStatus() : Status::fail("connect.not_put_back", left);

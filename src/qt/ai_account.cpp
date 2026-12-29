@@ -101,13 +101,22 @@ KeyTestResult AiAccountService::checkStoredKey(const KeyTester& tester) const {
 }
 
 Result<bool> AiAccountService::removeKey() {
-    const bool had = store_->read(target_).has_value();
+    // MG-4855: a stored value that can't be read out counts as stored, before the delete and after it.
+    const auto stored = [this]() -> Result<bool> {
+        if (store_->read(target_).has_value()) return true;
+        const auto held = store_->holds(target_);
+        return !held.ok() && held.error().code == "cred.unsupported" ? Result<bool>(false) : held;
+    };
+    const auto before = stored();
     auto r = store_->remove(target_);
     if (!r.ok() && r.error().code == mg::ai::kCredentialRefusedCode) return r;  // MG-4741: a refused read looked like "no key"
-    if (store_->read(target_).has_value())
+    const auto after = stored();
+    if (after.ok() && after.value())
         return Result<bool>::fail("cred.remove_failed", keyStoreWords(QStringLiteral("the stored key is still present after the delete; remove it in Windows Credential Manager")).toStdString());
+    if ((r.ok() && r.value()) || (before.ok() && before.value() && after.ok())) return true;  // it said so, or the key was there and is gone
     if (!r.ok()) return Result<bool>::fail("cred.remove_failed", r.error().message);  // MG-4823: also when a locked store cannot be read
-    return had;
+    if (!after.ok()) return Result<bool>::fail("cred.remove_failed", keyStoreUnreadableText(after.error().message));  // it deleted nothing and can't say what it holds
+    return false;
 }
 
 ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, TokenRemoval* token) {

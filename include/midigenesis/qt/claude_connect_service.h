@@ -95,7 +95,9 @@ private:
     // Snapshot of the current attempt (taken by storeKey).
     bool snapshotTaken_ = false;
     std::optional<QString> previousKey_;
-    bool keyWritten_ = false;
+    bool keyWritten_ = false;  // this attempt asked the store to take its key
+    bool keyTaken_ = false;    // and the store said that it did
+    std::string keyMark_;      // MG-4855: ai::makeKeyMark of that key: undoing changes the entry only while it holds this key
     std::optional<ConsentRequest> grantedConsent_;  // a grant this attempt added (revoked on rollback)
     QStringList previousRecord_;                     // MG-4379: usersettings.h, storedRecord
     std::map<QString, QVariant> previousSettings_;   // providers/, network/, providerProfiles/ keys
