@@ -13,7 +13,7 @@ a plain sentence says the way on. It doesn't wait for the general rule about rep
 ## What happens today
 
 Seven commands always write a MIDI file to the name given with `--out`: `generate`, `preview`, `pipeline`, `export`, `midi-export`, `mgl compile` and
-`recipes compose`. None of them looks at the name. `pipeline song.mgl --out song.mgproj` puts MIDI over the project, leaves no copy and reports success.
+`recipes compose`. None of them looks at the name. `pipeline groove.json --out song.mgproj` puts MIDI over the project, leaves no copy and reports success.
 The project is lost: its locks, names, plan and everything else that MIDI doesn't hold.
 
 Six more commands (`shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `song-from-source`) save a project when the name ends in `.mgproj` in small
