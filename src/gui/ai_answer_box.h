@@ -118,7 +118,7 @@ private:
     enum class Use { None, Taken, Used };  // MG-5284: what this box did to the route's file: taken (takeAnswer) or marked used
     Use use_ = Use::None;
     std::int64_t takenAt_ = -1;  // M1: the take time of the taken file this box made
-    QString untaken_;            // the answer's file name as it was before that take, given back as it was (T030)
+    QString untaken_;            // the answer's file name as it was before that take, given back in that form (T030)
     QString takeRefusal_;
     QString savedFile_, saveError_, copyNote_, draftLine_;
     DropRunner dropRunner_;

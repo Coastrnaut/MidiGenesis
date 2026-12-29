@@ -348,7 +348,8 @@ void AiAnswerBox::markUsed() {
         const auto n = routeNameOf(answer_->routeFile);
         if (!n || !ai::apiroute::settleTaken(n->folder, n->key, n->answer, takenAt_)) return;
         use_ = Use::Used;
-        answer_->routeFile = usedNameOf(*n);
+        // in the form the name had before the take, so a give-back after the store failed names the same file (T030)
+        answer_->routeFile = untaken_.endsWith(QStringLiteral(".txt")) ? untaken_.left(untaken_.size() - 4) + QStringLiteral(".used.txt") : usedNameOf(*n);
         updateWhere();
         updateControls();
         return;
