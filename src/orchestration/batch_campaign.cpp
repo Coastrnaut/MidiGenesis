@@ -129,7 +129,8 @@ Result<Header> parseHeader(const std::string& id, const Json& p) {
     return h;
 }
 
-Result<Fold> fold(ws::WorkspaceService& song, std::string_view campaign) {
+// MG-5313: `whole`: were the campaign's entries read to their end?
+Result<Fold> fold(ws::WorkspaceService& song, std::string_view campaign, Status* whole = nullptr) {
     auto rd = song.store().read();
     if (!rd.ok()) return rd.error();
     auto& r = *rd.value();
@@ -183,12 +184,14 @@ Result<Fold> fold(ws::WorkspaceService& song, std::string_view campaign) {
             f.resolved[p["request"].asString()] = p["choice"].asString();
         }
     }
+    if (whole) *whole = r.whole();
     if (!found) return fail("orch.campaign.unknown", "no campaign '" + clip(campaign, 64) + "' in this song");
     auto session = r.sessionBudget(f.hdr.budget);
     if (!session.ok()) return session.error();
     if (session.value()) {
         auto rows = r.providerAttempts(session.value()->id);
         if (!rows.ok()) return rows.error();
+        if (whole) *whole = r.whole();
         for (auto& a : rows.value()) f.attempts[a.id.str()] = a;
     }
     return f;
@@ -629,7 +632,8 @@ Result<std::string> BatchCampaign::create(const CampaignSpec& spec) {
 
 Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, CampaignLanes& lanes, const CampaignStageHandler& handler,
                                              const CampaignStopHook& stop) {
-    auto f0 = fold(*song_, campaign);
+    Status whole = okStatus();
+    auto f0 = fold(*song_, campaign, &whole);
     if (!f0.ok()) return f0.error();
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was sent");
     const Header hdr = f0.value().hdr;
@@ -659,7 +663,7 @@ Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, Campaign
     };
     // A crash between a reservation and its write-ahead request event leaves a reservation no event names; it was
     // never dispatched (the chain marks dispatch only after adopting it), so it is released at no charge.
-    {
+    if (whole.ok()) {  // MG-5313: else its event may only be unread
         std::set<std::string> named;
         for (const auto& [rid, q] : f0.value().requests) named.insert(q.attempt);
         for (const auto& [aid, att] : f0.value().attempts) {
@@ -686,13 +690,15 @@ Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, Campaign
     for (const auto& briefEntry : hdr.briefs) {
         const std::string& brief = briefEntry.first;
         for (int guard = 0; guard < 10000; ++guard) {
-            auto fr = fold(*song_, campaign);
+            auto fr = fold(*song_, campaign, &whole);
             if (!fr.ok()) return fr.error();
             const Fold& f = fr.value();
             BriefWalk w = walkBrief(f, brief);
             if (w.view.state == "done" || w.view.state == "failed" || w.view.state == "abandoned" || w.view.state == "held") break;
             const NextAction& a = w.next;
             const CampaignStage& st = hdr.stages[a.stage];
+            // MG-5313: this step's request may stand in the part that can't be read. An answer that is there is still used.
+            if (!whole.ok() && st.lane != CampaignLane::Offline && a.kind != ActKind::DecideStored) return whole.error();
             const std::string key = stepKey(brief, st.key, a.turn);
             CampaignStepContext ctx;
             ctx.campaign = std::string(campaign);
