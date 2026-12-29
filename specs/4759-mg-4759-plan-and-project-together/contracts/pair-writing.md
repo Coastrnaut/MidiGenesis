@@ -7,8 +7,11 @@
 | success | 0 | plan, project and `project.bak` as before this feature |
 | `--out-plan` = `--out-project`, `--out-plan` = project or patch file, `--out-project` = plan or patch file | 2 | nothing written |
 | `--out-plan` = plan, `--out-project` = project | 0 | both replaced; a note on standard error names the backup |
-| a file cannot be prepared or replaced | 3 | all as before; message ends `; no file was changed` |
-| a file cannot be put back | 3 | message ends `; new: ...; as before: ...` and names the kept earlier copy |
+| a file cannot be prepared or replaced | 3 | all as before, an older `project.bak` included; message ends `; both files are as before` |
+| the plan cannot be put back | 3 | message ends `; 'PLAN' is new and couldn't be put back, 'PROJECT' is as before; the next 'mgl patch' or 'mgl fill' with these two files finishes the save` |
+| the older backup cannot be put back | 3 | the reason also holds `; the backup 'PROJECT.bak' was changed and couldn't be put back` |
+
+The two files are saved by MG-5271's `savePlanAndProject` (`src/core/plan_project_pair.cpp`).
 
 ## `mgl compile`, `mgl import`, `generate`
 

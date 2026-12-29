@@ -38,6 +38,8 @@
 
 1. `src/cli/mgl_cli.cpp` `refusePairNames(a)`: called before anything is read. Refuses the two outputs being one file, `--out-plan`
    naming the project or patch file, and `--out-project` naming the plan or patch file.
+Changed on 2026-12-29: `mgl patch` and `mgl fill` use MG-5271's `savePair`; `writePair` of step 2 was left out at the join.
+
 2. `src/cli/mgl_cli.cpp` `writePair(a, plan text, song)`: one call of `writeFilesTogether` with the plan (no backup) and the project
    (with backup). Exit 3 with the shared message on failure.
 3. `cmdPatch` and `cmdFill` call both in place of their two writes; a project replaced in place is named with its backup.

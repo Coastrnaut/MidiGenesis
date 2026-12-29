@@ -45,6 +45,9 @@ description: "Task list for MG-4755: a command never writes its output over a fi
 - [ ] T014 [US3] Refuse `export --dir --replace` of a song inside the bundle folder: `insideFolder` in `src/core/output_files.cpp`, used in `cmdExport` of `src/cli/main.cpp`; core check and two rows of the table (FR-010)
 - [ ] T015 [US3] One call of `outputClash` for `--out` and the made MIDI files in `suggestScoreBatch` of `src/cli/suggest.cpp`; clips in `writeListeningPackage` of `src/analysis/listening/preference_loop.cpp`; files of `src/cli/studio/studio_stats_validate.cpp`; `manifest.json` in `src/cli/studio/studio_theory_fixtures.cpp`
 
+- [ ] T016 [US3] `--keymap` and `--kit` (MG-4576) count as inputs of `midi-export` in `commandClash` of `src/cli/main.cpp`; four rows of the table
+- [ ] T017 [US3] `part-clip` asks for `--overwrite` and never replaces its song (FR-011): `src/export/part_clip.cpp`, `cmdPartClip` in `src/cli/main.cpp`; step 4 of `tests/cli/part_clip.cmake`, `pair_kept` in `tests/core_standalone/mg3482_part_clip_check.cpp`
+
 ## Phase 6: Polish
 
 - [ ] T011 [P] State the rule in the existing-files paragraphs of `docs/mgl/README.md` and `docs/cli/README.md`

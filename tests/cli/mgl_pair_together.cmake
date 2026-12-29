@@ -1,6 +1,6 @@
 # MG-4759 cli.mgl_pair_together: `mgl patch` and `mgl fill` replace the plan and the project together or not at all.
-#   1. the project cannot be written (a folder has its name; on Windows also a read-only project): exit 3, "no file was
-#      changed", the old plan keeps every byte and a new plan does not appear;
+#   1. the project cannot be written (a folder has its name; on Windows also a read-only project): exit 3, "both
+#      files are as before" (MG-5271's words), the old plan keeps every byte and a new plan does not appear;
 #   2. outputs and inputs are not mixed up: exit 2, nothing written;
 #   3. editing in place works, and only the two files and the project's .bak remain.
 #   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P mgl_pair_together.cmake
@@ -67,11 +67,11 @@ foreach(_command patch fill)
 
     # 1 a failed write of the project
     file(MAKE_DIRECTORY "${DIR}/folder.mgproj")
-    unchanged(3 "; no file was changed" ${_run} --out-plan song.mgl --out-project folder.mgproj)
+    unchanged(3 "; both files are as before" ${_run} --out-plan song.mgl --out-project folder.mgproj)
     unchanged(3 "error: cannot write 'folder.mgproj': " ${_run} --out-plan new.mgl --out-project folder.mgproj)
     if(CMAKE_HOST_WIN32)
         file(CHMOD "${DIR}/song.mgproj" PERMISSIONS OWNER_READ)
-        unchanged(3 "; no file was changed" ${_run} --out-plan song.mgl --out-project song.mgproj)
+        unchanged(3 "; both files are as before" ${_run} --out-plan song.mgl --out-project song.mgproj)
         unchanged(3 "error: cannot write 'song.mgproj': " ${_run} --out-plan new.mgl --out-project song.mgproj)
         file(CHMOD "${DIR}/song.mgproj" PERMISSIONS OWNER_READ OWNER_WRITE)
     else()
@@ -79,7 +79,7 @@ foreach(_command patch fill)
     endif()
 
     # 2 names
-    unchanged(2 "--out-plan and --out-project name the same file: x.mgproj; nothing was written" ${_run} --out-plan x.mgproj --out-project ./x.mgproj)
+    unchanged(2 "--out-plan and --out-project name the same file: ./x.mgproj; nothing was written" ${_run} --out-plan x.mgproj --out-project ./x.mgproj)
     unchanged(2 "--out-plan names the project: song.mgproj; nothing was written" ${_run} --out-plan song.mgproj --out-project new.mgproj)
     unchanged(2 "--out-project names the plan: song.mgl; nothing was written" ${_run} --out-plan new.mgl --out-project song.mgl)
     if(_command STREQUAL "patch")

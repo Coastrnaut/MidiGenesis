@@ -17,7 +17,7 @@ list that replaces an existing file is compared before it runs: each output with
 | `preview` | `--out`, `--manifest`, `--fit-report` | `--pins`, `--fit-parent`, each other | closed |
 | `pipeline` | `--out` | the pipeline file, `--project` (an input here) | closed |
 | `occurrences join` | `--out` | `--trace`, `--before`, `--after` | closed |
-| `midi-export --dialect` | `--out`, `--occurrences` | chart and each other before; now also both lineage files | closed |
+| `midi-export --dialect` | `--out`, `--occurrences` | chart and each other before; now also both lineage files, `--keymap` and `--kit` | closed |
 | `envelope pool` | `--out` | every envelope | closed |
 | `envelope write` | `envelope.json` in `--dir` | `--draft` | closed; an older `envelope.json` is replaced as today |
 | `campaign` | `campaign_report.json` in `--dir` | the campaign file | closed; files in its job folders are named by the program and replaced on a repeated run, as documented |
@@ -40,7 +40,7 @@ list that replaces an existing file is compared before it runs: each output with
 | `listen package` | `--out` (trial clips, sheet), `--key` | every clip; an existing sheet or key is refused | closed; an older trial clip that is no input is replaced |
 | `nollm generate`, `nollm run` | a folder | refuse a folder that is not empty | already safe |
 | `mgl scaffold`, `schema`, `examples`, `coverage` | `--out` | read no file | an older file is replaced, as documented |
-| `part-clip` | files in `--dir` | nothing | group 18's work, reported |
+| `part-clip` | `NAME.mid`, `NAME.wav` in `--dir` | the song | closed (FR-011); an earlier file of that name is refused without `--overwrite` |
 
 ## midigenesis_ws
 

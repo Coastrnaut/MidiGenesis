@@ -164,7 +164,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
                        "read-back", "json"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
-        {"part-clip", {{"part", "section", "start-bar", "lead-in", "tail", "dir"}, {}}},  // MG-3482
+        {"part-clip", {{"part", "section", "start-bar", "lead-in", "tail", "dir"}, {"overwrite"}}},  // MG-3482
         {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
@@ -213,7 +213,7 @@ int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\
 
 // MG-4755: the files each command writes and reads, checked once before any command runs. An output that is an input or the
 // command's other output is refused with exit 2. Not here: `suggest` (its inputs are named in its list), `--routing` (read
-// or written, checked by the export), the port files of `export` (known once the song is planned) and commands that refuse
+// or written, checked by the export), the port files of `export` and the two files of `part-clip` (known once the song is read; they ask there) and commands that refuse
 // every existing output.
 struct CommandFiles {
     std::vector<std::string> outputs;
@@ -225,7 +225,7 @@ std::string commandClash(const std::string& cmd, const Args& a) {
         {"preview", {{"out", "manifest", "fit-report"}, {"pins", "fit-parent"}}},
         {"pipeline", {{"out"}, {"project"}}},
         {"occurrences", {{"out"}, {"trace", "before", "after"}}},
-        {"midi-export", {{"out", "occurrences"}, {"lineage-sidecar", "lineage-trace"}}},
+        {"midi-export", {{"out", "occurrences"}, {"lineage-sidecar", "lineage-trace", "keymap", "kit"}}},
         {"export", {{"out"}, {}}},
         {"render", {{"out", "out-b"}, {"ab"}}},
         {"shape", {{"out"}, {}}},
@@ -365,7 +365,7 @@ const char* usageText() {
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis bass-lag FILE.mgproj|FILE.mid --bass NAME --drums NAME [--window TICKS]\n"
-                 "  midigenesis part-clip FILE.mgproj|FILE.mid --part NAME|ID (--section LABEL | --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR   (MG-3482: one part of one section as a named clip, NAME.mid and an audition NAME.wav with that part alone)\n"
+                 "  midigenesis part-clip FILE.mgproj|FILE.mid --part NAME|ID (--section LABEL | --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR [--overwrite]   (MG-3482: one part of one section as a named clip, NAME.mid and an audition NAME.wav with that part alone; --overwrite replaces an earlier clip of that name)\n"
                  "  midigenesis kick-lock SONG.mid|SONG.mgproj|SONG.mgchart --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk|industrial] [--json] --out OUT.mid|OUT.mgproj|OUT.mgchart\n"
                  "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
@@ -2190,7 +2190,7 @@ int cmdBassLag(const Args& a) {
 // only read; every refusal writes nothing. Contract: specs/3482-mg-3482-part-clip-and-bounce/contracts/part-clip.md.
 int cmdPartClip(const Args& a) {
     if (a.positional.size() != 1 || !a.has("part") || (!a.has("section") && !a.has("start-bar")) || a.get("dir").empty())
-        return fail(2, "part-clip needs SONG --part NAME|ID (--section LABEL | --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR");
+        return fail(2, "part-clip needs SONG --part NAME|ID (--section LABEL | --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR [--overwrite]");
     exporter::PartClipRequest q;
     q.part = a.get("part");
     q.section = a.get("section");
@@ -2208,8 +2208,11 @@ int cmdPartClip(const Args& a) {
     if (!loaded) return fail(4, loaded.error().message);
     auto clip = exporter::makePartClip(loaded.value(), q);
     if (!clip) return fail(5, "[" + clip.error().code + "] " + clip.error().message + "; nothing was written");
-    auto files = exporter::writePartClip(clip.value(), a.get("dir"));
-    if (!files) return fail(6, "[" + files.error().code + "] " + files.error().message);
+    const auto names = exporter::partClipFiles(clip.value(), a.get("dir"));
+    if (const auto clash = outputClash({{"the clip", names.midi}, {"its sound file", names.wav}}, {{"the input file", a.positional[0]}}); !clash.empty())
+        return fail(2, clash);  // MG-4755: --overwrite or not
+    auto files = exporter::writePartClip(clip.value(), a.get("dir"), a.has("overwrite"));
+    if (!files) return fail(files.error().code == "export.part_clip.exists" ? 5 : 6, "[" + files.error().code + "] " + files.error().message);
     const auto& c = clip.value();
     const std::size_t notes = c.clip.tracks.empty() ? 0 : c.clip.tracks.front().notes.size();
     char secs[32];

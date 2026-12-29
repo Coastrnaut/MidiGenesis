@@ -27,6 +27,9 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Is a project that is replaced in place named? → A: Yes. A note on standard error names the backup that holds the earlier project.
 - Q: Which file is replaced first? → A: The plan, then the project's backup, then the project. The order does not matter to the person because a failure puts everything back.
 - Q: Is the backup of the project put back too when the project cannot be replaced? → A: Yes. The backup is part of the set, so an older backup is not lost for a run that changed nothing.
+- Q (2026-12-29): MG-5271 saves the same two files with a note, so that a program that is stopped between them can be finished later. Which
+  way stays for `mgl patch` and `mgl fill`? → A: MG-5271's. It also holds after a stop. Its message says "both files are as before". This
+  feature keeps the name check before it, the note about the replaced project after it, and the rule about the older backup.
 - Q: Is a failure of the disk to confirm the last step a failed run? → A: As today it is reported and the exit code is 3, but the files are not put back, because they are in place.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -95,7 +98,7 @@ no input.
 - **FR-001**: `mgl patch` and `mgl fill` MUST prepare the plan, the project and the project's backup in full beside their targets before
   they replace any file.
 - **FR-002**: If a replacement fails, the files already replaced MUST be put back, and a file that did not exist before MUST be removed.
-- **FR-003**: The message after a failure MUST name the file that failed and say that no file was changed; or, if a file could not be put
+- **FR-003**: The message after a failure MUST name the file that failed and say that no file was changed (patch and fill: "both files are as before"); or, if a file could not be put
   back, name each file that is new and each that is as before, and where the earlier content is kept. The exit code stays 3.
 - **FR-004**: Both commands MUST exit 2 before anything is written when the two outputs are one file, when `--out-plan` names the
   project or the patch file, or when `--out-project` names the plan or the patch file.

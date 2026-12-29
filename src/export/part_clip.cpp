@@ -135,12 +135,23 @@ Result<PartClip> makePartClip(const Composition& song, const PartClipRequest& re
 
 // MG-3922: both files are complete under working names before an earlier clip is touched; a failure at any step leaves the
 // earlier pair as it was (or, in a folder without one, no file).
-Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder, const PartClipFaults& faults) {
-    using W = Result<PartClipFiles>;
+PartClipFiles partClipFiles(const PartClip& clip, const std::string& folder) {
     const std::string base = pathToUtf8(pathFromUtf8(folder) / pathFromUtf8(safeFileName(clip.name)));
-    PartClipFiles files{base + ".mid", base + ".wav", {}};
+    return {base + ".mid", base + ".wav", {}};
+}
+
+Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder, bool overwrite, const PartClipFaults& faults) {
+    using W = Result<PartClipFiles>;
+    PartClipFiles files = partClipFiles(clip, folder);
     const fs::path midiPath = pathFromUtf8(files.midi), wavPath = pathFromUtf8(files.wav);
     files.left = leftBeside(midiPath, wavPath);
+    if (!overwrite)  // MG-4755
+        for (const fs::path& there : {midiPath, wavPath})
+            if (std::error_code ignored; fs::exists(fs::symlink_status(there, ignored))) {
+                std::string said = pathToUtf8(there) + " already exists and was not changed; pass --overwrite to replace it";
+                for (const auto& s : files.left) said += ". " + s;
+                return W::fail("export.part_clip.exists", said);
+            }
     const fs::path newMidi = freeName(midiPath, ".new-part"), newWav = freeName(wavPath, ".new-part");
     fs::path oldMidi;  // a copy of the earlier NAME.mid, kept until NAME.wav is in place too
     std::error_code ec;

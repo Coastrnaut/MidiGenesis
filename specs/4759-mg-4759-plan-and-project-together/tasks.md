@@ -44,6 +44,12 @@ description: "Task list for MG-4759: plan and project are replaced together or n
 - [ ] T007 [P] Say in `docs/mgl/README.md` that both files are replaced together or not at all
 - [ ] T008 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4759-*.patch`: today's order (US1 red), no name check (US2 red), compile and generate one file after the other (US3 red); then the MGL area tests
 
+## Phase 7: Joined with MG-5271 (2026-12-29)
+
+- [ ] T012 [US1] Take `writePair` out; `savePair` of MG-5271 saves the two files; `refusePairNames` runs first, also with MG-5271's own names; the note of FR-008 follows the save (`src/cli/mgl_cli.cpp`)
+- [ ] T013 [US1] An older `.bak` is as before after a save that fails at the project, and no new one is left: `writeProject` in `src/core/plan_project_pair.cpp`; cases `backup_stays_*` (Windows) in `tests/core_standalone/mg5271_pair_check.cpp`
+- [ ] T014 [US1] `tests/cli/mgl_pair_together.cmake` expects MG-5271's words
+
 ## Dependencies
 
 T001 → T002, T004, T006, T011. T005 extends T003's script.

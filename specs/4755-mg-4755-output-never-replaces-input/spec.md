@@ -29,6 +29,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Is `lanes copy X --out X --replace` a fault? → A: No. `--replace` is the person's explicit yes to writing over an existing file, so it stays, as `--overwrite` does in `studio` and `midigenesis_ws`.
 - Q: Is a project's backup copy (`X.mgproj.bak`) compared with the inputs? → A: Yes. A name the program makes itself counts like a typed one: the backup, a port file (MG-4754), a report or envelope of fixed name in `--dir`.
 - Q: Where is the comparison made? → A: Once, before a command does anything, from one list that says what each command reads and writes. Commands with their own option reader ask the same comparison. Commands that refuse every existing file need no comparison.
+- Q (2026-12-29): `part-clip` replaced an earlier clip of the same name without asking. → A (lead): It refuses unless `--overwrite` is given.
+  The other commands that replace an older file keep their contract; they are listed for a feature of their own.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -124,6 +126,9 @@ unchanged; the table names every command.
   folder that would be removed. Other files of the person in that folder are MG-4876.
 - **FR-007**: An existing file that is not an input or another output of the command MUST be replaced as today. Successful output bytes
   and messages MUST NOT change, except for the note of FR-009.
+  `part-clip` is the one exception (FR-011).
+- **FR-011**: `part-clip` MUST refuse with exit 5 and change nothing when its clip or its sound file is there already, unless the person adds
+  `--overwrite`; the message MUST name the file and the option. With or without it, neither file may be the song that is read (exit 2).
 - **FR-008**: A file name that the program makes itself (the backup of a project it replaces, a file of fixed name in `--dir`) MUST be
   compared like a typed one.
 - **FR-009**: When `mgl compile` replaces its base project, it MUST say so on standard error and name the backup.
