@@ -364,7 +364,7 @@ private slots:
     }
     // MG-4496 FR-007 (ruling 510, R2): a song within the byte limit that reading still couldn't give back, because it has more elements
     // than a project file may have, is refused the same way, before any cut, so the earlier readable song stays. The element limit is
-    // made small for the test; the product's is kMaxProjectJsonElements (12,000,000).
+    // made small for the test; the product's is kMaxProjectJsonElements.
     void tooManyElementsIsRefusedBeforeTheCut() {
         QTemporaryDir dir;
         const std::string path = dir.filePath("journal.mgj").toStdString();

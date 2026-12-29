@@ -1652,6 +1652,7 @@ composer.plan_length_stated	same test, same sources, runs in test-release	yes
 core.checked_writes	same test, same sources, runs in test-release	yes
 core.from_cell_undo	same test, same sources, runs in test-release	yes
 core.output_files	same test, same sources, runs in test-release	yes
+core.project_limits	same test, same sources, runs in test-release	yes
 core.record_append	same test, same sources, runs in test-release	yes
 daw.calibration_evidence	same test, same sources, runs in test-release	yes
 daw.calibration_selftest	same test, same sources, runs in test-release	yes
