@@ -140,15 +140,15 @@ std::size_t beforeEscapedQuote(std::string_view s, std::size_t from, std::size_t
     return end - kept;
 }
 
-// The length of a line break, tab or carriage return written as an escape at i, with one or more backslashes; 0 when none.
+// The length of a line break, tab, carriage return or form feed written as an escape at i, with one or more backslashes; 0 when none.
 std::size_t escapedSpaceAt(std::string_view s, std::size_t i) {
     const std::size_t e = skipBackslashes(s, i);
     if (e == i) return 0;
     const unsigned char c = at(s, e);
-    if (c == 'n' || c == 't' || c == 'r') return e + 1 - i;
+    if (c == 'n' || c == 't' || c == 'r' || c == 'f') return e + 1 - i;
     if (c != 'u' || !fourHex(s, e + 1) || s.substr(e + 1, 3) != "000") return 0;
     const int v = hexValue(at(s, e + 4));
-    return v == 9 || v == 10 || v == 13 ? e + 5 - i : 0;
+    return v >= 9 && v <= 13 ? e + 5 - i : 0;
 }
 // The blanks inside a form (`api_key =`, `"password" :`), escaped ones included.
 std::size_t skipBlanks(std::string_view s, std::size_t i, bool unicode) {
@@ -316,25 +316,24 @@ std::string jsonCredentials(std::string_view s, int* count, bool ext) {
     return o.finish();
 }
 
-// MG-5320 FR-011: a credential field of JSON inside a JSON text, `\"password\": \"...\"`, at every depth: the name and the value stand
-// between quote marks with the same number of backslashes. The name may be escaped (\\u0070assword).
+// MG-5320 FR-011: a credential field of JSON inside a JSON text, `\"password\": \"...\"`, at every depth: the quote mark after
+// the name and both of the value have the same number of backslashes; the one before the name can have more (a backslash of the text).
+// The name may be escaped (\\u0070assword).
 std::string escapedCredentials(std::string_view s, int* count) {
     constexpr std::size_t kMaxEncoded = 128, kMaxDecoded = 24;
     Out o(s);
     std::string name;
     for (std::size_t p = s.find('"'); p != std::string_view::npos; p = s.find('"', p + 1)) {
         if (p < o.last) continue;
-        std::size_t start = p;
-        while (start > o.last && s[start - 1] == '\\') --start;
-        const std::size_t depth = p - start;
-        if (depth == 0) continue;
         name.clear();
-        std::size_t k = p + 1, after = 0;
+        std::size_t k = p + 1, after = 0, depth = 0;
         while (after == 0 && k < s.size() && k - p <= kMaxEncoded && name.size() <= kMaxDecoded) {
             const std::size_t e = skipBackslashes(s, k);
             const unsigned char c = at(s, e);
-            if (e > k && c == '"' && e - k == depth) after = e + 1;
-            else if (e > k && c == 'u' && fourHex(s, e + 1) && s.substr(e + 1, 2) == "00") {
+            if (e > k && c == '"') {
+                depth = e - k;
+                after = e + 1;
+            } else if (e > k && c == 'u' && fourHex(s, e + 1) && s.substr(e + 1, 2) == "00") {
                 name.push_back(lowerAscii(static_cast<char>(hexValue(at(s, e + 3)) * 16 + hexValue(at(s, e + 4)))));
                 k = e + 5;
             } else if (e == k && c != '"' && c < 0x80) {
