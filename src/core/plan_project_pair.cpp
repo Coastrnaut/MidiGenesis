@@ -114,7 +114,7 @@ Result<Found> readNote(const fs::path& project) {
     if (!text.ok()) return Result<Found>(notJudged(project, file));
     Found f{parseNote(text.value(), project), {}};
     if (!f.note)
-        f.news = {"mgl.pair.damaged", "the file " + quoted(file) + " of an earlier save is damaged and isn't used; the next save of " +
+        f.news = {"mgl.pair.damaged", "the file " + quoted(file) + " of an earlier save is damaged and isn't used; the next 'mgl patch' or 'mgl fill' that saves " +
                                           quoted(project) + " replaces it"};
     return f;
 }

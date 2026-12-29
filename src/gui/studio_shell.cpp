@@ -1243,6 +1243,10 @@ void StudioShell::consolidateDocks() {
         aiFlow_ = flow;
         auto* flowPanel = new AiSongFlowPanel(flow, composer);
         addTab(flowPanel, "ai_song", tr("Compose with AI"));
+        // MG-5292: before the question about an answer that only the window holds, its tab comes to the front.
+        connect(flowPanel->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("ai_song"); });
+        if (w_->composerSession())
+            connect(w_->composerSession()->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("session"); });
         auto* brief = new BriefPanel(w_->document(), composer);
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
@@ -1381,6 +1385,8 @@ void StudioShell::consolidateDocks() {
                 if (!w_->document()->workspaceService()) {
                     if (!newSong_) {
                         w_->showNewSongAnswersNotKept();  // MG-4803: before this window's own first call
+                        // MG-5284 (N4); T030: never asks a studio window that has closed since
+                        AiNewSongWindow::setRecentSongsSource([self = QPointer<StudioShell>(this)] { return self ? self->recentSongs() : QStringList(); });
                         newSong_ = new AiNewSongWindow(w_->document(), [this] { return newSongFolder(); }, w_);
                         // Forget the window at once when it finishes, so a Create right after Close opens a fresh one
                         // instead of reusing a window whose deletion is already queued.
@@ -1401,6 +1407,11 @@ void StudioShell::consolidateDocks() {
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
                 if (verbs->busy()) return AiVerbPanel::busyText();  // MG-4260 FR-030: the running request stays as it is
+                if (verbs->holdsBroughtBack()) {  // MG-5284 (reader's finding 1): the offered answer stays; the sentence waits
+                    verbs->setVerb(ai::verbs::Verb::Create);  // reader's M2: never under "Ask"; the offer stays (M3)
+                    verbs->setSentence(sentence);
+                    return QString();
+                }
                 verbs->setVerb(ai::verbs::Verb::Create);
                 verbs->setSentence(sentence);
                 (void)verbs->prepare();
@@ -1607,13 +1618,15 @@ void StudioShell::consolidateDocks() {
                 return route ? route->storedUsageHold() : std::nullopt;
             });
         // MG-4850, MG-4852 FR-013: a batch of the batch window is made here with the same reading before every send as there.
-        runPage->setBatchUsage([win]() -> std::optional<ai::UsageReading> {
+        const auto readBatchUsage = [win](std::optional<std::int64_t> notBefore) -> std::optional<ai::UsageReading> {
             auto route = studioCliRoute(win);
             if (!route) return std::nullopt;
-            auto r = route->readUsage();
+            auto r = notBefore ? route->readUsageFull(*notBefore) : route->readUsage();
             if (!r.ok()) return std::nullopt;  // the runner holds the send
             return r.value();
-        });
+        };
+        runPage->setBatchUsage([readBatchUsage] { return readBatchUsage(std::nullopt); },
+                               [readBatchUsage](std::int64_t notBefore) { return readBatchUsage(notBefore); });
         factoryPanel->setRunPage(runPage);
         // MG-4850 (ruling 319): a run of the Run page stays in sight and in reach when its page is not shown.
         auto* runStrip = new FactoryBatchStrip(w_->statusBar(), QStringLiteral("RunPageBatchButton"));
@@ -2084,8 +2097,7 @@ QWidget* StudioShell::openNewSongWizard() {
 
 AiSongFlow* StudioShell::aiSongFlow() const { return aiFlow_.data(); }
 
-bool StudioShell::composeWithAi() {
-    if (!aiFlow_) return false;
+bool StudioShell::showComposerTab(const char* id) {
     auto* dock = w_->findChild<QDockWidget*>(QStringLiteral("dockComposer"));
     if (!dock) return false;
     panelRequestedFromPage(dock->objectName());  // MG-597: from the Panels tab, back on its page first
@@ -2093,7 +2105,12 @@ bool StudioShell::composeWithAi() {
     dock->raise();
     if (auto* tabs = dock->findChild<QTabWidget*>(QStringLiteral("composerTabs")))
         for (int i = 0; i < tabs->count(); ++i)
-            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String("ai_song")) tabs->setCurrentIndex(i);
+            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String(id)) tabs->setCurrentIndex(i);
+    return true;
+}
+
+bool StudioShell::composeWithAi() {
+    if (!aiFlow_ || !showComposerTab("ai_song")) return false;
     const bool ok = aiFlow_->begin();
     // The Brief step selects the Brief tab; every other step keeps the step tab in front.
     return ok;

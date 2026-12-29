@@ -162,6 +162,10 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey);
 // The newest figure by source time counts, also when it is lower (a manual reset keeps the same reset time); an older
 // one never replaces a newer one; at the same time the higher counts. The failure part of `old` is kept.
 SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const UsageReading& incoming, const std::string& status);
+// What a lane goes by when its own usage report has come and `inFile` is the login's shared reading by then: a newer reading or a refusal
+// in the file binds it (shared). MG-4573 (ruling 356): a newer reading without a five-hour figure (a reply's event) never hides the figure
+// of the report, or "unknown" would count as room; the larger weekly figure then counts.
+UsageReading ownReportBeside(const UsageReading& own, const UsageReading& inFile);
 // A reply stream's "rate_limit_event" lines (Agent SDK reference SDKRateLimitEvent / RateLimitInfo: status "allowed",
 // "allowed_warning" or "rejected"; rateLimitType "five_hour", "seven_day", "seven_day_opus", "seven_day_sonnet" or
 // "overage"; utilization 0..1). The stream's unifiedWindows.seven_day and isUsingOverage fields are not in the

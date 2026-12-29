@@ -5,6 +5,8 @@
 #   3. an unknown part, an unknown section and a negative lead-in exit 5, a malformed --tail exits 2 and a missing
 #      folder exits 3; each refusal leaves its folder empty (FR-004);
 #   4. restart: the first command again gives the same MIDI bytes and still two files.
+#   5. (MG-3922) a sound file that can't be replaced leaves the earlier pair as it was (Windows: write-protected);
+#   6. (MG-3922) what an export that was cut off left beside the clip is named at the next export and stays.
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P part_clip.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE SRC WORK)
@@ -91,4 +93,38 @@ list(LENGTH files n_files)
 if(NOT mid_again STREQUAL mid_first OR NOT n_files EQUAL 2)
     message(FATAL_ERROR "part_clip: step 4 the repeated export changed or doubled the clip (${n_files} files)")
 endif()
+
+# 5. The second file can't take its place: both earlier files stay.
+if(WIN32)
+    file(SHA256 "${WORK}/a/${name}.wav" wav_first)
+    file(CHMOD "${WORK}/a/${name}.wav" PERMISSIONS OWNER_READ)
+    run(6 part-clip "${SRC}" --part bass --section b --lead-in 0 --tail 0 --dir "${WORK}/a")
+    file(CHMOD "${WORK}/a/${name}.wav" PERMISSIONS OWNER_READ OWNER_WRITE)
+    if(NOT EXISTS "${WORK}/a/${name}.mid")
+        message(FATAL_ERROR "part_clip: step 5 the failed export removed the earlier clip")
+    endif()
+    file(SHA256 "${WORK}/a/${name}.mid" mid_kept)
+    file(SHA256 "${WORK}/a/${name}.wav" wav_kept)
+    if(NOT mid_kept STREQUAL mid_first OR NOT wav_kept STREQUAL wav_first)
+        message(FATAL_ERROR "part_clip: step 5 the failed export changed the earlier pair")
+    endif()
+endif()
+
+# 6. Left by an export that was cut off between the two files.
+if(LAST_ALL MATCHES "cut off")
+    message(FATAL_ERROR "part_clip: step 6 names a left file where there is none:\n${LAST_ALL}")
+endif()
+file(WRITE "${WORK}/a/${name}.mid.old-part" "earlier")
+file(WRITE "${WORK}/a/${name}.wav.new-part" "sound")
+run(0 part-clip "${SRC}" --part bass --section b --lead-in 0.5 --tail 1.5 --dir "${WORK}/a")
+file(READ "${WORK}/a/${name}.mid.old-part" left)
+if(NOT left STREQUAL "earlier" OR NOT EXISTS "${WORK}/a/${name}.wav.new-part")
+    message(FATAL_ERROR "part_clip: step 6 the left files were touched")
+endif()
+foreach(what "mid[.]old-part is an earlier clip from an export that was cut off. delete it if you do not need it"
+             "wav[.]new-part is an unfinished file from an export that was cut off. you can delete it")
+    if(NOT LAST_ALL MATCHES "${what}")
+        message(FATAL_ERROR "part_clip: step 6 does not name '${what}':\n${LAST_ALL}")
+    endif()
+endforeach()
 message("part_clip: OK (${notes} notes, ${long} frames)")

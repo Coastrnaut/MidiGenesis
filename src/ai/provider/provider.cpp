@@ -52,6 +52,17 @@ bool mayCharge(const ModelProvider& p) {
     return !p.isMock() && (c.remote || c.requiresCredential || c.kind == ProviderKind::Claude);
 }
 
+std::string answerForThePerson(const StructuredResponse& r) {
+    std::string out = r.text.empty() ? r.refusedText : r.text;
+    for (const auto& call : r.toolCalls) addToolCallWords(out, call.name, call.input.dump());
+    return out;
+}
+
+void addToolCallWords(std::string& words, std::string_view name, std::string_view input) {
+    if (!words.empty()) words += "\n\n";
+    words.append(name).append("\n").append(input);
+}
+
 StopReason parseStopReason(std::string_view v) {
     if (v.empty()) return StopReason::None;
     if (v == "end_turn") return StopReason::EndTurn;

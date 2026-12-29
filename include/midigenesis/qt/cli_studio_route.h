@@ -251,7 +251,11 @@ public:
     // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
     // MG-4439: when a person sets `*stop`, the reading ends (a running program within about 250 ms) with cli.usage.read_stopped; it is
     // logged, and it is no failed reading of the login. One reading at a time per route; a second caller waits for the first.
-    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr);
+    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr,
+                                       std::optional<std::int64_t> fullNotBefore = std::nullopt);
+    // MG-4573 (ruling 356): readUsage() for one reading in which a shared reading without a five-hour figure, or one read
+    // before `notBefore` (seconds), counts as none, so a usage report is started (the factory's full reading).
+    Result<mg::ai::UsageReading> readUsageFull(std::int64_t notBefore);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
     void setUsageReadTimeoutMs(int ms) { usageTimeoutMs_ = ms; }  // test seam
     // MG-3773: the factory reader keeps the masked text of a report that cannot be read (exit 0) as

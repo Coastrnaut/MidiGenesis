@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 
+#include "ai_answer_box.h"
 #include "composer_session.h"
 #include "mainwindow.h"
 #include "mgl_editor.h"
@@ -295,6 +296,7 @@ struct StudioWindow {
             "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n"));
         session->providerCheck()->setChecked(true);
         session->callsBox()->setValue(providerCalls);
+        session->answerBox()->setQuestionRunner([](const QString&) { return true; });  // MG-5293: the unused answer of the run before may go
         QVERIFY2(session->startFromPlan(), qPrintable(session->statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!session->isRunning(), 60000);
         for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();

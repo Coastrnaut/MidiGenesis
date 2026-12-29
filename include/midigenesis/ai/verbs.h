@@ -100,6 +100,10 @@ struct VerbRequest {
     std::optional<sendrights::Confirmation> rights;
     SongContent content;  // MG-4338: what `text` holds of the song; transports ask privateRefusal(content) before anything else
     std::function<Status()> lastCheck;  // MG-4740: as StructuredRequest::lastCheck; transports ask it last, after their own questions
+    // MG-5284 (FR-004): what the Claude API route records about the request on its opening line, codes only. branch: the branch id it
+    // was made on (the panel sets it); brief: the brief part's request, recorded as verb `brief` and never applied as a verb.
+    std::string branch;
+    bool brief = false;
 };
 // MG-4805: the code of a last look that found the person's Cancel or Stop.
 inline constexpr const char* kStoppedBeforeSendCode = "ai.verb.stopped";
@@ -212,6 +216,7 @@ struct VerbOutcome {
     std::string code;  // refused: the refusal code
     std::string versionId;  // applied: the new version
     std::string callRecordId;
+    std::string key;  // MG-5284 (M5): the record (project key) of the answer it is about; empty: the song it was sent for
     std::string text() const;  // "ai.verb.outcome <kind> [code] [version] call=<id>"
 };
 

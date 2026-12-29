@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/ai/structured.h"
 
 namespace mg::ai {
@@ -99,6 +100,8 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         std::optional<StructuredResponse> saved = opts.journal ? opts.journal->savedResponse(iteration) : std::nullopt;
         if (saved) {
             r = std::move(*saved);
+            out.lastAnswer = unusedAnswerOf(r);
+            out.lastAnswer.held = r.ok;
             ++out.replayedTurns;
             out.answeredBy = r.answeredBy;
             if (opts.onAnswer) opts.onAnswer(r.answeredBy);
@@ -115,15 +118,18 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             }
         }
         r = provider.send(request);
+        out.lastAnswer = unusedAnswerOf(r);
         ++out.providerCalls;
         out.answeredBy.reset();
         if (opts.onAnswer) opts.onAnswer(std::nullopt);
         if (opts.journal) {
             if (auto f = opts.journal->afterResponse(iteration, r)) {
                 out.failure = *f;
-                if (r.ok) out.unrecordedAnswer = r;  // MG-4708: the paid answer is kept in memory, never sent again
+                // MG-4708: the paid answer is kept in memory, never sent again. MG-5292: the words of a refused or cut-off one too.
+                if (r.ok || !answerForThePerson(r).empty()) out.unrecordedAnswer = r;
                 return Call::Failed;
             }
+            out.lastAnswer.held = r.ok;
         }
         return Call::Done;
     };
@@ -162,6 +168,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     };
     for (int iteration = 1; iteration <= maxIterations; ++iteration) {
         out.iterations = iteration;
+        out.lastAnswer = {};
         StructuredResponse r;
         StructuredRequest budgetReq;
         bool toolsOffered = true;
@@ -169,7 +176,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         const bool withheldBefore = out.toolsWithheld;
         if (!budgeted(iteration, req, budgetReq, toolsOffered) && !held) return exhausted();
         if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) {
-            if (out.unrecordedAnswer) addUsage(*out.unrecordedAnswer);  // MG-4708: its tokens are counted
+            if (out.unrecordedAnswer && out.unrecordedAnswer->ok) addUsage(*out.unrecordedAnswer);  // MG-4708: its tokens are counted
             return out;
         }
         if (!r.ok) {
@@ -247,6 +254,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             } else {
                 if (opts.journal) {
                     if (auto f = opts.journal->beforeTool(iteration, c)) {
+                        out.lastAnswer = {};
                         out.failure = *f;
                         return out;
                     }
@@ -254,6 +262,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
                 res = tool.handler(c.input);
                 if (opts.journal) {
                     if (auto f = opts.journal->afterTool(iteration, c, res)) {
+                        out.lastAnswer = {};
                         out.failure = *f;
                         return out;
                     }
@@ -291,12 +300,14 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         out.transcript.push_back(assistant);
         out.transcript.push_back(results);
         if (stopNow) {  // MG-1953: the turn's results are recorded; nothing more is sent
+            out.lastAnswer = {};
             out.stoppedByTool = true;
             out.ok = true;
             return out;
         }
     }
     out.limitReached = true;
+    out.lastAnswer = {};
     if (!opts.finalTurnWithoutTools) {
         out.finalTurn = FinalTurn::NotSent;
         return fail(FailureKind::LimitExceeded, "tool.loop_limit", "the tool loop reached " + std::to_string(maxIterations) + " provider calls");

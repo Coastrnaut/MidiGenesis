@@ -228,7 +228,7 @@ CallIdentityRecord resolveCallIdentity(std::int64_t call, const ModelProvider& p
 Error CallIdentityLog::writeFailed(const std::string& why) const {
     return Error{"identity.write_failed",
                  "nothing was sent, because the AI call log '" + pathToUtf8(path_.filename()) + "' could not be written (" + why +
-                     "). The studio keeps this file next to the song library. Check that the disk has space and the file is not read-only or "
+                     "). " + keptWhere_ + " Check that the disk has space and the file is not read-only or "
                      "open elsewhere; or move the file to another folder, and a new one is started. Then send again"};
 }
 

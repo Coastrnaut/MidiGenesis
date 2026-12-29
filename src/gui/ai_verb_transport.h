@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -89,6 +90,11 @@ public:
         (void)projectId;
         return {};
     }
+    // MG-5284 (FR-009): the answers of new songs that were never stored, newest first, and those left out because their record is
+    // missing or damaged (counted only); the folder that holds the records (empty: this transport keeps none). Read only.
+    virtual std::vector<ai::apiroute::UnusedAnswer> newSongAnswers() const { return {}; }
+    virtual ai::apiroute::UnreadAnswers newSongAnswersUnread() const { return {}; }
+    virtual std::filesystem::path answersFolder() const { return {}; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call

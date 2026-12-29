@@ -300,9 +300,11 @@ void damagedNotes() {
         check(p.holds(kNewPlan, kOldSong), p.now());
         std::string said;
         mg::PairOptions o;
-        o.say = [&](const mg::PairNews& n) { said = n.code; };
+        std::string words;
+        o.say = [&](const mg::PairNews& n) { said = n.code, words = n.message; };
         check(mg::savePlanAndProject(p.change(), o).ok() && p.holds(kNewPlan, kNewSong) && !p.noteLeft(), "the next save works: " + p.now());
         check(said == "mgl.pair.damaged", "a save names it, too");
+        check(words.find("the next 'mgl patch' or 'mgl fill' that saves ") != std::string::npos, "it names the commands that replace it: " + words);
     }
 }
 

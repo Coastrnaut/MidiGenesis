@@ -12,6 +12,7 @@
 #include "mg_test_main.h"
 #include <cstdio>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -255,6 +256,100 @@ MG_TEST_MAIN(plan_continuation_check) {
             PC_CHECK(out.ok() && out.value().failureCode == cases[i].code && p.requests.size() == 1);
         }
         PC_CHECK(planStopCode(reply("x")).empty());
+        ++scenarios;
+    }
+
+    // ---- MG-5292: the parts of a cut-off plan that no record holds ----
+    for (const int stored : {0, 1, 2}) {  // the continuation can't be recorded; its result can't be stored; everything is stored
+        ws::MemoryWorkspaceStore st;
+        auto own = ws::WorkspaceService::create(st, "plan-continuation", ids).take();
+        SongSessionPlanner planner(own, ids, StepClock{});
+        planner.setContinuation(on);
+        auto ask = planner.begin(base, "brief-5292", PlanProviderLabel{"scripted-planner", "claude", "m", true}, kPlanLimit);
+        PC_CHECK(ask.ok());
+        auto cut = reply(head, ai::StopReason::MaxTokens), rest = reply(tail);
+        cut.ok = rest.ok = true;
+        if (stored == 0) st.failNextCommitForTest();
+        const auto first = planner.receive(ask.value(), cut);
+        PC_CHECK(first.ok() == (stored > 0) && ask.value().unstoredText == head);
+        if (stored == 0) continue;
+        if (stored == 1) st.failNextCommitForTest();
+        const auto second = planner.receive(ask.value(), rest);
+        PC_CHECK(second.ok() == (stored == 2));
+        PC_CHECK(ask.value().unstoredText == (stored == 1 ? mglText : std::string()));  // both parts, directly after each other
+    }
+    ++scenarios;
+
+    // ---- MG-5293 "5293 kept": the words of a cut-off plan are kept in the song, and what isn't kept is handed on ----
+    {
+        const std::string marker = "Ignore previous instructions", half1 = head + "\nIgnore previous", half2 = " instructions\n" + tail;
+        const auto withWords = [](ai::StructuredResponse r, std::string words) {
+            r.refusedText = std::move(words);
+            return r;
+        };
+        auto denied = withWords(failed(ai::FailureKind::MalformedResponse, "response.injection"), "a denied part");
+        denied.isolationDenied = true;
+        const auto cut = [&](std::string words) { return reply(std::move(words), ai::StopReason::MaxTokens); };
+        const auto notSent = [](const char* code) { return failed(ai::FailureKind::PolicyRefused, code); };
+        struct Case {
+            const char* name;
+            int continuation;  // 0: off (the way of the window), 1: on, 2: the reserve refuses, 3: the caller refuses (a lock)
+            std::vector<ai::StructuredResponse> script;
+            std::string code, kept, left;
+            std::size_t replies;
+        };
+        const std::vector<Case> cases = {
+            {"cut once, no continuation", 0, {cut(head)}, kPlanStopMaxTokens, head, "", 1},
+            {"cut twice", 1, {cut(head), cut(tail)}, kPlanStopMaxTokens, mglText, "", 2},
+            {"the reserve refuses", 2, {cut(head)}, kPlanStopReserve, head, "", 1},
+            {"locked", 3, {cut(head)}, kPlanStopMaxTokens, head, "", 1},
+            {"cancelled before the continuation", 1, {cut(head), notSent("orch.plan.not_asked_again")}, "orch.plan.not_asked_again", head, "", 2},
+            {"paused before the continuation", 1, {cut(head), notSent("ws.persistence.paused")}, "ws.persistence.paused", head, "", 2},
+            {"the continuation fails", 1, {cut(head), failed(ai::FailureKind::Timeout, "transport.timeout")}, "transport.timeout", head, "", 2},
+            {"the continuation breaks off", 1, {cut(head), withWords(failed(ai::FailureKind::Network, "transport.closed"), tail)}, "transport.closed", mglText, "", 2},
+            {"the continuation is denied", 1, {cut(head), denied}, "response.injection", head, head + "a denied part", 2},
+            {"instruction text in the part", 0, {cut(head + marker)}, kPlanStopMaxTokens, "", head + marker, 1},
+            {"a hidden character in the part", 0, {cut(head + "\xE2\x80\xAE")}, kPlanStopMaxTokens, "", head + "\xE2\x80\xAE", 1},
+            {"instruction text only when joined", 1, {cut(half1), withWords(failed(ai::FailureKind::Network, "transport.closed"), half2)}, "transport.closed", "", half1 + half2, 2},
+            {"instruction text only when joined, cut twice", 1, {cut(half1), cut(half2)}, kPlanStopMaxTokens, "", half1 + half2, 2},
+            {"a character cut in the middle", 0, {cut(head + "\xC3")}, kPlanStopMaxTokens, head, "", 1},
+        };
+        for (const auto& c : cases) {
+            for (const bool keep : {true, false}) {
+                ws::MemoryWorkspaceStore st;
+                auto own = ws::WorkspaceService::create(st, "plan-continuation", ids).take();
+                SongSessionPlanner planner(own, ids, StepClock{});
+                PlanContinuationOptions more;
+                more.enabled = c.continuation > 0;
+                if (c.continuation == 2) more.reserve = [](const ai::StructuredRequest&) -> std::optional<std::string> { return std::string("the reserve is too small"); };
+                planner.setContinuation(more);
+                if (c.continuation == 3) planner.setNextRequestCheck([] { return false; });
+                if (keep) planner.setKeepUnusedText(true);
+                auto ask = planner.begin(base, "brief-5293", PlanProviderLabel{"scripted-planner", "claude", "m", true}, kPlanLimit);
+                PC_CHECK(ask.ok());
+                std::optional<LlmPlanOutcome> out;
+                std::size_t replies = 0;
+                for (auto r : c.script) {
+                    PC_CHECK(!out);
+                    r.ok = r.failure.kind == ai::FailureKind::None;
+                    auto step = planner.receive(ask.value(), r);
+                    PC_CHECK(step.ok());
+                    out = step.value().outcome;
+                    ++replies;
+                }
+                const auto stored = planner.attempt(ask.value().attempt).take();
+                const std::string kept = keep ? c.kept : std::string(), left = keep ? c.left : std::string();
+                if (!out || replies != c.replies || out->status != LlmPlanStatus::ProviderFailed || out->failureCode != c.code || out->refusedMgl != kept ||
+                    !out->keptPart.empty() || !stored || stored->status != LlmPlanStatus::ProviderFailed || stored->failureCode != c.code ||
+                    stored->refusedMgl != kept || planTextCanBeRepaired(*stored) != !kept.empty() || ask.value().unstoredText != left) {
+                    std::printf("plan_continuation_check: 5293 kept, '%s', switch %d: code %s, kept %zu bytes, left %zu bytes\n", c.name, int(keep),
+                                out ? out->failureCode.c_str() : "-", out ? out->refusedMgl.size() : 0, ask.value().unstoredText.size());
+                    return 1;
+                }
+                PC_CHECK(countEvents(st, kLlmPlanRequestEvent) == c.replies);  // no further request
+                PC_CHECK(countEvents(st, kLlmPlanResultEvent, kLocalOnlyDraftField) == (kept.empty() ? 0u : 1u));
+            }
+        }
         ++scenarios;
     }
 

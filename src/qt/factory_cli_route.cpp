@@ -88,6 +88,9 @@ public:
         privacy.maxTurnChars = std::max<std::size_t>(privacy.maxTurnChars, std::size_t{1} << 20);  // never cut a planned request
         po.privacy = privacy;
         ProviderFactory factory;
+        // MG-1228 T016: each paid cell is recorded before its program starts, in the run folder's provider-calls.jsonl
+        // (<run>/cells/<cell>/attempt-<k> is the attempt folder); a record that cannot be written starts nothing.
+        factory.setCallIdentityLog(std::make_shared<CallIdentityLog>(attemptDir.parent_path().parent_path().parent_path() / "provider-calls.jsonl", kFactoryRunLogPlace));
         auto chain = factory.build(std::move(po));
         if (!chain) {
             o.response.failure = makeFailure(FailureKind::PolicyRefused, chain.error().code, chain.error().message);

@@ -179,6 +179,7 @@ private slots:
     void extraUsageInReplyStopsTheBatch();
     void storedHoldRefusesBeforeTheStart();
     void weeklyOnlyReadingNotReported();
+    void fullReadingAnswersTheCheck();
     void closeBeforeApproveSendsNothing();
     void shellRoutesBatchAndOpensSong();
     void liveCellReadsSending();
@@ -399,6 +400,35 @@ void TestFactoryAsk::weeklyOnlyReadingNotReported() {
     QVERIFY(u["five_hour_percent"].isNull());
     QVERIFY(u["five_hour_reported"].isBool() && !u["five_hour_reported"].asBool(true));
     QCOMPARE(u["weekly_percent"].asDouble(), 10.0);
+}
+
+// MG-4573 (ruling 356): when the reading has only the weekly figure, the batch asks once more for the whole report, which must be from
+// after its last song; the figures of that report are the ones that are kept.
+void TestFactoryAsk::fullReadingAnswersTheCheck() {
+    QTemporaryDir d;
+    auto env = fakeEnv(d.filePath("runs"), 10.0, false);
+    auto asked = std::make_shared<std::vector<std::int64_t>>();
+    env.usageFull = [clock = env.clock, asked](std::int64_t notBefore) -> std::optional<mg::ai::UsageReading> {
+        asked->push_back(notBefore);
+        mg::ai::UsageReading r;
+        r.fiveHourPercent = 7;
+        r.fiveHourReported = true;
+        r.weeklyPercent = 11;
+        r.readAt = clock();
+        r.source = "planted-full";
+        return r;
+    };
+    FactoryAskView v(std::move(env));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
+    QCOMPARE(v.sendsTotal(), 3);
+    QVERIFY(asked->size() >= 3);  // before every song
+    QVERIFY(asked->back() > asked->front());  // not from before the last song's end
+    const Json u = Json::parse(readAll(v.runDir() + "/usage.json")).value();
+    QCOMPARE(u["five_hour_percent"].asDouble(), 7.0);
+    QCOMPARE(u["weekly_percent"].asDouble(), 11.0);
 }
 
 // A planted weekly reading of 100% stops the run before any send (the MG-3662 guard holds in the batch; MG-3907 moved the

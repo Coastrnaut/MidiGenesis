@@ -467,6 +467,13 @@ RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, 
     if (transcript_) audit_.transcriptIncluded = true;
 }
 
+namespace {
+// MG-4612 FR-008: validateRequest's refusal (its two codes, src/ai/provider/provider.cpp) comes before anything is sent.
+bool refusedBeforeSend(const StructuredResponse& r) {
+    return !r.ok && (r.failure.code == "request.invalid" || r.failure.code == "request.unsupported");
+}
+}  // namespace
+
 AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredResponse& r, const PrivacyPolicy& policy) {
     AuditTranscript t;
     t.request = redactedRequestText(req, policy);
@@ -502,6 +509,7 @@ std::string keptAnswerText(const AuditTranscript& t) {
 }
 
 bool exchangeHasText(const StructuredRequest& req, const StructuredResponse& resp) {
+    if (refusedBeforeSend(resp)) return false;  // MG-4612 FR-008: nothing was sent, so nothing is kept (song hook)
     if (!req.system.empty() || !resp.text.empty() || !resp.refusedText.empty() || !resp.toolCalls.empty()) return true;
     for (const auto& t : req.turns)
         if (!t.text.empty() || !t.toolCalls.empty() || !t.toolResults.empty()) return true;
@@ -573,7 +581,8 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
             if (!audit_.pinStop) audit_.pinStop = std::make_shared<PinStop>(PinStopReason::None);
             audit_.pinStop->store(why);
             r.ok = false;
-            r.refusedText = std::exchange(r.text, {});  // MG-4969: paid for, so the caller keeps it as refused
+            r.refusedText = answerForThePerson(r);  // MG-4969, MG-5293: paid for, so the caller keeps it as refused
+            r.text.clear();
             r.toolCalls.clear();
             r.contentBlocks.clear();
             r.failure = pinFailure(why, "this run is pinned to " + sel.pinnedModel + "; the answer " +
@@ -641,7 +650,8 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         rec.failureKind = failureKindName(r.failure.kind);
         rec.failureStatus = r.failure.httpStatus;
     }
-    if (transcript_) rec.transcript = keptTranscript(req, r, policy_);  // MG-4207: the shared builder
+    // MG-4207: the shared builder. MG-4612 FR-008: a request refused before sending keeps no transcript.
+    if (transcript_ && !refusedBeforeSend(r)) rec.transcript = keptTranscript(req, r, policy_);
     audit_.records.push_back(std::move(rec));
     return r;
 }

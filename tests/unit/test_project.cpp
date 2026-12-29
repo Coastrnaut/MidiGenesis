@@ -9,8 +9,13 @@
 #include <iterator>
 #include <string>
 
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "../support/held_file.h"
+#ifdef _WIN32
+#include <winioctl.h>
+#endif
 
 using namespace mg;
 
@@ -22,6 +27,19 @@ Composition sample(int notes) {
     for (int i = 0; i < notes; ++i) t.notes.push_back({c.allocateId(), i * 240, 200, 60 + (i % 12), 90});
     c.tracks.push_back(t);
     return c;
+}
+// Makes the file `size` bytes long; the new space reads as zeros and takes no room on the disk. Without the mark, Windows writes all the
+// zeros (257 MiB here) as soon as something is added behind them, which can take minutes on a busy disk. A disk without such files writes them.
+void growWithEmptySpace(const std::string& path, std::uintmax_t size) {
+#ifdef _WIN32
+    const HANDLE h = CreateFileW(pathFromUtf8(path).c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h != INVALID_HANDLE_VALUE) {
+        DWORD unused = 0;
+        (void)DeviceIoControl(h, FSCTL_SET_SPARSE, nullptr, 0, nullptr, 0, &unused, nullptr);
+        CloseHandle(h);
+    }
+#endif
+    std::filesystem::resize_file(pathFromUtf8(path), size);
 }
 }  // namespace
 
@@ -231,7 +249,7 @@ private slots:
         QTemporaryDir dir;
         RecoveryJournal j(dir.filePath("journal.mgj").toStdString());
         QVERIFY(j.append(sample(2)).ok());
-        std::filesystem::resize_file(j.path(), std::uintmax_t(257) * 1024 * 1024);
+        growWithEmptySpace(j.path(), std::uintmax_t(257) * 1024 * 1024);
         QVERIFY(j.append(sample(3)).ok());
         auto r = j.recoverLatest();
         QVERIFY2(r.ok(), r.ok() ? "" : r.error().code.c_str());
@@ -262,7 +280,7 @@ private slots:
         const auto large = [](const std::string& path, int notes) {
             RecoveryJournal j(path);
             if (!j.append(sample(9)).ok()) return false;
-            std::filesystem::resize_file(path, kRecoveryTrimBytes);
+            growWithEmptySpace(path, kRecoveryTrimBytes);
             const std::string body = toJson(sample(notes)).dump();
             std::ofstream o(path, std::ios::binary | std::ios::app);
             o << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
@@ -294,7 +312,7 @@ private slots:
         // No whole song in a large file: nothing of it is thrown away.
         const std::string damaged = dir.filePath("damaged.mgj").toStdString();
         { std::ofstream o(damaged, std::ios::binary); o << "MGJ1 5 00\nabcde\n"; }
-        std::filesystem::resize_file(damaged, kRecoveryTrimBytes);
+        growWithEmptySpace(damaged, kRecoveryTrimBytes);
         QVERIFY(RecoveryJournal(damaged).append(sample(7)).ok());
         QVERIFY(std::filesystem::file_size(damaged) > kRecoveryTrimBytes);
         QCOMPARE(RecoveryJournal(damaged).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
@@ -322,19 +340,25 @@ private slots:
     }
     // MG-4496 FR-009 (ruling 510, R3): the end of a file above the reading limit that another program holds for a moment is read after
     // the wait, as a save waits (MG-5245). Windows: the hold refuses even reading; Linux and macOS: nothing is in the way.
+    // The reading limit is made small, so the file is small, too: what counts is the wait, not the size. The wait ends when the file is
+    // free, never by its own limit (2.5 s in the product), so a slow machine changes nothing.
     void heldLargeJournalIsWaitedFor() {
         QTemporaryDir dir;
         const std::string path = dir.filePath("journal.mgj").toStdString();
+        Json::Limits small = projectJsonLimits();
+        small.maxBytes = 64 * 1024;
         QVERIFY(RecoveryJournal(path).append(sample(2)).ok());
-        std::filesystem::resize_file(path, std::uintmax_t(257) * 1024 * 1024);
+        std::filesystem::resize_file(path, small.maxBytes + 1);
         {
             const std::string body = toJson(sample(3)).dump();
             std::ofstream o(path, std::ios::binary | std::ios::app);
             o << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
         }
+        const mg::platform::HeldFileWait untilFree(std::chrono::minutes(4));
         mg::test::HeldFile held(path, mg::test::Shares::Nothing, std::chrono::milliseconds(300));
         QVERIFY(held.held());
-        const auto r = RecoveryJournal(path).recoverLatest();
+        const auto r = RecoveryJournal(path, small).recoverLatest();
+        if constexpr (mg::test::kHoldsBlock) QVERIFY(mg::test::HeldFile::Clock::now() >= held.until());  // not read before it was free
         QVERIFY2(r.ok(), r.ok() ? "" : r.error().code.c_str());
         QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(3));
     }
@@ -350,7 +374,7 @@ private slots:
             RecoveryJournal first(path);
             QVERIFY(first.append(sample(9)).ok());
         }
-        std::filesystem::resize_file(path, kRecoveryTrimBytes);  // large enough that the next save would cut
+        growWithEmptySpace(path, kRecoveryTrimBytes);  // large enough that the next save would cut
         {
             const std::string body = toJson(sample(2)).dump();
             std::ofstream o(path, std::ios::binary | std::ios::app);

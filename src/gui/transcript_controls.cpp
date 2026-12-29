@@ -252,7 +252,9 @@ void TranscriptControlsDialog::deleteSelected() {
 
 void TranscriptControlsDialog::deleteAll() {
     if (readOnly_ || table_->rowCount() == 0) return;
-    if (!confirm_(tr("Delete all %1 transcripts? The music, its history, candidates and the audit records are kept.")
+    // gate 12 list, A31 (decision 476): the words approved for the Provider studio's same question
+    if (!confirm_(tr("Delete all %1 stored transcripts? MidiGenesis can't bring them back. The music, its history, candidates and the "
+                     "audit records are kept.")
                       .arg(table_->rowCount()))) {
         setStatus(tr("Nothing was deleted."));
         return;

@@ -162,8 +162,12 @@ struct ToolLoopResult {
     std::optional<AnsweredBy> answeredBy;  // MG-4765: who gave the last answer, when it is a stored one
     int earlierCalls = 0;  // MG-4765: requests of earlier parts of the run for this loop that are not among replayedTurns
     // MG-4708: the paid answer of the last turn when the journal could not record it (failure toolloop.record). It is kept
-    // for this run only, its usage is in `usage`, and it is never sent for again.
+    // for this run only, its usage is in `usage`, and it is never sent for again. MG-5292: also a refused or cut-off answer that has
+    // words (ok is false; its usage isn't added).
     std::optional<StructuredResponse> unrecordedAnswer;
+    // MG-5293: the last reply when the loop ended with it, used or not. Empty when it ended for another reason: the limit of calls or
+    // tokens, a stop or refusal before the next send, a record that failed after a tool, stopAfterTool.
+    UnusedAnswer lastAnswer;
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,

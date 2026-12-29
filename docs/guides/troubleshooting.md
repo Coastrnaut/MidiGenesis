@@ -107,9 +107,9 @@ A folder that isn't synced avoids these holds.
 ## An older version of MidiGenesis doesn't open my song any more
 
 The song was upgraded by a newer version. The studio asks **Upgrade this song?** before it does that; a command that writes to the song or
-makes a backup or an archive of it upgrades without a question and says so in one line. An upgraded song can't be changed back, but a
-copy of the song file from before the upgrade is in the song's folder, in `migration-backups`. Its name begins with both version
-numbers, for example `pre-v11-to-v12-`. MidiGenesis never deletes it.
+makes a backup or an archive of it upgrades without a question and says so in one line. An upgraded song can't be changed back.
+Before the upgrade, a copy of the song file is kept in the song's folder, in `migration-backups`, in a folder of its own. That folder's
+name begins with both version numbers, for example `pre-v11-to-v12-`, and it holds two files. MidiGenesis never deletes it.
 
 To go on in the older version, make a new song from that copy **with the older version**. The new folder must lie outside the song's
 folder. Leave the copy's folder as it is, with both of its files.
@@ -147,11 +147,14 @@ The library may list both songs, because they have the same identity; step 7 of 
 ## Provider call log
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\provider-calls.jsonl`, one line per AI request.
+- Three routes keep a file of the same name of their own: Claude Code in its data folder (`claude-cli`), a song batch in its run
+  folder, and the command-line critic (`studio critique`) in the settings folder, next to `consent-store.json`.
 - Each line holds the model, the sampling settings that were sent and what is known about the server that ran the
   model. It holds no prompt, answer, key or file path, and no server address: only the kind of provider is named.
 - The file can be moved, renamed or copied while the studio is closed. The studio starts a new file on the next request.
 - The line is written before the request is sent. If it cannot be written (full disk, read-only folder), the request
   is not sent and the message names `identity.write_failed`. Free some space or fix the folder and try again.
+  A song batch then stops (`factory.call_log_unwritable`); the songs it had not started stay unstarted.
 - A damaged line does no harm: the other lines stay readable and new ones are added after it.
 
 ## Layout and settings

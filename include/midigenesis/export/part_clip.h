@@ -5,8 +5,10 @@
 // synthesizer (audio::render) playing that part alone at the song's own timing: lead-in silence, the section's length,
 // then the tail. The song is only read. Part of mg_core: no Qt, no network, no audio device. MG-1040 section clips and
 // MG-1427 loop auditions are unchanged.
+#include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -36,10 +38,21 @@ struct PartClip {
 Result<PartClip> makePartClip(const Composition& song, const PartClipRequest& request, const audio::RenderOptions& options = {});
 
 struct PartClipFiles {
-    std::string midi, wav;  // full paths
+    std::string midi, wav;          // full paths
+    std::vector<std::string> left;  // one sentence for each file that an export that was cut off left beside them
+};
+// Test switches only (no product caller): fail as if the disk had refused that step.
+struct PartClipFaults {
+    bool wavWrite = false;     // the sound file cannot be written
+    bool wavReplace = false;   // the sound file cannot take its name after the clip took its own
+    bool midiPutBack = false;  // ... and the earlier clip cannot be put back
+    bool midiLook = false;     // it cannot be seen whether an earlier clip is there
+    std::function<void()> between;  // called after the clip took its name and before the sound file does; a throw is a program that ends there
 };
 // Writes "<safe name>.mid" (the clip, sequence name = clip name) and "<safe name>.wav" (16-bit PCM) into `folder`, which
-// must exist. Errors: export.part_clip.write.
-Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder);
+// must exist. An earlier pair is replaced only when both new files are complete; on a failure it stays, byte for byte. When
+// even putting the earlier clip back fails, the message names the file that holds it. A program that ends between the two names leaves a mixed
+// pair and the earlier clip beside it (NAME.mid.old-part); the next export of this clip names it. Errors: export.part_clip.write.
+Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder, const PartClipFaults& faults = {});
 
 }  // namespace mg::exporter

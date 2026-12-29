@@ -48,7 +48,7 @@ public:
                 bad.stopReason = r.stopReason;
                 bad.stopReasonRaw = r.stopReasonRaw;
                 bad.recordedExchange = r.recordedExchange;
-                bad.refusedText = std::move(r.text);
+                bad.refusedText = answerForThePerson(r);  // MG-5293: the tool calls too
                 bad.isolationDenied = true;  // MG-4612: the record layers keep no part of it
                 return bad;
             }

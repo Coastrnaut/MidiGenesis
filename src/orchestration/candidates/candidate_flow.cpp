@@ -268,6 +268,7 @@ Status CandidateFlow::reload() {
     store_ = edit::CandidateStore{};
     entries_.clear();
     legacy_.clear();
+    discarded_.clear();
     damaged_.clear();
     keptNumbers_.clear();
     edits_.clear();
@@ -359,6 +360,7 @@ Status CandidateFlow::reload() {
             const auto& was = f.parsed.candidate;
             if (was.edit && edit::CandidateStore{}.restore(was.record, f.parsed.base, f.parsed.result, was.extraProtected).ok())
                 edits_[id] = *was.edit;
+            discarded_.push_back(was);  // MG-5284: the answer it names stays held
             continue;
         }
         FlowCandidate c = f.parsed.candidate;

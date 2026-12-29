@@ -16,6 +16,7 @@
 #include <chrono>
 #include <map>
 
+#include "ai_answer_box.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/qt/credentials.h"
@@ -205,6 +206,8 @@ gui::MainWindow& Harness::openStudio(bool withWorkspace) {
 void Harness::closeStudio() {
     if (!mw_) return;
     if (!mw_->findChildren<QNetworkAccessManager*>().isEmpty() && run_) oracle(QStringLiteral("no network object"), false, QStringLiteral("a network object exists at close"));
+    for (auto* box : mw_->findChildren<gui::AiAnswerBox*>())  // MG-5293: a scripted answer that nothing used may go
+        box->setQuestionRunner([](const QString&) { return true; });
     if (mw_->isVisible()) mw_->close();  // a journey may already have closed it (Ctrl+Q)
     settle();
     mw_.reset();

@@ -2,6 +2,7 @@
 #include "midigenesis/ai/api_verb_route.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -466,7 +467,12 @@ std::string projectKey(const std::string& projectId) { return sha256Hex(projectI
 
 std::string limitLockName(const fs::path& folder) {
     std::error_code ec;
-    std::string name = fs::absolute(folder, ec).lexically_normal().generic_string();
+    fs::path full = fs::absolute(folder, ec).lexically_normal();
+    // Short names (D:/LONGNA~1) written in full and links followed, as far as the folder exists: two studios that name one
+    // song folder differently still share one cost limit lock (short-paths audit).
+    std::error_code real;
+    if (const fs::path onDisk = fs::weakly_canonical(full, real); !real && !onDisk.empty()) full = onDisk.lexically_normal();
+    std::string name = pathToGenericUtf8(full);  // UTF-8: a name the code page cannot write is no error
     for (char& c : name)  // RECHECK c 12: one lock for two spellings of one folder, as recordLockName
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     return "mg-claude-api-limit-" + sha256Hex(name).substr(0, 16);
@@ -741,6 +747,10 @@ OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
             }
             continue;
         }
+        // MG-5284 (FR-014, ruling 498): a booked call whose file is stored and that has a kept line leaves the open list as well; its
+        // amount stays booked, and no closing line is written (N6).
+        if (c.group == OpenCallGroup::Booked && j["answers_recorded"].asBool(false) && answers.stored.count(n) == 1 && answers.kept.count(n) == 1)
+            continue;
         // g14 reading P1: the answer came and its file couldn't be written, then the studio stopped before its settlement (held,
         // or no known outcome). Its amount stays listed under MG-4716's rule, and the answer is named as not kept as well, once
         // (the person's `told` line ends that), because the record tells that it came.
@@ -1198,9 +1208,64 @@ void forgetSongTitle(const fs::path& folder, const std::string& projectId) {
 // `api-call-<n>-<k>.txt` (k from 2, when the first name was taken), `<same>.used.txt` once used.
 namespace {
 constexpr const char* kAnswerFolder = "replies";
+// MG-5284 (FR-004): the request's facts on its opening line; codes and numbers only. Empty facts write nothing.
+void writeRequestFacts(Json& open, const RequestFacts& f) {
+    if (f.verb.empty()) return;
+    const auto strings = [](const std::vector<std::string>& v) {
+        Json a = Json::array();
+        for (const auto& s : v) a.push(Json(s));
+        return a;
+    };
+    open["verb"] = f.verb;
+    if (!f.branch.empty()) open["branch"] = f.branch;
+    if (!f.baseRevision.empty()) open["base_revision"] = f.baseRevision;
+    if (f.occurrence) open["occurrence"] = Json(*f.occurrence);
+    if (!f.lanes.empty()) open["lanes"] = strings(f.lanes);
+    if (f.ticks) {
+        Json t = Json::array();
+        t.push(Json(f.ticks->first));
+        t.push(Json(f.ticks->second));
+        open["ticks"] = t;
+    }
+    if (!f.fields.empty()) open["fields"] = strings(f.fields);
+    if (!f.dialect.empty()) open["dialect"] = f.dialect;
+}
+// MG-5284: the facts read back from an opening line; nullopt for a line without them (an older version: "facts unknown").
+std::optional<RequestFacts> readRequestFacts(const Json& open) {
+    if (!open["verb"].isString() || open["verb"].asString().empty()) return std::nullopt;
+    const auto strings = [](const Json& a) {
+        std::vector<std::string> v;
+        if (a.isArray())
+            for (const auto& s : a.asArray()) v.push_back(s.asString());
+        return v;
+    };
+    RequestFacts f;
+    f.verb = open["verb"].asString();
+    f.branch = open["branch"].asString();
+    f.baseRevision = open["base_revision"].asString();
+    if (open["occurrence"].isInt()) f.occurrence = open["occurrence"].asInt();
+    f.lanes = strings(open["lanes"]);
+    if (const Json& t = open["ticks"]; t.isArray() && t.size() == 2 && t.asArray()[0].isInt() && t.asArray()[1].isInt())
+        f.ticks = std::make_pair(t.asArray()[0].asInt(), t.asArray()[1].asInt());
+    f.fields = strings(open["fields"]);
+    f.dialect = open["dialect"].asString();
+    return f;
+}
+// MG-5284 (FR-004, third reading, low point): whether the facts hold everything their verb needs before Apply; a Question and the
+// brief part need none (they are never applied); an unknown verb never has its facts.
+bool factsComplete(const RequestFacts& f) {
+    if (f.verb == "ask" || f.verb == "brief") return true;
+    if (f.branch.empty()) return false;
+    if (f.verb == "create") return !f.dialect.empty();
+    if (f.verb == "section_edit") return !f.baseRevision.empty() && f.occurrence && !f.lanes.empty() && f.ticks;
+    if (f.verb == "global_change") return !f.baseRevision.empty() && !f.fields.empty();
+    return false;
+}
 struct AnswerName {
     std::int64_t call = 0, k = 1;
     bool used = false;
+    bool taken = false;       // MG-5284: `.<ms>.taken.txt`, or a taken name without a readable time (V3)
+    std::int64_t takenAt = -1;  // MG-5284: the take time from the name; -1 when it can't be read
 };
 std::optional<AnswerName> answerName(const std::string& name) {
     const std::string head = "api-call-", tail = ".txt";
@@ -1211,6 +1276,16 @@ std::optional<AnswerName> answerName(const std::string& name) {
     if (mid.size() > 5 && mid.compare(mid.size() - 5, 5, ".used") == 0) {
         a.used = true;
         mid.resize(mid.size() - 5);
+    } else if (mid.size() > 6 && mid.compare(mid.size() - 6, 6, ".taken") == 0) {
+        // MG-5284 (N9, V3): `<answer>.<ms>.taken.txt`; anything else between the name and `.taken.txt` is a taken name whose time
+        // can't be read: still known, so Delete removes it and the money checks see it.
+        a.taken = true;
+        mid.resize(mid.size() - 6);
+        if (const auto dot = mid.find('.'); dot != std::string::npos) {
+            const std::string ms = mid.substr(dot + 1);
+            if (!ms.empty() && ms.size() < 16 && ms.find_first_not_of("0123456789") == std::string::npos) a.takenAt = std::stoll(ms);
+            mid.resize(dot);
+        }
     }
     const auto dash = mid.find('-');
     const std::string n = mid.substr(0, dash), k = dash == std::string::npos ? std::string() : mid.substr(dash + 1);
@@ -1245,6 +1320,159 @@ bool answerFolderUsable(const fs::path& dir) {
     fs::remove(probe, ec);
     return true;
 }
+// MG-5284 (V2): an answer's own name, `api-call-<n>[-k]`.
+std::string stemOf(const AnswerName& a) { return "api-call-" + std::to_string(a.call) + (a.k > 1 ? "-" + std::to_string(a.k) : std::string()); }
+// MG-5284: the taken file of one answer and its name, of exactly that take time when one is given (M1); nullopt when there is none
+// or the folder can't be read.
+std::optional<std::pair<fs::path, AnswerName>> takenFileOf(const fs::path& dir, const std::string& answer, std::optional<std::int64_t> at = std::nullopt) {
+    std::error_code ec;
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        if (const auto a = answerName(pathToUtf8(it->path().filename()));
+            a && a->taken && stemOf(*a) == answer && (!at || a->takenAt == *at) && it->is_regular_file(ec))
+            return std::make_pair(it->path(), *a);
+    return std::nullopt;
+}
+// MG-5284 (FR-015): whether a taken file of `stem` lies in `dir`; true when the folder can't be looked at (a store never takes a name
+// it can't be sure of).
+bool takenThere(const fs::path& dir, const std::string& stem) {
+    std::error_code ec;
+    if (!fs::exists(dir, ec)) return bool(ec);
+    fs::directory_iterator it(dir, ec), end;
+    for (; !ec && it != end; it.increment(ec))
+        if (const auto a = answerName(pathToUtf8(it->path().filename())); a && a->taken && stemOf(*a) == stem) return true;
+    return bool(ec);
+}
+// MG-5284: the unused (and, MG-5284, taken) answers in one key's answers folder. V2: a file gets a request's state and facts only
+// when its text's sha256 equals the sha256 on that request's answer line; otherwise both are unknown.
+std::vector<std::pair<AnswerName, UnusedAnswer>> answersIn(const fs::path& folder, const std::string& key) {
+    std::vector<std::pair<AnswerName, UnusedAnswer>> found;
+    std::error_code ec;
+    const fs::path dir = folder / "projects" / key / kAnswerFolder;
+    struct Line {
+        std::string sha256, state;
+        Json open;  // the request's opening line before it; null when there was none
+    };
+    std::map<std::string, std::vector<Line>> lines;  // call id -> its answer lines, in the record's order
+    if (const auto log = readCalls(folder / "projects" / key / "calls.jsonl"); log.ok()) {
+        std::map<std::string, Json> opens;
+        for (const auto& rec : log.value().records) {
+            const std::string event = rec.json["event"].asString(), id = rec.json["id"].asString();
+            if (event == "open") opens[id] = rec.json;
+            if (event == "answer" && rec.json["state"].isString())
+                lines[id].push_back({rec.json["sha256"].asString(), rec.json["state"].asString(), opens.count(id) ? opens[id] : Json()});
+        }
+    }
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string name = pathToUtf8(it->path().filename());
+        const auto a = answerName(name);
+        if (!a || a->used || !it->is_regular_file(ec)) continue;
+        UnusedAnswer u;
+        u.file = pathToGenericUtf8(it->path());
+        u.callId = "api-call-" + std::to_string(a->call);
+        u.answer = stemOf(*a);
+        u.key = key;
+        u.taken = a->taken;
+        u.takenAt = a->takenAt;
+        std::ifstream in(it->path(), std::ios::binary);
+        if (!in) {
+            u.problem = "it can't be opened";
+        } else {
+            std::stringstream bytes;
+            bytes << in.rdbuf();
+            if (in.bad()) u.problem = "it can't be read";
+            else u.text = bytes.str();
+        }
+        if (u.problem.empty())
+            if (const auto l = lines.find(u.callId); l != lines.end()) {
+                const std::string sha = sha256Hex(u.text);
+                for (auto line = l->second.rbegin(); line != l->second.rend(); ++line)
+                    if (line->sha256 == sha) {
+                        u.state = line->state;
+                        if (auto f = readRequestFacts(line->open)) u.factsKnown = factsComplete(*f), u.facts = std::move(*f);
+                        if (line->open.isObject()) {  // N7: the opening line's model and request sha256 name a candidate kept from it
+                            u.model = line->open["model"].asString();
+                            u.requestSha256 = line->open["request_sha256"].asString();
+                            u.askedAtMs = line->open["at"].asInt();
+                        }
+                        break;
+                    }
+            }
+        u.applicable = u.state == "whole";  // FR-016: without its answer line it can't be told
+        found.emplace_back(*a, std::move(u));
+    }
+    return found;
+}
+std::vector<UnusedAnswer> newestFirst(std::vector<std::pair<AnswerName, UnusedAnswer>> found) {
+    std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
+        return x.first.call != y.first.call ? x.first.call > y.first.call : x.first.k > y.first.k;
+    });
+    std::vector<UnusedAnswer> out;
+    for (auto& f : found) out.push_back(std::move(f.second));
+    return out;
+}
+// MG-5284 (FR-009): `projects/<key>/song-stored`. "being stored in <id>" (Storing) or "stored in <id>" (Stored); None when there is
+// none; Unreadable when it is there but can't be read or says neither (core reading section 2): never taken for "no mark".
+struct SongStoredMark {
+    enum class State { None, Storing, Stored, Unreadable } state = State::None;
+    std::string songId;
+};
+const char* const kSongStored = "song-stored";
+SongStoredMark songStoredMark(const fs::path& folder, const std::string& key) {
+    SongStoredMark m;
+    const fs::path file = folder / "projects" / key / kSongStored;
+    std::error_code ec;
+    if (!fs::exists(file, ec) && !ec) return m;
+    m.state = SongStoredMark::State::Unreadable;  // until it reads as one of the two
+    std::ifstream in(file, std::ios::binary);
+    std::string line;
+    if (ec || !fs::is_regular_file(file, ec) || !in || !std::getline(in, line)) return m;
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    for (const auto& [head, state] : {std::pair<std::string, SongStoredMark::State>{"being stored in ", SongStoredMark::State::Storing},
+                                      std::pair<std::string, SongStoredMark::State>{"stored in ", SongStoredMark::State::Stored}})
+        if (line.rfind(head, 0) == 0 && line.size() > head.size()) {
+            m.state = state;
+            m.songId = line.substr(head.size());
+            return m;
+        }
+    return m;
+}
+// Whether a key's record says that its requests were made without a stored song (ruling 450's `no_stored_song`); false when the
+// record can't be read.
+bool newSongKey(const fs::path& folder, const std::string& key) {
+    const auto log = readCalls(folder / "projects" / key / "calls.jsonl");
+    if (!log.ok()) return false;
+    for (const auto& rec : log.value().records)
+        if (rec.json["event"].asString() == "open" && rec.json["no_stored_song"].asBool(false)) return true;
+    return false;
+}
+Status writeSongStoredMark(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& head,
+                           const std::string& ownTaken) {
+    const bool keyOk = key.size() == 16 && key.find_first_not_of("0123456789abcdef") == std::string::npos;
+    if (!keyOk || songId.empty() || songId.size() > 200 || songId.find_first_of("/\\\r\n:") != std::string::npos)
+        return bad("route.api.mark_refused", "the song-stored mark takes a song id only, never a path");
+    // Core reading section 2, gap 3: a mark that names another song, or that can't be read, is never replaced while the key still has
+    // a taken answer (a window may be storing it into that song). A key whose answers folder can't be looked at counts as having one.
+    if (const SongStoredMark now = songStoredMark(folder, key);
+        now.state == SongStoredMark::State::Unreadable || (now.state != SongStoredMark::State::None && now.songId != songId)) {
+        bool taken = false;
+        std::error_code de;
+        const fs::path dir = folder / "projects" / key / kAnswerFolder;
+        if (fs::exists(dir, de) || de) {
+            fs::directory_iterator it(dir, de), end;
+            for (; !de && it != end && !taken; it.increment(de)) {
+                const std::string name = pathToUtf8(it->path().filename());
+                const bool own = !ownTaken.empty() && name.rfind(ownTaken + ".", 0) == 0;  // finding 5: the caller's own take
+                if (const auto a = answerName(name); a && a->taken && !own) taken = true;
+            }
+            taken = taken || bool(de);
+        }
+        if (taken)
+            return bad("route.api.mark_refused", "the song-stored mark names another song, or can't be read, while one of its answers is taken; it is left as it is");
+    }
+    std::error_code ec;
+    fs::create_directories(folder / "projects" / key, ec);
+    return platform::saveAtomic(folder / "projects" / key / kSongStored, head + songId + "\n");
+}
 }  // namespace
 
 std::optional<Error> ApiVerbRoute::answerPlaceProblem(const std::string& projectId) const {
@@ -1255,32 +1483,7 @@ std::optional<Error> ApiVerbRoute::answerPlaceProblem(const std::string& project
 }
 
 std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::string& projectId) {
-    std::vector<std::pair<AnswerName, UnusedAnswer>> found;
-    std::error_code ec;
-    const fs::path dir = folder / "projects" / projectKey(projectId) / kAnswerFolder;
-    std::map<std::string, std::string> states;  // call id -> state of its answer line (FR-016)
-    if (const auto log = readCalls(folder / "projects" / projectKey(projectId) / "calls.jsonl"); log.ok())
-        for (const auto& rec : log.value().records)
-            if (rec.json["event"].asString() == "answer" && rec.json["state"].isString()) states[rec.json["id"].asString()] = rec.json["state"].asString();
-    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
-        const auto a = answerName(pathToUtf8(it->path().filename()));
-        if (!a || a->used || !it->is_regular_file(ec)) continue;
-        UnusedAnswer u;
-        u.file = pathToGenericUtf8(it->path());
-        u.callId = "api-call-" + std::to_string(a->call);
-        if (const auto st = states.find(u.callId); st != states.end()) u.state = st->second;
-        u.applicable = u.state == "whole";  // FR-016: without an answer line it can't be told
-        std::ifstream in(it->path(), std::ios::binary);
-        if (!in) {
-            u.problem = "it can't be opened";
-        } else {
-            std::stringstream bytes;
-            bytes << in.rdbuf();
-            if (in.bad()) u.problem = "it can't be read";
-            else u.text = bytes.str();
-        }
-        found.emplace_back(*a, std::move(u));
-    }
+    auto found = answersIn(folder, projectKey(projectId));
     std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) {
         // FR-016: whole ones first, then those that can't be told (no answer line), then refused or cut-off texts
         const auto rank = [](const UnusedAnswer& u) { return u.applicable ? 0 : u.state.empty() ? 1 : 2; };
@@ -1292,11 +1495,91 @@ std::vector<UnusedAnswer> unusedAnswers(const fs::path& folder, const std::strin
     return out;
 }
 
+
+// MG-5284 T013 (FR-009, N4): the answers of new songs that were never stored, and of a stored song through its mark.
+std::vector<UnusedAnswer> newSongAnswers(const fs::path& folder) {
+    std::vector<std::pair<AnswerName, UnusedAnswer>> found;
+    const std::string shared = projectKey(kSharedSongKey);  // songs without a workspace: counted only (MG-5231 FR-014)
+    std::error_code ec;
+    for (fs::directory_iterator it(folder / "projects", ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string key = pathToUtf8(it->path().filename());
+        if (key == shared || !it->is_directory(ec)) continue;
+        const SongStoredMark mark = songStoredMark(folder, key);
+        if (mark.state == SongStoredMark::State::Stored || !newSongKey(folder, key)) continue;
+        for (auto& f : answersIn(folder, key)) {
+            f.second.newSong = true;
+            if (mark.state == SongStoredMark::State::Unreadable) {  // a song may hold it: shown, never applied, with the reason
+                f.second.markUnreadable = true;
+                f.second.applicable = false;
+            }
+            if (mark.state == SongStoredMark::State::Storing) f.second.storingIn = mark.songId;
+            found.push_back(std::move(f));
+        }
+    }
+    return newestFirst(std::move(found));
+}
+UnreadAnswers newSongAnswersUnread(const fs::path& folder) {
+    UnreadAnswers out;
+    out.folder = pathToUtf8(fs::path(folder / "projects").make_preferred());
+    const std::string shared = projectKey(kSharedSongKey);
+    std::error_code ec;
+    for (fs::directory_iterator it(folder / "projects", ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string key = pathToUtf8(it->path().filename());
+        if (key == shared || !it->is_directory(ec)) continue;
+        if (songStoredMark(folder, key).state == SongStoredMark::State::Stored) continue;
+        const auto log = readCalls(folder / "projects" / key / "calls.jsonl");
+        std::error_code fe;
+        const bool missing = !fs::exists(folder / "projects" / key / "calls.jsonl", fe) || fe;
+        const bool unread = missing || !log.ok() || !log.value().damaged.empty() || !log.value().newer.empty();
+        if (!unread || newSongKey(folder, key)) continue;  // a readable new song's record: its answers are in newSongAnswers
+        std::error_code de;
+        for (fs::directory_iterator a(folder / "projects" / key / kAnswerFolder, de), aend; !de && a != aend; a.increment(de))
+            if (const auto n = answerName(pathToUtf8(a->path().filename())); n && !n->used) ++out.count;
+    }
+    return out;
+}
+std::vector<UnusedAnswer> storedSongAnswers(const fs::path& folder, const std::string& songId) {
+    std::vector<std::pair<AnswerName, UnusedAnswer>> found;
+    if (songId.empty()) return {};
+    std::error_code ec;
+    for (fs::directory_iterator it(folder / "projects", ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string key = pathToUtf8(it->path().filename());
+        if (!it->is_directory(ec)) continue;
+        if (const SongStoredMark mark = songStoredMark(folder, key); mark.state != SongStoredMark::State::Stored || mark.songId != songId) continue;
+        for (auto& f : answersIn(folder, key)) found.push_back(std::move(f));
+    }
+    return newestFirst(std::move(found));
+}
+namespace {
+std::atomic<void (*)()>& afterTakeHook() {
+    static std::atomic<void (*)()> hook{nullptr};
+    return hook;
+}
+std::atomic<void (*)()>& beforeMarkHook() {
+    static std::atomic<void (*)()> hook{nullptr};
+    return hook;
+}
+void beforeMarkForTest() {
+    if (const auto hook = beforeMarkHook().load()) hook();
+}
+}  // namespace
+void setAfterTakeForTest(void (*hook)()) { afterTakeHook() = hook; }
+void setBeforeMarkForTest(void (*hook)()) { beforeMarkHook() = hook; }
+
+Status markSongStoring(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken) {
+    return writeSongStoredMark(folder, key, songId, "being stored in ", ownTaken);
+}
+Status markSongStored(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken) {
+    beforeMarkForTest();
+    return writeSongStoredMark(folder, key, songId, "stored in ", ownTaken);
+}
+
 bool markAnswerUsed(const std::string& file) {
+    beforeMarkForTest();
     if (file.empty()) return false;
     const fs::path p = pathFromUtf8(file);
     const auto a = answerName(pathToUtf8(p.filename()));
-    if (!a || a->used || pathToUtf8(p.parent_path().filename()) != kAnswerFolder) return false;
+    if (!a || a->used || a->taken || pathToUtf8(p.parent_path().filename()) != kAnswerFolder) return false;  // a taken one: settleTaken
     const std::string name = pathToUtf8(p.filename());
     const fs::path used = p.parent_path() / pathFromUtf8(name.substr(0, name.size() - 4) + ".used.txt");
     std::error_code ec;
@@ -1483,10 +1766,10 @@ std::optional<std::int64_t> utcSeconds(const std::string& t) {
 
 void failNextMarkThreadStartForTest() { MarkHolder::failNextStart() = true; }
 
-void markStudioRunning(const fs::path& folder) {
+bool markStudioRunning(const fs::path& folder) {
     const std::string name = limitLockName(folder);
     std::lock_guard<std::mutex> g(runningMutex());
-    if (runningHere().count(name)) return;
+    if (runningHere().count(name)) return true;
     RunningMark mark;
     std::random_device rd;
     std::string seed = std::to_string(nowMs());
@@ -1494,10 +1777,10 @@ void markStudioRunning(const fs::path& folder) {
     mark.token = sha256Hex(seed).substr(0, 24);
     mark.startMs = nowMs();
     // MG-5306: held by the holding thread, so the mark lasts as long as the process, whatever thread made this send.
-    if (!MarkHolder::take(runningLockName(folder, mark.token))) return;  // left unmarked; tried again at the next send
+    if (!MarkHolder::take(runningLockName(folder, mark.token))) return false;  // left unmarked; tried again at the next send
     std::error_code ec;
     fs::create_directories(folder / kRunningFolder, ec);
-    if (!platform::saveAtomic(folder / kRunningFolder / (std::to_string(mark.startMs) + "-" + mark.token + ".run"), "").ok()) return;
+    if (!platform::saveAtomic(folder / kRunningFolder / (std::to_string(mark.startMs) + "-" + mark.token + ".run"), "").ok()) return false;
     // MG-5306: a send writes anyway, so here the run files of studios that have ended are removed; a stray name, a running
     // studio's file and a file that can't be removed stay.
     for (fs::directory_iterator it(folder / kRunningFolder, ec), end; !ec && it != end; it.increment(ec)) {
@@ -1510,6 +1793,119 @@ void markStudioRunning(const fs::path& folder) {
         }
     }
     runningHere().emplace(name, std::move(mark));
+    return true;
+}
+
+// MG-5284 T012 (FR-001, FR-009, FR-010, N1, N2, N9, V1 to V4): taking an answer for use, settling it and giving it back. One answer
+// is named by its key and its own name `api-call-<n>[-k]` (V2). None of them sends, books, settles a cost or writes a record line.
+namespace {
+std::atomic<bool>& failTakeRename() {
+    static std::atomic<bool> fail{false};
+    return fail;
+}
+// The answer's own name, checked: `api-call-<n>[-k]` and nothing else; nullopt for anything else.
+std::optional<AnswerName> ownName(const std::string& answer) {
+    const auto a = answerName(answer + ".txt");
+    if (!a || a->used || a->taken || stemOf(*a) != answer) return std::nullopt;
+    return a;
+}
+fs::path answersDir(const fs::path& folder, const std::string& key) { return folder / "projects" / key / kAnswerFolder; }
+}  // namespace
+
+void failNextTakeRenameForTest() { failTakeRename() = true; }
+namespace {
+std::atomic<std::int64_t>& takeClock() {
+    static std::atomic<std::int64_t> clock{0};
+    return clock;
+}
+}  // namespace
+void setTakeClockForTest(std::int64_t ms) { takeClock() = ms; }
+
+TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std::string& answer, std::int64_t* takenAt) {
+    if (key.empty() || !ownName(answer)) return TakeResult::NotUnused;
+    // N1: a studio that takes an answer counts as running from before the take, also when it never sends.
+    if (!markStudioRunning(folder)) return TakeResult::NotMarked;
+    std::int64_t markedAt = 0;
+    {
+        std::lock_guard<std::mutex> g(runningMutex());
+        if (const auto it = runningHere().find(limitLockName(folder)); it != runningHere().end()) markedAt = it->second.startMs;
+    }
+    const fs::path dir = answersDir(folder, key), unused = dir / pathFromUtf8(answer + ".txt");
+    std::error_code ec;
+    if (!fs::is_regular_file(unused, ec)) return TakeResult::NotUnused;  // another window has it, or there is none
+    // N9: the take time is in the name, the later of now and this studio's mark, so a clock set back does no harm. M1: and later than
+    // any earlier take of this answer by this process, so a late give-back of an earlier take never meets a later one.
+    static std::mutex lastMutex;
+    static std::map<std::string, std::int64_t> lastTake;
+    std::lock_guard<std::mutex> lastGuard(lastMutex);
+    const std::string answerPath = pathToUtf8(unused);
+    const std::int64_t clock = takeClock();
+    std::int64_t at = std::max(clock != 0 ? clock : nowMs(), markedAt);
+    if (const auto l = lastTake.find(answerPath); l != lastTake.end()) at = std::max(at, l->second + 1);
+    fs::path taken = dir / pathFromUtf8(answer + "." + std::to_string(at) + ".taken.txt");
+    while (fs::exists(taken, ec) && !ec) taken = dir / pathFromUtf8(answer + "." + std::to_string(++at) + ".taken.txt");
+    if (failTakeRename().exchange(false)) return TakeResult::NotRenamed;
+    fs::rename(unused, taken, ec);
+    if (!ec) {
+        lastTake[answerPath] = at;
+        if (takenAt) *takenAt = at;
+        if (const auto hook = afterTakeHook().load()) hook();  // T030: a test program's real stop after the take
+        return TakeResult::Taken;
+    }
+    std::error_code look;
+    return fs::exists(unused, look) || look ? TakeResult::NotRenamed : TakeResult::NotUnused;  // gone: another window took it
+}
+
+bool settleTaken(const fs::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt) {
+    beforeMarkForTest();
+    if (key.empty() || !ownName(answer)) return false;
+    const fs::path dir = answersDir(folder, key), used = dir / pathFromUtf8(answer + ".used.txt");
+    const auto taken = takenFileOf(dir, answer, takenAt);  // M1: only that take's file
+    std::error_code ec;
+    if (!taken || fs::exists(used, ec) || ec) return false;
+    fs::rename(taken->first, used, ec);
+    return !ec;
+}
+
+bool giveBackTaken(const fs::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt) {
+    if (key.empty() || !ownName(answer)) return false;
+    const fs::path dir = answersDir(folder, key), unused = dir / pathFromUtf8(answer + ".txt");
+    const auto taken = takenFileOf(dir, answer, takenAt);  // M1: only that take's file
+    std::error_code ec;
+    if (!taken || fs::exists(unused, ec) || ec) return false;
+    fs::rename(taken->first, unused, ec);
+    return !ec;
+}
+
+bool giveBackFoundTaken(const fs::path& folder, const std::string& key, const std::string& answer) {
+    if (key.empty() || !ownName(answer)) return false;
+    const fs::path dir = answersDir(folder, key), unused = dir / pathFromUtf8(answer + ".txt");
+    // First the file: the take time from its name (N9: without one it stays taken).
+    const auto taken = takenFileOf(dir, answer);
+    if (!taken || taken->second.takenAt < 0) return false;
+    // A song with a folder is guarded by its lock (MG-5231); a new song's answer, or one whose record can't be read, by the rule of
+    // ruling 508: every studio running at the take time, this one included (V1), has ended.
+    // M2: a song with a folder only when at least one opening line can be read, none says `no_stored_song`, and no line is damaged
+    // or from a newer version; a missing, empty or damaged record counts as a new song's.
+    const auto log = readCalls(folder / "projects" / key / "calls.jsonl");
+    bool songWithFolder = log.ok() && log.value().damaged.empty() && log.value().newer.empty(), anyOpen = false;
+    if (songWithFolder)
+        for (const auto& rec : log.value().records)
+            if (rec.json["event"].asString() == "open") {
+                anyOpen = true;
+                if (rec.json["no_stored_song"].asBool(false)) songWithFolder = false;
+            }
+    songWithFolder = songWithFolder && anyOpen;
+    if (!songWithFolder) {
+        std::vector<fs::path> ended;  // read only: nothing is removed here
+        const auto earliest = earliestRunningStart(folder, ended);
+        if (!earliest || *earliest <= taken->second.takenAt) return false;
+    }
+    // Then exactly the file that was looked at.
+    std::error_code ec;
+    if (fs::exists(unused, ec) || ec) return false;
+    fs::rename(taken->first, unused, ec);
+    return !ec;
 }
 
 std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::string& projectId, bool windowWrites, std::chrono::milliseconds lockWait) {
@@ -1575,7 +1971,7 @@ void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, 
     fs::path file;
     for (int k = 1; k < 1000; ++k) {  // a file that is there is never replaced (FR-002)
         const std::string stem = id + (k == 1 ? std::string() : "-" + std::to_string(k));
-        if (!fs::exists(dir / (stem + ".txt"), ec) && !fs::exists(dir / (stem + ".used.txt"), ec) && !ec) {
+        if (!fs::exists(dir / (stem + ".txt"), ec) && !fs::exists(dir / (stem + ".used.txt"), ec) && !ec && !takenThere(dir, stem)) {
             file = dir / (stem + ".txt");
             break;
         }
@@ -1748,14 +2144,23 @@ bool ApiVerbRoute::retired() const {
 }
 
 SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored,
-                               std::function<Status()> lastCheck) {
-    return sendImpl(projectId, text, content, nullptr, songStored, std::move(lastCheck));
+                               std::function<Status()> lastCheck, const RequestFacts& facts) {
+    return sendImpl(projectId, text, content, nullptr, songStored, std::move(lastCheck), &facts);
 }
 
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                                  const std::string& text, const SongContent& content) {
     const Resend r{callId, resendKey};
-    return sendImpl(projectId, text, content, &r, true, {});
+    // MG-5284 (third reading, low point): the resend carries the facts of the first opening line of the call it resends, so its
+    // answer can be applied as well; none there, none here.
+    std::optional<RequestFacts> facts;
+    if (const auto log = readCalls(projectDir(projectId) / "calls.jsonl"); log.ok())
+        for (const auto& rec : log.value().records)
+            if (rec.json["event"].asString() == "open" && rec.json["id"].asString() == callId) {
+                facts = readRequestFacts(rec.json);
+                break;
+            }
+    return sendImpl(projectId, text, content, &r, true, {}, facts ? &*facts : nullptr);
 }
 
 namespace {
@@ -1846,7 +2251,7 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
 }  // namespace
 
 SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
-                                   bool songStored, std::function<Status()> lastCheck) {
+                                   bool songStored, std::function<Status()> lastCheck, const RequestFacts* facts) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -1983,6 +2388,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
     if (!songStored) open["no_stored_song"] = true;  // ruling 450: listed at every opening of any song until settled
+    if (facts) writeRequestFacts(open, *facts);      // MG-5284 (FR-004)
     // MG-5240: never before the last decision about this record (decisionTime), or the call would count as one that it started with.
     open["at"] = Json(std::max(recordTime(o_), decidedAbout(own).at));
     if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one

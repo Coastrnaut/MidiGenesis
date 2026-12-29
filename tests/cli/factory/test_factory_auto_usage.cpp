@@ -318,7 +318,8 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
     // ---- AC-6 (owner decision 322): weekly-only reports ----
     {
         const QString r = d + "/run6";
-        // one job, so that the number of readings is exact (MG-5223)
+        // one job (MG-5223). MG-4573 (ruling 356): without a five-hour figure one full report more is asked for before and after a song,
+        // so each song has at most three readings.
         Out o = run(ws, prepared(r, d + "/pool.json") << "--jobs" << "1", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly.txt"});
         bool all = o.code == 0 && o.out.contains("run done");
         for (int c = 1; c <= 3; ++c) {
@@ -330,8 +331,10 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                   !after.value("five_hour_reported").toBool(true);
         }
         const auto lines = logLines(r);
-        check(all && lines.size() == 6 && lines[0].value("five_hour_percent").isNull() && !lines[0].value("five_hour_reported").toBool(true),
-              "AC-6: a weekly-only report is valid; the run continues and records the five-hour figure as not reported");
+        bool weeklyOnly = lines.size() >= 6 && lines.size() <= 9;
+        for (const auto& l : lines) weeklyOnly = weeklyOnly && l.value("five_hour_percent").isNull() && !l.value("five_hour_reported").toBool(true);
+        check(all && weeklyOnly, "AC-6: a weekly-only report is valid; the run continues and records the five-hour figure as not reported (records " +
+                                     std::string(all ? "right" : "wrong") + ", " + std::to_string(lines.size()) + " readings, exit " + std::to_string(o.code) + ")");
 
         const QString s100 = d + "/run6-100";
         Out stop = run(ws, prepared(s100, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly100.txt"});
@@ -473,8 +476,9 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                QString::number(pb) + ")").toStdString());
     }
 
-    // ---- MG-3929 AC-6/AC-7: a reply's rate-limit event settles the receipt and is the shared reading: no usage read
-    // around each send; a status other than allowed stops the run before its next send ----
+    // ---- MG-3929 AC-6/AC-7: a reply's rate-limit event is the shared reading; a status other than allowed stops the run before
+    // its next send. MG-4573 (ruling 356, 2026-12-25) changes AC-6: the event has no five-hour figure, so one full usage report
+    // follows each song (and, when the shared reading is still that event, one before the next), never more than two per song ----
     {
         const QByteArray base = read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
         const auto streamWith = [&](const char* util, const char* status, const char* extra = "") {
@@ -494,23 +498,26 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(o.code == 0 && o.out.contains("run done"), "MG-3929 AC-6: three cells sent");
         int usageReads = 0;
         for (const QByteArray& l : read(d + "/count6.txt").split('\n')) usageReads += l.contains("/usage") ? 1 : 0;
-        check(usageReads == 1, "MG-3929 AC-6: one usage read for three sends (got " + std::to_string(usageReads) + ")");
+        check(usageReads >= 4 && usageReads <= 6, "MG-3929 AC-6 under ruling 356: one usage read before the first send and one full report after each "
+                                                  "of three, at most one more before each later send (got " + std::to_string(usageReads) + ")");
         for (int c = 1; c <= 3; ++c) {
             const QJsonObject b = record(r, c, 1).value("budget").toObject();
-            if (!b.value("settled").toBool(false) || b.value("usage_after_source").toString() != "claude stream rate_limit_event")
+            if (!b.value("settled").toBool(false) || b.value("usage_after").toObject().value("five_hour_percent").isNull())
                 std::printf("cell %d budget: %s\nstream has event: %d\nusage log: %s\n", c,
                             QJsonDocument(b).toJson(QJsonDocument::Compact).constData(),
                             int(read(QStringLiteral("%1/cells/00%2/attempt-1/stream.jsonl").arg(r).arg(c)).contains("rate_limit_event")),
                             read(r + "/usage-log.jsonl").constData());
-            check(b.value("settled").toBool(false) && b.value("usage_after_source").toString() == "claude stream rate_limit_event" &&
-                      b.value("usage_after").toObject().value("weekly_percent").toDouble() > 46.9 &&
-                      b.value("usage_after").toObject().value("five_hour_percent").isNull(),
-                  "MG-3929 AC-6: cell " + std::to_string(c) + " settled by the reply's weekly figure (five-hour not reported)");
+            check(b.value("settled").toBool(false) && b.value("usage_after").toObject().value("weekly_percent").toDouble() > 46.9 &&
+                      !b.value("usage_after").toObject().value("five_hour_percent").isNull(),
+                  "MG-3929 AC-6 under ruling 356: cell " + std::to_string(c) + " settled with the full report's five-hour figure and the "
+                  "reply's weekly figure (the larger)");
         }
         const QJsonObject b2 = record(r, 2, 1).value("budget").toObject();
-        check(b2.value("usage_source").toString().startsWith("shared-") && b2.value("usage_shared").toBool(false) &&
-                  !b2.value("source_documented").toBool(true),
-              "MG-3929 AC-6: the next send is gated by the shared reading, named in the record");
+        const QString src2 = b2.value("usage_source").toString();
+        check((src2 == "reader" || (src2.startsWith("shared-") && b2.value("usage_shared").toBool(false))) && !b2.value("source_documented").toBool(true) &&
+                  !b2.value("usage_before").toObject().value("five_hour_percent").isNull(),
+              "MG-3929 AC-6 under ruling 356: the next send is gated by a reading with a five-hour figure (shared or the runner's own), named in "
+              "the record (got " + src2.toStdString() + ")");
 
         const QString s = d + "/runStop";
         QDir().mkpath(d + "/share7");

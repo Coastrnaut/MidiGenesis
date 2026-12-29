@@ -177,8 +177,26 @@ mg::ai::TokenUsage usageOf(const QJsonObject& root) {
 }
 }  // namespace
 
+// MG-5293 FR-007a: the words of a message that isn't used, as far as they can be read: its text, then its tool calls. Private
+// reasoning is left out.
+static std::string wordsOf(const QJsonArray& content) {
+    std::string out;
+    for (const auto& v : content)
+        if (v.toObject()["type"].toString() == "text") out += v.toObject()["text"].toString().toStdString();
+    for (const auto& v : content) {
+        const auto b = v.toObject();
+        if (b["type"].toString() != "tool_use") continue;
+        std::string input = b["input"].toString().toStdString();  // an input that is no object is a text at most
+        if (b["input"].isObject())
+            if (const auto read = objectToJson(b["input"].toObject())) input = read.value().dump();
+        mg::ai::addToolCallWords(out, b["name"].toString().toStdString(), input);
+    }
+    return out;
+}
+
 mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     mg::ai::StructuredResponse out;
+    std::string words;
     auto malformed = [&](const std::string& m) {
         out.ok = false;
         out.text.clear();
@@ -186,6 +204,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
         out.contentBlocks.clear();
         out.usage.reported = false;  // MG-5240: its counts stay: the higher of them and the worst case is booked
         out.failure = makeFailure(FailureKind::MalformedResponse, "response.malformed", m, 200);
+        out.refusedText = words;
         return out;
     };
     QJsonParseError pe;
@@ -195,6 +214,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     out.usage = usageOf(root);
     out.model = root["model"].toString().toStdString();  // MG-5239 FR-030: before the checks; a refused answer costs its model's price too
     if (root["type"].toString() != "message" || !root["content"].isArray()) return malformed("response is not a message with content");
+    words = wordsOf(root["content"].toArray());
     std::string text;
     std::vector<Json> blocks;  // MG-1214: thinking, redacted_thinking, text and tool_use blocks in order
     bool thinking = false;
@@ -230,6 +250,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
         out.toolCalls.clear();
         out.contentBlocks.clear();
         out.ok = false;
+        out.refusedText = words;
         out.failure = makeFailure(FailureKind::Refusal, "claude.refusal",
                                   cat.isEmpty() ? std::string("the model declined the request") : "the model declined the request (category: " + clip(cat, 64) + ")");
         return out;
@@ -424,6 +445,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         // used or stored by itself. An error status is not an answer.
         if (!cfg_.stream && !res.body.isEmpty() && (res.status == 0 || (res.status >= 200 && res.status < 300))) {
             r.refusedText = std::string(res.body.constData(), static_cast<std::size_t>(res.body.size()));
+            r.refusedRaw = true;
             r.failure.message += res.tooLarge ? "; the answer is shown as far as it was read (" + std::to_string(res.body.size()) +
                                                     " bytes); the rest was not read, and it is not complete"
                                               : "; the answer is shown as far as it came, and it is not complete";
@@ -444,6 +466,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     // and marked as not complete, never used.
     if (!cfg_.stream && !out.ok && out.text.empty() && out.refusedText.empty() && out.failure.code == "response.malformed" && !res.body.isEmpty()) {
         out.refusedText = std::string(res.body.constData(), static_cast<std::size_t>(res.body.size()));
+        out.refusedRaw = true;
         out.failure.message += "; the answer is shown as it came, and it could not be read";
     }
     if (cfg_.stream && !accumulator.complete()) out.usage.reported = false;  // MG-176: partial stream usage is not final

@@ -576,6 +576,12 @@ add_test(NAME cli.factory_cells
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_cells"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_cells.cmake")
 set_tests_properties(cli.factory_cells PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_cells: OK" TIMEOUT 300)
+# MG-1373 amendment 002: a rerun names a stored reply first (specs/1373-*).
+add_test(NAME cli.factory_rerun_stored
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_rerun_stored"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_rerun_stored.cmake")
+set_tests_properties(cli.factory_rerun_stored PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_rerun_stored: OK" TIMEOUT 300)
 # MG-1333: the end check of a finished factory block (specs/1333-*).
 add_test(NAME cli.factory_endcheck
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -3132,8 +3138,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_held_files COMMAND mg_qt_tests factory_held_files)
     set_tests_properties(cli.factory_held_files PROPERTIES PASS_REGULAR_EXPRESSION "factory_held_files: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-4573 cli.factory_usage_headroom: `factory run --auto-usage` starts no song the usage left cannot finish (the largest
-    # settled use of one song so far); the pause, the weekly stop, the wait for the reset and the 85% NOT case. Synthetic only.
+    # MG-4573 cli.factory_usage_headroom: `factory run --auto-usage` starts no song the five-hour usage left cannot finish (the
+    # largest share of one song so far); the pause, weekly 97% sent, the wait for an own song, the wait for the reset, the whole
+    # limit, the 85% NOT case and the shared weekly-only reply (ruling 356). Synthetic only.
     mg_test_program(mg_qt_tests factory_usage_headroom cli/factory/test_factory_usage_headroom.cpp)
     target_link_libraries(factory_usage_headroom PRIVATE Qt6::Core)
     target_compile_definitions(factory_usage_headroom PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"

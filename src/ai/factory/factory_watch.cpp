@@ -299,6 +299,34 @@ std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, 
     return std::string();
 }
 
+fs::path storedReply(const fs::path& runDir, int cell) {
+    const int k = lastStartedAttempt(runDir, cell);
+    if (k == 0) return {};
+    const fs::path dir = attemptDir(runDir, cell, k);
+    const auto r = loadJson(dir / "record.json");
+    if (!r || (*r)["state"].asString() != "sending") return {};
+    if (const auto v = loadJson(dir / "recovery.json"); v || fs::exists(dir / "recovery.json")) {
+        if (!v || (*v)["code"].asString() != "factory.recovered_from_disk") return {};
+        const auto bytes = platform::readLimited(dir / "reply.txt", std::size_t{64} << 20);
+        if (!bytes.ok() || sha256Hex(bytes.value()) != (*v)["reply_sha256"].asString()) return {};
+    } else if (!replyReceiptMismatch(runDir, cell, k, *r).empty()) {
+        return {};
+    }
+    return dir / "reply.txt";
+}
+
+std::string storedAnswerHint(const fs::path& attemptDir) {
+    std::error_code ec;
+    const fs::path dir = fs::absolute(attemptDir, ec);
+    if (ec || fs::exists(dir / "recovery.json", ec)) return {};  // a kept answer is read as it is
+    const auto r = loadJson(dir / "record.json");
+    if (!r) return {};
+    const int cell = static_cast<int>((*r)["cell"].asInt());
+    const fs::path stored = cell > 0 ? storedReply(dir.parent_path().parent_path().parent_path(), cell) : fs::path();
+    if (stored.empty() || stored.parent_path().filename() != dir.filename()) return {};  // without one, that rerun sends and pays
+    return ". `factory rerun --cell " + std::to_string(cell) + "` first looks for a stored answer and sends nothing if there is one";
+}
+
 std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
     std::vector<int> marked;
     auto cells = cellStates(runDir);

@@ -1,6 +1,7 @@
 // MG-3589 studio AI verbs panel.
 #include "ai_verb_panel.h"
 
+#include <QCloseEvent>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDir>
@@ -238,12 +239,21 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(answerLabel_, &QLabel::linkActivated, this, [this](const QString& l) { openBarLink(l); });
     connect(answerBox_, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
     connect(answerBox_, &AiAnswerBox::kept, this, [this](const std::string& call, const std::string& way) {
-        if (answeredBy_) answeredBy_->answerKept(call, way);  // MG-4803
+        // MG-5284 (plan item 10): a brought-back answer's kept line goes to the record of its own key; no transport sent it now.
+        if (!answerKey_.empty()) {  // N10: read-only writes nothing; finding 8a: nor does a file that doesn't match its line
+            if (!song_->readOnly() && !keptLinesOff_) (void)ai::apiroute::recordAnswer(keptFolder_, answerKey_, call, way);
+        } else if (answeredBy_) {
+            answeredBy_->answerKept(call, way);  // MG-4803
+        }
     });
+    connect(answerBox_, &AiAnswerBox::putAsideAsked, this, [this] { cancelResult(); });  // MG-5284 (FR-006): as Cancel of the result
+    answerBox_->setReadOnly(song_->readOnly());
     connect(preview_, &AiVerbPreview::applyRequested, this, [this] { (void)applyResult(); });
     connect(preview_, &AiVerbPreview::cancelRequested, this, [this] { cancelResult(); });
     connect(verbBox_, &QComboBox::currentIndexChanged, this, [this] {
-        resetRun();
+        // MG-5284 (reader's M3): while an earlier answer that can be applied is offered, a change of kind leaves the offer, its
+        // Apply and its line as they are; Prepare lets it go as before
+        if (!brought_) resetRun();
         updateHeader();
     });
     refreshSong();
@@ -301,6 +311,7 @@ AiVerbPanel::~AiVerbPanel() {
         watcher_->waitForFinished();
     }
     answersLetGo();
+    releaseClaim();  // MG-5284 (T027)
 }
 
 namespace {
@@ -316,6 +327,11 @@ bool claimKeptAnswer(const QString& file) {
     return true;
 }
 void releaseKeptAnswerClaims() { keptAnswerClaims().clear(); }
+void releaseKeptAnswerClaim(const QString& file) { keptAnswerClaims().removeAll(file); }
+
+void AiVerbPanel::releaseClaim() {
+    if (!claimed_.isEmpty()) releaseKeptAnswerClaim(std::exchange(claimed_, QString()));
+}
 
 QString AiVerbPanel::usedElsewhereText() { return tr("This answer was used already in another studio window. Nothing was changed."); }
 
@@ -331,14 +347,271 @@ void AiVerbPanel::showKeptAnswer(const QString& text, const QString& file, const
 bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     const QString file = QString::fromStdString(a.file);
     if (!a.problem.empty() || !claimKeptAnswer(file)) return false;
+    releaseClaim();  // the answer shown before is let go
+    claimed_ = file;
     const QString callId = QString::fromStdString(a.callId);
+    brought_.reset();
     showKeptAnswer(QString::fromStdString(a.text), file, callId);
-    if (a.state.empty())  // FR-016: no answer line, so whether it came whole can't be told; showing it marks nothing
+    answerKey_ = a.key;  // MG-5284 (M5): what is recorded about it goes to its own record
+    keptFolder_ = answerRouteFolder(file);
+    keptLinesOff_ = a.state.empty();  // finding 8a: its text isn't the one an answer line names, so no line is written for it
+    if (a.state.empty()) {  // FR-016: no answer line, so whether it came whole can't be told; showing it marks nothing
         setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back; whether it came whole can't be told. You can show or copy it. Nothing was sent.").arg(callId));
-    else if (!a.applicable) {  // a refused or cut-off text can never be applied: shown once, then marked seen (not read-only)
+        return true;
+    }
+    if (!a.applicable) {  // a refused or cut-off text can never be applied: shown once, then marked seen (not read-only)
         setStatus(tr("An earlier answer from the Claude API (%1) is incomplete or was refused. It is shown once; you can show or copy it now. Nothing was sent.").arg(callId));
         if (!song_->readOnly()) answerBox_->markSeen();
+        return true;
     }
+    answerBox_->setReadOnly(song_->readOnly());
+    if (a.factsKnown && v::verbFromName(a.facts.verb) == v::Verb::Ask) {  // ruling 487, row 12: shown this once, then marked
+        if (song_->readOnly()) return true;                                // N10: shown; nothing marked or written
+        setStatus(tr("An earlier answer from the Claude API to your question (%1) is back. It is shown this once; copy or save it if you want to keep it.").arg(callId));
+        answerBox_->markTold();
+        return true;
+    }
+    // MG-5284 (FR-003, T017): only checked and shown at the opening; nothing is kept, taken, written or sent until the person's Apply.
+    KeptLook k = lookAtKept(a);
+    if (song_->readOnly()) {
+        setStatus(a.taken ? tr("Another studio window may be using this answer. It is only shown here; nothing was changed.")
+                          : tr("This song is open read-only, so the answer can't be applied here."));
+        return true;
+    }
+    if (k.rank != 0) {
+        if (!k.status.isEmpty()) setStatus(k.status);
+        return true;
+    }
+    brought_ = a;
+    callRecordId_ = a.callId;
+    request_ = std::move(k.request);
+    base_ = std::move(k.base);
+    check_ = std::move(k.check);
+    candidate_.reset();
+    preparedToken_ = headToken();
+    preview_->show(*check_, k.note);
+    setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back. You can review and apply it. Nothing was sent.").arg(callId));
+    updateHeader();
+    return true;
+}
+
+// MG-5284 (T016): the request of a brought-back answer, rebuilt from the recorded facts and the song at the base revision. No sentence
+// is stored, so a fixed text stands in for it; it names no part and asks nothing, and the rebuilt request is never sent or named.
+const char* const kBroughtBackSentence = "(an earlier answer brought back)";
+
+AiVerbPanel::KeptLook AiVerbPanel::lookAtKept(const ai::apiroute::UnusedAnswer& a) const {
+    KeptLook k;
+    const QString callId = q(a.callId);
+    if (a.state.empty() || !a.applicable) return k;  // FR-016: MG-5231's words
+    if (a.taken) {  // T021: still taken after the opening's resolve: another window has it, or it can't be given back yet
+        k.rank = 2;
+        k.status = tr("Another studio window may be using this answer. It is only shown here; nothing was changed.");
+        return k;
+    }
+    const auto cantApply = [&](const std::string& reason) {
+        std::string plain = reason;
+        while (!plain.empty() && (plain.back() == '.' || plain.back() == ' ')) plain.pop_back();
+        k.rank = 2;
+        k.status = tr("An earlier answer from the Claude API (%1) is back, but it can't be applied: %2. You can show, copy, save or delete it.").arg(callId, q(plain));
+        return k;
+    };
+    if (!a.factsKnown) {
+        k.rank = 1;
+        k.status = tr("An earlier answer from the Claude API (%1) that you didn't use is back. The studio didn't record what it was asked for, so it can't be "
+                      "applied. You can show, copy, save or delete it. Nothing was sent.").arg(callId);
+        return k;
+    }
+    if (a.markUnreadable) {  // core reading section 2: never read as "no mark"
+        k.rank = 2;
+        k.status = tr("The studio can't tell whether this answer is already in a song, so it can't be applied. You can show, copy, save or delete it. "
+                      "Nothing was changed.");
+        return k;
+    }
+    const auto verb = v::verbFromName(a.facts.verb);
+    // a question, the brief part's answer, a new song's Section edit or Global change: only shown (N3)
+    if (!verb || *verb == v::Verb::Ask || (a.newSong && *verb != v::Verb::Create)) return k;
+    auto head = song_->snapshot(branch_);
+    if (!head.ok()) return cantApply("the song could not be read");
+    // N3: a new song's Create was made on the branch of a song that was only in memory; its branch isn't compared
+    const bool newSongsCreate = *verb == v::Verb::Create && a.key != ai::apiroute::projectKey(song_->info().id.str());
+    if (!newSongsCreate && a.facts.branch != head.value().branch.id.str()) {
+        k.rank = 2;
+        std::string name;
+        if (auto all = song_->branches(); all.ok())
+            for (const auto& b : all.value())
+                if (b.id.str() == a.facts.branch) name = b.name;
+        k.status = name.empty() ? tr("This answer was made for a branch that this song no longer has, so it can't be applied. You can show, copy, save or delete it.")
+                                : tr("This answer was made for another branch of the song (%1), so it can't be applied here. You can show, copy, save or delete it.").arg(q(name));
+        return k;
+    }
+    v::VerbInput in;
+    in.verb = *verb;
+    in.sentence = kBroughtBackSentence;
+    in.privateMarks = song_->privateMarksSource();
+    std::optional<Composition> open;
+    if (*verb == v::Verb::Create) {
+        open = head.value().envelope.score;
+        in.replaces = &*open;
+    } else {
+        if (a.facts.baseRevision != head.value().revision.id.str()) {
+            k.rank = 2;
+            k.status = tr("The song changed since this answer, so it can't be applied. You can show, copy, save or delete it.");
+            return k;
+        }
+        auto at = song_->snapshotAt(a.facts.baseRevision);
+        if (!at.ok()) return cantApply("the song could not be read at the version the answer was made for");
+        k.base = at.value().envelope.score;
+        in.song = &*k.base;
+        in.baseRevision = a.facts.baseRevision;
+        in.baseToken = head.value().token.str();
+        if (*verb == v::Verb::SectionEdit) {
+            in.scope.occurrenceId = "s" + std::to_string(*a.facts.occurrence);
+            in.scope.lanes = a.facts.lanes;
+            in.scope.begin = a.facts.ticks->first;
+            in.scope.end = a.facts.ticks->second + 1;  // the first and last tick of [begin, end)
+        } else {
+            for (const auto& f : a.facts.fields)
+                if (const auto field = v::fieldFromName(f)) in.scope.permittedFields.push_back(*field);
+        }
+    }
+    auto built = v::buildVerbRequest(in);
+    if (!built.ok()) return cantApply(built.error().message);
+    if (!built.value().request) return cantApply("it can't be checked against the song now");
+    k.request = *built.value().request;
+    const chart::Dialect dialect = chart::dialectFromName(a.facts.dialect).value_or(createDialect_);
+    auto checked = v::checkVerbReply(*k.request, k.base ? &*k.base : nullptr, a.text, dialect);
+    if (!checked.ok()) return cantApply(checked.error().message);
+    if (!checked.value().canApply())
+        return cantApply(checked.value().diagnostics.empty() ? std::string("it isn't a song the studio can read") : checked.value().diagnostics.front());
+    k.check = std::move(checked).take();
+    // The coordinator's ruling (T016): the stand-in sentence is never shown; the note below says that the request wasn't checked.
+    auto& notChecked = k.check->notChecked;
+    notChecked.erase(std::remove_if(notChecked.begin(), notChecked.end(),
+                                    [](const std::string& c) { return c.find(kBroughtBackSentence) != std::string::npos; }),
+                     notChecked.end());
+    k.rank = 0;
+    // FR-003: kind, place and time, never the text now in the box; N7: what needs the sentence wasn't checked.
+    QString place;
+    if (*verb == v::Verb::SectionEdit && k.base) {
+        const auto i = static_cast<std::size_t>(*a.facts.occurrence);
+        if (i >= 1 && i <= k.base->sections.size()) place += QStringLiteral(", ") + q(k.base->sections[i - 1].label);
+        QStringList lanes;
+        for (const auto& l : a.facts.lanes) lanes << q(l).toLower();
+        if (!lanes.isEmpty()) place += QStringLiteral(", ") + lanes.join(QStringLiteral(", "));
+    } else if (*verb == v::Verb::GlobalChange) {
+        QStringList fields;
+        for (const auto& f : a.facts.fields) fields << q(f);
+        if (!fields.isEmpty()) place += QStringLiteral(", ") + fields.join(tr(" and "));
+    }
+    const QString kind = *verb == v::Verb::Create ? tr("Create") : *verb == v::Verb::SectionEdit ? tr("Section edit") : tr("Global change");
+    const QString asked = a.askedAtMs > 0 ? QDateTime::fromMSecsSinceEpoch(a.askedAtMs).toString(QStringLiteral("d MMMM HH:mm")) : tr("at a time not recorded");
+    k.note = tr("%1%2, asked %3.").arg(kind, place, asked) + QLatin1Char(' ') +
+             tr("Not checked: whether it does what you asked for. Your request isn't stored with this answer.");
+    return k;
+}
+
+bool answerHeldInSong(ws::WorkspaceService& song, const ai::apiroute::UnusedAnswer& a, chart::Dialect createDialect) {
+    if (!a.requestSha256.empty())
+        if (auto branches = song.branches(); branches.ok())
+            for (const auto& b : branches.value()) {
+                auto flow = orch::CandidateFlow::open(song, b.id.str());
+                if (!flow.ok()) continue;
+                const auto names = [&a](const orch::FlowCandidate& c) {  // V2: the call number alone can come again
+                    const auto& p = c.record.details.parameters;
+                    const auto call = p.find("call_record"), sha = p.find("request_sha256");
+                    return call != p.end() && sha != p.end() && call->second == a.callId && sha->second == a.requestSha256;
+                };
+                for (const auto& c : flow.value().list())
+                    if (names(c)) return true;
+                for (const auto& c : flow.value().discarded())
+                    if (names(c)) return true;
+            }
+    if (!a.factsKnown || a.facts.verb != "create") return false;
+    v::VerbInput in;
+    in.verb = v::Verb::Create;
+    in.sentence = kBroughtBackSentence;
+    in.privateMarks = song.privateMarksSource();
+    auto built = v::buildVerbRequest(in);
+    if (!built.ok() || !built.value().request) return false;
+    auto checked = v::checkVerbReply(*built.value().request, nullptr, a.text, chart::dialectFromName(a.facts.dialect).value_or(createDialect));
+    if (!checked.ok() || checked.value().resultChart.empty()) return false;
+    // N3: a new song's Create (another record key) is looked for on the main branch of the song that it became
+    const std::string branch = a.key == ai::apiroute::projectKey(song.info().id.str()) ? a.facts.branch : std::string("main");
+    auto history = song.history(branch, 1000);  // the newest 1000 versions of that branch
+    if (!history.ok()) return false;
+    for (const auto& h : history.value()) {
+        auto at = song.snapshotAt(h.record.id.str());
+        if (!at.ok()) continue;
+        auto source = ws::chartproj::chartSourceOf(at.value().envelope.score);
+        if (source.ok() && source.value() == checked.value().resultChart) return true;
+    }
+    return false;
+}
+
+std::vector<ai::apiroute::UnusedAnswer> resolveKeptAnswers(ws::WorkspaceService& song, std::vector<ai::apiroute::UnusedAnswer> answers,
+                                                           chart::Dialect createDialect) {
+    namespace ar = ai::apiroute;
+    std::vector<ar::UnusedAnswer> rest;
+    const bool writes = !song.readOnly();
+    for (auto& a : answers) {
+        if (!a.problem.empty() || a.newSong) {  // a new song's answer is the New song window's (T024)
+            rest.push_back(std::move(a));
+            continue;
+        }
+        const std::filesystem::path folder = answerRouteFolder(QString::fromStdString(a.file));
+        if (answerHeldInSong(song, a, createDialect)) {
+            if (!writes) continue;  // read-only: nothing renamed, nothing written; it isn't offered
+            const bool marked = a.taken ? ar::settleTaken(folder, a.key, a.answer, a.takenAt) : ar::markAnswerUsed(a.file);
+            if (marked) (void)ar::recordAnswer(folder, a.key, a.callId, ar::kInSong);
+            continue;
+        }
+        if (a.taken && writes && ar::giveBackFoundTaken(folder, a.key, a.answer)) {
+            a.file = QString::fromStdWString((folder / "projects" / a.key / "replies" / (a.answer + ".txt")).generic_wstring()).toUtf8().toStdString();
+            a.taken = false;
+            a.takenAt = -1;
+        }
+        rest.push_back(std::move(a));
+    }
+    return rest;
+}
+
+std::string AiVerbPanel::broughtBackLabel() const { return brought_ ? "Answer " + brought_->callId + " brought back" : std::string(); }
+
+bool AiVerbPanel::keepBroughtBack() {
+    if (!brought_ || !check_ || !request_ || !base_) return false;
+    const auto& req = *request_;
+    const auto& c = *check_;
+    if (!flow_) {
+        auto f = orch::CandidateFlow::open(*song_, branch_);
+        if (!f.ok()) {
+            setStatus(tr("The result could not be kept (%1): %2. The song is unchanged.").arg(q(f.error().code), q(f.error().message)));
+            return false;
+        }
+        flow_.emplace(std::move(f).take());
+    }
+    edit::CandidateDetails d;
+    d.tool = std::string("ai.verb.") + v::verbName(req.verb);
+    d.parameters["provider"] = "Claude API";  // not the connection of now: the model below is the one the request named
+    d.parameters["model_served"] = brought_->model.empty() ? std::string("not recorded") : brought_->model;
+    d.parameters["call_record"] = brought_->callId;            // N7: the opening line's call and request sha256,
+    d.parameters["request_sha256"] = brought_->requestSha256;  // never the rebuilt request's
+    d.parameters["base_revision"] = brought_->facts.baseRevision;
+    const auto proposal = c.proposal(req, *base_);
+    if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer; N1 for a song in memory
+        const QString why = answerBox_->takeRefusal().isEmpty() ? usedElsewhereText() : answerBox_->takeRefusal();
+        preview_->show(c, why, false);
+        setStatus(why);
+        return false;
+    }
+    auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, broughtBackLabel());
+    if (!kept.ok()) {
+        answerBox_->giveBackUse();
+        record("refused", kept.error().code);
+        setStatus(tr("The result could not be kept (%1): %2. The song is unchanged.").arg(q(kept.error().code), q(kept.error().message)));
+        return false;
+    }
+    candidate_ = kept.value();
+    answerBox_->setKeptInSong(true);
     return true;
 }
 
@@ -347,11 +620,21 @@ void AiVerbPanel::offerKeptAnswer() {
     const auto t = transport_ ? transport_ : currentVerbTransport();
     if (!t) return;
     keptOffered_ = true;
-    for (const auto& a : t->keptAnswers(song_->info().id.str()))  // applicable ones first (FR-016)
-        if (a.problem.empty()) {
-            (void)showKeptAnswer(a);
-            return;
-        }
+    // MG-5284 (FR-007): after the check, the first that can be applied (newest first); then whole ones whose facts are unknown; then
+    // the ones that can't be applied, with the reason; then the rest. Only the first is put into the panel.
+    (void)offerAnswers(resolveKeptAnswers(*song_, t->keptAnswers(song_->info().id.str()), createDialect_));  // T021: resolved first
+}
+
+bool AiVerbPanel::offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& all) {
+    const ai::apiroute::UnusedAnswer* best = nullptr;
+    int bestRank = 4;
+    for (const auto& a : all) {
+        if (!a.problem.empty()) continue;
+        const int rank = lookAtKept(a).rank;
+        if (rank < bestRank) best = &a, bestRank = rank;
+        if (rank == 0) break;
+    }
+    return best && showKeptAnswer(*best);
 }
 
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
@@ -383,7 +666,7 @@ void AiVerbPanel::setSelection(const v::VerbScope& scope) {
     }
     filling_ = false;
     selection_ = scope;
-    resetRun();
+    if (!brought_) resetRun();  // MG-5284 (reader's M3): the same for a change of the selection
     updateHeader();
 }
 
@@ -447,6 +730,9 @@ void AiVerbPanel::resetRun() {
     candidate_.reset();
     notKept_ = false;
     callRecordId_.clear();
+    // reader's finding 8b: answerKey_ stays with the answer in the box (cleared by a new answer), so Put aside, Save and Delete still
+    // write their line to its record after a change of the kind or the selection
+    brought_.reset();
     preparedToken_.clear();
     links_.clear();
     if (outbound_) outbound_->clear();
@@ -498,6 +784,12 @@ bool AiVerbPanel::mayLoseReply() {
 
 void AiVerbPanel::answersLetGo() {
     for (AiAnswerBox* box : findChildren<AiAnswerBox*>()) box->letGo();
+    releaseClaim();  // MG-5284 (T027): the window closes now, so its answer may be offered by the next panel
+}
+
+void AiVerbPanel::closeEvent(QCloseEvent* event) {
+    releaseClaim();  // MG-5284 (T027): its deletion may wait in the event queue; a panel made meanwhile offers the answer
+    QWidget::closeEvent(event);
 }
 
 bool AiVerbPanel::paidRequestRuns() const { return (busy() && transport_ && !transport_->isMock()) || proofE_->paidSend(); }
@@ -774,6 +1066,8 @@ bool AiVerbPanel::confirmSend() {
         };
     awaitingReply_ = true;
     copyNotice_->sending();
+    if (auto head = song_->snapshot(branch_); head.ok())
+        req.branch = head.value().branch.id.str();  // MG-5284 (FR-004): the branch id, recorded on the opening line
     if (song_) {
         t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
         t->setSongStored(songStored_);                      // ruling 450
@@ -817,13 +1111,17 @@ void AiVerbPanel::cancel() {
 }
 
 void AiVerbPanel::record(std::string kind, std::string code, std::string version) {
-    v::VerbOutcome o{std::move(kind), std::move(code), std::move(version), callRecordId_};
+    v::VerbOutcome o{std::move(kind), std::move(code), std::move(version), callRecordId_, answerKey_};  // MG-5284: to the answer's record
     outcomes_.push_back(o);
     if (transport_) transport_->recordOutcome(o);
 }
 
 void AiVerbPanel::reply(const VerbSendResult& r) {
     callRecordId_ = r.callRecordId;
+    if (!r.reply.empty()) releaseClaim();  // T027: a new answer takes the place of a brought-back one
+    answerKey_.clear();  // a fresh answer: its record is the one it was sent for
+    keptLinesOff_ = false;
+    brought_.reset();
     cliVersion_ = r.cliVersion;
     repeatsNote_ = q(r.repeatsNote);  // MG-4369: shown with every status line of this result
     // MG-4260: the answer as it came, before any check. Nothing is stored here. It takes the place of an earlier one.
@@ -959,9 +1257,10 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         d.parameters["request_sha256"] = req.textSha256;
         d.parameters["base_revision"] = req.baseRevision;
         const auto proposal = c.proposal(req, *base_);
-        if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer
-            preview_->show(c, usedElsewhereText(), false);
-            return setStatus(usedElsewhereText());
+        if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer; N1 for a song in memory
+            const QString why = answerBox_->takeRefusal().isEmpty() ? usedElsewhereText() : answerBox_->takeRefusal();
+            preview_->show(c, why, false);
+            return setStatus(why);
         }
         auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, input_.sentence.substr(0, 200));
         if (!kept.ok()) {
@@ -1052,12 +1351,22 @@ bool AiVerbPanel::applyResult() {
         announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         return false;
     }
+    // MG-5284 (FR-002, T021): another window may have put this brought-back answer into the song while it was shown here.
+    if (brought_ && answerHeldInSong(*song_, *brought_, createDialect_)) {
+        setStatus(tr("This answer is in the song already. Nothing was changed."));
+        announce(this, AlertLevel::Assertive, statusText());
+        return false;
+    }
     const auto& req = *request_;
     std::string version;
     if (req.verb == v::Verb::Create) {
         if (headToken() != preparedToken_) {  // FR-011 (MG-3592): the open song changed after the preview
             record("refused", "candidate.stale");
-            notUsed(tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
+            // reader's last look: for a brought-back answer "prepare again" would mean paying again; it comes back at the next opening
+            // the New song window has no song to open again, so there the words name the window (reader, after the three conditions)
+            notUsed(brought_ ? (songInMemory_ ? tr("The song changed after the preview, so nothing was written. Open this window again to get this answer back.")
+                                              : tr("The song changed after the preview, so nothing was written. Open the song again to get this answer back."))
+                             : tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
             announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             check_.reset();  // one outcome per call: the result cannot be applied any more
             request_.reset();
@@ -1065,9 +1374,12 @@ bool AiVerbPanel::applyResult() {
             return false;
         }
         // MG-4146: the person approves the model's new song; the backend's model is named as its author.
-        const ws::ProviderRef model{"ai_verb.create", ws::modelLabel(transport_ ? transport_->label().toStdString() : std::string())};
+        // MG-5284 (FR-003): a brought-back answer names the model of its request's opening line, or "not recorded".
+        const std::string author = brought_ ? (brought_->model.empty() ? std::string("not recorded") : brought_->model)
+                                            : (transport_ ? transport_->label().toStdString() : std::string());
+        const ws::ProviderRef model{"ai_verb.create", ws::modelLabel(author)};
         if (!answerBox_->takeForUse()) {  // MG-5231 FR-017: another window used this stored answer; nothing changes
-            setStatus(usedElsewhereText());
+            setStatus(answerBox_->takeRefusal().isEmpty() ? usedElsewhereText() : answerBox_->takeRefusal());
             announce(this, AlertLevel::Assertive, statusText());
             return false;
         }
@@ -1089,8 +1401,21 @@ bool AiVerbPanel::applyResult() {
         emit createApplied();
         emit resultApplied(q(input_.sentence), true);
     } else {
+        if (brought_ && !candidate_ && headToken() != preparedToken_) {  // reader's finding 7, row 14: compared before anything is kept
+            const QString why = tr("The song changed since this answer, so it can't be applied. You can show, copy, save or delete it.");
+            preview_->showRefused(why);
+            check_.reset();
+            request_.reset();
+            brought_.reset();
+            answerBox_->setUnused();
+            setStatus(why);
+            announce(this, AlertLevel::Assertive, statusText());
+            updateHeader();
+            return false;
+        }
+        if (brought_ && !candidate_ && !keepBroughtBack()) return false;  // MG-5284 (T017): one press keeps it, then applies it
         if (!flow_ || !candidate_) return false;
-        const std::string label = std::string("AI ") + v::verbName(req.verb) + ": " + input_.sentence.substr(0, 60);
+        const std::string label = std::string("AI ") + v::verbName(req.verb) + ": " + (brought_ ? broughtBackLabel() : input_.sentence.substr(0, 60));
         auto r = flow_->apply(*candidate_, ws::Actor::user(), label);
         if (!r.ok()) {
             record("refused", r.error().code);
@@ -1113,6 +1438,7 @@ bool AiVerbPanel::applyResult() {
     setStatus(tr("Applied as version %1. Undo is in the candidate list.").arg(q(version)));
     check_.reset();
     request_.reset();
+    brought_.reset();
     preview_->clear();
     if (notStored_.isEmpty()) {
         answerBox_->clear();
@@ -1128,19 +1454,28 @@ bool AiVerbPanel::applyResult() {
 void AiVerbPanel::cancelResult() {
     if (busy()) return;
     if (!check_ && !answerBox_->hasAnswer()) return;
-    if (!answerBox_->mayDrop(AiAnswerBox::Leave::Cancel)) {  // MG-4260
-        setStatus(tr("Nothing was discarded: the answer is still here."));
-        return;
+    bool putAside = false;
+    if (song_->readOnly() && !answerBox_->routeFile().isEmpty()) {
+        answerBox_->dropQuietly();  // N10: a read-only window marks and writes nothing; the answer is offered again
+    } else if (answerBox_->putAside()) {
+        putAside = true;  // MG-5284 (FR-006, S7): a stored answer of the Claude API is put aside without a question; the box said where
+    } else {
+        if (!answerBox_->mayDrop(AiAnswerBox::Leave::Cancel)) {  // MG-4260
+            setStatus(tr("Nothing was discarded: the answer is still here."));
+            return;
+        }
+        answerBox_->clear();
     }
-    answerBox_->clear();
     if (check_ && flow_ && candidate_) (void)flow_->discard(*candidate_);
-    if (check_ && check_->canApply() && !notKept_) record("cancelled", {});  // an unreadable or unkept reply was recorded as refused
+    if (check_ && check_->canApply() && !notKept_ && !song_->readOnly()) record("cancelled", {});  // an unreadable or unkept reply was recorded as refused
     check_.reset();
     request_.reset();
     candidate_.reset();
     notKept_ = false;
+    brought_.reset();
+    releaseClaim();  // T027: let go
     preview_->clear();
-    setStatus(tr("Result discarded. The song is unchanged."));
+    if (!putAside) setStatus(tr("Result discarded. The song is unchanged."));
     updateHeader();
 }
 

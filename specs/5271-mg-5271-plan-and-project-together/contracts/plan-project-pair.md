@@ -22,4 +22,4 @@ error channel, as `note: [<code>] ...`:
 | `mgl.pair.kept` | patch, fill | a file was changed since; the project of that save is kept under the name given |
 | `mgl.pair.unfinished` | revision, dry runs | this is about the finished state |
 | `mgl.pair.changed` | revision, dry runs | a file was changed since; nothing is written |
-| `mgl.pair.damaged` | all | the note is damaged and isn't used |
+| `mgl.pair.damaged` | all | the note is damaged and isn't used; the next `mgl patch` or `mgl fill` that saves the project replaces it (a save in the studio doesn't) |

@@ -339,13 +339,25 @@ private slots:
     }
 
     void theQuestionNamesNotesAndTrack() {  // FR-002
-        Studio s;
-        s.take();
-        s.go(kProjectFile);
-        QCOMPARE(s.person.asked.size(), 1);
-        const QString said = s.person.asked[0];
-        QVERIFY2(said.contains("3 recorded note") && said.contains("Piano") && said.contains("open another song") && !said.contains("close the studio"), qPrintable(said));
-        QVERIFY2(s.status().contains("Nothing was opened: a recording waits"), qPrintable(s.status()));
+        {
+            Studio s;
+            s.take();
+            s.go(kProjectFile);
+            QCOMPARE(s.person.asked.size(), 1);
+            const QString said = s.person.asked[0];
+            QVERIFY2(said.contains("3 recorded notes for the track Piano are only in this window") && said.contains("open another song") && !said.contains("close the studio"), qPrintable(said));
+            QVERIFY2(s.status().contains("Nothing was opened: a recording waits"), qPrintable(s.status()));
+        }
+        Studio one;  // decision 476: one note has a sentence of its own
+        one.arm(0);
+        one.press("actionRecord");
+        one.note(60, 0, 400);
+        QCoreApplication::processEvents();
+        one.press("actionRecord");
+        one.go(kProjectFile);
+        QCOMPARE(one.person.asked.size(), 1);
+        QVERIFY2(one.person.asked[0].contains("1 recorded note for the track Piano is only in this window. If you open another song now without keeping it, it is lost."),
+                 qPrintable(one.person.asked[0]));
     }
 
     void goBackOpensNothing_data() {
@@ -743,7 +755,9 @@ private slots:
 
         // A second one is refused before anything starts, so it can't take the place of the first.
         QCOMPARE(s.compose("Second song"), -1);
-        QVERIFY2(s.status().contains("Not composed") && s.status().contains("recording"), qPrintable(s.status()));
+        QVERIFY2(s.status().contains(running ? "Not composed: a composed song waits already, and a recording is running. Stop the recording first, then keep or discard it."
+                                             : "Not composed: a composed song waits already, and a recording waits for your decision. Keep or discard the recording first."),
+                 qPrintable(s.status()));
         QCOMPARE(s.w->keptSongJob(), std::optional<int>(job));
 
         // The button asks about the recording.

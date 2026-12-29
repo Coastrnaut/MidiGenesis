@@ -74,9 +74,14 @@ struct Rig {
     std::mutex m;
     std::string planSha;
 
-    Rig(const fs::path& root, const std::string& name, int n) : run(root / name) {
+    Rig(const fs::path& root, const std::string& name, int n, double pointsPerSong = 0) : run(root / name) {
         writeFile(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"x"}})");
-        arm = parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}}), root).value();
+        Json planned(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}});
+        if (pointsPerSong > 0) {  // MG-4573
+            planned["pause_limit"] = Json(95);
+            planned["usage_points_per_song"] = Json(pointsPerSong);
+        }
+        arm = parseArm(planned, root).value();
         for (int i = 1; i <= n; ++i) cells.push_back(Cell{i, "Song " + std::to_string(i), "a funk song number " + std::to_string(i), 2700 + i});
         answer = [](int) {
             SendOutcome o;
@@ -689,6 +694,41 @@ void countedWhenAllEnded(const fs::path& root) {
               stored.find("7 were sent before") != std::string::npos,
           "the song that did not leave isn't counted: " + (res.ok() ? res.value().message : res.error().message) + "\n" + stored);
 }
+
+// ---- MG-4573 amendment 001, item 4: a song that waits for one of the run's own songs sees a STOP or PAUSE file at once, not when that
+// song has ended. The file is taken away again before song 1 ends, so only a look during the wait can have seen it.
+void ownWaitSeesTheFiles(const fs::path& root) {
+    for (const std::string mark : {"STOP", "PAUSE"}) {
+        Rig r(root, "own_wait_" + mark, 2, 4);
+        r.figures = [&](int) -> std::optional<UsageReading> { return r.reading(50, 88); };  // 88 + 4 fits under 95, 88 + 4 x 2 does not
+        std::atomic<bool> waits{false};
+        r.onPrint = [&](const std::string& line) {
+            if (line.find("waits for one of them to end") == std::string::npos) return;
+            if (!waits) writeFile(r.run / mark, "x");
+            waits = true;
+        };
+        const auto plain = r.answer;
+        r.answer = [&](int cell) {
+            if (cell == 1) {
+                for (int i = 0; i < 1500 && !waits; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                std::this_thread::sleep_for(std::chrono::milliseconds(3000));
+                std::error_code ec;
+                fs::remove(r.run / mark, ec);
+            }
+            return plain(cell);
+        };
+        const auto res = r.wait([](RunOptions& o) {
+            o.waitForReset = false;
+            o.jobs = 2;
+            o.quietPollMs = 5;
+        });
+        const std::string state = mark == "STOP" ? "stopped" : "paused", code = mark == "STOP" ? "factory.stop_file" : "factory.pause_file";
+        check(waits, mark + ": the second song waited for the first");
+        check(res.ok() && res.value().state == state && res.value().code == code && r.sent == std::vector<int>({1}),
+              mark + " file while a song waits for an own song: " + (res.ok() ? res.value().state + " " + res.value().code : res.error().message) + ", " +
+                  std::to_string(r.sent.size()) + " sent");
+    }
+}
 }  // namespace
 
 MG_TEST_MAIN(factory_reset_wait_check) {
@@ -699,6 +739,7 @@ MG_TEST_MAIN(factory_reset_wait_check) {
     approvals(root);
     endings(root);
     countedWhenAllEnded(root);
+    ownWaitSeesTheFiles(root);
     std::error_code ec;
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_reset_wait_check: OK\n");

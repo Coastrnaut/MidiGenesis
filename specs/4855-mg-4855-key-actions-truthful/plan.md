@@ -69,6 +69,11 @@ remembers which permission it wrote and when. The undoing takes back that one on
 that it had replaced. After a failed save it first looks whether the permission is there at all; a damaged store gives no permission.
 Where a saved permission for the same thing already counts (`savedGrantCounts`), also below one for this session, nothing is written, so nothing saved can be lost.
 
+**The key**: an attempt keeps a check value of its key (`makeKeyMark`, from MG-4683), not the key. `rollback` reads the entry first and changes it only while it has that
+check value; it writes the earlier key also when nothing is there after a storing that was reported as failed.
+
+**A removal**: `removeKey` asks the store before the delete and after it, a value that can't be read included.
+
 **After**: `rollback` checks the withdrawal, the settings file and the key. For the key it asks the store when the write or delete reports a failure, because a store can
 report a failure and still have done it. The result lists everything that isn't as before.
 

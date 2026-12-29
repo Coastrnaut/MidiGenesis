@@ -1594,7 +1594,7 @@ void TestAiSongFlow::repairWaitsWhileSavingFails() {
         if (stored)
             QVERIFY2(said.contains("Edit > Retry save") && said.contains("then try again. The repair request was not sent. "), qPrintable(said));
         else
-            QVERIFY2(said.startsWith("The answer could not be stored"), qPrintable(said));
+            QVERIFY2(said.startsWith("The outcome of the request could not be stored in the song: "), qPrintable(said));  // MG-5292: the song has the text
         auto waits = std::make_shared<NeverLeft>();
         p.mock = waits;
         const auto end = qScopeGuard([&] { waits->gone = true; });

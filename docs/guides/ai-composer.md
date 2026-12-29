@@ -218,7 +218,7 @@ In a song session of a workspace project:
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. Some text is kept without them: in the song the words of your
-briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code and of the Claude API in the tab **AI verbs**. The
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of refused and unfinished plans, and in your application data folder every answer of Claude Code and of the Claude API in the tab **AI verbs**. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
@@ -240,8 +240,26 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
   still asks about an answer that is only in this window. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
   open song. A line above **Send** says so in every case and names the song.
+- If the song can't store an answer of a composer session or a plan of Compose with AI, that tab shows the answer, or
+  lists the changes made from it. The studio writes a shown answer to no file; only a transcript, if you switched
+  transcripts on, may hold a copy with private data removed. Otherwise it is only in the window until you save it. The
+  next request to a model in that tab and closing the studio ask first. If the program crashes or the power fails, the
+  answer is lost, also when you paid for it.
+- An answer of a role that couldn't be used is shown in the Session tab, with the role's name. The studio itself writes
+  it to no file; but the song's record of a run that can be resumed can hold it, and a transcript, if you switched
+  transcripts on, a copy with private data removed. The next session or resume with a model and closing the studio ask
+  before it goes.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
 - An answer that was not used can be hidden, copied, and deleted together with its file.
+- **An earlier answer comes back (Claude API).** When you open the song again, the AI panel offers an answer you didn't use,
+  one that still fits first. The studio checks it against the song first. If it still fits, you can review it and press **Apply**,
+  as if it had just come. If the song changed, the panel says so and you can only show, copy, save or delete it. An answer that is
+  already in the song isn't offered. Nothing is sent again. An answer to a question is shown this once.
+- **Put an answer aside.** **Cancel result**, or **Put aside** in the answer area, puts a stored answer aside without asking:
+  it isn't offered again, and the panel says which file still holds it. A new **Send**, closing the window or closing the
+  studio doesn't put it aside; it is offered again next time.
+- **A new song you didn't save.** When the Claude API is the chosen AI, the next **New song with AI** window offers its answer, says how
+  many there are and names their folder. Once you store the song, that song's AI panel offers its other unused answers instead.
 - **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
   when it has stopped. Or keep the window open, and the request goes on.
 - **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
@@ -600,7 +618,7 @@ This is the actual behaviour of a song session in a workspace project.
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. The words of your
-briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of refused and unfinished plans are kept in the song, and every answer of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
@@ -1357,7 +1375,7 @@ signatures and binary bytes are refused (`privacy.raw_media`) before anything is
 
 **Response isolation (MG-489).** Everything a model returns is untrusted data. A layer of every provider chain, just inside
 the two record layers (MG-4612), checks each response before any musical code sees it, and denies it with a typed,
-non-retryable failure. The records keep the denial (its code, usage, model and request id) but none of its words:
+non-retryable failure. The records of the song keep the denial (its code, usage, model and request id) but none of its words:
 
 | Code | When |
 |---|---|
@@ -1368,7 +1386,9 @@ non-retryable failure. The records keep the denial (its code, usage, model and r
 | `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
 | `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
 
-A denied response's content is not used, sent on or recorded. In the AI panel you still see it as plain text, because you paid for it. Its reported usage stays in the budget, because the call happened. The
+A denied response's content is not used or sent on. In the AI panel you still see it as plain text, because you paid for it. An answer
+of the Claude API is also kept as a file in the folder `claude-api`, like every paid answer of that route; a denied answer of Claude
+Code is in no file, so its words are gone when you close the panel. Its reported usage stays in the budget, because the call happened. The
 message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
 4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
 can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and
@@ -1404,7 +1424,7 @@ depend on your own agreement: check the source. A local server keeps data on thi
 own settings; for another approved server MidiGenesis cannot know its retention.
 
 **What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs
-and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans are kept in the song all the same, and the answers of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
+and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused and unfinished plans are kept in the song all the same, and the answers of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each
 session of the provider studio is stored as redacted JSON in your application data folder (`transcripts/`). Today only

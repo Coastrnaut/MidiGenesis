@@ -55,11 +55,20 @@ std::unique_ptr<ProviderChain> chainWith(std::vector<StructuredResponse> script,
 }
 // MG-4612: one scripted answer per denial code, each carrying the word kSecret somewhere in what it says.
 const char* kSecret = "ZEBRAWORD";
+// Hands the scripted answer over as it is. ScriptedModelProvider refuses two tool calls with one id itself, so with it the
+// chain's own check (provider.malformed) is never the one that denies.
+class AsIsProvider : public ScriptedModelProvider {
+public:
+    using ScriptedModelProvider::ScriptedModelProvider;
+    StructuredResponse next;
+    StructuredResponse send(const StructuredRequest&) override { return next; }
+};
 struct DenialCase {
     const char* code;
     StructuredResponse answer;
     StructuredRequest req;
     std::optional<IsolationLimits> limits;
+    bool asIs = false;
 };
 std::vector<DenialCase> denialCases() {
     std::vector<DenialCase> v;
@@ -98,13 +107,20 @@ std::vector<DenialCase> denialCases() {
         r.toolCalls = {{"t1", "shell_exec", Json::parse(R"({"note":")" + s + R"("})").value()},
                        {"t1", "shell_exec", Json::parse(R"({"note":")" + s + R"("})").value()}};
         v.push_back({"response.tool_call", r, request(), std::nullopt});
+        v.push_back({"provider.malformed", r, request(), std::nullopt, true});  // SC-001's seventh code
     }
     return v;
 }
 std::unique_ptr<ProviderChain> recordingChain(std::vector<StructuredResponse> script, std::optional<IsolationLimits> lim,
-                                              std::shared_ptr<ws::ProviderAuditPort> port = nullptr) {
+                                              std::shared_ptr<ws::ProviderAuditPort> port = nullptr, bool asIs = false) {
     ProviderFactory f;
-    f.setAdapterBuilder([script](const AdapterSpec&) -> std::unique_ptr<ModelProvider> {
+    f.setAdapterBuilder([script, asIs](const AdapterSpec&) -> std::unique_ptr<ModelProvider> {
+        if (asIs) {
+            auto p = std::make_unique<AsIsProvider>("mock", localCompatibleCapabilities(false), script);
+            p->next = script.front();
+            p->next.isMock = true;
+            return p;
+        }
         return std::make_unique<ScriptedModelProvider>("mock", localCompatibleCapabilities(false), script);
     });
     ProviderChainOptions o;
@@ -132,7 +148,7 @@ private slots:
     // request id and stop reason, and its kept transcript holds no answer text, part text or tool calls.
     void denialKeepsNoTranscriptText() {
         for (const auto& c : denialCases()) {
-            auto chain = recordingChain({c.answer}, c.limits);
+            auto chain = recordingChain({c.answer}, c.limits, nullptr, c.asIs);
             QVERIFY(chain);
             const auto r = chain->send(c.req);
             QCOMPARE(QString::fromStdString(r.failure.code), QString(c.code));
@@ -155,7 +171,7 @@ private slots:
     void denialRowHasNoResponseHash() {
         for (const auto& c : denialCases()) {
             auto store = std::make_shared<ws::MemoryWorkspaceStore>();
-            auto chain = recordingChain({c.answer}, c.limits, std::make_shared<ws::DirectAuditPort>(*store));
+            auto chain = recordingChain({c.answer}, c.limits, std::make_shared<ws::DirectAuditPort>(*store), c.asIs);
             QVERIFY(chain);
             (void)chain->send(c.req);
             const auto rows = ws::ProviderAuditLog(*store).entries(10);
@@ -208,7 +224,7 @@ private slots:
         const AuditRecord& rec = chain->audit().records.back();
         QCOMPARE(QString::fromStdString(rec.failureCode), QString::fromStdString(r.failure.code));
         QVERIFY(rec.responseHash.empty());
-        QVERIFY(!rec.transcript || (rec.transcript->responseText.empty() && rec.transcript->partText.empty()));
+        QVERIFY2(!rec.transcript, "a request refused before sending keeps no transcript (FR-008)");
         const auto rows = ws::ProviderAuditLog(*store).entries(10);
         QVERIFY(rows.ok() && rows.value().size() == 1 && !rows.value().front().responseHash);
     }
@@ -239,6 +255,8 @@ private slots:
         const auto out = chain->send(request());  // no tools offered
         QCOMPARE(QString::fromStdString(out.failure.code), QString("response.unexpected_tool"));
         QVERIFY(out.toolCalls.empty());
+        QVERIFY(out.isolationDenied);
+        QCOMPARE(out.refusedText, std::string("shell_exec\n{\"cmd\":\"x\"}"));  // MG-5293 FR-007a: shown to the person, stored nowhere
     }
 
     void cleanResponsePassesUnchanged() {

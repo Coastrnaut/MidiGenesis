@@ -118,10 +118,22 @@ constexpr std::chrono::seconds kUsageLogWait{2};  // for the lines that are writ
 // MG-4067: a started send that returned no usable reply keeps what arrived in the data folder, under the song's id (local, never
 // in the song or the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
 // the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
+// MG-4612 FR-012: an answer that response isolation denied is the one exception. No file holds its words: the call record gets the
+// reason, the size, the hash and the usage, and the panel shows the words. Every other failed or stopped send is kept as before.
 void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli, const Json& cell, const QString& folder) {
     JsonObject rec = out.callRecord.asObject();
-    if (cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
-    if (cli && !out.response.ok) {
+    const bool denied = out.response.isolationDenied;
+    if (denied) {
+        const auto& r = out.response;
+        rec["denied_reply"] = Json(JsonObject{
+            {"reason", r.failure.message},
+            {"bytes", static_cast<std::int64_t>(r.refusedText.size())},
+            {"sha256", sha256(r.refusedText)},
+            {"input_tokens", r.usage.reported ? Json(r.usage.inputTokens) : Json()},
+            {"output_tokens", r.usage.reported ? Json(r.usage.outputTokens) : Json()}});
+    }
+    if (!denied && cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
+    if (cli && !out.response.ok && !denied) {
         if (!cli->lastKeptReply().empty() && out.replyPath.isEmpty())
             out.replyPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".txt"), cli->lastKeptReply());
         if (!cli->lastRawStream().empty())
@@ -1214,6 +1226,13 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     o.claudeCli = cfg;
     o.privacy = routePolicy(settings.sizeLimitBytes);
     ProviderFactory factory;
+    // MG-1228 T016: this route builds its own factory, so it gives it the call identity log itself: each start of Claude
+    // Code is recorded (sampler values and runtime identity; no prompt, answer, key or path) in <dataDir>/provider-calls.jsonl
+    // before it starts; a record that cannot be written starts nothing (identity.write_failed).
+    // The data folder may not be there yet (the proof budget makes it only for a proof run); a folder that cannot be made fails the write.
+    if (!dataDir_.isEmpty()) (void)QDir().mkpath(dataDir_);
+    factory.setCallIdentityLog(std::make_shared<mg::ai::CallIdentityLog>(
+        std::filesystem::path(QDir(dataDir_).filePath(QStringLiteral("provider-calls.jsonl")).toStdU16String()), mg::ai::kClaudeCodeLogPlace));
     auto chain = factory.build(std::move(o));
     if (!chain) {
         out.decision = GuardDecision{};
@@ -1803,7 +1822,9 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     return r;
 }
 
-Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop) {
+Result<UsageReading> CliStudioRoute::readUsageFull(std::int64_t notBefore) { return readUsage(std::nullopt, nullptr, notBefore); }
+
+Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop, std::optional<std::int64_t> fullNotBefore) {
     // MG-4439: a person ended this reading. MG-4848: the first Ctrl+C ends a wait, the second one also a question under way.
     const auto stopped = [stop] { return (stop && stop->load()) || platform::StopKey::endNow(); };
     const auto stoppedWait = [&stopped] { return stopped() || platform::StopKey::asked(); };
@@ -1942,6 +1963,11 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     // counts as none, so a normal read follows (holds, limits and stops as they are). Only send() sets
                     // the time, so the factory command line, which never sends through this route, is unchanged.
                     if (shared && shared->reading && lastSendStartedAt_ && shared->reading->readAt <= *lastSendStartedAt_)  // amendment 001 FR-002a
+                        shared->reading.reset();
+                    // MG-4573 (ruling 356): a full reading takes no shared reading without a five-hour figure, nor one read
+                    // before the factory's last song ended
+                    if (shared && shared->reading && fullNotBefore &&
+                        (!shared->reading->fiveHourReported || shared->reading->readAt < *fullNotBefore))
                         shared->reading.reset();
                     // Every failed read since this run's start (or its last reading, or the login's last good read) costs
                     // it one try, whether or not it looked during that failure's hold (MG-3929).
@@ -2189,12 +2215,10 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), true, key); !e.empty()) logShareWriteFailure(e, at);
                 // A newer reading written by another lane during this read (a rejection, say) and extra usage recorded
                 // meanwhile bind this lane too: it sends only on what the file now says.
-                const bool ownRejected = r.value().weeklyRejected || r.value().fiveHourRejected;
-                if (m.reading && (m.reading->readAt > r.value().readAt ||
-                                  (!ownRejected && (m.reading->weeklyRejected || m.reading->fiveHourRejected)))) {
-                    UsageReading newer = *m.reading;
-                    newer.shared = true;
-                    r = newer;
+                // MG-4573: but a newer event without a five-hour figure never hides the one of this lane's report.
+                if (m.reading) {
+                    const UsageReading bound = ai::ownReportBeside(r.value(), *m.reading);
+                    r = bound;
                 }
                 if (m.extraUsageAt > 0) {
                     UsageReading u = r.value();

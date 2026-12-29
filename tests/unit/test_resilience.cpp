@@ -164,6 +164,11 @@ void TestResilience::normalizeResponseTypesContextWindowStop() {
     QVERIFY(n.text.empty());
     QVERIFY(n.usage.reported);  // billed usage stays visible to the budget ledger
     QVERIFY(normalizeResponse(ok()).ok);
+    // MG-5293 FR-007a: the tool calls that came are handed over with the text
+    r.toolCalls = {{"t1", "set_tempo", Json::parse(R"({"bpm":90})").value()}};
+    const auto words = normalizeResponse(r);
+    QVERIFY(!words.ok && words.toolCalls.empty());
+    QCOMPARE(words.refusedText, r.text + "\n\nset_tempo\n{\"bpm\":90}");
 }
 
 void TestResilience::httpErrorClassification() {

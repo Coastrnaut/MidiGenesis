@@ -103,6 +103,8 @@ std::vector<Seam> runnerSeams(const std::string& text, const Json& seams) {
     return shown;
 }
 
+Json withRecoveredReply(const fs::path& dir, Json record);  // MG-1373, below
+
 struct Offered {
     fs::path dir;
     JoinOffer offer;
@@ -116,7 +118,7 @@ Result<Offered> offered(const fs::path& run, int cell) {
     o.dir = attemptDir(run, cell, k);
     auto rec = loadJsonFile(o.dir / "record.json");
     if (!rec.ok()) return R(rec.error());
-    const Json& r = rec.value();
+    const Json r = withRecoveredReply(o.dir, rec.value());  // MG-1373: a held join that a recovery kept waits for a person too
     const bool byRunner = r["joined"]["resolved"].asBool(false);  // the runner joined it itself; a person can still accept each seam (FR-023)
     if (r["class"].asString() != "ok" || !r["joined"].isObject() || (byRunner && r["joined"]["seams"].size() == 0))
         return no("its last attempt has no join that waits for a person");
@@ -291,7 +293,53 @@ std::string safetyGroupOf(const fs::path& run, int cell, const std::string& rout
     return (f.safetyStop || f.refusalEvent || f.refusalRetries > 0) && !f.otherModel ? kGroupAnsweredAfterSafetyStop : "";
 }
 
+namespace {
+constexpr const char* kRecoveredJoinNote =
+    "the runner ended before its record, and the seams of the joined text are not on disk as the receipt names them";
+// MG-1373 amendment 001: a record that never ended (state sending) whose recovery note kept the stored reply is read as the note says:
+// its state, class and reply sha256 and, from the checked receipt, what the record would have held. Nothing is written and nothing is
+// sent; reply.txt and joined.txt are still checked against these hashes by every reader (songText, the import's named files).
+Json withRecoveredReply(const fs::path& dir, Json record) {
+    const Json& r = record;  // read only: [] on a changeable object would add the key
+    if (r["state"].asString() != "sending") return record;
+    const auto note = loadJsonFile(dir / "recovery.json");
+    if (!note.ok() || !note.value().isObject()) return record;
+    const Json& v = note.value();
+    const std::string state = v["state"].asString(), sha = v["reply_sha256"].asString();
+    if (v["schema"].asString() != kRecoverySchema || v["code"].asString() != "factory.recovered_from_disk" || v["class"].asString() != "ok" ||
+        (state != "replied" && state != "held") || sha.size() != 64)
+        return record;
+    record["state"] = Json(state);
+    record["class"] = Json("ok");
+    record["code"] = v["code"];
+    record["reply_sha256"] = Json(sha);
+    record["recovery"] = Json(JsonObject{{"code", v["code"]}, {"recovered_at", v["recovered_at"]}, {"spend", v["spend"]}});
+    const auto receipt = loadJsonFile(dir / kReplyReceiptFile);
+    if (!receipt.ok() || !receipt.value().isObject()) return record;
+    const Json& rc = receipt.value();
+    if (rc["schema"].asString() != kReplyReceiptSchema || rc["reply_sha256"].asString() != sha) return record;
+    if (!rc["model_served"].asString().empty()) record["model_served"] = rc["model_served"];
+    // The joined part as the record would hold it, when its file still hashes to the receipt's sha256. A receipt that names a joined
+    // text without a readable part gives an unresolved join: the song is read by hand, never built from its last part.
+    const std::string partSha = rc["joined_part_sha256"].asString();
+    if (!partSha.empty() || rc["joined_sha256"].isString()) {
+        Json joined(JsonObject{{"resolved", Json(false)}, {"note", Json(kRecoveredJoinNote)}});
+        if (const auto part = platform::readLimited(dir / kJoinedPartFile, std::size_t{16} << 20); !partSha.empty() && part.ok() && sha256Hex(part.value()) == partSha)
+            if (auto parsed = Json::parse(part.value()); parsed.ok() && parsed.value().isObject()) joined = std::move(parsed).take();
+        record["joined"] = std::move(joined);
+    }
+    if (!r.contains("ended_at") && rc["written_at"].isInt()) {  // the reply was saved then: the attempt's end, as the receipt names it
+        record["ended_at"] = rc["written_at"];
+        record["ended_at_utc"] = rc["written_at_utc"];
+    }
+    for (const char* key : kReceiptParts)
+        if (!rc[key].isNull()) record[key] = rc[key];
+    return record;
+}
+}  // namespace
+
 Json withAcceptedJoin(const fs::path& dir, Json r) {
+    r = withRecoveredReply(dir, std::move(r));
     if (r["class"].asString() == "safety_retried") {  // MG-4119: an answer of Claude Code's own second try, accepted by a person
         auto a = loadJsonFile(dir / "acceptance.json");
         if (a.ok() && a.value()["schema"].asString() == kRetryAcceptanceSchema && a.value()["reply_sha256"].asString() == r["reply_sha256"].asString() &&

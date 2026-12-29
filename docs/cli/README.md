@@ -910,15 +910,27 @@ environment the sends get, input closed, stopped after 90 s) and reads its two l
 figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
 unchanged except the stop moved to 100% (MG-3907): weekly at 100% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
 pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
-A song starts only when the usage left can finish it (MG-4573): before each send the runner adds one song's estimated use, for
-this song and for each song still going, to the figure, and when that reaches the limit (five-hour: the arm's pause limit;
-weekly: 100%) it starts nothing. The estimate is the largest use of one song so far in this run folder and arm (a song's
-reading after it minus its reading before it; songs without a settled reading after them are left out), or, before any such
-song, the arm's optional `usage_points_per_song` (0.1..100, part of the plan the person approves); with neither, only the
-figure is checked as above. The refusal is `factory.usage_headroom_five_hour` (paused, exit code 4) or
-`factory.usage_headroom_weekly` (stopped, exit code 5); with `--wait-for-reset` the run waits for the reset as for a limit.
-The line, `factory status` and one `usage_headroom` event in `events.log` say, for example, "five-hour usage 93% + about 4
-points for one song (the largest use of one song so far) would pass the limit 95%; cell 3 was not started; nothing was sent".
+A song starts only when the usage left can finish it (MG-4573): before each send the runner adds one song's estimated
+five-hour use, for this song and for each song still going, to the five-hour figure, and when that reaches the arm's pause
+limit it starts nothing. The estimate is the largest use of one song so far in this run folder and arm: a song's reading
+after it minus its reading before it, divided by the average number of this run's songs going while it ran (eight songs going
+together that each saw the figure rise by 4 used 0.5 each). It is not an upper limit: when songs differ, one song may use
+more. A song counts only when its reading before was taken at or before its start and at most 300 seconds earlier, and its
+reading after at or after its end; songs without a settled reading after them are left out, and a song whose runner was
+killed counts as going until a later runner marked it. Before any such song the estimate is the arm's optional
+`usage_points_per_song` (five-hour points, 0.1..100, part of the plan the person approves); with neither, only the figure is
+checked as above. A reading without a five-hour figure, such as a reply's own weekly event, or one taken before the run's
+last song ended, never answers this check: the runner takes its own full usage report first, and one after each such reply;
+when there is an estimate and no such report can be had, the run pauses (`factory.usage_unknown`). Without an estimate there
+is nothing to check, so a login whose report has only the weekly figure can go on. The weekly figure has no such check: a song starts while
+weekly usage is below 100%, and the run stops at 100% as above. When the next song would fit with no other song going, but
+not beside the songs still going, the run waits for one of its own songs to end and checks again; the output says so once,
+and each waiting worker writes one `usage_wait_own` event per wait; it is not paused. The refusal is
+`factory.usage_headroom_five_hour` (paused, exit code 4); with `--wait-for-reset` the run waits for the reset as for a limit,
+except when one song's estimate alone reaches the limit, which pauses at once because a reset does not help. The line,
+`factory status` and one `usage_headroom` event in `events.log` say, for example, "five-hour usage 93% + about 4 points for
+one song (the largest share of one song so far; other programs on this login may be in it) would reach or pass the limit 95%;
+cell 3 was not started; this song was not sent".
 No option starts a refused song; a higher limit needs a new plan and a new consent.
 A reply's own rate-limit event (MG-3929; statuses as in the Agent SDK reference, SDKRateLimitEvent): `allowed` and
 `allowed_warning` go by the percentage; `rejected` for the weekly window stops the run (`cli.usage.weekly_stop`), for the
@@ -1056,11 +1068,16 @@ midigenesis_ws factory status --run DIR --attention [--stall-minutes 1..240] [--
 One runner works on a run folder at a time: `runner.lock` (process number, start time, host, heartbeat every 30 s) refuses
 a second runner (`factory.runner_busy`) until its holder is gone (process ended, or no heartbeat for 120 s); the takeover
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
-resent, only `factory rerun --cell N` sends it again. A valid reply gets a receipt (`reply-receipt.json`,
+resent, only `factory rerun --cell N` sends it again. Before a song's program starts, one line about the
+call goes into the run folder's `provider-calls.jsonl` (MG-1228, no text); when it can't be written, nothing is sent and the run stops
+(`factory.call_log_unwritable`). A valid reply gets a receipt (`reply-receipt.json`,
 `mg.factory.reply_receipt/1`: run, cell, attempt, request and reply sha256, route; no text) before its record is
 rewritten; when the runner ended between the two, the next start checks the receipt and the saved reply and keeps it
 (`factory.recovered_from_disk`, not resent), or names why not (`receipt_refused`). Its spend stays counted at the
-worst case (`spend: unknown_at_bound`) (MG-1373). `--detach` starts this program's own executable once more without
+worst case (`spend: unknown_at_bound`) (MG-1373). `factory post`, `factory record from-cell`, `factory record event --kind result --attempt` and
+`factory accept-join` use such a kept answer like any other. `factory rerun --cell N` first says that the answer is stored
+(`factory.reply_stored`, exit 2, nothing is sent); `--pay-again` sends the song once more all the same. Before that rerun the song
+commands refuse such a song and name the rerun as the way on. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
 detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
 (cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
@@ -1122,6 +1139,10 @@ Claude Code then chooses the model when it sends, and each attempt's record name
 `factory plan` prints a line `model: alias: ...` for such an arm.
 
 - If a later song is answered by another model than the songs before it, the run pauses with `factory.model.resolved_changed`.
+  Only a stored `factory consent` accepts the change. When `model-resolved.json` is damaged or missing, nothing is sent
+  (`factory.model.record_unreadable`) until the next `factory consent` makes it again from the records of the songs (a folder of that name is moved away by you first; when
+  the approval was stored but the file can't be made again, the command says both and fails); when it can't be
+  written during a run, no further song starts (`factory.model.record_unsaved`).
   Nothing is sent again. Read the songs, then approve again with `factory consent`; that accepts the new model for this folder.
 - An answer from another model family, or from two models in one song, fails with `cli.model_swap`.
 - `factory models` lists the model ids found in the installed Claude Code program and the likely model behind each alias. It
@@ -2834,7 +2855,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]` | Compares one additive drum request (eighth-note unit) under two groupings of the same bar, for example 3+2+2 and 2+2+3 in 7/8: for each role (kick, snare, hats) the stated places, the places read from the notes and whether they agree, the counts read from the notes (kicks, kick accents, snares, hats, hat accents) and the roles that differ. `--hats-per-unit` sets the hats' density apart from the unit. `--out FOLDER` also writes both versions as MIDI files (`additive-3-2-2.mid`, ...) to hear side by side. Exit 0 when every role is as stated, 1 if not, 2 for a malformed option (`--bars 2x`, a word), 3 when a file cannot be written, 5 for bad groupings, bars or hats. |
 | `beat-feel FILE.mgproj\|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R \| --regions A-B:R[,...]] --out FILE.mgproj\|FILE.mid` | One track's feel; every other track stays as it was. `--delay-beats 1 --delay-ms 30` plays the track's downbeats 30 ms late (0..60 ms, converted at the tempo there); `--swing R` (0.5..0.75) moves the off-beat eighths. A note is either delayed or swung, never both. Locked notes, notes that sound in locked bars and notes that would move into them stay, and the command says so ([locks](#locks)). `--regions 1-4:0.6,5-8:0.66` swings bar regions on their own and prints each region as done or not done with the reason (overlaps an earlier region, nothing to swing, bad ratio). Exit 2 for a malformed option or `--swing` with `--regions`, 5 for a refused value or an unknown or locked track. |
 | `bass-lag FILE.mgproj\|FILE.mid --bass NAME --drums NAME [--window TICKS]` | How late the bass plays against the kick: each bass note is matched to the latest kick at or before it within the window (default a quarter of the beat). Prints the matched notes and the offsets, and `constant lag: N ticks (M ms)` when the bass is late by the same amount everywhere, else `constant lag: none`. |
-| `part-clip FILE.mgproj\|FILE.mid --part NAME\|ID (--section LABEL \| --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR` | One part of one section as a named clip for a sampler or a DAW: `DIR/<song> - <part> - <section>.mid` holds the part's notes that start in the section, moved to start at 0, and `.wav` is an audition of that part alone at the song's timing (lead-in silence, the section, then the tail; 1 s each by default). The song is only read. Exit 2 for a malformed option, 3 when DIR is not an existing folder, 5 for an unknown or ambiguous part, an unknown section or a negative lead-in or tail (nothing is written), 6 when a file cannot be written. |
+| `part-clip FILE.mgproj\|FILE.mid --part NAME\|ID (--section LABEL \| --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR` | One part of one section as a named clip for a sampler or a DAW: `DIR/<song> - <part> - <section>.mid` holds the part's notes that start in the section, moved to start at 0, and `.wav` is an audition of that part alone at the song's timing (lead-in silence, the section, then the tail; 1 s each by default). The song is only read. Exit 2 for a malformed option, 3 when DIR is not an existing folder, 5 for an unknown or ambiguous part, an unknown section or a negative lead-in or tail (nothing is written), 6 when a file cannot be written (an earlier pair of files stays as it was, unless the message names a file that is new). When an export was cut off, a file such as `NAME.mid.old-part` (the earlier clip) can stay beside the pair; the next export of the clip names it (`note:`) and leaves it. |
 | `kick-lock SONG.mid\|SONG.mgproj\|SONG.mgchart --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk\|industrial] [--json] --out OUT.mid\|OUT.mgproj\|OUT.mgchart` | MG-3762: locks the bass to the kick as an edit that never drops a note. For each kick (drum notes on pitches 35 and 36 unless `--kick-pitches` names others), the bass note whose onset is nearest within the window (default a 32nd note; 1 tick up to one beat) and not already on a kick moves its onset onto the kick (ties: the earlier note; a note two kicks want goes to the nearer kick). A move keeps the order of the bass onsets and the note's end (else its length); no note is added, deleted, re-pitched or re-velocitied and no other track changes. A chart is read and written with `--dialect` (the output goes through `chart-import`'s round-trip check); in a chart `--bass`/`--drums` may name a lane code. Prints `kick_lock bass=.. drums=.. window=.. bass_notes=N on_kick=A/N -> B/N moved=M`, or with `--json` one `mg.kick_lock/1` object with the moved notes (index, from, to). Exit 2 usage (also `--out` equal to the input, an unknown extension or a chart without `--dialect`), 3 I/O, 4 unreadable song, 5 refused (track missing or ambiguous, no kick notes, window out of range, importer refusal); a refusal writes nothing. |
 | `harmonize FILE.mgproj\|FILE.mid --melody NAME [--grammar pop\|classical\|jazz\|trance\|ambient\|modal] [--name TRACK] [--no-split] --out FILE.mgproj\|FILE.mid` | Writes chords under a melody track, from its first bar to its last only: every chord outside those bars, every locked chord, the chords of locked sections and of chord region locks stay (a chord crossing the range keeps its part outside). Adds a Chords-role track (default `Harmony`) playing the new chords. Each bar (or half bar) gets the grammar chord holding most strong-beat notes; a played note within a 32nd note of a strong beat counts. Prints the bars, the strong-beat share (`none_found` when no note falls on a strong beat), the tolerance, the chords replaced and the progression; notes name an assumed key (a file without a key signature) and tracks still playing the old chords. Refused: an empty or drum melody, a taken name, no free melodic channel, an unknown grammar (exit 5). Key changes are not followed yet. |
 | `restyle FILE.mgproj\|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj\|FILE.mid` | Restyles bars A-B (from 1) of one pitched track with seeded ornament, passing-tone, neighbour, syncopation and octave amounts (0..1). Only those bars change, and the motif relations between them stay: a bar that repeated or sequenced the bar before it (same rhythm, every pitch by the same scale steps) is rebuilt from the restyled bar before it, keeping its own velocities. With every amount 0 the notes come back exactly; held notes keep their length; a note the variation would push out of its bar is kept as it was. Prints the relations kept; a note names an assumed key. Refused: bars before 1, reversed or past the end of the song, a locked section in the bars, an amount outside 0..1, a drum track, a locked track or note, an unknown track (exit 5); malformed numbers (exit 2). |
