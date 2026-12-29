@@ -158,7 +158,7 @@ They stay unchanged except for the new argument and the new answer. Every commit
 ## Requirements and tests
 
 Each test makes a song with 60 entries, damages a page in the middle of the list, and counts what the stand-in gets. The damage is made after the song is
-open, because the studio opens a damaged song read-only. "Red" says what is expected on the old code; nothing was run yet.
+open, because the studio opens a damaged song read-only. "Red" says what was expected on the old code; what the run showed stands in tasks.md, "Evidence".
 
 | Requirement | Test | Red on the old code? |
 |---|---|---|

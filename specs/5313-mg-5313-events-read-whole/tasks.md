@@ -98,3 +98,37 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 US1 and US4 together are the smallest useful part: the only known way to a second payment without a question is closed, and nobody is locked out. US2 and US3 follow in the
 same join. Every commit builds.
+
+## Evidence
+
+The logs are in `MidiGenesis-tmp/slot4-next/`. The boxes above wait for the outside reader's written report. Stand-ins only; nothing was sent to a model.
+
+**T002**: MG-5309 is in this branch since merge 84d5b1a8c4. Its new readers (`providerAttempts` and `eventsFor` in `src/gui/compose_record.cpp`) have their own check (`requestsReadInPartMakeNoRoom`, MG-5309 FR-020), so table 5 needs no new line.
+
+**T021, green**: commit 00b3052b41, 298 of 298 (`g15-g5313d-test.log`), 36 of them of this feature. The others are the tests of MG-5309, 4749, 4765, 4783, 4871, 4735 and of the areas that this feature touches.
+
+**T021, on the old code**: the corrected tests on the whole old commit 171719045a (branch `test/mg-5313-red`, 456065ae6e; `g15-r5313e-test.log`). 24 of 34 are red there. No fault was planted.
+
+| Test | On the old code |
+|---|---|
+| `resumeSendsNothing`, `nothingIsTriedByItself`, `newRunSendsNothing` | red: 7 requests reached the stand-in, 0 expected |
+| `runningRunSendsNothing` (both rows) | red: 7 requests, 1 expected |
+| `freeModelSendsNothing` | red: 9 requests, 1 and 0 expected |
+| `planSendsNothing`, `retryPlanSendsNothing` | red: 2 requests for 1, 3 for 2 |
+| `startedPlanIsNotStartedAgain`, `pausedRunStaysPaused` | red: 7 requests, 1 expected |
+| `sentenceSongSendsNothing` (both rows), `repairLineNamesTheReason` (the request that corrects the chart) | red: 1 request for 0, 2 for 1, 2 for 1 |
+| `campaignSendsNothing` (both rows) | red: 5685 requests, 1 and 0 expected |
+| `cliNamesTheReason` | red: 2 booked requests, 1 expected |
+| `arrivedAnswerIsUsed` | red: 7 answered requests, 1 expected |
+| `variantIsNotSentAgain`, `readableAgainGoesOn`, `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed` (autonomous mode, rules of the run), `runControlsNameTheReason`, `refusedRulesStay` | red: the old code says yes |
+| `permissionHoldsTheChange` (both rows) | red: the change is taken in, not held |
+| `startButtonNamesTheReason`, `approvedPlanIsNotApprovedAgain` | red: the button is offered; the reason isn't named |
+| `retryIsNotSentTwice`, `limitIsNotMissed` (the request journal) | **green**: the old code refuses both already, for another reason. The plan expected red. They only guard what was there; no second request was shown for them |
+| `songStaysUsable`, `offlineRunGoesOn`, `offlineWorkGoesOn`, `aStopIsNeverRefused`, `aSendCanBeClosed`, `viewsStayUsable`, `looksBeforeItAsks`, `ownConnectionIsNotAsked`, `wholeRecordsAsBefore` | green, as planned: they guard against going too far |
+| `readerSaysWhole`, `reasonHoldsNoText` | can't be built there: the function is new |
+
+The run at f8b85019b2 before (`g15-g5313b-test.log`) had 14 red tests of this feature. One was a fault in the code: `SessionCanceller::admit` named a session that doesn't fit together in place of the records (b481978378). The others were faults of the tests: an open song kept the damaged page in its memory after it was put back, the last words of a run were read too early, and two rows expected an offline approval that the old code can't store either (plan, FR-009).
+
+**Known limit**: a song that is damaged already when it is opened is opened read-only, as before this feature.
+
+**Open**: T001 and T022 (outside reader), T023 (generated lists, by the lead), the owner's yes to the words of T020.
