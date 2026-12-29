@@ -822,6 +822,9 @@ kept in the attempt's folder as `reply-1.txt` and so on, is named in the record 
 | an error of a kind that Claude Code names and this program does not know | `cli.unknown_error` | `factory.unknown_failure` |
 | any other failure that no rule names | its own code | `factory.unknown_failure` |
 
+On the API route a fault of the server (`http.500` to `http.599`) is not one of these: it says nothing about the login, so it fails that
+song only, the batch goes on, and nothing is sent again by itself.
+
 This also counts when a line of the output cannot be read, or when the call ended early. When the line that names the login cannot
 be read, the login is unknown and the run stops (`cli.isolation_void`).
 

@@ -152,7 +152,7 @@ MG_TEST_MAIN(factory_cells_check) {
             o.response.model = "mock-model";
             return o;
         }
-        if (cell == 2) return failed(FailureKind::ServerError, "cli.error_result", "planted server error");
+        if (cell == 2) return failed(FailureKind::ServerError, "http.500", "planted server error");
         return failed(FailureKind::SpendLimit, "http.402", "planted spend refusal");
     };
     RunOptions o;

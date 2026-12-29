@@ -373,10 +373,11 @@ static bool claudeCheckRefused(const std::string& code) {
 // MG-5006 (ruling 360): the reply shows that the login or the session was not the one the plan names.
 static bool sessionFault(const std::string& code) { return code == "cli.isolation_void" || code == "cli.api_key_source"; }
 
-// MG-5006: failures that say nothing about the next song. Every code that no rule names stops the batch.
+// MG-5006: failures that say nothing about the next song. Every code that no rule names stops the batch. Ruling 524: a server fault of
+// the API route (http.500 to http.599) proves nothing about the login, so it fails its song only; nothing is sent again.
 static bool oneSongFailure(const std::string& code) {
     return code == "cli.error_result" || code == "cli.execution_error" || code == "cli.max_turns" || code == "cli.continued" ||
-           code == "cli.output_too_large" || code == "cli.prompt_too_long";
+           code == "cli.output_too_large" || code == "cli.prompt_too_long" || (code.size() == 8 && code.rfind("http.5", 0) == 0);
 }
 
 static bool batchFaultCode(const std::string& code) { return sessionFault(code) || code == "cli.model_swap" || code == "cli.max_budget"; }

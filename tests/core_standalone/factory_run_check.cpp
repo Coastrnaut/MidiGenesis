@@ -1229,8 +1229,7 @@ MG_TEST_MAIN(factory_run_check) {
         for (const Case& c : {Case{"key", FailureKind::PolicyRefused, "cli.api_key_source", "factory.api_key_source", "may have been charged to the account of that API key"},
                               Case{"open", FailureKind::PolicyRefused, "cli.isolation_void", "factory.isolation_void", "switch off in Claude Code"},
                               Case{"model", FailureKind::PolicyRefused, "cli.model_swap", "factory.model_swap", "another model is a new plan"},
-                              Case{"new", FailureKind::Unsupported, "cli.not_known_here", "factory.unknown_failure", "no rule knows this failure (cli.not_known_here)"},
-                              Case{"server", FailureKind::ServerError, "http.500", "factory.unknown_failure", "no rule knows this failure (http.500)"}}) {
+                              Case{"new", FailureKind::Unsupported, "cli.not_known_here", "factory.unknown_failure", "no rule knows this failure (cli.not_known_here)"}}) {
             Runner r;
             r.run = root / ("stops-" + std::string(c.name));
             r.planted.answer = [&](int n) {
@@ -1253,6 +1252,16 @@ MG_TEST_MAIN(factory_run_check) {
             const auto again = r.go(arm, pool(2), o);
             check(again.ok() && r.planted.sends == 2 && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
                   tag + "started again, only song 2 is sent");
+        }
+        for (const char* code : {"http.500", "http.503"}) {  // ruling 524: a server fault of the API says nothing about the login: that song fails, the batch goes on
+            Runner r;
+            r.run = root / ("server-" + std::string(code).substr(5));
+            r.planted.answer = [&](int n) { return n <= 2 ? failed(FailureKind::ServerError, code, "planted server error") : ok("x"); };
+            const auto res = r.go(arm, pool(3), o);
+            check(res.ok() && r.planted.sends == 3 && res.value().state != "stopped" && res.value().state != "paused" &&
+                      readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["state"].asString() == "failed" && !fs::exists(r.run / "cells" / "001" / "attempt-2") &&
+                      readJson(r.run / "cells" / "003" / "attempt-1" / "record.json")["state"].asString() == "replied",
+                  std::string("ruling 524: ") + code + " fails its song alone, every song is sent once: " + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
         }
         {  // nothing came: the message says so
             Runner r;
