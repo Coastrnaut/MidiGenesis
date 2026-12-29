@@ -7,6 +7,7 @@
 #include <QDialog>
 #include <QDir>
 #include <QFile>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -309,6 +310,33 @@ std::string newSongAnswerLeft(QTemporaryDir& d, const QString& api, const std::s
     return key;
 }
 const char* const kNewSongBack = "An earlier answer from the Claude API for a new song you didn't save is back.";
+// T026: a question to the song, as the panel makes it.
+v::VerbRequest askFor(Song& s, const Composition& base) {
+    auto head = s.svc->snapshot("main").value();
+    v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
+    in.verb = v::Verb::Ask;
+    in.sentence = "which key is the chorus in";
+    in.song = &base;
+    in.baseRevision = head.revision.id.str();
+    in.baseToken = head.token.str();
+    auto built = v::buildVerbRequest(in);
+    v::VerbRequest req = built.ok() && built.value().request ? *built.value().request : v::VerbRequest{};
+    req.branch = head.branch.id.str();
+    return req;
+}
+// A stand-in that lets a step run while the request is on its way (the person's Cancel, F4).
+class PaidWithStep : public Paid {
+public:
+    using Paid::Paid;
+    std::function<void()> during;
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (during) during();
+        return Paid::send(req);
+    }
+};
+QPushButton* putAsideButton(AiVerbPanel& panel) { return panel.answerBox()->findChild<QPushButton*>(QStringLiteral("aiAnswerPutAside")); }
+const char* const kPutAside = "The answer was put aside and won't be offered again. It stays as plain text in ";
 }  // namespace
 
 class TestMg5284AnswersOfferedAgain : public QObject {
@@ -956,6 +984,213 @@ private slots:
         QCOMPARE(q->calls() + studio.p->calls(), 0);
         win.reject();
         w.close();
+    }
+
+    // T026 (FR-006, S7): Cancel of the result discards a brought-back answer: no question, the panel says where the file stays,
+    // `dropped` is written, the file is there as `.used.txt` and the next opening doesn't offer it.
+    void cancelResultDiscards() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        int asked = 0;
+        panel->answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
+        panel->cancelResult();
+        const auto replies = recordDir(api, s) / "replies";
+        QCOMPARE(asked, 0);
+        QVERIFY2(panel->statusText().contains(QString::fromLatin1(kPutAside)) &&
+                     panel->statusText().contains(QDir::toNativeSeparators(QString::fromStdWString((replies / "api-call-1.used.txt").wstring()))),
+                 qPrintable(panel->statusText()));
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.used.txt"));
+        QCOMPARE(waysOf(api, s, "api-call-1"), std::vector<std::string>{"dropped"});
+        auto again = reopen(s, api, q);
+        QVERIFY2(!again->answerBox()->hasAnswer(), qPrintable(again->statusText()));
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // T026 (FR-006, S7): the answer area's own "Put aside" does the same, with the owner's hint on it.
+    void putAsideDiscards() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QPushButton* aside = putAsideButton(*panel);
+        QVERIFY(aside && !aside->isHidden() && aside->isEnabled());
+        QCOMPARE(aside->toolTip(), QStringLiteral("Put this answer aside. It won't be offered again; its file stays until you delete it."));
+        int asked = 0;
+        panel->answerBox()->setDropRunner([&] { ++asked; return AiAnswerBox::Choice::GoBack; });
+        aside->click();
+        const auto replies = recordDir(api, s) / "replies";
+        QCOMPARE(asked, 0);
+        QVERIFY2(panel->statusText().contains(QString::fromLatin1(kPutAside)), qPrintable(panel->statusText()));
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.used.txt"));
+        QCOMPARE(waysOf(api, s, "api-call-1"), std::vector<std::string>{"dropped"});
+        QVERIFY(!reopen(s, api, q)->answerBox()->hasAnswer());
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // T026 (FR-006): a new Send, and closing the window, don't discard: the answer is offered again.
+    void newSendNotDiscard() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s(false);
+        QCOMPARE(sendThenStop(s, api, requestFor(s, v::Verb::Create, Composition{}), fixture("replies/create_valid.txt")), std::string("api-call-1"));
+        const auto replies = recordDir(api, s) / "replies";
+        {
+            auto q = paid({});
+            auto panel = reopen(s, api, q);
+            QVERIFY(panel->answerBox()->hasAnswer());
+            QVERIFY(askCreate(*panel, fixture("replies/create_unreadable.txt"), api));  // a new Send
+            QVERIFY(std::filesystem::exists(replies / "api-call-1.txt"));
+            QVERIFY(panel->mayLoseReply());  // closing the window
+            panel->answersLetGo();
+        }
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !std::filesystem::exists(replies / "api-call-1.used.txt"));
+        QVERIFY(waysOf(api, s, "api-call-1").empty());
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->answerBox()->hasAnswer() && panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QCOMPARE(panel->answerBox()->bytes(), readFile(replies / "api-call-1.txt"));
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // T026 (F1): a newer answer to a question doesn't stand in front of an older Create answer that was never used.
+    void olderCreateBeforeQuestion() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const std::string create = fixture("replies/create_valid.txt");
+        QCOMPARE(sendThenStop(s, api, requestFor(s, v::Verb::Create, base), create), std::string("api-call-1"));
+        const v::VerbRequest question = askFor(s, base);
+        QVERIFY(!question.text.empty());
+        QCOMPARE(sendThenStop(s, api, question, fixture("replies/ask_answer.txt")), std::string("api-call-2"));
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QCOMPARE(panel->answerBox()->bytes(), create);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // T026 (F4, a guard of MG-5231's e954205230 in the window): a whole answer that arrived although the person pressed Cancel is
+    // offered as whole and can be applied.
+    void wholeAfterCancelApplicable() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s(false);
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.text = fixture("replies/create_valid.txt");
+        r.stopReason = ai::StopReason::EndTurn;
+        r.requestId = "req-stand-in";
+        r.usage.reported = true;
+        r.usage.inputTokens = 1000;
+        r.usage.outputTokens = 2000;
+        auto p = std::make_shared<PaidWithStep>("api-stand-in", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+        auto t = apiTransport(p, api);
+        p->during = [w = std::weak_ptr<ApiRouteVerbTransport>(t)] {
+            if (auto live = w.lock()) live->cancel();  // the person's Cancel while the answer is on its way
+        };
+        t->setProject(s.id());
+        t->setSongStored(true);
+        const VerbSendResult sent = t->send(requestFor(s, v::Verb::Create, Composition{}));
+        QVERIFY(sent.replyFileComplete);
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY(panel->applyResult());
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // T026 (F6): an answer held by one panel isn't offered by another panel of the same studio made later.
+    void secondPanelDoesNotOffer() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        auto q = paid({});
+        auto first = reopen(s, api, q);
+        QVERIFY(first->answerBox()->hasAnswer());
+        AiVerbPanel second(*s.svc, "main");
+        second.setTransport(apiTransport(q, api));
+        QVERIFY2(!second.answerBox()->hasAnswer(), qPrintable(second.statusText()));
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // T026 (N10, edge case): a read-only window offers and shows, Apply off with the reason; Put aside does nothing there; no file is
+    // renamed; a taken file is shown as taken (row 11).
+    void readOnlyShowsOnly() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        const auto replies = recordDir(api, s) / "replies";
+        s.store.setReadOnly(true);
+        auto q = paid({});
+        {
+            auto panel = reopen(s, api, q);
+            QVERIFY(panel->answerBox()->hasAnswer() && !panel->preview()->applyEnabled());
+            QVERIFY2(panel->statusText().contains(QStringLiteral("This song is open read-only, so the answer can't be applied here.")), qPrintable(panel->statusText()));
+            QPushButton* aside = putAsideButton(*panel);
+            QVERIFY(!aside || aside->isHidden() || !aside->isEnabled());
+            panel->cancelResult();
+            QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !std::filesystem::exists(replies / "api-call-1.used.txt"));
+            QVERIFY(waysOf(api, s, "api-call-1").empty());
+        }
+        QVERIFY(takeAsAStop(api, s) > 0);
+        const auto files = namesIn(replies);
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->statusText().contains(QStringLiteral("Another studio window may be using this answer. It is only shown here; nothing was changed.")),
+                 qPrintable(panel->statusText()));
+        QVERIFY(!panel->preview()->applyEnabled());
+        QCOMPARE(namesIn(replies), files);
+        s.store.setReadOnly(false);
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // T026 (ruling 487, row 12, N10): a brought-back answer to a question is shown this once and gets `told`; a read-only window shows
+    // it and writes nothing.
+    void questionToldOnce() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest question = askFor(s, base);
+        QVERIFY(!question.text.empty());
+        QCOMPARE(sendThenStop(s, api, question, fixture("replies/ask_answer.txt")), std::string("api-call-1"));
+        const auto replies = recordDir(api, s) / "replies";
+        auto q = paid({});
+        s.store.setReadOnly(true);
+        {
+            auto panel = reopen(s, api, q);
+            QVERIFY(panel->answerBox()->hasAnswer());
+            QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && waysOf(api, s, "api-call-1").empty());
+        }
+        s.store.setReadOnly(false);
+        {
+            auto panel = reopen(s, api, q);
+            QVERIFY2(panel->statusText().contains(QStringLiteral("An earlier answer from the Claude API to your question (api-call-1) is back. It is shown this once; "
+                                                                 "copy or save it if you want to keep it.")),
+                     qPrintable(panel->statusText()));
+            QVERIFY(std::filesystem::exists(replies / "api-call-1.used.txt"));
+            QCOMPARE(waysOf(api, s, "api-call-1"), std::vector<std::string>{"told"});
+        }
+        QVERIFY(!reopen(s, api, q)->answerBox()->hasAnswer());
+        QCOMPARE(waysOf(api, s, "api-call-1"), std::vector<std::string>{"told"});
+        QCOMPARE(q->calls(), 0);
     }
 };
 
