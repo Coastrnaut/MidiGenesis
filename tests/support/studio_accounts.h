@@ -42,6 +42,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "mock_http_server.h"
+#include "new_song_folder.h"
 #include "panels.h"
 #include "provider_studio.h"
 
@@ -254,6 +255,8 @@ struct StudioWindow {
         o.shell = QStringLiteral("studio2");
         songName = how.song;
         if (how.workspace) o.workspaceDir = at(songName + ".mgworkspace");
+        // launch() opens the folder and never makes a song (MG-4856).
+        if (how.workspace && how.launch != Start::Launch::No && !QFileInfo::exists(o.workspaceDir)) QVERIFY(mgtest::newSongFolder(o.workspaceDir));
         o.credentialStore = keys;
         o.startedAt = how.startedAt;
         // What launch() shows comes from its timer, so after the adapter below is in place.

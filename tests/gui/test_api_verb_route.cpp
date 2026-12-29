@@ -30,6 +30,7 @@
 #include <map>
 #include <sstream>
 
+#include "../support/new_song_folder.h"
 #include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_new_song_window.h"
@@ -299,7 +300,7 @@ struct Connected {
 std::string newSong(QTemporaryDir& d, const QString& folder) {
     MainWindow w(windowOptions(d));
     std::string id;
-    if (w.openSongWorkspace(folder, QStringLiteral("Song")).ok()) id = w.document()->workspaceService()->info().id.str();
+    if (mgtest::newSongFolder(folder, QStringLiteral("Song")) && w.openSongWorkspace(folder, QStringLiteral("Song")).ok()) id = w.document()->workspaceService()->info().id.str();
     w.close();
     return id;
 }
@@ -578,6 +579,7 @@ private slots:
         const QString apiFolder = d.filePath("claude-api");
         std::string id;
         {
+            QVERIFY(mgtest::newSongFolder(song, QStringLiteral("Reopen")));
             MainWindow w(windowOptions(d));
             const Status st = w.openSongWorkspace(song, QStringLiteral("Reopen"));
             QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
@@ -816,6 +818,7 @@ private slots:
         const QString apiFolder = d.filePath("claude-api");
         std::string id;
         {
+            QVERIFY(mgtest::newSongFolder(song, QStringLiteral("Answer kept")));
             MainWindow w(windowOptions(d));
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Answer kept")).ok());
             id = w.document()->workspaceService()->info().id.str();
