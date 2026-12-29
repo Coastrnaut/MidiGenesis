@@ -219,7 +219,8 @@ section, bar sums and bar-line crossings, theme strong beats against the plan's 
 channel budget. It also compiles the plan once with seed 1 and names each `CADENCE` that no track realises
 (`lint.harmony.cadence_not_realised`, MG-4837). Each finding prints its rule id, severity, line and a fix hint; each problem is listed once (MG-1723), and the run
 ends with one line `lint PLAN errors=E warnings=W notes=N` counting the validation and lint lines above it; `--json`
-prints the structured report.
+prints the structured report. Its `ok` covers both the lint and the check of the plan: it is false for every plan that `mgl validate`
+refuses, and each error of that check stands in `findings` too (MG-5331).
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
 

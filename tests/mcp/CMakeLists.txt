@@ -387,6 +387,8 @@ mg_apply_flags(mgl_lint_cli_check)
 add_test(NAME backlog.mg_5331.ac01_refused_plans COMMAND mg_core_tests mgl_lint_cli_check refused $<TARGET_FILE:midigenesis>
          "${CMAKE_CURRENT_BINARY_DIR}/mg5331_refused")
 set_tests_properties(backlog.mg_5331.ac01_refused_plans PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mgl_lint_cli_check refused: OK")
+add_test(NAME backlog.mg_5331.ac02_listed_once COMMAND mg_core_tests mgl_lint_cli_check once)
+set_tests_properties(backlog.mg_5331.ac02_listed_once PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "mgl_lint_cli_check once: OK")
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
     mg_test_program(mg_qt_tests grant_merge_branch "${CMAKE_CURRENT_SOURCE_DIR}/mcp/grant_merge_branch_test.cpp")
     target_link_libraries(grant_merge_branch PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)

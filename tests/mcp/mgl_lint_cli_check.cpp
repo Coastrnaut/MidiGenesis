@@ -1,6 +1,7 @@
 // MG-5331: `midigenesis mgl validate --lint --json` answers ok false, with an error finding, for every plan that the plan check
 // refuses, and gives the same errors as the MCP tool mgl.lint. The real program is started; offline.
 //   mgl_lint_cli_check refused CLI WORK_DIR
+//   mgl_lint_cli_check once                    the shared step: each error once, all counted, the list bounded
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -12,6 +13,8 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/lint.h"
 
 using mg::Json;
 namespace fs = std::filesystem;
@@ -45,7 +48,7 @@ std::vector<Plan> plans() {
             // the engine needs 12 semitones and gets 5
             {"register", "MGL 1\nKEY C_MAJOR\nSECTION VERSE 4 BARS\nHARMONY main { C | F | G | C }\n"
                          "TRACK LOW { ENGINE bass_octave; ROLE BASS; REGISTER E1..A1 }\n", 6, "mgl.compile.engine_failed", ""},
-            {"brief", "MGL 1\nGENRE rock\n" + kGood.substr(6), 5, "mgl.sem.brief_genre_mismatch", "lofi"}};
+            {"brief", "MGL 1\nGENRE ROCK\n" + kGood.substr(6), 5, "mgl.sem.brief_genre_mismatch", "lofi"}};
 }
 
 // The error findings as "code@line:column", in the order of the answer.
@@ -122,11 +125,60 @@ int refused(const std::string& exe, const fs::path& work) {
     return 0;
 }
 
+mg::mgl::Diagnostic error(int line, const char* code, mg::mgl::Severity severity = mg::mgl::Severity::Error) {
+    mg::mgl::Diagnostic d;
+    d.severity = severity;
+    d.code = code;
+    d.message = "line " + std::to_string(line);
+    d.location.line = line;
+    d.location.column = 1;
+    return d;
+}
+
+int once() {
+    using mg::mgl::Severity;
+    mg::mgl::LintReport lint;
+    mg::mgl::LintFinding known;
+    known.rule = "mgl.a";
+    known.severity = Severity::Error;
+    known.message = "the lint's own words";
+    known.location.line = 1;
+    known.location.column = 1;
+    lint.findings.push_back(known);
+    // known to the lint; new; the same again; the same code in another line; a warning, which is no error
+    std::vector<mg::mgl::Diagnostic> checked{error(1, "mgl.a"), error(2, "mgl.b"), error(2, "mgl.b"), error(3, "mgl.b"), error(4, "mgl.c", Severity::Warning)};
+    Json answer = mg::mgl::lintReportJson(lint);
+    mg::mgl::addCheckErrors(answer, mg::mgl::checkErrorsNotInLint(lint, checked));
+    check(errorsOf(answer) == "mgl.a@1:1 mgl.b@2:1 mgl.b@3:1 ", "each error once, the lint's first: " + errorsOf(answer));
+    check(answer["errors"].asInt() == 3 && answer["warnings"].asInt() == 0, "3 errors and no warning: " + answer.dump());
+    check(answer["findings"].asArray().front()["message"].asString() == "the lint's own words", "the lint's finding stays");
+    check(!answer["ok"].asBool(true), "ok is false");
+
+    // Nothing to add: the answer stays as it was.
+    const Json before = mg::mgl::lintReportJson(mg::mgl::LintReport{});
+    Json same = before;
+    mg::mgl::addCheckErrors(same, mg::mgl::checkErrorsNotInLint(mg::mgl::LintReport{}, {error(4, "mgl.c", Severity::Warning)}));
+    check(same.dump() == before.dump() && same["ok"].asBool(), "a plan with a warning only answers as before: " + same.dump());
+
+    // More errors than the list holds.
+    std::vector<mg::mgl::Diagnostic> many;
+    const int count = static_cast<int>(mg::mgl::kMaxLintFindings) + 50;
+    for (int i = 1; i <= count; ++i) many.push_back(error(i, "mgl.d"));
+    Json full = before;
+    mg::mgl::addCheckErrors(full, mg::mgl::checkErrorsNotInLint(mg::mgl::LintReport{}, many));
+    check(full["errors"].asInt() == count, "all errors are counted: " + std::to_string(full["errors"].asInt()));
+    check(full["findings"].asArray().size() == mg::mgl::kMaxLintFindings + 1, "the list keeps its limit");
+    if (failures) return 1;
+    std::printf("mgl_lint_cli_check once: OK\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_lint_cli_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     if (which == "refused" && argc == 4) return refused(argv[2], argv[3]);
-    std::printf("usage: mgl_lint_cli_check refused CLI WORK_DIR\n");
+    if (which == "once") return once();
+    std::printf("usage: mgl_lint_cli_check refused CLI WORK_DIR | once\n");
     return 2;
 }

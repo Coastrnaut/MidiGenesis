@@ -469,6 +469,7 @@ int cmdValidate(const Args& a) {
         mgl::PlanPlaces(doc, *text).apply(lint.findings);  // MG-4024
         if (a.has("json")) {
             Json out = mgl::lintReportJson(lint);
+            mgl::addCheckErrors(out, mgl::checkErrorsNotInLint(lint, check.diagnostics));  // MG-5331: a refused plan never answers ok
             out["validation"] = diagnosticsJson(r.diagnostics, *text);
             out["validationOk"] = Json(r.ok);
             if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
