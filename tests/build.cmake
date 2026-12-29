@@ -34,7 +34,7 @@ add_test(NAME build.qt_free_core_guard
                  "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_qt_free_guard"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/qt_free_guard_test.cmake")
 set_tests_properties(build.qt_free_core_guard PROPERTIES PASS_REGULAR_EXPRESSION "qt_free_guard: OK" TIMEOUT 300)
-# MG-1011 (the refactor plan F27-A): CI concurrency/cancel policy of the three workflow files, with five planted cases
+# MG-1011 (the refactor plan F27-A): CI concurrency/cancel policy of the three workflow files, with eleven planted cases
 # (specs/1011-mg-1011-ci-signal-concurrency-cancel-policy/contracts/ci-policy-check.md). Script only, every preset.
 add_test(NAME build.ci_signal_policy
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_ci_signal_policy"
@@ -48,7 +48,7 @@ add_test(NAME build.repro_manifest
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repro_manifest_test.cmake")
 set_tests_properties(build.repro_manifest PROPERTIES PASS_REGULAR_EXPRESSION "repro_manifest_test: OK" TIMEOUT 300)
 # MG-3064: the two-clean-builds comparison stays the manual windows-ci job repro-release (never on push, a schedule or in
-# CTest), the job keeps two folders without cache, and /Brepro stays on (cmake/repro_policy.cmake, 12 planted copies;
+# CTest), the job keeps two folders without cache, and /Brepro stays on (cmake/repro_policy.cmake, 16 planted copies;
 # specs/3064-mg-3064-additions-mg-1012-eng/contracts/repro-policy.md). Reads text only.
 add_test(NAME build.repro_dispatch_policy
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_repro_dispatch_policy"

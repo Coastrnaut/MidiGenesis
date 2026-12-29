@@ -9,8 +9,10 @@ message("${out}${err}")
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "task_success_harness exited ${rc}")
 endif()
-# MG-556 FR-006: in this run too, not only in the kept record, the draft persists and the main song stays as it was.
+# MG-554 FR-007 and MG-556 FR-006: these hold in this run too, not only in the recorded one.
 execute_process(COMMAND "${CHECKER}" task-success --root "${ROOT}" "${OUT}" --require "${REQUIRE}"
+                        --require-acceptance professional:shared_revision=met
+                        --require-acceptance professional:no_inactive_track_change=met
                         --require-acceptance collaborative:draft_persists=met --require-acceptance collaborative:main_protected=met
                 RESULT_VARIABLE rc2 OUTPUT_VARIABLE out2 ERROR_VARIABLE err2)
 message("${out2}${err2}")

@@ -16,8 +16,8 @@ mg_apply_flags(prompt_kit_plan_check)
 add_test(NAME core.prompt_kit_plan COMMAND mg_core_tests prompt_kit_plan_check)
 set_tests_properties(core.prompt_kit_plan PROPERTIES PASS_REGULAR_EXPRESSION "prompt_kit_plan_check: OK" TIMEOUT 300)
 
-# The A/B protocol checks docs.prompt_kit_ab_mg625(_negative): mg_repo_check prompt-kit-ab,
-# tests/repo_check/batches/r6-279.cmake (MG-855).
+# The A/B protocol check docs.prompt_kit_ab_mg625 is not a CTest since 2026-12-15 (owner decision 96). By hand:
+# mg_repo_check prompt-kit-ab.
 
 # MG-1196: the S5a system text and facts of the prompt kit equal the full-song runner's at commit 3190b5597 on the dev
 # fixture songs (research ruling 165 part 2a); the reference helper source and its sha256 table live in

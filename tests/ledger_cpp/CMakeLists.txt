@@ -50,6 +50,15 @@ mg_ledger_case_files(_s set 03 05 06)
 mg_ledger_case_files(_c commands 03 09)
 mg_ledger_cases_command(_mg_ledger_validator_cmd NAME ledger_validator CASES ${_v} ${_s} ${_c})
 add_test(NAME governance.ledger_validator COMMAND ${_mg_ledger_validator_cmd})
+# Two short sets of the same cases for the gate (MG-006, MG-134, MG-146); the whole sets above take longer and stay full.
+# pass_rules: skipped dependency, pass without checks, mock only, failed check, changed log, mock as a real run, unknown state.
+mg_ledger_case_files(_v validate 02 03 04 05 07 09 12)
+mg_ledger_cases_command(_mg_ledger_pass_rules_cmd NAME ledger_pass_rules CASES ${_v})
+add_test(NAME governance.ledger_pass_rules COMMAND ${_mg_ledger_pass_rules_cmd})
+# audit_rules: check not in the manifest, other revision, dirty tree, missing plan, open task, open checklist, open question.
+mg_ledger_case_files(_v validate 15 16 17 20 21 22 23)
+mg_ledger_cases_command(_mg_ledger_audit_rules_cmd NAME ledger_audit_rules CASES ${_v})
+add_test(NAME governance.ledger_audit_rules COMMAND ${_mg_ledger_audit_rules_cmd})
 mg_ledger_case_files(_s set 10 11 12 13 14 15)
 mg_ledger_case_files(_v validate 28 29 30 31 39)
 mg_ledger_cases_command(_mg_ledger_wording_cmd NAME ledger_wording CASES ${_s} ${_v})
@@ -64,8 +73,7 @@ mg_ledger_case_files(_e extend 41 42 43)
 mg_ledger_cases_command(_mg_ledger_extend6_cmd NAME ledger_extend_round6 CASES ${_e})
 mg_ledger_case_files(_e extend 61 62 63 64 65 66 67)
 mg_ledger_cases_command(_mg_ledger_amend_cmd NAME round6_amend_sequence CASES ${_e})
-set_tests_properties(governance.ledger_validator
-
+set_tests_properties(governance.ledger_validator governance.ledger_pass_rules governance.ledger_audit_rules
      PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_ledger_pass}" TIMEOUT 600
     LABELS "governance;ledger_cpp")
 
@@ -77,8 +85,7 @@ set_tests_properties(governance.ledger_validator
 # time at gate CG) the rest of the suite keeps running beside them.
 set_tests_properties(governance.r6_ledger_cpp_validate_diff governance.r6_ledger_cpp_record_diff
     governance.r6_ledger_cpp_set_diff governance.r6_ledger_cpp_lint_diff governance.r6_mg_ledger_commands
-    governance.ledger_validator
-
+    governance.ledger_validator governance.ledger_pass_rules governance.ledger_audit_rules
     PROPERTIES RESOURCE_LOCK mg_ledger_checkout_cases)
 
 file(GLOB _mg_ledger_report_cases CONFIGURE_DEPENDS "${_mg_ledger_dir}/cases/reports/[0-9]*.cmake")
