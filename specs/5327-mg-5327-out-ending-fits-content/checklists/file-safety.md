@@ -10,7 +10,7 @@
 
 - [x] CHK001 Are all commands named that write MIDI to a name given by the person? [Completeness, Spec §FR-005]
 - [x] CHK002 Is it said how a project is recognised when its name doesn't tell? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Are the files that stay unprotected named, with the feature that owns them? [Completeness, Spec §Assumptions]
+- [x] CHK003 Are the files that stay unprotected named, with the feature that owns them? [Completeness, Spec §Assumptions]
 
 ## Requirement Clarity
 
@@ -25,8 +25,8 @@
 
 ## Edge Case Coverage
 
-- [ ] CHK009 Are links, damaged projects, unreadable files and folders addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK010 Is the case of several port files addressed, whose names the program makes? [Coverage, Contract]
+- [x] CHK009 Are links, damaged projects, unreadable files and folders addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK010 Is the case of several port files addressed, whose names the program makes? [Coverage, Contract]
 
 ## Acceptance Criteria Quality
 
