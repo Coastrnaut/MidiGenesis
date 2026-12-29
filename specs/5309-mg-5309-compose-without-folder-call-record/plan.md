@@ -4,7 +4,8 @@
 
 **Input**: Feature specification from `specs/5309-mg-5309-compose-without-folder-call-record/spec.md`
 
-**Base**: origin/integ/rolling b8af58b861. Line numbers below are of that commit.
+**Base**: origin/integ/rolling b8af58b861. Line numbers below are of that commit. After the merge of main (ba65ad1738) `enterInSongRecord` stands
+at line 304, `startNewSongCount` at 363 and `composeWithProvider` at 2733 of src/gui/mainwindow.cpp (before: 300, 347 and 2670).
 
 ## Summary
 
@@ -123,7 +124,7 @@ lists of budgets and requests (`budgetsOf`, `attemptsOf`). Who reads them, and w
 | Reader | With the error |
 |---|---|
 | reserving a request, the plan check, the song's limits (`admissionContext`, `songTotal`) | refused, nothing is sent |
-| `startNewSongCount`, `renewSession` | refused, nothing is stored; before, a new count could keep a number of requests that is too small |
+| `startNewSongCount`, `renewSession` | refused, nothing is stored. The old code refused the damaged list of requests in `requestsReadInPartMakeNoRoom` too (`g15-redA`); only `usage()` took it for whole there |
 | `usage`, `attempts`, `uncertaintyView`, `verifyUncertain`, the CLI's budget list, the role budget in MCP, the provider handoff | answer with the error |
 | batch campaign (`fold`), the request journal's sum | the campaign or the sum answers with the error; nothing is sent |
 | marking cut-off requests when a song opens (document.cpp, `recoverInterrupted`) | skipped as before for other errors: they stay open and count with their highest cost; the song opens |

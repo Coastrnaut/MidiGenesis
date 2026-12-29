@@ -10,7 +10,7 @@ shows it, named beside it.
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge the current origin/integ/rolling into the branch in the tree the lead names; read src/gui/mainwindow.cpp enterInSongRecord, composeWithProvider and startNewSongCount again and note moved lines in plan.md
+- [ ] T001 Merge the current main (2294b190e9, gate 14's tip and its ledger commits, which holds the base b8af58b861 of origin/integ/rolling; merge ba65ad1738) into the branch; read src/gui/mainwindow.cpp enterInSongRecord, composeWithProvider and startNewSongCount again and note moved lines in plan.md
 - [ ] T002 Create tests/gui/test_mg5309_compose_record.cpp with a window without a song folder, a stand-in for Claude behind the real chain, own temporary data folder and settings; the address of the connection is one on the internet that is never reached, as `paidAddress` in tests/gui/test_mg4650_song_limits.cpp, because the chain applies the limits only to such an address (src/qt/provider_factory.cpp:428); register it in tests/qt/CMakeLists.txt with RESOURCE_LOCK qt-offscreen and TIMEOUT 300
 
 ## Phase 2: Foundation (blocks every story)
@@ -18,7 +18,7 @@ shows it, named beside it.
 - [ ] T003 [P] Core case "songs without a song folder" in tests/core_standalone/budget_limits_check.cpp: the refusal words for requests, tokens, cost and an unknown price say "your songs without a song folder"; codes and numbers equal those of a song
 - [ ] T004 Add `SongSpan::songsWithoutFolder` (default false, words only) in include/midigenesis/workspace/provider_budget.h and its words in src/workspace/provider_budget.cpp (admitSpan, admitSong)
 - [ ] T005 Create src/gui/compose_record.h and src/gui/compose_record.cpp with `look()` and `ready()` per the state table in data-model.md (sign read before the store; the closed list for damaged; an older schema is usable; no comparison of error words); add both to src/gui/CMakeLists.txt
-- [ ] T006 Add `budget()` to src/gui/compose_record.cpp: port over `OpenOnUseBudgetPort`, order lock, store, period, sign, row; the store is begun under the record lock (`ProjectLock` on compose-calls) after a second look; own lock `ProjectLock` in compose-calls/running/<12 hex>, tried for at most 5 seconds and owned by the window's `ComposeRecord` and every port together; a lock folder that can't be written is "not writable" and not "busy"; a store that is gone after the first row is an error; `lastRefusal()`, also after a failed entry of an answer
+- [ ] T006 Add `port()` to src/gui/compose_record.cpp: a port of its own over the ledger of this record (contracts/compose-record.md), order lock, store, period, sign, row; the store is begun under the record lock (`ProjectLock` on compose-calls) after a second look; own lock `ProjectLock` in compose-calls/running/<12 hex>, tried for at most 5 seconds and owned by the window's `ComposeRecord` and every port together; a lock folder that can't be written is "not writable" and not "busy"; a store that is gone after the first row is an error; `lastRefusal()`, also after a failed entry of an answer
 
 ## Phase 3: User Story 1 - The person learns that a request may have been billed (P1)
 
@@ -48,7 +48,7 @@ shows it, named beside it.
 
 **Independent test**: `newCountReplacesADamagedRecord`.
 
-- [ ] T015 [US3] Tests in tests/gui/test_mg5309_compose_record.cpp: unwritableRecordSendsNothing, busyRecordSendsNothing, missingRecordSendsNothing, goneWhileOpenSendsNothing, damagedRecordSendsNothing, emptiedRecordSendsNothing, newerRecordSendsNothing, startNamesTheUnusableRecord, firstRequestEverGoes, localModelGoesOn, olderRecordGoesOn, emptyFileWithoutTheSignIsTheFirstTime, unreadableForAMomentIsKept, newCountReplacesADamagedRecord, newCountRefusedChangesNothing, newCountLeavesANewerRecord, newCountLeavesABusyRecord, newCountFailuresAreSaid, questionNamesTheCutOffRequest, questionSaysWhatItCannotRead
+- [ ] T015 [US3] Tests in tests/gui/test_mg5309_compose_record.cpp: unwritableRecordSendsNothing, busyRecordSendsNothing, missingRecordSendsNothing, goneWhileOpenSendsNothing, damagedRecordSendsNothing, emptiedRecordSendsNothing, newerRecordSendsNothing, startNamesTheUnusableRecord, firstRequestEverGoes, localModelGoesOn, olderRecordGoesOn, emptyFileWithoutTheSignIsTheFirstTime, unreadableForAMomentIsKept, yesWaitsForAnotherReplacement (SC-008), newCountReplacesADamagedRecord, newCountRefusedChangesNothing, newCountLeavesANewerRecord, newCountLeavesABusyRecord, newCountFailuresAreSaid, questionNamesTheCutOffRequest, questionSaysWhatItCannotRead
 - [ ] T016 [US3] Ask `ready()` in `composeWithProvider` (src/gui/mainwindow.cpp) directly after the check of the kept plans' folder and before the consent question; show the refusal and end
 - [ ] T017 [US3] Say `lastRefusal()` in `noteBudgetStop` (src/gui/mainwindow.cpp) for this record
 - [ ] T018 [US3] Add `openRequests()` and `startNewCount(replace)` to src/gui/compose_record.cpp: under the record lock look again, then rename `calls.sqlite` and its two side files to `calls.sqlite.damaged-<UTC time>` and begin a new store with period, sign and restart event; a record that is usable by then only gets the restart event; never for a newer version or a record that can't be used now; the three files are renamed as one step (when one fails, the ones before it get their names back), so a failed renaming changes nothing; a failed new store is said
@@ -84,10 +84,13 @@ shows it, named beside it.
   Red sides that whole old commits show (2026-12-28; no fault was planted):
   - 351ebda2ab: `core_words` (`g15-redB`).
   - f4445fcc73: 42 of the 43 window tests that stood there, `newCountNoSong`, `newCountButton` and `paramsNewCount` of MG-4650, and `test_safe_questions` (`g15-redC`). Green there: `localModelGoesOn`, which guards against going too far.
-  - e9fd26faa5: `damagedRecordSendsNothing`, row "a damaged later page of requests": the request left (`g15-redD`).
+  - e9fd26faa5: `damagedRecordSendsNothing`, row "a damaged later page of requests": the request left (`g15-redD`). That says nothing about FR-020: there was no
+    record at all at that commit, so every row sent. Only `usage()` in `g15-redA` shows a list that is read in part.
   - c5c5c7e16b with the later test files of 5277f9393e: `requestsReadInPartMakeNoRoom`, but only at `usage()`; `reserve` and a new count refused there already. `activityNamesTheUnreadablePeriod` (`g15-redA`, again at 5277f9393e in `g15-redF`).
   - 2e13723aad with the test files of 5277f9393e: `songOpensWithADamagedList`, row "events": the song didn't open (`g15-redE`).
   Not shown by any red run: the second look, the record lock and the closed list; each window test was red only because there was no record at all.
+  `yesWaitsForAnotherReplacement` can't be shown red on an old commit: the commit that brought the record brought the lock and the look under it too.
+  Before that commit it could be red only because there is no record. That it would notice a missing lock or look is known by reading alone.
 - [ ] T029 Targeted tests of quickstart.md and `ctest --preset agent-ninja-product`; name the log here
   Runs of 2026-12-28 in w-4783, logs `slot4-next/g15-*-test.log`. At the merged head ba65ad1738 (`g15-green`): 114 of 116 passed; the two reds were in the tests:
   `startNamesTheUnusableRecord` compared the whole status line although the program adds its sentence behind the text that is there, and
