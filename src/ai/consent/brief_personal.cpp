@@ -194,7 +194,8 @@ void scanContacts(std::string_view s, std::vector<Finding>& out) {
     }
     // Phone: a run of digits and separators (space . - ( ) and a leading +) holding 7 to 15 digits; two groups of four
     // digits (a span of years such as 1999-2004) are not a phone. MG-5049: nor are groups of one or two digits with spaces only
-    // ("1 5 6 4 1 5 6 4", "60 62 64 65 67"), unless the run starts with + or ( or is five or more pairs that start with 0.
+    // ("1 5 6 4 1 5 6 4", "60 62 64 65 67"), unless the run starts with + or ( or is five or more pairs
+    // that start with 0, or exactly four pairs ("22 34 56 78"; ruling 529: rather asked about four MIDI notes than a number sent unasked).
     std::size_t i = 0;
     while (i < s.size()) {
         const unsigned char c = static_cast<unsigned char>(s[i]);
@@ -224,7 +225,7 @@ void scanContacts(std::string_view s, std::vector<Finding>& out) {
         while (end > i && !std::isdigit(static_cast<unsigned char>(s[end - 1])) && s[end - 1] != ')') --end;
         const bool years = groups == 2 && groupSizes[0] == 4 && groupSizes[1] == 4;
         const bool small = std::all_of(groupSizes.begin(), groupSizes.end(), [](std::size_t n) { return n <= 2; });
-        const bool pairs = groups >= 5 && c == '0' && std::all_of(groupSizes.begin(), groupSizes.end(), [](std::size_t n) { return n == 2; });
+        const bool pairs = (groups == 4 || (groups >= 5 && c == '0')) && std::all_of(groupSizes.begin(), groupSizes.end(), [](std::size_t n) { return n == 2; });
         const bool marked = c == '+' || c == '(' || s.substr(i, end - i).find_first_of("-.") != std::string_view::npos;
         if (digits >= 7 && digits <= 15 && !years && (!small || pairs || marked)) add(out, s, Kind::Contact, i, end);
         i = std::max(e, i + 1);

@@ -22,7 +22,7 @@ None.
 
 **Independent test**: `core.brief_personal` (the lines of planted.txt are flagged with their kind)
 
-- [ ] T003 [US2] Add six sentences with invented phone numbers (the four of the specification, small groups with "+" and with dashes) to tests/fixtures/brief_personal/planted.txt (FR-004, SC-002)
+- [ ] T003 [US2] Add seven sentences with invented phone numbers (the five of the specification, small groups with "+" and with dashes) to tests/fixtures/brief_personal/planted.txt (FR-004, SC-002)
 
 ## Phase 5: Polish
 

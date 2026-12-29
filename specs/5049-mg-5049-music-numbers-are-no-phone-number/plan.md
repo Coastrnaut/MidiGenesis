@@ -5,7 +5,8 @@
 ## Summary
 
 The phone part of the check (`scanContacts`) already knows the size of each digit group. It gets one more condition: small groups with
-spaces only are no phone number, unless they start with "+" or "(" or are five or more pairs that start with 0.
+spaces only are no phone number, unless they start with "+" or "(" or are five or more pairs that start with 0,
+or exactly four pairs (ruling 529).
 
 ## Technical Context
 
@@ -24,7 +25,7 @@ spaces only are no phone number, unless they start with "+" or "(" or are five o
 ```text
 src/ai/consent/brief_personal.cpp          the condition and its comment
 tests/fixtures/brief_personal/clean.txt    three sentences with musical numbers
-tests/fixtures/brief_personal/planted.txt  six sentences with invented phone numbers
+tests/fixtures/brief_personal/planted.txt  seven sentences with invented phone numbers
 ```
 
 **Structure Decision**: no new file, no new test program.

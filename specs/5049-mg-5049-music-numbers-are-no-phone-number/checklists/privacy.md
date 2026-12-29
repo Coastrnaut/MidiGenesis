@@ -14,7 +14,7 @@
 
 ## What stays flagged
 
-- [ ] CHK004 Are all exceptions listed: plus sign, bracket, dash, dot, five or more pairs that start with 0? [Completeness, Spec §FR-002]
+- [ ] CHK004 Are all exceptions listed: plus sign, bracket, dash, dot, five or more pairs that start with 0, exactly four pairs? [Completeness, Spec §FR-002]
 - [ ] CHK005 Do the requirements say that every other rule of the earlier check stays? [Consistency, Spec §FR-003]
 - [ ] CHK006 Is the case of one large group among small ones defined? [Coverage, Spec §Edge Cases]
 
