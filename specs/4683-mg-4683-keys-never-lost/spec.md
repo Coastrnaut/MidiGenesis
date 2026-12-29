@@ -226,7 +226,7 @@ New wording a person can see:
 
 1. `another key is already stored under "k1" on this computer, or one that could not be compared with yours; it was not replaced. Choose another label. If no ring uses the old key, you can delete it in the system's key store; the key you gave was not stored`
 2. `the key store could not say whether a key is already stored under "k1"; unlock the key store if it is locked, and try again; the key you gave was not stored` (import: `; nothing was changed`)
-3. `try again: another program is changing the key store and did not finish within 5 seconds; nothing was changed`, or `the key store could not be locked for this change; try again, and if it keeps failing, restart the computer; nothing was changed`
+3. `try again: another program is changing the key store and did not finish within 5 seconds; nothing was changed`, or `another change to the key store could not be kept out; try again, and if it keeps failing, restart the computer; nothing was changed`
 4. `this key was already stored under "k1"; the ring now uses it` (a notice, not an error)
 5. `the key given for "k1" is stored but has no entry in the ring, because it could not be deleted again; add the same key as "k1" and then remove it` (replaces text 6 of MG-4756; `may still be stored` when the store cannot say)
 6. `a key that is not yours, or could not be compared with it, is stored under "k1"; it was kept` (after an undo)
@@ -246,12 +246,12 @@ New wording a person can see:
 10. In the list: `the key stored under "k1" is not the one this ring added; if you remove "k1", that key is kept`;
     `the key store could not say whether keys are stored under "k1", "k2"`;
     `this ring has no keys; keys that belong to a lost or another key-ring record are not listed here`
-11. In the panel's State column: `another key is stored`, `the key store could not say whether its key is stored`
+11. In the panel's State column: `another program's key is stored under this label`, `the key store could not say whether its key is stored`
 12. When the disk did not confirm the record: `...; the key you gave is stored`, import `...; the imported keys are stored`; after a removal `...; ` and the answer of text 9
 13. `"k1" is removed from the ring, but its key is still stored on this computer; if no other ring uses it, delete it in the system's key store` (MG-4756's text 7 with the condition added; `may be` when the store cannot say)
-14. Before an entry from an older version is removed: `the entry "k1" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every ring on this computer`; command: `; nothing was changed. To do it, add --confirm-delete`; panel: the same two sentences as the second paragraph of MG-4864's question
-15. Before every other removal in the panel, as the second paragraph of MG-4864's question: `The stored key is deleted on this computer for every ring
-    and can't be brought back, unless this ring didn't add it or another entry uses it.`
+14. Before an entry from an older version is removed: `the entry "k1" comes from an older version, so MidiGenesis can't tell whose key is stored under this label. Removing it deletes that key from this computer, also for any other key ring that uses it`; command: `; nothing was changed. To do it, add --confirm-delete`; panel: the same two sentences as the second paragraph of MG-4864's question
+15. Before every other removal in the panel, as the second paragraph of MG-4864's question: `This deletes the stored key from this computer, also for any other key ring
+    that uses it, and it can't be brought back. The stored key is kept if this ring didn't add it or if another entry uses it.`
 16. An import that finds no free label: `no label up to "key-64" is free: another key is stored under each of the 64 labels that were tried, or one that could not be
     compared with yours. Give another --label-prefix; nothing was changed`
 
@@ -287,7 +287,7 @@ per store:
 | Store | Test of the answer |
 |---|---|
 | Linux Secret Service, macOS Keychain (studio) | yes, over a pretend keyring: stored, not found, locked, unavailable, failed |
-| Windows Credential Manager (studio, and separately the command line) | **none has run yet**. MG-4831's `real.windows_credential_store` adds them, in the gate and in CI ([amendment 001](amendments/001.md), T019) |
+| Windows Credential Manager (studio, and separately the command line) | MG-4831's `real.windows_credential_store`, in the gate and in CI ([amendment 001](amendments/001.md), T019); it passed in gate 14 (MG-1807 run 20261228T230637Z) |
 | macOS Keychain (command line) | none; the rule of 2026-12-07 forbids test entries in the person's Keychain |
 
 - All other tests of this feature use a store in memory. They prove the rule, not the Windows answer. Since MG-4831 that also holds
@@ -301,7 +301,8 @@ per store:
 
 - **Keys without an entry are not listed.** The keys of a lost record, or of another `--ledger`, stay in the store, and no list shows
   them. A key that an undo could not delete is named once, in that message. Listing the store's own entries would be a new feature.
-- **A send does not compare the key.** When another ring's key lies under an entry's label, the list says so, but a run still uses that key. That is MG-4882.
+- **A send compares the key only for entries with a check value.** Since MG-4882 a send refuses an entry whose stored key is not the one
+  the ring added. An entry from an older version, without a check value, still sends with whatever key lies under its label.
 - **Entries from before the check value**: a removal deletes whatever key lies under the label, after the person agreed to that.
 - **An import keeps the ring's turn while it asks the store**: with a slow store another program can be told to try again. That is MG-5146.
 - **Other places that delete a key**: Remove key on the AI settings page and in the model panel, and Remove local connection, still delete at
