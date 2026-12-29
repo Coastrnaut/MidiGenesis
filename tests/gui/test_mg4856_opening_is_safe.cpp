@@ -218,6 +218,38 @@ private slots:
             if (QTest::currentTestFailed()) return;
         }
     }
+    // FR-001's exception: a half-made file above 8 MB whose journal isn't empty is not looked into before the open. The open
+    // finds no song in it and stops; no song is made.
+    void bigUnfinishedFileIsNotFilled() {
+        QTemporaryDir d, live;
+        const QString song = d.filePath("song");
+        tablesOnly(live.path());
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", "mg4856big");
+            db.setDatabaseName(dbOf(live.path()));
+            QVERIFY(db.open());
+            QVERIFY(QSqlQuery(db).exec("PRAGMA journal_mode = WAL"));
+            QVERIFY(QSqlQuery(db).exec("PRAGMA wal_autocheckpoint = 0"));
+            QVERIFY(QSqlQuery(db).exec("CREATE TABLE half_made(bytes BLOB)"));
+            QVERIFY(QSqlQuery(db).exec("INSERT INTO half_made VALUES(randomblob(9000000))"));
+            copyAsAfterCrash(live.path(), song);
+            db.close();
+        }
+        QSqlDatabase::removeDatabase("mg4856big");
+        QVERIFY(ws::requireSong(song.toStdString()).ok());  // the exception
+        {
+            const auto w = MainWindow::launch(opts(d, song), true);
+            QVERIFY(!w->document()->attached());
+            QVERIFY(w->close());
+        }
+        ws::SqliteOptions look;
+        look.readOnly = true;
+        look.integrityCheckOnly = true;
+        auto store = ws::SqliteWorkspaceStore::open(dbOf(song).toStdString(), look);
+        QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
+        const auto none = store.value()->withoutSong();
+        QVERIFY(none.ok() && none.value());
+    }
     void newSongStillCreates() {
         QTemporaryDir d;
         const QString song = d.filePath("new song");

@@ -81,6 +81,9 @@ The song file is there but holds no finished song: it has 0 bytes, or making the
 
 ### User Story 3 - Commands and the tool server keep the same rule (Priority: P2)
 
+A person runs a command, or lets an AI's tool server start, on a song's folder that is still being synchronised. The program ends with an
+error that names the reason, and they run it again when the song file is there.
+
 **Why this priority**: they are used by scripts and by an AI, where nobody sees an empty song appear.
 
 **Independent Test**: run four programs on three kinds of folders without a song.
@@ -95,6 +98,8 @@ The song file is there but holds no finished song: it has 0 bytes, or making the
 ---
 
 ### User Story 4 - New Song still makes a song (Priority: P1)
+
+A person chooses New Song, gives it a name and a place, and gets an open, empty song that they can write in.
 
 **Why this priority**: the new rule must not stop the one way that should create.
 
@@ -113,7 +118,7 @@ The song file is there but holds no finished song: it has 0 bytes, or making the
 - Reading a file that is only online takes long: the window goes on painting and offers Cancel.
 - Another program's database under the song's name: refused as holding no finished song.
 - A large file (over 8 MB together with its journal) that can't be read without writing: it is taken for a song, and the open's own checks
-  decide.
+  decide. When it holds no song after all, the open stops and makes none.
 - A new AI song that was stored but whose file is gone when the window opens it: refused with the same text; nothing is made.
 
 ## Requirements *(mandatory)*
@@ -121,7 +126,8 @@ The song file is there but holds no finished song: it has 0 bytes, or making the
 ### Functional Requirements
 
 - **FR-001**: Every way to open a song that is not New Song or an import MUST refuse a folder that does not exist, one without a song file, and
-  one whose song file holds no finished song.
+  one whose song file holds no finished song. One exception: a file of more than 8 MB together with a journal that isn't empty is not looked
+  into (Edge Cases). The open that follows MUST then stop without making a song; it may bring the journal into the file.
 - **FR-002**: A refusal MUST create, change and remove nothing in the folder: no song file, no lock file, no journal file. One
   exception: a song file that disappears after the check (Edge Cases) can leave the lock file.
 - **FR-003**: The three refusals MUST each have their own text and code (see New wording).

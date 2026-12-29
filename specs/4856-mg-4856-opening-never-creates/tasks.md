@@ -40,6 +40,8 @@ description: "Task list for MG-4856: opening never creates a song"
 **Goal**: the creating way works as before. **Independent test**: `ctest -R "mg4856.ac04"`
 
 - [ ] T010 [US4] Test `newSongStillCreates` in `tests/gui/test_mg4856_opening_is_safe.cpp`. Plant p5 turns it red (FR-004)
+- [ ] T017 [US2] Test `bigUnfinishedFileIsNotFilled` in `tests/gui/test_mg4856_opening_is_safe.cpp`: a half-made file above 8 MB is not filled with a song (FR-001's exception). Plant p1 turns it red when the open may create
+- [ ] T018 [US4] The newer tests that open a new folder make their song first, with `tests/support/new_song_folder.h`
 - [ ] T011 [US4] Let older tests that want a new song use the creating way in `tests/gui/test_mg4350_recovery_every_door.cpp`, `tests/gui/test_start_screen.cpp` and `tests/gui/test_enter_key.cpp`
 
 ## Phase 6: User Story 3 - Commands and the tool server keep the same rule (P2)

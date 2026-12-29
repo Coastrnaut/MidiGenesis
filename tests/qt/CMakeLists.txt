@@ -2411,7 +2411,8 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_mg4856_opening_is_safe PRIVATE mg_workspace_qt Qt6::Sql)
     foreach(_op "ac01_recent_song_refused;recentSongRefused" "ac02_start_with_folder_refused;startWithFolderRefused"
                 "ac03_unfinished_file_refused;unfinishedFileRefused" "ac04_new_song_still_creates;newSongStillCreates"
-                "ac05_song_opens_when_it_arrives;opensWhenItArrives" "ac06_song_after_crash_opens;songAfterCrashOpens")
+                "ac05_song_opens_when_it_arrives;opensWhenItArrives" "ac06_song_after_crash_opens;songAfterCrashOpens"
+                "ac07_big_unfinished_file_not_filled;bigUnfinishedFileIsNotFilled")
         list(GET _op 0 _op_name)
         list(GET _op 1 _op_slot)
         add_test(NAME backlog.mg4856.${_op_name} COMMAND mg_studio_tests test_mg4856_opening_is_safe ${_op_slot})
