@@ -88,7 +88,7 @@ A person types the name of a plan (`.mgl`) or a chart (`.mgchart`) after `--out`
 
 - A name that is one of the files the command reads keeps its earlier message ("--out is the input file ..."). That check comes first.
 - A link to a project, plan or chart counts as that file, and so does a short Windows name (`OTHER~1.MGC`).
-- A hard link named `song.mid` to a plan or chart isn't recognised: both names are equal, and the content has no mark.
+- A hard link named `song.mid` to a plan or a chart isn't recognised; the MIDI file replaces only that name, and the plan or chart keeps its bytes under its own name.
 - Windows drops dots and spaces at the end of a name and takes a colon as the start of a stream: `song.mgl.` and `song.mgl::$DATA` count as `song.mgl` there.
 - A project whose first line holds a long plan is still recognised.
 - A file that can't be read, or a folder, isn't judged here: the write fails later, as before.
@@ -125,7 +125,9 @@ A person types the name of a plan (`.mgl`) or a chart (`.mgchart`) after `--out`
 - The older files that aren't projects, plans or charts by name are still replaced; the general rule is MG-5325, which waits for the owner.
 - A plan or a chart under another name (`notes.txt`) isn't recognised by its content; it belongs to MG-5325 too. A project has a mark of its own at its
   beginning, a chart hasn't.
-- Files that aren't given with `--out` (`--source-map`, `--manifest`, `--fit-report`, port files) aren't meant here.
+- Files that aren't given with `--out` (`--source-map`, `--manifest`, `--fit-report`) aren't meant here; the port files of `export` are judged like `--out` (contract).
+- `lanes export --replace`, `midigenesis_ws export --overwrite`, studio outputs with `--overwrite` and `render --out` (audio) still replace a project, plan or chart given as
+  their output, and `kick-lock` writes a chart over a project named `x.mgchart`; these belong to MG-5325.
 - The words of the messages are new and wait for the owner's yes.
 
 ## Privacy
