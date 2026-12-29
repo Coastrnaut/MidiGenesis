@@ -414,6 +414,44 @@ int modeDryRun(const std::string& song, const fs::path& scratch) {
         auto ro = runStudio({"studio", "info", "--project", (scratch / "proj").string(), "--json"}, h);
         CHECK(ro.code == 0 && !seen->write && !seen->dry);
     }
+    // MG-883 FR-008: when the stored events can't be read for the count of pinned runs, the run fails with the store's own
+    // reason and writes nothing. Only the first reading fails, so a run that goes on with a guessed count would succeed.
+    {
+        struct FirstReadFails final : mg::ws::WorkspaceStore {
+            mg::ws::MemoryWorkspaceStore inner;
+            int reads = 0, writes = 0;
+            bool fail = false;
+            mg::Result<std::unique_ptr<mg::ws::StoreReader>> read() override {
+                if (++reads == 1 && fail) return mg::Error{"ws.store.io", "planted: the song's records cannot be read"};
+                return inner.read();
+            }
+            mg::Result<std::unique_ptr<mg::ws::StoreTransaction>> write() override {
+                ++writes;
+                return inner.write();
+            }
+            bool readOnly() const override { return inner.readOnly(); }
+        };
+        for (const bool fail : {false, true}) {
+            auto store = std::make_shared<FirstReadFails>();
+            CHECK(mg::ws::WorkspaceService::create(store->inner, "pinned").ok());
+            store->fail = fail;
+            st::Host h;
+            h.program = "test";
+            h.openProject = [store](const std::string&, bool, bool) -> mg::Result<st::ProjectAccess> {
+                st::ProjectAccess a;
+                a.store = store;
+                return a;
+            };
+            auto r = runStudio({"studio", "do", "branch.create", "--project", (scratch / "proj").string(), "--json", "--seed", "7", "--clock",
+                                "2030-01-01T00:00:00Z", "--params", R"({"name":"try","kind":"draft","from":"main"})"},
+                               h);
+            if (!fail) {
+                CHECK_MSG(r.code == 0 && store->writes > 0, r.out + r.err);
+            } else {
+                CHECK_MSG(r.code != 0 && r.env["error"]["code"].asString() == "ws.store.io" && store->writes == 0, r.out + r.err);
+            }
+        }
+    }
     std::printf("r6_studio_core_check: OK dry_run\n");
     return 0;
 }

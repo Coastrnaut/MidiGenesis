@@ -119,6 +119,7 @@ private slots:
         auto created = WorkspaceService::create(*store_, "Gate song");
         QVERIFY(created.ok());
         svc_.emplace(std::move(created).take());
+        const std::string emptySong = svc_->snapshot("main")->revision.id.str();
         QVERIFY(commit(*svc_, "main", head(*svc_), [](mg::Composition& c) { c = song(); }, ChangeKind::LockChange).ok());
         auto v2 = commit(*svc_, "main", head(*svc_), [](mg::Composition& c) { c.tracks[0].notes[1].pitch += 1; });
         QVERIFY(v2.ok());
@@ -210,6 +211,38 @@ private slots:
             QCOMPARE(QString::fromStdString(bypass.error().code), QStringLiteral("ws.service.locked"));
             QVERIFY(world() == before);
             QCOMPARE(svc_->snapshot("main")->envelope.score.tracks[0].notes[0].pitch, 60);
+            // FR-004: going back to the version before the lock would drop the locked note: refused, nothing written.
+            auto person = DocumentBridge::attach(*svc_, "main");
+            QVERIFY(person.ok());
+            auto back = restoreVersion(person.value(), emptySong, "back to the empty song");
+            QVERIFY(!back.ok());
+            QCOMPARE(QString::fromStdString(back.error().code), QStringLiteral("ws.service.locked"));
+            QVERIFY(world() == before);
+        }
+        {
+            // FR-004: an alternative where the person unlocked the note, and a candidate there that moves it. Promoting that
+            // candidate into the main version, every question answered with the candidate, leaves the locked note as it is.
+            QVERIFY(svc_->createBranch("Unlocked", BranchKind::Alternative, "main", Actor::user()).ok());
+            QVERIFY(commit(*svc_, "Unlocked", head(*svc_, "Unlocked"), [](mg::Composition& c) { c.tracks[0].notes[0].locked = false; },
+                           ChangeKind::LockChange).ok());
+            const auto base = svc_->snapshot("Unlocked").value();
+            mg::Composition moved = base.envelope.score;
+            moved.tracks[0].notes[0].pitch += 4;
+            auto attack = saveCandidate(*svc_, base, "candidate/gate", envelopeFromScore(moved).value(), "melody", "attack", "", std::nullopt);
+            QVERIFY2(attack.ok(), attack.ok() ? "" : attack.error().message.c_str());
+            auto staged = stagePromotion(*svc_, "main", attack->revision.str(), attack->hash);
+            if (staged.ok()) {
+                std::vector<ConflictResolution> take;
+                for (const auto& row : conflictRows(staged->merge)) take.push_back({row.key, ConflictChoice::TakeIncoming, std::nullopt});
+                auto resolved = resolveConflicts(staged->merge, take);
+                if (resolved.ok()) staged->merge = std::move(resolved).take();
+                auto person = DocumentBridge::attach(*svc_, "main");
+                QVERIFY(person.ok());
+                (void)commitPromotion(person.value(), staged.value(), "attack");
+            }
+            const auto after = svc_->snapshot("main").value();
+            QCOMPARE(after.envelope.score.tracks[0].notes[0].pitch, 60);
+            QVERIFY(after.envelope.score.tracks[0].notes[0].locked);
         }
         QVERIFY(restart());
         // A restart between staging and committing: valid while the head is unchanged, stale after a later change.

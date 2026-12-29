@@ -9,6 +9,7 @@
 // records and the unchanged older rows (no draft field in any other record) are checked.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -53,6 +54,27 @@ ChangeRequest change(const Snapshot& base, RevisionEnvelope env, ChangeKind kind
     r.reason = std::move(reason);
     r.scope = std::move(scope);
     return r;
+}
+
+// MG-2887 FR-004: the only fields a version's record may have. This list is the test's own: a new field for a prompt, a
+// transcript or an answer has to be added here, where it is seen, and not only in the program.
+bool onlyKnownFields(const std::string& payload) {
+    const std::set<std::string> known = {"actor", "branch", "kind", "revision", "sequence", "meta", "author_type", "role", "base_revision",
+                                         "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "build", "draft_source"};
+    const auto only = [](const mg::Json& object, const std::set<std::string>& fields) {
+        if (!object.isObject()) return false;
+        for (const auto& [name, value] : object.asObject())
+            if (!fields.count(name)) {
+                std::fprintf(stderr, "unexpected field: %s\n", name.c_str());
+                return false;
+            }
+        return true;
+    };
+    auto record = mg::Json::parse(payload);
+    if (!record.ok() || !only(record.value(), known)) return false;
+    const mg::Json& r = record.value();
+    return (!r["provider"].isObject() || only(r["provider"], {"profile", "model"})) &&
+           (!r.contains("draft_source") || only(r["draft_source"], {"revision", "hash"}));
 }
 
 struct Expect {
@@ -183,6 +205,7 @@ int checkAllOperations() {
         CHECK(e.payload.find("sk-") == std::string::npos);
         CHECK(e.payload.find('@') == std::string::npos);
         CHECK(e.payload.find("draft_source") == std::string::npos);  // MG-2887: older-shape records unchanged
+        if (e.kind == "revision.committed") CHECK(onlyKnownFields(e.payload));
     }
     // Unknown and malformed ids.
     CHECK(CODE(s.revisionMetadata(processIdGenerator().next<IdKind::Revision>()->str()), "ws.service.revision"));
@@ -398,6 +421,7 @@ int checkDraftApproval() {
         int withDraft = 0;
         for (const auto& e : rd.value()->events(10000).value()) {
             CHECK(e.payload.find(kSentinel) == std::string::npos);
+            if (e.kind == "revision.committed") CHECK(onlyKnownFields(e.payload));
             if (e.payload.find("draft_source") != std::string::npos) {
                 ++withDraft;
                 CHECK(e.subject == a1->revision.str() || e.subject == a2->revision.str());
