@@ -102,12 +102,13 @@ MG_TEST_MAIN_ARGS(factory_first_song_alone, int argc, char** argv) {
     struct Folder {
         QString run;
         QStringList args;
+        QString plan;  // what `factory plan` printed
     };
     const auto approved = [&](const QString& name, const QString& armFile = QStringLiteral("arm.json")) {
         const QString r = d + "/" + name;
         const Out plan = run(ws, {"factory", "plan", "--arm", d + "/" + armFile, "--pool", d + "/pool.json", "--run", r, "--auto-usage"});
         check(plan.code == 0 && run(ws, {"factory", "consent", "--run", r, "--plan-sha256", planSha(plan.out)}).code == 0, name.toStdString() + ": plan and consent");
-        return Folder{r, {"factory", "run", "--arm", d + "/" + armFile, "--pool", d + "/pool.json", "--run", r, "--fake-claude", fake, "--auto-usage"}};
+        return Folder{r, {"factory", "run", "--arm", d + "/" + armFile, "--pool", d + "/pool.json", "--run", r, "--fake-claude", fake, "--auto-usage"}, plan.out};
     };
     int step = 0;
     // The first usage report says `first`, every later one `then`; each line of a song comes `ms` later.
@@ -181,6 +182,14 @@ MG_TEST_MAIN_ARGS(factory_first_song_alone, int argc, char** argv) {
         bool withFirst = false;
         for (int b = 2; b <= 7; ++b) withFirst = withFirst || together(f, 1, b);
         check(o.code == 0 && withFirst && !o.out.contains("can't tell yet"), "planned use: side by side from the start: exit " + std::to_string(o.code) + "\n" + o.out.toStdString());
+        // M2: the person sees the number that they approve, and what a number below one percent can do
+        check(f.plan.contains("planned use of one song: 0.5% of the five-hour window; songs go side by side from the start by this number\n") &&
+                  f.plan.contains("note: that is less than 1%. "),
+              "planned use: the plan names it: " + f.plan.toStdString());
+        write(d + "/arm-four.json", QByteArray(arm).replace("\"pause_limit\":95", "\"pause_limit\":95,\"usage_points_per_song\":4"));
+        const QString four = approved("planned-four", "arm-four.json").plan;
+        check(four.contains("planned use of one song: 4% of the five-hour window") && !four.contains("less than 1%"), "planned use 4: named, no note: " + four.toStdString());
+        check(!approved("not-planned").plan.contains("planned use of one song"), "no planned use: no line");
     }
 
     if (failures == 0) std::printf("factory_first_song_alone: OK\n");
