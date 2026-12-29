@@ -828,7 +828,7 @@ private slots:
             AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
             QVERIFY(askCreate(*win.panel(), fixture("replies/create_valid.txt"), api));  // api-call-1: not applied
             key = keyOfFile(win.panel()->answerBox()->routeFile());
-            QVERIFY(askCreate(*win.panel(), fixture("replies/create_valid.txt") + "\n", api));  // api-call-2: applied and stored
+            QVERIFY(askCreate(*win.panel(), replaceAll(fixture("replies/create_valid.txt"), "TEMPO 140", "TEMPO 141"), api));  // api-call-2, another chart: applied, stored
             QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
             songFolder = win.savedFolder();
             QVERIFY(!songFolder.isEmpty());
