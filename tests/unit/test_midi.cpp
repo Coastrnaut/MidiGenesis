@@ -104,6 +104,17 @@ private slots:
         lim.maxFileBytes = 10;
         QCOMPARE(QString::fromStdString(readSmf(cat(header(0, 1, 480), track(okBody)), lim).error().code), QString("midi.too_large"));
     }
+    // MG-014 FR-003: a meta event and a SysEx end running status; a data byte after them is refused, never read as a note.
+    void metaAndSysExCancelRunningStatus() {
+        const Bytes noteOn = {0x00, 0x90, 60, 100};
+        const Bytes runningOff = {0x10, 60, 0, 0x00, 0xFF, 0x2F, 0x00};
+        QVERIFY(readSmf(cat(header(0, 1, 480), track(cat(noteOn, runningOff)))).ok());  // control: running status holds without them
+        for (const Bytes& between : {Bytes{0x00, 0xFF, 0x01, 0x01, 'a'}, Bytes{0x00, 0xF0, 0x02, 0x7E, 0xF7}, Bytes{0x00, 0xF7, 0x01, 0x7E}}) {
+            auto r = readSmf(cat(header(0, 1, 480), track(cat(cat(noteOn, between), runningOff))));
+            QVERIFY(!r.ok());
+            QCOMPARE(QString::fromStdString(r.error().code), QString("midi.running_status"));
+        }
+    }
     void unknownChunkSkipped() {
         Bytes body = {0x00, 0xFF, 0x2F, 0x00};
         Bytes junk = {'X', 'F', 'I', 'H', 0, 0, 0, 2, 0xAA, 0xBB};
@@ -148,11 +159,31 @@ private slots:
         QCOMPARE(back.value().key.tonic, 2);
         QCOMPARE(back.value().key.scale, std::string("minor"));
     }
+    // MG-015 FR-002, FR-003: section markers at their bar and the track names, read as bytes and with their ticks.
+    void writerWritesMarkersAndTrackNames() {
+        Composition c;
+        Track t; t.id = c.allocateId(); t.name = "Glass"; t.role = TrackRole::Lead; t.program = 81;
+        t.notes = {{c.allocateId(), 0, 4 * 1920, 62, 100}};
+        Track unnamed; unnamed.id = c.allocateId(); unnamed.role = TrackRole::Bass; unnamed.channel = 1; unnamed.program = 33;
+        unnamed.notes = {{c.allocateId(), 0, 480, 38, 100}};
+        c.tracks = {t, unnamed};
+        c.sections = {{"Verse", "verse", 0, 1}, {"Lift", "chorus", 1, 3}};
+        const auto smf = compositionToSmf(c);
+        const Bytes bytes = writeSmf(smf);
+        auto findSeq = [&](const Bytes& seq) { return std::search(bytes.begin(), bytes.end(), seq.begin(), seq.end()) != bytes.end(); };
+        QVERIFY(findSeq({0xFF, 0x06, 5, 'V', 'e', 'r', 's', 'e'}));
+        QVERIFY(findSeq({0x8F, 0x00, 0xFF, 0x06, 4, 'L', 'i', 'f', 't'}));  // 1920 ticks (one 4/4 bar) after the marker before it
+        QVERIFY(findSeq({0x00, 0xFF, 0x03, 5, 'G', 'l', 'a', 's', 's'}));
+        const std::string role = roleName(TrackRole::Bass);  // a track without a name carries its role
+        Bytes roleMeta = {0x00, 0xFF, 0x03, static_cast<std::uint8_t>(role.size())};
+        roleMeta.insert(roleMeta.end(), role.begin(), role.end());
+        QVERIFY(findSeq(roleMeta));
+    }
     void controllersRoundTripAndOrdering() {
         Composition c;
         Track t; t.id = c.allocateId(); t.role = TrackRole::Piano; t.channel = 2; t.program = 0;
         t.controls = {{0, ControlType::ControlChange, 64, 127}, {0, ControlType::ProgramChange, 5, 0},
-                      {100, ControlType::PitchBend, 0, -8192}, {200, ControlType::PitchBend, 0, 8191},
+                      {100, ControlType::PitchBend, 0, -8192}, {150, ControlType::ProgramChange, 7, 0}, {200, ControlType::PitchBend, 0, 8191},
                       {300, ControlType::ChannelPressure, 0, 77}, {400, ControlType::PolyPressure, 60, 33},
                       {480, ControlType::ControlChange, 64, 0}};
         t.notes = {{c.allocateId(), 0, 480, 60, 90}, {c.allocateId(), 480, 480, 60, 90}};
@@ -176,6 +207,15 @@ private slots:
         QCOMPARE(count(ControlType::PitchBend), 2);
         QCOMPARE(count(ControlType::ChannelPressure), 1);
         QCOMPARE(count(ControlType::PolyPressure), 1);
+        // MG-016 SC-001: the program changes and the control changes come back too, each kind with its values.
+        QCOMPARE(back.tracks[0].program, 5);  // the change at tick 0 is the part's program
+        auto holds = [&](const ControlEvent& want) { return std::find(ctl.begin(), ctl.end(), want) != ctl.end(); };
+        QVERIFY(holds({150, ControlType::ProgramChange, 7, 0}));
+        QCOMPARE(count(ControlType::ControlChange), 2);
+        QVERIFY(holds({0, ControlType::ControlChange, 64, 127}));
+        QVERIFY(holds({480, ControlType::ControlChange, 64, 0}));
+        QVERIFY(holds({300, ControlType::ChannelPressure, 0, 77}));
+        QVERIFY(holds({400, ControlType::PolyPressure, 60, 33}));
         QVERIFY(std::any_of(ctl.begin(), ctl.end(), [](const ControlEvent& e) { return e.type == ControlType::PitchBend && e.b == -8192; }));
         QVERIFY(std::any_of(ctl.begin(), ctl.end(), [](const ControlEvent& e) { return e.type == ControlType::PitchBend && e.b == 8191; }));
         QCOMPARE(back.tracks[0].notes.size(), std::size_t(2));
@@ -203,6 +243,19 @@ private slots:
         QVERIFY(rep.hasWarning("import.dangling_note_on"));
         QCOMPARE(rep.droppedSysEx, 1);
         QCOMPARE(c.value().tracks[0].notes[0].duration, Tick(480));
+    }
+    // MG-017 FR-001: of two sounding notes of one pitch the first note-off ends the one struck first.
+    void overlappingSamePitchPairsFirstInFirstOut() {
+        Bytes body = {0x00, 0x90, 60, 100, 0x60, 0x90, 60, 50, 0x60, 0x80, 60, 0, 0x30, 0x80, 60, 0, 0x00, 0xFF, 0x2F, 0x00};
+        ImportReport rep;
+        auto c = smfToComposition(readSmf(cat(header(0, 1, 96), track(body))).value(), rep).value();
+        const auto& notes = c.tracks[0].notes;
+        QCOMPARE(notes.size(), std::size_t(2));
+        auto struck = [&](int velocity) { return *std::find_if(notes.begin(), notes.end(), [&](const Note& n) { return n.velocity == velocity; }); };
+        QCOMPARE(struck(100).start, Tick(0));
+        QCOMPARE(struck(100).end() - struck(100).start, 2 * struck(50).start);  // 192 of 96 a quarter
+        QCOMPARE(struck(50).duration * 2, struck(50).start * 3);                // 144 of 96 a quarter
+        QVERIFY(rep.hasWarning("import.duplicate_note"));
     }
     void format0MultiChannelSplit() {
         Bytes body = {0x00, 0x90, 60, 90, 0x00, 0x99, 36, 100, 0x60, 0x80, 60, 0, 0x00, 0x89, 36, 0, 0x00, 0xFF, 0x2F, 0x00};

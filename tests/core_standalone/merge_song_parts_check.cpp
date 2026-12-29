@@ -111,6 +111,23 @@ int checkTakenAndNamed() {
     gone.motifs.clear();
     const auto removed = mergeEnvelopes(&b, env(cur), env(gone), {});
     CHECK(removed.ok() && removed->proposed.score.motifs.empty() && taken(removed.value(), "motif:hook") && removed->leftOut.empty());
+
+    // MG-4159 FR-003: a constraint of the other version that the merge doesn't take is named, in a merge of the whole song and
+    // of one track; a merge that takes constraints takes it, and then nothing is left out.
+    mg::orch::IntentConstraint calm;
+    calm.id = "calm";
+    calm.value = "keep the dynamics calm";
+    const auto asked = withConstraints(b, {calm});
+    CHECK(asked.ok());
+    for (const MergeScope& scope : {MergeScope{}, bass}) {
+        const auto s2 = mergeEnvelopes(&b, b, asked.value(), scope);
+        CHECK(s2.ok() && s2->proposed.constraints.empty());
+        CHECK(s2->leftOut.size() == 1 && reasonOf(s2.value(), "constraint:calm") == "outside_scope");
+    }
+    MergeScope all;
+    all.constraints = true;
+    const auto with = mergeEnvelopes(&b, b, asked.value(), all);
+    CHECK(with.ok() && with->proposed.constraints.size() == 1 && with->proposed.constraints[0].id == "calm" && with->leftOut.empty());
     return 0;
 }
 

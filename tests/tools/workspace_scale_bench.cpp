@@ -8,6 +8,7 @@
 //                           lookups, PASSIVE then TRUNCATE journal fold, close, reopen, counts and ids again, verified
 //                           read of every version; peak working set of this process. Prints RESULT {json}.
 //   plans DIR               EXPLAIN QUERY PLAN (S758) of the store's statements on growing tables, read-only connection.
+//   statements SOURCE       every statement of the plan check stands in SOURCE (src/workspace_qt/sqlite_store.cpp).
 //   --out FILE [--sizes 1000,5000] [--samples N]   parent: build + probe per size (separate processes), plans on the
 //                           largest, memory ratio; writes mg.workspace.scale.v1. Exit 0 ok, 1 a check failed, 2 usage,
 //                           3 FILE exists.
@@ -22,6 +23,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -384,6 +386,28 @@ const Stmt kStatements[] = {
     {"blob_by_hash", "lookup", "SELECT kind, data FROM blobs WHERE hash = ?"},
 };
 
+// The list above is a copy, so a statement of it that the store no longer has would prove nothing: each one, or its part
+// from FROM on where the list shortens the columns, must stand in the store's source. Returns 0 when all do.
+int runStatements(const QString& source) {
+    QFile f(source);
+    if (!f.open(QIODevice::ReadOnly)) {
+        std::fprintf(stderr, "workspace_scale_bench: cannot read %s\n", qPrintable(source));
+        return 2;
+    }
+    QString text = QString::fromUtf8(f.readAll());
+    text.remove(QRegularExpression(QStringLiteral("\"\\s*\"")));  // one text over several lines
+    int missing = 0;
+    for (const Stmt& s : kStatements) {
+        const QString sql = QString::fromLatin1(s.sql), rows = sql.mid(sql.indexOf(QLatin1String(" FROM ")));
+        if (text.contains(sql) || (rows.contains(QLatin1String(" WHERE ")) && text.contains(rows))) continue;
+        std::fprintf(stderr, "not a statement of the store: %s: %s\n", s.name, s.sql);
+        ++missing;
+    }
+    if (missing) return 1;
+    std::printf("workspace_scale statements: OK\n");
+    return 0;
+}
+
 QJsonArray plansOf(const QString& path, bool* allIndexed) {
     QJsonArray out;
     *allIndexed = true;
@@ -442,7 +466,7 @@ QJsonObject runChild(const QStringList& args, bool* ok) {
 }
 
 int usage() {
-    std::fprintf(stderr, "usage: workspace_scale_bench --out FILE [--sizes 1000,5000] [--samples N] | plans DIR\n");
+    std::fprintf(stderr, "usage: workspace_scale_bench --out FILE [--sizes 1000,5000] [--samples N] | plans DIR | statements SOURCE\n");
     return 2;
 }
 
@@ -454,6 +478,7 @@ MG_TEST_MAIN_ARGS(workspace_scale_bench, int argc, char** argv) {
     const QStringList args = QCoreApplication::arguments().mid(1);
     if (args.size() == 4 && args[0] == QLatin1String("build")) return runBuild(args[1].toInt(), args[2], args[3].toInt());
     if (args.size() == 3 && args[0] == QLatin1String("probe")) return runProbe(args[1], args[2].toInt());
+    if (args.size() == 2 && args[0] == QLatin1String("statements")) return runStatements(args[1]);
     if (args.size() == 2 && args[0] == QLatin1String("plans")) {
         bool all = false;
         plansOf(QDir(args[1]).filePath(QStringLiteral("workspace.sqlite")), &all);

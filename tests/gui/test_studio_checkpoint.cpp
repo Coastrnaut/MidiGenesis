@@ -4,7 +4,11 @@
 // points are stage checkpoints; closing the window writes the close checkpoint; checkpoints never add versions; reserved
 // AI-outcome keys are refused. Oracle: the workspace opened independently (read-only) after each step.
 #include "mg_test_main.h"
+#include <QFile>
+#include <QSignalSpy>
+#include <QStatusBar>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include "document.h"
@@ -69,6 +73,7 @@ private slots:
     void documentStageTimerAndReservedKeys();
     void windowKeepsEditorDraftAndClosesCleanly();
     void journalMaintenanceRunsOffTheStudioThread();
+    void journalIsLookedAtByTheTimerAndALargeOneIsTold();
 };
 
 void TestStudioCheckpoint::documentStageTimerAndReservedKeys() {
@@ -143,6 +148,56 @@ void TestStudioCheckpoint::journalMaintenanceRunsOffTheStudioThread() {
     StudioDocument second;  // the project lock is held: the second document is read-only and never maintains
     QVERIFY(second.attachWorkspace(ws).ok() && second.workspaceReadOnly());
     QVERIFY(!second.requestJournalMaintenance());
+}
+
+// MG-344 FR-008: a writable song workspace asks for maintenance by itself every 30 s, and the status bar tells of a journal that
+// stays large. The timer is only made to end sooner here; what it does is the studio's own.
+void TestStudioCheckpoint::journalIsLookedAtByTheTimerAndALargeOneIsTold() {
+    QTemporaryDir dir;
+    auto o = opts(dir);
+    o.workspaceDir = dir.filePath("win.mgworkspace");
+    MainWindow w(o);
+    StudioDocument* doc = w.document();
+    QVERIFY(doc->attached() && !doc->workspaceReadOnly());
+    QList<QTimer*> halfMinute;
+    for (auto* t : doc->findChildren<QTimer*>(Qt::FindDirectChildrenOnly))
+        if (t->interval() == ws::kDefaultMaintenanceIntervalMs && t->isActive() && !t->isSingleShot()) halfMinute << t;
+    QCOMPARE(halfMinute.size(), 1);
+    QVERIFY(!doc->journalReport());
+    halfMinute.front()->setInterval(20);
+    QTRY_VERIFY_WITH_TIMEOUT(doc->journalReport().has_value(), 10000);
+    halfMinute.front()->stop();
+    // A journal that really stays large: another reader keeps an old version open, so that the journal can't be folded back, and
+    // the file is made longer than the warning size (SQLite reads nothing behind its last entry).
+    const QString db = o.workspaceDir + "/" + ws::kDatabaseFileName;
+    auto readerStore = ws::SqliteWorkspaceStore::open(db.toStdString());
+    QVERIFY(readerStore.ok());
+    auto held = readerStore.value()->read();
+    QVERIFY(held.ok() && held.value()->maxSequence().ok());
+    Composition c;
+    Track keys;
+    keys.id = c.allocateId();
+    keys.notes.push_back({c.allocateId(), 0, 480, 60, 90});
+    c.tracks.push_back(keys);
+    doc->setComposition(c, "seed");
+    QVERIFY(doc->flushAutosave());
+    const qint64 large = ws::kDefaultWarnAtBytes + 4 * 1024 * 1024;
+    QFile journal(db + "-wal");
+    QVERIFY(journal.open(QIODevice::ReadWrite | QIODevice::ExistingOnly));
+    QVERIFY(journal.size() > 0 && journal.size() < large);
+    QVERIFY(journal.resize(large));
+    journal.close();
+    QSignalSpy sent(doc, &StudioDocument::journalLarge);
+    halfMinute.front()->start();
+    QTRY_VERIFY_WITH_TIMEOUT(w.statusBar()->currentMessage().contains("journal is large"), 20000);
+    halfMinute.front()->stop();
+    QVERIFY(sent.count() > 0);
+    QVERIFY(sent.last().at(0).toLongLong() >= large);
+    const QString told = w.statusBar()->currentMessage();
+    QVERIFY2(told.contains(QString("journal is large (%1 MB)").arg(large / (1024 * 1024))) && told.contains("Saved versions are not affected"), qPrintable(told));
+    held.value().reset();  // the reader closes
+    StudioDocument classic;  // no song workspace: nothing to look after
+    for (auto* t : classic.findChildren<QTimer*>(Qt::FindDirectChildrenOnly)) QVERIFY(t->interval() != ws::kDefaultMaintenanceIntervalMs || !t->isActive());
 }
 
 MG_QTEST_MAIN(test_studio_checkpoint, TestStudioCheckpoint)

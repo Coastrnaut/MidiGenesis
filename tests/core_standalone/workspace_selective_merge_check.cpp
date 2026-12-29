@@ -276,6 +276,28 @@ int checkCommitPath() {
     CHECK(main.edit(m3, "moved on").ok());
     CHECK(CODE(commitMerge(main, bass.value(), "stale"), "ws.service.stale"));
     CHECK(CODE(stageMerge(svc, "main", "nothing", {}), "ws.merge.unknown"));
+
+    // SC-003: a staged merge that was altered after the review so that it moves a locked note is refused by the service.
+    MemoryWorkspaceStore lockedStore;
+    auto lockedSvc = WorkspaceService::create(lockedStore, "tampered").take();
+    auto person = DocumentBridge::attach(lockedSvc).take();
+    CHECK(person.edit(song(), "seed").ok());
+    Composition withLock = person.score();
+    note(withLock, 1, 0).locked = true;
+    CHECK(person.edit(withLock, "lock a note").ok());
+    CHECK(lockedSvc.createBranch("alt", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto other = DocumentBridge::attach(lockedSvc, "alt").take();
+    Composition otherSong = other.score();
+    otherSong.tracks[0].notes[2].pitch = 29;
+    CHECK(other.edit(otherSong, "alt bass").ok());
+    const auto reviewed = stageMerge(lockedSvc, "main", "alt", {});
+    CHECK(reviewed.ok() && reviewed->clean());
+    StagedMerge tampered = reviewed.value();
+    note(tampered.proposed.score, 1, 0).pitch += 1;
+    const std::size_t stored = lockedSvc.graph().take().size();
+    CHECK(CODE(commitMerge(person, tampered, "tampered"), "ws.service.locked"));
+    CHECK(lockedSvc.graph().take().size() == stored);
+    CHECK(commitMerge(person, reviewed.value(), "as reviewed").ok());  // only the altered note was in the way
     return 0;
 }
 

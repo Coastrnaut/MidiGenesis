@@ -1696,6 +1696,7 @@ daw.support_selftest	same test, same sources, runs in test-release	yes
 design.tokens	same test, same sources, runs in test-release	yes
 design.tokens_negative	same test, same sources, runs in test-release	yes
 e2e.reference_song	same test, same sources, runs in test-release	yes
+e2e.reference_song_planted	same test, same sources, runs in test-release	yes
 engines.drum_feel	same test, same sources, runs in test-release	yes
 evaluation.calibration_degenerate_bands	same test, same sources, runs in test-release	yes
 evaluation.chord_fit_segments	same test, same sources, runs in test-release	yes

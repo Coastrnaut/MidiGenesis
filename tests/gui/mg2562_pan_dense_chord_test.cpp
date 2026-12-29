@@ -4,7 +4,7 @@
 // 1200x600, row height 8, zoom 1/13, top row 96). Real QWheelEvents (Shift = horizontal, plain = vertical, one notch each,
 // timestamps 1 s apart so each is its own movement) are delivered with QCoreApplication::sendEvent; each sample ends after
 // the roll has drawn the resulting frame through its own paintEvent (QWidget::render, synchronous). Every sample must move
-// the view and draw a frame; the nearest-rank p95 over all samples must be at most 100 ms. One untimed warm-up step per
+// the view and draw exactly one frame; the nearest-rank p95 over all samples must be at most 100 ms. One untimed warm-up step per
 // direction. The report mg2562_pan_dense_chord.json is written into the working folder (the build tree). Planted faults:
 // a sample without movement and a sample set over budget must fail the oracle. Offscreen, offline.
 #include "mg_test_main.h"
@@ -75,13 +75,14 @@ Stats statsOf(const std::vector<PanSample>& s, int which) {  // which: 0 all, 1 
     return st;
 }
 
-// The oracle: every sample moved the view and drew a frame, and p95 is within budget.
+// The oracle: every sample moved the view and drew exactly one frame, and p95 is within budget.
 Verdict judge(const std::vector<PanSample>& s, double budgetMs) {
     Verdict v;
     v.all = statsOf(s, 0);
     if (s.empty()) v.reason = QStringLiteral("no samples");
     else if (std::any_of(s.begin(), s.end(), [](const PanSample& p) { return !p.moved; })) v.reason = QStringLiteral("no movement");
     else if (std::any_of(s.begin(), s.end(), [](const PanSample& p) { return p.frames < 1; })) v.reason = QStringLiteral("no frame");
+    else if (std::any_of(s.begin(), s.end(), [](const PanSample& p) { return p.frames > 1; })) v.reason = QStringLiteral("more than one frame");
     else if (v.all.p95 > budgetMs) v.reason = QStringLiteral("p95 over budget");
     else v.ok = true;
     return v;
@@ -224,10 +225,15 @@ void TestMg2562PanDenseChord::panDenseChordWithinBudget() {
     std::vector<PanSample> slow = samples;
     for (PanSample& p : slow) p.ms += kBudgetMs + 1.0;
     const Verdict b = judge(slow, kBudgetMs);
+    std::vector<PanSample> twice = samples;  // FR-003: a step that draws the roll twice
+    twice[twice.size() / 2].frames = 2;
+    const Verdict c = judge(twice, kBudgetMs);
+    std::printf("planted fault (two frames): %s\n", !c.ok && c.reason == QLatin1String("more than one frame") ? "caught" : "MISSED");
     std::printf("planted fault (no movement): %s\n", !a.ok && a.reason == QLatin1String("no movement") ? "caught" : "MISSED");
     std::printf("planted fault (over budget): %s\n", !b.ok && b.reason == QLatin1String("p95 over budget") ? "caught" : "MISSED");
     QVERIFY(!a.ok && a.reason == QLatin1String("no movement"));
     QVERIFY(!b.ok && b.reason == QLatin1String("p95 over budget"));
+    QVERIFY(!c.ok && c.reason == QLatin1String("more than one frame"));
 }
 
 MG_QTEST_MAIN(mg2562_pan_dense_chord, TestMg2562PanDenseChord)

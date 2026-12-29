@@ -123,7 +123,9 @@ void TestComposerNextAction::nextActionMatchesState() {
     QVERIFY(p->create());
     QVERIFY(waitFor([&] { return p->flow().state() != FlowState::Creating; }));
     QCOMPARE(p->flow().state(), FlowState::Created);
-    QTest::mouseClick(p->nextButton(), Qt::LeftButton);  // Listen (no audio device: playback may be unavailable)
+    QTest::mouseClick(p->nextButton(), Qt::LeftButton);  // Listen (without an audio device the song still plays, unheard)
+    QCOMPARE(p->flow().state(), FlowState::Listened);
+    QCOMPARE(QString::fromStdString(p->flow().next().id), QStringLiteral("edit"));
     checkState("after listen");
     p->promptEdit()->clear();
     w.document()->setComposition(Composition{}, QStringLiteral("empty the song"));

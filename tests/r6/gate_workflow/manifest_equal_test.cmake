@@ -8,6 +8,8 @@
 # (3) two new runs of the same probe steps compare strictly equal (names, exit codes, logs, log hashes, commands);
 # (4) negative: a reordered key, a missing key and a tampered log are each detected.
 cmake_minimum_required(VERSION 3.25)
+set(ENV{MG_GATE_PRUNE_TEMP} 0)  # chore C49: a planted gate never prunes the real temporary folder
+set(ENV{MG_BUILD_TOKEN_DIR} "")  # and never takes the gate lock of the real token folder
 set(FIX "${CMAKE_CURRENT_LIST_DIR}/fixtures")
 set(CMP "${CMAKE_CURRENT_LIST_DIR}/compare_manifests.cmake")
 set(GATE "${ROOT}/cmake/gate.cmake")

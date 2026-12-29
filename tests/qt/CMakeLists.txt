@@ -47,6 +47,9 @@ if(MIDIGENESIS_BUILD_QT)
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
         endif()
+        if(n STREQUAL "test_credentials")  # MG-989: reads the source of the Linux keyring transport
+            target_compile_definitions(${n} PRIVATE MG_SOURCE_ROOT="${PROJECT_SOURCE_DIR}")
+        endif()
     endforeach()
     # MG-1365 FR-001 as reworded (lead ruling for research R161): the passed proxy rule; this computer and an approved LAN
     # server go direct, never through a proxy; an approved remote host keeps this computer's proxy settings (MG-1196, MG-4072).

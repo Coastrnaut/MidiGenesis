@@ -59,6 +59,7 @@ private slots:
     void planEditor();
     void previewOfAFix();
     void workbenchLoad();
+    void sharedChannelSentence();
     void workbenchComparison();
     void sessionStart();
     void sessionProposal();
@@ -127,6 +128,28 @@ void TestEngineSwapsWindow::workbenchLoad() {
     QVERIFY2(namesBass(panel.statusText(), QStringLiteral("A")) && namesBass(panel.statusText(), QStringLiteral("B")), qPrintable(panel.statusText()));
     QVERIFY(panel.loadPlanText(bassPlan("C2..C4"), 1));
     QCOMPARE(panel.statusText(), before);
+}
+
+// MG-3546 A1-FR-004: after a plan is applied, both windows say once that two instruments share a MIDI channel.
+void TestEngineSwapsWindow::sharedChannelSentence() {
+    const auto plan = [](int keysChannel) {
+        return QStringLiteral("MGL 1\nKEY A_MINOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS\nHARMONY main { Am | F | C | G }\n"
+                              "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2; CHANNEL 1; PROGRAM 33 }\n"
+                              "TRACK KEYS { ENGINE comp_block; ROLE PIANO; CHANNEL %1; PROGRAM 4 }\n").arg(keysChannel);
+    };
+    const QString sentence = QStringLiteral("2 tracks share a MIDI channel with a track that has another instrument, first 'BASS' and 'KEYS' on channel 1");
+    for (const int channel : {1, 2}) {
+        StudioDocument doc;
+        MglEditorPanel ed(&doc);
+        ed.setPlanText(plan(channel));
+        QVERIFY(ed.previewPlan());
+        QVERIFY2(ed.applyPlan(), qPrintable(ed.statusText()));
+        QVERIFY2(ed.statusText().count(sentence) == (channel == 1 ? 1 : 0), qPrintable(ed.statusText()));
+        StudioDocument other;
+        ComposerWorkbench panel(&other, nullptr);
+        QVERIFY2(panel.loadPlanText(plan(channel), 1), qPrintable(panel.statusText()));
+        QVERIFY2(panel.statusText().count(sentence) == (channel == 1 ? 1 : 0), qPrintable(panel.statusText()));
+    }
 }
 
 void TestEngineSwapsWindow::workbenchComparison() {

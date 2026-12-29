@@ -1,0 +1,50 @@
+# MG-1474 FR-004, FR-006 (specs/1474-*): `midigenesis mgl compile --song-theme` prints one line of phrase letters for every
+# section of the lead on stderr and writes other notes than without the option; without it nothing of the kind is printed.
+# The rule behind the letters is checked in mgl.compile.song_level_theme_stream.
+# Inputs: -DMG= (midigenesis) -DWORK=. Prints "mgl_song_theme: OK".
+cmake_minimum_required(VERSION 3.25)
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+file(WRITE "${WORK}/plan.mgl" "MGL 1\nCOMPOSITION \"Theme\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\n"
+    "SECTION V1 4 BARS { TYPE VERSE; HARMONY loop_a }\nSECTION C1 4 BARS { TYPE CHORUS; HARMONY loop_b }\n"
+    "SECTION V2 4 BARS { TYPE VERSE; HARMONY loop_a }\nSECTION C2 4 BARS { TYPE CHORUS; HARMONY loop_b }\n"
+    "HARMONY loop_a { C | Am | F | G }\nHARMONY loop_b { F | G | C | C }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }\nTRACK LEAD { ENGINE motif_repetition; ROLE LEAD; REGISTER C4..C6 }\n")
+function(compile name)
+    execute_process(COMMAND "${MG}" mgl compile "${WORK}/plan.mgl" --out "${WORK}/${name}.mid" ${ARGN}
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT rc EQUAL 0)
+        message(FATAL_ERROR "${name}: exit ${rc}: ${out}${err}")
+    endif()
+    string(REPLACE "\r" "" err "${err}")
+    string(REGEX MATCHALL "phrase structure: [^\n]*" lines "${err}")
+    file(SHA256 "${WORK}/${name}.mid" sha)
+    set(${name}_lines "${lines}" PARENT_SCOPE)
+    set(${name}_sha "${sha}" PARENT_SCOPE)
+endfunction()
+compile(plain)
+compile(theme --song-theme)
+compile(again --song-theme)
+if(plain_lines)
+    message(FATAL_ERROR "phrase letters without --song-theme: ${plain_lines}")
+endif()
+list(LENGTH theme_lines n)
+if(NOT n EQUAL 4)
+    message(FATAL_ERROR "${n} lines of phrase letters, expected one for each of the 4 sections: ${theme_lines}")
+endif()
+set(at 0)
+foreach(section V1 C1 V2 C2)
+    list(GET theme_lines ${at} line)
+    if(NOT line MATCHES "^phrase structure: LEAD ${section}: [^ ]+ [^ ]+$")
+        message(FATAL_ERROR "section ${section}: '${line}', expected the lead and two phrases")
+    endif()
+    math(EXPR at "${at} + 1")
+endforeach()
+list(GET theme_lines 0 line)
+if(NOT line MATCHES ": A ")
+    message(FATAL_ERROR "the first phrase of the song is not A: '${line}'")
+endif()
+if(theme_sha STREQUAL plain_sha OR NOT theme_sha STREQUAL again_sha)
+    message(FATAL_ERROR "MIDI file: without ${plain_sha}, with ${theme_sha}, with it again ${again_sha}")
+endif()
+message(STATUS "mgl_song_theme: OK")

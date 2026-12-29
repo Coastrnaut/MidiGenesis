@@ -161,6 +161,13 @@ if(NOT pproblems MATCHES "row 4 docs/lab/paper/tools/build_sources.py: caller CL
     math(EXPR failures "${failures} + 1")
 endif()
 
+# MG-3453 FR-005: the retained citation tool looks for cached PDFs in one folder. A second default folder fails here.
+file(STRINGS "${REPO}/scripts/experiments/citations.py" pdf_dirs REGEX "^DEFAULT_PDF_DIRS")
+if(NOT pdf_dirs STREQUAL "DEFAULT_PDF_DIRS = [os.path.join(REPO, \"docs\", \"lab\", \"pdf\")]")
+    message("FAIL dispositions: citations.py must have docs/lab/pdf as its only default PDF folder (got: ${pdf_dirs})")
+    math(EXPR failures "${failures} + 1")
+endif()
+
 if(failures GREATER 0)
     message(FATAL_ERROR "r8_sources_dispositions: ${failures} failure(s)")
 endif()

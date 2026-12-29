@@ -32,6 +32,8 @@ C-03	cli	failure	An MGL plan or score is invalid and is refused before anything 
 C-04	cli	failure	An edit would change a locked track, note or chord and is refused	cli.occurrence_lock,cli.r7_lock_cases	docs/cli/README.md#Locks	covered	
 C-05	cli	recovery	An interrupted composition campaign resumes from its checkpoint, and a missing checkpoint is refused	cli.campaign_interrupted,cli.campaign_resume,cli.campaign_resume_missing	docs/guides/build.md#Reference: Composition campaigns (MG-129)	covered	
 C-06	cli	failure	A studio script is killed in the middle of a run and leaves no half-written song	cli.r6_studio_script_kill_census	docs/guides/troubleshooting.md#A studio script run was stopped	covered	
+C-07	cli	cancel	The person cancels an experiment run and later resumes it from its records	cli.experiment_lifecycle	docs/cli/README.md#Experiment lifecycle, replay cache and report	covered	
+C-08	cli	cancel	The person cancels the guided export and nothing is written	test_cli_guided_export	docs/cli/README.md#Exit codes	covered	
 T-01	tools	failure	The tool server is started with an unknown grant or a bad root folder	mcp.stdio_bad_grant,mcp.stdio_bad_root	docs/mcp/README.md#Grants and permissions	covered	
 T-02	tools	failure	A tool that changes a project is called without the grant and is refused	mcp.stdio_grant_project_mutate,test_mcp_permissions	docs/mcp/README.md#Grants and permissions	covered	
 T-03	tools	failure	A call goes over a limit: time, message size, rate, result size or open projects	test_mcp_quotas,unit.mcp_mgl_registers_bounds	docs/mcp/README.md#Running and limits	covered	

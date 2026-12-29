@@ -1,5 +1,10 @@
 # MG-546 smoke driver: workspace_scale_bench with 60 and 120 versions into OUT, then the checker (--smoke).
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
+# The statements whose plans are checked are the store's own.
+execute_process(COMMAND "${EXE}" ${PROGRAM} statements "${ROOT}/src/workspace_qt/sqlite_store.cpp" RESULT_VARIABLE rc0 OUTPUT_VARIABLE out0 ERROR_VARIABLE err0)
+if(NOT rc0 EQUAL 0)
+    message(FATAL_ERROR "the plan check and the store differ (exit ${rc0}): ${out0}${err0}")
+endif()
 file(REMOVE "${OUT}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} --out "${OUT}" --sizes 60,120 --samples 10 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}${err}")

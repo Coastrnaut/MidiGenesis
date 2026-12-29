@@ -690,6 +690,7 @@
         "skills_cover.cmake",
         "skills_lint.cmake",
         "slot_cmake_test.cmake",
+        "slot_lost_work_test.cmake",
         "slot_refusals_test.cmake",
         "song_album_driver.cmake",
         "song_resume_pinned.cmake",

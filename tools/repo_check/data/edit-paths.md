@@ -38,6 +38,7 @@ storage adapter, the studio document and the workspace command line (`workspace-
 | approval | Selective acceptance of part of a candidate (MG-508; tracks and bars, exact previewed version, approve decision, no merge parent) | src/workspace/document_bridge.cpp | DocumentBridge::acceptPartial | commit | user |
 | branch | Keep the selected compared candidate as a named alternative (MG-507; selection verified, receipt proves main unchanged) | src/orchestration/candidates/candidate_branch.cpp | keepAsAlternative | promoteCandidate | user |
 | branch | Explicit cleanup of unreferenced assistant candidates (MG-389; previewed plan, confirmation code, one save, history.cleanup record) | src/workspace/service.cpp | cleanupCandidates | cleanupCandidates | user |
+| any | Studio commands of the song store program (midigenesis_ws studio; the host opens the song under its lock, the command commits through the service) | src/cli_ws/studio_host.cpp | openWorkspaceDirectory | commit | user |
 | any | Serialized execution of the above on the writer thread | src/workspace/writer_queue.cpp | WriterQueue::enqueue | commit | as submitted |
 
 Not edit paths: the MG-382 branch switch (StudioDocument::switchBranch, resolveSwitchTarget) writes nothing itself; it

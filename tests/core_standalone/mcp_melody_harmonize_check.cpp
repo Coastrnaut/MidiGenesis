@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/transaction.h"
@@ -158,8 +159,25 @@ MG_TEST_MAIN_ARGS(mcp_melody_harmonize_check, int argc, char** argv) {
         CHECK(sameHarmony(s->candidates.at(id).project.score, written.value(), "Harmony"));
         CHECK(written.value().chords != commands[0].chords);
         CHECK(run.out.find("keys: " + keys) != std::string::npos);
+        // FR-006: only a song without a key of its own is told which key was assumed.
+        CHECK(r.structured["note"].asString().find("was assumed") == std::string::npos);
         CHECK(r.structured["note"].asString().find("Keys used: " + keys + ".") != std::string::npos);
         s->candidates.erase(id);
+        open = kept;
+    }
+
+    // FR-006 and FR-008: a song that declares no key is told which one was taken, and every answer says where the chords are.
+    {
+        mcp::OpenProject& open = s->open.at(o.project);
+        const mcp::OpenProject kept = open;
+        open.project.score.keyDeclared = false;
+        open.revision = mgl::revisionOf(open.project);
+        const auto r = call(open.revision, "MEL", {});
+        CHECK(!r.isError);
+        const std::string note = r.structured["note"].asString();
+        CHECK(note.find("The song declares no key; D minor was assumed.") != std::string::npos);
+        CHECK(note.find("The chord track is in the notes, not in the written plan") != std::string::npos);
+        s->candidates.erase(r.structured["candidate_id"].asString());
         open = kept;
     }
 
@@ -217,6 +235,16 @@ MG_TEST_MAIN_ARGS(mcp_melody_harmonize_check, int argc, char** argv) {
         }
     }));
     CHECK(refused("mgl.tx.stale_revision", "MEL", {}, {}, true));
+    // FR-004: bars 1 and 2 locked for every track. The step leaves locked chords alone but would put a new part there.
+    CHECK(refused("track 'Harmony'", "MEL", {}, [](Composition& c) {
+        RegionLock lock;
+        lock.id = "rl1";
+        lock.start = 0;
+        lock.end = c.timeMap.barToTick(2);
+        lock.kinds = kRegionNotes;
+        lock.reason = "these bars are finished";
+        if (!setRegionLocks(c, {lock}).ok()) std::fprintf(stderr, "the lock of the test was not set\n");
+    }));
     // FR-009: a name with a line break is one plain line in the refusal (the track is named by its id).
     CHECK(refused("harmonize.empty", "id:" + std::to_string(clean.project.score.tracks[0].id), {}, [](Composition& c) {
         c.tracks[0].name = "MEL\nsecond line";

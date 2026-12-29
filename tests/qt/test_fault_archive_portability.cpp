@@ -1,8 +1,8 @@
 // MG-567: archive portability. A song with a full life - versions on main, an alternative with its own versions, a named
 // version, a guided session with a task, a stored role candidate, a stored proposal (request journal receipt), a
 // provider audit row and a transcript protected with the real Windows DPAPI cipher - is exported as a portable archive
-// (default: transcripts excluded). A separate process (tests/tools/fault_portable_import.cpp, which links no cipher, no
-// credential store and no provider code) imports it into a NEW folder whose path has spaces and non-ASCII characters,
+// (default: transcripts excluded). A separate process (tests/tools/fault_portable_import.cpp, whose source uses no cipher,
+// no credential store and no provider code) imports it into a NEW folder whose path has spaces and non-ASCII characters,
 // with a different working directory and a different user profile, application data and temp folders, and prints the
 // canonical state (tests/support/portable_canonical.h). It must equal the source's canonical state byte for byte. The
 // archive bytes contain no key text, no transcript plaintext or ciphertext and no absolute paths of the source machine;

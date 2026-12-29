@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 
@@ -91,6 +92,20 @@ MG_TEST_MAIN(release_velocity_check) {
                 n.pitch = 62;
             }
     CHECK(releaseOf(c, 62) == 20);
+
+    // So do the edits of the program: longer, softer, moved and transposed.
+    {
+        Composition edited = c;
+        const auto noteAt = [&](int pitch) {
+            for (const auto& n : edited.tracks[0].notes)
+                if (n.pitch == pitch) return n;
+            return Note{};
+        };
+        const mg::StableId track = edited.tracks[0].id, id = noteAt(64).id;
+        CHECK(mg::edit::resizeNote(edited, track, id, 400).ok() && noteAt(64).duration == 400 && releaseOf(edited, 64) == 110);
+        CHECK(mg::edit::setVelocity(edited, track, id, 50).ok() && noteAt(64).velocity == 50 && releaseOf(edited, 64) == 110);
+        CHECK(mg::edit::moveNote(edited, track, id, 60, 1).ok() && noteAt(65).id == id && releaseOf(edited, 65) == 110);
+    }
 
     // Save and open.
     const mg::Json stored = mg::toJson(c);

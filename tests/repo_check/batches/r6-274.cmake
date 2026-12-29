@@ -1,9 +1,8 @@
-# Batch plan item 274 (MG-850): Studio 2.0-5 research note checks and the Studio 2.0/4 user guide checks; parity record
+# Batch plan item 274 (MG-850): Studio 2.0 research note checks (the later notes' and guides' checks are run by hand); parity record
 # tests/repo_check/parity/r6-274.json. The source register reader is tools/repo_check/helpers/source_register.h
 # (the Python source register reader was removed by MG-869).
 # MG-304..MG-308: Studio 2.0 human-factors research notes (structure, sources, traceability, no observed-user claims)
 # (was scripts/round3_research_check.py); the negative test is the former tests/scripts/test_round3_research_check.py.
-# The literal "(" is written [(]: a backslash escape does not survive the mg_add_repo_check argument list.
 # A literal "(" is written [(]: a backslash escape does not survive the mg_add_repo_check argument list.
 mg_add_repo_check(NAME research.round3_mg304 CHECK round3-research ARGS --feature MG-304
     PASS_REGULAR_EXPRESSION "round3 research MG-304: OK [(]18/18 guidelines traced")

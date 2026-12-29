@@ -4,7 +4,7 @@
 // backup refused) -> validate and history -> library resolve and forget. Every file of the damaged folder keeps its
 // bytes through the whole run, and the guide's section must still name every command the run uses.
 // --plant NAME breaks one step on purpose (write-damaged, partial-rescue, accept-altered, drop-version,
-// resolve-without-copy, guide-drift); the run must then fail. CTest never passes --plant.
+// resolve-without-copy, guide-drift); the run must then fail. --plants runs all of them and fails when one goes unnoticed.
 // Contract: specs/3070-mg-3070-additions-mg-572-eng/contracts/rescue-procedure-check.md. Offline; test-time only.
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -303,6 +303,19 @@ MG_TEST_MAIN_ARGS(mg3070_rescue_procedure, int argc, char** argv) {
     if (argc < 2) {
         std::fprintf(stderr, "usage: mg3070_rescue_procedure GUIDE.md [--plant NAME]\n");
         return 2;
+    }
+    if (argc >= 3 && std::string(argv[2]) == "--plants") {
+        int unnoticed = 0;
+        for (const char* fault : {"write-damaged", "partial-rescue", "accept-altered", "drop-version", "resolve-without-copy", "guide-drift"}) {
+            QTemporaryDir own;
+            std::printf("planted %s:\n", fault);
+            if (!own.isValid() || run(own.path(), QString::fromLocal8Bit(argv[1]), fault) == 0) {
+                std::fprintf(stderr, "the planted fault %s was not noticed\n", fault);
+                ++unnoticed;
+            }
+        }
+        if (unnoticed == 0) std::printf("mg3070_rescue_procedure: planted OK\n");
+        return unnoticed == 0 ? 0 : 1;
     }
     std::string plant;
     if (argc >= 4 && std::string(argv[2]) == "--plant") plant = argv[3];

@@ -1,6 +1,6 @@
 # MG-1716 (specs/1716-mg-1716-mgl-plan-and-diagnostics-operator-guard) backlog.cap_0260.ac01..ac03:
 #   ac01 `mgl format P --out P` (same file by three spellings) exits 2 and leaves P byte-identical; --out NEW exits 0.
-#   ac02 `mgl validate` refuses a PATCH that starts after the song's last bar with exit 5 (mgl.patch.beyond_song).
+#   ac02 `mgl validate` refuses a PATCH that starts after the song's last bar with exit 5 (mgl.patch.beyond_song); `mgl compile` and MCP mgl.validate too.
 #   ac03 `mgl validate` refuses a PATCH on an unknown track with exit 5, and MCP mgl.validate returns ok false.
 # Each case also runs its planted fault and fails if the check would pass on it.
 # Inputs: -DEXE=<midigenesis> -DMCP=<midigenesis_mcp> -DDIR=<work dir> -DCASE=ac01|ac02|ac03
@@ -78,6 +78,23 @@ elseif(CASE STREQUAL "ac02")
     refused("${DIR}/beyond.mgl" _ok)
     if(NOT _ok)
         fail("a patch at bar 9 of a 4-bar song was not refused with exit 5 and mgl.patch.beyond_song: ${_last}")
+    endif()
+    # The patch stage is shared: compile and the MCP tool refuse the plan with the same code, and compile writes nothing.
+    run(_out _rc mgl compile "${DIR}/beyond.mgl" --out "${DIR}/beyond.mid")
+    if(_rc EQUAL 0 OR NOT _out MATCHES "mgl\\.patch\\.beyond_song" OR EXISTS "${DIR}/beyond.mid")
+        fail("compile of a patch at bar 9 of a 4-bar song exited ${_rc}: ${_out}")
+    endif()
+    file(READ "${DIR}/beyond.mgl" _src)
+    string(REPLACE "\n" "\\n" _src "${_src}")
+    file(WRITE "${DIR}/beyond.jsonl"
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"t\",\"version\":\"1\"}}}\n"
+        "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n"
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"mgl.validate\",\"arguments\":{\"source\":\"${_src}\"}}}\n")
+    execute_process(COMMAND "${MCP}" INPUT_FILE "${DIR}/beyond.jsonl" OUTPUT_VARIABLE _mo ERROR_VARIABLE _me TIMEOUT 300)
+    string(REGEX MATCH "\\{\"id\":2[^\n]*" _resp "${_mo}")
+    string(JSON _okv ERROR_VARIABLE _je GET "${_resp}" result structuredContent ok)
+    if(NOT _okv STREQUAL "OFF" OR NOT _resp MATCHES "mgl\\.patch\\.beyond_song")
+        fail("mgl.validate over MCP does not refuse the patch at bar 9: ${_resp}")
     endif()
     # Planted fault: a patch inside the song must not count as refused.
     refused("${DIR}/inside.mgl" _ok)

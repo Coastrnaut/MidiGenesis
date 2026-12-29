@@ -77,6 +77,10 @@ int errorOnce() {
     if (first.empty() || count(t, first) != 1)
         return fail("the tool error message appears " + std::to_string(count(t, first)) + " times: " + t.substr(0, 300));
     if (t.find("(root): ") != std::string::npos) return fail("the tool error repeats the message as a (root) line: " + t);
+    // The path clause: the field path follows on its own line, without the message; the issue keeps both.
+    const mcp::ToolOutcome placed = mcp::errorOutcome("the strategy is unknown", "/strategy");
+    if (!placed.isError || placed.text != "the strategy is unknown\n/strategy") return fail("the path is not on its own line: " + placed.text);
+    if (mcp::errorOutcome("the strategy is unknown").text != "the strategy is unknown") return fail("a message without a path gained a line");
     // Invalid arguments: lead line plus one line per issue (unchanged).
     Json bad = Json::object();
     bad["base_revision"] = Json(42);

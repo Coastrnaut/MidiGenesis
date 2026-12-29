@@ -141,6 +141,24 @@ int checkFixtures() {
         auto x = diffEnvelopes(env(a), env(l));
         CHECK(x.notes.empty() && x.locks.size() == 1 && x.locks[0].subject == LockSubject::Region && x.locks[0].after);
     }
+    // MG-2177 FR-007: a changed source route of a lane is one difference with one name, whichever part changed.
+    for (int part = 0; part < 3; ++part) {
+        Composition routed = a;
+        auto& lane = routed.tracks[0];
+        if (part == 0) lane.sourcePort = 3;
+        if (part == 1) lane.sourceChannel = 7;
+        if (part == 2) lane.sourceTrack = 5;
+        auto x = diffEnvelopes(env(a), env(routed));
+        CHECK(x.tracks.size() == 1 && x.tracks[0].fields == std::vector<std::string>{"source"} && x.notes.empty());
+    }
+    // MG-1602 FR-005: a chord that is only marked as estimated is a difference of its own.
+    {
+        Composition guessed = a;
+        guessed.chords[1].estimated = true;
+        auto x = diffEnvelopes(env(a), env(guessed));
+        CHECK(x.chords.size() == 1 && x.chords[0].start == 1920 && x.chords[0].kind == DiffKind::Modified &&
+              x.chords[0].fields == std::vector<std::string>{"estimated"});
+    }
     // Song-level changes: one of each.
     {
         Composition s = a;

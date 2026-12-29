@@ -378,8 +378,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `generatorSeedPolicy` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > SeedPolicy | 3 |  |
 | `generatorStartBar` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > StartBar | 3 |  |
 | `generatorStatus` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Status | 3 |  |
-| `generatorGuardNote` | control | Generators dock | Compose | Professional | Compose workspace > Generators > Preview of a pad or bass strategy | 3 | MG-1544 says what the pad and bass guard would change and why; changes nothing |
-| `generatorStop` | control | Generators dock | Compose | Professional | Compose workspace > Generators > Preview, then Stop | 3 | MG-1544 gives up the running preview; its result is never shown |
+| `generatorGuardNote` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Preview of a pad or bass strategy | 3 | MG-1544 says what the pad and bass guard would change and why; changes nothing |
+| `generatorStop` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Preview, then Stop | 3 | MG-1544 gives up the running preview; its result is never shown |
 | `generatorTable` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Table | 3 |  |
 | `generatorTarget` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Target | 3 |  |
 | `instrumentPreviewPitch` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 audition pitch |
