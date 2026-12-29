@@ -96,6 +96,7 @@ std::vector<Kind> kinds() {
         out.push_back({"Bearer with a break", "Bearer" + b + q, "qqqq", false});
         out.push_back({"api key, break before the sign", api + b + "= " + q, "qqqq", true});
         out.push_back({"api key, break and blank after the sign", api + "=" + b + " " + q, "qqqq", true});
+        out.push_back({"quoted api key with a break", api + "=" + b + "\"" + q + "\"", "qqqq", false});
         out.push_back({"password, break before the colon", "{\"password\"" + b + ": \"quiet-quint\"}", "quint", false});
         out.push_back({"password, break after the colon", "{\"password\":" + b + "\"quiet-quint\"}", "quint", false});
     }
@@ -132,7 +133,9 @@ void table() {
                 check(unwrapped(out, depth, &inner), "the JSON can't be read: " + at);
                 // What stands beside the value is still there. In JSON inside JSON a break and a word can look like a network path, which
                 // is replaced as a whole, so only the first level is compared.
-                if (depth == 1) check(!inner.empty() && inner.front() == 'x' && (inner.back() == 'y' || (k.takesNextWord && a.escapeAfter)), "a neighbour is gone: " + at);
+                // A long run is everything between two separators, as before, so the word joined to it by an escape is a part of it.
+                const bool before = !inner.empty() && (inner.front() == 'x' || (k.value.size() == 300 && inner.rfind("[long token]", 0) == 0));
+                if (depth == 1) check(before && (inner.back() == 'y' || (k.takesNextWord && a.escapeAfter)), "a neighbour is gone: " + at);
             }
     std::printf("mg5320_json_text: %d cases\n", cases);
 }

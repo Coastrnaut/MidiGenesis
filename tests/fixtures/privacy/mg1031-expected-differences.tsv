@@ -57,4 +57,5 @@ esc-bearer	a line break of JSON text is a blank after Bearer (old: token left in
 esc-password	a credential field inside JSON text redacted (old: left in clear)
 esc-api-quoted	a quoted api-key value inside JSON text redacted (old: left in clear)
 esc-unc-quote	the backslash before the quote mark after a server name stays (old: taken)
+unc-triple	a server name after three backslashes: all of them go with the path (old: the first stayed)
 generated:json_escape	generated texts with a backslash before the letter of an escape, a slash, a tilde, a quote mark or a backslash
