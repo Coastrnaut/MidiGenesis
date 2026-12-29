@@ -32,6 +32,8 @@
 #include "api_verb_transport.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -340,6 +342,29 @@ public:
 };
 QPushButton* putAsideButton(AiVerbPanel& panel) { return panel.answerBox()->findChild<QPushButton*>(QStringLiteral("aiAnswerPutAside")); }
 const char* const kPutAside = "The answer was put aside and won't be offered again. It stays as plain text in ";
+// Reader's finding 1: the studio as the person meets it, with the simple page's Create.
+MainWindow::Options studioOptions(QTemporaryDir& d) {
+    MainWindow::Options o = windowOptions(d);
+    o.extensionDir = d.filePath("extensions");
+    o.workspaceRecoveryPrompt = false;
+    o.shell = QStringLiteral("studio2");
+    return o;
+}
+bool createOnSimplePage(MainWindow& w, const QString& sentence) {
+    w.studioShell()->composePage()->promptEdit()->setPlainText(sentence);
+    return w.studioShell()->composePage()->create();
+}
+std::vector<std::string> waysOfKey(const QString& api, const std::string& key, const std::string& call) {
+    std::vector<std::string> out;
+    std::istringstream in(readFile(pathOf(api) / "projects" / key / "calls.jsonl"));
+    for (std::string line; std::getline(in, line);) {
+        const auto j = Json::parse(line);
+        if (j.ok() && j.value()["event"].asString() == "answer" && j.value()["id"].asString() == call && j.value()["way"].isString())
+            out.push_back(j.value()["way"].asString());
+    }
+    return out;
+}
+const QString kOtherSentence = QStringLiteral("a slow industrial song with a long quiet intro");
 }  // namespace
 
 class TestMg5284AnswersOfferedAgain : public QObject {
@@ -1256,6 +1281,77 @@ private slots:
         for (const auto& h : history.value())
             QVERIFY2(!QString::fromStdString(h.record.reason + "\n" + h.record.scope).contains(stoodIn, Qt::CaseInsensitive), h.record.reason.c_str());
         QCOMPARE(q->calls(), 0);
+    }
+
+    // Reader's finding 1 (US3 scenario 1, SC-001): the shell makes the New song window and at once prepares the person's sentence. The
+    // offered answer stays, with its Apply, and nothing is prepared or written; the person's sentence waits in the box. Applied and
+    // stored: the file is used and only the applied answer's key is marked "stored in <id>" (finding 6).
+    void shellCreateKeepsNewSongOffer() {
+        QTemporaryDir d, songs;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        const auto replies = repliesOf(api, key);
+        const Installed studio(api);
+        MainWindow w(studioOptions(d));
+        w.studioShell()->setNewSongFolder(songs.path());
+        QVERIFY(createOnSimplePage(w, kOtherSentence) && w.studioShell()->newSongWindow());
+        AiNewSongWindow* win = w.studioShell()->newSongWindow();
+        AiVerbPanel* panel = win->panel();
+        QVERIFY2(panel->answerBox()->hasAnswer() && panel->preview()->applyEnabled(), qPrintable(win->statusText() + " | " + panel->statusText()));
+        QCOMPARE(panel->answerBox()->bytes(), readFile(replies / "api-call-1.txt"));
+        QVERIFY2(win->statusText().contains(QString::fromLatin1(kNewSongBack)), qPrintable(win->statusText()));
+        QVERIFY(panel->outboundText().isEmpty());
+        auto* sentence = panel->findChild<QPlainTextEdit*>(QStringLiteral("aiVerbSentence"));
+        QVERIFY(sentence && sentence->toPlainText() == kOtherSentence);
+        QVERIFY(waysOfKey(api, key, "api-call-1").empty() && std::filesystem::exists(replies / "api-call-1.txt"));
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QVERIFY2(w.document()->workspaceService(), qPrintable(win->statusText()));
+        const std::string songId = w.document()->workspaceService()->info().id.str();
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.used.txt"));
+        QCOMPARE(waysOfKey(api, key, "api-call-1"), std::vector<std::string>{"in_song"});
+        const std::string mark = readFile(pathOf(api) / "projects" / key / "song-stored");
+        QVERIFY2(mark.find(songId) != std::string::npos && mark.find("being stored") == std::string::npos, mark.c_str());
+        QCOMPARE(studio.p->calls(), 0);
+        w.close();
+    }
+
+    // Reader's finding 1, the song's side: the simple page's Create is what first builds the AI verbs panel of a song that has an
+    // unused answer. The answer stays offered, with its Apply; the sentence waits in the box; nothing is prepared.
+    void shellCreateKeepsSongOffer() {
+        QTemporaryDir d, songs;
+        const QString api = d.filePath("claude-api");
+        QString folder;
+        std::string key;
+        {  // a song with a folder, and a Create answer of its own that wasn't used
+            MainWindow w(windowOptions(d));
+            const std::string chartText = fixture("industrial-small.mgchart");
+            auto stored = AiNewSongWindow::storeChartSong(w.document(), songs.path(), QStringLiteral("song with an answer"), chartText,
+                                                          chart::Dialect::Industrial, "person");
+            QVERIFY(stored.ok() && w.document()->workspaceService());
+            folder = stored->folder;
+            key = ar::projectKey(w.document()->workspaceService()->info().id.str());
+            AiVerbPanel asker(*w.document()->workspaceService(), "main");
+            QVERIFY(askCreate(asker, replaceAll(fixture("replies/create_valid.txt"), "TEMPO 140", "TEMPO 150"), api));
+            QVERIFY(asker.answerBox()->hasAnswer());
+            asker.answersLetGo();
+            w.close();
+        }
+        QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.txt"));
+        const Installed studio(api);
+        MainWindow w(studioOptions(d));
+        QVERIFY(w.openSongWorkspace(folder, QStringLiteral("song with an answer")).ok());
+        QVERIFY(createOnSimplePage(w, kOtherSentence));
+        AiVerbPanel* panel = w.findChild<AiVerbPanel*>();
+        QVERIFY(panel);
+        QVERIFY2(panel->answerBox()->hasAnswer() && panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QCOMPARE(panel->answerBox()->bytes(), readFile(repliesOf(api, key) / "api-call-1.txt"));
+        QVERIFY(panel->outboundText().isEmpty());
+        auto* sentence = panel->findChild<QPlainTextEdit*>(QStringLiteral("aiVerbSentence"));
+        QVERIFY(sentence && sentence->toPlainText() == kOtherSentence);
+        QVERIFY(waysOfKey(api, key, "api-call-1").empty());
+        QCOMPARE(studio.p->calls(), 0);
+        w.close();
     }
 };
 
