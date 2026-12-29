@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <atomic>
 #include <ctime>
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -617,34 +618,64 @@ Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
 UsageEstimate usageEstimate(const fs::path& runDir, const Arm& arm) {
     UsageEstimate e;
     std::error_code ec;
+    // 2026-12-25 (ruling 327, research's JPEND letter E): a song's rise is the login's rise while it ran, which holds the use of
+    // every song going beside it, so it is divided by the average number of this folder's songs going while it ran.
+    struct Song {
+        std::int64_t start = 0, end = 0;  // end: max when the song has not ended
+        std::int64_t openEnd = 0;         // a song with no end: the latest time it can still be going
+        Json rec;
+        bool mine = false;
+    };
+    std::vector<Song> songs;
+    constexpr std::int64_t kGoing = std::numeric_limits<std::int64_t>::max();
     if (fs::exists(runDir / "cells", ec))
         for (const auto& c : fs::directory_iterator(runDir / "cells", ec))
             for (const auto& a : fs::directory_iterator(c.path(), ec)) {
                 const auto rec = loadJson(a.path() / "record.json");
-                if (!rec || (*rec)["label"].asString() != arm.label) continue;
-                // a refused song made no song (a limit refusal reads the limit after it, not one song's use); failed and
-                // uncertain songs may have used the model and still count (the careful side)
-                if ((*rec)["state"].asString() == "refused") continue;
-                const Json& b = (*rec)["budget"];
-                if (!b.isObject() || !b["settled"].isBool() || !b["settled"].asBool(false)) continue;
-                const Json &before = b["usage_before"], &after = b["usage_after"];
-                if (!before.isObject() || !after.isObject()) continue;
-                bool gave = false;
-                const auto take = [&](const char* key, std::optional<double>& into) {
-                    if (!before[key].isNumber() || !after[key].isNumber()) return;
-                    const double used = after[key].asDouble() - before[key].asDouble();
-                    if (!(used > 0) || !std::isfinite(used)) return;  // 0 or less: a reset between the two readings
-                    into = std::max(into.value_or(0.0), used);
-                    gave = true;
-                };
-                take("five_hour_percent", e.fiveHour);
-                take("weekly_percent", e.weekly);
-                if (gave) ++e.songs;
+                // a refused song made no song and used nothing (a limit refusal reads the limit after it, not one song's use);
+                // failed and uncertain songs may have used the model and still count (the careful side)
+                if (!rec || (*rec)["state"].asString() == "refused" || !(*rec)["started_at"].isInt()) continue;
+                Song sg;
+                sg.start = (*rec)["started_at"].asInt();
+                // a song with no end yet is going, but never longer than the arm's wall limit (MG-3668: the call and all it
+                // started are ended there), so a record left "sending" by a stopped runner does not count as going for ever
+                sg.end = (*rec)["ended_at"].isInt() ? (*rec)["ended_at"].asInt() : kGoing;
+                if (sg.end == kGoing) {
+                    sg.openEnd = sg.start + std::max(60, arm.wallLimitS);
+                    // a later runner that marked it (recovery.json) ended it there (research recheck fault 3)
+                    if (auto rv = loadJson(a.path() / "recovery.json"); rv && (*rv)["recovered_at"].isInt())
+                        sg.openEnd = std::min(sg.openEnd, std::max(sg.start, (*rv)["recovered_at"].asInt()));
+                }
+                sg.mine = (*rec)["label"].asString() == arm.label;
+                sg.rec = *rec;
+                songs.push_back(std::move(sg));
             }
+    for (const Song& sg : songs) {
+        if (!sg.mine || sg.end == kGoing || sg.end <= sg.start) continue;  // a song of length 0 gives no estimate
+        const Json& b = sg.rec["budget"];
+        if (!b.isObject() || !b["settled"].isBool() || !b["settled"].asBool(false)) continue;
+        const Json &before = b["usage_before"], &after = b["usage_after"];
+        if (!before.isObject() || !after.isObject() || !before["read_at"].isInt() || !after["read_at"].isInt()) continue;
+        // a figure is "before" only when read at or before the start and at most 300 s earlier, "after" only when read at or
+        // after the end (a reading shared from before the end is not one)
+        const std::int64_t beforeAt = before["read_at"].asInt(), afterAt = after["read_at"].asInt();
+        if (beforeAt > sg.start || sg.start - beforeAt > kUsageBeforeMaxAgeSeconds || afterAt < sg.end) continue;
+        if (!before["five_hour_percent"].isNumber() || !after["five_hour_percent"].isNumber()) continue;
+        const double rise = after["five_hour_percent"].asDouble() - before["five_hour_percent"].asDouble();
+        if (!(rise > 0) || !std::isfinite(rise)) continue;  // 0 or less: a reset between the two readings
+        double overlap = 0;  // seconds of every song of this folder going with it, its own included
+        for (const Song& o : songs) {
+            const std::int64_t oEnd = o.end == kGoing ? o.openEnd : o.end;
+            overlap += static_cast<double>(std::max<std::int64_t>(0, std::min(sg.end, oEnd) - std::max(sg.start, o.start)));
+        }
+        const double going = overlap / static_cast<double>(sg.end - sg.start);  // >= 1: its own overlap is its length
+        e.fiveHour = std::max(e.fiveHour.value_or(0.0), rise / std::max(1.0, going));
+        ++e.songs;
+    }
     if (e.songs > 0) {
         e.from = "records";
     } else if (arm.usagePointsPerSong) {
-        e.fiveHour = e.weekly = *arm.usagePointsPerSong;
+        e.fiveHour = *arm.usagePointsPerSong;  // five-hour points
         e.from = "arm";
     }
     return e;
@@ -668,19 +699,31 @@ std::string withSongsSent(std::string text, int songs) {
     return text;
 }
 
-HeadroomRefusal usageHeadroom(const UsageReading& r, const UsageEstimate& e, const Arm& arm, int going, int nextCell) {
-    const auto refusal = [&](const char* window, double figure, double estimate, double limit) {
-        std::string m = std::string(window) + " usage " + points(figure) + "% + about " + points(estimate) + " points for one song (" +
-                        (e.from == "arm" ? "the planned use of one song" : "the largest use of one song so far") + ")";
-        if (going > 0) m += ", for this song and " + std::to_string(going) + (going == 1 ? " song" : " songs") + " still going,";
-        return m + " would pass the limit " + points(limit) + "%; cell " + std::to_string(nextCell) + " was not started; nothing was sent";
-    };
-    const double songs = 1.0 + std::max(0, going);
-    if (r.weeklyReported && e.weekly && r.weeklyPercent + *e.weekly * songs >= kCliWeeklyStopPercent)
-        return {"stopped", "factory.usage_headroom_weekly", refusal("weekly", r.weeklyPercent, *e.weekly, kCliWeeklyStopPercent)};
-    if (r.fiveHourReported && e.fiveHour && r.fiveHourPercent + *e.fiveHour * songs >= arm.pauseLimit)
-        return {"paused", "factory.usage_headroom_five_hour", refusal("five-hour", r.fiveHourPercent, *e.fiveHour, arm.pauseLimit)};
-    return {};
+HeadroomRefusal usageHeadroom(const UsageReading& r, const UsageEstimate& e, const Arm& arm, int going, int nextCell, bool mayWait) {
+    // ruling 327: the five-hour window only; a song starts while the weekly figure is below 100% (decisions 338, 341)
+    if (!r.fiveHourReported || !e.fiveHour) return {};
+    const double figure = r.fiveHourPercent, estimate = *e.fiveHour, limit = arm.pauseLimit;
+    // "about": after the division by the songs going and with whole percents one song may use more (not an upper limit)
+    const std::string one = (e.from == "arm" ? "about " + points(estimate) + " points for one song (the planned use of one song)"
+                                             : "about " + points(estimate) + " points for one song (the largest share of one song so far; other "
+                                                                             "programs on this login may be in it)");
+    const std::string cell = "; cell " + std::to_string(nextCell) + " was not started; this song was not sent";
+    if (estimate >= limit)  // no reset can make room: paused at once, also with --wait-for-reset
+        return {"paused", "factory.usage_headroom_five_hour",
+                "five-hour usage " + points(figure) + "%: one song may need the whole limit " + points(limit) + "% (about " + points(estimate) +
+                    " points were used while one song ran, perhaps partly by other programs); a reset does not help; make a new plan in a "
+                    "new folder to go on" + cell,
+                false, true};
+    const int others = std::max(0, going);
+    if (figure + estimate * (1.0 + others) < limit) return {};
+    if (mayWait && others > 0 && figure + estimate < limit)  // fits alone: wait for one of the run's own songs to end, then look again
+        return {"waiting", "", "five-hour usage " + points(figure) + "% + " + one + " fits alone but not beside " + std::to_string(others) +
+                                   (others == 1 ? " song" : " songs") + " still going; cell " + std::to_string(nextCell) +
+                                   " waits for one of them to end",
+                true, false};
+    std::string m = "five-hour usage " + points(figure) + "% + " + one;
+    if (others > 0) m += ", for this song and " + std::to_string(others) + (others == 1 ? " song" : " songs") + " still going,";
+    return {"paused", "factory.usage_headroom_five_hour", m + " would reach or pass the limit " + points(limit) + "%" + cell};
 }
 
 Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported, bool weeklyReported) {
@@ -1341,6 +1384,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (opt.onStopComing) opt.onStopComing(why);
     };
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
+    std::int64_t lastEnded = 0;  // MG-4573 (ruling 356): the end of this runner's last song that really ended (under m)
+    int ownWaitGoing = 0;  // MG-4573 (ruling 327): the songs going when the gate chose to wait for one of them (under m)
     // MG-5223: the songs whose reply has come and whose record and stops are not all there yet. While there is one, no song starts:
     // only then is it known whether the run goes on. closingMutex is taken last and for one step only (m may be held, never the other
     // way round); a number is taken out only under m, so a job that waits on `closed` misses no signal.
@@ -1575,7 +1620,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (std::exchange(waitLineSaid, false) && opt.onWaiting) opt.onWaiting("");
     };
 
-    enum Gate { kStop = 0, kGo = 1, kWait = 2, kClosing = 3, kLock = 4, kLog = 5 };
+    enum Gate { kStop = 0, kGo = 1, kWait = 2, kClosing = 3, kLock = 4, kLog = 5, kWaitOwn = 6 };  // kWaitOwn: MG-4573, until `going` is below ownWaitGoing
     const auto stops = [&](const std::optional<Stop>& found) {  // under m: the run ends for this reason
         if (!found) return false;
         halt = found->state; haltCode = found->code; haltMessage = found->message;
@@ -1642,7 +1687,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
     // under m, on a subscription route: FR-009: re-read before every send. `others`: songs under way beside this one; `before`, `seq`:
     // the latest start and the number of starts without this song.
-    auto readUsage = [&](int cell, int others, std::optional<std::int64_t> before, std::int64_t seq) -> int {
+    auto readUsage = [&](int cell, int others, std::optional<std::int64_t> before, std::int64_t seq, bool booked = false) -> int {
         std::optional<UsageReading> reading;
         if (opt.usage) {
             try { reading = opt.usage(); } catch (...) { reading.reset(); }
@@ -1668,9 +1713,39 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 return kGo;
             }
         }
+        // MG-4573 (ruling 356): a reading without a five-hour figure (a reply's weekly event) or read before this run's last song ended never
+        // answers the five-hour check: one full reading first; without one, pause. With no estimate there is nothing to check (FR-002), and
+        // a login whose report has only the weekly figure goes on as before (MG-3770 FR-003).
+        const UsageEstimate est = usageEstimate(run, arm);
+        const auto noAnswer = [&] { return u.halt.empty() && (!u.reading.fiveHourReported || u.reading.readAt < lastEnded); };
+        if (noAnswer()) {
+            std::optional<UsageReading> full;
+            if (opt.usageFull) {
+                try { full = opt.usageFull(lastEnded); } catch (...) { full.reset(); }
+                if (full) full->sendsSeen = seq;
+            }
+            if (!full && routeHolds()) return kStop;
+            if (asked && asked->stop && stops(toldToStop())) return kStop;  // MG-4848
+            if (full) {
+                reading = full;
+                u = checkUsage(reading, arm, now(), before, seq);
+            }
+            if (noAnswer() && est.fiveHour) {
+                u.halt = "paused"; u.code = "factory.usage_unknown";
+                u.message = "no five-hour usage figure could be read before cell " + std::to_string(cell) + "; this song was not sent";
+            }
+        }
+        const std::string note = figures(u.reading) + " estimate_five_hour=" + (est.fiveHour ? Json(*est.fiveHour).dump() : std::string("none")) + " from=" + est.from;
+        // MG-4573: an estimate that alone reaches the pause limit pauses at once, before the figure check's wait (no reset helps)
+        if (u.reading.fiveHourReported && est.fiveHour && *est.fiveHour >= arm.pauseLimit) {
+            const HeadroomRefusal whole = usageHeadroom(u.reading, est, arm, others, cell);
+            appendEvent(run, now(), "usage_headroom", cell, 0, whole.state, note + " whole_limit");
+            halt = whole.state; haltCode = whole.code; haltMessage = whole.message;
+            return kStop;
+        }
         // MG-4573 (spec US2 scenario 2): a figure at the limit before any estimate exists says so.
         const bool figureLimit = u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause";
-        const std::string noEstimate = figureLimit && usageEstimate(run, arm).from == "none" ? "; no estimate yet" : "";
+        const std::string noEstimate = figureLimit && est.from == "none" ? "; no estimate yet" : "";
         if (canWait && figureLimit) {
             reachLimit(*reading);  // MG-3910: waited for once every going send has ended
             haltMessage += noEstimate;
@@ -1682,12 +1757,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         }
         if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message + noEstimate; return kStop; }
         // MG-4573: start no song that the usage left cannot finish (this song and every song still going at one estimate each)
-        const UsageEstimate est = usageEstimate(run, arm);
-        if (const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, others, cell); !h.code.empty()) {
-            appendEvent(run, now(), "usage_headroom", cell, 0, canWait ? "paused" : h.state,
-                        figures(u.reading) + " estimate_five_hour=" + (est.fiveHour ? Json(*est.fiveHour).dump() : std::string("none")) +
-                            " estimate_weekly=" + (est.weekly ? Json(*est.weekly).dump() : std::string("none")) + " from=" + est.from +
-                            " going=" + std::to_string(others));
+        const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, others, cell, !booked);
+        if (h.waitOwn) {  // ruling 327: it fits alone; one of this run's own songs ends first, then the usage is read again
+            appendEvent(run, now(), "usage_wait_own", cell, 0, "waiting", note + " going=" + std::to_string(others));
+            if (opt.print) opt.print(h.message);  // said once per wait
+            ownWaitGoing = going;
+            return kWaitOwn;
+        }
+        if (!h.code.empty()) {
+            appendEvent(run, now(), "usage_headroom", cell, 0, canWait ? "paused" : h.state, note + " going=" + std::to_string(others));
             if (canWait) reachHeadroom(u.reading, h);  // MG-3910: waited for once every going send has ended
             else { halt = h.state; haltCode = h.code; haltMessage = h.message; }
             return kStop;
@@ -1724,7 +1802,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             return toldBefore;
         }
         const bool stop = capReached(0) || (rt.usesSubscriptionGuard() && readUsage(cell, going - 1, lastSend == started ? sendBefore : lastSend,
-                                                                                    sendsBefore + res.sends - 1) != kGo);
+                                                                                    sendsBefore + res.sends - 1, true) != kGo);
         hold = std::exchange(gateHold, std::nullopt);
         if (!stop && rt.usesSubscriptionGuard()) rec["budget"] = budget;
         return stop ? std::optional<Error>(toldBefore) : std::nullopt;
@@ -1740,7 +1818,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::optional<Error> heldBefore;  // MG-4462: refused by the stored hold at the gate; nothing is started
             Json rec;
             fs::path dir;
-            bool waitQuiet = false, waitFile = false, waitLog = false;
+            bool waitQuiet = false, waitFile = false, waitLog = false, waitOwn = false;
+            int ownSeen = 0;
             std::optional<std::int64_t> sendBefore;
             {
                 std::unique_lock<std::mutex> lock(m);
@@ -1776,6 +1855,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 waitQuiet = g == kWait;
                 waitFile = g == kLock || g == kLog;
                 waitLog = g == kLog;
+                waitOwn = g == kWaitOwn;
+                ownSeen = ownWaitGoing;
                 if (g == kGo) {
                 cell = work[next++];
                 heldBefore = std::exchange(gateHold, std::nullopt);
@@ -1850,6 +1931,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 continue;
             }
             if (!waitQuiet) waited = waitedLog = 0;
+            if (waitOwn) {  // MG-4573 (ruling 327): outside the start lock, until one of this run's songs has ended, the run halts or a person stops it
+                while (!(opt.control && (opt.control->stop || opt.control->pause))) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(std::clamp(opt.quietPollMs, 1, 200)));
+                    std::lock_guard<std::mutex> lock(m);
+                    if (going < ownSeen || !halt.empty()) break;
+                }
+                continue;
+            }
             if (waitQuiet) {  // FR-007: outside the start lock; STOP and PAUSE still end the wait at the next look
                 // MG-4848: in short steps, so a Stop or a Pause is seen at once
                 for (int left = std::max(1, opt.quietPollMs); left > 0; left -= 200) {
@@ -2261,7 +2350,22 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         try { after = opt.usageFromReply(stream); } catch (...) { after.reset(); }
                     }
                 }
-                if (!after && opt.usage) {  // the typed-in reading never settles: it is not valid after a send
+                // MG-4573 (ruling 356): a reply reading without a five-hour figure (and not a refusal) is no after reading for the
+                // estimate: one full usage report follows the song (weekly: the larger figure; the reply's refusal flags kept)
+                if (after && !after->fiveHourReported && !after->fiveHourRejected && !after->weeklyRejected && opt.usageFull) {
+                    std::optional<UsageReading> full;
+                    try { full = opt.usageFull(ended); } catch (...) { full.reset(); }
+                    if (full && validateUsageReading(*full).ok() && full->fiveHourReported) {
+                        if (after->weeklyReported && (!full->weeklyReported || after->weeklyPercent > full->weeklyPercent)) {
+                            full->weeklyPercent = after->weeklyPercent;
+                            full->weeklyReported = true;
+                        }
+                        after = full;
+                    }
+                }
+                if (!after && opt.usageFull) {  // ruling 356: no shared reading from before this song's end
+                    try { after = opt.usageFull(ended); } catch (...) { after.reset(); }
+                } else if (!after && opt.usage) {  // the typed-in reading never settles: it is not valid after a send
                     try { after = opt.usage(); } catch (...) { after.reset(); }
                 }
                 settled = after && validateUsageReading(*after).ok();
@@ -2301,6 +2405,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!saved.ok() || !settled) tellStop(saved.ok() ? "usage_after" : "record.json");  // MG-4562: the halt follows below
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
+            if (!heldBack) lastEnded = std::max(lastEnded, ended);  // ruling 356: a reading from before this no longer answers the check
             if (!resp.ok && !out.reachedModel.value_or(!failedBeforeSending(resp.failure))) --res.songsSent;  // MG-4810
             if (opt.control) --opt.control->going;  // MG-4852
             if (!saved.ok()) {
@@ -2532,6 +2637,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const HeadroomRefusal room = reachedLimit(*last, arm).empty() && next < work.size()
                                                  ? usageHeadroom(*last, usageEstimate(run, arm), arm, 0, work[next]->number)
                                                  : HeadroomRefusal{};  // MG-4573: under both limits, yet no room for one song
+                if (room.wholeLimit) return end("paused", room.code, room.message);  // ruling 327: no reset can make room
                 if (reachedLimit(*last, arm).empty() && room.code.empty()) {
                     if (heldBy("STOP") || heldBy("PAUSE") || (opt.control && (opt.control->stop || opt.control->pause)))
                         continue;  // set during the reading: ended above

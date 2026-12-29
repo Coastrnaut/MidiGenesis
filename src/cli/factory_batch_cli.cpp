@@ -267,7 +267,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
     if (opt.count("--gate-ref")) io.base.gateRef = opt["--gate-ref"];  // MG-3771
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
-    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply);  // MG-3769: one usage log in --out
+    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply, &io.base.usageFull);  // MG-3769: one usage log in --out
     (void)readResetWait("interleave", opt, io.base);  // MG-3910: checked by runFactoryCommand
     std::set<std::string> warned;
     bool toldStop = io.dryRun;  // MG-4848
@@ -679,7 +679,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     ro.attended = !has("--unattended");
-    if (has("--auto-usage")) ro.usage = usageReader(opt, run, &ro.usageFromReply);  // MG-3769: before and after every send; the guard is unchanged
+    if (has("--auto-usage")) ro.usage = usageReader(opt, run, &ro.usageFromReply, &ro.usageFull);  // MG-3769: before and after every send; the guard is unchanged
     (void)readResetWait(sub, opt, ro);  // MG-3910: checked above
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };

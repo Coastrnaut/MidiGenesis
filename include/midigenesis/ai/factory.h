@@ -356,6 +356,9 @@ struct RunOptions {
     // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
     // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
     std::function<std::optional<UsageReading>()> usage;
+    // MG-4573 (ruling 356): a full reading: as `usage`, but a shared reading without a five-hour figure or read before
+    // notBefore (seconds) is not used, so a usage report is started. Unset: no full reading can be had.
+    std::function<std::optional<UsageReading>(std::int64_t notBefore)> usageFull;
     // MG-3929: a finished reply's own rate-limit event as the after-send reading (also written to the login's shared
     // reading), so no usage read follows each send; nullopt (no usable event) falls back to `usage`.
     std::function<std::optional<UsageReading>(const std::string& rawStream)> usageFromReply;
@@ -519,21 +522,31 @@ inline constexpr const char* kLostRecordsKey = "lost_records";
 Json lostRecordsAccepted(const std::filesystem::path& runDir);
 // Who released the pilot; "" when nobody did. factory.release_unreadable: release.json is there but does not say who and when.
 Result<std::string> releasedBy(const std::filesystem::path& runDir);
-// MG-4573: the usage points one song of this arm takes, per window: the largest settled use of one song in this run folder
-// (its reading after it minus its reading before it, above 0; unsettled songs and other arms left out), else the arm's
-// usage_points_per_song for both windows, else none. from: "records", "arm" or "none"; songs: the songs that gave a figure.
+// MG-4573: the five-hour usage points one song of this arm takes: the largest settled share of one song in this run folder
+// (its reading after it minus its reading before it, above 0, divided by the songs going; unsettled songs and other arms left
+// out), else the arm's usage_points_per_song, else none. Not an upper limit: one song may use more. from: "records", "arm" or
+// "none"; songs: the songs that gave a figure.
+// 2026-12-25 (ruling 327): five-hour points only. Each song's rise is divided by the average number of this folder's songs going
+// while it ran; a song counts only with a before reading at or before its start (at most kUsageBeforeMaxAgeSeconds older), an
+// after reading at or after its end and a length above 0.
+inline constexpr std::int64_t kUsageBeforeMaxAgeSeconds = 300;
 struct UsageEstimate {
-    std::optional<double> fiveHour, weekly;
+    std::optional<double> fiveHour;
     std::string from = "none";
     int songs = 0;
 };
 UsageEstimate usageEstimate(const std::filesystem::path& runDir, const Arm& arm);
-// MG-4573: the headroom refusal before a send: when the figure plus the estimate for this song and every song still going
-// reaches the limit (five-hour: the arm's pause limit; weekly: 100%). Weekly first. code "" when the song may start.
+// MG-4573: the headroom refusal before a send: when the five-hour figure plus the estimate for this song and every song still
+// going reaches the arm's pause limit. The weekly window has no headroom check (ruling 327: a song starts below 100%).
+// code "" when the song may start. waitOwn (code ""): the song fits alone but not beside the songs still going, so the run waits
+// for one of its own songs to end and checks again. wholeLimit: the estimate alone reaches the limit; no reset can make room.
 struct HeadroomRefusal {
     std::string state, code, message;
+    bool waitOwn = false;
+    bool wholeLimit = false;
 };
-HeadroomRefusal usageHeadroom(const UsageReading& r, const UsageEstimate& e, const Arm& arm, int going, int nextCell);
+// mayWait false (a song that is booked already, MG-5245): it never waits for another song, so that case is a refusal too.
+HeadroomRefusal usageHeadroom(const UsageReading& r, const UsageEstimate& e, const Arm& arm, int going, int nextCell, bool mayWait = true);
 // MG-3679: the arm envelope of a run folder (mg.arm.envelope/1, ai/arm_envelope.h), written as envelope.json at the end of
 // every run or rerun invocation (never by plan or a dry run). routeIdentity: the route's identity (flags, CLI version).
 Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now);

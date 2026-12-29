@@ -1803,7 +1803,9 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     return r;
 }
 
-Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop) {
+Result<UsageReading> CliStudioRoute::readUsageFull(std::int64_t notBefore) { return readUsage(std::nullopt, nullptr, notBefore); }
+
+Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop, std::optional<std::int64_t> fullNotBefore) {
     // MG-4439: a person ended this reading. MG-4848: the first Ctrl+C ends a wait, the second one also a question under way.
     const auto stopped = [stop] { return (stop && stop->load()) || platform::StopKey::endNow(); };
     const auto stoppedWait = [&stopped] { return stopped() || platform::StopKey::asked(); };
@@ -1942,6 +1944,11 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     // counts as none, so a normal read follows (holds, limits and stops as they are). Only send() sets
                     // the time, so the factory command line, which never sends through this route, is unchanged.
                     if (shared && shared->reading && lastSendStartedAt_ && shared->reading->readAt <= *lastSendStartedAt_)  // amendment 001 FR-002a
+                        shared->reading.reset();
+                    // MG-4573 (ruling 356): a full reading takes no shared reading without a five-hour figure, nor one read
+                    // before the factory's last song ended
+                    if (shared && shared->reading && fullNotBefore &&
+                        (!shared->reading->fiveHourReported || shared->reading->readAt < *fullNotBefore))
                         shared->reading.reset();
                     // Every failed read since this run's start (or its last reading, or the login's last good read) costs
                     // it one try, whether or not it looked during that failure's hold (MG-3929).

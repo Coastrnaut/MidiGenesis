@@ -119,7 +119,8 @@ int usageRetryWaitMs(std::size_t i) {
 }  // namespace
 
 mg::cli::UsageReaderMaker factoryUsageReader() {
-    return [](const std::map<std::string, std::string>& opt, const fs::path& logDir, mg::cli::ReplyUsageSource* fromReply) -> mg::cli::UsageSource {
+    return [](const std::map<std::string, std::string>& opt, const fs::path& logDir, mg::cli::ReplyUsageSource* fromReply,
+              mg::cli::FullUsageSource* full) -> mg::cli::UsageSource {
         // One route object per command: it holds only the program and the usage-log folder (it is never chosen, loaded
         // or saved, and holds no consent; its settings path is empty, so nothing else is ever written). FR-009: readings are taken one at a time.
         struct Reader {
@@ -143,7 +144,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
         std::optional<std::string> fake, given;
         if (auto f = opt.find("--fake-claude"); f != opt.end()) fake = f->second;
         if (auto g = opt.find("--claude"); g != opt.end()) given = g->second;
-        return [r, fake, given]() -> std::optional<UsageReading> {
+        auto readOnce = [r, fake, given](std::optional<std::int64_t> notBefore) -> std::optional<UsageReading> {
             std::lock_guard<std::mutex> lock(r->m);
             if (!r->resolved) {  // at the first reading: plan and --dry-run start nothing
                 r->resolved = true;
@@ -160,7 +161,8 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             // FR-005/FR-006 (MG-3908: exactly `-p /usage`, no other argument) with the route's child environment; only its
             // standard output is read. A failure (api key set, no answer, unparsable, log unwritable) gives no reading:
             // the runner pauses and sends nothing; nothing is estimated.
-            auto reading = r->route->readUsage();
+            const auto readNow = [&] { return notBefore ? r->route->readUsageFull(*notBefore) : r->route->readUsage(); };
+            auto reading = readNow();
             // MG-3773: a reader failure (not an API-key refusal or an unwritable log) is tried again after 3 s, 30 s and
             // 60 s; each try is its own usage-log line with its reason, and the last unreadable report's masked text is
             // kept (usage-raw-<at>.txt) and named in the pause.
@@ -169,7 +171,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 for (int left = usageRetryWaitMs(i); left > 0 && !platform::StopKey::asked(); left -= 100)
                     std::this_thread::sleep_for(std::chrono::milliseconds(std::min(left, 100)));
                 if (platform::StopKey::asked()) break;  // MG-4848: Ctrl+C ends the wait; no further reading
-                reading = r->route->readUsage();
+                reading = readNow();
                 if (!r->route->lastUsageRawFile().empty()) kept = r->route->lastUsageRawFile();
             }
             // MG-3908: a suspected model reply (cli.usage.reader_model_reply_suspected) is never retried: the loop above
@@ -193,6 +195,8 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             u.source = u.shared ? "shared-" + u.source : "reader";  // FR-007: the record's usage_source (MG-3929: shared named)
             return u;
         };
+        if (full) *full = [readOnce](std::int64_t notBefore) { return readOnce(notBefore); };  // MG-4573 (ruling 356)
+        return [readOnce]() { return readOnce(std::nullopt); };
     };
 }
 

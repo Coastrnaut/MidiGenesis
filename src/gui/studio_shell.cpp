@@ -1607,13 +1607,15 @@ void StudioShell::consolidateDocks() {
                 return route ? route->storedUsageHold() : std::nullopt;
             });
         // MG-4850, MG-4852 FR-013: a batch of the batch window is made here with the same reading before every send as there.
-        runPage->setBatchUsage([win]() -> std::optional<ai::UsageReading> {
+        const auto readBatchUsage = [win](std::optional<std::int64_t> notBefore) -> std::optional<ai::UsageReading> {
             auto route = studioCliRoute(win);
             if (!route) return std::nullopt;
-            auto r = route->readUsage();
+            auto r = notBefore ? route->readUsageFull(*notBefore) : route->readUsage();
             if (!r.ok()) return std::nullopt;  // the runner holds the send
             return r.value();
-        });
+        };
+        runPage->setBatchUsage([readBatchUsage] { return readBatchUsage(std::nullopt); },
+                               [readBatchUsage](std::int64_t notBefore) { return readBatchUsage(notBefore); });
         factoryPanel->setRunPage(runPage);
         // MG-4850 (ruling 319): a run of the Run page stays in sight and in reach when its page is not shown.
         auto* runStrip = new FactoryBatchStrip(w_->statusBar(), QStringLiteral("RunPageBatchButton"));

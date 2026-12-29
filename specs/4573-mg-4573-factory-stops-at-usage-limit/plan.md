@@ -4,9 +4,10 @@
 
 ## Summary
 
-Before each paid send on a subscription route, the factory's gate adds one song's estimated use (the largest settled use of this arm in this run folder) per song
-that will be going to the current figure and refuses the send when that reaches the limit. The refusal pauses (five-hour) or stops (weekly), names the figure, limit,
-estimate and next cell, and writes one event. Below the limit nothing changes.
+Before each paid send on a subscription route, the factory's gate adds one song's estimated five-hour use (the largest settled use of this arm in this run
+folder, each song's rise divided by the run's songs going with it) per song that will be going to the current five-hour figure and refuses the send when that
+reaches the arm's pause limit. The refusal pauses, names the figure, limit, estimate and next cell, and writes one event. The weekly window has no headroom check: a
+song starts while the weekly figure is below 100% (ruling 327, decisions 338 and 341). Below the limit nothing changes.
 
 ## Technical Context
 
@@ -35,7 +36,8 @@ tests/cli/CMakeLists.txt:2878-2890); `core.factory_usage_estimate` (new, mg_core
    factory_spec.cpp:43 allowed keys, 0.1..100, in the plan hash).
 2. In `gate()` after `checkUsage` passes (:1071): `going` = started sends not yet ended (an ended send counts no longer, settled or not; spec FR-001); if `figure + estimate * (1 + going) >= limit` for a window, set
    halt/haltCode/haltMessage per FR-003/FR-004, `appendEvent(run, now(), "usage_headroom", cell, 0, state, figures)`, return kStop. With `canWait`, the five-hour and
-   weekly headroom codes go through `reachLimit` like MG-3910's codes, so the wait loop starts the next song after the reset.
+   weekly headroom codes go through `reachLimit` like MG-3910's codes, so the wait loop starts the next song after the reset. (Amended 2026-12-25, see
+   "Amendment of 2026-12-25" below: five-hour only.)
 3. The message text (one function, reused by status and the Run page): "<window> usage F% + about E points for one song (the largest use of one song so far) would pass the limit L%; cell N was not
    started; nothing was sent". Before an estimate exists: the figure check of today, and the status line adds "no estimate yet".
 4. Run page (src/gui/factory_run_page.cpp): shows haltMessage as it shows other halts; only the test is new.
@@ -70,3 +72,49 @@ docs/cli/README.md                 factory usage section (:880)
 ## Complexity Tracking
 
 None: no new dependency, no new file format; one event kind and one optional arm field.
+
+## Amendment of 2026-12-25 (ruling 327, research's JPEND letter E; spec Clarifications, session 2026-12-25)
+
+1. `usageEstimate(run, arm)` gives the five-hour estimate only (`UsageEstimate::weekly` is removed; `usage_points_per_song` is five-hour points). For each settled,
+   not refused record of this arm: before counts only when `usage_before.read_at <= started_at` and `started_at - read_at <= 300`; after only when
+   `usage_after.read_at >= ended_at`; length `ended_at - started_at` must be > 0. Its share = rise / average songs going, where average songs going = (sum over this
+   folder's records that are not refused of their overlap with it in seconds, its own included; a record with no `ended_at` is still going and overlaps to its end)
+   / its own length.
+2. `usageHeadroom` drops the weekly branch and the code `factory.usage_headroom_weekly`. Its verdicts: `""` (send), `factory.usage_headroom_five_hour` (pause),
+   and two new ones it reports to the gate: "fits alone" (figure + estimate < limit while `going > 0`: the gate returns a wait for an own song) and "over the whole
+   limit" (estimate >= limit: paused at once, also with `canWait`; the text says one song needs more than the whole limit).
+3. In `gate()`: the wait for an own song is a new gate result beside kWait. The worker leaves the start lock and waits (poll every `quietPollMs`) until `going` is
+   below the value seen or a halt is set, then calls the gate again, which reads the usage again. No halt, no event of its own other than one `usage_wait_own` event
+   per wait (note: figures, estimate, going). `waitForReset()` keeps using `usageHeadroom` with going 0, so a whole-limit verdict there pauses too.
+4. Text: "five-hour usage F% + at most E points for one song (the largest use of one song so far) would reach or pass the limit L%; cell N was not started; nothing
+   was sent"; with the arm's figure "about E points for one song (the planned use of one song)"; whole limit: "one song needs more than the whole limit (at most E
+   points for one song, limit L%)".
+5. Tests: `core.factory_usage_estimate` gains the overlap, reading-time and whole-limit cases and drops the weekly estimate; `cli.factory_usage_headroom` turns its
+   weekly 97% case into a send and adds a two-job case that waits for its own song. Planted faults: no division by the songs going; the weekly branch put back; the
+   reading times not checked; the halt kept for "fits alone".
+6. Same file, other ids: MG-4858 (hold codes, classify, the hold block in gate() before `canWait && figureLimit`, the last-look hold, waitForReset's stored-limit
+   branch) and MG-1228 (classify, one stop branch). This amendment keeps to usageEstimate/usageHeadroom (:600-660), the headroom block in gate() and the worker's
+   wait; whichever part is green first joins first (agreed with MG-4858's agent).
+
+## Amendment of 2026-12-25, second (ruling 356 on research's recheck of 820418b014; spec Clarifications, second session)
+
+1. A full reading: `RunOptions::usageFull(notBefore)` (include/midigenesis/ai/factory.h, beside `usage`), set by the command line's reader
+   (src/cli_ws/factory_host.cpp `factoryUsageReader`). It is `usage` with one more rule in `CliStudioRoute::look()` (src/qt/cli_studio_route.cpp, beside
+   amendment 001's `lastSendStartedAt_` rule and MG-4858's `pastLimit` rule, both kept): a shared reading counts as none when it has no five-hour figure or was
+   read before `notBefore`, so a usage report is started. The route gets `readUsageFull(notBefore)`, a member set for the one reading. Unset (typed figures,
+   the studio Run page): no full reading can be had.
+2. Gate: after `checkUsage` passes and after MG-4858's hold block (so no reading starts while a refused limit holds the login), on a subscription route, when the
+   reading has no five-hour figure or `read_at` is before `lastEnded` (the end of this runner's last song that really ended; a song MG-4858 puts back into
+   `work` is not an end), the gate asks `usageFull(lastEnded)` once, checks it with `checkUsage` again and uses it as the song's before reading. No reading, or
+   no five-hour figure in it: halt `paused` with `factory.usage_unknown` and "no five-hour usage figure could be read before cell N; this song was not sent"
+   (with `--wait-for-reset` the wait of MG-3910 for that code).
+3. After the send: when the reply's reading (MG-3929) has no five-hour figure and is not a refusal, the runner asks `usageFull(ended)` once and records that
+   as `usage_after` (weekly: the larger of the two; the reply's refusal flags kept); without one, `usage_after` stays the reply's and the song gives no estimate.
+   With no reply reading, `usageFull(ended)` replaces `usage()` when it is set.
+4. `usageEstimate`: a record with no `ended_at` and a `recovery.json` with `recovered_at` counts as going until then.
+5. The whole-limit check runs before `if (canWait && figureLimit)` (after MG-4858's hold block): an estimate at or above the pause limit halts at once.
+6. Texts as spec FR-003/FR-004 ("about ... the largest share ...; other programs on this login may be in it", "cell N was not started; this song was not sent",
+   the whole-limit and the wait sentences). The wait sentence is printed once per wait through `opt.print`.
+7. Other tests: `cli.factory_auto_usage` MG-3929 AC-6 now counts one usage report per song after it (3 sends: 4 reads, not 1), `usage_after` five-hour
+   reported, `usage_after_source` the reader; the reply's weekly figure still settles when no report can be read. This changes a passed feature's test under
+   ruling 356, named in the commit.
