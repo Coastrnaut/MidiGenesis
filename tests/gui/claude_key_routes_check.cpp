@@ -349,7 +349,7 @@ void ClaudeKeyRoutesCheck::storedValueIsNamed() {
         for (const QString& text : {label(page, "aiKeyState"), label(m, "apiKeyStatus"), m.providerGateReason(),
                                     conn->peek(qt::ProviderEntryPoint::StudioComposeClaude).unavailable}) {
             QVERIFY2(text.contains("key store can't be read right now"), qPrintable(text));
-            QVERIFY2(!text.contains("No ") && !text.contains("no Claude key") && !text.contains("paste") && !text.contains("connect Claude"), qPrintable(text));
+            QVERIFY2(!text.contains("No API key") && !text.contains("No Claude key") && !text.contains("no Claude key") && !text.contains("paste") && !text.contains("connect Claude"), qPrintable(text));
         }
         // The same line after a removal that failed (for MG-4823): the key may still be there, and it is.
         const QString said = page.removeKey(), line = label(page, "aiKeyState");

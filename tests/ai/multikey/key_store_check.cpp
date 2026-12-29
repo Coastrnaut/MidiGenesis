@@ -313,7 +313,7 @@ void removeCases(const fs::path& dir) {
         CHECK(other.removeKey("K1", vault).ok() && vault.text("k1") == kA);
         const std::string before = bytesOf(file);
         const auto refused = mine.removeKey("k1", vault);
-        CHECK(!refused.ok() && refused.error().code == "keyring.confirm_delete" && has(refused.error().message, "for every ring on this computer"));
+        CHECK(!refused.ok() && refused.error().code == "keyring.confirm_delete" && has(refused.error().message, "also for any other key ring that uses it"));
         CHECK(vault.text("k1") == kA && bytesOf(file) == before);
         CHECK(mine.removeKey("k1", vault, nullptr, true).ok() && vault.labels().empty() && read(file).find("k1")->removed);
     }

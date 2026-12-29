@@ -22,7 +22,7 @@
 ## Consistency
 
 - [x] CHK008 (`closeout/converge-5268.md` at c50f725a52) Do the rules for an unknown price agree with rulings 452 and 454, and is the difference from the paid test client explained? [Consistency, Spec §FR-003, Clarifications]
-- [ ] CHK009 Do FR-002 (never less) and FR-006 (free errors stay free) stand beside each other without a contradiction? [Consistency, Spec §FR-002, FR-006]
+- [x] CHK009 (`closeout/converge-5268.md` line 155, outside reader, MET at 1ab51dfc05; FR-002 at b8af58b861 is that text, `closeout/box-verdicts-g14.md`, second batch) Do FR-002 (never less) and FR-006 (free errors stay free) stand beside each other without a contradiction? [Consistency, Spec §FR-002, FR-006]
 - [x] CHK010 (`closeout/converge-5268.md` at c50f725a52) Does the text leave MG-5240's recorded rule for one usable count as it is? [Consistency, Spec §Assumptions]
 
 ## Measurability

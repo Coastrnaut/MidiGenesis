@@ -26,7 +26,7 @@
 
 - [x] (`closeout/converge-5268.md` at c50f725a52) All functional requirements have clear acceptance criteria
 - [x] (`closeout/converge-5268.md` at c50f725a52) User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (`closeout/converge-5268.md` lines 74-75, outside reader, and `closeout/box-verdicts-g14.md`, second batch; core.mg5268_other_model, core.mg5240_* and test_provider_budget_sqlite green in gate 14, MG-1807 run 20261228T230637Z)
 - [x] (`closeout/converge-5268.md` at c50f725a52) No implementation details leak into specification
 
 ## Notes

@@ -785,7 +785,7 @@ bool AiSongFlow::approvePlan() {
             setStep(composer::AiFlowStep::Generate);
             refreshAdoptedPlan(false);
             setStatus((code == "orch.llmplan.adopted" ? tr("This plan is already approved. ")
-                                                      : tr("The plan is approved and stored, but it could not be read back (%1). ").arg(qs(adopted.error().message))) +
+                                                      : tr("The plan is approved and stored, but it could not be read back (%1). ").arg(qs(orch::storedUnreadCode(adopted.error())))) +
                       (startable_ ? tr("Choose Start generation; nothing was sent.") : tr("Nothing was sent.")));
         } else if (code == "ws.service.read_only" || svc->readOnly()) {
             setStatus(tr("Not approved: the song is open read-only, so the approval can't be stored. Nothing was stored or sent; open the "
@@ -956,7 +956,7 @@ bool AiSongFlow::startGeneration() {
     if (v.session)
         if (const auto r = composer_->resumeInfo(); r.available && r.session == qs(v.session->str())) {
             startable_ = false;  // MG-4871 (judge): never a second paid run of the same plan (owner wording, draft)
-            setStatus(tr("Not started: this plan's run was interrupted after it had sent requests. Choose Resume to go on with it; nothing "
+            setStatus(tr("Not started: this plan's run was interrupted after it had sent requests. Choose Resume interrupted run in the Session tab to go on with it; nothing "
                          "was sent."));
             return false;
         }

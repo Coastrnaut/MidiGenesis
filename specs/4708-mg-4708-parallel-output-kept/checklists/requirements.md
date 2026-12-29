@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (`closeout/box-verdicts-g14.md`, outside reader at b8af58b861: SC-005, the MG-4708 block of role_loop_resume_check.cpp; core.role_tool_loop_resume green in gate 14, MG-1807 run 20261228T230637Z)
 - [x] No implementation details leak into specification
 
 ## Notes

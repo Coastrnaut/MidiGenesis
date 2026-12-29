@@ -171,10 +171,9 @@ the text without saying so.
 | Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
-| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
 | The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
 | The folder `compose-plans` in your application data folder | Only with **Generate > Compose** and Claude: every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Generate > Kept AI plans...** shows and deletes the answers |
-| Only the AI panel's window | The answer of the Claude API to a request of the AI panel, until you save it as a file | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
@@ -236,6 +235,8 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
 - **Claude Code.** Every answer is kept as a file in your application data folder. Parts of an answer, such as the chart, can also be
   in the song; see the next section.
+- **The Claude API in the tab AI verbs.** Every answer is kept as a file in your application data folder; see
+  [the tab AI verbs with the Claude API](#the-tab-ai-verbs-with-the-claude-api).
 
 
 ### Claude Code (subscription)
@@ -367,7 +368,8 @@ This tab has its own consent and its own cost limit.
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
   Anthropic refused a request because of spending.
 - **What is kept.** The folder `claude-api` in your application data folder holds your consent, the song's title, one record per call and
-  booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests or answers.
+  booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests. The AI's answers are
+  in it as plain text.
   Each song has its own spending record (`claude-api/projects/<song>/budget-journal.jsonl`); the older shared record
   `claude-api/budget-journal.jsonl` is kept and only read. The cost limit counts all of them together, so it is the same limit
   for every song. When one of them can't be read, nothing is sent.
@@ -378,8 +380,16 @@ This tab has its own consent and its own cost limit.
   record, spending record can't be read, answered and booked, or ended without a charge. Nothing is sent again by itself;
   the box has only **OK**. Requests of other songs are not shown, except a request sent for a new song that wasn't stored:
   it is shown at every opening, marked as such, until it is settled.
-- **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
-  it is lost. The studio asks before an answer is lost, except when the program crashes or the power fails.
+- **An answer from the Claude API** is saved as plain text (not encrypted) before it is shown. It is in
+  `claude-api/projects/<song>/replies/` in your application data folder, outside the song. The file holds the answer as it
+  came, also personal data that it repeats; the program adds no key and no request to it. It stays until you delete it: with
+  Delete in the answer area, or by deleting the song's AI exchanges, which deletes used and unused answers. Once the window is
+  closed, answers of the window **New song with AI**, of songs without a song folder and of deleted songs can only be deleted by
+  hand in that folder. The file is in no song archive and no song backup. When you open the song again, the AI verbs panel shows the newest answer you didn't use,
+  and you can show or copy it there; the status line says how many wait, and where. An incomplete or refused answer is shown
+  once. For a song without a song folder, only the folder is named. If the folder can't be written, nothing is sent. If saving
+  fails after the answer came (a full disk), the answer is only in the window, and the studio asks before it is lost. It is lost
+  only if the program crashes or the power fails first.
 
 ## What providers say they keep
 
@@ -409,7 +419,8 @@ Both transcript mechanisms are **off by default**.
   first. Deleting overwrites the ciphertext and never touches the music, versions, candidates, history or audit.
 - **Delete all records...** removes the short record without text of
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
-  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
+  of the Claude API for this song are deleted too, also those you didn't use.
 
 **Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
 **Keep transcripts** to 1 to 365 days there, and today only by **Check status**. The studio deletes entries that are older: when
@@ -634,7 +645,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 | Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
-| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers; the answer itself is only in the AI panel's window until you save it as a file | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
 | The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
@@ -658,7 +669,8 @@ There are two transcript mechanisms. Both are **off by default**.
   runs with secure delete on. It never touches the music, versions, candidates, history or the audit record.
 - The window says how many records without text the song holds. **Delete all records...** removes the short record without text of
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
-  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
+  of the Claude API for this song are deleted too, also those you didn't use.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.

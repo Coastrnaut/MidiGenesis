@@ -44,8 +44,8 @@ A box is ticked only from a log or an outside reader's report; source and versio
 - [x] T018 (`closeout/converge-5268.md` and `mg5268-faults/apply-check.log`, both at c50f725a52: five patches, none was run) One planted fault for each limit, prepared as a patch in `C:/GIT/MidiGenesis-tmp/mg5268-faults` and only checked for whether it applies (FR-008)
 - [ ] T019 The planted faults are run, after the owner's yes: each turns the test red
 - [x] T020 (`closeout/converge-5268.md` at c50f725a52: part E of that file; the batch's words, its point P7, were added afterwards) New places of known words are in `C:/GIT/MidiGenesis-tmp/closeout/words-5239.md`, marked MG-5268
-- [ ] T021 Generated lists renewed in the last commit
-- [ ] T022 An outside reader converges the feature, and the gate is green
+- [x] T021 (`closeout/box-verdicts-g14.md`, second batch, outside reader at b8af58b861: last MG-5268 commit 6271b8695a before lists commit e0f9d1cc16; list checks green in gate 14, MG-1807 run 20261228T230637Z) Generated lists renewed in the last commit
+- [x] T022 (`closeout/converge-5268.md`, outside converge by a reader who wrote neither code nor spec; gate 14 green, MG-1807 run 20261228T230637Z, 5439 passed; `closeout/box-verdicts-g14.md`, second batch) An outside reader converges the feature, and the gate is green
 
 ## Dependencies
 
