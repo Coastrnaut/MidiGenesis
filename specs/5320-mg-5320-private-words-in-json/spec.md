@@ -122,7 +122,7 @@ The person opens the revise panel, writes a request with a name in it and reads 
 - **FR-008**: The revise panel's box shows the text after the masking step, with the same settings as a send, and gives size and fingerprint of that text. The fingerprint stored with a saved request, which guards that the request wasn't changed, stays as it is.
 - **FR-009**: Masking a masked text again changes nothing.
 - **FR-010**: What counts as private, the refusals (private marks, size, raw media) and the consent steps don't change. No new words for the person.
-- **FR-011**: A quote mark written `\"` counts as a quote mark for the rules about `api_key="..."` and about fields such as `"password": "..."`, at every depth. The value goes, the quote marks stay.
+- **FR-011**: A quote mark written `\"` counts as a quote mark for the rules about `api_key="..."` and about fields such as `"password": "..."`, at every depth. The value goes. The quote marks of a field stay; `api_key="..."` is replaced as a whole, with its quote marks, as in plain text.
 
 ### Every route that sends text
 
