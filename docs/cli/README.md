@@ -2944,14 +2944,15 @@ value but has none, stops with exit 2 before anything is opened or written; the 
 near match, the one you probably meant. Every failure prints `error: <message>` on stderr.
 
 **Existing files.** The file options of `midigenesis` replace an existing file without asking: `--out` and `--project` of
-`generate`, `--out` of `render`, and most others. A replaced MIDI or audio file is gone. Only a replaced project file
-leaves a backup copy (`FILE.mgproj.bak`). A command stops with exit 2 and writes nothing when an output is a file it reads,
+`generate`, `--out` of `render`, and most others. A replaced MIDI or audio file is gone. Only two kinds of files
+leave a backup copy: a replaced project file (`FILE.mgproj.bak`) and a plan that `mgl patch` or `mgl fill` replaces
+(`FILE.mgl.bak`, MG-5326). A command stops with exit 2 and writes nothing when an output is a file it reads,
 or when two of its outputs are one file, also under another spelling or through a link (MG-4755). A command that writes a MIDI file to
 `--out` stops with exit 2, too, when the name ends in `.mgproj`, `.mgl` or `.mgchart`, or when the file there is a MidiGenesis project under
 any name (MG-5327). Give a name that ends in `.mid`. `--project` of `generate` and `mgl compile` saves a project; `shape`, `beat-feel`, `kick-lock`,
 `harmonize`, `restyle` and `song-from-source` save one when `--out` ends in `.mgproj`, and `kick-lock` writes a chart when it ends in `.mgchart`. `mgl compile --base FILE
---project FILE` and `mgl patch` and `mgl fill` over their own project are allowed: they edit in place, and a note names the
-backup. `generate`, `preview`, `recipes compose`, `chart-import`, `midi-export` of a chart, `mgl compile`, `mgl import`, `mgl patch`
+--project FILE` and `mgl patch` and `mgl fill` over their own project are allowed: they edit in place, and notes name the
+backups. `generate`, `preview`, `recipes compose`, `chart-import`, `midi-export` of a chart, `mgl compile`, `mgl import`, `mgl patch`
 and `mgl fill` write their files together or not at all: if one cannot be written, the older ones stay (MG-4846). `export --dir`, `midi-export` for a project and `midigenesis_ws export` are
 different: they refuse an existing target. `part-clip` refuses it, too, until you add `--overwrite`.
 
