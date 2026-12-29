@@ -118,10 +118,22 @@ constexpr std::chrono::seconds kUsageLogWait{2};  // for the lines that are writ
 // MG-4067: a started send that returned no usable reply keeps what arrived in the data folder, under the song's id (local, never
 // in the song or the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
 // the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
+// MG-4612 FR-012: an answer that response isolation denied is the one exception. No file holds its words: the call record gets the
+// reason, the size, the hash and the usage, and the panel shows the words. Every other failed or stopped send is kept as before.
 void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli, const Json& cell, const QString& folder) {
     JsonObject rec = out.callRecord.asObject();
-    if (cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
-    if (cli && !out.response.ok) {
+    const bool denied = out.response.isolationDenied;
+    if (denied) {
+        const auto& r = out.response;
+        rec["denied_reply"] = Json(JsonObject{
+            {"reason", r.failure.message},
+            {"bytes", static_cast<std::int64_t>(r.refusedText.size())},
+            {"sha256", sha256(r.refusedText)},
+            {"input_tokens", r.usage.reported ? Json(r.usage.inputTokens) : Json()},
+            {"output_tokens", r.usage.reported ? Json(r.usage.outputTokens) : Json()}});
+    }
+    if (!denied && cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
+    if (cli && !out.response.ok && !denied) {
         if (!cli->lastKeptReply().empty() && out.replyPath.isEmpty())
             out.replyPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".txt"), cli->lastKeptReply());
         if (!cli->lastRawStream().empty())
