@@ -244639,7 +244639,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T02:43:21+00:00",
+      "updated_utc": "2026-12-29T14:19:43+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -244648,7 +244648,8 @@
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Research 2026-12-25, replaces the acceptance text: After every successful autosave the window's own recovery file holds exactly one whole record, the newest song, whether or not the song changed.",
         "Research 2026-12-25, replaces the acceptance text: The new content is written and flushed to a second file and then put in place in one step, without a .bak copy. After a kill or a full disk at any step the file holds the previous or the new song, whole.",
-        "Research 2026-12-25, replaces the acceptance text: Records are read back with the project file's limits (256 MiB, 12,000,000 values). An autosave counts as good only if the record is within the limits used when it is read back."
+        "Research 2026-12-25, replaces the acceptance text: Records are read back with the project file's limits (256 MiB, 12,000,000 values). An autosave counts as good only if the record is within the limits used when it is read back.",
+        "Ledger 2026-12-29: on main since gate 15 (MG-1807 run 20261229T104250Z at c6a238703a), not recorded: open the requirements line 'Feature meets measurable outcomes', T001, T002, T012, T016, T018, T006, T008, T014, T020, T022 and T029. Table rows 020 and 122 are closed by gate 15 only by the outside reader's written word (closeout/converge-4496-g15.md section 5, which leaves R1 to be mended, R2 and R3); row 346 stays half."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251342,14 +251343,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:44:23+00:00",
+      "updated_utc": "2026-12-29T14:19:43+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "sheet 48 MG-3817 privacy, reserved 2026-12-25; HIGH",
-        "Lead 2026-12-26: plant cycles 2 to 5 open; feature tests 16/16."
+        "Lead 2026-12-26: plant cycles 2 to 5 open; feature tests 16/16.",
+        "Ledger 2026-12-29: on main since gate 15 (MG-1807 run 20261229T104250Z at c6a238703a), not recorded: open the requirements line 'Feature meets measurable outcomes' (reopened), T001, T006, T012, T020, T023, T027, T032, T034, T015, T016, T017, T018 and T019. Table row 3551 is closed by gate 15 only by the outside readers' written word (closeout/converge-4717-g14.md, gap-table-after-g14.md), not by a record."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268122,13 +268124,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T23:51:18+00:00",
+      "updated_utc": "2026-12-29T14:19:43+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 by ruling 514 (row 340); with the neighbour work of MG-5300"
+        "reserved 2026-12-28 by ruling 514 (row 340); with the neighbour work of MG-5300",
+        "Ledger 2026-12-29: on main since gate 15 (MG-1807 run 20261229T104250Z at c6a238703a), not recorded: open T028 (planted faults, only after the owner's yes) and T034 (generated lists on a last commit). Table row 340 is closed by gate 15 only by the outside readers' written word (closeout/converge-5309-spec.md and converge-5309-code.md), not by a record."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268228,14 +268231,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-29T01:28:05+00:00",
+      "updated_utc": "2026-12-29T14:19:43+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "money; right after MG-5309 and before MG-4666; brief closeout/brief-5313.md (outside reading at 2294b190e9), reserved 2026-12-28; ruling 518",
-        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5313-mg-5313-partial-records-paid-turns to specs/5313-mg-5313-events-read-whole)"
+        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5313-mg-5313-partial-records-paid-turns to specs/5313-mg-5313-events-read-whole)",
+        "Ledger 2026-12-29: on main since gate 15 (MG-1807 run 20261229T104250Z at c6a238703a), not recorded: open T023 (generated lists on a last commit of their own); outside readings closeout/converge-5313-spec.md and converge-5313-code.md."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268417,13 +268421,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-29T14:18:57+00:00",
+      "updated_utc": "2026-12-29T14:19:43+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "privacy; reserved and bound to specs/5320-mg-5320-private-words-in-json 2026-12-29; rulings 521 and 522"
+        "privacy; reserved and bound to specs/5320-mg-5320-private-words-in-json 2026-12-29; rulings 521 and 522",
+        "Ledger 2026-12-29: on main since gate 15 (MG-1807 run 20261229T104250Z at c6a238703a), not recorded: open T001 (this bind, done by this allocation), T004, T008, T013, T017 and T018 (converge by an outside reader). Known limits (ruling 522, exception to ruling 521): values glued together without a blank (about 1 random text in 1,000, like api_key=\"x\"~/a/b in JSON) may stay as they are, because closing them damaged JSON; research.md R5 names them; a track name glued to a key (novaapi_key=x) is changed again by a second masking (closeout/converge-5320-code.md)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268457,7 +268462,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-29T14:19:42+00:00",
+  "updated_utc": "2026-12-29T14:19:59+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
