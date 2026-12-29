@@ -15,6 +15,18 @@ don't build that here."
 `mgl patch` and `mgl fill` may write over the plan and the project that they read. They write the plan anew in the standard form: the person's comments, blank lines and
 layout are gone. The project leaves a copy of its earlier content (`song.mgproj.bak`), the plan leaves none. A note says so, after it has happened.
 
+## Clarifications
+
+### Session 2026-12-29
+
+Defaults taken without a question (the run is autonomous); each can be changed later.
+
+- Q: What happens to an older copy when the change leaves the plan's text byte for byte as it was? → A: The older copy stays and no note names one: it may still hold the
+  hand-written plan, and a copy of an unchanged plan is worth nothing.
+- Q: How many copies are kept? → A: One, as for the project. A second change replaces it; the guide says so.
+- Q: Does a note name the copy when `--out-plan` replaces a plan that the command didn't read? → A: No, as for the project today; the copy is kept all the same.
+- Q: What if the older copy can't be read, so that it couldn't be put back? → A: Refuse before anything is changed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The hand-written plan can be had back (Priority: P1)
@@ -66,13 +78,15 @@ byte, and the command names it, as it names the project's copy.
 - `song.mgl.bak` is a folder, is read-only or can't be read: the command refuses before it changes anything (exit 3), because it couldn't put the copy back.
 - The second change in place replaces the copy: it then holds the result of the first one, no longer the hand-written plan. The project's copy works the same way.
 - A stop after the copy is made and before the plan is replaced leaves the present plan as its own copy; the older copy is gone. The project's copy has the same limit.
+- The change leaves the plan's text as it was (a plan in the standard form, and a change that only the project shows): no new copy, the older one stays.
 - The plan is written as JSON (`--out-plan song.json`): its copy is `song.json.bak`.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: When `mgl patch` or `mgl fill` replaces a plan, the earlier file MUST be kept as `<plan>.bak`, byte for byte.
+- **FR-001**: When `mgl patch` or `mgl fill` replaces a plan, the earlier file MUST be kept as `<plan>.bak`, byte for byte. When the new text is
+  byte for byte the old one, an older copy MUST stay as it is and nothing is said about a copy.
 - **FR-002**: When the replaced plan is the one the command read, a note MUST name its copy, in the words and beside the note for the project. The sentence "no copy of its earlier
   content is kept" MUST go.
 - **FR-003**: When the plan and the project are as before after a failure, both copies MUST be as before, too: the older one back in place, a new one removed. When a copy can't be
