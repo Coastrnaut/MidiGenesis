@@ -1808,6 +1808,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         halt = "paused"; haltCode = waitCause = h.code; haltMessage = h.message;
     };
     std::optional<std::int64_t> lastSend = lastSendStart(run);
+    const std::int64_t sentBefore = lastSend.value_or(-1);  // MG-5323: the last start of a runner before this one
     const std::int64_t sendsBefore = startedSends(run);  // FR-010: the per-send sequence starts from the folder's attempts
     bool quietWaiting = false;
     std::atomic<int> recordWrites{0};
@@ -2140,13 +2141,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         // answers the five-hour check: one full reading first; without one, pause, also with no estimate (MG-5323 FR-004: the unknown
         // figure can be 99%). A login whose full report has only the weekly figure goes on as before (MG-3770 FR-003).
         const UsageEstimate est = usageEstimate(run, arm);
-        const auto noAnswer = [&] { return u.halt.empty() && (!u.reading.fiveHourReported || u.reading.readAt < lastEnded); };
+        // MG-5323: a shared figure of the second in which the runner before started its last song, or older, doesn't hold that song's use.
+        const auto tooOld = [&](const UsageReading& r) { return r.readAt < lastEnded || (r.shared && r.readAt <= sentBefore); };
+        const auto noAnswer = [&] { return u.halt.empty() && (!u.reading.fiveHourReported || tooOld(u.reading)); };
         if (noAnswer()) {
             // A source with no full report of its own (typed-in figures, tests): its own reading is one, a shared one or a reply's isn't.
             bool fullHad = !opt.usageFull && !u.reading.shared && u.reading.source != kUsageStreamSource;
             std::optional<UsageReading> full;
             if (opt.usageFull) {
-                try { full = opt.usageFull(lastEnded); } catch (...) { full.reset(); }
+                try { full = opt.usageFull(std::max(lastEnded, sentBefore + 1)); } catch (...) { full.reset(); }
                 if (full) full->sendsSeen = seq;
             }
             if (!full && routeHolds()) return kStop;
@@ -2154,7 +2157,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (full) {
                 reading = full;
                 u = checkUsage(reading, arm, now(), before, seq);
-                fullHad = full->readAt >= lastEnded;
+                fullHad = !tooOld(*full);
             }
             if (noAnswer() && (est.fiveHour || !fullHad)) {
                 u.halt = "paused"; u.code = "factory.usage_unknown";
