@@ -208,6 +208,47 @@ private slots:
         qInfo("mg4113 ac02: health problems %zu; the studio write was stored", h.json()["problems"].size());
     }
 
+    // FR-003: a write that uses a damaged older version is refused before anything is stored: an undo reads that version, and an edit
+    // that brings its music back would use its stored copy. The same two writes on an intact copy of the song are stored.
+    void damagedOlderRefusesTheWriteThatUsesIt() {
+        for (const bool broken : {false, true}) {
+            const std::string dir = path(broken ? "used-broken.mgworkspace" : "used-intact.mgworkspace");
+            QVERIFY(makeSong(dir, 3));  // pitches 40, 41, 42
+            const auto vs = versions(dir);
+            QVERIFY(vs.size() >= 3);
+            const std::string older = vs[1].record.scoreHash;  // the version before the newest
+            if (broken) QVERIFY(damage(dir, older));
+            const std::size_t count = vs.size();
+            for (const bool byUndo : {false, true}) {
+                const auto was = versions(dir);
+                QString code;
+                {
+                    auto store = SqliteWorkspaceStore::open(dbOf(dir));
+                    QVERIFY(store.ok());
+                    auto svc = WorkspaceService::open(*store.value());
+                    QVERIFY(svc.ok());
+                    auto bridge = DocumentBridge::attach(svc.value());
+                    QVERIFY(bridge.ok());
+                    Composition back = bridge.value().score();
+                    back.tracks[0].notes[0].pitch = 41;
+                    const auto r = byUndo ? bridge.value().undo() : bridge.value().edit(back, "the older music again");
+                    if (!r.ok()) code = QString::fromStdString(r.error().code);
+                }
+                const auto now = versions(dir);
+                if (broken) {
+                    QCOMPARE(code, QStringLiteral("ws.blob.corrupt"));
+                    QCOMPARE(now.size(), count);
+                    QCOMPARE(now.front().record.id.str(), was.front().record.id.str());
+                } else {
+                    QCOMPARE(code, QString());
+                    QCOMPARE(now.size(), was.size() + 1);
+                    // The edit really used the stored copy of the older version, and the undo went back to the version before it.
+                    QCOMPARE(now.front().record.scoreHash, byUndo ? vs.front().record.scoreHash : older);
+                }
+            }
+        }
+    }
+
     // AC-3: a damaged newest version refuses the write before anything is stored, naming it.
     void damagedNewestRefused() {
         const std::string dir = path("newest.mgworkspace");
