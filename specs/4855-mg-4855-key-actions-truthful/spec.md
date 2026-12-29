@@ -45,7 +45,7 @@ A person who already has a working key connects again with a new one, and someth
 **Acceptance Scenarios**:
 
 1. **Given** a stored key, **When** a later step fails and the earlier key can't be written back, **Then** the message says that the earlier key could not be put
-   back and to enter the key again, and it does not say "Nothing was changed".
+   back, which key is stored instead (the one just entered, or another one), and to enter the key again, and it does not say "Nothing was changed".
 2. **Given** no stored key, **When** a later step fails and the new key can't be deleted, **Then** the message says that the new key may still be stored and
    where to remove it.
 3. **Given** a stored key, **When** a later step fails and everything is put back, **Then** the message says "Nothing was changed", and the earlier key is stored.
@@ -92,8 +92,8 @@ The person opens the AI settings or starts a request while the key store can't b
 4. **Given** a store that can't be read, **When** the person removes the key and that fails, **Then** the key's state still says that the store
    can't be read, never that no key is stored (MG-4823 leaves this line to this feature).
 5. **Given** a stored value that can't be read, **When** the person removes the key, **Then** the message says that the key was deleted, not that there was none.
-6. **Given** a store that deletes nothing and can't be read afterwards, **When** the person removes the key, **Then** the message says that it is not known whether
-   a key is stored.
+6. **Given** a store that deletes nothing and can't be read afterwards, **When** the person removes the key, **Then** the message says that nothing was removed and
+   that it is not known whether a key is stored.
 7. **Given** a delete that is done but reported as failed, **When** the person removes a key that was there, **Then** the message says that it was deleted.
 
 ### Edge Cases
