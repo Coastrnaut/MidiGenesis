@@ -64,6 +64,10 @@ public:
     AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent = nullptr);
     ~AiVerbPanel() override;
 
+protected:
+    void closeEvent(QCloseEvent* event) override;  // MG-5284 (T027): a closed panel lets its claim go, even before it is deleted
+
+public:
     void setTransport(std::shared_ptr<VerbTransport> transport);
     // MG-3449: asks the person whether they may send imported material (the question text); true = Yes. Called on the
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).

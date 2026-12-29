@@ -1,6 +1,7 @@
 // MG-3589 studio AI verbs panel.
 #include "ai_verb_panel.h"
 
+#include <QCloseEvent>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDir>
@@ -774,6 +775,12 @@ bool AiVerbPanel::mayLoseReply() {
 
 void AiVerbPanel::answersLetGo() {
     for (AiAnswerBox* box : findChildren<AiAnswerBox*>()) box->letGo();
+    releaseClaim();  // MG-5284 (T027): the window closes now, so its answer may be offered by the next panel
+}
+
+void AiVerbPanel::closeEvent(QCloseEvent* event) {
+    releaseClaim();  // MG-5284 (T027): its deletion may wait in the event queue; a panel made meanwhile offers the answer
+    QWidget::closeEvent(event);
 }
 
 bool AiVerbPanel::paidRequestRuns() const { return (busy() && transport_ && !transport_->isMock()) || proofE_->paidSend(); }
