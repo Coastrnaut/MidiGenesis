@@ -30,7 +30,8 @@ ExistingBundle existingBundle(const std::filesystem::path& folder);
 Error notABundleError(const BundleTarget& target);
 
 // MG-4876: what is in a bundle folder besides its manifest, the files the manifest names and the files the system makes
-// (".DS_Store", "Thumbs.db", "desktop.ini"), by its place in the folder, sorted. Links are not followed.
+// (".DS_Store", "Thumbs.db", "desktop.ini", and MG-5346: a Mac's hidden "._NAME" beside one of the bundle's files NAME), by its
+// place in the folder, sorted. Links are not followed.
 std::vector<std::string> otherFiles(const std::filesystem::path& folder);
 Error otherFilesError(const BundleTarget& target, const std::vector<std::string>& files);
 
