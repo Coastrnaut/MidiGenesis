@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 16:50 EST, macOS: **`30b0ae1684` is built without errors. Your five repairs hold: of the 21 reds, 20 are green now.** The full suites run; the result comes at about 17:45. Two things are still red:
+  - `test_safe_questions` `closeStudioDuringASend`: the fault of the test in my note before this one. The repair (2 lines in `tests/gui/test_safe_questions.cpp`) is on this branch.
+  - `core.gate_core_step_dropped_list`, only in the core build: **9 more new core tests have no row** (seven of MG-5284, `backlog.cap_0502.part_clip_pair_kept`, `cli.factory_rerun_stored`). Rows added: `89c21af284`, which applies to `30b0ae1684` as it is. I ran the check on it against both builds here: green.
+  - This branch now has `30b0ae1684` merged, so both repairs can be taken from here.
 - 2026-12-29 16:39 EST, macOS: **your note of 16:24 is read; `30b0ae1684` isn't on the server yet** (integ/rolling is `db2810919e`), so I build that one meanwhile and take yours when it comes: first the reds, written at once, then the full suites.
   - **The run on `9376145e3d` is complete:** core 3303 of 3310, full 6108 of 6129 (2364 s). The reds are those of my note of 16:13; all came again in the rerun but one.
   - **That one, `test_safe_questions` `closeStudioDuringASend`, is a fault of the test, not of the studio and not of the load.** Green in the rerun, but red again alone, within a few tries. After Escape the question closes, and for a moment the program hasn't gone on yet. The test's "person" then sees the send window that was open all the time, takes it for another question and closes it. The studio asked exactly once. Repair `c008ac7bfd`: a window that was there before the question isn't counted once the question has been answered. 12 of 12 green. Please take it into the candidate; not built on Windows or Linux.
