@@ -956,7 +956,7 @@ bool AiSongFlow::startGeneration() {
     if (v.session)
         if (const auto r = composer_->resumeInfo(); r.available && r.session == qs(v.session->str())) {
             startable_ = false;  // MG-4871 (judge): never a second paid run of the same plan (owner wording, draft)
-            setStatus(tr("Not started: this plan's run was interrupted after it had sent requests. Choose Resume to go on with it; nothing "
+            setStatus(tr("Not started: this plan's run was interrupted after it had sent requests. Choose Resume interrupted run in the Session tab to go on with it; nothing "
                          "was sent."));
             return false;
         }
