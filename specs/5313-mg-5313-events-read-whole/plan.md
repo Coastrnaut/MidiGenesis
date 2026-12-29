@@ -1,0 +1,116 @@
+# Implementation Plan: No paid request from records that can be read only in part
+
+**Branch**: `feat/mg-5313-events-read-whole` | **Date**: 2026-12-28 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `/specs/5313-mg-5313-events-read-whole/spec.md`
+
+## Summary
+
+The store's reader notes when a list breaks off after its first rows. The seven deciding places of [research.md](research.md), section 5, ask it before they
+decide, and give its error back. Everything else reads as before. The windows have sentences for unreadable records already; one is new.
+
+## Technical Context
+
+**Language/Version**: C++20 (MSVC; GCC and Clang on the other platforms)
+
+**Primary Dependencies**: Qt 6 (Sql, Widgets) outside mg_core; none new
+
+**Storage**: the song's SQLite file, unchanged; no schema change
+
+**Testing**: CTest; Qt tests with made-up song folders and a stand-in provider
+
+**Target Platform**: Windows x64 (of record), Linux x64, macOS arm64
+
+**Project Type**: desktop application and command line over a Qt-free core
+
+**Performance Goals**: no further read of the song file, except the event list once before a plan request
+
+**Constraints**: no live provider; opening a song stays as lenient as today; no code before an outside reader has read the spec
+
+**Scale/Scope**: 2 store files, 7 deciding files, 1 window file, 2 test doubles, 1 new test file, 1 guide page
+
+## Constitution Check
+
+*Checked before research and again after the design: no change.*
+
+- **I. Native toolchains**: nothing platform-dependent. PASS.
+- **II. Local-first, offline core**: mg_core gets one function in the store's interface, no Qt, no network. PASS.
+- **III. Safe optional integrations**: nothing new is sent; in doubt nothing is sent. No resend by itself. PASS.
+- **V. Proportionate, honest verification**: each deciding place has a test that is committed before its code. No fault is planted. PASS.
+- **VI. No unsupported claims**: the older copy is named as a limit in the spec, the research and the guide. PASS.
+- **VII. Privacy**: the error holds a code and the store's own text only. PASS.
+- **Studio 2.0**: paid work stops when its records aren't sure. PASS.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/5313-mg-5313-events-read-whole/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md
+├── contracts/records-whole.md
+├── checklists/
+└── tasks.md
+```
+
+### Source Code (repository root)
+
+```text
+include/midigenesis/workspace/store.h             StoreReader::whole(), without a default
+src/workspace/store.cpp                           the memory store: always whole
+src/workspace_qt/sqlite_store.cpp                 one step function for the lists of data-model.md; it notes the first failed step; read() and write() begin empty
+src/workspace/durable_tool_loop.cpp               readLog, openLoops, recordedLoops ask
+src/orchestration/run_send_gate.cpp               storedRunStatus asks
+src/orchestration/pause_resume.cpp                PauseControl::pending asks
+src/orchestration/cancellation.cpp                SessionCanceller::record asks
+src/orchestration/llm_song_plan.cpp               begin, retryRateLimited and adoptAndStart ask
+src/orchestration/run_policy.cpp                  storedVersions and the first mode ask
+src/orchestration/batch_campaign.cpp              fold asks
+src/orchestration/variants/variant_jobs.cpp       load and list ask
+src/gui/ai_song_flow.cpp                          the new sentence
+tests/core_standalone/damage_context_check.cpp, workspace_durability_check.cpp    their own readers pass the question on
+tests/gui/test_mg5313_records_whole.cpp           new
+tests/qt/CMakeLists.txt                           CTest names backlog.mg_5313.*
+docs/guides/ai-composer.md                        what to do after such a refusal; the limit about older copies
+```
+
+**Structure Decision**: the note lives in the store, because only the store sees the failed step. The decision to refuse lives with those who decide.
+
+## Design notes
+
+- **adoptAndStart**: it loads the session through one reader and looks for sent requests through another. The second one also reads the session's tasks and compares their number with the
+  loaded session, so a task that is missing in the first list is noticed. Then it asks.
+- **begin and retryRateLimited**: they read the song's events once, ask, and only then record the request. `history()`, which the window shows, stays lenient.
+- **Lists shared with MG-5309**: `budgetsOf` and `attemptsOf` keep their own error. If both changes meet in one hunk, both stay.
+- **recordedLoops for models that don't charge**: the same rule (spec, Clarifications).
+
+## Requirements and tests
+
+Each test makes a song with 60 entries, damages a page in the middle of the list, and counts what the stand-in gets. The damage is made after the song is
+open, because the studio opens a damaged song read-only. "Red" says what is expected on the old code; nothing was run yet.
+
+| Requirement | Test | Red on the old code? |
+|---|---|---|
+| FR-001 | `readerSaysWhole` (rows: each list of data-model.md; whole and broken off; the next read begins empty) | can't be built there: the function is new. Said so in the evidence |
+| FR-002 | `resumeSendsNothing`, `runningRunSendsNothing`, `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `startedPlanIsNotStartedAgain`, `campaignSendsNothing`, `variantIsNotSentAgain` | yes |
+| FR-003 | `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed` | yes |
+| FR-004 | read by an outside reader: table 5 of research.md against `eventsFor(` and `events(` in src | none |
+| FR-005 | the words in each window test above; `cliNamesTheReason` | yes |
+| FR-006 | `readableAgainGoesOn` (the page is put back: Resume asks about the open request and doesn't repeat an answered one); the file is compared byte for byte in each test | the second half is green there |
+| FR-007 | `nothingIsTriedByItself` (the count stays 0 after 3 s with the window open) | green there or red with the first request |
+| FR-008 | `songStaysUsable` (rows: open, undo, edit and save, export) | green: it guards against going too far |
+| FR-009 | `offlineRunGoesOn` | green |
+| FR-010 | the existing tests of MG-4749, MG-4765, MG-4783, MG-4871 and MG-458, unchanged; `wholeRecordsAsBefore` | green |
+| FR-011 | `reasonHoldsNoText` (marker words in the entries) | not buildable there |
+| FR-012 | read by a person with the wording list | none |
+
+User-path test of the part: `resumeSendsNothing` (a run is cut off after its request left; the list is damaged; Resume; the text in the window; the page is put back; Resume asks first).
+
+## Owner texts
+
+`C:/GIT/MidiGenesis-tmp/closeout/words-5313.md`: the new sentence, the message behind the code and the guide's paragraph. They wait for the owner's yes and are built
+as defaults on a commit of their own.
+
+## Complexity Tracking
+
+No constitution violation.
