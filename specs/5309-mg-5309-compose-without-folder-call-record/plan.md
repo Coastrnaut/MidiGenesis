@@ -85,7 +85,8 @@ stays in one new file of mg_gui.
 ## Requirements, tests and planted faults
 
 The window tests are slots of `test_mg5309_compose_record`. The red side is the commit of each story's tests, which comes before its code. The planted faults are
-patches outside the repository and are made only after the owner's own yes; without it the evidence says which red sides are missing.
+patches outside the repository and are made only after the owner's own yes; without it the evidence says which red sides are missing. For the second look, the record lock and the closed list, "red before the code" proves nothing about the
+protection itself; the evidence says so plainly.
 
 | Requirement | Test | Planted fault that would turn it red (needs the owner's yes) |
 |---|---|---|
@@ -98,7 +99,7 @@ patches outside the repository and are made only after the owner's own yes; with
 | FR-007 | `namedOnce`, `namedAgainWhenNotClosed`, `unattendedStartKeepsTheNotice` | the told mark is left out; it is written before the notice; an unattended start writes it |
 | FR-008 | `runningStudioIsLeftAlone`, `answerAfterAWindowClosed` | every other period counts as ended; the lock ends with the window and not with its last request |
 | FR-009 | `missingRecordSendsNothing`, `damagedRecordSendsNothing`, `emptiedRecordSendsNothing`, `newerRecordSendsNothing`, `startNamesTheUnusableRecord` (missing, damaged, newer, not usable now; with and without a song folder open), `firstRequestEverGoes` | a missing store is made anew; the sign is written before the store; `ready()` is left out before the consent question |
-| FR-010 | `newCountWithoutAFolder`, `newCountReplacesADamagedRecord`, `newCountRefusedChangesNothing`, `newCountOfASongFolderOnly`, `newCountLeavesANewerRecord`, `newCountLeavesABusyRecord`, `twoStudiosReplaceOnce`, `newCountFailuresAreSaid` (renaming, new store) | the old refusal; no question; both counts start again; a newer file is renamed; the second look after the Yes is left out |
+| FR-010 | `newCountWithoutAFolder`, `newCountReplacesADamagedRecord`, `newCountRefusedChangesNothing`, `newCountOfASongFolderOnly`, `newCountLeavesANewerRecord`, `newCountLeavesABusyRecord`, `twoStudiosReplaceOnce`, `newCountFailuresAreSaid` (renaming, also of the second and third file: the names are back; new store, with and without a damaged file) | the old refusal; no question; both counts start again; a newer file is renamed; the second look after the Yes is left out |
 | FR-011 | `noTextInTheRecord` (marker word; every file in the folder) | the request's role carries the marker |
 | FR-012 | `folderLaterCopiesNothing`, `scopeTextNamesTheSharedCount` | the rows are copied at the attach; the old text |
 | FR-013 | `startsSendNothing` (part of the cases above: the stand-in counts 0) | the start sends the cut-off request |

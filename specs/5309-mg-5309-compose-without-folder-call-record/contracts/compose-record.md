@@ -27,9 +27,8 @@ One object per studio window. Its calls may come from the window's thread and fr
   still running are among them.
 - `told(ids)`: writes the told events, all in one transaction. An error is returned; the requests are then named again at the next start.
 - `lastRefusal()`: the text of the last refusal of this window's port; empty after an entry. A failed entry of an answer sets it too (row 25): the
-  provider layer
-  then refuses the repair itself (`budget.persistent_unsettled`), without a reservation. The provider layer keeps only the code of a port error, so the
-  note of the job takes the text from here.
+  provider layer then refuses the repair itself (`budget.persistent_unsettled`), without a reservation. The provider layer keeps only the code of a port error, so the
+  note of the job takes the text from here. If the request's row isn't in the record any more, because another studio replaced it, the second text of row 25 holds.
 - `startNewCount(replace)`: by the person only.
 
   | State | Result |
@@ -42,9 +41,9 @@ One object per studio window. Its calls may come from the window's thread and fr
 
   **Replacement**: it takes the record lock, tried for at most 5 seconds, and holds it to the end. Under it, it looks at the record again. Usable by then: only
   the restart event is written. Newer, busy, not writable or not usable now by then: as in the table. Still missing or damaged: the old files (if any)
-  are renamed, and a new store
-  with period, sign and restart event is begun. If the renaming fails, nothing has changed (row 20). If the new store can't be begun, the damaged file
-  stays under its new name, the state is "missing", and the text says so (row 21).
+  are renamed, and a new store with period, sign and restart event is begun. The file and its two side files are renamed as one step: if one of them can't be
+  renamed, the ones before it get their old names back, and nothing has changed (row 20). If the new store can't be begun, a damaged file stays under its
+  new name, the state is "missing", and the text says so (row 21; it speaks of a damaged file only when one was put aside).
 
 Nothing here sends, and nothing here is called by a command line program or by the MCP server.
 

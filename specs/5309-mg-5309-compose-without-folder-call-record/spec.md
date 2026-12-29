@@ -191,7 +191,7 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - The record can't be opened for a moment, for example because a virus scanner reads it: nothing is sent, the reason says to try again, and nothing is replaced.
 - Two studios replace a damaged record: the second one looks again after its Yes and finds the new record. It keeps that one and only starts the count again.
 - Another studio waits for an answer while a damaged record is replaced: its request is among those that the question names or can't show. The use of its answer
-  can't be entered any more. That studio says so, and its plan is in Kept AI plans.
+  can't be entered any more, so the request no longer counts against the limits. That studio says so, and its plan is in Kept AI plans.
 - The person puts an older copy of the record back: the count of that copy holds. Known limit.
 - A studio that works with another library folder has a record of its own there. Known limit.
 - The damaged file can't be renamed, or the new record can't be written: the reason is shown, nothing is sent, and the person can choose Start a new
@@ -261,12 +261,12 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - **FR-017**: The guide pages for limits and for "Where copies are kept" MUST name the record, what it holds and who controls it. Checked by
   reading, with the wording list.
 - **FR-018**: A record MUST be called damaged only in these cases: its content can't be read as a record (a damaged file, a database of another
-  program, or tables
-  without a valid version), or the sign of earlier entries is there and the file has no content. A record of an older version MUST be used.
+  program, or tables without a valid version), or the sign of earlier entries is there and the file has no content. A record of an older version MUST be used.
   A newer version has its own rule (FR-009). Every other failure to open, read or write MUST be treated as "can't be used at the moment": nothing is
   sent and nothing is replaced. (US3-3, US3-9, US3-10)
 - **FR-019**: Before a damaged record is replaced, the question MUST name every request without a known end that can still be read from it and wasn't named
-  before: model, date and time, and that it may have been billed. If the record is missing, or not all of it can be read, the question MUST say that it can't
+  before: model, date and time, and that it may have been billed; one line each, the oldest first, at most 10 lines, then the number of the others, as in FR-006.
+  If the record is missing, or not all of it can be read, the question MUST say that it can't
   be shown whether an earlier request may have been billed. (US3-12)
 
 ### Key Entities
@@ -289,7 +289,8 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - **SC-005**: A marker word put in the request and in the answer is found 0 times in all files of the record.
 - **SC-006**: 0 requests are sent by any start, notice or new count.
 - **SC-007**: For each protection the evidence names a run in which its test failed without it: the commit of the test before the code, or, only after
-  the owner's own yes, a planted fault from the plan's list. Where neither exists, the evidence says that it is missing.
+  the owner's own yes, a planted fault from the plan's list. Where neither exists, the evidence says that it is missing. A test that is red only because nothing exists yet
+  doesn't show that the second look, the record lock or the closed list protects anything; the evidence says this for each of the three until the owner allows the faults.
 - **SC-008**: With a damaged record and two studios that both get a Yes, 0 entered requests are lost.
 
 ## Assumptions
