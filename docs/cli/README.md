@@ -962,7 +962,8 @@ figure, the login has no five-hour limit to keep, and its songs go side by side 
 last song ended, never answers this check: the runner takes its own full usage report first, and one after each such reply.
 After a restart the same holds for a shared reading from before the last song's start;
 when no such report can be had, the run pauses (`factory.usage_unknown`), with or without an estimate (MG-5323). When the
-report itself has only the weekly figure, a run without an estimate goes on, and one with an estimate pauses. The weekly figure has no such check: a song starts while
+report itself has only the weekly figure, a run without an estimate goes on as above. A run with an estimate then makes one song at a time,
+each after a new full report, until a five-hour figure appears. The weekly figure has no such check: a song starts while
 weekly usage is below 100%, and the run stops at 100% as above. When the next song would fit with no other song going, but
 not beside the songs still going, the run waits for one of its own songs to end and checks again; the output says so once for each song,
 and each waiting worker writes one `usage_wait_own` event per wait; it is not paused. The refusal is

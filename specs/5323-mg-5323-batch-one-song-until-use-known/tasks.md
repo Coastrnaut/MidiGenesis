@@ -50,6 +50,7 @@ independent reader's report (tick rule); the writer built and ran nothing.
 - [ ] T021 [US1] The first song alone also without a five-hour figure: tests "no-five-hour-figure", "figure-comes-later" and `tests/gui/test_factory_first_song_alone.cpp` (red first), then `UsageEstimate::fullNoFigure` and `readUsage`
 - [ ] T022 [US3] `factory plan` and `factory ask` print the planned use per song, in `src/cli/factory_batch_cli.cpp`; test in `tests/cli/factory/test_factory_first_song_alone.cpp` (red first)
 - [ ] T023 [US1] A refused booked song gives its booking back and is sent by the next start: "MG-5323 booked, use unknown" in `tests/core_standalone/factory_held_check.cpp` (red first), then `factory_run.cpp`
+- [ ] T024 [US1] A known use and no five-hour figure: one song at a time, each after a new report: tests "known-use-no-figure" (red first) and "known-use-old-typed-figures", then `readUsage`
 
 ## Phase 7: Polish
 
@@ -63,7 +64,7 @@ independent reader's report (tick rule); the writer built and ran nothing.
 
 - T001 to T003 first; T003 blocks T006. US1 before US2 and US3 (one function, `readUsage`). T007 in the same step as T006, else existing tests go red.
 - T004, T005 and T010 touch different files and can be written side by side; T013 beside any of them.
-- T018 to T023 after T012. T016 after T014 and T023; T017 after T016.
+- T018 to T024 after T012. T016 after T014 and T024; T017 after T016.
 
 ## Parallel Example
 

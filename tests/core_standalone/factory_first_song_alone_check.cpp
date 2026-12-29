@@ -77,6 +77,8 @@ std::string several(int cell, int going) {
            std::to_string(going) + " songs that are being made have ended.";
 }
 
+const std::string kNoFigure = "your usage report shows no five-hour figure, so this run can't tell whether another song still fits";
+
 struct Rig {
     std::string name;
     fs::path run;
@@ -338,6 +340,58 @@ void noFiveHourFigure(const fs::path& root) {
     check(!r.late && res.ok() && res.value().state == "done" && r.sends == 4 && r.peak >= 2 && !r.said("can't tell yet"), r.name + ": no song has to go alone" + r.got(res));
 }
 
+// Ruling 533: the use of one song is known, but the full report shows no five-hour figure to compare it with. The batch doesn't pause without an
+// end: it makes one song at a time, each after a new report, until a figure appears. Red before: paused with factory.usage_unknown.
+void knownUseWithoutAFigure(const fs::path& root) {
+    for (const std::string how : {"planned", "from-the-folder"}) {
+        const bool planned = how == "planned";
+        Rig r(root, "known-use-no-figure-" + how, 6, planned ? std::optional<double>(4) : std::nullopt);
+        r.approve();
+        int made = 0;
+        if (!planned) {  // a song that came in full with its figure is in the folder
+            r.o.capCells = 1;
+            r.answer = [&](int) {
+                r.level = 14;
+                return good();
+            };
+            const auto first = r.start();
+            check(r.sends == 1 && first.ok() && first.value().code == "factory.cap", r.name + ": one song in the folder" + r.got(first));
+            r.o.capCells.reset();
+            made = 1;
+        }
+        std::atomic<bool> comes{false};
+        std::atomic<int> reports{0}, last{0}, sameReport{0}, atOnce{0};
+        r.figures = [&](int) { return comes ? r.now() : r.weeklyOnly(true); };
+        r.o.usageFull = [&](std::int64_t) {
+            ++reports;
+            return std::optional<UsageReading>(comes ? r.now() : r.weeklyOnly(false));
+        };
+        const int c = made + 3;  // the figure appears while this song is made
+        r.answer = [&, c](int n) {
+            if (n > c) {
+                r.untilTwoAtOnce();
+                return good();
+            }
+            if (last.exchange(reports) == reports) ++sameReport;
+            r.untilNextWaits("Only one song is being made for now: " + kNoFigure + ". Cell " + std::to_string(n + 1) + " waits until that song has ended.");
+            atOnce = r.peak.load();
+            if (n == c) comes = true;
+            return good();
+        };
+        const auto res = r.start();
+        check(!r.late && atOnce == 1 && sameReport == 0, r.name + ": one song at a time, each after a new report" + r.got(res));
+        check(res.ok() && res.value().state == "done" && r.sends == 6 && r.peak >= 2, r.name + ": side by side once a figure is there, each song once" + r.got(res));
+        check(r.times(kNoFigure) == 3 && !r.said("can't tell yet"), r.name + ": the reason once for each waiting song" + r.got(res));
+    }
+    Rig r(root, "known-use-old-typed-figures", 3, 4);  // figures typed in before the last song ended are no new report
+    r.approve();
+    const UsageReading typed = r.weeklyOnly(false);
+    r.figures = [&](int) { return typed; };
+    r.o.jobs = 1;
+    const auto res = r.start();
+    check(res.ok() && res.value().state == "paused" && res.value().code == "factory.usage_unknown" && r.sends == 1, r.name + ": paused after one song" + r.got(res));
+}
+
 // US1 scenarios 3 and 6: the use is known: as before, side by side from the first song on.
 void sideBySide(const fs::path& root) {
     {
@@ -510,6 +564,7 @@ MG_TEST_MAIN(factory_first_song_alone_check) {
     allWaitingJobsLookAgain(root);
     firstTellsNothing(root);
     noFiveHourFigure(root);
+    knownUseWithoutAFigure(root);
     sideBySide(root);
     failedSongBesidePlannedUse(root);
     figureComesLater(root);

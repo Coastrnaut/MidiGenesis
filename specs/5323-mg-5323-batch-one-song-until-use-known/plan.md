@@ -76,8 +76,8 @@ for the lock). Command and studio call the same runner, so neither gets code of 
 1. `usageEstimate`: a song with the class `ok` or the state `replied` that gives a figure is counted in `full`. `usageKnown(est, arm)`: `arm.usagePointsPerSong` is set, or `full > 0`.
    While `full` is 0 the larger of the planned use and the records' figure is the estimate. A full song after which the login showed no five-hour figure is counted in `fullNoFigure`.
 2. `readUsage`: a shared reading at or before the last start of the runner before (`lastSendStart`) is too old, like one from before this run's last ended song. After the full reading: `fullRead` is true when `usageFull` gave a valid reading at or after the last song's end; without a `usageFull` source when the
-   reading is the source's own (not shared, not from a reply) or typed in. Still no answer and (an estimate or no `fullRead`): `factory.usage_unknown`.
-3. `readUsage`, after the figure check and MG-4573's check: a pause of that check goes first. Else, with a five-hour figure or `fullNoFigure` 0, `!usageKnown` and songs under way:
+   reading is the source's own (not shared, not from a reply) or typed in. Still no answer and no `fullRead` (with an estimate also when it is too old): `factory.usage_unknown`.
+3. `readUsage`, after the figure check and MG-4573's check: a pause of that check goes first. Else, with songs under way, and either a five-hour figure or `fullNoFigure` 0 and `!usageKnown`, or an estimate and no five-hour figure (ruling 533):
    a new song waits (`kWaitOwn`), a booked one is refused as in MG-4573 with the code `factory.usage_headroom_five_hour`, and its booking is taken back as in MG-4858.
    A waiting job looks again when the number of ended songs has changed. The number of songs going can't tell it: the job whose song ended takes the next one at once.
 4. The wait's line is said when the waiting song's number is new, by `print` and `onWaiting`; `gate` clears it (`onWaiting("")`) as soon as it answers "go" or "stop",
