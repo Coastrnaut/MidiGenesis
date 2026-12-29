@@ -1,0 +1,396 @@
+// MG-5323 core.factory_first_song_alone (Qt-free): while nobody can tell how much of the five-hour usage one song takes, a batch makes one
+// song at a time, with the default number of songs at once. A stand-in route and stand-in readings: no program is started, nothing is sent.
+// Each song says through a signal that the other side did its part; a limit of 30 s only ends a broken run, and then the case is red.
+// Red on the code before MG-5323: every case that names "alone" or "no full reading" (a second song starts beside the first; a song is sent
+// without a figure). The cases "side by side" are green there too and guard the way back.
+#include "mg_test_main.h"
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <future>
+#include <iterator>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/json.h"
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        std::fflush(stdout);
+        ++failures;
+    }
+}
+namespace fs = std::filesystem;
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::ai::factory;
+
+const std::string kProgram(64, 'e');
+
+std::string readFile(const fs::path& p) {
+    std::ifstream i(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(i), {});
+}
+void writeFile(const fs::path& p, const std::string& s) {
+    fs::create_directories(p.parent_path());
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+int countOf(const std::string& text, const std::string& part) {
+    int n = 0;
+    for (std::size_t at = text.find(part); at != std::string::npos; at = text.find(part, at + 1)) ++n;
+    return n;
+}
+SendOutcome good() {
+    SendOutcome o;
+    o.response.ok = true;
+    o.response.text = "SONG \"x\"\nEND OF SONG\n";
+    o.response.isMock = true;
+    return o;
+}
+SendOutcome bad(FailureKind kind, const std::string& code) {
+    SendOutcome o;
+    o.response.failure = makeFailure(kind, code, "planted");
+    return o;
+}
+std::string only(int cell) {
+    return "Only one song is being made for now: this run can't tell yet how much of your five-hour usage one song takes. Cell " + std::to_string(cell) +
+           " waits until that song has ended.";
+}
+std::string several(int cell, int going) {
+    return "No further song starts for now: this run can't tell yet how much of your five-hour usage one song takes. Cell " + std::to_string(cell) + " waits until the " +
+           std::to_string(going) + " songs that are being made have ended.";
+}
+
+struct Rig {
+    std::string name;
+    fs::path run;
+    Arm arm;
+    int songs;
+    RunOptions o;
+    std::atomic<std::int64_t> t{1800000000};
+    std::atomic<bool> frozen{false}, late{false};
+    std::atomic<int> sends{0}, inFlight{0}, peak{0}, reads{0};
+    std::atomic<double> level{10};
+    std::function<SendOutcome(int cell)> answer = [](int) { return good(); };
+    std::function<UsageReading(int k)> figures;  // the k-th reading; unset: the level
+    std::map<std::string, int> numbers;
+    std::mutex m;
+    std::string lines, shown;  // printed; and the text that the studio shows now
+    bool cleared = false;
+
+    Rig(const fs::path& root, const std::string& caseName, int n, std::optional<double> planned = std::nullopt) : name(caseName), run(root / caseName), songs(n) {
+        writeFile(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"x"}})");
+        Json j(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("mock-model")}, {"mock", Json("mock.json")}});
+        if (planned) j["usage_points_per_song"] = Json(*planned);
+        arm = parseArm(j, root).value();
+        o.runDir = run;
+        o.programSha256 = kProgram;
+        o.clock = [this] { return frozen ? t.load() : ++t; };
+        o.usage = [this]() -> std::optional<UsageReading> {
+            const int k = ++reads;
+            return figures ? figures(k) : now();
+        };
+        o.print = [this](const std::string& l) {
+            std::lock_guard<std::mutex> lock(m);
+            lines += l + "\n";
+        };
+        o.onWaiting = [this](const std::string& l) {
+            std::lock_guard<std::mutex> lock(m);
+            shown = l;
+            if (l.empty()) cleared = true;
+        };
+    }
+    UsageReading now() { return UsageReading{level.load(), 20.0, o.clock(), "planted"}; }
+    UsageReading weeklyOnly(bool shared) {
+        UsageReading r{0.0, 20.0, o.clock(), "planted"};
+        r.fiveHourReported = false;
+        r.shared = shared;
+        return r;
+    }
+    bool said(const std::string& line) {
+        std::lock_guard<std::mutex> lock(m);
+        return lines.find(line) != std::string::npos;
+    }
+    int times(const std::string& line) {
+        std::lock_guard<std::mutex> lock(m);
+        return countOf(lines, line);
+    }
+    void until(const std::function<bool()>& came) {
+        const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        while (!came()) {
+            if (std::chrono::steady_clock::now() >= end) {
+                late = true;
+                return;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    }
+    // Held until the next song waits with this line, or has started beside this one (the fault).
+    void untilNextWaits(const std::string& line) {
+        const int before = sends;
+        until([&] { return said(line) || sends > before; });
+    }
+    void untilTwoAtOnce() {
+        until([this] { return peak >= 2; });
+    }
+    fs::path attempt(int cell, int n = 1) const {
+        return run / "cells" / (cell < 10 ? "00" + std::to_string(cell) : "0" + std::to_string(cell)) / ("attempt-" + std::to_string(n));
+    }
+    std::string events() const { return readFile(run / "events.log"); }
+    std::vector<Cell> pool() const {
+        std::vector<Cell> v;
+        for (int i = 1; i <= songs; ++i) v.push_back(Cell{i, "Song " + std::to_string(i), "a funk song number " + std::to_string(i), 2700 + i});
+        return v;
+    }
+    Result<RunResult> go(const RunOptions& with);
+    void approve() {
+        RunOptions plan = o;
+        plan.dryRun = true;
+        const auto planned = go(plan);
+        check(planned.ok() && writeConsent(run, planned.value().planSha256, t, kProgram).ok(), name + ": plan and consent");
+        reads = 0;
+    }
+    Result<RunResult> start() {
+        auto going = std::async(std::launch::async, [this] { return go(o); });
+        if (going.wait_for(std::chrono::seconds(180)) != std::future_status::ready) {  // its threads can't be ended singly
+            std::printf("FAIL %s: the run did not end within 180 s\n", name.c_str());
+            std::fflush(stdout);
+            std::_Exit(1);
+        }
+        return going.get();
+    }
+    std::string got(const Result<RunResult>& r) {
+        return " (" + (r.ok() ? r.value().state + " " + r.value().code + " " + r.value().message : r.error().code + " " + r.error().message) + ", sends " +
+               std::to_string(sends.load()) + ", most at once " + std::to_string(peak.load()) + (late ? ", a signal did not come within 30 s" : "") + ")\n" + lines;
+    }
+};
+class Sender : public RouteSender {
+public:
+    explicit Sender(Rig& r) : r_(r) {}
+    SendOutcome send(const StructuredRequest& req, const fs::path&) override {
+        ++r_.sends;
+        const int here = ++r_.inFlight;
+        int old = r_.peak.load();
+        while (here > old && !r_.peak.compare_exchange_weak(old, here)) {}
+        SendOutcome out = r_.answer(r_.numbers.at(req.turns.front().text));
+        --r_.inFlight;
+        return out;
+    }
+
+private:
+    Rig& r_;
+};
+class StandIn : public Route {
+public:
+    explicit StandIn(Rig& r) : r_(r) {}
+    std::string name() const override { return "cli"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return true; }
+    Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::unique_ptr<RouteSender> makeSender() override { return std::make_unique<Sender>(r_); }
+
+private:
+    Rig& r_;
+};
+Result<RunResult> Rig::go(const RunOptions& with) {
+    const auto cells = pool();
+    for (const auto& c : cells) numbers[cellRequestText(c).value()] = c.number;
+    return runFactory(arm, cells, "pool-sha", [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> { return std::unique_ptr<Route>(new StandIn(*this)); }, with);
+}
+
+// US1 scenarios 1 and 2: the first song alone; once it has given a figure, the others go side by side. No number of songs at once is named.
+void firstAlone(const fs::path& root) {
+    Rig r(root, "first-alone", 5);
+    check(r.o.jobs == kDefaultJobs && kDefaultJobs >= 2, "first-alone: the default number of songs at once is used, and it is more than one");
+    r.approve();
+    std::atomic<int> besideFirst{0};
+    std::string whileFirst;
+    r.answer = [&](int n) {
+        if (n == 1) {
+            r.untilNextWaits(only(2));
+            besideFirst = r.peak.load();
+            r.until([&] {  // printed and shown one after the other
+                std::lock_guard<std::mutex> lock(r.m);
+                whileFirst = r.shown;
+                return !whileFirst.empty() || r.sends > 1;
+            });
+            r.level = 14;
+        } else {
+            r.untilTwoAtOnce();
+        }
+        return good();
+    };
+    const auto res = r.start();
+    check(!r.late && besideFirst == 1, "first-alone: the first song is made alone" + r.got(res));
+    check(res.ok() && res.value().state == "done" && r.sends == 5 && r.peak >= 2, "first-alone: afterwards the songs go side by side, each once" + r.got(res));
+    check(r.times("Only one song is being made for now") == 1 && r.times(only(2)) == 1, "first-alone: the reason is said once, not by every waiting job" + r.got(res));
+    check(whileFirst == only(2) && r.cleared && r.shown.empty(), "first-alone: the studio shows it while the first song is made, and no longer: '" + whileFirst + "', then '" + r.shown + "'");
+    const std::string ev = r.events();
+    check(countOf(ev, "\tusage_wait_own\t2\t0\twaiting\t") == 1 && ev.find("estimate_five_hour=none from=none going=1") != std::string::npos, "first-alone: one event for the wait\n" + ev);
+}
+
+// US1 scenario 5: a first song that ends without telling what a whole song uses makes no room for the others.
+void firstTellsNothing(const fs::path& root) {
+    struct Case {
+        const char* name;
+        std::function<SendOutcome()> reply;
+        double rise;
+        bool noTime;  // it starts and ends in the same second
+    };
+    for (const Case& c : {Case{"failed", [] { return bad(FailureKind::MalformedResponse, "cli.malformed"); }, 1, false},
+                          Case{"timed-out", [] { return bad(FailureKind::Timeout, "cli.timeout"); }, 1, false},
+                          Case{"declined", [] { return bad(FailureKind::Refusal, "cli.refusal"); }, 1, false},
+                          Case{"cut-off", [] { SendOutcome o = good(); o.response.stopReason = StopReason::MaxTokens; return o; }, 1, false},
+                          Case{"no-rise", [] { return good(); }, 0, false}, Case{"no-whole-second", [] { return good(); }, 4, true}}) {
+        Rig r(root, std::string("first-") + c.name, 3);
+        r.approve();
+        r.frozen = c.noTime;
+        r.answer = [&](int n) {
+            if (n == 1) r.untilNextWaits(only(2));
+            if (n == 2) r.untilNextWaits(only(3));
+            if (n == 1) r.level = r.level + c.rise;
+            return n == 1 ? c.reply() : good();
+        };
+        const auto res = r.start();
+        check(!r.late && r.sends == 3 && r.peak == 1, r.name + ": the next song goes alone too" + r.got(res));
+        check(r.times(only(2)) == 1 && r.times(only(3)) == 1 && countOf(r.events(), "\tusage_wait_own\t") == 2, r.name + ": the reason once for each waiting song" + r.got(res));
+    }
+}
+
+// US1 scenarios 3, 4 and 6: the use is known, or the login has no five-hour figure: as before, side by side from the first song on.
+void sideBySide(const fs::path& root) {
+    for (const std::string why : {"planned", "no-five-hour-figure", "typed-no-five-hour-figure"}) {
+        Rig r(root, "side-" + why, 3, why == "planned" ? std::optional<double>(0.5) : std::nullopt);
+        r.approve();
+        if (why == "no-five-hour-figure") {  // the shared reading has the weekly figure only, and so has the full report
+            r.figures = [&](int) { return r.weeklyOnly(true); };
+            r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(r.weeklyOnly(false)); };
+        }
+        if (why == "typed-no-five-hour-figure") r.figures = [&](int) { return r.weeklyOnly(false); };  // a source without a full report of its own
+        r.answer = [&](int) {
+            r.untilTwoAtOnce();
+            return good();
+        };
+        const auto res = r.start();
+        check(!r.late && res.ok() && res.value().state == "done" && r.sends == 3 && r.peak >= 2, r.name + ": side by side from the first song on" + r.got(res));
+        check(!r.said("for now: this run can't tell yet") && countOf(r.events(), "\tusage_wait_own\t") == 0, r.name + ": nothing is said" + r.got(res));
+    }
+    Rig r(root, "side-started-again", 4);  // the folder holds a song that came in full, with its figure
+    r.approve();
+    r.answer = [&](int n) {
+        if (n == 1) r.level = 14;
+        else r.untilTwoAtOnce();
+        return good();
+    };
+    r.o.capCells = 1;
+    const auto first = r.start();
+    check(r.sends == 1 && first.ok() && first.value().code == "factory.cap", "started again: one song in the folder" + r.got(first));
+    r.o.capCells.reset();
+    const auto res = r.start();
+    check(!r.late && res.ok() && res.value().state == "done" && r.sends == 4 && r.peak >= 2 && !r.said("for now: this run can't tell yet"),
+          "started again: no song has to go alone" + r.got(res));
+}
+
+// Edge case: the login reports a five-hour figure only after two songs have started. No further song starts until both have ended.
+void figureComesLater(const fs::path& root) {
+    Rig r(root, "figure-comes-later", 4);
+    r.approve();
+    r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(r.reads <= 2 ? r.weeklyOnly(false) : r.now()); };
+    r.figures = [&](int k) { return k <= 2 ? r.weeklyOnly(true) : r.now(); };
+    std::atomic<int> firstTwo{0};
+    r.answer = [&](int n) {
+        if (n <= 2) {
+            r.until([&] { return r.said(several(3, 2)) || r.sends > 2; });
+            if (n == 2) r.until([&] { return firstTwo > 0; });  // one after the other: song 3 waits for both
+            ++firstTwo;
+        }
+        if (n == 3) r.untilNextWaits(only(4));
+        return good();
+    };
+    const auto res = r.start();
+    check(!r.late && res.ok() && r.sends == 4 && r.peak == 2, "figure-comes-later: two songs, then one at a time" + r.got(res));
+    check(r.times(several(3, 2)) == 1 && r.times("Cell 3 waits") == 1 && r.times(only(4)) == 1, "figure-comes-later: the reason, once for each waiting song" + r.got(res));
+}
+
+// US3 scenario 4: a stop during the wait: no second song starts, and the first one is stored.
+void stopWhileWaiting(const fs::path& root) {
+    Rig r(root, "stop-while-waiting", 3);
+    r.approve();
+    r.answer = [&](int n) {
+        if (n == 1) {
+            r.untilNextWaits(only(2));
+            writeFile(r.run / "STOP", "");
+        }
+        return good();
+    };
+    const auto res = r.start();
+    check(!r.late && res.ok() && res.value().code == "factory.stop_file" && r.sends == 1 && !fs::exists(r.attempt(2)), "stop-while-waiting: no second song" + r.got(res));
+    check(r.shown.empty() && Json::parse(readFile(r.attempt(1) / "record.json")).value()["state"].asString() == "replied", "stop-while-waiting: song 1 is stored, the line is gone");
+}
+
+// US2: no figure and no full reading: nothing is sent, also when no song's use is known yet.
+void noFullReading(const fs::path& root) {
+    for (const std::string how : {"throws", "nothing", "not-valid", "from-a-reply"}) {
+        Rig r(root, "no-full-reading-" + how, 2);
+        r.approve();
+        r.figures = [&](int) { return r.weeklyOnly(true); };
+        if (how != "from-a-reply")  // there: a source with no full report at all, whose shared reading comes from a reply
+            r.o.usageFull = [&, how](std::int64_t) -> std::optional<UsageReading> {
+                if (how == "throws") throw std::runtime_error("planted");
+                if (how == "nothing") return std::nullopt;
+                UsageReading none;
+                none.failureNote = "planted: the report could not be read";
+                return none;
+            };
+        const auto res = r.start();
+        check(res.ok() && res.value().state == "paused" && res.value().code == "factory.usage_unknown" && res.value().exitCode == 4 && r.sends == 0 && !fs::exists(r.attempt(1)),
+              r.name + ": paused, nothing sent" + r.got(res));
+        check(how == "not-valid" || (res.ok() && res.value().message.find("no five-hour usage figure could be read before cell 1; this song was not sent") != std::string::npos),
+              r.name + ": the reason" + r.got(res));
+    }
+    Rig r(root, "no-full-reading-then-one", 2);  // with "wait for the reset": asked again, and sent once a figure comes
+    r.approve();
+    r.o.waitForReset = true;
+    r.o.resetTickMs = 1;
+    r.o.resetPollSeconds = 5;
+    r.o.usageFull = [&](std::int64_t) { return r.reads <= 1 ? std::nullopt : std::optional<UsageReading>(r.now()); };
+    r.figures = [&](int k) { return k <= 1 ? r.weeklyOnly(true) : r.now(); };
+    std::atomic<int> sentAtReading{0};
+    r.answer = [&](int n) {
+        if (n == 1) sentAtReading = r.reads.load();
+        return good();
+    };
+    const auto res = r.start();
+    check(res.ok() && res.value().state == "done" && r.sends == 2 && sentAtReading >= 2, "no-full-reading-then-one: waited, then sent once each" + r.got(res));
+}
+}  // namespace
+
+MG_TEST_MAIN(factory_first_song_alone_check) {
+    const fs::path root = fs::temp_directory_path() / ("mg_first_song_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::create_directories(root);
+    firstAlone(root);
+    firstTellsNothing(root);
+    sideBySide(root);
+    figureComesLater(root);
+    stopWhileWaiting(root);
+    noFullReading(root);
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    if (failures == 0) std::printf("factory_first_song_alone_check: OK\n");
+    return failures == 0 ? 0 : 1;
+}

@@ -142,6 +142,24 @@ MG_TEST_MAIN(factory_usage_estimate_check) {
                        .ok(),
                   "usage_points_per_song outside 0.1..100 is refused");
     }
+    {  // MG-5323: which songs make the use of one song known: only an answer in full, never the state "held" alone
+        struct Kind { const char *state, *cls; bool full; };
+        for (const Kind& k : {Kind{"replied", "ok", true}, Kind{"replied", "", true}, Kind{"held", "ok", true}, Kind{"held", "refused_by_model", false},
+                              Kind{"held", "truncated", false}, Kind{"held", "safety_stop", false}, Kind{"failed", "malformed", false}, Kind{"uncertain", "timeout", false}}) {
+            const fs::path run = root / (std::string("full-") + k.state + "-" + k.cls);
+            record(run, 1, a.label, true, 10, 14, 20, 21);
+            const fs::path p = run / "cells" / "001" / "attempt-1" / "record.json";
+            Json rec = Json::parse([&] { std::ifstream i(p, std::ios::binary); return std::string(std::istreambuf_iterator<char>(i), {}); }()).value();
+            rec["state"] = Json(k.state);
+            if (*k.cls) rec["class"] = Json(k.cls);
+            writeFile(p, rec.dump());
+            const UsageEstimate e = usageEstimate(run, a);
+            check(e.fiveHour.value_or(0) == 4 && e.songs == 1 && e.full == (k.full ? 1 : 0) && usageKnown(e, a) == k.full,
+                  std::string("a song ") + k.state + " (" + k.cls + ") gives its figure, and " + (k.full ? "makes" : "doesn't make") + " the use of one song known");
+        }
+        const Arm planned = arm(root, Json(JsonObject{{"usage_points_per_song", Json(2.5)}}));
+        check(!usageKnown(UsageEstimate{}, a) && usageKnown(UsageEstimate{}, planned), "without a song only the plan's figure makes it known");
+    }
     {
         Arm limit = arm(root, Json(JsonObject{{"pause_limit", Json(95)}}));
         UsageEstimate e;
