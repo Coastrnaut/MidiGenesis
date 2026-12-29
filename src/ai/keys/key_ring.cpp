@@ -653,7 +653,7 @@ Result<bool> deleteStored(KeyVault& vault, const std::string& label) {
 }
 
 Status storeBusy(const platform::NamedProcessLock& lock, std::chrono::milliseconds wait) {
-    return bad("keyring.store_busy", lock.createFailed() ? std::string("the key store could not be locked for this change; try again, and if it keeps failing, restart the computer") : didNotFinish("changing the key store", wait));
+    return bad("keyring.store_busy", lock.createFailed() ? std::string("another change to the key store could not be kept out; try again, and if it keeps failing, restart the computer") : didNotFinish("changing the key store", wait));
 }
 
 // Steps 3 to 5 of a removal, under the store's lock: only this entry's own key is deleted. An entry from before the marks
