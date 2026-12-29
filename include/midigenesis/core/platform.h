@@ -144,7 +144,7 @@ mg::Status renameFileNoReplace(const std::filesystem::path& from, const std::fil
 // One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<mark>.<pid>-<counter>.tmp`
 // (MG-4970: <mark> is computerMark(); without a mark, or when a name so long can't be created, `.<target name>.<pid>-<counter>.tmp`) in
 // the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
-// copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
+// copies the old target to `<target>.bak` (written whole beside an older one, then replacing it; nothing when the target does not exist), then
 // replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
 // folder). On every failure but io.folder_flush the temporary file is removed and the old target is left as it was.
 // MG-4970: before it writes, it removes the temporary files of earlier saves of the same target that were stopped inside

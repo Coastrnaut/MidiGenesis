@@ -48,6 +48,7 @@ description: "Task list for MG-4759: plan and project are replaced together or n
 
 - [ ] T012 [US1] Take `writePair` out; `savePair` of MG-5271 saves the two files; `refusePairNames` runs first, also with MG-5271's own names; the note of FR-008 follows the save (`src/cli/mgl_cli.cpp`)
 - [ ] T013 [US1] An older `.bak` is as before after a save that fails at the project, and no new one is left: `writeProject` in `src/core/plan_project_pair.cpp`; cases `backup_stays_*` (Windows) in `tests/core_standalone/mg5271_pair_check.cpp`
+- [ ] T015 [US1] The backup itself is written whole beside the older one and then replaces it, for every project save: `backUp` in `src/platform/platform.cpp`; cases "the backup is a whole copy" in `tests/core/util/file_io_check.cpp`
 - [ ] T014 [US1] `tests/cli/mgl_pair_together.cmake` expects MG-5271's words
 
 ## Dependencies

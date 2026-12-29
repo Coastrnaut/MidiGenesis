@@ -155,7 +155,6 @@ Status writeProject(const fs::path& project, const std::string& text) {
     const auto st = writeTextAtomic(pathToUtf8(project), text);
     if (inPlace(st) || (!none && !older.ok())) return st;
     if (fingerprint(backup) == (none ? std::string() : sha256Hex(older.value()))) return st;
-    fs::permissions(backup, fs::perms::owner_write, fs::perm_options::add, ec);  // the copy of a read-only project is read-only
     const bool back = none ? platform::tryWhileHeld({backup}, [&] { return fs::remove(backup, ec) || !ec; })
                            : inPlace(writeTextAtomic(pathToUtf8(backup), older.value(), false));
     if (back) return st;

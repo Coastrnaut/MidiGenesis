@@ -30,6 +30,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q (2026-12-29): MG-5271 saves the same two files with a note, so that a program that is stopped between them can be finished later. Which
   way stays for `mgl patch` and `mgl fill`? → A: MG-5271's. It also holds after a stop. Its message says "both files are as before". This
   feature keeps the name check before it, the note about the replaced project after it, and the rule about the older backup.
+- Q (2026-12-29): Is the backup itself safe while it is written? → A: Yes. It is written whole beside the older one and then replaces it, so a
+  stop or a full disk at that moment costs no older backup. A backup name that is a link is replaced; the file it points to is not changed.
 - Q: Is a failure of the disk to confirm the last step a failed run? → A: As today it is reported and the exit code is 3, but the files are not put back, because they are in place.
 
 ## User Scenarios & Testing *(mandatory)*

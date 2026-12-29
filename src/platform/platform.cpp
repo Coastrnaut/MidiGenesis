@@ -379,23 +379,37 @@ void clearStoppedSaves(const std::filesystem::path& target) try {
 } catch (const std::exception&) {  // the save goes on, with nothing or not everything cleared
 }
 
+// A new name for a temporary file of a save of `target`, beside it. `mark`: this computer's (MG-4970), or empty.
+std::filesystem::path temporaryName(const std::filesystem::path& target, const std::string& mark) {
+    std::filesystem::path n = ".";
+    n += target.filename();
+    if (!mark.empty()) n += "." + mark;
+    n += "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
+    return target.parent_path() / n;
+}
+
+// MG-4759: `bak` becomes a copy of `target`, first written whole as `copy`, so that a stop or a full disk costs no older backup.
+// False with the system's reason: `bak` is as it was and `copy` is gone.
+bool backUp(const std::filesystem::path& target, const std::filesystem::path& copy, const std::filesystem::path& bak, std::string& sys) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::copy_file(target, copy, ec);
+    if (!ec) fs::permissions(copy, fs::perms::owner_write, fs::perm_options::add, ec);  // the copy of a read-only file must be replaceable later
+    if (ec) sys = ec.message();
+    else if (detail::flushFileDurably(copy, sys) == 0 && detail::replaceDurably(copy, bak, sys) != 1) return true;
+    fs::remove(copy, ec);
+    return false;
+}
+
 }  // namespace
 
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options) {
     namespace fs = std::filesystem;
     const std::string where = nativeUtf8(target);
-    const fs::path name = target.filename();
-    if (name.empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
+    if (target.filename().empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
     clearStoppedSaves(target);
-    const std::string ending = "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
-    const auto temporary = [&](const std::string& mark) {
-        fs::path n = ".";
-        n += name;
-        n += mark + ending;
-        return target.parent_path() / n;
-    };
-    const std::string mark = computerMark();
-    fs::path tmp = temporary(mark.empty() ? mark : "." + mark);  // MG-4970
+    std::string mark = computerMark();
+    fs::path tmp = temporaryName(target, mark);  // MG-4970
     const auto discard = [&tmp]() {
         std::error_code ec;
         fs::remove(tmp, ec);
@@ -404,7 +418,8 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
     std::string sys;
     int step = detail::writeNewFileDurably(tmp, bytes, options.failAt, sys);
     if (step == 1 && !mark.empty()) {  // MG-4970 FR-006: the mark can make the name too long for the system; the name without it is shorter
-        tmp = temporary({});
+        mark.clear();
+        tmp = temporaryName(target, mark);
         step = detail::writeNewFileDurably(tmp, bytes, options.failAt, sys);
     }
     switch (step) {
@@ -422,10 +437,9 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
             discard();
             return mg::Status::fail("io.backup", "cannot copy '" + where + "' to its backup");
         }
-        fs::copy_file(target, bak, fs::copy_options::overwrite_existing, ec);
-        if (ec) {
+        if (!backUp(target, temporaryName(target, mark), bak, sys)) {
             discard();
-            return mg::Status::fail("io.backup", withSystem("cannot copy '" + where + "' to its backup", ec.message()));
+            return mg::Status::fail("io.backup", withSystem("cannot copy '" + where + "' to its backup", sys));
         }
     }
 
