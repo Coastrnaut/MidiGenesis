@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Draft. Read by an outside reader at e5e82c5473 (B1 to B5, S1 to S4 put in since). No code before the reader has read the changed lines (lead, 2026-12-29).
+**Status**: Draft. Read by an outside reader at e5e82c5473 (B1 to B5, S1 to S4 put in since). The reader's yes: 2026-12-29, at 18bba5ad58.
 
 **Input**: The lead's order of 2026-12-29: "a personal word at a line start inside JSON goes out unmasked"; kept small; every route that sends text is listed, with those that are not affected; tests for escapes before and after the word, for a real Windows path in JSON and for the critic's grammar answer; the preview must show what is really sent.
 
@@ -114,7 +114,7 @@ The person opens the revise panel, writes a request with a name in it and reads 
 
 - **FR-001**: An escape for a control character (`\n`, `\t`, `\r`, `\b`, `\f`, or `\u` with four hex digits, with one or more backslashes) ends the word before it and is not a part of the word after it. This holds for personal words, for names of tracks that aren't shared, and for the rule of MG-4717 that keeps the program's own names.
 - **FR-002**: The same holds for the start of a path (`C:\`, `/home/...`, `/data/...`, `~/`) and of a key. A path that begins with `/` or `~/` is also taken directly after a backslash or any control character. Inside a form that allows blanks (`Bearer`, `api_key =`, `"password" :`) an escape for a line break, tab or carriage return is a blank.
-- **FR-003**: A replacement never takes a part of an escape. A JSON text that could be read before masking can be read after it, at every depth, and everything outside the replaced values keeps its bytes. Three exceptions, each an edge case above: the first word after a path, an `api_key=` value or a long run directly before an escape goes with it; the backslashes directly before a value that begins with the letter of an escape or with `/` go with it; an escape directly before an e-mail address becomes a line break.
+- **FR-003**: A replacement never takes a part of an escape. A JSON text that could be read before masking can be read after it, at every depth, and everything outside the replaced values keeps its bytes. Three exceptions, each an edge case above: the first word after a path, an `api_key=` value or a long run directly before an escape goes with it; the backslashes directly before a value that begins with the letter of an escape or with `/` go with it; an escape directly before an e-mail address becomes a line break. Fourth exception, as today: a JSON value that ends with `api_key=`, also with a break after it; the text after it is replaced up to the next quote mark, and the JSON may be damaged.
 - **FR-004**: A pattern or an example of a terminal of MGL's own grammar, read from the grammar, whole and written as in JSON with its quote marks, is no network path. Every other text that looks like one is replaced as today. The answer of the grammar tool reaches the critic without a change, unless it holds a personal word.
 - **FR-005**: In plain text nothing that is masked today stays in the clear. In JSON the same, but for the grammar's own texts of FR-004, which hold nothing of the person. A backslash before a quote mark may stay where it was removed before.
 - **FR-006**: A text without one of these places gets the same result as today, byte for byte, so fingerprints of old requests hold. Every expected value in a test that would change is named to the lead before the build, with its reason.
