@@ -123,11 +123,13 @@ MG_TEST_MAIN_ARGS(r6_mgl_roundtrip_properties, int argc, char** argv) {
         for (const auto& p : s.properties) failedTotal += p.failed;
     if (rep.sets.size() != 4) fail("expected 4 input sets in the report");
 
-    // Determinism: the report over the songs and examples is identical on a second run.
-    std::vector<RoundtripInput> small = songs;
-    small.insert(small.end(), examples.begin(), examples.end());
-    const std::string a = runRoundtripSuite(small, options).json().dump(2), b = runRoundtripSuite(small, options).json().dump(2);
-    if (a != b) fail("two runs give different reports");
+    // Determinism (SC-004): sentences generated again from the same seed, and the whole report over them, are identical.
+    std::vector<RoundtripInput> again = songs;
+    again.insert(again.end(), examples.begin(), examples.end());
+    const std::vector<RoundtripInput> regenerated = generatedInputs(options);
+    again.insert(again.end(), regenerated.begin(), regenerated.end());
+    again.push_back(all.back());
+    if (runRoundtripSuite(again, options).json().dump(2) != rep.json().dump(2)) fail("two runs with the same seed give different reports");
 
     const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::printf("%s\n", rep.json().dump(2).c_str());

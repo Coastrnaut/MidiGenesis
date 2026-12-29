@@ -11,6 +11,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/plan_editing.h"
+#include "midigenesis/orchestration/plan_report.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -68,6 +69,31 @@ MG_TEST_MAIN(plan_unstated_tempo_check) {
     registered.defaults.planDecides = false;
     const std::string reg = requestText(registered);
     CHECK(has(reg, "Tempo: 120 BPM") && has(reg, "Metre: 4/4"));
+    // SC-003: its request is the same, byte for byte, as when the musician had stated both values, and the brief lines are these.
+    orch::PlanDraft asStated = registered;
+    asStated.defaults.tempo = asStated.defaults.metre = false;
+    CHECK(orch::llmPlanRequestDigest(orch::llmPlanRequest(registered)) == orch::llmPlanRequestDigest(orch::llmPlanRequest(asStated)));
+    orch::PlanDraft plain;
+    plain.brief.prompt = "A quiet piece.";
+    plain.defaults.tempo = plain.defaults.metre = true;
+    plain.defaults.planDecides = false;
+    CHECK(orch::llmPlanRequest(plain).turns.size() == 1);
+    CHECK(orch::llmPlanRequest(plain).turns.front().text ==
+          "Brief for the song session:\nA quiet piece.\nTempo: 120 BPM\nMetre: 4/4\n\nReply with the MGL plan for this song only.");
+    // FR-005: against a plan with other values, a value nobody chose is marked as the default, never as the musician's wish.
+    mgl::Document plan;
+    plan.tempos.emplace_back();
+    plan.tempos.back().bpm = 96;
+    plan.meters.emplace_back();
+    plan.meters.back().numerator = 3;
+    const auto resultOf = [&](const orch::PlanDraft& d, const char* part) {
+        for (const auto& row : orch::planTranslation(d, plan))
+            if (row.part == part) return row.result;
+        return std::string("no row");
+    };
+    CHECK(resultOf(unstated, "tempo") == orch::kPartDefault && resultOf(unstated, "metre") == orch::kPartDefault);
+    const orch::PlanDraft both = planDraftFromBrief(prose);
+    CHECK(resultOf(both, "tempo") == orch::kPartChanged && resultOf(both, "metre") == orch::kPartChanged);
     // A draft not made from a brief (the plan card's own draft): its shown values are sent.
     const std::string card = requestText(orch::defaultPlanDraft());
     CHECK(has(card, "Tempo: 120 BPM") && has(card, "Metre: 4/4"));

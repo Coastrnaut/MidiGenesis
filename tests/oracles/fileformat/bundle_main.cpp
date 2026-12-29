@@ -116,6 +116,14 @@ int run(const std::string& bundle) {
         require(!st.empty() && !st[0].tempo.empty(), "list index out of range");
         require(t.format == 1 && t.division == song.division && st[0].tempo[0].second == tempo[0].second,
                 "per-track file " + f.filename().string() + " not synchronized");
+        // MG-101 FR-001: the whole tempo map and the metres, and the part's notes at the song's ticks (not only the first tempo).
+        require(st[0].tempo == tempo && meterList(t.tracks[0]) == meterList(song.tracks[0]),
+                "per-track file " + f.filename().string() + " has another tempo map than the song");
+        for (std::size_t i = 1; i < t.tracks.size(); ++i) {
+            const auto part = noteSpans(t.tracks[i]);
+            require(std::any_of(song.tracks.begin(), song.tracks.end(), [&](const auto& s) { return noteSpans(s) == part; }),
+                    "per-track file " + f.filename().string() + " has notes at other places than the song");
+        }
     }
     WaveModuleView w = waveModuleView(readFileBytes((b / "preview.wav").string()));
     const JValue& audio = at(manifest, "audio");

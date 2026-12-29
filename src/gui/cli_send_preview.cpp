@@ -248,11 +248,18 @@ void CliSendPreviewDialog::showEvent(QShowEvent* event) {
     (void)readUsage(false);
 }
 
+bool CliSendPreviewDialog::limitHeld() const {
+    const auto hold = route_.storedUsageHold();
+    return hold && (hold->code == "cli.usage.weekly_stop" || hold->code == "cli.usage.five_hour_pause");
+}
+
 QString CliSendPreviewDialog::readUsage(bool pressed) {
     reading_.reset();
     usageFailure_.clear();
+    // MG-4858: a press while a refused limit holds asks Claude Code itself; the stored refusal would only be shown again.
+    limitRead_ = pressed && limitHeld();
     if (synchronous_) {
-        usageCame(route_.readUsage(), pressed);
+        usageCame(route_.readUsage(std::nullopt, nullptr, limitRead_), pressed);
         return reading_ ? QStringLiteral("usage.shown") : refusedCode_;
     }
     auto job = std::make_shared<CliUsageJob>();
@@ -260,8 +267,8 @@ QString CliSendPreviewDialog::readUsage(bool pressed) {
     send_->setEnabled(false);
     setStatus(QString());
     refreshReading();
-    usageWorker_ = std::thread([&route = route_, job] {  // MG-4936: nothing of the window
-        job->out = route.readUsage(std::nullopt, &job->stop);
+    usageWorker_ = std::thread([&route = route_, job, past = limitRead_] {  // MG-4936: nothing of the window
+        job->out = route.readUsage(std::nullopt, &job->stop, past);
         job->done = true;
     });
     auto* poll = new QTimer(this);
@@ -341,7 +348,15 @@ QString CliSendPreviewDialog::pressSend() {
     // sends. A failure is shown with its code; nothing is guessed.
     if (usageDue()) return readUsage(true);
     const mg::ai::GuardDecision d = route_.check(preview_, reading_);
+    // MG-4858: the record of the holds was lost and figures were typed in: this press reads the usage, as without figures.
+    if (d.code == mg::ai::kUsageStateMissingCode && autoRead_) return readUsage(true);
+    // The same for a refused limit in the record: only a reading ends it early. Right after such a reading the press shows the refusal
+    // once, and the next one reads again, as its text says.
+    if (autoRead_ && reading_ && (!limitRead_ || reading_->source == "entered") &&
+        (d.code == "cli.usage.weekly_stop" || d.code == "cli.usage.five_hour_pause") && limitHeld())
+        return readUsage(true);
     if (!d.allow) {
+        limitRead_ = false;
         route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started
         refusedCode_ = QString::fromStdString(d.code);
         sayStatus(QString::fromStdString(d.code + ": " + d.message), true);

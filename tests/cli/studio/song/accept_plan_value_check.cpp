@@ -223,6 +223,17 @@ MG_TEST_MAIN_ARGS(studio_song_accept_plan_value_check, int argc, char** argv) {
            "no flag decisions");
     EXPECT(slurp(genNone).find("TEMPO 84") != std::string::npos, "no flag keeps the brief tempo");
 
+    // MG-3546 A1-FR-004: two instruments of the plan on one MIDI channel are said in the result; the plan above has none.
+    EXPECT(!n.result().contains("shared_channels"), "no sentence without a shared channel");
+    std::string oneChannel = planText("84", "4/4");
+    for (const auto& [role, with] : {std::pair<std::string, std::string>{"ROLE BASS;", "ROLE BASS; CHANNEL 1; PROGRAM 33;"},
+                                     std::pair<std::string, std::string>{"ROLE PIANO }", "ROLE PIANO; CHANNEL 1; PROGRAM 4 }"}})
+        oneChannel.replace(oneChannel.find(role), role.size(), with);
+    project("channel");
+    auto c = run(create("channel", mockScript("plan-one-channel", oneChannel), "generate"));
+    EXPECT(c.code == 0, "one channel: " + c.describe());
+    EXPECT(c.result()["shared_channels"].asString().find("2 tracks share a MIDI channel") == 0, "shared channel sentence: " + c.result()["shared_channels"].dump());
+
     // US1-3: both flags take both plan values.
     project("both");
     auto b = run(create("both", script, "review", {"--accept-plan-value", "tempo", "--accept-plan-value", "meter"}));

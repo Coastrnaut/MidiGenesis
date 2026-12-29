@@ -1,5 +1,5 @@
 # MG-1723 (specs/1723-*): `mgl validate --lint` lists each problem once and ends with one summary line whose counts
-# equal the listed problems (MODE=summary); `mgl decompile` writes TEMPO 112 for a 112 BPM file and the lint names a
+# equal the listed problems, and a plan whose engine refuses its register is refused with exit 6 (MG-1258; MODE=summary); `mgl decompile` writes TEMPO 112 for a 112 BPM file and the lint names a
 # written Bb4 as Bb4 (MODE=tempo). Inputs: -DEXE=<midigenesis> -DFX=<tests/fixtures/mgl/mg1723> -DCANON=<morning_canon.mgl>
 # -DDIR=<scratch dir> -DMODE=summary|tempo. Prints "mgl_lint_summary_mg1723: OK" or fails with FATAL_ERROR.
 cmake_minimum_required(VERSION 3.25)
@@ -60,6 +60,23 @@ if(MODE STREQUAL "summary")
         message(FATAL_ERROR "grammar_2: the CADENCE problem is listed ${ncad} times (want once, as lint.directive.no_effect):\n${ALL}")
     endif()
     check_summary("${CANON}" 5)
+    # MG-1258 FR-004: the engine needs 12 semitones and gets 5. Exit 6 (generation), and --json says so too.
+    file(WRITE "${DIR}/narrow.mgl" "MGL 1\nKEY C_MAJOR\nSECTION VERSE 4 BARS\nHARMONY main { C | F | G | C }\nTRACK LOW { ENGINE bass_octave; ROLE BASS; REGISTER E1..A1 }\n")
+    foreach(_opts "" "--json" "--lint" "--lint;--json")
+        execute_process(COMMAND "${EXE}" mgl validate "${DIR}/narrow.mgl" ${_opts} OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+        if(NOT rc EQUAL 6)
+            message(FATAL_ERROR "narrow ${_opts}: exit ${rc}, expected 6:\n${out}${err}")
+        endif()
+        if(NOT _opts STREQUAL "--lint" AND NOT "${out}${err}" MATCHES "mgl\\.compile\\.engine_failed")
+            message(FATAL_ERROR "narrow ${_opts}: the code of the compile is missing:\n${out}${err}")
+        endif()
+        if(_opts MATCHES "json")
+            string(JSON ok GET "${out}" ok)
+            if(ok)
+                message(FATAL_ERROR "narrow ${_opts}: ok is ${ok}:\n${out}")
+            endif()
+        endif()
+    endforeach()
 elseif(MODE STREQUAL "tempo")
     execute_process(COMMAND "${EXE}" mgl compile "${FX}/tempo_112.mgl" --out "${DIR}/t112.mid" RESULT_VARIABLE rc OUTPUT_QUIET ERROR_VARIABLE err)
     if(NOT rc EQUAL 0)

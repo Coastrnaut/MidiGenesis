@@ -64,7 +64,7 @@ bool reopenHolds(const std::function<ReopenCheck(const SavedConnection&)>& check
     const SavedConnection s = savedRetired();
     const ReopenCheck c = checkFn(s);
     if (c.state != ReopenState::RetiredOffer || c.requestsSent != 0 || c.offeredModel != "claude-opus-new") return false;
-    if (c.announcement.find("claude-opus-old") == std::string::npos || c.announcement.find("Nothing was sent") == std::string::npos)
+    if (c.announcement.find("claude-opus-old") == std::string::npos || c.announcement.find("so it won't be used. ") == std::string::npos)  // the approved words; requestsSent is 0
         return false;
     if (nextFn(s).allowed) return false;  // declined or not yet answered: no AI step on the retired model
     const NextStepModel after = nextFn(applyReopenAnswer(s, c, true));

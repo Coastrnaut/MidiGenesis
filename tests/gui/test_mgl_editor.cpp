@@ -701,6 +701,19 @@ void TestMglEditor::contextCompletion() {
     QVERIFY(places > 60);
     QVERIFY(errorsWith(1, "5") > 0);    // planted: a bar after the end of A is refused, and it is not offered
     QVERIFY(errorsWith(10, "1/1.") > 0);  // planted: longer than the patch region
+    // MG-1412 FR-002: bar 5 of the section has a level already, so the range from bar 2 ends at bar 4 at the latest, and
+    // a new single level is offered for the other bars only.
+    for (const bool range : {true, false}) {
+        const QString plan = QStringLiteral("MGL 1\nMETER 4/4\nSECTION A 8 BARS { BAR 5 INTENSITY 0.4; %1 INTENSITY 0.5 }\n")
+                                 .arg(range ? QStringLiteral("BARS 2..") : QStringLiteral("BAR "));
+        p.setPlanText(plan);
+        QTextCursor at = p.textEdit()->textCursor();
+        at.setPosition(static_cast<int>(plan.indexOf(QStringLiteral(" INTENSITY 0.5"))));
+        p.textEdit()->setTextCursor(at);
+        const QStringList bars = p.completeAtCursor();
+        p.completer()->popup()->hide();
+        QCOMPARE(bars, range ? (QStringList{"2", "3", "4"}) : (QStringList{"1", "2", "3", "4", "6", "7", "8"}));
+    }
     // a half-typed duration is replaced as a whole; the track names after FOLLOW TRACK are the declared tracks
     p.setPlanText("MGL 1\nTRACK BASS { ROLE bass }\nTHEME X { MOTIF C4; RHYTHM 1/8 }\nTRACK LEAD { ROLE lead; FOLLOW TRACK  }\n");
     QTextCursor c = p.textEdit()->textCursor();

@@ -26,21 +26,8 @@ function(_mg_866_runs_jobs_test)
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "${JT_NAME}\t${JT_CHECK}")
 endfunction()
 
-# MG-658: direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
-# SC-005 (two oracle regenerations byte-identical); regenerates into its own scratch folders (no shared files), the
-# process journey (`mg_core_tests round5_cli_journey`, converted from the Python harness by MG-968) only where
-# midigenesis_ws is built.
-# The Qt bin folder reaches the process journey through the PATH prepend every test gets (ENVIRONMENT_MODIFICATION),
-# where the former script added it for its child.
-# Offline: scripted mock providers only.
-# Empty arguments do not survive the argument list, so an absent program leaves its option out.
-set(_mg_866_journey_args --core-tests "$<TARGET_FILE:mg_core_tests>")
-if(TARGET midigenesis_ws)
-    list(APPEND _mg_866_journey_args --ws "$<TARGET_FILE:midigenesis_ws>")
-endif()
-if(MG_QT_BIN_DIR)
-    list(APPEND _mg_866_journey_args --qt-bin "${MG_QT_BIN_DIR}")
-endif()
+# MG-658: governance.round5_journey_record_hygiene (no time stamp, absolute path or UUID-shaped id in the journey records) is
+# not a CTest since 2026-12-15 (owner decision 96). By hand: mg_repo_check journey-record-hygiene.
 
 # MG-662: the studio command family through the executables (midigenesis_ws on a temporary project and
 # midigenesis_studio_core on the same input).

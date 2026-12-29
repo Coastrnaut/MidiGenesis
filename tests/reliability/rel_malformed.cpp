@@ -63,7 +63,9 @@ void runOne(Tally& t, const std::string& name, const std::function<std::string()
     } else ++t.typedErrors;
 }
 
-void report(const Tally& t, const char* format) {
+// `least`: the fewest inputs of this format. The three formats run as three tests; together their least numbers are the 1,000 of SC-005.
+void report(const Tally& t, const char* format, int least) {
+    expect(t.inputs >= least, std::string(format) + ": at least " + std::to_string(least) + " inputs, got " + std::to_string(t.inputs));
     note("format", format);
     note("seed", "1092");
     count("inputs", t.inputs);
@@ -172,7 +174,7 @@ void malformedSmf() {
     const std::int64_t growth = peakPrivate() - peak0;
     count("peak_private_growth_bytes", growth);
     expect(growth < 256ll * 1024 * 1024, "declared lengths did not allocate their declared size");
-    report(t, "smf");
+    report(t, "smf", 300);
 }
 
 void malformedMgl() {
@@ -211,7 +213,7 @@ void malformedMgl() {
             auto r = mg::mgl::parseAny(ss);
             return r.ok() ? std::string() : (r.diagnostics.empty() || r.diagnostics.front().code.empty() ? std::string("<untyped>") : r.diagnostics.front().code);
         });
-    report(t, "mgl");
+    report(t, "mgl", 300);
 }
 
 void malformedJson() {
@@ -262,7 +264,7 @@ void malformedJson() {
         });
     }
     count("project_files", files);
-    report(t, "json");
+    report(t, "json", 400);
     cleanupOnSuccess(dir);
 }
 

@@ -65,7 +65,8 @@ position; the active-track change is announced; nothing requires colour.
 1. Open the AI composer dock (View > Panels) and its Workbench tab; press Tab to Generate and press Space.
 2. Tab to the proposal list; move through proposals with the arrow keys and listen to each summary.
 3. Tab to Audition candidate and Audition current; press each and listen for the playback state.
-4. Tab to Approve; listen to its name; leave the proposal unapproved (rejection in an approval inbox is not built yet).
+4. Tab to Approve; listen to its name; leave the proposal unapproved. (Reject is in
+   the approval inbox, Review > Approvals, Alt+R there; this script has no step for it.)
 **Expected:** proposal list, audition and approve controls are announced with the names in the table; the proposal
 summary is readable in scan mode.
 **MG-315:** W7 (W3 steps 1-3), A5, A6
@@ -222,7 +223,7 @@ source revision; then change the script's status to `performed (see records/<fil
 | ID | Category | Limitation | Owner feature |
 |---|---|---|---|
 | L1 | automated-finding | Resolved by MG-541 (Space now presses any focused button); the owner should still note in NR1..NR5 if Space ever starts playback while a button has focus. Found by MG-539's test. | MG-541 |
-| L2 | automated-finding | The approval inbox with reject is not built; NR3 can approve or leave a proposal but not reject it in an inbox. | MG-454 |
+| L2 | automated-finding | Resolved by MG-454: the approval inbox (Review > Approvals) has Reject (Alt+R). NR3 has no step that rejects an item there. | MG-454 |
 | L3 | platform | No automated screen-reader run exists; the accessibility tree is checked, not what Narrator speaks. | MG-540 |
 | L4 | platform | Narrator wording and scan-mode behaviour vary by Windows build and voice; one owner pass on one machine is one observation. | MG-540 |
 | L5 | design | The studio does not switch to its High contrast theme when a Windows contrast theme is turned on; the person chooses View > High contrast. | MG-541 |

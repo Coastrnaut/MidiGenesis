@@ -74,6 +74,7 @@ private slots:
     void privacyTextFollowsProvider();
     void grammarOptionsAreSavedAndFollowTheServer();
     void outcomesArePostedAndKeyNeverShown();
+    void keyActionsAreReachedByKeyboard();
 
 private:
     std::unique_ptr<QTemporaryDir> dir_;
@@ -143,6 +144,15 @@ void TestAiSettingsPage::detectOnOpenAndUseOffer() {
     page.show();
     QTest::qWait(50);
     QCOMPARE(detects_.load(), 1);  // once per page
+    {
+        // MG-589 FR-009: what was found is shown, but nothing of it is stored before the person takes the offer.
+        QSettings before(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        QVERIFY(loadProviderSettings(before).localModel.isEmpty());
+        for (const QString& k : before.allKeys()) {
+            const QString v = before.value(k).toString();
+            QVERIFY2(!v.contains("qwen") && !v.contains("66048"), qPrintable(k));
+        }
+    }
     QTest::mouseClick(page.useDetectedButton(), Qt::LeftButton);
     QCOMPARE(page.settings().provider, ProviderChoice::LocalCompatible);
     QCOMPARE(page.settings().localModel, QString("qwen/qwen3.8-27b"));
@@ -285,6 +295,36 @@ void TestAiSettingsPage::outcomesArePostedAndKeyNeverShown() {
         QVERIFY(!w->accessibleDescription().contains(key));
         QVERIFY(!w->toolTip().contains(key));
     }
+}
+
+// SC-004: from the key field, Tab leads to Replace, Test and Remove in this order, and Space runs each; no mouse is used.
+void TestAiSettingsPage::keyActionsAreReachedByKeyboard() {
+    auto d = deps();
+    d.keyTester = [](const QString&) { return KeyTestResult{true, "key.valid", "Claude accepted the key."}; };
+    AiSettingsPage page(d);
+    page.show();
+    page.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&page));
+    auto* input = page.findChild<QLineEdit*>("aiKeyInput");
+    input->setFocus(Qt::TabFocusReason);
+    QTRY_VERIFY(input->hasFocus());
+    const QString key = fakeKey();
+    QTest::keyClicks(input, key);
+    const auto next = [](const char* wanted) {
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab);
+        QWidget* f = QApplication::focusWidget();
+        return f && f->objectName() == QLatin1String(wanted);
+    };
+    QVERIFY(next("aiKeyReplace"));
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    QCOMPARE(store_->items[QString(kClaudeCredentialTarget)], key);
+    QVERIFY(next("aiKeyTest"));
+    QSignalSpy tested(&page, &AiSettingsPage::keyTested);
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    QTRY_COMPARE(tested.count(), 1);
+    QVERIFY(next("aiKeyRemove"));
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    QVERIFY(!store_->items.count(QString(kClaudeCredentialTarget)));
 }
 
 MG_QTEST_MAIN(test_ai_settings_page, TestAiSettingsPage)

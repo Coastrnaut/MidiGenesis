@@ -2,12 +2,15 @@
 // under 33 ms. One frame: from Ctrl + one wheel notch over the roll until the window has painted its reaction.
 // Rule: five runs are always measured and printed, each one over the target marked MISSED. Other work on the machine can
 // only add time, so the check holds when the least disturbed run is within the target and fails when all five miss.
+// SC-002: `--planted skip` leaves out one zoom step and `--planted slow` holds every frame 40 ms; both must fail (one pass per run).
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QTemporaryDir>
 #include <QWheelEvent>
 #include <chrono>
 #include <cstdio>
+#include <string>
+#include <thread>
 #include <vector>
 
 #include "document.h"
@@ -23,7 +26,7 @@ using namespace mg::gui;
 
 namespace {
 constexpr double kTargetMs = 33.0;
-constexpr int kRuns = 5, kPasses = 5;
+constexpr int kRuns = 5;
 
 struct PaintCount : QObject {
     int n = 0;
@@ -48,6 +51,8 @@ void wheel(LayeredRollWidget* roll, int notches) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(zoom_frame_budget_check, int argc, char** argv) {
+    const std::string planted = argc > 2 && std::string(argv[1]) == "--planted" ? argv[2] : "";
+    const int kPasses = planted.empty() ? 5 : 1;
     QApplication app(argc, argv);
     auto song = roll::makeStressCase("notes100k");
     if (!song.ok()) return fail("the notes100k song was not made");
@@ -108,7 +113,8 @@ MG_TEST_MAIN_ARGS(zoom_frame_budget_check, int argc, char** argv) {
                 const double before = level();
                 paints.n = 0;
                 const auto t0 = std::chrono::steady_clock::now();
-                wheel(roll, out ? -1 : 1);
+                if (planted != "skip" || step != 1) wheel(roll, out ? -1 : 1);
+                if (planted == "slow") std::this_thread::sleep_for(std::chrono::milliseconds(40));
                 QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
                 ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
                 if (out ? !(level() < before) : !(level() > before)) return fail("a zoom step did not change the zoom", step);

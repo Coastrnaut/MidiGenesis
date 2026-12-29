@@ -6,7 +6,10 @@
 // stored state, only stored candidates appear, the recorded conflict appears, and building the views writes nothing.
 // MG-467..471 views are not merged at integration time (divergence note in the evidence).
 #include "mg_test_main.h"
+#include <QAbstractItemView>
 #include <QApplication>
+#include <QLabel>
+#include <QProgressBar>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -118,6 +121,26 @@ private slots:
         StageHistoryPanel stages(song, sessions);
         QVERIFY(stages.showSession(sidText));
         QCOMPARE(stages.stageRows(), 7);
+
+        // FR-004: no view shows a percentage or a progress bar; the states are words.
+        const auto cells = [](const QAbstractItemModel* m, const auto& self, const QModelIndex& parent) -> QString {
+            QString all;
+            for (int r = 0; r < m->rowCount(parent); ++r) {
+                for (int c = 0; c < m->columnCount(parent); ++c) all += m->index(r, c, parent).data().toString() + QLatin1Char('\n');
+                all += self(m, self, m->index(r, 0, parent));
+            }
+            return all;
+        };
+        for (QWidget* view : std::initializer_list<QWidget*>{&filters, &queue, &dashboard, &findings, &handoffs, &conflicts, &results, &stages}) {
+            const char* name = view->metaObject()->className();
+            QVERIFY2(view->findChildren<QProgressBar*>().isEmpty(), name);
+            QString shown;
+            for (const auto* l : view->findChildren<QLabel*>()) shown += l->text() + QLatin1Char('\n');
+            for (const auto* v : view->findChildren<QAbstractItemView*>())
+                if (v->model()) shown += cells(v->model(), cells, QModelIndex());
+            QVERIFY2(!shown.trimmed().isEmpty(), name);
+            QVERIFY2(!shown.contains(QLatin1Char('%')) && !shown.contains(QStringLiteral("percent"), Qt::CaseInsensitive), qPrintable(QLatin1String(name) + QStringLiteral(": ") + shown));
+        }
 
         // Building and reading the views wrote nothing; nothing was sent anywhere.
         QCOMPARE(events(*store), written);

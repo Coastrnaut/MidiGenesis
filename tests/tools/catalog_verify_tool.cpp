@@ -291,6 +291,14 @@ int profiles(const std::string& outPath) {
     std::printf("profiles: %d (attack-motion %d), lanes %zu, runs %d: changed %d, no-op %d, role-gated %d, refused %d\n", count,
                 motion, lanes.size(), runs, changed, noop, gated, refused);
     for (const auto& [why, n] : noopReasons) std::printf("  no-op %d: %s\n", n, why.c_str());
+    // MG-3613 SC-001, SC-002: every registered profile runs on every lane and each run has one of the four outcomes.
+    int registered = 0;
+    for (const auto& s : reg.list(true)) registered += catalogClass(s.id) == "profile";
+    if (count != registered || lanes.size() != 4 || runs != 4 * registered || changed + noop + gated + refused != runs) {
+        std::printf("profiles: %d of %d registered profiles ran, %d runs on %zu lanes with %d outcomes\n", count, registered, runs, lanes.size(),
+                    changed + noop + gated + refused);
+        return 1;
+    }
     std::printf("profiles: %d contract violations, %d nondeterministic\n", violations, nondeterministic);
     return violations ? 1 : 0;
 }

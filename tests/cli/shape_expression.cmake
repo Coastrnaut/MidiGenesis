@@ -126,7 +126,7 @@ foreach(_out own.mgproj ./own.mgproj)
     execute_process(COMMAND "${EXE}" shape own.mgproj --track lead --strategy ex_accent_shaping --out "${_out}" WORKING_DIRECTORY "${WORK}"
                     OUTPUT_QUIET ERROR_VARIABLE _e9 RESULT_VARIABLE _r9)
     file(SHA256 "${WORK}/own.mgproj" _own)
-    if(NOT _r9 EQUAL 2 OR NOT _e9 MATCHES "--out names the input file" OR NOT _own STREQUAL _src_hash)
+    if(NOT _r9 EQUAL 2 OR NOT _e9 MATCHES "--out is the input file" OR NOT _own STREQUAL _src_hash)
         fail("5: --out ${_out} names the input: exit ${_r9} (want 2, input unchanged): ${_e9}")
     endif()
 endforeach()

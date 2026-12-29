@@ -149,7 +149,7 @@ MG_TEST_MAIN_ARGS(factory_usage_headroom, int argc, char** argv) {
         const QByteArray ev = read(r + "/events.log");
         bool fromRecords = false;
         for (const QByteArray& l : ev.split('\n'))
-            if (l.contains("\tusage_headroom\t") && l.contains("estimate_five_hour=4 ") && l.contains("from=records")) fromRecords = true;
+            if (l.contains("\tusage_headroom\t") && l.contains("estimate_five_hour=4.0 ") && l.contains("from=records")) fromRecords = true;
         for (int cn = 1; cn <= 2; ++cn) {
             const QJsonObject rec = QJsonDocument::fromJson(read(QStringLiteral("%1/cells/00%2/attempt-1/record.json").arg(r).arg(cn))).object();
             const QJsonObject bud = rec.value("budget").toObject();
@@ -260,7 +260,7 @@ MG_TEST_MAIN_ARGS(factory_usage_headroom, int argc, char** argv) {
             QStringList e = stepEnv(report(89, 20), then);
             e << "FAKE_CLAUDE_FIXTURE=" + d + "/stream-weekly.jsonl" << "MG_TEST_USAGE_SHARE_DIR=" + d + "/share-" + name << "FAKE_CLAUDE_MODE=slow:400";
             Out o = run(ws, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", rs, "--fake-claude", fake, "--auto-usage",
-                             "--cap-cells", "3"},
+                             "--jobs", "1", "--cap-cells", "3"},  // one at a time: eight at once start before any reading after a song
                         e);
             return std::make_pair(rs, o);
         };

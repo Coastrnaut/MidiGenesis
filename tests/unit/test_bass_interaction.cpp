@@ -463,11 +463,12 @@ void TestBassInteraction::crossFamilyIndependence() {
     QCOMPARE(s.strategies, 28);
     for (const auto& id : s.silent) qWarning("no notes on any MG-234 input: %s", id.c_str());
     for (const auto& h : s.holding) qWarning("MG-234 property also holds for every run: %s", h.c_str());
-    QVERIFY2(s.silent.empty(), "a strategy of another family produced no notes on the MG-234 inputs");
-    QVERIFY2(s.holding.empty(), "an MG-234 property is not independent of another family");
     std::string per;
     for (const auto& [id, n] : s.refusedBy) per += (per.empty() ? "" : ", ") + id + " refused " + std::to_string(n);
     for (const auto& [id, n] : s.emptyBy) per += (per.empty() ? "" : ", ") + id + " empty " + std::to_string(n);
+    const std::string runs = "; of 25 runs each: " + (per.empty() ? std::string("all with notes") : per);
+    QVERIFY2(s.silent.empty(), ("a strategy of another family produced no notes on the MG-234 inputs" + runs).c_str());
+    QVERIFY2(s.holding.empty(), ("an MG-234 property is not independent of another family" + runs).c_str());
     qInfo("cross-family runs not exercised, per strategy (of 25 each): %s", per.empty() ? "none" : per.c_str());
     qInfo("cross-family: %d properties x %d strategies (accompaniment 11, pads 3, arpeggio 14) x 25 runs separated; refused %d, empty %d",
           int(props.size()), s.strategies, s.refused, s.empty);

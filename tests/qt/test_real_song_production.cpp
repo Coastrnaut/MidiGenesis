@@ -66,6 +66,7 @@ private slots:
     void heldRequestIsNeverResentAndCanBeAbandoned();
     void heldCritiqueFinishesTheSongOfflineAnnounced();
     void budgetStopSendsNothing();
+    void evidenceHoldsNoPromptAndNoUncheckedReply();
 
 private:
     QTemporaryDir dir_;
@@ -301,6 +302,45 @@ void TestRealSongProduction::budgetStopSendsNothing() {
     QCOMPARE(QString::fromStdString(s["song"]["source"].asString()), QString("none"));
     QVERIFY(!s["song"]["announcement"].asString().empty());
     QCOMPARE(readLines(spend).size(), 2);
+}
+
+// FR-014: no text of a request is in the evidence folder, nor the raw text of an answer that was not accepted (the album
+// reply of this script stops in the middle).
+void TestRealSongProduction::evidenceHoldsNoPromptAndNoUncheckedReply() {
+    const QString spend = path("spend-evidence.jsonl");
+    writeSpend(spend, 63.453581);
+    mgrv::testing::recordRequests(true);
+    const int code = run(mockArgs("evidence", spend) + QStringList{"--mock-script", "ab-truncated"});
+    const auto requests = mgrv::testing::recordedRequests();
+    mgrv::testing::recordRequests(false);
+    Q_UNUSED(code);  // tested in test_real_validation_budget
+    QVERIFY(requests.size() >= 8);
+    // From each request the longest piece of its instructions that JSON would write unchanged.
+    std::vector<QByteArray> never{"Reply with the complete plan only.", "Mock lantern EP"};
+    bool planRequestSeen = false;
+    for (const auto& r : requests) {
+        planRequestSeen = planRequestSeen || r.find("Reply with the complete plan only.") != std::string::npos;
+        const std::string system = r.substr(0, r.find("\nuser: "));
+        std::string longest, now;
+        for (const char c : system.substr(std::string("system: ").size())) {
+            if (c >= ' ' && c <= '~' && c != '"' && c != '\\' && c != '/') now += c;
+            else now.clear();
+            if (now.size() > longest.size()) longest = now;
+        }
+        QVERIFY2(longest.size() >= 40, r.substr(0, 200).c_str());
+        never.push_back(QByteArray::fromStdString(longest));
+    }
+    QVERIFY(planRequestSeen);
+    int files = 0;
+    QDirIterator it(path("evidence-out"), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray text = f.readAll();
+        ++files;
+        for (const auto& piece : never) QVERIFY2(!text.contains(piece), qPrintable(f.fileName() + ": " + QString::fromUtf8(piece)));
+    }
+    QVERIFY(files >= 5);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_song_production, TestRealSongProduction)

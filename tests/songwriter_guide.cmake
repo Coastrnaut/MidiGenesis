@@ -9,5 +9,5 @@ mg_apply_flags(songwriter_guide_check)
 add_test(NAME core.songwriter_guide COMMAND mg_core_tests songwriter_guide_check)
 set_tests_properties(core.songwriter_guide PROPERTIES PASS_REGULAR_EXPRESSION "songwriter_guide_check: OK" TIMEOUT 300)
 
-# The A/B protocol checks docs.songwriter_guide_ab_mg628(_negative): mg_repo_check songwriter-guide-ab,
-# tests/repo_check/batches/r6-279.cmake (MG-855).
+# The A/B protocol check docs.songwriter_guide_ab_mg628 is not a CTest since 2026-12-15 (owner decision 96). By hand:
+# mg_repo_check songwriter-guide-ab.

@@ -645,7 +645,7 @@ int modePlace(const fs::path& fx, const fs::path& scratch) {
     CHECK_MSG(ok.code == 0, describe(ok));
     CHECK(!ok.result().isNull() && runStudio({"studio", "consent", "show", "--project", dir}, host).result()["place_file"].isNull());
 
-    // Short names: a song folder spelled C:/Users/RUNNER~1/... (a person with a long user name gets such paths from the temp
+    // Short names: a song folder spelled D:/LONGNA~1/... (a person with a long user name gets such paths from the temp
     // folder) is the same place as the folder in full, not a moved song that needs consent again.
     {
         const fs::path longSong = fs::weakly_canonical(d) / "Song with a long folder name";

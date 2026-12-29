@@ -37,6 +37,7 @@
 #include "midigenesis/workspace/journal_maintenance.h"
 #include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/shutdown.h"
+#include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -1456,6 +1457,22 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
     return e;
 }
 
+bool StudioDocument::holdsSong(const QString& dir) {
+    return QFileInfo::exists(QDir(dir).filePath(QString::fromLatin1(ws::kDatabaseFileName)));
+}
+
+Status StudioDocument::lookIntoSong(const QString& dir, const std::function<void(ws::WorkspaceService&)>& look) {
+    ws::SqliteOptions o;
+    o.readOnly = true;  // never upgrades or changes the file, and takes no lock
+    o.busyTimeoutMs = 250;
+    auto store = ws::SqliteWorkspaceStore::open(QDir(dir).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), o);
+    if (!store.ok()) return store.error();
+    auto song = ws::WorkspaceService::open(*store.value());
+    if (!song.ok()) return song.error();
+    look(song.value());
+    return okStatus();
+}
+
 Status StudioDocument::writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write) {
     auto opened = ws::openWorkspaceDirectory(QDir(dir).absolutePath().toStdString(), MIDIGENESIS_VERSION);
     if (!opened.ok()) return opened.error();
@@ -1614,9 +1631,10 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
                      ? Status::fail("doc.test.record_fails", "the accepted record was made to fail by the test seam")
                      : recordProposalAccepted(staged.candidate.str(), ws_->bridge->head().revision.id.str());
     if (!rec.ok()) {
-        // MG-4112 (reader K): the music is stored; the person is told the proposal is still listed as staged, and why.
+        // MG-4112 (reader K): the music is stored; the person is told that the record is missing, and why. MG-2901: the list says
+        // "accepted" all the same, as the new version names the proposal.
         qWarning("the candidate was accepted but its accepted proposal record could not be written: %s", rec.error().code.c_str());
-        promotionNote_ = tr("Its proposal could not be marked accepted (%1: %2), so it is still listed as staged.")
+        promotionNote_ = tr("The record that its proposal was accepted could not be stored (%1: %2); the proposal is listed as accepted all the same.")
                              .arg(qs(rec.error().code), qs(rec.error().message));
     }
     ok();
@@ -1626,13 +1644,12 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
 
 // MG-4112: a candidate that `studio proposals` staged and the window promotes gets the accepted record the command line
 // writes (src/cli/studio/studio_proposals.cpp, cmdProposalsAccept): the staged record's fields with state accepted, the
-// time and accepted_revision, as event studio.proposal.accepted on the candidate. Only the first decision counts, so a
-// proposal already accepted or rejected gets nothing; a candidate no proposal staged gets nothing.
+// time and accepted_revision, as event studio.proposal.accepted on the candidate. A proposal already accepted, or rejected and
+// not reinstated (MG-4888), gets nothing; a candidate no proposal staged gets nothing.
 Status StudioDocument::recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision) {
     static constexpr const char* kSchema = "mg.studio.proposal/1";  // the names of src/cli/studio/studio_proposal_records.h
     static constexpr const char* kStaged = "studio.proposal.staged";
     static constexpr const char* kAccepted = "studio.proposal.accepted";
-    static constexpr const char* kRejected = "studio.proposal.rejected";
     if (!ws_ || !ws_->service) return okStatus();
     Json record;
     {
@@ -1640,8 +1657,12 @@ Status StudioDocument::recordProposalAccepted(const std::string& candidate, cons
         if (!rd.ok()) return rd.error();
         auto evs = rd.value()->eventsFor(candidate);  // oldest first
         if (!evs.ok()) return evs.error();
+        // MG-4888, MG-2900: a version that is rejected now gets no accepted record.
+        if (auto id = ws::RevisionId::parse(candidate); id.ok())
+            if (auto open = ws::refuseRejectedCandidate(*rd.value(), id.value()); !open.ok())
+                return open.error().code == "ws.promote.rejected" ? okStatus() : open;
         for (const auto& e : evs.value()) {
-            if (e.kind != kStaged && e.kind != kAccepted && e.kind != kRejected) continue;
+            if (e.kind != kStaged && e.kind != kAccepted) continue;
             auto j = Json::parse(e.payload);
             if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kSchema || j.value()["id"].asString() != candidate) continue;
             if (e.kind != kStaged) return okStatus();  // already decided

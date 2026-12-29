@@ -103,6 +103,9 @@ set_tests_properties(catalog.lab_shortlist_classes PROPERTIES TIMEOUT 300
 add_test(NAME catalog.lab_shortlist_classes_planted COMMAND mg_core_tests lab_tool shortlist-classes --threshold 1.01)
 set_tests_properties(catalog.lab_shortlist_classes_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "inversion pair kept: no \\(FAIL\\).*shortlist classes: FAIL \\(inversion pair not kept\\)")
+add_test(NAME catalog.lab_shortlist_exits COMMAND ${CMAKE_COMMAND} "-DTESTS_EXE=$<TARGET_FILE:mg_core_tests>"
+    -P "${PROJECT_SOURCE_DIR}/tests/catalog/lab_shortlist_exits.cmake")
+set_tests_properties(catalog.lab_shortlist_exits PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lab_shortlist_exits: OK")
 # MG-1261, MG-1262, MG-1265, MG-1272: lab report fields checked on replayed committed cycles, each with a planted defect
 # that the check must refuse (flag-free report, always-true seed measurement, raw-free report, bass-only and
 # warn-on-every-run scope rules).
@@ -137,6 +140,8 @@ target_link_libraries(catalog_metadata_tool PRIVATE mg_core)
 mg_apply_flags(catalog_metadata_tool)
 add_test(NAME catalog.f04_census COMMAND mg_core_tests catalog_metadata_tool census-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.f04_census PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "ids reconciled one-to-one, 0 duplicates")
+add_test(NAME catalog.f07_overlap_table COMMAND mg_core_tests catalog_metadata_tool overlap-check "${PROJECT_SOURCE_DIR}")  # MG-3614
+set_tests_properties(catalog.f07_overlap_table PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "overlap: 292 rows, 0 problems")
 add_test(NAME catalog.f10_metadata COMMAND mg_core_tests catalog_metadata_tool metadata-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.f10_metadata PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "0 problems, snapshot fresh and compatible")
 add_test(NAME catalog.f10_metadata_negative COMMAND mg_core_tests catalog_metadata_tool metadata-selftest)

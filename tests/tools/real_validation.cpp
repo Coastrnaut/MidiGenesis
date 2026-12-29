@@ -6927,6 +6927,7 @@ struct MockAdapterState {
     std::string script = "ok";  // ok | plan_fail | plan_no_notes | plan_always (bench: every request without tools gets the plan) | local_fail
                                 // | MG-1128 plan_cut, plan_cut_twice, plan_cut_uncertain
                                 // | MG-1141 role_cut, role_cut_empty, role_context (the first role request is cut)
+                                // | MG-3475 role_refused, role_empty (the first role request is declined or answered with nothing)
                                 // | MG-1127 fullsong window scripts (window_ok, window_repair, window_tools, window_loop,
                                 // window_uncertain)
     std::atomic<int> calls{0};
@@ -7023,6 +7024,11 @@ public:
             if (s_->script == "role_context") {
                 out.stopReason = ai::StopReason::ContextWindowExceeded;
                 out.stopReasonRaw = "model_context_window_exceeded";
+            } else if (s_->script == "role_refused") {  // MG-3475: the model declines
+                out.stopReason = ai::StopReason::Refusal;
+                out.stopReasonRaw = "refusal";
+            } else if (s_->script == "role_empty") {  // MG-3475: a finished answer with no text (end_turn)
+                out.text.clear();
             } else {
                 out.text = s_->script == "role_cut" ? half : std::string();
                 out.stopReason = ai::StopReason::MaxTokens;

@@ -51,3 +51,7 @@ The smallest useful part is US1 (T001, T004, T005).
 - [ ] T023 F2 shown red: waitsWithReading takes only the lock that the old program has, too, and waits for the start of the fill, in tests/core_standalone/mg5271_killed_check.cpp; run on dbbe452e71. Done: red there, green now; [red-lock-dbbe452e71.txt](red-lock-dbbe452e71.txt)
 - [ ] T024 N3, N7, N8: docs/mgl/README.md, data-model.md, spec.md. Done
 - [ ] T025 For Windows compilers: `if constexpr` and the check of the holder in heldFiles. Done
+
+## Phase 7: At the join with MG-4759 (2026-12-29)
+
+- [ ] T026 Reader's point M1: on a disk without an exclusive rename the kept project is created by `platform::writeFileIfNew`, never by a replacing write, in src/core/plan_project_pair.cpp; cases kept_simple_disk and kept_name_taken in tests/core_standalone/mg5271_pair_check.cpp

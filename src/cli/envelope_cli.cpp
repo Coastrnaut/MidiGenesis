@@ -6,6 +6,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/arm_envelope.h"
 
@@ -58,6 +59,8 @@ int runEnvelopeCommand(const std::vector<std::string>& args, std::ostream& out, 
             else return refuse(err, "cli.usage", "unknown argument " + args[i]);
         }
         if (draftPath.empty() || dir.empty()) return usage(err);
+        if (const auto clash = outputClash({{"the envelope.json of --dir", pathToUtf8(pathFromUtf8(dir) / env::kFileName)}}, {{"the --draft file", draftPath}}); !clash.empty())
+            return refuse(err, "cli.usage", clash);  // MG-4755
         auto draft = env::readEnvelope(pathFromUtf8(draftPath));
         if (!draft.ok()) return refuse(err, draft.error().code, draft.error().message);
         auto done = env::completeDraft(draft.value(), nowSeconds());
@@ -87,13 +90,18 @@ int runEnvelopeCommand(const std::vector<std::string>& args, std::ostream& out, 
     if (sub == "pool") {
         std::vector<Json> envelopes;
         std::string outFile;
+        std::vector<NamedFile> inputs;
         for (std::size_t i = 1; i < args.size(); ++i) {
             if (args[i] == "--out" && i + 1 < args.size()) {
                 outFile = args[++i];
                 continue;
             }
-            auto e = env::readEnvelope(pathFromUtf8(args[i]));
-            if (!e.ok()) return refuse(err, e.error().code, args[i] + ": " + e.error().message);
+            inputs.push_back({"an envelope it reads", args[i]});
+        }
+        if (const auto clash = outputClash({{"--out", outFile}}, inputs); !clash.empty()) return refuse(err, "cli.usage", clash);  // MG-4755
+        for (const auto& in : inputs) {
+            auto e = env::readEnvelope(pathFromUtf8(in.path));
+            if (!e.ok()) return refuse(err, e.error().code, in.path + ": " + e.error().message);
             envelopes.push_back(e.value());
         }
         auto p = env::pool(envelopes);

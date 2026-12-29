@@ -736,6 +736,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         auto d = rd.revision(*req.draftSource);
         if (!d.ok()) return d.error();
         if (!d.value()) return R::fail("ws.service.draft_source", "no draft version " + req.draftSource->str());
+        // MG-2900: approving a stored draft is a door into the song too; a draft that is rejected now is refused as at promotion.
+        if (auto st = refuseRejectedCandidate(rd, *req.draftSource); !st.ok()) return st.error();
         draftHash = d.value()->envelopeHash;
     }
     Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};

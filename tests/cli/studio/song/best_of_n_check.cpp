@@ -3,11 +3,13 @@
 // lowest seed), commits only that one, lists every attempt (failed ones with a reason) and keeps the list in the flow
 // record (status and resume report it again). The selection rule is checked with planted attempts: the best is not the
 // last, an exact tie goes to the lowest seed, a failed attempt is never kept and stays in the list, all failed keeps none.
+// FR-006 through the command: a plan whose parts are all silenced (written by a mock model) fails at every seed.
 // In-memory songs; Qt-free, offline. Usage: studio_song_best_of_n_check <work dir>. Prints "studio_song_best_of_n_check: OK".
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -22,6 +24,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -188,6 +191,13 @@ MG_TEST_MAIN_ARGS(studio_song_best_of_n_check, int argc, char** argv) {
     g_work = argv[1];
     fs::remove_all(g_work);
     fs::create_directories(g_work);
+    // The mock consent below never lands in the person's own file, also when this check is started without ctest.
+    const std::string consentFile = mg::pathToUtf8(g_work / "consent-store.json");
+#ifdef _WIN32
+    _putenv_s(kConsentStoreEnv, consentFile.c_str());
+#else
+    setenv(kConsentStoreEnv, consentFile.c_str(), 1);
+#endif
     plantedRule();
 
     // US1: four attempts on an offline plan.
@@ -252,6 +262,38 @@ MG_TEST_MAIN_ARGS(studio_song_best_of_n_check, int argc, char** argv) {
     EXPECT(status.code == 0 && status.result()["attempts"] == att, "song status reports the attempts: " + status.describe());
     auto resumed = run(create("best", {"--resume", "--until", "approve", "--approve"}));
     EXPECT(resumed.code == 0 && resumed.result()["attempts"] == att, "resume reports the same attempts: " + resumed.describe());
+
+    // FR-006: every attempt fails. DENSITY 0 is valid MGL and leaves both parts without a note, at any seed.
+    g_stores["silent"] = buildFresh();
+    EXPECT(run({"consent", "record", "--project", "silent", "--scope", "mock", "--i-agree"}).code == 0, "consent for the mock model");
+    EXPECT(run({"budget", "set", "--project", "silent", "--session", "studio", "--max-requests", "4"}).code == 0, "budget for the mock model");
+    Json planReply = Json::object(), reply = Json::object(), replies = Json::object(), script = Json::object();
+    planReply["mgl"] = "MGL 1\nCOMPOSITION \"Silence\"\nKEY D_MINOR\nTEMPO 112\nMETER 4/4\nSECTION A 8 BARS { TYPE VERSE; ENERGY 0.4 }\n"
+                       "SECTION B 8 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { Dm | Bb | F | C }\n"
+                       "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2; DENSITY 0 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; DENSITY 0 }\n";
+    reply["text"] = planReply.dump();
+    replies["format"] = "mg.authored_replies";
+    replies["version"] = 1;
+    replies["replies"] = Json::array();
+    replies["replies"].push(reply);
+    script["format"] = "mg.mock_script";
+    script["version"] = 1;
+    script["name"] = "silent";
+    script["replies"] = replies;
+    const std::string mock = "mock:" + writeFile("silent.mock.json", script.dump());
+    auto none = run(create("silent", {"--provider", mock, "--attempts", "3", "--until", "generate"}));
+    EXPECT(none.code != 0 && none.errCode() == "studio.song.attempts_failed", "all attempts failed: " + none.describe());
+    const Json& listed = none.result()["attempts"]["list"];
+    EXPECT(listed.isArray() && listed.asArray().size() == 3, "every failed attempt is listed: " + none.result().dump());
+    if (listed.isArray())
+        for (const auto& e : listed.asArray())
+            EXPECT(e["outcome"].asString() == "failed" && e["reason"].asString() == "no notes", "a failed attempt gives its reason " + e.dump());
+    {
+        auto svc = WorkspaceService::open(*g_stores["silent"]);
+        const std::string draft = none.result()["draft"].asString();
+        auto head = svc.ok() ? svc->snapshot(draft) : mg::Result<Snapshot>(mg::Error{"x", "x"});
+        EXPECT(!draft.empty() && head.ok() && head->envelope.score.tracks.empty(), "nothing is saved on the draft '" + draft + "'");
+    }
 
     // A single attempt (or none) is unchanged: no attempts block.
     g_stores["one"] = buildFresh();

@@ -103,6 +103,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(gui.zoom_frame_budget PROPERTIES PASS_REGULAR_EXPRESSION "zoom_frame_budget: OK" TIMEOUT 600
         RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3081 SC-002: the check itself fails for a zoom step that is left out and for frames that are too slow.
+    foreach(_mg3081_plant "skip|a zoom step did not change the zoom" "slow|every run missed the target")
+        string(REPLACE "|" ";" _mg3081_plant "${_mg3081_plant}")
+        list(GET _mg3081_plant 0 _mg3081_name)
+        list(GET _mg3081_plant 1 _mg3081_words)
+        set(_mg3081_only "")
+        if(_mg3081_name STREQUAL "slow")  # the target is judged in optimised builds only
+            set(_mg3081_only CONFIGURATIONS Release RelWithDebInfo MinSizeRel)
+        endif()
+        add_test(NAME gui.zoom_frame_budget_planted_${_mg3081_name} ${_mg3081_only}
+                 COMMAND mg_studio_tests zoom_frame_budget_check --planted ${_mg3081_name})
+        set_tests_properties(gui.zoom_frame_budget_planted_${_mg3081_name} PROPERTIES PASS_REGULAR_EXPRESSION "FAILED: ${_mg3081_words}" TIMEOUT 600
+            RUN_SERIAL TRUE
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-545: interaction latency through real mouse events on a durable workspace; smoke on song160.
     mg_test_program(mg_studio_tests interaction_latency_bench tools/interaction_latency_bench.cpp)
     target_link_libraries(interaction_latency_bench PRIVATE mg_gui Qt6::Widgets)

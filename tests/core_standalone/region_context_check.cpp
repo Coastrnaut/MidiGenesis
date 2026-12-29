@@ -103,6 +103,23 @@ int us1() {
     std::printf("us1 arms: basic prepared %s interval %s | context prepared %s interval %s (descriptive, no winner)\n",
                 db.prepared ? "yes" : "no", db.interval ? std::to_string(*db.interval).c_str() : "none",
                 dc.prepared ? "yes" : "no", dc.interval ? std::to_string(*dc.interval).c_str() : "none");
+    // SC-001 where the last note always falls in the final beat: steady eighths of a random walk (the arms above may end earlier, and
+    // then say nothing). The context arm ends on a G7 tone for every seed; the basic arm does not for some, so the step did the work.
+    int helped = 0;
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        RegenSpec walk = spec;
+        walk.strategy = "random_walk_melody";
+        walk.seed = seed;
+        Composition with = base, without = base;
+        CHECK(regenerateRegion(with, walk).ok());
+        walk.contextAware = false;
+        CHECK(regenerateRegion(without, walk).ok());
+        const auto dw = joinDiagnostic(with, sc, base.tracks[0].id), dn = joinDiagnostic(without, sc, base.tracks[0].id);
+        CHECK(dw.lastNote && dw.lastNote->start >= kB - 480 && dn.lastNote && dn.lastNote->start == dw.lastNote->start);
+        CHECK(dw.prepared);
+        if (!dn.prepared) ++helped;
+    }
+    CHECK(helped > 0);
     // The context step on hand data: a final-beat C (72) moves to B (71), the nearest G7 tone (71 and 74: 71 is closer).
     const RegionContext ctx = buildRegionContext(base, sc, base.tracks[0].id);
     CHECK(ctx.finalBeatBegin == kB - 480 && ctx.finalBeatChords.size() == 1 && ctx.finalBeatChords[0].symbol == "G7");

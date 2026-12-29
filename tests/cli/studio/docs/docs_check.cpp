@@ -18,6 +18,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "studio_catalog.h"
 #include "studio_core.h"
 
 namespace fs = std::filesystem;
@@ -265,6 +266,39 @@ int modeDocs(const fs::path& root) {
         if (row.size() >= 2) keys[std::atoi(row[0].c_str())] = row[1];
     for (const auto& e : st::exitTable())
         if (keys[e.code] != std::string(e.key)) defect("exit_table", "exit " + std::to_string(e.code) + " must have key " + std::string(e.key));
+
+    // MG-3548 FR-005: every option of a studio command line that a page shows is one that the command takes today.
+    int shown = 0;
+    std::vector<fs::path> pages = {root / kGuide};
+    for (const auto& f : fs::directory_iterator(root / "docs/guides"))
+        if (f.path().extension() == ".md") pages.push_back(f.path());
+    for (const auto& page : pages) {
+        int number = 0;
+        for (const auto& raw : lines(readFile(page))) {
+            ++number;
+            std::string l = trim(raw);
+            if (l.rfind("$ ", 0) == 0) l = l.substr(2);
+            if (l.rfind("midigenesis_ws studio ", 0) != 0) continue;
+            l = l.substr(0, l.find(" # "));
+            for (char& ch : l)
+                if (ch == '[' || ch == ']' || ch == '|' || ch == '(' || ch == ')') ch = ' ';  // a form such as [--a X | --b]
+            auto words = splitArgs(l);
+            words.erase(words.begin());
+            const st::CommandRow* row = st::builtinRegistry().find(studioCommand(words, commands));
+            if (!row) continue;
+            std::map<std::string, std::vector<std::string>> options;
+            for (std::size_t i = 0; i < words.size(); ++i)
+                if (words[i].rfind("--", 0) == 0) {
+                    const bool value = i + 1 < words.size() && words[i + 1].rfind("--", 0) != 0;
+                    options[words[i].substr(2)].push_back(value ? words[i + 1] : "true");
+                }
+            Json params = Json::object();
+            if (const auto taken = st::takeOptions(*row, options, false, params); !taken.ok())
+                defect("option", mg::pathToUtf8(page.filename()) + " line " + std::to_string(number) + ": " + taken.error().message);
+            ++shown;
+        }
+    }
+    if (shown < 30) defect("option", "only " + std::to_string(shown) + " studio command lines were found in the pages");
 
     // Cookbook: families, command names, providers.
     const auto recipes = parseCookbook(readFile(root / kCookbook));

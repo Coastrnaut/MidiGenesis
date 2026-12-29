@@ -1229,10 +1229,14 @@ foreach(_t rates:ac01 labels:ac02 voices:ac03 reorder:ac04)
 endforeach()
 # MG-681 (R6-036): seeded-fault set: regenerates the 24 x 5 fault set (classes frozen in tests/r6/faults/README.md),
 # compares answer-key.json and manifest.json byte for byte, verifies every label, round-trips every fault song as a
-# Standard MIDI File and runs the tampering cases (Qt-free; Release suite; governance.* is excluded from core presets).
+# Standard MIDI File and runs the tampering cases (Qt-free). It reads version 2 of the set (MG-894, faults-v2) and writes
+# nothing without --write. Not registered from cf1b87619f (2026-12-15) to 2026-12-29.
 mg_test_program(mg_core_tests r6_fault_set_check core_standalone/r6_fault_set_check.cpp)
 target_link_libraries(r6_fault_set_check PRIVATE mg_core)
 mg_apply_flags(r6_fault_set_check)
+add_test(NAME governance.r6_fault_set_manifest COMMAND mg_core_tests r6_fault_set_check "${MG_FIXTURE_DIR}"
+         "${PROJECT_SOURCE_DIR}/tests/r6/faults-v2")
+set_tests_properties(governance.r6_fault_set_manifest PROPERTIES PASS_REGULAR_EXPRESSION "r6_fault_set_check: OK" TIMEOUT 300)
 # MG-680: development detector: typed motif occurrences (exact, reharmonised, transposed, augmented, diminished,
 # varied, re_rhythmed, fragmented) on hand-built songs and every top-voice planting of the MG-675 golden planted set found
 # by type at its labelled place; negative control and determinism (Qt-free; every preset incl. core-only).
@@ -2562,6 +2566,12 @@ add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${
 add_test(NAME core.util_midi_export_digest COMMAND mg_core_tests util_file_io_check midi_digest "${MG_UTIL_FILE_IO_WORK}/midi_digest")  # MG-1025 FR-013
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
                      core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths core.util_midi_export_digest PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+# MG-4754, MG-4755, MG-4759: output names compared with every spelling, and a set of files written together or not at all.
+mg_test_program(mg_core_tests output_files_check "${CMAKE_CURRENT_LIST_DIR}/util/output_files_check.cpp")
+target_link_libraries(output_files_check PRIVATE mg_core)
+mg_apply_flags(output_files_check)
+add_test(NAME core.output_files COMMAND mg_core_tests output_files_check "${CMAKE_CURRENT_BINARY_DIR}/output_files")
+set_tests_properties(core.output_files PROPERTIES PASS_REGULAR_EXPRESSION "output_files_check: OK")
 # MG-3838: the macOS full flush (with the planted fsync-only save rejected) and a write stopped by a file size limit;
 # Windows prints that each is skipped, Linux checks plain fsync only. The macOS proof needs a Mac run.
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")
@@ -3067,6 +3077,25 @@ set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "fa
 add_test(NAME core.factory_guide_continuity COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_guide_continuity" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_guide_continuity.cmake")
 set_tests_properties(core.factory_guide_continuity PROPERTIES PASS_REGULAR_EXPRESSION "factory_guide_continuity: OK" TIMEOUT 300)
+# MG-4757: one writer at a time in a song record and a decision log, also between two programs; a failed write leaves the
+# log as it was. MG-4758: the clean-up of `record from-cell` removes only its own files. MG-4760: five writers report a file
+# as written only when it is (an injected failure in the shared writer).
+mg_test_program(mg_core_tests record_append_check core_standalone/record_append_check.cpp)
+target_link_libraries(record_append_check PRIVATE mg_core)
+mg_apply_flags(record_append_check)
+add_test(NAME core.record_append COMMAND mg_core_tests record_append_check)
+set_tests_properties(core.record_append PROPERTIES PASS_REGULAR_EXPRESSION "record_append_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests from_cell_undo_check core_standalone/from_cell_undo_check.cpp)
+target_link_libraries(from_cell_undo_check PRIVATE mg_core)
+mg_apply_flags(from_cell_undo_check)
+add_test(NAME core.from_cell_undo COMMAND mg_core_tests from_cell_undo_check "${MG_FIXTURE_DIR}/chart/funk-002.mgchart")
+set_tests_properties(core.from_cell_undo PROPERTIES PASS_REGULAR_EXPRESSION "from_cell_undo_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests checked_writes_check core_standalone/checked_writes_check.cpp
+    "${PROJECT_SOURCE_DIR}/src/cli/seam_preview_cli.cpp" "${PROJECT_SOURCE_DIR}/src/cli/factory_post_cli.cpp")
+target_link_libraries(checked_writes_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(checked_writes_check)
+add_test(NAME core.checked_writes COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.checked_writes PROPERTIES PASS_REGULAR_EXPRESSION "checked_writes_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
 target_link_libraries(factory_record_check PRIVATE mg_core)
 mg_apply_flags(factory_record_check)

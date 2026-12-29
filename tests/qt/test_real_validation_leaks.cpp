@@ -9,6 +9,7 @@
 //   long      a 1 MB failure message is stored in at most 400 bytes with 0 findings in under 2 s; a 9 MB one is withheld
 //   adapters  the adapters' failure-message scrub (offline formatting) leaves no planted value
 #include "mg_test_main.h"
+#include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QElapsedTimer>
@@ -119,6 +120,7 @@ private slots:
     void records();
     void longText();
     void adapters();
+    void fullsongBriefWithPlantedValues();
 
 private:
     QTemporaryDir dir_;
@@ -289,6 +291,39 @@ void TestRealValidationLeaks::adapters() {
     QVERIFY(s.find(key) == std::string::npos);
     expectClean(s, "scrubbed failure message");
     QVERIFY(s.find("HTTP 400") != std::string::npos);  // the readable part stays
+}
+
+// SC-001: the full song written from a brief file whose text and title hold every planted value. The brief's text is quoted
+// in every window request, so without the redaction in the wire guard the values would leave the computer.
+void TestRealValidationLeaks::fullsongBriefWithPlantedValues() {
+    const auto values = planted();
+    const std::string marker = "A bright pop song for the leak check.";
+    Json brief = Json::object();
+    brief["schema"] = "mg.fullsong.brief/1";
+    brief["prompt"] = marker + " " + joined(values, " ");
+    brief["title"] = values[7] + " " + values[10];
+    const QByteArray bytes = QByteArray::fromStdString(brief.dump());
+    const QString file = path("brief-1080.json");
+    {
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size());
+    }
+    ai::clearSessionSecrets();  // the values are found by their form alone
+    mgrv::testing::recordRequests(true);
+    mgrv::run({"real_validation", "fullsong", "--provider", "local", "--model", "fake-local-model", "--mock", "yes", "--windows", "first-window-per-track",
+               "--repairs", "0", "--critique", "0", "--out", path("brief-fs"), "--work", path("brief-fs-work"), "--spend-file", path("brief-fs.jsonl"),
+               "--brief-file", file, "--brief-sha256", QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex()),
+               "--brief-id", "leaks", "--seed", "7"});
+    const auto recorded = mgrv::testing::recordedRequests();
+    mgrv::testing::recordRequests(false);
+    std::size_t quoted = 0;
+    const auto machine = machineValues(dir_.path());
+    for (std::size_t i = 0; i < recorded.size(); ++i) {
+        quoted += recorded[i].find(marker) != std::string::npos;
+        expectClean(recorded[i], "request " + std::to_string(i));
+        for (const auto& m : machine) QVERIFY2(recorded[i].find(m) == std::string::npos, ("request " + std::to_string(i) + ": a machine value").c_str());
+    }
+    QVERIFY2(quoted > 0, ("no request quotes the brief; requests: " + std::to_string(recorded.size())).c_str());
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_leaks, TestRealValidationLeaks)

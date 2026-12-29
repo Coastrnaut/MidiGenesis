@@ -314,6 +314,15 @@ MG_TEST_MAIN_ARGS(ws_cli_check, int argc, char** argv) {
         auto g = mcpSession(mcpExe, ws, {"--grant-propose"}, {msgs[0], msgs[1], msgs[2], msgs[4]});
         check(g.code == 0, "WSCLI-021", "MCP host with propose grant exit " + std::to_string(g.code) + " " +
                                             tail(g.err, 400));
+        // MG-1711 SC-001: the tools that need the grant are listed only when it was given.
+        const auto toolsText = [](const auto& session) {
+            const auto* listed = session.reply("2");
+            return listed ? mgh::canonical(*listed) : std::string();
+        };
+        for (const char* tool : {"\"song.propose\"", "\"song.compose_draft\""}) {
+            check(toolsText(m).find(tool) == std::string::npos, "WSCLI-091", std::string("not listed without the grant: ") + tool);
+            check(toolsText(g).find(tool) != std::string::npos, "WSCLI-092", std::string("listed with the grant: ") + tool);
+        }
         const auto* g4 = g.reply("4");
         const std::string g4text = g4 ? mgh::canonical(*g4) : "{}";
         check(g4text.find("candidate.write") == std::string::npos, "WSCLI-022",

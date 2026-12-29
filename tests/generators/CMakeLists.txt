@@ -481,6 +481,16 @@ foreach(_genre pop rock lofi rnb trap)
              "${MG_FIXTURE_DIR}/recipes/first-sketch-expect.json" ${_id})
     # Passes on the oracle's exit status (0 ok, 1 mismatch, 2 usage), not on its output text (test honesty rule).
     set_tests_properties(cli.recipes_oracle_${_genre} PROPERTIES FIXTURES_REQUIRED mg_recipe_${_genre})
+    # MG-1068 SC-001: the same independent check for the seeds 1 and 42 (15 songs in all).
+    foreach(_seed 1 42)
+        add_test(NAME cli.recipes_compose_${_genre}_seed${_seed} COMMAND midigenesis recipes compose ${_id} --seed ${_seed}
+                 --out "${MG_RECIPE_WORK}/${_id}_${_seed}.mid" --manifest "${MG_RECIPE_WORK}/${_id}_${_seed}.json")
+        set_tests_properties(cli.recipes_compose_${_genre}_seed${_seed} PROPERTIES FIXTURES_SETUP mg_recipe_${_genre}_${_seed}
+            PASS_REGULAR_EXPRESSION "recipe ${_id} v1 seed=${_seed} [^\n]*\n.*wrote [^\n]*\nmanifest ")
+        add_test(NAME cli.recipes_oracle_${_genre}_seed${_seed} COMMAND mg_oracle_recipe "${MG_RECIPE_WORK}/${_id}_${_seed}.mid"
+                 "${MG_FIXTURE_DIR}/recipes/first-sketch-expect.json" ${_id})
+        set_tests_properties(cli.recipes_oracle_${_genre}_seed${_seed} PROPERTIES FIXTURES_REQUIRED mg_recipe_${_genre}_${_seed})
+    endforeach()
 endforeach()
 # mcp.recipe_tools: read-only MCP recipe tools (links mg_mcp).
 mg_test_program(mg_core_tests recipe_tools_check core_standalone/recipe_tools_check.cpp)

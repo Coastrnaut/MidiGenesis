@@ -1196,10 +1196,17 @@ private slots:
         s.requests.answer = kPlan;
         put(r.sign(), "begun\n");
         const QString wal = r.file() + "-wal";
+        // A folder where the new store needs a file. macOS and Linux can't open the damaged file beside a folder with the first name, so it
+        // would not count as damaged there.
+#ifdef Q_OS_WIN
+        const QString blocked = wal;
+#else
+        const QString blocked = how.contains("damaged") ? r.file() + "-shm" : wal;
+#endif
         const QByteArray bad(8192, 'x');
         if (!how.contains("missing")) put(r.file(), bad);
         if (how.contains("stays open")) put(wal, "a side file");
-        else QVERIFY(QDir().mkpath(wal));  // a folder where the new store needs a file
+        else QVERIFY(QDir().mkpath(blocked));
         if (QTest::currentTestFailed()) return;
         s.open(noFolder());
         if (QTest::currentTestFailed()) return;
@@ -1227,7 +1234,7 @@ private slots:
                                .arg(shown(r.file()), how.contains("damaged") ? "The damaged file was kept beside it. " : ""));
             QCOMPARE(r.putAside().size(), how.contains("damaged") ? 1 : 0);
             QCOMPARE(press(*s.w), missing(r));
-            QVERIFY(QDir().rmdir(wal));
+            QVERIFY(QDir().rmdir(blocked));
         }
         QCOMPARE(s.requests.count(), 0);
         QVERIFY(newCountStarted(newCount(*s.w)));  // the way on that the sentence names

@@ -109,6 +109,21 @@ expect("lanes export ritard.mid" "${lerr}" "note: the file has" 0)
 expect("lanes export ritard.mid" "${lerr}" "note: 40 tempo changes are inside a bar" 1)
 expect("lanes export ritard.mid" "${lerr}" "tempo change to" 1)
 
+# MG-3545 FR-005: `lanes export` opens a song text too, names the line it cannot read, and refuses a text that is no song.
+file(WRITE "${WORK}/text.txt" "SONG \"Made up\"\nTEMPO 100\nMETRE 4/4\nPAT beat KIT\nkick X...X...\ngong X...\nSECTION \"Verse\" bars=2\n1-2 beat\nEND OF SONG\n")
+execute_process(COMMAND "${MG}" lanes export "${WORK}/text.txt" --layout general-14 --out "${WORK}/text.mid"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE lout ERROR_VARIABLE lerr TIMEOUT 300)
+if(NOT rc EQUAL 0 OR NOT EXISTS "${WORK}/text.mid" OR NOT lout MATCHES " notes=[1-9]")
+    message(FATAL_ERROR "lanes export text.txt ended with ${rc}: ${lout} ${lerr}")
+endif()
+expect("lanes export text.txt" "${lerr}" "not read: line 6:" 1)
+file(WRITE "${WORK}/diary.txt" "Today it rained.\n")
+execute_process(COMMAND "${MG}" lanes export "${WORK}/diary.txt" --layout general-14 --out "${WORK}/diary.mid"
+    RESULT_VARIABLE rc OUTPUT_QUIET ERROR_VARIABLE lerr TIMEOUT 300)
+if(NOT rc EQUAL 4 OR EXISTS "${WORK}/diary.mid")
+    message(FATAL_ERROR "a text that is no song: exit ${rc}, want 4 and no file: ${lerr}")
+endif()
+
 # AC-2: a note that rings past the requested end and the one-bar ring-out.
 run(o adherence "${WORK}/ring.mgproj" --brief "${WORK}/brief.json" --findings)
 expect("ring.mgproj" "${o}" "a note from bar 4 rings to bar 7, past the requested 4 bars and the one-bar ring-out" 1)

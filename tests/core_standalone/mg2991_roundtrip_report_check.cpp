@@ -162,9 +162,33 @@ int ac1() {
         const fs::path rp = pathFromUtf8(with->directory) / "roundtrip_report.json";
         check(fs::exists(rp), "roundtrip_report.json written with the option");
         check(with->roundTrip == "score intent kept, midi intent kept", "bundle summary: " + with->roundTrip);
-        for (const char* f : {"full_composition.mid", "score.musicxml", "export_report.json"}) {
-            std::ifstream a(pathFromUtf8(plain->directory) / f, std::ios::binary), b(pathFromUtf8(with->directory) / f, std::ios::binary);
-            check(std::string(std::istreambuf_iterator<char>(a), {}) == std::string(std::istreambuf_iterator<char>(b), {}), std::string(f) + " is the same with and without the report");
+        // FR-006: every other file has the same bytes; the manifest differs in its one line for the report only.
+        const fs::path pd = pathFromUtf8(plain->directory), wd = pathFromUtf8(with->directory);
+        const auto bytesOf = [](const fs::path& p) {
+            std::ifstream in(p, std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in), {});
+        };
+        const auto filesOf = [](const fs::path& root) {
+            std::set<std::string> names;
+            for (const auto& e : fs::recursive_directory_iterator(root))
+                if (e.is_regular_file()) names.insert(pathToUtf8(e.path().lexically_relative(root)));
+            return names;
+        };
+        auto names = filesOf(pd);
+        for (const char* f : {"full_composition.mid", "score.musicxml", "export_report.json", "manifest.json"}) check(names.count(f) == 1, std::string(f) + " is in the bundle");
+        for (const auto& f : names)
+            if (f != "manifest.json") check(bytesOf(pd / pathFromUtf8(f)) == bytesOf(wd / pathFromUtf8(f)), f + " is the same with and without the report");
+        names.insert("roundtrip_report.json");
+        check(filesOf(wd) == names, "the report is the only added file");
+        const auto pm = Json::parse(bytesOf(pd / "manifest.json")), wm = Json::parse(bytesOf(wd / "manifest.json"));
+        check(pm.ok() && wm.ok(), "both manifests read");
+        if (pm.ok() && wm.ok()) {
+            Json listed = Json::object(), all = Json::object();
+            for (const auto& [name, entry] : wm.value()["files"].asObject())
+                if (name != "roundtrip_report.json") listed[name] = entry;
+            for (const auto& [key, value] : wm.value().asObject()) all[key] = key == "files" ? listed : value;
+            check(wm.value()["files"].contains("roundtrip_report.json"), "the manifest lists the report");
+            check(all.dump() == pm.value().dump(), "the manifest is the same but for the report's entry");
         }
     }
     return 0;

@@ -21,6 +21,8 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/roundtrip_report.h"
+#include "midigenesis/midi/smf.h"
 
 namespace {
 namespace fs = std::filesystem;
@@ -187,6 +189,32 @@ std::vector<std::string> ac5Problems(const Json& r) {
 }
 
 // Runs `problems` on the real report (must be empty) and on a planted copy (must not be).
+// FR-004: the writer shortens overlaps itself, so a file that holds them is made here: the second, fourth and fifth note
+// of a clean file are given the key of the note that still sounds. 0-480 with 240-720 is one pair; 960-1440, 1200-1680 and
+// 1560-2040 are two more, each note against the one before it.
+void overlapsAreCounted() {
+    Composition song;
+    Track t;
+    t.id = song.allocateId();
+    t.name = "Keys";
+    t.role = TrackRole::Piano;
+    const std::pair<Tick, int> notes[] = {{0, 60}, {240, 72}, {960, 60}, {1200, 72}, {1560, 74}};
+    for (const auto& [start, pitch] : notes) t.notes.push_back({song.allocateId(), start, 480, pitch, 90});
+    song.tracks.push_back(t);
+    const auto counted = [&](bool overlapping) {
+        midi::SmfFile f = midi::compositionToSmf(song);
+        for (auto& track : f.tracks)
+            for (auto& e : track.events)
+                if (overlapping && !e.isMeta() && !e.isSysEx() && !e.data.empty() && (e.kind() == 0x90 || e.kind() == 0x80) && (e.data[0] == 72 || e.data[0] == 74)) e.data[0] = 60;
+        const auto formats = exporter::exportFidelity(song, midi::writeSmf(f), {}, nullptr, {});
+        for (const auto& one : formats)
+            if (one.target == "full_composition.mid") return one.overlaps;
+        return -1;
+    };
+    check(counted(false) == 0, "no overlap in the file as it is written");
+    check(counted(true) == 3, "three overlapping pairs of one key are counted, got " + std::to_string(counted(true)));
+}
+
 int run(const char* name, const std::function<std::vector<std::string>(const Json&)>& problems, const std::function<void(Json&)>& plant) {
     const Export e = exportOnce();
     check(e.ok, "bundle exported");
@@ -254,6 +282,7 @@ MG_TEST_MAIN_ARGS(mg2614_fidelity_check, int argc, char** argv) {
             const Json* full = format(e.report, "full_composition.mid");
             check(full && count((*full)["losses"]["articulation"]) == 1, "the MIDI path counts the staccato it cannot carry");
         }
+        overlapsAreCounted();
         rc = run("ac5", ac5Problems, [](Json& r) {
             editFormat(r, "score.musicxml", [](Json& f) { f["losses"]["velocity"] = "some"; });  // planted: not an integer
         });

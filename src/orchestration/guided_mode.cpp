@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 
 namespace mg::orch {
 
@@ -307,7 +308,13 @@ Result<ModeDecision> decideCandidate(ws::WorkspaceService& song, SessionService&
     }
     // MG-561 (finding F4b): the task move and the decision record are stored in ONE transaction.
     auto moved = sessions.transition(rec.task, TaskState::WaitingApproval, count, to, actor, std::move(reason),
-                                     [&](ws::StoreTransaction& t) { return writeModeDecision(t, ids, sid, d, at, true); });
+                                     [&](ws::StoreTransaction& t) -> Status {
+                                         // MG-2900: with the record that Candidate decisions reads, so Restore knows this rejection too.
+                                         if (choice == DecisionChoice::Reject)
+                                             if (auto s = appendRejection(t, ids, rec.candidateRevision, rec.candidateHash, d.candidate, d.actor, d.rationale, at); !s.ok())
+                                                 return s;
+                                         return writeModeDecision(t, ids, sid, d, at, true);
+                                     });
     if (!moved.ok()) return moved.error();
     return d;
 }

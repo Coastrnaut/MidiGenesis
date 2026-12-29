@@ -504,6 +504,13 @@ int modeContinuity(const fs::path& work) {
         EXPECT(a.code == 0 && c["method"].asString() == "sampled" && c["orders"].asInt() == 100000 && c["seed"].asInt() == 7,
                "sampled with the seed: " + a.err + c.dump());
         EXPECT(a.out == b.out, "sampled run reproducible for the seed");
+        // MG-1880 FR-003: without a seed the orders come from seed 20261203; the seed does decide which orders are drawn.
+        auto byDefault = p.run({"album", "sequence", "--continuity"});
+        auto named = p.run({"album", "sequence", "--continuity", "--seed", "20261203"});
+        const Json d = byDefault.env["result"]["continuity"], e = named.env["result"]["continuity"];
+        EXPECT(byDefault.code == 0 && d["seed"].asInt() == 20261203 && d["orders"].asInt() == 100000 && d.dump() == e.dump(),
+               "the default seed is 20261203: " + byDefault.err + d["seed"].dump());
+        EXPECT(d["metrics"].dump() != c["metrics"].dump(), "another seed draws other orders");
         bool inRange = true;
         for (const auto& row : c["metrics"].asArray())
             if (!row["percentile"].isNull()) inRange = inRange && row["percentile"].asDouble() >= 0 && row["percentile"].asDouble() <= 100;

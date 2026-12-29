@@ -11,12 +11,28 @@ add_executable(mg_ne6_test "${CMAKE_CURRENT_LIST_DIR}/ne6_test.cpp" "${_ne6_src}
 target_link_libraries(mg_ne6_test PRIVATE mg_core)
 target_compile_features(mg_ne6_test PRIVATE cxx_std_20)
 add_dependencies(mg_ne6_test mg_evidence mg_ne6_cell_stub)
-foreach(case order_resume block_kinds cell_workspace guards no_second_journal reserve_last_2u)
+foreach(case order_resume block_kinds cell_workspace guards no_second_journal)
     add_test(NAME ne6.${case}
              COMMAND mg_ne6_test ${case} --exe "$<TARGET_FILE:mg_evidence>" --stub "$<TARGET_FILE:mg_ne6_cell_stub>"
                      --fixtures "${CMAKE_CURRENT_LIST_DIR}/fixtures" --work "${CMAKE_BINARY_DIR}/evidence/ne6/${case}"
                      --repo "${PROJECT_SOURCE_DIR}")
     set_tests_properties(ne6.${case} PROPERTIES LABELS ne6 TIMEOUT 900 PASS_REGULAR_EXPRESSION "ne6_test ${case}: OK")
+endforeach()
+# ne6.reserve_last_2u in five parts, so that the gate can run it: four of the 20 races each, in a folder of its own; the first
+# part also starts one block and refuses two. Together they are the 20 repetitions of the contract.
+foreach(_ne6_part 1 2 3 4 5)
+    math(EXPR _ne6_first "(${_ne6_part} - 1) * 4")
+    set(_ne6_name ne6.reserve_last_2u)
+    if(_ne6_part GREATER 1)
+        string(APPEND _ne6_name ".part${_ne6_part}")
+    endif()
+    add_test(NAME ${_ne6_name}
+             COMMAND mg_ne6_test reserve_last_2u --exe "$<TARGET_FILE:mg_evidence>" --stub "$<TARGET_FILE:mg_ne6_cell_stub>"
+                     --fixtures "${CMAKE_CURRENT_LIST_DIR}/fixtures"
+                     --work "${CMAKE_BINARY_DIR}/evidence/ne6/reserve_last_2u_${_ne6_part}"
+                     --repo "${PROJECT_SOURCE_DIR}" --race-first ${_ne6_first} --race-count 4)
+    set_tests_properties(${_ne6_name} PROPERTIES LABELS ne6 TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "ne6_test reserve_last_2u: OK")
 endforeach()
 # MG-1151: ne6.kill_restart_hold (the cases that need no MG-1079 journal; contracts/ne6-restart.md). Skipped (exit 77)
 # during a quiet window; a skip is never a pass.

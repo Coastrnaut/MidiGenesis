@@ -3,8 +3,9 @@
 //   profile <USERPROFILE as seen by this process>
 //   transcripts <count>
 //   canonical <portable canonical state>
-// It links the workspace adapter only - no transcript cipher, no credential store, no provider code - so a song that
-// opens here needs no DPAPI key and no secret. Exit 0 on success, 2 on any failure (the error code is printed).
+// This source calls the workspace adapter only - no transcript cipher, no credential store, no provider code - so a song
+// that opens here needs no DPAPI key and no secret. It is started as a part of the shared mg_qt_tests program, which
+// contains those parts for other tests. Exit 0 on success, 2 on any failure (the error code is printed).
 #include "mg_test_main.h"
 #include <QCoreApplication>
 

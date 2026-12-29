@@ -28,6 +28,13 @@ set(_topics
     "## 6. Verify, replay and report"
     "## 7. Stop rule")
 set(_no_guard "No safety guard is used")
+# FR-002 (who the guide is for, and that nothing needs to be set up) and FR-010 (when a result can be cited), as pieces of
+# the guide's sentences; line breaks do not matter.
+set(_statements
+    "session opened on the research worktree in the Claude desktop app (Code tab)"
+    "terminal `claude` session"
+    "Neither needs a command-line flag, a hook or any `.claude/` settings change."
+    "A result can be cited only when all four hold: the transcript chain verifies, the entry was frozen before the run, the agent-free replay is identical, and the result equals the agent-free pipeline result.")
 
 # Read a Markdown file as a CMake list of lines. Semicolons and square brackets are replaced by placeholders so that
 # list operations never split or group a line; trailing empty lines are dropped.
@@ -100,6 +107,14 @@ function(mg693_check lines errors summary)
     if(NOT _guard)
         list(APPEND _errs "missing the no-guard statement '${_no_guard}'")
     endif()
+
+    list(JOIN lines " " _flat)
+    foreach(_s IN LISTS _statements)
+        string(FIND "${_flat}" "${_s}" _at)
+        if(_at EQUAL -1)
+            list(APPEND _errs "missing the statement '${_s}'")
+        endif()
+    endforeach()
 
     # Split prose (before the table heading, outside fences) from the table rows.
     set(_mentions "")
@@ -240,7 +255,7 @@ endif()
 
 # Planted self-test: each variant of the real guide must be rejected. The command table is the last block of the guide,
 # so an appended line is a table row.
-set(_planted_total 7)
+set(_planted_total 9)
 set(_planted_rejected 0)
 foreach(_case RANGE 1 ${_planted_total})
     set(_p "${_guide}")
@@ -258,6 +273,10 @@ foreach(_case RANGE 1 ${_planted_total})
         list(FILTER _p EXCLUDE REGEX "${_no_guard}")
     elseif(_case EQUAL 7)
         list(APPEND _p "| skill | speckit-plan | maybe | planted |")
+    elseif(_case EQUAL 8)
+        list(FILTER _p EXCLUDE REGEX "^session started in the same folder")
+    elseif(_case EQUAL 9)
+        list(FILTER _p EXCLUDE REGEX "^A result can be cited only when")
     endif()
     mg693_check("${_p}" _perr _psum)
     if(_perr)

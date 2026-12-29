@@ -149,6 +149,20 @@ private slots:
             const int roots[] = {0, 9, 5, 7};
             for (int i = 0; i < 4; ++i) QCOMPARE(romanToChord(prog[i], key).value().root, (k + roots[i]) % 12);
         }
+        // MG-023 FR-003 in every scale, not only major: a numeral in key k is the numeral in key 0, moved up k semitones.
+        for (const char* scale : {"major", "minor", "dorian", "phrygian", "lydian", "mixolydian"})
+            for (const char* text : {"I", "ii", "iii", "IV", "V7", "vi", "vii°", "bVII", "V7/ii", "i", "iv", "VI"}) {
+                const auto at0 = romanToChord(text, KeySignature{0, scale});
+                QVERIFY2(at0.ok(), text);
+                for (int k = 1; k < 12; ++k) {
+                    const auto atK = romanToChord(text, KeySignature{k, scale});
+                    QVERIFY2(atK.ok(), text);
+                    std::set<int> moved;
+                    for (int p : pcsOf(at0.value())) moved.insert((p + k) % 12);
+                    QCOMPARE(pcsOf(atK.value()), moved);
+                    QCOMPARE(atK.value().root, (at0.value().root + k) % 12);
+                }
+            }
     }
     void cadences() {
         QCOMPARE(classifyCadence("V", "I"), Cadence::Authentic);
@@ -229,6 +243,22 @@ private slots:
         }
         VoiceLeadingOptions impossible; impossible.voices = {{60, 60}, {61, 61}, {62, 62}};
         QVERIFY(!voiceLead({parseChordSymbol("C").value()}, impossible).ok());
+        // MG-025 FR-002: the spacing limit between neighbouring upper voices. The search with a limit of 5 semitones finds
+        // exactly the voicings of the search without one that keep it, and there are some that don't.
+        VoiceLeadingOptions wide;
+        wide.voices = {{48, 60}, {55, 74}, {60, 84}};
+        wide.maxSpacing = 127;
+        VoiceLeadingOptions close = wide;
+        close.maxSpacing = 5;
+        const auto everything = candidateVoicings(chords[0], wide);
+        std::vector<std::vector<int>> kept;
+        for (const auto& v : everything)
+            if (v[2] - v[1] <= 5) kept.push_back(v);
+        QVERIFY(!kept.empty() && kept.size() < everything.size());
+        QCOMPARE(candidateVoicings(chords[0], close), kept);
+        const auto led = voiceLead(chords, close);
+        QVERIFY(led.ok());
+        for (const auto& v : led.value()) QVERIFY(v[2] - v[1] <= 5);
     }
 
     // ---------- MG-026 ----------
@@ -307,6 +337,23 @@ private slots:
             QCOMPARE(cp.value().size(), cantus.size());
             QVERIFY(checkFirstSpecies(cantus, cp.value(), strict).empty());
         }
+        // MG-029 FR-001: every note is in D dorian (the white keys), and over many lines contrary motion is more frequent than
+        // similar motion (without the preference it is the other way round: about 47 of 100 moves).
+        const std::set<int> whiteKeys = {0, 2, 4, 5, 7, 9, 11};
+        int contrary = 0, similar = 0;
+        for (std::uint64_t seed = 1; seed <= 200; ++seed) {
+            RandomStream rng(seed);
+            const auto cp = generateFirstSpecies(cantus, key, strict, rng);
+            QVERIFY(cp.ok());
+            for (std::size_t i = 0; i < cantus.size(); ++i) {
+                QVERIFY(whiteKeys.count(cp.value()[i] % 12) == 1);
+                if (i == 0) continue;
+                const int motion = (cp.value()[i] - cp.value()[i - 1]) * (cantus[i] - cantus[i - 1]);
+                contrary += motion < 0;
+                similar += motion > 0;
+            }
+        }
+        QVERIFY2(contrary > similar, qPrintable(QStringLiteral("contrary %1, similar %2").arg(contrary).arg(similar)));
         std::vector<int> cf = {60, 62, 64};
         std::vector<int> parallelFifths = {67, 69, 71};
         auto v = checkFirstSpecies(cf, parallelFifths, strict);

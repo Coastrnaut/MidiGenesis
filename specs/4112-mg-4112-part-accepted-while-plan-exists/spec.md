@@ -143,7 +143,7 @@ file: lock bars, make two edits in two drafts from the same version, merge both;
   started from: no plan conflict; the target keeps its own plan.
 - A dry run of the acceptance reports the same result and writes nothing.
 - The window stores the accepted music but cannot write the proposal's accepted record: the person is told that the
-  proposal is still listed as staged, and why (round 3, reader K).
+  record is missing, and why (round 3, reader K). The proposal is listed as accepted all the same, because the version names it (MG-2901).
 
 ## Requirements *(mandatory)*
 

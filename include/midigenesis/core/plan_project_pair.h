@@ -46,6 +46,7 @@ struct PairOptions {
     std::function<void(PairStep)> reached = {};  // tests only: called when the note, the plan, the project is in place
     std::chrono::milliseconds lockWait{10000};   // for another program that works on the same project
     PairLock* lock = nullptr;                    // the caller's; without it one is held for the call only
+    platform::SaveOptions keep = {};             // tests only: the switches of the step that gives a kept project its name
     std::function<void(const PairNews&)> say = {};  // savePlanAndProject: what it did about an earlier save, also when it then fails
 };
 

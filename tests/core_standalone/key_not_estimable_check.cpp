@@ -153,6 +153,16 @@ int checkUndefined(const char* label, Composition c, const std::string& why) {
     const AdherenceReport dr = promptAdherence(q, declared);  // held: promptItem points into it
     const AdherenceItem* dit = promptItem(dr, "key");
     CHECK(dit && dit->actual == "not run: the key " + why + "; declared D minor, not used" && !dit->satisfied);
+    // MG-1445 FR-005: in the brief's list of asks this key is unmeasured with a reason, not "not met".
+    AdherenceBrief brief;
+    brief.source = "prompt";
+    brief.prompt = q;
+    const auto listed = briefAdherenceJson(brief, c);
+    CHECK(listed.ok());
+    const Json& asks = listed.value()["asks"];
+    CHECK(asks["items"].size() == 1 && asks["met"].asInt() == 0 && asks["not_met"].asInt() == 0 && asks["unmeasured"].asInt() == 1);
+    const Json& ask = asks["items"].asArray()[0];
+    CHECK(ask["ask"].asString() == "key" && ask["status"].asString() == "unmeasured" && !ask["reason"].asString().empty());
 
     // adherence instrument: realised and shipped "cannot be estimated" with null confidence; key verdict did not run.
     const auto plan = instrumentPlanFromMgl(kPlan);

@@ -468,7 +468,7 @@ std::string projectKey(const std::string& projectId) { return sha256Hex(projectI
 std::string limitLockName(const fs::path& folder) {
     std::error_code ec;
     fs::path full = fs::absolute(folder, ec).lexically_normal();
-    // Short names (C:/Users/RUNNER~1) written in full and links followed, as far as the folder exists: two studios that name one
+    // Short names (D:/LONGNA~1) written in full and links followed, as far as the folder exists: two studios that name one
     // song folder differently still share one cost limit lock (short-paths audit).
     std::error_code real;
     if (const fs::path onDisk = fs::weakly_canonical(full, real); !real && !onDisk.empty()) full = onDisk.lexically_normal();

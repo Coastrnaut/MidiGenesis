@@ -35,6 +35,7 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -448,6 +449,12 @@ void TestMg4103ComposerKeepsEach::cancelKeepsStored() {
     for (const auto& [id, rev] : early) QCOMPARE(QString::fromStdString(stored(*after)[id]), QString::fromStdString(rev));
     const QString before = doc.revisionToken();
     const std::string pick = early.begin()->first;
+    // MG-2900: a change stored during the run and rejected afterwards is known to Candidate decisions, with its own record.
+    QVERIFY(early.size() >= 2);
+    const auto& [refusedId, refusedVersion] = *early.rbegin();
+    QVERIFY2(svc.rejectRow(rowOf(svc, refusedId)), qPrintable(svc.statusText()));
+    const auto known = orch::candidateDisposition(*doc.workspaceService(), ws::RevisionId::parse(refusedVersion).value());
+    QVERIFY(known.ok() && known->rejected && known->history.size() == 1 && known->history[0].event.str().rfind("evt_", 0) == 0);
     QVERIFY2(svc.approveRow(rowOf(svc, pick)), qPrintable(svc.statusText()));
     QVERIFY(doc.revisionToken() != before);
     const auto decided = record(doc);

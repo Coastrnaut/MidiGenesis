@@ -8,12 +8,14 @@
 //     action with its reason, nothing is resent, and the offline engine works only when the person chooses it;
 //   - reasonShown (AC-3): with no model connected, and with a local provider chosen without a model id, the action window
 //     says why no model can be used, and with none connected how to connect one;
+//   - detectedIsNotChosen (FR-004a): a local model that was found and not taken is not used;
 //   - localOnly (AC-4): local-only network mode, and every adapter built is the local one on the loopback stand-in.
 // Every provider here is a MOCK, labelled as such; no network, no spend.
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
@@ -257,6 +259,7 @@ private slots:
     void noPaidRoute();
     void reasonShown();
     void localOnly();
+    void detectedIsNotChosen();
 };
 
 void TestMg4165LocalContextActions::probeLocalBinding() {
@@ -416,6 +419,28 @@ void TestMg4165LocalContextActions::localOnly() {
     }
     QCOMPARE(r.claude->calls.load(), 0);
     qInfo("mg4165 ac04: local-only mode; %d adapters built, all local on %s; 0 other requests", int(r.built.size()), qPrintable(loopback));
+}
+
+// MG-4165 FR-004a: the look finds a running local model and the person doesn't take it: the actions have no model, and no
+// provider is built for the one that was found.
+void TestMg4165LocalContextActions::detectedIsNotChosen() {
+    Rig r;
+    r.open(false);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(r.w->studioShell()->connectAi());
+    auto* offer = waitForChild<LocalModelOfferDialog>(r.w.get());
+    QVERIFY2(offer, "the running local model was not found");
+    QPointer<LocalModelOfferDialog> open = offer;
+    offer->cancelButton()->click();
+    QTRY_VERIFY(!open || !open->isVisible());
+    QVERIFY(!r.acts->providerAvailable());
+    ContextActionDialog* dlg = r.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    const QString item = dlg->routeBox()->itemText(1);
+    QVERIFY2(item.contains(QStringLiteral("none: ")) && !item.contains(QStringLiteral("test/mock-local-27b")), qPrintable(item));
+    dlg->close();
+    QCOMPARE(r.local->calls.load(), 0);
+    QCOMPARE(r.builtOf(ai::ProviderKind::LocalCompatible), std::size_t(0));
 }
 
 MG_QTEST_MAIN(test_mg4165_local_context_actions, TestMg4165LocalContextActions)

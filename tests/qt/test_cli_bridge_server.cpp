@@ -5,10 +5,14 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QProcess>
+#include <QScopeGuard>
+#include <QSemaphore>
+#include <QThread>
 #include <QUuid>
 #include <QtTest>
 #include <functional>
 #include <map>
+#include <memory>
 
 #include "bridge_server.h"
 #include "midigenesis/ai/toolloop.h"
@@ -177,6 +181,64 @@ private slots:
         dead.broken = true;
         McpBridgeServer s2(dead);
         QVERIFY(!s2.start());  // no list, no serving
+    }
+    // FR-006 over the real pipe: a host that stays silent, sends something that is no JSON, or never ends its line gives no answer; the
+    // link is then closed and the request is not sent again. The host answers from a thread of its own; "answers" shows that the set-up
+    // works. The wait is short here; the program's own wait is 120 seconds.
+    void silentAndMalformedPipesEndTheLink() {
+        QCOMPARE(kBridgeCallWaitMs, 120000);
+        for (const QString& mode : {QStringLiteral("answers"), QStringLiteral("silent"), QStringLiteral("malformed"), QStringLiteral("endless")}) {
+            const QString name = "mgcell-test-" + QUuid::createUuid().toString(QUuid::Id128).left(16);
+            QSemaphore listening;
+            bool ok = false;
+            int requests = 0;
+            std::unique_ptr<QThread> host(QThread::create([&] {
+                QLocalServer server;
+                ok = server.listen(name);
+                listening.release();
+                if (!ok || !server.waitForNewConnection(20000)) return;
+                std::unique_ptr<QLocalSocket> peer(server.nextPendingConnection());
+                QByteArray in;
+                QElapsedTimer t;
+                t.start();
+                while (!in.contains('\n') && t.elapsed() < 20000) {
+                    peer->waitForReadyRead(100);
+                    in += peer->readAll();
+                }
+                if (mode == "answers") peer->write("{\"ok\":true}\n");
+                if (mode == "malformed") peer->write("no json here\n");
+                if (mode == "endless") peer->write(QByteArray(static_cast<qsizetype>(kBridgeLineBound) + 2, 'x'));
+                while (peer->state() == QLocalSocket::ConnectedState && t.elapsed() < 30000) {
+                    if (peer->bytesToWrite() > 0) peer->waitForBytesWritten(50);
+                    peer->waitForReadyRead(50);
+                    in += peer->readAll();
+                }
+                requests = static_cast<int>(in.count('\n'));
+            }));
+            host->start();
+            const auto stop = qScopeGuard([&] { host->wait(); });
+            QVERIFY(listening.tryAcquire(1, 20000));
+            {
+                auto link = connectLocalPipe(name.toStdString(), mode == "silent" ? 300 : 15000);
+                QVERIFY(link);
+                Json ask = Json::object();
+                ask["op"] = "list";
+                QElapsedTimer t;
+                t.start();
+                const auto answer = link->request(ask);
+                if (mode == "answers") {
+                    QVERIFY(answer && (*answer)["ok"].asBool(false));
+                } else {
+                    QVERIFY2(!answer, qPrintable(mode));
+                    if (mode == "silent") QVERIFY(t.elapsed() >= 300);
+                    else QVERIFY2(t.elapsed() < 15000, qPrintable(mode));  // refused for what came, not for the time
+                    QVERIFY(!link->request(ask));                          // ended: not sent again
+                }
+            }
+            host->wait();
+            QVERIFY(ok);
+            QCOMPARE(requests, 1);
+        }
     }
     // End to end: the bridge as a child process over a real local pipe.
     void processBridgeOverLocalPipe() {

@@ -2179,7 +2179,7 @@ void limitLockTimeoutCase() {
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) == limitLockName(fs::path("c:/songs/claude-api")));
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) == limitLockName(fs::path("C:/Songs/x/../Claude-API")));
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) != limitLockName(fs::path("C:/Other/Claude-API")));
-    // Short names: a person with a long user name gets C:/Users/RUNNER~1/... from the temp folder, and the same song folder
+    // Short names: a person with a long user name gets D:/LONGNA~1/... from the temp folder, and the same song folder
     // in full from elsewhere. Two studios with the two spellings take one cost limit lock, or both could spend up to the limit.
     {
         const fs::path longName = d / "Songs with a long folder name";

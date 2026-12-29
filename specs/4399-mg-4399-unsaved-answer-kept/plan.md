@@ -24,7 +24,7 @@
 
 **Language/Version**: C++20, Qt 6 Widgets; src/gui, and one condition in src/orchestration/coordinator.cpp.
 **Primary Dependencies**: none new.
-**Storage**: the song folder, through `ws::saveCandidate` and the session record, as today. No new format.
+**Storage**: the song folder, through `ws::saveCandidate` and the session record; a list for the changes after the 64th is added (data-model.md).
 **Testing**: tests/gui/test_unsaved_answer_kept.cpp (mg_studio_tests, offscreen): the real window, its composer panel's buttons, a
 scripted stand-in model, a second SQLite connection that holds the song file's write lock.
 **Target Platform**: Windows, Linux, macOS.
