@@ -47,7 +47,7 @@ None: both test programs exist.
 ## Phase 7: Polish
 
 - [ ] T009 Read the diff: no golden song, fixture, stored hash or report field changes, and no user-visible text changes (FR-006)
-- [ ] T010 Build and run the tests of quickstart.md, and once with the old reading put back in `storedCompile` (SC-004: the two new tests fail). Whoever builds the branch does this
+- [ ] T010 Build and run the tests of quickstart.md: the two new tests are red on the test commit e2a8cf23ed and green at the tip (SC-004). Whoever builds the branch does this
 
 ## Dependencies
 

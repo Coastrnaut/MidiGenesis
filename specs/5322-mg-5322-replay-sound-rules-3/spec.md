@@ -116,7 +116,8 @@ is kept.
 - **SC-001**: A song with one version per sound rule replays with three `reproduced` and no `differs`.
 - **SC-002**: In a history of three rules-3 versions with one changed note, exactly one version differs and it is the right one.
 - **SC-003**: The archive check of a rules-3 song counts it as `reproduced`; with one changed note it counts one `differs`.
-- **SC-004**: With the old reading of the mark put back, the checks of SC-001, SC-002 and SC-003 fail.
+- **SC-004**: The tests that hold the checks of SC-001, SC-002 and SC-003 are red on the commit that adds them (e2a8cf23ed) and green
+  at the tip of the branch.
 
 ## Assumptions
 

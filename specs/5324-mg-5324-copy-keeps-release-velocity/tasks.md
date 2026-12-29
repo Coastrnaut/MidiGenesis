@@ -49,7 +49,7 @@ None: both test programs exist.
 
 - [ ] T010 [P] Write `specs/3556-mg-3556-release-velocity-kept/amendments/001.md` (FR-009)
 - [ ] T011 Read the diff: no golden song, stored hash or user-visible text changes (FR-008)
-- [ ] T012 Build and run the tests of quickstart.md, and once with `n.releaseVelocity` left out of `pasteEdit` (SC-004: T002, T003's other song and T004 fail). Whoever builds the branch does this
+- [ ] T012 Build and run the tests of quickstart.md: the tests of T002 and T004 are red on the test commit ba602ff559 and green at the tip (SC-004). Whoever builds the branch does this
 
 ## Dependencies
 

@@ -16,6 +16,6 @@
 | FR-008 | no writer, fixture or golden song in the diff | core (eight stored values); read in the diff | holds by reading |
 | FR-009 | specs/3556-mg-3556-release-velocity-kept/amendments/001.md | read | done |
 
-Expected on the test commit (ba602ff559): both tests fail at the first duplicate. SC-004 needs a run by whoever builds.
+Expected on the test commit (ba602ff559): both tests fail at the first duplicate. SC-004 is read from the logs of these two commits.
 
 Open: every box, for a reader or a log (T012 first), and an outside converge. Gaps found: none, so no task was added.

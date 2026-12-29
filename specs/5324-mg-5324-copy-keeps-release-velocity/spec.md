@@ -32,8 +32,8 @@ clarification is corrected in this feature.
 - Q: What does copied content without the value give, for example from a caller that does not know it? → A: Notes without a
   release velocity. This is the usual end, not an error.
 - Q: Is the value shown or told to the person? → A: No, as in MG-3556. No text changes.
-- Q: What happens with a value outside 1 to 127 in an edit that adds notes? → A: The whole edit is refused with the existing
-  code `pianoroll.create_out_of_range`, like a wrong velocity, and the song is unchanged.
+- Q: What happens with a value outside 1 to 127, and not none, in an edit that adds notes? → A: The whole edit is refused with the
+  existing code `pianoroll.create_out_of_range`, like a wrong velocity, and the song is unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -123,7 +123,8 @@ A person opened a file whose notes have release velocities, and copies, pastes o
   after a section duplicate, every new note has exactly the value of its original (20, 110 and none in the test).
 - **SC-002**: The exported file of each of these songs ends the new notes with 20, 110 and 64.
 - **SC-003**: Each undo gives back the same stored bytes.
-- **SC-004**: With the old copying put back, the checks of SC-001 fail for duplicate, paste, cut and other song.
+- **SC-004**: The tests that hold the checks of SC-001 are red on the commit that adds them (ba602ff559) and green at the tip of the
+  branch. Section duplicate was right before and is no reason for the red.
 
 ## Assumptions
 

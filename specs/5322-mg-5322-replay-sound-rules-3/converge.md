@@ -11,6 +11,6 @@
 | FR-005 | src/cli/studio/studio_reproduce.cpp | the first test (`studio reproduce` of the rules-3 version) | written, not run |
 | FR-006 | no writer, fixture, golden song or report field in the diff | read in the diff | holds by reading |
 
-Expected on the test commit (before 67e6aaa228): both new tests fail. SC-004 needs a run by whoever builds.
+Expected on the test commit (before 67e6aaa228): both new tests fail. SC-004 is read from the logs of these two commits.
 
 Open: every box, for a reader or a log (T010 first), and an outside converge. Gaps found: none, so no task was added.
