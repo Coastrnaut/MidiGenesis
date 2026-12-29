@@ -62,3 +62,4 @@ is built. The author leaves every box open.
 ## Notes
 
 - An item that isn't met is answered in the spec or the plan first and judged again.
+- Source S1 of the ticks, set by hand: the outside reader's report of 2026-12-28 on 2cbffcdf18, closeout/converge-5309-code.md, question 4.

@@ -33,3 +33,4 @@
 
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
 - 2026-12-28: read by the author against the spec; no failing item found. The boxes stay open until the outside reader has judged them.
+- Source S1 of the ticks, set by hand: the outside reader's report of 2026-12-28 on 2cbffcdf18, closeout/converge-5309-code.md, question 4.
