@@ -406,6 +406,9 @@ void failedSaves() {
         check(!r.ok() && r.error().message.find("song.mgl' is new and couldn't be put back") != std::string::npos &&
                   r.error().message.find("song.mgproj' is as before") != std::string::npos,
               "the message says which is new: " + (r.ok() ? std::string("saved") : r.error().message));
+        check(!r.ok() && r.error().message.find("couldn't be put back (the earlier plan is in '") != std::string::npos &&
+                  r.error().message.find("song.mgl.bak'), ") != std::string::npos,
+              "the message says where the earlier plan is: " + (r.ok() ? std::string("saved") : r.error().message));
         check(p.noteLeft(), "the note stays");
         check(read(bak(p.plan)) == kOldPlan, "the copy stays, the only place of the old plan: '" + read(bak(p.plan)) + "'");
         fs::remove_all(p.project);

@@ -83,7 +83,8 @@ A person takes the copy as the new start (`mgl patch song.mgl.bak ...`) and writ
 - `song.mgl.bak` is a folder, is read-only or can't be read: the command refuses before it changes anything (exit 3), because it couldn't put the copy back.
 - The second change in place replaces the copy: it then holds the result of the first one, no longer the hand-written plan. The project's copy works the same way.
   The command that finishes a stopped save is such a second change, too, when it then saves its own.
-- A stop after the copy is made and before the plan is replaced leaves the present plan as its own copy; the older copy is gone. The project's copy has the same limit.
+- A stop after the copy is made and before the plan is replaced, or while a failed save puts the files back, leaves the present plan as its own copy; the older copy is gone.
+  The project's copy has the same limit.
 - The change leaves the plan's text as it was (a plan in the standard form, and a change that only the project shows): no new copy, the older one stays.
 - The plan is written as JSON (`--out-plan song.json`): its copy is `song.json.bak`.
 
@@ -96,7 +97,7 @@ A person takes the copy as the new start (`mgl patch song.mgl.bak ...`) and writ
 - **FR-002**: When the replaced plan is the one the command read, a note MUST name its copy, in the words and beside the note for the project. The sentence "no copy of its earlier
   content is kept" MUST go.
 - **FR-003**: When the plan and the project are as before after a failure, both copies MUST be as before, too: the older one back in place, a new one removed. When a copy can't be
-  put back, the message MUST say so. When the plan itself can't be put back, its copy MUST stay: it is the only place of the earlier plan.
+  put back, the message MUST say so. When the plan itself can't be put back, its copy MUST stay, and the message MUST name it: it is the only place of the earlier plan.
 - **FR-004**: When an older copy can't be read or replaced, the command MUST refuse before it changes any file, exit 3.
 - **FR-005**: A copy's name MUST count as a file that the command writes: it MUST be refused, exit 2, when it is the plan, the project or the patch file that the command reads, or the
   other output.

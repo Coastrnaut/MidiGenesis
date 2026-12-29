@@ -340,8 +340,9 @@ Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options)
             dropNote(f.project);
             return failed(f.project, project.error(), kept + kAsBefore);
         }
-        // The plan's backup stays: it is the only place of the earlier plan.
-        return failed(f.project, project.error(), "; " + quoted(f.plan) + " is new and couldn't be put back, " + quoted(f.project) +
+        // The plan's backup stays: it is the only place of the earlier plan, and the next save replaces it.
+        return failed(f.project, project.error(), "; " + quoted(f.plan) + " is new and couldn't be put back" +
+                                                      (copies ? " (the earlier plan is in " + quoted(backupOf(f.plan)) + ")" : std::string()) + ", " + quoted(f.project) +
                                                       " is as before; the next 'mgl patch' or 'mgl fill' with these two files finishes the save");
     }
     if (options.planCopied) *options.planCopied = copies;
