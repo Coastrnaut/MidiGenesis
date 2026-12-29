@@ -1588,6 +1588,33 @@ private slots:
         QCOMPARE(waysOf(api, s, "api-call-1"), std::vector<std::string>{"dropped"});
         QCOMPARE(q->calls(), 0);
     }
+
+    // Reader's small point 14 (FR-011, N10): in a read-only window "Delete the reply..." is not offered, so no file is removed there,
+    // also not one another window has taken.
+    void readOnlyNoDelete() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        const auto replies = recordDir(api, s) / "replies";
+        const auto files = namesIn(replies);
+        s.store.setReadOnly(true);
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY(panel->answerBox()->hasAnswer());
+        auto* del = panel->answerBox()->findChild<QPushButton*>(QStringLiteral("aiVerbReplyDelete"));
+        QVERIFY(del);
+        if (!del->isHidden() && del->isEnabled()) {
+            panel->setReplyQuestionRunner([](const QString&) { return true; });
+            del->click();
+        }
+        QVERIFY(del->isHidden() || !del->isEnabled());
+        QCOMPARE(namesIn(replies), files);
+        s.store.setReadOnly(false);
+        QCOMPARE(q->calls(), 0);
+    }
 };
 
 MG_QTEST_MAIN(test_mg5284_answers_offered_again, TestMg5284AnswersOfferedAgain)
