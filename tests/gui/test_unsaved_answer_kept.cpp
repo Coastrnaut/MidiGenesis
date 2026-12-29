@@ -602,6 +602,7 @@ void TestUnsavedAnswerKept::decidedPlanIsNotUnsaved() {
     const int sent = model->sent;
     QVERIFY(st.session().rejectRow(row));
     QTRY_VERIFY_WITH_TIMEOUT(model->sent.load() > sent && st.session().isRunning(), 60000);
+    st.session().dropUnstoredAnswer();  // MG-5293: the words that made no plan have a question of their own
     Answers none({});
     QVERIFY(st.window->close());
     QCOMPARE(none.texts, QStringList());
