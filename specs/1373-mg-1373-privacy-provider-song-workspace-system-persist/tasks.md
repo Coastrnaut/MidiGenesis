@@ -84,7 +84,8 @@ Rule 2c also applies (tests/privacy_provider.cmake changes): `ctest --preset age
 
 Red on main for T019-T023: factory_reply_recovery_check uses names that main does not have, so main fails to compile it, which proves nothing.
 The fault on old code is shown by cli.factory_from_cell (T024) and cli.factory_rerun_stored (T025, T027), which run the real program, and by
-nothing else: T021-T023 have no run on old code that shows their fault.
+nothing else: T021-T023 have no run on old code that shows their fault. test_factory_panel (T026) does not compile on main either, and nothing
+else shows that fault: on old code the page reruns a held song with a kept answer without its own question.
 
 ## Dependencies & Execution Order
 
