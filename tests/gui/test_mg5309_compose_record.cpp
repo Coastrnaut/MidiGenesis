@@ -17,6 +17,7 @@
 #include <QStatusBar>
 #include <QThread>
 #include <QTimer>
+#include <QtEndian>
 #include <QtTest>
 
 #include <algorithm>
@@ -181,14 +182,15 @@ void damage(const Record& r, const QString& how) {
         put(r.sign(), "begun\n");
         return put(r.file(), "");
     }
-    r.leave("studio 2026-12-27 11:00:00.000Z 0123456789ac", 1, true);
+    const bool later = how == "a damaged later page of requests";  // the first requests can be read, the last ones can't
+    r.leave("studio 2026-12-27 11:00:00.000Z 0123456789ac", later ? 60 : 1, true);
     if (QTest::currentTestFailed()) return;
     if (how == "no version") return sql(r.file(), {"PRAGMA user_version = 0"});
     if (how == "newer") return sql(r.file(), {"PRAGMA user_version = 999"});
     if (how == "a damaged row")  // a time that is no time; the row belongs to the period of this function
         return sql(r.file(), {"UPDATE provider_attempts SET created_at = 'xxxxxxxxxxxxxxxxxxxxxxxx' WHERE session_budget_id = "
                               "(SELECT id FROM provider_budgets WHERE session_label LIKE '%0123456789ac')"});
-    QCOMPARE(how, QString("a damaged page of requests"));
+    QVERIFY(later || how == "a damaged page of requests");
     qint64 page = 0, size = 0;
     {
         auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg_5309_page"));
@@ -202,6 +204,12 @@ void damage(const Record& r, const QString& how) {
     QVERIFY(page > 1 && size > 0);
     QFile f(r.file());
     QVERIFY(f.open(QIODevice::ReadWrite) && f.seek((page - 1) * size));
+    if (later) {  // the root holds the numbers of the pages with rows; the last one is in its bytes 8 to 11
+        const QByteArray head = f.read(12);
+        QCOMPARE(int(head[0]), 5);
+        page = qFromBigEndian<quint32>(head.constData() + 8);
+        QVERIFY(page > 1 && f.seek((page - 1) * size));
+    }
     QCOMPARE(f.write(QByteArray(size, '\xff')), size);
 }
 
@@ -861,7 +869,7 @@ private slots:
 
     void damagedRecordSendsNothing_data() {
         QTest::addColumn<QString>("how");
-        for (const char* how : {"not a database", "another program", "no tables with the sign", "no version", "a damaged page of requests", "a damaged row"})
+        for (const char* how : {"not a database", "another program", "no tables with the sign", "no version", "a damaged page of requests", "a damaged later page of requests", "a damaged row"})
             QTest::newRow(how) << how;
     }
     void damagedRecordSendsNothing() {
