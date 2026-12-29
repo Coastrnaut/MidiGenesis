@@ -545,7 +545,7 @@ void TestUnstoredPaidAnswer::resumeAsks() {
     Presser discard(QStringLiteral("Discard the answer"));
     s.run()->setLoopDecisionPrompter({});
     QVERIFY(!s.run()->resumeRun(s.mock));
-    SAYS(s.run()->statusText(), QStringLiteral("Not resumed: the song holds no answer to 1 turn(s) that were sent; decide each one first."));
+    SAYS(s.run()->statusText(), QStringLiteral("Not resumed: the song holds no answer to 1 turn that was sent; decide it first."));
     SHOWS(s.session(), kReadable);  // nothing began
     s.run()->setLoopDecisionPrompter([](const auto&) { return ComposerSessionService::LoopChoice::Retry; });
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));

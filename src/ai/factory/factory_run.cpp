@@ -799,14 +799,16 @@ HeadroomRefusal usageHeadroom(const UsageReading& r, const UsageEstimate& e, con
     if (!r.fiveHourReported || !e.fiveHour) return {};
     const double figure = r.fiveHourPercent, estimate = *e.fiveHour, limit = arm.pauseLimit;
     // "about": after the division by the songs going and with whole percents one song may use more (not an upper limit)
-    const std::string one = (e.from == "arm" ? "about " + points(estimate) + " points for one song (the planned use of one song)"
-                                             : "about " + points(estimate) + " points for one song (the largest share of one song so far; other "
-                                                                             "programs on this login may be in it)");
+    const std::string number = points(estimate);
+    const bool single = number == "1";
+    const std::string about = "about " + number + (single ? " point" : " points");
+    const std::string one = about + (e.from == "arm" ? " for one song (the planned use of one song)"
+                                                     : " for one song (the largest share of one song so far; other programs on this login may be in it)");
     const std::string cell = "; cell " + std::to_string(nextCell) + " was not started; this song was not sent";
     if (estimate >= limit)  // no reset can make room: paused at once, also with --wait-for-reset
         return {"paused", "factory.usage_headroom_five_hour",
-                "five-hour usage " + points(figure) + "%: one song may need the whole limit " + points(limit) + "% (about " + points(estimate) +
-                    " points were used while one song ran, perhaps partly by other programs); a reset does not help; make a new plan in a "
+                "five-hour usage " + points(figure) + "%: one song may need the whole limit " + points(limit) + "% (" + about +
+                    (single ? " was" : " were") + " used while one song ran, perhaps partly by other programs); a reset does not help; make a new plan in a "
                     "new folder to go on" + cell,
                 false, true};
     const int others = std::max(0, going);

@@ -239,8 +239,10 @@ void AiNewSongWindow::offerNewSongAnswers() {
                              .arg(dir));
     }
     if (const auto unread = t->newSongAnswersUnread(); unread.count > 0)
-        said << tr("%1 earlier answers from the Claude API can't be offered here, because their record of requests is missing or damaged. "
-                   "They are in %2. Nothing was sent.").arg(static_cast<int>(unread.count)).arg(native(unread.folder));
+        said << (unread.count == 1 ? tr("An earlier answer from the Claude API can't be offered here, because its record of requests is missing or damaged. "
+                                        "It is in %1. Nothing was sent.").arg(native(unread.folder))
+                                   : tr("%1 earlier answers from the Claude API can't be offered here, because their record of requests is missing or damaged. "
+                                        "They are in %2. Nothing was sent.").arg(static_cast<int>(unread.count)).arg(native(unread.folder)));
     if (!said.isEmpty()) status_->setText(status_->text() + QLatin1Char(' ') + said.join(QLatin1Char(' ')));
 }
 

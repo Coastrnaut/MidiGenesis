@@ -132,6 +132,8 @@ Neither consent words nor words before a Send. Two speak about privacy and wait 
   can show, copy, save or delete it. Nothing was changed." (builder's default, for the reader)
 - New song window, answers whose record is missing or damaged (%1 how many, %2 the folder): "%1 earlier answers from the Claude API
   can't be offered here, because their record of requests is missing or damaged. They are in %2. Nothing was sent."
+  For one answer: "An earlier answer from the Claude API can't be offered here, because its record of requests is missing or damaged. It
+  is in %1. Nothing was sent."
   (the reader's wording, window reading; **privacy**: it says where text stays)
 - New song window, an answer file that can't be opened (MG-5231's words): "An answer of an earlier Claude API request can't be read
   (%1: %2). Nothing was sent."

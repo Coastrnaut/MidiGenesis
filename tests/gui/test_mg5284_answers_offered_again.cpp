@@ -951,8 +951,8 @@ private slots:
         MainWindow w(windowOptions(d));
         AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
         QVERIFY(!win.panel()->answerBox()->hasAnswer());
-        QVERIFY2(win.statusText().contains(QStringLiteral("1 earlier answers from the Claude API can't be offered here, because their record of requests is "
-                                                          "missing or damaged. They are in ")),
+        QVERIFY2(win.statusText().contains(QStringLiteral("An earlier answer from the Claude API can't be offered here, because its record of requests is "
+                                                          "missing or damaged. It is in ")),
                  qPrintable(win.statusText()));
         QCOMPARE(studio.p->calls(), 0);
         win.reject();

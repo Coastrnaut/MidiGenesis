@@ -755,7 +755,9 @@ private slots:
 
         // A second one is refused before anything starts, so it can't take the place of the first.
         QCOMPARE(s.compose("Second song"), -1);
-        QVERIFY2(s.status().contains("Not composed") && s.status().contains("recording"), qPrintable(s.status()));
+        QVERIFY2(s.status().contains(running ? "Not composed: a composed song waits already, and a recording is running. Stop the recording first, then keep or discard it."
+                                             : "Not composed: a composed song waits already, and a recording waits for your decision. Keep or discard the recording first."),
+                 qPrintable(s.status()));
         QCOMPARE(s.w->keptSongJob(), std::optional<int>(job));
 
         // The button asks about the recording.

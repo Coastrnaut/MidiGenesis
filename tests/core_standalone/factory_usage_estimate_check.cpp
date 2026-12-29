@@ -181,6 +181,10 @@ MG_TEST_MAIN(factory_usage_estimate_check) {
         r.fiveHourPercent = 93;
         check(usageHeadroom(r, planned, limit, 0, 3).message.find("about 4 points for one song (the planned use of one song) would reach or pass") != std::string::npos,
               "the arm's figure: about E points (the planned use of one song)");
+        planned.fiveHour = 1;
+        r.fiveHourPercent = 94;
+        const std::string single = usageHeadroom(r, planned, limit, 0, 3).message;
+        check(single.find("+ about 1 point for one song (the planned use of one song) would reach or pass") != std::string::npos, "one point is one point: " + single);
         check(usageHeadroom(r, UsageEstimate{}, limit, 5, 3).code.empty(), "no estimate: no headroom refusal (the figure check of today)");
     }
     std::error_code ec;

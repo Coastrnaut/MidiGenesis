@@ -249,8 +249,8 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 - **Put an answer aside.** **Cancel result**, or **Put aside** in the answer area, puts a stored answer aside without asking:
   it isn't offered again, and the panel says which file still holds it. A new **Send**, closing the window or closing the
   studio doesn't put it aside; it is offered again next time.
-- **A new song you didn't save.** The next **New song with AI** window offers its answer, says how many there are and names
-  their folder. Once you store the song, that song's AI panel offers its other unused answers instead.
+- **A new song you didn't save.** When the Claude API is the chosen AI, the next **New song with AI** window offers its answer, says how
+  many there are and names their folder. Once you store the song, that song's AI panel offers its other unused answers instead.
 - **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
   when it has stopped. Or keep the window open, and the request goes on.
 - **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at

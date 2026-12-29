@@ -30,7 +30,7 @@ English texts for the owner's yes. The list with the texts of today beside them 
 | W7 | Session tab, and inside the sentence of Compose with AI about a generation that didn't start; Go back at the question before a session | Nothing was sent. The earlier answer is kept in the Session tab. |
 | W8 | the box's question, for a model that costs nothing | This answer is only in this window. If you go on, it is lost. |
 | W9 | title of the dialog that asks about a turn without an answer in the song (today "Answer lost") | Answer not in the song |
-| W10 | a resume that can't ask about such turns | Not resumed: the song holds no answer to %n turn(s) that were sent; decide each one first. |
+| W10 | a resume that can't ask about such turns | Not resumed: the song holds no answer to %1 turns that were sent; decide each one first. For one: Not resumed: the song holds no answer to 1 turn that was sent; decide it first. |
 | P1 | user guide (privacy words) | see the list |
 
 W1, W1c and W2 stand where today's sentence stands. The state of the run follows as today; "<role> was done offline." comes before it only when

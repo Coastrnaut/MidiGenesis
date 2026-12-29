@@ -2826,7 +2826,8 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                                "stay in the song and are not asked for again. Retry the save (Edit > Retry save, or the save status), then resume. "
                                "Nothing was sent."));
     if (!info.decisions.empty() && !loopPrompter_)
-        return refuse(tr("Not resumed: the song holds no answer to %n turn(s) that were sent; decide each one first.", "", int(info.decisions.size())));
+        return refuse(info.decisions.size() == 1 ? tr("Not resumed: the song holds no answer to 1 turn that was sent; decide it first.")
+                                                 : tr("Not resumed: the song holds no answer to %1 turns that were sent; decide each one first.").arg(info.decisions.size()));
     if (resume_ && resume_->params.useProvider)  // MG-4338: before the person decides about the turns
         if (const auto no = ai::privateRefusal(doc_->privateMarksSource()())) return refuse(q(no->message));
     if (resume_->params.useProvider && !mayDropAnswer()) return false;  // MG-5292: the first question, after the refusals that ask nothing

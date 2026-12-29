@@ -2109,8 +2109,8 @@ QString MainWindow::recordingText() const {
 QString MainWindow::composeRefusal() const {
     const QString recording = recordingText();
     if (recording.isEmpty() || (!keptSong_ && composing_.empty())) return {};
-    return keptSong_ ? tr("Not composed: a composed song waits already, and %1. Keep or discard the recording first.").arg(recording)
-                     : tr("Not composed: another song is being composed, and %1. Keep or discard the recording first.").arg(recording);
+    return (keptSong_ ? tr("Not composed: a composed song waits already, and %1.") : tr("Not composed: another song is being composed, and %1.")).arg(recording) +
+           QLatin1Char(' ') + (recorder_->recording() ? tr("Stop the recording first, then keep or discard it.") : tr("Keep or discard the recording first."));
 }
 
 QString MainWindow::keepBeside(const ComposedSong& made) {
