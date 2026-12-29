@@ -276,9 +276,9 @@ Status validateKeyTerms(std::string_view text, std::string_view what) {
 
 Status ownKeyStored(const RingKey& entry, const KeyVault& vault) {
     if (entry.mark.empty() || vault.holdsMarked(entry.label, entry.mark) != std::optional<bool>(false)) return okStatus();
-    return bad("keyring.other_key", "the key stored under \"" + entry.label + "\" on this computer is not the key that this ring added as \"" + entry.label +
-                                        "\"; another key ring or program stored it, so it is not used and nothing was sent. Add your key again under a new label, "
-                                        "then remove \"" + entry.label + "\" from this ring; the other key is kept");
+    return bad("keyring.other_key", "The key stored under \"" + entry.label + "\" on this computer isn't the one this ring added. Another key ring or program stored it, "
+                                        "so it wasn't used and nothing was sent. Add your key again under a new label, then remove \"" + entry.label +
+                                        "\" from this ring. The other key is kept.");
 }
 
 Status setKeyTerms(KeyRingLedger& l, std::string_view label, std::string_view version, std::string_view source, std::string recordedAt) {

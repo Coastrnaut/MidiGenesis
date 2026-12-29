@@ -402,7 +402,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     // The key under k7 is replaced by another ring's: the table says so, and removing the entry keeps that key.
     vault->place("k7", "sk-ant-api03-FAKE-pretend-key-k7-000000");
     panel.refresh();
-    QVERIFY(t->item(rowOf(t, "k7"), 5)->text().contains("another key is stored"));
+    QVERIFY(t->item(rowOf(t, "k7"), 5)->text().contains("another program's key is stored under this label"));
     t->selectRow(rowOf(t, "k7"));
     panel.removeSelected();
     QVERIFY2(panel.statusText().contains("was kept"), qPrintable(panel.statusText()));

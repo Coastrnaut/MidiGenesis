@@ -146,7 +146,7 @@ void KeysPanel::refresh() {
             if (!there.ok()) state += tr(", the key store could not say whether its key is stored");
             else if (k.removed && there.value() && !shared) state += tr(", key still stored");
             else if (!k.removed && !vault_->has(k.label)) state += tr(", credential missing");
-            else if (!k.removed && !k.mark.empty() && vault_->holdsMarked(k.label, k.mark) == std::optional<bool>(false)) state += tr(", another key is stored");
+            else if (!k.removed && !k.mark.empty() && vault_->holdsMarked(k.label, k.mark) == std::optional<bool>(false)) state += tr(", another program's key is stored under this label");
         }
         const QStringList cells{QString::fromStdString(k.label), active ? tr("active") : QString(), usd(k.spentMicros),
                                 usd(std::max<std::int64_t>(0, k.remainingMicros())), usd(k.capMicros), state};

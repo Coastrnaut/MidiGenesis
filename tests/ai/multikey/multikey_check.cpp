@@ -740,7 +740,7 @@ int ownKey(const fs::path& dir) {
         const auto r = p.send(request(worst));
         CHECK(!r.ok && r.failure.code == "keyring.other_key" && r.failure.kind == ai::FailureKind::PolicyRefused && d.calls == 0);
         CHECK(r.failure.message.find("stored under \"" + label + "\"") != std::string::npos);
-        CHECK(r.failure.message.find("this ring added as \"" + label + "\"") != std::string::npos);
+        CHECK(r.failure.message.find("isn't the one this ring added.") != std::string::npos);
         CHECK(r.failure.message.find("sk-ant") == std::string::npos);
         const auto s = rig.session->snapshot();
         CHECK(s.active == "k1" && s.combinedReservedMicros() == 0 && s.rollovers.empty() && rig.journalCount() == 0 && rig.notices.empty());
