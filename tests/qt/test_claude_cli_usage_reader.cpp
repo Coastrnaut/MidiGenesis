@@ -1469,7 +1469,7 @@ private slots:
             auto r = l->route->readUsage();
             QVERIFY2(!r.ok() && r.error().code == kUsageStateUnreadableCode, c.name);
             const QString m = QString::fromStdString(r.error().message);
-            QVERIFY2(m.contains(QFileInfo(path).fileName()) && m.contains("only you may clear") && m.contains("extra usage") && m.contains("remove the file") && m.contains("nothing is sent"), qPrintable(m));
+            QVERIFY2(m.contains(QFileInfo(path).fileName()) && m.contains("It may hold a stop") && m.contains("extra usage") && m.contains("remove the file") && m.contains("Nothing is sent"), qPrintable(m));
             QCOMPARE(countLines(share.filePath("starts.txt")), 0);
             auto cleared = l->route->clearSuspectedStop();
             QVERIFY2(!cleared.ok() && cleared.error().code == kUsageStateUnreadableCode, c.name);
@@ -2276,7 +2276,7 @@ private slots:
             const auto sent = r.route->send(r.prepare(), typedAt(r));
             QVERIFY(!sent.started);
             QCOMPARE(QString::fromStdString(sent.decision.code), QString("cli.usage.weekly_stop"));
-            QVERIFY2(QString::fromStdString(sent.decision.message).contains("reset at"), sent.decision.message.c_str());
+            QVERIFY2(QString::fromStdString(sent.decision.message).contains("It is reset at"), sent.decision.message.c_str());
             QCOMPARE(r.starts().size(), 0);
             const auto stored = recordIn(ownIn(root), r.t);
             QVERIFY(stored.has_value());

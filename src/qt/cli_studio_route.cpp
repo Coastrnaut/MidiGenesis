@@ -1574,11 +1574,9 @@ SharedRead readSharedKnown(const QString& path, const std::string& key, std::int
     return r;
 }
 std::string unreadableStateText(const QString& path, const std::string& why) {
-    return "the usage state file " + path.toStdString() + " cannot be read as this login's usage state (" + why +
-           "), so no usage read was started and nothing is sent; the program never changes the file. It may hold a stop that only you may "
-           "clear, or a hold because of extra usage, and both go with the file. So look at your usage page at Claude before you remove it: "
-           "if extra usage is off or unused, remove the file, and the next step reads the usage once before anything is sent. While the file "
-           "cannot be read, `midigenesis_ws factory usage --clear-suspected` does not work";
+    return "The usage record " + path.toStdString() + " can't be read (" + why +
+           "). Nothing is sent, and the program does not change the file. It may hold a stop. Before you remove it, look at your usage page at Claude: is "
+           "extra usage off or unused? Then remove the file. The usage is read once before the next send";
 }
 // The short write lock of a share folder: released at the end of the scope; only a dead holder's lock is taken over.
 class UsageStateLock {
@@ -1757,17 +1755,23 @@ ai::SharedUsage CliStudioRoute::newRecord() const {
 
 Error CliStudioRoute::lostRecord() const {
     return Error{ai::kUsageStateMissingCode,
-                 "the record of your Claude Code usage is missing (" + usageStatePath().toStdString() +
-                     "), although Claude Code was used before. A hold may have been in it. Nothing is sent until the usage was read again; figures you "
-                     "type in are not enough. Press Send in the send window to read it, or run the batch with --auto-usage. If that reading keeps "
-                     "failing, there is no way around it: put right what its message names (for example, sign in to Claude Code again) and read again"};
+                 "The record of your Claude Code usage is missing (" + usageStatePath().toStdString() +
+                     "). It may have held a stop. Nothing is sent until the usage has been read again; figures you type in are not enough. Press Send in the "
+                     "send window, or use --auto-usage. If the reading fails, fix what its message names, for example log in to Claude Code again"};
 }
 
 std::optional<Error> CliStudioRoute::takeOverOldUsage() const {
     const QString share = usageShareFolder(), from = oldUsageFolder();
-    if (share.isEmpty())
-        return Error{ai::kUsageStateUnreadableCode, "the system names no folder for your own data, so the usage holds cannot be looked up; no usage read "
-                                                    "was started and nothing is sent"};
+    if (share.isEmpty()) {
+#if defined(Q_OS_WIN)
+        const std::string system = "Windows";
+#elif defined(Q_OS_MACOS)
+        const std::string system = "macOS";
+#else
+        const std::string system = "Linux";
+#endif
+        return Error{ai::kUsageStateUnreadableCode, system + " names no folder for your data, so the usage record can't be read. Nothing is sent"};
+    }
     const bool elsewhere = !from.isEmpty() && QDir::cleanPath(from) != QDir::cleanPath(share);
     if (elsewhere)
         if (auto refused = takeOver(from, usageLoginKeyNow())) return refused;
@@ -1798,7 +1802,7 @@ std::optional<Error> CliStudioRoute::takeOver(const QString& from, const std::st
     const auto notStored = [&](const std::string& why) {
         return Error{ai::kUsageStateUnreadableCode, "Usage limits saved by an earlier MidiGenesis version could not be copied from " +
                                                         QDir(from).absolutePath().toStdString() + " to " + own.toStdString() + " (" + why +
-                                                        "). Nothing is sent."};
+                                                        "). Nothing is sent"};
     };
     if (!makeShareFolder()) return notStored("the folder cannot be made");
     if (auto refused = prepareOwnState()) return refused;
@@ -1858,7 +1862,7 @@ std::optional<Error> CliStudioRoute::recordStart() const {
     const QString own = usageStatePath();
     const auto notRecorded = [&](const std::string& why) {
         return Error{ai::kUsageStartUnwritableCode,
-                     "the record of this login's usage holds could not be kept: " + own.toStdString() + " (" + why + "), so nothing was started"};
+                     "The usage record could not be saved: " + own.toStdString() + " (" + why + "). Nothing was started"};
     };
     const UsageStateLock write(usageShareFolder());
     if (!write.held()) return notRecorded("another program is writing it, or its folder cannot be written");

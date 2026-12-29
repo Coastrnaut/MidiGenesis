@@ -375,7 +375,7 @@ public:
         const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(waitMs);
         while (!lock_->acquire(false)) {
             if (lock_->createFailed())
-                return Status::fail("factory.record_busy", "this record could not be reserved for writing; this entry was not added");
+                return Status::fail("factory.record_busy", "This record could not be locked for writing. The entry was not added.");
             if (std::chrono::steady_clock::now() >= until)
                 return Status::fail("factory.record_busy", "another program is writing this record; this entry was not added, try again in a moment");
             std::this_thread::sleep_for(std::chrono::milliseconds(10));

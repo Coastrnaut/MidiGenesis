@@ -24,7 +24,7 @@ read as today) | (failed and running → program ended → refused).
 | category | job_object |
 | action | pause |
 | reached model | false |
-| next step | "nothing was sent: this computer could not put Claude Code into a job that can end it; then factory rerun N; factory run goes on with the cells that were not sent" (N = the cell; the rerun text is the run's existing one) |
+| next step | "nothing was sent: this computer could not start Claude Code in a way that lets the program end it safely; then factory rerun N; factory run goes on with the cells that were not sent" (N = the cell; the rerun text is the run's existing one) |
 
 Cells after the refused one get no attempt record while the run is paused.
 

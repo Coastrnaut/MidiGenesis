@@ -165,7 +165,7 @@ int foreignEvent(const fs::path& base, const fs::path& song) {
         then = files(song);
     });
     CHECK(!r);
-    CHECK(says(r.error(), "another program added to this record, so nothing was removed from"));
+    CHECK(says(r.error(), "nothing was removed from") && says(r.error(), ", because another program added to this record"));
     CHECK(then.count("record.json") == 1 && then.count("events.jsonl") == 1);
     CHECK(files(song) == then);
     return 0;

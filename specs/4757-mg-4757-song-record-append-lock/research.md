@@ -29,7 +29,7 @@ A program without this feature takes no lock. The length check just before the w
 2. `the record changed while this entry was being prepared; this entry was not added, try again` (`factory.record_busy`)
 3. `…; the entry was not added` after the reason of the failed write (`io.write`, `io.disk_full`, `io.flush`)
 4. `…; the entry was not added, but an unfinished line could not be removed from <file>`
-5. `this record could not be reserved for writing; this entry was not added` (`factory.record_busy`), when the system gives no lock at all
+5. `This record could not be locked for writing. The entry was not added.` (`factory.record_busy`), when the system gives no lock at all
 
 ## R6. The call identity log and MG-4774
 

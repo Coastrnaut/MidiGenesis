@@ -275,8 +275,8 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         r.started = false;  // nothing was written to it: the model was not reached
         r.elapsedMs = total.elapsed();
         return refused(std::move(r), FailureKind::Unsupported, "cli.job_object",
-                       std::string("the program could not be put into a job that can end it, so it was ended before the request was "
-                                   "written; nothing was sent") +
+                       std::string("this computer could not start Claude Code in a way that lets the program end it safely. It was ended "
+                                   "before the song was sent, so nothing was sent") +
                            (gone ? "" : " (the program could not be ended)"));
     }
     p.write(stdinText.data(), static_cast<qint64>(stdinText.size()));

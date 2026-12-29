@@ -494,7 +494,7 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // MG-4698: the program was ended before the request; the run pauses and the cells not sent wait. The next song would
     // meet the same computer, so nothing more is tried until the person starts the run again.
     if (f.code == "cli.job_object")
-        return {"job_object", "refused", "pause", "nothing was sent: this computer could not put Claude Code into a job that can end it; " + again};
+        return {"job_object", "refused", "pause", "nothing was sent: this computer could not start Claude Code in a way that lets the program end it safely; " + again};
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
         return {"usage_hold", "refused", usageHoldStops(f.code) ? "stop" : "pause",
@@ -2925,7 +2925,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = at + "; the run stops" + stays;  // the message itself says that nothing was sent
                 } else if (code == "cli.job_object") {  // MG-4698: ended before the request; the others wait
                     halt = "paused"; haltCode = "factory.job_object";
-                    haltMessage = at + "; the run pauses; start it again to go on with the songs that were not sent" + stays;
+                    haltMessage = "Song " + std::to_string(cell->number) + ": " + asSentence(resp.failure.message) +
+                                  " The batch pauses. Start it again to send the songs that are left. `factory rerun --cell " + std::to_string(cell->number) + "` sends this one.";
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;
@@ -2960,9 +2961,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
                     if (code == "cli.usage_limit") {
                         const std::string resets = out.limit["reset_text"].asString();
-                        haltMessage = "cell " + std::to_string(cell->number) + ": Claude Code refused this song for a usage limit; this program could not tell which one" +
-                                      (resets.empty() ? std::string() : "; Claude Code wrote: resets " + resets) + "; the run stops" + stays +
-                                      (more ? "; start the run again to go on with the songs that were not sent" : "");
+                        const std::string n = std::to_string(cell->number);
+                        haltMessage = "Song " + n + ": Claude Code refused this song because of a usage limit and did not say clearly which one. " +
+                                      (resets.empty() ? std::string() : "Claude Code wrote: resets " + asSentence(resets) + " ") + "The batch stops. " +
+                                      (more ? "Start the run again to send the songs that are left. " : "") + "`factory rerun --cell " + n + "` sends this one.";
                     }
                 }
             }

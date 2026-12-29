@@ -382,9 +382,9 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         } else if (!own.empty()) {
             const OwnFilesRemoved gone = removeOwnRecordFiles(songDir, own);
             if (gone.kept == OwnFilesRemoved::Kept::Busy) {
-                message += "; another program is writing this record, so nothing was removed from " + songDir;
+                message += "; nothing was removed from " + songDir + ", because another program is writing this record";
             } else if (gone.kept == OwnFilesRemoved::Kept::ForeignEntry) {
-                message += "; another program added to this record, so nothing was removed from " + songDir;
+                message += "; nothing was removed from " + songDir + ", because another program added to this record";
             } else if (!gone.left.empty()) {
                 std::string names;
                 for (const auto& n : gone.left) names += (names.empty() ? "" : ", ") + n;

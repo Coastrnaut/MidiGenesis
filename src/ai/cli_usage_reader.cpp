@@ -446,12 +446,10 @@ std::optional<Error> refusedLimit(const SharedUsage& s, std::int64_t now) {
     if (!weekly && !s.refused.fiveHour.holds(now)) return std::nullopt;
     const std::int64_t until = weekly ? s.refused.weekly.until : s.refused.fiveHour.until;
     return Error{weekly ? "cli.usage.weekly_stop" : "cli.usage.five_hour_pause",
-                 std::string("Claude Code refused a send of this login for the ") + (weekly ? "weekly" : "five-hour") + " limit, " +
-                     (until > 0 ? "which is reset at " + usageTimeText(until) + ". Until then nothing is sent, unless Claude Code's own usage report shows "
-                                                                               "this limit below 100% earlier"
-                                : std::string("and its reset time is not known. Nothing is sent until Claude Code's own usage report shows this limit below 100%")) +
-                     ". Figures you type in do not end this. Press Send in the send window to read the report, or run the batch with --auto-usage; "
-                     "nothing was started"};
+                 std::string("Claude Code refused a send because the ") + (weekly ? "weekly" : "five-hour") + " limit is used up. " +
+                     (until > 0 ? "It is reset at " + usageTimeText(until) + ". Nothing is sent before that, unless Claude Code's own report shows less than 100% earlier"
+                                : std::string("The reset time is not known. Nothing is sent until Claude Code's own report shows less than 100%")) +
+                     ". Figures you type in do not change this. To read the report, press Send in the send window or use --auto-usage. Nothing was started"};
 }
 
 UsageStep decideUsageStep(const std::optional<SharedUsage>& s, std::int64_t charged, std::int64_t now, std::int64_t readLimitSeconds) {

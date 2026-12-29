@@ -126,7 +126,7 @@ int modeRefused(const QString& d) {
     const QString next = rec.value("next_action").toString();
     check(next.contains("nothing was sent") && next.contains("factory rerun --cell 3"), "refused: the next step says nothing was sent and names the rerun: " +
                                                                                              next.toStdString());
-    check(first.out.contains("nothing was sent"), "refused: the person reads \"nothing was sent\":\n" + said);
+    check(first.out.contains("nothing was sent") && first.out.contains("The batch pauses. Start it again to send the songs that are left."), "refused: the person reads \"nothing was sent\":\n" + said);
     check(status(r) == "paused", "refused: the run is paused (status " + status(r).toStdString() + ")");
     bool untouched = true;
     for (int c = 4; c <= 10; ++c) untouched = untouched && !QDir(attempt(r, c, 1)).exists();

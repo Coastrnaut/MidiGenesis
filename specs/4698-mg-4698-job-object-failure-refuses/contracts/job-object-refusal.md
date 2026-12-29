@@ -9,7 +9,7 @@
      - started: false
      - end: refused
      - failure: kind unsupported, code `cli.job_object`, message
-       `the program could not be put into a job that can end it, so it was ended before the request was written; nothing was sent`
+       `this computer could not start Claude Code in a way that lets the program end it safely. It was ended before the song was sent, so nothing was sent`
        and, when it had not ended after 5 s, ` (the program could not be ended)` appended.
 3. Calls without "end everything it starts" (the studio route) and calls whose job step succeeds: unchanged.
 4. Off Windows: unchanged.
@@ -17,7 +17,7 @@
 ## Song factory
 
 - `cli.job_object` → outcome refused, category `job_object`, action pause, model not reached, next step
-  `nothing was sent: this computer could not put Claude Code into a job that can end it; then <rerun command>; factory run goes on with the cells that were not sent`.
+  `nothing was sent: this computer could not start Claude Code in a way that lets the program end it safely; then <rerun command>; factory run goes on with the cells that were not sent`.
 - The run pauses after that cell; later cells are not tried. A refused cell is sent again only by `factory rerun`.
 
 ## Test seams (fake program only; a real run never sets them)
