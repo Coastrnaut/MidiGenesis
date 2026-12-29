@@ -22,7 +22,7 @@ New words. Nothing here is in the program or in a guide yet.
 
 Row for the table "Where copies are kept" (both tables of `docs/guides/privacy-security.md`), with the proposed answers of D1 and D2:
 
-> | The folder `waiting-recordings` in your application data folder | A MIDI recording that you haven't decided about yet: its notes, the names of its track and song, where the song is, and the time. It is not encrypted and not in the song. It stays until you discard the recording, or keep it and the song is saved, also when you delete the song | You: **Keep**, **Discard**, or **Recordings that wait...** |
+> | The folder `waiting-recordings` in your local application data folder | A MIDI recording that you haven't decided about yet: its notes, the names of its track and song, where the song is, and the time. It is not encrypted and not in the song. It stays until you discard the recording, or keep it and the song is saved, also when you delete the song | You: **Keep**, **Discard**, or **Recordings that wait...** |
 
 ## For the owner, together with the row above (the reader's text)
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft, mended after the outside reading of 10c1047fc2. The lead agrees with the three proposals; the owner's answer is open.
+**Status**: Draft, mended after the outside readings of 10c1047fc2 and d55342153f. The lead agrees with the three proposals; the owner's answer is open.
 
 **Input**: MG-5280 (lost work), the lead's scope of 2026-12-28: "A take that waits is stored on this computer, outside the song, before the review window shows it; after a crash, a power cut or the end of the Windows session the review window comes back with it when its song is opened; Keep and Discard remove the stored copy." [planted: stored only at close]
 
@@ -22,7 +22,7 @@ Unreviewed playing is the person's own data. Today it leaves no trace unless the
 
 | Way | What is good | Risks |
 |---|---|---|
-| **A. A file in the studio's own data folder, readable (proposed)** | Outside the song, as the scope says. Works the same on Windows, macOS and Linux. Unsaved songs are there as readable text already (`recovery.mgj`), and sometimes unsaved edits (MG-4370), so it is no new kind of place | Everybody who can use this account can read the notes. Backups of the account contain them. The file stays when the song's folder is deleted |
+| **A. A readable file in the local application data folder of this account, where `recovery.mgj` is (proposed)** | Outside the song, as the scope says. Works the same on Windows, macOS and Linux. Unsaved songs are there as readable text already (`recovery.mgj`), and sometimes unsaved edits (MG-4370), so it is no new kind of place. The local folder isn't carried to a server with a roaming profile | Everybody who can use this account can read the notes. Backups of the account contain them. The file stays when the song's folder is deleted |
 | B. The same place, encrypted for this account | A copied disk or backup doesn't show the notes | Can't be read after a move to another computer or a lost account password: the recording is then lost. On macOS and Linux it needs the system's key store, which can ask the person a question, also while they play. Protects the unreviewed notes only; the same notes are readable in the song after Keep |
 | C. In the song's folder | Goes with the song to another computer | Against the scope. Sync programs and shared folders carry playing to others that the person hasn't approved. A song in a single file has no folder. A read-only song can't take it |
 | D. Only after the person switched it on | Nothing is written without a yes | Who doesn't know the switch loses the recording, as today |
@@ -50,7 +50,7 @@ Unreviewed playing is the person's own data. Today it leaves no trace unless the
 Autonomous run: each answer is the writer's careful default and can be changed. D1, D2 and D3 are not answered here.
 
 - Q: When does Keep remove the stored copy? → A: When the song that has the notes is itself safe on the disk: as a stored version in its folder, or as a file saved with Save or Save as. The autosaved state doesn't count, because it isn't flushed to the disk and can go away. A recovery copy or an export doesn't count either, because they don't save the song. The lead's scope says "Keep removes it"; the lead agreed to this difference on 2026-12-28.
-- Q: How is a song recognised after a crash? → A: A song in a folder by its own number, a single file by its place, and a song brought back from the recovery file by the name of the recovery file that its window used. When a folder with the same number is opened at another place, and the first place still holds that song, it is a copy and is offered nothing.
+- Q: How is a song recognised after a crash? → A: A song in a folder by its own number, a single file by its place together with its title, and a song brought back from the recovery file by a random mark that stands in both files. The name of the recovery file isn't enough: the names are used again in each session. When only the place fits, the recording is in the list and isn't offered. When a folder with the same number is opened at another place, and the first place still holds that song, it is a copy and is offered nothing.
 - Q: When is a track the same one? → A: Number, name and notes as they were when the recording ended. If a crash also took unsaved edits of this track, Keep is refused and "Use the armed track" is the way on. That costs a click; the other way could write into a wrong track.
 - Q: What if the system stops the shutdown again? → A: The recording was stopped and waits in the review window, as after Stop.
 - Q: What if a copy can be neither deleted nor marked? → A: The text says so, the studio tries again while it runs and when it closes, and only if all of that fails is the recording offered once more.
@@ -125,6 +125,8 @@ After a crash the song can be older than the recording, or somebody can have cha
 4. **Given** a recording that runs, **When** another song is shown and the program is then ended by force, **Then** the recording comes back in the song it was played for, and in no other.
 5. **Given** a recording for song B that waits in the window, **When** song A with a stored recording is opened, **Then** A's recording comes after the decision about B's.
 6. **Given** two studios that start at the same time, **When** both open the song, **Then** exactly one offers the recording.
+7. **Given** a stored recording of a song that was never saved, **When** a later session restores another song from a recovery file with the same name, **Then** the recording isn't offered there, and the list names it.
+8. **Given** a stored recording of a song in a single file, **When** that place now holds a song with another title, **Then** the recording isn't offered there, and the list names it.
 
 ### User Story 5 - The person can see and delete what is stored (Priority: P2)
 
@@ -145,7 +147,7 @@ Follows D2; with its third answer this story goes.
 
 - The copy can't be stored (disk full, folder without write access): the review window comes as today and says that the recording is only in this window. Nothing else is stopped.
 - The song was never saved and has no file: there is nothing to open. See User Story 5, scenario 2. If the studio brings that song back from the recovery file of the same window, the recording comes with it (User Story 1, scenario 5).
-- The song's file was moved or renamed: a song in a folder is still recognised; a single file isn't, and its recording is found through the list.
+- The song's file was moved or renamed: a song in a folder is still recognised; a single file isn't, and its recording is found through the list. The same holds when the title was changed and the crash took that change.
 - The song folder was copied: the recording is offered only at the first place, as long as the song is still there.
 - The song is opened for reading only: the review window doesn't come; the recording stays stored.
 - Several recordings of one song, from several crashes: they come one after the other, the oldest first.
@@ -165,13 +167,13 @@ Follows D2; with its third answer this story goes.
 ### Functional Requirements
 
 - **FR-001**: A recording that begins to wait MUST be stored on this computer before the review window shows it. It is stored when a power cut in the next moment wouldn't lose it.
-- **FR-002**: The place MUST be outside the song: not in its file, its folder, its history, an archive, a backup made by the studio or an export. (D1)
-- **FR-003**: What is stored MUST be only: the notes with their times and strengths, where they start, the tempo they were played to, the track's number and name and a check number of its notes, the song's title, place and number, the name of the recovery file its window used, the state, how it was kept (as played, or quantized with grid and strength), the time of the recording, and whether the input was lost. No key, no AI request, no device name.
+- **FR-002**: The place MUST be the local application data folder of this account, never one that a roaming profile carries to a server, and outside the song: not in its file, its folder, its history, an archive, a backup made by the studio or an export. (D1)
+- **FR-003**: What is stored MUST be only: the notes with their times and strengths, where they start, the tempo they were played to, the track's number and name and a check number of its notes, the song's title, place and number, the random mark of the recovery file its window used, the state, how it was kept (as played, or quantized with grid and strength), the time of the recording, and whether the input was lost. No key, no AI request, no device name.
 - **FR-004**: When its song is opened for writing, on any way, the review window MUST come back with it and say that it is from an earlier session. The order is: the question about the recovery file, the question about edits that could not be saved, the recording, the notices about Claude API requests. The first two can change the song.
 - **FR-005**: Keep MUST note in the stored copy how it was kept before the notes go into the song, and take that back when Keep is refused or the song's folder gives the notes back. The copy MUST go when the song with the notes is stored as a version or saved as a file, or when the person gives the unsaved song up. The autosaved state, a recovery copy and an export don't count. Discard MUST remove it at once. A copy that is only left because it couldn't be deleted MUST NOT be offered.
 - **FR-006**: A refused Keep and Go back MUST leave the stored copy.
-- **FR-007**: At the end of the session a running recording MUST be stopped and stored. Nothing may be asked, and the end of the session MUST NOT be held up for longer than today's saving of edits plus one second. The review window MUST NOT open while the session ends.
-- **FR-008**: A stored recording MUST be offered only in the song it was played for, as noted while it was played: the same number, the same place, or the song brought back from the recovery file that its window used. Its track counts as its own only when number, name and notes are as noted. When the track is gone, the rules and words of MG-5279 hold; when it is there but changed, Keep MUST be refused with its own words. When all kept notes are in the track already, the copy MUST be deleted without a question.
+- **FR-007**: At the end of the session a running recording MUST be stopped and stored. Nothing may be asked (on macOS see Assumptions), and the end of the session MUST NOT be held up for longer than today's saving of edits plus one second. The review window MUST NOT open while the session ends.
+- **FR-008**: A stored recording MUST be offered only in the song it was played for, as noted while it was played: the same number; or the same place and title; or the song brought back from a recovery file with the same random mark. Its track counts as its own only when number, name and notes are as noted. When the track is gone, the rules and words of MG-5279 hold; when it is there but changed, Keep MUST be refused with its own words. When all kept notes are in the track already, the copy MUST be deleted without a question.
 - **FR-009**: A recording that waits in another running window, of this studio or of another one, MUST NOT be offered, changed or deleted. What one window has begun to offer MUST belong to it until the decision.
 - **FR-010**: When it can't be stored, the recording MUST wait in the window as today, and the text MUST say that it is only there.
 - **FR-011**: A stored copy that is damaged or of a newer version MUST be named and left where it is. One that can't be opened just now MUST be kept and tried again at the next opening.
@@ -202,7 +204,7 @@ Follows D2; with its third answer this story goes.
 
 - MG-4461, MG-5279, MG-4499 and MG-4496 (whose recovery file it is) are built before.
 - How long it stays doesn't depend on whether the song is in a folder or a single file.
-- On macOS the end of the session asks each window to close, so the question of MG-4461 comes there; if the person or the system then ends the studio by force, User Story 1 holds. To be checked on a Mac when building.
+- On macOS, and only there, the end of the session asks each window to close, so the question of MG-4461 comes there; if the person or the system then ends the studio by force, User Story 1 holds. To be checked on a Mac when building.
 - One waiting recording per window, as today.
 
 ## Limits

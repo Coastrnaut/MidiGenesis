@@ -6,7 +6,7 @@ No code before the owner has answered D1 to D3 and MG-4496 is on this branch. Th
 
 ## Summary
 
-When a recording begins to wait, the recorder writes it into one small file in the studio's data folder and flushes it to the disk. Only then does it tell the window, which shows the review. The file goes with Discard, or once the song that has the notes is safe. Opening a song for writing looks for files of that song that no running window holds, and gives the first one back to the recorder as a waiting recording.
+When a recording begins to wait, the recorder writes it into one small file in the local application data folder and flushes it to the disk. Only then does it tell the window, which shows the review. The file goes with Discard, or once the song that has the notes is safe. Opening a song for writing looks for files of that song that no running window holds, and gives the first one back to the recorder as a waiting recording.
 
 ## Technical Context
 
@@ -14,7 +14,7 @@ When a recording begins to wait, the recorder writes it into one small file in t
 
 **Primary Dependencies**: none new
 
-**Storage**: `<studio data folder>/waiting-recordings/<id>.json`; [data-model.md](data-model.md)
+**Storage**: `<local application data folder>/waiting-recordings/<id>.json` (`studioAppLocalDataFolder()`, as for `recovery.mgj`); [data-model.md](data-model.md)
 
 **Testing**: one core check (no Qt) and one studio test (offscreen), a program that is ended by force; all through CTest
 
@@ -50,7 +50,7 @@ include/midigenesis/workspace/waiting_take.h    new: WaitingTake, write, read, c
 src/workspace/waiting_take.cpp                  new
 src/platform or src/core                        new: the helper that says whose file it is, also used by MG-4496
 src/gui/midi_recorder.{h,cpp}                   stores before stateChanged; takes one back; removes
-src/gui/document.{h,cpp}                        tells when the song shown is safe on the disk or given up; its place and number
+src/gui/document.{h,cpp}                        tells when the song shown is safe on the disk or given up; its place, title and number; the random mark in the recovery file
 src/gui/mainwindow.{h,cpp}                      after offerKeptEdits(): the review; the end of the session; the list's action
 src/gui/take_review_dialog.{h,cpp}                     the line on top (contracts/words.md)
 src/gui/waiting_takes_dialog.{h,cpp}            new: the list (User Story 5)
@@ -66,9 +66,10 @@ docs/guides/                                    professional.md, troubleshooting
 3. **Coming back.** After `offerKeptEdits()` in a song folder, after a song file has been opened, and after the recovery file was restored. The recorder gets the notes, the track and the tempo map as if it had just stopped, so Keep, Discard, "Use the armed track", MG-4461 and MG-4499 work unchanged. One recording waits at a time: the next comes after a decision, also when one for another song waits already.
 4. **Whose file.** One helper for this feature and MG-4496: a list inside the process and a named lock per file, because on Windows the same thread gets the same lock twice. The helper keeps the lock from the look until the decision; MG-4496 gives it back in between, and that isn't copied. Rule: it is taken on the window's thread, never on a pool thread (MG-5306). When the lock can't be made, the recording is only listed.
 5. **Three states.** `waits`, `kept`, `done`, see data-model.md. Keep writes `kept` before it changes the song. The document tells when a version was stored or a file saved; the autosave doesn't count.
-6. **The song and the track are noted early.** The recorder's `Origin` gets the number, the place, the recovery file's name and the track's check number at the start and at each change of the same song, where MG-4499 renews the tempo map. `stop()` uses only these, because `onOtherSong()` runs when the document already holds the new song.
-7. **The review window** is not opened while `sessionEnds_` holds.
-8. **Only this account.** The folder is made for the owner only where the system has such rights; on Windows the data folder's own rights hold.
+6. **The song and the track are noted early.** The recorder's `Origin` gets the number, the place, the title, the recovery file's random mark and the track's check number at the start and at each change of the same song, where MG-4499 renews the tempo map. `stop()` uses only these, because `onOtherSong()` runs when the document already holds the new song.
+7. **The review window** is not opened while `sessionEnds_` holds. `askAboutRecordedTake` asks nothing then either: the window may close, and the copy just waits. macOS is the one exception named in the spec.
+8. **Only this account.** The folder is made for the owner only where the system has such rights; on Windows the data folder's own rights hold. It is the local one, so a roaming profile doesn't carry it to a server.
+9. **The mark in the recovery file.** `RecoveryJournal::append` (`src/core/project.cpp`) writes the whole song as one JSON record. The mark goes beside the song in that record and never into the song itself, so no saved file or export has it. Before that is built, T002 checks that a studio without this feature still restores such a record. A recovery file without it is restored as today; its recordings are only listed.
 
 ## If D1 to D3 are answered otherwise
 

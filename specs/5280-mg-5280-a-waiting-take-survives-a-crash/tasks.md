@@ -7,13 +7,13 @@
 ## Phase 1: Setup
 
 - [ ] T001 The owner answers D1, D2 and D3 and the privacy row (contracts/words.md), and MG-4496 is on this branch; answers into specs/5280-mg-5280-a-waiting-take-survives-a-crash/spec.md. Nothing below starts before it
-- [ ] T002 Look up which tests check that nothing is stored (MG-522, MG-4461) and list them, and whether something copies the whole data folder, in specs/5280-mg-5280-a-waiting-take-survives-a-crash/research.md
+- [ ] T002 Look up which tests check that nothing is stored (MG-522, MG-4461) and list them, whether something copies the whole data folder, and whether a studio without this feature restores a recovery record with a mark (plan, step 9), in specs/5280-mg-5280-a-waiting-take-survives-a-crash/research.md
 
 ## Phase 2: Foundational
 
-- [ ] T003 Core check in tests/core_standalone/mg5280_waiting_take_check.cpp: written and read back note for note, damaged, newer schema, over 100,000 notes, no safety copy, only the fields of FR-003, folder for the owner only (FR-013), the three states, a held file, an unfinished file removed, whose file it is (another process, a second window of the same process, two starts, no lock), 10,000 notes in less than 0.2 s
+- [ ] T003 Core check in tests/core_standalone/mg5280_waiting_take_check.cpp: written and read back note for note, damaged, newer schema, over 100,000 notes, no safety copy, only the fields of FR-003, the local data folder and not the roaming one (FR-002), folder for the owner only (FR-013), the three states, a held file, an unfinished file removed, whose file it is (another process, a second window of the same process, two starts, no lock), 10,000 notes in less than 0.2 s
 - [ ] T004 include/midigenesis/workspace/waiting_take.h and src/workspace/waiting_take.cpp as in data-model.md, and the shared helper that says whose file it is
-- [ ] T023 The song's number, place and recovery file and the track's check number, noted at the start and at each change of the same song, in src/gui/midi_recorder.cpp and src/gui/document.cpp (before T006)
+- [ ] T023 The song's number, place, title and the random mark in the recovery file, and the track's check number, noted at the start and at each change of the same song, in src/gui/midi_recorder.cpp and src/gui/document.cpp (before T006)
 
 ## Phase 3: User Story 1 - It comes back after a crash (P1)
 
@@ -27,8 +27,8 @@
 
 **Independent Test**: the session's end while a recording waits and while one runs.
 
-- [ ] T008 [US2] tests/gui/test_waiting_take.cpp: sessionEndWhileWaiting, sessionEndWhileRecording, sessionEndStoppedAgain, reviewStaysShutAtSessionEnd, within the time of FR-007; red
-- [ ] T009 [US2] Stop a running recording first in `commitDataRequest`, src/gui/mainwindow.cpp
+- [ ] T008 [US2] tests/gui/test_waiting_take.cpp: sessionEndWhileWaiting, sessionEndWhileRecording, sessionEndStoppedAgain, reviewStaysShutAtSessionEnd, noQuestionAtSessionEnd (the window closes, the copy waits; not on macOS), within the time of FR-007; red
+- [ ] T009 [US2] Stop a running recording first in `commitDataRequest`, and no question in `askAboutRecordedTake` while `sessionEnds_` holds, src/gui/mainwindow.cpp
 - [ ] T010 [US2] On a Mac: sign out while a recording waits, by hand; the result goes into research.md
 
 ## Phase 5: User Story 3 - Nothing stays behind (P1)
@@ -42,7 +42,7 @@
 
 **Independent Test**: change the song from outside, copy its folder, open a second window.
 
-- [ ] T013 [US4] tests/gui/test_waiting_take.cpp: anotherSongShowsNothing, copiedFolderShowsNothing, movedFolderShowsIt, changedTrackRefuses, usedArmedTrackIsStored, otherSongWhileRecording, waitingForAnotherSongFirst, otherWindowKeepsItsOwn (other studio, same studio), twoStartsOneOffer, severalOldestFirst
+- [ ] T013 [US4] tests/gui/test_waiting_take.cpp: anotherSongShowsNothing, copiedFolderShowsNothing, movedFolderShowsIt, changedTrackRefuses, usedArmedTrackIsStored, otherSongWhileRecording, waitingForAnotherSongFirst, otherWindowKeepsItsOwn (other studio, same studio), twoStartsOneOffer, severalOldestFirst, sameRecoveryNameOtherSong (a later session's `recovery.mgj` and `recovery-2.mgj`: not offered, listed), samePlaceOtherTitle (not offered, listed)
 - [ ] T014 [US4] Comparing song and track, the words for a changed track, and the lock until the decision, src/gui/document.cpp and src/gui/midi_recorder.cpp
 
 ## Phase 7: User Story 5 - The list (P2, follows D2)

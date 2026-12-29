@@ -10,6 +10,7 @@
 | I1 | Path | LOW | plan, tasks | The review's file is `take_review_dialog` | repaired |
 | U2 | Unknown | MEDIUM | Assumptions | What macOS does at the sign-out was not tried | open: T010 |
 | R1 to R13 | Outside reading of 10c1047fc2 | HIGH to LOW | S1 to S13 | States, noted song, autosave, restored song, notes twice, lock, words, Undo, one at a time, list, held file, session end, unfinished files | repaired in the text: spec, data-model, plan, words, tasks |
+| R14 to R16 | Outside reading of d55342153f | HIGH to LOW | S14 to S16 | A recovery file's name is used again; which data folder; the question at the session's end | repaired in the text: spec, data-model, plan, words, tasks, research |
 
 ## Coverage
 

@@ -9,7 +9,7 @@
 - **Recognising the track.** Within a session MG-5279 uses a mark that isn't stored. Across sessions: number, name and a check number of the notes.
 - **Tempo.** MG-4499 keeps the tempo map of the take (`Origin::map`). The notes are stored as beats already placed with it; the map is needed for the grid and the numbers in the review.
 - **The recovery file isn't safe enough.** `RecoveryJournal::append` writes without the flush that waits for the disk, and another running studio can delete the file (MG-5305). So the autosaved state doesn't end the copy.
-- **A restored song has no place.** `loadSong` clears the path, so the name of the recovery file is noted as well (MG-4496 gives each window its own).
+- **A restored song has no place.** `loadSong` clears the path, so a random mark is noted that also stands in the recovery file. Its name isn't enough: MG-4496 gives each running window its own, but the names are used again in each session.
 - **Not looked for:** whether something copies the whole data folder, a support package for example. T002.
 - **Only this account.** `writeTextAtomic` makes files with the usual rights of the account on macOS and Linux, so others could read them there if the folder is open to them. The folder's rights have to be set when it is made.
 - **Tests that say "nothing is stored".** MG-522's and MG-4461's specs say it (FR-012; Clarifications). Whether a test checks it has to be looked up before the first change (T001).
