@@ -23,7 +23,7 @@ None: both test programs exist.
 
 **Goal**: FR-001, FR-002. **Independent test**: `backlog.mg_5322.ac01_sound_rules_replayed`, `backlog.mg_5322.ac01_check_archive`
 
-- [ ] T002 [US1] Test first: mode `sound_rules` in `tests/cli/studio/reports/song_replay_check.cpp`, registered in `tests/cli/studio/reports/reports.cmake`. The plan has `ENERGY 0.6; TENSION 0.9`. The song carries the mark "3" and rules 2 gives another file. One history holds a version of rules 1, 2 and 3, and all three are `reproduced`, with an empty `first_difference` (SC-001)
+- [ ] T002 [US1] Test first: mode `sound_rules` in `tests/cli/studio/reports/song_replay_check.cpp`, registered in `tests/cli/studio/reports/reports.cmake`. The plan has `ENERGY 0.6; TENSION 0.9`. The song carries the mark "3" and rules 2 gives another file. One history holds a version of rules 1, 2 and 3, and all three are `reproduced`, with an empty `first_difference` (SC-001). The table of marks is checked, and `studio reproduce` gives the same file for the rules-3 version (FR-001, FR-005)
 - [ ] T003 [P] [US1] Test first: mode `sound_rules` in `tests/core/r6_archive/archive_check_check.cpp`, registered in `tests/core/CMakeLists.txt`. The archive of a song with an unchanged rules-3 version counts it as `reproduced` (SC-003)
 
 ## Phase 4: User Story 2 - a real change is still named (P1)
@@ -31,7 +31,7 @@ None: both test programs exist.
 **Goal**: FR-003. **Independent test**: the same two tests
 
 - [ ] T004 [US2] Test first: in the mode of T002, three rules-3 versions, one note of the second a semitone higher while its plan is kept. Exactly one `differs`, and `first_difference` names the second version, its part and both events (SC-002)
-- [ ] T005 [US2] Test first: in the mode of T003, a second song whose first rules-3 version is unchanged and whose second has one changed note. One `reproduced`, one `differs`, and `first_difference` names the second (SC-003)
+- [ ] T005 [US2] Test first: in the mode of T003, a second song whose first rules-3 version is unchanged and whose second has one note stored with other loudness. One `reproduced`, one `differs`, and `first_difference` names the second (SC-003)
 
 ## Phase 5: User Story 3 - rules 1 and 2 are untouched (P1)
 
