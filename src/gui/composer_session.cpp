@@ -62,6 +62,7 @@
 #include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
@@ -277,7 +278,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(doc_, &StudioDocument::saveStateChanged, this, [this] {
         const auto state = doc_->saveView().state;
         if (savingAnswers_ || retryQueued_ || (state != ws::SaveState::Saved && state != ws::SaveState::Clean)) return;
-        if (!persistsHere() || (waitingUnstored() == 0 && unstoredRejections_.empty())) return;
+        if (!persistsHere() || (waitingUnstored() == 0 && unstoredRejections_.empty() && recordSaved_)) return;
         retryQueued_ = true;
         QMetaObject::invokeMethod(this, [this] {
             retryQueued_ = false;
@@ -433,13 +434,13 @@ void ComposerSessionService::tellLeftSong() {
     QString kept;
     const bool inTheTab = notRecorded_->answer && lostAnswerInTab();  // MG-5292: the status says where the last answer is
     if (!inTheTab && coordinator_ && coordinator_->usage().providerCalls > 0)
-        kept = persistsHere() && recordSaved_ && waitingUnstored() == 0
+        kept = persistsHere() && waitingUnstored() == 0 && (recordSaved_ || (!recorded_.empty() && !answerBroughtNothing()))
                    ? tr(" Answers that arrived are stored with the song and branch they were made for: go back there to use them.")
                    : tr(" Answers that arrived could not be stored in a song folder: they are lost when the studio closes.");
     if (!unstoredRejections_.empty())  // MG-2900
         kept += unstoredRejections_.size() == 1
-                    ? tr(" A rejection isn't stored yet: the next save of the song it was made in stores it.")
-                    : tr(" %1 rejections aren't stored yet: the next save of the song they were made in stores them.").arg(unstoredRejections_.size());
+                    ? tr(" A rejection isn't stored yet: the next save of the song it was made in tries to store it.")
+                    : tr(" %1 rejections aren't stored yet: the next save of the song they were made in tries to store them.").arg(unstoredRejections_.size());
     setStatus(tr("Another song or branch is open now, so the run was stopped. ") + status_ + kept);
 }
 
@@ -1008,7 +1009,7 @@ Status ComposerSessionService::storeDecisions() {
 }
 
 bool ComposerSessionService::mayReplaceSession() {
-    if (unstoredRejections() > 0 && unsavedAnswers() == 0) (void)saveUnsavedAnswers();  // MG-2900: one try before the next session; it refuses nothing
+    tryRejectionsSoon();
     // MG-4399: a paid answer that a song folder could keep but does not yet. Without a folder nothing of a session is ever kept.
     if (const auto* svc = doc_->workspaceService();
         svc && !svc->readOnly() && !docBranch_.isEmpty() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
@@ -1141,6 +1142,9 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
             return false;
         }
     runKept_ = earlier;
+    if (!resuming_) recorded_.clear();
+    if (resuming_ && restored_)
+        for (const auto& p : earlier) recorded_.insert(*p.candidateRevision);  // they come from the song's record
     carried_.clear();
     for (const auto& p : earlier) carried_.insert(p.id);
     runOffline_.clear();
@@ -1216,7 +1220,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     modelChanges_ = roleModelChanges();
     if (!modelChanges_.empty() && doc_) {
         const auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(buildRecord()).dump()));
-        recordSaved_ = st.ok();
+        noteRecord(st);
         noteSaveOutcome(st);
     }
     if (cfg.provider) dropUnstoredAnswer();  // MG-5292: the person has let it go, or saved it
@@ -1681,27 +1685,42 @@ void ComposerSessionService::noteRejection(const ws::RevisionId& version, const 
 Status ComposerSessionService::storeRejections() {
     auto* song = doc_->workspaceService();
     if (!song || song->readOnly()) return okStatus();
-    Status first = okStatus(), told = okStatus();
+    const Status st = storeRejectionsIn(*song);
+    noteSaveOutcome(st);
+    return st;
+}
+
+// The song's own connection waits 5 seconds while another program writes; this one waits a quarter of a second.
+void ComposerSessionService::tryRejectionsSoon() {
+    if (unstoredRejections_.empty() || !persistsHere()) return;
+    ws::SqliteOptions soon;
+    soon.busyTimeoutMs = 250;
+    auto store = ws::SqliteWorkspaceStore::open(QDir(doc_->workspaceFolder()).filePath(q(ws::kDatabaseFileName)).toStdString(), soon);
+    if (!store.ok()) return;
+    if (auto song = ws::WorkspaceService::open(*store.value()); song.ok()) (void)storeRejectionsIn(song.value());
+}
+
+Status ComposerSessionService::storeRejectionsIn(ws::WorkspaceService& song) {
+    Status first = okStatus();
     std::vector<UnstoredRejection> left;
     for (const UnstoredRejection& r : unstoredRejections_) {
         const Status st = [&]() -> Status {
             if (!first.ok() && first.error().code == "ws.store.busy") return first;  // MG-4399: a further try would wait as long again
-            if (const auto found = song->snapshotAt(r.version.str()); !found.ok()) {
-                const auto all = song->branches();
+            if (const auto found = song.snapshotAt(r.version.str()); !found.ok()) {
+                const auto all = song.branches();
                 if (!all.ok() || found.error().code != "ws.service.revision") return found.error();
                 // Of another song folder: it waits for that one and is no fault of this song. Otherwise the version is gone.
                 if (std::none_of(all->begin(), all->end(), [&](const auto& b) { return b.id.str() == r.branch; })) left.push_back(r);
                 return okStatus();
             }
-            const auto now = orch::candidateDisposition(*song, r.version);
+            const auto now = orch::candidateDisposition(song, r.version);
             if (now.ok() && std::any_of(now->history.begin(), now->history.end(), [&](const auto& e) { return e.kind == "reinstated" && e.at.ms > r.at.ms; }))
                 return okStatus();  // restored since then: the newer decision counts
-            const auto done = orch::rejectCandidate(*song, ws::processIdGenerator(), {r.version.str(), r.hash}, "", ws::Actor::user(), ws::utcNow());
+            const auto done = orch::rejectCandidate(song, ws::processIdGenerator(), {r.version.str(), r.hash}, "", ws::Actor::user(), ws::utcNow());
             if (done.ok() || done.error().code == "cand.reject.already") {
                 ++rejectionsStored_;
                 return okStatus();
             }
-            if (told.ok()) told = done.error();
             return done.error();
         }();
         if (st.ok()) continue;
@@ -1709,7 +1728,6 @@ Status ComposerSessionService::storeRejections() {
         if (first.ok()) first = st;
     }
     unstoredRejections_ = std::move(left);
-    noteSaveOutcome(told);
     return first;
 }
 
@@ -2104,6 +2122,12 @@ Status ComposerSessionService::persist() {
         if (coordinator_) recordSaved_ = false;
         return rejections;
     }
+    if (!isRunning() && !itsFolderOpen()) {  // MG-4399: the drafts and the record are in the other folder and stay as they are
+        if (coordinator_) recordSaved_ = false;
+        const Status elsewhere = Status::fail("ws.service.branch", "the song of this session is not open");
+        noteSaveOutcome(elsewhere);
+        return elsewhere;
+    }
     if (restored_ && !coordinator_) {
         auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()));  // MG-343: stage checkpoint
         noteSaveOutcome(st);  // MG-1590: a failed save of the restored record is said, never silent
@@ -2170,20 +2194,41 @@ Status ComposerSessionService::persist() {
     }
     const auto rec = buildRecord();
     auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));  // MG-343: stage checkpoint
-    recordSaved_ = st.ok();
+    noteRecord(st);
     noteSaveOutcome(st);
     return st.ok() ? rejections : st;
 }
 
 // ---------------------------------------------------------------- MG-4399: what could not be stored is tried again
 
+void ComposerSessionService::noteRecord(const Status& written) {
+    recordSaved_ = written.ok();
+    if (!recordSaved_) return;
+    recorded_.clear();
+    for (const auto& [id, p] : saved_)
+        if (p.candidateRevision) recorded_.insert(*p.candidateRevision);
+    for (const auto& p : runKept_)
+        if (p.candidateRevision) recorded_.insert(*p.candidateRevision);
+}
+
+bool ComposerSessionService::itsFolderOpen() const {
+    auto* svc = doc_->workspaceService();
+    if (!svc) return false;
+    const auto all = svc->branches();
+    return !all.ok() || std::any_of(all->begin(), all->end(), [&](const auto& b) { return b.id.str() == docBranch_.toStdString(); });
+}
+
+// A change is in the song when its version is stored and the song's record names it: only then a reopened song lists it.
 int ComposerSessionService::waitingUnstored() const {
     if (!coordinator_ || isRunning()) return 0;
+    const auto inSong = [this](const ws::SessionProposalRecord& p) { return p.candidateRevision && recorded_.count(*p.candidateRevision) != 0; };
     int n = 0;
-    for (const auto& p : coordinator_->proposals()) n += awaiting(p.status) && !p.pendingId.empty() && (!recordSaved_ || !saved_.count(p.id)) ? 1 : 0;
-    if (!recordSaved_)
-        for (std::size_t i : keptOnly())  // MG-5022: the song's older record still lists the carried ones
-            n += !carried_.count(runKept_[i].id) && (runKept_[i].status == "staged" || runKept_[i].status == "restaged") ? 1 : 0;
+    for (const auto& p : coordinator_->proposals()) {
+        const auto it = saved_.find(p.id);
+        n += awaiting(p.status) && !p.pendingId.empty() && (it == saved_.end() || !inSong(it->second)) ? 1 : 0;
+    }
+    for (std::size_t i : keptOnly())  // MG-5022: the song's older record still lists the carried ones
+        n += !carried_.count(runKept_[i].id) && (runKept_[i].status == "staged" || runKept_[i].status == "restaged") && !inSong(runKept_[i]) ? 1 : 0;
     return n;
 }
 
@@ -2208,26 +2253,31 @@ void ComposerSessionService::endForClose() {
 bool ComposerSessionService::saveUnsavedAnswers() {
     if (isRunning()) {
         QCoreApplication::sendPostedEvents(this, QEvent::MetaCall);  // an answer that is on its way from the run's thread is stored now
-        if (!unstoredRejections_.empty()) (void)storeRejections();   // MG-2900
+        if (!unstoredRejections_.empty()) (void)storeRejections();  // MG-2900
         return arrivedUnsaved_ == 0;
     }
     const int before = waitingUnstored(), rejections = unstoredRejections(), storedBefore = rejectionsStored_;
-    if (before == 0 && rejections == 0) return true;
+    if (before == 0 && rejections == 0 && recordSaved_) return true;
     if (savingAnswers_ || !persistsHere()) return before == 0;
     const QString said = status_;
     {
         const QScopedValueRollback<bool> saving(savingAnswers_, true);  // its own save is no reason for another try
-        (void)persist();
+        if (coordinator_ && before == 0 && recordSaved_) (void)storeRejections();  // MG-2900: only they wait
+        else (void)persist();
     }
     const int left = waitingUnstored();
     if (left == before) {
         // Otherwise it still says what is not saved; a further failed try adds nothing.
         const bool settled = rejections > 0 && unstoredRejections_.empty();
-        const int stored = rejectionsStored_ - storedBefore;
-        setStatus(!settled      ? said
-                  : stored == 1 ? tr("The rejection that could not be saved before is saved in the song now.")
-                  : stored > 1  ? tr("The rejections that could not be saved before are saved in the song now.")
-                                : tr("The rejection that could not be saved before no longer applies: the change was restored since then, or its version is gone."));
+        const int stored = rejectionsStored_ - storedBefore, dropped = rejections - stored;
+        QStringList now;
+        if (stored == 1) now << tr("The rejection that could not be saved before is saved in the song now.");
+        if (stored > 1) now << tr("%1 rejections that could not be saved before are saved in the song now.").arg(stored);
+        if (dropped == 1)
+            now << tr("1 rejection that could not be saved before no longer applies: the change was restored since then, or its version is gone.");
+        if (dropped > 1)
+            now << tr("%1 rejections that could not be saved before no longer apply: the changes were restored since then, or their versions are gone.").arg(dropped);
+        setStatus(settled ? now.join(QLatin1Char(' ')) : said);
         if (settled) emit updated();
         return left == 0;
     }
@@ -2450,14 +2500,18 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
     return true;
 }
 
+bool ComposerSessionService::answerBroughtNothing() const {
+    const auto& all = coordinator_->proposals();
+    return !notKept_.empty() && std::none_of(all.begin(), all.end(), [&](const auto& p) { return awaiting(p.status) && notKept_.count(p.id); });
+}
+
 // MG-4103 (reader K 1): a run that ended because an answer could not be stored lists that answer for approval; the status
 // says whether its proposals are saved yet (the run's own save may have succeeded) and that a later save tries again.
 void ComposerSessionService::noteUnsavedAnswer() {
     if (!coordinator_ || isRunning() || coordinator_->status() != orch::SessionStatus::Failed) return;
     if (coordinator_->error().rfind("orch.coord.keep", 0) != 0) return;
-    const auto& all = coordinator_->proposals();
     const int unsaved = waitingUnstored();
-    if (!notKept_.empty() && std::none_of(all.begin(), all.end(), [&](const auto& p) { return awaiting(p.status) && notKept_.count(p.id); }))
+    if (answerBroughtNothing())
         setStatus(status_ + tr(" The answer that could not be stored brought no change that can be approved."));  // MG-4399
     else if (unsaved > 0)
         setStatus(status_ + tr(" The answer that could not be stored is listed for approval: %n proposal(s) are not saved yet; the "
@@ -2470,7 +2524,7 @@ Status ComposerSessionService::persistRunning() {
     (void)storeRejections();  // MG-2900: one that couldn't be stored before the run went on
     const auto rec = buildRecord();
     const auto st = doc_->saveDraftOn(docBranch_, QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));
-    recordSaved_ = st.ok();
+    noteRecord(st);
     return st;
 }
 
@@ -2929,7 +2983,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     offer_.reset();
     if (!info.lockChange.isEmpty()) return refuse(info.lockChange + QLatin1Char(' ') + tr("Nothing was sent."));
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
-    if (unstoredRejections() > 0 && unsavedAnswers() == 0) (void)saveUnsavedAnswers();  // MG-2900: one try before the run goes on
+    tryRejectionsSoon();
     // MG-5022: a paid answer that is only in memory would be gone with the old run, and paid for once more.
     if (unsavedAnswers() > 0 && !saveUnsavedAnswers())
         return refuse(unsavedAnswers() == 1

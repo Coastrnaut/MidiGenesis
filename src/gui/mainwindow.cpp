@@ -4512,7 +4512,8 @@ bool MainWindow::mayLoseSessionAnswer() {
     box.setInformativeText(answersSaved ? tr("Go back lets you save the song and try again.")
                            : session->isRunning() ? tr("Go back lets the run finish; then you can approve them.")
                                                   : tr("Go back lets you approve them, or save the song and try again."));
-    auto* discard = box.addButton(answersSaved ? tr("Close without saving it") : tr("Discard the answer"), QMessageBox::DestructiveRole);
+    auto* discard = box.addButton(!answersSaved ? tr("Discard the answer")
+                                          : rejections == 1 ? tr("Close without saving it") : tr("Close without saving them"), QMessageBox::DestructiveRole);
     auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
     box.setDefaultButton(back);
     box.setEscapeButton(back);

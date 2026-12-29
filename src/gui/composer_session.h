@@ -450,7 +450,11 @@ private:
     std::set<std::string> notKept_;  // MG-4399: the proposals of the answer that could not be stored in this run
     int arrivedUnsaved_ = 0;         // MG-4399: the changes that arrived in the run under way and are not stored
     int waitingUnstored() const;     // MG-4399: after a run: unsavedAnswers() for every session, offline ones included
-    bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded
+    bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded; otherwise the next save writes it
+    std::set<ws::RevisionId> recorded_;  // MG-4399: the versions that the song's record names. A later write that fails takes none away.
+    void noteRecord(const Status& written);  // MG-4399: the outcome of a write of this session's record, into the two above
+    bool itsFolderOpen() const;      // MG-4399: the open song folder has the session's branch
+    bool answerBroughtNothing() const;  // MG-4399: the answer that could not be stored has no change in the list
     bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop
     std::vector<ws::SessionOfflineRole> runOffline_;  // MG-4735: offlineRoles() while the run goes on
     struct UnstoredRejection {  // MG-2900
@@ -472,6 +476,8 @@ private:
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
     void noteRejection(const ws::RevisionId& version, const std::string& hash);  // MG-2900: into unstoredRejections_
     Status storeRejections();                                                    // MG-2900: writes unstoredRejections_
+    Status storeRejectionsIn(ws::WorkspaceService& song);                        // MG-2900: the same through the given connection
+    void tryRejectionsSoon();  // MG-2900: one short try before a Start or Resume, which it neither refuses nor holds up
     std::optional<std::set<ws::RevisionId>> rejectedVersions();                  // MG-2900: those rejected now; nothing when it can't be read
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
     std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up
