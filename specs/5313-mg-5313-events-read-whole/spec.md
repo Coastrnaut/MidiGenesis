@@ -1,0 +1,153 @@
+# Feature Specification: No paid request from records that can be read only in part
+
+**Feature Branch**: `feat/mg-5313-events-read-whole`
+
+**Created**: 2026-12-28
+
+**Status**: Draft
+
+**Input**: MG-5313: "When the records of a run, tool loop, campaign or plan can't be read whole, no paid request and no Resume, with the reason. Opening the song, Undo and everything without money stay lenient."
+
+## Why
+
+A song keeps a list of what happened to its AI requests: sent, answered, given up, paused, limited. The program reads this list before it sends
+the next request. If the list breaks off in the middle (a damaged page, a disk error of a moment, another program that holds the file), the
+program today takes the part that it got for the whole. A request that was sent then looks as if it had never been sent. Resume sends it
+again, without the question about a second charge that the program asks otherwise.
+
+Songs are often kept in a folder that a cloud program keeps in step. So another program touches the song file while the song is open.
+
+This feature changes one thing: a list that broke off is no answer. Whoever decides about a paid request gets the reason instead, and
+nothing is sent.
+
+## Clarifications
+
+### Session 2026-12-28
+
+Answered by the lead's order or by the recommended choice; each choice can be changed.
+
+- Q: Does the rule hold for every reader of the list? → A: No. Only for those that decide about a request, a Resume, or a limit, pause or permission of a run. Opening, Undo, history, export and views read as before.
+- Q: Does it hold for a model that doesn't charge? → A: Yes, for its requests and its Resume too. The run can't tell from half a list where it stands, and with damaged records it is refused today already. Work that sends nothing (offline generation, editing) goes on.
+- Q: What happens to a run that is going on when a read breaks off? → A: It ends before the next request, is kept, and says why. It isn't tried again by itself.
+- Q: Is a song that was put back from an older copy covered? → A: No. Such a copy is whole and looks healthy. It is out of scope and named as a known limit.
+- Q: Does opening a song or a command check more of the file than before? → A: No. No new check of the whole file; only what is read for the decision is looked at.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Resume and the next request of a run (Priority: P1)
+
+A person's AI run was interrupted after a request had left. The song's list can be read only in part. The person chooses Resume.
+
+**Why this priority**: This is the only known way on which a paid request can go out twice without a question.
+
+**Independent Test**: A made-up song with a recorded run whose last entries lie behind a damaged part; a stand-in provider counts what it gets.
+
+**Acceptance Scenarios**:
+
+1. **Given** a run whose "sent" entry lies in the part that can't be read, **When** the person looks for Resume or chooses it, **Then** nothing is sent, the run is kept and the reason is shown.
+2. **Given** a run that is going on, **When** the list breaks off before its next request, **Then** that request isn't sent, the run ends and is kept, and the reason is shown.
+3. **Given** the same song whose list can be read again, **When** the person chooses Resume, **Then** it goes on as it would have before: answered requests aren't sent again, and a request without an answer is asked about first.
+4. **Given** a list that can be read whole, **When** a run starts, goes on or is resumed, **Then** nothing is different from today.
+
+---
+
+### User Story 2 - A new run or a new plan (Priority: P1)
+
+The person starts a new AI run, or asks for a plan, in a song whose list of earlier requests can be read only in part.
+
+**Why this priority**: The person isn't told that an earlier request may have been charged, and pays again.
+
+**Independent Test**: The same made-up song; start a run, ask for a plan, start the approved plan.
+
+**Acceptance Scenarios**:
+
+1. **Given** a list that breaks off, **When** a run with a provider is started, **Then** it isn't started, and the sentence that is there today for unreadable records says so and offers the offline start.
+2. **Given** a list that breaks off, **When** the person asks for a plan or tries a plan request again, **Then** nothing is recorded or sent, and the reason is shown.
+3. **Given** an approved plan whose generation has already sent a request, and that entry can't be read, **When** its generation is started, **Then** it isn't started.
+4. **Given** a list that breaks off, **When** the person starts an offline generation, **Then** it runs as before.
+
+---
+
+### User Story 3 - Limits, pause, permissions and campaigns (Priority: P2)
+
+The person lowered a limit, asked for a pause or took back a permission, and that entry can't be read.
+
+**Why this priority**: A request goes out against the person's last word. It costs once, not twice.
+
+**Independent Test**: One made-up list per kind of entry, with the last entry behind the damaged part.
+
+**Acceptance Scenarios**:
+
+1. **Given** a pause that was asked for, **When** its entry can't be read, **Then** the run sends nothing more.
+2. **Given** a later, lower limit or a permission that was taken back, **When** that entry can't be read, **Then** the run's rules are "not known" and nothing that needs them is sent.
+3. **Given** a campaign whose request entries break off, **When** it is run or continued, **Then** no step is sent.
+
+---
+
+### User Story 4 - The song stays usable (Priority: P1)
+
+**Why this priority**: The protection must not lock a person out of the song.
+
+**Independent Test**: Open, undo, edit, save and export a made-up song whose list breaks off, before and after this feature.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song that opens today although its list breaks off, **When** it is opened, **Then** it opens as before, with the same version and the same note about damage.
+2. **Given** a song that is open and whose list then can't be read whole, **When** the person edits, undoes, saves or exports, **Then** each works as before.
+
+### Edge Cases
+
+- The read breaks off at the first entry: that is an error today already, and stays one.
+- The reading fails once and works at the next try: the first try sends nothing; the next one goes on. Nothing about the failure is stored.
+- The damaged part lies in the entries of another run or song part that isn't read for the decision: no effect.
+- The list is whole, but the record of a session, a role's task or a request in the request journal breaks off: the same rule, because the decision reads them too.
+- Another program holds the song file for longer than the waiting time: an error today already; nothing is sent.
+- A request is already on its way when a read breaks off: it isn't stopped; its answer is stored if the song can take it, as today.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The program MUST be able to tell whether everything that it read for one decision was read to its end. A list that broke off counts as "not whole", with the reason. (US1-1)
+- **FR-002**: When the records read for the decision aren't whole, no request of a run, a role, a plan or a campaign MUST be sent, and no Resume MUST be offered or carried out. (US1-1, US1-2, US2-1, US2-2, US2-3, US3-3)
+- **FR-003**: The same MUST hold when the records of a pause, a cancel, a limit or a permission of the run aren't whole. (US3-1, US3-2)
+- **FR-004**: FR-002 and FR-003 MUST hold for each place in the plan's list of deciding places. The list names every reader of the event list and says for each why it decides or doesn't. (US1 to US3)
+- **FR-005**: The refusal MUST say that part of the song's records couldn't be read and that nothing more was sent. Where the program has a sentence for unreadable records today, that sentence stays. (US1-1, US1-2, US2-1, US2-2)
+- **FR-006**: The refusal MUST NOT change, repair or delete anything in the song, and it MUST NOT be stored. The run is kept; when the records can be read again, everything goes on as without the failure. (US1-3)
+- **FR-007**: Nothing MUST be tried or sent again by itself after such a refusal. (US1-2)
+- **FR-008**: Opening a song, Undo, editing, saving, export, history and views MUST NOT become stricter. (US4-1, US4-2)
+- **FR-009**: Offline generation MUST stay possible in a song whose records aren't whole. (US2-4)
+- **FR-010**: With records that are whole, the requests, their number, the questions and the stored records MUST be the same as before. (US1-4)
+- **FR-011**: Messages and logs of a refusal MUST hold no song text, prompt, answer, key or account. (US1-1)
+- **FR-012**: The guide MUST say what a person can do after such a refusal: try again; close other programs that use the song's folder; restore a backup as a new song. It MUST name the known limit about older copies. Checked by reading, with the wording list.
+
+### Key Entities
+
+- **Event list**: the song's entries about sessions, roles, plans and requests, oldest first.
+- **Deciding place**: a place in the program that reads records to decide whether a request may leave, whether a run may be resumed, or which limit, pause or permission holds.
+- **Not whole**: a list whose reading ended with an error after some of its entries.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: With 60 entries and a damaged part in the middle, 0 requests reach the stand-in provider in each case of User Stories 1 to 3.
+- **SC-002**: In the same cases with whole records, the stand-in provider gets the same number of requests as before this feature.
+- **SC-003**: 100% of the made-up songs that open today open after this feature, with the same version shown.
+- **SC-004**: Each refusal names the reason in the window or in the command's answer, in 100% of the cases of User Stories 1 to 3 that a person can reach.
+- **SC-005**: After a refusal the song file is unchanged, byte for byte.
+- **SC-006**: The evidence names for each deciding place the run on the old code in which its test failed. Where a test is green on the old code, the evidence says so.
+
+## Assumptions
+
+- MG-5309 comes first. It makes the lists of budgets and of booked requests strict. This feature adds the other lists and doesn't change what MG-5309 decided.
+- Tests use made-up songs and a stand-in provider. No live provider, no real song and no person's file is used.
+- Deciding places that no window or command reaches today (campaigns, for example) get the rule too, and the evidence says that no person can reach them yet.
+- New visible words are defaults that wait for the owner's yes. They are collected in one list outside the repository.
+
+## Known limits and out of scope
+
+- **An older copy of the song file.** When another program puts an older copy back, or loses the newest changes that lie in the file beside the song, the song is whole and looks healthy. Its list doesn't hold the later requests, and this feature doesn't notice it. The research part says what is kept outside the song today and what isn't. A record of runs outside the song would be a feature of its own.
+- **A program that writes into the song file while it is open.** It can damage the file in ways that no reading for one decision finds.
+- **A check of the whole file during a run**, or before each paid command of the command line, isn't added.
+- Repairing damaged records isn't part of this feature.
