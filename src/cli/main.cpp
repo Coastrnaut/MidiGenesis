@@ -898,6 +898,8 @@ int cmdGenerate(const Args& a) {
             std::cout << "prompt meter: " << made << " (inherited from the genre word \"" << pc.meterText << "\")\n";
         else if (pc.meter)
             std::cout << "prompt meter: " << made << " (stated \"" << pc.meterText << "\")\n";
+        else if (std::any_of(pc.conflicts.begin(), pc.conflicts.end(), ai::metreNoteLine))  // MG-4310: said, but not read
+            std::cout << "notice: meter not read from the text; using " << made << "\n";
         else
             std::cout << "notice: meter not stated; using " << made << "\n";
         const int bars = song.totalBars();

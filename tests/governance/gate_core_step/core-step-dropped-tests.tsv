@@ -693,6 +693,10 @@ backlog.mg_4190.ac04_values_kept	same test, same sources, runs in test-release	y
 backlog.mg_4191.ac01_named	same test, same sources, runs in test-release	yes
 backlog.mg_4191.ac02_names_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4191.ac03_cadences_kept	same test, same sources, runs in test-release	yes
+backlog.mg_4256.branch_places	same test, same sources, runs in test-release	yes
+backlog.mg_4256.branch_places_order_planted	same test, same sources, runs in test-release	yes
+backlog.mg_4256.branch_places_planted	same test, same sources, runs in test-release	yes
+backlog.mg_4256.draft_in_one_step	same test, same sources, runs in test-release	yes
 backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-release	yes
 backlog.mg_4362.critique_spoke	same test, same sources, runs in test-release	yes
 backlog.mg_4362.replay_names_setting	same test, same sources, runs in test-release	yes
