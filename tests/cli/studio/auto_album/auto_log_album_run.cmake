@@ -7,6 +7,7 @@
 #  A5 `--album-run 1 --trace`: exit 2 studio.usage.trace.
 #  A6 song run 1 and album run 1 in one project: each selector reads its own log (run_end vs album_stop).
 #  A7 the `auto album` result `run` is the N of result.branch; the catalog documents album_run and run.
+#  A8 the stored records of both runs name no folder of this computer and hold no key (MG-758 FR-012, MG-768 FR-010).
 # Inputs: -DWS= (midigenesis_ws) -DFIXTURES= (tests/fixtures) -DROOT= -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
@@ -127,6 +128,34 @@ count_kind("${al}" "album_stop" _astops)
 if(NOT _aends EQUAL 0 OR NOT _astops EQUAL 1)
     fail("A6 album log: ${_aends} run_end and ${_astops} album_stop records")
 endif()
+
+# ---- A8: the records of both runs (the plan, the album brief and the project were given as full paths) ----
+foreach(_log sl al)
+    string(JSON _records ERROR_VARIABLE _e GET "${${_log}}" result records)
+    string(JSON _count ERROR_VARIABLE _e LENGTH "${${_log}}" result records)
+    if(NOT _count GREATER 0)
+        fail("A8 ${_log}: no records to look at")
+    endif()
+    string(REGEX REPLACE "[\\\\/]+" "/" _records "${_records}")
+    string(TOLOWER "${_records}" _records)
+    foreach(_place "${WORK}" "${ROOT}" "${FIXTURES}" "$ENV{USERPROFILE}" "$ENV{HOME}")
+        string(REGEX REPLACE "[\\\\/]+" "/" _place "${_place}")
+        string(TOLOWER "${_place}" _place)
+        string(LENGTH "${_place}" _length)
+        if(_length GREATER 3)
+            string(FIND "${_records}" "${_place}" _at)
+            if(NOT _at EQUAL -1)
+                fail("A8 ${_log}: a record names the folder ${_place}")
+            endif()
+        endif()
+    endforeach()
+    foreach(_secret "sk-ant" "api_key" "authorization" "bearer ")
+        string(FIND "${_records}" "${_secret}" _at)
+        if(NOT _at EQUAL -1)
+            fail("A8 ${_log}: a record holds ${_secret}")
+        endif()
+    endforeach()
+endforeach()
 
 # ---- A7: catalog ----
 run("${WS}" h rc studio --help --json)
