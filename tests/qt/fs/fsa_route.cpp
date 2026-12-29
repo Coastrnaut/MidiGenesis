@@ -328,6 +328,19 @@ void TestFsaRoute::strictOptions() {
     for (const auto& g : good) QCOMPARE(run(QStringList{"--provider", "local", "--dry-run", "yes", "--out", fresh("good")} + g), 0);
 }
 
+// MG-4717 FR-008: since that feature a request names its window by the track's position ("track0@1-4") and no longer by the plan's
+// key. Every other byte is as it was when the golden was captured: with the old name put back the hash must still be the old one.
+std::string withOldTaskNames(std::string request) {
+    const auto reference = orch::offlineReference();
+    if (!reference.ok()) return {};
+    const Composition skeleton = orch::studySkeleton(reference.value());
+    for (const auto& w : orch::studyWindows(reference.value())) {
+        const std::string now = "\"task\":" + Json(orch::windowSentTask(skeleton, w)).dump(), old = "\"task\":" + Json(w.key).dump();
+        for (std::size_t p = request.find(now); p != std::string::npos; p = request.find(now, p + old.size())) request.replace(p, now.size(), old);
+    }
+    return request;
+}
+
 // US5: (b) defaults identity against the golden captured before this feature; (a) no resend of an uncertain request.
 void TestFsaRoute::resumeIdentity() {
     const bool write = qgetenv("MG1127_WRITE_GOLDEN") == "1";
@@ -343,7 +356,7 @@ void TestFsaRoute::resumeIdentity() {
             const auto reqs = mgrv::testing::recordedRequests();
             mgrv::testing::recordRequests(false);
             std::string joined;
-            for (const auto& r : reqs) joined += r + "\n";
+            for (const auto& r : reqs) joined += withOldTaskNames(r) + "\n";
             digest[k] = sha(QByteArray::fromStdString(joined));
             finalHash[k] = QString::fromStdString(readJson(out + "/result.json")["report"]["final"]["hash"].asString());
             QVERIFY(!reqs.empty());

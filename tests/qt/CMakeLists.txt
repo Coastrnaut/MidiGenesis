@@ -590,10 +590,11 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3820: the position of each issue in that text; MG-3817, MG-3818, MG-3819: the repair turn and what the record says about
-    # the answers (same program)
+    # the answers; MG-4717: no raw track name in text sent to a model (same program)
     foreach(_fsp IN ITEMS issue_text_positions:positions issue_text_positions_limits:positionLimits issue_text_hash:textHash
                           repair_turn_location:repairTurnLocation repair_preserves_notes:repairPreservesNotes
-                          record_tool_selections:recordToolSelections)
+                          record_tool_selections:recordToolSelections
+                          raw_name_planted:rawNamePlanted raw_name_formatter:rawNameFormatter raw_name_private_mark:rawNamePrivate)
         string(REPLACE ":" ";" _fsp_pair "${_fsp}")
         list(GET _fsp_pair 0 _fsp_name)
         list(GET _fsp_pair 1 _fsp_slot)
@@ -623,7 +624,7 @@ if(MIDIGENESIS_BUILD_QT)
         MG_FSC_CHILD_PROGRAM="fsc_run_child" MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli")
     set_target_properties(fsc_records PROPERTIES AUTOMOC ON)
     mg_apply_flags(fsc_records)
-    foreach(_fsc IN ITEMS resume:resume result_fields:resultFields kept_song:keptSong tool_log:toolLog lineage:lineage usage_rows:usageRows
+    foreach(_fsc IN ITEMS resume:resume result_fields:resultFields kept_song:keptSong tool_log:toolLog lineage:lineage window_names:windowNames usage_rows:usageRows
                           pause:pause summary:summary write_failures:writeFailures start_check:startCheck reconcile:reconcile money_lock:moneyLock
                           other_model:otherModel missing_amount:missingAmount missing_damaged:missingAfterADamagedLine missing_lost:missingAfterALostLine missing_old:missingInOldRecords damaged_share:damagedShare
                           qualify_mock:qualifyMock qualify_local:qualifyLocal)

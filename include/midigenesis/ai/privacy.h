@@ -63,7 +63,9 @@ void clearSessionSecrets();  // tests only
 // cover JSON credential fields ("api_key", "access_token", "password", "secret", "authorization" and the like: the value
 // becomes "[secret]", the JSON stays valid; a plain "token" field is a product revision token and stays) and the sk-,
 // gh?_, AKIA and xox?- key formats. Idempotent; the
-// placeholders never match; musical notation such as C/G, V/V or 4/4 is left alone.
+// placeholders never match; musical notation such as C/G, V/V or 4/4 is left alone. MG-4717 (ruling 505): a personal term ends at
+// '_' too ("Song_for_Max"), but never changes one of the program's own names: a JSON key ("max":) or a word of small letters
+// joined with '_' (max_velocity).
 std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report = nullptr);
 // A track, section or song name for a provider: one line without control characters, redacted, at most kMaxNameBytes
 // (MG-3551). Names come from files of other people and must not look like further lines of the context.
@@ -92,8 +94,8 @@ Json redactJson(const Json& value, const PrivacyPolicy& p, RedactionReport* repo
 
 // Redacts and measures the system prompt, every turn and every tool result (never cut: `report` says whether one is over
 // maxTurnChars, and the caller must then not send, see tooLong()); redacts the string values of earlier tool-call
-// inputs (MG-660: keys, numbers and structure kept; values under credential keys become "[secret]"); redacts tool descriptions (names and schemas
-// are product constants and stay unchanged). MG-611/MG-179: unless the policy shares track names, the request's song
+// inputs (MG-660: keys, numbers and structure kept; values under credential keys become "[secret]"); redacts tool descriptions, except for
+// personal terms (MG-4717: descriptions, names and schemas are the program's own text; names and schemas stay unchanged). MG-611/MG-179: unless the policy shares track names, the request's song
 // tracks are replaced by their aliases first in the system prompt, turn text, tool results (JSON structure kept) and
 // the tool inputs of earlier assistant turns; the returned request carries no songTracks.
 StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p, RedactionReport* report = nullptr);
