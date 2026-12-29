@@ -308,10 +308,11 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     // reader's finding 6: only the key of a brought-back answer that was applied; the shown one may not be the one in the song
     if (const std::string k = panel_->broughtBackKey(); !k.empty() && k != keys.front() && panel_->answerBox()->applied()) keys.push_back(k);
     std::string storedId;
+    const std::string ownTaken = panel_->answerBox()->applied() ? panel_->answerBox()->takenAnswer() : std::string();
     const Storing storing = [&](const std::string& id) {
         storedId = id;
         if (!answers.empty())
-            for (const auto& k : keys) (void)ai::apiroute::markSongStoring(answers, k, id);
+            for (const auto& k : keys) (void)ai::apiroute::markSongStoring(answers, k, id, ownTaken);  // finding 5: its own take
     };
     const auto stored = [&]() -> Result<StoredSong> {
         if (wholeChart) {
@@ -345,7 +346,7 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
         }, false, storing);
     }();
     if (stored.ok() && !answers.empty() && !storedId.empty())
-        for (const auto& k : keys) (void)ai::apiroute::markSongStored(answers, k, storedId);
+        for (const auto& k : keys) (void)ai::apiroute::markSongStored(answers, k, storedId, ownTaken);
     if (!stored.ok()) {
         unsaved_ = Unsaved{sentence, wholeChart, panel_->answerBox()->applied()};
         notStored(QString::fromStdString(stored.error().message));

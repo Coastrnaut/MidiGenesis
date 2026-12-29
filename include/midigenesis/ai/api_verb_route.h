@@ -197,8 +197,10 @@ UnreadAnswers newSongAnswersUnread(const std::filesystem::path& folder);
 // first: how a stored song finds the answers of the new song it was. Reads only.
 std::vector<UnusedAnswer> storedSongAnswers(const std::filesystem::path& folder, const std::string& songId);
 // MG-5284 (FR-009): the two steps of `projects/<key>/song-stored`: "being stored in <id>", then complete; only the id, no path.
-Status markSongStoring(const std::filesystem::path& folder, const std::string& key, const std::string& songId);
-Status markSongStored(const std::filesystem::path& folder, const std::string& key, const std::string& songId);
+// A mark that names another song is not replaced while the key has a taken answer; `ownTaken` names the answer (for example
+// "api-call-3") that the caller holds taken itself for this store, which then doesn't count (outside reader's finding 5).
+Status markSongStoring(const std::filesystem::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken = {});
+Status markSongStored(const std::filesystem::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken = {});
 // The key under which songs without a workspace keep their Claude API records; their answers are never put back (FR-014).
 inline constexpr const char* kSharedSongKey = "studio-song";
 // The song's stored answers that aren't used: whole ones first, then those that can't be told, then refused or cut-off texts;

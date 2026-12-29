@@ -1440,7 +1440,8 @@ bool newSongKey(const fs::path& folder, const std::string& key) {
         if (rec.json["event"].asString() == "open" && rec.json["no_stored_song"].asBool(false)) return true;
     return false;
 }
-Status writeSongStoredMark(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& head) {
+Status writeSongStoredMark(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& head,
+                           const std::string& ownTaken) {
     const bool keyOk = key.size() == 16 && key.find_first_not_of("0123456789abcdef") == std::string::npos;
     if (!keyOk || songId.empty() || songId.size() > 200 || songId.find_first_of("/\\\r\n:") != std::string::npos)
         return bad("route.api.mark_refused", "the song-stored mark takes a song id only, never a path");
@@ -1453,8 +1454,11 @@ Status writeSongStoredMark(const fs::path& folder, const std::string& key, const
         const fs::path dir = folder / "projects" / key / kAnswerFolder;
         if (fs::exists(dir, de) || de) {
             fs::directory_iterator it(dir, de), end;
-            for (; !de && it != end && !taken; it.increment(de))
-                if (const auto a = answerName(pathToUtf8(it->path().filename())); a && a->taken) taken = true;
+            for (; !de && it != end && !taken; it.increment(de)) {
+                const std::string name = pathToUtf8(it->path().filename());
+                const bool own = !ownTaken.empty() && name.rfind(ownTaken + ".", 0) == 0;  // finding 5: the caller's own take
+                if (const auto a = answerName(name); a && a->taken && !own) taken = true;
+            }
             taken = taken || bool(de);
         }
         if (taken)
@@ -1534,11 +1538,11 @@ std::vector<UnusedAnswer> storedSongAnswers(const fs::path& folder, const std::s
     }
     return newestFirst(std::move(found));
 }
-Status markSongStoring(const fs::path& folder, const std::string& key, const std::string& songId) {
-    return writeSongStoredMark(folder, key, songId, "being stored in ");
+Status markSongStoring(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken) {
+    return writeSongStoredMark(folder, key, songId, "being stored in ", ownTaken);
 }
-Status markSongStored(const fs::path& folder, const std::string& key, const std::string& songId) {
-    return writeSongStoredMark(folder, key, songId, "stored in ");
+Status markSongStored(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken) {
+    return writeSongStoredMark(folder, key, songId, "stored in ", ownTaken);
 }
 
 bool markAnswerUsed(const std::string& file) {

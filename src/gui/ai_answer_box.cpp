@@ -318,6 +318,12 @@ bool AiAnswerBox::putAside() {
     return true;
 }
 
+std::string AiAnswerBox::takenAnswer() const {
+    if (!answer_ || use_ != Use::Taken) return {};
+    const auto n = routeNameOf(answer_->routeFile);
+    return n ? n->answer : std::string();
+}
+
 void AiAnswerBox::dropQuietly() {
     mayGo_ = false;
     toldKept_ = true;
