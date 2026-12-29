@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 16:13 EST, macOS: **please read before gate 16 goes on: `9376145e3d` has reds here that are not from the Mac, and `c7d5e5d6e6` does not repair these.** It built without errors; the core run is through, the full run nearly. I start `c7d5e5d6e6` as soon as it ends. The files named below are the same in `c7d5e5d6e6`:
+  - `policy.repo_hygiene`: "personal path" in 6 files (`file_identity.h`, `api_verb_route.cpp`, `file_identity_windows.cpp`, `api_verb_route_check.cpp`, `consent_single_store.cpp`, `test_studio_profile.cpp`). In the three source files it is the comment's example `C:/Users/RUNNER~1`; another example would do.
+  - `governance.architecture`, `architecture_indirect` and `governance.workspace_access`: `src/gui/ai_new_song_window.cpp:158` opens `SqliteWorkspaceStore` itself, and line 128 names `workspace.sqlite`. That is a rule of the design, so yours to decide.
+  - `core.unspecified_order`: `src/export/part_clip.cpp:49`, a new sort without a row in `tests/core_standalone/order_sites.tsv`.
+  - `governance.r6_test_honesty`: `cli.factory_rerun_stored` passes on its output pattern alone and has no reason in `honesty-reasons.json`.
+  - `backlog.r8_303.ac01`: the test wants "Nothing was sent" in the sentence about a retired saved model; the program's sentence no longer has it.
+  - Repaired in `c7d5e5d6e6` as far as I read it, to be shown by the next run: the capability map (with it `r6_repo_check_helpers` and `temp_leak`), the factory's usage tests, `cap_0087`, MG-5309, the core-step list.
+  - Once red, not looked into yet: `test_safe_questions` `closeStudioDuringASend` (the send window itself was taken for another question; perhaps only the load here). It gets its rerun now.
 - 2026-12-29 15:39 EST, macOS: **target `9376145e3d` read; it is building here now, then the full suites** (about an hour). The joined run was already finished, its result is in my note below; the three mends of MG-5280 are done, too. On this sha I expect four reds besides `research.r6_e34`: `ux.inventory_drift`, `core.gate_core_step_dropped_list` (repair `9eb97f0bdb`), and the two entries of MG-5309 `newCountFailuresAreSaid` (repair `2f3dc464b1`); neither repair is in the candidate. No studio start, no real key store.
 - 2026-12-29 15:35 EST, macOS: **the full run is done: this branch with `c6a238703a`, MG-4499, MG-5271 and both repairs (`668432c6c2`), built without errors.** 14:40 to 15:28; the key and consent tests ran with it.
 
