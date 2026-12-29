@@ -1224,8 +1224,8 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std:
     c.tell = [&](bool putBack) {
         if (putBack) return std::string();
         const auto there = vault.stored(label);
-        return "\"" + label + "\" is removed from the ring, but its key " + (there.ok() && there.value() ? "is" : "may be") +
-               " still stored on this computer; if no other ring uses it, delete it in the system's key store";
+        return "\"" + label + "\" is removed from the ring, but its key " + (there.ok() && there.value() ? "is still" : "may still be") +
+               " stored on this computer; if no other ring uses it, delete it in the system's key store";
     };
     const Status changed = changeLocked(c);
     if (told) *told = whatHappened;
