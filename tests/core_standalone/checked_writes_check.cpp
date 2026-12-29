@@ -308,6 +308,17 @@ int theoryFixtures(const fs::path& d, const fs::path& repo) {
         CHECK(r.code == 0);
         CHECK(r.says(kNotConfirmed));
     }
+    {  // a file that another program makes under a fixture's name while the set is written stays
+        fs::create_directories(d / "meanwhile");
+        const fs::path theirs = d / "meanwhile" / "dev" / name;
+        platform::setBeforeSaveForTest(name, [&] { put(theirs, "theirs"); });
+        const Ran r = studio(args("meanwhile"));
+        platform::setBeforeSaveForTest("", {});
+        CHECK(r.code == 7);
+        CHECK(r.says(name.string() + " under --out already exists and was not changed"));
+        CHECK(bytes(theirs) == "theirs");
+        CHECK(noLeftovers(d / "meanwhile"));
+    }
     const std::vector<std::string> manifest = {"theory", "fixtures", "write-manifest", "--root", repo.string(), "--definitions",
                                                (repo / "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md").string(), "--out", (d / "manifest").string(), "--json"};
     fs::create_directories(d / "manifest");
@@ -336,11 +347,13 @@ int audibilityPlan(const fs::path& d) {
     put(d / "kit" / "levels.tsv", "15\t0.0\n");
     const std::string mix = "15\t-1.5\n";
     put(d / "mix" / "006" / "gain.tsv", mix);
+    const std::string lowcut = "15\t80\n";
+    put(d / "mix" / "006" / "lowcut.tsv", lowcut);
     const std::string tpl = sha256Hex(bytes(d / "template.RPP"));
     const Json cell = JsonObject{
         {"schema", "mg.audibility.cell/1"},
         {"template", JsonObject{{"rpp_sha256", tpl}, {"fx_state_sha256", sha256Hex("levels.tsv\t" + sha256Hex("15\t0.0\n") + "\n")}, {"reaper_version", "7.22/win64"}}},
-        {"title", "006"}, {"mix_sha256", sha256Hex("gain.tsv\t" + sha256Hex(mix) + "\n")}, {"track", "15 Organ"}, {"key", 47}, {"trigger", 47},
+        {"title", "006"}, {"mix_sha256", sha256Hex("gain.tsv\t" + sha256Hex(mix) + "\nlowcut.tsv\t" + sha256Hex(lowcut) + "\n")}, {"track", "15 Organ"}, {"key", 47}, {"trigger", 47},
         {"velocity", 20}, {"gate_s", 1}, {"cc", JsonObject{{"cc7", Json()}, {"cc11", 0}, {"bend", Json()}, {"cc11_curve", JsonArray{}}, {"cc11_plateau_s", Json()}}},
         {"keyswitch", Json()}};
     const std::string cells = Json(JsonObject{{"schema", "mg.audibility.cells/1"}, {"cells", JsonArray{cell}}}).dump();
@@ -363,6 +376,27 @@ int audibilityPlan(const fs::path& d) {
     CHECK(!fs::exists(d / "changed" / "jobs.tsv") && !fs::exists(d / "changed" / "plan.json"));
     put(d / "mix" / "006" / "gain.tsv", mix);
     CHECK(plan("changed").code == 0);  // the plan can be run again, as the message says
+    std::string jobId;
+    for (const auto& e : fs::directory_iterator(d / "changed" / "jobs")) jobId = e.path().filename().string();
+    {  // a file that another program makes under the name of a mix file in that instant stays
+        const fs::path theirs = d / "instant" / "jobs" / jobId / "gain.tsv";
+        platform::setBeforeSaveForTest("gain.tsv", [&] { put(theirs, "theirs"); });
+        const Ran r = plan("instant");
+        platform::setBeforeSaveForTest("", {});
+        CHECK(r.code == 7);
+        CHECK(r.says("has the name of a job file") && bytes(theirs) == "theirs");
+        CHECK(!fs::exists(d / "instant" / "jobs.tsv"));
+    }
+    {  // no copy of a mix that changed is ever made, so a plan that ended early leaves none that the next plan would call another program's
+        const FailingWrite failing("lowcut.tsv");
+        platform::setBeforeSaveForTest("cell.json", [&] { put(d / "mix" / "006" / "gain.tsv", "15\t-9.0\n"); });
+        const Ran r = plan("early");
+        platform::setBeforeSaveForTest("", {});
+        put(d / "mix" / "006" / "gain.tsv", mix);
+        CHECK(r.code == 3);
+        CHECK(!fs::exists(d / "early" / "jobs" / jobId / "gain.tsv"));
+    }
+    CHECK(plan("early").code == 0);
     {
         const FailingWrite failing("gain.tsv");
         const Ran r = plan("copy");
