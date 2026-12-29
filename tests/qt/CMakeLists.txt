@@ -2329,7 +2329,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "rules:pauseIsNotMissed" "rules:cancelIsNotMissed" "rules:limitIsNotMissed" "rules:permissionHoldsTheChange"
                 "rules:campaignSendsNothing" "rules:variantIsNotSentAgain" "rules:retryIsNotSentTwice" "rules:refusedRulesStay"
                 "rules:runControlsNameTheReason" "rules:aStopIsNeverRefused" "rules:viewsStayUsable"
-                "plans:planSendsNothing" "plans:retryPlanSendsNothing" "plans:approvedPlanIsNotApprovedAgain" "plans:startedPlanIsNotStartedAgain"
+                "reader:readerSaysWhole" "reader:reasonHoldsNoText" "plans:planSendsNothing" "plans:retryPlanSendsNothing" "plans:approvedPlanIsNotApprovedAgain" "plans:startedPlanIsNotStartedAgain"
                 "plans:startButtonNamesTheReason" "plans:looksBeforeItAsks" "plans:ownConnectionIsNotAsked" "plans:sentenceSongSendsNothing"
                 "plans:repairLineNamesTheReason" "plans:aSendCanBeClosed" "plans:cliNamesTheReason" "plans:pausedRunStaysPaused" "plans:offlineWorkGoesOn" "plans:songStaysUsable")
         string(REPLACE ":" ";" _case ${_case})
@@ -2340,7 +2340,7 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_5313.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
-    foreach(_file records_whole rules plans)
+    foreach(_file records_whole rules plans reader)
         target_link_libraries(test_mg5313_${_file} PRIVATE mg_workspace_qt Qt6::Sql)
         if(TEST test_mg5313_${_file})
             set_tests_properties(test_mg5313_${_file} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1800)

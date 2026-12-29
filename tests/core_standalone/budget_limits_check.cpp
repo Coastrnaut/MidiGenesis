@@ -567,6 +567,7 @@ public:
     FaultTransaction(std::unique_ptr<ws::StoreTransaction> in, const Faults& f) : in_(std::move(in)), f_(f) {}
     mg::Result<std::optional<ws::WorkspaceRecord>> workspace() override { return in_->workspace(); }
     mg::Result<std::vector<ws::BranchRecord>> branches() override { return in_->branches(); }
+    mg::Status whole() override { return in_->whole(); }
     mg::Result<std::optional<ws::RevisionRecord>> revision(const ws::RevisionId& id) override { return in_->revision(id); }
     mg::Result<std::optional<ws::CheckpointRecord>> latestCheckpoint(const ws::BranchId& b) override { return in_->latestCheckpoint(b); }
     mg::Result<std::uint64_t> maxSequence() override { return in_->maxSequence(); }
