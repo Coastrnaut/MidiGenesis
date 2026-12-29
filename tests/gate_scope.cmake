@@ -186,7 +186,9 @@ set(MG_GATE_GOVERNANCE
     r8_manuscript_markers r8_manuscript_markers_selftest
     r6_citations_recount r8_citations_rule_parity
     # MG-681 and MG-888, away from cf1b87619f, back since 2026-12-29: planted inputs only
-    r6_fault_set_manifest r6_operator_transcript_dirty)
+    r6_fault_set_manifest r6_operator_transcript_dirty
+    # MG-659, away and back like them: the real frozen fixture set against its manifest
+    r6_fixture_manifest)
 set(MG_GATE_DOCS
     ai_verbs_consent artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
     mg_4554_budget_text mg_4558_ai_guide_text
