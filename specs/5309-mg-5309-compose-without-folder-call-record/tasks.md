@@ -58,7 +58,7 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
 - [x] T019 [US3] (reader; log final, after the test's repair 55802f67c3) Name an unusable record in the status bar at every start in `MainWindow::launch` (src/gui/mainwindow.cpp), each state with its own words (rows 13a to 13c)
 - [x] T031 [US3] (reader; red in logs redA, redE and redF, green in log final) Tests in tests/gui/test_mg5309_compose_record.cpp: requestsReadInPartMakeNoRoom, songOpensWithADamagedList (requests, events), activityNamesTheUnreadablePeriod
 - [x] T032 [US3] (reader; log final) src/workspace_qt/sqlite_store.cpp: a read of budgets or requests that stops early is an error (FR-020), events stay as they were; src/orchestration/ai_activity.cpp names the period that can't be read
-- [ ] T033 [US3] Tests asked for by the outside reader of the code: yesWaitsForAnotherReplacement (SC-008, two rows), the row "the list of periods" of requestsReadInPartMakeNoRoom (FR-020), and in newerRecordSendsNothing the song folder as the way on (SC-003). Run at d33d8d6270: 48 of 48 tests passed (log slot4-next/g15-a123-test.log). None of the three was run on an old commit: the first has none (the record, the lock and the look under it came with one commit, 2e13723aad), and the other two would have needed one more build. The box waits for the reader
+- [x] T033 [US3] (reader: converge-5313-code.md, part "MG-5309"; log g15-a123) Tests asked for by the outside reader of the code: yesWaitsForAnotherReplacement (SC-008, two rows), the row "the list of periods" of requestsReadInPartMakeNoRoom (FR-020), and in newerRecordSendsNothing the song folder as the way on (SC-003). Run at d33d8d6270: 48 of 48 tests passed (log slot4-next/g15-a123-test.log). None of the three was run on an old commit: the first has none (the record, the lock and the look under it came with one commit, 2e13723aad), and the other two would have needed one more build.
 
 ## Phase 6: User Story 4 - Two studios at once don't disturb each other (P2)
 
@@ -100,7 +100,8 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
   `startNamesTheUnusableRecord` compared the whole status line although the program adds its sentence behind the text that is there, and
   `folderLaterCopiesNothing` waited for the studio's own question about unsaved changes. Both tests were mended (55802f67c3), no code; then all 48 of MG-5309 passed (`g15-fix2`).
   Still open: `ctest --preset agent-ninja-product`.
-- [ ] T030 Converge by an outside reader; then the generated lists in a separate last commit
+- [x] T030 (reader: converge-5309-code.md and converge-5313-code.md, part "MG-5309"; logs g15-final and g15-a123) Converge by an outside reader
+- [ ] T034 The generated lists in a separate last commit (was the second half of T030; the lead renews them once, on gate 15's candidate)
 
 ## Dependencies
 
