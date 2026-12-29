@@ -183,6 +183,14 @@ add_test(NAME governance.ledger_crash_safety
             "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>" -P "${_mg_ledger_dir}/planning/crash.cmake")
 set_tests_properties(governance.ledger_crash_safety PROPERTIES
     PASS_REGULAR_EXPRESSION "crash.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
+# The whole check takes minutes and stays outside the gate; these two parts of it (a few seconds each) run in every gate.
+foreach(_part saves race)
+    add_test(NAME ledger_cpp.crash_${_part}
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/crash_${_part}" -DCASES=${_part} -P "${_mg_ledger_dir}/planning/crash.cmake")
+    set_tests_properties(ledger_cpp.crash_${_part} PROPERTIES
+        PASS_REGULAR_EXPRESSION "crash.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "ledger_cpp")
+endforeach()
 # Phase 2 wave 0 (owner decision 97, "### 5. Live ledger"): archived ledger rows, `mg_ledger compact` with its
 # before/after comparison, restore/reopen, planted bad stubs and the readers (validate, backlog, views, premerge, lint,
 # bind/record/set/wording) on a disposable repository under the build tree; the repository ledger is never read or
