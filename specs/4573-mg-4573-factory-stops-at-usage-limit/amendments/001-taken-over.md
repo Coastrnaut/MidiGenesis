@@ -16,8 +16,15 @@ stopped a batch with `factory.usage_headroom_weekly` below 100% of the week. Tak
 4. Stop and Pause end the wait for an own song at once, asked in the window, with Ctrl+C (MG-4848, MG-4852) or as a STOP or PAUSE file in the
    run folder. The wait for a quiet computer sees the files at once as well.
 5. The reader gets the time as an argument instead of a member of the shared route, because the send window and a batch can ask one route at once.
+6. **A reply's event never hides the five-hour figure of a report** (found by the first run, 2026-12-29). A report takes a while. When another
+   song's reply came meanwhile, its event (weekly figure only) was newer, and the route returned the event instead of the report: the figure
+   was "unknown" after a full reading, no estimate was made and the next song was sent. Now the report's five-hour figure stays, with the
+   larger weekly figure (`ownReportBeside`). A newer full reading, a refusal and extra usage bind as before.
 
 ## Limits
+
+- Songs that start together have no reading after a song yet. With the default of 8 songs at once and no planned use of one song, up to 8 songs
+  start at any figure below the pause limit (FR-002: without an estimate, today's figure check).
 
 - A Stop doesn't cut short a usage report that Claude Code is making: `readUsageFull` takes no stop flag, as the batch's plain reading takes
   none. Ctrl+C on the command line does, twice. The Stop holds as soon as the report has come; nothing is sent before.
@@ -32,4 +39,6 @@ stopped a batch with `factory.usage_headroom_weekly` below 100% of the week. Tak
   weeklyOnlyReadingNotReported stay as they are (item 1)
 - [ ] A003 Tests of the studio pages' full reading (item 3): `test_factory_ask` fullReadingAnswersTheCheck, `test_mg4852_stop_is_certain`
   rerunReadsTheUsage
+- [ ] A005 Item 6: `ai.cli_usage_reader` ownReportCases, `test_claude_cli_usage_reader` aReplysEventNeverHidesTheReportsFiveHourFigure,
+  `cli.factory_usage_headroom` and `cli.factory_auto_usage` (red at 9376145e3d)
 - [ ] A004 The waits see the STOP and PAUSE files (item 4): `core.factory_reset_wait`, ownWaitSeesTheFiles

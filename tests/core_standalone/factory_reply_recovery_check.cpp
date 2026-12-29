@@ -328,14 +328,16 @@ void part1b(const fs::path& root, const Arm& arm) {
     RunOptions rerun;
     rerun.jobs = 1;
     rerun.rerunCell = 1;
-    Folder f(root / "rerun");
+    Folder f(root / "stored");  // the message names this folder, and its words are looked at below
     f.crashAfterReply(arm);
     for (const char* turn : {"the first rerun after the crash", "the same command once more"}) {
         auto r = f.go(arm, 2, rerun);
         check(!r.ok() && r.error().code == "factory.reply_stored" && r.error().message.find("reply.txt") != std::string::npos &&
                   r.error().message.find("othing was sent") != std::string::npos && r.error().message.find("rerun") == std::string::npos &&
-                  r.error().message.find("run ended") == std::string::npos && f.planted.sends == 1 && !fs::exists(f.attempt(1, 2)),
-              std::string("rerun: ") + turn + " names the stored reply and sends nothing: " + (r.ok() ? r.value().state : r.error().code + " " + r.error().message));
+                  r.error().message.find("run ended") == std::string::npos,
+              std::string("rerun: ") + turn + " names the stored reply, says that nothing was sent and offers no rerun: " +
+                  (r.ok() ? r.value().state : r.error().code + " " + r.error().message));
+        check(f.planted.sends == 1 && !fs::exists(f.attempt(1, 2)), std::string("rerun: ") + turn + " sends nothing: " + std::to_string(f.planted.sends) + " sent");
         check(cellStates(f.run).value()[0].state == "replied", std::string("rerun: ") + turn + " leaves the song replied");
     }
     const std::string used = useAttempt(root, "rerun", f.attempt(1));
