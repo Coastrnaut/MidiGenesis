@@ -1325,6 +1325,7 @@ private slots:
         QVERIFY(panel->outboundText().isEmpty());
         auto* sentence = panel->findChild<QPlainTextEdit*>(QStringLiteral("aiVerbSentence"));
         QVERIFY(sentence && sentence->toPlainText() == kOtherSentence);
+        QCOMPARE(panel->verb(), v::Verb::Create);  // M2: the person's song description never waits under "Ask"
         QVERIFY(waysOfKey(api, key, "api-call-1").empty() && std::filesystem::exists(replies / "api-call-1.txt"));
         QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
         QVERIFY2(w.document()->workspaceService(), qPrintable(win->statusText()));
@@ -1370,6 +1371,15 @@ private slots:
         QVERIFY(panel->outboundText().isEmpty());
         auto* sentence = panel->findChild<QPlainTextEdit*>(QStringLiteral("aiVerbSentence"));
         QVERIFY(sentence && sentence->toPlainText() == kOtherSentence);
+        QCOMPARE(panel->verb(), v::Verb::Create);  // M2
+        // M3: a change of the kind while the offer stands leaves the offer, its Apply and its line as they are
+        const QString said = panel->statusText();
+        panel->setVerb(v::Verb::Ask);
+        panel->setSelection(v::VerbScope{});  // and of the selection
+        QVERIFY2(panel->preview()->applyEnabled() && panel->answerBox()->hasAnswer(), qPrintable(panel->statusText()));
+        QCOMPARE(panel->statusText(), said);
+        panel->setVerb(v::Verb::Create);
+        QVERIFY(panel->preview()->applyEnabled());
         QVERIFY(waysOfKey(api, key, "api-call-1").empty());
         QCOMPARE(studio.p->calls(), 0);
         w.close();
@@ -1577,9 +1587,10 @@ private slots:
         const Composition base = s.score();
         const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
         QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        QVERIFY(personEdits(s));  // M3: an offer that can be applied now survives a change of kind; this one can't be applied
         auto q = paid({});
         auto panel = reopen(s, api, q);
-        QVERIFY(panel->answerBox()->hasAnswer());
+        QVERIFY(panel->answerBox()->hasAnswer() && !panel->preview()->applyEnabled());
         panel->setVerb(v::Verb::Ask);
         QPushButton* aside = putAsideButton(*panel);
         QVERIFY(aside && !aside->isHidden() && aside->isEnabled());
