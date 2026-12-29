@@ -56,6 +56,9 @@ QString useNotEntered(const QString& path, bool replaced) {
            (replaced ? words("The cost record was replaced meanwhile, so this request no longer counts against your limits.")
                      : words("The request counts with its highest possible cost."));
 }
+QString signSentence() {
+    return words("MidiGenesis keeps the cost record of Compose with Claude for songs without a song folder in the folder compose-calls beside this file.");
+}
 
 QString interrupted(const std::vector<Asked>& all) {
     if (all.size() == 1)

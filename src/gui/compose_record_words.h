@@ -21,6 +21,7 @@ QString newer(const QString& path);
 QString busy(const QString& path);
 QString notNow(const QString& path);
 QString useNotEntered(const QString& path, bool replaced);  // the answer came, so no second request goes
+QString signSentence();                                     // the content of compose-calls-begun.txt; no path
 
 // ---- the start of the studio ----
 QString interrupted(const std::vector<Asked>& all);  // the oldest first; at most 10 lines
