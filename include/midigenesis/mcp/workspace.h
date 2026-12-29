@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/mgl/transaction.h"
@@ -55,12 +56,15 @@ struct OpenProject {
     mgl::Project project;
     std::string revision;
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: parts of the opened plan that another engine wrote, or that are silent
+    std::vector<gen::PadBassRepair> padBassRepairs;  // MG-4889: what the pad and bass guard repaired in the opened plan
     std::string songToken;  // MG-3953: revision token of the workspace's song when it was opened; empty for every other project
+    std::string fileHash;   // MG-4887: SHA-256 of the plan file as it was read; empty for a project without a file
 };
 
 struct Candidate {
     std::string id;           // "c_" + 32 lowercase hex
     std::string projectId;
+    std::shared_ptr<const OpenProject> madeFrom;  // MG-4887: the state of the project it comes from; empty = the one that is open now
     std::string baseRevision;
     mgl::Project project;
     std::string revision;
@@ -113,6 +117,16 @@ struct SongState {
     std::string songId, title, revision, mgl;
     Composition score;
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: of the call that made this revision; empty from openSong
+    // MG-4887, set by openSong: whether `mgl` compiles to exactly this song; when not, notesText is an MGL text that
+    // does (empty when the notes cannot be written as MGL).
+    bool planMatches = true;
+    std::string notesText;
+};
+
+// MG-4887: what a call must know about the plan files behind it. A refusal ends the call; a notice goes into its answer.
+struct PlanFileNews {
+    std::optional<Error> refusal;
+    std::string notice;
 };
 
 inline constexpr const char* kSongRootId = "song";      // MG-3953: root id of the workspace's song in a listing
@@ -149,8 +163,13 @@ public:
     Result<std::vector<const ProjectEntry*>> listProjects(const std::string& sessionId);
     // MG-4339: true when a plan file that is open in the session came from a song with private parts, read from the file as it is now.
     bool holdsPrivateFile(const std::string& sessionId);
-    // Reads (<= maxProjectBytes), parses and compiles a listed project into session memory.
+    // Reads (<= maxProjectBytes), parses and compiles a listed project into session memory. MG-4887: when the file of an open
+    // project has another plan now, that plan replaces it and every candidate keeps the state it was made from; a file that
+    // is no longer usable is an error and changes nothing; a file that has gone leaves the open state.
     Result<const OpenProject*> openProject(const std::string& sessionId, const std::string& projectId);
+    // MG-4887: compares the plan file of every project (p_...) or candidate (c_...) named in a tool's arguments with what was opened.
+    // `opens` = the call is workspace.open_project. Contract: specs/4887-mg-4887-mcp-plan-is-the-music/contracts/plan-file.md.
+    PlanFileNews planFileNews(const Json& args, bool opens);
     // Applies an MGL transaction to a copy of an open project (or of a candidate) and stores the result as a new candidate.
     Result<const Candidate*> createCandidate(const std::string& sessionId, const std::string& projectId,
                                              const mgl::Transaction& tx, const std::string& fromCandidate = {});

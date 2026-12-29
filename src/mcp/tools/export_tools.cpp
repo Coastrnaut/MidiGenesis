@@ -328,7 +328,7 @@ void registerExportTools(ToolRegistry& r) {
             "only in the answer. Requires the export permission the user grants when starting the server.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"ports", ports}, {"keep_source_routes", keepRoutes}},
                          {"session_id", "project_id"}),
-            std::move(midiOut), caps, SideEffect::Export, exportMidi);
+            withPlanNotice(std::move(midiOut)), caps, SideEffect::Export, exportMidi);
 
     Json lanesOut = parse(R"({"type":"object","required":["format","mime_type","bytes","sha256","base64","tracks","notes","lane_report","export_report","provenance"],"properties":{
         "format":{"type":"string","enum":["smf"]},"mime_type":{"type":"string"},"bytes":{"type":"integer","minimum":0,"maximum":180000},

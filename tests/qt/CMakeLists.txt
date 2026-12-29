@@ -698,6 +698,16 @@ if(MIDIGENESIS_BUILD_QT)
         if(n STREQUAL "test_mg4850_close_batch")  # MG-4850: one slot starts and ends a second studio
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg4888_rejected_everywhere")  # MG-4888: the window, both command lines and song.promote in process
+            target_link_libraries(${n} PRIVATE mg_ws_cli mg_mcp mg_workspace_qt)
+            target_compile_definitions(${n} PRIVATE MG_4888_SONG="${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
+        if(n STREQUAL "test_mg2901_approval_known_after_stop")  # MG-2901: the window and the studio command line in process
+            target_link_libraries(${n} PRIVATE mg_ws_cli mg_workspace_qt)
+            target_compile_definitions(${n} PRIVATE MG_2901_SONG="${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
@@ -2456,6 +2466,16 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _pa 1 _pa_slot)
         add_test(NAME ${_pa_name} COMMAND mg_studio_tests test_mg4112_part_accepted_with_plan ${_pa_slot})
         set_tests_properties(${_pa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4888: a rejected proposal is refused at every door (tests/gui/test_mg4888_rejected_everywhere.cpp: the command lines and
+    # the MCP server in process, the studio window offscreen; song folders in a temporary directory; no provider).
+    foreach(_rj "ac01_rejected_by_command;rejectedByCommand" "ac01_older_record;olderRecord" "ac02_rejected_in_window;rejectedInWindow"
+                "ac03_withdrawn;withdrawn" "ac04_damaged_record;damagedRecord" "mg2900_accepted_after_restore;acceptedAfterRestore")
+        list(GET _rj 0 _rj_name)
+        list(GET _rj 1 _rj_slot)
+        add_test(NAME backlog.mg_4888.${_rj_name} COMMAND mg_studio_tests test_mg4888_rejected_everywhere ${_rj_slot})
+        set_tests_properties(backlog.mg_4888.${_rj_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4396: a typed limit is stored when the typing is finished (tests/gui/test_mg4396_typed_limits.cpp, offscreen, invented keys,

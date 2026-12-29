@@ -37,6 +37,7 @@
 #include "midigenesis/workspace/journal_maintenance.h"
 #include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/shutdown.h"
+#include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -1626,13 +1627,12 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
 
 // MG-4112: a candidate that `studio proposals` staged and the window promotes gets the accepted record the command line
 // writes (src/cli/studio/studio_proposals.cpp, cmdProposalsAccept): the staged record's fields with state accepted, the
-// time and accepted_revision, as event studio.proposal.accepted on the candidate. Only the first decision counts, so a
-// proposal already accepted or rejected gets nothing; a candidate no proposal staged gets nothing.
+// time and accepted_revision, as event studio.proposal.accepted on the candidate. A proposal already accepted, or rejected and
+// not reinstated (MG-4888), gets nothing; a candidate no proposal staged gets nothing.
 Status StudioDocument::recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision) {
     static constexpr const char* kSchema = "mg.studio.proposal/1";  // the names of src/cli/studio/studio_proposal_records.h
     static constexpr const char* kStaged = "studio.proposal.staged";
     static constexpr const char* kAccepted = "studio.proposal.accepted";
-    static constexpr const char* kRejected = "studio.proposal.rejected";
     if (!ws_ || !ws_->service) return okStatus();
     Json record;
     {
@@ -1640,8 +1640,12 @@ Status StudioDocument::recordProposalAccepted(const std::string& candidate, cons
         if (!rd.ok()) return rd.error();
         auto evs = rd.value()->eventsFor(candidate);  // oldest first
         if (!evs.ok()) return evs.error();
+        // MG-4888, MG-2900: a version that is rejected now gets no accepted record.
+        if (auto id = ws::RevisionId::parse(candidate); id.ok())
+            if (auto open = ws::refuseRejectedCandidate(*rd.value(), id.value()); !open.ok())
+                return open.error().code == "ws.promote.rejected" ? okStatus() : open;
         for (const auto& e : evs.value()) {
-            if (e.kind != kStaged && e.kind != kAccepted && e.kind != kRejected) continue;
+            if (e.kind != kStaged && e.kind != kAccepted) continue;
             auto j = Json::parse(e.payload);
             if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kSchema || j.value()["id"].asString() != candidate) continue;
             if (e.kind != kStaged) return okStatus();  // already decided

@@ -33,6 +33,9 @@ inline constexpr const char* kHistoryCleanupEvent = "history.cleanup";
 // change eligibility; cleanupCandidates marks currently rejected candidates as `rejected`.
 inline constexpr const char* kCandidateRejectedEvent = "candidate.rejected";
 inline constexpr const char* kCandidateReinstatedEvent = "candidate.reinstated";
+// MG-4888: the record of `studio proposals reject` (MG-688). Programs before MG-4888 wrote it alone, so it is a rejection too.
+inline constexpr const char* kStudioProposalRejectedEvent = "studio.proposal.rejected";
+inline constexpr const char* kRejectionSchema = "mg.rejection/1";  // candidate.rejected and candidate.reinstated
 inline constexpr const char* kCleanupSchema = "mg.cleanup/1";
 inline constexpr std::size_t kMaxCleanupCandidates = 32;  // keeps one cleanup record within the 16 KiB event bound
 
@@ -120,11 +123,23 @@ struct CleanupCandidate {
 };
 // Every assistant candidate with eligibility, newest first. Errors: ws.store.*.
 Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& reader);
+// MG-2900: one step in the life of a candidate version: rejected or reinstated (specs/2900-mg-2900-additions-mg-509-pcps).
+struct RejectionStep {
+    bool rejected = false;
+    EventId event;  // empty for a rejection known only from the composer session's saved state
+    std::string candidateHash, actor, reason;  // empty when the record has none or is damaged
+    UtcTime at;
+    std::size_t order = 0;  // place among all events of the song; 0 is before the first event
+};
+// MG-2900: the one reader of rejections. For each version its steps, oldest first; the last step decides. It reads
+// candidate.rejected, candidate.reinstated, studio.proposal.rejected, the approval inbox's mode.decision with choice reject,
+// and, for a version that no event names, the status "rejected" in the composer session's saved state of a branch. A damaged
+// rejection counts, a damaged restoration doesn't. Reads only. Errors: ws.store.*.
+Result<std::map<RevisionId, std::vector<RejectionStep>>> rejectionSteps(StoreReader& reader);
 // MG-509: candidates whose newest reject-and-retain record is a rejection, newest rejection first. Errors: ws.store.*.
 Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& reader);
-// MG-2011: refuses the promotion of a candidate whose current disposition (the newest of its candidate.rejected /
-// candidate.reinstated records, as currentlyRejectedCandidates folds them) is rejected: ws.promote.rejected "version <id>
-// was rejected; reinstate it before promoting it". Reads only. Errors: also ws.store.*.
+// MG-2011: refuses the promotion of a candidate whose last step in rejectionSteps is a rejection: ws.promote.rejected
+// "version <id> was rejected; reinstate it before promoting it". Reads only. Errors: also ws.store.*.
 Status refuseRejectedCandidate(StoreReader& reader, const RevisionId& candidate);
 
 // MG-4263: what would be lost, for people: "it still holds changes that are not in main: track 3 (Bass) bars 4-6, 2 changes;
