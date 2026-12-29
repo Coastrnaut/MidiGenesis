@@ -43,3 +43,9 @@ T001..T003 -> T004..T006 -> T007; T008 -> T009; T010 after T006. US2/US3 indepen
 ## Implementation strategy
 
 MVP = US1+US4 (record before send, read back). Then variants and cloud record. One build for the group.
+
+## Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
+- [ ] T016 Give the call identity log to the factories that send for real outside the window: src/qt/cli_studio_route.cpp:769 (StudioClaudeCli), src/qt/factory_cli_route.cpp:86 (ExperimentCli factory batch, log in the run folder) and src/cli_ws/studio_host.cpp:703 (StudioCliCritic); or record in an amendment why each is out of FR-001's scope; add one check per route that a send leaves one record (planted/fake program only)
+- [ ] T017 Correct the spec Assumption "the command-line studio commands ... send nothing" (studio_host.cpp StudioCliCritic sends to the local server) through amendments/001.md
+- [ ] T018 Add a two-process check to ai.call_identity (the test program started twice on one log, each appending N records): 2N whole lines, call numbers 1..2N with none repeated (FR-011)
+- [ ] T019 (Music's review of a82f83b6c2) The factory treats identity.write_failed as a refusal that stops the run (factory.call_log_unwritable; nothing sent or booked, the other songs unstarted), and each route's write-failed message names its own folder instead of "next to the song library"; check with three songs and an unwritable log (amendments/001.md)

@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "../../qt/claude_cli_test_util.h"
+#include "midigenesis/ai/call_identity.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/qt/factory_cli_route.h"
 #ifdef _WIN32
@@ -156,6 +157,20 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "cell 1 replied through the cli route, recorded as a mock");
     check(!QDir(run1 + "/cells/002/attempt-1").exists(), "cell 2 not started on the stale reading");
     check(QFile::exists(run1 + "/cells/001/attempt-1/stream.jsonl"), "the stream is kept in the attempt folder");
+    {  // MG-1228 T016: the paid batch's one send left one call identity record in the run folder, written before the start;
+       // the refused parallel start left none. No brief text and no path in it.
+        const QString logFile = run1 + "/provider-calls.jsonl";
+        auto log = mg::ai::CallIdentityLog(std::filesystem::path(logFile.toStdWString())).readAll();
+        check(log.ok() && log->records.size() == 1 && log->badLines.empty(), "one call identity record in the run folder");
+        if (log.ok() && log->records.size() == 1) {
+            const auto& rec = log->records.front();
+            check(rec.call == 1 && rec.model == "claude-opus-5-5" && rec.maxTokens.requested && rec.maxTokens.value == 8192 &&
+                      !rec.temperature.requested && !rec.runtimeName.known && !rec.runtimeName.reason.empty(),
+                  "the record holds the model, max tokens 8192, provider defaults and an unavailable runtime with its reason");
+        }
+        const QByteArray raw = read(logFile);
+        check(!raw.contains("funk song") && !raw.contains(d.toUtf8()), "the record holds no brief text and no path");
+    }
 
     QThread::msleep(1100);  // a reading must be newer than the last send's start (whole seconds)
     check(run(ws, {"factory", "usage", "--run", run1, "--five-hour", "10", "--weekly", "20"}).code == 0, "second reading");
@@ -1359,6 +1374,49 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             check(late.ok() && late.value().state == (pauses ? "paused" : "stopped") && late.value().code == "factory." + how.toStdString() &&
                       control->going == 0 && !QDir(folder + "/cells/002/attempt-1").exists(),
                   "the run ends there, no other song is tried and none is counted as going, " + text);
+        }
+        // MG-1228 (Music's review): the run folder's AI call log cannot be written (a folder stands in its place). The first
+        // song is refused before its program starts, the run stops, the other songs stay unstarted; zero sends, nothing booked.
+        {
+            const QString runNoLog = d + "/runNoLog", noLogStarts = d + "/nolog-starts.txt";
+            o.runDir = std::filesystem::path(runNoLog.toStdWString());
+            o.dryRun = true;  // plans the folder (the runner refuses a folder that is not the run's own: factory.mixed); sends nothing
+            (void)fac::runFactory(arm.value(), threeSongs.value(), "pool-sha",
+                                  [](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
+                                      return mg::Result<std::unique_ptr<fac::Route>>::fail("test.no_route", "a dry run builds no route");
+                                  }, o);
+            o.dryRun = false;
+            check(QDir().mkpath(runNoLog + "/provider-calls.jsonl"), "a folder in the call log's place");
+            mg::qt::FactoryCliRouteFacts n;
+            n.program.program = fake;
+            n.program.prefixArgs = cliBase.programPrefixArgs;
+            n.program.fake = true;
+            n.program.cliVersion = "0.0.0-fake (Claude Code)";
+            n.program.environmentSource = cliBase.environmentSource;
+            n.program.extraEnv = cliBase.extraEnv;
+            n.program.extraEnv["FAKE_CLAUDE_COUNT"] = noLogStarts.toStdString();  // one line per send
+            n.model = "claude-opus-5-5";
+            n.timeoutMs = 60000;
+            auto noLogRoute = mg::qt::makeFactoryCliRoute(std::move(n));
+            o.runDir = std::filesystem::path(runNoLog.toStdWString());
+            const auto stopped = fac::runFactory(arm.value(), threeSongs.value(), "pool-sha",
+                                                 [&](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
+                                                     return std::move(noLogRoute);  // asked once per run
+                                                 }, o);
+            const QJsonObject first = record(runNoLog, 1, 1);
+            const std::string noLogShown = QJsonDocument(first).toJson().left(1500).toStdString();
+            check(first.value("state").toString() == "refused" && first.value("code").toString() == "identity.write_failed",
+                  "an unwritable call log: the first song is refused with identity.write_failed: " + noLogShown);
+            check(!QFile::exists(noLogStarts) && !QFile::exists(runNoLog + "/cells/001/attempt-1/reply.txt") &&
+                      (!first.contains("cost_usd_eq") || first.value("cost_usd_eq").isNull()),
+                  "zero sends and nothing booked: no program start, no reply, no cost: " + noLogShown);
+            check(stopped.ok() && stopped.value().state == "stopped" && stopped.value().code == "factory.call_log_unwritable" &&
+                      !QDir(runNoLog + "/cells/002/attempt-1").exists() && !QDir(runNoLog + "/cells/003/attempt-1").exists(),
+                  "the run stops; songs 2 and 3 stay unstarted");
+            check(stopped.ok() && stopped.value().message.find("in the run folder") != std::string::npos &&
+                      stopped.value().message.find("song library") == std::string::npos,
+                  "the message names the run folder, not the song library: " + (stopped.ok() ? stopped.value().message : std::string()));
+            if (!stopped.ok()) std::printf("FAIL runNoLog: %s: %s\n", stopped.error().code.c_str(), stopped.error().message.c_str());
         }
     }
 

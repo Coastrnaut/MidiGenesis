@@ -302,6 +302,9 @@ song made in the window **New song with AI** it is the id of that window's tempo
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
+One file is for all songs: `claude-cli\provider-calls.jsonl` in the same application data folder. It gets one line per call before the call starts:
+model, settings and what is known about the server, no text. If the line can't be written, nothing is sent.
+
 They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
 they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
 (`.mgarchive`), a backup and a copy of the song folder do not hold these files.

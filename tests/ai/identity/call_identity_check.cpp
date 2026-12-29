@@ -6,20 +6,26 @@
 //   AC-2 seven single-field variants each change exactly that field; the weights hash equals the planted file's SHA-256.
 //   AC-3 a cloud-style mock records all runtime fields unavailable with a reason; no field missing or empty.
 //   AC-4 written before the send, no prompt/system/key/path text, 0 real sends, a failing writer sends nothing.
+//   FR-011 (MG-1228 T018) two programs on one log: this program started twice at once on one file, each appending N
+//   records through the recorder: 2N whole lines, call numbers 1..2N in file order, none repeated.
 // Usage: call_identity_check <scratch dir>. Prints "call_identity_check: OK".
+//        call_identity_check append-child <log file> <N>: the child of the two-program case (exit 0 when all N were written).
 #include "mg_test_main.h"
 
 #include <atomic>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
 
 #include "midigenesis/ai/call_identity.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
 using namespace mg;
@@ -97,9 +103,40 @@ SamplerSettings sampler(const Settings& s) {
     return x;
 }
 
+// A mock that only counts (never a real send), for the two-program case.
+class CountingMock final : public ModelProvider {
+public:
+    std::string name() const override { return "counting-mock"; }
+    bool isMock() const override { return true; }
+    ProviderCapabilities capabilities() const override { return claudeCapabilities(); }
+    void cancel() override {}
+    void resetCancel() override {}
+    StructuredResponse send(const StructuredRequest&) override {
+        ++sends;
+        StructuredResponse r;
+        r.ok = true;
+        return r;
+    }
+    std::atomic<int> sends{0};
+};
+
+// MG-1228 T018: the child program of the two-program case. Each call goes through the recorder, so the record is written
+// under the log's process lock before the mock send.
+int appendChild(const fs::path& logFile, int n) {
+    CallIdentityLog log(logFile);
+    CountingMock inner;
+    IdentityRecordingProvider p(inner, log, fixedSettingsResolver(claudeSampler(), cloudRuntime()));
+    int failed = 0;
+    for (int i = 0; i < n; ++i)
+        if (!p.send(request()).ok) ++failed;
+    std::printf("append-child: %d of %d written\n", n - failed, n);
+    return failed == 0 && inner.sends == n ? 0 : 1;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
+    if (argc == 4 && std::string(argv[1]) == "append-child") return appendChild(argv[2], std::atoi(argv[3]));
     if (argc != 2) {
         std::printf("usage: call_identity_check <scratch dir>\n");
         return 2;
@@ -383,6 +420,40 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
             complete = all.value().records[i].call == static_cast<std::int64_t>(i + 1);
         check(complete, "100 calls from 4 threads: whole lines, numbers 1..100 in file order");
         check(failed == 0 && inner.sends == kThreads * kCalls && p.calls() == kThreads * kCalls, "every thread's call was recorded and sent once");
+    }
+
+    // ---- two programs, one log (FR-011, MG-1228 T018) ----
+    {
+        // This program (argv[0] is the test runner; the check's own name comes first) started twice at once on one file.
+        const fs::path logFile = dir / "two-programs.jsonl";
+        const std::string runner = fs::absolute(fs::path(argv[0])).string();
+        constexpr int kEach = 100;
+        platform::BoundedResult results[2];
+        {
+            std::vector<std::thread> children;
+            for (int c = 0; c < 2; ++c)
+                children.emplace_back([&, c] {
+                    platform::BoundedOptions o;
+                    o.timeoutSeconds = 100.0;
+                    results[c] = platform::runBounded(runner, {"call_identity_check", "append-child", logFile.string(), std::to_string(kEach)}, o);
+                });
+            for (auto& t : children) t.join();
+        }
+        for (int c = 0; c < 2; ++c)
+            check(results[c].kind == platform::RunKind::Exited && results[c].exitCode == 0,
+                  "two programs: child " + std::to_string(c + 1) + " wrote all its records (" + results[c].message + results[c].out + ")");
+        const std::string text = readAllText(logFile);
+        std::size_t lines = 0;
+        for (char ch : text) lines += ch == '\n';
+        check(lines == 2 * kEach && !text.empty() && text.back() == '\n', "two programs: 200 whole lines (got " + std::to_string(lines) + ")");
+        auto all = CallIdentityLog(logFile).readAll();
+        bool ordered = all.ok() && all.value().badLines.empty() && all.value().records.size() == 2 * kEach;
+        std::set<std::int64_t> seen;
+        for (std::size_t i = 0; ordered && i < all.value().records.size(); ++i) {
+            ordered = all.value().records[i].call == static_cast<std::int64_t>(i + 1);
+            seen.insert(all.value().records[i].call);
+        }
+        check(ordered && seen.size() == 2 * kEach, "two programs: call numbers 1..200 in file order, none repeated");
     }
 
     if (failures) {
