@@ -26,7 +26,8 @@ bool useOwnProfile(const QStringList& args, bool smokeTest, const StudioStartHoo
         std::fprintf(stderr, "%s\n", text.toUtf8().constData());
         std::fflush(stderr);
         if (hooks.refused) hooks.refused(text, !smokeTest);
-        else if (!smokeTest) QMessageBox::critical(nullptr, QApplication::applicationName(), text);
+        else if (!smokeTest)  // gate 12 list, B4: the box leaves out the program name and the code; the command line keeps them
+            QMessageBox::critical(nullptr, QApplication::applicationName(), QString::fromStdString(e.message));
         return false;
     };
     const auto folder = qt::profileFolderFromArguments(args);

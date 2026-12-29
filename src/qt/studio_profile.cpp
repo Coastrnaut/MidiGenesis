@@ -117,7 +117,7 @@ Result<StudioProfile> refused(const char* code, const QString& folder, const QSt
 
 Result<std::optional<QString>> profileFolderFromArguments(const QStringList& arguments) {
     const auto wrong = [](const QString& why) {
-        return Result<std::optional<QString>>::fail("profile.arguments", (why + QStringLiteral("; use --profile <folder> once")).toStdString());
+        return Result<std::optional<QString>>::fail("profile.arguments", why.toStdString());  // gate 12 list, B4 (decision 476)
     };
     const QString option = QStringLiteral("--profile"), withValue = QStringLiteral("--profile=");
     std::optional<QString> folder;
@@ -130,10 +130,10 @@ Result<std::optional<QString>> profileFolderFromArguments(const QStringList& arg
         if (!a.startsWith(option, Qt::CaseInsensitive)) continue;
         QString value;
         if (a.startsWith(withValue)) value = a.mid(withValue.size());
-        else if (a != option) return wrong(a + QStringLiteral(" is not an option"));
+        else if (a != option) return wrong(a + QStringLiteral(" is not an option. Did you mean --profile <folder>?"));
         else if (i + 1 < arguments.size() && !arguments[i + 1].startsWith(QLatin1String("--"))) value = arguments[++i];
-        if (value.trimmed().isEmpty()) return wrong(QStringLiteral("--profile names no folder"));
-        if (folder) return wrong(QStringLiteral("--profile is given twice"));
+        if (value.trimmed().isEmpty()) return wrong(QStringLiteral("--profile needs a folder. Use --profile <folder> once."));
+        if (folder) return wrong(QStringLiteral("--profile is given twice. Use --profile <folder> once."));
         folder = value;
     }
     return folder;

@@ -29,7 +29,7 @@ bool datePassed(const ListedClaudeModel& m, std::int64_t nowEpoch) { return m.re
 bool isRetired(const ListedClaudeModel& m, std::int64_t nowEpoch) { return m.lifecycle == "retired" || datePassed(m, nowEpoch); }
 std::string retiredHead(const ListedClaudeModel& m, const char* so) {
     const std::string saved = "The saved Claude model " + m.id;
-    if (m.lifecycle == "retired") return saved + " is retired. Nothing was sent. ";
+    if (m.lifecycle == "retired") return saved + " is marked as retired" + so;  // gate 12 list, B6 (decision 476)
     return saved + " was due to retire on " + utcDateOf(m.retiresEpoch) + so;
 }
 }  // namespace

@@ -998,8 +998,12 @@ bool ComposerSessionService::mayReplaceSession() {
     // MG-4399: a paid answer that a song folder could keep but does not yet. Without a folder nothing of a session is ever kept.
     if (const auto* svc = doc_->workspaceService();
         svc && !svc->readOnly() && !docBranch_.isEmpty() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
-        setRefusal(tr("Not started: %n change(s) of the last AI answer are not saved in the song yet. Approve or reject them, or start again "
-                     "when the song can be saved. Nothing was sent.", nullptr, unsavedAnswers()));
+        // gate 12 list, B5 (decision 476): one form for one change and one for several
+        setRefusal(unsavedAnswers() == 1
+                       ? tr("Not started: 1 change of the last AI answer is not saved in the song yet. Approve or reject them, or start again "
+                            "when the song can be saved. Nothing was sent.")
+                       : tr("Not started: %1 changes of the last AI answer are not saved in the song yet. Approve or reject them, or start again "
+                            "when the song can be saved. Nothing was sent.").arg(unsavedAnswers()));
         emit updated();
         return false;
     }
@@ -2035,7 +2039,8 @@ bool ComposerSessionService::saveUnsavedAnswers() {
         return false;
     }
     if (left > 0)
-        setStatus(tr("%n change(s) of the last AI answer are not saved in the song yet; the next save of the song tries again.", nullptr, left));
+        setStatus(left == 1 ? tr("1 change of the last AI answer is not saved in the song yet; the next save of the song tries again.")
+                            : tr("%1 changes of the last AI answer are not saved in the song yet; the next save of the song tries again.").arg(left));
     else if (coordinator_->usage().providerCalls > 0)
         setStatus(tr("The answer that could not be saved before is saved in the song now. It can be approved or rejected."));
     else
