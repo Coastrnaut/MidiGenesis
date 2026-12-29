@@ -57,7 +57,7 @@ public:
     void setRerunAsk(std::function<bool(int cell)> ask) { rerunAsk_ = std::move(ask); }
     // MG-3914 (contracts/rerun-question.md): the question asked before an uncertain cell is rerun; Yes and No, No the
     // default. Tests read its title, text and default button.
-    static std::unique_ptr<QMessageBox> makeRerunQuestion(QWidget* parent, int cell);
+    static std::unique_ptr<QMessageBox> makeRerunQuestion(QWidget* parent, int cell, bool stored = false);  // stored: MG-1373
     // Tests: the clock the runner and the readings use (seconds since the epoch).
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
     // MG-3929 amendment 001: each reply's rate-limit events go to the login's shared reading (extra usage is stored and
@@ -123,7 +123,7 @@ private:
     std::optional<Inputs> readInputs();
     void useBatchFiles();
     ai::factory::RunOptions options();
-    bool launch(std::optional<int> rerunCell);
+    bool launch(std::optional<int> rerunCell, bool payAgain = false);
     void done(const Result<ai::factory::RunResult>& r);
     void setRunning(bool on);
     void setState(const QString& text);

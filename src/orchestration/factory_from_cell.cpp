@@ -123,7 +123,7 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     if (!why.empty()) {
         std::string w = "cell " + std::to_string(in.cell) + " attempt " + std::to_string(k) + " is refused: ";
         for (std::size_t i = 0; i < why.size(); ++i) w += (i ? "; " : "") + why[i];
-        return refused(w);
+        return R::fail("factory.from_cell_refused", w + "; nothing was written" + ai::factory::storedAnswerHint(attDir));
     }
 
     // ---- the texts (FR-005) ----

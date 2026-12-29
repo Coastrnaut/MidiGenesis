@@ -678,6 +678,33 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QVERIFY(fs::exists(fac::attemptFolder(run, 3, 3) / "record.json"));
     QVERIFY(!fs::exists(fac::attemptFolder(run, 3, 4)));
     QCOMPARE(fac::cellStates(run).value()[2].attempt, 3);
+    // MG-1373 amendment 002: a held song whose reply was kept after a crash is rerun only after its own question.
+    {
+        const fs::path kept = fac::attemptFolder(run, 2, 3);
+        const std::string reply = "SONG \"kept\"\nEND OF SONG\n";
+        plantSending(2, 3);
+        std::ofstream(kept / "reply.txt", std::ios::binary) << reply;
+        std::ofstream(kept / "recovery.json") << R"({"schema":"mg.factory.recovery/1","state":"held","class":"ok","code":"factory.recovered_from_disk","reply_sha256":")" +
+                                                     sha256Hex(reply) + R"("})";
+        page->refresh();
+        QCOMPARE(page->cells()->item(1, 3)->text(), QStringLiteral("held"));
+        answer = false;
+        table->selectRow(1);
+        QVERIFY(!page->rerunSelected());
+        QCOMPARE(asked, 3);
+        QCOMPARE(askedCell, 2);
+        QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
+        QVERIFY(!fs::exists(fac::attemptFolder(run, 2, 4)));
+        answer = true;
+        table->selectRow(1);
+        QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));
+        QCOMPARE(asked, 4);
+        QVERIFY(fs::exists(fac::attemptFolder(run, 2, 4) / "record.json"));
+        auto box = FactoryRunPage::makeRerunQuestion(page, 2, true);
+        QVERIFY(box->text().contains(QStringLiteral("already has a stored answer")));
+        QVERIFY(box->text().contains(QStringLiteral("Rerun cell 2 now?")));
+        QVERIFY(box->defaultButton() == box->button(QMessageBox::No));
+    }
     // MG-3914 FR-002: the question's title, text and default answer (contracts/rerun-question.md).
     {
         auto box = FactoryRunPage::makeRerunQuestion(page, 3);
