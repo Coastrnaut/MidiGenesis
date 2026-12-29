@@ -2,7 +2,7 @@
 
 **Branch**: `platform/macos-arm64` | **Date**: 2026-12-28 | **Spec**: [spec.md](spec.md)
 
-No code before the lead has looked at the spec and D1 to D3 are answered. This plan follows the proposed answers; the last section says what another answer changes.
+No code before the owner has answered D1 to D3 and MG-4496 is on this branch. This plan follows the proposed answers; the last section says what another answer changes.
 
 ## Summary
 
@@ -46,8 +46,9 @@ One gate is open on purpose (VII). It stops the code, not the plan.
 ## Project Structure
 
 ```text
-include/midigenesis/workspace/waiting_take.h    new: WaitingTake, write, read, mark as decided, remove
+include/midigenesis/workspace/waiting_take.h    new: WaitingTake, write, read, change the state, remove, clean up
 src/workspace/waiting_take.cpp                  new
+src/platform or src/core                        new: the helper that says whose file it is, also used by MG-4496
 src/gui/midi_recorder.{h,cpp}                   stores before stateChanged; takes one back; removes
 src/gui/document.{h,cpp}                        tells when the song shown is safe on the disk or given up; its place and number
 src/gui/mainwindow.{h,cpp}                      after offerKeptEdits(): the review; the end of the session; the list's action
@@ -62,10 +63,12 @@ docs/guides/                                    professional.md, troubleshooting
 
 1. **Order.** `stop()` stores and then sends `stateChanged()`. If storing fails, it still sends it and the review names the reason (FR-010). Every way that stops a recording goes through `stop()`: the button, a lost input, another song (MG-4499), closing, and the end of the session.
 2. **The end of the session.** `commitDataRequest` stops a running recording first. A recording that waits is stored already. The 250 ms debounce of kept edits isn't used here.
-3. **Coming back.** After `offerKeptEdits()` in a song folder, and after a song file or the recovery journal has been opened. The recorder gets the notes, the track and the tempo map as if it had just stopped, so Keep, Discard, "Use the armed track", MG-4461 and MG-4499 work unchanged. Several files: the next one after a decision.
-4. **Whose file.** The window that writes or takes back a file holds a named lock with the file's id while the recording waits. A free lock means that the window is gone. A window that ends by force frees it.
-5. **Decided.** Keep rewrites the file with `decided: true` and removes it when the song is safe. At the start, decided files without a lock are offered only if the song wasn't made safe; see data-model.md.
-6. **Only this account.** The folder is made for the owner only where the system has such rights; on Windows the data folder's own rights hold.
+3. **Coming back.** After `offerKeptEdits()` in a song folder, after a song file has been opened, and after the recovery file was restored. The recorder gets the notes, the track and the tempo map as if it had just stopped, so Keep, Discard, "Use the armed track", MG-4461 and MG-4499 work unchanged. One recording waits at a time: the next comes after a decision, also when one for another song waits already.
+4. **Whose file.** One helper for this feature and MG-4496: a list inside the process and a named lock per file, because on Windows the same thread gets the same lock twice. The helper keeps the lock from the look until the decision; MG-4496 gives it back in between, and that isn't copied. Rule: it is taken on the window's thread, never on a pool thread (MG-5306). When the lock can't be made, the recording is only listed.
+5. **Three states.** `waits`, `kept`, `done`, see data-model.md. Keep writes `kept` before it changes the song. The document tells when a version was stored or a file saved; the autosave doesn't count.
+6. **The song and the track are noted early.** The recorder's `Origin` gets the number, the place, the recovery file's name and the track's check number at the start and at each change of the same song, where MG-4499 renews the tempo map. `stop()` uses only these, because `onOtherSong()` runs when the document already holds the new song.
+7. **The review window** is not opened while `sessionEnds_` holds.
+8. **Only this account.** The folder is made for the owner only where the system has such rights; on Windows the data folder's own rights hold.
 
 ## If D1 to D3 are answered otherwise
 

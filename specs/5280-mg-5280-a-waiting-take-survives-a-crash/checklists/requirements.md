@@ -33,4 +33,4 @@ The boxes are ticked from outside.
 
 ## Notes
 
-- D1, D2 and D3 are open on purpose; the spec follows the proposed answers and marks what depends on them.
+- D1, D2 and D3 are open until the owner has answered; the spec follows the proposed answers and marks what depends on them.

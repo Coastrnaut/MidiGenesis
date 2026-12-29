@@ -5,9 +5,10 @@ File `<studio data folder>/waiting-recordings/<id>.json`, `id` = 16 hexadecimal 
 | Field | Content |
 |---|---|
 | `schema`, `id`, `created` | as in the name; time in UTC |
-| `decided` | true after Keep, until the song is safe |
-| `song` | `title`; `workspace` (number of a song in a folder) or empty; `place` (folder or file; empty for a song never saved) |
-| `track` | `id`, `name`, `notes_sha256` (its notes when the recording ended) |
+| `state` | `waits`, `kept` (in the song, which isn't safe yet) or `done` (only the deletion is left) |
+| `kept_as` | with `kept`: `played`, or `quantized` with grid and strength |
+| `song` | `title`; `workspace` (number of a song in a folder) or empty; `place` (folder or file; empty for a song never saved); `recovery` (name of the recovery file its window used) |
+| `track` | `id`, `name`, `notes_sha256` (its notes at the last change before the recording ended) |
 | `start_tick` | where the recording starts |
 | `tempo` | the tempo map it was played to |
 | `input_lost` | the MIDI input was lost |
@@ -22,15 +23,20 @@ Not in it: keys, AI requests, the name of the MIDI device, other tracks.
 |---|---|---|
 | none | waits | the recording ends with at least one note, before the review is shown |
 | waits | waits | Keep refused, Go back, crash; "Use the armed track" writes the new track |
-| waits | decided | Keep |
-| waits | gone | Discard, or Delete in the list |
-| decided | gone | the song with the notes is stored, saved or autosaved; or the person gives the unsaved song up |
-| decided | offered, "may be in the song already" | the window ended before that |
+| waits | kept | Keep, written before the notes go into the song |
+| kept | waits | Keep refused, or the folder gives the notes back |
+| waits | gone | Discard, or Delete in the list; `done` when the file can't be deleted now |
+| kept | gone | the song is stored as a version or saved as a file, also after Undo; or the person gives the unsaved song up; `done` when the file can't be deleted now |
+| kept | gone, without a word | at an opening, when all kept notes are in the track |
+| kept | waits, offered | at an opening, when they aren't |
+| done | gone | at the next start; never offered |
 
 ## Rules
 
-- A file is offered when no running window holds its lock, its song is opened for writing, and its check sum is right.
-- Same song: the same `workspace` when it isn't empty, else the same `place`. With the same `workspace` at another place: offered only if the song isn't at the first place any more.
+- A file is offered when its state isn't `done`, this window has got its mark, its song is opened for writing, and its check sum is right.
+- Same song: the same `workspace` when it isn't empty, else the same `place`, else a song restored from the recovery file named in `recovery`. With the same `workspace` at another place: offered only if the song isn't at the first place any more.
 - Same track: `id`, `name` and `notes_sha256`. Otherwise MG-5279's rules for a track that is gone.
-- A wrong check sum or a newer schema: named, not offered, not deleted.
+- `song` and `track` come from what was noted while recording, never from the document at the stop.
+- A wrong check sum or a newer schema: named, not offered, not deleted by the studio. A file that can't be opened now: tried again at the next opening.
+- Unfinished `.tmp` files of this folder are removed at the start, when no running studio writes them.
 - At most 100,000 notes in one file; a longer recording stays in the window only and says so.

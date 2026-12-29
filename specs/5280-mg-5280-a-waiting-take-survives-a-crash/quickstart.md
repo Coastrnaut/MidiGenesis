@@ -14,8 +14,12 @@ By hand: arm a track, record, stop, end the program by force while the review is
 | FR-001 (order) | storedBeforeTheReviewIsShown | stored after `stateChanged()` |
 | FR-005 | discardLeavesNothing, keepLeavesNothingOnceSaved | the file isn't removed |
 | FR-005 (order) | endedByForceAfterKeep | removed at Keep, before the song is safe |
+| FR-005 (autosave) | autosaveKeepsTheCopy | removed at the autosave |
+| FR-005 (states) | cantBeDeletedNow | `done` is offered |
+| FR-008 (twice) | storedThenEndedAsksNothing | the kept notes aren't looked for |
+| FR-008 (noted early) | otherSongWhileRecording | the song is read at the stop |
 | FR-007 | sessionEndWhileRecording | only a waiting recording is looked at |
 | FR-008 | anotherSongShowsNothing, changedTrackRefuses | place and track aren't compared |
-| FR-009 | otherWindowKeepsItsOwn | the lock isn't asked |
+| FR-009 | otherWindowKeepsItsOwn, twoStartsOneOffer | the lock isn't asked, or given back after the look |
 | FR-010 | cantBeStoredSaysSo | the failure is swallowed |
 | FR-011 | damagedIsNamedAndLeft | a damaged file is deleted |
