@@ -2622,6 +2622,51 @@ private slots:
         QCOMPARE(codeOf(r), QString());
     }
 
+    // FR-002: the note of what was copied cannot be written (a folder stands at its name). Each look would copy the old record again, so
+    // a limit without a reset time would never end: the program says it, and once the note can be written one reading ends the limit.
+    void aTakeoverThatCannotBeNotedIsSaid() {
+        QTemporaryDir root;
+        Rig r;
+        openWithOld(r, root);
+        SharedUsage limit;
+        UsageReading u;
+        u.source = kUsageStreamSource;
+        u.weeklyPercent = 100;
+        u.fiveHourReported = false;
+        u.weeklyRejected = true;
+        u.readAt = r.t - 3600;
+        limit.reading = u;
+        plant(oldIn(root), limit);
+        QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+        const QDir share(root.filePath("data/claude-usage"));
+        const QStringList notes = share.entryList({"*.taken-*"}, QDir::Files);
+        QCOMPARE(notes.size(), 1);
+        const auto first = recordIn(ownIn(root), r.t);
+        QVERIFY(first && first->refused.weekly.from > 0);
+        QVERIFY(QFile::remove(share.filePath(notes[0])) && share.mkdir(notes[0]));
+        for (int look = 0; look < 2; ++look) {
+            r.t += 600;
+            const auto hold = r.route->storedUsageHold();
+            QVERIFY(hold.has_value());
+            QCOMPARE(QString::fromStdString(hold->code), QString::fromLatin1(kUsageStateUnreadableCode));
+            QVERIFY2(QString::fromStdString(hold->message).contains(notes[0]), hold->message.c_str());
+        }
+        QVERIFY(!r.route->send(r.prepare(), typedAt(r)).started);
+        QCOMPARE(r.starts().size(), 0);
+        QVERIFY(share.rmdir(notes[0]));
+        QCOMPARE(codeOf(r), QString("cli.usage.weekly_stop"));
+        // Copied once more, the limit counts from the first copy, not from each new look.
+        const auto again = recordIn(ownIn(root), r.t);
+        QVERIFY(again.has_value());
+        QCOMPARE(again->refused.weekly.from, first->refused.weekly.from);
+        QCOMPARE(share.entryList({"*.taken-*"}, QDir::Files), notes);
+        r.t += 60;
+        QVERIFY(r.route->readUsage().ok());
+        QCOMPARE(codeOf(r), QString());
+        r.t += 60;
+        QCOMPARE(codeOf(r), QString());
+    }
+
     // US2 scenario 3: a stop that a person cleared does not come back from the old record, nor from one that changed otherwise.
     void aClearedStopStaysCleared() {
         QTemporaryDir root;

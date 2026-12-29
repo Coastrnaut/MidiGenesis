@@ -122,7 +122,8 @@ TEST      gui.cli_send_preview (extended)
 - The start line of that song is in events.log already, and MG-4833 counts a start line as a sent song. So the line `end ... pending CODE` is written before the folder is removed; only this whole line takes the start back. When it can't be written, the song keeps a refused attempt as above.
 - The same settings folder written in two ways (`C:/x/login`, `C:\x\login\`) counts as two logins; MG-4944 changes that.
 - The new folder cannot be made or written: nothing is started; the message names the file.
-- The program stops between taking a hold over and noting that it did: the next look takes it over again. The result is the same, but a refused limit then needs a reading made after that second takeover.
+- The program stops between taking a hold over and noting that it did: the next look takes it over again. The result is the same: a refused limit that our record holds already keeps the time of the first takeover, and one that a reading ended meanwhile needs one more reading.
+- The note of a takeover cannot be written (its name is taken, the folder is write-protected): nothing is started, and the message names the note's file. Without this check each look took the old record over again, and a refused limit without a reset time never ended (outside reader, 2026-12-29).
 - Another login's record in the earlier version's place is ignored. On Linux and macOS a file there that belongs to another user of the computer is ignored too, so that user can neither stop nor loosen this person's sends.
 - A file that cannot be read, planted there by a program of the same user, blocks sends until the person removes it; it never loosens anything.
 - A note of extra usage in the earlier version's place whose time cannot be read holds, and is copied: it still holds when that place is emptied.

@@ -1796,9 +1796,9 @@ std::optional<Error> CliStudioRoute::takeOver(const QString& from, const std::st
         if (ownThere && taken && taken->print == old.print) return std::nullopt;
     }
     const auto notStored = [&](const std::string& why) {
-        return Error{ai::kUsageStateUnreadableCode, "the usage holds of an earlier MidiGenesis version could not be taken over from " +
-                                                        QDir(from).absolutePath().toStdString() + " into " + own.toStdString() + " (" + why +
-                                                        "), so no usage read was started and nothing is sent"};
+        return Error{ai::kUsageStateUnreadableCode, "Usage limits saved by an earlier MidiGenesis version could not be copied from " +
+                                                        QDir(from).absolutePath().toStdString() + " to " + own.toStdString() + " (" + why +
+                                                        "). Nothing is sent."};
     };
     if (!makeShareFolder()) return notStored("the folder cannot be made");
     if (auto refused = prepareOwnState()) return refused;
@@ -1818,17 +1818,29 @@ std::optional<Error> CliStudioRoute::takeOver(const QString& from, const std::st
     const bool lost = !known.state && (taken || QFileInfo(usedMark()).isFile());
     ai::SharedUsage m = ai::stricterUsage(known.state.value_or(ai::SharedUsage{}), old.state);
     m.readAnew = m.readAnew || lost;
-    // Ruling 332: only a reading made after this takeover ends a limit that came from the old record.
-    if (old.state.refused.weekly.from > 0) m.refused.weekly.from = std::max(m.refused.weekly.from, now());
-    if (old.state.refused.fiveHour.from > 0) m.refused.fiveHour.from = std::max(m.refused.fiveHour.from, now());
+    // Ruling 332: only a reading made after this takeover ends a limit that came from the old record. When our record holds that limit
+    // already (it was taken over before, without the note below), the time of the first takeover stays: a new look never moves it on.
+    const auto fromNow = [&](ai::SharedUsage::Limit& merged, const ai::SharedUsage::Limit& mine, const ai::SharedUsage::Limit& theirs) {
+        if (theirs.from > 0 && mine.from < theirs.from) merged.from = std::max(merged.from, now());
+    };
+    const ai::SharedUsage mine = known.state.value_or(ai::SharedUsage{});
+    fromNow(m.refused.weekly, mine.refused.weekly, old.state.refused.weekly);
+    fromNow(m.refused.fiveHour, mine.refused.fiveHour, old.state.refused.fiveHour);
+    // The note of this takeover is opened before anything changes: without it each look would take the same record over again, and a
+    // limit without a reset time would never end.
+    const auto noNote = [&] { return notStored("the note " + takenFile.toStdString() + " cannot be written"); };
+    const std::string noteText = Json(JsonObject{{"schema", Json(std::string("mg.cli_usage_taken/1"))}, {"print", Json(old.print)},
+                                                 {"stop_at", Json(stop ? stop->at : std::int64_t{0})},
+                                                 {"stop_lane", Json(stop ? stop->lane : std::int64_t{0})}})
+                                     .dump() + "\n";
+    QSaveFile note(takenFile);
+    if (!note.open(QIODevice::WriteOnly) || note.write(noteText.data(), static_cast<qint64>(noteText.size())) != static_cast<qint64>(noteText.size()) ||
+        !note.flush())
+        return noNote();
     if (old.unreadableExtra && !writeWhole(extraUsageMark(own), "0 0\n")) return notStored("its note of extra usage cannot be written");
     if (!noteUsed()) return notStored("the note that this login had a record cannot be written");
     if (const std::string e = writeShared(own, ai::sharedUsageText(m, key), false, key); !e.empty()) return notStored(e);
-    // Last: without this note the next look takes the same record over again; a refused limit then needs a reading made after that look.
-    (void)writeWhole(takenFile, Json(JsonObject{{"schema", Json(std::string("mg.cli_usage_taken/1"))}, {"print", Json(old.print)},
-                                                {"stop_at", Json(stop ? stop->at : std::int64_t{0})},
-                                                {"stop_lane", Json(stop ? stop->lane : std::int64_t{0})}})
-                                        .dump() + "\n");
+    if (!note.commit()) return noNote();  // last: a program that ends before this takes the same record over again
     logReadStart(m, "the record of an earlier version taken over");
     return std::nullopt;
 }

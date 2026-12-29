@@ -22,7 +22,7 @@ Stricter value of each field when two records meet:
 | next reading due, last failure | the later |
 | started reading | that of the new place only |
 | figures | those of the new place; from the old place only a refused limit, by the usual rule (newest source time) |
-| refused limit | per window the later `until` (0 = not known is the latest) and the later `from`; one that comes from the old place gets the time of the takeover as `from` |
+| refused limit | per window the later `until` (0 = not known is the latest) and the later `from`; one that comes from the old place gets the time of the takeover as `from`, unless our record holds that limit already since a later time (a repeated look never moves it) |
 | `read_anew` | either |
 
 A refused limit is set by a refused reading or reply (`from` = one second after it; `until` at most one window after it). It ends at `until`, or when a reading by the program from `from` on, or a later reply's own figures,
