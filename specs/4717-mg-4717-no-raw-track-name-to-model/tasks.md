@@ -93,7 +93,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 - [ ] T032 [US4] Test first (N2, FR-012, SC-007), in tests/ai/privacy/mg4717_own_names_check.cpp: a shared track called "max", "Max" or "MAX", used as a JSON key in the instructions, a message and a tool answer, is replaced, `max_velocity` stays, and the answer leads back to "max"
 - [ ] T033 [US4] `safeSharedNames` in src/ai/consent/privacy.cpp asks what the text pass makes of the name as a JSON key; the preview counts the replacements (plan Design 9)
 - [ ] T034 [US4] Test first (red on f2100f8179, FR-012 case (c), SC-007), in tests/ai/privacy/mg4717_own_names_check.cpp: MGL's own words stay for the user names "Max", "Dorian" and "Change" where MGL or its grammar is sent; "Max" in a lyric, a title and a file name, and a shared track called "MAX_LEAP", are replaced; an answer damaged by the path rule (MG-5320) is compared as text
-- [ ] T035 [US4] `mglWords`, `carriesMgl` and `mglWord` in src/ai/consent/privacy.cpp; `safeSharedNames` asks about the name in a text with MGL (plan Design 9)
+- [ ] T035 [US4] `mglWords`, `mglScales`, `mglScalePlaces`, `carriesMgl` and `mglWord` in src/ai/consent/privacy.cpp; `safeSharedNames` asks about the name in a text with MGL (plan Design 9)
 - [ ] T036 [US5] `withOldTaskNames` in tests/qt/fs/fsa_route.cpp: the old request hash of `fullsong.fsa_resume_identity` holds with the old task names put back; no expected value changed (red on f2100f8179; plan Design 12)
 
 ## Phase 6: Polish and cross-cutting

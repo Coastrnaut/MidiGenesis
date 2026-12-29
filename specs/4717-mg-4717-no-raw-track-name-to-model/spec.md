@@ -288,8 +288,8 @@ checkpoint, the request log, the tool log and the note origins with the windows 
 - Names shared, a listed personal term joined with `_` ("Song_for_Greta", term "Greta"): the term is replaced (FR-012).
 - The personal word is also a program word (user name "Max", field `max_velocity`): the field name stays, the name is replaced
   (FR-012, ruling 505).
-- The personal word is also a part of a word of MGL (user name "Max", MGL's `MAX_LEAP`; user name "Dorian", MGL's `D_DORIAN`): in a
-  text that carries MGL or its grammar the word of MGL stays; "Max" in a lyric, a title or a file name is replaced (FR-012).
+- The personal word is also a part of a word of MGL (user name "Max", MGL's `MAX_LEAP`; user name "Dorian", MGL's `KEY D_DORIAN`): in a
+  text that carries MGL or its grammar the word of MGL stays, the name of a scale only where the grammar takes one; "Max" in a lyric, a title or a file name is replaced (FR-012).
 - Names shared and a track called exactly like the user ("max"), used as a JSON key: the key is replaced (FR-012).
 - A run stopped by an older version, with a window that was not started: refused, nothing is sent (FR-008).
 - Two windows with the same track position and bars can't be told apart by the sent task: no window is chosen (FR-008).
@@ -390,8 +390,8 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   `_`, and longer than the personal word itself (`max_velocity`; a user name `max_power` is replaced), or (c) one of MGL's own words
   with a `_`, longer than the personal word and written exactly like it, in a text that carries MGL or its grammar (the word `MGL`
   stands in it, as in `MGL 1`, `mgl_grammar` or `mgl.compile.max_leap`). These words are a closed list taken from the grammar
-  (`MAX_LEAP`, `DRUM_MAP`, `KEY_CHANGE`, `RETROGRADE_INVERSION`) and from the scale names a key takes (`D_DORIAN`,
-  `HARMONIC_MINOR`). Shared track names are names, never program words: a shared
+  (`MAX_LEAP`, `DRUM_MAP`, `KEY_CHANGE`, `RETROGRADE_INVERSION`). The name of a scale stays only where the grammar takes one, also when
+  it is the personal word itself: `KEY D_DORIAN`, `MODULATE D_DORIAN`, `SCALE DORIAN`; these places are read from the grammar too. Shared track names are names, never program words: a shared
   track name that holds a personal word always gets a safe form, also where the text pass alone would leave the word because the
   name looks like (a) (a track called "max", used as a JSON key), (b) ("song_for_max") or (c) (a track called "MAX_LEAP"), and an answer that uses the safe form of
   such a name leads back to its track. Listed secrets, paths and e-mail addresses are

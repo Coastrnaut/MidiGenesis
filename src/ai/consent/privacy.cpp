@@ -12,6 +12,7 @@
 #include <optional>
 #include <set>
 #include <sstream>
+#include <utility>
 
 #include "midigenesis/ai/context_scope.h"
 #include "midigenesis/ai/redaction_surfaces.h"
@@ -66,27 +67,59 @@ bool ownName(const std::string& in, std::size_t from, std::size_t to) {
     return next != std::string::npos && in[next] == ':';
 }
 
-// MGL's own words that hold a '_', a closed list: those of the grammar (MAX_LEAP, KEY_CHANGE) and the names of its scales, alone
-// (HARMONIC_MINOR) or after a tonic (D_DORIAN; of F#_DORIAN the part after the '#').
-const std::set<std::string, std::less<>>& mglWords() {
-    static const std::set<std::string, std::less<>> words = [] {
-        std::set<std::string, std::less<>> out;
+// MGL's own words, closed lists read from the grammar: the words that hold a '_' (MAX_LEAP, KEY_CHANGE), and the names of the scales
+// (HARMONIC_MINOR), alone or after a tonic as a key (D_DORIAN; of F#_DORIAN the part after the '#').
+using WordList = std::set<std::string, std::less<>>;
+const WordList& mglWords() {
+    static const WordList words = [] {
+        WordList out;
         for (const auto& production : mgl::grammarProductions())
             for (const auto& term : mgl::grammarRhsTerms(production.rhs))
                 if (term.quote != 0 && term.text.find('_') != std::string::npos) out.insert(term.text);
+        return out;
+    }();
+    return words;
+}
+const WordList& mglScales(bool withTonic) {
+    static const std::pair<WordList, WordList> names = [] {
+        std::pair<WordList, WordList> out;
         for (const auto& scale : theory::builtinScales()) {
             std::string name = scale.name;
             std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
-            if (name.find('_') != std::string::npos) out.insert(name);
-            out.insert("_" + name);
+            out.first.insert(name);
+            out.second.insert("_" + name);
             for (char tonic = 'A'; tonic <= 'G'; ++tonic) {
-                out.insert(std::string(1, tonic) + "_" + name);
-                out.insert(std::string(1, tonic) + "b_" + name);
+                out.second.insert(std::string(1, tonic) + "_" + name);
+                out.second.insert(std::string(1, tonic) + "b_" + name);
             }
         }
         return out;
     }();
-    return words;
+    return withTonic ? names.second : names.first;
+}
+
+// The words after which the grammar takes a scale, and whether it takes it with a tonic: KEY and MODULATE do, SCALE takes the name
+// alone. A value names a scale when the grammar says that it can be an unknown one.
+const std::map<std::string, bool, std::less<>>& mglScalePlaces() {
+    static const std::map<std::string, bool, std::less<>> places = [] {
+        const auto namesScale = [](const mgl::GrammarProduction& p) {
+            return std::find(p.follow.begin(), p.follow.end(), "mgl.sem.unknown_scale") != p.follow.end();
+        };
+        std::set<std::string> tonicValues;  // tonic_mode
+        for (const auto& p : mgl::grammarProductions())
+            if (p.kind == "value" && namesScale(p)) tonicValues.insert(p.name);
+        std::map<std::string, bool, std::less<>> out;
+        for (const auto& p : mgl::grammarProductions()) {
+            const auto terms = mgl::grammarRhsTerms(p.rhs);
+            for (std::size_t i = 1; i < terms.size(); ++i) {
+                if (terms[i - 1].quote == 0 || terms[i].quote != 0) continue;
+                if (tonicValues.count(terms[i].text) != 0) out[terms[i - 1].text] = true;
+                else if (i == 1 && namesScale(p)) out[terms[0].text] = false;
+            }
+        }
+        return out;
+    }();
+    return places;
 }
 
 // A text that carries MGL or its grammar says so: "MGL 1", "mgl_grammar", "mgl.compile.max_leap".
@@ -96,17 +129,30 @@ bool carriesMgl(const std::string& lowerText) {
     return false;
 }
 
-// MG-4717 FR-012: in[from, to) is a part of one of MGL's own words, written exactly like it. A user name that is such a word by
-// itself is the person's.
+// MG-4717 FR-012: in[from, to) is a part of one of MGL's own words, written exactly like it; the name of a scale only where the
+// grammar takes one ("KEY D_DORIAN", "SCALE DORIAN"). A user name that is a word like MAX_LEAP by itself is the person's.
 bool mglWord(const std::string& in, std::size_t from, std::size_t to) {
     const std::size_t found = to - from;
     while (from > 0 && wordChar(in[from - 1])) --from;
     while (to < in.size() && wordChar(in[to])) ++to;
     // Inside a JSON text a line break is written \n, so a word at the start of a line follows the letter n.
     if (from > 0 && in[from - 1] == '\\' && in[from] == 'n') ++from;
-    if (to - from == found || mglWords().count(std::string_view(in).substr(from, to - from)) == 0) return false;
-    if (in[from] != '_') return true;
-    return from >= 2 && in[from - 1] == '#' && in[from - 2] >= 'A' && in[from - 2] <= 'G' && (from == 2 || !wordChar(in[from - 3]));
+    const auto word = std::string_view(in).substr(from, to - from);
+    if (mglWords().count(word) != 0) return word.size() > found;
+    const bool key = mglScales(true).count(word) != 0;
+    if (!key && mglScales(false).count(word) == 0) return false;
+    if (in[from] == '_') {
+        if (from < 2 || in[from - 1] != '#' || in[from - 2] < 'A' || in[from - 2] > 'G') return false;
+        from -= 2;
+    }
+    std::size_t end = from;
+    while (end > 0 && in[end - 1] == ' ') --end;
+    if (end == from) return false;
+    std::size_t start = end;
+    while (start > 0 && wordChar(in[start - 1])) --start;
+    if (start > 0 && in[start - 1] == '\\' && in[start] == 'n') ++start;
+    const auto place = mglScalePlaces().find(std::string_view(in).substr(start, end - start));
+    return place != mglScalePlaces().end() && place->second == key;
 }
 
 enum class Words { Text, Name };  // running text keeps the program's own names and MGL's words; the name of a track, section or song has none

@@ -179,9 +179,10 @@ tests/orchestration/song_outcome/song_outcome_mocks.h  # the same
    all field names (it would have to be kept complete by hand) and passing the names along with each request (tool results of
    other routes would not have them). Test: `core.mg4717_own_names`, on the real tools of every role.
    MGL's own words (case (c) of FR-012; found red in the first run on f2100f8179: `MAX_LEAP` became `[personal]_LEAP` in the answer
-   of `mgl_grammar`): `mglWord` leaves a match alone when the whole word around it is in `mglWords`, which reads the words with a `_`
-   from `mgl::grammarProductions` and the scale names from `theory::builtinScales`, and only in a text that names MGL
-   (`carriesMgl`). `safeSharedNames` asks about the name in such a text. A word of MGL without a `_` that equals the personal word
+   of `mgl_grammar`): `mglWord` leaves a match alone when the whole word around it is in `mglWords` (the words with a `_` from
+   `mgl::grammarProductions`) or a scale's name (`mglScales`, from `theory::builtinScales`) at a place where the grammar takes one,
+   and only in a text that names MGL (`carriesMgl`). `mglScalePlaces` reads those places from the grammar table: the words before a
+   value that can raise `mgl.sem.unknown_scale` (today `KEY` and `MODULATE` with a tonic, `SCALE` without). `safeSharedNames` asks about the name in such a text. A word of MGL without a `_` that equals the personal word
    (user name "Harmony") is replaced, as before this feature. The same run showed that the path rule damages an answer that holds a
    doubled backslash (the answer of `mgl_grammar`), with or without a personal word: that is MG-5320, and the test compares the
    words of such an answer as text.

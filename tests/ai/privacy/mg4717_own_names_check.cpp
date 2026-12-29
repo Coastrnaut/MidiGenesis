@@ -239,8 +239,17 @@ MG_TEST_MAIN(mg4717_own_names_check) {
     {
         PrivacyPolicy policy;
         policy.personalTerms = {"Dorian"};
-        check(redactText("MGL 1\nKEY F#_DORIAN\nMODULATE D_DORIAN; Bb_DORIAN; by Dorian, X#_DORIAN", policy) ==
-                  "MGL 1\nKEY F#_DORIAN\nMODULATE D_DORIAN; Bb_DORIAN; by [personal], X#_[personal]", "the names of MGL's keys stay");
+        check(redactText("MGL 1\nKEY F#_DORIAN\nMODULATE D_DORIAN AT BAR 5\nKEY Bb_DORIAN; by Dorian", policy) ==
+                  "MGL 1\nKEY F#_DORIAN\nMODULATE D_DORIAN AT BAR 5\nKEY Bb_DORIAN; by [personal]", "a key stays where MGL takes one");
+        check(redactText("MGL 1, song D_DORIAN, F#_DORIAN, MY_KEY D_DORIAN, KEY X#_DORIAN, KEY Dorian", policy) ==
+                  "MGL 1, song D_[personal], F#_[personal], MY_KEY D_[personal], KEY X#_[personal], KEY [personal]", "a key elsewhere is the person's word");
+        check(redactText("MGL 1\nSCALE DORIAN\nTITLE DORIAN, KEY DORIAN, SCALE D_DORIAN", policy) ==
+                  "MGL 1\nSCALE DORIAN\nTITLE [personal], KEY [personal], SCALE D_[personal]", "the name of a scale stays after SCALE only");
+        const std::string keyLine = Json("MGL 1\nKEY D_DORIAN\n").dump();
+        check(redactText(keyLine, policy) == keyLine, "a key at the start of a line, inside JSON: " + redactText(keyLine, policy));
+        policy.personalTerms = {"Minor"};
+        check(redactText("MGL 1\nSCALE HARMONIC_MINOR\nTHEME HARMONIC_MINOR", policy) == "MGL 1\nSCALE HARMONIC_MINOR\nTHEME HARMONIC_[personal]",
+              "a scale's name with a '_'");
         policy.personalTerms = {"Max"};
         check(redactText("The song MAX_LEAP", policy) == "The song [personal]_LEAP", "a text without MGL is the person's");
         check(nameForProvider("MAX_LEAP", policy) == "[personal]_LEAP", "a name is the person's, also when it is written like a word of MGL");
