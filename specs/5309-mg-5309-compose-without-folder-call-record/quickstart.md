@@ -16,7 +16,8 @@ Expected: every `backlog.mg_5309.*` test passes, and so do the neighbours of MG-
 1. A crash: `killed_studio_names_the_request` ends a child studio while the stand-in holds its answer. The next window names the request once, the one after that
    doesn't, and the used limit still refuses.
 2. An unusable record: `missing_record_sends_nothing` and its neighbours. The stand-in counts 0; after Start a new count it counts 1.
-3. Two studios: `running_studio_is_left_alone` and `last_request_goes_once`.
+   A record that is only old, empty or closed for a moment is never replaced: `older_record_goes_on`, `unreadable_for_a_moment_is_kept`.
+3. Two studios: `running_studio_is_left_alone`, `last_request_goes_once` and `two_studios_replace_once`.
 4. No text: `no_text_in_the_record` reads every byte of the folder.
 
-The planted faults are in the table of [plan.md](plan.md); each runs in a separate tree and has its own log.
+The planted faults are in the table of [plan.md](plan.md); they are run only after the owner's own yes, each in a separate tree with its own log.

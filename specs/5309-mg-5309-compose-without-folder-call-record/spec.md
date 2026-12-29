@@ -50,6 +50,12 @@ Answered with the recommended default (lead rule: reversible choices are not ask
 - Q: What if the record is busy for more than 5 seconds at the start of a studio? → A: the start goes on without a word about it, changes
   nothing, and the next start names the requests.
 - Q: What if two studios start at the same moment? → A: both may show the notice; no request is lost and none is counted twice.
+- Q: Which record is damaged, and which one only can't be used at the moment? → A (after the outside reading): FR-018 has the closed list. Whatever
+  isn't on it can't be used now; the person tries again, and Start a new count never replaces it.
+- Q: What about requests that were cut off and stand only in the damaged record? → A (after the outside reading): the question before the record
+  is replaced names those that can still be read, and says it when not all of them can (FR-019).
+- Q: May this window's own count start again when the shared record is of a newer version or can't be opened now? → A: with a newer version yes, because it also
+  holds back a model on this computer, and nothing else would help; the shared record stays. When the record can't be opened now, nothing changes.
 - Q: Does a window that asks no questions send with Compose? → A: as today; the record's rules hold there too, only the notice waits.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -116,13 +122,23 @@ The record can't be written, is gone or is damaged. Nothing is sent, the person 
    the record is missing, names the file and names the two ways on: put the file back, or choose Start a new count.
 3. **Given** a damaged record, **When** the person composes, **Then** 0 requests, and the reason says that the record can't be read and names the same
    file and the same two ways on.
-4. **Given** case 2 or 3, **When** the person chooses Start a new count and confirms, **Then** a new record begins at zero, a damaged file is kept
-   beside it under another name, and the next Compose sends.
+4. **Given** case 2 or 3 and an open song without a song folder, **When** the person chooses Start a new count and confirms, **Then** a new record begins at
+   zero, a damaged file is kept beside it under another name, and the next Compose sends.
 5. **Given** case 2 or 3, **When** the person chooses Start a new count and doesn't confirm, **Then** nothing changes and Compose still sends nothing.
 6. **Given** case 2 or 3, **When** the studio starts, **Then** it says so before the person composes.
 7. **Given** a computer on which nothing was ever entered, **When** the person composes for the first time, **Then** the record is made and the
    request is sent without a question about the record.
 8. **Given** the record can't be written, **When** the person composes with a model on this computer, **Then** that model is asked as today.
+9. **Given** a record of an older version of MidiGenesis, **When** the person composes after the update, **Then** the record goes on with its count, and
+   no text calls it damaged.
+10. **Given** a record that can't be opened at the moment, **When** the person composes, **Then** 0 requests, and the reason says to try again. **When** they
+    choose Start a new count, **Then** nothing changes. **When** the record can be opened again, **Then** its count is the one from before.
+11. **Given** a record of a newer version, **When** the person chooses Start a new count, **Then** that file stays byte for byte, only this window's own count
+    starts again, and the text says both.
+12. **Given** a damaged record with a request that a crash cut off, **When** the person chooses Start a new count, **Then** the question names that request if
+    it can be read, and otherwise says that it can't be shown whether an earlier request may have been billed.
+13. **Given** a song with a song folder is open and the record is damaged, **When** the studio starts, **Then** the text says that Start a new count helps
+    while a song without a song folder is open.
 
 ---
 
@@ -140,6 +156,8 @@ One studio waits for Claude. The person starts a second one.
    nothing in it.
 2. **Given** the answer then arrives, **When** the first studio enters it, **Then** the record holds its real use and the plan is used.
 3. **Given** one request of the limit is left, **When** both studios compose at the same moment, **Then** exactly one request is sent.
+4. **Given** a damaged record and two studios that both ask about a new one, **When** the first gets a Yes and sends, and the second gets its Yes after that,
+   **Then** the record of the first one stays with its request, and only one damaged file was put aside.
 
 ---
 
@@ -164,15 +182,27 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - The store is busy because another studio is writing: the send waits for at most 5 seconds. After that nothing is sent, and the reason says so.
 - The song gets a song folder while a request waits: the answer is entered where the request was entered.
 - The window is closed while a request waits: the window counts as running until its last request has ended or the program ends.
-- The record was written by a newer version of MidiGenesis: nothing is sent, the reason says so, and Start a new count leaves the file alone and
-  says why, because the newer version still needs it.
+- The record was written by a newer version of MidiGenesis: nothing is sent, the reason says so and names two ways on: use that version, or make a
+  song folder. Start a new count leaves the file alone, because the newer version still needs it, and starts only this window's own count again.
+- The first start after an update: the record has the older form. It is used, and the first entry brings it to the new form. This leaves a safety copy
+  beside it, as with a song.
+- Another studio is just making its first entry, or stopped while it did: a record without any content and without the sign of earlier entries is
+  the first time, not a damaged record.
+- The record can't be opened for a moment, for example because a virus scanner reads it: nothing is sent, the reason says to try again, and nothing is replaced.
+- Two studios replace a damaged record: the second one looks again after its Yes and finds the new record. It keeps that one and only starts the count again.
+- Another studio waits for an answer while a damaged record is replaced: its request is among those that the question names or can't show. The use of its answer
+  can't be entered any more. That studio says so, and its plan is in Kept AI plans.
+- The person puts an older copy of the record back: the count of that copy holds. Known limit.
+- A studio that works with another library folder has a record of its own there. Known limit.
+- The damaged file can't be renamed, or the new record can't be written: the reason is shown, nothing is sent, and the person can choose Start a new
+  count again.
 - A notice of MG-4803 or a kept plan (MG-4802) at the same start: each is said; none hides another.
 - The window asks no questions (the smoke test and other unattended starts): the notice isn't shown there and stays for the next normal start.
   The smoke test writes nothing.
 - The record is busy for more than 5 seconds when a studio starts: the start goes on, nothing is changed, and the next start names the requests.
 - Two studios start at the same moment: both may show the notice. No request is lost and none counts twice.
-- The answer arrived, but its use couldn't be entered: the request keeps its highest possible cost and is named at the next start. Its plan
-  is in Kept AI plans.
+- The answer arrived, but its use couldn't be entered: the request keeps its highest possible cost, no repair is sent, the reason says so, and the
+  request is named at the next start. Its plan is in Kept AI plans.
 - The whole application data folder is moved, or deleted: the record, its sign and the kept plans go together. After a move the count goes on; after
   a deletion the studio is as on a new computer, and the count starts at zero.
 - The person deletes the folder of the locks while a studio runs: another studio can then name a request that still runs. The request keeps its
@@ -200,12 +230,18 @@ The limit is used up. The person chooses Start a new count beside the limits, in
   shown, it is shown again. (US1-3)
 - **FR-008**: A request of a studio that is still running MUST NOT be named or changed by another one. Whether a studio runs MUST be decided by a
   lock that ends with the program, also after a crash, and never by a time or a process number. (US4-1, US4-2)
-- **FR-009**: If the studio entered requests before and the record is missing, or if the record can't be read, nothing MUST be sent. The reason
-  names the file and the ways on. The studio MUST also say this at its start. On a computer without earlier entries the record is made
-  without a question. (US3-2, US3-3, US3-6, US3-7)
+- **FR-009**: If the studio entered requests before and the record is missing, or if the record is damaged, of a newer version or can't be used at the
+  moment (FR-018), nothing MUST be sent. The reason names the file and only ways on that work in that case:
+  missing or damaged: put the file back, or Start a new count while a song without a song folder is open; newer: use that version, or make a song folder;
+  can't be used at the moment: try again. The studio MUST also say this at its start. On a computer without earlier entries the record is
+  made without a question. (US3-2, US3-3, US3-6, US3-7, US3-10, US3-11, US3-13)
 - **FR-010**: Start a new count MUST work without a song folder: it starts the count of all songs without a song folder and of this window
-  again, and its text says so. This window's count holds for a model on this computer too, so that limit also has a way on. Where the record is missing or can't be read, it MUST first ask, naming that earlier requests are no longer
-  counted; after a yes it begins a new record and keeps a damaged file under another name. Only the person can do this. (US3-4, US3-5, US5)
+  again, and its text says so. This window's count holds for a model on this computer too, so that limit also has a way on. Where the record is
+  missing or damaged, it MUST first ask, naming that earlier requests are no longer
+  counted; after a yes it begins a new record and keeps a damaged file under another name. It MUST NOT replace a record of a newer version or one that can't be
+  used at the moment. The replacement MUST run in one studio at a time and MUST look at the record again after the yes: a record that is usable by then
+  is kept, and only its count starts again. When a step fails, the person reads which one. Only the person can do this. (US3-4, US3-5, US3-10, US3-11,
+  US4-4, US5)
 - **FR-011**: The record MUST hold no text of a request or an answer, no key, no account name and no path. It holds the model, the way, the
   highest possible and the real tokens and cost, the state, a code for a failure, and the times. The studio never deletes a row. (US1-6)
 - **FR-012**: When a song without a song folder gets one, nothing MUST be copied, moved or removed. The earlier requests keep counting for the songs
@@ -218,9 +254,20 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - **FR-015**: Every refusal text about this record MUST say "your songs without a song folder", not "this song". (US2-1)
 - **FR-016**: The consent question, the order of the checks before it, the storing of the answer (MG-4802) and the record of songs with a song
   folder MUST stay as they are. One check is added: the record is looked at directly after the place for the answer and before the consent
-  question. The existing tests stay green unchanged, but for the one that expects Start a new count to do nothing without a song. (US2-4)
+  question. The existing tests stay green. Changed are only the places that hold a sentence or a list which this feature changes: `newCountButton` and
+  `paramsNewCount` (the sentence beside the button) and `newCountNoSong` (Start a new count now does something without a song) in
+  `test_mg4650_song_limits`, and the list of question boxes in `test_safe_questions`, which gets the new question with its Enter and Escape test
+  and the new notices. (US2-4)
 - **FR-017**: The guide pages for limits and for "Where copies are kept" MUST name the record, what it holds and who controls it. Checked by
   reading, with the wording list.
+- **FR-018**: A record MUST be called damaged only in these cases: its content can't be read as a record (a damaged file, a database of another
+  program, or tables
+  without a valid version), or the sign of earlier entries is there and the file has no content. A record of an older version MUST be used.
+  A newer version has its own rule (FR-009). Every other failure to open, read or write MUST be treated as "can't be used at the moment": nothing is
+  sent and nothing is replaced. (US3-3, US3-9, US3-10)
+- **FR-019**: Before a damaged record is replaced, the question MUST name every request without a known end that can still be read from it and wasn't named
+  before: model, date and time, and that it may have been billed. If the record is missing, or not all of it can be read, the question MUST say that it can't
+  be shown whether an earlier request may have been billed. (US3-12)
 
 ### Key Entities
 
@@ -241,7 +288,9 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - **SC-004**: With one request left and two studios that compose together, exactly 1 request is sent, in 20 of 20 tries.
 - **SC-005**: A marker word put in the request and in the answer is found 0 times in all files of the record.
 - **SC-006**: 0 requests are sent by any start, notice or new count.
-- **SC-007**: With each protection taken out, the test that names it fails (the list of these planted faults is in the plan).
+- **SC-007**: For each protection the evidence names a run in which its test failed without it: the commit of the test before the code, or, only after
+  the owner's own yes, a planted fault from the plan's list. Where neither exists, the evidence says that it is missing.
+- **SC-008**: With a damaged record and two studios that both get a Yes, 0 entered requests are lost.
 
 ## Assumptions
 
@@ -257,4 +306,4 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - All new words are defaults for the owner. Those about money, limits and billing wait for the owner's yes, on a commit of their own
   (`C:/GIT/MidiGenesis-tmp/closeout/words-5309.md`).
 - MG-4707 FR-010 stays true: it says that Compose with Claude isn't held.
-- Evidence: the test log of the gate names each test of the plan's table; the planted faults have a log of their own.
+- Evidence: the test log of the gate names each test of the plan's table. Planted faults need the owner's own yes and then have a log of their own.

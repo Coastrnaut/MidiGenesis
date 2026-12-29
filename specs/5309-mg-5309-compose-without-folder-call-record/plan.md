@@ -34,7 +34,7 @@ small store
 
 **Constraints**: no provider call in tests; no schema change; no resend; no build before the lead names a tree
 
-**Scale/Scope**: 1 new source file with its header, 6 changed source files, 1 new test file, 2 changed test files, 2 guide pages
+**Scale/Scope**: 1 new source file with its header, 6 changed source files, 1 new test file, 3 changed test files, 2 guide pages
 
 ## Constitution Check
 
@@ -43,7 +43,7 @@ small store
 - **I. Native toolchains**: no new dependency and no new platform code. PASS.
 - **II. Local-first, offline core**: mg_core gets one field and other words, no Qt. PASS.
 - **III. Safe optional integrations**: nothing new is sent; a missing, damaged or busy record sends nothing. PASS.
-- **V. Proportionate, honest verification**: each protection has a test and a planted fault (table below). PASS.
+- **V. Proportionate, honest verification**: each protection has a test that is written and committed before its code. The faults of the table are planted only after the owner's own yes. PASS.
 - **VI. No unsupported claims**: the notice says "may have been billed", never "was billed". The guide names the known limits. PASS.
 - **VII. Privacy**: rows hold labels, numbers and codes; no text, key, account or path (FR-011, tested with a marker word). PASS.
 - **Studio 2.0**: budget reserved durably before the send, paid work stops when it can't be stored, no automatic resend. PASS.
@@ -74,7 +74,9 @@ docs/guides/ai-composer.md, docs/guides/privacy-security.md          the shared 
 tests/gui/test_mg5309_compose_record.cpp               new: the window cases
 tests/qt/CMakeLists.txt                                their CTest names (backlog.mg_5309.*)
 tests/core_standalone/budget_limits_check.cpp          the words
-tests/gui/test_mg4650_song_limits.cpp                  newCountNoSong: the new sentence, and the next request goes
+tests/gui/test_mg4650_song_limits.cpp                  newCountButton, paramsNewCount: the sentence beside the button; newCountNoSong: its new text, and
+                                                       the next request goes
+tests/gui/test_safe_questions.cpp                      rows for the new question (its Enter and Escape test is there) and the new notices
 ```
 
 **Structure Decision**: the ledger rule stays in mg_core and isn't copied. Everything about the place (files, lock, notice) is a studio matter and
@@ -82,9 +84,10 @@ stays in one new file of mg_gui.
 
 ## Requirements, tests and planted faults
 
-The window tests are slots of `test_mg5309_compose_record`; the plants are patches outside the repository.
+The window tests are slots of `test_mg5309_compose_record`. The red side is the commit of each story's tests, which comes before its code. The planted faults are
+patches outside the repository and are made only after the owner's own yes; without it the evidence says which red sides are missing.
 
-| Requirement | Test | Planted fault that turns it red |
+| Requirement | Test | Planted fault that would turn it red (needs the owner's yes) |
 |---|---|---|
 | FR-001 | `enteredBeforeTheSend` (the stand-in reads the record when it is called), `repairIsItsOwnRow` | the port is left out; one row for both requests |
 | FR-002 | `unwritableRecordSendsNothing`, `busyRecordSendsNothing` | a failed reservation is ignored |
@@ -94,15 +97,17 @@ The window tests are slots of `test_mg5309_compose_record`; the plants are patch
 | FR-006 | `killedStudioNamesTheRequest` (child process), `neverSentIsNotNamed`, `finishedIsNotNamed`, `tenLinesThenANumber` | the recovery is left out; every open row is named |
 | FR-007 | `namedOnce`, `namedAgainWhenNotClosed`, `unattendedStartKeepsTheNotice` | the told mark is left out; it is written before the notice; an unattended start writes it |
 | FR-008 | `runningStudioIsLeftAlone`, `answerAfterAWindowClosed` | every other period counts as ended; the lock ends with the window and not with its last request |
-| FR-009 | `missingRecordSendsNothing`, `damagedRecordSendsNothing`, `emptiedRecordSendsNothing`, `newerRecordSendsNothing`, `startNamesTheUnusableRecord`, `firstRequestEverGoes` | a missing store is made anew; the sign is written before the store |
-| FR-010 | `newCountWithoutAFolder`, `newCountReplacesADamagedRecord`, `newCountRefusedChangesNothing`, `newCountOfASongFolderOnly` | the old refusal; no question; both counts start again |
+| FR-009 | `missingRecordSendsNothing`, `damagedRecordSendsNothing`, `emptiedRecordSendsNothing`, `newerRecordSendsNothing`, `startNamesTheUnusableRecord` (missing, damaged, newer, not usable now; with and without a song folder open), `firstRequestEverGoes` | a missing store is made anew; the sign is written before the store; `ready()` is left out before the consent question |
+| FR-010 | `newCountWithoutAFolder`, `newCountReplacesADamagedRecord`, `newCountRefusedChangesNothing`, `newCountOfASongFolderOnly`, `newCountLeavesANewerRecord`, `newCountLeavesABusyRecord`, `twoStudiosReplaceOnce`, `newCountFailuresAreSaid` (renaming, new store) | the old refusal; no question; both counts start again; a newer file is renamed; the second look after the Yes is left out |
 | FR-011 | `noTextInTheRecord` (marker word; every file in the folder) | the request's role carries the marker |
 | FR-012 | `folderLaterCopiesNothing`, `scopeTextNamesTheSharedCount` | the rows are copied at the attach; the old text |
 | FR-013 | `startsSendNothing` (part of the cases above: the stand-in counts 0) | the start sends the cut-off request |
 | FR-014 | `localModelGoesOn` | the check is made for every way |
 | FR-015 | core `budget_limits_check` case "songs without a song folder" and `usedLimitHoldsAfterRestart` | the old words |
-| FR-016 | the existing tests of MG-4802, MG-4650, MG-833 and MG-4735, unchanged but for `newCountNoSong` | none of its own |
+| FR-016 | the existing tests of MG-4802, MG-4650, MG-833, MG-4735 and MG-4864, changed only where FR-016 names it | none of its own |
 | FR-017 | read by a person with the wording list | none |
+| FR-018 | `olderRecordGoesOn` (after an update), `emptyFileWithoutTheSignIsTheFirstTime`, `unreadableForAMomentIsKept`, `damagedRecordSendsNothing` (rows: a damaged file, another program's database, no tables with the sign, no version) | every open that fails counts as damaged |
+| FR-019 | `questionNamesTheCutOffRequest`, `questionSaysWhatItCannotRead` (a missing and an unreadable record) | the question without the requests |
 
 User-path test of the part: `killedStudioNamesTheRequest` (send, end the process, restart, read the notice, compose again under the used limit).
 
