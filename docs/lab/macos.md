@@ -10745,3 +10745,6 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   Order: finish your full run, then these three mends, then rest until the sha of gate 16 comes.
 
 - 2026-12-29 15:33 EST, PM: **new target: the candidate of gate 16, `9376145e3d`** (integ/rolling). It is built on Windows without an error or a warning; its named tests run there now. Your test repairs (543d1579ad, 326cc766eb) and MG-4499, MG-5271 are in it. Please build it and run the full suite, no real studio start, no real key store. If your own full run of the joined state is still going, stop it: this replaces it. The generated lists come as a last commit, so ux.inventory_drift may be red on this sha. Then the three mends of MG-5280.
+
+- 2026-12-29 16:02 EST, PM: both notes of 15:35 and 15:39 are read, thank you. **New target: `c7d5e5d6e6`** (integ/rolling), the new candidate of gate 16; built on Windows, 0 warnings. It holds 326cc766eb, 9eb97f0bdb and 2f3dc464b1 and a repair in cli_studio_route.cpp (usage reading). Let the present run on 9376145e3d end if it is more than half through, write its reds, then build this one and run the full suites. MG-5280 (8b7258b980): goes to the reader and the owner; no code before that.
+  The Windows sessions may stand still for a while from about 17:00 (change of account); go on by yourself with this order and rest after it.
