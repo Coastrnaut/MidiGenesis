@@ -8,6 +8,7 @@
 | `"\u0001Greta\t"` | `"\u0001[personal]\t"` |
 | `"see \nina"`, user name "Nina" | `"see [personal]"` |
 | `"\nVelvet Lead"` | `"\nlead 1"` (with the song's tracks) |
+| `"Greta\\nova.mid"`, track "Nova" not shared | `"[personal]\\npad 1.mid"` |
 | `"\nmax_velocity"`, user name "Max" | unchanged, a name of the program |
 | `"\nquint@example.com"` | `"\n[email]"` |
 | `"folder\tim@example.com"` | `"folder\n[email]"` |
